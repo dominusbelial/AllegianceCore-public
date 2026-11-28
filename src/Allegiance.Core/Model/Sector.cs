@@ -2919,7 +2919,6 @@ public sealed partial class Sector : IClusterIgc
 
     private const float CollisionElasticity = 0.75f;            // shipIGC.cpp:935 (cElasticity)
     private const float ImpactDamageCoefficient = 1.0f / 128.0f;// shipIGC.cpp:618 (c_impactDamageCoefficient)
-    private const byte CollisionDamageType = 0xe0;              // Igc/igc.h:558-564: NoDebris | NoFlare | NoWarn; matrix row 0
     private const float ImpactJiggleCoefficient = 1.0f / 20.0f; // shipIGC.cpp:624 (c_impactJiggleCoefficient)
 
     private void ResolveShipAsteroidCollision(double now, CollisionEvent ev, Ship ship, Asteroid ast)
@@ -3052,10 +3051,10 @@ public sealed partial class Sector : IClusterIgc
         if (!lifepod)
         {
             if (hp2 > 0f)
-                dr1 = ship.ReceiveDamage(CollisionDamageType, hp2 * damage1 / (hp2 + damage1),
+                dr1 = ship.ReceiveDamage(BlastDamage.Collision, hp2 * damage1 / (hp2 + damage1),
                     now, position1, apos, launcher: null);
             if (hp1 > 0f)
-                dr2 = ast.ReceiveDamage(CollisionDamageType, hp1 * damage2 / (hp1 + damage2),
+                dr2 = ast.ReceiveDamage(BlastDamage.Collision, hp1 * damage2 / (hp1 + damage2),
                     now, apos, position1, launcher: null);
         }
 
@@ -3333,10 +3332,10 @@ public sealed partial class Sector : IClusterIgc
         if (!damageExempt)
         {
             if (hp2 > 0f)
-                dr1 = ship1.ReceiveDamage(CollisionDamageType, hp2 * damage1 / (hp2 + damage1),
+                dr1 = ship1.ReceiveDamage(BlastDamage.Collision, hp2 * damage1 / (hp2 + damage1),
                     now, sep.Position1, sep.Position2, launcher: ship2);   // shipIGC.cpp:1172-1176
             if (hp1 > 0f)
-                dr2 = ship2.ReceiveDamage(CollisionDamageType, hp1 * damage2 / (hp1 + damage2),
+                dr2 = ship2.ReceiveDamage(BlastDamage.Collision, hp1 * damage2 / (hp1 + damage2),
                     now, sep.Position2, sep.Position1, launcher: ship1);   // shipIGC.cpp:1181-1185
         }
 
@@ -3400,7 +3399,7 @@ public sealed partial class Sector : IClusterIgc
     /// damage (<c>shipIGC.cpp:803</c>). This pass reproduces it for stations,
     /// reusing the exact constants and helpers the asteroid pass introduced
     /// (<see cref="CollisionElasticity"/>, <see cref="ImpactDamageCoefficient"/>,
-    /// <see cref="CollisionDamageType"/>, <see cref="CollisionHpPool"/>).</para>
+    /// <see cref="BlastDamage.Collision"/>, <see cref="CollisionHpPool"/>).</para>
     /// <para><b>Integration shape.</b> Identical to the asteroid pass — a
     /// separate per-tick resolver with its own <see cref="CollisionDetector"/>
     /// (ships moving, stations static spheres of <see cref="Station.Radius"/>),
@@ -3565,10 +3564,10 @@ public sealed partial class Sector : IClusterIgc
         if (!lifepod)
         {
             if (hp2 > 0f)
-                dr1 = ship.ReceiveDamage(CollisionDamageType, hp2 * damage1 / (hp2 + damage1),
+                dr1 = ship.ReceiveDamage(BlastDamage.Collision, hp2 * damage1 / (hp2 + damage1),
                     now, position1, apos, launcher: null);
             if (hp1 > 0f)
-                dr2 = station.ReceiveDamage(CollisionDamageType, hp1 * damage2 / (hp1 + damage2),
+                dr2 = station.ReceiveDamage(BlastDamage.Collision, hp1 * damage2 / (hp1 + damage2),
                     now, apos, position1, launcher: null);
         }
 

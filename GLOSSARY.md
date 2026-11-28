@@ -539,6 +539,13 @@ list in **reverse**.
   `SkirmishOptions.GoalRotation` forwards the same preset; absent preserves fixed
   goals. Example `tools/p832g-goal-rotation.json`; skill coverage joins goals by
   match in `scripts/showcase-skills.py`. Report: `docs/reports/P832G_GOAL_ROTATION.md`.
+- **Collision damage flags (P1108)** — `src/Allegiance.Core/Sim/BlastDamage.cs`
+  shares native `c_dmgidCollision` (NoWarn | NoDebris | NoFlare = 0xe0,
+  `Igc/igc.h:558-564`) across physical collisions in
+  `src/Allegiance.Core/Model/Sector.cs` and crowding/out-of-bounds in
+  `src/Allegiance.Core/Sim/Ship.cs` (`Igc/shipIGC.cpp:398,423`). Matrix row 0,
+  damage amounts and explicit loss causes stay unchanged. Consumer trace and
+  regression evidence: `docs/reports/CROWDING_DAMAGE_TYPE_P1108.md`.
 - **Friendly fire / allied visualization options (P856)** — the two native
   create-game `MissionParams` booleans, default off: `bAllowFriendlyFire`
   (`Igc/igc.h:1149`) and `bAllowAlliedViz` (`Igc/igc.h:1127`). Per-game

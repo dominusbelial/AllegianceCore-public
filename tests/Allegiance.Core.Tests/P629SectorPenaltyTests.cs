@@ -108,7 +108,7 @@ public sealed class P629SectorPenaltyTests
         float maximum = s.EffectiveMaxHitPoints() + s.EffectiveMaxShieldStrength((DataPartTypeIGC.Shield)shield.Type);
         m.Sectors[0].Update(0.1);
         var damage = Assert.Single(site.Hits);
-        Assert.Equal((byte)0, damage.Type); Assert.Equal(0.01f * maximum, damage.Amount, 4);
+        Assert.Equal((byte)0xe0, damage.Type); Assert.Equal(0.01f * maximum, damage.Amount, 4);
         Assert.Null(damage.Launcher);
         Assert.Equal(1f - 0.01f * maximum / s.EffectiveMaxHitPoints(), s.Fraction, 5);
     }

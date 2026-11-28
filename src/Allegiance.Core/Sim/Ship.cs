@@ -9614,10 +9614,10 @@ public sealed partial class Ship : Model, IShipIgc
         float old = _fraction;
         _fraction = Math.Max(0f, _fraction - damage);
         if (_fraction > 0f)
-            mission.Site.DamageShipEvent(now, this, null, 0, damage, damage, p, p * 2f);
+            mission.Site.DamageShipEvent(now, this, null, BlastDamage.Collision, damage, damage, p, p * 2f); // shipIGC.cpp:398
         else if (old > 0f)
         {
-            KillingHit = new(HitKind.OutOfBounds, null, 0, now);
+            KillingHit = new(HitKind.OutOfBounds, null, BlastDamage.Collision, now);
             mission.Site.KillShipEvent(now, this, null, damage, p, p * 2f);
         }
     }
@@ -9794,8 +9794,8 @@ public sealed partial class Ship : Model, IShipIgc
             if (_parts.FirstOrDefault(p => p.EquipmentType == EquipmentType.Shield && p.MountId == 0)?.Type.Type
                 is DataPartTypeIGC.Shield shield)
                 maximum += EffectiveMaxShieldStrength(shield);
-            PendingHit = new(HitKind.Crowding, null, 0, now);
-            ReceiveDamage(0, sector.Cost * maximum, now, Position, Vector3.Zero, null);
+            PendingHit = new(HitKind.Crowding, null, BlastDamage.Collision, now);
+            ReceiveDamage(BlastDamage.Collision, sector.Cost * maximum, now, Position, Vector3.Zero, null); // shipIGC.cpp:423
         }
 
         if (Mission?.NativeShipPhasesEnabled != true) ValidateNpcPlan(now);

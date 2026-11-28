@@ -141,6 +141,8 @@ Keep the option off by default. On the rig, replay paired 200v200 openings with 
 
 ## Review notes (Claude, 2026-11-28)
 
+- **Crowding/out-of-bounds damage type fixed in P1108:** both now carry native `c_dmgidCollision` (0xe0); the pre-existing deviation recorded above is retained as history. See [P1108 trace and verification](CROWDING_DAMAGE_TYPE_P1108.md).
+
 - **Kill-log labels changed.** Before P1106 the collision label keyed on damage type 0, so native-style physical
   collisions (type 0xe0) were logged as `none` and crowding (type 0 in the port) as `collision`. Now crowding logs as
   `crowding` and physical collisions as `collision`. `[kills]` summaries and `tools/p999-civ-strategy/audit.py` gain

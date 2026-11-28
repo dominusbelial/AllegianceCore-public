@@ -11544,3 +11544,32 @@ The owning test for the background exception remains unidentified.
 | Case | Sweep | Three exact-case isolated repeats |
 |---|---|---|
 | `TcpClientGreetOrderTests.Send_racing_join_never_precedes_the_greeting_or_finds_no_sender` | Passed in 21.596 s, over the preliminary sweep's 14.364 s limit | Passed in 5.176, 4.715 and 3.569 s with the same settings |
+
+
+## P1108 allocation-check observations, 2026-11-28
+
+The diagnostic Fast sweep observed `JetTargetLockTests.Draw_with_a_locked_leading_ordered_target_allocates_nothing`
+allocating **7,408 B over 128 frames** against zero, and
+`P780PodRescueProbeTests.Probe_rescue_pass_allocates_nothing` allocating **7,656 B** against zero.
+Each exact method then passed **three fresh isolated hosts** with the final P1108 fixture.
+The probe signature matches its previously ledgered nonzero-under-sweep / zero-alone observation.
+The Jet byte-count observation is recorded here as a new occurrence in the allocation-check family;
+its cause remains unestablished. P1108 changes neither renderer nor probe-rescue logic.
+
+A separate cluster in that diagnostic run came from the new P1108 test mutating a shared cached core.
+That was a real fixture regression, corrected with private per-mission float constants and an untouched
+shared damage matrix; it is **not** classified as a flake. Full qualification and clean-sweep results:
+[P1108 report](reports/CROWDING_DAMAGE_TYPE_P1108.md).
+
+The clean P1108 Fast run completed 16,352 cases: **16,342 passed / three failed / seven skipped**.
+Core and ClientCore had zero assertion failures. The only failures were the two ledgered P1091
+1920/default HUD goldens and `P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes`
+(MonoGame copy: **3,056 B** against zero; the same P1100 merge-gate family). The scene method then
+passed **3/3** alone (0.018 / 0.017 / 0.018 s). The P1091 method repeated both known failures in all
+three hosts, with the other 19 theory rows passing each time. Classic/Modern digest prefixes remain
+`C100F69A43C7A4E8` / `1093B39B5B9BA161`.
+
+Two assertion-passing cases exceeded the calibrated **12.466 s** limit: P814 turret-carrier selection
+at **12.909 s**, and P999 actual-side profile buy gates (civ 5) at **12.811 s**. Each exact method passed
+three subsequent fresh hosts below the limit (P814: 3.581 / 3.610 / 3.574 s; P999: all ten rows in each host).
+Both timing signatures are already ledgered above. The Fast gate remains red; no checks were relaxed.
