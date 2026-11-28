@@ -101,6 +101,7 @@ public sealed partial class SkirmishHost : IDisposable
             foreach (var arg in new[] { "127.0.0.1", host.Port.ToString(CultureInfo.InvariantCulture),
                 "--workers", host.Budget.Workers.ToString(CultureInfo.InvariantCulture), "--parent", Environment.ProcessId.ToString(CultureInfo.InvariantCulture),
                 "--skirmish", $"{options.TeamSize - (options.StartAsSpectator ? 0 : 1)}/{options.TeamSize}" }) start.ArgumentList.Add(arg);
+            if (options.PaceHomeDepartures) start.ArgumentList.Add("--pace-home");
             // Inherited by all workers: bound the runtime's compute concurrency and GC heaps.
             start.Environment["DOTNET_PROCESSOR_COUNT"] = host.Budget.CoresPerWorker.ToString(CultureInfo.InvariantCulture);
             start.Environment["DOTNET_gcServer"] = "0";

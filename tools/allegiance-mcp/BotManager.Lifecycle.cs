@@ -92,6 +92,7 @@ internal sealed partial class BotManager
         bot.FinaleStrikeSpent = false;
         bot.EnvelopeStation = bot.ObservedStrikeStation = -1;
         bot.AcceptedAtRelease = null;
+        bot.Departure?.ResetSortie();
         bot.PodStationId = bot.PodDockStationId = bot.PodStationSector = -1;
         bot.PodProbeId = -1;
         bot.PodTargetAuto = false;
@@ -202,6 +203,9 @@ internal sealed partial class BotManager
             }
             return;
         }
+        if (bot.Departure is { } departure)
+            lock (cs.Gate)
+                if (departure.HoldAtDock(cs, bot.Side, bot.ShipId, now)) return;
         if (bot.RelaunchAttempts == 0 && prepareFinale) PrepareFinaleRelaunch(bot, now);
         if (bot.TechLoadouts)
         {
@@ -293,6 +297,7 @@ internal sealed partial class BotManager
                         new { reset = true, reinforcement });
                 if (missionChanged)
                 {
+                    bot.Departure?.Reset();
                     RestoreFinaleForNextMission(bot, now, world.GameOverResult);
                     bot.CompletedPodCycles = 0;
                     bot.MissionLaunchPending = true;
@@ -418,6 +423,11 @@ internal sealed partial class BotManager
                 && (me.StationId < 0 || isPod) && (me.HullId == ack.HullId || isPod))
             {
                 bot.MissionLaunchPending = false;
+                if (bot.Departure is { BoughtDocked: true } departure)
+                {
+                    bot.Launched = true;
+                    departure.BoughtDocked = false;
+                }
                 bot.RelaunchAttempts = 0;
                 bot.RelaunchAt = double.NegativeInfinity;
                 bot.RelaunchAckHandled = bot.RelaunchExhausted = false;

@@ -19,12 +19,12 @@ internal sealed record ConquestContact(short Id, short Sector, bool Own, double 
 internal sealed record FlagDeployment(uint Cookie, short Side, string Name, BotManager.FlagDuty Duty, short? Anchor = null, int Post = 0);
 internal sealed record CoordinationState(StageTally[] Stages, DefenseKey[] Bases, DefensePopulation[] Population,
     DefenseCandidate[] Candidates, DefenseThreat[] Threats, long Epoch = 0, long PublishedAtMs = 0,
-    IntelDigest[]? Intel = null, FlagCandidate[]? Flags = null)
+    IntelDigest[]? Intel = null, FlagCandidate[]? Flags = null, HomeTraffic[]? Home = null)
 {
     internal static readonly CoordinationState Empty = new([], [], [], [], []);
 }
 internal sealed record CoordinationDecisions(StageKey[] Releases, DefenseDeployment[] Defense, long Epoch = 0,
-    IntelDigest[]? Intel = null, FlagDeployment[]? Flags = null)
+    IntelDigest[]? Intel = null, FlagDeployment[]? Flags = null, HomeTraffic[]? Home = null)
 {
     internal static readonly CoordinationDecisions Empty = new([], []);
 }
@@ -57,7 +57,11 @@ internal sealed class ScenarioCoordinator(BotManager.DefenseSettings settings, b
         // worker's own bots' worlds.
         var intel = all.SelectMany(s => s.Intel ?? []).ToArray();
         var flags = BotManager.PlanFlagDuties(all.SelectMany(s => s.Flags ?? []));
-        if (!settings.Enabled) return new(releases, [], 0, intel, flags);
+        // An incumbent and a recovering worker can each have a fresh snapshot from
+        // different spawn epochs. Never relabel that mixed view as the recipient's epoch.
+        var home = all.Any(s => s.Home is not null) && all.All(s => s.Epoch == all[0].Epoch)
+            ? HomeTraffic.Merge(all.SelectMany(s => s.Home ?? [])) : null;
+        if (!settings.Enabled) return new(releases, [], 0, intel, flags, home);
         var conquestSides = all.SelectMany(s => s.Flags ?? []).Where(c => c.Conquest || c.Kills)
             .Select(c => (c.Cookie, c.Side)).ToHashSet();
         var objectivePilots = flags.Where(d => conquestSides.Contains((d.Cookie, d.Side)))
@@ -91,6 +95,6 @@ internal sealed class ScenarioCoordinator(BotManager.DefenseSettings settings, b
             if (names.Length > 0 || budget == 0) { incident.Names = names; incident.Started = now; }
         }
         return new(releases, _incidents.Select(kv => new DefenseDeployment(kv.Key, (kv.Value.Names ?? [])
-            .Where(name => !objectivePilots.Contains((kv.Key.Cookie ?? 0, kv.Key.Side, name))).ToArray())).ToArray(), 0, intel, flags);
+            .Where(name => !objectivePilots.Contains((kv.Key.Cookie ?? 0, kv.Key.Side, name))).ToArray())).ToArray(), 0, intel, flags, home);
     }
 }

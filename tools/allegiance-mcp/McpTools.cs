@@ -95,6 +95,7 @@ internal static partial class McpTools
                         tech_a = new { type = "integer", @default = 0, minimum = 0, description = "Legacy compatibility field; ignored. Purchases use the real side techs at the dock." },
                         tech_b = new { type = "integer", @default = 0, minimum = 0, description = "Legacy compatibility field; ignored. Purchases use the real side techs at the dock." },
                         mode = new { type = "string", @enum = new[] { "march" }, @default = "march", description = "Battle start mode. `march` (DEFAULT and now the ONLY mode, the 200v200 baseline): each side launches at home, flies its wings through the alephs (P635 routes), stages, and converges on `target_sector` — wings advance independently. History: the `arena` mode (both fleets spawned directly in `target_sector`, formerly also reachable as the legacy `arena: true` flag) was removed in P795 because it collapsed into a home-sector death loop; an arena request returns a removal error instead of silently marching." },
+                        pace_home = new { type = "boolean", @default = false, description = "Pace departures from a crowded home sector for sides above 48 pilots." },
                         staging = new { type = "boolean", @default = true, description = "P539d — travel-with-staging mode (DEFAULT when `target_sector` is set): each side gathers until its whole living complement is assembled before advancing." },
                         finale_after_minutes = new { type = "number", minimum = 0, description = "Finale minimum battle age in minutes (showcase default 30; other scenarios default 0; 0 disables). Also requires both sides' pod relaunch share and sustained kills." },
                         finale_side = new { description = "all (N-side default), both (two-side alias/default), leader (ahead on kills; ties lowest id), or integer 0..N-1", anyOf = new object[] { new { type = "string", @enum = new[] { "leader", "both", "all" } }, new { type = "integer", minimum = 0, maximum = 5 } } },
@@ -558,6 +559,9 @@ internal static partial class McpTools
                     $"{kv.Key}: {string.Join(" | ", kv.Value.Select(r => string.Join("→", r)))}"));
         }
 
+        bool paceHome = OptBool(args, "pace_home", def: false);
+        var homeRoster = new HomeRoster();
+        string role = Showcase.ClassifyHull(Catalog.RepresentativeCore().HullTypes[hull.Id]).ToString();
         for (int i = 0; i < size; i++)
         {
             // P635 — least-loaded wing per side.
@@ -567,14 +571,18 @@ internal static partial class McpTools
             { raIdx = BotManager.PickLeastLoadedRoute(routeCounts[sideA]); routeCounts[sideA][raIdx]++; raPath = rsA[raIdx]; }
             if (routePlans.TryGetValue(sideB, out var rsB))
             { rbIdx = BotManager.PickLeastLoadedRoute(routeCounts[sideB]); routeCounts[sideB][rbIdx]++; rbPath = rsB[rbIdx]; }
+            var homeA = homeRoster.Assign(paceHome, size, sideA, i, role);
+            var homeB = homeRoster.Assign(paceHome, size, sideB, i, role);
             spawnSlots.Add(new(i, sideA, flyHullNameA, () => mgr.SpawnBot(
                 flyHullIdA, flyHullNameA, sideA, partsA, "combat", targetSector, launcherId, launcherRequest,
                 useStaging: staging,
-                routePath: raPath, routeIndex: raIdx, role: Showcase.ClassifyHull(Catalog.RepresentativeCore().HullTypes[flyHullIdA]).ToString(), reportFailure: false)));
+                routePath: raPath, routeIndex: raIdx, role: role, reportFailure: false,
+                departure: homeA is not null ? mgr.CreateDeparture(homeA) : null), Priority: homeA?.Priority == true));
             spawnSlots.Add(new(i, sideB, flyHullNameB, () => mgr.SpawnBot(
                 flyHullIdB, flyHullNameB, sideB, partsB, "combat", targetSector, launcherId, launcherRequest,
                 useStaging: staging,
-                routePath: rbPath, routeIndex: rbIdx, role: Showcase.ClassifyHull(Catalog.RepresentativeCore().HullTypes[flyHullIdB]).ToString(), reportFailure: false)));
+                routePath: rbPath, routeIndex: rbIdx, role: role, reportFailure: false,
+                departure: homeB is not null ? mgr.CreateDeparture(homeB) : null), Priority: homeB?.Priority == true));
         }
         // Native lobby rank balance applies during a started showcase. Take
         // turns between fleets so a side's whole batch does not fill first.
@@ -795,6 +803,8 @@ internal static partial class McpTools
             if (bRoutes.Count > 0) { bomberPlans[side] = bRoutes; bomberCounts[side] = new int[bRoutes.Count]; }
         }
 
+        bool paceHome = OptBool(args, "pace_home", def: false);
+        var homeRoster = new HomeRoster();
         var supportOrdinals = new Dictionary<short, int>();
         var supportConfig = BotManager.SupportSettings.Read(Environment.GetEnvironmentVariable);
         for (int si = 0; si < slots.Count; si++)
@@ -834,15 +844,17 @@ internal static partial class McpTools
                 routePath = rs[routeIndex];
             }
             int sideCount = slots.Count(s => s.Side == slot.Side);
+            var homeSlot = homeRoster.Assign(paceHome, sideCount, slot.Side, ordinal, pilotRole);
             spawnSlots.Add(new(si, slot.Side, slot.SourceHull, () =>
             {
                 var spawned = mgr.SpawnBot(slot.FlyHullId, slot.FlyHullName, slot.Side, slot.Parts, "combat", botTarget,
                     slot.LauncherId, slot.LauncherName, useStaging: staging,
                     wingmanBehaviour: slot.Wingman, routePath: routePath, routeIndex: routeIndex,
-                    role: pilotRole, reportFailure: false, loadoutVariety: variety);
+                    role: pilotRole, reportFailure: false, loadoutVariety: variety,
+                    departure: homeSlot is not null ? mgr.CreateDeparture(homeSlot) : null);
                 mgr.RegisterCivSlot(spawned.Name, ordinal, sideCount);
                 return spawned;
-            }));
+            }, Priority: homeSlot?.Priority == true));
         }
         // Native lobby rank balance applies during a started showcase. Take
         // turns between fleets so a side's whole batch does not fill first.

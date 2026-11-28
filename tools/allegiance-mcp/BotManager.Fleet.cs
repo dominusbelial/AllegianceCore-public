@@ -33,7 +33,8 @@ internal sealed partial class BotManager
                 return result;
             }});
         }
-        return new(selected);
+        // Prioritize after assigning partition and recovery keys, keeping pilot identities stable.
+        return new(selected.Any(s => s.Priority) ? selected.OrderByDescending(s => s.Priority).ToList() : selected);
     }
 
     internal FleetSlot[] ScenarioSlots()

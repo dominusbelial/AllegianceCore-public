@@ -2838,6 +2838,13 @@ list in **reverse**.
 
 ## 5. Bots / MCP (`src/Allegiance.Bot`, `tools/allegiance-mcp`)
 
+- **Home sector departure pacing (P1106)** — the opt-in bot scenario setting
+  `pace_home` lets later pilots buy docked and wait to launch when home is crowded.
+  Roster and admission policy live in `tools/allegiance-mcp/HomeDeparture.cs`.
+  `tools/allegiance-mcp/BotManager.HomeDeparture.cs` coordinates worker observations
+  and steers groups through known alephs. Local proof and measurements are in
+  `tools/p1106-home-proof/Program.cs` and `docs/reports/HOME_SECTOR_SATURATION_P1106.md`.
+
 - **BotClass client** — the minimal real-client used by bots.
   `src/Allegiance.Bot/Bot.cs`, `Program.cs`.
 - **MCP driver / server** — the stdio JSON-RPC tool surface that spawns and

@@ -3,7 +3,7 @@ namespace Allegiance.Tools.McpSpawner;
 /// <summary>Counts final live slots separately from failed attempts, including refill.</summary>
 internal sealed class SpawnBatch
 {
-    internal sealed record Slot(int Index, short Side, string Hull, Func<BotManager.SpawnResult> Spawn);
+    internal sealed record Slot(int Index, short Side, string Hull, Func<BotManager.SpawnResult> Spawn, bool Priority = false);
     internal sealed record Failure(int index, short side, string hull, int attempt, string error);
     internal sealed record SideCounts(short side, int requested, int spawned, int failed, int refilled);
     private readonly IReadOnlyList<Slot> _slots;

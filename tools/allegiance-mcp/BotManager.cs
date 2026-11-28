@@ -476,12 +476,12 @@ internal sealed partial class BotManager : IDisposable
     public SpawnResult SpawnBot(short hullId, string hullName, short? side, IReadOnlyList<ExpandedPartData> parts, string behavior, short? targetSector = null, short? launcherPartId = null, string? launcherRequestName = null,
         bool useStaging = false,
         short wingmanBehaviour = Showcase.DefaultScenarioWingman,
-        IReadOnlyList<short>? routePath = null, int routeIndex = -1, string? role = null, bool reportFailure = true, bool loadoutVariety = false)
+        IReadOnlyList<short>? routePath = null, int routeIndex = -1, string? role = null, bool reportFailure = true, bool loadoutVariety = false, HomeDeparture? departure = null)
     {
         try
         {
             return SpawnBotCore(hullId, hullName, side, parts, behavior, targetSector, launcherPartId, launcherRequestName,
-                useStaging, wingmanBehaviour, routePath, routeIndex, role, loadoutVariety);
+                useStaging, wingmanBehaviour, routePath, routeIndex, role, loadoutVariety, departure);
         }
         catch (Exception ex)
         {
@@ -493,7 +493,7 @@ internal sealed partial class BotManager : IDisposable
     private SpawnResult SpawnBotCore(short hullId, string hullName, short? side, IReadOnlyList<ExpandedPartData> parts, string behavior, short? targetSector = null, short? launcherPartId = null, string? launcherRequestName = null,
         bool useStaging = false,
         short wingmanBehaviour = Showcase.DefaultScenarioWingman,
-        IReadOnlyList<short>? routePath = null, int routeIndex = -1, string? role = null, bool loadoutVariety = false)
+        IReadOnlyList<short>? routePath = null, int routeIndex = -1, string? role = null, bool loadoutVariety = false, HomeDeparture? departure = null)
     {
         if (!ServerReady)
             throw new InvalidOperationException("spawn_bot: server probe not connected/validated — cannot spawn");
@@ -574,8 +574,8 @@ internal sealed partial class BotManager : IDisposable
                 botId, role, out bool medevacScout, out bool canBuyRescueProbe,
                 techRole, selected => { hullId = selected.HullId; hullName = selected.HullName; finalParts = selected.Parts.ToList(); }, support: string.Equals(role, "support", StringComparison.OrdinalIgnoreCase), defensiveMines: defensiveMines,
                 alephFieldMines: alephFieldDuty,
-                loadoutVariety: loadoutVariety, preferTurretBomber: techRole == Showcase.HullRole.Bomber && GunnerPolicy.Effective.Enable));
-            DiagnoseProbeLaunch(name, shipId, actualSide);
+                loadoutVariety: loadoutVariety, preferTurretBomber: techRole == Showcase.HullRole.Bomber && GunnerPolicy.Effective.Enable, departure: departure));
+            if (departure?.BoughtDocked != true) DiagnoseProbeLaunch(name, shipId, actualSide);
 
             bot = new ActiveBot(name, hullId, hullName, actualSide, chosenSide, behavior, NextSeed())
             {
@@ -589,7 +589,9 @@ internal sealed partial class BotManager : IDisposable
                 AlephFieldDuty = alephFieldDuty,
                 PurchasePacer = _loadoutPurchasePacer,
                 ShipId = shipId,
-                Launched = true,
+                Departure = departure,
+                Launched = departure?.BoughtDocked != true,
+                MissionLaunchPending = departure?.BoughtDocked == true,
                 Variety = loadoutVariety,
                 VarietySeed = LoadoutVarietySeed + botId * 1_000_003,
                 TargetSector = targetSector,
@@ -754,7 +756,7 @@ internal sealed partial class BotManager : IDisposable
         int botId, string? roleName, out bool medevacScout, out bool canBuyRescueProbe,
         Showcase.HullRole? techRole = null, Action<TechLoadoutSelector.Selection>? onSelected = null, bool support = false, bool defensiveMines = false,
         bool alephFieldMines = false,
-        bool loadoutVariety = false, bool preferTurretBomber = false)
+        bool loadoutVariety = false, bool preferTurretBomber = false, HomeDeparture? departure = null)
     {
         bool pickedMedevac = false, pickedCanBuy = false;
         using var ownership = new PendingOwnership(DisposePeer);
@@ -822,12 +824,29 @@ internal sealed partial class BotManager : IDisposable
         }
         var ownLaunched = SpawnLaunch.Observe(cs, shipId);
         cs.ResetBuyLoadoutAcks();
-        granted = BuyAndConfirmLaunch(name, hullId, parts, () => cs.Connected && !cs.Lost, ownLaunched,
-            () => cs.SendBuyLoadout(hullId, fLaunch: true, parts), () => cs.BuyLoadoutAcks, out warning);
+        if (departure is not null)
+            lock (cs.Gate) departure.BoughtDocked = departure.HoldAtDock(cs, actualSide, shipId, Now());
+        if (departure?.BoughtDocked == true)
+        {
+            // A held pilot is a real seated and equipped client. Only a successful docked
+            // purchase ACK counts. LaunchNextMission later confirms the actual launch.
+            var ack = SpawnLaunch.Confirm(name, () => cs.Connected && !cs.Lost, () => true,
+                () => cs.SendBuyLoadout(hullId, false, parts), () => cs.BuyLoadoutAcks,
+                a => { if (!a.FBoughtEverything) throw new InvalidOperationException($"Incomplete dock purchase for {name}"); },
+                SpawnLaunch.TimeoutMs, matches: a => !a.FLaunch && IsSuccessorOf(hullId, a.HullId));
+            granted = new(ack.HullId, ack.Parts.ToList());
+            warning = EvaluateGrant(name, hullId, parts, granted);
+        }
+        else
+            granted = BuyAndConfirmLaunch(name, hullId, parts, () => cs.Connected && !cs.Lost, ownLaunched,
+                () => cs.SendBuyLoadout(hullId, fLaunch: true, parts), () => cs.BuyLoadoutAcks, out warning);
         // P796 — a real launch ack: the hull was bought and launched and every
         // granted part is equipped (coverage rows).
-        WeaponCoverage.Global.RecordPurchase(actualSide, granted.HullId, granted.Parts);
-        CivCoverage.ObserveGrant(cs, granted.HullId, granted.Parts, true);
+        if (departure?.BoughtDocked != true)
+            WeaponCoverage.Global.RecordPurchase(actualSide, granted.HullId, granted.Parts);
+        CivCoverage.ObserveGrant(cs, granted.HullId, granted.Parts, departure?.BoughtDocked != true);
+        if (departure?.Screen == true)
+            Console.WriteLine($"[home-departure] screen side={actualSide} ship={shipId}");
         ownership.Transfer();
         medevacScout = pickedMedevac;
         canBuyRescueProbe = pickedCanBuy;
@@ -3781,6 +3800,7 @@ bool isThreat =
         {
             if (!bot.IsPod)
             {
+                bot.Departure?.ResetSortie();
                 bot.IsPod = true;
                 bot.PodRadiusLogged = false;
                 bot.PodFallbackLogged = false;
@@ -5090,6 +5110,7 @@ bool isThreat =
         }
         bot.ExitClearFrom = null;
         if (TryDriveObjective(bot, cs, now)) return;
+        if (bot.Departure is not null && DriveHomeDeparture(bot, cs, defenseSector, now, prep)) return;
         // P798 — scouts explore the opening before the fleet commits anywhere.
         // (After the aleph exit-clear: a scout that just transited must clear
         // the warp volume first or it bounces back into the aleph.)
@@ -6345,6 +6366,7 @@ bool isThreat =
         public int PodsRestartedTotal;
         public long PodOutcomeCursor;
         public bool PodRestarted;
+        internal HomeDeparture? Departure;
         public bool SpawnPending = true;
         public bool Inactive;
         public Dictionary<short, BotSpatialIndex>? FriendlyGrids;

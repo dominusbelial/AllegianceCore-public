@@ -4,6 +4,9 @@ namespace Allegiance.Core.Model;
 
 public sealed partial class Mission
 {
+    /// <summary>Optional measurement of positive, non-suppressed incoming damage before shield and armor scaling.</summary>
+    public Action<Ship, HitKind, float>? ObserveIncomingDamage { get; set; }
+
     // Telemetry only: ship losses per victim side, split into ejections (podded)
     // and true deaths, keyed by the killing blow's kind. Native keeps no such
     // tally. A fresh mission after game over starts empty.

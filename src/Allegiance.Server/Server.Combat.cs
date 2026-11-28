@@ -1995,7 +1995,7 @@ public sealed partial class Server
         {
             var hit = victim.KillingHit.Time == now ? victim.KillingHit : default;
             string credited = killerId < 0 ? "none" : $"{killerType.ToString().ToLowerInvariant()} {killerId}";
-            Console.WriteLine($"[kill] ship {victim.Id} side {victim.SideId} {(bKilled ? "killed" : "podded")} by {credited} via {hit.Describe()} dmgtype {hit.DamageType}");
+            Console.WriteLine($"[kill] ship {victim.Id} side {victim.SideId} {(bKilled ? "killed" : "podded")} by {credited} via {hit.Describe()} dmgtype {hit.DamageType} sector {victim.Sector?.Id}");
             if (victim.SideId is { } lossSide) victim.Mission?.RecordShipLoss(lossSide, bKilled, hit.Kind);
         }
 

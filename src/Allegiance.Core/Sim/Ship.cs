@@ -5519,6 +5519,11 @@ public sealed partial class Ship : Model, IShipIgc
         if (launcher is Ship ls)
             amount *= ls.ExperienceMultiplier;
 
+        // Native physical contacts use row zero with effect-suppression flags (igc.h:558–564).
+        var hitKind = hit.Kind == HitKind.None && (type & BlastDamage.Mask) == 0 ? HitKind.Collision : hit.Kind;
+        if (amount > 0 && Mission?.ObserveIncomingDamage is { } observe)
+            observe(this, hitKind, amount);
+
         if (amount < 0.0f)
         {
             // Repair path (shipIGC.cpp:1244-1267), minus the ThingSite noise.
@@ -5626,8 +5631,7 @@ public sealed partial class Ship : Model, IShipIgc
                     if (credit is Ship creditedShip) Mission?.Skills?.Record(creditedShip.SideId, ShowcaseSkill.ShipKills);
                     KillingHit = hit with
                     {
-                        // Collisions pass no source; their type is c_dmgidCollision row 0 (Sector.CollisionDamageType).
-                        Kind = hit.Kind == HitKind.None && type == 0 ? HitKind.Collision : hit.Kind,
+                        Kind = hitKind,
                         DamageType = type, Time = now,
                     };
                     using (Allegiance.Core.Profiling.TickProfiler.Enter("combat.killEject"))
@@ -9790,6 +9794,7 @@ public sealed partial class Ship : Model, IShipIgc
             if (_parts.FirstOrDefault(p => p.EquipmentType == EquipmentType.Shield && p.MountId == 0)?.Type.Type
                 is DataPartTypeIGC.Shield shield)
                 maximum += EffectiveMaxShieldStrength(shield);
+            PendingHit = new(HitKind.Crowding, null, 0, now);
             ReceiveDamage(0, sector.Cost * maximum, now, Position, Vector3.Zero, null);
         }
 

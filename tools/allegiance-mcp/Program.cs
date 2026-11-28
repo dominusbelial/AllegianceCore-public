@@ -8,7 +8,7 @@ using ModelContextProtocol.Server;
 
 namespace Allegiance.Tools.McpSpawner;
 
-internal sealed record DriverOptions(string Host, ushort Port, int Workers, WorkerPartition? Worker, int? Parent, string? Skirmish = null, double RecoveryDeadlineSeconds = 900, string? LogonFile = null, int? BackfillSeats = null, string[]? BotNames = null, string? ClientVersion = null, BotTransportOptions? Transport = null, bool SustainableRaid = false)
+internal sealed record DriverOptions(string Host, ushort Port, int Workers, WorkerPartition? Worker, int? Parent, string? Skirmish = null, double RecoveryDeadlineSeconds = 900, string? LogonFile = null, int? BackfillSeats = null, string[]? BotNames = null, string? ClientVersion = null, BotTransportOptions? Transport = null, bool SustainableRaid = false, bool PaceHome = false)
 {
     internal static DriverOptions Parse(string[] args)
     {
@@ -21,13 +21,14 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
         double recoveryDeadline = 900;
         string? logonFile = null;
         bool sustainableRaid = false;
-        bool explicitWorkers = false;
+        bool explicitWorkers = false, paceHome = false;
         int? backfillSeats = null;
         string[]? botNames = null;
         string? clientVersion = null;
         var transport = BotTransportOptions.Read(Environment.GetEnvironmentVariable);
-        for (int i = 2; i < args.Length; i += 2)
+        for (int i = 2; i < args.Length; i++)
         {
+            if (args[i] == "--pace-home") { paceHome = true; continue; }
             if (i + 1 >= args.Length) throw new ArgumentException($"missing value for {args[i]}");
             switch (args[i])
             {
@@ -78,6 +79,7 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
                     break;
                 default: throw new ArgumentException($"unknown option '{args[i]}'");
             }
+            i++;
         }
         if (worker is not null && explicitWorkers || skirmish is not null && worker is not null) throw new ArgumentException("--worker/--parent are internal child options; cannot combine with --workers");
         if (logonFile is not null && !args[0].Equals("localhost", StringComparison.OrdinalIgnoreCase) &&
@@ -88,11 +90,12 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
         if (sustainableRaid && backfillSeats is null) throw new ArgumentException("--sustainable-raid requires --backfill-seats");
         if (clientVersion is not null && backfillSeats is null) throw new ArgumentException("--client-version requires --backfill-seats");
         if (botNames is not null && backfillSeats is null) throw new ArgumentException("--bot-names requires --backfill-seats");
+        if (paceHome && skirmish is null) throw new ArgumentException("--pace-home requires --skirmish; use pace_home with spawn_scenario");
         transport.Validate();
         if (logonFile is not null && (transport.Protocol == "ws" || transport.Fraction is > 0)
             && !Allegiance.Core.Transport.WebSocketEndpoint.FromConfiguration(transport.Url!).Uri.IsLoopback)
             throw new ArgumentException("--logon-file requires a loopback WebSocket endpoint too");
-        return new(args[0], port, workers, worker, parent, skirmish, recoveryDeadline, logonFile, backfillSeats, botNames, clientVersion, transport, sustainableRaid);
+        return new(args[0], port, workers, worker, parent, skirmish, recoveryDeadline, logonFile, backfillSeats, botNames, clientVersion, transport, sustainableRaid, paceHome);
     }
 }
 

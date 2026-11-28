@@ -527,8 +527,15 @@ public sealed class ShipShipCollisionTests
             short targetSide = friendly ? (short)1 : (short)2;
             var target = Place(mission, sector, 9961, light, spot, Vector3.Zero, targetSide);
             Place(mission, sector, 9962, heavy, spot + new Vector3(-(contact - 5f), 0f, 0f), new Vector3(VBump, 0f, 0f), bumperSide);
+            var hits = new List<HitKind>();
+            mission.ObserveIncomingDamage = (ship, kind, _) =>
+            {
+                if (ship == target) hits.Add(kind);
+            };
             float pre = target.Fraction;
             Pump(mission, 1);
+            if (friendly) Assert.Empty(hits);
+            else Assert.Equal(HitKind.Collision, Assert.Single(hits));
             return pre - target.Fraction;
         }
 

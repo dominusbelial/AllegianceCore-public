@@ -81,7 +81,7 @@ internal sealed partial class WorkerSupervisor : IDisposable
                 bool oldEpoch = current.OfType<WorkerState>().Any(s => s.Epoch != s.RequiredEpoch);
                 // A spawn epoch transition fences staging without interrupting an
                 // existing defence deployment. Missing/stale state fails closed.
-                var decisions = incomplete ? CoordinationDecisions.Empty : oldEpoch ? lastDecisions with { Releases = [] }
+                var decisions = incomplete ? CoordinationDecisions.Empty : oldEpoch ? lastDecisions with { Releases = [], Home = null }
                     : _coordinator.Decide(current.OfType<WorkerState>().Select(s => s.Coordination),
                         CoordinationSeconds, Volatile.Read(ref _spawning) > 0);
                 if (!incomplete && !oldEpoch) lastDecisions = decisions;

@@ -34,6 +34,7 @@ internal static class SkirmishDriver
             // (Large/Epic/Grand) keep the rig's staging/transit discipline.
             meeting_engagement = counts[0] + counts[1] <= 12
         }))!;
+        if (options.PaceHome) args["pace_home"] = JsonSerializer.SerializeToElement(true);
         if (counts.Length > 2)
         {
             args.Remove("count_a"); args.Remove("count_b");

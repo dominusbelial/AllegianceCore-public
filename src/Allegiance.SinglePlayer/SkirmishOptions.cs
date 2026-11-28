@@ -65,6 +65,8 @@ public sealed record SkirmishOptions
     /// (native behaviour, not a flagged experiment); the setup screen can turn
     /// them off. Reaches the bot driver via <c>ALLEGIANCE_GUNNERS</c>.</summary>
     public bool BotGunners { get; init; } = true;
+    /// <summary>Opt in to the bot driver's large-fleet home departure policy.</summary>
+    public bool PaceHomeDepartures { get; init; }
     private bool? _startAsSpectator;
     public bool StartAsSpectator { get => _startAsSpectator ?? Size is SkirmishSize.Large or SkirmishSize.Epic or SkirmishSize.Grand; init => _startAsSpectator = value; }
     /// <summary>
