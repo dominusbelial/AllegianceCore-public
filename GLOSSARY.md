@@ -65,7 +65,10 @@ list in **reverse**.
 - **Sustainable ordinary raid (P1104)** — the research commander's opt-in
   `sustainable_raid` searches side-visible stations for a small reachable
   wing with a mounted kill volley and an available home defender. Each side gets
-  12 candidate checks and 768 replayed rounds per tick, including a greedy fallback. Other pilots keep
+  12 replay candidates, 768 replayed rounds and 4,096 cheap exact-set checks per tick,
+  including a greedy fallback over all compatible travel windows. Active/completed raids
+  skip owner fit/route reconstruction. Raid order expiry retains the acceptance captured
+  before policy release; policy removal detaches its game-over observer. Other pilots keep
   their legacy wave and support assignments.
   `tools/allegiance-mcp/SustainableRaid.cs` replays the mixed grants.
   `tools/allegiance-mcp/BotManager.SustainableRaid.cs` supplies the client

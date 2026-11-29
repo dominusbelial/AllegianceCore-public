@@ -154,6 +154,8 @@ internal sealed class ResearchTactics
     // ResearchTactics.cs SC-7/8/9) and which sector it is headed for.
     private SustainableRaid? _firstRaid;
     internal SustainableRaid.Wing? ActiveRaid => _firstRaid?.Active;
+    internal bool IsRaidOrder(Order order) => _firstRaid?.OwnsOrder(order) == true;
+    internal bool NeedsRaidFits => _firstRaid is null || _firstRaid.Active is null && !_firstRaid.Completed;
     private Order[] _releasedRaidOrders = [];
     internal Order[] TakeReleasedRaidOrders()
     {
@@ -263,7 +265,7 @@ internal sealed class ResearchTactics
                 _firstRaid.SentOrder(time, order);
                 if (result.Count == MaxOrdersPerTick) break;
             }
-            if (strikeRoster >= 0) strikeRoster -= pilots.Count(p => p.Strike && !p.Support && Claimed(p));
+            if (strikeRoster >= 0) strikeRoster = Math.Max(0, strikeRoster - pilots.Count(p => p.Strike && !p.Support && Claimed(p)));
             pilots = pilots.Where(p => !Claimed(p)).ToArray();
         }
         // Strike pilots: pure anti-base-capable hulls (never support). Support/bombers keep their repair duty.

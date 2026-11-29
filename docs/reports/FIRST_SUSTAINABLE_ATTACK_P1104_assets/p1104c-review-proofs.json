@@ -1,0 +1,739 @@
+{
+  "base_revision": "b2c8a58ed",
+  "mutations": [
+    {
+      "name": "collection-master",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes [4 s]"
+      ],
+      "seconds": 15.76
+    },
+    {
+      "name": "fit-recovery",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104b_Owner_fit_needs_a_restart_a_grant_both_route_ends_and_time_to_fire [143 ms]"
+      ],
+      "seconds": 7.03
+    },
+    {
+      "name": "member-eligibility",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Non_flying_pilots_cannot_launch_or_understrength_a_wing(size: 1, lost: False) [34 ms]",
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Non_flying_pilots_cannot_launch_or_understrength_a_wing(size: 2, lost: True) [19 ms]",
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Non_flying_pilots_cannot_launch_or_understrength_a_wing(size: 1, lost: True) [< 1 ms]",
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Non_flying_pilots_cannot_launch_or_understrength_a_wing(size: 2, lost: False) [< 1 ms]"
+      ],
+      "seconds": 6.92
+    },
+    {
+      "name": "defender-eligibility",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_A_non_flying_home_defender_cannot_qualify_the_wing [33 ms]"
+      ],
+      "seconds": 11.2
+    },
+    {
+      "name": "launch-observation",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Launch_defers_terminal_observation_until_the_next_tick [32 ms]"
+      ],
+      "seconds": 11.4
+    },
+    {
+      "name": "cheap-candidate-budget",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Cheap_travel_rejections_leave_exact_budget_for_compatible_pairs [44 ms]"
+      ],
+      "seconds": 11.36
+    },
+    {
+      "name": "fallback-outlier",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Fallback_uses_a_window_without_the_strongest_outlier [26 ms]"
+      ],
+      "seconds": 11.4
+    },
+    {
+      "name": "fallback-only-station",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_A_station_without_exact_budget_waits_for_the_next_tick [34 ms]"
+      ],
+      "seconds": 7.13
+    },
+    {
+      "name": "cheap-iteration-cap",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Incompatible_enumeration_has_its_own_hard_cap [27 ms]"
+      ],
+      "seconds": 7.07
+    },
+    {
+      "name": "fresh-owner-picture",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes [2 s]"
+      ],
+      "seconds": 9.78
+    },
+    {
+      "name": "expiry-at-publication",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104b_Order_expiry_only_clears_the_original_accepted_assignment(change: \"before-publish\") [3 ms]"
+      ],
+      "seconds": 7.18
+    },
+    {
+      "name": "bind-actual-acceptance",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104b_Order_expiry_only_clears_the_original_accepted_assignment(change: \"guard\") [201 ms]",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104b_Order_expiry_only_clears_the_original_accepted_assignment(change: \"same\") [< 1 ms]"
+      ],
+      "seconds": 7.23
+    },
+    {
+      "name": "remove-callback",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Removed_policies_detach_game_over_callbacks(path: \"remove\") [18 ms]"
+      ],
+      "seconds": 7.07
+    },
+    {
+      "name": "clear-callbacks",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Removed_policies_detach_game_over_callbacks(path: \"clear\") [5 ms]"
+      ],
+      "seconds": 7.13
+    },
+    {
+      "name": "replace-epoch-callback",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Removed_policies_detach_game_over_callbacks(path: \"epoch\") [114 ms]"
+      ],
+      "seconds": 7.18
+    },
+    {
+      "name": "detach-event",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Removed_policies_detach_game_over_callbacks(path: \"epoch\") [102 ms]",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Removed_policies_detach_game_over_callbacks(path: \"remove\") [1 ms]",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Removed_policies_detach_game_over_callbacks(path: \"clear\") [1 ms]"
+      ],
+      "seconds": 7.13
+    },
+    {
+      "name": "clamp-roster",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Raid_subtraction_clamps_a_stale_nonnegative_strike_roster [76 ms]"
+      ],
+      "seconds": 7.08
+    },
+    {
+      "name": "closing-outcome",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Outcome_requires_observed_member_or_target_evidence(outcome: \"closing\") [1 ms]"
+      ],
+      "seconds": 7.13
+    },
+    {
+      "name": "all-withdrawn-outcome",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Outcome_requires_observed_member_or_target_evidence(outcome: \"withdrawn\") [1 ms]",
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Outcome_requires_observed_member_or_target_evidence(outcome: \"all-withdrawn\") [< 1 ms]"
+      ],
+      "seconds": 11.61
+    },
+    {
+      "name": "off-acceptance",
+      "detected": true,
+      "failed": [
+        "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Off_preserves_the_ordinary_command_transcript_even_with_a_feasible_wing [100 ms]"
+      ],
+      "seconds": 11.46
+    }
+  ],
+  "cost": {
+    "pilots": 130,
+    "enemy_stations": 5,
+    "warmup_ticks": 1000,
+    "measured_ticks": 1000,
+    "configuration": "Release; DOTNET_TieredCompilation=0",
+    "interval": "ResearchTacticalSnapshot plus ResearchTactics.Tick; reflection call included",
+    "baseline": "master collection pass with the same repaired policy around it",
+    "before": {
+      "searching": {
+        "thread_cpu_median_ms": 0.6813,
+        "thread_cpu_p99_ms": 1.7682,
+        "thread_cpu_max_ms": 2.2093,
+        "allocated_median_bytes": 2102576,
+        "allocated_p99_bytes": 2102576
+      },
+      "active": {
+        "thread_cpu_median_ms": 0.5901,
+        "thread_cpu_p99_ms": 1.6601,
+        "thread_cpu_max_ms": 1.6986,
+        "allocated_median_bytes": 1955888,
+        "allocated_p99_bytes": 1955888
+      },
+      "completed": {
+        "thread_cpu_median_ms": 0.5798,
+        "thread_cpu_p99_ms": 1.6097,
+        "thread_cpu_max_ms": 1.6319,
+        "allocated_median_bytes": 1955312,
+        "allocated_p99_bytes": 1955312
+      }
+    },
+    "after": {
+      "searching": {
+        "thread_cpu_median_ms": 0.8074,
+        "thread_cpu_p99_ms": 2.2235,
+        "thread_cpu_max_ms": 2.9769,
+        "allocated_median_bytes": 2102576,
+        "allocated_p99_bytes": 2102576
+      },
+      "active": {
+        "thread_cpu_median_ms": 0.2369,
+        "thread_cpu_p99_ms": 1.4734,
+        "thread_cpu_max_ms": 1.6893,
+        "allocated_median_bytes": 527968,
+        "allocated_p99_bytes": 527968
+      },
+      "completed": {
+        "thread_cpu_median_ms": 0.2405,
+        "thread_cpu_p99_ms": 1.6659,
+        "thread_cpu_max_ms": 1.8627,
+        "allocated_median_bytes": 527392,
+        "allocated_p99_bytes": 527392
+      }
+    }
+  },
+  "isolation": {
+    "methods": 110,
+    "method_hosts": 330,
+    "case_executions": 435,
+    "all_passed": true,
+    "raid_case_executions": 156,
+    "methods_run": [
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.ActualHull_UsesWorldGrant_IncludingPod_AheadOfRequestedHull",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.Bomber_SelectsOnlyEnemyStationsInDestination_AndReactsOnlyToVisibleAttackers",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.ChangedIdentity_WithSameShipId_ResetsArrival",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DeadOrderedTarget_IsClearedBeforeAutonomousCombat",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DecisionReadMode_FollowsWorldFlag_AfterBotManagerInitialization",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseAfterArrival_ReturnsToOriginalObjective_AndPreservesStaging",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseAlert_BoundedNearestWing_ResumesOriginalRouteAfterQuietAndMinimum",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseAlert_DoesNotPullOtherRoles",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseDelayedWorldSync_GetsFullMinimumDeployment",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseDetour_FliesHomeWarp_PreservesObjectivePath_AndRecordsArrival",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseDisableSwitch_RestoresTravelPastThreats_AndIgnoresAlerts",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseObservations_IgnoreHiddenEnemiesAndUnrelatedChat_AndExpireOnRotation",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseRelaunch_EngagesVisibleBaseAttackerBeforeLeaving_AndPrioritizesBomber",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseRepeatedAlerts_ExtendSameWing_AndRespectSideCapAcrossBases",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseSettings_DefaultsClampAndInvalidValues",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DefenseTravellingFighter_AnswersReceivedHitOnSelfOrFriendlyAsset_ThenResumes",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.DockedPod_BuysPlayerLoadoutAndLaunches_WithBoundedRetries",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.FreshSnapshotPublish_AllocationStaysBoundedAt390Ships",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.HeadlessProjectiles_StorageStaysEmpty_BeforeAndAfterDrains",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.HeldSnapshot_IsStableBeyondEightPublishes_AndAgeSamplesAreBounded",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.KillAndChatSequences_SurviveRolloverAndReset_WithoutRecount",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.LostBot_CannotDriveOrReserveEngagers_AndIsReportedOnRemoval",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.LostBot_DoesNotHoldLivingWing",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.MissingTarget_EngagesInPlace",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.MissionRotation_ResolvesNamedObjectiveAndClearsOldArrival_BeforeDriving",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.NewLife_ClearsAllPodTravelAndTargetLatches_ForTwoDeaths",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104b_Backfill_sides_share_a_manager_and_keep_their_sortie_across_roster_changes",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104b_Order_expiry_only_clears_the_original_accepted_assignment",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104b_Owner_fit_needs_a_restart_a_grant_both_route_ends_and_time_to_fire",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104b_Tactical_snapshot_keeps_the_reason_a_pilot_left",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Removed_policies_detach_game_over_callbacks",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.PendingOwnership_DisposesOnFailure_TransfersOnlyOnSuccess",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.PlainBot_DisablesUnusedRawAccumulators",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.PodLife_AckUpdatesGrant_LaunchConfirmsNewLife_Twice",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.ReconnectingBot_IsStillParticipating",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.SC6_Commanded_repair_precedes_autonomous_station_priority_then_releases_healed_target",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.SC6_Observed_targets_exclude_hidden_dead_docked_and_pod_ships",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.SameShipId_NewMissionGenerationStillResetsLife",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.Scheduler_DropsDebtAfterHitch_AndRecordsOverrun",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.Selector_DoesNotDependOnUnusedTeammateCount",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.SnapshotAttitude_ExtrapolatesWithNativeAxisSigns",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.SnapshotFrame_IsOneGeneration_EvenWhenWorldPublishesDuringDecision",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.SpatialGrid_EnlargesCellsToCap_WithoutDroppingOccupants",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.SpatialIndices_AreSharedWithinSideAndSector_AndExcludeOtherSides",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.Staging_UsesAssignedPrefix_AndFallbackAvoidsRendezvous",
+      "Allegiance.ClientCore.Tests.BotFixRegressionTests.SyncBarrier_ExaminesOtherWingsOfSameGoal_AndTimeoutStaggerWorks",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.A_partial_raid_leaves_the_committed_wave_and_support_in_its_sector",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Dense_failed_replays_share_one_budget_and_advance_to_other_stations",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Each_member_needs_a_known_route_to_this_station",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Game_over_keeps_the_credited_launcher_available_to_the_last_raid_observation",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Leave_a_defender_at_home_and_the_scout_on_its_lane",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.No_enemy_target_has_no_launch",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Off_preserves_the_ordinary_command_transcript_even_with_a_feasible_wing",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Outcome_requires_observed_member_or_target_evidence",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_A_non_flying_home_defender_cannot_qualify_the_wing",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_A_station_without_exact_budget_waits_for_the_next_tick",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Cheap_travel_rejections_leave_exact_budget_for_compatible_pairs",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Fallback_uses_a_window_without_the_strongest_outlier",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Incompatible_enumeration_has_its_own_hard_cap",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Launch_defers_terminal_observation_until_the_next_tick",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Non_flying_pilots_cannot_launch_or_understrength_a_wing",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.P1104c_Raid_subtraction_clamps_a_stale_nonnegative_strike_roster",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Purchase_without_a_current_firing_mount_or_remaining_round_cannot_count",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Smallest_mixed_granted_volley_can_launch_without_a_bomber_role",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Stale_or_withdrawn_visibility_invalidates_remembered_export",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Strike_decisions_match_the_pre_raid_commander",
+      "Allegiance.ClientCore.Tests.P1104SustainableRaidTests.Strike_role_pilots_receive_only_the_raid_orders_within_the_shared_budget",
+      "Allegiance.ClientCore.Tests.SC6CommanderOrdersTests.Orders_wait_for_start_throttle_repeats_and_share_bandwidth_across_pilots",
+      "Allegiance.ClientCore.Tests.SC6CommanderOrdersTests.Repair_acceptance_releases_hostile_focus_and_preserves_named_order",
+      "Allegiance.ClientCore.Tests.SC6CommanderOrdersTests.Repair_prioritizes_damaged_friendly_station_then_local_ship_and_excludes_self",
+      "Allegiance.ClientCore.Tests.SC6CommanderOrdersTests.Strike_attacks_enemy_station_while_fighter_intercepts_home_bomber",
+      "Allegiance.ClientCore.Tests.SC7CommanderOrdersTests.A_short_strike_group_commits_after_the_rally_timeout",
+      "Allegiance.ClientCore.Tests.SC7CommanderOrdersTests.Bot_accepts_goto_to_aleph_and_friendly_ship_and_station",
+      "Allegiance.ClientCore.Tests.SC7CommanderOrdersTests.Gathering_and_on_target_checks_respect_the_sector",
+      "Allegiance.ClientCore.Tests.SC7CommanderOrdersTests.Orders_stay_capped_per_tick_across_strike_and_other_pilots",
+      "Allegiance.ClientCore.Tests.SC7CommanderOrdersTests.Rally_prefers_an_aleph_outside_enemy_held_sectors",
+      "Allegiance.ClientCore.Tests.SC7CommanderOrdersTests.Strike_rallies_with_goto_then_attacks_one_shared_station",
+      "Allegiance.ClientCore.Tests.SC7CommanderOrdersTests.Strike_target_prefers_damaged_then_non_garrison_then_garrison_and_is_stable",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.A_member_that_docks_and_relaunches_rejoins_the_rally_not_the_station",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.A_pair_that_re_forms_after_a_wave_end_waits_its_own_timeout",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.A_pilot_that_undocks_after_the_commit_gets_the_rally_goto_not_the_attack",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.A_progressing_goto_is_sent_once_over_120_seconds_a_stalled_one_is_resent",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.A_side_with_one_strike_pilot_still_attacks_after_the_timeout",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.A_wave_commits_only_the_pilots_at_the_rally_and_latecomers_keep_rallying",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.A_wave_ends_when_its_members_leave_the_target_sector_and_re_forms_at_the_rally",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.A_wave_ends_when_the_target_station_is_gone",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.A_wave_whose_members_all_leave_the_snapshot_ends_once",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.A_wave_whose_members_are_alive_but_out_of_the_target_sector_ends_after_the_trip_time",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.Never_commits_with_nobody_at_the_rally_even_after_two_timeouts",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.Non_strike_attack_orders_are_not_resent_on_a_timer_while_in_the_target_sector",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.Non_strike_attack_orders_are_resent_when_the_pilot_makes_no_progress",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.Strike_wave_log_lines_match_the_rig_format",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.Timeout_with_one_at_the_rally_refuses_to_commit_a_wave_of_one",
+      "Allegiance.ClientCore.Tests.SC8StrikeWaveTests.Timeout_with_two_at_the_rally_commits_both",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.A_committed_wave_gets_the_nearest_non_strike_fighters_as_defend_escorts",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.A_damaged_Garrison_does_not_outrank_an_undamaged_soft_station",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.A_defend_ship_order_is_accepted_without_adopting_the_protectee_as_a_target",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.A_new_station_does_not_change_the_target_while_a_wave_is_in_flight",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.A_roster_of_one_still_commits_its_lone_pilot_after_the_timeout",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.A_shield_damaged_station_is_preferred_over_an_undamaged_one",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.A_wave_counts_arrived_and_peak_on_target_from_a_scripted_path",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.An_escort_re_points_to_a_live_member_when_its_protectee_leaves_the_wave",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.Capability_requires_the_hull_station_threat_flag_not_the_requested_role",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.Escorts_are_released_when_the_wave_ends_and_get_ordinary_orders",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.Observed_station_health_marks_a_shield_damaged_station_damaged",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.Per_tick_cost_with_107_pilots_and_300_targets_stays_within_the_base",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.Roster_quorum_counts_the_whole_roster_not_the_launched_pilots",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.Strike_log_lines_carry_escorts_and_station_health_and_wave_arrival",
+      "Allegiance.ClientCore.Tests.SC9StrikeWaveTests.The_next_wave_re_picks_a_soft_station_and_re_rallies_through_its_aleph"
+    ],
+    "ignored_non_test_hosts": 3,
+    "discovery_note": "The initial source-name scan also selected the non-test Dispose helper. Its three empty invocations are excluded from all test counts."
+  },
+  "gate": {
+    "debug_build": {
+      "warnings": 0,
+      "errors": 0,
+      "passed": true
+    },
+    "release_build": {
+      "warnings": 0,
+      "errors": 0,
+      "passed": true,
+      "retry_parallelism": 2
+    },
+    "tools_projects": 160,
+    "tools_passed": true,
+    "glossary_paths": 1224,
+    "parity_rows": 12,
+    "fast": {
+      "tier": "fast",
+      "seconds": 636.0349318571389,
+      "projects": {
+        "Allegiance.ClientCore.Browser.Tests": {
+          "count": 52,
+          "outcomes": {
+            "Passed": 52
+          }
+        },
+        "Allegiance.ClientCore.Game.Browser.Tests": {
+          "count": 331,
+          "outcomes": {
+            "Passed": 331
+          }
+        },
+        "Allegiance.Lobby.Tests": {
+          "count": 327,
+          "outcomes": {
+            "Passed": 327
+          }
+        },
+        "Allegiance.Update.Tests": {
+          "count": 55,
+          "outcomes": {
+            "Passed": 55
+          }
+        },
+        "Allegiance.ClientCore.MonoGame.Tests": {
+          "count": 6115,
+          "outcomes": {
+            "Passed": 6109,
+            "NotExecuted": 4,
+            "Failed": 2
+          }
+        },
+        "Allegiance.ClientCore.Tests": {
+          "count": 2633,
+          "outcomes": {
+            "Passed": 2633
+          }
+        },
+        "Allegiance.Core.Tests": {
+          "count": 6857,
+          "outcomes": {
+            "Passed": 6852,
+            "NotExecuted": 3,
+            "Failed": 2
+          }
+        }
+      },
+      "calibration": {
+        "factor": 1.180291777188329,
+        "referenceMs": 4.4497,
+        "nominalMs": 3.77,
+        "fastLimitSeconds": 11.80291777188329
+      },
+      "timingOffenders": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+          "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+          "outcome": "Passed",
+          "seconds": 20.3294509
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+          "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+          "outcome": "Passed",
+          "seconds": 19.4905784
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer",
+          "method": "Allegiance.ClientCore.Tests.P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer",
+          "outcome": "Passed",
+          "seconds": 11.9988183
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+          "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+          "outcome": "Passed",
+          "seconds": 15.3309098
+        },
+        {
+          "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+          "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+          "outcome": "Passed",
+          "seconds": 12.5474467
+        },
+        {
+          "name": "Allegiance.Core.Tests.P591dMinefieldExportAudienceTests.Opposite_side_peer_does_not_receive_the_deploy_mine_export",
+          "method": "Allegiance.Core.Tests.P591dMinefieldExportAudienceTests.Opposite_side_peer_does_not_receive_the_deploy_mine_export",
+          "outcome": "Failed",
+          "seconds": 31.0699137
+        },
+        {
+          "name": "Allegiance.Core.Tests.P942ResearchOrderingTests.Generated_research_never_waits_for_a_drone_or_utility_base_while_a_development_is_buyable(civ: 201)",
+          "method": "Allegiance.Core.Tests.P942ResearchOrderingTests.Generated_research_never_waits_for_a_drone_or_utility_base_while_a_development_is_buyable",
+          "outcome": "Passed",
+          "seconds": 15.7691637
+        },
+        {
+          "name": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+          "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+          "outcome": "Passed",
+          "seconds": 16.1958507
+        }
+      ],
+      "errors": [
+        "Allegiance.ClientCore.MonoGame.Tests: main failed",
+        "Allegiance.Core.Tests: main failed",
+        "8 Fast test executions exceeded the calibrated 10 second limit"
+      ],
+      "quarantineFlakes": [],
+      "infrastructure": {
+        "tier": "Fast",
+        "count": 9,
+        "seconds": 0.036892496049404144,
+        "exitCode": 0,
+        "timingGuardPassed": true
+      }
+    },
+    "exception_repeats": [
+      {
+        "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+        "reason": "assertion",
+        "ledgered": true,
+        "repeats": [
+          {
+            "repeat": 1,
+            "passed": 19,
+            "failed": 2,
+            "max_case_seconds": 0.3846889
+          },
+          {
+            "repeat": 2,
+            "passed": 19,
+            "failed": 2,
+            "max_case_seconds": 0.3885024
+          },
+          {
+            "repeat": 3,
+            "passed": 19,
+            "failed": 2,
+            "max_case_seconds": 0.3868573
+          }
+        ]
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+        "reason": "timing",
+        "ledgered": true,
+        "repeats": [
+          {
+            "repeat": 1,
+            "passed": 3,
+            "failed": 0,
+            "max_case_seconds": 6.1258557
+          },
+          {
+            "repeat": 2,
+            "passed": 3,
+            "failed": 0,
+            "max_case_seconds": 6.0922707
+          },
+          {
+            "repeat": 3,
+            "passed": 3,
+            "failed": 0,
+            "max_case_seconds": 6.1810197
+          }
+        ]
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "reason": "timing",
+        "ledgered": true,
+        "repeats": [
+          {
+            "repeat": 1,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 3.6509399
+          },
+          {
+            "repeat": 2,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 3.7089278
+          },
+          {
+            "repeat": 3,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 3.6927838
+          }
+        ]
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer",
+        "reason": "timing",
+        "ledgered": true,
+        "repeats": [
+          {
+            "repeat": 1,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 1.6000252
+          },
+          {
+            "repeat": 2,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 1.5764016
+          },
+          {
+            "repeat": 3,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 1.6417376
+          }
+        ]
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+        "reason": "timing",
+        "ledgered": true,
+        "repeats": [
+          {
+            "repeat": 1,
+            "passed": 2,
+            "failed": 0,
+            "max_case_seconds": 4.6502837
+          },
+          {
+            "repeat": 2,
+            "passed": 2,
+            "failed": 0,
+            "max_case_seconds": 4.6888222
+          },
+          {
+            "repeat": 3,
+            "passed": 2,
+            "failed": 0,
+            "max_case_seconds": 4.6552249
+          }
+        ]
+      },
+      {
+        "method": "Allegiance.Core.Tests.NpcDodgeLiveTests.Traveling_npc_steers_around_an_asteroid_on_its_path_and_resumes",
+        "reason": "assertion",
+        "ledgered": true,
+        "repeats": [
+          {
+            "repeat": 1,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 6.7807996
+          },
+          {
+            "repeat": 2,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 6.7646849
+          },
+          {
+            "repeat": 3,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 6.9717964
+          }
+        ]
+      },
+      {
+        "method": "Allegiance.Core.Tests.P591dMinefieldExportAudienceTests.Opposite_side_peer_does_not_receive_the_deploy_mine_export",
+        "reason": "assertion",
+        "ledgered": true,
+        "repeats": [
+          {
+            "repeat": 1,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 0.5876339
+          },
+          {
+            "repeat": 2,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 0.6214998
+          },
+          {
+            "repeat": 3,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 0.575761
+          }
+        ]
+      },
+      {
+        "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+        "reason": "timing",
+        "ledgered": true,
+        "repeats": [
+          {
+            "repeat": 1,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 1.8663762
+          },
+          {
+            "repeat": 2,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 1.6873568
+          },
+          {
+            "repeat": 3,
+            "passed": 1,
+            "failed": 0,
+            "max_case_seconds": 1.6541716
+          }
+        ]
+      },
+      {
+        "method": "Allegiance.Core.Tests.P942ResearchOrderingTests.Generated_research_never_waits_for_a_drone_or_utility_base_while_a_development_is_buyable",
+        "reason": "timing",
+        "ledgered": true,
+        "repeats": [
+          {
+            "repeat": 1,
+            "passed": 10,
+            "failed": 0,
+            "max_case_seconds": 1.1233721
+          },
+          {
+            "repeat": 2,
+            "passed": 10,
+            "failed": 0,
+            "max_case_seconds": 1.076777
+          },
+          {
+            "repeat": 3,
+            "passed": 10,
+            "failed": 0,
+            "max_case_seconds": 1.0883038
+          }
+        ]
+      },
+      {
+        "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+        "reason": "timing",
+        "ledgered": true,
+        "repeats": [
+          {
+            "repeat": 1,
+            "passed": 10,
+            "failed": 0,
+            "max_case_seconds": 5.1500347
+          },
+          {
+            "repeat": 2,
+            "passed": 10,
+            "failed": 0,
+            "max_case_seconds": 5.2591801
+          },
+          {
+            "repeat": 3,
+            "passed": 10,
+            "failed": 0,
+            "max_case_seconds": 5.065647
+          }
+        ]
+      }
+    ]
+  },
+  "completed_utc": "2026-11-28T21:54:15Z"
+}

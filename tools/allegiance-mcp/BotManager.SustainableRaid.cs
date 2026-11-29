@@ -14,7 +14,7 @@ internal sealed partial class BotManager
         if (bot.Behavior != "combat" || own.IsNotVisible || own.Latest is not { } pose
             || world.MissionCore is not { } core || world.ResearchBriefing?.Plan.CoreVersion != core.Version
             || !core.HullTypes.TryGetValue(own.HullId, out var hull)) return null;
-        bool reserved = bot.FinaleBomberActive || bot.FinaleBomberReserved || bot.FinaleRefitting
+        bool reserved = RaidMemberState(bot, own) != SustainableRaid.MemberState.Flying || bot.FinaleBomberActive || bot.FinaleBomberReserved || bot.FinaleRefitting
             || bot.IsExplorer || bot.MedevacScout || IsSupport(bot) || bot.ReconTarget is not null
             || bot.DefenseSector is not null || bot.FinaleEscort || bot.Role.Equals("scout", StringComparison.OrdinalIgnoreCase)
             || Showcase.ClassifyHull(hull) == Showcase.HullRole.Scout;
@@ -51,6 +51,13 @@ internal sealed partial class BotManager
         return bot.KillRecovering ? SustainableRaid.MemberState.Lost : SustainableRaid.MemberState.Flying;
     }
 
+    private static bool FreshRaidPicture(ClientWorld world)
+    {
+        var (batch, at) = world.LatestStationObservation;
+        return world.ServerClockSeeded && batch is { Entries.Length: > 0 }
+            && world.SimulationTimeSeconds - at is >= 0 and <= 2;
+    }
+
     private static SustainableRaid.Observation? ObserveRaid(ClientWorld world, ResearchPlan plan, StaticCore core,
         bool finaleTriggered, Dictionary<short, SustainableRaid.MemberObservation>? members)
     {
@@ -66,17 +73,30 @@ internal sealed partial class BotManager
     private sealed record RaidOrderExpiry(string Epoch, long Generation, long Acceptance, ResearchTactics.Order Order);
 
     private void UpdateRaidOrders(ClientWorld world, short side, string epoch, ResearchTactics policy,
-        SustainableRaid.Wing? previous, ActiveBot[] bots, ResearchTactics.Order[] orders)
+        SustainableRaid.Wing? previous, ActiveBot[] bots, ResearchTactics.Order[] orders, RaidOrderExpiry[] acceptedAtTick)
     {
         foreach (var expired in policy.TakeReleasedRaidOrders())
         {
             if (orders.Contains(expired)) continue;
             var bot = Array.Find(bots, b => b.ShipId == expired.Recipient);
-            if (bot is not null) Volatile.Write(ref bot.ExpiredRaidOrder,
-                new(epoch, bot.LifeGeneration, Volatile.Read(ref bot.OrderAcceptance), expired));
+            var accepted = Array.Find(acceptedAtTick, a => a.Epoch == epoch && a.Order == expired);
+            if (bot is null) continue;
+            Interlocked.Exchange(ref bot.AcceptedRaidOrder, null);
+            if (accepted is not null) Volatile.Write(ref bot.ExpiredRaidOrder, accepted);
+        }
+        foreach (var order in orders)
+        {
+            if (!policy.IsRaidOrder(order)) continue;
+            var bot = Array.Find(bots, b => b.ShipId == order.Recipient);
+            if (bot is null) continue;
+            var accepted = Volatile.Read(ref bot.AcceptedRaidOrder);
+            long generation = Volatile.Read(ref bot.LifeGeneration);
+            if (accepted is null || accepted.Epoch != epoch || accepted.Generation != generation || accepted.Order != order)
+                Volatile.Write(ref bot.AcceptedRaidOrder,
+                    new(epoch, generation, Volatile.Read(ref bot.OrderAcceptance), order));
         }
         if (ReferenceEquals(previous, policy.ActiveRaid)) return;
-        if (_raidEndCallbacks.Remove(side, out var old)) old.World.GameOverReceived -= old.Callback;
+        RemoveRaidEndCallback(side);
         if (policy.ActiveRaid is { } active)
         {
             // The server may rotate between two research passes. Close on the
@@ -95,6 +115,44 @@ internal sealed partial class BotManager
             world.GameOverReceived += MissionEnded;
             _raidEndCallbacks[side] = (world, MissionEnded);
         }
+    }
+
+    // Capture before policy.Tick can release any assignment. Expiry publication
+    // may race with a new acceptance; it must retain this earlier sequence.
+    private static RaidOrderExpiry[] CaptureRaidOrders(ActiveBot[] bots)
+    {
+        var accepted = new List<RaidOrderExpiry>();
+        foreach (var bot in bots)
+            if (Volatile.Read(ref bot.AcceptedRaidOrder) is { } order) accepted.Add(order);
+        return accepted.ToArray();
+    }
+
+    // The combat thread binds the tracked issuance to its actual acceptance.
+    private static void AcceptRaidOrder(ActiveBot bot, QueuedCommandState order, long acceptance)
+    {
+        var tracked = Volatile.Read(ref bot.AcceptedRaidOrder);
+        if (tracked is null || tracked.Order.Command != order.CommandId
+            || tracked.Order.Type != order.TargetType || tracked.Order.Target != order.TargetId) return;
+        Interlocked.CompareExchange(ref bot.AcceptedRaidOrder, tracked with { Acceptance = acceptance }, tracked);
+    }
+
+    private void RemoveRaidEndCallback(short side)
+    {
+        if (_raidEndCallbacks?.Remove(side, out var old) == true)
+            old.World.GameOverReceived -= old.Callback;
+    }
+
+    private void RemoveResearchTactics(short side)
+    {
+        RemoveRaidEndCallback(side);
+        _researchTactics.Remove(side);
+    }
+
+    private void ClearResearchTactics()
+    {
+        if (_raidEndCallbacks is not null)
+            foreach (short side in _raidEndCallbacks.Keys.ToArray()) RemoveRaidEndCallback(side);
+        _researchTactics.Clear();
     }
 
     private static void LogRaidEvents(ResearchTactics policy, string epoch, short side)

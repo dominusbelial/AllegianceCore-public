@@ -43,6 +43,7 @@ internal sealed partial class BotManager
         bot.Inactive = true;
         bot.TargetId = bot.OrderedTargetId = null;
         Interlocked.Exchange(ref bot.ExpiredRaidOrder, null);
+        Interlocked.Exchange(ref bot.AcceptedRaidOrder, null);
         bot.OrderedCommand = null;
         bot.AcceptedQueuedOrder = null;
         bot.OrderedWarpOrigin = null;
@@ -133,6 +134,7 @@ internal sealed partial class BotManager
         bot.ExitClearRadius = 0;
         bot.TargetId = bot.OrderedTargetId = null;
         Interlocked.Exchange(ref bot.ExpiredRaidOrder, null);
+        Interlocked.Exchange(ref bot.AcceptedRaidOrder, null);
         bot.OrderedCommand = null;
         bot.AcceptedQueuedOrder = null;
         bot.OrderedWarpOrigin = null;

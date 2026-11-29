@@ -11,6 +11,11 @@ internal sealed partial class BotManager
 
     private (ResearchTactics.Pilot[] Pilots, ResearchTactics.Target[] Targets, int StrikeRoster, bool FinaleTriggered, ActiveBot[] Bots, Dictionary<short, SustainableRaid.MemberObservation>? Members) ResearchTacticalSnapshot(short side, string? raidEpoch)
     {
+        // Only the research thread owns side policies. Life evidence is still
+        // collected while a sortie runs, but fitting and route searches stop.
+        bool collectRaidFits = raidEpoch is not null && (_researchTactics is null
+            || !_researchTactics.TryGetValue(side, out var tactics) || tactics.Epoch != raidEpoch
+            || tactics.Policy.NeedsRaidFits);
         ActiveBot[] bots;
         int strikeRoster;
         bool finaleTriggered;
@@ -49,7 +54,7 @@ internal sealed partial class BotManager
                     bot.Granted.HullId == own.HullId && bot.Granted.Parts is { Count: > 0 } granted ? granted : bot.Parts);
                 pilots.Add(new(bot.ShipId, own.SectorId, pose.Position, support,
                     IsStrikeCapable(bot.FinaleBomberActive, bot.Role, own.HullId),
-                    loadout, loadout?.CloakCapable == true, raidEpoch is not null && cs.World.ResearchBriefing?.Epoch == raidEpoch
+                    loadout, loadout?.CloakCapable == true, collectRaidFits && FreshRaidPicture(cs.World) && cs.World.ResearchBriefing?.Epoch == raidEpoch
                         ? ObserveRaidFit(bot, cs.World, own) : null));
                 // Team pilots report only what their ordinary clients can see.
                 var observed = ObserveTacticalTargets(cs.World, side);

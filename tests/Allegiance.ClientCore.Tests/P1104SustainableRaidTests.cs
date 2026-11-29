@@ -116,6 +116,12 @@ public sealed class P1104SustainableRaidTests
         Assert.Equal(expected, policy.Tick(10, true, Fleet(), targets));
         Assert.Empty(policy.Tick(11, true, Fleet(), targets));
         Assert.Empty(policy.TakeRaidEvents());
+        Assert.Equal("""
+            off order=1/Station/10 acceptance=1 raid=False
+            off order=1/Station/10 acceptance=2 raid=False
+            off order=1/Station/91 acceptance=3 raid=False
+            off cleanup target=91 expiry=False tracked=False
+            """, BotFixRegressionTests.P1104cOffOrderTranscript());
         Assert.False(DriverOptions.Parse([System.Net.IPAddress.Loopback.ToString(), "1", "--backfill-seats", "5"]).SustainableRaid);
         Assert.True(DriverOptions.Parse([System.Net.IPAddress.Loopback.ToString(), "1", "--backfill-seats", "5", "--sustainable-raid", "true"]).SustainableRaid);
     }
@@ -142,6 +148,8 @@ public sealed class P1104SustainableRaidTests
     [InlineData("withdrawn")]
     [InlineData("other-killer")]
     [InlineData("timeout")]
+    [InlineData("closing")]
+    [InlineData("all-withdrawn")]
     public void Outcome_requires_observed_member_or_target_evidence(string outcome)
     {
         var commander = new ResearchTactics();
@@ -153,17 +161,19 @@ public sealed class P1104SustainableRaidTests
         Assert.Equal(new[] { "arrival", "hit" }, commander.TakeRaidEvents().Select(e => e.Stage));
         // A missing snapshot is ambiguous. Even a partial, positive loss
         // receipt leaves an unresolved wing until every member is accounted for.
-        commander.Tick(12, true, [], [], raid: Sight with { Members = new() { [1] = new(SustainableRaid.MemberState.Lost, 1) } });
+        commander.Tick(12, true, [], [], raid: Sight with { Members = new() { [1] = new(outcome == "all-withdrawn" ? SustainableRaid.MemberState.Withdrawn : SustainableRaid.MemberState.Lost, 1) } });
         Assert.Empty(commander.TakeRaidEvents());
         var observation = Sight with { At = 13,
+            Closing = outcome == "closing",
             Destroyer = _ => outcome switch { "credited-kill" => 1, "other-killer" => 17, _ => null },
-            Members = outcome is "repulse" or "withdrawn" ? new() {
+            Members = outcome is "repulse" or "withdrawn" or "all-withdrawn" ? new() {
                 [2] = new(outcome == "repulse" ? SustainableRaid.MemberState.Lost : SustainableRaid.MemberState.Withdrawn, 0) } : null };
         var station = outcome == "capture" ? Enemy with { Friendly = true, Side = 0 } : Enemy;
         commander.Tick(outcome == "timeout" ? 280 : 13, true, [], [station], raid: observation);
         var end = Assert.Single(commander.TakeRaidEvents());
         Assert.Equal("outcome", end.Stage);
-        Assert.Contains("result=" + (outcome == "other-killer" ? "withdrawn" : outcome), end.Detail);
+        Assert.Contains("result=" + (outcome is "other-killer" or "closing" or "all-withdrawn" ? "withdrawn" : outcome), end.Detail);
+        if (outcome == "all-withdrawn") Assert.Contains("lost=0 withdrawn=2", end.Detail);
         commander.Tick(300, true, Fleet(), [Enemy], raid: Sight with { At = 300 });
         Assert.Empty(commander.TakeRaidEvents());
     }
@@ -284,4 +294,122 @@ public sealed class P1104SustainableRaidTests
         Assert.InRange(wing.Members.Length, 2, StrikeVolley.MaxPlannedBombers);
         Assert.DoesNotContain(wing.Defender, wing.Members);
     }
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    public void P1104c_Non_flying_pilots_cannot_launch_or_understrength_a_wing(int size, bool lost)
+    {
+        var state = lost ? SustainableRaid.MemberState.Lost : SustainableRaid.MemberState.Withdrawn;
+        var raid = new SustainableRaid();
+        ResearchTactics.Pilot[] crew = size == 1
+            ? [Pilot(1, 201), Pilot(4, 10, home: true)]
+            : [Pilot(1, 201), Pilot(2, 110), Pilot(3, 110), Pilot(4, 10, home: true)];
+        var members = crew.ToDictionary(p => p.Id, _ => new SustainableRaid.MemberObservation(SustainableRaid.MemberState.Flying, 0));
+        members[1] = new(state, 0);
+        var observation = Sight with { Members = members };
+        raid.Observe(10, true, observation, [Enemy], [Enemy], crew);
+        Assert.False(raid.Completed);
+        if (size == 1)
+        {
+            Assert.Null(raid.Active);
+            members[1] = new(SustainableRaid.MemberState.Flying, 0);
+            raid.Observe(11, true, observation with { At = 11 }, [Enemy], [Enemy], crew);
+            Assert.Equal(new short[] { 1 }, raid.Active!.Members);
+        }
+        else Assert.Equal(new short[] { 2, 3 }, raid.Active!.Members);
+    }
+
+    [Fact]
+    public void P1104c_A_non_flying_home_defender_cannot_qualify_the_wing()
+    {
+        var observation = Sight with { Members = new() {
+            [1] = new(SustainableRaid.MemberState.Flying, 0),
+            [2] = new(SustainableRaid.MemberState.Flying, 0),
+            [3] = new(SustainableRaid.MemberState.Withdrawn, 0) } };
+        Assert.Null(Ready([Enemy], observation, Fleet()));
+    }
+
+    [Fact]
+    public void P1104c_Launch_defers_terminal_observation_until_the_next_tick()
+    {
+        var raid = new SustainableRaid();
+        var captured = Enemy with { Side = 0, Friendly = true };
+        raid.Observe(10, true, Sight, [Enemy], [captured], Fleet());
+        Assert.NotNull(raid.Active);
+        Assert.False(raid.Completed);
+        Assert.DoesNotContain(raid.TakeEvents(), e => e.Stage == "outcome");
+        raid.Observe(11, true, Sight, [Enemy], [captured], Fleet());
+        Assert.Contains(raid.TakeEvents(), e => e.Detail.Contains("result=capture"));
+    }
+
+    [Fact]
+    public void P1104c_Cheap_travel_rejections_leave_exact_budget_for_compatible_pairs()
+    {
+        var crew = Enumerable.Range(1, 25).Select(i => Pilot((short)i, i == 1 ? 150 : 110)).Append(Pilot(30, 10, home: true)).ToArray();
+        crew[0].Raid!.TravelSeconds[91] = 100;
+        var raid = new SustainableRaid();
+        Assert.Equal(new short[] { 2, 3 }, raid.Ready(10, Sight, [Enemy], crew)!.Members);
+        Assert.Equal(1, raid.CandidatesExamined);
+        Assert.True(raid.CheapIterations > SustainableRaid.CandidateBudget);
+    }
+
+    [Fact]
+    public void P1104c_Fallback_uses_a_window_without_the_strongest_outlier()
+    {
+        var crew = Enumerable.Range(1, 25).Select(i => Pilot((short)i, i == 1 ? 202 : 201)).Append(Pilot(30, 10, home: true)).ToArray();
+        crew[0].Raid!.TravelSeconds[91] = 100;
+        var station = Enemy with { Profile = Profile with { ArmorDefense = 1, DamageConstants = [[1, .10f]] } };
+        var raid = new SustainableRaid();
+        var wing = raid.Ready(10, Sight, [station], crew);
+        Assert.NotNull(wing);
+        Assert.DoesNotContain((short)1, wing.Members);
+        Assert.InRange(wing.Members.Length, 2, StrikeVolley.MaxPlannedBombers);
+        Assert.Equal(SustainableRaid.CandidateBudget, raid.CandidatesExamined);
+    }
+
+    [Fact]
+    public void P1104c_A_station_without_exact_budget_waits_for_the_next_tick()
+    {
+        var crew = Enumerable.Range(1, 25).Select(i => Pilot((short)i, 201)).Append(Pilot(30, 10, home: true)).ToArray();
+        ResearchTactics.Target[] stations = [Enemy with { Profile = Profile with { MaxArmor = 200, MaxShield = 200 } },
+            Enemy with { Id = 92, Profile = Profile with { ArmorDefense = 1, DamageConstants = [[1, .00001f]] } },
+            Enemy with { Id = 93 }];
+        foreach (var p in crew)
+            foreach (var t in stations) p.Raid!.TravelSeconds[t.Id] = 0;
+        var sight = Sight with { Visible = [91, 92, 93] };
+        var raid = new SustainableRaid();
+        Assert.Equal((short)91, raid.Ready(10, sight, stations, crew)!.Station.Id);
+        Assert.Equal(SustainableRaid.CandidateBudget - 1, raid.CandidatesExamined);
+        Assert.Equal((short)93, raid.Ready(10, sight, stations, crew)!.Station.Id);
+    }
+
+    [Fact]
+    public void P1104c_Incompatible_enumeration_has_its_own_hard_cap()
+    {
+        var crew = Enumerable.Range(1, 130).Select(i => Pilot((short)i, 110)).Append(Pilot(131, 10, home: true)).ToArray();
+        foreach (var p in crew) p.Raid!.TravelSeconds[91] = p.Id * 100;
+        var raid = new SustainableRaid();
+        Assert.Null(raid.Ready(10, Sight, [Enemy], crew));
+        Assert.Equal(SustainableRaid.CheapIterationBudget, raid.CheapIterations);
+        Assert.Equal(0, raid.CandidatesExamined);
+        Assert.Equal(0, raid.RoundsReplayed);
+    }
+
+    [Fact]
+    public void P1104c_Raid_subtraction_clamps_a_stale_nonnegative_strike_roster()
+    {
+        var policy = new ResearchTactics();
+        var crew = Fleet().Select(p => p with { Strike = true }).Concat(Enumerable.Range(4, 4).Select(i =>
+            Pilot((short)i, 1) with { Raid = null, Strike = true, Position = new(i == 4 ? 0 : 9000, 0, 0),
+                Loadout = new(17, [new(0, 10, 1, 1)]) })).ToArray();
+        ResearchTactics.Target[] targets = [Enemy, new(300, IgcObjectType.Warp, 1, default, true, DestinationSector: 2)];
+        policy.Tick(10, true, crew, targets, strikeRoster: 0, raid: Sight);
+        Assert.NotNull(policy.ActiveRaid);
+        var commit = Assert.Single(policy.TakeStrikeEvents());
+        Assert.Equal(1, commit.Required);
+        Assert.Equal(1, commit.Members);
+    }
+
 }

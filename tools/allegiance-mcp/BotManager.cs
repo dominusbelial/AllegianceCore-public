@@ -2368,7 +2368,8 @@ bool isThreat =
             bot.AcceptedQueuedOrder = pq;
             if (pq.TargetId >= 0 && pq.TargetType is IgcObjectType.Ship or IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
             {
-                Interlocked.Increment(ref bot.OrderAcceptance);
+                long acceptance = Interlocked.Increment(ref bot.OrderAcceptance);
+                AcceptRaidOrder(bot, pq, acceptance);
                 Interlocked.Exchange(ref bot.ExpiredRaidOrder, null);
                 bot.OrderedCommand = pq;
                 bot.OrderedWarpOrigin = null;
@@ -6590,6 +6591,7 @@ bool isThreat =
         public short? OrderedTargetId;
         public QueuedCommandState? OrderedCommand;
         public RaidOrderExpiry? ExpiredRaidOrder;
+        public RaidOrderExpiry? AcceptedRaidOrder;
         public long OrderAcceptance;
         public QueuedCommandState? AcceptedQueuedOrder;
         public short? OrderedWarpOrigin;

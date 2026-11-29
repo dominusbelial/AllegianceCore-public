@@ -43,7 +43,7 @@ public sealed partial class BotFixRegressionTests
         Assert.Empty(Fit().TravelSeconds);
         world.Apply(new ExportWarp { Warp = new(21, 20, 60, "", "", "entry", [0, 0, 0], [0, 0, -1], [0, 0, 0, 1], 0, 2) });
         Assert.Equal(5 + 500 / (.65 * core.HullTypes[23].Speed), Fit().TravelSeconds[91], 5);
-        foreach (string duty in new[] { "IsExplorer", "FinaleBomberReserved", "FinaleRefitting" })
+        foreach (string duty in new[] { "IsExplorer", "FinaleBomberReserved", "FinaleRefitting", "KillRecovering" })
         {
             Set(bot, duty, true);
             Assert.True(Fit().Protected);
@@ -61,6 +61,7 @@ public sealed partial class BotFixRegressionTests
     [InlineData("guard")]
     [InlineData("empty")]
     [InlineData("replaced")]
+    [InlineData("before-publish")]
     [InlineData("renewed")]
     [InlineData("epoch")]
     [InlineData("mission")]
@@ -90,13 +91,28 @@ public sealed partial class BotFixRegressionTests
         var target = new ResearchTactics.Target(91, IgcObjectType.Station, 2, default, false,
             Profile: new(100, 100, 0, 0, 0, 0, [[1]]));
         var sight = new SustainableRaid.Observation(10, [91], false, _ => null, "opening");
-        policy.Tick(10, true, crew, [target], raid: sight);
+        var issued = policy.Tick(10, true, crew, [target], raid: sight);
         var wing = policy.ActiveRaid;
-        policy.Tick(11, true, crew, [target], raid: sight with { Closing = true });
         var roster = Array.CreateInstance(BotType, 1);
         roster.SetValue(bot, 0);
+        var empty = Call("CaptureRaidOrders", null, roster)!;
+        Call("UpdateRaidOrders", manager, world, (short)0, "A", policy, null, roster, issued, empty);
+        // Accept the real raid issuance, then freeze its sequence before release.
+        world.Apply(new QueuedCommandUpdate { CommandId = accepted.CommandId, TargetId = accepted.TargetId, TargetType = accepted.TargetType });
+        Call("HandleOrders", manager, bot, 10d);
+        var captured = Call("CaptureRaidOrders", null, roster)!;
+        policy.Tick(11, true, crew, [target], raid: sight with { Closing = true });
+        world.Apply(new QueuedCommandUpdate { CommandId = OrderChange.CidNone });
+        Call("HandleOrders", manager, bot, 11d);
+        if (change == "before-publish")
+        {
+            // Deterministic research/combat interleaving: the same legacy attack
+            // is accepted AFTER policy release, BEFORE expiry publication.
+            world.Apply(new QueuedCommandUpdate { CommandId = accepted.CommandId, TargetId = accepted.TargetId, TargetType = accepted.TargetType });
+            Call("HandleOrders", manager, bot, 11d);
+        }
         ResearchTactics.Order[] replacements = change == "renewed" ? [outgoing] : [];
-        Call("UpdateRaidOrders", manager, world, (short)0, "A", policy, wing, roster, replacements);
+        Call("UpdateRaidOrders", manager, world, (short)0, "A", policy, wing, roster, replacements, captured);
         Assert.Equal(change == "renewed", Get<object?>(bot, "ExpiredRaidOrder") is null);
 
         if (change == "empty")
@@ -144,12 +160,15 @@ public sealed partial class BotFixRegressionTests
             Set(bot, "Side", side);
             var w = cs.World;
             w.MissionCoreResolver = _ => core;
-            w.Apply(new MissionDef { SzIGCStaticFile = "PCore001" });
+            w.NowSeconds = () => 10;
+            w.Apply(new MissionDef { SzIGCStaticFile = "PCore001", TimeStart = 100_000 });
+            w.ObserveServerTime(100_000, 10_000);
             w.Apply(new JoinedMission { ShipId = id });
             w.Apply(new ResearchBriefing { TechMode = "research", Epoch = "A", SideId = side, Plan = new() { CoreVersion = core.Version } });
             DefenseMap(w);
             w.Apply(new ExportStation { Station = Station(100, home ? side : (short)(1 - side), 1) });
             w.Apply(new ExportStation { Station = Station(91, (short)(1 - side), 1) });
+            w.Apply(new StationsUpdate { Entries = [new(91, 240, 240)] });
             w.Apply(new ExportShip { ShipId = id, SideId = side, HullId = 23 });
             w.Apply(new SetCluster { SectorId = 1, Ship = ServerShipUpdate.FromValues(id, 0, default, 1, default,
                 Orientation.Identity, default, [0, 0, 0], 1, 1, 1, 1, 1, 1, 1) });
@@ -221,4 +240,168 @@ public sealed partial class BotFixRegressionTests
         var members = (Dictionary<short, SustainableRaid.MemberObservation>)snapshot[5]!;
         Assert.Equal(lost ? SustainableRaid.MemberState.Lost : SustainableRaid.MemberState.Withdrawn, members[1].State);
     }
+    internal static string P1104cOffOrderTranscript()
+    {
+        using var cs = Session(true);
+        var bot = Bot(cs);
+        DefenseNoSocketSender(bot);
+        var manager = Manager(bot);
+        Set(manager, "_researchTactics", new Dictionary<short, (string, ResearchTactics)>());
+        Set(manager, "_raidEndCallbacks", new Dictionary<short, (ClientWorld, Action)>());
+        var lines = new List<string>();
+        foreach (short target in new short[] { 10, 10, 91 })
+        {
+            cs.World.Apply(new QueuedCommandUpdate { CommandId = OrderChange.CidAttack, TargetType = IgcObjectType.Station, TargetId = target });
+            Call("HandleOrders", manager, bot, 10d);
+            var order = Get<QueuedCommandState?>(bot, "OrderedCommand")!.Value;
+            lines.Add($"off order={order.CommandId}/{order.TargetType}/{order.TargetId} acceptance={Get<long>(bot, "OrderAcceptance")} raid={manager.SustainableRaidEnabled}");
+            cs.World.Apply(new QueuedCommandUpdate { CommandId = OrderChange.CidNone });
+            Call("HandleOrders", manager, bot, 10d);
+        }
+        manager.TacticsForSide(0, "A");
+        Call("RemoveResearchTactics", manager, (short)0);
+        manager.TacticsForSide(0, "B");
+        Call("ClearResearchTactics", manager);
+        lines.Add($"off cleanup target={Get<QueuedCommandState?>(bot, "OrderedCommand")!.Value.TargetId} expiry={Get<object?>(bot, "ExpiredRaidOrder") is not null} tracked={Get<object?>(bot, "AcceptedRaidOrder") is not null}");
+        return string.Join('\n', lines);
+    }
+
+    [SkippableTheory, Trait("Tier", "Fast")]
+    [InlineData("remove")]
+    [InlineData("clear")]
+    [InlineData("epoch")]
+    public void P1104c_Removed_policies_detach_game_over_callbacks(string path)
+    {
+        Require.Artwork();
+        using var cs = Session(true);
+        var world = cs.World;
+        world.Apply(new ResearchBriefing { Epoch = "A" });
+        var bot = Bot(cs);
+        var manager = Manager(bot);
+        Set(manager, "_researchTactics", new Dictionary<short, (string, ResearchTactics)>());
+        Set(manager, "_raidEndCallbacks", new Dictionary<short, (ClientWorld, Action)>());
+        var policy = manager.TacticsForSide(0, "A");
+        var fit = new SustainableRaid.Fit(new(17, [new(0, 250, 1, 1)]), new() { [91] = 0 }, null, false);
+        ResearchTactics.Pilot[] crew = [new(1, 1, default, false, false, Raid: fit),
+            new(2, 1, default, false, false, Raid: fit with { HomeStation = 10 })];
+        var target = new ResearchTactics.Target(91, IgcObjectType.Station, 2, default, false,
+            Profile: new(100, 100, 0, 0, 0, 0, [[1]]));
+        var orders = policy.Tick(10, true, crew, [target], raid: new(10, [91], false, _ => null, "cleanup"));
+        var roster = Array.CreateInstance(BotType, 1);
+        roster.SetValue(bot, 0);
+        Call("UpdateRaidOrders", manager, world, (short)0, "A", policy, null, roster, orders,
+            Call("CaptureRaidOrders", null, roster));
+        Assert.Single(Get<Dictionary<short, (ClientWorld, Action)>>(manager, "_raidEndCallbacks"));
+        policy.TakeRaidEvents();
+        if (path == "epoch") manager.TacticsForSide(0, "B");
+        else Call(path == "remove" ? "RemoveResearchTactics" : "ClearResearchTactics", manager,
+            path == "remove" ? [(short)0] : []);
+        Assert.Empty(Get<Dictionary<short, (ClientWorld, Action)>>(manager, "_raidEndCallbacks"));
+        world.Apply(new GameOver());
+        Assert.NotNull(policy.ActiveRaid);
+        Assert.Empty(policy.TakeRaidEvents());
+    }
+
+    [SkippableFact, Trait("Tier", "Fast")]
+    public void P1104c_Collection_cost_includes_130_owner_fits_and_five_routes()
+    {
+        Require.Artwork();
+        var core = Catalog.RepresentativeCore();
+        var sessions = new List<Allegiance.ClientCore.Session.ConnectionSession>();
+        try
+        {
+            var bots = new List<object>();
+            for (short id = 1; id <= 130; id++)
+            {
+                var cs = Session(true);
+                sessions.Add(cs);
+                var world = cs.World;
+                world.MissionCoreResolver = _ => core;
+                world.NowSeconds = () => 10;
+                world.Apply(new MissionDef { SzIGCStaticFile = "PCore001", TimeStart = 100_000 });
+                world.Apply(new JoinedMission { ShipId = id });
+                world.ObserveServerTime(100_000, 10_000);
+                world.Apply(new ResearchBriefing { TechMode = "research", Epoch = "A", Plan = new() { CoreVersion = core.Version } });
+                DefenseMap(world);
+                world.Apply(new ExportWarp { Warp = new(20, 21, 60, "", "", "exit", [500, 0, 0], [0, 0, -1], [0, 0, 0, 1], 0, 1) });
+                world.Apply(new ExportWarp { Warp = new(21, 20, 60, "", "", "entry", [0, 0, 0], [0, 0, -1], [0, 0, 0, 1], 0, 2) });
+                for (short station = 91; station <= 95; station++)
+                    world.Apply(new ExportStation { Station = Station(station, 1, 2) });
+                world.Apply(new StationsUpdate { Entries = [new(91, 240, 240), new(92, 240, 240), new(93, 240, 240), new(94, 240, 240), new(95, 240, 240)] });
+                world.Apply(new ExportShip { ShipId = id, HullId = 23, SideId = 0 });
+                world.Apply(new SetCluster { SectorId = 1, Ship = ServerShipUpdate.FromValues(id, 0, default, 1,
+                    default, Orientation.Identity, default, [0, 0, 0], 1, 1, 1, 1, 1, 1, 1) });
+                ExpandedPartData[] parts = [new(158, 2, 0, ExpandedPartData.FullyMounted)];
+                world.Apply(new BuyLoadoutAck { HullId = 23, Parts = parts, FLaunch = true, FBoughtEverything = true });
+                var bot = Bot(cs, id);
+                Set(bot, "Granted", new BotManager.LoadoutGrant(23, parts));
+                bots.Add(bot);
+            }
+            var manager = Manager(bots.ToArray());
+            Set(manager, "_researchTactics", new Dictionary<short, (string, ResearchTactics)>());
+            var policy = manager.TacticsForSide(0, "A");
+            ITuple Snapshot() => (ITuple)Call("ResearchTacticalSnapshot", manager, (short)0, "A")!;
+            var failedTargets = Enumerable.Range(91, 5).Select(id => new ResearchTactics.Target((short)id,
+                IgcObjectType.Station, 2, default, false, Profile: new(1e9f, 1e9f, 0, 0, 0, 0, core.Constants.DamageConstants))).ToArray();
+            var picture = new SustainableRaid.Observation(10, [91, 92, 93, 94, 95], false, _ => null, "cost");
+            int tick = 0;
+            void TacticalTick()
+            {
+                var snapshot = Snapshot();
+                double at = 10 + ++tick * .0000001;
+                policy.Tick(at, true, (ResearchTactics.Pilot[])snapshot[0]!, failedTargets,
+                    (int)snapshot[2]!, raid: picture with { At = at });
+            }
+            void Measure(string phase)
+            {
+                for (int i = 0; i < 1000; i++) TacticalTick();
+                const int count = 1000;
+                var cpu = new double[count];
+                var allocated = new long[count];
+                for (int i = 0; i < count; i++)
+                {
+                    long before = GC.GetAllocatedBytesForCurrentThread();
+                    long start = ThreadCpuClock.Nanoseconds()!.Value;
+                    TacticalTick();
+                    cpu[i] = (ThreadCpuClock.Nanoseconds()!.Value - start) / 1_000_000d;
+                    allocated[i] = GC.GetAllocatedBytesForCurrentThread() - before;
+                }
+                Array.Sort(cpu);
+                Array.Sort(allocated);
+                Console.WriteLine(FormattableString.Invariant($"P1104c cost {phase}: CPU median={cpu[count / 2 - 1]:F4}ms p99={cpu[(int)(count * .99) - 1]:F4}ms max={cpu[^1]:F4}ms allocated median={allocated[count / 2 - 1]}B p99={allocated[(int)(count * .99) - 1]}B"));
+            }
+            Measure("searching");
+            var fresh = (ResearchTactics.Pilot[])Snapshot()[0]!;
+            Assert.Equal(130, fresh.Count(p => p.Raid?.TravelSeconds.Count == 5));
+            var target = new ResearchTactics.Target(91, IgcObjectType.Station, 2, default, false,
+                Profile: new(1, 1, 0, 0, 0, 0, core.Constants.DamageConstants));
+            var sight = new SustainableRaid.Observation(10, [91], false, _ => null, "cost");
+            var guard = fresh[1] with { Raid = fresh[1].Raid! with { HomeStation = 100 } };
+            policy.Tick(10, true, [fresh[0], guard], [target], raid: sight);
+            Assert.NotNull(policy.ActiveRaid);
+            Measure("active");
+            var active = (ResearchTactics.Pilot[])Snapshot()[0]!;
+            policy.Tick(11, true, [], [target], raid: sight with { Closing = true });
+            Assert.Null(policy.ActiveRaid);
+            Measure("completed");
+            var completed = (ResearchTactics.Pilot[])Snapshot()[0]!;
+            Assert.All(active, p => Assert.Null(p.Raid));
+            Assert.All(completed, p => Assert.Null(p.Raid));
+            // A new policy needs a fresh owner picture again. Advancing only the
+            // server clock makes the old batch stale without changing the fit.
+            manager.TacticsForSide(0, "B");
+            foreach (var cs in sessions)
+            {
+                cs.World.Apply(new ResearchBriefing { TechMode = "research", Epoch = "B", Plan = new() { CoreVersion = core.Version } });
+                cs.World.ObserveServerTime(103_000, 10_000);
+            }
+            var stale = (ITuple)Call("ResearchTacticalSnapshot", manager, (short)0, "B")!;
+            Assert.All((ResearchTactics.Pilot[])stale[0]!, p => Assert.Null(p.Raid));
+            foreach (var cs in sessions) cs.World.Apply(new StationsUpdate { Entries = [new(91, 240, 240)] });
+            var refreshed = (ITuple)Call("ResearchTacticalSnapshot", manager, (short)0, "B")!;
+            Assert.Equal(130, ((ResearchTactics.Pilot[])refreshed[0]!).Count(p => p.Raid?.TravelSeconds.Count == 5));
+        }
+        finally { foreach (var cs in sessions) cs.Dispose(); }
+    }
+
 }

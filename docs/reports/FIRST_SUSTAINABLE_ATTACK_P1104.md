@@ -342,3 +342,218 @@ The final full Fast invocation ran 16,306 cases in 836 seconds. It recorded 16,2
 | Timing-only cases | SC2 support civ 25 took 15.344 s, P796 varied loadout civs 25 and 35 took 13.431 and 20.585 s, and P814 gunner took 17.320 s. |
 
 All ten failing or over-limit methods ran three times in separate test processes. Six Core failure cases passed all three repeats, as did every timing-only case. The new carrier cookie signature is in `docs/TEST_FLAKES.md` under “P1104b Fast sweep.” The other signatures match existing ledger entries. The HUD fixture repeated both failures each time and its other 19 cases passed each time. Classic produced hash prefix `C100F69A43C7A4E8` and Modern `1093B39B5B9BA161`, matching the archived baseline evidence. The full Fast gate remains red. The working tree contains the fixes, tests, receipts and report for review.
+
+## P1104c review fixes
+
+Work started 2026-11-28 21:12 UTC. Local working-tree lane; no commits, pushes or remote rig runs. The option remains default off. The completed fixes and proof results follow.
+
+### Brief items
+
+| Item | Status | Evidence and elapsed work |
+|---|---|---|
+| 1. Flying eligibility and launch observation | done | Owner recovery and 1-/2-member non-flying cases passed; first-tick terminal deferral passed. About 2 min. |
+| 2. Bounded exact search and travel windows | done | Compatible pair, outlier-free fallback, postponed station and 4,096-iteration cap fixtures passed. About 3 min. |
+| 3. Collection cost and benchmark | done | Full 130-owner snapshot plus five-target policy tick measured before/after; active/completed allocation falls by 1,427,920 bytes per tick. Fresh/stale/next-epoch assertions passed. About 3 min of fixture and measurement work. |
+| 4. Acceptance-bound expiry and thread reads | done | Eight expiry cases passed, including acceptance after release and before publication. World generation/epoch reads use the session gate; cross-thread counters use Volatile.Read. About 3 min. |
+| 5. Callback cleanup | done | Remove, clear and epoch replacement all detached GAME_OVER and preserved the dropped policy after a receipt. About 1 min. |
+| 6. Non-negative strike roster | done | Zero-roster race fixture retained one-member SC9 staging instead of launched-only quorum. Under 1 min. |
+| 7. Fast coverage and deliberate breaks | done | All 52 raid cases passed three method-isolated repeats (156 case executions); all 20 independent deliberate breaks failed their named assertions. About 5 min of mutation work and 4 min of positive repeats, overlapping the gate. |
+| 8. Option-off equivalence | done | Existing seven-tick wave transcript retained; manager acceptance/cleanup transcript extended. The empty-token-hook negative control failed that transcript. About 1 min. |
+| Light gate | not done | Builds/tools and 435 isolated case executions passed. Full Fast: 16,359 passed / 4 failed / 7 skipped, plus eight timing overruns. All ten exception methods repeated ×3 and matched the existing ledger. About 29 min of gate work, overlapping tools and isolation. |
+
+### Implementation and work bounds
+
+These are repairs to the existing opt-in commander policy. The native purchase,
+visibility, mounted-inventory, damage and command rules remain those cited in
+`docs/parity/p819-bot-policy.csv` (including `Igc/igc.h:1687-1690`,
+`FedSrv/fsship.cpp:817-849`, `Igc/stationIGC.cpp:137-193` and
+`FedSrv/FedSrv.CPP:12269-12278`). No new native simulation rule is ported.
+
+Readiness excludes a known non-Flying owner from both the attacking wing and the
+home-defender pool. Owner fits protect explicit damage recovery, docking, boarding,
+pods, deaths and finale duties. A newly selected wing records its launch baseline
+and returns to dispatch; terminal observations begin with the next policy tick.
+
+Cheap potential/travel rejection precedes the replay-candidate charge. One side
+can enumerate at most **4,096 exact sets**, replay at most **12 candidates** and
+consume at most **768 chronological rounds**, across at most **four stations** in
+one tick. Each set has at most 18 members. All travel windows are considered cheaply;
+the strongest compatible greedy set that leaves a defender receives the reserved
+fallback replay. Window construction inspects at most `4*n*n` candidates, where
+`n` is the number of eligible owners per station: **67,600** inspections for 130
+owners and four stations. The exact-set cap is shared across stations. Candidate
+construction/ranking still costs `O(4*n*m + 4*n*log(n))` for `m` mounted weapons;
+queue initialization is bounded by 12 sets of 18 owners and the round stream by
+768 heap steps. The search remains approximate: its caps can miss a feasible or
+smaller wing. A station reached after the exact allowance is exhausted remains
+unsearched until the next tick of the same observation.
+
+The tactical snapshot retains owner life/departure evidence and ordinary tactical
+inputs while skipping raid mount reconstruction and all raid route searches for
+active or completed policies. It also skips fits without a fresh, clocked,
+nonempty owner station batch. Fresh idle policies still rebuild their fits; this
+change does not claim a general loadout cache. Epoch replacement permits a new
+fit pass. The 130-owner fixture checks both dormant states, a stale batch and a
+fresh batch in the next epoch.
+
+Raid issuances retain an immutable epoch/generation/order/acceptance token. The
+combat acceptance handler updates the token to the actual accepted sequence.
+The research loop captures these tokens **before** `policy.Tick` can release an
+assignment, and expiry publication uses that capture. An identical legacy order
+accepted after release therefore has a newer sequence and survives a late expiry.
+The flight driver reads world generation/epoch under `cs.Gate` and reads the
+cross-thread acceptance counter with `Volatile.Read`; issuance reads life generation
+with `Volatile.Read`. Identical outgoing replacements remain unexpired. Removal,
+clear and epoch replacement detach the old GAME_OVER observer as well as dropping
+the policy.
+
+### Option-off reachability
+
+The existing seven-tick SC8 transcript remains the reference for orders, commits,
+end edges, support activity and support sector. The off-path test additionally
+replays real manager acceptance of two identical station attacks and a changed
+target, then removes and clears side policies. Its acceptance sequence is 1, 2,
+3 and cleanup leaves the last accepted target intact with no raid tokens/expiry.
+
+Changes reachable with the option off are: the false `collectRaidFits` short circuit
+in `ResearchTacticalSnapshot`; the empty-token `AcceptRaidOrder` hook on acceptance;
+the volatile empty-expiry read in `DriveCommanderOrder`; clearing an empty raid token
+on life reset/removal; empty callback cleanup on policy creation/removal/clear; and
+the empty capture-array selection before `policy.Tick`. These add bookkeeping
+checks and do not change decisions or outgoing orders. Flying eligibility, fitting,
+window search, nonnegative raid-roster subtraction, token publication and the world
+reads used for a nonempty expiry are reached only by the existing option-on raid
+path. No option, default, finale policy, weapon-envelope policy, pace-home policy,
+HUD or deployment preset was changed.
+
+### Deliberate breaks
+
+Each row was built and run independently, then restored before the next break.
+Every break produced a test assertion failure; none was counted from a compile
+error or timeout. All new fixture methods, including both single-/multi-member
+cases, the defender case, the cost/collection fixture and the removal/clear/epoch
+paths, have a failing negative control below. The existing terminal fixture adds
+`closing` and `all-withdrawn`; the existing owner fixture adds `KillRecovering`.
+Method names below are in the two P1104 test files named by the brief.
+
+| Deliberate break | Failing test(s) |
+|---|---|
+| Restore the master collection pass | `P1104c_Collection_cost_includes_130_owner_fits_and_five_routes` |
+| Omit non-Flying protection from owner fitting | `P1104b_Owner_fit_needs_a_restart_a_grant_both_route_ends_and_time_to_fire` |
+| Allow non-Flying attack candidates | `P1104c_Non_flying_pilots_cannot_launch_or_understrength_a_wing` |
+| Allow a non-Flying home guard | `P1104c_A_non_flying_home_defender_cannot_qualify_the_wing` |
+| Fall through into terminal observation on selection | `P1104c_Launch_defers_terminal_observation_until_the_next_tick` |
+| Charge candidates before cheap rejection | `P1104c_Cheap_travel_rejections_leave_exact_budget_for_compatible_pairs` |
+| Restrict fallback to the strongest pilot’s window | `P1104c_Fallback_uses_a_window_without_the_strongest_outlier` |
+| Visit another station after the exact allowance is spent | `P1104c_A_station_without_exact_budget_waits_for_the_next_tick` |
+| Double only the exact-loop cheap allowance | `P1104c_Incompatible_enumeration_has_its_own_hard_cap` |
+| Fit owners without checking fresh station evidence | `P1104c_Collection_cost_includes_130_owner_fits_and_five_routes` |
+| Replace captured acceptance with the publication-time counter | `P1104b_Order_expiry_only_clears_the_original_accepted_assignment` |
+| Omit binding the issuance to actual acceptance | `P1104b_Order_expiry_only_clears_the_original_accepted_assignment` |
+| Remove a policy without callback cleanup | `P1104c_Removed_policies_detach_game_over_callbacks` |
+| Clear the callback dictionary without detaching events | `P1104c_Removed_policies_detach_game_over_callbacks` |
+| Replace an epoch without callback cleanup | `P1104c_Removed_policies_detach_game_over_callbacks` |
+| Drop callback entries without unsubscribing GAME_OVER | `P1104c_Removed_policies_detach_game_over_callbacks` |
+| Restore unchecked roster subtraction | `P1104c_Raid_subtraction_clamps_a_stale_nonnegative_strike_roster` |
+| Omit the Closing-to-withdrawn branch | `Outcome_requires_observed_member_or_target_evidence` |
+| Classify every departed wing as repulsed | `Outcome_requires_observed_member_or_target_evidence` |
+| Increment acceptance inside the otherwise empty off hook | `Off_preserves_the_ordinary_command_transcript_even_with_a_feasible_wing` |
+
+The publication-time-counter break specifically failed `change: "before-publish"`: the replacement was accepted after policy release and before `UpdateRaidOrders` published expiry. That interleaving uses direct calls, with no sleeps or polling.
+
+### Build and test gate
+
+The final Debug solution build passed with zero warnings and zero errors. The
+first Release build, run alongside Debug, lost two MSBuild child nodes
+(`MSB4166`); the compiler tasks were then cancelled. The separate Release retry
+with `-m:2` passed with zero warnings and zero errors. All **110 affected methods** passed three method-only repeats: **435 case executions**,
+including all 52 raid cases on each repeat, with zero failed/skipped cases. Coverage
+includes SC6–SC9, order execution, lifecycle and base-defense readers. `tools/build-tools.sh --drop-bins` built all **160 tool projects** successfully.
+The full Fast sweep completed in **636.0 seconds**, with **16,359 passed,
+four failed and seven skipped** across **16,370 cases**. Both quarantine sets and
+all nine infrastructure checks passed. All ClientCore assertions passed. Eight
+executions exceeded the calibrated **11.803-second** limit. The four failures
+match existing ledger signatures: both P1091 default 1920 HUD hashes, a P591d
+mine layer that did not deploy in 60,000 steps, and NPC asteroid clearance
+(`minRockDist=67.1`). All ten failing/over-limit methods ran three times in isolated hosts. The HUD
+method reproduced its two known hashes on every repeat; all other methods passed
+all three times. Every repeated case finished below the calibrated limit. The
+complete Fast gate remains red; no checks were relaxed.
+
+### Collection-inclusive cost
+
+The Release fixture `P1104c_Collection_cost_includes_130_owner_fits_and_five_routes`
+constructs 130 independent connected-owner worlds, granted mounted hull 23 weapons,
+five enemy stations and both ends of a valid route. Every searching snapshot is
+asserted to contain 130 fits with five routes apiece. The measured interval includes
+`ResearchTacticalSnapshot` (including gates, mounted weapons, route searches and
+ordinary target collection) **plus `ResearchTactics.Tick`**, rather than `Ready`
+alone. Five durable targets prevent an accidental raid during the searching phase;
+the picture stamp advances each policy tick. A synthetic legal launch then supplies
+the active phase, and an explicit Closing receipt supplies the completed phase.
+This interval excludes research-tree funding, wire sends and console logging.
+
+Each phase uses 1,000 warm-up ticks and 1,000 measured ticks, on the calling thread.
+The comparison restores the master collection function while keeping the same
+repaired policy around it, isolating the collection repair. Both runs disable tiered
+compilation (`DOTNET_TieredCompilation=0`) and use `ThreadCpuClock` /
+`CLOCK_THREAD_CPUTIME_ID` and `GC.GetAllocatedBytesForCurrentThread`. Reflection
+fixture overhead is included in both. The after run overlapped build/isolation
+work; CPU timing excludes descheduling but still includes GC and memory/cache
+contention. These measurements are fixture costs, not real-time guarantees.
+
+| Policy phase | Before CPU median / p99 / max (ms) | After CPU median / p99 / max (ms) | Before bytes/tick, median | After bytes/tick, median |
+|---|---|---|---:|---:|
+| Fresh searching | 0.6813 / 1.7682 / 2.2093 | 0.8074 / 2.2235 / 2.9769 | 2,102,576 | 2,102,576 |
+| Active | 0.5901 / 1.6601 / 1.6986 | 0.2369 / 1.4734 / 1.6893 | 1,955,888 | 527,968 |
+| Completed | 0.5798 / 1.6097 / 1.6319 | 0.2405 / 1.6659 / 1.8627 | 1,955,312 | 527,392 |
+
+Active/completed ticks eliminate all 650 raid route searches and reduce allocation
+by 1,427,920 bytes (73.0%) per side tick. Median thread CPU drops by 59.9% and
+58.5%, respectively. Searching remains the expensive case and has no allocation
+improvement in this fixture. A fresh, idle side still performs the collection pass;
+this is the explicitly permitted dormant/stale-pass fix rather than a fit cache.
+
+Reproduce the after measurement by building Release and running the named fixture
+alone with `DOTNET_TieredCompilation=0`, `--no-build`, and a normal/detailed console
+logger. The master-pass negative control deliberately fails its dormant-fit
+assertion after printing all three before measurements. The fixture also verifies
+that stale evidence produces no fits and a fresh batch in a new epoch restores all
+130 owner fits. [Machine-readable costs and deliberate-break receipts](FIRST_SUSTAINABLE_ATTACK_P1104_assets/p1104c-review-proofs.json)
+retain the exact figures and failing case names.
+
+### Fast exception repeats and final disposition
+
+The [existing flake ledger](../TEST_FLAKES.md) already records every method and
+failure/timing signature in this sweep. No new signature needed a ledger entry.
+The HUD repeats again produced Classic `C100F69A43C7A4E8` and Modern
+`1093B39B5B9BA161`. The NPC clearance issue is already recorded as an open
+intermittent assertion; its isolated passes here do not establish a cause or fix.
+
+| Method | Isolated repeats (passed/failed cases) | Largest case in each repeat (s) |
+|---|---|---|
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` | 19/2 / 19/2 / 19/2 | 0.385 / 0.389 / 0.387 |
+| `P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases` | 3/0 / 3/0 / 3/0 | 6.126 / 6.092 / 6.181 |
+| `P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats` | 1/0 / 1/0 / 1/0 | 3.651 / 3.709 / 3.693 |
+| `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` | 1/0 / 1/0 / 1/0 | 1.600 / 1.576 / 1.642 |
+| `SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts` | 2/0 / 2/0 / 2/0 | 4.650 / 4.689 / 4.655 |
+| `NpcDodgeLiveTests.Traveling_npc_steers_around_an_asteroid_on_its_path_and_resumes` | 1/0 / 1/0 / 1/0 | 6.781 / 6.765 / 6.972 |
+| `P591dMinefieldExportAudienceTests.Opposite_side_peer_does_not_receive_the_deploy_mine_export` | 1/0 / 1/0 / 1/0 | 0.588 / 0.621 / 0.576 |
+| `P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names` | 1/0 / 1/0 / 1/0 | 1.866 / 1.687 / 1.654 |
+| `P942ResearchOrderingTests.Generated_research_never_waits_for_a_drone_or_utility_base_while_a_development_is_buyable` | 10/0 / 10/0 / 10/0 | 1.123 / 1.077 / 1.088 |
+| `P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates` | 10/0 / 10/0 / 10/0 | 5.150 / 5.259 / 5.066 |
+
+The glossary check validated 1,224 paths, the complete parity scorecard passed
+(including the 12-row bot-policy matrix), and `git diff --check` passed. Added
+content was checked for home paths, private keys/tokens, personal email and CR
+line endings. The new artifact is JSON; no media was added.
+
+All eight implementation/proof items are done. The only unmet gate is the full
+Fast result described above, on existing renderer, simulation and timing
+signatures outside this change. `sustainable_raid` remains default off and the
+previous “no improvement” rig verdict is unchanged. No rig A/B, deployment,
+commit or push was performed. Changes and proof receipts remain in the working
+tree. Work finished at 21:54 UTC, about 42 elapsed minutes after the
+report was created; report/evidence work took about four minutes spread across
+the test runs. Temporary builds, raw logs and mutation/isolation scripts are in
+`.scratch/p1104c/`.

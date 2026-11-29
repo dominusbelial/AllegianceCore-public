@@ -33,6 +33,8 @@ internal sealed class SustainableRaid
 
     private readonly Dictionary<short, ResearchTactics.Order> _issued = [];
 
+    internal bool OwnsOrder(ResearchTactics.Order order) => _issued.TryGetValue(order.Recipient, out var issued) && issued == order;
+
     internal ResearchTactics.Order[] TakeReleasedOrders()
     {
         if (_issued.Count == 0) return [];
@@ -53,6 +55,8 @@ internal sealed class SustainableRaid
     internal const int CandidateBudget = 12;
     internal const int RoundBudget = 768;
     internal int RoundsReplayed { get; private set; }
+    internal const int CheapIterationBudget = 4096;
+    internal int CheapIterations { get; private set; }
     private const int StationsPerTick = 4;
     internal int CandidatesExamined { get; private set; }
     private readonly HashSet<short> _searched = [];
@@ -62,7 +66,7 @@ internal sealed class SustainableRaid
     internal Wing? Ready(double now, Observation observation, ResearchTactics.Target[] enemies,
         ResearchTactics.Pilot[] pilots)
     {
-        CandidatesExamined = RoundsReplayed = 0;
+        CandidatesExamined = RoundsReplayed = CheapIterations = 0;
         if (observation.Closing || now - observation.At is < 0 or > 2) return null;
         if (_searchedAt != observation.At)
         {
@@ -73,13 +77,16 @@ internal sealed class SustainableRaid
                 && observation.Visible.Contains(t.Id) && !_searched.Contains(t.Id) && !observation.Destroyer(t.Id).HasValue)
             .OrderBy(t => t.Garrison).ThenByDescending(t => t.Damaged).ThenBy(t => t.Id).ToArray();
         if (stations.Length == 0) return null;
-        var defenders = pilots.Where(p => p.Raid is { HomeStation: not null, Protected: false, Weapons: not null }).ToArray();
+        bool Flying(short id) => observation.Members is null
+            || observation.Members.TryGetValue(id, out var member) && member.State == MemberState.Flying;
+        var defenders = pilots.Where(p => Flying(p.Id) && p.Raid is { HomeStation: not null, Protected: false, Weapons: not null }).ToArray();
         if (defenders.Length == 0) return null;
         var guardIds = defenders.Select(p => p.Id).ToHashSet();
         int start = _resumeAfter.HasValue ? Array.FindIndex(stations, t => t.Id == _resumeAfter) + 1 : 0;
         Wing? best = null;
         int visited = 0;
-        for (; visited < Math.Min(stations.Length, StationsPerTick) && CandidatesExamined < CandidateBudget && RoundsReplayed < RoundBudget; visited++)
+        for (; visited < Math.Min(stations.Length, StationsPerTick) && CandidatesExamined < CandidateBudget - 1 && RoundsReplayed < RoundBudget / 2
+            && CheapIterations < CheapIterationBudget; visited++)
         {
             var station = stations[(start + visited) % stations.Length];
             _searched.Add(station.Id);
@@ -90,7 +97,7 @@ internal sealed class SustainableRaid
             var owners = new HashSet<short>();
             foreach (var pilot in pilots)
             {
-                if (pilot.Raid is not { Protected: false, Weapons: { } fit } raid
+                if (!Flying(pilot.Id) || pilot.Raid is not { Protected: false, Weapons: { } fit } raid
                     || !raid.TravelSeconds.TryGetValue(station.Id, out double travel)
                     || !StrikeVolley.DamagesStation(profile, fit) || !owners.Add(pilot.Id)) continue;
                 // A sole home defender cannot participate in any feasible set.
@@ -121,25 +128,35 @@ internal sealed class SustainableRaid
         Candidate[] ranked, ResearchTactics.Pilot[] defenders, HashSet<short> guardIds, int limit)
     {
         if (limit <= 0) return null;
-        // Greedy fallback keeps the strongest compatible arrivals and leaves a
-        // home defender. Its sorted indices also identify duplicates in the exact search.
-        var greedy = new List<int>(limit);
-        int guardsLeft = guardIds.Count;
-        double first = ranked[0].Travel, last = first;
-        for (int i = 0; i < ranked.Length && greedy.Count < limit; i++)
+        // Try every travel window, retaining the strongest compatible greedy
+        // set. This is O(n²) cheap work and allocates only two bounded buffers,
+        // rather than anchoring all fallback arrivals on the strongest pilot.
+        var fallbackBuffer = new int[limit];
+        var window = new int[limit];
+        int fallbackCount = 0;
+        double fallbackPotential = -1;
+        for (int anchor = 0; anchor < ranked.Length; anchor++)
         {
-            var c = ranked[i];
-            double lo = Math.Min(first, c.Travel), hi = Math.Max(last, c.Travel);
-            if (hi - lo > StrikeVolley.VolleyWindowSeconds) continue;
-            if (guardIds.Contains(c.Id))
+            int count = 0, guardsLeft = guardIds.Count;
+            double potential = 0, first = ranked[anchor].Travel;
+            for (int i = 0; i < ranked.Length && count < limit; i++)
             {
-                if (guardsLeft == 1) continue;
-                guardsLeft--;
+                var c = ranked[i];
+                if (c.Travel < first || c.Travel - first > StrikeVolley.VolleyWindowSeconds) continue;
+                if (guardIds.Contains(c.Id))
+                {
+                    if (guardsLeft == 1) continue;
+                    guardsLeft--;
+                }
+                window[count++] = i;
+                potential += c.Potential;
             }
-            greedy.Add(i);
-            (first, last) = (lo, hi);
+            if (potential <= fallbackPotential) continue;
+            fallbackPotential = potential;
+            fallbackCount = count;
+            window.AsSpan(0, count).CopyTo(fallbackBuffer);
         }
-        var fallback = greedy.ToArray();
+        var fallback = fallbackBuffer.AsSpan(0, fallbackCount).ToArray();
         var indices = new int[limit];
         bool triedFallback = false;
         double upper = 0;
@@ -149,8 +166,10 @@ internal sealed class SustainableRaid
             if (upper < 1.99999) continue;
             for (int i = 0; i < size; i++) indices[i] = i;
             var set = indices.AsSpan(0, size);
-            while (CandidatesExamined < CandidateBudget - 1 && RoundsReplayed < RoundBudget / 2)
+            while (CandidatesExamined < CandidateBudget - 1 && RoundsReplayed < RoundBudget / 2
+                && CheapIterations < CheapIterationBudget)
             {
+                CheapIterations++;
                 bool greedySet = set.SequenceEqual(fallback);
                 triedFallback |= greedySet;
                 if (Evaluate(set, greedySet ? RoundBudget : RoundBudget / 2) is { } wing) return wing;
@@ -160,13 +179,13 @@ internal sealed class SustainableRaid
                 indices[pos]++;
                 for (int i = pos + 1; i < size; i++) indices[i] = indices[i - 1] + 1;
             }
-            if (CandidatesExamined >= CandidateBudget - 1 || RoundsReplayed >= RoundBudget / 2) break;
+            if (CandidatesExamined >= CandidateBudget - 1 || RoundsReplayed >= RoundBudget / 2
+                || CheapIterations >= CheapIterationBudget) break;
         }
         return !triedFallback && fallback.Length > 0 ? Evaluate(fallback, RoundBudget) : null;
 
         Wing? Evaluate(ReadOnlySpan<int> set, int roundLimit)
         {
-            CandidatesExamined++;
             double lo = double.PositiveInfinity, hi = double.NegativeInfinity, potential = 0;
             foreach (int i in set)
             {
@@ -180,6 +199,7 @@ internal sealed class SustainableRaid
                 bool claimed = false;
                 foreach (int i in set) if (ranked[i].Id == guard.Id) claimed = true;
                 if (claimed) continue;
+                CandidatesExamined++;
                 var shots = new PriorityQueue<Burst, (double At, float Power, int Mount)>();
                 int sequence = 0;
                 foreach (int i in set)
@@ -240,6 +260,9 @@ internal sealed class SustainableRaid
             _events.Add(new("sighting", wing.Station.Id, _sightings[wing.Station.Id], ""));
             _events.Add(new("ready", wing.Station.Id, time,
                 $"members={string.Join(',', wing.Members)} defender={wing.Defender} home={wing.Home} plan={observation.Plan}"));
+            // Life/departure evidence belongs to the next observation. Orders
+            // can now be dispatched before any terminal member judgment.
+            return;
         }
         var raid = Active;
         var target = targets.FirstOrDefault(t => t.Type == IgcObjectType.Station && t.Id == raid.Station.Id);

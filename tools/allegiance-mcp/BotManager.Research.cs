@@ -54,7 +54,10 @@ internal sealed partial class BotManager
     internal ResearchTactics TacticsForSide(short side, string epoch)
     {
         if (!_researchTactics.TryGetValue(side, out var tactics) || tactics.Epoch != epoch)
+        {
+            RemoveRaidEndCallback(side);
             _researchTactics[side] = tactics = (epoch, new ResearchTactics());
+        }
         return tactics.Policy;
     }
 
@@ -157,20 +160,21 @@ internal sealed partial class BotManager
                                 // combat destinations. Do not introduce a second
                                 // tactical commander merely because it has a plan.
                                 if (!ResearchTacticsEnabled(briefing))
-                                { _researchTactics.Remove(side); continue; }
+                                { RemoveResearchTactics(side); continue; }
                                 var policy = TacticsForSide(side, briefing.Epoch);
                                 var targets = ObserveTacticalTargets(peer.World, side).Concat(tactical.Targets)
                                     .DistinctBy(t => (t.Type, t.Id)).ToArray();
                                 var raid = raidEpoch == briefing.Epoch ? ObserveRaid(peer.World, briefing.Plan, core,
                                     tactical.FinaleTriggered, tactical.Members) : null;
                                 var previousRaid = policy.ActiveRaid;
+                                var acceptedRaidOrders = raid is not null ? CaptureRaidOrders(tactical.Bots) : [];
                                 var orders = policy.Tick(peer.World.SimulationTimeSeconds,
                                     peer.World.Mission?.Stage == MissionStageMessage.StageStarted, tactical.Pilots, targets,
                                     tactical.StrikeRoster, ObserveEnemyProsperity(peer.World, side, core),
                                     peer.World.SideRoster?.Sides.Length > 2 ? () => MultiSideEnemy.Choose(peer.World, side) : null, raid);
                                 if (raid is not null)
                                     UpdateRaidOrders(peer.World, side, briefing.Epoch, policy, previousRaid,
-                                        tactical.Bots, orders);
+                                        tactical.Bots, orders, acceptedRaidOrders);
                                 foreach (var order in orders)
                                 {
                                     peer.SendChat("", ChatTarget.Individual, oidRecipient: order.Recipient,
@@ -202,7 +206,7 @@ internal sealed partial class BotManager
                     {
                         foreach (var commander in _research.Values) commander.ReleaseReservations();
                         _research.Clear();
-                        _researchTactics.Clear();
+                        ClearResearchTactics();
                     }
                 if (Now() >= nextLog)
                 {
