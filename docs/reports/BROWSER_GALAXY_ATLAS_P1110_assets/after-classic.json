@@ -1,0 +1,50 @@
+{
+  "browser": "153.0.8010.0",
+  "style": "Classic",
+  "sampleSha256": "2f50e070c69e02208f36d4555153ff09cb1c4514916c77a8d5a77c4367816170",
+  "paintingsSourceCount": 7,
+  "paintingsRequestCount": 7,
+  "paintingsEncodedBytes": 10117399,
+  "paintingsDecodedBytes": 16362512,
+  "promotionTickMs": 1675.0999999046326,
+  "promotionFollowingIntervalMs": 1775.5999999046326,
+  "promotionLayers": [],
+  "promotionCalls": {
+    "texImage2D": 23,
+    "texSubImage2D": 0,
+    "bindFramebuffer": 9,
+    "readPixels": 7
+  },
+  "window": {
+    "beforeMs": 2000,
+    "afterEndMs": 2000,
+    "frames": 183,
+    "worstTickMs": 1675.0999999046326,
+    "worstIntervalMs": 1775.5999999046326,
+    "ticksOver50Ms": 3,
+    "intervalsOver50Ms": 11
+  },
+  "wholeRoute": {
+    "frames": 5036,
+    "worstTickMs": 1675.0999999046326,
+    "worstIntervalMs": 1775.5999999046326,
+    "ticksOver50Ms": 12,
+    "intervalsOver50Ms": 42
+  },
+  "tracedMethods": [
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.EnsureListed()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.LoadPremultipliedPng(String rel)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.SetCluster(DataClusterIGC cluster)"
+  ],
+  "layerTimings": [
+    "[p1110-layer] distant 1638.300",
+    "[p1110-layer] galaxy 3.600"
+  ],
+  "sky": {
+    "style": "Classic",
+    "sector": 1058,
+    "bytes": 26373,
+    "sha256": "70aedbfeb39a77c69932c203090b0154c3837f891ef5d57d29975cdff0306003"
+  },
+  "pageErrors": []
+}

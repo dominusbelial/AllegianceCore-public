@@ -1,0 +1,63 @@
+{
+  "browser": "153.0.8010.0",
+  "style": "Classic",
+  "sampleSha256": "90d1f7ea1243b66a69e1153516823fd356eb2c4005f0c5c1b4b2f20ea5e9149b",
+  "paintingsSourceCount": 239,
+  "paintingsRequestCount": 239,
+  "paintingsEncodedBytes": 9958228,
+  "paintingsDecodedBytes": 9952488,
+  "promotionTickMs": 2168,
+  "promotionFollowingIntervalMs": 2169.7000000476837,
+  "promotionLayers": [
+    {
+      "at": 73158.10000014305,
+      "message": "[p1110-layer] distant 1774.100"
+    },
+    {
+      "at": 73513.60000014305,
+      "message": "[p1110-layer] galaxy 354.400"
+    }
+  ],
+  "promotionCalls": {
+    "texImage2D": 489,
+    "texSubImage2D": 1,
+    "bindFramebuffer": 242,
+    "readPixels": 240
+  },
+  "window": {
+    "beforeMs": 2000,
+    "afterEndMs": 2000,
+    "frames": 237,
+    "worstTickMs": 2168,
+    "worstIntervalMs": 2169.7000000476837,
+    "ticksOver50Ms": 1,
+    "intervalsOver50Ms": 1
+  },
+  "wholeRoute": {
+    "frames": 4981,
+    "worstTickMs": 2168,
+    "worstIntervalMs": 2169.7000000476837,
+    "ticksOver50Ms": 13,
+    "intervalsOver50Ms": 57
+  },
+  "tracedMethods": [
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.EnsureListed()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.LoadPremultipliedPng(String rel)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.SetCluster(DataClusterIGC cluster)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.BuildAtlas()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.EnsureLibrary()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.LoadPremultipliedPng(String rel)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.SetCluster(DataClusterIGC cluster)"
+  ],
+  "layerTimings": [
+    "[p1110-layer] distant 1774.100",
+    "[p1110-layer] galaxy 354.400"
+  ],
+  "sky": {
+    "style": "Classic",
+    "sector": 1058,
+    "bytes": 26373,
+    "sha256": "70aedbfeb39a77c69932c203090b0154c3837f891ef5d57d29975cdff0306003"
+  },
+  "pageErrors": []
+}

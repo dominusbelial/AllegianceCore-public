@@ -1,0 +1,119 @@
+{
+  "builds": {
+    "debug": {
+      "warnings": 0,
+      "errors": 0,
+      "logSha256": "d2a0a11c427eac91a3ec4ac498af83bf1a65c981b94df57f04594d1e94fd1110"
+    },
+    "release": {
+      "warnings": 0,
+      "errors": 0,
+      "logSha256": "af7c851b6de3580f6cb028465a7f013814baebe41b16ea267cc44f0c648d7afa"
+    },
+    "tools": {
+      "projects": 161,
+      "errors": 0,
+      "warnings": 0,
+      "logSha256": "c8a8273c9d122612d4961584918fde29c8bc8731465d2333c2f4fe2d1d0176a1"
+    }
+  },
+  "tests": {
+    "atlas": [
+      {
+        "passed": 19,
+        "skipped": 0,
+        "total": 19,
+        "logSha256": "963ae21eeea6cbadd7550c722d122484f3f7fcfd39ec99b642a6ea18514dbe35"
+      },
+      {
+        "passed": 19,
+        "skipped": 0,
+        "total": 19,
+        "logSha256": "2559bfbe5fce875e2a3a08658624afcc16fd773a93e7292aeacd210747f05711"
+      },
+      {
+        "passed": 19,
+        "skipped": 0,
+        "total": 19,
+        "logSha256": "e3ed3cfcf2579131dd104d34b41e526fc5d56020c0981443a6161de6fa896025"
+      }
+    ],
+    "browser": [
+      {
+        "passed": 20,
+        "skipped": 0,
+        "total": 20,
+        "logSha256": "6c52807adca5d169b943aa1ffdd071e2d2c1413544bd9dbfcd515f213ed6485a"
+      },
+      {
+        "passed": 20,
+        "skipped": 0,
+        "total": 20,
+        "logSha256": "c8d7460e270e4ae23e58778d92868eece6ae42e41a60ee91095ebe2500522c7f"
+      },
+      {
+        "passed": 20,
+        "skipped": 0,
+        "total": 20,
+        "logSha256": "e339b6824b7ea646ffaa9057da8393d8512b72ddc0d26bc98650d4770307c5a1"
+      }
+    ],
+    "desktopScene": [
+      {
+        "passed": 11,
+        "skipped": 0,
+        "total": 11,
+        "logSha256": "5ff04b4a338919c39445072d4073df49a911896e766a9430d9206fc3bdca1fc8"
+      },
+      {
+        "passed": 11,
+        "skipped": 0,
+        "total": 11,
+        "logSha256": "abb07e63e934682ef7fdf99fd9f7942a539bddb21c8b008411bbf5583ff89b1b"
+      },
+      {
+        "passed": 11,
+        "skipped": 0,
+        "total": 11,
+        "logSha256": "f3b5908e2afc296ee51c18e857394395ffbe4fce32d344eb7a501575ba745d96"
+      }
+    ],
+    "spaceMath": [
+      {
+        "passed": 14,
+        "skipped": 0,
+        "total": 14,
+        "logSha256": "db39c80b1a307c81a956137cb966c3adba0b64045c259ae7587910d922f96951"
+      },
+      {
+        "passed": 14,
+        "skipped": 0,
+        "total": 14,
+        "logSha256": "3ffec4c1b52348610f1496407ca4a90966fa7c0bfc6d889b66f88ee5650c2a1d"
+      },
+      {
+        "passed": 14,
+        "skipped": 0,
+        "total": 14,
+        "logSha256": "1f548ef2d8fc3521b019f79c127b6b13f5e8b8b9f35151b7c41a07e2e91016a1"
+      }
+    ]
+  },
+  "isolatedHosts": 36,
+  "isolatedTestExecutions": 183,
+  "isolatedOutcomes": {
+    "Passed": 162,
+    "Failed": 21
+  },
+  "pythonSceneTests": {
+    "passed": 3,
+    "repeats": 3
+  },
+  "pythonPublishTests": {
+    "passed": 4,
+    "repeats": 3
+  },
+  "glossaryLinks": 1229,
+  "reviewedPngFiles": 4,
+  "reviewedPngBytes": 105492
+}

@@ -6,6 +6,7 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import struct
 import unittest
 
 
@@ -27,6 +28,7 @@ class ScenePacksTests(unittest.TestCase):
         self.assertIn('Public Domain', nasa)
         self.assertNotIn('CC BY', nasa)
         self.assertIn('CC BY 4.0', packs.provenance('p589gal/000.png'))
+        self.assertIn('Derived raw premultiplied atlas', packs.provenance('p589gal/atlas-' + 'a'*64 + '.rgba'))
         with self.assertRaisesRegex(ValueError, 'Missing scene artwork attribution'):
             packs.provenance('p589obj/uncredited.png')
 
@@ -46,8 +48,9 @@ class ScenePacksTests(unittest.TestCase):
                          'bgrnd03', 'bgrnd03bmp', 'bgrnd05', 'bgrnd05bmp', 'bgrnd51', 'bgrnd51bmp',
                          'bgrnd52', 'bgrnd52bmp', 'bgrnd53', 'bgrnd53bmp', 'bgrnd55', 'bgrnd55bmp',
                          'bgrnd56', 'bgrnd56bmp'] + [f'globe{n}' for n in range(1, 9)] + [f'environment{n}bmp' for n in range(1, 9)]
-            for name in ['moonbmp', 'moon7bmp', 'moonnebbmp', 'f104bmp', 'f105bmp', 'f106bmp', 'f101bmp', 'debris1bmp', 'build'] + generated:
+            for name in ['moonbmp', 'moon7bmp', 'moonnebbmp', 'f104bmp', 'f105bmp', 'f106bmp', 'f101bmp', 'debris1bmp', 'build', 'exp20bmp', 'exp22bmp', 'exp23bmp', 'exp24bmp', 'exp25bmp', 'fx18bmp', 'fx09bmp', 'fx11bmp', 'f103bmp', 'utl10', 'fxminebmp', 'cc_cmtexbmp'] + generated:
                 (art / (name + '.mdl')).write_text('fixture ' + name)
+            (art / 'lens30.x').write_bytes(b'fixture lens geometry')
             (art / 'e_telebmp.mdl').write_text('use "model"; ImageFromFile("e_tele.png", false);')
             (art / 'e_tele.png').write_bytes(b'fixture original teleport')
             # P1069 B2 — exhaust art closure (scripts import their PNGs).
@@ -61,7 +64,23 @@ class ScenePacksTests(unittest.TestCase):
             join = b'{"version":2,"assets":[]}'
             (root / 'join-manifest.json').write_bytes(join)
             (root / 'battle-manifest.json').write_text('{"version":1,"assets":[],"packs":[]}')
-            receipt = packs.build(root, art)
+            (art / 'p589gal').mkdir()
+            for name in ['002.png', '001.png', '003.png']:
+                (art / 'p589gal' / name).write_bytes(b'fixture sprite ' + name.encode())
+            atlas_root = Path(directory) / 'derived'
+            (atlas_root / 'p589gal').mkdir(parents=True)
+            source_hash = packs.galaxy_source_hash(art, list((art / 'p589gal').glob('*.png')))
+            atlas_name = 'p589gal/atlas-' + source_hash + '.rgba'
+            atlas = (struct.pack('<8s5i32s', b'GALATLAS', 1, 1024, 28, 3, 3, bytes.fromhex(source_hash)) +
+                     struct.pack('<4f', 2/1024, 2/28, 26/1024, 26/28) * 4 + bytes(1024*28*4))
+            (atlas_root / atlas_name).write_bytes(atlas)
+            with self.assertRaisesRegex(ValueError, 'require --galaxy-atlas'):
+                packs.build(root, art)
+            receipt = packs.build(root, art, atlas_root)
+            self.assertEqual([atlas_name], [a['source'] for a in receipt['derivedFiles']])
+            self.assertFalse(any(a['source'].startswith('p589gal/') for a in receipt['originalFiles']))
+            self.assertEqual(source_hash, receipt['galaxyAtlas']['sourceHash'])
+            self.assertEqual(3, receipt['galaxyAtlas']['spriteCount'])
             self.assertTrue(receipt['joinUnchanged'])
             self.assertEqual(join, (root / 'join-manifest.json').read_bytes())
             index = json.loads((root / 'battle-manifest.json').read_text())
@@ -76,9 +95,12 @@ class ScenePacksTests(unittest.TestCase):
             engine = next(p for p in index['packs'] if p['key'] == 'scene-engines')
             self.assertEqual(['e_fire.png', 'e_firebmp.mdl', 'e_smoke.png', 'e_smokebmp.mdl'], engine['sources'])
             self.assertNotIn('e_tele.png', engine['sources'])
+            paintings = next(p for p in index['packs'] if p['key'] == 'scene-paintings')
+            self.assertEqual(['p589obj/helix-nebula.png', atlas_name], sorted(paintings['sources'], reverse=True))
+            self.assertFalse(any(n.startswith('p589gal/') and n.endswith('.png') for n in names))
             for a in index['assets']:
                 data = (root / a['path']).read_bytes()
-                self.assertEqual(data, (art / a['source']).read_bytes())
+                self.assertEqual(data, ((atlas_root if a['source'] == atlas_name else art) / a['source']).read_bytes())
                 self.assertEqual(hashlib.sha256(data).hexdigest(), a['sha256'])
                 self.assertEqual(data, gzip.decompress((root / (a['path'] + '.gz')).read_bytes()))
             painting = next(a for a in index['assets'] if a['source'].startswith('p589obj/'))
@@ -91,6 +113,24 @@ class ScenePacksTests(unittest.TestCase):
             saved = provenance.load(root)
             self.assertTrue(any(hashed in a['provenance'] for p in saved for a in p['assets']))
             self.assertIn('NASA', (root / hashed).read_text())
+            self.assertIn('P1110 derived galaxy atlas', (root / hashed).read_text())
+            # A rebuilt index replaces an older derived member as well as PNGs.
+            stale = dict(next(a for a in index['assets'] if a['source'] == atlas_name))
+            stale['source'] = 'p589gal/atlas-' + '0'*64 + '.rgba'
+            index['assets'].append(stale)
+            (root / 'battle-manifest.json').write_text(json.dumps(index))
+            packs.build(root, art, atlas_root)
+            rebuilt = json.loads((root / 'battle-manifest.json').read_text())
+            self.assertNotIn(stale['source'], [a['source'] for a in rebuilt['assets']])
+            self.assertEqual(len(rebuilt['packs']), len({p['key'] for p in rebuilt['packs']}))
+            # The source commitment cannot be reused after a source changes.
+            (art / 'p589gal/001.png').write_bytes(b'changed source')
+            with self.assertRaises(FileNotFoundError):
+                packs.build(root, art, atlas_root)
+            (art / 'p589gal/001.png').write_bytes(b'fixture sprite 001.png')
+            (atlas_root / atlas_name).write_bytes(atlas[:-1])
+            with self.assertRaisesRegex(ValueError, 'Invalid/stale'):
+                packs.build(root, art, atlas_root)
 
     def test_missing_required_scene_art_fails_closed(self):
         with tempfile.TemporaryDirectory(prefix='p1066-missing-') as directory:

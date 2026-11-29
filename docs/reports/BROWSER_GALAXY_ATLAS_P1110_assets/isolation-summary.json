@@ -1,0 +1,320 @@
+{
+  "paths": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 4,
+        "Failed": 5
+      },
+      "minSeconds": 0.0001555,
+      "maxSeconds": 0.0046899
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Failed": 5,
+        "Passed": 4
+      },
+      "minSeconds": 0.0001446,
+      "maxSeconds": 0.0045136
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Failed": 5,
+        "Passed": 4
+      },
+      "minSeconds": 0.0002106,
+      "maxSeconds": 0.0046346
+    }
+  ],
+  "jet": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 0.0663657,
+      "maxSeconds": 0.0663657
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 0.0710944,
+      "maxSeconds": 0.0710944
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 0.0722627,
+      "maxSeconds": 0.0722627
+    }
+  ],
+  "goldens": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 19,
+        "Failed": 2
+      },
+      "minSeconds": 0.207979,
+      "maxSeconds": 0.3668464
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 19,
+        "Failed": 2
+      },
+      "minSeconds": 0.1981882,
+      "maxSeconds": 0.38398
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 19,
+        "Failed": 2
+      },
+      "minSeconds": 0.1942187,
+      "maxSeconds": 0.3807138
+    }
+  ],
+  "warp": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 0.3977901,
+      "maxSeconds": 0.3977901
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 0.3854051,
+      "maxSeconds": 0.3854051
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 0.3876415,
+      "maxSeconds": 0.3876415
+    }
+  ],
+  "timing-1": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 3
+      },
+      "minSeconds": 3.6926031,
+      "maxSeconds": 6.101764
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 3
+      },
+      "minSeconds": 3.7172484,
+      "maxSeconds": 6.0694837
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 3
+      },
+      "minSeconds": 3.6950181,
+      "maxSeconds": 5.991912
+    }
+  ],
+  "timing-2": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 2
+      },
+      "minSeconds": 3.3330009,
+      "maxSeconds": 4.5747343
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 2
+      },
+      "minSeconds": 3.343589,
+      "maxSeconds": 4.6249205
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 2
+      },
+      "minSeconds": 3.3340131,
+      "maxSeconds": 4.5975336
+    }
+  ],
+  "timing-3": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 3.5846234,
+      "maxSeconds": 3.5846234
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 3.5999198,
+      "maxSeconds": 3.5999198
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 3.5095137,
+      "maxSeconds": 3.5095137
+    }
+  ],
+  "timing-4": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 10
+      },
+      "minSeconds": 0.3215924,
+      "maxSeconds": 1.7462485
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 10
+      },
+      "minSeconds": 0.3304899,
+      "maxSeconds": 1.9650758
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 10
+      },
+      "minSeconds": 0.3137025,
+      "maxSeconds": 1.828459
+    }
+  ],
+  "timing-5": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 10
+      },
+      "minSeconds": 2.1276529,
+      "maxSeconds": 5.0450164
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 10
+      },
+      "minSeconds": 2.1149012,
+      "maxSeconds": 5.0657354
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 10
+      },
+      "minSeconds": 2.0767337,
+      "maxSeconds": 5.0880476
+    }
+  ],
+  "timing-6": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 1.1599434,
+      "maxSeconds": 1.1599434
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 1.1736486,
+      "maxSeconds": 1.1736486
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 1.1537934,
+      "maxSeconds": 1.1537934
+    }
+  ],
+  "ore": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 1.8567346,
+      "maxSeconds": 1.8567346
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 1.867408,
+      "maxSeconds": 1.867408
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 1.8566322,
+      "maxSeconds": 1.8566322
+    }
+  ],
+  "npc": [
+    {
+      "repeat": 1,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 5.3026258,
+      "maxSeconds": 5.3026258
+    },
+    {
+      "repeat": 2,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 5.2457117,
+      "maxSeconds": 5.2457117
+    },
+    {
+      "repeat": 3,
+      "counts": {
+        "Passed": 1
+      },
+      "minSeconds": 5.2753019,
+      "maxSeconds": 5.2753019
+    }
+  ]
+}

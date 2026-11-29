@@ -1,0 +1,121 @@
+{
+  "spriteCount": 233,
+  "width": 1024,
+  "height": 1820,
+  "maxPerChannelDifference": 0,
+  "differingChannels": 0,
+  "uvEqual": true,
+  "pixelSha256": "41fdc63fa9c42262904b005fe839a3e602a2ecd99a4cad6117e50c1da286fb4a",
+  "lowAlpha": [
+    {
+      "pixel": 21699,
+      "rgba": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "pixel": 21942,
+      "rgba": [
+        0,
+        0,
+        0,
+        3
+      ]
+    },
+    {
+      "pixel": 21943,
+      "rgba": [
+        1,
+        0,
+        0,
+        4
+      ]
+    },
+    {
+      "pixel": 21944,
+      "rgba": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "pixel": 22346,
+      "rgba": [
+        0,
+        0,
+        0,
+        2
+      ]
+    },
+    {
+      "pixel": 22723,
+      "rgba": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "pixel": 22963,
+      "rgba": [
+        0,
+        0,
+        0,
+        3
+      ]
+    },
+    {
+      "pixel": 22964,
+      "rgba": [
+        1,
+        1,
+        0,
+        6
+      ]
+    },
+    {
+      "pixel": 22965,
+      "rgba": [
+        2,
+        2,
+        1,
+        7
+      ]
+    },
+    {
+      "pixel": 22966,
+      "rgba": [
+        4,
+        4,
+        3,
+        11
+      ]
+    },
+    {
+      "pixel": 22967,
+      "rgba": [
+        4,
+        4,
+        3,
+        10
+      ]
+    },
+    {
+      "pixel": 22968,
+      "rgba": [
+        1,
+        1,
+        1,
+        5
+      ]
+    }
+  ],
+  "preExtractionPixelSha256": "41fdc63fa9c42262904b005fe839a3e602a2ecd99a4cad6117e50c1da286fb4a",
+  "preExtractionBytesEqual": true
+}

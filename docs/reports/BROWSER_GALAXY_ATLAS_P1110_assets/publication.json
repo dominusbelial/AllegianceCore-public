@@ -1,0 +1,17 @@
+{
+  "joinByteEqual": true,
+  "sectorByteEqual": true,
+  "unchangedOtherBattleAssets": 756,
+  "derivedAsset": {
+    "source": "p589gal/atlas-92680148f1400ca6614c49ef4cfdae504579f99883fd8a651cd5212698e3e27f.rgba",
+    "path": "packs/4e9f017e5e28935d88679abbfe78dae7f13603e7597469e6689deea709fc942b",
+    "sha256": "4e9f017e5e28935d88679abbfe78dae7f13603e7597469e6689deea709fc942b",
+    "byteSize": 7458524,
+    "contentType": "application/octet-stream",
+    "provenance": "Derived raw premultiplied atlas from NASA/ESA Hubble Ultra Deep Field sprites; CC BY 4.0; shelf packing and procedural LRD; full credits and sources: scene-NOTICE.txt",
+    "dependencies": []
+  },
+  "derivedGzipBytes": 1210674,
+  "resolvedSceneNotice": "scene-NOTICE.9a108630fb836135231b.txt",
+  "resolvedProvenanceValid": true
+}

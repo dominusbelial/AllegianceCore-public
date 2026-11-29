@@ -1,0 +1,63 @@
+{
+  "browser": "153.0.8010.0",
+  "style": "Modern",
+  "sampleSha256": "7c1f2550a9f39360830281b8049d5959d982c12c83112da8e4a785b638ea308e",
+  "paintingsSourceCount": 7,
+  "paintingsRequestCount": 7,
+  "paintingsEncodedBytes": 10117399,
+  "paintingsDecodedBytes": 16362512,
+  "promotionTickMs": 2113.2000000476837,
+  "promotionFollowingIntervalMs": 2115.0999999046326,
+  "promotionLayers": [
+    {
+      "at": 74118.20000004768,
+      "message": "[p1110-layer] distant 2069.200"
+    },
+    {
+      "at": 74124.60000014305,
+      "message": "[p1110-layer] galaxy 5.300"
+    }
+  ],
+  "promotionCalls": {
+    "texImage2D": 23,
+    "texSubImage2D": 1,
+    "bindFramebuffer": 9,
+    "readPixels": 7
+  },
+  "window": {
+    "beforeMs": 2000,
+    "afterEndMs": 2000,
+    "frames": 190,
+    "worstTickMs": 2113.2000000476837,
+    "worstIntervalMs": 2115.0999999046326,
+    "ticksOver50Ms": 2,
+    "intervalsOver50Ms": 9
+  },
+  "wholeRoute": {
+    "frames": 4861,
+    "worstTickMs": 2113.2000000476837,
+    "worstIntervalMs": 2115.0999999046326,
+    "ticksOver50Ms": 21,
+    "intervalsOver50Ms": 58
+  },
+  "tracedMethods": [
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.EnsureListed()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.LoadPremultipliedPng(String rel)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.SetCluster(DataClusterIGC cluster)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.EnsureLibrary()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.SetCluster(DataClusterIGC cluster)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.TryLoadPublishedAtlas()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.UploadAtlas(GalaxyAtlasData atlas)"
+  ],
+  "layerTimings": [
+    "[p1110-layer] distant 2069.200",
+    "[p1110-layer] galaxy 5.300"
+  ],
+  "sky": {
+    "style": "Modern",
+    "sector": 1058,
+    "bytes": 26373,
+    "sha256": "70aedbfeb39a77c69932c203090b0154c3837f891ef5d57d29975cdff0306003"
+  },
+  "pageErrors": []
+}

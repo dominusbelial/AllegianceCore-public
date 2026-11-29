@@ -303,6 +303,16 @@ list in **reverse**.
   `FullEffectLoad` decision. Proof: `tools/p1066-scene-proof/Program.cs`,
   `tools/p1066-browser-scene.cjs`; parity: `docs/parity/p1066-browser-scene.csv`;
   report: `docs/reports/BROWSER_SCENE_LIGHT_SKY_P1066.md`. No new game/wire rule.
+- **Browser galaxy atlas (P1110)** — the pure P589 shelf layout, procedural LRD,
+  premultiplication and bounded raw atlas format live in
+  `src/Allegiance.Core/Rendering/GalaxyAtlas.cs`. `tools/galaxy-atlas/Program.cs`
+  decodes original sprites offline and can compare the result with DesktopGL.
+  `tools/p1066-scene-packs.py` replaces the galaxy PNG members with one derived,
+  source-hashed RGBA asset; the browser branch of
+  `src/Allegiance.ClientCore.Game/Rendering/GalaxyFieldRenderer.cs` validates and
+  uploads it once, retaining the runtime fallback and desktop loading path.
+  Proof: `tools/p1110-browser-atlas/sample.cjs`; report:
+  `docs/reports/BROWSER_GALAXY_ATLAS_P1110.md`. No new game or wire rule.
 - **Browser engine effects (P1069, B2)** — `Rendering/NativeScene.cs` now also
   owns the GPU-free engine preparation both clients call: `ThrustPower` (P358
   ramp), `NozzleGlow`/`GlowView` (P365 HSB tint + P566 authored aft nozzle),

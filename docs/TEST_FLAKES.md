@@ -11573,3 +11573,29 @@ Two assertion-passing cases exceeded the calibrated **12.466 s** limit: P814 tur
 at **12.909 s**, and P999 actual-side profile buy gates (civ 5) at **12.811 s**. Each exact method passed
 three subsequent fresh hosts below the limit (P814: 3.581 / 3.610 / 3.574 s; P999: all ten rows in each host).
 Both timing signatures are already ledgered above. The Fast gate remains red; no checks were relaxed.
+
+## P1110 — Fast qualification and NPC arrival observation (2026-11-29)
+
+The P1110 Fast sweep completed **16,390 cases: 16,371 passed / 12 failed /
+7 skipped**, with nine passing infrastructure checks. All 20 new atlas cases
+passed. The calibrated case limit was **12.632 s**. Six cases exceeded it,
+including the failed P817 native-miner case. Every failing method and timing
+method was selected in three fresh isolated hosts; theory selections also kept
+their companion rows. [Report](reports/BROWSER_GALAXY_ATLAS_P1110.md),
+[isolated results and TRX hashes](reports/BROWSER_GALAXY_ATLAS_P1110_assets/isolations.json).
+
+| Observation | Three isolated outcomes | Disposition |
+|---|---|---|
+| `NpcAutopilotLiveTests.Flying_npc_reaches_and_settles_near_target_without_runaway_oscillation`: `must settle near the target: d=206.1`, 3.825 s | **pass / pass / pass**, 5.303 / 5.246 / 5.275 s | New exact settling-assertion occurrence in this ledger. NPC steering and this fixture are unchanged by P1110. Root cause remains unestablished; no threshold or assertion was changed. |
+| Five `PlayerBundlePathsTests` cases | Class **4 passed / 5 failed** in each host | Existing scratch-local `TMPDIR` / ancestor `local.env` obstruction, repeatedly ledgered above. |
+| P1091 Classic/Modern 1920/default HUD goldens | **19 passed / 2 failed** in each host | Same existing digest prefixes `C100F69A43C7A4E8` / `1093B39B5B9BA161`. |
+| Jet target-lock zero-allocation draw: 7,328 B / 128 frames | **pass / pass / pass** | Existing P1108 allocation-check signature. |
+| Warp destination-status receipt, miner-capacity extra ore broadcast, P817 miner ore stayed zero | Each **pass / pass / pass** | Existing receipt/miner families ledgered above. |
+
+The six timing methods were P796 varied purchases (civ 35), SC2 Nanite support
+(civ 25), P814 turret-carrier preference, P1000 immutable profiles (civ 3), P999
+actual-side buy gates (civ 5), and P817's native miner. All three isolated
+selections passed for each method; their slowest isolated case was **6.102 s**,
+below the calibrated limit. These timing signatures are already ledgered.
+The full Fast gate remains red; no quarantine, assertion, timing limit or
+simulation rule was relaxed.

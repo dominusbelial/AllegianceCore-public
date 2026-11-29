@@ -1,0 +1,1205 @@
+[
+  {
+    "case": "paths",
+    "repeat": 1,
+    "exit": 1,
+    "trxSha256": "06ece70dea5873b8f01ea5bf27749d43bd31dba7227f4ac82666fbab881cc533",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: SkyPack)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0002284"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.EnvironmentWinsEvenIfMissingAndTrimsWhitespace",
+        "outcome": "Passed",
+        "duration": "00:00:00.0009547"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+        "outcome": "Failed",
+        "duration": "00:00:00.0002263"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.BlankAndCommentedKeysFallBackToBundle",
+        "outcome": "Passed",
+        "duration": "00:00:00.0003067"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
+        "outcome": "Failed",
+        "duration": "00:00:00.0001555"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: SkyPack, folder: \"sky\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.0010577"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+        "outcome": "Failed",
+        "duration": "00:00:00.0004061"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
+        "outcome": "Failed",
+        "duration": "00:00:00.0003318"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: Artwork, folder: \"artwork\")",
+        "outcome": "Failed",
+        "duration": "00:00:00.0046899"
+      }
+    ]
+  },
+  {
+    "case": "paths",
+    "repeat": 2,
+    "exit": 1,
+    "trxSha256": "8bf48a17ee5fc3940a508e438efd43e3bdd83669ef1ac49972544451fe649442",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
+        "outcome": "Failed",
+        "duration": "00:00:00.0001446"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
+        "outcome": "Failed",
+        "duration": "00:00:00.0003114"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+        "outcome": "Failed",
+        "duration": "00:00:00.0002270"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: SkyPack)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001945"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.EnvironmentWinsEvenIfMissingAndTrimsWhitespace",
+        "outcome": "Passed",
+        "duration": "00:00:00.0008988"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: Artwork, folder: \"artwork\")",
+        "outcome": "Failed",
+        "duration": "00:00:00.0045136"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+        "outcome": "Failed",
+        "duration": "00:00:00.0004121"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.BlankAndCommentedKeysFallBackToBundle",
+        "outcome": "Passed",
+        "duration": "00:00:00.0002708"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: SkyPack, folder: \"sky\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.0011809"
+      }
+    ]
+  },
+  {
+    "case": "paths",
+    "repeat": 3,
+    "exit": 1,
+    "trxSha256": "ce68e57e43564e32fd7b6293289d44057f8e051cddd56ef0b27bb33b2411b6b2",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: Artwork, folder: \"artwork\")",
+        "outcome": "Failed",
+        "duration": "00:00:00.0046346"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
+        "outcome": "Failed",
+        "duration": "00:00:00.0002133"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.BlankAndCommentedKeysFallBackToBundle",
+        "outcome": "Passed",
+        "duration": "00:00:00.0003309"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+        "outcome": "Failed",
+        "duration": "00:00:00.0002705"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
+        "outcome": "Failed",
+        "duration": "00:00:00.0004174"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: SkyPack, folder: \"sky\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.0009702"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+        "outcome": "Failed",
+        "duration": "00:00:00.0005295"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: SkyPack)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0002106"
+      },
+      {
+        "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.EnvironmentWinsEvenIfMissingAndTrimsWhitespace",
+        "outcome": "Passed",
+        "duration": "00:00:00.0005186"
+      }
+    ]
+  },
+  {
+    "case": "jet",
+    "repeat": 1,
+    "exit": 0,
+    "trxSha256": "2b7399763630d0b8f6304c64aaee6cdbce6102cae9c830fe536d59bf0a0d2b42",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.Skins.JetTargetLockTests.Draw_with_a_locked_leading_ordered_target_allocates_nothing",
+        "outcome": "Passed",
+        "duration": "00:00:00.0663657"
+      }
+    ]
+  },
+  {
+    "case": "jet",
+    "repeat": 2,
+    "exit": 0,
+    "trxSha256": "835625f0b5a925aea64fb555d3997dae55c45560e8b7573f79f545429c0a310f",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.Skins.JetTargetLockTests.Draw_with_a_locked_leading_ordered_target_allocates_nothing",
+        "outcome": "Passed",
+        "duration": "00:00:00.0710944"
+      }
+    ]
+  },
+  {
+    "case": "jet",
+    "repeat": 3,
+    "exit": 0,
+    "trxSha256": "fed7acd869f4e606abcfa92024d435aba1fc0f42bc45783c743af66f30858943",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.Skins.JetTargetLockTests.Draw_with_a_locked_leading_ordered_target_allocates_nothing",
+        "outcome": "Passed",
+        "duration": "00:00:00.0722627"
+      }
+    ]
+  },
+  {
+    "case": "goldens",
+    "repeat": 1,
+    "exit": 1,
+    "trxSha256": "9eb5d9ccebb790c86148bd9730d46bea628690e2803d0bb9b430168e96458d56",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"min\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3277753"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"min\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3056280"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"max\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3290715"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"ClassicArt\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2471125"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3227744"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"ClassicArt\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2712404"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+        "outcome": "Failed",
+        "duration": "00:00:00.2245431"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"ceiling\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3668464"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"ceiling\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3433464"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"floor\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3231372"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"floor\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3104141"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"floor\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3172814"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+        "outcome": "Failed",
+        "duration": "00:00:00.3581609"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Classic\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2079790"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Classic\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2084158"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"max\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3409496"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3074840"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"ceiling\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3205726"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"ClassicArt\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2556705"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"min\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3364573"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"max\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3625175"
+      }
+    ]
+  },
+  {
+    "case": "goldens",
+    "repeat": 2,
+    "exit": 1,
+    "trxSha256": "a1b2a8560b2514328e8d1e33e5d2d74c222a1607a541ebbb38753c5519ab9713",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"ClassicArt\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2516340"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"floor\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3101783"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Classic\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.1981882"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"min\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2988266"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"floor\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3165977"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3453385"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"ceiling\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3020771"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Classic\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2353600"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+        "outcome": "Failed",
+        "duration": "00:00:00.2118249"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"ceiling\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3839800"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"max\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3206852"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"max\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3434811"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"min\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3452932"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"ClassicArt\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2411546"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"max\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3090232"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"floor\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2984364"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"ClassicArt\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2342012"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"ceiling\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3325942"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+        "outcome": "Failed",
+        "duration": "00:00:00.3269270"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"min\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3018236"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3058754"
+      }
+    ]
+  },
+  {
+    "case": "goldens",
+    "repeat": 3,
+    "exit": 1,
+    "trxSha256": "3bc23b446d45ea4b841b1aee06f35a49ce3f34534e1ddd386a9d084c13a938f9",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"floor\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3375595"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"ceiling\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3698113"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"min\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3050384"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+        "outcome": "Failed",
+        "duration": "00:00:00.3654642"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"floor\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3014103"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+        "outcome": "Failed",
+        "duration": "00:00:00.2241044"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3367947"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"max\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3602164"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Classic\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2474134"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"ClassicArt\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2508633"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"ClassicArt\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3219138"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"floor\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3123465"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Classic\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.1942187"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"max\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3765245"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"ceiling\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3777649"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"ClassicArt\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.2480040"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"ceiling\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3568852"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"default\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3310477"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 800, skin: \"Modern\", scale: \"max\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3318608"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"min\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3807138"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1280, skin: \"Modern\", scale: \"min\")",
+        "outcome": "Passed",
+        "duration": "00:00:00.3427458"
+      }
+    ]
+  },
+  {
+    "case": "warp",
+    "repeat": 1,
+    "exit": 0,
+    "trxSha256": "ae0e05fb3629362e81267be8befcb492b8ca5ed95c27cee4e4b806a79b66f9a8",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange",
+        "outcome": "Passed",
+        "duration": "00:00:00.3977901"
+      }
+    ]
+  },
+  {
+    "case": "warp",
+    "repeat": 2,
+    "exit": 0,
+    "trxSha256": "5f4526af35fc7d0b54fa426b8de60e588be7601ffabea2411ca0ab94e8b4db76",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange",
+        "outcome": "Passed",
+        "duration": "00:00:00.3854051"
+      }
+    ]
+  },
+  {
+    "case": "warp",
+    "repeat": 3,
+    "exit": 0,
+    "trxSha256": "38148f17099c3fd1bc36e498bc0d4e89bed2eed158543f4abd2ab3061d467b5f",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange",
+        "outcome": "Passed",
+        "duration": "00:00:00.3876415"
+      }
+    ]
+  },
+  {
+    "case": "timing-1",
+    "repeat": 1,
+    "exit": 0,
+    "trxSha256": "40527196d35070a01561dd8c407238cb95dd36faf3037bd594b7d4ca7b4d71ea",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:06.1017640"
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:05.0024703"
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "outcome": "Passed",
+        "duration": "00:00:03.6926031"
+      }
+    ]
+  },
+  {
+    "case": "timing-1",
+    "repeat": 2,
+    "exit": 0,
+    "trxSha256": "bb5ed62eb034fecacdc73b4b2b4b6542e0b0b868b6c8f3dbf38259ea2a47dc92",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:06.0694837"
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:04.9908276"
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "outcome": "Passed",
+        "duration": "00:00:03.7172484"
+      }
+    ]
+  },
+  {
+    "case": "timing-1",
+    "repeat": 3,
+    "exit": 0,
+    "trxSha256": "149b1b922a183085cd434832f119c800d3f24ba26a7ebd0f637839121b9dac36",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:05.9919120"
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:04.9738182"
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "outcome": "Passed",
+        "duration": "00:00:03.6950181"
+      }
+    ]
+  },
+  {
+    "case": "timing-2",
+    "repeat": 1,
+    "exit": 0,
+    "trxSha256": "720ea10713f74332add8d8b7eb90fee24211295a3b0dd7d05bf54ce13bd2a2ae",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:03.3330009"
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:04.5747343"
+      }
+    ]
+  },
+  {
+    "case": "timing-2",
+    "repeat": 2,
+    "exit": 0,
+    "trxSha256": "c3801f575868f9968979217adbabaa9e337c86447cca9db01eb6d9a01bea8b87",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:03.3435890"
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:04.6249205"
+      }
+    ]
+  },
+  {
+    "case": "timing-2",
+    "repeat": 3,
+    "exit": 0,
+    "trxSha256": "f55d7bef4b40ec104a7858db8dce41c899742d47b5c75f47d642c5e00c4026ca",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:03.3340131"
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:04.5975336"
+      }
+    ]
+  },
+  {
+    "case": "timing-3",
+    "repeat": 1,
+    "exit": 0,
+    "trxSha256": "4a595c0f8150e7f10fa97d699218f0101d815485a5785ab57143748447976d8b",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "duration": "00:00:03.5846234"
+      }
+    ]
+  },
+  {
+    "case": "timing-3",
+    "repeat": 2,
+    "exit": 0,
+    "trxSha256": "139846b5c33baa6ef4a7d3d9216ef1281b198752e88cfca3a8b434744cdc3344",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "duration": "00:00:03.5999198"
+      }
+    ]
+  },
+  {
+    "case": "timing-3",
+    "repeat": 3,
+    "exit": 0,
+    "trxSha256": "5e9d6511897884767dd015ebb31be9d26d51d26fc55ff50522fad692a17a71ef",
+    "results": [
+      {
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "duration": "00:00:03.5095137"
+      }
+    ]
+  },
+  {
+    "case": "timing-4",
+    "repeat": 1,
+    "exit": 0,
+    "trxSha256": "ffadef9b6e80c0dce611672e4ec8744678c12ed3c2f2d4df83505e78c342ff80",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4312161"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:01.7462485"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 201)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4759509"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 1)",
+        "outcome": "Passed",
+        "duration": "00:00:00.5326005"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 18)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4615612"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 101)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4479624"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 35)",
+        "outcome": "Passed",
+        "duration": "00:00:00.3215924"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 5)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4157030"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 2)",
+        "outcome": "Passed",
+        "duration": "00:00:00.3926078"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 4)",
+        "outcome": "Passed",
+        "duration": "00:00:00.3619400"
+      }
+    ]
+  },
+  {
+    "case": "timing-4",
+    "repeat": 2,
+    "exit": 0,
+    "trxSha256": "33d7bd02fbec943e240d727fb92a75cfb549d6c8a452df30be2922c49fc0c2d1",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 2)",
+        "outcome": "Passed",
+        "duration": "00:00:00.3739151"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:01.9650758"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 5)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4134348"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4317904"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 201)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4173156"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 4)",
+        "outcome": "Passed",
+        "duration": "00:00:00.3534741"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 101)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4436075"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 35)",
+        "outcome": "Passed",
+        "duration": "00:00:00.3304899"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 18)",
+        "outcome": "Passed",
+        "duration": "00:00:00.5834186"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 1)",
+        "outcome": "Passed",
+        "duration": "00:00:00.5584630"
+      }
+    ]
+  },
+  {
+    "case": "timing-4",
+    "repeat": 3,
+    "exit": 0,
+    "trxSha256": "0af0f5877fa8f584215da35316e9b2079235b12ce1a5e0792de8274710c7c678",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:01.8284590"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 2)",
+        "outcome": "Passed",
+        "duration": "00:00:00.3887620"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 201)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4140688"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4140723"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 101)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4549728"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 1)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4547743"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 18)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4773942"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 4)",
+        "outcome": "Passed",
+        "duration": "00:00:00.3628522"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 35)",
+        "outcome": "Passed",
+        "duration": "00:00:00.3137025"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 5)",
+        "outcome": "Passed",
+        "duration": "00:00:00.4238490"
+      }
+    ]
+  },
+  {
+    "case": "timing-5",
+    "repeat": 1,
+    "exit": 0,
+    "trxSha256": "b3447182e8be03f75484edd42e848d5939ed4cb630c852b2743f42cdd7ee58c7",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 2)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2682504"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 4)",
+        "outcome": "Passed",
+        "duration": "00:00:04.6444354"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2723192"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:05.0450164"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+        "outcome": "Passed",
+        "duration": "00:00:03.3509925"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 1)",
+        "outcome": "Passed",
+        "duration": "00:00:04.0542717"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 101)",
+        "outcome": "Passed",
+        "duration": "00:00:03.7222521"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 201)",
+        "outcome": "Passed",
+        "duration": "00:00:03.3113204"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 35)",
+        "outcome": "Passed",
+        "duration": "00:00:02.1276529"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 18)",
+        "outcome": "Passed",
+        "duration": "00:00:04.2865038"
+      }
+    ]
+  },
+  {
+    "case": "timing-5",
+    "repeat": 2,
+    "exit": 0,
+    "trxSha256": "4ac3acc668930d5b8500801565df5f63782f146a75386e204918ac99d46009c1",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2480941"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 35)",
+        "outcome": "Passed",
+        "duration": "00:00:02.1149012"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2844551"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 201)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2983074"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 4)",
+        "outcome": "Passed",
+        "duration": "00:00:04.6383050"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 1)",
+        "outcome": "Passed",
+        "duration": "00:00:03.9803130"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 18)",
+        "outcome": "Passed",
+        "duration": "00:00:04.2855533"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 2)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2101184"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 101)",
+        "outcome": "Passed",
+        "duration": "00:00:03.6983616"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:05.0657354"
+      }
+    ]
+  },
+  {
+    "case": "timing-5",
+    "repeat": 3,
+    "exit": 0,
+    "trxSha256": "c1f9ac0aad1f5a66c606236eefd7846a40a7f6fb2893d876be0ee38b22d98281",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 101)",
+        "outcome": "Passed",
+        "duration": "00:00:03.6803551"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 3)",
+        "outcome": "Passed",
+        "duration": "00:00:05.0880476"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 4)",
+        "outcome": "Passed",
+        "duration": "00:00:04.6516201"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 201)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2940934"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 1)",
+        "outcome": "Passed",
+        "duration": "00:00:03.9532265"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 25)",
+        "outcome": "Passed",
+        "duration": "00:00:03.1878483"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2763417"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 35)",
+        "outcome": "Passed",
+        "duration": "00:00:02.0767337"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 18)",
+        "outcome": "Passed",
+        "duration": "00:00:04.2262403"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 2)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2437945"
+      }
+    ]
+  },
+  {
+    "case": "timing-6",
+    "repeat": 1,
+    "exit": 0,
+    "trxSha256": "5b25909bba41272318cab2f56efead69cefd1497b70885ab9ccdc110ca699c16",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station",
+        "outcome": "Passed",
+        "duration": "00:00:01.1599434"
+      }
+    ]
+  },
+  {
+    "case": "timing-6",
+    "repeat": 2,
+    "exit": 0,
+    "trxSha256": "6b6e9bf78bf5e8ff6562547c24ffa0b4697e8cfcef3012c7a0dc37ebdd566c5a",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station",
+        "outcome": "Passed",
+        "duration": "00:00:01.1736486"
+      }
+    ]
+  },
+  {
+    "case": "timing-6",
+    "repeat": 3,
+    "exit": 0,
+    "trxSha256": "1a9c53520cade9ae23915ae180e57149661982244cecabcfbfca7962790979d0",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station",
+        "outcome": "Passed",
+        "duration": "00:00:01.1537934"
+      }
+    ]
+  },
+  {
+    "case": "ore",
+    "repeat": 1,
+    "exit": 0,
+    "trxSha256": "22c76a186471dfc37b72f2b28a7bb84bad818f29c82027630497eea36fab7edc",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity",
+        "outcome": "Passed",
+        "duration": "00:00:01.8567346"
+      }
+    ]
+  },
+  {
+    "case": "ore",
+    "repeat": 2,
+    "exit": 0,
+    "trxSha256": "744f30bc70dde2924394c4dc3665a4c7a84e93de3ad02764fe13d0e498ebc342",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity",
+        "outcome": "Passed",
+        "duration": "00:00:01.8674080"
+      }
+    ]
+  },
+  {
+    "case": "ore",
+    "repeat": 3,
+    "exit": 0,
+    "trxSha256": "e9f0fb1cf624d6ab28206ac26199c6dfc552670e8874269aa69f85382efab1a0",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity",
+        "outcome": "Passed",
+        "duration": "00:00:01.8566322"
+      }
+    ]
+  },
+  {
+    "case": "npc",
+    "repeat": 1,
+    "exit": 0,
+    "trxSha256": "4aa107159f9330a6c73c574a4bab441a7c046049a52991c001aee73ec8e9f0a5",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.NpcAutopilotLiveTests.Flying_npc_reaches_and_settles_near_target_without_runaway_oscillation",
+        "outcome": "Passed",
+        "duration": "00:00:05.3026258"
+      }
+    ]
+  },
+  {
+    "case": "npc",
+    "repeat": 2,
+    "exit": 0,
+    "trxSha256": "4b6ee6ef3749a792ee378ec83f8623eba1f81bd326dea5bd00c0090c2b3843fc",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.NpcAutopilotLiveTests.Flying_npc_reaches_and_settles_near_target_without_runaway_oscillation",
+        "outcome": "Passed",
+        "duration": "00:00:05.2457117"
+      }
+    ]
+  },
+  {
+    "case": "npc",
+    "repeat": 3,
+    "exit": 0,
+    "trxSha256": "fbd3c417070dd69efc8106714aa247f9ab5a1e928fc3f3b000b7a3eecfc1f7f3",
+    "results": [
+      {
+        "name": "Allegiance.Core.Tests.NpcAutopilotLiveTests.Flying_npc_reaches_and_settles_near_target_without_runaway_oscillation",
+        "outcome": "Passed",
+        "duration": "00:00:05.2753019"
+      }
+    ]
+  }
+]

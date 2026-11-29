@@ -27,8 +27,6 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 public sealed class GalaxyFieldRenderer : IDisposable
 {
     private const string Dir = "p589gal";
-    private const int AtlasWidth = 1024;
-    private const int Gap = 2;
 
     /// <summary>The field's shell distance: beyond the farthest star band (6000),
     /// beyond the planet (6650) and the distant objects, so the deep field sits
@@ -39,7 +37,7 @@ public sealed class GalaxyFieldRenderer : IDisposable
     private readonly GraphicsDevice _gd;
     private readonly IAssetSource _assets;
 
-    private readonly List<(byte[] Rgba, int W, int H)> _sprites = [];
+    private readonly List<GalaxySprite> _sprites = [];
     private readonly List<(float U0, float V0, float U1, float V1)> _uvs = [];
     private bool _libraryReady;
     private readonly AssetContentRevision _revision;
@@ -64,7 +62,8 @@ public sealed class GalaxyFieldRenderer : IDisposable
         _revision = new(assets);
     }
 
-    public int SpriteCount => _sprites.Count;
+    private int _spriteCount;
+    public int SpriteCount => _spriteCount;
 
     /// <summary>Recompute the field for a cluster (called on sector change):
     /// rebuild the atlas once, then regenerate all instance quads.</summary>
@@ -73,7 +72,7 @@ public sealed class GalaxyFieldRenderer : IDisposable
         EnsureLibrary();
         if (_atlas is null) return;
 
-        var galaxies = SpaceObjectMath.PlaceGalaxies(cluster.ClusterId, GalaxyCountPerSector, _sprites.Count);
+        var galaxies = SpaceObjectMath.PlaceGalaxies(cluster.ClusterId, GalaxyCountPerSector, _spriteCount);
         var lrds = SpaceObjectMath.PlaceLittleRedDots(cluster.ClusterId, LrdCountPerSector);
 
         int galVerts = galaxies.Length * 4;
@@ -154,6 +153,9 @@ public sealed class GalaxyFieldRenderer : IDisposable
         if (_libraryReady) return;
         _libraryReady = true;
         _sprites.Clear();
+#if BROWSER
+        if (TryLoadPublishedAtlas()) return;
+#endif
         try
         {
             var names = _assets.Enumerate(Dir)
@@ -163,7 +165,7 @@ public sealed class GalaxyFieldRenderer : IDisposable
             foreach (var rel in names)
             {
                 var (data, w, h) = LoadPremultipliedPng(rel);
-                if (data is not null) _sprites.Add((data, w, h));
+                if (data is not null) _sprites.Add(new(data, w, h));
             }
         }
         catch (Exception ex)
@@ -172,7 +174,7 @@ public sealed class GalaxyFieldRenderer : IDisposable
         }
 
         if (_sprites.Count == 0)
-            AddFallbackSprites();
+            _sprites.AddRange(GalaxyAtlas.FallbackSprites());
 
         BuildAtlas();
     }
@@ -192,14 +194,13 @@ public sealed class GalaxyFieldRenderer : IDisposable
             var rgba = new byte[cols.Length * 4];
             for (int i = 0; i < cols.Length; i++)
             {
-                float a = cols[i].A / 255f;
-                rgba[4 * i] = (byte)(cols[i].R * a);
-                rgba[4 * i + 1] = (byte)(cols[i].G * a);
-                rgba[4 * i + 2] = (byte)(cols[i].B * a);
+                rgba[4 * i] = cols[i].R;
+                rgba[4 * i + 1] = cols[i].G;
+                rgba[4 * i + 2] = cols[i].B;
                 rgba[4 * i + 3] = cols[i].A;
             }
             tex.Dispose();
-            return (rgba, w, h);
+            return (GalaxyAtlas.Premultiply(rgba), w, h);
         }
         catch (Exception ex)
         {
@@ -208,118 +209,48 @@ public sealed class GalaxyFieldRenderer : IDisposable
         }
     }
 
-    /// <summary>If the real library is missing, generate a few procedural soft
-    /// galaxy discs so the deep-field still renders (and the tests exercise the
-    /// path headlessly with a fake atlas). Shapes: round, elongated-x, elongated-y,
-    /// tilted — each a bright-core elliptical disc, feathered.</summary>
-    private void AddFallbackSprites()
+    private void BuildAtlas() => UploadAtlas(GalaxyAtlas.Build(_sprites));
+
+    private void UploadAtlas(GalaxyAtlasData atlas)
     {
-        foreach (var (ex, ey) in new[] { (1f, 1f), (1.6f, 0.6f), (0.6f, 1.6f), (1.3f, 0.85f) })
-        {
-            const int S = 64;
-            var rgba = new byte[S * S * 4];
-            for (int y = 0; y < S; y++)
-            for (int x = 0; x < S; x++)
-            {
-                float nx = (x - S / 2f) / (S / 2f), ny = (y - S / 2f) / (S / 2f);
-                float rr = MathF.Sqrt((nx / ex) * (nx / ex) + (ny / ey) * (ny / ey));
-                // bright core + soft falloff (rough galaxy profile)
-                float core = MathF.Exp(-rr * rr * 5f);
-                float halo = MathF.Exp(-rr * rr * 1.2f);
-                float v = Math.Clamp(0.25f * halo + 0.75f * core, 0f, 1f);
-                int i = (y * S + x) * 4;
-                rgba[i] = rgba[i + 1] = rgba[i + 2] = (byte)(v * 255);
-                rgba[i + 3] = (byte)(v * 255); // premultiplied
-            }
-            _sprites.Add((rgba, S, S));
-        }
-    }
-
-    private void BuildAtlas()
-    {
-        int x = Gap, y = Gap, rowH = 0;
-        var pixRects = new List<Rectangle>();
-        int maxBottom = Gap;
-        foreach (var (_, w, h) in _sprites)
-        {
-            if (x + w + Gap > AtlasWidth)
-            {
-                x = Gap;
-                y += rowH + Gap;
-                rowH = 0;
-            }
-            pixRects.Add(new Rectangle(x, y, w, h));
-            x += w + Gap;
-            rowH = Math.Max(rowH, h);
-            maxBottom = Math.Max(maxBottom, y + h);
-        }
-
-        // Little Red Dot sprite: 24x24 soft bright-core white dot (tinted red
-        // per-instance via vertex colour). Placed in the same shelf flow.
-        const int lrd = 24;
-        var lrdRgba = BuildLrdSprite(lrd);
-        int lrdX = x, lrdY = y;
-        if (lrdX + lrd + Gap > AtlasWidth) { lrdX = Gap; lrdY = y + rowH + Gap; }
-        maxBottom = Math.Max(maxBottom, lrdY + lrd);
-
-        // Atlas height must cover EVERY blitted region (a row may be taller
-        // than the 24px LRD that shares it) — use the true max bottom.
-        int atlasH = maxBottom + Gap;
-        var atlasData = new Color[AtlasWidth * atlasH];
-
+        // Raw bytes avoid platform image decoding/premultiplication on the final
+        // atlas. The original desktop Color[] upload has the same RGBA bytes.
+        var texture = new Texture2D(_gd, atlas.Width, atlas.Height, false, SurfaceFormat.Color);
+        try { texture.SetData(atlas.Rgba); }
+        catch { texture.Dispose(); throw; }
+        _atlas?.Dispose(); _atlas = texture;
+        _spriteCount = atlas.SpriteCount;
+        _lrdAtlasIdx = atlas.LrdIndex;
         _uvs.Clear();
-        for (int i = 0; i < _sprites.Count; i++)
-        {
-            var r = pixRects[i];
-            Blit(atlasData, AtlasWidth, r, _sprites[i].Rgba, _sprites[i].W, _sprites[i].H);
-            _uvs.Add((
-                r.X / (float)AtlasWidth, r.Y / (float)atlasH,
-                (r.X + r.Width) / (float)AtlasWidth, (r.Y + r.Height) / (float)atlasH));
-        }
-
-        var lrdRect = new Rectangle(lrdX, lrdY, lrd, lrd);
-        Blit(atlasData, AtlasWidth, lrdRect, lrdRgba, lrd, lrd);
-        _lrdAtlasIdx = _uvs.Count;
-        _uvs.Add((
-            lrdRect.X / (float)AtlasWidth, lrdRect.Y / (float)atlasH,
-            (lrdRect.X + lrdRect.Width) / (float)AtlasWidth, (lrdRect.Y + lrdRect.Height) / (float)atlasH));
-
-        _atlas?.Dispose();
-        _atlas = new Texture2D(_gd, AtlasWidth, atlasH, false, SurfaceFormat.Color);
-        _atlas.SetData(atlasData);
+        foreach (var uv in atlas.Uvs) _uvs.Add((uv.U0, uv.V0, uv.U1, uv.V1));
     }
 
-    private static byte[] BuildLrdSprite(int size)
+#if BROWSER
+    private bool _publishedAtlasFailureLogged;
+    private bool TryLoadPublishedAtlas()
     {
-        var rgba = new byte[size * size * 4];
-        for (int y = 0; y < size; y++)
-        for (int x = 0; x < size; x++)
+        try
         {
-            float dx = (x - size / 2f) / (size / 2f), dy = (y - size / 2f) / (size / 2f);
-            float rr = MathF.Sqrt(dx * dx + dy * dy);
-            float core = MathF.Exp(-rr * rr * 18f);   // bright compact core
-            float halo = MathF.Exp(-rr * rr * 3f);    // faint extended halo
-            float v = Math.Clamp(0.35f * halo + 0.65f * core, 0f, 1f);
-            int i = (y * size + x) * 4;
-            rgba[i] = rgba[i + 1] = rgba[i + 2] = (byte)(v * 255);
-            rgba[i + 3] = (byte)(v * 255);
+            var names = _assets.Enumerate(Dir).Where(n => n.StartsWith(GalaxyAtlas.AssetPrefix, StringComparison.Ordinal)).ToArray();
+            if (names.Length != 1) throw new InvalidDataException("Expected one resident galaxy atlas");
+            using var stream = _assets.OpenRead(names[0]);
+            var atlas = GalaxyAtlas.Read(stream, names[0]);
+            UploadAtlas(atlas);
+            // Only the texture and UVs survive this call, with no decoded sprite
+            // copies. The immutable, verified asset bytes remain owned by staging.
+            return true;
         }
-        return rgba;
-    }
-
-    private static void Blit(Color[] atlas, int atlasW, Rectangle r, byte[] rgba, int sw, int sh)
-    {
-        for (int yy = 0; yy < sh; yy++)
+        catch (Exception ex)
         {
-            int dstBase = (r.Y + yy) * atlasW + r.X;
-            int srcBase = yy * sw;
-            for (int xx = 0; xx < sw; xx++)
+            if (!_publishedAtlasFailureLogged)
             {
-                int si = (srcBase + xx) * 4;
-                atlas[dstBase + xx] = new Color(rgba[si], rgba[si + 1], rgba[si + 2], rgba[si + 3]);
+                _publishedAtlasFailureLogged = true;
+                Console.WriteLine($"[monogame] published galaxy atlas unavailable; using runtime sprites: {ex.Message}");
             }
+            return false;
         }
     }
+#endif
 
     /// <summary>HSV (hue in [0,1] → 0..360°) to RGB, then scaled by
     /// <paramref name="value"/> (brightness). Used to tint Little Red Dots from

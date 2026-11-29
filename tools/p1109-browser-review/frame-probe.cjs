@@ -3,6 +3,15 @@
 module.exports = function installFrameProbe() {
   let frames, previous, counts = {}, firstFrame = null;
   const add = name => { if (frames) counts[name] = (counts[name] || 0) + 1; };
+  // Scratch P1110 publishes emit two real-loader timings, once at promotion.
+  for (const level of ['debug', 'log']) {
+    const original = console[level];
+    console[level] = function (...args) {
+      if (frames && typeof args[0] === 'string' && args[0].startsWith('[p1110-layer]'))
+        (counts.layers ??= []).push({at:performance.now(), message:args[0]});
+      return original.apply(this, args);
+    };
+  }
   const intercept = (name, install) => Object.defineProperty(window, name, {
     configurable: true, set(value) {
       Object.defineProperty(window, name, { configurable: true, writable: true, value });
@@ -28,7 +37,7 @@ module.exports = function installFrameProbe() {
         const end = performance.now();
         if (result && firstFrame === null) firstFrame = end;
         if (frames && result) {
-          if (previous !== undefined) frames.push({ gap: t - previous, tick: end - t, ...counts });
+          if (previous !== undefined) frames.push({ at: t, gap: t - previous, tick: end - t, ...counts });
           previous = t; counts = {};
         }
         return result;
@@ -44,12 +53,12 @@ module.exports = function installFrameProbe() {
     for (const [group, names] of Object.entries({
       draws: ['drawArrays','drawElements','drawRangeElements','drawArraysInstanced','drawElementsInstanced'],
       state: ['useProgram','enable','disable','activeTexture','bindTexture','bindBuffer','bindVertexArray','bindFramebuffer','bindRenderbuffer','blendFuncSeparate','blendEquationSeparate','depthFunc','depthMask','colorMask','cullFace','frontFace','scissor','viewport','vertexAttribPointer','enableVertexAttribArray','disableVertexAttribArray'],
-      uploads: ['bufferData','bufferSubData'], textures: ['texImage2D','texSubImage2D']
+      uploads: ['bufferData','bufferSubData'], textures: ['texImage2D','texSubImage2D'], readbacks: ['readPixels']
     })) for (const name of names) if (typeof gl[name] === 'function') {
       const original = gl[name];
       gl[name] = function (...values) {
         add(group); add(name);
-        if (window.reviewTraceUploads && frames && name === 'texImage2D' && [32,128,256,384,480].includes(counts[name])) {
+        if (window.reviewTraceUploads && frames && name === 'texImage2D' && ([1,4,8,16,24,25,32,128,256,384,480].includes(counts[name]) || (values[3] === 1024 && values[4] === 1820))) {
           (counts.traces ??= []).push([counts[name], DotNet.invokeMethod('Allegiance.ClientCore.Browser','ReviewCallstack')]);
         }
         return original.apply(this, values);
@@ -59,6 +68,7 @@ module.exports = function installFrameProbe() {
   };
   window.reviewFrame = {
     start() { previous = undefined; counts = {}; frames = []; },
+    snapshot() { return {firstFrame, frames}; },
     stop() { const result = frames; frames = null; return {firstFrame, frames: result}; }
   };
 };

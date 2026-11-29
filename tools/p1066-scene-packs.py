@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Add the default desktop B1 scene artwork as verified on-demand closures.
-Never alters the join/sector manifests. Original bytes, no network/packages.
+Never alters the join/sector manifests. Original scene bytes plus a verified
+derived P1110 galaxy atlas. No network/packages.
 """
 import argparse
 import gzip
@@ -19,6 +20,8 @@ def provenance(name):
         if row is None:
             raise ValueError('Missing scene artwork attribution: ' + name)
         return row['credit'] + '; ' + row['licence'] + '; cropped/feathered desktop sprite; scene-NOTICE.txt'
+    if name.startswith('p589gal/atlas-') and name.endswith('.rgba'):
+        return 'Derived raw premultiplied atlas from NASA/ESA Hubble Ultra Deep Field sprites; CC BY 4.0; shelf packing and procedural LRD; full credits and sources: scene-NOTICE.txt'
     if name.startswith('p589gal/'):
         return 'NASA/ESA Hubble Ultra Deep Field; CC BY 4.0; cropped/feathered desktop sprites; full credits and sources: scene-NOTICE.txt'
     if name == 'giant-objects.json':
@@ -70,7 +73,8 @@ def notices(root):
     repo = Path(__file__).resolve().parents[1]
     parts = ['B1 scene artwork. Native Allegiance art: MIT (2017 FreeAllegiance); see artwork-NOTICE.txt.\n'
              'The following processed astronomical paintings retain their original licenses.\n'
-             'Changes from the source photographs: object extraction, star removal, contrast, feathered alpha and resizing.\n']
+             'Changes from the source photographs: object extraction, star removal, contrast, feathered alpha and resizing.\n'
+             'P1110 derived galaxy atlas: premultiplied RGBA shelf packing of the NASA/ESA Hubble Ultra Deep Field sprites (CC BY 4.0), plus a procedural Little Red Dot.\n']
     for filename in ['P589_assets/sky-objects.json', 'P589_assets/galaxy-library.json', 'P592_assets/giant-objects-sources.json']:
         data = json.loads((repo / 'docs/reports' / filename).read_text())
         for row in data if isinstance(data, list) else [data]:
@@ -80,7 +84,17 @@ def notices(root):
     (root / 'scene-NOTICE.txt').write_text('\n'.join(parts) + '\n')
 
 
-def build(root, artwork):
+def galaxy_source_hash(artwork, paths):
+    digest = hashlib.sha256()
+    sources = sorted((p.relative_to(artwork).as_posix(), p) for p in paths)
+    for name, path in sources:
+        encoded, data = name.encode('utf-8'), path.read_bytes()
+        digest.update(struct.pack('<i', len(encoded))); digest.update(encoded)
+        digest.update(struct.pack('<q', len(data))); digest.update(data)
+    return digest.hexdigest()
+
+
+def build(root, artwork, galaxy_atlas=None):
     join = (root / 'join-manifest.json').read_bytes()
     resident = {a['source']: a for a in json.loads(join)['assets']}
     index = json.loads((root / 'battle-manifest.json').read_text())
@@ -103,7 +117,32 @@ def build(root, artwork):
     combat = [name + '.mdl' for name in ('exp20bmp', 'exp22bmp', 'exp23bmp', 'exp24bmp', 'exp25bmp',
               'fx18bmp', 'fx09bmp', 'fx11bmp', 'f103bmp', 'utl10', 'fxminebmp', 'cc_cmtexbmp',
               'e_firebmp', 'e_smokebmp')] + ['lens30.x']
-    paintings = sorted(n for n in paths if n.startswith(('p589obj/', 'p589gal/')) and n.endswith('.png'))
+    galaxy_sources = sorted(n for n in paths if n.startswith('p589gal/') and n.endswith('.png'))
+    paintings = sorted(n for n in paths if n.startswith('p589obj/') and n.endswith('.png'))
+    derived = set()
+    atlas_metadata = None
+    if galaxy_sources:
+        if galaxy_atlas is None:
+            raise ValueError('Galaxy sprites require --galaxy-atlas from tools/galaxy-atlas')
+        source_hash = galaxy_source_hash(artwork, [paths[n] for n in galaxy_sources])
+        name = 'p589gal/atlas-' + source_hash + '.rgba'
+        path = galaxy_atlas / name
+        data = path.read_bytes()
+        if len(data) < 60:
+            raise ValueError('Truncated galaxy atlas')
+        magic, version, width, height, count, lrd, saved_hash = struct.unpack_from('<8s5i32s', data)
+        if (magic != b'GALATLAS' or version != 1 or width != 1024 or not 28 <= height <= 4096 or
+                count != len(galaxy_sources) or lrd != count or saved_hash.hex() != source_hash or
+                len(data) != 60 + (count + 1) * 16 + width * height * 4):
+            raise ValueError('Invalid/stale derived galaxy atlas')
+        # A derived member has its own logical name/digest, never impersonates
+        # an original file and never changes the artwork tree.
+        paths[name] = path; paintings.append(name); derived.add(name)
+        atlas_metadata = dict(source=name, sourceHash=source_hash, spriteCount=count, width=width, height=height)
+    # When rebuilding a pre-P1110 battle index, drop the replaced originals so
+    # they cannot remain unreferenced assets or be fetched by scene-paintings.
+    entries = {n: a for n, a in entries.items() if n not in galaxy_sources and
+               not (n.startswith('p589gal/atlas-') and n.endswith('.rgba'))}
     giant_sectors = []
     giants = []
     if 'giant-objects.json' in paths:
@@ -197,7 +236,8 @@ def build(root, artwork):
     scene_packs += mapgen + hangar + static_rocks
     all_sources = {n for pack in scene_packs for n in pack['sources']}
     index['assets'] = sorted(entries.values(), key=lambda a: a['source'])
-    index['packs'] = [p for p in index['packs'] if not p['key'].startswith('scene-')] + scene_packs
+    replaced_keys = {p['key'] for p in scene_packs}
+    index['packs'] = [p for p in index['packs'] if not p['key'].startswith('scene-') and p['key'] not in replaced_keys] + scene_packs
     index['sceneGiantSectors'] = giant_sectors
     (root / 'battle-manifest.json').write_text(json.dumps(index, indent=2) + '\n')
 
@@ -211,7 +251,9 @@ def build(root, artwork):
                    **sizes(all_sources),
                    packs=[dict(key=p['key'], sources=len(p['sources']), **sizes(p['sources'])) for p in scene_packs],
                    sceneGiantSectors=giant_sectors,
-                   originalFiles=[dict(source=a['source'], sha256=a['sha256'], byteSize=a['byteSize']) for a in extra])
+                   originalFiles=[dict(source=a['source'], sha256=a['sha256'], byteSize=a['byteSize']) for a in extra if a['source'] not in derived],
+                   derivedFiles=[dict(source=a['source'], sha256=a['sha256'], byteSize=a['byteSize']) for a in extra if a['source'] in derived],
+                   galaxyAtlas=atlas_metadata)
     notices(root)
     (root / 'scene-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
     return receipt
@@ -221,5 +263,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--artwork', required=True, type=Path)
+    parser.add_argument('--galaxy-atlas', type=Path, help='Output directory of tools/galaxy-atlas (required when sprites exist)')
     args = parser.parse_args()
-    print(json.dumps({k: v for k, v in build(args.root, args.artwork).items() if k != 'originalFiles'}, indent=2))
+    print(json.dumps({k: v for k, v in build(args.root, args.artwork, args.galaxy_atlas).items() if k != 'originalFiles'}, indent=2))

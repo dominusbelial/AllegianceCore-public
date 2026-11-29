@@ -1,0 +1,27 @@
+{
+  "cases": [
+    {
+      "mode": "valid",
+      "spriteCount": 233,
+      "atlasOpens": 1,
+      "pngOpens": 0
+    },
+    {
+      "mode": "missing",
+      "spriteCount": 4,
+      "atlasOpens": 0,
+      "pngOpens": 0
+    },
+    {
+      "mode": "invalid",
+      "spriteCount": 4,
+      "atlasOpens": 1,
+      "pngOpens": 0
+    }
+  ],
+  "failureLogs": [
+    "[monogame] published galaxy atlas unavailable; using runtime sprites: Expected one resident galaxy atlas",
+    "[monogame] published galaxy atlas unavailable; using runtime sprites: Invalid galaxy atlas magic/version"
+  ],
+  "rendererSelectionsPerCase": 3
+}

@@ -1,0 +1,166 @@
+{
+  "newAtlasCases": [
+    {
+      "name": "Allegiance.ClientCore.Game.Browser.Tests.P1110GalaxyAtlasManifestTests.Only_the_source_hashed_galaxy_atlas_can_be_deferred_as_raw_rgba",
+      "outcome": "Passed",
+      "duration": "00:00:00.0126478"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Invalid_header_or_uv_fails_closed(offset: 24, value: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0389430"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Invalid_header_or_uv_fails_closed(offset: 20, value: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0012931"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Binary_round_trip_preserves_uv_bits_pixels_and_source_identity",
+      "outcome": "Passed",
+      "duration": "00:00:00.0185076"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Invalid_header_or_uv_fails_closed(offset: 28, value: 123)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0225079"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Truncated_trailing_and_unbound_source_names_fail_closed",
+      "outcome": "Passed",
+      "duration": "00:00:00.0183613"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Invalid_header_or_uv_fails_closed(offset: 64, value: -1082130432)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0018127"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Lrd_wrap_and_tall_shared_shelf_match_the_original(width: 1020, height: 32)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0020807"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Invalid_header_or_uv_fails_closed(offset: 60, value: 2139095040)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0156571"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Real_library_matches_legacy_layout_and_the_verified_DesktopGL_fingerprint",
+      "outcome": "Passed",
+      "duration": "00:00:00.8198004"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Invalid_header_or_uv_fails_closed(offset: 8, value: 2)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0153558"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Invalid_header_or_uv_fails_closed(offset: 12, value: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0014258"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Invalid_header_or_uv_fails_closed(offset: 16, value: 2147483647)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0013002"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Real_shaped_shelves_including_a_tall_last_row_match_original_pixels_and_uvs",
+      "outcome": "Passed",
+      "duration": "00:00:00.6258596"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Fallback_pixels_and_uvs_match_the_original_renderer",
+      "outcome": "Passed",
+      "duration": "00:00:00.0046034"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Invalid_header_or_uv_fails_closed(offset: 0, value: 0)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0009873"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Premultiplication_preserves_original_float_truncation_for_every_channel_and_alpha",
+      "outcome": "Passed",
+      "duration": "00:00:01.2255681"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Lrd_wrap_and_tall_shared_shelf_match_the_original(width: 64, height: 128)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0297705"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Lrd_wrap_and_tall_shared_shelf_match_the_original(width: 998, height: 128)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0330485"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1110GalaxyAtlasTests.Lrd_wrap_and_tall_shared_shelf_match_the_original(width: 990, height: 128)",
+      "outcome": "Passed",
+      "duration": "00:00:00.0234218"
+    }
+  ],
+  "failures": [
+    {
+      "name": "Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity",
+      "outcome": "Failed",
+      "duration": "00:00:01.4048705"
+    },
+    {
+      "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
+      "outcome": "Failed",
+      "duration": "00:00:00.0003690"
+    },
+    {
+      "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+      "outcome": "Failed",
+      "duration": "00:00:00.0006288"
+    },
+    {
+      "name": "Allegiance.Core.Tests.P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station",
+      "outcome": "Failed",
+      "duration": "00:00:31.1449228"
+    },
+    {
+      "name": "Allegiance.Core.Tests.NpcAutopilotLiveTests.Flying_npc_reaches_and_settles_near_target_without_runaway_oscillation",
+      "outcome": "Failed",
+      "duration": "00:00:03.8247656"
+    },
+    {
+      "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
+      "outcome": "Failed",
+      "duration": "00:00:00.0072635"
+    },
+    {
+      "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: Artwork, folder: \"artwork\")",
+      "outcome": "Failed",
+      "duration": "00:00:00.0143212"
+    },
+    {
+      "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+      "outcome": "Failed",
+      "duration": "00:00:00.0003868"
+    },
+    {
+      "name": "Allegiance.Core.Tests.WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange",
+      "outcome": "Failed",
+      "duration": "00:00:00.0206510"
+    },
+    {
+      "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+      "outcome": "Failed",
+      "duration": "00:00:00.6088799"
+    },
+    {
+      "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+      "outcome": "Failed",
+      "duration": "00:00:00.5989314"
+    },
+    {
+      "name": "Allegiance.ClientCore.MonoGame.Tests.Skins.JetTargetLockTests.Draw_with_a_locked_leading_ordered_target_allocates_nothing",
+      "outcome": "Failed",
+      "duration": "00:00:00.0387474"
+    }
+  ]
+}
