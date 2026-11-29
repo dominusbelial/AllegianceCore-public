@@ -1,0 +1,6 @@
+{
+  "desktopSourceUnchanged": true,
+  "comparison": "All desktop-active tokens, including loading, draws and disposal",
+  "sha256": "20ad3a054375ef19f2d6c77298152beb10ddf16216e7ab5bfa977d0a463d64b4",
+  "browserOnlyScheduling": true
+}

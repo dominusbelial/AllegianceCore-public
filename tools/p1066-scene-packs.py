@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Add the default desktop B1 scene artwork as verified on-demand closures.
 Never alters the join/sector manifests. Original scene bytes plus a verified
-derived P1110 galaxy atlas. No network/packages.
+derived P1110 galaxy atlas and P1110b premultiplied paintings. No network/packages.
 """
 import argparse
 import gzip
@@ -16,10 +16,11 @@ import struct
 def provenance(name):
     if name.startswith('p589obj/'):
         metadata = json.loads((Path(__file__).resolve().parents[1] / 'docs/reports/P589_assets/sky-objects.json').read_text())
-        row = next((r for r in metadata if r['slug'] == Path(name).stem), None)
+        slug = re.sub(r'-[0-9a-f]{64}$', '', Path(name).stem) if name.endswith('.rgba') else Path(name).stem
+        row = next((r for r in metadata if r['slug'] == slug), None)
         if row is None:
             raise ValueError('Missing scene artwork attribution: ' + name)
-        return row['credit'] + '; ' + row['licence'] + '; cropped/feathered desktop sprite; scene-NOTICE.txt'
+        return row['credit'] + '; ' + row['licence'] + ('; derived premultiplied pixels from cropped/feathered desktop sprite' if name.endswith('.rgba') else '; cropped/feathered desktop sprite') + '; scene-NOTICE.txt'
     if name.startswith('p589gal/atlas-') and name.endswith('.rgba'):
         return 'Derived raw premultiplied atlas from NASA/ESA Hubble Ultra Deep Field sprites; CC BY 4.0; shelf packing and procedural LRD; full credits and sources: scene-NOTICE.txt'
     if name.startswith('p589gal/'):
@@ -74,6 +75,7 @@ def notices(root):
     parts = ['B1 scene artwork. Native Allegiance art: MIT (2017 FreeAllegiance); see artwork-NOTICE.txt.\n'
              'The following processed astronomical paintings retain their original licenses.\n'
              'Changes from the source photographs: object extraction, star removal, contrast, feathered alpha and resizing.\n'
+             'P1110b derived distant objects: raw premultiplied RGBA pixels from the six desktop paintings, retaining each credit/licence below.\n'
              'P1110 derived galaxy atlas: premultiplied RGBA shelf packing of the NASA/ESA Hubble Ultra Deep Field sprites (CC BY 4.0), plus a procedural Little Red Dot.\n']
     for filename in ['P589_assets/sky-objects.json', 'P589_assets/galaxy-library.json', 'P592_assets/giant-objects-sources.json']:
         data = json.loads((repo / 'docs/reports' / filename).read_text())
@@ -118,7 +120,8 @@ def build(root, artwork, galaxy_atlas=None):
               'fx18bmp', 'fx09bmp', 'fx11bmp', 'f103bmp', 'utl10', 'fxminebmp', 'cc_cmtexbmp',
               'e_firebmp', 'e_smokebmp')] + ['lens30.x']
     galaxy_sources = sorted(n for n in paths if n.startswith('p589gal/') and n.endswith('.png'))
-    paintings = sorted(n for n in paths if n.startswith('p589obj/') and n.endswith('.png'))
+    painting_sources = sorted(n for n in paths if n.startswith('p589obj/') and n.endswith('.png'))
+    paintings = []
     derived = set()
     atlas_metadata = None
     if galaxy_sources:
@@ -139,9 +142,26 @@ def build(root, artwork, galaxy_atlas=None):
         # an original file and never changes the artwork tree.
         paths[name] = path; paintings.append(name); derived.add(name)
         atlas_metadata = dict(source=name, sourceHash=source_hash, spriteCount=count, width=width, height=height)
+    distant_metadata = []
+    for source in painting_sources:
+        if galaxy_atlas is None:
+            raise ValueError('Distant paintings require --galaxy-atlas from tools/galaxy-atlas')
+        source_hash = galaxy_source_hash(artwork, [paths[source]])
+        name = source[:-4] + '-' + source_hash + '.rgba'
+        path = galaxy_atlas / name
+        data = path.read_bytes()
+        if len(data) < 52:
+            raise ValueError('Truncated premultiplied painting')
+        magic, version, width, height, saved_hash = struct.unpack_from('<8s3i32s', data)
+        if (magic != b'PMULRGBA' or version != 1 or not 1 <= width <= 1024 or not 1 <= height <= 1024 or
+                saved_hash.hex() != source_hash or len(data) != 52 + width * height * 4):
+            raise ValueError('Invalid/stale derived premultiplied painting')
+        paths[name] = path; paintings.append(name); derived.add(name)
+        distant_metadata.append(dict(source=source, derived=name, sourceHash=source_hash, width=width, height=height))
     # When rebuilding a pre-P1110 battle index, drop the replaced originals so
     # they cannot remain unreferenced assets or be fetched by scene-paintings.
-    entries = {n: a for n, a in entries.items() if n not in galaxy_sources and
+    entries = {n: a for n, a in entries.items() if n not in galaxy_sources and n not in painting_sources and
+               not (n.startswith('p589obj/') and n.endswith('.rgba')) and
                not (n.startswith('p589gal/atlas-') and n.endswith('.rgba'))}
     giant_sectors = []
     giants = []
@@ -253,7 +273,7 @@ def build(root, artwork, galaxy_atlas=None):
                    sceneGiantSectors=giant_sectors,
                    originalFiles=[dict(source=a['source'], sha256=a['sha256'], byteSize=a['byteSize']) for a in extra if a['source'] not in derived],
                    derivedFiles=[dict(source=a['source'], sha256=a['sha256'], byteSize=a['byteSize']) for a in extra if a['source'] in derived],
-                   galaxyAtlas=atlas_metadata)
+                   galaxyAtlas=atlas_metadata, distantTextures=distant_metadata)
     notices(root)
     (root / 'scene-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
     return receipt
@@ -263,6 +283,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--artwork', required=True, type=Path)
-    parser.add_argument('--galaxy-atlas', type=Path, help='Output directory of tools/galaxy-atlas (required when sprites exist)')
+    parser.add_argument('--galaxy-atlas', type=Path, help='Derived output directory of tools/galaxy-atlas (required for galaxy sprites or distant paintings)')
     args = parser.parse_args()
     print(json.dumps({k: v for k, v in build(args.root, args.artwork, args.galaxy_atlas).items() if k != 'originalFiles'}, indent=2))

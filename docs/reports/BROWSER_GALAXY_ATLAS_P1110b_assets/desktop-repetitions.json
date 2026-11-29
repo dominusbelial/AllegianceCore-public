@@ -1,0 +1,491 @@
+[
+  {
+    "run": "derived",
+    "galaxyPixelSha256": "41fdc63fa9c42262904b005fe839a3e602a2ecd99a4cad6117e50c1da286fb4a",
+    "galaxyUvEqual": true,
+    "paintings": [
+      {
+        "source": "p589obj/helix-nebula.png",
+        "Width": 1024,
+        "Height": 1024,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "6ab7687323ebbb155c476de82a5d88827b6aad77dab819683b6aee8a0c9b4f51",
+        "lowAlpha": [
+          {
+            "pixel": 1033,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1104,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1158,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1162,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/lion-nebula-miri.png",
+        "Width": 984,
+        "Height": 717,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "1a4b291a15d21e164cb631e0825ef4aa240c44a80f920bb4eb9754f492168087",
+        "lowAlpha": [
+          {
+            "pixel": 17888,
+            "rgba": "AAAAAg=="
+          },
+          {
+            "pixel": 17889,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 17890,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 17891,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/lion-nebula-nasa.png",
+        "Width": 1024,
+        "Height": 1024,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "6583fffe635fea5c9570626adf1a0b4e8fbedf8dd16c388a9545342c3fa30734",
+        "lowAlpha": [
+          {
+            "pixel": 109025,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 109026,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 109027,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 109028,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/pinwheel-m101.png",
+        "Width": 1024,
+        "Height": 800,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "47b37089d45f147252ea8f6512b4b83a07fb0b9a1a5af66252d95ac8477f8505",
+        "lowAlpha": [
+          {
+            "pixel": 1439,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1441,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1474,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1475,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/ring-nebula-m57.png",
+        "Width": 1024,
+        "Height": 1024,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "e61eb0ded73c41da7999e774fda541047c083f2e22951cf4d597d3494eb99de5",
+        "lowAlpha": [
+          {
+            "pixel": 28507,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 28508,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 29526,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 29529,
+            "rgba": "AAAAAg=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/whirlpool-m51.png",
+        "Width": 1024,
+        "Height": 711,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "e04d0b2dff299f5ea20e0b12ef973d110f3e72391e1e4b51bcf4f26cacef2163",
+        "lowAlpha": [
+          {
+            "pixel": 1486,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1487,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1488,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1490,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "derived-repeat2",
+    "galaxyPixelSha256": "41fdc63fa9c42262904b005fe839a3e602a2ecd99a4cad6117e50c1da286fb4a",
+    "galaxyUvEqual": true,
+    "paintings": [
+      {
+        "source": "p589obj/helix-nebula.png",
+        "Width": 1024,
+        "Height": 1024,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "6ab7687323ebbb155c476de82a5d88827b6aad77dab819683b6aee8a0c9b4f51",
+        "lowAlpha": [
+          {
+            "pixel": 1033,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1104,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1158,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1162,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/lion-nebula-miri.png",
+        "Width": 984,
+        "Height": 717,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "1a4b291a15d21e164cb631e0825ef4aa240c44a80f920bb4eb9754f492168087",
+        "lowAlpha": [
+          {
+            "pixel": 17888,
+            "rgba": "AAAAAg=="
+          },
+          {
+            "pixel": 17889,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 17890,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 17891,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/lion-nebula-nasa.png",
+        "Width": 1024,
+        "Height": 1024,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "6583fffe635fea5c9570626adf1a0b4e8fbedf8dd16c388a9545342c3fa30734",
+        "lowAlpha": [
+          {
+            "pixel": 109025,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 109026,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 109027,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 109028,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/pinwheel-m101.png",
+        "Width": 1024,
+        "Height": 800,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "47b37089d45f147252ea8f6512b4b83a07fb0b9a1a5af66252d95ac8477f8505",
+        "lowAlpha": [
+          {
+            "pixel": 1439,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1441,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1474,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1475,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/ring-nebula-m57.png",
+        "Width": 1024,
+        "Height": 1024,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "e61eb0ded73c41da7999e774fda541047c083f2e22951cf4d597d3494eb99de5",
+        "lowAlpha": [
+          {
+            "pixel": 28507,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 28508,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 29526,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 29529,
+            "rgba": "AAAAAg=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/whirlpool-m51.png",
+        "Width": 1024,
+        "Height": 711,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "e04d0b2dff299f5ea20e0b12ef973d110f3e72391e1e4b51bcf4f26cacef2163",
+        "lowAlpha": [
+          {
+            "pixel": 1486,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1487,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1488,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1490,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "run": "derived-repeat3",
+    "galaxyPixelSha256": "41fdc63fa9c42262904b005fe839a3e602a2ecd99a4cad6117e50c1da286fb4a",
+    "galaxyUvEqual": true,
+    "paintings": [
+      {
+        "source": "p589obj/helix-nebula.png",
+        "Width": 1024,
+        "Height": 1024,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "6ab7687323ebbb155c476de82a5d88827b6aad77dab819683b6aee8a0c9b4f51",
+        "lowAlpha": [
+          {
+            "pixel": 1033,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1104,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1158,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1162,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/lion-nebula-miri.png",
+        "Width": 984,
+        "Height": 717,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "1a4b291a15d21e164cb631e0825ef4aa240c44a80f920bb4eb9754f492168087",
+        "lowAlpha": [
+          {
+            "pixel": 17888,
+            "rgba": "AAAAAg=="
+          },
+          {
+            "pixel": 17889,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 17890,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 17891,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/lion-nebula-nasa.png",
+        "Width": 1024,
+        "Height": 1024,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "6583fffe635fea5c9570626adf1a0b4e8fbedf8dd16c388a9545342c3fa30734",
+        "lowAlpha": [
+          {
+            "pixel": 109025,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 109026,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 109027,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 109028,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/pinwheel-m101.png",
+        "Width": 1024,
+        "Height": 800,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "47b37089d45f147252ea8f6512b4b83a07fb0b9a1a5af66252d95ac8477f8505",
+        "lowAlpha": [
+          {
+            "pixel": 1439,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1441,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1474,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1475,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/ring-nebula-m57.png",
+        "Width": 1024,
+        "Height": 1024,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "e61eb0ded73c41da7999e774fda541047c083f2e22951cf4d597d3494eb99de5",
+        "lowAlpha": [
+          {
+            "pixel": 28507,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 28508,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 29526,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 29529,
+            "rgba": "AAAAAg=="
+          }
+        ]
+      },
+      {
+        "source": "p589obj/whirlpool-m51.png",
+        "Width": 1024,
+        "Height": 711,
+        "differingChannels": 0,
+        "maxPerChannelDifference": 0,
+        "pixelSha256": "e04d0b2dff299f5ea20e0b12ef973d110f3e72391e1e4b51bcf4f26cacef2163",
+        "lowAlpha": [
+          {
+            "pixel": 1486,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1487,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1488,
+            "rgba": "AAAAAQ=="
+          },
+          {
+            "pixel": 1490,
+            "rgba": "AAAAAQ=="
+          }
+        ]
+      }
+    ]
+  }
+]

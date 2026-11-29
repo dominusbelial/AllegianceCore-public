@@ -1,0 +1,312 @@
+{
+  "browser": "153.0.8010.0",
+  "style": "Classic",
+  "sampleSha256": "396bbda479344bda76370ec99bb25ede9ad44946acd0713a4c41580c36d70b33",
+  "paintingsSourceCount": 7,
+  "paintingsRequestCount": 7,
+  "paintingsEncodedBytes": 8904277,
+  "paintingsDecodedBytes": 29052916,
+  "promotionTickMs": 39.30000019073486,
+  "promotionFollowingIntervalMs": 39.90000009536743,
+  "promotionLayers": [
+    {
+      "at": 63451.700000047684,
+      "message": "[p1110-layer] distant-upload 1.200"
+    },
+    {
+      "at": 63457.60000014305,
+      "message": "[p1110-layer] galaxy 5.000"
+    }
+  ],
+  "promotionFrames": [
+    {
+      "tickMs": 34.200000047683716,
+      "followingIntervalMs": 34.80000019073486,
+      "layers": [
+        {
+          "at": 63355.800000190735,
+          "message": "[p1110-layer] distant-upload 2.600"
+        },
+        {
+          "at": 63356,
+          "message": "[p1110-layer] distant 5.000"
+        }
+      ],
+      "calls": {
+        "texImage2D": 5,
+        "bindFramebuffer": 3,
+        "readPixels": 1
+      }
+    },
+    {
+      "tickMs": 9.899999856948853,
+      "followingIntervalMs": 19.199999809265137,
+      "layers": [
+        {
+          "at": 63386.800000190735,
+          "message": "[p1110-layer] distant-upload 1.200"
+        }
+      ],
+      "calls": {
+        "texImage2D": 2,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "tickMs": 10.100000143051147,
+      "followingIntervalMs": 16.5,
+      "layers": [
+        {
+          "at": 63406,
+          "message": "[p1110-layer] distant-upload 1.500"
+        }
+      ],
+      "calls": {
+        "texImage2D": 2,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "tickMs": 9.5,
+      "followingIntervalMs": 12.700000047683716,
+      "layers": [
+        {
+          "at": 63421.700000047684,
+          "message": "[p1110-layer] distant-upload 1.400"
+        }
+      ],
+      "calls": {
+        "texImage2D": 2,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "tickMs": 9.799999952316284,
+      "followingIntervalMs": 16.799999952316284,
+      "layers": [
+        {
+          "at": 63435.60000014305,
+          "message": "[p1110-layer] distant-upload 1.600"
+        }
+      ],
+      "calls": {
+        "texImage2D": 2,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "tickMs": 39.30000019073486,
+      "followingIntervalMs": 39.90000009536743,
+      "layers": [
+        {
+          "at": 63451.700000047684,
+          "message": "[p1110-layer] distant-upload 1.200"
+        },
+        {
+          "at": 63457.60000014305,
+          "message": "[p1110-layer] galaxy 5.000"
+        }
+      ],
+      "calls": {
+        "texImage2D": 6,
+        "bindFramebuffer": 3,
+        "readPixels": 1
+      }
+    }
+  ],
+  "promotionTicksOver50Ms": 0,
+  "distantUploadTimesMs": [
+    2.6,
+    1.2,
+    1.5,
+    1.4,
+    1.6,
+    1.2
+  ],
+  "promotionCalls": {
+    "texImage2D": 6,
+    "texSubImage2D": 1,
+    "bindFramebuffer": 3,
+    "readPixels": 1
+  },
+  "aggregatePromotionCalls": {
+    "texImage2D": 19,
+    "texSubImage2D": 6,
+    "bindFramebuffer": 6,
+    "readPixels": 2
+  },
+  "window": {
+    "beforeMs": 2000,
+    "afterEndMs": 2000,
+    "frames": 225,
+    "worstTickMs": 39.30000019073486,
+    "worstIntervalMs": 119.79999995231628,
+    "ticksOver50Ms": 0,
+    "intervalsOver50Ms": 9
+  },
+  "windowSlowFrames": [
+    {
+      "relativeMs": -1963.5,
+      "tickMs": 7.400000095367432,
+      "intervalMs": 119.79999995231628,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -1363,
+      "tickMs": 8.100000143051147,
+      "intervalMs": 53.799999952316284,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -1166.5,
+      "tickMs": 8.400000095367432,
+      "intervalMs": 66.89999985694885,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -1076.8999998569489,
+      "tickMs": 8.599999904632568,
+      "intervalMs": 69.70000004768372,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -787.3999998569489,
+      "tickMs": 8.399999856948853,
+      "intervalMs": 112.79999995231628,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -554.5,
+      "tickMs": 8.400000095367432,
+      "intervalMs": 112.29999995231628,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -196.29999995231628,
+      "tickMs": 7,
+      "intervalMs": 53.799999952316284,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -133.09999990463257,
+      "tickMs": 7.299999952316284,
+      "intervalMs": 63.200000047683716,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -62.69999980926514,
+      "tickMs": 7.5,
+      "intervalMs": 52.200000047683716,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    }
+  ],
+  "wholeRoute": {
+    "frames": 5172,
+    "worstTickMs": 527.8999998569489,
+    "worstIntervalMs": 533.0999999046326,
+    "ticksOver50Ms": 7,
+    "intervalsOver50Ms": 39
+  },
+  "tracedMethods": [
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.EnsureListed()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.LoadNextPainting()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.LoadPublishedTexture(String source, String[] names)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.SetCluster(DataClusterIGC cluster)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.EnsureLibrary()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.SetCluster(DataClusterIGC cluster)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.TryLoadPublishedAtlas()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.UploadAtlas(GalaxyAtlasData atlas)"
+  ],
+  "layerTimings": [
+    "[p1110-layer] distant-upload 2.600",
+    "[p1110-layer] distant 5.000",
+    "[p1110-layer] distant-upload 1.200",
+    "[p1110-layer] distant-upload 1.500",
+    "[p1110-layer] distant-upload 1.400",
+    "[p1110-layer] distant-upload 1.600",
+    "[p1110-layer] distant-upload 1.200",
+    "[p1110-layer] galaxy 5.000",
+    "[p1110-layer] distant-upload 0.100",
+    "[p1110-layer] distant 0.700",
+    "[p1110-layer] distant-upload 1.100",
+    "[p1110-layer] distant 1.200",
+    "[p1110-layer] distant-upload 0.500",
+    "[p1110-layer] distant 0.500",
+    "[p1110-layer] distant-upload 0.400",
+    "[p1110-layer] distant 0.700",
+    "[p1110-layer] distant-upload 0.100",
+    "[p1110-layer] distant 0.400",
+    "[p1110-layer] distant-upload 0.100",
+    "[p1110-layer] distant-upload 0.100",
+    "[p1110-layer] distant-upload 0.100",
+    "[p1110-layer] distant-upload 0.000",
+    "[p1110-layer] distant-upload 0.200"
+  ],
+  "sky": {
+    "style": "Classic",
+    "sector": 1058,
+    "bytes": 28987,
+    "sha256": "7c20a8b7120a35cf92cd83f3f3fb68fe67e58b545c43ccb3dd7f5244b88d346d"
+  },
+  "pageErrors": [],
+  "distantLoaderTotalMs": 11.9,
+  "distantUploadMaxMs": 2.6
+}

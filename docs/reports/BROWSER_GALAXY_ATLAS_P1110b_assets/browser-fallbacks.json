@@ -1,0 +1,212 @@
+[
+  {
+    "style": "classic",
+    "cases": [
+      {
+        "mode": "valid",
+        "libraryCount": 1,
+        "rawOpens": 1,
+        "pngOpens": 0,
+        "rgba": [
+          3,
+          1,
+          0,
+          7
+        ]
+      },
+      {
+        "mode": "missing",
+        "libraryCount": 1,
+        "rawOpens": 1,
+        "pngOpens": 1,
+        "rgba": [
+          3,
+          1,
+          0,
+          7
+        ]
+      },
+      {
+        "mode": "invalid",
+        "libraryCount": 1,
+        "rawOpens": 1,
+        "pngOpens": 1,
+        "rgba": [
+          3,
+          1,
+          0,
+          7
+        ]
+      },
+      {
+        "mode": "png-only",
+        "libraryCount": 1,
+        "rawOpens": 0,
+        "pngOpens": 1,
+        "rgba": [
+          3,
+          1,
+          0,
+          7
+        ]
+      },
+      {
+        "mode": "six-paintings",
+        "states": [
+          {
+            "step": 1,
+            "rawOpens": 1,
+            "libraryCount": 1,
+            "libraryReady": false,
+            "objects": 0
+          },
+          {
+            "step": 2,
+            "rawOpens": 2,
+            "libraryCount": 2,
+            "libraryReady": false,
+            "objects": 0
+          },
+          {
+            "step": 3,
+            "rawOpens": 3,
+            "libraryCount": 3,
+            "libraryReady": false,
+            "objects": 0
+          },
+          {
+            "step": 4,
+            "rawOpens": 4,
+            "libraryCount": 4,
+            "libraryReady": false,
+            "objects": 0
+          },
+          {
+            "step": 5,
+            "rawOpens": 5,
+            "libraryCount": 5,
+            "libraryReady": false,
+            "objects": 0
+          },
+          {
+            "step": 6,
+            "rawOpens": 6,
+            "libraryCount": 6,
+            "libraryReady": true,
+            "objects": 2
+          }
+        ]
+      }
+    ],
+    "failureLogs": [
+      "[monogame] distant-object premultiplied 'p589obj/fixture.png' unavailable: Proof missing painting \u2014 PNG fallback",
+      "[monogame] distant-object premultiplied 'p589obj/fixture.png' unavailable: Invalid premultiplied texture magic/version \u2014 PNG fallback",
+      "[monogame] distant-object premultiplied 'p589obj/fixture.png' unavailable: Expected one resident premultiplied painting \u2014 PNG fallback"
+    ]
+  },
+  {
+    "style": "modern",
+    "cases": [
+      {
+        "mode": "valid",
+        "libraryCount": 1,
+        "rawOpens": 1,
+        "pngOpens": 0,
+        "rgba": [
+          3,
+          1,
+          0,
+          7
+        ]
+      },
+      {
+        "mode": "missing",
+        "libraryCount": 1,
+        "rawOpens": 1,
+        "pngOpens": 1,
+        "rgba": [
+          3,
+          1,
+          0,
+          7
+        ]
+      },
+      {
+        "mode": "invalid",
+        "libraryCount": 1,
+        "rawOpens": 1,
+        "pngOpens": 1,
+        "rgba": [
+          3,
+          1,
+          0,
+          7
+        ]
+      },
+      {
+        "mode": "png-only",
+        "libraryCount": 1,
+        "rawOpens": 0,
+        "pngOpens": 1,
+        "rgba": [
+          3,
+          1,
+          0,
+          7
+        ]
+      },
+      {
+        "mode": "six-paintings",
+        "states": [
+          {
+            "step": 1,
+            "rawOpens": 1,
+            "libraryCount": 1,
+            "libraryReady": false,
+            "objects": 0
+          },
+          {
+            "step": 2,
+            "rawOpens": 2,
+            "libraryCount": 2,
+            "libraryReady": false,
+            "objects": 0
+          },
+          {
+            "step": 3,
+            "rawOpens": 3,
+            "libraryCount": 3,
+            "libraryReady": false,
+            "objects": 0
+          },
+          {
+            "step": 4,
+            "rawOpens": 4,
+            "libraryCount": 4,
+            "libraryReady": false,
+            "objects": 0
+          },
+          {
+            "step": 5,
+            "rawOpens": 5,
+            "libraryCount": 5,
+            "libraryReady": false,
+            "objects": 0
+          },
+          {
+            "step": 6,
+            "rawOpens": 6,
+            "libraryCount": 6,
+            "libraryReady": true,
+            "objects": 2
+          }
+        ]
+      }
+    ],
+    "failureLogs": [
+      "[monogame] distant-object premultiplied 'p589obj/fixture.png' unavailable: Proof missing painting \u2014 PNG fallback",
+      "[monogame] distant-object premultiplied 'p589obj/fixture.png' unavailable: Invalid premultiplied texture magic/version \u2014 PNG fallback",
+      "[monogame] distant-object premultiplied 'p589obj/fixture.png' unavailable: Expected one resident premultiplied painting \u2014 PNG fallback"
+    ]
+  }
+]

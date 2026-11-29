@@ -55,8 +55,12 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
         bool changed = false;
         if (paintings && !_paintingsResident)
         {
-            _paintingsResident = true; changed = true;
-            _distant.SetCluster(_spaceCluster); _galaxies.SetCluster(_spaceCluster);
+            _distant.SetCluster(_spaceCluster);
+            if (_distant.LibraryReady)
+            {
+                _paintingsResident = true; changed = true;
+                _galaxies.SetCluster(_spaceCluster);
+            }
         }
         if (giants && !_giantsResident)
         {

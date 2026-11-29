@@ -1,0 +1,241 @@
+{
+  "browser": "153.0.8010.0",
+  "style": "Classic",
+  "sampleSha256": "36907b74ba178e77dde6ee3794fdef0209c6cb077e0c2b543942b3b04d3483e8",
+  "paintingsSourceCount": 7,
+  "paintingsRequestCount": 7,
+  "paintingsEncodedBytes": 8904277,
+  "paintingsDecodedBytes": 29052916,
+  "promotionTickMs": 51.799999952316284,
+  "promotionFollowingIntervalMs": 52.5,
+  "promotionLayers": [
+    {
+      "at": 65118.40000009537,
+      "message": "[p1110-layer] distant 15.100"
+    },
+    {
+      "at": 65122.40000009537,
+      "message": "[p1110-layer] galaxy 2.900"
+    }
+  ],
+  "promotionFrames": [
+    {
+      "tickMs": 51.799999952316284,
+      "followingIntervalMs": 52.5,
+      "layers": [
+        {
+          "at": 65118.40000009537,
+          "message": "[p1110-layer] distant 15.100"
+        },
+        {
+          "at": 65122.40000009537,
+          "message": "[p1110-layer] galaxy 2.900"
+        }
+      ],
+      "calls": {
+        "texImage2D": 17,
+        "bindFramebuffer": 3,
+        "readPixels": 1
+      }
+    }
+  ],
+  "promotionTicksOver50Ms": 1,
+  "distantUploadTimesMs": [],
+  "promotionCalls": {
+    "texImage2D": 17,
+    "texSubImage2D": 1,
+    "bindFramebuffer": 3,
+    "readPixels": 1
+  },
+  "aggregatePromotionCalls": {
+    "texImage2D": 17,
+    "texSubImage2D": 1,
+    "bindFramebuffer": 3,
+    "readPixels": 1
+  },
+  "window": {
+    "beforeMs": 2000,
+    "afterEndMs": 2000,
+    "frames": 219,
+    "worstTickMs": 51.799999952316284,
+    "worstIntervalMs": 113.20000004768372,
+    "ticksOver50Ms": 1,
+    "intervalsOver50Ms": 9
+  },
+  "windowSlowFrames": [
+    {
+      "relativeMs": -1920.0,
+      "tickMs": 8.199999809265137,
+      "intervalMs": 113.20000004768372,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -1253.0,
+      "tickMs": 8.299999952316284,
+      "intervalMs": 63,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -1110.6000001430511,
+      "tickMs": 7.900000095367432,
+      "intervalMs": 106.09999990463257,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -1015.5,
+      "tickMs": 9.599999904632568,
+      "intervalMs": 66.80000019073486,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -660.1000001430511,
+      "tickMs": 7.299999952316284,
+      "intervalMs": 106.59999990463257,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -314.30000019073486,
+      "tickMs": 8.400000095367432,
+      "intervalMs": 52.39999985694885,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -182.20000004768372,
+      "tickMs": 8.599999904632568,
+      "intervalMs": 51.200000047683716,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -37.0,
+      "tickMs": 7.799999952316284,
+      "intervalMs": 63,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": 0.0,
+      "tickMs": 51.799999952316284,
+      "intervalMs": 14.900000095367432,
+      "calls": {
+        "texImage2D": 17,
+        "bindFramebuffer": 3,
+        "readPixels": 1
+      },
+      "layers": [
+        {
+          "at": 65118.40000009537,
+          "message": "[p1110-layer] distant 15.100"
+        },
+        {
+          "at": 65122.40000009537,
+          "message": "[p1110-layer] galaxy 2.900"
+        }
+      ],
+      "methods": [
+        "at Allegiance.ClientCore.MonoGame.Rendering.AlephGlimpseRenderer.Draw(IReadOnlyList`1 targets, Vector3 cameraEye, Matrix view, Matrix projection, DataClusterIGC currentCluster, Func`2 pulseStrength, Func`5 flareOccluded, Boolean prepareOnly, Boolean allowPreparation)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.AlephGlimpseRenderer.EnsureTarget(ISkyRenderer sky, Int16 destSector, DataClusterIGC destCluster, Vector3 lookDirection)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.BlackSkyRenderer.PromoteResidentLayers(Boolean paintings, Boolean giants)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.BlackSkyRenderer.SetCluster(DataClusterIGC cluster)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.EnsureListed()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.LoadPublishedTexture(String source, String[] names)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.SetCluster(DataClusterIGC cluster)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.EnsureLibrary()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.SetCluster(DataClusterIGC cluster)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.TryLoadPublishedAtlas()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.UploadAtlas(GalaxyAtlasData atlas)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.MoonRenderer.MakeLitDisc(Texture2D src, Vector3 dir)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.MoonRenderer.SetCluster(DataClusterIGC cluster)"
+      ]
+    },
+    {
+      "relativeMs": 52.5,
+      "tickMs": 9.199999809265137,
+      "intervalMs": 52.5,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    }
+  ],
+  "wholeRoute": {
+    "frames": 5186,
+    "worstTickMs": 591.5,
+    "worstIntervalMs": 597.1999998092651,
+    "ticksOver50Ms": 8,
+    "intervalsOver50Ms": 43
+  },
+  "tracedMethods": [
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.EnsureListed()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.LoadPublishedTexture(String source, String[] names)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.SetCluster(DataClusterIGC cluster)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.EnsureLibrary()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.SetCluster(DataClusterIGC cluster)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.TryLoadPublishedAtlas()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.UploadAtlas(GalaxyAtlasData atlas)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.MoonRenderer.MakeLitDisc(Texture2D src, Vector3 dir)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.MoonRenderer.SetCluster(DataClusterIGC cluster)"
+  ],
+  "layerTimings": [
+    "[p1110-layer] distant 15.100",
+    "[p1110-layer] galaxy 2.900"
+  ],
+  "sky": {
+    "style": "Classic",
+    "sector": 1058,
+    "bytes": 28987,
+    "sha256": "7c20a8b7120a35cf92cd83f3f3fb68fe67e58b545c43ccb3dd7f5244b88d346d"
+  },
+  "pageErrors": [],
+  "distantLoaderTotalMs": 15.1,
+  "distantUploadMaxMs": 0
+}

@@ -311,6 +311,11 @@ list in **reverse**.
   source-hashed RGBA asset; the browser branch of
   `src/Allegiance.ClientCore.Game/Rendering/GalaxyFieldRenderer.cs` validates and
   uploads it once, retaining the runtime fallback and desktop loading path.
+  P1110b adds `src/Allegiance.Core/Rendering/PremultipliedTexture.cs` for six
+  source-hashed distant paintings, produced by the same tool and uploaded by the
+  browser branch of `src/Allegiance.ClientCore.Game/Rendering/DistantObjectRenderer.cs`,
+  one per promotion frame with an atomic library reveal; each invalid/missing
+  painting retains its PNG fallback.
   Proof: `tools/p1110-browser-atlas/sample.cjs`; report:
   `docs/reports/BROWSER_GALAXY_ATLAS_P1110.md`. No new game or wire rule.
 - **Browser engine effects (P1069, B2)** — `Rendering/NativeScene.cs` now also

@@ -1,0 +1,37 @@
+[
+  {
+    "run": "after-all-six-classic",
+    "cleanShutdown": true,
+    "stopFile": true
+  },
+  {
+    "run": "after-final-classic",
+    "cleanShutdown": true,
+    "stopFile": true
+  },
+  {
+    "run": "after-final-modern",
+    "cleanShutdown": true,
+    "stopFile": true
+  },
+  {
+    "run": "before-classic",
+    "cleanShutdown": true,
+    "stopFile": true
+  },
+  {
+    "run": "before-final-classic",
+    "cleanShutdown": true,
+    "stopFile": true
+  },
+  {
+    "run": "before-final-modern",
+    "cleanShutdown": true,
+    "stopFile": true
+  },
+  {
+    "run": "before2-classic",
+    "cleanShutdown": true,
+    "stopFile": true
+  }
+]

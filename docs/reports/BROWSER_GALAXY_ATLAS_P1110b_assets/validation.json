@@ -1,0 +1,253 @@
+{
+  "checks": [
+    {
+      "check": "build-debug",
+      "exitCode": 0,
+      "seconds": 30.331
+    },
+    {
+      "check": "build-release",
+      "exitCode": 0,
+      "seconds": 56.604
+    },
+    {
+      "check": "build-tools",
+      "exitCode": 0,
+      "seconds": 435.408
+    },
+    {
+      "check": "core-final-1",
+      "exitCode": 0,
+      "seconds": 2.394
+    },
+    {
+      "check": "core-final-2",
+      "exitCode": 0,
+      "seconds": 2.286
+    },
+    {
+      "check": "core-final-3",
+      "exitCode": 0,
+      "seconds": 2.289
+    },
+    {
+      "check": "browser-final-1",
+      "exitCode": 0,
+      "seconds": 0.808
+    },
+    {
+      "check": "browser-final-2",
+      "exitCode": 0,
+      "seconds": 0.793
+    },
+    {
+      "check": "browser-final-3",
+      "exitCode": 0,
+      "seconds": 0.781
+    },
+    {
+      "check": "desktop-final-1",
+      "exitCode": 0,
+      "seconds": 1.189
+    },
+    {
+      "check": "desktop-final-2",
+      "exitCode": 0,
+      "seconds": 1.159
+    },
+    {
+      "check": "desktop-final-3",
+      "exitCode": 0,
+      "seconds": 1.167
+    },
+    {
+      "check": "fast",
+      "exitCode": 1,
+      "seconds": 600.246
+    }
+  ],
+  "solutionWarnings": 0,
+  "solutionErrors": 0,
+  "toolProjects": 161,
+  "affected": [
+    {
+      "project": "core",
+      "runs": [
+        {
+          "repetition": 1,
+          "passed": 51,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "repetition": 2,
+          "passed": 51,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "repetition": 3,
+          "passed": 51,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "project": "browser",
+      "runs": [
+        {
+          "repetition": 1,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "repetition": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "repetition": 3,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "project": "desktop",
+      "runs": [
+        {
+          "repetition": 1,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "repetition": 2,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "repetition": 3,
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ],
+  "pythonSceneTests": 3,
+  "pythonPublishTests": 4,
+  "glossaryLinks": 1231,
+  "noArtwork": {
+    "passed": 29,
+    "skipped": 2
+  },
+  "fast": {
+    "tier": "fast",
+    "seconds": 596.1413683730643,
+    "projects": {
+      "Allegiance.ClientCore.Browser.Tests": {
+        "count": 52,
+        "outcomes": {
+          "Passed": 52
+        }
+      },
+      "Allegiance.ClientCore.Game.Browser.Tests": {
+        "count": 333,
+        "outcomes": {
+          "Passed": 333
+        }
+      },
+      "Allegiance.Lobby.Tests": {
+        "count": 327,
+        "outcomes": {
+          "Passed": 327
+        }
+      },
+      "Allegiance.Update.Tests": {
+        "count": 55,
+        "outcomes": {
+          "Passed": 55
+        }
+      },
+      "Allegiance.ClientCore.MonoGame.Tests": {
+        "count": 6115,
+        "outcomes": {
+          "Passed": 6109,
+          "Failed": 2,
+          "NotExecuted": 4
+        }
+      },
+      "Allegiance.ClientCore.Tests": {
+        "count": 2633,
+        "outcomes": {
+          "Passed": 2633
+        }
+      },
+      "Allegiance.Core.Tests": {
+        "count": 6888,
+        "outcomes": {
+          "Passed": 6879,
+          "NotExecuted": 3,
+          "Failed": 6
+        }
+      }
+    },
+    "calibration": {
+      "factor": 1.2029442970822282,
+      "referenceMs": 4.5351,
+      "nominalMs": 3.77,
+      "fastLimitSeconds": 12.02944297082228
+    },
+    "timingOffenders": [
+      {
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "seconds": 17.1888815
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+        "outcome": "Passed",
+        "seconds": 20.1330546
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+        "outcome": "Passed",
+        "seconds": 15.3909874
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+        "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+        "outcome": "Passed",
+        "seconds": 20.9720355
+      },
+      {
+        "name": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+        "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+        "outcome": "Passed",
+        "seconds": 12.9999705
+      }
+    ],
+    "errors": [
+      "Allegiance.ClientCore.MonoGame.Tests: main failed",
+      "Allegiance.Core.Tests: main failed",
+      "5 Fast test executions exceeded the calibrated 10 second limit"
+    ],
+    "quarantineFlakes": [],
+    "infrastructure": {
+      "tier": "Fast",
+      "count": 9,
+      "seconds": 0.03746299701742828,
+      "exitCode": 0,
+      "timingGuardPassed": true
+    }
+  }
+}

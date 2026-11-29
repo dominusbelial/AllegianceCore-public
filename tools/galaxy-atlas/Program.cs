@@ -29,9 +29,28 @@ byte[] sourceHash = GalaxyAtlas.SourceHash(sources);
 string name = GalaxyAtlas.AssetName(sourceHash);
 Directory.CreateDirectory(Path.Combine(args[1], "p589gal"));
 using (var file = File.Create(Path.Combine(args[1], name))) GalaxyAtlas.Write(file, atlas, sourceHash);
+var paintingDirectory = Path.Combine(args[0], "p589obj");
+var paintings = (Directory.Exists(paintingDirectory) ? Directory.EnumerateFiles(paintingDirectory) : [])
+    .Where(p => p.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+    .OrderBy(p => p, StringComparer.Ordinal).Select(path =>
+    {
+        string source = "p589obj/" + Path.GetFileName(path);
+        byte[] bytes = File.ReadAllBytes(path);
+        var png = RgbPng.Decode(bytes, maxDimension: PremultipliedTexture.MaxDimension, texture: true);
+        var data = new PremultipliedTextureData(png.Width, png.Height, GalaxyAtlas.Premultiply(png.Rgba));
+        byte[] hash = GalaxyAtlas.SourceHash([(source, bytes)]);
+        string derived = PremultipliedTexture.AssetName(source, hash);
+        Directory.CreateDirectory(Path.Combine(args[1], "p589obj"));
+        using (var output = File.Create(Path.Combine(args[1], derived))) PremultipliedTexture.Write(output, data, hash);
+        return (Source: source, Name: derived, Hash: hash, Data: data);
+    }).ToArray();
+File.WriteAllText(Path.Combine(args[1], "distant-textures-receipt.json"), JsonSerializer.Serialize(
+    paintings.Select(p => new { source = p.Source, derived = p.Name, sourceHash = Convert.ToHexStringLower(p.Hash),
+        p.Data.Width, p.Data.Height, pixelSha256 = Convert.ToHexStringLower(SHA256.HashData(p.Data.Rgba)) }),
+    new JsonSerializerOptions { WriteIndented = true }) + "\n");
 if (args.Length == 3)
 {
-    using var proof = new DesktopProof(args[0], atlas, args[1]);
+    using var proof = new DesktopProof(args[0], atlas, args[1], paintings.Select(p => (p.Source, p.Data)).ToArray());
     proof.Run();
 }
 var receipt = new
@@ -53,9 +72,10 @@ sealed class DesktopProof : Game
 {
     private readonly string _art, _output;
     private readonly GalaxyAtlasData _expected;
-    public DesktopProof(string art, GalaxyAtlasData expected, string output)
+    private readonly (string Source, PremultipliedTextureData Data)[] _paintings;
+    public DesktopProof(string art, GalaxyAtlasData expected, string output, (string Source, PremultipliedTextureData Data)[] paintings)
     {
-        _art = art; _expected = expected; _output = output;
+        _art = art; _expected = expected; _output = output; _paintings = paintings;
         _ = new GraphicsDeviceManager(this) { PreferredBackBufferWidth = 64, PreferredBackBufferHeight = 64 };
     }
     protected override void LoadContent()
@@ -88,6 +108,37 @@ sealed class DesktopProof : Game
         }, new JsonSerializerOptions { WriteIndented = true }) + "\n");
         Console.WriteLine($"DesktopGL: max channel difference={maxDifference}, differing channels={differingChannels}, UV equality={uvEqual}");
         if (differingChannels != 0 || !uvEqual) throw new InvalidDataException("CPU/desktop atlas differs; stop publication");
+        using var distant = new DistantObjectRenderer(GraphicsDevice, new DirectoryAssetSource(_art));
+        distant.SetCluster(new DataClusterIGC { ClusterId = 1058 });
+        var textures = (Dictionary<string, Texture2D>)typeof(DistantObjectRenderer)
+            .GetField("_textures", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(distant)!;
+        var results = new List<object>();
+        bool equal = true;
+        foreach (var (source, expected) in _paintings)
+        {
+            var tex = textures[source];
+            var pixels = new Color[tex.Width * tex.Height]; tex.GetData(pixels);
+            byte[] bytes = new byte[pixels.Length * 4];
+            for (int i = 0; i < pixels.Length; i++)
+            { bytes[4*i] = pixels[i].R; bytes[4*i+1] = pixels[i].G; bytes[4*i+2] = pixels[i].B; bytes[4*i+3] = pixels[i].A; }
+            if (bytes.Length != expected.Rgba.Length || tex.Width != expected.Width || tex.Height != expected.Height)
+                throw new InvalidDataException("Desktop painting dimensions differ: " + source);
+            int differing = 0, maximum = 0;
+            for (int i = 0; i < bytes.Length; i++)
+            {
+                int d = Math.Abs(bytes[i] - expected.Rgba[i]);
+                maximum = Math.Max(maximum, d); if (d != 0) differing++;
+            }
+            equal &= differing == 0;
+            results.Add(new { source, tex.Width, tex.Height, differingChannels = differing, maxPerChannelDifference = maximum,
+                pixelSha256 = Convert.ToHexStringLower(SHA256.HashData(bytes)),
+                lowAlpha = Enumerable.Range(0, pixels.Length).Where(i => bytes[4*i+3] is > 0 and < 16)
+                    .Take(4).Select(i => new { pixel = i, rgba = bytes.AsSpan(4*i, 4).ToArray() }) });
+        }
+        File.WriteAllText(Path.Combine(_output, "desktop-distant-proof.json"), JsonSerializer.Serialize(results,
+            new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        Console.WriteLine($"DesktopGL: {_paintings.Length} paintings, all pixels equal={equal}");
+        if (!equal) throw new InvalidDataException("CPU/desktop paintings differ; stop publication");
         Exit();
     }
 }

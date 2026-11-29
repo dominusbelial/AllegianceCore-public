@@ -1,0 +1,668 @@
+{
+  "methods": 11,
+  "freshHosts": 33,
+  "cases": 138,
+  "passed": 117,
+  "failed": 21,
+  "maximumCaseSeconds": 5.9996934,
+  "allFamiliesAlreadyLedgered": true,
+  "rows": [
+    {
+      "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "observations": [
+        {
+          "reason": "failed",
+          "case": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+          "seconds": 0.3864785
+        },
+        {
+          "reason": "failed",
+          "case": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+          "seconds": 0.5962163
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 1,
+          "elapsedSeconds": 6.459,
+          "cases": 21,
+          "passed": 19,
+          "failed": 2,
+          "skipped": 0,
+          "maxCaseSeconds": 0.3056699,
+          "failedCases": [
+            {
+              "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+              "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+              "outcome": "Failed",
+              "seconds": 0.1911364
+            },
+            {
+              "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+              "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+              "outcome": "Failed",
+              "seconds": 0.2925792
+            }
+          ]
+        },
+        {
+          "repetition": 2,
+          "exitCode": 1,
+          "elapsedSeconds": 6.445,
+          "cases": 21,
+          "passed": 19,
+          "failed": 2,
+          "skipped": 0,
+          "maxCaseSeconds": 0.3052738,
+          "failedCases": [
+            {
+              "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+              "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+              "outcome": "Failed",
+              "seconds": 0.1905257
+            },
+            {
+              "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+              "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+              "outcome": "Failed",
+              "seconds": 0.300066
+            }
+          ]
+        },
+        {
+          "repetition": 3,
+          "exitCode": 1,
+          "elapsedSeconds": 6.442,
+          "cases": 21,
+          "passed": 19,
+          "failed": 2,
+          "skipped": 0,
+          "maxCaseSeconds": 0.3099912,
+          "failedCases": [
+            {
+              "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+              "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+              "outcome": "Failed",
+              "seconds": 0.2945661
+            },
+            {
+              "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+              "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+              "outcome": "Failed",
+              "seconds": 0.1935729
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+      "project": "Allegiance.ClientCore.Tests",
+      "observations": [
+        {
+          "reason": "slow",
+          "case": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+          "seconds": 15.3909874
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 0,
+          "elapsedSeconds": 15.585,
+          "cases": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 5.9996934,
+          "failedCases": []
+        },
+        {
+          "repetition": 2,
+          "exitCode": 0,
+          "elapsedSeconds": 15.131,
+          "cases": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 5.7940191,
+          "failedCases": []
+        },
+        {
+          "repetition": 3,
+          "exitCode": 0,
+          "elapsedSeconds": 14.887,
+          "cases": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 5.7302875,
+          "failedCases": []
+        }
+      ]
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "project": "Allegiance.ClientCore.Tests",
+      "observations": [
+        {
+          "reason": "slow",
+          "case": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+          "seconds": 17.1888815
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 0,
+          "elapsedSeconds": 4.361,
+          "cases": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 3.4119867,
+          "failedCases": []
+        },
+        {
+          "repetition": 2,
+          "exitCode": 0,
+          "elapsedSeconds": 4.474,
+          "cases": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 3.5153446,
+          "failedCases": []
+        },
+        {
+          "repetition": 3,
+          "exitCode": 0,
+          "elapsedSeconds": 4.305,
+          "cases": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 3.4109008,
+          "failedCases": []
+        }
+      ]
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+      "project": "Allegiance.ClientCore.Tests",
+      "observations": [
+        {
+          "reason": "slow",
+          "case": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+          "seconds": 20.1330546
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 0,
+          "elapsedSeconds": 8.568,
+          "cases": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 4.4544794,
+          "failedCases": []
+        },
+        {
+          "repetition": 2,
+          "exitCode": 0,
+          "elapsedSeconds": 8.703,
+          "cases": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 4.4983109,
+          "failedCases": []
+        },
+        {
+          "repetition": 3,
+          "exitCode": 0,
+          "elapsedSeconds": 8.679,
+          "cases": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 4.49714,
+          "failedCases": []
+        }
+      ]
+    },
+    {
+      "method": "Allegiance.Core.Tests.BotFlightTests.Bot_trajectory_matches_independent_ExecuteMove_rollout",
+      "project": "Allegiance.Core.Tests",
+      "observations": [
+        {
+          "reason": "failed",
+          "case": "Allegiance.Core.Tests.BotFlightTests.Bot_trajectory_matches_independent_ExecuteMove_rollout",
+          "seconds": 0.2854793
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 0,
+          "elapsedSeconds": 2.321,
+          "cases": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 1.0231676,
+          "failedCases": []
+        },
+        {
+          "repetition": 2,
+          "exitCode": 0,
+          "elapsedSeconds": 2.353,
+          "cases": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 1.025574,
+          "failedCases": []
+        },
+        {
+          "repetition": 3,
+          "exitCode": 0,
+          "elapsedSeconds": 2.356,
+          "cases": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 1.0348262,
+          "failedCases": []
+        }
+      ]
+    },
+    {
+      "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+      "project": "Allegiance.Core.Tests",
+      "observations": [
+        {
+          "reason": "slow",
+          "case": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+          "seconds": 12.9999705
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 0,
+          "elapsedSeconds": 3.009,
+          "cases": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 1.7114693,
+          "failedCases": []
+        },
+        {
+          "repetition": 2,
+          "exitCode": 0,
+          "elapsedSeconds": 2.892,
+          "cases": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 1.5975583,
+          "failedCases": []
+        },
+        {
+          "repetition": 3,
+          "exitCode": 0,
+          "elapsedSeconds": 3.068,
+          "cases": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 1.7616713,
+          "failedCases": []
+        }
+      ]
+    },
+    {
+      "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+      "project": "Allegiance.Core.Tests",
+      "observations": [
+        {
+          "reason": "slow",
+          "case": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+          "seconds": 20.9720355
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 0,
+          "elapsedSeconds": 37.802,
+          "cases": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 4.974512,
+          "failedCases": []
+        },
+        {
+          "repetition": 2,
+          "exitCode": 0,
+          "elapsedSeconds": 37.607,
+          "cases": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 4.9648664,
+          "failedCases": []
+        },
+        {
+          "repetition": 3,
+          "exitCode": 0,
+          "elapsedSeconds": 37.736,
+          "cases": 10,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "maxCaseSeconds": 5.0338185,
+          "failedCases": []
+        }
+      ]
+    },
+    {
+      "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+      "project": "Allegiance.Core.Tests",
+      "observations": [
+        {
+          "reason": "failed",
+          "case": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+          "seconds": 0.0007708
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 1,
+          "elapsedSeconds": 1.337,
+          "cases": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0043872,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+              "outcome": "Failed",
+              "seconds": 0.0043872
+            }
+          ]
+        },
+        {
+          "repetition": 2,
+          "exitCode": 1,
+          "elapsedSeconds": 1.346,
+          "cases": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0043296,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+              "outcome": "Failed",
+              "seconds": 0.0043296
+            }
+          ]
+        },
+        {
+          "repetition": 3,
+          "exitCode": 1,
+          "elapsedSeconds": 1.28,
+          "cases": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0041771,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
+              "outcome": "Failed",
+              "seconds": 0.0041771
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
+      "project": "Allegiance.Core.Tests",
+      "observations": [
+        {
+          "reason": "failed",
+          "case": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
+          "seconds": 0.0003319
+        },
+        {
+          "reason": "failed",
+          "case": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
+          "seconds": 0.0022809
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 1,
+          "elapsedSeconds": 1.28,
+          "cases": 3,
+          "passed": 1,
+          "failed": 2,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0032554,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
+              "outcome": "Failed",
+              "seconds": 0.0001653
+            },
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
+              "outcome": "Failed",
+              "seconds": 0.0009742
+            }
+          ]
+        },
+        {
+          "repetition": 2,
+          "exitCode": 1,
+          "elapsedSeconds": 1.285,
+          "cases": 3,
+          "passed": 1,
+          "failed": 2,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0033325,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
+              "outcome": "Failed",
+              "seconds": 0.0001643
+            },
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
+              "outcome": "Failed",
+              "seconds": 0.000959
+            }
+          ]
+        },
+        {
+          "repetition": 3,
+          "exitCode": 1,
+          "elapsedSeconds": 1.301,
+          "cases": 3,
+          "passed": 1,
+          "failed": 2,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0035276,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
+              "outcome": "Failed",
+              "seconds": 0.0010592
+            },
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
+              "outcome": "Failed",
+              "seconds": 0.0001671
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+      "project": "Allegiance.Core.Tests",
+      "observations": [
+        {
+          "reason": "failed",
+          "case": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+          "seconds": 0.0005396
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 1,
+          "elapsedSeconds": 1.328,
+          "cases": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0037798,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+              "outcome": "Failed",
+              "seconds": 0.0037798
+            }
+          ]
+        },
+        {
+          "repetition": 2,
+          "exitCode": 1,
+          "elapsedSeconds": 1.341,
+          "cases": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0038017,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+              "outcome": "Failed",
+              "seconds": 0.0038017
+            }
+          ]
+        },
+        {
+          "repetition": 3,
+          "exitCode": 1,
+          "elapsedSeconds": 1.342,
+          "cases": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0041073,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
+              "outcome": "Failed",
+              "seconds": 0.0041073
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository",
+      "project": "Allegiance.Core.Tests",
+      "observations": [
+        {
+          "reason": "failed",
+          "case": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: Artwork, folder: \"artwork\")",
+          "seconds": 0.0438449
+        }
+      ],
+      "runs": [
+        {
+          "repetition": 1,
+          "exitCode": 1,
+          "elapsedSeconds": 1.366,
+          "cases": 2,
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "maxCaseSeconds": 0.003906,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: Artwork, folder: \"artwork\")",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository",
+              "outcome": "Failed",
+              "seconds": 0.003906
+            }
+          ]
+        },
+        {
+          "repetition": 2,
+          "exitCode": 1,
+          "elapsedSeconds": 1.357,
+          "cases": 2,
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0045322,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: Artwork, folder: \"artwork\")",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository",
+              "outcome": "Failed",
+              "seconds": 0.0045322
+            }
+          ]
+        },
+        {
+          "repetition": 3,
+          "exitCode": 1,
+          "elapsedSeconds": 1.388,
+          "cases": 2,
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0,
+          "maxCaseSeconds": 0.0043887,
+          "failedCases": [
+            {
+              "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: Artwork, folder: \"artwork\")",
+              "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository",
+              "outcome": "Failed",
+              "seconds": 0.0043887
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

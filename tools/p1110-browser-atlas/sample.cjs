@@ -55,7 +55,7 @@ async function main() {
     let gcWindow = null;
     page.on('console', msg => {
       const text = msg.text();
-      if (/galaxy|scene-paintings|p1110-layer/i.test(text)) evidence.logs.push(text);
+      if (/galaxy|distant-object|scene-paintings|p1110-layer/i.test(text)) evidence.logs.push(text);
       if (msg.type()==='error') console.error(text.slice(0,240));
       if (gcWindow && /GC_MINOR|GC_MAJOR|stw.*ms/i.test(text)) gcWindow.push(text);
     });
@@ -74,6 +74,7 @@ async function main() {
       await page.getByRole('button', {name:style, exact:true}).click();
       await page.waitForFunction(s => gameMenu.metrics().style === s, style);
     }
+    const stage = name => { evidence.routeStage = name; console.log('route', name); save(); };
     const resources = () => page.evaluate(() => performance.getEntriesByType('resource').map(r => ({
       path:new URL(r.name).pathname, start:r.startTime, end:r.responseEnd, encoded:r.encodedBodySize, decoded:r.decodedBodySize, transfer:r.transferSize
     })));
@@ -107,14 +108,18 @@ async function main() {
       save();
     }
     if (process.env.REVIEW_MENU_ONLY) return;
+    stage('join');
     await page.locator('#online-open').click();
     await page.locator('#join-password').waitFor({timeout:20000});
     await type(page,'#join-password',fs.readFileSync(path.join(dir,'game-password'),'utf8').trim());
     await page.evaluate(() => reviewFrame.start());
     await page.locator('.online-join').first().click(); await page.locator('.online-side').first().click();
+    stage('hangar');
     await page.locator('#online-panel[data-state="Hangar"]').waitFor(); await page.locator('#online-launch').click();
+    stage('launch');
     await page.locator('#online-panel[data-state="Flight"]').waitFor();
     await page.locator('#theCanvas').focus(); await page.keyboard.press('Backspace',{delay:100});
+    stage('warp');
     const sector = await page.evaluate(() => gameMenu.metrics().flight.sectorId);
     const chart = state().chart.find(w => w.ClusterId === sector && w.Name === state().battle.targetSector);
     assert(chart, 'adjacent battle sector');
@@ -124,11 +129,13 @@ async function main() {
       await page.locator('#waypoint-go').click();
     }
     await page.locator('#flight-warp').selectOption(String(chart.WarpId), {timeout:240000});
+    stage('warp-arrival');
     await page.waitForFunction(id => gameMenu.metrics().flight.sectorId === id,chart.destinationSectorId,{timeout:240000});
     await page.locator('#flight-waypoint').click();
     for (const axis of ['x','y','z']) await type(page,'#waypoint-'+axis,axis==='y'?550:0);
     await page.locator('#waypoint-go').click();
     await page.waitForFunction(() => gameMenu.metrics().flight.battle.contacts >= 3,null,{timeout:240000,polling:300});
+    stage('battle');
     // Include the entire join/launch/warp route so promotion cannot fall
     // outside the sample. Keep original P1109 battle/settled windows as well.
     await sleep(3000);

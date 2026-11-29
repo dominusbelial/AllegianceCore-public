@@ -262,3 +262,221 @@ captures total 105,492 bytes; generated atlases and original artwork remain in
 scratch/external storage. [Final hygiene and link checks](BROWSER_GALAXY_ATLAS_P1110_assets/hygiene.json)
 passed; `git diff --check` is clean. Completed **2026-11-29 02:35 UTC**,
 within the four-hour limit.
+
+## P1110b distant objects
+
+Started 2026-11-29 04:39 UTC; deadline 08:39 UTC. Completed within the four-hour limit; no commits or pushes.
+
+### Brief items
+
+| Item | Status | Evidence | Time |
+|---|---|---|---|
+| 1. Shared premultiplied texture format | done | 12 new format/pixel cases pass ×3 within 51 directly affected Core cases; all existing P1110 tests unchanged | ~3 min |
+| 2. Publisher and DesktopGL equality | done | [Six actual DesktopGL textures](BROWSER_GALAXY_ATLAS_P1110b_assets/desktop-distant.json): zero differing channels in every painting; original galaxy fingerprint unchanged | ~3 min |
+| 3. Pack/provenance integration | done | Python scene 3/3 and publish 4/4; [real pack contract](BROWSER_GALAXY_ATLAS_P1110b_assets/publication.json): seven members before/after, 10,117,399 → 8,904,277 gzip bytes, unchanged join/sector manifests | ~4 min |
+| 4. Browser loader and fallback | done | [Actual browser cases](BROWSER_GALAXY_ATLAS_P1110b_assets/browser-fallbacks.json): valid/missing/invalid/PNG-only, fixed GPU pixel, three sector selections; six-step atomic batch proof | ~4 min |
+| 5. Both-style promotion measurements | done | Fresh Classic/Modern before+after flights; worst promotion tick 1,524.5/1,435.2 → 39.3/37.2 ms, no promotion ticks >50 ms; remaining glimpse tick and intervals identified below | ~12 min |
+| 6. Visual and low-alpha parity | done | Four reviewed fixed-sector captures; [Classic](BROWSER_GALAXY_ATLAS_P1110b_assets/classic-pixels.json) and [Modern](BROWSER_GALAXY_ATLAS_P1110b_assets/modern-pixels.json) both zero differing pixels/channels; fixed low-alpha tests pass | ~3 min |
+
+The first all-six upload trial reduced the distant loader from 1,511.3 ms to
+15.1 ms but left a 51.8 ms whole promotion tick (52.5 ms following interval).
+As required, the final browser branch uploads at most one painting per promotion
+frame and reveals the layer only after all six finish. Final measurements pass
+in both styles; the broad gate continues below. The PNG path and desktop-active renderer source remain
+unchanged. Times in the table are approximate working minutes; publications,
+flights, visual comparisons and tests overlap.
+
+### P1110b implementation and publication
+
+`PremultipliedTexture` uses a 52-byte little-endian header: `PMULRGBA`, version
+1, width, height and 32 source-hash bytes, followed by exact raw RGBA. Each
+dimension is bounded at 1024. Readers reject wrong magic/version, dimensions,
+source commitments, truncation and trailing data, including non-seekable streams.
+Logical names are `p589obj/<original-slug>-<source-hash>.rgba`; source records and
+premultiplication reuse the unchanged `GalaxyAtlas` helpers. The galaxy format,
+logical name and pixel SHA256 remain unchanged.
+
+`tools/galaxy-atlas` now produces both types of derived asset through
+`RgbPng.Decode(texture: true)`, with a 1024 limit only for these paintings (the
+galaxy decode limit stays 1020). Its optional DesktopGL proof reads every pixel
+from the actual unchanged desktop `DistantObjectRenderer`. All six match exactly.
+The helix fingerprint is
+`6ab7687323ebbb155c476de82a5d88827b6aad77dab819683b6aee8a0c9b4f51`;
+fixed low-alpha pixels 1830 → (2,1,1,3), 4730 → (1,0,0,9), and
+4971 → (1,0,1,10) are tested after format roundtrip.
+
+The normal flight publish invokes this same tool and stage automatically.
+The scene builder validates each derived header against its original source,
+removes stale/original members from rebuilt indexes, and preserves each painting's
+credit/licence from `P589_assets/sky-objects.json`, explicitly marking derived
+premultiplied pixels. Full pack hashing, deterministic gzip sidecars and the
+existing verified staging contract remain in use.
+
+| scene-paintings | Before | After |
+|---|---:|---:|
+| Requested members | 7 | 7 |
+| Encoded gzip bytes | 10,117,399 | 8,904,277 |
+| Decoded/raw bytes | 16,362,512 | 29,052,916 |
+| Members | unchanged galaxy atlas + six PNGs | same atlas + six raw textures |
+
+The encoded pack shrinks **1,213,122 bytes (11.99%)**. The six paintings alone
+shrink from 8,906,725 to 7,693,603 gzip bytes. The 25% growth condition is not
+triggered. Existing Brotli-sidecar handling is unchanged; no new Brotli generation
+was added. Join/sector manifests are byte-identical across the two publications.
+
+The browser validates and uploads each painting with one `SetData`, without
+`FromStream`, `GetData` or premultiplication on success. Its promoter uploads
+one painting per frame in original ordinal PNG order, retaining completed GPU
+textures and exposing no partial library. It reveals the layer and initializes
+the unchanged galaxy atlas on completion. Missing/invalid files log once per
+painting and use the original PNG routine. The desktop-active source, loading
+order, pixels and draw path are unchanged; see the
+[desktop source check](BROWSER_GALAXY_ATLAS_P1110b_assets/desktop-source.json).
+No native game/wire rule, user option, service, port or persistent setting changed.
+
+### P1110b Chromium and visual results
+
+Same P1110/P1109 authenticated loopback route, PCore001 / XXV_simple, seed 1051,
+five ordinary MCP pilots, fresh before/after Release flight generations and
+fresh contexts. Chromium 153.0.8010.0 / Playwright 1.65.1, SwiftShader, 1280×800,
+DPR 1 and SDK 10.0.404. The actual first `EnsureListed` and each subsequent
+painting upload are instrumented only in scratch sources. `REVIEW_ART_TRACE=1`
+uses the existing P1109 GL/frame probe; the production publish has no timers or
+capture hooks. Measurements include driver submission, without a GPU fence.
+The broad gate began after these flights ended.
+
+| Metric | Classic before | Classic after | Modern before | Modern after |
+|---|---:|---:|---:|---:|
+| Distant loader total ms | 1,487.8 | **11.9** | 1,393.9 | **15.7** |
+| Slowest individual derived upload ms | — | 2.6 | — | 5.3 |
+| Worst promotion tick ms | 1,524.5 | **39.3** | 1,435.2 | **37.2** |
+| Following interval for that tick ms | 1,525.8 | **39.9** | 1,534.3 | **37.7** |
+| Promotion ticks >50 ms | 1 | **0** | 1 | **0** |
+| `texImage2D`, summed promotion | 23 | 19 | 23 | 19 |
+| `bindFramebuffer`, summed promotion | 9 | 6 | 9 | 6 |
+| `readPixels`, summed promotion | 7 | 2 | 7 | 2 |
+| Window worst tick ms | 1,524.5 | 39.3 | 1,435.2 | 72.6 |
+| Window worst interval ms | 1,525.8 | 119.8 | 1,534.3 | 123.4 |
+| Window ticks >50 ms | 3 | 0 | 1 | 1 |
+| Window intervals >50 ms | 11 | 9 | 4 | 15 |
+
+The baseline has one promotion frame; after has six. Each
+[Classic receipt](BROWSER_GALAXY_ATLAS_P1110b_assets/after-classic.json) /
+[Modern receipt](BROWSER_GALAXY_ATLAS_P1110b_assets/after-modern.json) lists every
+frame, its GL calls, upload time and following interval. The first-frame
+enumeration timer includes its first upload; the reported total excludes double
+counting. The window begins two seconds before the first painting upload and
+ends two seconds after the last. Before receipts:
+[Classic](BROWSER_GALAXY_ATLAS_P1110b_assets/before-classic.json),
+[Modern](BROWSER_GALAXY_ATLAS_P1110b_assets/before-modern.json). All four flights
+have zero JavaScript page errors, seven painting-pack requests, and the encoded
+bytes listed above.
+
+The six painting readbacks disappear completely. The two remaining readbacks
+are other sky preparation across the first and last batch frames, which now
+have separate glimpse preparation; middle upload frames have zero framebuffer
+binds/readbacks and exactly two `texImage2D` calls (allocation plus `SetData`).
+The moon's unchanged `MakeLitDisc` readback remains. No native moon or giant
+layer code changed.
+
+One **unrelated 72.6 ms tick** remains 1,420.7 ms after the first upload in
+Modern's window: the traced path is `AlephGlimpseRenderer.EnsureTarget` /
+`PlanetPoster.PlanetTextureFor` / `NativeStationTexture.Upload` while preparing a
+neighboring sky, with five texture-storage calls, three framebuffer binds and
+one readback. It has no distant/galaxy loader mark. The receipt names those
+methods. Remaining >50 ms intervals largely accompany short ticks with no GL
+upload/readback; the probe does not attribute that between-tick scheduling time.
+Those intervals, the glimpse work and moon preparation are reported without
+changing them. The paintings promotion itself meets the **no tick >50 ms** target
+in both styles.
+
+The initial [all-six trial](BROWSER_GALAXY_ATLAS_P1110b_assets/all-six-trial-classic.json)
+was 15.1 ms distant loading but 51.8 ms whole tick / 52.5 ms following interval;
+that failed the target and triggered the required one-per-frame implementation.
+
+The real resident sky is captured in sector **1058**, facing the first
+`SpaceObjectMath.PlaceDistant` object (so the painting is in view), at the same
+65-degree vertical FOV, origin/up vector and 1280×670 target. Capture readbacks
+and synthetic fallback checks occur after timing stops. Both styles'
+before/after PNGs and decoded RGBA are byte-identical: **zero differing pixels,
+maximum channel difference 0**. All four captures were opened and reviewed:
+
+| Style | Before | After |
+|---|---|---|
+| Classic | [Sky](BROWSER_GALAXY_ATLAS_P1110b_assets/sky-before-classic.png) | [Sky](BROWSER_GALAXY_ATLAS_P1110b_assets/sky-after-classic.png) |
+| Modern | [Sky](BROWSER_GALAXY_ATLAS_P1110b_assets/sky-before-modern.png) | [Sky](BROWSER_GALAXY_ATLAS_P1110b_assets/sky-after-modern.png) |
+
+Each capture is 28,987 bytes; SHA256
+`7c20a8b7120a35cf92cd83f3f3fb68fe67e58b545c43ccb3dd7f5244b88d346d`;
+decoded RGBA SHA256
+`8642dfafdf8a2fa5f50a3557d2e8b4b594e0ac9696efd0e978b2486b721c2a3e`.
+The four new comparison captures are the only new image files. Original painting
+credits/licences remain in the existing P589 records and derived scene notice.
+
+Both selected styles also passed the real browser valid/missing/invalid/PNG-only
+fixtures, each selecting three sectors and checking the low-alpha GPU pixel
+(3,1,0,7). Failure logs occur once per missing/invalid/legacy fixture, with no
+PNG open on the valid path. The six-painting fixture verifies one upload per
+step, zero objects through step five, atomic visibility at six, and no reload
+on a subsequent sector change.
+
+### P1110b gate
+
+Debug (30.3 s) and Release (56.6 s) solution builds passed with **zero warnings
+and zero errors**. All **161 tool projects** passed (435.4 s). Final-source
+qualification passed three times alone: **51 Core + 2 browser + 9 desktop cases**
+per repetition, 186 passing executions. Python scene tests 3/3, publish tests 4/4,
+and glossary-link validation (1,231 distinct paths) pass. The one Fast sweep
+completed in **596.1 s: 16,388 passed / 8 failed / 7 skipped**, plus nine passing
+infrastructure checks. Its calibrated limit was 12.029 s; five assertion-passing
+executions exceeded it. **Fast is red.** Every failing/timing method was qualified three times alone,
+including its theory companions, against the existing ledger. All P1110/P1110b cases passed in the
+broad sweep as well.
+
+The [no-artwork run](BROWSER_GALAXY_ATLAS_P1110b_assets/no-artwork.json) passed
+29 tests and cleanly skipped two: the existing P1110 real galaxy fingerprint and
+the new P1110b real helix fingerprint. All other new format, low-alpha, corruption,
+manifest and publication tests use synthetic data. The [DesktopGL proof](BROWSER_GALAXY_ATLAS_P1110b_assets/desktop-repetitions.json)
+passed three times on all six actual paintings and the unchanged galaxy atlas.
+
+The [final validation receipt](BROWSER_GALAXY_ATLAS_P1110b_assets/validation.json)
+retains every build/test result and the full Fast project/count/timing summary.
+The [isolated qualifications](BROWSER_GALAXY_ATLAS_P1110b_assets/isolation.json)
+cover **11 exact methods in 33 fresh hosts**, 138 executions: 117 passed and 21
+reproduced the already-known persistent HUD/path failures. No selected method
+was omitted; theory companions ran with each method.
+
+| Broad observation | Three isolated runs | Existing ledger match |
+|---|---|---|
+| P1091 Classic/Modern 1920/default HUD goldens | 19 passed / 2 failed each run | Same `C100F69A43C7A4E8` / `1093B39B5B9BA161` digest prefixes; no overlap/layout error |
+| Five PlayerBundlePaths cases across four methods | Same five fail each run; two selected companions pass | Mandated in-worktree temporary directory discovers ancestor `local.env`; resolver/fixtures unchanged |
+| BotFlight independent rollout | pass / pass / pass; max case 1.035 s | Existing independent-rollout intermittent; broad drift 9.148235 units at tick 26 |
+| P796 varied purchases, civ 35: 15.391 s | 3 cases per run pass; maxima 6.000 / 5.794 / 5.730 s | Existing varied-purchase timing family |
+| P814 turret carrier preference: 17.189 s | pass / pass / pass; maxima 3.412 / 3.515 / 3.411 s | Existing gunner timing family |
+| SC2 Nanite support, civ 25: 20.133 s | 2 cases per run pass; maxima 4.454 / 4.498 / 4.497 s | Existing support-selection timing family |
+| P750 research showcase rocks: 13.000 s | pass / pass / pass; maxima 1.711 / 1.598 / 1.762 s | Existing native-rock showcase timing family |
+| P999 civ buy gates, civ 5: 20.972 s | 10 cases per run pass; maxima 4.975 / 4.965 / 5.034 s | Existing portfolio/buy-gate timing family |
+
+All these signatures already occur in [TEST_FLAKES](../TEST_FLAKES.md); no new
+failure family was found. No unrelated source, assertion, timeout, tier,
+calibration or quarantine changed. The broad Fast gate remains **red**, despite
+the passing focused tests and successful isolated timing qualifications.
+
+### P1110b disposition
+
+All six requested items are implemented and proved. Painting promotion meets
+the no-tick-over-50-ms target in both styles, with exact desktop/source pixels
+and exact browser captures. The remaining 72.6 ms glimpse preparation and long
+frame intervals are outside scope and unchanged. No within-brief implementation
+or proof remains unfinished. The only non-green required check is the broad
+Fast sweep, with every failure/timing offender qualified above.
+
+[All seven owned proof hosts](BROWSER_GALAXY_ATLAS_P1110b_assets/owned-hosts.json)
+shut down cleanly. [Hygiene checks](BROWSER_GALAXY_ATLAS_P1110b_assets/hygiene.json)
+cover changed source/report files, the four reviewed captures and absence of
+derived pixel files. `git diff --check` and glossary links pass. Generated
+textures, publication generations, full samples and proof credentials stay
+under ignored scratch. The supplied brief remains untouched and untracked.
+No commits, pushes, stash or hosted deployment.
+
+Completed **2026-11-29 05:24 UTC**.

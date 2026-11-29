@@ -1,0 +1,9 @@
+{
+  "passed": 29,
+  "skipped": 2,
+  "failed": 0,
+  "skippedTests": [
+    "P1110GalaxyAtlasTests.Real_library_matches_legacy_layout_and_the_verified_DesktopGL_fingerprint",
+    "P1110bPremultipliedTextureTests.Real_helix_derived_pixels_match_DesktopGL_fingerprint_and_low_alpha_samples"
+  ]
+}

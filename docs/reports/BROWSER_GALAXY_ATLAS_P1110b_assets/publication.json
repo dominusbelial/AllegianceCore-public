@@ -1,0 +1,91 @@
+{
+  "before": {
+    "variant": "before",
+    "members": 7,
+    "gzipBytes": 10117399,
+    "rawBytes": 16362512,
+    "assets": [
+      {
+        "source": "p589gal/atlas-92680148f1400ca6614c49ef4cfdae504579f99883fd8a651cd5212698e3e27f.rgba",
+        "sha256": "4e9f017e5e28935d88679abbfe78dae7f13603e7597469e6689deea709fc942b",
+        "provenance": "Derived raw premultiplied atlas from NASA/ESA Hubble Ultra Deep Field sprites; CC BY 4.0; shelf packing and procedural LRD; full credits and sources: scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/helix-nebula.png",
+        "sha256": "62c5cee9b6a157ffbb5add0561cdc8573dc7c1be704378611049aa043ccbf004",
+        "provenance": "NASA, NOAO, ESA, the Hubble Helix Nebula Team, M. Meixner (STScI), and T.A. Rector (University of Alaska Anchorage/NSF NOIRLab); CC BY 4.0; cropped/feathered desktop sprite; scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/lion-nebula-miri.png",
+        "sha256": "0ad01fb50aea99abef562519bdf33bd64a6987996a7095e4f8facbc97fcbc0ad",
+        "provenance": "Image: NASA, ESA, CSA, STScI; Image Processing: Alyssa Pagan (STScI); CC BY 4.0; cropped/feathered desktop sprite; scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/lion-nebula-nasa.png",
+        "sha256": "59ba62a0a8d644de78cf9f1f5d8ea8973a9ac7e0abe4ac1a205df99d98b0e6f1",
+        "provenance": "X-ray: NASA/CXC/SAO; Optical: NASA/STScI; Public Domain (US Government Work); cropped/feathered desktop sprite; scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/pinwheel-m101.png",
+        "sha256": "ba721f0edf904f2bde476fdbd53661531ee039df9bd12c6464a5329a016c1b9a",
+        "provenance": "NASA, ESA, K. Kuntz (JHU), F. Bresolin (University of Hawaii), J. Trauger (Jet Propulsion Lab), J. Mould (National Australian Observatory), Y.-H. Chu (University of Illinois, Urbana), and STScI; CC BY 4.0; cropped/feathered desktop sprite; scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/ring-nebula-m57.png",
+        "sha256": "529660dd3051be6cfbc5819b4c1757268fcc6577316476f0786b59852778a4f1",
+        "provenance": "NASA, ESA, and C. Robert O'Dell (Vanderbilt University); CC BY 4.0; cropped/feathered desktop sprite; scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/whirlpool-m51.png",
+        "sha256": "2505ecee26eb225d2b63c083c8bb1414867689c0c2afb537074b5734ff7c2af4",
+        "provenance": "NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA); CC BY 4.0; cropped/feathered desktop sprite; scene-NOTICE.txt"
+      }
+    ]
+  },
+  "after": {
+    "variant": "after",
+    "members": 7,
+    "gzipBytes": 8904277,
+    "rawBytes": 29052916,
+    "assets": [
+      {
+        "source": "p589gal/atlas-92680148f1400ca6614c49ef4cfdae504579f99883fd8a651cd5212698e3e27f.rgba",
+        "sha256": "4e9f017e5e28935d88679abbfe78dae7f13603e7597469e6689deea709fc942b",
+        "provenance": "Derived raw premultiplied atlas from NASA/ESA Hubble Ultra Deep Field sprites; CC BY 4.0; shelf packing and procedural LRD; full credits and sources: scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/helix-nebula-fe176238980626afb187e05c7878f7ab97ee302d784132bb65aa3577c774a1f9.rgba",
+        "sha256": "a1f9bc04ae3c2017484f592f23185b0a8250b80b9fb1569fc29b29c70a6808dc",
+        "provenance": "NASA, NOAO, ESA, the Hubble Helix Nebula Team, M. Meixner (STScI), and T.A. Rector (University of Alaska Anchorage/NSF NOIRLab); CC BY 4.0; derived premultiplied pixels from cropped/feathered desktop sprite; scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/lion-nebula-miri-f8c6ac627f0c6e2ac1ada37fd6687d066482f4fd2b5956c0cdeb3a2e632e8687.rgba",
+        "sha256": "5399748629a78cac091937f5cd44b3259d9f0ab461e20edbc151810d58e8fa74",
+        "provenance": "Image: NASA, ESA, CSA, STScI; Image Processing: Alyssa Pagan (STScI); CC BY 4.0; derived premultiplied pixels from cropped/feathered desktop sprite; scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/lion-nebula-nasa-0b9d4a42661d798701efc4bc7f65eaca36f4b3fa1d75a75f5d773c734e208d73.rgba",
+        "sha256": "dd791472c63e36d72f6bd6130202e278209cefcbbd09fcdfa99a53e37ccd51d9",
+        "provenance": "X-ray: NASA/CXC/SAO; Optical: NASA/STScI; Public Domain (US Government Work); derived premultiplied pixels from cropped/feathered desktop sprite; scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/pinwheel-m101-e279bc2fd6180ba3f060cdcf8d4597ae15e7504623b0d6bc2ba6380797689b8a.rgba",
+        "sha256": "af771c5fb60c69ce2801d091553d9fa3a266c6f67b793637d662d7597b0dea41",
+        "provenance": "NASA, ESA, K. Kuntz (JHU), F. Bresolin (University of Hawaii), J. Trauger (Jet Propulsion Lab), J. Mould (National Australian Observatory), Y.-H. Chu (University of Illinois, Urbana), and STScI; CC BY 4.0; derived premultiplied pixels from cropped/feathered desktop sprite; scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/ring-nebula-m57-5ac7d5f88b20f6797243c5679a1836c3d51ddea91895b281b867510c3a4aa45a.rgba",
+        "sha256": "596642a03d8aeeccb53d2795ee023dace2e8cd43934e6909bc533c3b609fddce",
+        "provenance": "NASA, ESA, and C. Robert O'Dell (Vanderbilt University); CC BY 4.0; derived premultiplied pixels from cropped/feathered desktop sprite; scene-NOTICE.txt"
+      },
+      {
+        "source": "p589obj/whirlpool-m51-5563f63c6cacd15f311d88157342b346567134c454f711be99583197c0fb39f0.rgba",
+        "sha256": "93a98829b46b195aeb9db4f7acc410df9cd3a64201e251ec6b40c9d985cd20e3",
+        "provenance": "NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA); CC BY 4.0; derived premultiplied pixels from cropped/feathered desktop sprite; scene-NOTICE.txt"
+      }
+    ]
+  },
+  "joinAndSectorUnchanged": true,
+  "gzipDeltaPercent": -11.990453277566694,
+  "allPaintingCreditsAndLicencesMatchSourceMetadata": true
+}

@@ -48,11 +48,20 @@ public sealed class DistantObjectRenderer : IDisposable
     }
 
     public int LibraryCount => _library.Count;
+#if BROWSER
+    private readonly Queue<(string Source, string[]? Names)> _pendingPaintings = new();
+    public bool LibraryReady => _listed && _pendingPaintings.Count == 0;
+#endif
 
     /// <summary>Recompute the objects for a cluster (called on sector change).</summary>
     public void SetCluster(DataClusterIGC cluster)
     {
         EnsureListed();
+#if BROWSER
+        // The pack is atomic on disk; its GPU layer becomes visible atomically
+        // too, after one painting upload per promotion frame.
+        if (!LibraryReady) { _objects = []; return; }
+#endif
         int count = SpaceObjectMath.DistantCount(cluster.ClusterId, _library.Count);
         var list = new List<(Vector3, float, float, Texture2D, float)>(count);
         for (int i = 0; i < count && _library.Count > 0; i++)
@@ -76,11 +85,24 @@ public sealed class DistantObjectRenderer : IDisposable
 
     private void EnsureListed()
     {
+#if BROWSER
+        if (_revision.Changed() && _library.Count == 0 && _pendingPaintings.Count == 0) _listed = false;
+        if (_listed) { LoadNextPainting(); return; }
+#else
         if (_revision.Changed() && _library.Count == 0) _listed = false;
         if (_listed) return;
+#endif
         _listed = true;
         try
         {
+#if BROWSER
+            var published = _assets.Enumerate(Dir).Where(PremultipliedTexture.IsAssetName)
+                .GroupBy(PremultipliedTexture.SourceName).ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
+            var names = _assets.Enumerate(Dir).Where(n => n.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                .Concat(published.Keys).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal);
+            foreach (var rel in names) _pendingPaintings.Enqueue((rel, published.GetValueOrDefault(rel)));
+            LoadNextPainting();
+#else
             var names = _assets.Enumerate(Dir)
                 .Where(n => n.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
                 .OrderBy(n => n, StringComparer.Ordinal)
@@ -90,6 +112,7 @@ public sealed class DistantObjectRenderer : IDisposable
                 var tex = LoadPremultipliedPng(rel);
                 if (tex is not null) _library.Add(tex);
             }
+#endif
         }
         catch (Exception ex)
         {
@@ -97,6 +120,39 @@ public sealed class DistantObjectRenderer : IDisposable
                 Console.WriteLine($"[monogame] distant-object dir '{Dir}' unavailable: {ex.Message} — no distant objects");
         }
     }
+
+#if BROWSER
+    private void LoadNextPainting()
+    {
+        if (!_pendingPaintings.TryDequeue(out var next)) return;
+        var tex = LoadPublishedTexture(next.Source, next.Names) ?? LoadPremultipliedPng(next.Source);
+        if (tex is not null) _library.Add(tex);
+    }
+
+    private readonly HashSet<string> _publishedFailures = new(StringComparer.Ordinal);
+    private Texture2D? LoadPublishedTexture(string source, string[]? names)
+    {
+        if (_textures.TryGetValue(source, out var cached)) return cached;
+        if (_publishedFailures.Contains(source)) return null;
+        try
+        {
+            if (names is not { Length: 1 }) throw new InvalidDataException("Expected one resident premultiplied painting");
+            using var input = _assets.OpenRead(names[0]);
+            var data = PremultipliedTexture.Read(input, names[0]);
+            var texture = new Texture2D(_gd, data.Width, data.Height, false, SurfaceFormat.Color);
+            try { texture.SetData(data.Rgba); }
+            catch { texture.Dispose(); throw; }
+            _textures[source] = texture;
+            return texture;
+        }
+        catch (Exception ex)
+        {
+            if (_publishedFailures.Add(source))
+                Console.WriteLine($"[monogame] distant-object premultiplied '{source}' unavailable: {ex.Message} — PNG fallback");
+            return null;
+        }
+    }
+#endif
 
     private Texture2D? LoadPremultipliedPng(string rel)
     {

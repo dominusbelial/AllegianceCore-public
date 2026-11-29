@@ -26,6 +26,8 @@ python3 tools/p1054-browser-packs.py --root "$stage/publish/wwwroot" --artwork "
   --traces docs/reports/BROWSER_SECTOR_PACKS_P1054_assets/desktop-classic.json \
     docs/reports/BROWSER_SECTOR_PACKS_P1054_assets/desktop-modern.json
 python3 tools/p1065-battle-packs.py --root "$stage/publish/wwwroot" --artwork "$ALLEGIANCE_ARTWORK_PATH"
+# P1110/P1110b: the same derived stage holds the unchanged galaxy atlas and
+# the six individual premultiplied distant paintings; originals stay outside it.
 "${DOTNET:-$HOME/.dotnet/dotnet}" run --project tools/galaxy-atlas -c Release -- \
   "$ALLEGIANCE_ARTWORK_PATH" "$stage/galaxy-atlas"
 python3 tools/p1066-scene-packs.py --root "$stage/publish/wwwroot" --artwork "$ALLEGIANCE_ARTWORK_PATH" \
