@@ -11599,3 +11599,16 @@ selections passed for each method; their slowest isolated case was **6.102 s**,
 below the calibrated limit. These timing signatures are already ledgered.
 The full Fast gate remains red; no quarantine, assertion, timing limit or
 simulation rule was relaxed.
+
+## Browser dock-any-sector merge gate (2026-11-29)
+
+One Fast sweep: **16,408 cases**, 4 failures and 5 cases over the 10 s limit (the usual P814/P999/P777/SC2/KillShip
+timing set). The change touches only the browser dock button and moves the eject any-cluster search into a shared
+helper; none of the failing cases run that code. Each failure was rerun alone three times:
+
+| Observation | Three isolated outcomes | Disposition |
+|---|---|---|
+| `KillShipLiveTests.VictimShipEntity_MarkedDead_WhenRealKillCrossesTheWire` (10 s) | **fail / pass / pass** (10 s / 1 s / 1 s) | Existing load signature (victim never died in time), ledgered above; first isolated failure seen. |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | **pass / pass / pass** | Existing miner-capacity receipt family. |
+| `ChaffTests.Live_firing_mounted_mine_launcher_creates_mine_decrements_ammo_and_broadcasts` | **pass / pass / pass** | Existing mine-export receipt family. |
+| `DockedStationUpdateLiveTests.Docked_player_receives_seen_own_station_update_within_native_cadence` | **pass / pass / pass** | Existing 15-tick cadence signature. |

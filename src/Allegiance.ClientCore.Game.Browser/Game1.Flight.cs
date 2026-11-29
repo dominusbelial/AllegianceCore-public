@@ -126,10 +126,11 @@ public sealed partial class Game1
         if (!Flying) return;
         var world = _session.World;
         var own = world.Ships[world.MyShipId!.Value];
-        var target = world.Stations.Values.Where(s => s.ClusterId == own.SectorId && (s.SideId == world.MySideId || world.AreAllied(s.SideId, world.MySideId ?? -1))
-            && (StationSabm(s.StationTypeId) & (DataStationTypeIGC.SabmLand | DataStationTypeIGC.SabmCapLand)) != 0)
-            .OrderBy(s => (Vec(s.Position) - _ownSim.Position).LengthSquared()).Take(1).ToArray();
-        if (target.Length != 0) EngageAutopilotToward(new(TargetKind.Station, target[0].StationId, target[0].Name), "Docking at " + target[0].Name);
+        // Nearest own/allied dock in any known sector (native any-cluster
+        // FindTarget order); the autopilot routes through the alephs to it.
+        if (ChooseDockTarget(world, world.MySideId ?? -1, _ownSim.Position, StationSabm, own.SectorId) is { } target)
+            EngageAutopilotToward(target, "Docking at " + target.Name);
+        else Console.WriteLine("[browser] no friendly dock in any known sector");
     }
     public bool Flying => _flightSession?.World.MyShipId is { } id &&
         _flightSession.World.Ships.TryGetValue(id, out var ship) && ship.StationId < 0 && ship.Latest is not null;
@@ -334,7 +335,8 @@ public sealed partial class Game1
         {
             _autopilotDeltaSeconds = (float)_flightElapsedSeconds;
             _autopilotMovementButtons = 0;
-            if (target.Kind == TargetKind.Station && TryComputeDockSteer(target, _ownSim.Position, _ownSim.Orientation, _ownSim.Velocity, out var dockControls))
+            if (target.Kind == TargetKind.Station && world.Stations.TryGetValue(target.Id, out var dockStation) && dockStation.ClusterId == own.SectorId
+                && TryComputeDockSteer(target, _ownSim.Position, _ownSim.Orientation, _ownSim.Velocity, out var dockControls))
                 command = new(dockControls, _autopilotMovementButtons);
             else
             {
