@@ -19,11 +19,11 @@ public sealed class VrUnavailableException(string message) : Exception(message);
 /// the projection layer records the HUD too. A frame the game draws flat (no
 /// head pose, or the eyes were not drawn) is shown on a quad alone, as in
 /// milestone 1. OpenXR starts lazily on the first frame, on the render thread,
-/// with MonoGame's OpenGL context current. Windows only (XR_KHR_opengl_enable
-/// with a WGL binding).</summary>
+/// with MonoGame's OpenGL context current. Windows (WGL) and Linux (GLX, or EGL
+/// through XR_MNDX_egl_enable); see <see cref="GlContextBinding"/>.</summary>
 public sealed unsafe class OpenXrPresenter : IVrFrameSink
 {
-    private const string OpenGlExtension = "XR_KHR_opengl_enable";
+    private const string OpenGlExtension = GlContextBinding.OpenGlExtension;
     private const long GlSrgb8Alpha8 = 0x8C43;
     private const long GlRgba8 = 0x8058;
     private const int IdleSleepMilliseconds = 11;
@@ -47,8 +47,7 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
     private bool _sessionRunning;
     private bool _firstFrameLogged;
     private bool _firstStereoLogged;
-    private nint _hdc;
-    private nint _hglrc;
+    private GlContextBinding? _gl;
     private GlBlitter? _blitter;
     private long _swapchainFormat;
     private int _eyeWidth;
@@ -132,13 +131,12 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
     {
         var xr = LoadApi();
         _xr = xr;
-        if (!OperatingSystem.IsWindows()) throw new VrUnavailableException("the VR client supports Windows only");
-        _hglrc = Wgl.GetCurrentContext();
-        _hdc = Wgl.GetCurrentDC();
-        if (_hglrc == 0 || _hdc == 0) throw new VrUnavailableException("no OpenGL context is current on the render thread");
+        _gl = GlContextBinding.Capture();
+        _log($"[vr] OpenGL context: {_gl.Name}");
 
-        if (!InstanceExtensions(xr).Contains(OpenGlExtension))
-            throw new VrUnavailableException($"the OpenXR runtime does not offer {OpenGlExtension}");
+        var offered = InstanceExtensions(xr);
+        foreach (string extension in _gl.Extensions)
+            if (!offered.Contains(extension)) throw new VrUnavailableException(_gl.MissingExtensionReason(extension));
         CreateInstance(xr);
         LogRuntime(xr);
 
@@ -157,15 +155,8 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         Check(gl.GetOpenGlgraphicsRequirements(_instance, _systemId, &requirements), "xrGetOpenGLGraphicsRequirementsKHR");
         _log($"[vr] runtime needs OpenGL {Version(requirements.MinApiVersionSupported)} or newer");
 
-        var binding = new GraphicsBindingOpenGLWin32KHR
-        {
-            Type = StructureType.GraphicsBindingOpenglWin32Khr,
-            HDC = _hdc,
-            HGlrc = _hglrc,
-        };
-        var sessionInfo = new SessionCreateInfo { Type = StructureType.SessionCreateInfo, Next = &binding, SystemId = _systemId };
         XrSession session;
-        Check(xr.CreateSession(_instance, &sessionInfo, &session), "xrCreateSession");
+        Check(_gl.CreateSession(xr, _instance, _systemId, &session), "xrCreateSession");
         _session = session;
         KeepContextCurrent();
 
@@ -220,15 +211,25 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         info.ApplicationInfo.ApplicationVersion = 1;
         info.ApplicationInfo.EngineVersion = 1;
         info.ApplicationInfo.ApiVersion = 1UL << 48; // XR_MAKE_VERSION(1, 0, 0)
-        byte[] extension = System.Text.Encoding.ASCII.GetBytes(OpenGlExtension + "\0");
-        fixed (byte* name = extension)
+        var extensions = _gl!.Extensions;
+        var handles = new GCHandle[extensions.Count];
+        byte** names = stackalloc byte*[extensions.Count];
+        try
         {
-            byte* names = name;
-            info.EnabledExtensionCount = 1;
-            info.EnabledExtensionNames = &names;
+            for (int i = 0; i < extensions.Count; i++)
+            {
+                handles[i] = GCHandle.Alloc(System.Text.Encoding.ASCII.GetBytes(extensions[i] + "\0"), GCHandleType.Pinned);
+                names[i] = (byte*)handles[i].AddrOfPinnedObject();
+            }
+            info.EnabledExtensionCount = (uint)extensions.Count;
+            info.EnabledExtensionNames = names;
             Instance instance;
             Check(xr.CreateInstance(&info, &instance), "xrCreateInstance");
             _instance = instance;
+        }
+        finally
+        {
+            foreach (var handle in handles) if (handle.IsAllocated) handle.Free();
         }
     }
 
@@ -628,9 +629,9 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
     /// <summary>A runtime may switch contexts inside a call; the game must get its own back.</summary>
     private void KeepContextCurrent()
     {
-        if (Wgl.GetCurrentContext() == _hglrc) return;
+        if (_gl is null || _gl.IsCurrent) return;
         _log("[vr] the OpenXR runtime changed the current OpenGL context; restoring the game's");
-        if (!Wgl.MakeCurrent(_hdc, _hglrc)) throw new VrUnavailableException("could not make the game's OpenGL context current again");
+        if (!_gl.MakeCurrent()) throw new VrUnavailableException("could not make the game's OpenGL context current again");
     }
 
     private void Fail(string reason)
@@ -671,7 +672,7 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         _session = default;
         _instance = default;
         _xr = null;
-        if (_hglrc != 0 && Wgl.GetCurrentContext() != _hglrc) Wgl.MakeCurrent(_hdc, _hglrc);
+        if (_gl is { IsCurrent: false }) _gl.MakeCurrent();
         xr.Dispose();
     }
 
@@ -698,11 +699,4 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
     private static string Version(ulong version) => $"{version >> 48}.{(version >> 32) & 0xFFFF}.{version & 0xFFFFFFFF}";
 
     private readonly record struct SwapchainSet(Swapchain Handle, uint[] Images, int Width, int Height);
-
-    private static class Wgl
-    {
-        [DllImport("opengl32.dll", EntryPoint = "wglGetCurrentContext")] public static extern nint GetCurrentContext();
-        [DllImport("opengl32.dll", EntryPoint = "wglGetCurrentDC")] public static extern nint GetCurrentDC();
-        [DllImport("opengl32.dll", EntryPoint = "wglMakeCurrent")] [return: MarshalAs(UnmanagedType.Bool)] public static extern bool MakeCurrent(nint hdc, nint hglrc);
-    }
 }
