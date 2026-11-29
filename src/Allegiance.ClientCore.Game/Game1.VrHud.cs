@@ -106,6 +106,11 @@ public sealed partial class Game1
             {
                 var (radarView, radarProj) = VrRadarCamera(view, proj, cameraEye, frame);
                 string? proofLine = _radarProofLine;   // the radar proof reports the game camera's frame
+                // DrawRadar appends: since P1100 the lists are cleared once at the start of Draw, not by
+                // DrawRadar. Without this the game camera's contacts stay in the list and their pixels are
+                // read back through the wide VR frame, as brackets on nothing.
+                _drawRadarContacts.Clear();
+                _drawShipTags.Clear();
                 DrawRadar(radarView, radarProj, cameraEye, timeSeconds);
                 _radarProofLine = proofLine;
                 AddVrContactMarkers(radarView, radarProj, cameraEye);
