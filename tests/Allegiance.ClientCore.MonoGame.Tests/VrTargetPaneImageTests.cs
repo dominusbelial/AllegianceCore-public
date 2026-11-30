@@ -80,18 +80,27 @@ public sealed class VrTargetPaneImageTests
     }
 
     [Fact]
-    public void In_vr_the_notices_stay_above_the_panes_place_without_a_target()
+    public void In_zoned_vr_the_notices_stay_above_the_panes_place_without_a_target()
     {
         // Review round 5, F2: at the foot they would be inside zone C's cut-out.
-        Assert.True(HudRenderer.NoticesAbovePane(Model(withPane: false)));
-        Assert.True(HudRenderer.NoticesAbovePane(Model(withPane: true)));
+        Assert.True(HudRenderer.NoticesAbovePane(Model(withPane: false), zoned: true));
+        Assert.True(HudRenderer.NoticesAbovePane(Model(withPane: true), zoned: true));
+    }
+
+    [Fact]
+    public void In_vr_on_one_panel_the_notices_go_to_the_foot_only_without_a_target()
+    {
+        // Review round 6, F1: with no cut-outs, above the pane's place they would
+        // float part way up the panel.
+        Assert.False(HudRenderer.NoticesAbovePane(Model(withPane: false), zoned: false));
+        Assert.True(HudRenderer.NoticesAbovePane(Model(withPane: true), zoned: false));
     }
 
     [Fact]
     public void In_the_flat_game_the_notices_go_to_the_foot_only_without_a_target()
     {
-        Assert.False(HudRenderer.NoticesAbovePane(Model(withPane: false, vr: false)));
-        Assert.True(HudRenderer.NoticesAbovePane(Model(withPane: true, vr: false)));
+        Assert.False(HudRenderer.NoticesAbovePane(Model(withPane: false, vr: false), zoned: false));
+        Assert.True(HudRenderer.NoticesAbovePane(Model(withPane: true, vr: false), zoned: false));
     }
 
     private static HudModel Model(bool withPane, bool vr = true) =>

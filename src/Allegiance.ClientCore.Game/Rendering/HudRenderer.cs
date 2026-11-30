@@ -210,7 +210,7 @@ public class HudRenderer
             ? TargetPaneLayout.TopY(w, h) : h;
         // Where the leader, commandee and mouse-stick lines go: above the pane's
         // place, or at the foot when no pane is shown (NoticesAbovePane).
-        bool noticesAbove = NoticesAbovePane(model);
+        bool noticesAbove = NoticesAbovePane(model, TargetPaneApart);
         float noticeTop = noticesAbove ? TargetPaneLayout.TopY(w, h) : h;
 
         BeginBatch();
@@ -568,10 +568,12 @@ public class HudRenderer
 
     /// <summary>Whether the leader, commandee and mouse-stick lines are drawn
     /// above the target pane's place: when a pane is shown, and always in a VR
-    /// eye frame, whose zones cut them out there (zone B) and give the pane's
-    /// place, grown, to zone C; otherwise they sit at the foot.</summary>
-    public static bool NoticesAbovePane(HudModel model) =>
-        model.TargetPaneVisible || model.Context.FlightReferenceInWorld;
+    /// eye frame that shows the HUD in its zones (<paramref name="zoned"/>, which
+    /// is <see cref="TargetPaneApart"/>), whose cut-outs take them from there
+    /// (zone B) and give the pane's place, grown, to zone C; otherwise, in the
+    /// flat game and in VR's one-panel fallback, they sit at the foot.</summary>
+    public static bool NoticesAbovePane(HudModel model, bool zoned) =>
+        model.TargetPaneVisible || zoned;
 
     // Set from the model at the start of each Draw.
     private float _targetPreviewEnlargement = 1f;

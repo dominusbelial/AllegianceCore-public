@@ -614,7 +614,7 @@ The cut-outs, for a HUD image of width w and height h (pixels from the top left)
 
 | Cut-out | Zone | Source rectangle | Holds |
 |---|---|---|---|
-| target notices | B, left of comms | 300 s centred (s the target pane's scale), from 144 s above the pane's name line (at least 144 px, for the unscaled mouse-stick notice 140 px above it) down to the top of the target cut-out | leader and commandee lines, mouse stick and its notice, which a VR eye frame keeps there with or without a target (`HudRenderer.NoticesAbovePane`) |
+| target notices | B, left of comms | 300 s centred (s the target pane's scale), from 144 s above the pane's name line (at least 144 px, for the unscaled mouse-stick notice 140 px above it) down to the top of the target cut-out | leader and commandee lines, mouse stick and its notice, which a zoned VR eye frame keeps there with or without a target (`HudRenderer.NoticesAbovePane`) |
 | comms | B | 480 px centred, from the top to 0.40 h + 22 | chat pane and compose box, keys hint, vote banner, tips at the top, warnings, base objectives, "NO X IN SECTOR" |
 | port lines | B, right of comms | the lower left, from h - 302 to h - 34 | the port's weapons and cargo lines, which VR draws there, wrapped to 216 px |
 | target | C | 300 s centred, from the top of what the pane draws (its name line, or its model preview, 1.5 times its size in VR and grown upward, about 11 px higher at 1280 by 720; `VrHudZones.TargetPaneTopPixels`) to the foot, grown up to 2 times to fill the zone | the ordinary tips at the foot; the target pane and preview are drawn over it from their own image at twice the pixels, and the HUD image leaves them out (since the fifth look) |
@@ -694,19 +694,20 @@ image is shown on one panel ahead, 2 m out and 2.2 m wide, and the flight block 
   - The main pass draws the target pane unless VR draws it apart, and zone C samples the pane's own image at
     twice the pixels over the same rectangle, half a texel of that image inside it (`VrTargetPaneImageTests`, with
     the round 5 checks: zone C holds the enlarged preview and the notices end where it begins, at five sizes, and VR
-    keeps the notices above the pane's place without a target; 14 cases, run with the zone, geometry, centre-group,
-    dense-text and pane paint-order tests: 300 of 300). These test the helpers. The game's wiring (the pane-apart
+    keeps the notices above the pane's place without a target when the HUD is zoned, and at the foot on one panel;
+    15 cases, run with the zone, geometry, centre-group, dense-text and pane paint-order tests). These test the helpers. The game's wiring (the pane-apart
     flag set from the same test the compose step uses, the pane's image reaching zone C, the density transform
     reaching the sprite batch) is read and was seen working in a VR run, but no test covers it *(review round 6)*.
 - The zone and geometry tests: 241 of 241, after the fourth look. The whole suite: 8 failures, in shader hashes, the voice catalog,
   the mouse wheel, profile storage and the screenshot path, none in the VR HUD code; the same 8 as before
   layer 4.
-- 31 mutants of the zone code, the text layout, the flight-path marker's shape and the target pane's image, each caught by a test (one added in round 4 lowers the floor to 0.595°; the nine
+- 33 mutants of the zone code, the text layout, the flight-path marker's shape and the target pane's image, each caught by a test (one added in round 4 lowers the floor to 0.595°; the nine
   added for the fourth look: the target pane not grown, the notices or the port's lines put back in zone C, the
   pane's cut-out given the notices' strip, zone B narrowed again, and four that change the marker's radius, span,
   taper or colour; and, for the fifth look, three more: the main pass ignoring that the pane is drawn apart, the
   pane image's density ignored, and the half-texel inset dropped; and two for review round 5: the cut-out's top
-  ignoring the preview, and the notices going to the foot in VR without a target). Three remove one check of
+  ignoring the preview, and the notices going to the foot in VR without a target; and two for review round 6's
+  first finding: any VR eye frame taken as zoned, and the notices always above the pane's place). Three remove one check of
   `ClassicLayout` each, one lowers its floor, one lets the text layout ignore its reserved boxes, and one drops
   the systems cut-out's limit at the weapon status list. The first run had 11 mutants: 10 were caught, and the one left, a larger target margin, was a
   valid layout, so the margin's lower bound got a test of its own.
@@ -732,9 +733,6 @@ image is shown on one panel ahead, 2 m out and 2.2 m wide, and the flight block 
   The joined systems cut-outs end at the minimap's top, y 486 at 1280 by 720 and y 355 at 1280 by 534. So with
   about seven or more systems at 720 px high, or four or more at 534, the lower rows are not shown in zone E
   *(review round 4, read from `HudRenderer.DrawWeaponStatusList` with a 17 px line, not seen in a capture)*.
-- In a VR eye frame the leader, commandee and mouse-stick lines stay above the pane's place even when the HUD is
-  one panel (another skin, or an image size the zones do not hold), so with no target they sit part way up that
-  panel, not at its foot *(review round 6)*. Gating this on the frame being zoned would fix it.
 - The ordinary tips at the foot of the image are cut out with the target zone, not with comms, so zone C grows them
   with the pane, about two times the size of the other HUD lines, and from the HUD image's pixels, softer than the
   pane's text. They are drawn below the pane's art *(review round 5)*.
@@ -821,6 +819,8 @@ ragesaq's notes at `2fac59a`, and what the same branch changed:
 - 2026-11-26: Port built step 2 (layers 1 and 3, Jet only) on `port/vr-hud-step2` (above).
 - 2026-11-26: ragesaq chose Classic's ring gauge for the flight block, whatever skin is active; step 2 was rebuilt on
   it and the Jet-based block removed.
+- 2026-11-29: at ragesaq's direction, the notices' place is gated on the frame being zoned, so VR's one-panel
+  fallback puts them at the foot without a target, as the flat game does (review round 6, first finding).
 - 2026-11-27: review round 6 of layer 4 (PASS-WITH-CONDITIONS): round 5's findings fixed; the notices' place in
   VR's one-panel fallback and the untested wiring are recorded as known gaps (`.hyperreview/README.md`).
 - 2026-11-27: review round 5 of layer 4 (WARN): zone C's cut-out now starts at the top of the enlarged preview, and
