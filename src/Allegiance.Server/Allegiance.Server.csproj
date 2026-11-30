@@ -22,6 +22,21 @@
          test reflects production. -->
     <ServerGarbageCollection>true</ServerGarbageCollection>
     <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <!-- P1113 (Quest Q1) — this project is also referenced (as a plain
+         assembly, for its types only) by Allegiance.SinglePlayer, which the
+         shared MonoGame library uses for the embedded single-player host.
+         Because it is an Exe the SDK treats it as RID-specific and pushes a
+         referencing app's RuntimeIdentifier + SelfContained into the reference
+         build. The Android head builds per ABI (android-arm64 / android-x64)
+         and this project cannot target Android (Microsoft.AspNetCore.App has no
+         Android runtime pack), so only during that per-ABI inner build
+         (_ComputeFilesToPublishForRuntimeIdentifiers=true) is the project
+         declared RID-agnostic: the reference build then stays net10.0 and
+         framework-dependent, which is exactly how the Android head consumes it.
+         Direct builds/publishes (Dockerfile, AOT, the desktop player bundle) do
+         not set that property, so they keep the RID + self-contained flow that
+         ships the embedded host's own runtime assets. -->
+    <IsRidAgnostic Condition="'$(_ComputeFilesToPublishForRuntimeIdentifiers)' == 'true'">true</IsRidAgnostic>
   </PropertyGroup>
 
   <ItemGroup>

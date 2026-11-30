@@ -22,7 +22,7 @@ internal sealed partial class BotManager
     internal const double DefenseQuietSeconds = 20;
     internal const double DefenseMinimumSeconds = 30;
     private DefenseSettings? _defenseSettings;
-    private DefenseSettings DefenseConfig => _defenseSettings ??= DefenseSettings.Read(Environment.GetEnvironmentVariable);
+    private DefenseSettings DefenseConfig => _defenseSettings ??= DefenseSettings.Read(DriverEnvironment.Get);
     private sealed class DefenseIncident(double now)
     {
         public double Started = now;

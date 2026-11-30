@@ -806,7 +806,7 @@ internal static partial class McpTools
         bool paceHome = OptBool(args, "pace_home", def: false);
         var homeRoster = new HomeRoster();
         var supportOrdinals = new Dictionary<short, int>();
-        var supportConfig = BotManager.SupportSettings.Read(Environment.GetEnvironmentVariable);
+        var supportConfig = BotManager.SupportSettings.Read(DriverEnvironment.Get);
         for (int si = 0; si < slots.Count; si++)
         {
             var slot = slots[si];

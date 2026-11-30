@@ -75,7 +75,7 @@ internal static class CivCoverage
     }
 
     internal static int CrewSlots(int pilots, double share) => (int)Math.Floor(pilots * share);
-    internal static bool CrewAllowed() => Environment.GetEnvironmentVariable("ALLEGIANCE_GUNNERS")?.Trim().ToLowerInvariant()
+    internal static bool CrewAllowed() => DriverEnvironment.Get("ALLEGIANCE_GUNNERS")?.Trim().ToLowerInvariant()
         is not ("0" or "off" or "false");
 
     internal static long ReservedFootprint(StaticCore core, TechLoadoutSelector.Selection fit)

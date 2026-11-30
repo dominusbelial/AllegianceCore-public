@@ -31,6 +31,15 @@ if (args.Contains("--skirmish"))
     using var worker = mode is "slow" or "paused" ? StartWorker(mode) : null;
     int[] workers = worker is null ? [] : [worker.Id];
     Console.WriteLine(JsonSerializer.Serialize(new { type = "ready", pids = workers }));
+    if (mode == "degraded")
+    {
+        // P1114 — one degraded heartbeat through the real host handler.
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            type = "health", healthy = true, pids = Array.Empty<int>(),
+            stats = new { decisionFailures = new { consecutiveWorkerPasses = 3, bots = new[] { new { name = "fake", consecutiveBotPasses = 3 } } } }
+        }));
+    }
     if (mode == "bad-log")
     {
         Console.Error.Write(new string('x', 2 * 1024 * 1024));

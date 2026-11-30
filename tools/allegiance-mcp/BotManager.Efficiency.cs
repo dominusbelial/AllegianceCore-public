@@ -5,9 +5,9 @@ namespace Allegiance.Tools.McpSpawner;
 internal sealed partial class BotManager
 {
     private readonly Dictionary<short, SharedBotWorlds> _sideWorlds = new();
-    private readonly bool _shareWorlds = Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_SHARED_WORLD") != "off";
-    private readonly bool _lodEnabled = Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_LOD") == "on";
-    private readonly double _distantInterval = BotLodPolicy.ReadInterval(Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_DISTANT_HZ"));
+    private readonly bool _shareWorlds = DriverEnvironment.Get("ALLEGIANCE_BOT_SHARED_WORLD") != "off";
+    private readonly bool _lodEnabled = DriverEnvironment.Get("ALLEGIANCE_BOT_LOD") == "on";
+    private readonly double _distantInterval = BotLodPolicy.ReadInterval(DriverEnvironment.Get("ALLEGIANCE_BOT_DISTANT_HZ"));
     private int _focusSector = -1;
     private long _focusReceived;
     private SharedBotWorlds? BotWorlds(short side)
@@ -29,7 +29,7 @@ internal sealed partial class BotManager
         if (!_lodEnabled) return Enumerable.Repeat(true, bots.Length).ToArray();
         var humanSectors = new HashSet<short>();
         int focus = Volatile.Read(ref _focusSector);
-        bool local = Environment.GetEnvironmentVariable("ALLEGIANCE_LOCAL_PILOT") is not null;
+        bool local = DriverEnvironment.Get("ALLEGIANCE_LOCAL_PILOT") is not null;
         bool focusFresh = Environment.TickCount64 - Interlocked.Read(ref _focusReceived) < 6000;
         if (focus >= 0 && focusFresh) humanSectors.Add((short)focus);
         // Scan each side table once. Human identities arrive through ordinary

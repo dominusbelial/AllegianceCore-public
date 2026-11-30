@@ -18,7 +18,7 @@ internal sealed class ObservedSession : ITransportSite
     private readonly Func<double> _clock;
     private readonly Action<ObservedSession, string, string> _loss;
     private long _lastReadMs, _lastUpdateMs = -1;
-    private readonly bool _metrics = Environment.GetEnvironmentVariable("ALLEGIANCE_BENCHMARK_METRICS") == "1";
+    private readonly bool _metrics = DriverEnvironment.Get("ALLEGIANCE_BENCHMARK_METRICS") == "1";
     internal double? UpdateAgeMs => Interlocked.Read(ref _lastUpdateMs) is var tick && tick >= 0 ? Math.Max(0, _clock() - tick) : null;
     private int _ended;
     internal double StartedMs { get; private set; }

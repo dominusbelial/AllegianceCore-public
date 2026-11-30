@@ -3,12 +3,13 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using Allegiance.Core;
+using Allegiance.Tools.McpSpawner;
 using Srv = Allegiance.Server.Server;
 
 namespace Allegiance.SinglePlayer;
 
-/// <summary>Owns the embedded sim and its external bot supervisor for one local game.</summary>
-public sealed partial class SkirmishHost : IDisposable
+/// <summary>Owns the embedded sim and its bot supervisor for one local game.</summary>
+public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
 {
     private readonly Srv _server;
     private readonly CancellationTokenSource _stop = new();
@@ -17,7 +18,9 @@ public sealed partial class SkirmishHost : IDisposable
     private readonly SemaphoreSlim _writes = new(1);
     private readonly ConcurrentDictionary<long, TaskCompletionSource<string?>> _pending = new();
     private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly bool _inProcess;
     private Process? _driver;
+    private SkirmishBotsHost? _inProcessBots;
     private Thread? _ticker;
     private Task? _reader, _stderr;
     private InternetHostPublisher? _internet;
@@ -30,6 +33,7 @@ public sealed partial class SkirmishHost : IDisposable
     private int[] _workerIds = [];
     private int _focusSector = -1;
     public void SetFocusSector(short? sector) => Volatile.Write(ref _focusSector, sector ?? -1);
+    private short? FocusSector { get { int sector = Volatile.Read(ref _focusSector); return sector < 0 ? null : (short)sector; } }
     private JsonElement _stats;
     private bool _decisionWarning;
     private readonly object _statsGate = new();
@@ -47,7 +51,11 @@ public sealed partial class SkirmishHost : IDisposable
         ?? (_ready.Task.IsCompletedSuccessfully && Environment.TickCount64 - Interlocked.Read(ref _heartbeat) > 15000
             ? "Bot driver has not responded for 15 seconds" : null);
     public bool BotsAlive => _ready.Task.IsCompletedSuccessfully && _disposed == 0 && Failure is null;
-    public int[] BotProcessIds => _driver is { } driver ? new[] { driver.Id }.Concat(_workerIds).ToArray() : [];
+    /// <summary>P1114 — the game's own process hosts the bots; no pid is reported.
+    /// Latched at construction so a later environment change cannot split the mode.</summary>
+    public bool InProcessBots => _inProcess;
+    public int[] BotProcessIds => InProcessBots
+        ? [] : _driver is { } driver ? new[] { driver.Id }.Concat(_workerIds).ToArray() : [];
     public JsonElement Stats { get { lock (_statsGate) return _stats; } }
     internal Srv Server => _server;
     internal T OnSimulation<T>(Func<Srv, T> action) { lock (_simGate) return action(_server); }
@@ -55,6 +63,7 @@ public sealed partial class SkirmishHost : IDisposable
     private SkirmishHost(SkirmishOptions options, string directory)
     {
         Options = options;
+        _inProcess = options.UsesInProcessBots;
         _server = new() { AllowSinglePlayerPause = !options.HostLan, RequireLanListeners = options.HostLan, RequireUdpIntroductions = options.HostInternet };
         PlayerSide = options.StartAsSpectator ? null : (short)0;
         // P889 — size the bot driver from the same shared-machine budget the
@@ -87,56 +96,68 @@ public sealed partial class SkirmishHost : IDisposable
             { throw new IOException($"LAN game port {options.HostPort} (TCP/UDP) is unavailable. Close the other host or choose another port.", ex); }
             host._ticker = new Thread(host.Tick) { IsBackground = true, Name = "skirmish-server", Priority = ThreadPriority.BelowNormal };
             host._ticker.Start();
-            var start = new ProcessStartInfo(driverPath ?? FindDriver())
+            if (host.InProcessBots)
             {
-                UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true,
-                RedirectStandardError = true, WorkingDirectory = host.DirectoryPath, CreateNoWindow = true
-            };
-            if (start.FileName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
-            {
-                string dll = start.FileName;
-                start.FileName = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet";
-                start.ArgumentList.Add(dll);
+                // P1114 — the same bot code on threads in this process. Same
+                // server, same loopback wire; the configuration that crossed the
+                // process boundary as arguments and ~40 environment variables
+                // arrives as one options object.
+                host._inProcessBots = await SkirmishBotsHost.StartAsync(host.ToDriverOptions(config.ArtPath, commanderPilotName),
+                    host, () => host.FocusSector, cancellationToken).WaitAsync(TimeSpan.FromMinutes(3), cancellationToken);
             }
-            foreach (var arg in new[] { "127.0.0.1", host.Port.ToString(CultureInfo.InvariantCulture),
-                "--workers", host.Budget.Workers.ToString(CultureInfo.InvariantCulture), "--parent", Environment.ProcessId.ToString(CultureInfo.InvariantCulture),
-                "--skirmish", $"{options.TeamSize - (options.StartAsSpectator ? 0 : 1)}/{options.TeamSize}" }) start.ArgumentList.Add(arg);
-            if (options.PaceHomeDepartures) start.ArgumentList.Add("--pace-home");
-            // Inherited by all workers: bound the runtime's compute concurrency and GC heaps.
-            start.Environment["DOTNET_PROCESSOR_COUNT"] = host.Budget.CoresPerWorker.ToString(CultureInfo.InvariantCulture);
-            start.Environment["DOTNET_gcServer"] = "0";
-            // The two sides have two live-world gates. More preparation threads
-            // contend for those gates; leave the runtime budget available to I/O.
-            start.Environment["ALLEGIANCE_BOT_COMPUTE_THREADS"] = Math.Min(2, host.Budget.CoresPerWorker).ToString(CultureInfo.InvariantCulture);
-            start.Environment["ALLEGIANCE_ARTWORK_PATH"] = config.ArtPath;
-            start.Environment["ALLEGIANCE_BOT_LOD"] = Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_LOD") ?? "on";
-            start.Environment["ALLEGIANCE_LOCAL_PILOT"] = WirePilotName(commanderPilotName);
-            // Private child environment: never inherited from another local match.
-            start.Environment["ALLEGIANCE_SKIRMISH_COMMANDER"] = options.Commander == SkirmishCommander.You ? WirePilotName(commanderPilotName) : "";
-            if (options.HostLan)
+            else
             {
-                // Child-only configuration: never grant privilege from an inherited developer shell.
-                start.Environment.Remove("ALLEGIANCE_PRIVILEGE_SECRET");
-                start.Environment.Remove("ALLEGIANCE_BENCHMARK_METRICS");
-                start.Environment["ALLEGIANCE_LAN_PASSWORD"] = options.Password;
+                var start = new ProcessStartInfo(driverPath ?? FindDriver())
+                {
+                    UseShellExecute = false, RedirectStandardInput = true, RedirectStandardOutput = true,
+                    RedirectStandardError = true, WorkingDirectory = host.DirectoryPath, CreateNoWindow = true
+                };
+                if (start.FileName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                {
+                    string dll = start.FileName;
+                    start.FileName = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH") ?? "dotnet";
+                    start.ArgumentList.Add(dll);
+                }
+                foreach (var arg in new[] { "127.0.0.1", host.Port.ToString(CultureInfo.InvariantCulture),
+                    "--workers", host.Budget.Workers.ToString(CultureInfo.InvariantCulture), "--parent", Environment.ProcessId.ToString(CultureInfo.InvariantCulture),
+                    "--skirmish", string.Join('/', host.DriverCounts) }) start.ArgumentList.Add(arg);
+                if (options.PaceHomeDepartures) start.ArgumentList.Add("--pace-home");
+                // Inherited by all workers: bound the runtime's compute concurrency and GC heaps.
+                start.Environment["DOTNET_PROCESSOR_COUNT"] = host.Budget.CoresPerWorker.ToString(CultureInfo.InvariantCulture);
+                start.Environment["DOTNET_gcServer"] = "0";
+                // The two sides have two live-world gates. More preparation threads
+                // contend for those gates; leave the runtime budget available to I/O.
+                start.Environment["ALLEGIANCE_BOT_COMPUTE_THREADS"] = Math.Min(2, host.Budget.CoresPerWorker).ToString(CultureInfo.InvariantCulture);
+                start.Environment["ALLEGIANCE_ARTWORK_PATH"] = config.ArtPath;
+                start.Environment["ALLEGIANCE_BOT_LOD"] = Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_LOD") ?? "on";
+                start.Environment["ALLEGIANCE_LOCAL_PILOT"] = WirePilotName(commanderPilotName);
+                // Private child environment: never inherited from another local match.
+                start.Environment["ALLEGIANCE_SKIRMISH_COMMANDER"] = options.Commander == SkirmishCommander.You ? WirePilotName(commanderPilotName) : "";
+                if (options.HostLan)
+                {
+                    // Child-only configuration: never grant privilege from an inherited developer shell.
+                    start.Environment.Remove("ALLEGIANCE_PRIVILEGE_SECRET");
+                    start.Environment.Remove("ALLEGIANCE_BENCHMARK_METRICS");
+                    start.Environment["ALLEGIANCE_LAN_PASSWORD"] = options.Password;
+                }
+                if (options.Seed is not null) start.Environment["ALLEGIANCE_BENCHMARK_METRICS"] = "1";
+                var knobs = options.Knobs;
+                start.Environment["ALLEGIANCE_BOT_ACCURACY"] = knobs.Accuracy.ToString(CultureInfo.InvariantCulture);
+                start.Environment["ALLEGIANCE_BOT_REACTION"] = knobs.Reaction.ToString(CultureInfo.InvariantCulture);
+                start.Environment["ALLEGIANCE_BOT_AGGRESSION"] = knobs.Aggression.ToString(CultureInfo.InvariantCulture);
+                // P814 — item 4c: bot turret gunners ON by default; the setup screen
+                // toggle reaches the driver through this env var (GunnerPolicy reads it).
+                start.Environment["ALLEGIANCE_GUNNERS"] = options.BotGunners ? "on" : "off";
+                host._driver = Process.Start(start) ?? throw new IOException("Bot driver failed to start");
+                host._ownership.Attach(host._driver);
+                host._stderr = SkirmishRunFiles.DrainLogAsync(host._driver.StandardError.BaseStream,
+                    () => File.Create(Path.Combine(host.DirectoryPath, "driver.log")));
+                host._reader = host.ReadAsync();
+                // No worker may start before Windows job assignment has completed.
+                await host._driver.StandardInput.WriteLineAsync("start");
+                await host._driver.StandardInput.FlushAsync(cancellationToken);
+                await host._ready.Task.WaitAsync(TimeSpan.FromMinutes(3), cancellationToken);
             }
-            if (options.Seed is not null) start.Environment["ALLEGIANCE_BENCHMARK_METRICS"] = "1";
-            var knobs = options.Knobs;
-            start.Environment["ALLEGIANCE_BOT_ACCURACY"] = knobs.Accuracy.ToString(CultureInfo.InvariantCulture);
-            start.Environment["ALLEGIANCE_BOT_REACTION"] = knobs.Reaction.ToString(CultureInfo.InvariantCulture);
-            start.Environment["ALLEGIANCE_BOT_AGGRESSION"] = knobs.Aggression.ToString(CultureInfo.InvariantCulture);
-            // P814 — item 4c: bot turret gunners ON by default; the setup screen
-            // toggle reaches the driver through this env var (GunnerPolicy reads it).
-            start.Environment["ALLEGIANCE_GUNNERS"] = options.BotGunners ? "on" : "off";
-            host._driver = Process.Start(start) ?? throw new IOException("Bot driver failed to start");
-            host._ownership.Attach(host._driver);
-            host._stderr = SkirmishRunFiles.DrainLogAsync(host._driver.StandardError.BaseStream,
-                () => File.Create(Path.Combine(host.DirectoryPath, "driver.log")));
-            host._reader = host.ReadAsync();
-            // No worker may start before Windows job assignment has completed.
-            await host._driver.StandardInput.WriteLineAsync("start");
-            await host._driver.StandardInput.FlushAsync(cancellationToken);
-            await host._ready.Task.WaitAsync(TimeSpan.FromMinutes(3), cancellationToken);
             if (options.HostInternet)
                 host._internet = await InternetHostPublisher.StartAsync(host._server.UdpGameTransport!, options.InternetLobbyUrl,
                     options.GameName, host.Port, options.SeatCount + 12, () => host._server.LivePlayerCount, cancellationToken);
@@ -157,6 +178,56 @@ public sealed partial class SkirmishHost : IDisposable
     {
         string wire = System.Text.Encoding.Latin1.GetString(System.Text.Encoding.Latin1.GetBytes(name)).TrimEnd(' ');
         return wire[..Math.Min(24, wire.Length)];
+    }
+
+    /// <summary>P1114 — the per-side bot counts this host asks the driver to spawn:
+    /// the child's <c>--skirmish a/b</c> argument, or a measurement override.</summary>
+    internal int[] DriverCounts => Options.BotCounts
+        ?? [Options.TeamSize - (Options.StartAsSpectator ? 0 : 1), Options.TeamSize];
+
+    /// <summary>P1114 — the child's arguments and ~40 environment variables as one
+    /// options object for the in-process driver.</summary>
+    internal SkirmishDriverOptions ToDriverOptions(string artworkPath, string commanderPilotName)
+    {
+        var knobs = Options.Knobs;
+        return new()
+        {
+            Host = "127.0.0.1", Port = Port, Workers = 1,
+            SideCounts = DriverCounts,
+            PaceHome = Options.PaceHomeDepartures,
+            Settings = new SkirmishBotSettings
+            {
+                // The in-process host has one worker and cannot set
+                // DOTNET_PROCESSOR_COUNT; the same bounded decision-pass budget is
+                // applied per manager instead.
+                ComputeThreads = Math.Min(2, Budget.CoresPerWorker),
+                Lod = Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_LOD") ?? "on",
+                LocalPilot = WirePilotName(commanderPilotName),
+                CommanderPilot = Options.Commander == SkirmishCommander.You ? WirePilotName(commanderPilotName) : "",
+                BenchmarkMetrics = Options.Seed is not null,
+                Accuracy = knobs.Accuracy, Reaction = knobs.Reaction, Aggression = knobs.Aggression,
+                Gunners = Options.BotGunners,
+                ArtworkPath = artworkPath,
+                LanPassword = Options.HostLan ? Options.Password : null,
+            }
+        };
+    }
+
+    // P1114 — the two unsolicited driver messages, delivered directly instead of
+    // over a pipe, into the exact handler the child path uses.
+    Task ISkirmishBotsObserver.ReadyAsync(int[] processIds, JsonElement scenario, CancellationToken ct)
+    {
+        _workerIds = processIds;
+        _workerExits = processIds.Select(ProcessLifetime.CaptureWorkerExit).ToArray();
+        Interlocked.Exchange(ref _heartbeat, Environment.TickCount64);
+        _ready.TrySetResult();
+        return Task.CompletedTask;
+    }
+
+    Task ISkirmishBotsObserver.HealthAsync(bool healthy, JsonElement stats, int[] processIds, CancellationToken ct)
+    {
+        ReadHealth(JsonSerializer.SerializeToElement(new { healthy, stats, pids = processIds }));
+        return Task.CompletedTask;
     }
 
     public static string FindDriver()
@@ -281,27 +352,35 @@ public sealed partial class SkirmishHost : IDisposable
         if (Options.HostLan) throw new InvalidOperationException("LAN games cannot be paused.");
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(ct, _stop.Token);
         ct = lifetime.Token;
-        long id = Interlocked.Increment(ref _request);
+        long id = InProcessBots ? 0 : Interlocked.Increment(ref _request);
         var reply = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _pending[id] = reply;
+        if (!InProcessBots) _pending[id] = reply;
         try
         {
-            await _writes.WaitAsync(ct);
-            try
+            if (_inProcessBots is { } bots)
             {
-                await _driver!.StandardInput.WriteLineAsync(JsonSerializer.Serialize(new { id, command = "pause", paused }).AsMemory(), ct);
-                await _driver.StandardInput.FlushAsync(ct);
+                // P1114 — the driver command without the pipe.
+                await bots.PauseAsync(paused, ct);
             }
-            finally { _writes.Release(); }
-            var error = await reply.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
-            if (error is not null) throw new IOException(error);
+            else
+            {
+                await _writes.WaitAsync(ct);
+                try
+                {
+                    await _driver!.StandardInput.WriteLineAsync(JsonSerializer.Serialize(new { id, command = "pause", paused }).AsMemory(), ct);
+                    await _driver.StandardInput.FlushAsync(ct);
+                }
+                finally { _writes.Release(); }
+                var error = await reply.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
+                if (error is not null) throw new IOException(error);
+            }
             lock (_simGate)
             {
                 ct.ThrowIfCancellationRequested();
                 _server.SetSinglePlayerPaused(paused);
             }
         }
-        finally { _pending.TryRemove(id, out _); }
+        finally { if (!InProcessBots) _pending.TryRemove(id, out _); }
     }
 
     public void Dispose() => StopAsync().GetAwaiter().GetResult();
@@ -329,7 +408,18 @@ public sealed partial class SkirmishHost : IDisposable
             Thread.Sleep(250);
         }
         foreach (var (_, pending) in _pending) pending.TrySetResult("Skirmish stopped");
-        if (_driver is { } driver)
+        if (_inProcessBots is { } bots)
+        {
+            // P1114 — stop the in-process driver: cancel the heartbeat, join its
+            // worker (bot loops, bot sockets) and retire the run configuration
+            // before the server closes.
+            try { bots.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException)
+            { Console.Error.WriteLine("[skirmish] in-process bot driver stop: " + ex.Message); }
+            _inProcessBots = null;
+            _ownership.Dispose();
+        }
+        else if (_driver is { } driver)
         {
             // Closing a redirected writer can itself block on a full pipe. Keep
             // the grace period independent of it and of any in-flight write.

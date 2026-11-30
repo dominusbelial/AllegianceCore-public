@@ -65,6 +65,18 @@ public sealed record SkirmishOptions
     /// (native behaviour, not a flagged experiment); the setup screen can turn
     /// them off. Reaches the bot driver via <c>ALLEGIANCE_GUNNERS</c>.</summary>
     public bool BotGunners { get; init; } = true;
+    /// <summary>P1114 — run the skirmish bot driver inside this process (threads,
+    /// no child program) instead of launching <c>allegiance-mcp</c>. Default
+    /// <b>off</b>: the child-process path is unchanged. <see cref="InProcessEnvVar"/>
+    /// <c>=1</c> switches it on for tests and measurement runs.</summary>
+    public bool InProcessBots { get; init; }
+    public const string InProcessEnvVar = "ALLEGIANCE_SKIRMISH_INPROC";
+    /// <summary>The mode this process will actually use.</summary>
+    public bool UsesInProcessBots => InProcessBots || Environment.GetEnvironmentVariable(InProcessEnvVar) == "1";
+    /// <summary>P1114 — measurement-only per-side bot counts (they replace the
+    /// <c>--skirmish {TeamSize-1}/{TeamSize}</c> argument for parity runs). Null
+    /// keeps the derivation every real skirmish uses.</summary>
+    public int[]? BotCounts { get; init; }
     /// <summary>Opt in to the bot driver's large-fleet home departure policy.</summary>
     public bool PaceHomeDepartures { get; init; }
     private bool? _startAsSpectator;

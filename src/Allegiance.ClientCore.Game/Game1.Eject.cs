@@ -104,14 +104,25 @@ public sealed partial class Game1
         if (fromClusterId is not { } startCluster)
             return Nearest(null, fromPos);
 
-        // common.cpp:648-655: ANY current-cluster match ends the search. Raw
-        // coordinates in different sectors are not globally comparable.
-        if (Nearest(startCluster, fromPos) is { } local)
+        return FindTargetAnyCluster(world, startCluster, fromPos, Nearest);
+    }
+
+    /// <summary>Native <c>FindTarget</c>'s <c>c_ttAnyCluster</c> search order
+    /// (Igc/common.cpp:648-729): any match in the current cluster wins
+    /// (<paramref name="nearest"/> measured from <paramref name="fromPos"/>);
+    /// otherwise the known warp graph is walked breadth-first and the first
+    /// remote cluster with a match wins, measured from its entry warp mouth.
+    /// Raw coordinates in different sectors are not comparable.</summary>
+    internal static AutopilotTarget? FindTargetAnyCluster(ClientWorld world, short startCluster, SimVec fromPos,
+        Func<short?, SimVec, AutopilotTarget?> nearest)
+    {
+        // common.cpp:648-655: ANY current-cluster match ends the search.
+        if (nearest(startCluster, fromPos) is { } local)
             return local;
 
         // common.cpp:658-729: walk the known warp graph breadth-first. The
         // first remote cluster with a match wins; candidates there are nearest
-        // to the DESTINATION (entry) warp mouth, not to the eject position.
+        // to the DESTINATION (entry) warp mouth, not to the start position.
         var visited = new HashSet<short> { startCluster };
         var queue = new Queue<short>();
         queue.Enqueue(startCluster);
@@ -126,12 +137,43 @@ public sealed partial class Game1
                 if (destination.Position is not { Length: 3 } p) continue;
                 visited.Add(destination.ClusterId);
                 SimVec entry = new(p[0], p[1], p[2]);
-                if (Nearest(destination.ClusterId, entry) is { } remote)
+                if (nearest(destination.ClusterId, entry) is { } remote)
                     return remote;
                 queue.Enqueue(destination.ClusterId);
             }
         }
         return null;
+    }
+
+    /// <summary>The nearest own or allied station this ship can dock at, in any
+    /// known sector, in native <c>FindTarget</c>'s any-cluster order
+    /// (<see cref="FindTargetAnyCluster"/>). A station qualifies with
+    /// <c>c_sabmLand</c> or <c>c_sabmCapLand</c>; the dock approach then checks
+    /// the hull's own requirement. Used by the browser "Dock at home station"
+    /// button, which before this only searched the current sector.</summary>
+    internal static AutopilotTarget? ChooseDockTarget(ClientWorld world, short mySideId, SimVec fromPos,
+        Func<short, short> stationSabm, short fromClusterId)
+    {
+        const short landMask = DataStationTypeIGC.SabmLand | DataStationTypeIGC.SabmCapLand;
+        AutopilotTarget? Nearest(short? clusterId, SimVec origin)
+        {
+            AutopilotTarget? best = null;
+            float bestDistSq = float.MaxValue;
+            foreach (var st in world.Stations.Values)
+            {
+                if (clusterId is { } cid && st.ClusterId != cid) continue;
+                if (st.SideId != mySideId && !world.AreAllied(mySideId, st.SideId)) continue;
+                if ((stationSabm(st.StationTypeId) & landMask) == 0) continue;
+                float d = DistSq(origin, st.Position[0], st.Position[1], st.Position[2]);
+                if (d < bestDistSq)
+                {
+                    bestDistSq = d;
+                    best = new AutopilotTarget(TargetKind.Station, st.StationId, st.Name);
+                }
+            }
+            return best;
+        }
+        return FindTargetAnyCluster(world, fromClusterId, fromPos, Nearest);
     }
 
     private static float DistSq(SimVec p, float x, float y, float z)

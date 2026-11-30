@@ -2,9 +2,16 @@
   <ItemGroup>
     <ProjectReference Include="../Allegiance.Server/Allegiance.Server.csproj" />
     <ProjectReference Include="../Allegiance.ClientCore/Allegiance.ClientCore.csproj" />
+    <!-- P1114 — the skirmish bot driver as a library entry point (SkirmishBotsHost).
+         The executable keeps its own arguments and stdio behaviour; referencing it
+         is the minimal-churn seam versus relocating 31k lines of internal driver
+         code into a new assembly (the driver already ships in the player bundle). -->
+    <ProjectReference Include="../../tools/allegiance-mcp/allegiance-mcp.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Allegiance.ClientCore.Tests" />
     <InternalsVisibleTo Include="Allegiance.ClientCore.MonoGame.Tests" />
+    <!-- P1114 — the in-process/child parity harness reads the embedded mission. -->
+    <InternalsVisibleTo Include="p1114-parity-proof" />
   </ItemGroup>
 </Project>

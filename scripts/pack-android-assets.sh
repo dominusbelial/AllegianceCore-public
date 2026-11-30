@@ -35,10 +35,15 @@ import json, os, shutil, sys
 manifest_path, assets_dir = sys.argv[1], sys.argv[2]
 with open(manifest_path) as f:
     m = json.load(f)
-root = m["artworkRoot"]
+# The manifest records the artwork tree it was captured from; a machine whose
+# artwork lives elsewhere (a corpus mounted outside the checkout, exported as
+# ALLEGIANCE_ARTWORK_PATH by local.env) can override it without rewriting the
+# committed manifest.
+root = os.environ.get("ALLEGIANCE_ARTWORK_PATH") or m["artworkRoot"]
 dst = os.path.join(assets_dir, "artwork")
 copied = 0
 total = 0
+missing = []
 for e in m["files"]:
     rel = e["path"]
     src = os.path.join(root, *rel.split("/"))
@@ -48,7 +53,12 @@ for e in m["files"]:
         shutil.copyfile(src, out)
         copied += 1
         total += os.path.getsize(out)
-print(f"artwork: {copied} files, {total:,} bytes -> {dst}")
+    else:
+        missing.append(rel)
+print(f"artwork: {copied} files, {total:,} bytes -> {dst} (root {root})")
+if missing:
+    print(f"artwork: MISSING {len(missing)} file(s): {missing[:10]}", file=sys.stderr)
+    sys.exit(1)
 PY
 
 # Compiled MGCB Content -> Assets/Content/

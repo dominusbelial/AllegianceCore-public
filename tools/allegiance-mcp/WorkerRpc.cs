@@ -52,7 +52,7 @@ internal sealed class ProcessWorker : IWorker
         foreach (var arg in new[] { host, port.ToString(), "--worker", $"{index + 1}/{count}", "--parent", Environment.ProcessId.ToString() }) info.ArgumentList.Add(arg);
         if (BotLogonIdentity.FilePath is { } logonFile)
         { info.ArgumentList.Add("--logon-file"); info.ArgumentList.Add(logonFile); }
-        foreach (var arg in (transport ?? BotTransportOptions.Read(Environment.GetEnvironmentVariable)).Arguments()) info.ArgumentList.Add(arg);
+        foreach (var arg in (transport ?? BotTransportOptions.Read(DriverEnvironment.Get)).Arguments()) info.ArgumentList.Add(arg);
         return new(info, index, Path.Combine(Environment.CurrentDirectory, $"err.worker-{index + 1}.log"));
     }
 
@@ -155,36 +155,8 @@ internal sealed class ProcessWorker : IWorker
                     object response;
                     try
                     {
-                        WorkerReply result;
-                        switch (method)
-                        {
-                            case "__focus": manager.SetFocusSector(args.ValueKind == JsonValueKind.Null ? null : args.GetInt16()); result = new(false, JsonSerializer.SerializeToElement(true, BotFocusJson.Default.Boolean)); break;
-                            case "__pause": manager.SetPaused(args.GetBoolean()); result = new(false, JsonSerializer.SerializeToElement(true)); break;
-                            case "__ping": result = new(false, JsonSerializer.SerializeToElement(new { pid = Environment.ProcessId })); break;
-                            case "__hold": manager.HoldCoordination(args.GetBoolean()); result = new(false, JsonSerializer.SerializeToElement(true)); break;
-                            case "__decisions": manager.SetCoordination(args.Deserialize<CoordinationDecisions>()!); result = new(false, JsonSerializer.SerializeToElement(true)); break;
-                            case "__state":
-                                result = new(false, JsonSerializer.SerializeToElement(manager.WorkerSnapshot(WorkerReply.FromTool(McpTools.Handle("list_active_bots", null, manager)).Data))); break;
-                            case "list_active_bots":
-                                result = WorkerReply.FromTool(McpTools.Handle(method, args.Deserialize<Dictionary<string, JsonElement>>(), manager)); break;
-                            case "__perf":
-                                var report = WorkerReply.FromTool(McpTools.Handle("get_perf_stats", args.Deserialize<Dictionary<string, JsonElement>>(), manager));
-                                string? filter = args.TryGetProperty("bot", out var bot) && bot.ValueKind == JsonValueKind.String ? bot.GetString() : null;
-                                var fleet = manager.ScenarioSlots();
-                                int active = fleet.Count(s => s.Status == "active");
-                                result = new(report.IsError, JsonSerializer.SerializeToElement(new { Report = report.Data, Cadence = manager.CadenceSamples(filter),
-                                    Fleet = new { requested = fleet.Length, active, recovering = 0, failed = fleet.Length - active } }));
-                                break;
-                            default:
-                                await tools.WaitAsync(ct);
-                                try
-                                {
-                                    manager.PlanOnly = method == "__plan";
-                                    result = WorkerReply.FromTool(McpTools.Handle(manager.PlanOnly ? "spawn_scenario" : method, args.Deserialize<Dictionary<string, JsonElement>>(), manager));
-                                }
-                                finally { manager.PlanOnly = false; tools.Release(); }
-                                break;
-                        }
+                        // P1114 — the same dispatch an in-process worker calls directly.
+                        var result = await WorkerServer.CallAsync(manager, tools, method, args, ct);
                         response = new { jsonrpc = "2.0", id, result };
                     }
                     catch (Exception ex) { response = new { jsonrpc = "2.0", id, error = new { code = -32603, message = ex.Message } }; }

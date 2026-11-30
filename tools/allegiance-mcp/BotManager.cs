@@ -47,10 +47,10 @@ internal sealed partial class BotManager : IDisposable
     /// targets (Domingo, 2026-10-13: "all went for the miner, we need to exclude miners as
     /// targets for the showcase"). Default ON; ALLEGIANCE_BOT_TARGET_MINERS=1 restores them.</summary>
     private static readonly bool IgnoreMinerTargets =
-        Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_TARGET_MINERS") != "1";
+        DriverEnvironment.Get("ALLEGIANCE_BOT_TARGET_MINERS") != "1";
 
     private static readonly bool LegacyNearestFlag =
-        Environment.GetEnvironmentVariable("ALLEGIANCE_P622_LEGACY_NEAREST") == "1";
+        DriverEnvironment.Get("ALLEGIANCE_P622_LEGACY_NEAREST") == "1";
 
     // P636c — A/B switch (default OFF): when ALLEGIANCE_BOT_DECISION_SNAPSHOT=off,
     // the decision read path reverts to the PRE-P636 live-table reads under
@@ -72,7 +72,7 @@ internal sealed partial class BotManager : IDisposable
     // letting the harness measure the staleness fix vs the unfixed snapshot in
     // isolation. Only meaningful when DecisionSnapshotEnabled (off-mode ignores it).
     internal static readonly bool SnapshotDeadReckonEnabled =
-        Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_SNAPSHOT_DEADRECKON") != "off";
+        DriverEnvironment.Get("ALLEGIANCE_BOT_SNAPSHOT_DEADRECKON") != "off";
 
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly CancellationTokenSource _loopCts = new();
@@ -221,7 +221,8 @@ internal sealed partial class BotManager : IDisposable
 
     public BotManager(string host, ushort port, WorkerPartition? partition = null, bool backfill = false, string? clientVersion = null, BotTransportOptions? transport = null)
     {
-        _botTransport = (transport ?? BotTransportOptions.Read(Environment.GetEnvironmentVariable)).Validate();
+        DecisionParallelOptions = new() { MaxDegreeOfParallelism = ComputeParallelism(DriverEnvironment.Get, Environment.ProcessorCount) };
+        _botTransport = (transport ?? BotTransportOptions.Read(DriverEnvironment.Get)).Validate();
         _backfill = backfill;
         _backfillClientVersion = clientVersion ?? "0.0.0";
         Partition = partition;
@@ -272,10 +273,10 @@ internal sealed partial class BotManager : IDisposable
         }
     }
     private readonly BotDifficulty _difficulty = BotDifficulty.FromEnvironment();
-    private static readonly ParallelOptions DecisionParallelOptions = new()
-    {
-        MaxDegreeOfParallelism = ComputeParallelism(Environment.GetEnvironmentVariable, Environment.ProcessorCount)
-    };
+    // P1114 — per manager, not per process: an in-process run cannot set
+    // DOTNET_PROCESSOR_COUNT or ALLEGIANCE_BOT_COMPUTE_THREADS process-wide, and a
+    // second host in the same process may size the bots differently.
+    private readonly ParallelOptions DecisionParallelOptions;
     internal static int ComputeParallelism(Func<string, string?> environment, int cores) =>
         int.TryParse(environment("ALLEGIANCE_BOT_COMPUTE_THREADS"), out int count) && count > 0
             ? Math.Clamp(count, 1, Math.Max(1, cores)) : -1; // Preserve the standalone driver's existing default.
@@ -289,7 +290,7 @@ internal sealed partial class BotManager : IDisposable
         {
             CharacterName = name, ZoneTicket = _backfill ? null : [0x01, 0x02, 0x03, 0x04],
             ClientVersion = _backfill ? _backfillClientVersion : null,
-            CDKey = Environment.GetEnvironmentVariable("ALLEGIANCE_PRIVILEGE_SECRET") ?? "ABCDEFGHIJKL", MissionPassword = Environment.GetEnvironmentVariable("ALLEGIANCE_LAN_PASSWORD") ?? "pw",
+            CDKey = DriverEnvironment.Get("ALLEGIANCE_PRIVILEGE_SECRET") ?? "ABCDEFGHIJKL", MissionPassword = DriverEnvironment.Get("ALLEGIANCE_LAN_PASSWORD") ?? "pw",
             FedsrvVer = LogonRequest.MsgVer, Time = 911u, DwCookie = uint.MaxValue,
             CrcFileList = -1, SteamAuthTicket = new byte[16], SteamAuthTicketLength = 0,
             SteamID = 76000000000000000ul, DrmHash = "allegiance-mcp",
@@ -398,7 +399,7 @@ internal sealed partial class BotManager : IDisposable
                 // so the per-side repro can swap the probe's side to test whether
                 // the dominance follows the probe. Unset → server auto-pick,
                 // respecting P655 capacity/balance without harness privileges.
-                if (int.TryParse(Environment.GetEnvironmentVariable("ALLEGIANCE_MCP_PROBE_SIDE_IDX"), out var idx)
+                if (int.TryParse(DriverEnvironment.Get("ALLEGIANCE_MCP_PROBE_SIDE_IDX"), out var idx)
                     && idx >= 0 && idx < sr.Sides.Length)
                     return sr.Sides[idx].SideId;
             }
@@ -727,7 +728,7 @@ internal sealed partial class BotManager : IDisposable
 
     private void DiagnoseProbeLaunch(string name, short shipId, short side)
     {
-        if (Environment.GetEnvironmentVariable("ALLEGIANCE_MCP_SPAWN_PROBE_DIAGNOSTICS") == "1" && side == ProbeSide)
+        if (DriverEnvironment.Get("ALLEGIANCE_MCP_SPAWN_PROBE_DIAGNOSTICS") == "1" && side == ProbeSide)
             Console.Error.WriteLine($"[p657] bot '{name}' own launch confirmed; probeSeen={ProbeHasShip(shipId)} (diagnostic only)");
     }
 
@@ -1902,7 +1903,7 @@ internal sealed partial class BotManager : IDisposable
                     for (int i = 0; i < snap.Length; i++)
                     {
                         var b = snap[i];
-                    using var benchmarkCpu = new BotCpuScope(b);
+                    using var benchmarkCpu = new BotCpuScope(b, _benchmarkCpu);
                         if (decisionDue[i] && b.Cs?.World is { } w)
                         {
                             if (w.MyShipId is not null) w.RequestDecisionRefresh();
@@ -2009,7 +2010,7 @@ bool isThreat =
                 for (int i = 0; i < snap.Length; i++)
                 {
                     var bot = snap[i];
-                    using var benchmarkCpu = new BotCpuScope(bot);
+                    using var benchmarkCpu = new BotCpuScope(bot, _benchmarkCpu);
                     try
                     {
                         // P474 — a bot owned by an active run_scenario preset is
@@ -5355,7 +5356,7 @@ bool isThreat =
 
     /// <summary>P635 side-wide wing barrier switch; default OFF (independent wings).</summary>
     private static readonly bool SyncWings =
-        string.Equals(Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_SYNC_WINGS"), "on", StringComparison.OrdinalIgnoreCase);
+        string.Equals(DriverEnvironment.Get("ALLEGIANCE_BOT_SYNC_WINGS"), "on", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// P635 — the hop count of a bot's assigned route (edges = nodes − 1); 0 when

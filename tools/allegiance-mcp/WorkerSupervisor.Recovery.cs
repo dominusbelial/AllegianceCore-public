@@ -260,8 +260,8 @@ internal sealed partial class WorkerSupervisor
                 lock (_gate)
                 {
                     _knownBots.Clear();
-                    _coordinator = new(BotManager.DefenseSettings.Read(Environment.GetEnvironmentVariable),
-                        string.Equals(Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_SYNC_WINGS"), "on", StringComparison.OrdinalIgnoreCase));
+                    _coordinator = new(BotManager.DefenseSettings.Read(DriverEnvironment.Get),
+                        string.Equals(DriverEnvironment.Get("ALLEGIANCE_BOT_SYNC_WINGS"), "on", StringComparison.OrdinalIgnoreCase));
                     if (!_desired.Any(s => s.Slots.Values.Any(v => v.Count > 0)))
                     {
                         _recovering = false;

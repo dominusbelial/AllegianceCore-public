@@ -1,6 +1,8 @@
 using Android.App;
+using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using Android.Runtime;
 using Android.Views;
 using Allegiance.ClientCore.MonoGame;
 using Microsoft.Xna.Framework;   // AndroidGameActivity
@@ -28,15 +30,33 @@ namespace Allegiance.ClientCore.Android;
 /// rotation (ConfigurationChanges), so players stay seated like the P480
 /// desktop path.
 /// </summary>
+// P1113 (Quest Q1) — a stable Java name for the activity so the Horizon OS
+// panel-size manifest overlay (Properties/QuestPanelOverlay.xml) can key its
+// <layout> element onto this activity instead of the generated crc64 name.
+[Register("org.allegiance.client.MainActivity")]
 [Activity(
     Label = "Allegiance",
-    MainLauncher = true,
+    Exported = true,
     Theme = "@android:style/Theme.NoTitleBar.Fullscreen",
     ScreenOrientation = ScreenOrientation.Landscape,
     ConfigurationChanges = ConfigChanges.Orientation
         | ConfigChanges.ScreenSize
         | ConfigChanges.KeyboardHidden
         | ConfigChanges.Keyboard)]
+// P1113 (Quest Q1) — the activity is a 2-D PANEL activity on Meta Horizon OS.
+// The documented identifier is the intent-filter category
+// com.oculus.intent.category.2D (immersive apps use ...category.VR instead,
+// which is Q4's job). The filter is declared explicitly here rather than via
+// MainLauncher so the category rides on the SAME single MAIN/LAUNCHER filter
+// the launcher needs; landscape is recommended for panel activities.
+[IntentFilter(
+    new[] { Intent.ActionMain },
+    Categories = new[]
+    {
+        Intent.CategoryDefault,                     // implicit-intent matching
+        Intent.CategoryLauncher,                    // shown in the Horizon OS library
+        "com.oculus.intent.category.2D",            // this is a PANEL activity
+    })]
 public class MainActivity : AndroidGameActivity
 {
     private Game1? _game;

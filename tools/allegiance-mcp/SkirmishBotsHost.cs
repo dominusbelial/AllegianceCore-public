@@ -1,0 +1,218 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Allegiance.Tools.McpSpawner;
+
+/// <summary>
+/// P1114 — receives the game-owned driver's two unsolicited messages. The
+/// standalone driver writes them to its private stdout protocol; an in-process
+/// driver hands them to the host directly.
+/// </summary>
+public interface ISkirmishBotsObserver
+{
+    /// <summary>The fleet is spawned. <paramref name="processIds"/> is empty for an in-process run.</summary>
+    Task ReadyAsync(int[] processIds, JsonElement scenario, CancellationToken ct);
+    /// <summary>The periodic heartbeat: the workers' merged performance report.</summary>
+    Task HealthAsync(bool healthy, JsonElement stats, int[] processIds, CancellationToken ct);
+}
+
+/// <summary>
+/// P1114 — the skirmish bot driver as a library entry point. It owns one
+/// supervisor (one worker over <c>--workers</c> child processes, or one
+/// <see cref="InProcessWorker"/> on threads inside this process), spawns the
+/// scenario through the same <c>spawn_scenario</c> tool call, publishes
+/// ready/health to the observer and serves focus, pause and seat commands.
+/// The wire to the server is unchanged in both modes: the bots are ordinary
+/// clients on loopback TCP.
+/// </summary>
+public sealed class SkirmishBotsHost : IAsyncDisposable
+{
+    private readonly WorkerSupervisor _supervisor;
+    private readonly ISkirmishBotsObserver _observer;
+    private readonly Func<short?>? _focus;
+    private readonly IDisposable? _environment;
+    private readonly CancellationTokenSource _stop = new();
+    private readonly Dictionary<short, string> _vacantHulls = new();
+    private CancellationTokenSource? _lifetime;
+    private Task _health = Task.CompletedTask;
+    private short? _playerSide;
+    private int _disposed;
+
+    public bool Healthy => _supervisor.Healthy;
+    /// <summary>Worker pids, as the <c>ready</c> message reported them. Empty in-process.</summary>
+    public int[] ProcessIds => _environment is null ? _supervisor.ProcessIds : [];
+
+    private SkirmishBotsHost(WorkerSupervisor supervisor, ISkirmishBotsObserver observer,
+        Func<short?>? focus, IDisposable? environment)
+    {
+        _supervisor = supervisor;
+        _observer = observer;
+        _focus = focus;
+        _environment = environment;
+    }
+
+    /// <summary>
+    /// Starts the driver and spawns the skirmish fleet. <paramref name="focus"/>
+    /// is the game's current focus sector, read after each heartbeat exactly as the
+    /// child driver receives it on stdin; it is null for the standalone driver,
+    /// whose stdin loop forwards focus as it arrives.
+    /// </summary>
+    public static async Task<SkirmishBotsHost> StartAsync(SkirmishDriverOptions options, ISkirmishBotsObserver observer,
+        Func<short?>? focus, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(observer);
+        var counts = options.SideCounts.ToArray();
+        if (counts.Length is < 2 or > 6 || counts.Any(n => n is < 1 or > 200))
+            throw new ArgumentException("--skirmish requires 2..6 slash-separated counts (1..200)");
+        if (options.Port == 0) throw new ArgumentException("A skirmish driver needs the host's bound port.");
+
+        IDisposable? environment = null;
+        WorkerSupervisor supervisor;
+        if (options.Settings is null)
+        {
+            supervisor = await WorkerSupervisor.StartAsync(options.Host, options.Port, options.Workers, ct, recovery: false, transport: options.Transport);
+        }
+        else
+        {
+            // The in-process run carries the knobs the child received through its
+            // private environment; the overlay is retired only after the bots stop.
+            environment = DriverEnvironment.Activate(options.Settings.Overlay());
+            try
+            {
+                var manager = await Task.Run(() => new BotManager(options.Host, options.Port, new WorkerPartition(0, 1)), ct);
+                supervisor = await WorkerSupervisor.StartInProcessAsync(manager, ct);
+            }
+            catch
+            {
+                environment.Dispose();
+                throw;
+            }
+        }
+
+        var host = new SkirmishBotsHost(supervisor, observer, focus, environment);
+        try
+        {
+            await host.SpawnAsync(counts, options.PaceHome, ct);
+            host.StartHealth();
+            return host;
+        }
+        catch
+        {
+            await host.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    private async Task SpawnAsync(int[] counts, bool paceHome, CancellationToken ct)
+    {
+        var args = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(JsonSerializer.Serialize(new
+        {
+            // P798 — no hard-coded rendezvous: the fleet's scouts find the map
+            // and the clash sector is computed per side from the resources seen
+            // (the showcase `target_sector` override is intentionally omitted).
+            preset = "showcase", count_a = counts[0], count_b = counts[1], staging = true,
+            // P837 — a nine-bot skirmish is a MEETING ENGAGEMENT: with native fog
+            // (P798) its two scouts cannot route a 13-sector map inside a short
+            // battle, so the small fleet fights what it meets while it travels, does
+            // not wait for a wing that four ships will never assemble, and commits to
+            // its clash as soon as its scaled opening window allows. Larger skirmishes
+            // (Large/Epic/Grand) keep the rig's staging/transit discipline.
+            meeting_engagement = counts[0] + counts[1] <= 12
+        }))!;
+        if (paceHome) args["pace_home"] = JsonSerializer.SerializeToElement(true);
+        if (counts.Length > 2)
+        {
+            args.Remove("count_a"); args.Remove("count_b");
+            args["sides"] = JsonSerializer.SerializeToElement(counts.Select(count => new { count }));
+            args["meeting_engagement"] = JsonSerializer.SerializeToElement(counts.Sum() <= 12);
+        }
+        var result = WorkerReply.FromTool(await _supervisor.HandleAsync("spawn_scenario", args, ct));
+        if (result.IsError) throw new IOException(result.Data.ToString());
+        // Partial spawns must be visible as startup failures too.
+        foreach (var side in SupervisorResults.SideRows(result.Data))
+            if (side.GetProperty("failed").GetInt32() != 0)
+                throw new IOException("Skirmish fleet incomplete: " + result.Data);
+        _playerSide = counts[0] == counts[1] ? null : (short)0;
+        await _observer.ReadyAsync(ProcessIds, result.Data, ct);
+    }
+
+    private void StartHealth()
+    {
+        var lifetime = _lifetime = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+        _health = Task.Run(async () =>
+        {
+            try
+            {
+                while (!lifetime.IsCancellationRequested)
+                {
+                    var stats = WorkerReply.FromTool(await _supervisor.HandleAsync("get_perf_stats", null, lifetime.Token));
+                    await _observer.HealthAsync(_supervisor.Healthy && !stats.IsError, stats.Data, ProcessIds, lifetime.Token);
+                    if (_focus is { } focus) await _supervisor.SetFocusSectorAsync(focus(), lifetime.Token);
+                    await Task.Delay(2000, lifetime.Token);
+                }
+            }
+            catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+            catch (Exception ex)
+            {
+                // The child driver exits here; the host sees the same unhealthy
+                // heartbeat instead of a silent stall.
+                try { await _observer.HealthAsync(false, JsonSerializer.SerializeToElement(new { error = ex.Message }), [], lifetime.Token); }
+                catch (OperationCanceledException) { }
+                catch (IOException) { }
+            }
+        }, CancellationToken.None);
+    }
+
+    internal Task SetFocusAsync(short? sector, CancellationToken ct) => _supervisor.SetFocusSectorAsync(sector, ct);
+
+    public Task PauseAsync(bool paused, CancellationToken ct) => _supervisor.PauseAsync(paused, ct);
+
+    /// <summary>Exchange exactly one pilot slot with a spawned bot, like the driver's
+    /// private <c>seat</c> command.</summary>
+    public async Task ExchangeAsync(short? side, CancellationToken ct)
+    {
+        if (side == _playerSide) return;
+        var inventory = (await Call("list_active_bots", new JsonObject(), ct)).Data.EnumerateArray()
+            .Where(b => b.TryGetProperty("status", out var status) && status.GetString() == "active").ToArray();
+        // Refill before taking a seat from either side; disconnect is graceful and the
+        // game waits for this reply before its ordinary POSITION_REQ connection.
+        if (_playerSide is { } old)
+        {
+            string hull = _vacantHulls.GetValueOrDefault(old) ?? inventory.Where(b => b.GetProperty("side").GetInt16() == old).OrderBy(b => string.Equals(b.GetProperty("role").GetString(), "fighter", StringComparison.OrdinalIgnoreCase) ? 0 : 1).First().GetProperty("hull").GetString()!;
+            await Call("spawn_bot", new JsonObject { ["hull"] = hull, ["side"] = old, ["behavior"] = "combat" }, ct);
+            _playerSide = null;
+        }
+        if (side is { } next)
+        {
+            var bot = inventory.Where(b => b.GetProperty("side").GetInt16() == next)
+                .OrderBy(b => string.Equals(b.GetProperty("role").GetString(), "fighter", StringComparison.OrdinalIgnoreCase) ? 0 : 1).First();
+            _vacantHulls[next] = bot.GetProperty("hull").GetString()!;
+            var removed = await Call("despawn_bot", new JsonObject { ["name"] = bot.GetProperty("name").GetString() }, ct);
+            if (removed.Data.GetProperty("stopped").GetInt32() != 1) throw new IOException("Pilot bot slot was not released");
+            _playerSide = next;
+        }
+    }
+
+    private async Task<WorkerReply> Call(string name, JsonObject data, CancellationToken ct)
+    {
+        using var document = JsonDocument.Parse(data.ToJsonString());
+        var args = document.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone());
+        var reply = WorkerReply.FromTool(await _supervisor.HandleAsync(name, args, ct));
+        if (reply.IsError) throw new IOException(reply.Data.ToString());
+        return reply;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        _stop.Cancel();
+        try { await _health.ConfigureAwait(false); } catch (Exception ex) when (ex is OperationCanceledException or IOException) { }
+        // Disposing the supervisor disposes its worker: in-process that joins the
+        // bot loops and closes every bot socket.
+        await Task.Run(_supervisor.Dispose).ConfigureAwait(false);
+        _lifetime?.Dispose();
+        _stop.Dispose();
+        _environment?.Dispose();
+    }
+}

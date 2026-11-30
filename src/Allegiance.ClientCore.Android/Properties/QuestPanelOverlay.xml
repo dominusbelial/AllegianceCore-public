@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- P1113 (Quest Q1) — manifest OVERLAY (merged by the .NET Android build into
+     the generated AndroidManifest.xml). Its only job is the Horizon OS panel
+     size, which has no .NET attribute: <layout android:defaultWidth/
+     android:defaultHeight/android:minWidth/android:minHeight> inside the
+     launching <activity>. Meta documents 1024x640dp as the initial panel size
+     and 360x500dp as the optional floor ("Create a new app" → Manifest
+     requirements). src/Allegiance.ClientCore.Android/MainActivity.cs declares
+     the activity's Java name (org.allegiance.client.MainActivity), so the
+     merger keys this node onto the generated one instead of replacing it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <activity android:name="org.allegiance.client.MainActivity">
+      <layout android:defaultWidth="1024dp"
+              android:defaultHeight="640dp"
+              android:minWidth="360dp"
+              android:minHeight="500dp" />
+    </activity>
+  </application>
+</manifest>
