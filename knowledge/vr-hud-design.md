@@ -698,8 +698,12 @@ image is shown on one panel ahead, 2 m out and 2.2 m wide, and the flight block 
     15 cases, run with the zone, geometry, centre-group, dense-text and pane paint-order tests). These test the helpers. The game's wiring (the pane-apart
     flag set from the same test the compose step uses, the pane's image reaching zone C, the density transform
     reaching the sprite batch) is read and was seen working in a VR run, but no test covers it *(review round 6)*.
+    The game sets the pane-apart flag on Classic's renderer only; Modern draws through its own instance, whose flag
+    nothing sets. That is right while the zones need Classic, and must change if they are given to another skin
+    *(review round 7)*.
 - The zone and geometry tests: 241 of 241, after the fourth look. The whole suite: 8 failures, in shader hashes, the voice catalog,
-  the mouse wheel, profile storage and the screenshot path, none in the VR HUD code; the same 8 as before
+  the mouse wheel, profile storage and the screenshot path, none in the VR HUD code (from 2026-11-29 also 8 network
+  transport tests, `P897ClientTransportTests`, which cannot open a socket on this host: access forbidden); the same 8 as before
   layer 4.
 - 33 mutants of the zone code, the text layout, the flight-path marker's shape and the target pane's image, each caught by a test (one added in round 4 lowers the floor to 0.595°; the nine
   added for the fourth look: the target pane not grown, the notices or the port's lines put back in zone C, the
@@ -707,7 +711,8 @@ image is shown on one panel ahead, 2 m out and 2.2 m wide, and the flight block 
   taper or colour; and, for the fifth look, three more: the main pass ignoring that the pane is drawn apart, the
   pane image's density ignored, and the half-texel inset dropped; and two for review round 5: the cut-out's top
   ignoring the preview, and the notices going to the foot in VR without a target; and two for review round 6's
-  first finding: any VR eye frame taken as zoned, and the notices always above the pane's place). Three remove one check of
+  first finding: any VR eye frame taken as zoned, and the notices always above the pane's place; the fix's third
+  mutant, the zoned flag ignored, is round 5's notices-at-the-foot mutant run again on the new code). Three remove one check of
   `ClassicLayout` each, one lowers its floor, one lets the text layout ignore its reserved boxes, and one drops
   the systems cut-out's limit at the weapon status list. The first run had 11 mutants: 10 were caught, and the one left, a larger target margin, was a
   valid layout, so the margin's lower bound got a test of its own.
@@ -819,6 +824,8 @@ ragesaq's notes at `2fac59a`, and what the same branch changed:
 - 2026-11-26: Port built step 2 (layers 1 and 3, Jet only) on `port/vr-hud-step2` (above).
 - 2026-11-26: ragesaq chose Classic's ring gauge for the flight block, whatever skin is active; step 2 was rebuilt on
   it and the Jet-based block removed.
+- 2026-11-29: review round 7 of layer 4 (PASS-WITH-CONDITIONS): two evidence counts corrected; the pane-apart flag
+  set on Classic's renderer only is recorded beside the wiring gap (`.hyperreview/README.md`).
 - 2026-11-29: at ragesaq's direction, the notices' place is gated on the frame being zoned, so VR's one-panel
   fallback puts them at the foot without a target, as the flat game does (review round 6, first finding).
 - 2026-11-27: review round 6 of layer 4 (PASS-WITH-CONDITIONS): round 5's findings fixed; the notices' place in
