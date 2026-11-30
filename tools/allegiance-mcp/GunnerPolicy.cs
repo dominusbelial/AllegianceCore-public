@@ -67,15 +67,19 @@ internal static class GunnerPolicy
         // lead point AND the target is inside the turret weapon's range.
         float FireAngleRad = 0.088f);
 
-    private static volatile Tuning? _cached;
+    private sealed record CachedTuning(int Generation, Tuning Value);
+    private static volatile CachedTuning? _cached;
     internal static Tuning Effective
     {
         get
         {
-            var t = _cached;
-            if (t is null)
+            // P1114 — the tuning belongs to a run configuration, not the process:
+            // a different skirmish (or the standalone driver) re-reads it.
+            int generation = DriverEnvironment.Generation;
+            var cached = _cached;
+            if (cached is null || cached.Generation != generation)
             {
-                var env = Environment.GetEnvironmentVariable("ALLEGIANCE_GUNNERS");
+                var env = DriverEnvironment.Get("ALLEGIANCE_GUNNERS");
                 // Default OFF (Domingo, 2026-10-24): with gunners on, the P745 finale
                 // did not kill a station in review; "on"/"1"/"true" enables the flow,
                 // the turret-bomber preference and the gunship slot.
@@ -85,21 +89,22 @@ internal static class GunnerPolicy
                 int cap = ParseInt("ALLEGIANCE_GUNNER_MAX_PER_CARRIER", 2);
                 int minFree = ParseInt("ALLEGIANCE_GUNNER_MIN_FREE_PILOTS", 2);
                 double park = ParseDouble("ALLEGIANCE_GUNNER_BOARD_PARK_SECONDS", 12);
-                t = new Tuning(Enable: enabled, GatherSeconds: gather,
+                var tuning = new Tuning(Enable: enabled, GatherSeconds: gather,
                     MaxGunnersPerCarrier: cap, MinFreePilots: minFree, BoardParkSeconds: park);
-                _cached = t;
+                _cached = new CachedTuning(generation, tuning);
+                return tuning;
             }
-            return t;
+            return cached.Value;
         }
     }
     internal static void ResetCache() => _cached = null;
 
     private static double ParseDouble(string name, double dflt)
-        => double.TryParse(Environment.GetEnvironmentVariable(name),
+        => double.TryParse(DriverEnvironment.Get(name),
             System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)
             && v > 0 ? v : dflt;
     private static int ParseInt(string name, int dflt)
-        => int.TryParse(Environment.GetEnvironmentVariable(name), out var v) && v >= 0 ? v : dflt;
+        => int.TryParse(DriverEnvironment.Get(name), out var v) && v >= 0 ? v : dflt;
 
     // ── who serves / who hosts ────────────────────────────────────────────
 

@@ -745,7 +745,7 @@ internal sealed partial class BotManager
     // never relaxes any other rule: a bot inside it still blocks, and the fresh
     // station/objective derivation is unchanged.
     internal static readonly double RearmGraceSeconds =
-        double.TryParse(Environment.GetEnvironmentVariable("ALLEGIANCE_P831_REARM_GRACE"), out double grace)
+        double.TryParse(DriverEnvironment.Get("ALLEGIANCE_P831_REARM_GRACE"), out double grace)
             && grace >= 0 ? grace : 300;
 
     /// <summary>P837 — the grace is a RIG-scale number and the deadline release it

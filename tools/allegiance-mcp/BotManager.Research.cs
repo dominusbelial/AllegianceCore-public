@@ -17,7 +17,7 @@ internal sealed partial class BotManager
     private readonly Dictionary<short, (string Epoch, ResearchTactics Policy)> _researchTactics = new();
     private Thread? _researchThread;
     // Set only by the owned Skirmish host; multiplayer drivers retain their policy.
-    private readonly string? _humanCommanderName = Environment.GetEnvironmentVariable("ALLEGIANCE_SKIRMISH_COMMANDER");
+    private readonly string? _humanCommanderName = DriverEnvironment.Get("ALLEGIANCE_SKIRMISH_COMMANDER");
     private readonly Dictionary<ConnectionSession, (long Generation, short Human)> _humanDonations = new();
     private double _nextHumanDonation;
     private bool HumanCommands(short side) => side == 0 && !string.IsNullOrEmpty(_humanCommanderName);

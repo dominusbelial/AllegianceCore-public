@@ -49,6 +49,13 @@ public sealed partial class SkirmishHost
                 if (Failure is { } failure) throw new IOException(failure);
                 await Task.Delay(100, ct);
             }
+            if (_inProcessBots is { } bots)
+            {
+                // P1114 — the driver's private seat command without the pipe.
+                await bots.ExchangeAsync(side, ct);
+                PlayerSide = side;
+                return;
+            }
             long id = Interlocked.Increment(ref _request);
             var reply = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
             _pending[id] = reply;

@@ -17,13 +17,32 @@ internal static class Catalog
     /// <summary>The real artwork corpus root (same env knob + default as vizfight
     /// and the live tests). Loads the SAME <c>PCore001.igc</c> the running server
     /// uses, so a name that resolves here is a hull/part id the server's own
-    /// static core should also carry.</summary>
-    internal static readonly string ArtRoot =
-        ExternalPaths.Resolve(ExternalResourceKind.Artwork);
-    private static readonly Lazy<StaticCore> Core = new(() =>
-        StaticCore.Load(IgcReader.ParseFile(Path.Combine(ArtRoot, "PCore001.igc"))));
+    /// static core should also carry. P1114 — resolved per run: an in-process
+    /// driver takes the artwork root from its run overlay.
+    /// Cached per <see cref="DriverEnvironment.Generation"/>: <c>RepresentativeCore</c> sits on
+    /// bot decision paths, and an uncached resolve reads local config from disk on every call.</summary>
+    internal static string ArtRoot => Current().Root;
 
-    public static StaticCore RepresentativeCore() => Core.Value;
+    private sealed record CoreEntry(int Generation, string Root, Lazy<StaticCore> Core);
+    private static volatile CoreEntry? _core;
+
+    private static CoreEntry Current()
+    {
+        int generation = DriverEnvironment.Generation;
+        var entry = _core;
+        if (entry is not null && entry.Generation == generation) return entry;
+        string? value = DriverEnvironment.Get(ExternalPaths.ArtworkEnvVar);
+        string root = string.IsNullOrWhiteSpace(value) ? ExternalPaths.Resolve(ExternalResourceKind.Artwork) : value.Trim();
+        // Same root as before (e.g. a second run with the same artwork): keep the loaded core.
+        var core = entry is not null && string.Equals(entry.Root, root, StringComparison.Ordinal)
+            ? entry.Core
+            : new Lazy<StaticCore>(() => StaticCore.Load(IgcReader.ParseFile(Path.Combine(root, "PCore001.igc"))));
+        var fresh = new CoreEntry(generation, root, core);
+        _core = fresh;
+        return fresh;
+    }
+
+    public static StaticCore RepresentativeCore() => Current().Core.Value;
 
     // ── Hull resolution (mirror of vizfight's HullNameMap + substring match) ──
 

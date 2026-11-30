@@ -20,10 +20,10 @@ internal static class BotDecisionRecorder
     internal const string ScenarioVar = "ALLEGIANCE_BOT_RECORD_SCENARIO";
     internal const int FormatVersion = 2;
 
-    private static readonly bool Enabled = Environment.GetEnvironmentVariable(EnableVar) == "1";
-    private static readonly string BasePath = Environment.GetEnvironmentVariable(PathVar)
+    private static readonly bool Enabled = DriverEnvironment.Get(EnableVar) == "1";
+    private static readonly string BasePath = DriverEnvironment.Get(PathVar)
         ?? Path.Combine(Directory.GetCurrentDirectory(), ".scratch", "p987", "bot-decisions");
-    private static readonly string Scenario = Environment.GetEnvironmentVariable(ScenarioVar) ?? "unlabelled";
+    private static readonly string Scenario = DriverEnvironment.Get(ScenarioVar) ?? "unlabelled";
     private static readonly object Sync = new();
     private static readonly Dictionary<string, StreamWriter> Writers = new(StringComparer.Ordinal);
     private static long _records, _botTicks, _stopwatchTicks;

@@ -46,6 +46,31 @@ Details and sanitized source-linked receipts:
 [BACKFILL_PROBE_RECOVERY_P1085.md](reports/BACKFILL_PROBE_RECOVERY_P1085.md),
 [validation.json](reports/BACKFILL_PROBE_RECOVERY_P1085_assets/validation.json).
 
+## P1114 — in-process skirmish bots (2026-11-30)
+
+Solution Debug and Release both **0 warnings / 0 errors**; `tools/build-tools.sh`
+built all **162** tool projects (including the new `tools/p1114-parity-proof`).
+New and affected tests ran three times alone on the final source:
+`P1114InProcessBotsTests` 7/7 cases ×3 (including in-process pause/resume), `P1093SkirmishStopTests` 5/5 ×3,
+`P1095DecisionHealthTests` 3/3 ×3, `P658SupervisorTests` 29/29 ×3,
+`P1099ObservationLiveTests` 1/1 ×3 and `P727SkirmishLiveTests` 5/5 ×3; the two
+showcase never-parks cases ran 5/5.
+
+One complete Fast sweep: **16,408 tests in 622.7 s — 16,398 passed / 3 failed /
+7 not executed**, all nine infrastructure checks passed, five assertion-passing cases
+exceeded the unchanged calibrated limit (P796 14.6 s, SC2Nanite 21.4 s, P814b
+20.5 s, P942 12.9 s, P999 21.7 s — all existing families). The three failures
+were outside this change:
+
+| Method | Sweep observation | Isolated reruns |
+|---|---|---|
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920 default, Classic **and** Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` | failed **3/3** with the exact signature already recorded in P1096/P1098: this host's software GL rasterisation, not a layout error and not this change |
+| `P590PodRescueTests.Proactive_assignment_diverts_nearest_idle_diverter_and_rescues` | Proactive diverter did not rescue within the fixture budget | pass / pass / pass (0.83 / 0.83 / 0.82 s); existing rescue-budget family |
+| `P1093SkirmishStopTests.Exit_frame_releases_match_and_supervises_stop(mode: "slow")` (seen twice in repeated class batches, not in the sweep) | One announced worker pid still present when ownership released (`Owned PID … survived stop`, 5 s) | the exact case alone passed **3/3** (5–6 s each), and the whole class passed 5/5 in seven of nine fresh-host runs: **load observation** in the existing stop-ownership family. `ProcessLifetime.CaptureWorkerExit` ends the wait at kernel death (state `Z`), while the test's `Running(pid)` samples the pid before the container init reaps the zombie |
+
+The broad Fast gate remains **red** for the reasons above; no assertion, timeout,
+calibration, quarantine or filter was changed.
+
 ## P1083C — browser shader load gate (2026-11-24)
 
 One full Fast run completed: **16,142 cases, 16,131 passed / 6 failed / 5 not

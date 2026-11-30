@@ -28,6 +28,8 @@
          project so hull/part resolution is proven against the real PCore001.igc
          (mirrors Core.csproj's InternalsVisibleTo convention). -->
     <InternalsVisibleTo Include="Allegiance.ClientCore.Tests" />
+    <!-- P1114: the single-player host starts this driver in-process. -->
+    <InternalsVisibleTo Include="Allegiance.SinglePlayer" />
     <InternalsVisibleTo Include="p655-proof" />
     <InternalsVisibleTo Include="p819-side-bias-proof" />
     <InternalsVisibleTo Include="p896-strike-proof" />

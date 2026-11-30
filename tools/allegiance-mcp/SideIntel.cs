@@ -865,8 +865,8 @@ internal static class ScoutOpening
     internal static readonly double HopPenalty = .12;
 
     private static int ReadInt(string name, int def) =>
-        int.TryParse(Environment.GetEnvironmentVariable(name), out var v) && v > 0 ? v : def;
+        int.TryParse(DriverEnvironment.Get(name), out var v) && v > 0 ? v : def;
     private static double ReadDouble(string name, double def) =>
-        double.TryParse(Environment.GetEnvironmentVariable(name), System.Globalization.NumberStyles.Float,
+        double.TryParse(DriverEnvironment.Get(name), System.Globalization.NumberStyles.Float,
             System.Globalization.CultureInfo.InvariantCulture, out var v) && v > 0 ? v : def;
 }

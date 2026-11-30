@@ -61,7 +61,7 @@ public static class CombatTargetSelector
     // spreading so the live harness can measure focus-fire (fill-to-cap) vs the
     // P622 spread (one engager per target) before/after with the same binary.
     public static readonly bool SpreadFirst =
-        System.Environment.GetEnvironmentVariable("ALLEGIANCE_P622_LEAST_ENGAGED") == "1";
+        DriverEnvironment.Get("ALLEGIANCE_P622_LEAST_ENGAGED") == "1";
 
     /// <summary>Classify a real hull into a combat-target class for P622's
     /// cap/tier decision. Native cues: a miner/builder/pod/drone is

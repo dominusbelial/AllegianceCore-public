@@ -2586,6 +2586,15 @@ list in **reverse**.
   worker passes and individual bot decisions. The skirmish heartbeat reports the
   worst worker streak and the affected bots. A recoverable host warning appears at
   three failures. Proof in `docs/reports/BOT_DECISION_HEALTH_P1095.md`.
+- **Skirmish bots in-process (P1114)** — `SkirmishOptions.InProcessBots` (default off,
+  `ALLEGIANCE_SKIRMISH_INPROC=1` for tests) hosts the bot driver on threads in the game
+  process instead of launching the `allegiance-mcp` child. The library entry point is
+  `tools/allegiance-mcp/SkirmishBotsHost.cs` (`StartAsync(options, observer, focus, ct)`,
+  one `InProcessWorker` over a `BotManager`); the executable's arguments and stdio
+  protocol are unchanged. Configuration that crossed the boundary as arguments and
+  environment variables is one `SkirmishDriverOptions` record resolved through
+  `tools/allegiance-mcp/DriverEnvironment.cs`. Parity evidence:
+  `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md`.
 - **Skirmish spectator observation (P1099)** — `src/Allegiance.SinglePlayer/SkirmishObservationSampler.cs`
   captures a coherent local sample under the embedded tick gate and assembles the ordered
   frame after release. Warp/rock membership uses the sector's terrain revision. Station

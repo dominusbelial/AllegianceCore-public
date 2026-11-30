@@ -8,7 +8,7 @@ namespace Allegiance.Tools.McpSpawner;
 /// <summary>A purchase and launch must be confirmed by the purchasing peer.</summary>
 internal static class SpawnLaunch
 {
-    public static int TimeoutMs => int.TryParse(Environment.GetEnvironmentVariable("ALLEGIANCE_MCP_SPAWN_TIMEOUT_MS"), out int ms)
+    public static int TimeoutMs => int.TryParse(DriverEnvironment.Get("ALLEGIANCE_MCP_SPAWN_TIMEOUT_MS"), out int ms)
         && ms > 0 && ms <= 120000 ? ms : 15000;
 
     // Capture before the first purchase, not before each retry: a late first

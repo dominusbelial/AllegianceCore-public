@@ -4,12 +4,14 @@ namespace Allegiance.Tools.McpSpawner;
 
 internal sealed partial class BotManager
 {
-    private static readonly bool BenchmarkCpuEnabled = Environment.GetEnvironmentVariable("ALLEGIANCE_BENCHMARK_METRICS") == "1";
+    // P1114 — per manager: an in-process run reads the seed-specific
+    // ALLEGIANCE_BENCHMARK_METRICS from its run overlay, not the process.
+    private readonly bool _benchmarkCpu = DriverEnvironment.Get("ALLEGIANCE_BENCHMARK_METRICS") == "1";
     private readonly struct BotCpuScope : IDisposable
     {
         private readonly ActiveBot _bot;
         private readonly long? _start;
-        public BotCpuScope(ActiveBot bot) { _bot = bot; _start = BenchmarkCpuEnabled ? ThreadCpuClock.Nanoseconds() : null; }
+        public BotCpuScope(ActiveBot bot, bool enabled) { _bot = bot; _start = enabled ? ThreadCpuClock.Nanoseconds() : null; }
         public void Dispose()
         {
             if (_start is { } start && ThreadCpuClock.Nanoseconds() is { } end)
@@ -20,7 +22,7 @@ internal sealed partial class BotManager
     {
         lock (_gate) return _bots.Select(b => (object)new
         {
-            name = b.Name, decisionCpuMs = BenchmarkCpuEnabled ? (double?)(Interlocked.Read(ref b.DecisionCpuNanoseconds) / 1_000_000d) : null
+            name = b.Name, decisionCpuMs = _benchmarkCpu ? (double?)(Interlocked.Read(ref b.DecisionCpuNanoseconds) / 1_000_000d) : null
         }).ToArray();
     }
 }

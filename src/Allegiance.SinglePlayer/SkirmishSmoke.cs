@@ -34,7 +34,9 @@ public static class SkirmishSmoke
             using var game = await SkirmishHost.StartAsync(new() { Size = size, TechMode = "unlocked", Goals = goals });
             var result = await PlayAsync(game, TimeSpan.FromSeconds(seconds));
             Console.WriteLine("[skirmish-smoke] " + JsonSerializer.Serialize(result));
-            return result.BotsAlive && result.Running && result.Bots == game.Options.TeamSize * 2 - 1
+            // P1114 — the fleet size comes from the host's driver counts (the
+            // TeamSize derivation or a measurement override), minus the pilot's seat.
+            return result.BotsAlive && result.Running && result.Bots == game.DriverCounts.Sum() - 1
                 && result.PilotDistance > 1 ? 0 : 1;
         }
         catch (Exception ex) { Console.Error.WriteLine("[skirmish-smoke] " + ex); return 1; }

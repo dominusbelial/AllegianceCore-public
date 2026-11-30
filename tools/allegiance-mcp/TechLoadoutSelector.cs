@@ -37,7 +37,7 @@ internal static class TechLoadoutSelector
     /// strike value may trail the best strike hull by and still be chosen
     /// (0.25 = 25%). Tunable via <c>ALLEGIANCE_TURRET_STRIKE_MARGIN</c>.</summary>
     internal static double TurretStrikeMargin =>
-        double.TryParse(Environment.GetEnvironmentVariable("ALLEGIANCE_TURRET_STRIKE_MARGIN"),
+        double.TryParse(DriverEnvironment.Get("ALLEGIANCE_TURRET_STRIKE_MARGIN"),
             System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var m)
             && m > 0 && m <= 1 ? m : 0.25;
 

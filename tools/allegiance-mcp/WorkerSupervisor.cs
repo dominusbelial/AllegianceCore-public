@@ -24,8 +24,8 @@ internal sealed partial class WorkerSupervisor : IDisposable
     internal WorkerSupervisor(IEnumerable<IWorker> workers, bool coordinate = true)
     {
         _workers = workers.ToArray();
-        _coordinator = new(BotManager.DefenseSettings.Read(Environment.GetEnvironmentVariable),
-            string.Equals(Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_SYNC_WINGS"), "on", StringComparison.OrdinalIgnoreCase));
+        _coordinator = new(BotManager.DefenseSettings.Read(DriverEnvironment.Get),
+            string.Equals(DriverEnvironment.Get("ALLEGIANCE_BOT_SYNC_WINGS"), "on", StringComparison.OrdinalIgnoreCase));
         _coordination = coordinate ? CoordinateAsync() : Task.CompletedTask;
     }
     internal static async Task<WorkerSupervisor> StartAsync(string host, ushort port, int count, CancellationToken ct, bool recovery = true, double recoveryDeadlineSeconds = 900, BotTransportOptions? transport = null)
@@ -40,6 +40,24 @@ internal sealed partial class WorkerSupervisor : IDisposable
             return new(workers) { _workerFactory = i => ProcessWorker.Start(host, port, i, count, transport), _recoveryEnabled = recovery, _recoveryDeadline = TimeSpan.FromSeconds(recoveryDeadlineSeconds) };
         }
         catch { foreach (var worker in workers) worker.Dispose(); throw; }
+    }
+
+    /// <summary>
+    /// P1114 — the in-process host owns exactly one worker: a <see cref="BotManager"/>
+    /// on threads inside the game process. No child process exists, so recovery has
+    /// no worker factory.
+    /// </summary>
+    internal static async Task<WorkerSupervisor> StartInProcessAsync(BotManager manager, CancellationToken ct)
+    {
+        var worker = new InProcessWorker(manager);
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(TimeSpan.FromSeconds(90));
+            await worker.CallAsync("__ping", EmptyArgs, timeout.Token);
+            return new([worker]) { _recoveryEnabled = false };
+        }
+        catch { worker.Dispose(); throw; }
     }
 
     private async Task<WorkerReply> SafeCall(IWorker worker, string method, JsonElement args, CancellationToken ct)

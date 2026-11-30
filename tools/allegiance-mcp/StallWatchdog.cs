@@ -21,7 +21,7 @@ internal sealed class StallWatchdog : IDisposable
     private int _disposed;
     private long _logDroppedLines;
     private double _expected, _nextTransportSample;
-    private readonly bool _transportMetrics = Environment.GetEnvironmentVariable("ALLEGIANCE_BENCHMARK_METRICS") == "1";
+    private readonly bool _transportMetrics = DriverEnvironment.Get("ALLEGIANCE_BENCHMARK_METRICS") == "1";
     internal StallMetrics Metrics { get; }
 
     internal StallWatchdog(bool start = true, Func<double>? clock = null,
@@ -91,7 +91,7 @@ internal sealed class StallWatchdog : IDisposable
     /// (default), which leaves every bot's session on the pre-P813c contract.</summary>
     internal static double? ReconnectGraceSeconds()
     {
-        var raw = Environment.GetEnvironmentVariable("ALLEGIANCE_RECONNECT_GRACE_SECONDS");
+        var raw = DriverEnvironment.Get("ALLEGIANCE_RECONNECT_GRACE_SECONDS");
         return double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds) && seconds > 0
             ? seconds
             : null;

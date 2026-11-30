@@ -12,7 +12,7 @@ internal sealed record BotDifficulty(float Accuracy, double ReactionSeconds, flo
 
     private static float Read(string name, float fallback, float min, float max)
     {
-        var text = Environment.GetEnvironmentVariable(name);
+        var text = DriverEnvironment.Get(name);
         if (text is null) return fallback;
         if (!float.TryParse(text, CultureInfo.InvariantCulture, out float value) || !float.IsFinite(value) || value < min || value > max)
             throw new ArgumentException($"{name} must be between {min} and {max}");
