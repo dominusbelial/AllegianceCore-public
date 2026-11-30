@@ -2,7 +2,7 @@ using Allegiance.Server;
 
 namespace Allegiance.SinglePlayer;
 
-public enum SkirmishSize { Small, Medium, Large, Epic, Grand }
+public enum SkirmishSize { Small, Medium, Large, Epic, Grand, Duo, Squad }
 public enum SkirmishCommander { AI, You }
 public enum SkirmishDifficulty { Easy, Normal, Hard }
 
@@ -71,8 +71,15 @@ public sealed record SkirmishOptions
     /// <c>=1</c> switches it on for tests and measurement runs.</summary>
     public bool InProcessBots { get; init; }
     public const string InProcessEnvVar = "ALLEGIANCE_SKIRMISH_INPROC";
+    /// <summary>P1116 — this run is the Android/Quest panel host: offline, one
+    /// process (in-process bots only), loopback listener, phone-class budget
+    /// (<see cref="SkirmishProfile.Panel"/>). Default off, which is every desktop,
+    /// LAN and test path.</summary>
+    public bool OfflinePanel { get; init; }
+    /// <summary>The sizing profile this run uses (see <see cref="SkirmishProfile"/>).</summary>
+    public SkirmishProfile Profile => SkirmishProfile.For(OfflinePanel);
     /// <summary>The mode this process will actually use.</summary>
-    public bool UsesInProcessBots => InProcessBots || Environment.GetEnvironmentVariable(InProcessEnvVar) == "1";
+    public bool UsesInProcessBots => InProcessBots || OfflinePanel || Environment.GetEnvironmentVariable(InProcessEnvVar) == "1";
     /// <summary>P1114 — measurement-only per-side bot counts (they replace the
     /// <c>--skirmish {TeamSize-1}/{TeamSize}</c> argument for parity runs). Null
     /// keeps the derivation every real skirmish uses.</summary>
@@ -103,15 +110,23 @@ public sealed record SkirmishOptions
     /// </summary>
     public int SeatCount => TeamSize * 2 + 4;
 
-    public int TeamSize => Size switch
+    public int TeamSize => TeamSizeOf(Size);
+
+    /// <summary>The team size a <see cref="SkirmishSize"/> denotes. P1116 appends the
+    /// panel fleets (<see cref="SkirmishSize.Duo"/> 2v2, <see cref="SkirmishSize.Squad"/>
+    /// 4v4) after the five native-scale sizes so every existing enum value keeps its
+    /// number (the benchmark menu casts the enum's value to an index).</summary>
+    public static int TeamSizeOf(SkirmishSize size) => size switch
     {
+        SkirmishSize.Duo => 2,
+        SkirmishSize.Squad => 4,
         SkirmishSize.Small => 5, SkirmishSize.Medium => 15, SkirmishSize.Large => 30,
         SkirmishSize.Epic => 60,
         // P789 — the largest size the local host's own limits already support:
         // transport MaxConnections floors at 1024 (2×200 + commanders + workers
         // fit easily) and MaxPlayersPerTeam is TeamSize + 10. No bot or server
         // behaviour changes — Grand is just the rig's 200v200 preset exposed.
-        SkirmishSize.Grand => 200, _ => throw new ArgumentOutOfRangeException(nameof(Size))
+        SkirmishSize.Grand => 200, _ => throw new ArgumentOutOfRangeException(nameof(size), size, null)
     };
     public string Warning => Size switch
     {
@@ -156,6 +171,13 @@ public sealed record SkirmishOptions
 
     public ServerConfig CreateConfig(string? artwork = null)
     {
+        // P1116 — the panel host is offline by construction: no LAN discovery, no
+        // internet lobby, no second process, and only the fleets its budget sizes.
+        if (OfflinePanel)
+        {
+            if (HostLan || HostInternet) throw new ArgumentException("The offline panel host cannot host on the LAN or the internet.");
+            if (!Profile.Sizes.Contains(Size)) throw new ArgumentException($"The offline panel host offers {string.Join("/", Profile.Sizes)} fleets only (max {Profile.MaxTeamSize}v{Profile.MaxTeamSize}).");
+        }
         if (HostInternet)
         {
             if (!HostLan) throw new ArgumentException("Internet hosting requires the multiplayer host listeners.");
@@ -271,6 +293,12 @@ public sealed record SkirmishSizing(
 /// <summary>Reserve the client's cores for rendering and sim; bound compute workers even on large machines.</summary>
 public sealed record SkirmishBudget(int Workers, int CoresPerWorker)
 {
+    /// <summary>P1116 — the decision-pass threads a bot manager may use. The same
+    /// bound the child process got from <c>ALLEGIANCE_BOT_COMPUTE_THREADS</c>
+    /// (<c>min(2, cores per worker)</c>), now readable from the budget so a panel
+    /// profile can state how much CPU the bots may take.</summary>
+    public int ComputeThreads => Math.Max(1, Math.Min(2, CoresPerWorker));
+
     public static SkirmishBudget ForCores(int cores, int bots = 120)
     {
         int available = Math.Max(1, cores - 2);
@@ -285,16 +313,33 @@ public sealed record SkirmishBudget(int Workers, int CoresPerWorker)
     /// own value. This replaces <see cref="ForCores"/>'s flat "cores - 2" for a
     /// real skirmish host.
     /// </summary>
+    /// <remarks>
+    /// P1116 — an <see cref="SkirmishOptions.OfflinePanel"/> run uses its profile
+    /// instead: one worker, three cores reserved (render thread + server ticker +
+    /// OS) and the worker's compute budget capped at
+    /// <see cref="SkirmishProfile.MaxCoresPerWorker"/>, so the bots never take the
+    /// render thread's core on a phone-class CPU. A calibration override still
+    /// replaces only its own value.
+    /// </remarks>
     public static SkirmishBudget ForOptions(SkirmishOptions options, int cores)
     {
+        cores = Math.Max(1, cores);
+        var profile = options.Profile;
+        if (profile.OfflinePanel)
+        {
+            int available = Math.Max(1, cores - profile.ReservedCores);
+            int perWorker = Math.Clamp(available, 1, profile.MaxCoresPerWorker);
+            int workers = Math.Clamp(options.Sizing?.BotWorkers ?? profile.BotWorkers, 1, available);
+            return new(workers, options.Sizing?.BotCoresPerWorker ?? Math.Max(1, perWorker));
+        }
         int bots = Math.Max(1, options.SeatCount);
-        var sizing = PoolSizingResolver.Resolve(Math.Max(1, cores), bots, HostProfile.Shared);
-        int available = Math.Max(1, cores - sizing.ClientReservedCores);
-        int workers = options.Sizing?.BotWorkers
-            ?? Math.Min(Math.Clamp(available / 2, 1, 4), Math.Max(1, (bots + 63) / 64));
-        workers = Math.Clamp(workers, 1, Math.Max(1, available));
-        int perWorker = options.Sizing?.BotCoresPerWorker ?? Math.Max(1, available / workers);
-        return new(workers, perWorker);
+        var sizing = PoolSizingResolver.Resolve(cores, bots, HostProfile.Shared);
+        int shared = Math.Max(1, cores - sizing.ClientReservedCores);
+        int derived = options.Sizing?.BotWorkers
+            ?? Math.Min(Math.Clamp(shared / 2, 1, 4), Math.Max(1, (bots + 63) / 64));
+        derived = Math.Clamp(derived, 1, Math.Max(1, shared));
+        int perWorkerCores = options.Sizing?.BotCoresPerWorker ?? Math.Max(1, shared / derived);
+        return new(derived, perWorkerCores);
     }
 }
 

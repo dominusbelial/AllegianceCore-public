@@ -2,13 +2,26 @@ namespace Allegiance.SinglePlayer;
 
 public sealed class SkirmishScreenModel
 {
-    public SkirmishOptions Options { get; private set; } = new();
-    public void ApplyRemembered(SkirmishPrefs prefs) => Options = prefs.ToOptions();
-    public void ApplyDefaults(Benchmark.BenchmarkRecommendation settings) => Options = Options with
-    { Size = settings.BattleSize, Difficulty = settings.Difficulty, ResearchSpeed = settings.ResearchSpeed, Speed = settings.Speed, SpectatorDefault = settings.SpectatorDefault };
+    /// <summary>The sizing profile whose fleet ladder and defaults this screen offers.</summary>
+    public SkirmishProfile Profile { get; }
+
+    /// <summary>P1116 — a screen starts from the profile's defaults (desktop: Small
+    /// 5v5 with every native-scale size; panel: Duo 2v2 with in-process bots forced).</summary>
+    public SkirmishScreenModel(SkirmishProfile? profile = null)
+    {
+        Profile = profile ?? SkirmishProfile.Desktop;
+        Options = Profile.Apply(new SkirmishOptions { Size = Profile.DefaultSize });
+    }
+
+    public SkirmishOptions Options { get; private set; }
+    public void ApplyRemembered(SkirmishPrefs prefs) => Options = Profile.Apply(prefs.ToOptions());
+    public void ApplyDefaults(Benchmark.BenchmarkRecommendation settings) => Options = Profile.Apply(Options with
+    { Size = settings.BattleSize, Difficulty = settings.Difficulty, ResearchSpeed = settings.ResearchSpeed, Speed = settings.Speed, SpectatorDefault = settings.SpectatorDefault });
     public int Selected { get; private set; }
     public const int StartRow = 12, BackRow = 13, RowCount = 14;
     public void Move(int delta) => Selected = (Selected + delta + RowCount) % RowCount;
+    /// <summary>P1116 — place the cursor on a row (a pointer tap; the keyboard uses <see cref="Move"/>).</summary>
+    public void Select(int index) => Selected = (index % RowCount + RowCount) % RowCount;
     public void Change(int delta)
     {
         var races = SkirmishOptions.Civilizations;
@@ -17,7 +30,7 @@ public sealed class SkirmishScreenModel
         {
             0 => Options with { PlayerCiv = Race(Options.PlayerCiv) },
             1 => Options with { EnemyCiv = Race(Options.EnemyCiv) },
-            2 => Options with { Size = (SkirmishSize)(((int)Options.Size + delta + 5) % 5) },
+            2 => Options with { Size = NextSize(Options.Size, delta) },
             3 => Options with { TechMode = Options.TechMode == "research" ? "unlocked" : "research" },
             4 => Options with { Difficulty = (SkirmishDifficulty)(((int)Options.Difficulty + delta + 3) % 3) },
             5 => Options with { Commander = Options.Commander == SkirmishCommander.AI ? SkirmishCommander.You : SkirmishCommander.AI },
@@ -34,6 +47,17 @@ public sealed class SkirmishScreenModel
             _ => Options
         };
     }
+
+    /// <summary>Step through the profile's offered sizes, wrapping (delta of ±1).</summary>
+    private SkirmishSize NextSize(SkirmishSize current, int delta)
+    {
+        var sizes = Profile.Sizes;
+        int index = Array.IndexOf(sizes, current);
+        if (index < 0) index = Array.IndexOf(sizes, Profile.ClampSize(current));
+        if (index < 0) index = 0;
+        return sizes[(index + delta % sizes.Length + sizes.Length) % sizes.Length];
+    }
+
     public string[] Rows =>
     [
         "Your race: " + SkirmishOptions.Civilizations.First(c => c.Id == Options.PlayerCiv).Name,

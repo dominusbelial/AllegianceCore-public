@@ -36,6 +36,8 @@ public sealed record SizingCalibrationCommand(
         int index = Array.IndexOf(args, "--calibrate");
         if (index < 0) return null;
         string sizeName = index + 1 < args.Length && !args[index + 1].StartsWith("--") ? args[++index] : "medium";
+        // P1116 — a preset name, never a bare enum number (see BenchmarkCommand.Parse).
+        if (sizeName.Length == 0 || sizeName.Any(char.IsDigit)) throw new ArgumentException("Unknown calibration size");
         var size = Enum.Parse<SkirmishSize>(sizeName, true);
         if (!Enum.IsDefined(size)) throw new ArgumentException("Unknown calibration size");
         double seconds = Number(args, "--calibrate-seconds", DefaultSeconds);

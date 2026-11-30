@@ -1,0 +1,6 @@
+server artwork pack (scripts/pack-android-assets.sh), frozen at the packed token:
+server artwork: 631 files, 5086648 bytes -> src/Allegiance.ClientCore.Android/Assets/server (version 8512f7524293...)
+token: 8512f7524293fa6c9cfb1734af0f05053f2df918ad98432323f36327fd2a2fa7
+files+token on disk: 632 files, 5086713 B
+APK assets/server entries: Debug 632, Release 632
+APK Microsoft.AspNetCore.*: Debug 0, Release 0

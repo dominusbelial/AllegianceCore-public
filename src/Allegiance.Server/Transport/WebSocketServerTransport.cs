@@ -21,7 +21,7 @@ namespace Allegiance.Server;
 /// Only immutable lifecycle/receive callbacks cross into ServerHost's tick queue.</summary>
 public sealed class WebSocketServerTransport : IServerTransport, IDisposable
 {
-    public const string Subprotocol = "allegiance-fed-v1";
+    public const string Subprotocol = WebSocketConfig.Subprotocol;
     public const int InboundMessageCap = 64 * 1024;
     private readonly ITransportSite _site;
     private readonly WebSocketConfig _settings;

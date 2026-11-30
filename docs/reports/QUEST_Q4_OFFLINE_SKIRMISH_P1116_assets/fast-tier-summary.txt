@@ -1,0 +1,14 @@
+P1116 fast tier (final tree) — tools/run-tests.sh --tier fast --no-build
+tests 18435: passed 18426, failed 4, not executed 7, 605.7 s
+failures:
+  P1091HudOverlapTests 1920 Classic/Modern default (ledgered software-GL goldens)
+  P864dTeamLobbyClientListLiveTests.A_lobby_player_requests_a_side... (3/3 alone)
+  LiveShieldRegenBroadcastTests.Stationary_ship_streams... (3/3 alone)
+per-project:
+fast/main Allegiance.ClientCore.Browser.Tests: {'Passed': 52} (1.0s); TestResults/tiers-20261130T211849.829598Z/fast/Allegiance.ClientCore.Browser.Tests-main.log
+fast/main Allegiance.ClientCore.Game.Browser.Tests: {'Passed': 333} (2.2s); TestResults/tiers-20261130T211849.829598Z/fast/Allegiance.ClientCore.Game.Browser.Tests-main.log
+fast/main Allegiance.Update.Tests: {'Passed': 55} (2.3s); TestResults/tiers-20261130T211849.829598Z/fast/Allegiance.Update.Tests-main.log
+fast/main Allegiance.Lobby.Tests: {'Passed': 327} (15.6s); TestResults/tiers-20261130T211849.829598Z/fast/Allegiance.Lobby.Tests-main.log
+fast/main Allegiance.ClientCore.MonoGame.Tests: {'Passed': 6125, 'NotExecuted': 4, 'Failed': 2} (105.1s); TestResults/tiers-20261130T211849.829598Z/fast/Allegiance.ClientCore.MonoGame.Tests-main.log
+fast/main Allegiance.ClientCore.Tests: {'Passed': 2647} (279.4s); TestResults/tiers-20261130T211849.829598Z/fast/Allegiance.ClientCore.Tests-main.log
+fast/main Allegiance.Core.Tests: {'Passed': 6866, 'NotExecuted': 3, 'Failed': 2} (593.0s); TestResults/tiers-20261130T211849.829598Z/fast/Allegiance.Core.Tests-main.log

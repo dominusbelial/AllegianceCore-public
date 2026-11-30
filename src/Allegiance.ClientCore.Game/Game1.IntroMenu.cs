@@ -9,6 +9,21 @@ namespace Allegiance.ClientCore.MonoGame;
 // Shared production intro drawing and main-menu keys; lifecycle/platform services are selected by each target.
 public sealed partial class Game1
 {
+    /// <summary>P1116 — the Android/Quest panel head: offline profile (in-process
+    /// skirmish, no LAN rows). Set from <c>LaunchOptions.OfflinePanel</c>; declared
+    /// here because this file is shared with the browser head, which never sets it.</summary>
+    private bool _offlinePanel = false;
+
+    /// <summary>P1116 — the main menu THIS head offers. Desktop/browser: the full
+    /// <see cref="IntroScreenModel.MainLabels"/> list. The Android/Quest panel head
+    /// is offline and single-process, so its menu hides the LAN rows
+    /// (<see cref="IntroScreenModel.Entries"/> with no hosting and no discovery):
+    /// "Play LAN / Find Server", "Host LAN game" and "Host internet game" are not
+    /// offered there, and the skirmish runs in-process.</summary>
+    private IntroEntry[]? _introEntries;
+    private IntroEntry[] IntroEntries => _introEntries ??=
+        IntroScreenModel.Entries(lanHosting: !_offlinePanel, lanDiscovery: !_offlinePanel);
+
     private void UpdateIntroMainKeys(bool up, bool down, bool enter, bool tab)
     {
         bool tabAllowed = _identityScreen.Account is null;
@@ -16,7 +31,7 @@ public sealed partial class Game1
             up && !_iUp, down && !_iDown, enter && !_iEnter, tab && !_iTab, tabAllowed);
         if (mainKeys.ToggleFieldFocus) _introEditingPilot = !_introEditingPilot;
         if (mainKeys.SelectionDelta != 0)
-            _introIndex = IntroScreenModel.MoveSelection(_introIndex, IntroMainLabels.Length, mainKeys.SelectionDelta);
+            _introIndex = IntroScreenModel.MoveSelection(_introIndex, IntroEntries.Length, mainKeys.SelectionDelta);
         if (mainKeys.Activate) ActivateIntroMain();
     }
 
@@ -93,7 +108,7 @@ public sealed partial class Game1
         bool tabAllowed = _identityScreen.Account is null;
         bool pilotFocus = _introEditingPilot && tabAllowed;
         string pilotText = _pilotBuf.ToString();
-        var lay = IntroLayout.Compute(w, h, IntroMainLabels.Length);
+        var lay = IntroLayout.Compute(w, h, IntroEntries.Length);
         var identityLine = _identityScreen.ApprovalLine;
         var identitySize = _hudSmall.MeasureString(identityLine);
         float identityScale = Math.Min(1f, (w - 40f) / Math.Max(1f, identitySize.X));
@@ -102,7 +117,7 @@ public sealed partial class Game1
         float hintScale = Math.Min(1f, (w - 40f) / Math.Max(1f, fsz.X));
         return new IntroMainFrame(GraphicsDevice.Viewport,
             "ALLEGIANCE", "Choose how to play  -  Single Player or Multiplayer",
-            IntroMainLabels, lay, _introIndex,
+            IntroEntries.Select(e => e.Label).ToArray(), lay, _introIndex,
             _identityScreen.PilotLabel(pilotText), pilotText, pilotFocus,
             IntroLayout.PilotField(w, h), _hudSmall.MeasureString("Pilot: " + pilotText).X,
             identityLine, identityScale, hint, hintScale,

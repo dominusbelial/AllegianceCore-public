@@ -24,11 +24,13 @@ namespace Allegiance.ClientCore.Android;
 /// implemented in the shared library — see GamePadFlightRoles +
 /// Game1.ApplyGamePadFlight).
 ///
-/// Lifecycle (item 4 of the task): OnPause closes the wire session cleanly
-/// (<see cref="Game1.NotifyPaused"/>), OnResume offers a reconnect
-/// (<see cref="Game1.NotifyResumed"/>), and the Activity is NOT recreated on
-/// rotation (ConfigurationChanges), so players stay seated like the P480
-/// desktop path.
+/// Lifecycle (P499, extended by P1116 item 4): OnPause pauses a local skirmish
+/// (its server, bots and loopback socket live in this process) or closes a
+/// multiplayer wire session cleanly (<see cref="Game1.NotifyPaused"/>), OnResume
+/// resumes the paused skirmish or offers a reconnect (<see cref="Game1.NotifyResumed"/>),
+/// OnDestroy stops the local match then disposes the game, and the Activity is NOT
+/// recreated on rotation (ConfigurationChanges), so players stay seated like the
+/// P480 desktop path.
 /// </summary>
 // P1113 (Quest Q1) — a stable Java name for the activity so the Horizon OS
 // panel-size manifest overlay (Properties/QuestPanelOverlay.xml) can key its
@@ -152,6 +154,12 @@ public class MainActivity : AndroidGameActivity
 
         Console.WriteLine($"[android] connect screen: {profile.Servers.Count} saved server(s), player '{profile.PlayerName}', lobby '{(profile.LobbyUrl.Length == 0 ? "(none)" : profile.LobbyUrl)}'");
 
+        // P1116 (item 2) — the embedded server opens its artwork from a filesystem
+        // path, so the server set packed in the APK (server/) is extracted into the
+        // app's private files dir on first launch (versioned: an updated APK
+        // re-extracts). That directory is the host's ArtPath.
+        string? serverArtwork = ServerArtworkExtractor.Ensure(Assets!, FilesDir!.AbsolutePath);
+
         _game = new Game1(new Game1.LaunchOptions
         {
             PlayerName = profile.PlayerName,
@@ -160,6 +168,15 @@ public class MainActivity : AndroidGameActivity
             TextPrompt = null,                       // Game1 defaults to MonoGame's KeyboardInput (soft keyboard)
             LobbyUrl = profile.LobbyUrl,             // empty = no lobby (manual connect only; 221 runs no lobby)
             AssetSource = new AndroidAssetSource(Assets!),
+            // P1116 (Quest Q4) — the panel runs the whole skirmish in this process:
+            // offline profile (in-process bots, 2v2..4v4), the extracted server
+            // artwork root, and the skirmish setup screen as its landing view. The
+            // intro's LAN rows are hidden by the offline profile
+            // (IntroScreenModel.Entries); "Play Online" still opens the P500
+            // connect screen.
+            Intro = true,
+            OfflinePanel = true,
+            ServerArtworkPath = serverArtwork,
         });
 
         SetContentView((View)_game.Services.GetService(typeof(View))!);
@@ -168,18 +185,24 @@ public class MainActivity : AndroidGameActivity
 
     protected override void OnPause()
     {
-        _game?.NotifyPaused();   // close the connection cleanly on background
+        // P499/P1116 — a live multiplayer session is closed cleanly on background;
+        // a local skirmish is PAUSED instead (its server, bots and loopback socket
+        // live in this process, so closing the wire would kill the match).
+        _game?.NotifyPaused();
         base.OnPause();
     }
 
     protected override void OnResume()
     {
         base.OnResume();
-        _game?.NotifyResumed();  // offer reconnect on foreground
+        _game?.NotifyResumed();  // resume the local skirmish / offer reconnect on foreground
     }
 
     protected override void OnDestroy()
     {
+        // P1116 — stop a local skirmish cleanly (host disposed, bot loops joined,
+        // loopback port released) before the game's own teardown.
+        _game?.NotifyDestroyed();
         _game?.NotifyPaused();
         _game?.Dispose();
         _game = null;

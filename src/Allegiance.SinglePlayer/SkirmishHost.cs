@@ -62,13 +62,16 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
 
     private SkirmishHost(SkirmishOptions options, string directory)
     {
-        Options = options;
-        _inProcess = options.UsesInProcessBots;
-        _server = new() { AllowSinglePlayerPause = !options.HostLan, RequireLanListeners = options.HostLan, RequireUdpIntroductions = options.HostInternet };
-        PlayerSide = options.StartAsSpectator ? null : (short)0;
+        // P1116 — the run's profile latches here: a panel run forces in-process
+        // bots, refuses LAN/internet hosting and clamps the fleet to the sizes the
+        // profile's budget can carry; a desktop run is the identity function.
+        Options = options.Profile.Apply(options);
+        _inProcess = Options.UsesInProcessBots;
+        _server = new() { AllowSinglePlayerPause = !Options.HostLan, RequireLanListeners = Options.HostLan, RequireUdpIntroductions = Options.HostInternet };
+        PlayerSide = Options.StartAsSpectator ? null : (short)0;
         // P889 — size the bot driver from the same shared-machine budget the
         // server resolver uses (client + bot reserve), not a flat "cores - 2".
-        Budget = SkirmishBudget.ForOptions(options, Environment.ProcessorCount);
+        Budget = SkirmishBudget.ForOptions(Options, Environment.ProcessorCount);
         DirectoryPath = directory;
     }
 
@@ -82,18 +85,21 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
         string commanderPilotName = "skirmish-test-pilot")
     {
         var host = new SkirmishHost(options, directory);
+        // P1116 — everything below reads the profile-applied options (a panel run's
+        // clamped fleet and forced in-process bots), never the raw request.
+        var o = host.Options;
         try
         {
             if (OperatingSystem.IsWindows()) Directory.CreateDirectory(directory);
             else Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-            var config = options.CreateConfig(artwork);
+            var config = o.CreateConfig(artwork);
             // A LAN game's password never reaches the temp folder; Boot takes the config below.
-            if (!options.HostLan)
+            if (!o.HostLan)
                 await File.WriteAllTextAsync(Path.Combine(host.DirectoryPath, "server.json"), JsonSerializer.Serialize(config, Benchmark.BenchmarkJson.Default.ServerConfig), cancellationToken);
             host._server.TickMeasured += ms => { lock (host._benchmarkTicks) if (host._measureTicks && host._benchmarkTicks.Count < 100000) host._benchmarkTicks.Add(ms); };
             try { host._server.Boot(config); }
-            catch (System.Net.Sockets.SocketException ex) when (options.HostLan)
-            { throw new IOException($"LAN game port {options.HostPort} (TCP/UDP) is unavailable. Close the other host or choose another port.", ex); }
+            catch (System.Net.Sockets.SocketException ex) when (o.HostLan)
+            { throw new IOException($"LAN game port {o.HostPort} (TCP/UDP) is unavailable. Close the other host or choose another port.", ex); }
             host._ticker = new Thread(host.Tick) { IsBackground = true, Name = "skirmish-server", Priority = ThreadPriority.BelowNormal };
             host._ticker.Start();
             if (host.InProcessBots)
@@ -121,33 +127,33 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 foreach (var arg in new[] { "127.0.0.1", host.Port.ToString(CultureInfo.InvariantCulture),
                     "--workers", host.Budget.Workers.ToString(CultureInfo.InvariantCulture), "--parent", Environment.ProcessId.ToString(CultureInfo.InvariantCulture),
                     "--skirmish", string.Join('/', host.DriverCounts) }) start.ArgumentList.Add(arg);
-                if (options.PaceHomeDepartures) start.ArgumentList.Add("--pace-home");
+                if (o.PaceHomeDepartures) start.ArgumentList.Add("--pace-home");
                 // Inherited by all workers: bound the runtime's compute concurrency and GC heaps.
                 start.Environment["DOTNET_PROCESSOR_COUNT"] = host.Budget.CoresPerWorker.ToString(CultureInfo.InvariantCulture);
                 start.Environment["DOTNET_gcServer"] = "0";
                 // The two sides have two live-world gates. More preparation threads
                 // contend for those gates; leave the runtime budget available to I/O.
-                start.Environment["ALLEGIANCE_BOT_COMPUTE_THREADS"] = Math.Min(2, host.Budget.CoresPerWorker).ToString(CultureInfo.InvariantCulture);
+                start.Environment["ALLEGIANCE_BOT_COMPUTE_THREADS"] = host.Budget.ComputeThreads.ToString(CultureInfo.InvariantCulture);
                 start.Environment["ALLEGIANCE_ARTWORK_PATH"] = config.ArtPath;
                 start.Environment["ALLEGIANCE_BOT_LOD"] = Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_LOD") ?? "on";
                 start.Environment["ALLEGIANCE_LOCAL_PILOT"] = WirePilotName(commanderPilotName);
                 // Private child environment: never inherited from another local match.
-                start.Environment["ALLEGIANCE_SKIRMISH_COMMANDER"] = options.Commander == SkirmishCommander.You ? WirePilotName(commanderPilotName) : "";
-                if (options.HostLan)
+                start.Environment["ALLEGIANCE_SKIRMISH_COMMANDER"] = o.Commander == SkirmishCommander.You ? WirePilotName(commanderPilotName) : "";
+                if (o.HostLan)
                 {
                     // Child-only configuration: never grant privilege from an inherited developer shell.
                     start.Environment.Remove("ALLEGIANCE_PRIVILEGE_SECRET");
                     start.Environment.Remove("ALLEGIANCE_BENCHMARK_METRICS");
-                    start.Environment["ALLEGIANCE_LAN_PASSWORD"] = options.Password;
+                    start.Environment["ALLEGIANCE_LAN_PASSWORD"] = o.Password;
                 }
-                if (options.Seed is not null) start.Environment["ALLEGIANCE_BENCHMARK_METRICS"] = "1";
-                var knobs = options.Knobs;
+                if (o.Seed is not null) start.Environment["ALLEGIANCE_BENCHMARK_METRICS"] = "1";
+                var knobs = o.Knobs;
                 start.Environment["ALLEGIANCE_BOT_ACCURACY"] = knobs.Accuracy.ToString(CultureInfo.InvariantCulture);
                 start.Environment["ALLEGIANCE_BOT_REACTION"] = knobs.Reaction.ToString(CultureInfo.InvariantCulture);
                 start.Environment["ALLEGIANCE_BOT_AGGRESSION"] = knobs.Aggression.ToString(CultureInfo.InvariantCulture);
                 // P814 — item 4c: bot turret gunners ON by default; the setup screen
                 // toggle reaches the driver through this env var (GunnerPolicy reads it).
-                start.Environment["ALLEGIANCE_GUNNERS"] = options.BotGunners ? "on" : "off";
+                start.Environment["ALLEGIANCE_GUNNERS"] = o.BotGunners ? "on" : "off";
                 host._driver = Process.Start(start) ?? throw new IOException("Bot driver failed to start");
                 host._ownership.Attach(host._driver);
                 host._stderr = SkirmishRunFiles.DrainLogAsync(host._driver.StandardError.BaseStream,
@@ -158,9 +164,9 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 await host._driver.StandardInput.FlushAsync(cancellationToken);
                 await host._ready.Task.WaitAsync(TimeSpan.FromMinutes(3), cancellationToken);
             }
-            if (options.HostInternet)
-                host._internet = await InternetHostPublisher.StartAsync(host._server.UdpGameTransport!, options.InternetLobbyUrl,
-                    options.GameName, host.Port, options.SeatCount + 12, () => host._server.LivePlayerCount, cancellationToken);
+            if (o.HostInternet)
+                host._internet = await InternetHostPublisher.StartAsync(host._server.UdpGameTransport!, o.InternetLobbyUrl,
+                    o.GameName, host.Port, o.SeatCount + 12, () => host._server.LivePlayerCount, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             return host;
         }
@@ -200,7 +206,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 // The in-process host has one worker and cannot set
                 // DOTNET_PROCESSOR_COUNT; the same bounded decision-pass budget is
                 // applied per manager instead.
-                ComputeThreads = Math.Min(2, Budget.CoresPerWorker),
+                ComputeThreads = Budget.ComputeThreads,
                 Lod = Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_LOD") ?? "on",
                 LocalPilot = WirePilotName(commanderPilotName),
                 CommanderPilot = Options.Commander == SkirmishCommander.You ? WirePilotName(commanderPilotName) : "",

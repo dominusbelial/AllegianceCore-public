@@ -6,6 +6,7 @@ using System.Text.Json;
 using Allegiance.Core;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
+using Allegiance.SinglePlayer;
 using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
 using Allegiance.ClientCore.MonoGame.Flight;
@@ -1709,6 +1710,11 @@ public sealed partial class Game1 : Game
         _session.World.RemoteShipHullResolver = ResolveRemoteHullStats;
         _playerName = opts.PlayerName;
         _assets = opts.AssetSource ?? Assets.AssetSources.Game;   // sky pack (if configured) layered over the artwork
+        // P1116 — the Android/Quest panel head: offline profile (one process, 2v2..4v4,
+        // in-process bots) and the server's extracted artwork root.
+        _offlinePanel = opts.OfflinePanel;
+        _serverArtworkPath = opts.ServerArtworkPath;
+        if (_offlinePanel) _skirmishScreen = new SkirmishScreenModel(SkirmishProfile.For(offlinePanel: true));
         _captureSpec = opts.Capture;
         // P572 — live-proof automation. Null in a normal session (no --auto-*
         // flag passed → every automation off, exactly like a player). When

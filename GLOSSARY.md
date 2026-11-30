@@ -2595,6 +2595,19 @@ list in **reverse**.
   environment variables is one `SkirmishDriverOptions` record resolved through
   `tools/allegiance-mcp/DriverEnvironment.cs`. Parity evidence:
   `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md`.
+- **Offline skirmish on the Android/Quest panel (P1116)** — `SkirmishOptions.OfflinePanel`
+  selects `SkirmishProfile.Panel` (`src/Allegiance.SinglePlayer/SkirmishProfile.cs`):
+  2v2 default, 4v4 maximum offered, one in-process bot worker, three cores reserved for
+  render/server/OS and at most two decision threads (`SkirmishBudget.ComputeThreads`).
+  The panel hides the LAN menu rows (`IntroScreenModel.Entries`), lands on the skirmish
+  setup screen and taps the setup rows with the headset pointer. The server reads artwork
+  from a filesystem root, so the APK's server set (`ServerAssetSet`) is extracted into
+  app-private storage by `src/Allegiance.ClientCore.Android/ServerArtworkExtractor.cs`
+  (versioned by a fingerprint; packed by `scripts/pack-android-assets.sh`). Lifecycle:
+  `src/Allegiance.SinglePlayer/SkirmishLifecycleModel.cs` (pause on background, resume on
+  foreground, stop on destroy). Offline contract: `src/Allegiance.SinglePlayer/SkirmishOfflinePolicy.cs`. The
+  ASP.NET-free boot seam is `src/Allegiance.Server/Transport/WebSocketTransportFactory.cs`.
+  Report: `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md`.
 - **Skirmish spectator observation (P1099)** — `src/Allegiance.SinglePlayer/SkirmishObservationSampler.cs`
   captures a coherent local sample under the embedded tick gate and assembles the ordered
   frame after release. Warp/rock membership uses the sector's terrain revision. Station

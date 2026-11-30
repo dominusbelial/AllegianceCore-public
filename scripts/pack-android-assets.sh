@@ -68,4 +68,61 @@ if [ -d "$CONTENT_DIR" ]; then
   echo "content: $(find "$ASSETS_DIR/Content" -type f | wc -l) files, $(du -sb "$ASSETS_DIR/Content" | cut -f1) bytes -> $ASSETS_DIR/Content"
 fi
 
-echo "done. Assets staged under $ASSETS_DIR (artwork + Content + connect.json)."
+# ── P1116 — the EMBEDDED SERVER's artwork set ────────────────────────────────
+# The embedded server (Allegiance.Server, linked into the APK by the Android
+# head for the offline skirmish) reads artwork from a filesystem root
+# (config.ArtPath): the static core, the map, maps.txt/ranks.txt and the .cvh
+# collision corpus. Android assets are not a filesystem, so the app extracts
+# this subtree into app-private storage on first launch
+# (src/Allegiance.ClientCore.Android/ServerArtworkExtractor.cs). Only the files
+# the server opens are staged: no .mdl textures (the server reads none).
+python3 - "$MANIFEST" "$ASSETS_DIR" <<'PY'
+import hashlib, json, os, shutil, sys
+
+manifest_path, assets_dir = sys.argv[1], sys.argv[2]
+with open(manifest_path) as f:
+    manifest = json.load(f)
+root = os.environ.get("ALLEGIANCE_ARTWORK_PATH") or manifest["artworkRoot"]
+
+# Keep in step with ServerAssetSet.RequiredFiles (src/Allegiance.SinglePlayer/
+# ServerAssetSet.cs): the static core, the two catalogs and the skirmish map.
+required = ["PCore001.igc", "maps.txt", "ranks.txt", "m2xspiderw.igc"]
+hulls = sorted(n for n in os.listdir(root) if n.lower().endswith(".cvh"))
+if not hulls:
+    print("server artwork: no .cvh collision hulls under " + root, file=sys.stderr)
+    sys.exit(1)
+
+staging = os.path.join(assets_dir, "server.new")
+if os.path.isdir(staging):
+    shutil.rmtree(staging)
+os.makedirs(staging)
+
+sizes = {}
+missing = []
+for name in required + hulls:
+    src = os.path.join(root, name)
+    if not os.path.isfile(src):
+        missing.append(name)
+        continue
+    shutil.copyfile(src, os.path.join(staging, name))
+    sizes[name] = os.path.getsize(src)
+if missing:
+    print("server artwork: MISSING " + ", ".join(missing), file=sys.stderr)
+    sys.exit(1)
+
+# Version token = SHA-256 over sorted "name<TAB>size<LF>" (ServerAssetSet.Fingerprint),
+# so a changed core/map/hull file re-extracts on the device after an app update.
+payload = "".join(name + "\t" + str(sizes[name]) + "\n" for name in sorted(sizes))
+version = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+with open(os.path.join(staging, "SERVER_ASSETS.version"), "w", encoding="utf-8", newline="\n") as f:
+    f.write(version + "\n")
+
+target = os.path.join(assets_dir, "server")
+if os.path.isdir(target):
+    shutil.rmtree(target)
+os.rename(staging, target)
+print("server artwork: %d files, %d bytes -> %s (version %s...)" %
+      (len(sizes), sum(sizes.values()), target, version[:12]))
+PY
+
+echo "done. Assets staged under $ASSETS_DIR (artwork + Content + connect.json + server)."

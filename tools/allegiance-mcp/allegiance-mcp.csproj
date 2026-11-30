@@ -8,6 +8,17 @@
     <ServerGarbageCollection>true</ServerGarbageCollection>
     <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
     <OutputType>Exe</OutputType>
+    <!-- P1116 (Quest Q4) — Allegiance.SinglePlayer now reaches this console exe
+         through tools/allegiance-mcp (P1114's in-process bot driver), and the
+         Android head links Allegiance.SinglePlayer. An Exe is treated as
+         RID-specific, so the Android SDK's per-ABI inner build pushed
+         android-arm64/android-x64 + SelfContained here and failed NETSDK1047.
+         Declared RID-agnostic ONLY during that inner build
+         (_ComputeFilesToPublishForRuntimeIdentifiers=true) — exactly the
+         Allegiance.Server.csproj fix from P1113 — the head references it as the
+         plain net10.0 library it is for types only. Every desktop/Docker/AOT build
+         leaves the property unset and keeps its RID flow. -->
+    <IsRidAgnostic Condition="'$(_ComputeFilesToPublishForRuntimeIdentifiers)' == 'true'">true</IsRidAgnostic>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

@@ -29,6 +29,9 @@ public enum IntroCommand
     HostInternet,
 }
 
+/// <summary>One main-menu row: the drawn label and the command it issues.</summary>
+public readonly record struct IntroEntry(string Label, IntroCommand Command);
+
 /// <summary>
 /// P731 — the pure, unit-testable model of the intro screen's main menu. Kept
 /// free of MonoGame/GraphicsDevice so every navigation path can be tested
@@ -162,6 +165,45 @@ public sealed class IntroScreenModel
         12 => IntroCommand.HostInternet,
         _ => IntroCommand.None,
     };
+
+    /// <summary>
+    /// P1116 — the main menu a platform actually offers: the same labels and
+    /// commands as <see cref="MainLabels"/>/<see cref="Activate(int)"/>, minus the
+    /// LAN rows a platform cannot serve. The Android/Quest panel head passes
+    /// <c>lanHosting: false, lanDiscovery: false</c> (offline, one process), which
+    /// hides "Play LAN / Find Server", "Host LAN game" and "Host internet game";
+    /// every desktop/browser head passes <c>true, true</c> and gets the exact
+    /// pre-P1116 list (same order, same indices).
+    /// </summary>
+    public static IntroEntry[] Entries(bool lanHosting, bool lanDiscovery)
+    {
+        var entries = new List<IntroEntry>(MainLabels.Length);
+        for (int i = 0; i < MainLabels.Length; i++)
+        {
+            var command = Activate(i);
+            if (!lanDiscovery && command == IntroCommand.FindServer) continue;
+            if (!lanHosting && command is IntroCommand.HostLan or IntroCommand.HostInternet) continue;
+            entries.Add(new(MainLabels[i], command));
+        }
+        return [.. entries];
+    }
+
+    /// <summary>P1116 — the command for a row of a filtered menu.</summary>
+    public static IntroCommand Activate(IntroEntry[] entries, int index) =>
+        index >= 0 && index < entries.Length ? entries[index].Command : IntroCommand.None;
+
+    /// <summary>P1116 — the row a pointer tap landed on (viewport pixels), or -1.
+    /// Drawing and hit testing share <see cref="IntroLayout"/>'s row rectangles, so
+    /// a tap selects the row the player can see.</summary>
+    public static int HitRow(IReadOnlyList<IntroRect> rows, float x, float y)
+    {
+        for (int i = 0; i < rows.Count; i++)
+        {
+            var r = rows[i];
+            if (x >= r.X && x <= r.Right && y >= r.Y && y <= r.Bottom) return i;
+        }
+        return -1;
+    }
 
     /// <summary>Restore a remembered endpoint without losing its port or IPv6 brackets.</summary>
     public static string DirectAddress(string host, int port)

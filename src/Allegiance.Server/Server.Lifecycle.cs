@@ -1001,12 +1001,15 @@ public sealed partial class Server
         else _host.Transport = CreateTcp(_host);
         if (_config.WebSocket.Enabled)
         {
-            _webSocketTransport = mux!.Add(site => new WebSocketServerTransport(site, _config.WebSocket)
-            { Egress = egress, Reliable = reliable, ServerCounters = Counters },
+            // P1116 — built through WebSocketTransportFactory: the lambda's inferred
+            // T is IServerTransport, so compiling this method never resolves the
+            // ASP.NET-typed transport class (absent from the Android APK). The
+            // factory body is compiled only when this branch is taken.
+            _webSocketTransport = mux!.Add(site => WebSocketTransportFactory.Create(site, _config.WebSocket, egress, reliable, Counters),
                 _config.WebSocket.Port, System.Net.IPAddress.Parse(_config.WebSocket.BindAddress));
         }
         _host.Transport.Host((ushort)_config.Port, _config.BindAddress is { } address ? System.Net.IPAddress.Parse(address) : null);
-        if (_webSocketTransport is { } ws) Console.WriteLine($"[boot] WebSocket transport listening on {ws.BoundPort}{_config.WebSocket.Path} ({WebSocketServerTransport.Subprotocol}; TLS proxy or explicit loopback development)");
+        if (_webSocketTransport is { } ws) Console.WriteLine($"[boot] WebSocket transport listening on {ws.BoundPort}{_config.WebSocket.Path} ({WebSocketConfig.Subprotocol}; TLS proxy or explicit loopback development)");
         if (_host.Transport is IUdpListenerInfo { UdpPort: > 0 } udpListener) Console.WriteLine($"[boot] UDP transport listening on {udpListener.UdpPort} (TCP remains available)");
         Console.WriteLine($"[boot] transport listening on 0.0.0.0:{_host.BoundPort} (all interfaces)");
 

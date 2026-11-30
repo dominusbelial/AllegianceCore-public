@@ -7,6 +7,7 @@ using Allegiance.ClientCore.MonoGame.Diagnostics;
 using Allegiance.Core;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
+using Allegiance.SinglePlayer;
 using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.MonoGame.Chat;
 using Allegiance.ClientCore.State;
@@ -302,6 +303,18 @@ public sealed partial class Game1
         /// source over <c>ALLEGIANCE_ARTWORK_PATH</c>). A platform head — or the
         /// P498 asset-manifest recorder — supplies its own here.</summary>
         public Assets.IAssetSource? AssetSource;
+
+        /// <summary>P1116 — this head is the Android/Quest PANEL: one process, offline,
+        /// no LAN hosting, an in-process skirmish (<see cref="SkirmishProfile.Panel"/>)
+        /// and the skirmish setup screen as its landing view. False everywhere else.</summary>
+        public bool OfflinePanel;
+
+        /// <summary>P1116 — the filesystem artwork root the EMBEDDED SERVER reads
+        /// (<see cref="Allegiance.Server.ServerConfig.ArtPath"/>). The Android head
+        /// extracts the server's files out of the APK into app-private storage and
+        /// passes that directory here; null keeps the desktop resolver
+        /// (<see cref="Allegiance.Core.ExternalPaths.Resolve"/>).</summary>
+        public string? ServerArtworkPath;
 
         /// <summary>P500 — the durability seam for the in-app connect screen.
         /// Only the Android head supplies one; when null the connect-screen
@@ -1491,6 +1504,19 @@ public sealed partial class Game1
     /// across rotation; this keeps the SOCKET honest across pause).</summary>
     public void NotifyPaused()
     {
+        // P1116 — a LOCAL skirmish owns its server, bots and seat inside this
+        // process, so its loopback session must stay up: instead of closing the
+        // wire (the multiplayer rule below), pause the sim and the bot driver.
+        if (_skirmish is not null && !_skirmish.Options.HostLan)
+        {
+            if (SkirmishLifecycleModel.OnBackgrounded(localMatch: true, _skirmishLifecyclePaused) == SkirmishLifecycleAction.Pause)
+            {
+                Console.WriteLine("[monogame] lifecycle PAUSED: pausing the local skirmish (server and loopback session kept)");
+                _skirmishLifecyclePaused = true;
+                QueueSkirmishPause(paused: true);
+            }
+            return;
+        }
         _connectCancellation?.Cancel();
         if (_session is not null && _session.Connected)
         {
@@ -1507,6 +1533,16 @@ public sealed partial class Game1
     /// friendlier Android behaviour on a flaky resume.</summary>
     public void NotifyResumed()
     {
+        // P1116 — resume the paused local skirmish: same host, same port, same
+        // bots; only the frozen sim and decision loops start again.
+        if (_skirmish is not null && !_skirmish.Options.HostLan
+            && SkirmishLifecycleModel.OnForegrounded(localMatch: true, _skirmishLifecyclePaused) == SkirmishLifecycleAction.Resume)
+        {
+            Console.WriteLine("[monogame] lifecycle RESUMED: resuming the local skirmish");
+            _skirmishLifecyclePaused = false;
+            QueueSkirmishPause(paused: false);
+            return;
+        }
         if (_connectHost is not null && (_session is null || !_session.Connected))
         {
             Console.WriteLine($"[monogame] lifecycle RESUMED: reconnecting to {_connectHost}:{_connectPort}");
@@ -1514,6 +1550,19 @@ public sealed partial class Game1
             _returnToLobbyOnFailure = true;   // a resume-reconnect failure must not exit the app
             try { BeginConnect(_connectHost, _connectPort, _connectMissionCookie, _connectDiscovery, listingTarget: _connectListingTarget, listingLobby: _connectListingLobby, origin: _joinOrigin); }
             finally { _returnToLobbyOnFailure = prior; }
+        }
+    }
+
+    /// <summary>P1116 — the activity is going away (OnDestroy): stop a local
+    /// skirmish cleanly — host disposed, bot loops joined, loopback port released
+    /// — instead of leaving orphan threads behind a frozen process.</summary>
+    public void NotifyDestroyed()
+    {
+        if (_skirmish is not null && !_skirmish.Options.HostLan
+            && SkirmishLifecycleModel.OnDestroyed(localMatch: true) == SkirmishLifecycleAction.Stop)
+        {
+            Console.WriteLine("[monogame] lifecycle DESTROYED: stopping the local skirmish");
+            StopSkirmish();
         }
     }
 

@@ -860,7 +860,14 @@ public sealed partial class Server : IDisposable
     /// <summary>P936 embedded internet host admission; dedicated/LAN defaults remain false.</summary>
     public bool RequireUdpIntroductions { get; init; }
     private UdpTransport? _udpGameTransport;
-    private WebSocketServerTransport? _webSocketTransport;
+    /// <summary>P1116 — typed as the transport INTERFACE, not
+    /// <c>WebSocketServerTransport</c>: the Android head links this assembly as a
+    /// plain library but has no <c>Microsoft.AspNetCore.App</c> runtime, so no
+    /// field of <see cref="Server"/> may name an ASP.NET type. The listener is
+    /// created by <c>WebSocketTransportFactory</c> only when the config enables
+    /// it (default off), which is what keeps the type out of the skirmish boot
+    /// path's type resolution.</summary>
+    private IServerTransport? _webSocketTransport;
     public UdpTransport? UdpGameTransport => _udpGameTransport;
     public ushort WebSocketPort => _webSocketTransport?.BoundPort ?? 0;
     private ushort? UdpListenerPort => _host?.Transport is IUdpListenerInfo { UdpPort: > 0 } udp ? udp.UdpPort : null;

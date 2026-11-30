@@ -9,6 +9,13 @@ namespace Allegiance.ClientCore.MonoGame;
 public sealed partial class Game1
 {
     private readonly SkirmishScreenModel _skirmishScreen = new();
+    /// <summary>P1116 — the extracted filesystem artwork root the embedded server
+    /// reads (set from <c>LaunchOptions.ServerArtworkPath</c>).</summary>
+    private string? _serverArtworkPath;
+    /// <summary>P1116 — the lifecycle's own pause latch: background sets it, foreground
+    /// clears it. Using the INTENT (not the host's applied flag) keeps a fast
+    /// background→foreground pair ordered even while the pause command is in flight.</summary>
+    private bool _skirmishLifecyclePaused;
     private SkirmishHost? _skirmish;
     private Task<SkirmishHost>? _skirmishStart;
     private CancellationTokenSource? _skirmishCancel;
@@ -25,6 +32,9 @@ public sealed partial class Game1
     private void BeginSkirmish(SkirmishOptions options, string pilot = "skirmish-test-pilot")
     {
         if (_skirmish is not null || _skirmishStart is not null) return;
+        // P1116 — a panel run uses the offline profile (in-process bots forced, only
+        // the fleets its budget carries); a desktop run is the identity function.
+        options = SkirmishProfile.For(_offlinePanel).Apply(options);
         _skirmishCancel?.Dispose();
         _skirmishCancel = new();
         var token = _skirmishCancel.Token;
@@ -33,7 +43,10 @@ public sealed partial class Game1
         {
             await previousStop.ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
-            return await SkirmishHost.StartAsync(options, cancellationToken: token, commanderPilotName: pilot).ConfigureAwait(false);
+            // P1116 — the embedded server reads artwork from a filesystem path; the
+            // Android head extracted its own copy out of the APK for it.
+            return await SkirmishHost.StartAsync(options, artwork: _serverArtworkPath,
+                cancellationToken: token, commanderPilotName: pilot).ConfigureAwait(false);
         });
     }
 
@@ -54,18 +67,7 @@ public sealed partial class Game1
             if (down && !_iDown) _skirmishScreen.Move(1);
             if (left && !_skLeft) _skirmishScreen.Change(-1);
             if (right && !_skRight) _skirmishScreen.Change(1);
-            if (enter && !_iEnter)
-            {
-                if (_skirmishScreen.Selected == SkirmishScreenModel.StartRow)
-                {
-                    _skirmishError = "";
-                    var choices = _skirmishScreen.Options;
-                    string pilot = _pilotBuf.Length > 0 ? _pilotBuf.ToString() : _playerName;
-                    BeginSkirmish(choices, pilot);
-                }
-                else if (_skirmishScreen.Selected == SkirmishScreenModel.BackRow) _introView = IntroView.Main;
-                else _skirmishScreen.Change(1);
-            }
+            if (enter && !_iEnter) ActivateSkirmishRow();
         }
         if (esc && !_iEsc)
         {
@@ -73,6 +75,73 @@ public sealed partial class Game1
             else { _introView = IntroView.Main; _introIndex = 0; }
         }
         _skLeft = left; _skRight = right;
+    }
+
+    /// <summary>P1116 — activate the setup screen's highlighted row. The keyboard's
+    /// ENTER and a pointer tap both land here, so both start/cycle/back identically
+    /// (the Android panel has no keyboard).</summary>
+    private void ActivateSkirmishRow()
+    {
+        if (_skirmishScreen.Selected == SkirmishScreenModel.StartRow)
+        {
+            _skirmishError = "";
+            var choices = _skirmishScreen.Options;
+            string pilot = _pilotBuf.Length > 0 ? _pilotBuf.ToString() : _playerName;
+            BeginSkirmish(choices, pilot);
+        }
+        else if (_skirmishScreen.Selected == SkirmishScreenModel.BackRow) _introView = IntroView.Main;
+        else _skirmishScreen.Change(1);
+    }
+
+    /// <summary>
+    /// P1116 — pointer taps on the intro's list screens. A Quest panel has no
+    /// touchscreen and no keyboard: the controller is a pointer delivered as
+    /// MotionEvents (the P1113 <c>TouchAvailability</c> seam), so the main menu,
+    /// the Training/Skirmish chooser and the skirmish setup rows must be
+    /// tappable. Hit testing and drawing share <see cref="IntroLayout"/>'s row
+    /// rectangles, so a tap always lands on the row the player sees. Returns
+    /// true when a tap was consumed.
+    /// </summary>
+    private bool HandleIntroTaps()
+    {
+        var taps = TouchReleasedPointsNow();
+        if (taps.Count == 0) return false;
+        var vp = GraphicsDevice.Viewport;
+        foreach (var (x, y) in taps)
+        {
+            switch (_introView)
+            {
+                case IntroView.Main:
+                {
+                    var entries = IntroEntries;
+                    int hit = IntroScreenModel.HitRow(IntroLayout.Compute(vp.Width, vp.Height, entries.Length).Rows, x, y);
+                    if (hit < 0) break;
+                    _introIndex = hit;
+                    Console.WriteLine($"[intro] tapped '{entries[hit].Label}'");
+                    ActivateIntroMain();
+                    return true;
+                }
+                case IntroView.SinglePlayer:
+                {
+                    int hit = IntroScreenModel.HitRow(IntroLayout.Compute(vp.Width, vp.Height, SinglePlayerChooserModel.RowCount).Rows, x, y);
+                    if (hit < 0) break;
+                    _singlePlayerChooser.Selected = hit;
+                    if (_singlePlayerChooser.Activate()) _trainingScreen.SelectRecommendation();
+                    _introView = _singlePlayerChooser.Activate() ? IntroView.Training : IntroView.SkirmishSetup;
+                    Console.WriteLine($"[intro] tapped Single Player -> {(_singlePlayerChooser.Activate() ? "Training" : "Skirmish")}");
+                    return true;
+                }
+                case IntroView.SkirmishSetup:
+                {
+                    int hit = IntroScreenModel.HitRow(IntroLayout.Compute(vp.Width, vp.Height, SkirmishScreenModel.RowCount).Rows, x, y);
+                    if (hit < 0) break;
+                    _skirmishScreen.Select(hit);
+                    ActivateSkirmishRow();
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void UpdateSkirmish(KeyboardState keys)
@@ -102,6 +171,10 @@ public sealed partial class Game1
             {
                 _skirmish = start.GetAwaiter().GetResult();
                 if (_skirmishCancel!.IsCancellationRequested) { StopSkirmish(); return; }
+                // P1116 — a panel match keeps the server's per-tick samples so the
+                // game-over summary reports a real server tick p95 on the device
+                // (one delegate call + one list append per tick; nothing else).
+                if (_skirmish.Options.OfflinePanel) _skirmish.BeginMeasurement();
                 _skirmishSideRequested = false;
                 _humanCommanderSeat = (-1, -1);
                 // P789 — every skirmish records its performance; a Showcase-speed
@@ -168,7 +241,30 @@ public sealed partial class Game1
     private void ToggleSkirmishPause()
     {
         if (_skirmish is not null && !_skirmish.Options.HostLan && _skirmishPause is null)
-            _skirmishPause = _skirmish.SetPausedAsync(!_skirmish.Paused, _skirmishCancel?.Token ?? default);
+            QueueSkirmishPause(!_skirmish.Paused);
+    }
+
+    /// <summary>
+    /// P1116 — pause/resume commands are serialized: a fast background →
+    /// foreground pair (headset off/on) must not have the resume overtake the
+    /// pause, which would leave the sim paused although the app is foreground.
+    /// Each command awaits the previous one first; the UI observes the chain's
+    /// completion exactly as before.
+    /// </summary>
+    private void QueueSkirmishPause(bool paused)
+    {
+        if (_skirmish is not { } host) return;
+        var previous = _skirmishPause;
+        var token = _skirmishCancel?.Token ?? default;
+        _skirmishPause = Task.Run(async () =>
+        {
+            if (previous is not null)
+            {
+                try { await previous.ConfigureAwait(false); }
+                catch (Exception) { /* the matched command reported it before the observation point */ }
+            }
+            await host.SetPausedAsync(paused, token).ConfigureAwait(false);
+        });
     }
 
     private void StopSkirmish()
@@ -177,6 +273,7 @@ public sealed partial class Game1
         // recorder's summary once, off the frame path.
         if (_skirmish is null && _skirmishStart is null) return;
         bool wasLanHost = _skirmish?.Options.HostLan == true;
+        _skirmishLifecyclePaused = false;
         CaptureSessionPerformance();
         RetireSkirmish();
         _localSpectating = false;

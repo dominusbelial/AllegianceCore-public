@@ -6,6 +6,11 @@ namespace Allegiance.Server;
 /// trusted proxy; plaintext is otherwise allowed only for loopback development.</summary>
 public sealed class WebSocketConfig
 {
+    /// <summary>P1116 — the wire subprotocol, kept on the ASP.NET-free config type so
+    /// the boot log (and anything else outside the listener) never has to name
+    /// <c>WebSocketServerTransport</c>.</summary>
+    public const string Subprotocol = "allegiance-fed-v1";
+
     public bool Enabled { get; set; }
     /// <summary>Optional public route advertised by the lobby; never inferred from headers.</summary>
     public string? PublicUrl { get; set; }

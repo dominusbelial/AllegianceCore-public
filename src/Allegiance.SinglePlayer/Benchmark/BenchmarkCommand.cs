@@ -22,7 +22,15 @@ public sealed record BenchmarkCommand(string Mode, SkirmishSize Size, string? Re
         if (!double.IsFinite(seconds) || seconds < 1 || seconds > 180) throw new ArgumentException("Benchmark duration must be 1..180 seconds");
         bool replay = value == "replay" || value.StartsWith("replay:", StringComparison.Ordinal);
         if (!replay && !value.StartsWith("skirmish:", StringComparison.Ordinal)) throw new ArgumentException("Unknown benchmark mode");
-        var size = replay ? SkirmishSize.Small : Enum.Parse<SkirmishSize>(value[9..], true);
+        var size = SkirmishSize.Small;
+        if (!replay)
+        {
+            string preset = value[9..];
+            // P1116 — the preset is a NAME ("small", "epic", ...): a bare number must
+            // not become valid just because the enum gained values (Duo/Squad are 5/6).
+            if (preset.Length == 0 || preset.Any(char.IsDigit)) throw new ArgumentException("Unknown benchmark preset");
+            size = Enum.Parse<SkirmishSize>(preset, true);
+        }
         if (!Enum.IsDefined(size)) throw new ArgumentException("Unknown benchmark preset");
         return new(replay ? "replay" : "skirmish", size, replay ? (value.Length > 7 ? value[7..] : BattleReplay.DefaultPath) : null,
             seconds, Get("--benchmark-output", "benchmark.json"), args.Contains("--benchmark-headless"), Get("--benchmark-record", "") is { Length: > 0 } file ? file : null, args.Contains("--benchmark-exit"));

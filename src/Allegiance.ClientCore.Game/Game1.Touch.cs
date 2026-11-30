@@ -51,9 +51,13 @@ public sealed partial class Game1
     {
         if (!_touchChecked)
         {
-            _touchEnabled = TouchAvailability.IsPointerInputAvailable(
-                TouchPanel.GetCapabilities().IsConnected,
-                OperatingSystem.IsAndroid());
+            // P1116 — the intro asks this too (pointer taps), and a headless test
+            // instance has no platform touch device: TouchPanel's statics are null
+            // there, so a probe that throws simply means "no pointer input".
+            bool reported = false;
+            try { reported = TouchPanel.GetCapabilities().IsConnected; }
+            catch (Exception ex) when (ex is NullReferenceException or InvalidOperationException) { }
+            _touchEnabled = TouchAvailability.IsPointerInputAvailable(reported, OperatingSystem.IsAndroid());
             _touchChecked = true;
         }
         return _touchEnabled;

@@ -180,6 +180,11 @@ public sealed partial class Game1
         var summary = _sessionRecorder.Finish(CurrentBenchmarkSettings(), serverTickP95,
             BenchmarkPolicy.Bottleneck(new BenchmarkRun { Rendered = true, FpsOnePercentLow = _sessionRecorder.Frames > 0 ? fpsLow : null }));
         _sessionPerf = summary;
+        // P1116 — one end-of-match line with the numbers a device run needs
+        // (frame percentiles and the embedded server's tick p95), so an `adb
+        // logcat` capture does not have to read the screen or the JSON file.
+        Console.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"[perf] {summary.Kind} {summary.MatchSeconds:0}s frames {summary.Frames}: frame p50/p95/p99 {summary.FrameMs?.P50 ?? 0:0.0}/{summary.FrameMs?.P95 ?? 0:0.0}/{summary.FrameMs?.P99 ?? 0:0.0} ms, server tick p95 {(serverTickP95 is { } tick ? tick.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "n/a")} ms, tidi min {summary.TidiMinPercent:0}%"));
         _perfPanel = GameOverPerfPanel.From(summary);
         var toSave = summary;
         string path = Path.Combine(PlayerConfig.DirectoryPath, "session-performance.json");

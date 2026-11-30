@@ -24,6 +24,8 @@ roster_dump.json
 # content build) are NOT committed; regenerate with scripts/pack-android-assets.sh.
 src/Allegiance.ClientCore.Android/Assets/artwork/
 src/Allegiance.ClientCore.Android/Assets/Content/
+# P1116 — the embedded server's artwork set (packed server-side files + version token).
+src/Allegiance.ClientCore.Android/Assets/server/
 
 # Python bytecode caches (tools/space-objects, etc.)
 __pycache__/

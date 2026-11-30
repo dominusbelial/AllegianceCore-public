@@ -52,8 +52,10 @@ public sealed partial class Game1
     /// DirectConnect is a MODERN addition (native had no direct-IP field);
     /// Options←optionsButtonPane (:1223)/OnButtonOptions(:1847);
     /// Credits←creditsButtonPane (:1225)/OnButtonCredits(:1853);
-    /// Exit←exitButtonPane (:1227)/OnButtonExit(:1799).</summary>
-    private static readonly string[] IntroMainLabels = IntroScreenModel.MainLabels;
+    /// Exit←exitButtonPane (:1227)/OnButtonExit(:1799).
+    /// P1116 — the rows a head actually offers come from
+    /// <see cref="IntroScreenModel.Entries"/> (see <c>IntroEntries</c>); the full
+    /// native list stays <see cref="IntroScreenModel.MainLabels"/> for the browser head.</summary>
 
     private readonly StringBuilder _pilotBuf = new();
     private readonly StringBuilder _directBuf = new();
@@ -165,7 +167,11 @@ public sealed partial class Game1
             _directBuf.Append(IntroScreenModel.DirectAddress(prefs.Server, prefs.Port));
         }
         _introView = _introProofDelayMs >= 0 && Environment.GetEnvironmentVariable("ALLEGIANCE_SKIRMISH_SETUP_PROOF") == "1"
-            ? IntroView.SkirmishSetup : IntroView.Main;
+            ? IntroView.SkirmishSetup
+            // P1116 — the Android/Quest panel lands on the skirmish setup screen:
+            // its offline match IS the local skirmish, and a panel pointer cannot
+            // type a pilot name or walk a keyboard menu on a fresh boot.
+            : _offlinePanel ? IntroView.SkirmishSetup : IntroView.Main;
         _introIndex = 0;
         // TR-2 — the native first-run training suggestion (introscreen.cpp:1305): shown once
         // until the player trains or ticks "don't ask me again" (Ui.ShowStartupTrainingSuggestion).
@@ -217,6 +223,9 @@ public sealed partial class Game1
         }
         StartPendingJoinLink();
         if (_introView == IntroView.JoinLink) { UpdateJoinLink(ks); return; }
+        // P1116 — pointer taps before keys: a Quest panel's controller is a
+        // pointer (P1113), so the intro's list screens act on taps as well.
+        if (TouchAvailable() && HandleIntroTaps()) return;
         UpdateIdentity(ks);
         if (_trainingLaunchRequested)
         {
@@ -280,7 +289,7 @@ public sealed partial class Game1
         // Drive the (reused) lobby fetch so the Find Server list can merge the
         // online lobby over the VPN/network too.
         ConsumeLobbyResultIntoIntro();
-        if (!_lobbyFetchInFlight && _lobbyUrl.Length > 0 && _nowSeconds - _lastLobbyFetch >= LobbyRefreshSeconds)
+        if (!_offlinePanel && !_lobbyFetchInFlight && _lobbyUrl.Length > 0 && _nowSeconds - _lastLobbyFetch >= LobbyRefreshSeconds)
         {
             _lastLobbyFetch = _nowSeconds;
             _lobbyFetchInFlight = true;
@@ -429,7 +438,7 @@ public sealed partial class Game1
 
     private void ActivateIntroMain()
     {
-        switch (IntroScreenModel.Activate(_introIndex))
+        switch (IntroScreenModel.Activate(IntroEntries, _introIndex))
         {
             case IntroCommand.HostLan:
                 _hostLanScreen.UseInternetLobby(null);
