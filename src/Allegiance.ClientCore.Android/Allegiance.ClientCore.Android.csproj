@@ -38,11 +38,14 @@
     <AssemblyName>Allegiance.ClientCore.Android</AssemblyName>
     <RootNamespace>Allegiance.ClientCore.Android</RootNamespace>
 
-    <!-- Sideloaded debug APK (no Play submission this stage): APK format. Two
-         ABIs so the same APK runs on the phone (arm64) AND on a KVM-accelerated
-         x86_64 emulator (used for the P499 build-proof launch). -->
+    <!-- Sideloaded APK (no Play submission this stage): APK format. Debug
+         carries two ABIs so the same APK runs on the phone/Quest (arm64) AND on
+         a KVM-accelerated x86_64 emulator (P499's build-proof launch). Release
+         (P1113) is arm64-only — the only ABI a Quest 3 runs — which halves the
+         runtime payload; keep android-x64 for the debug emulator configuration. -->
     <AndroidPackageFormats>apk</AndroidPackageFormats>
-    <RuntimeIdentifiers>android-arm64;android-x64</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="'$(Configuration)' == 'Debug'">android-arm64;android-x64</RuntimeIdentifiers>
+    <RuntimeIdentifiers Condition="'$(Configuration)' == 'Release'">android-arm64</RuntimeIdentifiers>
     <!-- Sideload/install from a bare `adb install` (no IDE/device attached to
          push Fast-Deployment assemblies): embed the managed assemblies into the
          APK and drop the shared runtime dependency, so the APK is fully
@@ -57,6 +60,17 @@
          Properties/AndroidManifest.xml for the wire connection. -->
     <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
     <MinimumSupportedOSPlatformVersion>24</MinimumSupportedOSPlatformVersion>
+
+    <!-- P1113 — the shared library chain now reaches Allegiance.SinglePlayer,
+         which references the Allegiance.Server CONSOLE exe (the embedded
+         single-player host added after P499). An Android application is always
+         a self-contained executable, so the SDK's NETSDK1150 check refuses the
+         reference ("non self-contained executable cannot be referenced by a
+         self-contained executable"). The server is only used for its types
+         here (the in-process embedded host); the Android head never launches a
+         server executable, so the mismatch is intentional and harmless.
+         Same switch Unity/MAUI heads use for this exact diagnostic. -->
+    <ValidateExecutableReferencesMatchSelfContained>false</ValidateExecutableReferencesMatchSelfContained>
   </PropertyGroup>
 
   <ItemGroup>
@@ -70,7 +84,11 @@
 
   <ItemGroup>
     <!-- The shared game library provides Game1 + renderers + wire session;
-         the head adds the Android entry point + asset source. -->
+         the head adds the Android entry point + asset source.
+         P1113 — the shared graph reaches Allegiance.SinglePlayer → the
+         Allegiance.Server CONSOLE exe (the embedded single-player host). The
+         server is only linked here as a managed library for the in-process
+         embedded host; see the Server project for the RID-side note. -->
     <ProjectReference Include="../Allegiance.ClientCore.Game/Allegiance.ClientCore.Game.csproj" />
   </ItemGroup>
 
@@ -82,6 +100,12 @@
   <ItemGroup>
     <None Remove="Assets/**" />
     <AndroidAsset Include="Assets/**" />
+  </ItemGroup>
+
+  <!-- P1113 — Horizon OS 2-D panel declarations that have no .NET attribute:
+       the <layout> panel size (merged onto the generated launching activity). -->
+  <ItemGroup>
+    <AndroidManifestOverlay Include="Properties/QuestPanelOverlay.xml" />
   </ItemGroup>
 
 </Project>

@@ -43,12 +43,17 @@ public sealed partial class Game1
 
     /// <summary>P501 — whether this platform reports touch input (true on the
     /// Android head via <c>TouchPanel</c>, false on DesktopGL), cached after the
-    /// first query.</summary>
+    /// first query. P1113: the probe is widened for the Android head — a Quest
+    /// panel has NO touchscreen, its controller arrives as a pointer, so
+    /// MonoGame's touchscreen-only capability probe would otherwise hide the
+    /// whole touch path there (<see cref="TouchAvailability"/>).</summary>
     private bool TouchAvailable()
     {
         if (!_touchChecked)
         {
-            _touchEnabled = TouchPanel.GetCapabilities().IsConnected;
+            _touchEnabled = TouchAvailability.IsPointerInputAvailable(
+                TouchPanel.GetCapabilities().IsConnected,
+                OperatingSystem.IsAndroid());
             _touchChecked = true;
         }
         return _touchEnabled;

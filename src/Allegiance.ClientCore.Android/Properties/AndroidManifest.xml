@@ -8,10 +8,34 @@
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-feature android:name="android.hardware.gamepad" android:required="false" />
 
+  <!-- P1113 — the headset's controller is a POINTER, which Horizon OS delivers
+       as touch-emulation motion events (Android's "faketouch" class). Without
+       these the app inherits Android's default "requires a touchscreen"
+       declaration, which a Quest does not satisfy. See Android's
+       <uses-feature> reference for android.hardware.touchscreen /
+       android.hardware.faketouch. -->
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+  <uses-feature android:name="android.hardware.faketouch" android:required="false" />
+
+  <!-- P1113 (Quest Q1) — Meta Horizon OS declares a PANEL (2-D) app with
+       android.hardware.vr.headtracking required="false" (panel apps do not need
+       6DoF); see developers.meta.com "Application Manifests for Release Builds".
+       Immersive apps must set it to true instead. -->
+  <uses-feature android:name="android.hardware.vr.headtracking"
+                android:required="false"
+                android:version="1" />
+
   <!-- Landscape + hardware-accelerated GLES. ConfigChanges keeps the Activity
        alive across rotation (no recreate) so Game1 state is preserved. -->
   <application android:label="Allegiance"
                android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
                android:hardwareAccelerated="true">
+    <!-- P1113 — the Quest devices this app is offered on. Horizon OS uses this
+         to decide whether the headset runs the app natively or in compatibility
+         mode ("Add Supported Devices to the Manifest"). The 2-D panel size
+         lives in the manifest overlay (Properties/QuestPanelOverlay.xml): the
+         <layout> element has no .NET Android attribute. -->
+    <meta-data android:name="com.oculus.supportedDevices"
+               android:value="quest2|questpro|quest3|quest3s" />
   </application>
 </manifest>
