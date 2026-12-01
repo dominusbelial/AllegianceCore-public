@@ -49,6 +49,12 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
     private bool _firstStereoLogged;
     private GlContextBinding? _gl;
     private GlBlitter? _blitter;
+    private OpenXrActionSet? _actions;
+    // The controller state polled for the frame being drawn, and the pacing of
+    // the menu button's hold and the change log.
+    private VrControllerState _controllers;
+    private VrControllerState _loggedControllers;
+    private long _lastPollTicks = -1;
     private long _swapchainFormat;
     private int _eyeWidth;
     private int _eyeHeight;
@@ -74,6 +80,12 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
     }
 
     public bool Failed { get; private set; }
+
+    /// <summary>The controller state polled for the frame being drawn, in the
+    /// seat space the screen quad is placed in. The game reads it once per
+    /// update to fly and to point; <see cref="VrControllerState.None"/> until the
+    /// session has run a frame.</summary>
+    public VrControllerState Controllers => _controllers;
 
     /// <summary>Asks for the seated view to be recentred on the head's current
     /// position and facing at the start of the next headset frame.</summary>
@@ -164,6 +176,10 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         _localSpace = CreateSpace(xr, ReferenceSpaceType.Local, identity);
         _viewSpace = CreateSpace(xr, ReferenceSpaceType.View, identity);
         _space = CreateSpace(xr, ReferenceSpaceType.Local, identity);
+        KeepContextCurrent();
+        // The flight action set, from the shared table, attached to this session.
+        _actions = new OpenXrActionSet(xr, _instance, _session, _log);
+        _actions.Attach();
         KeepContextCurrent();
         _blitter = GlBlitter.Create(_log);
         _log("[vr] OpenXR session created; waiting for the headset to be ready");
@@ -328,6 +344,7 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         _displayTime = state.PredictedDisplayTime;
         _shouldRender = state.ShouldRender != 0;
         _viewsGiven = false;
+        PollControllers();
         if (_recenter.Pending)
         {
             if (RecenterSpace(xr)) _recenter.Done();
@@ -361,6 +378,66 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         if (count != 2 || (viewState.ViewStateFlags & ViewStateFlags.OrientationValidBit) == 0) return null;
         _viewsGiven = true;
         return new VrStereoFrame(EyeView(_views[0]), EyeView(_views[1]), _eyeWidth, _eyeHeight);
+    }
+
+    /// <summary>Syncs the action set and reads the controller state for the frame
+    /// just begun. A recenter from the controller or a held menu joins the
+    /// joystick's request in the same queue, so all three wait for tracking the
+    /// same way. The flight state is logged once per change: that line is the
+    /// headset-free proof's evidence that an action press reaches the flight
+    /// input.</summary>
+    private void PollControllers()
+    {
+        if (_actions is null) return;
+        long now = Environment.TickCount64;
+        double delta = _lastPollTicks < 0 ? 0 : (now - _lastPollTicks) / 1000.0;
+        _lastPollTicks = now;
+        try
+        {
+            var next = _actions.Poll(_space, _displayTime, delta, out bool recenter);
+            _controllers = next;
+            if (recenter)
+            {
+                _recenter.Press();
+                _log("[vr] controller recenter");
+            }
+            LogControllers(next);
+        }
+        catch (Exception ex) when (IsVrFailure(ex))
+        {
+            // Controller input is optional; the headset's frames are not. A
+            // runtime that will not give action state leaves the game flying on
+            // its keyboard and pad, with the session intact.
+            _log($"[vr] controller input off: {ex.Message}");
+            _actions.Dispose();
+            _actions = null;
+            _controllers = default;
+        }
+    }
+
+    /// <summary>Logs the flight input once per change (stick movement past a
+    /// hundredth, or a button edge); the aim pose is left out, it moves every
+    /// frame.</summary>
+    private void LogControllers(in VrControllerState next)
+    {
+        var was = _loggedControllers;
+        bool axes = MathF.Abs(next.Throttle - was.Throttle) >= 0.01f || MathF.Abs(next.Strafe - was.Strafe) >= 0.01f
+            || MathF.Abs(next.Pitch - was.Pitch) >= 0.01f || MathF.Abs(next.Yaw - was.Yaw) >= 0.01f
+            || MathF.Abs(next.Roll - was.Roll) >= 0.01f;
+        bool buttons = next.Select != was.Select || next.Missile != was.Missile || next.Afterburner != was.Afterburner
+            || next.NextTarget || next.PreviousTarget || next.NearestTarget || next.Menu;
+        if (!axes && !buttons) return;
+        _loggedControllers = next;
+        var held = new System.Text.StringBuilder();
+        if (next.Select) held.Append(" select");
+        if (next.Missile) held.Append(" missile");
+        if (next.Afterburner) held.Append(" afterburner");
+        if (next.NextTarget) held.Append(" next-target");
+        if (next.PreviousTarget) held.Append(" previous-target");
+        if (next.NearestTarget) held.Append(" nearest-target");
+        if (next.Menu) held.Append(" menu");
+        _log($"[vr] controllers: throttle {next.Throttle:0.00} strafe {next.Strafe:0.00} pitch {next.Pitch:0.00} " +
+             $"yaw {next.Yaw:0.00} roll {next.Roll:0.00}{held}");
     }
 
     private static VrEyeView EyeView(in View view) => new(
@@ -657,6 +734,14 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         _frameOpen = false;
         _blitter?.Dispose();
         _blitter = null;
+        _controllers = default;
+        _loggedControllers = default;
+        if (_actions is not null)
+        {
+            // A teardown after the runtime let go must not throw from dispose.
+            if (xr is not null) _actions.Dispose();
+            _actions = null;
+        }
         if (xr is null) return;
         DestroySwapchain(ref _screen);
         DestroySwapchain(ref _leftEye);

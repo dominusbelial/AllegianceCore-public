@@ -230,7 +230,7 @@ public sealed partial class Game1
         // P945 — --auto-hangar scripts the pointer over the native panes for the
         // real-window proof; inert unless the flag was passed.
         StepHangarScript();
-        var mouse = HangarScriptMouse ?? Mouse.GetState();
+        var mouse = HangarScriptMouse ?? PointerMouse;
         bool down = mouse.LeftButton == ButtonState.Pressed;
         bool click = down && !_hangarMouseDown;
         _hangarMouseDown = down;

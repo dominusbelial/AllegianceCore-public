@@ -2197,6 +2197,13 @@ public sealed partial class Game1
                 cmd = ApplyTouchFlight(cmd);
         }
 
+        // P1115 — the VR controller, the analog source of a VR session. Applied
+        // after the pad/touch choice so a tracked Touch controller wins the turn
+        // axes over a pad's sticks (its buttons still OR in above), and skipped
+        // while composing like every other analog source.
+        if (!composing)
+            cmd = ApplyVrFlight(cmd);
+
         // P587 — MOUSE BUTTONS in flight, mode-dependent (native TK_ToggleMouse,
         // WinTrek.cpp:9289-9298): with the virtual joystick ON the buttons FIRE
         // the ship (left = main weapon held, middle = missile held, right =

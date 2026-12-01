@@ -24,6 +24,10 @@ internal sealed class VrFrameSinkHost(IVrPacingTarget pacing, Action<string> log
 
     public bool Attached => _sink is not null;
 
+    /// <summary>The controller state of the frame the sink last began; none when
+    /// nothing is attached (or the sink carries no controller input).</summary>
+    public VrControllerState Controllers => _sink is null ? VrControllerState.None : _sink.Controllers;
+
     public void Attach(IVrFrameSink sink)
     {
         ArgumentNullException.ThrowIfNull(sink);

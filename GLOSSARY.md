@@ -3700,3 +3700,16 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `tests/Allegiance.ClientCore.MonoGame.Tests/VrEyeCameraTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/VrScenePassTests.cs`. Survey,
   decisions and traps: `knowledge/vr-client-survey.md`.
+- **Controller flight input (P1115)** — one OpenXR action set (`allegiance_flight`) built from
+  `src/Allegiance.ClientCore.Game/Vr/VrActionCatalog.cs` (the single table of action names,
+  types and suggested bindings: Oculus Touch, KHR simple, and the two WMR profiles Monado
+  presents). `src/Allegiance.ClientCore.Vr/OpenXrActionSet.cs` creates/attaches it and polls it
+  once per headset frame; `VrControllerState` travels to the game on `IVrFrameSink.Controllers`.
+  There is no second flight model: `VrFlightMapping` feeds the sticks/grips through
+  `GamePadFlightRoles` into the game's own `JoystickFlightController` (same dead zone, rescale
+  and throttle latch), strafe becomes the side-thruster bits, and buttons reuse the key paths in
+  `Game1.ApplyVrFlight` (`src/Allegiance.ClientCore.Game/Game1.VrInput.cs`). The aim pose is the
+  menu pointer: `VrScreenPointer` crosses the ray with the screen quad (`VirtualScreen` when
+  flat, `VrHudZones.ModalPanel` in stereo) and the hit becomes the `MouseState` the port's
+  pointer surfaces read. Recenter comes from either thumbstick click or a held menu button
+  (`VrMenuButton`), beside the joystick's ViewRecenter.

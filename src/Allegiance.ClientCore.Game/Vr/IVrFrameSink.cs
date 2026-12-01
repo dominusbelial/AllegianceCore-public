@@ -26,6 +26,12 @@ public interface IVrFrameSink : IDisposable
     /// <summary>True once the sink has given up; the game then runs flat.</summary>
     bool Failed { get; }
 
+    /// <summary>The controller state the sink polled for the frame it last
+    /// began (<see cref="VrControllerState"/>), in the seat space the screen quad
+    /// is placed in. The game reads it once per update to fly and to point; a
+    /// sink without controller input leaves it <see cref="VrControllerState.None"/>.</summary>
+    VrControllerState Controllers => VrControllerState.None;
+
     /// <summary>Asks the sink to make the head's current position and facing the
     /// seated origin of the view, from the next headset frame on. Called on the
     /// game thread; a sink with no tracked head ignores it.</summary>

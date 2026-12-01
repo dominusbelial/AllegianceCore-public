@@ -21,7 +21,7 @@ public sealed partial class Game1
     private MouseState ReadProofMouse() => _proofEnabled
         ? _proofMouse ?? new MouseState(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2,
             0, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released)
-        : Mouse.GetState();
+        : PointerMouse;
 
     private void ProofPressAction(string action, List<Keys> keys)
     {
