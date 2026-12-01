@@ -263,6 +263,7 @@ public sealed partial class Game1
     {
         if (_state != ClientState.Flying || _dockedActive) ResetEjectBlasts();
         unchecked { _hudFrame++; }   // P786B — frame stamp for the side-scanner cache
+        BeginVrFrame();   // VR — waits for the headset's frame (Game1.Vr.cs)
         if (_benchReplay is { } replay)
             gameTime = new(TimeSpan.FromSeconds(replay.Frame / 60d), TimeSpan.FromSeconds(1d / 60));
         _gpuTimer?.Poll(_receiveGpu!);
@@ -401,32 +402,40 @@ public sealed partial class Game1
                 GraphicsDevice.DepthStencilState = DepthStencilState.Default;
                 GraphicsDevice.RasterizerState = RasterizerState.CullCounterClockwise;
 
+                // VR — the 3-D scene below runs once flat, or once per eye into the eye's
+                // image (Game1.Vr.cs). The loop body keeps its indentation so upstream
+                // changes to the scene still merge cleanly.
+                var vrCentre = (view, proj, cameraEye);
+                for (int vrPass = 0; vrPass < VrScenePassCount; vrPass++)
+                {
+                BeginVrScenePass(vrPass, vrCentre, ref view, ref proj, ref cameraEye);
                 // P547 — bloom redirect: when bloom is on the WHOLE 3D scene
                 // (opaque geometry + particles) renders into the scene target,
                 // so the HUD/SpriteBatch UI (drawn after the composite below)
                 // never blooms. Soft particles are active only in Enhanced with
                 // the depth shader + target ready.
                 var outputViewport = GraphicsDevice.Viewport;
-                bool fsr = PrepareUpscaling(outputViewport.Width, outputViewport.Height);
+                bool fsr = !VrEyePass && PrepareUpscaling(outputViewport.Width, outputViewport.Height);
                 // P984 — the HDR scene path is active only when the flag is on AND
                 // the float target + output transform really exist (VfxPostProcessor
                 // falls back to the native 8-bit path otherwise).
-                bool hdr = HdrScene;
+                bool hdr = !VrEyePass && HdrScene;
                 // P989 — resolve the grade (curve/exposure/saturation + the bloom
                 // threshold/contribution) BEFORE the passes below read it.
                 SyncHdrGrade();
-                bool bloom = _bloomEnabled && _post is { BloomReady: true };
+                bool bloom = !VrEyePass && _bloomEnabled && _post is { BloomReady: true };
                 bool sceneTarget = fsr || bloom || hdr;
                 var sceneRt = fsr ? _fsr!.Scene : _post?.SceneRT;
                 // P1057: MSAA follows the actual 3-D size/format (including FSR's
                 // low-resolution HDR scene). Off returns null without touching
                 // any of the legacy render targets or bindings.
-                var antialiasScene = _sceneAntialiasing!.Prepare(
+                System.Diagnostics.Debug.Assert(_sceneAntialiasing is not null);   // VR — the line below skips it in an eye pass
+                var antialiasScene = VrEyePass ? null : _sceneAntialiasing!.Prepare(
                     sceneTarget ? sceneRt!.Width : outputViewport.Width,
                     sceneTarget ? sceneRt!.Height : outputViewport.Height,
                     sceneTarget ? sceneRt!.Format : SurfaceFormat.Color, _upscaling.Antialiasing);
                 if (antialiasScene is not null) { sceneRt = antialiasScene; sceneTarget = true; }
-                bool soft = _softEnabled && _post is { SoftReady: true };
+                bool soft = !VrEyePass && _softEnabled && _post is { SoftReady: true };
                 // The ordered pass list is data (HdrOutput.Plan) so the required
                 // order — bloom, then FSR, then the one output transform, then the
                 // HUD — is pinned by tests instead of comments.
@@ -440,7 +449,7 @@ public sealed partial class Game1
                 // each frame re-collects exactly its own geometry.
                 // Gather real visible-sector events before opaque hulls are lit.
                 // Low does no world scan, allocations or additional GPU work.
-                if (_effectLights.Detail != EffectsDetail.Low)
+                if (!VrRepeatPass && _effectLights.Detail != EffectsDetail.Low)
                 {
                     _effectLights.Clear();
                     long lightNow = ClientNowMilliseconds;
@@ -452,7 +461,7 @@ public sealed partial class Game1
                 // P862b — one flare-occlusion frame stamp per rendered frame (the
                 // probe answers from the previous frame's depth and queues this
                 // frame's samples for the next readback).
-                _flareOcclusion.BeginFrame();
+                if (!VrRepeatPass) _flareOcclusion.BeginFrame();
                 // HUD-21 — render the selected target's 3-D model preview into
                 // its own render target HERE, before the colour target is bound,
                 // so the RT excursion is lossless (nothing has been drawn to the
@@ -461,13 +470,13 @@ public sealed partial class Game1
                 // caller keeps exactly one rebind (HUD-21b — HUD-21 rebound here
                 // a second time). Feed the RT to the HUD this frame when a model
                 // rendered, else null.
-                RenderTarget2D? colourTarget = sceneTarget ? sceneRt : (capThis ? _capTarget : null);
-                _hudTargetModelPreview = RenderTargetModelPreview(cameraEye, view, colourTarget)
+                RenderTarget2D? colourTarget = sceneTarget ? sceneRt : VrSceneDestination(capThis ? _capTarget : null);
+                if (!VrRepeatPass) _hudTargetModelPreview = RenderTargetModelPreview(cameraEye, view, colourTarget)
                     ? _targetModelPreviewRenderer.Target : null;
                 GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Black, 1f, 0);
                 GraphicsDevice.BlendState = BlendState.Opaque;
                 GraphicsDevice.DepthStencilState = DepthStencilState.Default;
-                _gpuTimer?.Start(_frameTelemetry!.FrameId, post: false);
+                if (!VrRepeatPass) _gpuTimer?.Start(_frameTelemetry!.FrameId, post: false);
 
                 // P559 — run the linear-depth pass BEFORE the opaque color pass.
                 // P547 placed it mid-frame (after the treasure draw), switching
@@ -500,7 +509,7 @@ public sealed partial class Game1
                     GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer,
                         Rendering.VfxPostProcessor.DepthClearFar, 1f, 0);
                     DrawSceneDepth(view, proj, cameraEye, Rendering.LinearDepth.DefaultNear, _flightDepthFar);
-                    GraphicsDevice.SetRenderTarget(sceneTarget ? sceneRt : (capThis ? _capTarget : (RenderTarget2D?)null));
+                    GraphicsDevice.SetRenderTarget(sceneTarget ? sceneRt : VrSceneDestination(capThis ? _capTarget : (RenderTarget2D?)null));
                     GraphicsDevice.BlendState = BlendState.Opaque;
                     GraphicsDevice.DepthStencilState = DepthStencilState.Default;
                 }
@@ -528,7 +537,7 @@ public sealed partial class Game1
                 // >100 m camera jump (warp/teleport/sector change) clears it (the
                 // native rule), so the field never smears across a transit.
                 NativeScene.GatherDust(_visuals, _subtleDust, _debrisGeo, _spaceVisualFrame,
-                    cameraEye, view, proj, _gameSeconds, _drawDustViews);
+                    cameraEye, view, proj, _gameSeconds, _drawDustViews, advance: !VrRepeatPass);
                 _debrisRenderer.Draw(_drawDustViews, cameraEye, view, proj);
 
                 // P628 — per-frame LOD bookkeeping reset (counts + far sprite list).
@@ -753,7 +762,7 @@ public sealed partial class Game1
                     wo.Set(Vec(wp.Forward));
                     _drawWarps.Add((wp.WarpId, Vec(wp.Position), wo, wp.Radius, wp.TextureName));
                 }
-                double dt = gameTime.ElapsedGameTime.TotalSeconds;
+                double dt = VrRepeatPass ? 0 : gameTime.ElapsedGameTime.TotalSeconds;
                 _flightEffects.Advance((float)dt);
                 foreach (var (wId, wPos, wOri, wRadius, wTex) in _drawWarps)
                 {
@@ -1022,10 +1031,10 @@ public sealed partial class Game1
                 // MISSILE_UPDATE(205) regardless of sector, so the draw loop
                 // filters to the local player's OWN sector: missile.ClusterId ==
                 // mySector (the same cluster concept set from SET_CLUSTER/
-                // SHIP_STATUS). Each instance is drawn at the server-authoritative
-                // Position from the per-tick 205 stream (no extrapolation — the
-                // client can't simulate homing and doesn't need to, at 20 Hz the
-                // server re-positions it every tick), oriented nose-along its
+                // SHIP_STATUS). Each instance starts from the server-authoritative
+                // Position of the per-tick 205 stream and is drawn moved on from it
+                // by MissileMotionSmoother (a short, capped lead from its recent
+                // velocity; it does not simulate homing), oriented nose-along its
                 // Forward via the single-arg Set (the warp precedent: the wire
                 // carries no Up, so the roll is chosen deterministically). The
                 // real .mdl mesh is shared by every missile; only the world
@@ -1036,8 +1045,13 @@ public sealed partial class Game1
                 // (id + position + heading + pool clock), so it can emit the
                 // fire/smoke pair each frame and estimate each missile's velocity
                 // by finite difference of the successive samples.
+                // Each missile is drawn moved on from its last server position
+                // (MissileMotionSmoother); a VR frame's second eye reuses the
+                // first eye's positions.
                 _drawMissiles.Clear();
                 _drawTrailMissiles.Clear();
+                if (!VrRepeatPass)
+                    _missileMotion.BeginFrame(System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency);
                 foreach (var ms in _frame.Missiles)
                 {
                     var mo = new Orientation();
@@ -1046,11 +1060,14 @@ public sealed partial class Game1
                     // ToXnaRotation maps model +Z -> -forward, so negate
                     // the heading to point the nose along real Forward.
                     mo.Set(-ms.Forward);
+                    var shown = VrRepeatPass ? _missileMotion.Shown(ms.MissileId, ms.Position)
+                        : _missileMotion.Observe(ms.MissileId, ms.Position);
                     // P288 — per-type imported content model, else null (native demo).
-                    _drawMissiles.Add((ms.TypeId, ms.Position, mo, PickMissileModel(ms.TypeId)));
+                    _drawMissiles.Add((ms.TypeId, shown, mo, PickMissileModel(ms.TypeId)));
                     _drawTrailMissiles.Add(new TrailMissile(
-                        ms.MissileId, ms.Position, ms.Forward, _trailNowSec));
+                        ms.MissileId, shown, ms.Forward, _trailNowSec));
                 }
+                if (!VrRepeatPass) _missileMotion.EndFrame();
                 foreach (var (mType, mPos, mOri, mModel) in _drawMissiles)
                 {
                     var mXna = PoseConverter.ToXna(mPos);
@@ -1222,7 +1239,7 @@ public sealed partial class Game1
                 // discipline (the gather above); the pool itself is mutated only
                 // on this render thread.
                 _trailNowSec += dt;
-                _trailParticles.Update(_trailNowSec, (float)dt, _drawTrailMissiles, _trailRandom);
+                if (!VrRepeatPass) _trailParticles.Update(_trailNowSec, (float)dt, _drawTrailMissiles, _trailRandom);
                 _drawTrailViews.Clear();
                 _drawTrailViews.AddRange(_trailParticles.Enumerate());
                 // P546 — pass the sector light + near-fade so the ENHANCED smoke
@@ -1249,7 +1266,7 @@ public sealed partial class Game1
                 // of the scene — the stream runs continuously while a ship is
                 // damaged and stops once it is repaired above native's 0.9
                 // threshold (DamageDebrisTracker.DamageFrameCount).
-                foreach (var kv in _damageEmitters)
+                if (!VrRepeatPass) foreach (var kv in _damageEmitters)
                 {
                     var em = kv.Value;
                     // P338 — vent offsets scale with the ship's REAL rendered
@@ -1275,7 +1292,7 @@ public sealed partial class Game1
                 // behind a boosting ship and thins/stops as its power decays
                 // after the afterburner button is released (the m_fThrustPower>0
                 // gate), for the local hull AND every visible remote ship.
-                foreach (var kv in _engineTrailEmitters)
+                if (!VrRepeatPass) foreach (var kv in _engineTrailEmitters)
                 {
                     // Native draws thrust trails at every distance (no LOD gate in
                     // thinggeo.cpp AddThrustParticles), so far-tier sprite ships keep
@@ -1459,11 +1476,11 @@ public sealed partial class Game1
                 // (the HdrCompositeRT, or FSR's bloomed target) and the single
                 // output transform below is what reaches the final target; the
                 // HUD still draws after that, so it is never graded.
-                _gpuTimer?.Stop();
-                _gpuTimer?.Start(_frameTelemetry!.FrameId, post: true);
-                _frameTelemetry?.BeginPost();
-                RenderTarget2D? finalTarget = capThis ? _capTarget : null;
-                _sceneAntialiasing.Resolve(finalTarget, fsr || bloom || hdr);
+                if (!VrRepeatPass) _gpuTimer?.Stop();
+                if (!VrRepeatPass) _gpuTimer?.Start(_frameTelemetry!.FrameId, post: true);
+                if (!VrRepeatPass) _frameTelemetry?.BeginPost();
+                RenderTarget2D? finalTarget = VrSceneDestination(capThis ? _capTarget : null);
+                if (!VrEyePass) _sceneAntialiasing.Resolve(finalTarget, fsr || bloom || hdr);
                 Texture2D? upscaleSource = sceneRt;
                 if (bloom && _post is { BloomReady: true })
                 {
@@ -1480,8 +1497,10 @@ public sealed partial class Game1
                     if (hdr) upscaleSource = _fsr!.HdrUpscaled;
                 }
                 if (outputTransform) _post!.Output!.Render(upscaleSource!, finalTarget, _grade);
-                _frameTelemetry?.EndPost();
-                _gpuTimer?.Stop();
+                if (!VrRepeatPass) _frameTelemetry?.EndPost();
+                if (!VrRepeatPass) _gpuTimer?.Stop();
+                }
+                EndVrScenePasses(vrCentre, ref view, ref proj, ref cameraEye);
 
                 // P250 — local current-sector tactical radar. Drawn here (inside
                 // the camera block, so view/proj/cameraEye are live) over the 3D
@@ -1495,13 +1514,14 @@ public sealed partial class Game1
                 // raises ofInHangar (:6836), so the flight HUD yields to it.
                 if (!_directorActive && !_nativeHangarScreen)
                     DrawRadar(view, proj, cameraEye, gameTime.TotalGameTime.TotalSeconds);
+                GatherVrHudMarkers(view, proj, cameraEye, gameTime.TotalGameTime.TotalSeconds);   // VR (Game1.VrHud.cs)
 
                 // P576-B — the aleph destination-glimpse composites AFTER the
                 // opaque scene (the warp funnels) so it shows inside each funnel
                 // centre rather than being hidden behind the funnel geometry.
                 // Drawn here, inside the camera block, so view/proj/cameraEye are
                 // live; default OFF (--aleph-glimpse on).
-                if (_alephGlimpse && _frame.Sky is { } gdc)
+                if (_alephGlimpse && !_vrEyesDrawn && _frame.Sky is { } gdc)
                 {
                     DrawAlephGlimpses(view, proj, cameraEye, gdc);
                 }
@@ -2866,8 +2886,10 @@ public sealed partial class Game1
                     // lag-free, and during autopilot it shows the cruise speed
                     // the ship will return to on disengage (autopilot sends its
                     // own throttle). The gauge's fraction mapping is
-                    // 0.5*(1+throttle) = % of max cruise speed.
-                    Throttle: _throttle,
+                    // 0.5*(1+throttle) = % of max cruise speed. A bound
+                    // joystick throttle shows the throttle sent (HudThrottle).
+                    Throttle: HudThrottle.Gauge(_throttle, _lastSentControls.Throttle, _joystickThrottleWasBound,
+                        _autoPilotEngaged),
                     AfterburnerActive: afterburnerActive,
                     // P221 — firing readout: true while StateM carries a fire
                     // bit. Group-fire ORs AllWeapons; single-weapon mode (P225)
@@ -3005,6 +3027,8 @@ public sealed partial class Game1
             chatHistoryVisible: _chatHistoryVisible,
             targetPaneSlide: _paneSlides.Progress(SlidingPane.TargetPane, _nowSeconds),
             selectionBracket: _hudSettings.SelectionBracketOn,
+            centreReticleInWorld: _vrEyesDrawn,   // VR (Game1.VrHud.cs)
+            flightReferenceInWorld: _vrEyesDrawn,
             diagnostics: Environment.GetEnvironmentVariable("ALLEGIANCE_LOD_OVERLAY") == "1"
                 ? $"LOD full:{_lodFullCount} far:{_lodFarCount}" : null,
             hidden: _hideHud || _directorActive || _hudHidden,
@@ -3037,7 +3061,9 @@ public sealed partial class Game1
             missionClockSeconds: hud.Clock,
             missionCountdown: hud.Countdown,
             buffers: _hudSnapshotBuffers);
+        _hudRenderer.TargetPaneApart = _vrEyesDrawn && VrHudZoned(model);
         ActiveHud.Draw(model, new(GraphicsDevice.Viewport, _hudTargetModelPreview, _hudSettings.SelectionBracketOn));
+        KeepVrHudModel(model);
         DrawTargetNoMatchFeedback();
         if (model.Visible && _hudSkinNotice is not null && _nowSeconds < _hudSkinNoticeUntil)
         {

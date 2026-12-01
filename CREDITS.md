@@ -6,6 +6,12 @@ this repository contains. Licence texts are archived next to the assets
 (links below). The in-game **Credits** screen shows the same attributions to
 players.
 
+**Contributors.** The VR client (OpenXR headset support, the stereo eye
+rendering and the in-headset HUD, `src/Allegiance.ClientCore.Vr/` and
+`src/Allegiance.ClientCore.Game/Vr/`) and the HOTAS joystick bindings are by
+**ragesaq** (https://github.com/ragesaq), imported from his fork with their
+history.
+
 **Original Allegiance game code and art.** AllegianceCore ports Microsoft's
 Allegiance source code (MIT since 2017, "Copyright Microsoft Corporation"); the
 required notice is in [`NOTICE`](NOTICE). Most original game art (`.mdl`

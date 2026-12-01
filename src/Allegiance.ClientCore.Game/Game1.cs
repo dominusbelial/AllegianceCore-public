@@ -300,6 +300,7 @@ public sealed partial class Game1 : Game
     private readonly StationFallbackWarnings _stationFallbackWarnings = new();
     private readonly List<(SimVec Pos, SimVec Dir, float Len, float Spin, ProjectileVisual Visual)> _drawBolts = new();
     private readonly List<(short TypeId, SimVec Pos, Orientation Ori, XnaModel? Model)> _drawMissiles = new();
+    private readonly Rendering.MissileMotionSmoother _missileMotion = new();
     private readonly List<TrailMissile> _drawTrailMissiles = new();
     private readonly List<(Vector3 Pos, short SideId, short TypeId)> _drawProbes = new();
     private readonly List<(Vector3 Pos, float Radius, int Seed, float Strength)> _drawMines = new();
@@ -1191,7 +1192,18 @@ public sealed partial class Game1 : Game
     // post-Translate exactly like the mouse virtual-joystick above, and
     // joystick buttons OR into stateM alongside the keyboard (never replace).
     private readonly JoystickFlightController _joystickFlight = new();
-    private int? _joystickIndex;   // cached connected joystick index (hotplug re-resolved each frame)
+    // Per-device joystick bindings (split HOTAS): every connected joystick is
+    // sampled once per update and resolved against the device profiles.
+    private JoystickBindingResolver? _joystickBindings;
+    private readonly List<JoystickDeviceSample> _joystickSamples = new();
+    private readonly Dictionary<int, bool[]> _joystickButtonBuffers = new();
+    private long _joystickFrameTicks = -1;
+    private JoystickBindingFrame _joystickFrame;
+    private JoystickBindingFrame _targetJoystickFrame;
+    private bool _joystickDockedLastFrame;
+    private bool _vrRecenterWasDown;
+    private string _joystickDevicesLogged = "";
+    private bool _joystickThrottleWasBound;
 
     // P499 — Bluetooth gamepad flight input (Android head + any desktop pad).
     // The MonoGame GamePad analog sticks are converted to role axes by the pure

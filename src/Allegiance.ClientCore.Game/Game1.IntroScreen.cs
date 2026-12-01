@@ -115,7 +115,7 @@ public sealed partial class Game1
     private void UpdateSplash(KeyboardState ks)
     {
         bool anyKey = ks.GetPressedKeyCount() > 0;
-        bool click = Mouse.GetState().LeftButton == ButtonState.Pressed;
+        bool click = PointerMouse.LeftButton == ButtonState.Pressed;
         if (_nowSeconds - _splashStartSeconds >= SplashTimeoutSeconds || anyKey || click)
         {
             _state = ClientState.Intro;
