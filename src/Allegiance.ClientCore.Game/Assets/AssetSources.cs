@@ -24,16 +24,27 @@ public static class AssetSources
     /// (lazily built). Heads that need a different source (Android in P499)
     /// pass their own <see cref="IAssetSource"/> via
     /// <c>Game1.LaunchOptions.AssetSource</c>.</summary>
-    private static readonly DirectoryAssetSource DirectoryArtwork = new(ResolveRoot());
+    /// Lazy: the static helpers below (<see cref="ReadAllBytes"/>,
+    /// <see cref="ReadAllText"/>) are used by heads with their own source
+    /// (Android), where no desktop artwork root exists; resolving it in the type
+    /// initializer crashed the Android head on its first helper call.
+    private static readonly Lazy<DirectoryAssetSource> DirectoryArtwork = new(() => new(ResolveRoot()));
+
+    private static readonly Lazy<ManifestAssetSource?> LazyArtworkManifest = new(() =>
+        File.Exists(Path.Combine(AppContext.BaseDirectory, "artwork-manifest.txt"))
+            ? new ManifestAssetSource(DirectoryArtwork.Value, ManifestAssetSource.ReadPaths(
+                Path.Combine(AppContext.BaseDirectory, "artwork-manifest.txt"))) : null);
+
+    private static readonly Lazy<IAssetSource> LazyArtwork = new(() => (IAssetSource?)ArtworkManifest ?? DirectoryArtwork.Value);
+
+    private static readonly Lazy<IAssetSource> LazyGame = new(() =>
+        SkyPackRoot is { } sky ? new LayeredAssetSource(new DirectoryAssetSource(sky), Artwork) : Artwork);
 
     /// <summary>Player bundles enforce the reviewed manifest for every desktop
     /// artwork consumer, including default-source helpers and startup audits.</summary>
-    public static ManifestAssetSource? ArtworkManifest { get; } =
-        File.Exists(Path.Combine(AppContext.BaseDirectory, "artwork-manifest.txt"))
-            ? new ManifestAssetSource(DirectoryArtwork, ManifestAssetSource.ReadPaths(
-                Path.Combine(AppContext.BaseDirectory, "artwork-manifest.txt"))) : null;
+    public static ManifestAssetSource? ArtworkManifest => LazyArtworkManifest.Value;
 
-    public static IAssetSource Artwork { get; } = (IAssetSource?)ArtworkManifest ?? DirectoryArtwork;
+    public static IAssetSource Artwork => LazyArtwork.Value;
 
     /// <summary>The optional sky-pack root (<c>ALLEGIANCE_SKY_PACK_PATH</c> or the
     /// <c>local.env</c> key of the same name), or null when not configured/present.
@@ -46,8 +57,7 @@ public static class AssetSources
     /// artwork (sky-pack files win; everything else falls through to the artwork),
     /// or just the artwork when no sky pack is configured — the sky renderers then
     /// skip their layers exactly as before.</summary>
-    public static IAssetSource Game { get; } =
-        SkyPackRoot is { } sky ? new LayeredAssetSource(new DirectoryAssetSource(sky), Artwork) : Artwork;
+    public static IAssetSource Game => LazyGame.Value;
 
     /// <summary>Reads a whole file's bytes through an <see cref="IAssetSource"/>,
     /// disposing the stream. Helper for the <c>.mdl</c>/<c>.igc</c> binary
