@@ -794,6 +794,7 @@ machinegun2.ogg
 machinegun2pwrup.ogg
 machinegun3.ogg
 machinegun3pwrup.ogg
+maps.txt
 mebmp.mdl
 meteoriconbmp.mdl
 minebmp.mdl
@@ -1004,6 +1005,7 @@ rainscoutv2.cvh
 rainscoutv2.mdl
 rainsfv2.cvh
 rainsfv2.mdl
+ranks.txt
 receivechat.ogg
 receivedcomchat.ogg
 receivedobjective.ogg
