@@ -4,8 +4,11 @@ namespace Allegiance.ClientCore.Vr;
 
 /// <summary>Copies the window's back buffer (framebuffer 0, where MonoGame
 /// DesktopGL finishes each frame) or a game render target into an OpenXR
-/// swapchain texture with glBlitFramebuffer. GL entry points come from SDL_GL_GetProcAddress, as in
-/// HdCompressedUpload. Every piece of GL state it touches is put back.</summary>
+/// swapchain texture with glBlitFramebuffer. GL entry points come from the
+/// platform's own loader — SDL_GL_GetProcAddress on the desktop, as in
+/// HdCompressedUpload, and eglGetProcAddress (libGLESv2) on Android — and
+/// glBlitFramebuffer itself is core in both GL 3 and GLES 3, so the copy is the
+/// same call on both. Every piece of GL state it touches is put back.</summary>
 internal sealed unsafe class GlBlitter : IDisposable
 {
     private const uint ReadFramebuffer = 0x8CA8;
@@ -37,21 +40,19 @@ internal sealed unsafe class GlBlitter : IDisposable
     private const int LoggedErrorBatches = 5;
 
     private readonly Action<string> _log;
+    private readonly bool _gles;
     private uint _framebuffer;
     private uint _readFramebuffer;
     private int _errorBatches;
 
-    private GlBlitter(delegate* unmanaged[Cdecl]<byte*, nint> proc, Action<string> log)
+    private GlBlitter(Func<string, nint> resolve, Action<string> log, bool gles)
     {
         _log = log;
+        _gles = gles;
         nint Load(string name)
         {
-            byte[] bytes = System.Text.Encoding.ASCII.GetBytes(name + "\0");
-            fixed (byte* p = bytes)
-            {
-                nint address = proc(p);
-                return address != 0 ? address : throw new VrUnavailableException($"GL entry point {name} is missing");
-            }
+            nint address = resolve(name);
+            return address != 0 ? address : throw new VrUnavailableException($"GL entry point {name} is missing");
         }
         _getIntegerv = (delegate* unmanaged<uint, int*, void>)Load("glGetIntegerv");
         _genFramebuffers = (delegate* unmanaged<int, uint*, void>)Load("glGenFramebuffers");
@@ -73,19 +74,37 @@ internal sealed unsafe class GlBlitter : IDisposable
     }
 
     /// <summary>Must be called on the render thread with MonoGame's context current.</summary>
-    public static GlBlitter Create(Action<string> log)
+    public static GlBlitter Create(Action<string> log, bool gles = false) => Create(log, SdlProc, gles);
+
+    /// <summary>Same, with the platform's own entry-point resolver (the Android
+    /// binding passes libGLESv2/eglGetProcAddress).</summary>
+    public static GlBlitter Create(Action<string> log, Func<string, nint> resolve, bool gles = false) =>
+        new(resolve, log, gles);
+
+    /// <summary>SDL_GL_GetProcAddress, the desktop window's GL loader.</summary>
+    public static Func<string, nint> SdlProc
     {
-        foreach (string lib in new[] { "SDL2.dll", "libSDL2-2.0.so.0", "libSDL2.dylib" })
+        get
         {
-            if (!NativeLibrary.TryLoad(lib, out var handle)) continue;
-            try
+            foreach (string lib in new[] { "SDL2.dll", "libSDL2-2.0.so.0", "libSDL2.dylib" })
             {
-                if (NativeLibrary.TryGetExport(handle, "SDL_GL_GetProcAddress", out var address))
-                    return new GlBlitter((delegate* unmanaged[Cdecl]<byte*, nint>)address, log);
+                if (!NativeLibrary.TryLoad(lib, out var handle)) continue;
+                try
+                {
+                    if (NativeLibrary.TryGetExport(handle, "SDL_GL_GetProcAddress", out var address))
+                    {
+                        var proc = (delegate* unmanaged[Cdecl]<byte*, nint>)address;
+                        return name =>
+                        {
+                            byte[] bytes = System.Text.Encoding.ASCII.GetBytes(name + "\0");
+                            fixed (byte* p = bytes) return proc(p);
+                        };
+                    }
+                }
+                finally { NativeLibrary.Free(handle); }
             }
-            finally { NativeLibrary.Free(handle); }
+            throw new VrUnavailableException("SDL_GL_GetProcAddress is not available");
         }
-        throw new VrUnavailableException("SDL_GL_GetProcAddress is not available");
     }
 
     /// <summary>Copies the bottom-left <paramref name="width"/> by
@@ -152,6 +171,9 @@ internal sealed unsafe class GlBlitter : IDisposable
     /// so a headset report can be checked against it. -1 if GL raised an error.</summary>
     public int BackBufferAlphaBits()
     {
+        // GLES3 has no queryable default-framebuffer attachment (the query is an
+        // error there); the caller logs what it gets, so report "unknown".
+        if (_gles) return -1;
         int drawBinding;
         _getIntegerv(DrawFramebufferBinding, &drawBinding);
         DrainEarlierErrors();

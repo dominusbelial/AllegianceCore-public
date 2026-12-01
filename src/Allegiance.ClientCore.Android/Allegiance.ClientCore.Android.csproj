@@ -32,6 +32,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- P1117 — the JNI bridge to the OpenXR loader (JavaVM out of the JNIEnv
+         function table) and the JNI pointers the loader init takes. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
     <ApplicationId>org.allegiance.client</ApplicationId>
     <ApplicationTitle>Allegiance</ApplicationTitle>
@@ -82,14 +85,30 @@
     <PackageReference Include="MonoGame.Framework.Android" Version="3.8.5.1" />
   </ItemGroup>
 
+  <!-- P1117 (Quest Q5) — the Khronos OpenXR loader for Android, the same AAR
+       the OpenXR-SDK release notes tell Android apps to depend on:
+       org.khronos.openxr:openxr_loader_for_android, version 1.1.65 (the 1.1.65
+       SDK release, 2026-10-16). It supplies libopenxr_loader.so per ABI plus the
+       runtime-broker permissions/queries its manifest declares; the head calls
+       xrInitializeLoaderKHR itself (see AndroidJni/VrActivity). No Java bindings
+       are generated (Bind stays false): the loader is used through its C API.
+       Downloaded from Maven Central into $(MavenCacheDirectory), never committed;
+       scripts/build-android-head.sh points that cache inside .scratch/. -->
+  <ItemGroup>
+    <AndroidMavenLibrary Include="org.khronos.openxr:openxr_loader_for_android" Version="1.1.65" Bind="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- The shared game library provides Game1 + renderers + wire session;
          the head adds the Android entry point + asset source.
          P1113 — the shared graph reaches Allegiance.SinglePlayer → the
          Allegiance.Server CONSOLE exe (the embedded single-player host). The
          server is only linked here as a managed library for the in-process
-         embedded host; see the Server project for the RID-side note. -->
+         embedded host; see the Server project for the RID-side note.
+         P1117 — the VR project supplies OpenXrPresenter (IVrFrameSink) so the
+         immersive activity can run an OpenXR session on the Quest's own runtime. -->
     <ProjectReference Include="../Allegiance.ClientCore.Game/Allegiance.ClientCore.Game.csproj" />
+    <ProjectReference Include="../Allegiance.ClientCore.Vr/Allegiance.ClientCore.Vr.csproj" />
   </ItemGroup>
 
   <!-- P499 — packaged assets. The artwork files and the compiled Content are

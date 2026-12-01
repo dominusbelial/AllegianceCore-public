@@ -22,12 +22,15 @@ public sealed record VrOptions(bool Enabled, string? LoaderPath)
     }
 
     /// <summary>Library names tried in order: the configured loader first, then
-    /// the platform's default loader names.</summary>
+    /// the platform's default loader names. Android ships the Khronos loader as
+    /// <c>libopenxr_loader.so</c> in the APK (the <c>openxr_loader_for_android</c>
+    /// AAR); the desktop names are no use there.</summary>
     public IReadOnlyList<string> LoaderCandidates()
     {
         var names = new List<string>();
         if (LoaderPath is not null) names.Add(LoaderPath);
-        if (OperatingSystem.IsWindows()) names.Add("openxr_loader.dll");
+        if (OperatingSystem.IsAndroid()) names.Add("libopenxr_loader.so");
+        else if (OperatingSystem.IsWindows()) names.Add("openxr_loader.dll");
         else names.AddRange(["libopenxr_loader.so.1", "libopenxr_loader.so"]);
         return names;
     }

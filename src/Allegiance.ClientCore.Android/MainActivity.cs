@@ -34,7 +34,8 @@ namespace Allegiance.ClientCore.Android;
 /// </summary>
 // P1113 (Quest Q1) — a stable Java name for the activity so the Horizon OS
 // panel-size manifest overlay (Properties/QuestPanelOverlay.xml) can key its
-// <layout> element onto this activity instead of the generated crc64 name.
+// <layout> element onto this activity instead of the generated crc64 name, and
+// so P1117 can launch it by an explicit Intent when OpenXR never started.
 [Register("org.allegiance.client.MainActivity")]
 [Activity(
     Label = "Allegiance",
@@ -47,16 +48,19 @@ namespace Allegiance.ClientCore.Android;
         | ConfigChanges.Keyboard)]
 // P1113 (Quest Q1) — the activity is a 2-D PANEL activity on Meta Horizon OS.
 // The documented identifier is the intent-filter category
-// com.oculus.intent.category.2D (immersive apps use ...category.VR instead,
-// which is Q4's job). The filter is declared explicitly here rather than via
-// MainLauncher so the category rides on the SAME single MAIN/LAUNCHER filter
-// the launcher needs; landscape is recommended for panel activities.
+// com.oculus.intent.category.2D. P1117 keeps it that way and moves the LAUNCHER
+// role to the immersive activity (VrActivity): Meta documents that "Horizon OS
+// treats an activity that declares [com.oculus.intent.category.VR] as immersive
+// rather than as a panel" (Android Manifest Settings), so the panel and the
+// immersive app cannot be one activity. The filter keeps MAIN (an explicit
+// Intent starts it — the OpenXR fallback) and DEFAULT, and drops LAUNCHER, the
+// hybrid-app shape Meta's own sample uses when it adds a second, immersive
+// activity.
 [IntentFilter(
     new[] { Intent.ActionMain },
     Categories = new[]
     {
         Intent.CategoryDefault,                     // implicit-intent matching
-        Intent.CategoryLauncher,                    // shown in the Horizon OS library
         "com.oculus.intent.category.2D",            // this is a PANEL activity
     })]
 public class MainActivity : AndroidGameActivity
@@ -129,55 +133,13 @@ public class MainActivity : AndroidGameActivity
         var win = Window;
         win?.AddFlags(WindowManagerFlags.Fullscreen | WindowManagerFlags.KeepScreenOn);
 
-        // P500 — the in-app connect screen. connect.json is now only the
-        // FIRST-RUN SEED: its host/port/name/lobbyUrl are folded into the
-        // persisted connect profile (app-private data dir) once, after which the
-        // player edits servers/name in-game (soft keyboard) and the changes
-        // survive reboots. We boot into the shared server-browser (Lobby) state
-        // with no DirectHost, so the connect screen shows instead of an
-        // unconditional direct connect — no rebuild to change server or name.
-        var seed = AndroidConnectConfig.Load(Assets!);
-        var store = new AndroidConnectStore(this);
-        var profile = store.Load();
-
-        if (!profile.Initialized && !string.IsNullOrWhiteSpace(seed.Host))
-        {
-            profile.Servers.Add(new SavedServer(seed.Host, seed.Host, unchecked((ushort)seed.Port)));
-            if (!string.IsNullOrWhiteSpace(seed.PlayerName))
-                profile.PlayerName = seed.PlayerName;
-            if (!string.IsNullOrWhiteSpace(seed.LobbyUrl))
-                profile.LobbyUrl = seed.LobbyUrl;
-            profile.Initialized = true;
-            store.Save(profile);
-            Console.WriteLine($"[android] first-run: seeded connect profile from connect.json ({seed.Host}:{seed.Port}, '{profile.PlayerName}')");
-        }
-
-        Console.WriteLine($"[android] connect screen: {profile.Servers.Count} saved server(s), player '{profile.PlayerName}', lobby '{(profile.LobbyUrl.Length == 0 ? "(none)" : profile.LobbyUrl)}'");
-
-        // P1116 (item 2) — the embedded server opens its artwork from a filesystem
-        // path, so the server set packed in the APK (server/) is extracted into the
-        // app's private files dir on first launch (versioned: an updated APK
-        // re-extracts). That directory is the host's ArtPath.
-        string? serverArtwork = ServerArtworkExtractor.Ensure(Assets!, FilesDir!.AbsolutePath);
-
-        _game = new Game1(new Game1.LaunchOptions
-        {
-            PlayerName = profile.PlayerName,
-            // No DirectHost: boot into the server-browser / connect screen.
-            ConnectStore = store,
-            TextPrompt = null,                       // Game1 defaults to MonoGame's KeyboardInput (soft keyboard)
-            LobbyUrl = profile.LobbyUrl,             // empty = no lobby (manual connect only; 221 runs no lobby)
-            AssetSource = new AndroidAssetSource(Assets!),
-            // P1116 (Quest Q4) — the panel runs the whole skirmish in this process:
-            // offline profile (in-process bots, 2v2..4v4), the extracted server
-            // artwork root, and the skirmish setup screen as its landing view. The
-            // intro's LAN rows are hidden by the offline profile
-            // (IntroScreenModel.Entries); "Play Online" still opens the P500
-            // connect screen.
-            Intro = true,
-            OfflinePanel = true,
-            ServerArtworkPath = serverArtwork,
-        });
+        // P1117 — the connect profile, the extracted server artwork and the
+        // skirmish setup landing view now live in AndroidGameBoot, so the
+        // immersive activity (VrActivity) boots the identical game. This
+        // activity stays the P1113 2-D PANEL app and is reached either from the
+        // app's own fallback (an OpenXR session that never started) or by an
+        // explicit `am start`.
+        _game = AndroidGameBoot.Create(this);
 
         SetContentView((View)_game.Services.GetService(typeof(View))!);
         _game.Run();

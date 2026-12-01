@@ -17,13 +17,31 @@
   <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
   <uses-feature android:name="android.hardware.faketouch" android:required="false" />
 
-  <!-- P1113 (Quest Q1) — Meta Horizon OS declares a PANEL (2-D) app with
-       android.hardware.vr.headtracking required="false" (panel apps do not need
-       6DoF); see developers.meta.com "Application Manifests for Release Builds".
-       Immersive apps must set it to true instead. -->
+  <!-- P1117 (Quest Q5) — the app is an IMMERSIVE OpenXR app now. Meta, "Application
+       Manifests for Release Builds": "Immersive (VR) apps require 6DoF head
+       tracking hardware, so the following line must appear:
+       <uses-feature android:name="android.hardware.vr.headtracking"
+                     android:required="true" android:version="1" />".
+       P1113 had it required="false" because Q1 was a 2-D panel app; the panel
+       activity is still launchable inside this app (the OpenXR fallback). -->
   <uses-feature android:name="android.hardware.vr.headtracking"
-                android:required="false"
+                android:required="true"
                 android:version="1" />
+
+  <!-- P1117 — the input is the Touch controller pair (P1115's action set), so hand
+       tracking is not required: Meta's immersive manifest sample declares
+       <uses-feature android:name="oculus.software.handtracking"
+                     android:required="false" /> next to the head-tracking line
+       ("Add Spatial SDK to an existing 2D app", quest/AndroidManifest.xml). A
+       headset with hand tracking off therefore still sees the app. -->
+  <uses-feature android:name="oculus.software.handtracking" android:required="false" />
+
+  <!-- P1117 — the eye images and swapchains are copied with glBlitFramebuffer and
+       written as GL_SRGB8_ALPHA8, both core in OpenGL ES 3.0, and MonoGame's
+       Android view creates the highest GLES context the device reports. Meta's
+       immersive sample declares the GLES version the same way
+       (android:glEsVersion="0x00030001" there; 3.0 is this renderer's floor). -->
+  <uses-feature android:glEsVersion="0x00030000" android:required="true" />
 
   <!-- Landscape + hardware-accelerated GLES. ConfigChanges keeps the Activity
        alive across rotation (no recreate) so Game1 state is preserved. -->

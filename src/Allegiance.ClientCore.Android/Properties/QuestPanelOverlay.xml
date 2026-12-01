@@ -16,5 +16,12 @@
               android:minWidth="360dp"
               android:minHeight="500dp" />
     </activity>
+    <!-- P1117 (Quest Q5) — the immersive activity's one attribute without a .NET
+         Android attribute. Meta's immersive manifest carries
+         android:resizeableActivity="false" on the launching activity (Android
+         Manifest Settings); the launchMode/screenOrientation/theme/configChanges
+         it also lists come from the [Activity] attribute in VrActivity.cs. -->
+    <activity android:name="org.allegiance.client.VrActivity"
+              android:resizeableActivity="false" />
   </application>
 </manifest>

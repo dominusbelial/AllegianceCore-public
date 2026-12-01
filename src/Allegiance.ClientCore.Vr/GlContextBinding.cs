@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Silk.NET.OpenXR;
+using Silk.NET.OpenXR.Extensions.KHR;
 using XrSession = Silk.NET.OpenXR.Session;
 
 namespace Allegiance.ClientCore.Vr;
@@ -10,13 +11,32 @@ namespace Allegiance.ClientCore.Vr;
 /// thread, with MonoGame's context current. Windows uses WGL
 /// (<c>XR_KHR_opengl_enable</c>); Linux uses GLX when SDL runs on X11 or XWayland
 /// (also <c>XR_KHR_opengl_enable</c>) and EGL when it runs on native Wayland
-/// (<c>XR_MNDX_egl_enable</c>, offered by Monado-based runtimes).</summary>
+/// (<c>XR_MNDX_egl_enable</c>, offered by Monado-based runtimes); Android uses
+/// MonoGame's own EGL/GLES context (<c>XR_KHR_opengl_es_enable</c>, see
+/// <see cref="GlesAndroidBinding"/>).</summary>
 internal abstract unsafe class GlContextBinding
 {
     public const string OpenGlExtension = "XR_KHR_opengl_enable";
     public const string EglExtension = "XR_MNDX_egl_enable";
+    public const string OpenGlEsExtension = "XR_KHR_opengl_es_enable";
 
-    /// <summary>Short name for the log ("WGL", "GLX", "EGL").</summary>
+    /// <summary>Which capture <see cref="Capture"/> makes on a platform. Pure, so
+    /// a test can pin the choice without a window, an EGL display or a phone.</summary>
+    internal enum Kind
+    {
+        Wgl,
+        GlxOrEgl,
+        GlesAndroid,
+        Unsupported,
+    }
+
+    internal static Kind KindFor(bool windows, bool linux, bool android) =>
+        windows ? Kind.Wgl
+        : android ? Kind.GlesAndroid
+        : linux ? Kind.GlxOrEgl
+        : Kind.Unsupported;
+
+    /// <summary>Short name for the log ("WGL", "GLX", "EGL", "EGL/GLES").</summary>
     public abstract string Name { get; }
 
     /// <summary>Instance extensions the session needs; all must be offered.</summary>
@@ -24,6 +44,29 @@ internal abstract unsafe class GlContextBinding
 
     /// <summary>Why a missing extension stops VR, with the way out when there is one.</summary>
     public virtual string MissingExtensionReason(string extension) => $"the OpenXR runtime does not offer {extension}";
+
+    /// <summary>The struct type the runtime writes into each swapchain image: a
+    /// GL texture name on both desktop GL and GLES, but under the extension's own
+    /// type so the runtime validates the chain.</summary>
+    public virtual StructureType SwapchainImageType => StructureType.SwapchainImageOpenglKhr;
+
+    /// <summary>True when the context is OpenGL ES (Android): the blitter's
+    /// default-framebuffer queries and the swapchain formats differ there.</summary>
+    public virtual bool UsesGlEs => false;
+
+    /// <summary>How this platform hands out a GL entry point: SDL on the desktop,
+    /// <c>eglGetProcAddress</c> on Android.</summary>
+    public virtual Func<string, nint> GlProc => GlBlitter.SdlProc;
+
+    /// <summary>Asks the runtime what GL/GLES version the session needs.</summary>
+    public virtual void CheckGraphicsRequirements(XR xr, Instance instance, ulong systemId, Action<string> log)
+    {
+        if (!xr.TryGetInstanceExtension<KhrOpenglEnable>(null, instance, out var gl))
+            throw new VrUnavailableException($"{OpenGlExtension} functions could not be loaded");
+        var requirements = new GraphicsRequirementsOpenGLKHR { Type = StructureType.GraphicsRequirementsOpenglKhr };
+        Ensure(gl.GetOpenGlgraphicsRequirements(instance, systemId, &requirements), "xrGetOpenGLGraphicsRequirementsKHR");
+        log($"[vr] runtime needs OpenGL {Version(requirements.MinApiVersionSupported)} or newer");
+    }
 
     public abstract Result CreateSession(XR xr, Instance instance, ulong systemId, XrSession* session);
 
@@ -33,11 +76,18 @@ internal abstract unsafe class GlContextBinding
 
     public static GlContextBinding Capture()
     {
-        if (OperatingSystem.IsWindows()) return WglBinding.Capture();
-        if (OperatingSystem.IsLinux())
-            return GlxBinding.TryCapture() ?? EglBinding.TryCapture() as GlContextBinding
-                ?? throw new VrUnavailableException("no GLX or EGL OpenGL context is current on the render thread");
-        throw new VrUnavailableException("the VR client supports Windows and Linux only");
+        switch (KindFor(OperatingSystem.IsWindows(), OperatingSystem.IsLinux(), OperatingSystem.IsAndroid()))
+        {
+            case Kind.Wgl:
+                return WglBinding.Capture();
+            case Kind.GlesAndroid:
+                return GlesAndroidBinding.Capture();
+            case Kind.GlxOrEgl:
+                return GlxBinding.TryCapture() ?? (GlContextBinding?)EglBinding.TryCapture()
+                    ?? throw new VrUnavailableException("no GLX or EGL OpenGL context is current on the render thread");
+            default:
+                throw new VrUnavailableException("the VR client supports Windows, Linux and Android only");
+        }
     }
 
     /// <summary>The session create call with a binding struct chained in.</summary>
@@ -47,6 +97,14 @@ internal abstract unsafe class GlContextBinding
         var info = new SessionCreateInfo { Type = StructureType.SessionCreateInfo, Next = &binding, SystemId = systemId };
         return xr.CreateSession(instance, &info, session);
     }
+
+    protected static void Ensure(Result result, string call)
+    {
+        if (result < 0) throw new VrUnavailableException($"{call} failed: {result}");
+    }
+
+    /// <summary>XR_MAKE_VERSION encoding: major << 48, minor << 32, patch.</summary>
+    protected static string Version(ulong version) => $"{version >> 48}.{(version >> 32) & 0xFFFF}.{version & 0xFFFFFFFF}";
 
     private sealed class WglBinding(nint hdc, nint hglrc) : GlContextBinding
     {

@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 using Allegiance.ClientCore.MonoGame.Vr;
 using Silk.NET.Core.Contexts;
 using Silk.NET.OpenXR;
-using Silk.NET.OpenXR.Extensions.KHR;
 using XnaQuaternion = Microsoft.Xna.Framework.Quaternion;
 using XnaVector3 = Microsoft.Xna.Framework.Vector3;
 using XrSession = Silk.NET.OpenXR.Session;
@@ -20,16 +19,19 @@ public sealed class VrUnavailableException(string message) : Exception(message);
 /// head pose, or the eyes were not drawn) is shown on a quad alone, as in
 /// milestone 1. OpenXR starts lazily on the first frame, on the render thread,
 /// with MonoGame's OpenGL context current. Windows (WGL) and Linux (GLX, or EGL
-/// through XR_MNDX_egl_enable); see <see cref="GlContextBinding"/>.</summary>
+/// through XR_MNDX_egl_enable) use desktop GL; Android (the Quest head) uses
+/// MonoGame's EGL/GLES context and initialises the Khronos Android loader first;
+/// see <see cref="GlContextBinding"/>.</summary>
 public sealed unsafe class OpenXrPresenter : IVrFrameSink
 {
-    private const string OpenGlExtension = GlContextBinding.OpenGlExtension;
     private const long GlSrgb8Alpha8 = 0x8C43;
     private const long GlRgba8 = 0x8058;
     private const int IdleSleepMilliseconds = 11;
 
     private readonly IReadOnlyList<string> _loaderCandidates;
+    private readonly OpenXrAndroidApp? _android;
     private readonly Action<string> _log;
+    private INativeContext? _loaderContext;
     private bool _initialized;
     private bool _disposed;
 
@@ -71,15 +73,35 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
     private SwapchainSet _leftEye;
     private SwapchainSet _rightEye;
 
-    public OpenXrPresenter(VrOptions options) : this(options.LoaderCandidates(), Console.WriteLine) { }
+    public OpenXrPresenter(VrOptions options) : this(options.LoaderCandidates(), Console.WriteLine, null) { }
 
-    internal OpenXrPresenter(IReadOnlyList<string> loaderCandidates, Action<string> log)
+    /// <summary>The Android head's form: VR is the app's mode (no switch), and the
+    /// loader is told the app's JavaVM and Activity before anything else.</summary>
+    public OpenXrPresenter(VrOptions options, OpenXrAndroidApp android)
+        : this(options.LoaderCandidates(), Console.WriteLine, android) { }
+
+    internal OpenXrPresenter(IReadOnlyList<string> loaderCandidates, Action<string> log, OpenXrAndroidApp? android = null)
     {
         _loaderCandidates = loaderCandidates;
         _log = log;
+        _android = android;
     }
 
     public bool Failed { get; private set; }
+
+    /// <summary>Called once when VR stops for good, with the reason. The Android
+    /// head uses it to drop to the panel app, so the user never sits in an
+    /// immersive activity OpenXR never took over.</summary>
+    public Action<string>? Unavailable { get; set; }
+
+    /// <summary>True once the headset has started handing out frames: a failure
+    /// after this point is a lost session, not a failed start.</summary>
+    public bool SessionStarted { get; private set; }
+
+    /// <summary>Told when the session leaves or regains the headset's focus. The
+    /// Android head maps it onto the same pause/resume latch the P1116 Activity
+    /// lifecycle uses, so a match is never left running unseen.</summary>
+    public Action<VrMatchAction>? MatchAction { get; set; }
 
     /// <summary>The controller state polled for the frame being drawn, in the
     /// seat space the screen quad is placed in. The game reads it once per
@@ -143,6 +165,16 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
     {
         var xr = LoadApi();
         _xr = xr;
+        // Android: the Khronos loader reaches the headset's runtime through the
+        // system runtime broker, which needs the app's JavaVM and context. That
+        // call must precede every other OpenXR call, the extension enumeration
+        // included.
+        if (OperatingSystem.IsAndroid())
+        {
+            if (_android is null)
+                throw new VrUnavailableException("the Android OpenXR loader needs the app's JavaVM and Activity (XR_KHR_loader_init_android)");
+            AndroidLoaderInit.Initialize(_loaderContext!, _android, _log);
+        }
         _gl = GlContextBinding.Capture();
         _log($"[vr] OpenGL context: {_gl.Name}");
 
@@ -161,11 +193,7 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         LogSystem(xr);
         ReadEyeSize(xr);
 
-        if (!xr.TryGetInstanceExtension<KhrOpenglEnable>(null, _instance, out var gl))
-            throw new VrUnavailableException($"{OpenGlExtension} functions could not be loaded");
-        var requirements = new GraphicsRequirementsOpenGLKHR { Type = StructureType.GraphicsRequirementsOpenglKhr };
-        Check(gl.GetOpenGlgraphicsRequirements(_instance, _systemId, &requirements), "xrGetOpenGLGraphicsRequirementsKHR");
-        _log($"[vr] runtime needs OpenGL {Version(requirements.MinApiVersionSupported)} or newer");
+        _gl.CheckGraphicsRequirements(xr, _instance, _systemId, _log);
 
         XrSession session;
         Check(_gl.CreateSession(xr, _instance, _systemId, &session), "xrCreateSession");
@@ -181,7 +209,7 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         _actions = new OpenXrActionSet(xr, _instance, _session, _log);
         _actions.Attach();
         KeepContextCurrent();
-        _blitter = GlBlitter.Create(_log);
+        _blitter = GlBlitter.Create(_log, _gl.GlProc, _gl.UsesGlEs);
         _log("[vr] OpenXR session created; waiting for the headset to be ready");
     }
 
@@ -198,7 +226,8 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
             _log($"[vr] OpenXR loader: {candidate}");
             // The loader stays loaded for the life of the process: the runtime it
             // brought in may still hold threads after the instance is destroyed.
-            return new XR(new LamdaNativeContext(name => NativeLibrary.TryGetExport(handle, name, out var address) ? address : 0));
+            _loaderContext = new LamdaNativeContext(name => NativeLibrary.TryGetExport(handle, name, out var address) ? address : 0);
+            return new XR(_loaderContext);
         }
         throw new VrUnavailableException(
             $"no OpenXR loader found (tried {string.Join(", ", _loaderCandidates)}); set {VrOptions.LoaderVariable} to openxr_loader.dll");
@@ -227,6 +256,14 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         info.ApplicationInfo.ApplicationVersion = 1;
         info.ApplicationInfo.EngineVersion = 1;
         info.ApplicationInfo.ApiVersion = 1UL << 48; // XR_MAKE_VERSION(1, 0, 0)
+        // Android chains the app's JavaVM and Activity (XR_KHR_android_create_instance);
+        // the struct lives in this frame for the duration of xrCreateInstance.
+        InstanceCreateInfoAndroidKHR androidInfo = default;
+        if (_android is not null)
+        {
+            androidInfo = AndroidLoaderInit.InstanceCreateInfo(_android);
+            info.Next = &androidInfo;
+        }
         var extensions = _gl!.Extensions;
         var handles = new GCHandle[extensions.Count];
         byte** names = stackalloc byte*[extensions.Count];
@@ -298,6 +335,11 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
             if (buffer.Type != StructureType.EventDataSessionStateChanged) continue;
             var changed = (EventDataSessionStateChanged*)&buffer;
             _log($"[vr] session state: {changed->State}");
+            // The headset's focus gates the match the same way the Activity's
+            // pause does (P1116): a stopped session pauses the local skirmish, a
+            // ready one resumes it.
+            VrMatchAction match = VrSessionLifecycle.OnFocus(changed->State);
+            if (match != VrMatchAction.None) RaiseMatchAction(match);
             switch (VrSessionLifecycle.OnStateChanged(changed->State))
             {
                 case VrSessionAction.Begin:
@@ -334,6 +376,7 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         if (!_firstFrameLogged)
         {
             _firstFrameLogged = true;
+            SessionStarted = true;
             _log($"[vr] first frame: display period {state.PredictedDisplayPeriod / 1e6:0.00} ms");
         }
         var beginInfo = new FrameBeginInfo { Type = StructureType.FrameBeginInfo };
@@ -633,7 +676,7 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         if (set.Handle.Handle != 0 && width == set.Width && height == set.Height) return;
         var xr = _xr!;
         DestroySwapchain(ref set);
-        if (_swapchainFormat == 0) _swapchainFormat = PickFormat(xr);
+        if (_swapchainFormat == 0) _swapchainFormat = PickSwapchainFormat(xr);
         var info = new SwapchainCreateInfo
         {
             Type = StructureType.SwapchainCreateInfo,
@@ -650,30 +693,55 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         Check(xr.CreateSwapchain(_session, &info, &swapchain), $"xrCreateSwapchain ({name})");
         uint count;
         Check(xr.EnumerateSwapchainImages(swapchain, 0, &count, null), "xrEnumerateSwapchainImages");
-        var images = new SwapchainImageOpenGLKHR[count];
-        for (int i = 0; i < images.Length; i++) images[i].Type = StructureType.SwapchainImageOpenglKhr;
-        fixed (SwapchainImageOpenGLKHR* p = images)
-            Check(xr.EnumerateSwapchainImages(swapchain, count, &count, (SwapchainImageBaseHeader*)p), "xrEnumerateSwapchainImages");
-        set = new SwapchainSet(swapchain, images.Select(i => i.Image).ToArray(), width, height);
+        uint[] images;
+        if (_gl!.UsesGlEs)
+        {
+            // GLES: the runtime validates the chain's structure type, so the
+            // images come back as XrSwapchainImageOpenGLESKHR, not ...OpenGLKHR.
+            var glesImages = new SwapchainImageOpenGLESKHR[count];
+            for (int i = 0; i < glesImages.Length; i++) glesImages[i].Type = StructureType.SwapchainImageOpenglESKhr;
+            fixed (SwapchainImageOpenGLESKHR* p = glesImages)
+                Check(xr.EnumerateSwapchainImages(swapchain, count, &count, (SwapchainImageBaseHeader*)p), "xrEnumerateSwapchainImages");
+            images = glesImages.Select(i => i.Image).ToArray();
+        }
+        else
+        {
+            var glImages = new SwapchainImageOpenGLKHR[count];
+            for (int i = 0; i < glImages.Length; i++) glImages[i].Type = StructureType.SwapchainImageOpenglKhr;
+            fixed (SwapchainImageOpenGLKHR* p = glImages)
+                Check(xr.EnumerateSwapchainImages(swapchain, count, &count, (SwapchainImageBaseHeader*)p), "xrEnumerateSwapchainImages");
+            images = glImages.Select(i => i.Image).ToArray();
+        }
+        set = new SwapchainSet(swapchain, images, width, height);
         KeepContextCurrent();
-        _log($"[vr] {name} swapchain {width}x{height}, GL format 0x{_swapchainFormat:X4}, {count} images");
+        _log($"[vr] {name} swapchain {width}x{height}, {(_gl.UsesGlEs ? "GLES" : "GL")} format 0x{_swapchainFormat:X4}, {count} images");
     }
 
-    private long PickFormat(XR xr)
+    /// <summary>The runtime's preferred colour format this game can copy into.
+    /// The game's images hold display-ready (sRGB-encoded) bytes and the copy does
+    /// no conversion, so an sRGB swapchain shows them as the window does; GL_RGBA8
+    /// is the fallback on both APIs (GLES3 makes SRGB8_ALPHA8 and RGBA8 valid
+    /// internal formats, and both are accepted swapchain formats).</summary>
+    internal static long PickSwapchainFormat(IReadOnlyList<long> formats, bool gles, Action<string> log)
+    {
+        if (formats.Contains(GlSrgb8Alpha8)) return GlSrgb8Alpha8;
+        if (formats.Contains(GlRgba8))
+        {
+            log($"[vr] runtime offers no GL_SRGB8_ALPHA8 swapchain; using GL_RGBA8 (colours may look washed out)");
+            return GlRgba8;
+        }
+        throw new VrUnavailableException(gles
+            ? "the runtime offers neither GL_SRGB8_ALPHA8 nor GL_RGBA8 GLES swapchains"
+            : "the runtime offers neither GL_SRGB8_ALPHA8 nor GL_RGBA8 swapchains");
+    }
+
+    private long PickSwapchainFormat(XR xr)
     {
         uint count;
         Check(xr.EnumerateSwapchainFormats(_session, 0, &count, null), "xrEnumerateSwapchainFormats");
         var formats = new long[count];
         fixed (long* p = formats) Check(xr.EnumerateSwapchainFormats(_session, count, &count, p), "xrEnumerateSwapchainFormats");
-        // The game's images hold display-ready (sRGB-encoded) bytes and the copy
-        // does no conversion, so an sRGB swapchain shows them as the window does.
-        if (formats.Contains(GlSrgb8Alpha8)) return GlSrgb8Alpha8;
-        if (formats.Contains(GlRgba8))
-        {
-            _log("[vr] runtime offers no GL_SRGB8_ALPHA8 swapchain; using GL_RGBA8 (colours may look washed out)");
-            return GlRgba8;
-        }
-        throw new VrUnavailableException("the runtime offers neither GL_SRGB8_ALPHA8 nor GL_RGBA8 swapchains");
+        return PickSwapchainFormat(formats, _gl!.UsesGlEs, _log);
     }
 
     private void CopyBackBuffer(XR xr, int width, int height) =>
@@ -718,6 +786,16 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         FailureReason = reason;
         _log($"[vr] running flat: {reason}");
         TearDown();
+        try { Unavailable?.Invoke(reason); }
+        catch (Exception ex) { _log($"[vr] unavailable callback threw: {ex.GetType().Name}: {ex.Message}"); }
+    }
+
+    /// <summary>Hands a session-focus change to the head that asked for it. A
+    /// throwing callback must not end the session.</summary>
+    private void RaiseMatchAction(VrMatchAction action)
+    {
+        try { MatchAction?.Invoke(action); }
+        catch (Exception ex) { _log($"[vr] match pause callback threw: {ex.GetType().Name}: {ex.Message}"); }
     }
 
     private void DestroySwapchain(ref SwapchainSet set)

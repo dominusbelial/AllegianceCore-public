@@ -3697,15 +3697,21 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   particles are off in eye passes. The HUD is then drawn into the back buffer
   over a transparent clear. Key: `src/Allegiance.ClientCore.Game/Vr/VrEyeCamera.cs`,
   `src/Allegiance.ClientCore.Game/Vr/VrStereoFrame.cs`.
-- **OpenXR presenter** — an OpenXR session over `XR_KHR_opengl_enable` (WGL,
-  Windows only). A stereo frame goes out as a projection layer (one swapchain
+- **OpenXR presenter** — an OpenXR session over the platform's own GL binding
+  (`GlContextBinding`): `XR_KHR_opengl_enable` with WGL on Windows and GLX on X11,
+  `XR_MNDX_egl_enable` for Wayland's EGL, and `XR_KHR_opengl_es_enable` with the
+  EGL/GLES binding on Android (`GlesAndroidBinding`). A stereo frame goes out as a
+  projection layer (one swapchain
   per eye) plus the HUD on a quad 2 m ahead, sized to the game
   camera's vertical field of view and blended by its alpha. A flat frame (no
   tracked pose) goes out as milestone 1's opaque quad, 2.4 m wide. `GlBlitter`
   copies framebuffer 0 and the eye textures (rows flipped) into the swapchains
-  with `glBlitFramebuffer`. Any failure logs `[vr] running flat: <reason>` and
-  tears OpenXR down. Key: `src/Allegiance.ClientCore.Vr/OpenXrPresenter.cs`,
+  with `glBlitFramebuffer`, its entry points from SDL on the desktop and from
+  libGLESv2/`eglGetProcAddress` on Android. Any failure logs
+  `[vr] running flat: <reason>` and tears OpenXR down. Key:
+  `src/Allegiance.ClientCore.Vr/OpenXrPresenter.cs`,
   `src/Allegiance.ClientCore.Vr/GlBlitter.cs`,
+  `src/Allegiance.ClientCore.Vr/GlContextBinding.cs`,
   `src/Allegiance.ClientCore.Vr/VrSessionLifecycle.cs`,
   `src/Allegiance.ClientCore.Vr/VirtualScreen.cs`.
 - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/VrPresenterTests.cs`,
@@ -3726,3 +3732,19 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   flat, `VrHudZones.ModalPanel` in stereo) and the hit becomes the `MouseState` the port's
   pointer surfaces read. Recenter comes from either thumbstick click or a held menu button
   (`VrMenuButton`), beside the joystick's ViewRecenter.
+- **Android OpenXR app (P1117)** — the Quest head runs OpenXR on its own runtime.
+  `VrActivity` (`src/Allegiance.ClientCore.Android/VrActivity.cs`) is the immersive
+  activity: Meta's `com.oculus.intent.category.VR` launcher category, landscape,
+  black full-screen theme, `singleTask`, and the Khronos loader from the pinned
+  `org.khronos.openxr:openxr_loader_for_android` AAR (`libopenxr_loader.so` in the
+  APK). Before the instance exists, `AndroidLoaderInit` calls `xrInitializeLoaderKHR`
+  with the app's JavaVM and Activity (`XR_KHR_loader_init_android`;
+  `src/Allegiance.ClientCore.Android/AndroidJni.cs` reads the VM from JNI slot 219),
+  and `xrCreateInstance` chains `XrInstanceCreateInfoAndroidKHR`
+  (`XR_KHR_android_create_instance`). The session binds to MonoGame's EGL/GLES
+  context (`GlesAndroidBinding`). The 2-D panel stays in `MainActivity` (Meta treats
+  a VR-category activity as immersive, so it cannot double as the panel): a session
+  that never started logs why and starts `MainActivity`. Both activities boot the
+  same game through `AndroidGameBoot`; session focus pauses/resumes the P1116 local
+  skirmish through `VrSessionLifecycle.OnFocus`. Report:
+  `docs/reports/QUEST_Q5_ANDROID_OPENXR_P1117.md`.

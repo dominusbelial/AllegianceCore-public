@@ -46,17 +46,18 @@ public class QuestPanelPackagingTests
     }
 
     [Fact]
-    public void Manifest_declares_the_panel_class_not_an_immersive_app()
+    public void Manifest_declares_the_immersive_app_class_and_the_panel_stays_inside_it()
     {
-        var text = File.ReadAllText(HeadFile("Properties/AndroidManifest.xml"));
-
-        // Panel (2-D) apps do not require 6DoF head tracking (Meta "Application
-        // Manifests for Release Builds"); immersive apps must set required=true.
         var doc = XDocument.Load(HeadFile("Properties/AndroidManifest.xml"));
+
+        // P1117 (Quest Q5) supersedes Q1's panel-only declaration: the app is an
+        // immersive OpenXR app now, so 6DoF head tracking is required (Meta
+        // "Application Manifests for Release Builds"); the 2-D panel activity the
+        // fallback runs is still declared inside the same app.
         var head = doc.Descendants("uses-feature")
             .Single(e => (string?)e.Attribute(Android + "name") == "android.hardware.vr.headtracking");
-        Assert.Equal("false", (string?)head.Attribute(Android + "required"));
-        Assert.DoesNotContain("com.oculus.intent.category.VR", text);
+        Assert.Equal("true", (string?)head.Attribute(Android + "required"));
+        Assert.Contains("com.oculus.intent.category.2D", File.ReadAllText(HeadFile("MainActivity.cs")));
     }
 
     [Fact]
@@ -75,8 +76,8 @@ public class QuestPanelPackagingTests
     public void Panel_size_overlay_declares_the_documented_default_and_floor()
     {
         var doc = XDocument.Load(HeadFile("Properties/QuestPanelOverlay.xml"));
-        var activity = doc.Descendants("activity").Single();
-        Assert.Equal("org.allegiance.client.MainActivity", (string?)activity.Attribute(Android + "name"));
+        var activity = doc.Descendants("activity")
+            .Single(e => (string?)e.Attribute(Android + "name") == "org.allegiance.client.MainActivity");
 
         var layout = activity.Element("layout");
         Assert.NotNull(layout);
@@ -87,21 +88,23 @@ public class QuestPanelPackagingTests
     }
 
     [Fact]
-    public void Activity_is_a_2D_panel_launcher_in_landscape()
+    public void Panel_activity_stays_a_2D_panel_in_landscape()
     {
         var src = File.ReadAllText(HeadFile("MainActivity.cs"));
 
         // The documented identifier of a panel activity (immersive apps declare
-        // ...category.VR instead). It rides the same MAIN/LAUNCHER filter.
+        // ...category.VR instead, which P1117 puts on the second activity).
         Assert.Contains("\"com.oculus.intent.category.2D\"", src);
         Assert.Contains("Intent.ActionMain", src);
         Assert.Contains("Intent.CategoryDefault", src);
-        Assert.Contains("Intent.CategoryLauncher", src);
         Assert.Contains("ScreenOrientation = ScreenOrientation.Landscape", src);
         Assert.Contains("[Register(\"org.allegiance.client.MainActivity\")]", src);
 
-        // Q1 is a FLAT panel app: no immersive activity category anywhere.
-        Assert.DoesNotContain("com.oculus.intent.category.VR", src);
+        // P1117 moved the LAUNCHER role to the immersive activity; the panel is
+        // started by explicit Intent (the OpenXR fallback, or `am start`). The
+        // category itself may only appear in prose here, not in the filter.
+        Assert.DoesNotContain("Intent.CategoryLauncher", src);
+        Assert.DoesNotContain("\"com.oculus.intent.category.VR\",", src);
     }
 
     [Fact]
