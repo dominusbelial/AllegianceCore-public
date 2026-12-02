@@ -827,7 +827,9 @@ public sealed partial class Game1
             // draw for projectiles/missiles/probes across the whole core, plus the
             // mine/chaff sprites, must resolve its mesh + native texture (0
             // lit-solid fallbacks). Complements the treasure SelfCheck (P586b).
-            if (_shopCatalog.Core is { } core)
+            // The audit scans the desktop artwork folder on disk; heads that read a
+            // packed source (Android) have none, so it runs only where the corpus is.
+            if (_shopCatalog.Core is { } core && Allegiance.Core.ExternalPaths.IsAvailable(Allegiance.Core.ExternalResourceKind.Artwork))
             {
                 int renderFallbacks = Rendering.RenderModelAudit.AuditCore(core, s => Console.WriteLine(s));
                 int treasureFallbacks = Rendering.TreasureVisualResolver.SelfCheck(_shopCatalog, s => Console.WriteLine(s));
