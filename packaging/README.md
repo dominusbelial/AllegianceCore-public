@@ -137,6 +137,9 @@ mathematically smallest set. `generate-manifest.py` combines:
   conservative reference scan, not a new native MDL/IGC decoder.
 
 `artwork-roots.txt` preserves the initial selection separately from its closure.
+The Android head packs this same `artwork-manifest.txt` (`scripts/pack-android-assets.sh`) into the
+APK's `Assets/artwork/`, so its set cannot drift from the player bundles; the fast-tier
+`tests/Allegiance.Core.Tests/AndroidArtworkPackTests.cs` fails when the packer names any other artwork list.
 The client `--asset-census` loads ShopCatalog, walks the inspector catalogue
 including drones and all stations, touches string references in every core
 table (projectiles/expendables/parts/civs), then opens every root and dependency

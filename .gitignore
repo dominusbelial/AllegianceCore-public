@@ -20,10 +20,13 @@ docker-compose.override.yml
 graphify-out/
 roster_dump.json
 
-# P499 — generated Android assets (from the P498 artwork manifest + the MGCB
-# content build) are NOT committed; regenerate with scripts/pack-android-assets.sh.
+# P499 — generated Android assets (from the shared packaging/artwork-manifest.txt
+# + the MGCB content build) are NOT committed; regenerate with scripts/pack-android-assets.sh.
 src/Allegiance.ClientCore.Android/Assets/artwork/
 src/Allegiance.ClientCore.Android/Assets/Content/
+# P1119 — the packer's staging trees (replaced atomically on success).
+src/Allegiance.ClientCore.Android/Assets/artwork.new/
+src/Allegiance.ClientCore.Android/Assets/server.new/
 # P1116 — the embedded server's artwork set (packed server-side files + version token).
 src/Allegiance.ClientCore.Android/Assets/server/
 

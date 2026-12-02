@@ -37,7 +37,7 @@ cd "$REPO"
 export MavenCacheDirectory="${MavenCacheDirectory:-$REPO/.scratch/maven}"
 mkdir -p "$MavenCacheDirectory"
 
-echo "==> staging Android assets (artwork from P498 manifest + compiled Content)"
+echo "==> staging Android assets (artwork from the shared artwork-manifest.txt + compiled Content)"
 bash scripts/pack-android-assets.sh
 
 echo "==> building Android head ($CFG)"

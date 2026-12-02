@@ -12,7 +12,9 @@ namespace Allegiance.ClientCore.Android;
 /// <summary>
 /// P499 — the <see cref="IAssetSource"/> implementation over the APK's packed
 /// Android assets (the artwork files laid into <c>Assets/artwork</c> by
-/// <c>scripts/pack-android-assets.sh</c> from the P498 manifest). The shared
+/// <c>scripts/pack-android-assets.sh</c> from the shared
+/// <c>packaging/artwork-manifest.txt</c> — the same list the player bundles
+/// ship, P1119). The shared
 /// library's loaders read relative POSIX paths (e.g. <c>bgrnd05bmp.mdl</c>,
 /// <c>PCore001.igc</c>) through this, so the SAME game code that reads the
 /// DesktopGL on-disk tree reads the APK's assets on a phone — no loader

@@ -2605,7 +2605,9 @@ list in **reverse**.
   setup screen and taps the setup rows with the headset pointer. The server reads artwork
   from a filesystem root, so the APK's server set (`ServerAssetSet`) is extracted into
   app-private storage by `src/Allegiance.ClientCore.Android/ServerArtworkExtractor.cs`
-  (versioned by a fingerprint; packed by `scripts/pack-android-assets.sh`). Lifecycle:
+  (versioned by a fingerprint; packed by `scripts/pack-android-assets.sh`). The APK's artwork set is
+  the shared player-bundle list `packaging/artwork-manifest.txt` (P1119), guarded by
+  `tests/Allegiance.Core.Tests/AndroidArtworkPackTests.cs`. Lifecycle:
   `src/Allegiance.SinglePlayer/SkirmishLifecycleModel.cs` (pause on background, resume on
   foreground, stop on destroy). Offline contract: `src/Allegiance.SinglePlayer/SkirmishOfflinePolicy.cs`. The
   ASP.NET-free boot seam is `src/Allegiance.Server/Transport/WebSocketTransportFactory.cs`.
