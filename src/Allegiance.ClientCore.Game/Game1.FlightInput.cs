@@ -1443,9 +1443,10 @@ public sealed partial class Game1
         // can never double-fire.
         HandleTeamPaneControls(ks, composing);
         _targetJoystickFrame = CurrentJoystickFrame(gameTime);
-        // The VR recenter works docked and in flight, and while typing: a joystick
-        // button types no text.
-        bool recenter = _targetJoystickFrame.Holds(JoystickCommand.ViewRecenter);
+        // The VR recenter works docked and in flight. The joystick button also works
+        // while typing (it types no text); the keyboard chord (Ctrl+Home) does not.
+        bool recenter = _targetJoystickFrame.Holds(JoystickCommand.ViewRecenter)
+            || (!composing && ActionDown(ks, "VrRecenter"));
         if (recenter && !_vrRecenterWasDown) RecenterVr();
         _vrRecenterWasDown = recenter;
         HandleRemainderTargetKeys(ks, composing);

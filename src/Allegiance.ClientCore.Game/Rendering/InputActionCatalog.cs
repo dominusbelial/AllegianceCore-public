@@ -339,6 +339,7 @@ public static class InputActionCatalog
         // Port presentation action: native binds only Ctrl+F12 (clock reset);
         // Shift+F12 is free in its table and both port presets inherit this chord.
         new("CycleHudSkin", "CAMERA / VIEW", "Cycle HUD skin (Classic/Modern)", S(Keys.F12), null),
+        new("VrRecenter", "CAMERA / VIEW", "VR: recenter the seated view on where you face (port; no native key)", C(Keys.Home), null),
         new("CycleHudLevel", "CAMERA / VIEW", "Cycle Modern HUD level (Full/Tactical/Combat/Cinematic) [P836]", K(Keys.D0), null),
         // These TKs have no keyboard defaults in Artwork/defaultinputmap.mdl.
         new("ViewMissile", "CAMERA / VIEW", "Toggle missile view [TK_ViewMissile]", U(), null),
