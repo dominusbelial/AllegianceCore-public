@@ -346,6 +346,7 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
                     var begin = new SessionBeginInfo { Type = StructureType.SessionBeginInfo, PrimaryViewConfigurationType = ViewConfigurationType.PrimaryStereo };
                     Check(xr.BeginSession(_session, &begin), "xrBeginSession");
                     _sessionRunning = true;
+                    _recenter.SessionBegan();
                     break;
                 case VrSessionAction.End:
                     _sessionRunning = false;

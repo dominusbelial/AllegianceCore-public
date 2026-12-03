@@ -62,6 +62,30 @@ public sealed class VrRecenterTests
     }
 
     [Fact]
+    public void FirstSessionBegin_RecentersOnce_ResumesDoNot()
+    {
+        // The seated view starts centred on the player (the runtime's LOCAL forward
+        // can be degrees off); a resumed session keeps the player's own centring.
+        var request = new VrRecenterRequest();
+        request.SessionBegan();
+        Assert.True(request.Pending);
+        request.Done();
+        request.Cancel();          // session stopped
+        request.SessionBegan();    // and resumed
+        Assert.False(request.Pending);
+    }
+
+    [Fact]
+    public void FirstSessionBegin_WaitsForTrackingLikeAPress()
+    {
+        var request = new VrRecenterRequest();
+        request.SessionBegan();
+        for (int i = 1; i < VrRecenterRequest.WaitFrames; i++) Assert.False(request.Missed());
+        Assert.True(request.Missed());
+        Assert.False(request.Pending);
+    }
+
+    [Fact]
     public void PressWhileUntracked_WaitsThenRunsOut()
     {
         var request = new VrRecenterRequest();

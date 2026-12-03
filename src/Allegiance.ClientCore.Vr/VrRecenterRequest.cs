@@ -13,10 +13,23 @@ internal sealed class VrRecenterRequest
     internal const int WaitFrames = 90;
 
     private int _framesLeft;
+    private bool _sessionBegunBefore;
 
     public bool Pending => _framesLeft > 0;
 
     public void Press() => _framesLeft = WaitFrames;
+
+    /// <summary>The session began. The first begin presses once, so the seated view
+    /// starts centred on where the player faces: the runtime's LOCAL forward is
+    /// wherever the headset's own tracking origin points (on a Quest through WiVRn,
+    /// set at headset boot or by its system recenter), which can be degrees off the
+    /// seat. Later begins (the session resuming) keep the player's own centring.</summary>
+    public void SessionBegan()
+    {
+        if (_sessionBegunBefore) return;
+        _sessionBegunBefore = true;
+        Press();
+    }
 
     /// <summary>The request was carried out, or failed for good.</summary>
     public void Done() => _framesLeft = 0;
