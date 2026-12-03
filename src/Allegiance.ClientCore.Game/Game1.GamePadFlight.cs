@@ -9,6 +9,23 @@ namespace Allegiance.ClientCore.MonoGame;
 public sealed partial class Game1
 {
     /// <summary>
+    /// P1118 — which analog source's throttle latch carries the throttle this
+    /// frame. The pad/touch latch (<see cref="_gamePadFlight"/>) and the VR
+    /// controller's latch (<c>_vrFlight</c>, in <c>Game1.VrInput.cs</c>) are
+    /// separate instances, each updated at most once per frame; the arbiter
+    /// decides whose latched value is folded in (the one that moved last), so no
+    /// latch sees two different axis sets in one frame. Flat play never leaves
+    /// the pad: with no VR source the pad owns it exactly as before.
+    /// Created on first use rather than by a field initialiser, so a
+    /// <see cref="Game1"/> built without running constructors (the headless tests)
+    /// has one too.
+    /// </summary>
+    private FlightThrottleArbiter? _throttleArbiter;
+
+    /// <summary>See <see cref="_throttleArbiter"/>.</summary>
+    private FlightThrottleArbiter ThrottleArbiter => _throttleArbiter ??= new();
+
+    /// <summary>
     /// P499 — post-Translate gamepad override over a keyboard-based command,
     /// the same shape as the P380 joystick block above: a connected pad's
     /// analog sticks override the turn axes (when outside deadzone) and latch
@@ -18,16 +35,28 @@ public sealed partial class Game1
     /// command.
     /// </summary>
     private FlightCommand ApplyGamePadFlight(FlightCommand cmd)
-    {
-        var pad = CurrentPadState();
-        if (pad is not { } gp || !gp.IsConnected)
-            return cmd;
+        => CurrentPadState() is { IsConnected: true } pad ? ApplyGamePadFold(cmd, pad) : cmd;
 
+    /// <summary>
+    /// The pad fold itself, for the caller that already sampled the pad state.
+    /// The desktop composition samples the pad once per frame and hands the same
+    /// state here (<c>Game1.FlightSources.cs</c>); a separate name keeps
+    /// <see cref="ApplyGamePadFlight"/> the single "read the pad and fold it"
+    /// entry point the browser head and its tests call.
+    /// </summary>
+    private FlightCommand ApplyGamePadFold(FlightCommand cmd, in GamePadState gp)
+    {
         var raw = GamePadFlightRoles.Gather(
             gp.ThumbSticks.Left.X, gp.ThumbSticks.Left.Y,
             gp.ThumbSticks.Right.X, gp.ThumbSticks.Right.Y,
             GamePadFlightRoles.DefaultLayout);
         var gpr = _gamePadFlight.Update(raw);
+        // P1118 — the pad's latch only carries the throttle when it is the source
+        // that moved last; the VR controller has its own latch and the arbiter
+        // hands the throttle between them (see FlightThrottleArbiter). P1120 — the
+        // arbiter also needs to know whether this latch holds a live throttle, so a
+        // VR tracking blip can leave the throttle with the VR when the pad is idle.
+        ThrottleArbiter.NotePad(raw.Throttle, gpr.ThrottleOverride, gpr.ThrottleMoved);
         cmd = cmd with
         {
             Controls = cmd.Controls with
@@ -35,7 +64,9 @@ public sealed partial class Game1
                 Yaw = gpr.YawActive ? gpr.Yaw : cmd.Controls.Yaw,
                 Pitch = gpr.PitchActive ? gpr.Pitch : cmd.Controls.Pitch,
                 Roll = gpr.RollActive ? gpr.Roll : cmd.Controls.Roll,
-                Throttle = gpr.ThrottleOverride ?? cmd.Controls.Throttle,
+                Throttle = ThrottleArbiter.PadOwns
+                    ? gpr.ThrottleOverride ?? cmd.Controls.Throttle
+                    : cmd.Controls.Throttle,
             },
         };
 

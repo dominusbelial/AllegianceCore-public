@@ -34,6 +34,18 @@ public readonly record struct JoystickFlightResult(
 {
     /// <summary>A result with every turn axis centered and the throttle unlatchable (keyboard control).</summary>
     public static JoystickFlightResult Neutral => new(0f, 0f, 0f, false, false, false, null, false);
+
+    /// <summary>
+    /// P1118 — true when this frame's throttle axis moved more than the dead zone
+    /// from the source's last sampled value, i.e. this is the frame at which the
+    /// source's latch takes over (native's <c>fabs(jsValues[c_axisThrottle] -
+    /// fOldJoyThrottle) &gt; g_fJoystickDeadZone</c>, <c>WinTrek.cpp:10866-10869</c>).
+    /// With two analog devices in one frame (pad/touch and VR) it is what
+    /// <see cref="FlightThrottleArbiter"/> uses to decide which latch carries the
+    /// throttle: the one that moved last. The first sample of a source never counts
+    /// (it is only the latch's baseline — native <c>WinTrek.cpp:10860-10864</c>).
+    /// </summary>
+    public bool ThrottleMoved { get; init; }
 }
 
 /// <summary>
@@ -233,6 +245,8 @@ public sealed class JoystickFlightController
         float pitch = MapJoystick(raw.Pitch, deadzone);
         float roll = MapJoystick(raw.Roll, deadzone);
 
+        bool throttleMoved = false;
+
         // Throttle latch (native WinTrek.cpp:10855-10882): the raw throttle
         // axis (already sign-corrected, NOT deadzone-mapped — native uses the
         // raw value for the latch, gating only the take-over decision) only
@@ -246,6 +260,7 @@ public sealed class JoystickFlightController
         }
         else if (MathF.Abs(raw.Throttle - _oldJoyThrottle) > deadzone)
         {
+            throttleMoved = true;
             _joyThrottleEngaged = true;
         }
 
@@ -267,6 +282,9 @@ public sealed class JoystickFlightController
         bool pitchActive = pitch != 0f;
         bool rollActive = roll != 0f;
         bool turnActive = yawActive || pitchActive || rollActive;
-        return new JoystickFlightResult(yaw, pitch, roll, yawActive, pitchActive, rollActive, throttleOverride, turnActive);
+        return new JoystickFlightResult(yaw, pitch, roll, yawActive, pitchActive, rollActive, throttleOverride, turnActive)
+        {
+            ThrottleMoved = throttleMoved,
+        };
     }
 }

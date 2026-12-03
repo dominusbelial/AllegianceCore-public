@@ -121,6 +121,11 @@ public sealed partial class Game1
         // Sticks through the shared joystick controller (deadzone/rescale + P445
         // throttle latch) — identical to ApplyGamePadFlight's stick folding.
         var gpr = _gamePadFlight.Update(tr.Axes);
+        // P1118 — pad and touch share this latch, and it carries the throttle only
+        // while it is the source that moved last (a VR latch has its own state).
+        // P1120 — same offer flag: a VR tracking blip keeps the throttle unless
+        // this latch is actually flying.
+        ThrottleArbiter.NotePad(tr.Axes.Throttle, gpr.ThrottleOverride, gpr.ThrottleMoved);
         cmd = cmd with
         {
             Controls = cmd.Controls with
@@ -128,7 +133,9 @@ public sealed partial class Game1
                 Yaw = gpr.YawActive ? gpr.Yaw : cmd.Controls.Yaw,
                 Pitch = gpr.PitchActive ? gpr.Pitch : cmd.Controls.Pitch,
                 Roll = gpr.RollActive ? gpr.Roll : cmd.Controls.Roll,
-                Throttle = gpr.ThrottleOverride ?? cmd.Controls.Throttle,
+                Throttle = ThrottleArbiter.PadOwns
+                    ? gpr.ThrottleOverride ?? cmd.Controls.Throttle
+                    : cmd.Controls.Throttle,
             },
         };
 

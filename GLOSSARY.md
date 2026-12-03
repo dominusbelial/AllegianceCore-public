@@ -3727,9 +3727,18 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   presents). `src/Allegiance.ClientCore.Vr/OpenXrActionSet.cs` creates/attaches it and polls it
   once per headset frame; `VrControllerState` travels to the game on `IVrFrameSink.Controllers`.
   There is no second flight model: `VrFlightMapping` feeds the sticks/grips through
-  `GamePadFlightRoles` into the game's own `JoystickFlightController` (same dead zone, rescale
+  `GamePadFlightRoles` into a `JoystickFlightController` (same dead zone, rescale
   and throttle latch), strafe becomes the side-thruster bits, and buttons reuse the key paths in
-  `Game1.ApplyVrFlight` (`src/Allegiance.ClientCore.Game/Game1.VrInput.cs`). The aim pose is the
+  `Game1.ApplyVrFlight` (`src/Allegiance.ClientCore.Game/Game1.VrInput.cs`). P1118 gives the
+  controllers their OWN latch instance (`_vrFlight`) instead of the pad/touch one, so no latch is
+  fed two axis sets in a frame; `FlightThrottleArbiter`
+  (`src/Allegiance.ClientCore.Game/Flight/FlightThrottleArbiter.cs`) hands the throttle between the
+  pad/touch latch and the VR latch — the source whose throttle axis moved last owns it, losing a
+  source hands it on (P1120: a VR *tracking* loss is not a lost source — it neither hands the
+  throttle away nor resets the VR latch, so a Quest aim-pose blip costs only the frames it lasts)
+  — and the analog-source order lives in
+  `Game1.ApplyAnalogFlightSources` (`src/Allegiance.ClientCore.Game/Game1.FlightSources.cs`). The
+  aim pose is the
   menu pointer: `VrScreenPointer` crosses the ray with the screen quad (`VirtualScreen` when
   flat, `VrHudZones.ModalPanel` in stereo) and the hit becomes the `MouseState` the port's
   pointer surfaces read. Recenter comes from either thumbstick click or a held menu button

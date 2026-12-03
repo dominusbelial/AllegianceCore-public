@@ -11,9 +11,11 @@ namespace Allegiance.ClientCore.MonoGame;
 /// P1115 — the VR Touch controller's slice of <see cref="Game1"/> (the same
 /// partial class as the gamepad and touch slices). It is the ONLY place the
 /// OpenXR action state meets the game: the sticks and grips are handed to the
-/// pad's own <see cref="GamePadFlightRoles"/> mapper and the game's
+/// pad's own <see cref="GamePadFlightRoles"/> mapper and a
 /// <see cref="JoystickFlightController"/> (<see cref="VrFlightMapping"/>), which
-/// dead-zones, rescales and latches the throttle exactly as a pad does, and the
+/// dead-zones, rescales and latches the throttle exactly as a pad does (P1118:
+/// its own instance, so a pad and the controllers never feed one latch twice in
+/// a frame), and the
 /// buttons OR into the same <see cref="FlightCommand"/> fields the gamepad slice
 /// fills. There is no second flight model, and nothing here runs unless a VR
 /// sink is attached with a tracked controller: keyboard and gamepad keep
@@ -32,6 +34,47 @@ public sealed partial class Game1
     // not one per frame (the headset-free proof reads these lines).
     private (float Throttle, float Yaw, float Pitch, float Roll) _vrLoggedAxes;
     private bool _vrNextWasDown, _vrPreviousWasDown, _vrNearestWasDown;
+
+    // P1118 — the VR controller's OWN flight state (dead zone/rescale + native
+    // throttle latch), separate from the pad/touch `_gamePadFlight` for the same
+    // reason the USB joystick has its own (Game1.cs:1209-1213): one instance per
+    // analog device, so no latch is fed two different axis sets in one frame. With
+    // a pad connected and the controllers tracked, the pad's update and the VR
+    // update used to alternate on the one instance; the throttle baseline and
+    // take-over test of each source were then taken against the other's value.
+    private readonly JoystickFlightController _vrFlight = new();
+    private bool _vrFlightPresentLastFrame;
+
+    /// <summary>P1120 — the VR device is there this frame (a frame sink is
+    /// attached), whether or not its controllers are tracked: the latch belongs to
+    /// the device, not to the tracking state.</summary>
+    private bool VrFlightPresent => _vrHost is { Attached: true };
+
+    /// <summary>P1118 — the VR source is contributing axes this frame: a sink is
+    /// attached and its controller is tracked (the aim pose is valid).</summary>
+    private bool VrFlightTracked => VrFlightPresent && _vrHost!.Controllers.Tracked;
+
+    /// <summary>
+    /// Drop the VR latch only when the VR DEVICE goes away (or a new one arrives),
+    /// so a reconnect starts from a clean slate.
+    ///
+    /// <para>P1120 — a tracking loss is not the device going away. The Quest aim
+    /// pose drops for a frame or a few during ordinary play (controller occluded,
+    /// leaving the tracking volume); resetting the latch on that edge made the
+    /// throttle fall back to the keyboard and, on return, the fresh first sample
+    /// was only a baseline, so the latch never re-engaged while the stick still sat
+    /// where the player left it — the throttle was gone until they moved it more
+    /// than the dead zone. Native has no tracking concept at all: its one device's
+    /// latch is never cleared by a sampling gap, only by a keyboard throttle command
+    /// (<c>WinTrek/WinTrek.cpp:10923-10960</c>, <c>:10978-10985</c>).</para>
+    /// </summary>
+    private void SyncVrFlightSource()
+    {
+        bool present = VrFlightPresent;
+        if (present == _vrFlightPresentLastFrame) return;
+        _vrFlightPresentLastFrame = present;
+        _vrFlight.Reset();
+    }
 
     /// <summary>True while the aim pose is a pointer rather than a gun: the
     /// screens with a pointer (docked hangar/loadout, the starmap, the intro and
@@ -71,12 +114,12 @@ public sealed partial class Game1
     /// P1115 — post-Translate VR controller override over the keyboard command,
     /// the same shape as <see cref="ApplyGamePadFlight"/> and
     /// <see cref="ApplyTouchFlight"/>: the sticks/grips override the turn axes
-    /// (through the SAME <see cref="JoystickFlightController"/> dead zone/rescale
-    /// and throttle latch the pad uses), the left stick past the strafe threshold
-    /// sets the side-thruster bits, and held buttons OR into stateM. Edge buttons
-    /// fire the actions their keys would (missile with the same 250 ms throttle,
-    /// target next/previous/nearest, the main menu). Returns the (possibly
-    /// unchanged) command.
+    /// (through the VR controller's OWN <see cref="JoystickFlightController"/>
+    /// dead zone/rescale and throttle latch, P1118), the left stick past the
+    /// strafe threshold sets the side-thruster bits, and held buttons OR into
+    /// stateM. Edge buttons fire the actions their keys would (missile with the
+    /// same 250 ms throttle, target next/previous/nearest, the main menu).
+    /// Returns the (possibly unchanged) command.
     /// </summary>
     private FlightCommand ApplyVrFlight(FlightCommand cmd)
     {
@@ -85,7 +128,10 @@ public sealed partial class Game1
         if (!vr.Tracked) return cmd;
 
         var axes = VrFlightMapping.Axes(vr);
-        var gpr = _gamePadFlight.Update(axes);
+        var gpr = _vrFlight.Update(axes);
+        // P1118 — only the source that moved last carries the throttle; the VR latch
+        // is separate from the pad's, so neither sees the other's axes in a frame.
+        ThrottleArbiter.NoteVr(axes.Throttle, gpr.ThrottleMoved);
         var before = cmd;
         cmd = cmd with
         {
@@ -94,7 +140,9 @@ public sealed partial class Game1
                 Yaw = gpr.YawActive ? gpr.Yaw : cmd.Controls.Yaw,
                 Pitch = gpr.PitchActive ? gpr.Pitch : cmd.Controls.Pitch,
                 Roll = gpr.RollActive ? gpr.Roll : cmd.Controls.Roll,
-                Throttle = gpr.ThrottleOverride ?? cmd.Controls.Throttle,
+                Throttle = ThrottleArbiter.VrOwns
+                    ? gpr.ThrottleOverride ?? cmd.Controls.Throttle
+                    : cmd.Controls.Throttle,
             },
             // Side thrusters: the same bits the Q/E keys and the joystick's
             // strafe buttons set.

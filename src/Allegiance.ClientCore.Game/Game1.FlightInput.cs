@@ -2188,21 +2188,11 @@ public sealed partial class Game1
         // joystick path did NOT take the turn axes, so the analog sources never
         // fight. Shoulder/button throttle steps reuse the P445 StepThrottleUp/Down
         // rules of the = / - keys (see ApplyGamePadFlight).
-        if (!composing && !joystickTurnActive)
-        {
-            bool padConnected = CurrentPadState() is { IsConnected: true };
-            if (padConnected)
-                cmd = ApplyGamePadFlight(cmd);
-            else if (TouchAvailable())
-                cmd = ApplyTouchFlight(cmd);
-        }
-
-        // P1115 — the VR controller, the analog source of a VR session. Applied
-        // after the pad/touch choice so a tracked Touch controller wins the turn
-        // axes over a pad's sticks (its buttons still OR in above), and skipped
-        // while composing like every other analog source.
-        if (!composing)
-            cmd = ApplyVrFlight(cmd);
+        //
+        // P1118 — the pad/touch block and the VR controller (P1115) live together
+        // in ApplyAnalogFlightSources, which also owns the per-source throttle
+        // hand-off; the same method is the seam the flight-source tests drive.
+        cmd = ApplyAnalogFlightSources(cmd, composing, joystickTurnActive, CurrentPadState());
 
         // P587 — MOUSE BUTTONS in flight, mode-dependent (native TK_ToggleMouse,
         // WinTrek.cpp:9289-9298): with the virtual joystick ON the buttons FIRE

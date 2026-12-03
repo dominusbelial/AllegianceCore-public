@@ -4,6 +4,33 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1118 — VR controllers and a gamepad share one flight controller (2026-12-01)
+
+Affected qualification: the new `P1118FlightSourceTests` (13 cases) ran **3/3 alone**;
+the `P1115|Vr|GamePad|Touch|Joystick|FlightInput` slice (622 passed / 1 pre-existing
+skip) ran **3/3 alone**; the browser `P1053GamepadTests` + `Flight*` slice (38
+cases) ran **3/3 alone**. Solution Debug and Release both **0 warnings / 0 errors**;
+`tools/build-tools.sh` built all **162** tool projects.
+
+One complete Fast sweep: **16,911 tests in 600.0 s — 3 failed / 7 not executed**;
+all nine infrastructure checks passed, seven assertion-passing cases exceeded the
+calibrated 11.70 s limit (SC2Nanite 19.7 s, P814b 20.0 s, P999 20.2 s, P750 18.5 s,
+P1000 17.3 s, P796 13.6 s, P832b 12.1 s — all existing families, the host was
+busy). The three failures were outside this change:
+
+| Method | Sweep observation | Isolated reruns |
+|---|---|---|
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920 default, Classic **and** Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` | failed **3/3** with the exact signature recorded in P1096/P1098/P1099: this host's software GL rasterisation, not a layout error and not this change |
+| `LiveRipcordTests.Station_anchor_reaching_zero_relocates_to_launch_shape_and_clears` | Relocation assertion missed in the loaded sweep | the exact case alone passed **3/3** (0.40 / 0.43 / 0.42 s): **new load observation** in the existing `LiveRipcordTests` receipt-collection family (see the P1115-era `LiveRipcord` lines below); a Core sim test, untouched by P1118's input code |
+
+The broad Fast gate remains **red** for the reasons above; no assertion, timeout,
+calibration, quarantine or filter was changed. The same run's
+`tools/build-tools.sh` first pass reported two transient project failures
+(`hud12-proof`, `hud13-proof`) and a later pass `font1c-proof`; each built alone with
+zero warnings/errors and the next full pass built all 162 (MSBuild worker contention
+on the shared host, the P883b `MSB4166` pattern), so they are build-process
+observations, not product failures.
+
 ## P1085 — backfill recovery qualification (2026-11-25)
 
 Final-source affected qualification passed **51/51 cases in 39 fresh hosts**:
