@@ -137,10 +137,9 @@ bool shipsNative = true;
 // P567 — asteroid renderer: --asteroids native (default) | imported. See LaunchOptions.AsteroidsNative.
 bool asteroidsNative = true;
 // P576 — sky tier: --sky black (default, P588) | native | hd + the aleph
-// destination-glimpse / transit flare: --aleph-glimpse on (default, P607) |
-// --aleph-glimpse off.
+// Compatibility override for visuals.aleph.glimpse (default off).
 string skyTier = "black";
-bool alephGlimpse = AlephGlimpseFlag.DefaultOn;
+bool? alephGlimpse = null;
 // P577 — HD sky global intensity (--sky-intensity F, default 1.0) and the
 // low-res asset set (--sky-lowres, for Android).
 float skyIntensity = 1.0f;
@@ -400,15 +399,13 @@ for (int i = 0; i < args.Length; i++)
     else if (a == "--aleph-glimpse" || a.StartsWith("--aleph-glimpse=", StringComparison.Ordinal))
     {
         // P576-B/P607 — the aleph destination-glimpse / transit flare:
-        // --aleph-glimpse on (default, P607) | --aleph-glimpse off. Off still
-        // keeps the native arrival-star swell for visible transits (scope 2),
-        // only the glimpse/funnel-boost/flare extras are disabled.
+        // Explicit compatibility value wins over profile/--visuals at startup.
         string? v = a == "--aleph-glimpse" ? (i + 1 < args.Length ? args[++i] : null)
                                            : a.Substring("--aleph-glimpse=".Length);
         if (AlephGlimpseFlag.Parse(v) is { } ag)
             alephGlimpse = ag;
         else
-            Console.Error.WriteLine("[monogame] --aleph-glimpse: expected 'on' or 'off', got '{0}' - using the default (on)", v);
+            Console.Error.WriteLine("[monogame] --aleph-glimpse: expected 'on' or 'off', got '{0}' - preserving profile/--visuals (default off)", v);
     }
     else if (a == "--sky-intensity" || a.StartsWith("--sky-intensity=", StringComparison.Ordinal))
     {
@@ -668,7 +665,7 @@ var opts = new Game1.LaunchOptions
     ShipsNative = shipsNative,
     // P567 — asteroid renderer (default native; --asteroids native|imported).
     AsteroidsNative = asteroidsNative,
-    // P576/P588 — sky tier (default black; --sky black|native|hd) + aleph glimpse (default ON, P607).
+    // P576/P588 — sky tier (default black; --sky black|native|hd) + aleph glimpse override (default off, P1123).
     SkyTier = skyTier,
     AlephGlimpse = alephGlimpse,
     // P577 — global HD-sky intensity (default 1.0) + low-res asset set.

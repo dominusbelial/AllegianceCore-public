@@ -71,7 +71,6 @@ public sealed partial class Game1
             _sceneDustRenderer = new(GraphicsDevice, _assets);
             _sceneTextures = NativeEffectTextures.Load(GraphicsDevice, _assets);
             _sceneStrobes = new(GraphicsDevice, _sceneTextures);
-            _sceneGlimpses = new(GraphicsDevice, () => _flightSky) { Visuals = _visuals };
             // P1069 — exhaust and nozzle glow draw with the real desktop
             // renderers and native effect art (e_fire/e_smoke/f101); the ribbon
             // renderer owns its generated soft-strip texture. Missing art falls
@@ -80,6 +79,10 @@ public sealed partial class Game1
             _sceneNozzleGlow = new(GraphicsDevice, _sceneTextures);
             _sceneRibbons = new(GraphicsDevice);
         }
+        // P1123 — no glimpse resources or destination preparation while disabled.
+        // Live Options toggles can create this owner after the scene is resident.
+        if (_visuals.IsOn(VisualFlags.AlephGlimpseKey) && _sceneGlimpses is null)
+            _sceneGlimpses = new(GraphicsDevice, () => _flightSky) { Visuals = _visuals };
         // P1069 — the tiny engine-art pack (e_fire/e_smoke + their PNGs) is
         // requested through the P1066 verified scene-pack path and decoded once.
         if (!_sceneEnginesReady)
@@ -98,7 +101,7 @@ public sealed partial class Game1
             // The fallback tier remembers unavailable moon files. Recreate it
             // once at verified promotion; never retry a decode in a steady frame.
             _flightSky!.Dispose(); _flightSky = new BlackSkyRenderer(GraphicsDevice, _assets);
-            _sceneGlimpses!.InvalidateAll(); _skySector = -1; _skyTextureRevision = -1;
+            _sceneGlimpses?.InvalidateAll(); _skySector = -1; _skyTextureRevision = -1;
         }
         _sceneSparks = new(GraphicsDevice, _sceneTextures!);
         _ = _sceneTextures!.TextureFor(NativeEffectTextures.GlowStrobeStem);
@@ -113,6 +116,7 @@ public sealed partial class Game1
         EnsureSceneRenderers();
         _sceneLighting = NativeScene.Light(world.Clusters.TryGetValue(own.SectorId, out var cluster) ? cluster : null);
         // P1069 — the browser-only reduced-effect decision gates exhaust only.
+        _sceneEffects.Visuals = _visuals;
         _sceneEffects.FullEffectLoad = _fullEffectLoad;
         _sceneEffects.BeginFrame(world, own, (float)_flightElapsedSeconds, _nowSeconds, _flightWarps);
         var frame = _sceneMotion.Step(_visuals, view, eye, _nowSeconds,
@@ -133,7 +137,7 @@ public sealed partial class Game1
                 _flightSky.InvalidateMissingArt();
                 _skySector = -1;
                 _skyTextureRevision = revision;
-                foreach (var sector in world.Clusters.Keys) _sceneGlimpses!.Invalidate(sector);
+                foreach (var sector in world.Clusters.Keys) _sceneGlimpses?.Invalidate(sector);
             }
             if (_skySector != own.SectorId && !SkyArtReady(own.SectorId))
             {
@@ -145,10 +149,11 @@ public sealed partial class Game1
                 _flightSky.SetCluster(cluster); _skySector = own.SectorId;
             }
             if (_flightSky.PromoteResidentLayers(BattlePackReady?.Invoke("scene-paintings") == true,
-                    BattlePackReady?.Invoke("scene-giants") == true)) _sceneGlimpses!.InvalidateAll();
+                    BattlePackReady?.Invoke("scene-giants") == true)) _sceneGlimpses?.InvalidateAll();
             // P1075 — glimpse targets use DiscardContents. Prepare before the main
             // sky/geometry pass; rebinding the backbuffer after it discards the scene.
-            _sceneGlimpses!.Draw(_sceneEffects.Glimpses, eye, view, projection, cluster,
+            if (_visuals.IsOn(VisualFlags.AlephGlimpseKey))
+                _sceneGlimpses!.Draw(_sceneEffects.Glimpses, eye, view, projection, cluster,
                 _sceneEffects.PulseStrength, static (_, _, _, _) => false, prepareOnly: true);
             GraphicsDevice.Clear(Color.Black);
             NativeScene.DrawSky(_flightSky, view, projection, eye, frame);
@@ -201,7 +206,7 @@ public sealed partial class Game1
             if (_sceneBuildings is not null)
                 NativeScene.DrawBuilding(_sceneBuildings, phase, eye, view, projection, (float)_nowSeconds);
         }
-        if (_sceneGlimpses is not null && world.Clusters.TryGetValue(own.SectorId, out var cluster))
+        if (_visuals.IsOn(VisualFlags.AlephGlimpseKey) && _sceneGlimpses is not null && world.Clusters.TryGetValue(own.SectorId, out var cluster))
         {
             _sceneGlimpses.Draw(_sceneEffects.Glimpses, eye, view, projection,
                 cluster, _sceneEffects.PulseStrength, static (_, _, _, _) => false, allowPreparation: false);

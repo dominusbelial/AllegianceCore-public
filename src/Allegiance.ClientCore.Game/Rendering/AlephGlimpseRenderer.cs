@@ -21,8 +21,8 @@ public readonly record struct GlimpseTarget(
 /// P576-B + P585 — the optional, NON-native "aleph destination glimpse": a view
 /// of the DESTINATION sector's sky (P576-A's seeded stars + environment dome +
 /// planet) shown inside each visible aleph's funnel centre, so you get a peek
-/// at where the warp leads. Default ON since P607 (a <c>--aleph-glimpse off</c>
-/// flourish to disable); every rule that governs the sky itself is the native
+/// at where the warp leads. Default OFF (P1123); enable <c>visuals.aleph.glimpse</c>.
+/// Every rule that governs the sky itself is the native
 /// port from <see cref="NativeSkyRenderer"/> — this class only adds the "render
 /// the destination sky into a small cached target, then composite it into the
 /// funnel" step.
@@ -228,9 +228,10 @@ public sealed class AlephGlimpseRenderer : IDisposable
     /// <summary>The same nearest-six / size / fade / inside-disc gates as Draw,
     /// used only to retain the browser textures those preparations may select.</summary>
     public static void CollectPreparationTargets(IReadOnlyList<GlimpseTarget> targets,
-        Matrix projection, int viewportHeight, Func<short, float> pulseStrength, List<GlimpseTarget> output)
+        Matrix projection, int viewportHeight, Func<short, float> pulseStrength, List<GlimpseTarget> output, bool enabled = true)
     {
         output.Clear();
+        if (!enabled) return;
         for (int i = 0; i < targets.Count; i++) output.Add(targets[i]);
         output.Sort(static (a, b) => a.DistSq.CompareTo(b.DistSq));
         if (output.Count > MaxGlimpses) output.RemoveRange(MaxGlimpses, output.Count - MaxGlimpses);

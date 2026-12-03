@@ -14,6 +14,8 @@
     <Compile Include="../Allegiance.ClientCore.Tests/P1078PlayerActivityTests.cs" Link="P1078PlayerActivityTests.cs" />
     <Compile Include="../Allegiance.ClientCore.MonoGame.Tests/P1075PresentationTests.cs" Link="P1075PresentationTests.cs" />
     <Compile Include="../../tools/p1051-browser-host/BattleOptions.cs" Link="BattleOptions.cs" />
+    <Compile Include="../Allegiance.ClientCore.MonoGame.Tests/P1123AlephVisualTests.cs" Link="P1123AlephVisualTests.cs" />
+    <Compile Include="../Allegiance.ClientCore.MonoGame.Tests/AlephTransitDispatchTests.cs" Link="AlephTransitDispatchTests.cs" />
     <!-- Exercise the actual source-generated browser listing contract. -->
     <Compile Include="../../src/Allegiance.ClientCore.Browser/Pages/BrowserSeatNavigation.cs" Link="BrowserSeatNavigation.cs" />
     <Compile Include="../../src/Allegiance.ClientCore.Browser/Pages/BrowserServer.cs" Link="BrowserServer.cs" />

@@ -136,6 +136,11 @@ public static class VisualFlags
     /// never reads it); default ON since 2026-11-28 (Domingo approved it in flight).</summary>
     public const string CompactHudKey = "compactHud";
 
+    // P1123 — custom aleph visuals; native bomb star swell is unconditional.
+    public const string AlephGlimpseKey = "aleph.glimpse";
+    public const string AlephTransitSwellKey = "aleph.transitSwell";
+    public const string AlephBombPulseKey = "aleph.bombPulse";
+
     /// <summary>Every flag, in options-page order.</summary>
     public static IReadOnlyList<VisualFlag> Definitions { get; } = new[]
     {
@@ -217,8 +222,14 @@ public static class VisualFlags
             "never swap distant ships for sprites or simpler meshes",
             VisualFlagKind.Toggle,
             DefaultOn: true),
-        // P1107 — a proportion/legibility pass for the Modern HUD. Visual only:
-        // no element is hidden and no readout changes what it reports.
+        // P1123 — independent enhancements; native aleph behavior stays the default.
+        new VisualFlag(AlephGlimpseKey, "Aleph glimpse", "destination sky, transit flare and funnel boost",
+            VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'L'),
+        new VisualFlag(AlephTransitSwellKey, "Aleph transit swell", "swell the star when a visible ship crosses",
+            VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'W'),
+        new VisualFlag(AlephBombPulseKey, "Aleph bomb pulse", "red funnel pulse alongside native bomb star swell",
+            VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'E'),
+        // P1107 — a proportion/legibility pass for the Modern HUD. Visual only.
         new VisualFlag(
             CompactHudKey,
             "Compact HUD",

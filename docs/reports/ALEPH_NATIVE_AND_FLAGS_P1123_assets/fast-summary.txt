@@ -1,0 +1,12 @@
+fast: 17019 tests, 599.8s, FAIL
+  ERROR: Allegiance.ClientCore.MonoGame.Tests: main failed
+  ERROR: Allegiance.Core.Tests: main failed
+  ERROR: 6 Fast test executions exceeded the calibrated 10 second limit
+  SLOW FAST: 18.297s Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)
+  SLOW FAST: 16.710s Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)
+  SLOW FAST: 19.367s Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats
+  SLOW FAST: 12.936s Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)
+  SLOW FAST: 17.399s Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names
+  SLOW FAST: 21.710s Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)
+Fast infrastructure: PASS (9 checks, 0.037s)
+Overall: FAIL

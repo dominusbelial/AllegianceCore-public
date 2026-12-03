@@ -2,20 +2,21 @@ using System;
 
 namespace Allegiance.ClientCore.MonoGame;
 
-/// <summary>
-/// P607 — the on/off tri-state launcher-value parser for the aleph
-/// destination-glimpse / transit-pulse flag (<c>--aleph-glimpse</c>). Shared by
-/// <c>Program.cs</c>'s arg loop and the unit tests so the parse rules are
-/// provable headless. The glimpse+transit-flare feature is ON by default
-/// (P607 — Domingo wants the enemy-crossing flare visible out of the box);
-/// <c>--aleph-glimpse off</c> disables only the glimpse/funnel-boost/flare
-/// extras — the native arrival-star swell for every visible transit stays on
-/// either way (see <c>Game1.Rendering.DrainAlephTransitSignals</c>).
-/// </summary>
+/// <summary>Compatibility parser for --aleph-glimpse on|off. An explicit value
+/// overrides the profile and --visuals aleph.glimpse for this session only.
+/// Options → Visuals can still change the live flag after startup (P1123).</summary>
 public static class AlephGlimpseFlag
 {
-    /// <summary>The P607 default: ON.</summary>
-    public const bool DefaultOn = true;
+    /// <summary>P1123 default: OFF, matching the visual registry.</summary>
+    public const bool DefaultOn = false;
+
+    public static Rendering.VisualOptions Resolve(Rendering.VisualOptions? profile, string? visualSpec,
+        bool? legacyOverride, out System.Collections.Generic.IReadOnlyList<string> warnings)
+    {
+        var options = Rendering.VisualOptions.Resolve(profile, visualSpec, out warnings);
+        if (legacyOverride is { } on) options.SetToggle(Rendering.VisualFlags.AlephGlimpseKey, on);
+        return options;
+    }
 
     /// <summary>
     /// Resolve a <c>--aleph-glimpse</c> value to a bool: "on" → true, "off" →

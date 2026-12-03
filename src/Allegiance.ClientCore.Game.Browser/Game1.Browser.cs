@@ -97,6 +97,8 @@ public sealed partial class Game1 : Game
         _introEditingPilot = false;
         MouseOptions.Apply(_mouseFlight, prefs);
         _visuals = VisualOptions.Resolve(prefs.Visuals, null, out _);
+        Console.WriteLine("[browser] visuals: " + _visuals.Describe());
+        Console.WriteLine(AlephVisuals.StartupDescription(_visuals));
         _chatFilterChatsToAll = prefs.FilterChatsToAll;
         Console.WriteLine("[browser] LDR Color backbuffer. Custom effects default off; Volumetric requires dev=1&volumetric=1 and a verified KNI-compatible effect. LinearDepth, SoftParticle, Bloom, DisplacedSphere, NativePbr, FsrEasu, FsrRcas and Tonemap remain disabled.");
     }
@@ -118,7 +120,14 @@ public sealed partial class Game1 : Game
 
     protected override void Update(GameTime gameTime)
     {
-        if (_flightSession is not null) { UpdateOnlineFlight(gameTime); _sectorTextures?.Pump(GraphicsDevice); base.Update(gameTime); return; }
+        if (_flightSession is not null)
+        {
+            UpdateOnlineFlight(gameTime);
+            DropDisabledGlimpsePreparation();
+            _sectorTextures?.Pump(GraphicsDevice);
+            base.Update(gameTime);
+            return;
+        }
         var keys = _keyboardFocus ? Keyboard.GetState() : default;
         if (UpdateBrowserKeyHelp(keys)) { _previous = keys; base.Update(gameTime); return; }
         bool up = keys.IsKeyDown(Keys.Up), down = keys.IsKeyDown(Keys.Down);

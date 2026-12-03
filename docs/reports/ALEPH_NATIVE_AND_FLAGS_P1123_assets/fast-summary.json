@@ -1,0 +1,109 @@
+{
+  "tier": "fast",
+  "seconds": 599.8000786659977,
+  "projects": {
+    "Allegiance.ClientCore.Browser.Tests": {
+      "count": 52,
+      "outcomes": {
+        "Passed": 52
+      }
+    },
+    "Allegiance.ClientCore.Game.Browser.Tests": {
+      "count": 406,
+      "outcomes": {
+        "Passed": 406
+      }
+    },
+    "Allegiance.Lobby.Tests": {
+      "count": 327,
+      "outcomes": {
+        "Passed": 327
+      }
+    },
+    "Allegiance.Update.Tests": {
+      "count": 55,
+      "outcomes": {
+        "Passed": 55
+      }
+    },
+    "Allegiance.ClientCore.MonoGame.Tests": {
+      "count": 6640,
+      "outcomes": {
+        "Passed": 6635,
+        "Failed": 2,
+        "NotExecuted": 3
+      }
+    },
+    "Allegiance.ClientCore.Tests": {
+      "count": 2649,
+      "outcomes": {
+        "Passed": 2649
+      }
+    },
+    "Allegiance.Core.Tests": {
+      "count": 6890,
+      "outcomes": {
+        "Passed": 6886,
+        "NotExecuted": 3,
+        "Failed": 1
+      }
+    }
+  },
+  "calibration": {
+    "factor": 1.203554376657825,
+    "referenceMs": 4.5374,
+    "nominalMs": 3.77,
+    "fastLimitSeconds": 12.03554376657825
+  },
+  "timingOffenders": [
+    {
+      "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+      "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+      "outcome": "Passed",
+      "seconds": 18.2970164
+    },
+    {
+      "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+      "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+      "outcome": "Passed",
+      "seconds": 16.7097239
+    },
+    {
+      "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "outcome": "Passed",
+      "seconds": 19.3666244
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+      "method": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes",
+      "outcome": "Passed",
+      "seconds": 12.9361423
+    },
+    {
+      "name": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+      "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+      "outcome": "Passed",
+      "seconds": 17.3985244
+    },
+    {
+      "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+      "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+      "outcome": "Passed",
+      "seconds": 21.7096842
+    }
+  ],
+  "errors": [
+    "Allegiance.ClientCore.MonoGame.Tests: main failed",
+    "Allegiance.Core.Tests: main failed",
+    "6 Fast test executions exceeded the calibrated 10 second limit"
+  ],
+  "quarantineFlakes": [],
+  "infrastructure": {
+    "tier": "Fast",
+    "count": 9,
+    "seconds": 0.03694418499071617,
+    "exitCode": 0,
+    "timingGuardPassed": true
+  }
+}

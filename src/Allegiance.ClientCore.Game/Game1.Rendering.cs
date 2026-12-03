@@ -776,13 +776,10 @@ public sealed partial class Game1
                     // P585 — an active transit pulse on this warp brightens its
                     // funnel (1.0 idle, no change when the glimpse/opt-in is off).
                     float funnelBoost = 1f + (Rendering.WarpRenderer.PeakFunnelBoost - 1f)
-                                        * _warpPulses.Strength(wId, _gameSeconds);
-                    // P758 — a bombed aleph destabilizes (WARP_BOMB(188) →
-                    // AddBomb, appmsg.cpp:858-866): pulse the funnel red until
-                    // the carried detonation deadline.
-                    float destabilize = _warpBombRemaining.TryGetValue(wId, out double remaining)
-                        ? Rendering.WarpBombVisual.Pulse(remaining, _gameSeconds)
-                        : 0f;
+                                        * (_alephGlimpse ? _warpPulses.Strength(wId, _gameSeconds) : 0f);
+                    // Native bomb star swell is unconditional; red funnel is optional.
+                    bool bombed = _warpBombCountdowns.TryGetValue(wId, out var countdown);
+                    float destabilize = bombed ? WarpBombVisual.OptionalPulse(_visuals, countdown, _gameSeconds) : 0f;
                     _warpRenderer.Draw(wWorld, view, proj, dt,
                         wRadius * Rendering.WarpRenderer.VisualScaleMultiplier, wTex, wId, funnelBoost, destabilize);
                 }
@@ -2519,7 +2516,7 @@ public sealed partial class Game1
 
     /// <summary>
     /// P562 — detect a ship's transit (sector change) for ANY known ship and
-    /// play the native star swell on the ARRIVAL aleph. A warp's
+    /// record the optional star swell on the ARRIVAL aleph. A warp's
     /// <c>DestinationId</c> is its PARTNER warp (see
     /// <see cref="Allegiance.Core.Model.WarpDestinationResolver"/>), so the
     /// arrival aleph is the warp in the NEW sector whose partner sits in the
@@ -2574,7 +2571,7 @@ public sealed partial class Game1
 
     /// <summary>
     /// P585 — drain ClientWorld's aleph-transit signals (a ship crossing an
-    /// aleph in the viewer's sector) into the native star swell and, when the
+    /// aleph in the viewer's sector) into the optional transit swell and, when the
     /// glimpse is enabled, the transit-pulse controller, then prune expired
     /// pulses. Runs once per frame under the world gate (the caller already
     /// holds it).
@@ -2585,20 +2582,16 @@ public sealed partial class Game1
         if (_nextHudBurst is { } burst) _pendingTeleportBurst = burst;
         foreach (short wId in _arrivalWarps)
         {
-            _warpRenderer.TriggerTransit(wId);
-            // P585 — the arrival-half of the opt-in transit pulse: the
-            // glimpse opens wide + lens-flare on this arrival aleph.
-            // Opt-in under --aleph-glimpse on (the native star swell above
-            // stays on regardless, as before P585). Coalesces with the own
-            // SET_CLUSTER signal in the drain, same warp, same frame.
+            AlephVisuals.TriggerTransit(_visuals, wId, _warpPulses, _warpRenderer.TriggerTransit, _nowSeconds);
+            // The arrival half of the optional glimpse flare coalesces with
+            // the own SET_CLUSTER signal at the same warp in this frame.
             if (_alephGlimpse)
             {
-                _warpPulses.Trigger(wId, _nowSeconds);
                 Console.WriteLine($"[transit-pulse] warp #{wId} ARRIVAL pulse (sector change) @t={_nowSeconds:0.00}");
             }
         }
-        DispatchAlephTransitSignals(
-            _alephGlimpse,
+        AlephVisuals.DispatchTransits(
+            _visuals,
             _frameTransitSignals,
             _warpPulses,
             _warpRenderer.TriggerTransit,
@@ -2608,48 +2601,6 @@ public sealed partial class Game1
             // the glimpse pulse actually fires (flag on).
             sig => Console.WriteLine($"[transit-pulse] warp #{sig.WarpId} {_transitActors[sig.ShipId]} transit signal (ship {sig.ShipId}) @t={_nowSeconds:0.00}"),
             _nowSeconds);
-    }
-
-    /// <summary>
-    /// P607 — the dispatch rule for drained aleph-transit signals, extracted
-    /// pure so it is unit-testable headless:
-    /// <list type="bullet">
-    /// <item>The <b>native star swell</b> (<paramref name="swell"/>, i.e.
-    /// <c>WarpRenderer.TriggerTransit</c>) fires for EVERY legitimate visible
-    /// transit (own, team, enemy, neutral; arrival and departure, per P599's
-    /// rules — kills/docks never produce signals) <b>regardless of the glimpse
-    /// flag</b>. This is what makes an enemy crossing the aleph visibly swell
-    /// even with <c>--aleph-glimpse off</c>.</item>
-    /// <item>The <b>glimpse pulse</b> (<paramref name="pulses"/> — funnel
-    /// boost, destination glimpse open-wide, lens flare) fires only when
-    /// <paramref name="alephGlimpse"/> is on, and only the pulse log
-    /// (<paramref name="pulseLog"/>) is emitted then.</item>
-    /// </list>
-    /// Because <paramref name="swell"/> is idempotent (a same-warp, same-frame
-    /// re-trigger just restarts one timeline) a single crossing observed by
-    /// both <c>CaptureTransitSwells</c> (sector change) and a drained signal
-    /// still yields exactly ONE swell — P599's coalescing is preserved, never
-    /// a double swell. Same for the pulse: <see cref="WarpPulseController"/>
-    /// coalesces same-warp bursts within <see cref="WarpPulseController.MinRepeatGapSeconds"/>.
-    /// </summary>
-    internal static void DispatchAlephTransitSignals(
-        bool alephGlimpse,
-        IReadOnlyList<AlephTransitSignal> signals,
-        WarpPulseController pulses,
-        Action<short> swell,
-        Action<AlephTransitSignal>? pulseLog,
-        double now)
-    {
-        foreach (var sig in signals)
-        {
-            swell(sig.WarpId);                       // native star swell — always (P607 scope 2)
-            if (alephGlimpse)
-            {
-                pulses.Trigger(sig.WarpId, now);     // glimpse funnel-boost/flare — flag-gated
-                pulseLog?.Invoke(sig);
-            }
-        }
-        pulses.Update(now);
     }
 
     /// <summary>
@@ -2800,7 +2751,7 @@ public sealed partial class Game1
                 }
 
                 // P562 — detect a sector change for ANY known ship (own and
-                // remote) and play the arrival aleph's native star swell.
+                // remote) and record the arrival aleph's optional transit swell.
                 CaptureTransitSwells(world);
                 // P585 — drain the opt-in transit-pulse signals (departures via
                 // SHIP_DELETE, own arrivals via SET_CLUSTER, re-sighting arrivals)

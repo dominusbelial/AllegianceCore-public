@@ -5,7 +5,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 
 /// <summary>
 /// P585 — the pure envelope behind the opt-in aleph <b>TRANSIT PULSE</b> (a
-/// NON-native flourish, active only under <c>--aleph-glimpse on</c>): whenever
+/// NON-native flourish, active only under <c>visuals.aleph.glimpse</c>): whenever
 /// any ship crosses an aleph in the viewer's current sector, that aleph's
 /// funnel briefly brightens, its destination glimpse opens wide, and a
 /// lens-flare burst flashes from the funnel centre.

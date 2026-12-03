@@ -294,7 +294,7 @@ public sealed partial class Game1 : Game
     /// <summary>P758 — per-warp bomb countdowns (seconds until the carried
     /// detonation deadline), snapshotted under the session gate each frame for
     /// the destabilized-aleph draw pass (<see cref="Rendering.WarpBombVisual"/>).</summary>
-    private readonly Dictionary<short, double> _warpBombRemaining = new();
+    private readonly Dictionary<short, Rendering.WarpBombVisual.Countdown> _warpBombCountdowns = new();
     private readonly List<(SimVec Pos, Orientation Ori, short SideId, float Radius, string? ModelStem, string? TextureName, short TypeId)> _drawStations = new();
     private readonly List<ConstructionPhase> _drawBuilds = new();
     private readonly StationFallbackWarnings _stationFallbackWarnings = new();
@@ -558,7 +558,7 @@ public sealed partial class Game1 : Game
     // optional aleph destination-glimpse (default OFF). Client-only launch
     // settings, never on the wire.
     private string _skyTier = "black";
-    private bool _alephGlimpse = false;
+    private bool _alephGlimpse => _visuals.IsOn(Rendering.VisualFlags.AlephGlimpseKey);
     // P589 — black-sky space-object toggles (moons / distant objects /
     // galaxies; all ON by default in the black sky).
     private bool _moonsOn = true;
@@ -1785,13 +1785,6 @@ public sealed partial class Game1 : Game
         ApplyEffectsDetail(opts.EffectsDetail ?? _upscaling.Effects);
         // P576 — sky tier + aleph glimpse (client-only; --sky black|native|hd, --aleph-glimpse on|off).
         _skyTier = LaunchOptions.EffectiveSkyTier(opts.SkyTier);
-        _alephGlimpse = opts.AlephGlimpse;
-        // P607 — the glimpse/transit-flare defaults ON; log the ACTIVE value once
-        // at startup so a bare run's behaviour is obvious (and an explicit
-        // --aleph-glimpse off run is obviously not glitching).
-        Console.WriteLine(_alephGlimpse
-            ? "[client] aleph glimpse/transit-flare: ON (--aleph-glimpse off to disable the glimpse + flare; the native arrival swell stays on either way)"
-            : "[client] aleph glimpse/transit-flare: OFF (--aleph-glimpse off given; the native arrival swell for visible transits is still on, P607)");
         // P577 — HD sky global intensity + low-res asset set (client-only).
         _skyIntensity = Math.Clamp(opts.SkyIntensity, 0f, 2f);
         _skyLowRes = opts.SkyLowRes;
@@ -1833,11 +1826,12 @@ public sealed partial class Game1 : Game
         // top. Unknown override keys warn (a typo silently doing nothing is worth
         // saying); unknown PROFILE keys are simply ignored. Every flag defaults
         // OFF, so a legacy profile renders exactly native's look.
-        _visuals = Rendering.VisualOptions.Resolve(
-            IntroPreferences.Load(_playerPrefsPath).Visuals, opts.VisualsOverride, out var visualWarnings);
+        _visuals = AlephGlimpseFlag.Resolve(
+            IntroPreferences.Load(_playerPrefsPath).Visuals, opts.VisualsOverride, opts.AlephGlimpse, out var visualWarnings);
         foreach (var warning in visualWarnings)
             Console.Error.WriteLine("[client] " + warning);
         Console.WriteLine("[client] visuals: " + _visuals.Describe());
+        Console.WriteLine(AlephVisuals.StartupDescription(_visuals));
         // P985 — live visual-only remote DRAW history. Options toggles update
         // this world property too; off allocates no per-ship timeline state.
         _session.World.RemoteTimelineRemotes = _visuals.RemoteTimeline;

@@ -1977,8 +1977,19 @@ list in **reverse**.
   The destination postcard cache releases its targets on device reset. Game1 unloads
   the cache, sky tiers and fallback starfields before shared graphics dependencies.
   Measurements and pixel controls are in `docs/reports/SKY_LIFETIME_REUSE_P1098.md`.
-- **Aleph destination glimpse (P576-B/P585/P862b)** — the opt-in (default ON since
-  P607) view of an aleph's DESTINATION sector sky composited inside its funnel
+- **Native aleph bomb swell and visual flags (P1123)** — the server-deadline
+  countdown in `src/Allegiance.ClientCore/State/ClientWorld.WarpBomb.cs` feeds both
+  mouths through `src/Allegiance.ClientCore.Game/Rendering/WarpBombVisual.cs` and
+  the exact native curve in `src/Allegiance.ClientCore.Game/Rendering/WarpVortex.cs`
+  (native `effect/alephgeo.cpp:68-72,157-186`, `Igc/warpIGC.h:143-161`).
+  `src/Allegiance.ClientCore.Game/Rendering/AlephVisuals.cs` shares transit dispatch
+  between desktop/browser; `aleph.glimpse`, `aleph.transitSwell`, `aleph.bombPulse`
+  in `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs` all default OFF.
+  Native transits animate no aleph. Compatibility `--aleph-glimpse` overrides the
+  profile and `--visuals` for the session. Report:
+  `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md`.
+- **Aleph destination glimpse (P576-B/P585/P862b/P1123)** — the opt-in (default OFF
+  under `aleph.glimpse` since P1123) view of an aleph's DESTINATION sector sky composited inside its funnel
   (`Rendering/AlephGlimpseRenderer.cs` + the `WarpPulseController` transit pulse
   and lens flare). Two rules matter: (1) the destination is resolved from the
   warp's PARTNER warp (`WarpDestinationResolver`, native `warpIGC.h:129-141`) —

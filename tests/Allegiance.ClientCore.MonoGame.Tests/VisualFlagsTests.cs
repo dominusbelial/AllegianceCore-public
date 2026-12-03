@@ -33,7 +33,7 @@ public sealed class VisualFlagsTests
             if (definition.Kind != VisualFlagKind.Toggle) Assert.True(definition.MaxValue > definition.MinValue);
         }
         // P1107 — `compactHud` is the newest row (default ON since 2026-11-28, Modern only).
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on compactHud=on", options.Describe());
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off compactHud=on", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be

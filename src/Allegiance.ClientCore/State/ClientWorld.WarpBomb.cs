@@ -13,9 +13,12 @@ public sealed partial class ClientWorld
     public readonly record struct WarpBombState(
         double ExplosionServerSeconds,
         short MissileTypeId,
-        double ReceivedSeconds);
+        double ReceivedSeconds,
+        double CountdownSeconds,
+        long Sequence);
 
     private readonly Dictionary<short, WarpBombState> _warpBombs = new();
+    private long _warpBombSequence;
 
     /// <summary>P758 — live warp bombs keyed by the bombed warp's id
     /// (<see cref="DataWarpIGC.WarpId"/>). Empty until a <c>WARP_BOMB(188)</c>
@@ -52,7 +55,11 @@ public sealed partial class ClientWorld
         _warpBombs[m.WarpIdBombed] = new WarpBombState(
             ExplosionServerSeconds: m.TimeExplosion / 1000.0,  // ClientTimeFromServerTime, :861
             MissileTypeId: m.ExpendableIdMissile,
-            ReceivedSeconds: NowSeconds());
+            ReceivedSeconds: NowSeconds(),
+            // Native AddPulse captures timeExplosion - Time::Now once, then
+            // AlephGeo::OnEvent holds that duration (warpIGC.h:152; alephgeo.cpp:68-72).
+            CountdownSeconds: m.TimeExplosion / 1000.0 - ServerClockSeconds,
+            Sequence: ++_warpBombSequence);
 
         // appmsg.cpp:867-868: only a pilot whose current cluster is one of the
         // aleph's two ends is told — and the line names the OTHER end.

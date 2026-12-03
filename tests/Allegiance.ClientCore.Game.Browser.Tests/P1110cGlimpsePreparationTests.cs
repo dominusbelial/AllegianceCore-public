@@ -134,6 +134,33 @@ public sealed class P1110cGlimpsePreparationTests
         Assert.Equal(Enumerable.Range(1, 6).Select(i => (short)i), output.Select(t => t.DestSector));
     }
 
+    [Fact]
+    public async Task P1123_disabled_glimpse_retires_queued_destination_rows_before_the_next_pump()
+    {
+        var source = await Stage(["nebplnt01bmp.mdl", "nebplnt02bmp.mdl", "nebplnt03bmp.mdl"], Surface(19, 23));
+        using var pool = new SectorTexturePool(new(1, "fixture", 1, 1, []), source);
+        var world = new Allegiance.ClientCore.State.ClientWorld();
+        foreach (var (id, name) in new[] { (1, "nebplnt01bmp"), (2, "nebplnt02bmp"), (3, "nebplnt03bmp") })
+            world.Apply(new Allegiance.Core.Wire.ExportCluster { Cluster = new DataClusterIGC { ClusterId = (short)id, PlanetName = name } });
+        var effects = new Allegiance.ClientCore.MonoGame.BrowserSceneEffects();
+        effects.Glimpses.Add(new(new DataWarpIGC { WarpId = 10, Radius = 30 }, 2, world.Clusters[2], 1000 * 1000));
+        effects.Visuals.SetToggle(VisualFlags.AlephGlimpseKey, true);
+        var preparation = new List<GlimpseTarget>(); var planets = new List<string>();
+        var projection = Matrix.CreatePerspectiveFieldOfView(1, 1, 1, 20000);
+        effects.CollectPlanetInterest(world, 1, 3, projection, 800, preparation, planets);
+        pool.RetainPlanets(planets); Assert.Equal(3, pool.PendingTextures);
+
+        // This is the same retention step Game1 runs immediately BEFORE Pump.
+        effects.Visuals.SetToggle(VisualFlags.AlephGlimpseKey, false);
+        effects.CollectPlanetInterest(world, 1, 3, default, 800, preparation, planets);
+        pool.RetainPlanets(planets);
+        Assert.Empty(preparation);
+        Assert.Equal(new[] { "nebplnt01bmp", "nebplnt03bmp" }, planets);
+        Assert.Equal(2, pool.PendingTextures); // current sky and normal navigation remain.
+        Assert.True(source.TryGetTexture("nebplnt02bmp", true, out var texture)); Assert.Null(texture);
+        Assert.Equal(2, pool.PendingTextures); // a stale destination lookup cannot restart preparation.
+    }
+
     private static void EqualPixels(byte[] bytes)
     {
         var surface = new IncrementalSurface(bytes);

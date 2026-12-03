@@ -31,13 +31,13 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <para><b>Star core.</b> Two counter-rotating <c>f02bmp</c> star decals at
 /// the pinch (native's <c>Render :190-208</c>, rates <c>+0.25</c> and
 /// <c>−0.375</c> rad/s), scaled to <c>0.1 ×</c> the aleph's world rim radius
-/// (alephgeo.cpp:160), swelled to ~6× with 8 pulses on transit
+/// (alephgeo.cpp:160), swelled with 8 pulses on a pending bomb
 /// (<see cref="WarpVortex.StarScale"/>). Falls back to the shared soft sprite
 /// if the artwork is missing (never invisible).</para>
 /// <para><b>Transit swell.</b> <see cref="TriggerTransit"/> records a per-warp
 /// swell start; subsequent draws scale the star core up with native's 8-pulse
 /// swell curve over <see cref="TransitSwellDurationSeconds"/> then a 0.25 s
-/// decay. The caller (Game1) fires it when any ship transits the aleph.</para>
+/// decay. This transit reuse is a port enhancement, gated by aleph.transitSwell.</para>
 /// <para><b>LOD.</b> Native's four <c>(countDepth, countSection)</c> tiers
 /// (<c>alephgeo.cpp:239-251</c>) are selected by the warp's projected on-screen
 /// pixel radius against native's 64 / 32 / 16 thresholds.</para>
@@ -69,6 +69,11 @@ public sealed class WarpRenderer : IDisposable
 
     /// <summary>Peak funnel brightness multiple during a transit pulse.</summary>
     public const float PeakFunnelBoost = 2.6f;
+
+    // The scene and target-pane preview share this owner. Both must read the
+    // same live flags and unconditional bomb snapshot, even after a toggle.
+    public VisualOptions? Visuals { get; set; }
+    public IReadOnlyDictionary<short, WarpBombVisual.Countdown>? BombCountdowns { get; set; }
 
     private readonly GraphicsDevice _gd;
     private readonly Assets.IAssetSource _assets;
@@ -154,7 +159,7 @@ public sealed class WarpRenderer : IDisposable
 
     /// <summary>
     /// Record a ship transit through the aleph identified by
-    /// <paramref name="warpId"/> so its star core plays native's swell. Safe to
+    /// <paramref name="warpId"/> so its star core plays the optional transit swell. Safe to
     /// call any frame; idempotent (later transits just restart the timeline).
     /// </summary>
     public void TriggerTransit(short warpId) => _swellTrigger[warpId] = _time;
@@ -232,9 +237,11 @@ public sealed class WarpRenderer : IDisposable
     {
         var relPos = new Vector3(world.M41, world.M42, world.M43);   // camera-relative centre
 
-        float starScale = _swellTrigger.TryGetValue(warpId, out float trig)
-            ? WarpVortex.StarScale(_time, trig, TransitSwellDurationSeconds)
-            : WarpVortex.StarBaseScaleFraction;
+        float transitScale = _swellTrigger.TryGetValue(warpId, out float trig)
+            ? WarpVortex.StarScale(_time, trig, TransitSwellDurationSeconds) : WarpVortex.StarBaseScaleFraction;
+        WarpBombVisual.Countdown? bomb = BombCountdowns is not null && BombCountdowns.TryGetValue(warpId, out var countdown)
+            ? countdown : null;
+        float starScale = WarpBombVisual.ResolveStarScale(Visuals, bomb, transitScale);
         float starSize = starScale * worldRadius;                    // 0.1 × rim radius idle
 
         var tex = _starTexture ?? _native.SoftFallback;
@@ -271,7 +278,7 @@ public sealed class WarpRenderer : IDisposable
         float boost = Math.Clamp(funnelBoost, 0f, 8f);
         // P758 — a destabilized (bombed) aleph burns red-hot: the red channel is
         // driven up and green/blue down with the WarpBombVisual pulse strength,
-        // the port of native's bomb art swap (appmsg.cpp:858-866 AddBomb).
+        // an optional port flourish (aleph.bombPulse), alongside native star swell.
         float d = Math.Clamp(destabilize, 0f, 1f);
 
         for (int vi = 0; vi < n; vi++)

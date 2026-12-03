@@ -3,12 +3,9 @@ using System;
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
 /// <summary>
-/// P562 — the pure (MonoGame-free) native aleph star-core + transit-swell
-/// rules, extracted from the original <c>AlephGeo::Render</c> so they are
-/// unit-testable headless. Two counter-rotating <c>f02bmp</c> star decals sit
-/// at the aleph pinch; on a ship transit they swell to ~6× with 8 resonant
-/// pulses, then decay over 0.25 s — native's exact curve
-/// (<c>effect/alephgeo.cpp:158-198</c>).
+/// Native aleph star scale and bomb countdown (effect/alephgeo.cpp:157-186).
+/// Native transits do not animate the star; the port optionally reuses this
+/// curve for ship transits under visuals.aleph.transitSwell (P1123).
 /// </summary>
 public static class WarpVortex
 {
@@ -49,9 +46,17 @@ public static class WarpVortex
     public static float StarScale(float now, float triggerTime, float explodeDuration,
         float baseScale = StarBaseScaleFraction)
     {
+        return StarScaleCountdown(triggerTime + explodeDuration - now, explodeDuration, baseScale);
+    }
+
+    /// <summary>Native pending-bomb countdown and 0.25 s collapse. Duration is
+    /// captured at receipt, never recomputed as the remaining time shrinks.
+    /// effect/alephgeo.cpp:68-72,157-186; Igc/warpIGC.h:143-161.</summary>
+    public static float StarScaleCountdown(double remainingSeconds, double durationSeconds,
+        float baseScale = StarBaseScaleFraction)
+    {
         float fScale = baseScale;
-        float explodeTime = triggerTime + explodeDuration;
-        float delta = explodeTime - now;                 // how long 'til the swell climax
+        float delta = (float)remainingSeconds;                 // how long 'til the swell climax
 
         if (delta <= -PostExplosionDuration)             // idle: no imminent/just-finished swell
             return fScale;
@@ -60,7 +65,7 @@ public static class WarpVortex
         if (delta >= 0f)
         {
             // Swell pending: progress 0 → 1 across the explode duration.
-            float dur = explodeDuration > 0f ? explodeDuration : 1e-3f;
+            float dur = durationSeconds > 0 ? (float)durationSeconds : 1e-3f;
             float progress = 1f - delta / dur;
             float newScale = progress * progress * maxSwell;
             // Native's "resonant pulse": |sin(π·(numPulses+0.5)·progress)|.

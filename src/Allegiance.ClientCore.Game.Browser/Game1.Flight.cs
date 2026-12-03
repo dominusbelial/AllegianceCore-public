@@ -408,7 +408,8 @@ public sealed partial class Game1
         _flightRocks = new NativeAsteroidRenderer(GraphicsDevice, _assets);
 
         _flightBolts = new ProjectileRenderer(GraphicsDevice);
-        _flightWarps = new WarpRenderer(GraphicsDevice, _assets);
+        _flightWarps = new WarpRenderer(GraphicsDevice, _assets)
+        { Visuals = _visuals, BombCountdowns = _sceneEffects.BombCountdowns };
         _flightDocked = new DockedScreenRenderer(_spriteBatch, _whitePixel, _hudSmall, _hudBig);
         var gauges = GaugeTextures.Load(GraphicsDevice, _assets);
         var nativeFonts = new NativeFonts(Enum.GetValues<NativeFont>().ToDictionary(font => font,
@@ -622,7 +623,11 @@ public sealed partial class Game1
             var facing = _warpFacing; facing.Set(Vec(warp.Forward));
             var matrix = PoseConverter.ToXnaRotation(facing) * Matrix.CreateScale(warp.Radius * WarpRenderer.VisualScaleMultiplier)
                 * Matrix.CreateTranslation(V(warp.Position) - eye);
-            _flightWarps!.Draw(matrix, view, projection, _flightElapsedSeconds, warp.Radius * WarpRenderer.VisualScaleMultiplier, warp.TextureName, warp.WarpId, funnelBoost: 1f + (WarpRenderer.PeakFunnelBoost - 1f) * _sceneEffects.PulseStrength(warp.WarpId));
+            bool bombed = _sceneEffects.BombCountdowns.TryGetValue(warp.WarpId, out var countdown);
+            _flightWarps!.Draw(matrix, view, projection, _flightElapsedSeconds,
+                warp.Radius * WarpRenderer.VisualScaleMultiplier, warp.TextureName, warp.WarpId,
+                funnelBoost: 1f + (WarpRenderer.PeakFunnelBoost - 1f) * _sceneEffects.PulseStrength(warp.WarpId),
+                destabilize: bombed ? WarpBombVisual.OptionalPulse(_visuals, countdown, _nowSeconds) : 0f);
         }
         world.PruneExpiredProjectiles(ClientNowMilliseconds);
         foreach (var bolt in world.Projectiles)

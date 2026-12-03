@@ -1,5 +1,10 @@
 # P862B — the arrival frame: the aleph glimpse resolved the wrong destination (and in fact drew nothing), and its flare read the GPU back synchronously
 
+> P1123 correction: the transit star swell described here is a port enhancement
+> reusing native's **bomb** curve. Native ship transits animate no aleph.
+> The glimpse, transit swell and red bomb pulse now default OFF in Visuals;
+> see [the current behavior](ALEPH_NATIVE_AND_FLAGS_P1123.md).
+
 **Base:** public `master` at dispatch (`e4c04845`, contains P862).
 **Host:** this workstation only (Intel Arc Pro B50 / Mesa 26.0.8 on Xwayland, `DISPLAY=:0`), no rig, no
 mini, no Mac. Local evidence: `~/allegiance-evidence/P862B/` (all runs' `client.out`, `perf.csv`,
@@ -339,8 +344,8 @@ so:
   player's own arrival (`DetectTransitSwells` → `WarpPulseController.Trigger`, `[transit-pulse] warp #2152
   ARRIVAL pulse (sector change)`), which is a deliberate non-native flourish
   (native has nothing there at all: `WinTrekClient::ShipWarped`, `WinTrek/trekigc.cpp:2976-2991`, is an
-  empty commented-out body; the only native arrival visual is the star-core swell,
-  `effect/alephgeo.cpp:158-208`).
+  empty commented-out body; the star-core swell in `effect/alephgeo.cpp:158-208`
+  belongs to pending bombs, not ship arrivals — corrected by P1123).
 
 Nothing else is left: the sector's own assets were already pre-warmed by P862 (0 created), the
 destination sky is prepared during the approach (0 created), the flare's occlusion read is off the

@@ -123,7 +123,8 @@ Args: `<host> <port> <player name> [flags...]`.
 | `--borderless` | No window frame, placed at the screen's top-left — for full-height recordings (e.g. `--window 3840x2160` on a 2160-px screen). |
 | `--fx native` / `--fx volumetric` / `--fx displaced` | VFX renderer: default **enhanced**; `native` forces the native P545/P263 pipeline; `volumetric`/`displaced` choose the volumetric technique (P573). |
 | `--sky black` / `--sky native` / `--sky hd` | Sky tier: `black` (default, P588), `native`, or `hd`. `--sky-intensity F` sets global intensity (default 1.0); `--sky-lowres` picks the low-res asset set (Android). |
-| `--aleph-glimpse on` / `--aleph-glimpse off` | Aleph destination-glimpse + transit flare (default **on**, P607). `--aleph-glimpse off` disables the glimpse/flare extras; the native arrival-star swell for visible transits stays on either way. |
+| `--aleph-glimpse on` / `--aleph-glimpse off` | Session override for `aleph.glimpse` (default **off**): destination sky + transit open-wide, lens flare and funnel boost. Precedence: table defaults → profile → `--visuals` → explicit `--aleph-glimpse`; Options → Visuals remains live. |
+| `--visuals aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on` | Three independent aleph enhancements, all default **off**. Options → Visuals hotkeys: **L** glimpse, **W** transit swell, **E** red bomb pulse. With all off, ship transits do nothing to the aleph; bombs always swell the star at both mouths using the native countdown. |
 | `--inspect` | Offline hull inspector; `--inspect-civ` / `--inspect-hull` preselect (P565). |
 | `--ships native` / `--ships meshy` | Ship renderer (default native). |
 | `--asteroids native` / `--asteroids imported` | Asteroid renderer (default native). |

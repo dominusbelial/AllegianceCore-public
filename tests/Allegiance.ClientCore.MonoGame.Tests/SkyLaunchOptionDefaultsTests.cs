@@ -8,17 +8,17 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// defaults to <b>black</b> (P588 — the new DEFAULT, per Domingo's dislike of
 /// the dome's "stitched fabric" seams), black draws NO nebula dome, the native
 /// and HD tiers remain opt-in, and the aleph destination-glimpse / transit
-/// flare defaults <b>ON</b> (P607 — Domingo wants the enemy-crossing flare
-/// visible out of the box).
+/// flare defaults <b>OFF</b> in the registry (P1123).
 /// </summary>
 public class SkyLaunchOptionDefaultsTests
 {
     [Fact]
-    public void AlephGlimpse_DefaultsToOn()
+    public void AlephGlimpse_DefaultsToRegistryWithoutOverride()
     {
-        // P607 — failing-first: before P607 the default was OFF (false).
+        // No compatibility override: the visual registry/profile supplies the value.
         var o = new Game1.LaunchOptions();
-        Assert.True(o.AlephGlimpse, "the aleph destination glimpse / transit flare must default to ON (P607)");
+        Assert.Null(o.AlephGlimpse);
+        Assert.False(AlephGlimpseFlag.DefaultOn);
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public class SkyLaunchOptionDefaultsTests
     {
         // An explicit --aleph-glimpse off must be representable (P607).
         var o = new Game1.LaunchOptions { AlephGlimpse = false };
-        Assert.False(o.AlephGlimpse);
+        Assert.Equal(false, o.AlephGlimpse);
     }
 
     [Fact]
@@ -46,15 +46,13 @@ public class SkyLaunchOptionDefaultsTests
     }
 
     [Fact]
-    public void AlephGlimpseFlag_AbsentOrGarbageIsNull_DefaultOnAtCaller()
+    public void AlephGlimpseFlag_AbsentOrGarbageIsNull_PreservesRegistryAtCaller()
     {
         // A bare --aleph-glimpse with no value (null) or an unrecognised value
-        // is reported as null so the caller (Program.cs) warns and falls back
-        // to the P607 default, ON. So the effective value of a bare flag / bad
-        // value is still on — verified via DefaultOn here.
+        // returns null so the caller preserves the profile/registry value.
         Assert.Null(AlephGlimpseFlag.Parse(null));
         Assert.Null(AlephGlimpseFlag.Parse("banana"));
-        Assert.True(AlephGlimpseFlag.DefaultOn);
+        Assert.False(AlephGlimpseFlag.DefaultOn);
     }
 
     [Fact]

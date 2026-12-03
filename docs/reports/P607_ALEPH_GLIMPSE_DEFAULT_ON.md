@@ -1,4 +1,9 @@
-# P607 — aleph glimpse / transit-flare ON by default; enemy crossings swell the native star even when off
+# P607 — aleph glimpse / transit-flare ON by default; enemy crossings swell the star even when off
+
+> P1123 correction: the transit star swell described here is a port enhancement
+> reusing native's **bomb** curve. Native ship transits animate no aleph.
+> The glimpse, transit swell and red bomb pulse now default OFF in Visuals;
+> see [the current behavior](ALEPH_NATIVE_AND_FLAGS_P1123.md).
 
 Date: 2026-10-11 · Branch: `master` · Commit: `c3efcfa1` (not pushed)
 
@@ -9,12 +14,12 @@ flare when they cross the aleph … **we want that to be on by default**." The t
 flare (funnel boost + destination glimpse + lens flare, P585/P576-B) was opt-in under
 `--aleph-glimpse on` (default off), and P599 routed **enemy** arrivals/departures through
 `ClientWorld`'s transit-signal queue, which the renderer drained **only when the flag was
-on** — so with the flag off an enemy crossing produced nothing, not even the native star
+on** — so with the flag off an enemy crossing produced nothing, not even the transit star
 swell. This task:
 
 1. Makes `--aleph-glimpse` **default ON** (`--aleph-glimpse off` disables it).
 2. Makes **every legitimate visible transit** (own/team/**enemy**/neutral; arrival &
-   departure, per P599's rules) trigger the **native star swell** (`WarpRenderer.TriggerTransit`)
+   departure, per P599's rules) trigger the **transit star swell** (`WarpRenderer.TriggerTransit`)
    **even when the flag is off** — only the glimpse/funnel-boost/flare extras stay flag-gated.
 3. Fixes the **client crash** when a hull's native art fails and there's no Meshy pack
    (live `NullReferenceException` at `Game1.Rendering.cs:611` during the 195v195 showcase):
@@ -32,7 +37,7 @@ The visuals themselves and P599's information-leak rules are unchanged.
   transit-signal queue (`SignalAlephTransit`), which `DrainAlephTransitSignals`
   (`Game1.Rendering.cs:2098`) processed **only when `_alephGlimpse` was true**; the
   `else` branch discarded them (`world.DrainAlephTransits()`). So with the flag off,
-  enemy crossings produced **nothing** — not even the native star swell.
+  enemy crossings produced **nothing** — not even the transit star swell.
 - **Teammate** crossings show as a sector change in `DetectTransitSwells`
   (`Game1.Rendering.cs:2055`), which calls `_warpRenderer.TriggerTransit` **regardless**
   of the flag. Hence the visible asymmetry: which side crossed decided whether anything
@@ -52,12 +57,12 @@ The visuals themselves and P599's information-leak rules are unchanged.
   `[client] aleph glimpse/transit-flare: ON (--aleph-glimpse off …)`.
 - `docs/GUIDE.md` client-flags table updated (`--aleph-glimpse on` / `off`, default **on**).
 
-### 2. Enemy/neutral crossings swell the native star even when off
+### 2. Enemy/neutral crossings swell the star even when off (historical port behavior)
 
 `DrainAlephTransitSignals` now delegates to a pure, testable
 `Game1.DispatchAlephTransitSignals(alephGlimpse, signals, pulses, swell, pulseLog, now)`:
 
-- For **every** drained transit signal, the **native star swell** fires
+- For **every** drained transit signal, the **transit star swell** fires
   (`swell = _warpRenderer.TriggerTransit`) **regardless of the flag** — this is what makes
   an enemy crossing visibly swell even with `--aleph-glimpse off`.
 - Only the **glimpse pulse** (`_warpPulses.Trigger` — funnel boost, glimpse open-wide,

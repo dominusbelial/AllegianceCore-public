@@ -57,7 +57,7 @@ public sealed class P1066BrowserSceneTests
         Assert.NotEmpty(effects.Strobes); Assert.NotEmpty(effects.Sparks);
         world.SignalAlephTransit(10, 1, .1);
         effects.BeginFrame(world, own, 1 / 60f, .11);
-        Assert.Equal(1, effects.Pulses.ActiveCount);
+        Assert.Equal(0, effects.Pulses.ActiveCount); // P1123: enhancements default off.
         Assert.Empty(world.DrainAlephTransits());
         Assert.Single(effects.Warps); Assert.Equal((short)10, effects.Warps[0].WarpId);
     }

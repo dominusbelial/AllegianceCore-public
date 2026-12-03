@@ -1,5 +1,10 @@
 # P585 — readable aleph glimpse + opt-in TRANSIT PULSE (flare + glimpse open-wide)
 
+> P1123 correction: the transit star swell described here is a port enhancement
+> reusing native's **bomb** curve. Native ship transits animate no aleph.
+> The glimpse, transit swell and red bomb pulse now default OFF in Visuals;
+> see [the current behavior](ALEPH_NATIVE_AND_FLAGS_P1123.md).
+
 ## Summary
 
 Made the aleph **destination glimpse** (P576-B, `--aleph-glimpse on`, default
@@ -13,9 +18,9 @@ flag (default OFF) and works with the black, native **and** HD sky tiers
 (P577/P588).
 
 **Native fidelity preamble:** this whole feature is *non-native*. The only
-native transit visual is the star-core swell on the arrival aleph
-(`AlephGeo::Render`, `effect/alephgeo.cpp:158-208`) and the teleport sparks
-(`WarpTransitParticles.cs`). `WinTrekClient::ShipWarped`
+native ship effect here is teleport sparks (`WarpTransitParticles.cs`).
+The star-core swell (`AlephGeo::Render`, `effect/alephgeo.cpp:158-208`) is native
+only for pending warp bombs; applying it to arrivals was a port enhancement. `WinTrekClient::ShipWarped`
 (`WinTrek/trekigc.cpp:2976-2991`) is an **empty, commented-out body** — there is
 literally nothing to port for a transit *effect*. So every new rule here is a
 deliberately opt-in addition on top of the native-sky glimpse port; the native
@@ -113,11 +118,11 @@ restored. Placement is camera-relative (P573/P576b lessons).
 
 - `Game1._warpPulses` — the single pulse controller.
 - `DrainAlephTransitSignals(world)` — drains `ClientWorld` signals into the
-  controller + native star swell each frame (under the gate), then prunes.
+  controller + transit star swell each frame (under the gate), then prunes.
   **Opt-in:** both the drain and the sector-change arrival pulse are gated by
   `_alephGlimpse`, so with `--aleph-glimpse off` (the default) no pulse fires,
   `WarpPulseController` stays empty and the funnel-boost read-back is a
-  constant 1.0 — the native funnel/star-swell look is byte-for-byte unchanged.
+  constant 1.0 — the then-existing funnel/transit-swell look is unchanged (transit swell was a port enhancement).
 - `DetectTransitSwells` — the P562 arrival-swell detection additionally triggers
   the P585 arrival pulse (coalesced with the own SET_CLUSTER signal, same warp /
   same frame → no double flare).

@@ -48,7 +48,7 @@ public sealed partial class Game1
     /// fallback before a cluster is known), switching the sky assets on sector
     /// change. The sky is the backdrop, drawn behind everything (the sky renderer
     /// pins its own depth/blend states). Also draws the optional aleph
-    /// destination-glimpse when <c>--aleph-glimpse on</c> (default ON; off disables it).
+    /// destination-glimpse when <c>--aleph-glimpse on</c> (default OFF; Options → Visuals enables it).
     /// <para><b>P862 — only the ACTIVE tier resolves the new sector.</b> All three
     /// tiers used to be told about every sector change, and each owns its own
     /// <see cref="Rendering.PlanetPoster"/> plus its own dome/environment cache —

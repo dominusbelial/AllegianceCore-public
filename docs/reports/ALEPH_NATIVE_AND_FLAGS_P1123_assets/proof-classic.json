@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "seed": 1123,
+  "botsAlive": true,
+  "receipts": [
+    {
+      "phase": "rest",
+      "style": "classic",
+      "warp": 2167,
+      "actor": 8104,
+      "actorSector": 1050,
+      "sourceSector": 1050,
+      "transitSignalSeen": false,
+      "starScale": 0.1,
+      "flags": "radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off compactHud=on",
+      "seconds": 4.5021396
+    },
+    {
+      "phase": "transit-off",
+      "style": "classic",
+      "warp": 2167,
+      "actor": 8104,
+      "actorSector": 1057,
+      "sourceSector": 1050,
+      "transitSignalSeen": true,
+      "starScale": 0.1,
+      "flags": "radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off compactHud=on",
+      "seconds": 4.6918044
+    },
+    {
+      "phase": "transit-on",
+      "style": "classic",
+      "warp": 2167,
+      "actor": 8105,
+      "actorSector": 1057,
+      "sourceSector": 1050,
+      "transitSignalSeen": true,
+      "starScale": 2.0171497,
+      "flags": "radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=on aleph.bombPulse=off compactHud=on",
+      "seconds": 5.6755369
+    },
+    {
+      "phase": "bomb-native",
+      "style": "classic",
+      "warp": 2167,
+      "actor": 8105,
+      "actorSector": 1057,
+      "sourceSector": 1050,
+      "transitSignalSeen": true,
+      "starScale": 2.008145,
+      "flags": "radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off compactHud=on",
+      "seconds": 13.3282567
+    }
+  ]
+}

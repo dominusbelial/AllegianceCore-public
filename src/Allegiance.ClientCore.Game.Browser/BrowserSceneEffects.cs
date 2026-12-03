@@ -14,6 +14,8 @@ namespace Allegiance.ClientCore.MonoGame;
 /// supplied by the battle scene; this class never discovers hidden ships.</summary>
 public sealed class BrowserSceneEffects
 {
+    public VisualOptions Visuals { get; set; } = new();
+    public Dictionary<short, WarpBombVisual.Countdown> BombCountdowns { get; } = new();
     public WarpTransitFlash Flash { get; } = new();
     public WarpTransitParticles Particles { get; } = new();
     public WarpPulseController Pulses { get; } = new();
@@ -45,11 +47,18 @@ public sealed class BrowserSceneEffects
     private (SimVec Position, SimVec Velocity, SimVec Forward, SimVec Right, float Radius)? _burst;
     public Func<short, float> PulseStrength { get; }
 
-    public BrowserSceneEffects() => PulseStrength = id => Pulses.Strength(id, _now);
+    private WarpRenderer? _warpRenderer;
+    private readonly Action<short> _triggerSwell;
+    public BrowserSceneEffects()
+    {
+        PulseStrength = id => Visuals.IsOn(VisualFlags.AlephGlimpseKey) ? Pulses.Strength(id, _now) : 0f;
+        _triggerSwell = id => _warpRenderer?.TriggerTransit(id);
+    }
 
     public void Reset()
     {
         _generation = _viewGeneration = -1; _sector = _own = null; _warpCount = _clusterCount = -1;
+        BombCountdowns.Clear();
         Flash.Reset(); Particles.Reset(); Pulses.Reset(); _lastSector.Clear(); _lastPosition.Clear();
         Warps.Clear(); Glimpses.Clear(); Strobes.Clear(); Sparks.Clear(); _signals.Clear();
         Engines.Reset(); Motion.Reset(); EngineTrailShips.Clear(); Glows.Clear(); _thrustPower.Clear();
@@ -62,6 +71,7 @@ public sealed class BrowserSceneEffects
         {
             Reset(); _generation = world.MissionGeneration; _own = own.ShipId;
         }
+        _warpRenderer = warpRenderer;
         _now = now; _frame++;
         if (_viewGeneration != world.SectorGeneration || _sector != own.SectorId)
         {
@@ -95,13 +105,13 @@ public sealed class BrowserSceneEffects
             _burst = null;
         }
         world.DrainAlephTransits(_signals);
-        for (int i = 0; i < _signals.Count; i++)
-        {
-            var signal = _signals[i];
-            if (world.Warps.TryGetValue(signal.WarpId, out var warp) && warp.ClusterId == own.SectorId)
-            { Pulses.Trigger(signal.WarpId, now); warpRenderer?.TriggerTransit(signal.WarpId); }
-        }
-        Pulses.Update(now);
+        // Drain even when disabled; enabling later must not replay old transits.
+        for (int i = _signals.Count - 1; i >= 0; i--)
+            if (!world.Warps.TryGetValue(_signals[i].WarpId, out var warp) || warp.ClusterId != own.SectorId)
+                _signals.RemoveAt(i);
+        AlephVisuals.DispatchTransits(Visuals, _signals, Pulses,
+            _triggerSwell, null, now);
+        WarpBombVisual.Capture(world, BombCountdowns);
     }
 
     /// <summary>Called only after the hull passes sector/scanner and camera culling.
@@ -118,7 +128,7 @@ public sealed class BrowserSceneEffects
                 {
                     var warp = Warps[i];
                     if (world.Warps.TryGetValue(warp.DestinationId, out var partner) && partner.ClusterId == previous)
-                    { Pulses.Trigger(warp.WarpId, _now); warpRenderer?.TriggerTransit(warp.WarpId); }
+                    { AlephVisuals.TriggerTransit(Visuals, warp.WarpId, Pulses, _triggerSwell, _now); }
                 }
             _lastSector[ship.ShipId] = ship.SectorId;
         }
@@ -200,9 +210,32 @@ public sealed class BrowserSceneEffects
         return flash;
     }
 
+    public void CollectGlimpsePreparationTargets(Matrix projection, int viewportHeight, List<GlimpseTarget> output)
+        => AlephGlimpseRenderer.CollectPreparationTargets(Glimpses, projection, viewportHeight,
+            PulseStrength, output, enabled: Visuals.IsOn(VisualFlags.AlephGlimpseKey));
+
+    /// <summary>Current/navigation interests survive a disabled glimpse; queued
+    /// destination-only posters do not. Also used before the Update-time pump
+    /// so turning off cannot decode one more destination row before Draw.</summary>
+    public void CollectPlanetInterest(ClientWorld world, short current, short? prefetch,
+        Matrix projection, int viewportHeight, List<GlimpseTarget> preparation, List<string> planets)
+    {
+        CollectGlimpsePreparationTargets(projection, viewportHeight, preparation);
+        planets.Clear();
+        Add(current);
+        if (prefetch is { } next && next != current) Add(next);
+        foreach (var target in preparation) Add(target.DestSector);
+        void Add(short sector)
+        {
+            if (world.Clusters.TryGetValue(sector, out var cluster) && !string.IsNullOrEmpty(cluster.PlanetName))
+                planets.Add(cluster.PlanetName);
+        }
+    }
+
     public void GatherGlimpses(ClientWorld world, Vector3 eye)
     {
         Glimpses.Clear();
+        if (!Visuals.IsOn(VisualFlags.AlephGlimpseKey)) return;
         for (int i = 0; i < Warps.Count; i++)
         {
             var warp = Warps[i];

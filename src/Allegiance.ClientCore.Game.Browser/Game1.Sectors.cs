@@ -39,20 +39,20 @@ public sealed partial class Game1
         Microsoft.Xna.Framework.Matrix projection)
     {
         if (_sectorTextures is null) return;
-        AlephGlimpseRenderer.CollectPreparationTargets(_sceneEffects.Glimpses, projection,
-            GraphicsDevice.Viewport.Height, _sceneEffects.PulseStrength, _skyPreparationTargets);
-        _skyPlanetNames.Clear();
-        void Add(short sector)
-        {
-            if (world.Clusters.TryGetValue(sector, out var cluster) && !string.IsNullOrEmpty(cluster.PlanetName))
-                _skyPlanetNames.Add(cluster.PlanetName);
-        }
-        Add(current);
-        if (_visualPrefetchSector is { } prefetch && prefetch != current) Add(prefetch);
-        foreach (var target in _skyPreparationTargets)
-            Add(target.DestSector);
+        _sceneEffects.CollectPlanetInterest(world, current, _visualPrefetchSector, projection,
+            GraphicsDevice.Viewport.Height, _skyPreparationTargets, _skyPlanetNames);
         _sectorTextures.RetainPlanets(_skyPlanetNames);
     }
+    private void DropDisabledGlimpsePreparation()
+    {
+        if (_visuals.IsOn(VisualFlags.AlephGlimpseKey)
+            || (_sceneEffects.Glimpses.Count == 0 && _skyPreparationTargets.Count == 0)) return;
+        var world = _session.World;
+        if (world.MyShipId is { } id && world.Ships.TryGetValue(id, out var own))
+            RetainSkyPlanets(world, own.SectorId, default);
+        _sceneEffects.Glimpses.Clear();
+    }
+
     public object? SectorTextureMetrics => _sectorTextures?.Metrics;
     public object? SectorSkyMetrics
     {
