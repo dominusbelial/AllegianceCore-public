@@ -90,8 +90,9 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
     public bool Failed { get; private set; }
 
     /// <summary>Called once when VR stops for good, with the reason. The Android
-    /// head uses it to drop to the panel app, so the user never sits in an
-    /// immersive activity OpenXR never took over.</summary>
+    /// head uses it to keep the game running flat in the activity that owns it
+    /// (P1122b: one activity, one game, one process — it never hands over to the
+    /// panel app).</summary>
     public Action<string>? Unavailable { get; set; }
 
     /// <summary>True once the headset has started handing out frames: a failure
@@ -168,12 +169,13 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         // Android: the Khronos loader reaches the headset's runtime through the
         // system runtime broker, which needs the app's JavaVM and context. That
         // call must precede every other OpenXR call, the extension enumeration
-        // included.
+        // included; its entry point is fetched from the loader's dispatch table
+        // (xrGetInstanceProcAddr with XR_NULL_HANDLE), not from a library export.
         if (OperatingSystem.IsAndroid())
         {
             if (_android is null)
                 throw new VrUnavailableException("the Android OpenXR loader needs the app's JavaVM and Activity (XR_KHR_loader_init_android)");
-            AndroidLoaderInit.Initialize(_loaderContext!, _android, _log);
+            AndroidLoaderInit.Initialize(xr, _android, _log);
         }
         _gl = GlContextBinding.Capture();
         _log($"[vr] OpenGL context: {_gl.Name}");

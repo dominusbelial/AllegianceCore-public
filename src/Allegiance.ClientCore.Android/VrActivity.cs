@@ -27,9 +27,13 @@ namespace Allegiance.ClientCore.Android;
 /// Horizon OS treats an activity declaring that category as immersive rather than
 /// a panel, which is why the 2-D panel stays in <see cref="MainActivity"/>).
 ///
-/// Fallback: an OpenXR session that never shows a frame is not a start failure the
-/// user should be left inside, so the activity logs why and hands over to the
-/// P1113 panel app (this activity finishes).
+/// Fallback (P1122b, option A): every OpenXR failure keeps the game running flat
+/// in THIS activity — one activity, one <c>Game</c>, one process. A start failure
+/// never starts the panel activity, never finishes this activity and never stops
+/// the frame loop; the failed frame sink is dropped by the game's
+/// <c>VrFrameSinkHost</c>, which puts back the flat pacing. On a phone or emulator
+/// this activity is an ordinary fullscreen landscape LAUNCHER app; on a Quest an
+/// OpenXR runtime exists, so the refused-runtime case is the non-Quest one.
 /// </summary>
 [Register("org.allegiance.client.VrActivity")]
 [Activity(
@@ -55,8 +59,23 @@ namespace Allegiance.ClientCore.Android;
     })]
 public class VrActivity : AndroidGameActivity
 {
+    private readonly VrFallbackReporter _fallback = new();
     private Game1? _game;
     private OpenXrPresenter? _presenter;
+    private bool _loopStopped;
+
+    /// <summary>
+    /// P501/P1122b — the flat path is this activity's only path on a phone or
+    /// emulator, so it needs the same hardware-key forwarding the panel activity
+    /// has: MonoGame's Android view drops keys from devices with vendor/product 0
+    /// (the emulator's virtual keyboard, which also carries BACK). See
+    /// <see cref="AndroidHardwareKeys"/>.
+    /// </summary>
+    public override bool DispatchKeyEvent(KeyEvent? e)
+    {
+        AndroidHardwareKeys.Forward(e);
+        return base.DispatchKeyEvent(e!);
+    }
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -65,7 +84,7 @@ public class VrActivity : AndroidGameActivity
         var win = Window;
         win?.AddFlags(WindowManagerFlags.Fullscreen | WindowManagerFlags.KeepScreenOn);
 
-        OpenXrPresenter presenter;
+        OpenXrPresenter? presenter = null;
         try
         {
             // VR is this activity's mode, not a switch: no --vr, no env var. The
@@ -77,53 +96,79 @@ public class VrActivity : AndroidGameActivity
         }
         catch (Exception ex)
         {
+            // P1122b — even a presenter that cannot be constructed is a failure
+            // before the session started: log it and still boot the same game
+            // flat below. No return: this activity stays the app.
             FallBack($"the OpenXR loader could not be started: {ex.GetType().Name}: {ex.Message}");
-            return;
         }
         _presenter = presenter;
 
-        // A failure after the headset has shown frames is a lost session, not a
-        // failed start; the game keeps running flat in this activity and the log
-        // says so. A failure before that means OpenXR never took the app, and the
-        // panel app is what the user should see.
-        presenter.Unavailable = reason =>
+        if (presenter is not null)
         {
-            if (presenter.SessionStarted)
-            {
-                Console.WriteLine($"[android] OpenXR session lost after it started: {reason}");
-                return;
-            }
-            RunOnUiThread(() => FallBack(reason));
-        };
+            // P1122b — every presenter failure runs the game flat HERE. A failure
+            // before the first frame must not start MainActivity, finish this
+            // activity or stop the loop: the P1122 hand-over briefly gave the
+            // process two Games, and MonoGame's process-wide state (Game.Instance,
+            // Threading) then crashed the frame still queued for the first view.
+            // The flat pacing comes back from the VrFrameSinkHost's drop.
+            presenter.Unavailable = reason => RunOnUiThread(() => FallBack(reason));
 
-        // The headset's focus gates the local match exactly as the Activity pause
-        // does (P1116): the presenter reports the session states as pause/resume.
-        presenter.MatchAction = action =>
-        {
-            if (action == VrMatchAction.Pause) _game?.NotifyPaused();
-            else if (action == VrMatchAction.Resume) _game?.NotifyResumed();
-        };
+            // The headset's focus gates the local match exactly as the Activity
+            // pause does (P1116): the presenter reports the session states as
+            // pause/resume.
+            presenter.MatchAction = action =>
+            {
+                if (action == VrMatchAction.Pause) _game?.NotifyPaused();
+                else if (action == VrMatchAction.Resume) _game?.NotifyResumed();
+            };
+        }
 
         _game = AndroidGameBoot.Create(this);
-        _game.AttachVrFrameSink(presenter);
+        if (presenter is not null) _game.AttachVrFrameSink(presenter);
 
         SetContentView((View)_game.Services.GetService(typeof(View))!);
         _game.Run();
     }
 
-    /// <summary>Logs the reason and runs the app as the P1113 2-D panel app.</summary>
+    /// <summary>
+    /// P1122b — the presenter is unavailable, before or after the first frame.
+    /// Log the reason once and keep the game running flat in this activity:
+    /// nothing is stopped and nothing is started. The decision, its wording and
+    /// its idempotence live in <see cref="VrFallback"/> /
+    /// <see cref="VrFallbackReporter"/> so the fast tier can prove them.
+    /// </summary>
     private void FallBack(string reason)
     {
-        Console.WriteLine($"[android] OpenXR unavailable ({reason}); running the 2-D panel app");
+        if (_fallback.TryReport(_presenter?.SessionStarted == true, reason, out string line))
+            Console.WriteLine(line);
+    }
+
+    /// <summary>
+    /// P1122b — cancels MonoGame's frame loop for this activity, on the NORMAL
+    /// exit only (<see cref="OnDestroy"/>): a fall-back keeps running, so it must
+    /// not stop the loop. On Android, <c>Game.Exit()</c> only backgrounds the task
+    /// (<c>AndroidGamePlatform.Exit</c> → <c>MoveTaskToBack</c>), so the loop the
+    /// view schedules keeps calling <c>AndroidGameWindow.OnUpdateFrame</c> →
+    /// <c>GameView.MakeCurrent()</c> · <c>Game.Tick</c>.
+    /// <c>MonoGameAndroidGameView.Stop</c> is the supported way out: it sets the
+    /// loop state to <c>Exiting</c> and cancels its token, and a queued frame then
+    /// runs <c>Exiting</c> → <c>Exited</c> without touching the GL surface. Safe to
+    /// call twice and when no game exists yet.
+    /// </summary>
+    private void StopGameLoop()
+    {
+        if (_loopStopped) return;
+        _loopStopped = true;
         try
         {
-            StartActivity(new Intent(this, typeof(MainActivity)));
+            if (_game?.Services.GetService(typeof(View)) is MonoGameAndroidGameView view)
+                view.Stop();
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[android] could not start the panel app: {ex.GetType().Name}: {ex.Message}");
+            // Disposal may already have dropped the view; the loop is gone then.
+            Console.WriteLine($"[android] could not stop the game loop: {ex.GetType().Name}: {ex.Message}");
         }
-        Finish();
     }
 
     protected override void OnPause()
@@ -143,8 +188,12 @@ public class VrActivity : AndroidGameActivity
 
     protected override void OnDestroy()
     {
+        // P1116 match teardown, then P1122's order for the normal exit: stop the
+        // loop before the game is disposed (AndroidGameActivity.OnDestroy disposes
+        // it as well). This is the only caller of StopGameLoop since P1122b.
         _game?.NotifyDestroyed();
         _game?.NotifyPaused();
+        StopGameLoop();
         _game?.Dispose();          // disposes the VR sink (session, swapchains, blitter)
         _game = null;
         _presenter = null;

@@ -8,7 +8,7 @@ namespace Allegiance.ClientCore.MonoGame.Assets;
 /// Allegiance ran on Windows, so its cores and maps mix cases (training_1.igc asks for
 /// "alephbmp" while the file is Alephbmp.mdl), which a case-sensitive Linux/macOS
 /// file system would otherwise reject.</summary>
-public sealed class ManifestAssetSource(IAssetSource inner, IEnumerable<string> paths) : IAssetSource
+public sealed class ManifestAssetSource(IAssetSource inner, IEnumerable<string> paths) : IAssetSource, IAssetNameResolver
 {
     private readonly Dictionary<string, string> _canonical = BuildCanonical(paths);
     private readonly ConcurrentDictionary<string, byte> _violations = new(StringComparer.Ordinal);
@@ -23,6 +23,11 @@ public sealed class ManifestAssetSource(IAssetSource inner, IEnumerable<string> 
     }
     public bool Exists(string relativePath) =>
         inner.Exists(_canonical.TryGetValue(relativePath, out var canonical) ? canonical : relativePath);
+
+    /// <summary>The manifest's spelling of a listed name (P1122), so a reporting
+    /// caller keeps the artwork's real case; null for names the pack rejects.</summary>
+    public string? ResolveName(string relativePath) =>
+        _canonical.TryGetValue(relativePath, out var canonical) ? canonical : null;
     public IEnumerable<string> Enumerate(string directoryRelativePath) => inner.Enumerate(directoryRelativePath);
     public Stream OpenRead(string relativePath)
     {

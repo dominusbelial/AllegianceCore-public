@@ -3758,12 +3758,39 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `org.khronos.openxr:openxr_loader_for_android` AAR (`libopenxr_loader.so` in the
   APK). Before the instance exists, `AndroidLoaderInit` calls `xrInitializeLoaderKHR`
   with the app's JavaVM and Activity (`XR_KHR_loader_init_android`;
-  `src/Allegiance.ClientCore.Android/AndroidJni.cs` reads the VM from JNI slot 219),
-  and `xrCreateInstance` chains `XrInstanceCreateInfoAndroidKHR`
+  `src/Allegiance.ClientCore.Android/AndroidJni.cs` reads the VM from JNI slot 219).
+  The command is an extension entry point, not a loader export, so it is fetched
+  with `xrGetInstanceProcAddr(XR_NULL_HANDLE, "xrInitializeLoaderKHR", …)` and
+  called through the returned pointer (P1121,
+  `src/Allegiance.ClientCore.Vr/AndroidLoaderInit.cs`;
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1121AndroidLoaderInitTests.cs`
+  stands a fake loader behind Silk's native context); then `xrCreateInstance` chains `XrInstanceCreateInfoAndroidKHR`
   (`XR_KHR_android_create_instance`). The session binds to MonoGame's EGL/GLES
   context (`GlesAndroidBinding`). The 2-D panel stays in `MainActivity` (Meta treats
-  a VR-category activity as immersive, so it cannot double as the panel): a session
-  that never started logs why and starts `MainActivity`. Both activities boot the
+  a VR-category activity as immersive, so it cannot double as the panel) as the
+  implicit-intent / explicit-`am start` entry; an OpenXR failure does **not** start
+  it: since P1122b the fate of a failed presenter is decided by
+  `src/Allegiance.ClientCore.Vr/VrFallback.cs` and the game keeps running flat in
+  `VrActivity` (one activity, one `Game`, one process). Both activities boot the
   same game through `AndroidGameBoot`; session focus pauses/resumes the P1116 local
   skirmish through `VrSessionLifecycle.OnFocus`. Report:
   `docs/reports/QUEST_Q5_ANDROID_OPENXR_P1117.md`.
+- **Android fall-back and case-blind art names (P1122 / P1122b)** — every
+  `OpenXrPresenter` failure runs the game flat in `VrActivity` through
+  `src/Allegiance.ClientCore.Vr/VrFallback.cs` (`VrFallback.LogLine`,
+  `VrFallbackReporter`): a start failure logs and keeps the game flat in this
+  activity — it never starts `MainActivity`, never finishes, never stops the loop —
+  and a session lost after frames were shown does the same. The flat pacing comes
+  back from `VrFrameSinkHost.Drop`; `StopGameLoop` (`MonoGameAndroidGameView.Stop`)
+  remains only in `OnDestroy`. The shared P501 key routing lives in
+  `src/Allegiance.ClientCore.Android/AndroidHardwareKeys.cs` because the immersive
+  activity is the flat app on a phone/emulator. Artwork lookups are case-blind like
+  native's Windows file system: `src/Allegiance.ClientCore.Game/Assets/CaseBlindAssetIndex.cs`
+  gives `DirectoryAssetSource` and the Android head's `AndroidAssetSource` a
+  one-time lower-cased name index (exact spelling first, ambiguous fold reported and
+  never guessed), and `packaging/generate-manifest.py` matches token aliases
+  case-insensitively for artwork suffixes (`Misslebmp.mdl`). Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1122AndroidFallbackAndAssetCaseTests.cs`,
+  `tests/Allegiance.Core.Tests/PackagingManifestTests.cs`. Reports:
+  `docs/reports/ANDROID_FALLBACK_AND_ART_CASE_P1122.md`,
+  `docs/reports/ANDROID_FALLBACK_P1122b.md`.

@@ -21,7 +21,11 @@ EXTENSIONS = ('.mdl', '.cvh', '.png', '.ogg', '.jpg', '.mml')
 def generate(art):
     tracked = subprocess.check_output(['git', '-C', str(art), 'ls-files', '-z']).decode().split('\0')
     files = {name: art / name for name in tracked if name and (art / name).is_file()}
-    # Preserve case: Linux asset lookup is case sensitive, just as the client is.
+    # Names keep their on-disk spelling in the manifest (the packers copy the
+    # exact file), but the closure matches artwork names case-insensitively:
+    # native ran on Windows' case-blind file system (P1122). Scoped to the
+    # artwork suffixes the asset sources serve, so a stray all-caps token in a
+    # binary core cannot pull a non-art file (the corpus LICENSE) into the pack.
     selected = {e['path'] for e in json.loads(
         (REPO / 'docs/reports/P498_ARTWORK_MANIFEST.json').read_text())['files']}
     missing = selected - files.keys()
@@ -29,12 +33,31 @@ def generate(art):
         raise ValueError(f'Recorded P498 inputs missing: {sorted(missing)}')
     roots = set(selected)
 
+    # Alias keys are compared case-insensitively (see references()): native ran
+    # on Windows, whose file system is case-blind, so the native source and the
+    # data files name art in whichever case they like — the client tries
+    # "misslebmp"/"stationbmp" (WinTrek/artwork.h) while the tree ships
+    # Misslebmp.mdl / Stationbmp.mdl. P1122.
+    ARTWORK_SUFFIXES = EXTENSIONS + ('.json', '.igc')
     aliases = {}
     for name in files:
+        lower = name.lower()
         aliases.setdefault(name, set()).add(name)
+        if lower.endswith(ARTWORK_SUFFIXES):
+            aliases.setdefault(lower, set()).add(name)
         for ext in EXTENSIONS:
-            if name.endswith(ext):
-                aliases.setdefault(name[:-len(ext)], set()).add(name)
+            if lower.endswith(ext):
+                aliases.setdefault(lower[:-len(ext)], set()).add(name)
+        # HUD-16 radar icons: native builds the surface name at run time by
+        # appending "bmp" to the model type's iconName
+        # (WinTrek/trekigc.cpp:2731-2744, LoadRadarIcon: LoadSurface(ZString(szName)
+        # + "bmp")), and the port's RadarIconNames.SurfaceStem does the same, so
+        # the reference the code and the core carry is the stem, never the file
+        # name. Register "<stem>" as an alias of "<stem>bmp.mdl" so the whole
+        # icon family (ice/planet class+size icons like dn_hicsmbmp.mdl, hull
+        # icons, target art) is selected instead of silently falling back.
+        if lower.endswith('bmp.mdl'):
+            aliases.setdefault(lower[:-len('bmp.mdl')], set()).add(name)
 
     def references(data):
         found = set()
@@ -45,13 +68,16 @@ def generate(art):
             if len(token) > 256:
                 continue
             for start in range(len(token)):
-                found.update(aliases.get(token[start:], ()))
+                found.update(aliases.get(token[start:].lower(), ()))
         return found
 
     # Runtime literals (including HUD/effects/audio) plus data-driven names from
     # ALL maps and cores, including models/textures/icons in every catalogue.
     # Allegiance.SinglePlayer names the training core (PCore014.igc) and maps (training_*.igc) and the skirmish map.
-    for directory in ('src/Allegiance.ClientCore.Game', 'src/Allegiance.Core/MapGen', 'src/Allegiance.SinglePlayer'):
+    # Allegiance.Core is the shared library the client renders from: HUD/effects
+    # surface literals live there too (e.g. the lens-flare elements in
+    # Rendering/LensFlareElements.cs name "f104bmp"…"f106bmp", artwork.h:284-285).
+    for directory in ('src/Allegiance.ClientCore.Game', 'src/Allegiance.Core', 'src/Allegiance.SinglePlayer'):
         for p in sorted((REPO / directory).rglob('*.cs')):
             roots.update(references(p.read_bytes()))
     for name, p in sorted(files.items()):

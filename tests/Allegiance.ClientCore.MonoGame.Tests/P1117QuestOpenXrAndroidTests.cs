@@ -232,7 +232,11 @@ public class P1117QuestOpenXrAndroidTests
 
         var loader = Source("src/Allegiance.ClientCore.Vr/AndroidLoaderInit.cs");
         Assert.Contains("LoaderInitInfoAndroidKhr", loader);
-        Assert.Contains("InitializeLoader((LoaderInitInfoBaseHeaderKHR*)&info)", loader);
+        // P1121: the command is an extension entry point, so it is fetched from
+        // the loader's dispatch table with XR_NULL_HANDLE (a direct library
+        // export lookup finds nothing in libopenxr_loader.so) and then called.
+        Assert.Contains("GetInstanceProcAddr(default(Instance), InitializeLoaderName, &entry)", loader);
+        Assert.Contains("initializeLoader((LoaderInitInfoBaseHeaderKHR*)&info)", loader);
         Assert.Contains("StructureType.InstanceCreateInfoAndroidKhr", loader);
     }
 
@@ -248,14 +252,19 @@ public class P1117QuestOpenXrAndroidTests
     // ── item 5: the panel fallback ───────────────────────────────────────────
 
     [Fact]
-    public void A_session_that_never_started_falls_back_to_the_panel_activity()
+    public void A_session_that_never_started_keeps_the_game_flat_in_the_immersive_activity()
     {
         var activity = HeadSource("VrActivity.cs");
         Assert.Contains("presenter.Unavailable = reason =>", activity);
-        Assert.Contains("if (presenter.SessionStarted)", activity);
-        Assert.Contains("StartActivity(new Intent(this, typeof(MainActivity)))", activity);
-        Assert.Contains("Finish();", activity);
-        Assert.Contains("[android] OpenXR unavailable", activity);
+        // P1122b — the pre-start failure runs the game flat in this activity: the
+        // wording/idempotence moved into VrFallback, and the activity no longer
+        // starts the panel or finishes. (P1122's hand-over crashed the process by
+        // giving it a second Game.)
+        Assert.Contains("TryReport(_presenter?.SessionStarted == true", activity);
+        Assert.Contains("running flat in this activity", Source("src/Allegiance.ClientCore.Vr/VrFallback.cs"));
+        Assert.DoesNotContain("StartActivity(new Intent(this, typeof(MainActivity)))", activity);
+        Assert.DoesNotContain("Finish();", activity);
+        Assert.Contains("[android] OpenXR", Source("src/Allegiance.ClientCore.Vr/VrFallback.cs"));
 
         Assert.Contains("public Action<string>? Unavailable { get; set; }", Source("src/Allegiance.ClientCore.Vr/OpenXrPresenter.cs"));
         Assert.Contains("public bool SessionStarted", Source("src/Allegiance.ClientCore.Vr/OpenXrPresenter.cs"));

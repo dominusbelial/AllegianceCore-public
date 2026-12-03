@@ -5,6 +5,10 @@
 
   <PropertyGroup>
     <IsPackable>false</IsPackable>
+    <!-- P1121 — the Android loader-init proof stands a fake native loader behind
+         Silk.NET's native context, so it takes unmanaged function-pointer
+         addresses ([UnmanagedCallersOnly] fakes). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

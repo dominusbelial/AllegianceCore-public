@@ -126,11 +126,24 @@ mathematically smallest set. `generate-manifest.py` combines:
 
 - The real P498 recording (`docs/reports/P498_ARTWORK_MANIFEST.json`), covering
   boot, HUD, shop, flight and combat.
-- Source references throughout the game and map generator, including lobby,
-  menus, HUD and native effects.
+- Source references throughout the game, the shared library and the map
+  generator (`src/Allegiance.ClientCore.Game`, `src/Allegiance.Core`,
+  `src/Allegiance.SinglePlayer`), including lobby, menus, HUD and native effects.
 - The PCore001 catalogue's model/texture/icon strings and every map's ASCII
   asset references, plus generated globe/background families. Alternate static
   cores are server data; the client currently always reads PCore001.
+- Runtime-built surface names: native loads a radar/bracket/HUD surface as
+  `<stem>bmp` (`LoadRadarIcon`, `WinTrek/trekigc.cpp:2731-2744`), so the file
+  name never appears in source text. The generator registers the stem as an
+  alias of its `<stem>bmp.mdl` file, which is how the whole hud-16 radar-icon
+  family (`dn_hiconbmp.mdl`, …) reaches the bundles. P1121 — pinned by
+  `tests/Allegiance.Core.Tests/PackagingManifestTests.cs`.
+- Case-blind names: native ran on Windows, whose file system is case-insensitive,
+  so source and data files name art in any case (`misslebmp` in
+  `WinTrek/artwork.h` vs `Misslebmp.mdl` in the tree). Token aliases are matched
+  case-insensitively for artwork suffixes, so the closure selects those files
+  (P1122); the manifest always keeps the on-disk spelling, and the client's asset
+  sources resolve a differently-cased request to it (`CaseBlindAssetIndex`).
 - Every original Ogg (rare voice lines are cheap compared with missing audio).
 - Recursive MDL/MML references. For large compiled MDLs only the first 64 KiB
   containing the import table is scanned, avoiding image pixels. This is a

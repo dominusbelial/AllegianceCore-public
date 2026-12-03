@@ -108,7 +108,7 @@ public class P800EveryHullRendersTests
 
     [Trait("Requires", "Artwork")]
     [SkippableFact]
-    public void RealCore_the_only_texture_gaps_are_the_two_lifepod_hulls_native_also_cannot_texture()
+    public void RealCore_every_hull_texture_stem_resolves_under_case_blind_lookup()
     {
         Require.Artwork();
         var catalog = LoadCore();
@@ -123,11 +123,12 @@ public class P800EveryHullRendersTests
                     s => assets.Exists(s + ".mdl")) is null)
                 gaps.Add($"{hull.HullId} '{hull.Name}' ({stem})");
         }
-        // The artwork tree ships no ilpodbmp.mdl (the lifepod's only import);
-        // native's modeler fails the same load (xfile.cpp:586) and renders the
-        // hull untextured. Exactly the two utl22 lifepod hulls may gap.
-        var expected = new[] { "444 'Lifepod' (utl22)", "844 'Lifepod' (utl22)" };
-        Assert.True(gaps.OrderBy(g => g, StringComparer.Ordinal).SequenceEqual(expected),
+        // P1122 — this used to expect exactly the two utl22 lifepod hulls to gap:
+        // their only import is "ilpodbmp", and the artwork tree ships
+        // ILPODbmp.mdl, which a case-sensitive Linux lookup missed. Native ran on
+        // Windows' case-blind file system, so it found the file and textured the
+        // hull; the asset sources now resolve the same way, so no hull gaps.
+        Assert.True(gaps.Count == 0,
             "unexpected texture-stem gaps: " + string.Join(", ", gaps));
     }
 

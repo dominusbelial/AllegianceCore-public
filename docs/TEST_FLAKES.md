@@ -11664,3 +11664,23 @@ helper; none of the failing cases run that code. Each failure was rerun alone th
 | `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | **pass / pass / pass** | Existing miner-capacity receipt family. |
 | `ChaffTests.Live_firing_mounted_mine_launcher_creates_mine_decrements_ammo_and_broadcasts` | **pass / pass / pass** | Existing mine-export receipt family. |
 | `DockedStationUpdateLiveTests.Docked_player_receives_seen_own_station_update_within_native_cadence` | **pass / pass / pass** | Existing 15-tick cadence signature. |
+
+## P1121 — Android OpenXR loader init + artwork manifest (2026-12-02)
+
+One Fast sweep of the final tree: **16,906 cases in 586.4 s — 16,894 passed / 5 failed /
+7 not executed**; all infrastructure checks passed (P744 factor 1.152, Fast limit 11.518 s).
+Seven assertion-passing cases exceeded the limit (SC2 Nanite civ 25 19.3 s, P814b 19.4 s,
+P796 civ 35 13.4 s, P832b 11.8 s, P942 civ 5 11.7 s, P999 civ 5 21.6 s, P750 11.7 s — the
+usual load-sensitive set, all already ledgered). Each of the five failures ran three times
+alone in fresh processes:
+
+| Method | Full Fast observation | Three isolated outcomes | Disposition |
+|---|---|---|---|
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` (1920, Classic **and** Modern, default) | RGBA goldens `C100F69A43C7A4E8…` / `1093B39B5B9BA161…` vs `DEAF3D5912741439…` / `28FB84F3BD41A188…` | **fail 3/3**, 19 passed / 2 failed each run | Same exact signature as the 1920 row above: this host's software-GL rasterisation, not a layout error and not this change. |
+| `P975ReceiveContainmentTests.MalformedLogonAck_IsMandatory_And_DeliberatelyDisconnects` | `Assert.True` at the 5 s `SpinWait` for the receive thread's `SessionLost` (line 235), 5 s | **pass / pass / pass**, 20 / 20 / 19 ms | **New ledger entry.** Timeout-under-load only: the disconnect runs off the receive thread and the spin wait lost its window while the sweep saturated the host. No assertion was changed; this task touches neither the session nor the socket. |
+| `SpectatorFrameLiveTests.Translates_ARealWorldAndARealKillShip` | Victim never died inside the tick budget, 9 s | **pass / pass / pass** (~1 s) | Existing load signature, ledgered above. |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | Extra queued `ASTEROID_MINED` after the capacity receipt, 1 s | **fail / pass / pass** (~1 s) | Existing intermittent mining-receipt family, ledgered above. |
+
+No quarantine, assertion, timing limit or test filter was relaxed. The change is the Android
+OpenXR loader-init call plus the artwork manifest and its generator; none of the failing
+classes reads either.

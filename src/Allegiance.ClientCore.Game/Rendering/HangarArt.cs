@@ -62,12 +62,15 @@ internal sealed class HangarArt : IDisposable
 
     /// <summary>Resolve <c>&lt;stem&gt;.mdl</c> case-insensitively, returning the
     /// artwork's real relative path (e.g. <c>BtnQuitbmp.mdl</c> for
-    /// <c>btnquitbmp</c>) or null when the file is absent.</summary>
+    /// <c>btnquitbmp</c>) or null when the file is absent. P1122 — the source
+    /// itself resolves case-blindly now, so the real spelling comes from its
+    /// <see cref="IAssetNameResolver"/> instead of assuming the request's case.</summary>
     public static string? ResolvePath(IAssetSource assets, string stem)
     {
         string exact = stem + ".mdl";
         try
         {
+            if (assets is IAssetNameResolver resolver) return resolver.ResolveName(exact);
             if (assets.Exists(exact)) return exact;
         }
         catch (Exception)

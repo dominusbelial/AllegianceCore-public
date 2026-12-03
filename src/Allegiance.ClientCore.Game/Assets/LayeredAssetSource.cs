@@ -9,7 +9,7 @@ namespace Allegiance.ClientCore.MonoGame.Assets;
 /// file. Used to put the optional AllegianceCore sky pack over the FreeAllegiance
 /// artwork without copying files into the artwork checkout.
 /// </summary>
-public sealed class LayeredAssetSource : IAssetSource
+public sealed class LayeredAssetSource : IAssetSource, IAssetNameResolver
 {
     private readonly IAssetSource[] _layers;
 
@@ -18,6 +18,18 @@ public sealed class LayeredAssetSource : IAssetSource
     public IReadOnlyList<IAssetSource> Layers => _layers;
 
     public bool Exists(string relativePath) => _layers.Any(l => l.Exists(relativePath));
+
+    /// <summary>The real spelling of the file the first layer that has it would
+    /// open (P1122), so a reporting caller keeps the artwork's name.</summary>
+    public string? ResolveName(string relativePath)
+    {
+        foreach (var l in _layers)
+        {
+            if (!l.Exists(relativePath)) continue;
+            return l is IAssetNameResolver resolver ? resolver.ResolveName(relativePath) : relativePath;
+        }
+        return null;
+    }
 
     public Stream OpenRead(string relativePath)
     {

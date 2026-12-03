@@ -6,8 +6,6 @@ using Android.Runtime;
 using Android.Views;
 using Allegiance.ClientCore.MonoGame;
 using Microsoft.Xna.Framework;   // AndroidGameActivity
-using System.Reflection;
-using XnaKeyboard = Microsoft.Xna.Framework.Input.Keyboard;
 
 namespace Allegiance.ClientCore.Android;
 
@@ -35,7 +33,8 @@ namespace Allegiance.ClientCore.Android;
 // P1113 (Quest Q1) — a stable Java name for the activity so the Horizon OS
 // panel-size manifest overlay (Properties/QuestPanelOverlay.xml) can key its
 // <layout> element onto this activity instead of the generated crc64 name, and
-// so P1117 can launch it by an explicit Intent when OpenXR never started.
+// so it can be started by an explicit Intent for development (P1122b: an OpenXR
+// failure keeps running flat in VrActivity and no longer starts this activity).
 [Register("org.allegiance.client.MainActivity")]
 [Activity(
     Label = "Allegiance",
@@ -53,9 +52,9 @@ namespace Allegiance.ClientCore.Android;
 // treats an activity that declares [com.oculus.intent.category.VR] as immersive
 // rather than as a panel" (Android Manifest Settings), so the panel and the
 // immersive app cannot be one activity. The filter keeps MAIN (an explicit
-// Intent starts it — the OpenXR fallback) and DEFAULT, and drops LAUNCHER, the
-// hybrid-app shape Meta's own sample uses when it adds a second, immersive
-// activity.
+// Intent starts it — the development entry since P1122b stopped the automatic
+// OpenXR fall-back) and DEFAULT, and drops LAUNCHER, the hybrid-app shape Meta's
+// own sample uses when it adds a second, immersive activity.
 [IntentFilter(
     new[] { Intent.ActionMain },
     Categories = new[]
@@ -67,58 +66,15 @@ public class MainActivity : AndroidGameActivity
 {
     private Game1? _game;
 
-    // P501 — cached reflection handles for MonoGame.Android's INTERNAL
-    // Keyboard.KeyDown/KeyUp (they take an Android View Keycode). See
-    // DispatchKeyEvent for why reflection is needed (the vendor-gate workaround).
-    private static MethodInfo? _kbKeyDown;
-    private static MethodInfo? _kbKeyUp;
-
     /// <summary>
-    /// P501 — fixes the blocker where Android hardware-keyboard events never
-    /// reach MonoGame's <c>Keyboard.GetState()</c> (observed 2026-10-02: an
-    /// injected <c>adb shell input keyevent KEYCODE_Y</c> produced no ready-check
-    /// log line while the same key worked on desktop).
-    ///
-    /// Root cause (inspected in MonoGame.Framework.Android 3.8.5.1's
-    /// <c>MonoGameAndroidGameView.OnKeyDown/OnKeyUp</c>): keys are forwarded to
-    /// MonoGame's <c>Keyboard</c> only when <c>IsKeyboard(device)</c> passes —
-    /// that requires the event's device to report <c>SOURCE_KEYBOARD|SOURCE_DPAD</c>
-    /// <b>and</b> a NON-ZERO vendor/product id. The <c>adb</c>/emulator "virtual"
-    /// keyboard (and several cheap keyboards) report vendor/product = 0, so the
-    /// gate silently drops every injected key. A real Bluetooth keyboard (nonzero
-    /// vendor/product) does pass the gate and reaches the view's focus (MonoGame
-    /// requests it on resume) — so real keyboards mostly worked — but the virtual
-    /// keyboard that the emulator/ADB and some devices present never did.
-    ///
-    /// Fix: intercept key events at the Activity's <c>DispatchKeyEvent</c> (the
-    /// entry point for every hardware key, virtual or real) and feed the keycode
-    /// straight into MonoGame's <c>Keyboard</c> state for ANY keyboard-class
-    /// device, bypassing the faulty vendor gate. The call is idempotent (KeyDown
-    /// sets a pressed bit; KeyUp clears it), so real keyboards that ALSO reach the
-    /// view's OnKeyDown are not double-processed — the state is simply set twice
-    /// to the same value. A Bluetooth keyboard thus works too.
+    /// P501 — hardware-key forwarding, shared with the immersive activity
+    /// (<see cref="VrActivity"/>) since P1122b made that activity the flat app on
+    /// a phone/emulator. See <see cref="AndroidHardwareKeys"/> for the vendor-gate
+    /// root cause and why the call is safe to repeat.
     /// </summary>
     public override bool DispatchKeyEvent(KeyEvent? e)
     {
-        try
-        {
-            var device = e?.Device;
-            bool isKeyboard = device is not null
-                && (device.Sources & InputSourceType.Keyboard) != 0;
-            if (isKeyboard)
-            {
-                _kbKeyDown ??= typeof(XnaKeyboard).GetMethod(
-                    "KeyDown", BindingFlags.Static | BindingFlags.NonPublic);
-                _kbKeyUp ??= typeof(XnaKeyboard).GetMethod(
-                    "KeyUp", BindingFlags.Static | BindingFlags.NonPublic);
-                var m = e!.Action == KeyEventActions.Down ? _kbKeyDown : _kbKeyUp;
-                m?.Invoke(null, new object[] { e.KeyCode });
-            }
-        }
-        catch
-        {
-            // Never let input routing take down the game; fall back to base.
-        }
+        AndroidHardwareKeys.Forward(e);
         return base.DispatchKeyEvent(e!);
     }
 
@@ -136,9 +92,9 @@ public class MainActivity : AndroidGameActivity
         // P1117 — the connect profile, the extracted server artwork and the
         // skirmish setup landing view now live in AndroidGameBoot, so the
         // immersive activity (VrActivity) boots the identical game. This
-        // activity stays the P1113 2-D PANEL app and is reached either from the
-        // app's own fallback (an OpenXR session that never started) or by an
-        // explicit `am start`.
+        // activity stays the P1113 2-D PANEL app and is reached by an explicit
+        // `am start` for development: since P1122b an OpenXR failure keeps
+        // running flat in VrActivity and no longer starts this activity.
         _game = AndroidGameBoot.Create(this);
 
         SetContentView((View)_game.Services.GetService(typeof(View))!);
