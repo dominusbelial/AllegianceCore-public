@@ -43,6 +43,7 @@ async function main() {
         Object.defineProperty(window, 'menuText', {configurable:true, writable:true, value(instance) {
           window.reviewSky = () => instance.invokeMethod('ReviewSkyCapture');
           window.reviewGalaxyFallbacks = () => instance.invokeMethod('ReviewGalaxyFallbacks');
+          window.reviewMoonSwitch = phase => instance.invokeMethod('ReviewMoonSwitch', phase);
           return fn(instance);
         }});
       }});
@@ -154,6 +155,34 @@ async function main() {
     assert(residentSky.ready);
     assert.equal(residentSky.sector, captureMetrics.flight.sectorId);
     assert.equal(residentSky.sector, evidence.promotion.metrics.flight.sectorId);
+    if (process.env.REVIEW_GLIMPSE && process.env.REVIEW_EXPECT_CACHED_MOONS === '1') {
+      // Ordinary starmap prefetch supplies interest; native bytes are already
+      // resident. Measure real flight frames, without manually driving Pump.
+      await page.locator('#flight-starmap').click();
+      await page.locator('#map-sector').selectOption('1053');
+      await page.locator('#flight-starmap').click();
+      const start = await page.evaluate(() => ({at:performance.now(), frame:gameMenu.metrics().flight.frames}));
+      await page.waitForFunction(() => gameMenu.metrics().flight.textures.surfaces.some(s => s.source === 'nebplnt45bmp.mdl'), null,
+        {timeout:120000, polling:'raf'});
+      const end = await page.evaluate(() => ({at:performance.now(), frame:gameMenu.metrics().flight.frames,
+        surface:gameMenu.metrics().flight.textures.surfaces.find(s => s.source === 'nebplnt45bmp.mdl')}));
+      evidence.neighbourPlanet = {sector:1053, name:'nebplnt45bmp', observedFlightFrames:end.frame-start.frame,
+        elapsedMs:end.at-start.at, ...end.surface};
+      assert.equal(end.surface.preparationFrames,257);
+    }
+    if (process.env.REVIEW_GLIMPSE) {
+      evidence.moonSwitches = await page.evaluate(() => ['current', 'destination', 'restore', 'light', 'restore', 'bound', 'restore', 'dispose'].map(phase => {
+        reviewFrame.start();
+        const result = reviewMoonSwitch(phase);
+        return {phase, result, calls:reviewFrame.stop().tailCounts};
+      }));
+      assert.equal(evidence.moonSwitches[0].result.currentMoons, 1);
+      if (process.env.REVIEW_EXPECT_CACHED_MOONS === '1') {
+        for (const i of [2, 4]) assert.equal(evidence.moonSwitches[i].calls.readPixels || 0, 0, 'moon restore readback');
+        assert.equal(evidence.moonSwitches[5].result.cachedSets, 8);
+        assert.equal(evidence.moonSwitches[3].calls.readPixels, 1, 'changed light builds a fresh disc');
+      }
+    }
     const sky = await page.evaluate(() => reviewSky());
     const png = Buffer.from(sky.png, 'base64');
     fs.writeFileSync(out.replace(/\.json$/, '-sky.png'), png);

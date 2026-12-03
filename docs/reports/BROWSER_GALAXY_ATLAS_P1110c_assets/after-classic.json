@@ -1,0 +1,1571 @@
+{
+  "browser": "153.0.8010.0",
+  "style": "Classic",
+  "sampleSha256": "cc3ebd4fe983f3e718d3fb4b9e80b49a449fff3614c4961a63a7b086fbe193aa",
+  "paintingsSourceCount": 7,
+  "paintingsRequestCount": 7,
+  "paintingsEncodedBytes": 8904277,
+  "paintingsDecodedBytes": 29052916,
+  "promotionTickMs": 31.5,
+  "promotionFollowingIntervalMs": 32.29999999701977,
+  "promotionLayers": [
+    {
+      "at": 70654.5,
+      "message": "[p1110-layer] distant-upload 1.700"
+    },
+    {
+      "at": 70667.59999999404,
+      "message": "[p1110-layer] galaxy 11.800"
+    },
+    {
+      "at": 70671,
+      "message": "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 1.100"
+    },
+    {
+      "at": 70672.09999999404,
+      "message": "[p1110-layer] c-destination-glimpse-draw:1053 0.800"
+    },
+    {
+      "at": 70672.29999999702,
+      "message": "[p1110-layer] c-destination-glimpse-total:1053 2.500"
+    },
+    {
+      "at": 70674.70000000298,
+      "message": "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 2.100"
+    }
+  ],
+  "promotionFrames": [
+    {
+      "tickMs": 26.900000005960464,
+      "followingIntervalMs": 27.30000001192093,
+      "layers": [
+        {
+          "at": 70569.90000000596,
+          "message": "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.000"
+        },
+        {
+          "at": 70584.09999999404,
+          "message": "[p1110-layer] distant-upload 10.600"
+        },
+        {
+          "at": 70584.40000000596,
+          "message": "[p1110-layer] distant 13.400"
+        },
+        {
+          "at": 70584.79999999702,
+          "message": "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100"
+        },
+        {
+          "at": 70585.5,
+          "message": "[p1110-layer] c-destination-glimpse-draw:1053 0.200"
+        },
+        {
+          "at": 70585.79999999702,
+          "message": "[p1110-layer] c-destination-glimpse-total:1053 1.100"
+        },
+        {
+          "at": 70586,
+          "message": "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100"
+        }
+      ],
+      "calls": {
+        "texImage2D": 3,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      }
+    },
+    {
+      "tickMs": 11.899999991059303,
+      "followingIntervalMs": 12.199999988079071,
+      "layers": [
+        {
+          "at": 70598.40000000596,
+          "message": "[p1110-layer] distant-upload 1.400"
+        }
+      ],
+      "calls": {
+        "texImage2D": 2,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "tickMs": 11.600000008940697,
+      "followingIntervalMs": 12.100000008940697,
+      "layers": [
+        {
+          "at": 70610.70000000298,
+          "message": "[p1110-layer] distant-upload 1.700"
+        }
+      ],
+      "calls": {
+        "texImage2D": 2,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "tickMs": 12.299999997019768,
+      "followingIntervalMs": 14.5,
+      "layers": [
+        {
+          "at": 70623.09999999404,
+          "message": "[p1110-layer] distant-upload 1.500"
+        }
+      ],
+      "calls": {
+        "texImage2D": 2,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "tickMs": 12,
+      "followingIntervalMs": 16.799999997019768,
+      "layers": [
+        {
+          "at": 70637.5,
+          "message": "[p1110-layer] distant-upload 1.600"
+        }
+      ],
+      "calls": {
+        "texImage2D": 2,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "tickMs": 31.5,
+      "followingIntervalMs": 32.29999999701977,
+      "layers": [
+        {
+          "at": 70654.5,
+          "message": "[p1110-layer] distant-upload 1.700"
+        },
+        {
+          "at": 70667.59999999404,
+          "message": "[p1110-layer] galaxy 11.800"
+        },
+        {
+          "at": 70671,
+          "message": "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 1.100"
+        },
+        {
+          "at": 70672.09999999404,
+          "message": "[p1110-layer] c-destination-glimpse-draw:1053 0.800"
+        },
+        {
+          "at": 70672.29999999702,
+          "message": "[p1110-layer] c-destination-glimpse-total:1053 2.500"
+        },
+        {
+          "at": 70674.70000000298,
+          "message": "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 2.100"
+        }
+      ],
+      "calls": {
+        "texImage2D": 4,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      }
+    }
+  ],
+  "promotionTicksOver50Ms": 0,
+  "distantUploadTimesMs": [
+    10.6,
+    1.4,
+    1.7,
+    1.5,
+    1.6,
+    1.7
+  ],
+  "promotionCalls": {
+    "texImage2D": 4,
+    "texSubImage2D": 1,
+    "bindFramebuffer": 2,
+    "readPixels": 0
+  },
+  "aggregatePromotionCalls": {
+    "texImage2D": 15,
+    "texSubImage2D": 6,
+    "bindFramebuffer": 4,
+    "readPixels": 0
+  },
+  "window": {
+    "beforeMs": 2000,
+    "afterEndMs": 2000,
+    "frames": 221,
+    "worstTickMs": 31.5,
+    "worstIntervalMs": 129.79999999701977,
+    "ticksOver50Ms": 0,
+    "intervalsOver50Ms": 7
+  },
+  "windowSlowFrames": [
+    {
+      "relativeMs": -1535.5999999940395,
+      "tickMs": 8.700000002980232,
+      "intervalMs": 64.70000000298023,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -1352.2999999970198,
+      "tickMs": 11.700000002980232,
+      "intervalMs": 98,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -1227.0999999940395,
+      "tickMs": 9.599999994039536,
+      "intervalMs": 77.29999999701977,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -870.5,
+      "tickMs": 10.200000002980232,
+      "intervalMs": 129.79999999701977,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -401.09999999403954,
+      "tickMs": 8.200000002980232,
+      "intervalMs": 65.70000000298023,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -224.5,
+      "tickMs": 11.900000005960464,
+      "intervalMs": 75.79999999701977,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    },
+    {
+      "relativeMs": -58.099999994039536,
+      "tickMs": 9.700000002980232,
+      "intervalMs": 75.59999999403954,
+      "calls": {
+        "texImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "layers": [],
+      "methods": []
+    }
+  ],
+  "wholeRoute": {
+    "frames": 5110,
+    "worstTickMs": 793.1000000089407,
+    "worstIntervalMs": 804.1000000089407,
+    "ticksOver50Ms": 5,
+    "intervalsOver50Ms": 42
+  },
+  "tracedMethods": [
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.EnsureListed()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.LoadNextPainting()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.LoadPublishedTexture(String source, String[] names)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.DistantObjectRenderer.SetCluster(DataClusterIGC cluster)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.EnsureLibrary()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.SetCluster(DataClusterIGC cluster)",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.TryLoadPublishedAtlas()",
+    "at Allegiance.ClientCore.MonoGame.Rendering.GalaxyFieldRenderer.UploadAtlas(GalaxyAtlasData atlas)"
+  ],
+  "layerTimings": [
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 1.700",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.800",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.200",
+    "[p1110-layer] c-destination-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100",
+    "[p1110-layer] c-destination-glimpse-draw:1058 0.100",
+    "[p1110-layer] c-destination-glimpse-total:1058 3.100",
+    "[p1110-layer] c-restore-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-main-moon-readback 5.100",
+    "[p1110-layer] c-main-moon-generate 27.300",
+    "[p1110-layer] c-main-moon-upload 2.900",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 74.200",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-destination-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.200",
+    "[p1110-layer] c-destination-glimpse-draw:1058 0.100",
+    "[p1110-layer] c-destination-glimpse-total:1058 2.400",
+    "[p1110-layer] c-restore-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-destination-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.200",
+    "[p1110-layer] c-destination-glimpse-draw:1058 0.100",
+    "[p1110-layer] c-destination-glimpse-total:1058 2.400",
+    "[p1110-layer] c-restore-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-destination-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.000",
+    "[p1110-layer] c-destination-glimpse-draw:1058 0.100",
+    "[p1110-layer] c-destination-glimpse-total:1058 2.200",
+    "[p1110-layer] c-restore-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-destination-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.200",
+    "[p1110-layer] c-destination-glimpse-draw:1058 0.100",
+    "[p1110-layer] c-destination-glimpse-total:1058 4.000",
+    "[p1110-layer] c-restore-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.200",
+    "[p1110-layer] c-destination-glimpse-total:1053 3.000",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.200",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.200",
+    "[p1110-layer] c-destination-glimpse-total:1053 3.100",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.000",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.300",
+    "[p1110-layer] c-destination-glimpse-total:1053 10.600",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.300",
+    "[p1110-layer] c-destination-glimpse-total:1053 2.200",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.000",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.000",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.300",
+    "[p1110-layer] c-destination-glimpse-total:1053 7.600",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.000",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.400",
+    "[p1110-layer] c-destination-glimpse-total:1053 3.000",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.000",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.300",
+    "[p1110-layer] c-destination-glimpse-total:1053 2.200",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.000",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.300",
+    "[p1110-layer] c-destination-glimpse-total:1053 2.100",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.000",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.000",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.200",
+    "[p1110-layer] c-destination-glimpse-total:1053 2.000",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.000",
+    "[p1110-layer] distant-upload 10.600",
+    "[p1110-layer] distant 13.400",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 0.100",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.200",
+    "[p1110-layer] c-destination-glimpse-total:1053 1.100",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.100",
+    "[p1110-layer] distant-upload 1.400",
+    "[p1110-layer] distant-upload 1.700",
+    "[p1110-layer] distant-upload 1.500",
+    "[p1110-layer] distant-upload 1.600",
+    "[p1110-layer] distant-upload 1.700",
+    "[p1110-layer] galaxy 11.800",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 1.100",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.800",
+    "[p1110-layer] c-destination-glimpse-total:1053 2.500",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 2.100",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 1.300",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 1.200",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.600",
+    "[p1110-layer] c-destination-glimpse-total:1053 3.500",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 1.700",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.900",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 1.200",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.500",
+    "[p1110-layer] c-destination-glimpse-total:1053 3.300",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.800",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 1.200",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 1.100",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.400",
+    "[p1110-layer] c-destination-glimpse-total:1053 3.300",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.800",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 1.400",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 1.300",
+    "[p1110-layer] c-destination-glimpse-draw:1053 0.400",
+    "[p1110-layer] c-destination-glimpse-total:1053 3.700",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 2.500",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.700",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.700",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.700",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.600",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.700",
+    "[p1110-layer] c-main-moon-readback 3.700",
+    "[p1110-layer] c-main-moon-generate 14.400",
+    "[p1110-layer] c-main-moon-upload 1.000",
+    "[p1110-layer] c-main-moon-readback 0.500",
+    "[p1110-layer] c-main-moon-generate 15.000",
+    "[p1110-layer] c-main-moon-upload 1.000",
+    "[p1110-layer] c-main-moon-readback 0.400",
+    "[p1110-layer] c-main-moon-generate 15.100",
+    "[p1110-layer] c-main-moon-upload 1.000",
+    "[p1110-layer] c-main-moon-readback 0.400",
+    "[p1110-layer] c-main-moon-generate 14.300",
+    "[p1110-layer] c-main-moon-upload 1.100",
+    "[p1110-layer] c-main-moon-readback 5.300",
+    "[p1110-layer] c-main-moon-generate 226.000",
+    "[p1110-layer] c-main-moon-upload 6.100",
+    "[p1110-layer] c-main-moon-readback 0.900",
+    "[p1110-layer] c-main-moon-generate 14.500",
+    "[p1110-layer] c-main-moon-upload 1.100",
+    "[p1110-layer] c-main-moon-readback 0.300",
+    "[p1110-layer] c-main-moon-generate 14.300",
+    "[p1110-layer] c-main-moon-upload 0.500",
+    "[p1110-layer] c-main-moon-readback 0.400",
+    "[p1110-layer] c-main-moon-generate 14.100",
+    "[p1110-layer] c-main-moon-upload 0.400",
+    "[p1110-layer] c-main-moon-readback 1.600",
+    "[p1110-layer] c-main-moon-generate 223.100",
+    "[p1110-layer] c-main-moon-upload 7.000",
+    "[p1110-layer] c-main-moon-readback 2.700",
+    "[p1110-layer] c-main-moon-generate 218.200",
+    "[p1110-layer] c-main-moon-upload 6.600",
+    "[p1110-layer] c-main-moon-readback 0.800",
+    "[p1110-layer] c-main-moon-generate 14.400",
+    "[p1110-layer] c-main-moon-upload 0.300",
+    "[p1110-layer] c-main-moon-readback 0.300",
+    "[p1110-layer] c-main-moon-generate 16.000",
+    "[p1110-layer] c-main-moon-upload 0.500",
+    "[p1110-layer] c-main-moon-readback 1.900",
+    "[p1110-layer] c-main-moon-generate 220.400",
+    "[p1110-layer] c-main-moon-upload 6.600",
+    "[p1110-layer] c-main-moon-readback 0.600",
+    "[p1110-layer] c-main-moon-generate 13.600",
+    "[p1110-layer] c-main-moon-upload 1.000",
+    "[p1110-layer] c-main-moon-readback 0.400",
+    "[p1110-layer] c-main-moon-generate 14.800",
+    "[p1110-layer] c-main-moon-upload 1.300",
+    "[p1110-layer] c-main-moon-readback 0.400",
+    "[p1110-layer] c-main-moon-generate 13.900",
+    "[p1110-layer] c-main-moon-upload 0.300",
+    "[p1110-layer] c-main-moon-readback 0.300",
+    "[p1110-layer] c-main-moon-generate 14.400",
+    "[p1110-layer] c-main-moon-upload 0.500",
+    "[p1110-layer] c-main-moon-readback 0.600",
+    "[p1110-layer] c-main-moon-generate 18.400",
+    "[p1110-layer] c-main-moon-upload 0.900",
+    "[p1110-layer] c-main-moon-readback 0.500",
+    "[p1110-layer] c-main-moon-generate 13.900",
+    "[p1110-layer] c-main-moon-upload 0.400",
+    "[p1110-layer] c-main-moon-readback 0.300",
+    "[p1110-layer] c-main-moon-generate 13.900",
+    "[p1110-layer] c-main-moon-upload 0.500",
+    "[p1110-layer] c-main-moon-readback 0.400",
+    "[p1110-layer] c-main-moon-generate 14.500",
+    "[p1110-layer] c-main-moon-upload 0.400",
+    "[p1110-layer] c-main-moon-readback 1.100",
+    "[p1110-layer] c-main-moon-generate 226.100",
+    "[p1110-layer] c-main-moon-upload 6.200",
+    "[p1110-layer] c-main-moon-readback 0.900",
+    "[p1110-layer] c-main-moon-generate 14.000",
+    "[p1110-layer] c-main-moon-upload 1.000",
+    "[p1110-layer] c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 15.800",
+    "[p1110-layer] distant-upload 1.000",
+    "[p1110-layer] distant 1.600",
+    "[p1110-layer] distant-upload 0.600",
+    "[p1110-layer] distant-upload 0.700",
+    "[p1110-layer] distant-upload 4.600",
+    "[p1110-layer] distant-upload 0.900",
+    "[p1110-layer] distant-upload 0.700",
+    "[p1110-layer] galaxy 4.100",
+    "[p1110-layer] c-destination-moon-readback 2.200",
+    "[p1110-layer] c-destination-moon-generate 13.700",
+    "[p1110-layer] c-destination-moon-upload 0.500",
+    "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 17.500",
+    "[p1110-layer] c-destination-glimpse-draw:1053 2.000",
+    "[p1110-layer] c-destination-glimpse-total:1053 20.000",
+    "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 0.600"
+  ],
+  "sky": {
+    "style": "Classic",
+    "sector": 1058,
+    "bytes": 62600,
+    "sha256": "37250fb9d31acff820e3b5fa3fbd984b7bb7eaef2894cb369eea95077222bf24"
+  },
+  "pageErrors": [],
+  "distantLoaderTotalMs": 21.3,
+  "distantUploadMaxMs": 10.6,
+  "glimpseFrames": [
+    {
+      "relativeToPaintingMs": -39548.79999999702,
+      "inWindow": false,
+      "tickMs": 17.600000008940697,
+      "followingIntervalMs": 21.600000008940697,
+      "destinationPreparationMs": 3.1,
+      "restoreMs": 0.1,
+      "preparationMs": 3.2,
+      "otherTickMs": 14.400000008940697,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-destination-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.1
+        ],
+        [
+          "c-destination-glimpse-draw:1058",
+          0.1
+        ],
+        [
+          "c-destination-glimpse-total:1058",
+          3.1
+        ],
+        [
+          "c-restore-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.1
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -30061.09999999404,
+      "inWindow": false,
+      "tickMs": 21.599999994039536,
+      "followingIntervalMs": 29.299999997019768,
+      "destinationPreparationMs": 2.4,
+      "restoreMs": 0.0,
+      "preparationMs": 2.4,
+      "otherTickMs": 19.199999994039537,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-destination-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.2
+        ],
+        [
+          "c-destination-glimpse-draw:1058",
+          0.1
+        ],
+        [
+          "c-destination-glimpse-total:1058",
+          2.4
+        ],
+        [
+          "c-restore-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -29647.09999999404,
+      "inWindow": false,
+      "tickMs": 14.299999997019768,
+      "followingIntervalMs": 20,
+      "destinationPreparationMs": 2.4,
+      "restoreMs": 0.0,
+      "preparationMs": 2.4,
+      "otherTickMs": 11.899999997019767,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ],
+        [
+          "c-destination-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.2
+        ],
+        [
+          "c-destination-glimpse-draw:1058",
+          0.1
+        ],
+        [
+          "c-destination-glimpse-total:1058",
+          2.4
+        ],
+        [
+          "c-restore-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -24752.89999999106,
+      "inWindow": false,
+      "tickMs": 14.899999991059303,
+      "followingIntervalMs": 21.200000002980232,
+      "destinationPreparationMs": 2.2,
+      "restoreMs": 0.0,
+      "preparationMs": 2.2,
+      "otherTickMs": 12.699999991059304,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.1
+        ],
+        [
+          "c-destination-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.0
+        ],
+        [
+          "c-destination-glimpse-draw:1058",
+          0.1
+        ],
+        [
+          "c-destination-glimpse-total:1058",
+          2.2
+        ],
+        [
+          "c-restore-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -20346.39999999106,
+      "inWindow": false,
+      "tickMs": 26.200000002980232,
+      "followingIntervalMs": 32.20000000298023,
+      "destinationPreparationMs": 4.0,
+      "restoreMs": 0.1,
+      "preparationMs": 4.1,
+      "otherTickMs": 22.10000000298023,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ],
+        [
+          "c-destination-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.2
+        ],
+        [
+          "c-destination-glimpse-draw:1058",
+          0.1
+        ],
+        [
+          "c-destination-glimpse-total:1058",
+          4.0
+        ],
+        [
+          "c-restore-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.1
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -8450.0,
+      "inWindow": false,
+      "tickMs": 16.100000008940697,
+      "followingIntervalMs": 16.700000002980232,
+      "destinationPreparationMs": 3.0,
+      "restoreMs": 0.2,
+      "preparationMs": 3.2,
+      "otherTickMs": 12.900000008940697,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.1
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.2
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          3.0
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.2
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -7798.899999991059,
+      "inWindow": false,
+      "tickMs": 15.899999991059303,
+      "followingIntervalMs": 16.899999991059303,
+      "destinationPreparationMs": 3.1,
+      "restoreMs": 0.0,
+      "preparationMs": 3.1,
+      "otherTickMs": 12.799999991059304,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.2
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          3.1
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.0
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -6366.699999988079,
+      "inWindow": false,
+      "tickMs": 24.899999991059303,
+      "followingIntervalMs": 25.899999991059303,
+      "destinationPreparationMs": 10.6,
+      "restoreMs": 0.1,
+      "preparationMs": 10.7,
+      "otherTickMs": 14.199999991059304,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.1
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.1
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.3
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          10.6
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.1
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -5341.29999999702,
+      "inWindow": false,
+      "tickMs": 41.6000000089407,
+      "followingIntervalMs": 46.70000000298023,
+      "destinationPreparationMs": 2.2,
+      "restoreMs": 0.0,
+      "preparationMs": 2.2,
+      "otherTickMs": 39.400000008940694,
+      "calls": {
+        "texImage2D": 3,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.1
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.3
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          2.2
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.0
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -3933.0999999940395,
+      "inWindow": false,
+      "tickMs": 37.79999999701977,
+      "followingIntervalMs": 40.20000000298023,
+      "destinationPreparationMs": 7.6,
+      "restoreMs": 0.0,
+      "preparationMs": 7.6,
+      "otherTickMs": 30.199999997019766,
+      "calls": {
+        "texImage2D": 3,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.0
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.3
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          7.6
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.0
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -3833.3999999910593,
+      "inWindow": false,
+      "tickMs": 20.399999991059303,
+      "followingIntervalMs": 22.700000002980232,
+      "destinationPreparationMs": 3.0,
+      "restoreMs": 0.1,
+      "preparationMs": 3.1,
+      "otherTickMs": 17.299999991059302,
+      "calls": {
+        "texImage2D": 3,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.1
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.4
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          3.0
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.1
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -3766.7999999970198,
+      "inWindow": false,
+      "tickMs": 16.400000005960464,
+      "followingIntervalMs": 19,
+      "destinationPreparationMs": 2.2,
+      "restoreMs": 0.0,
+      "preparationMs": 2.2,
+      "otherTickMs": 14.200000005960465,
+      "calls": {
+        "texImage2D": 3,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.0
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.1
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.3
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          2.2
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.0
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -3683.5999999940395,
+      "inWindow": false,
+      "tickMs": 19.099999994039536,
+      "followingIntervalMs": 19.700000002980232,
+      "destinationPreparationMs": 2.1,
+      "restoreMs": 0.1,
+      "preparationMs": 2.2,
+      "otherTickMs": 16.899999994039533,
+      "calls": {
+        "texImage2D": 3,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.1
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.3
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          2.1
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.1
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": -3316.7999999970198,
+      "inWindow": false,
+      "tickMs": 13.5,
+      "followingIntervalMs": 16.600000008940697,
+      "destinationPreparationMs": 2.0,
+      "restoreMs": 0.1,
+      "preparationMs": 2.1,
+      "otherTickMs": 11.4,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.0
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.0
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.2
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          2.0
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.1
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": 0.0,
+      "inWindow": true,
+      "tickMs": 26.900000005960464,
+      "followingIntervalMs": 27.30000001192093,
+      "destinationPreparationMs": 1.1,
+      "restoreMs": 0.1,
+      "preparationMs": 1.2000000000000002,
+      "otherTickMs": 25.70000000596046,
+      "calls": {
+        "texImage2D": 3,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.0
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          0.1
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.2
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          1.1
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.1
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": 82.90000000596046,
+      "inWindow": true,
+      "tickMs": 31.5,
+      "followingIntervalMs": 32.29999999701977,
+      "destinationPreparationMs": 2.5,
+      "restoreMs": 2.1,
+      "preparationMs": 4.6,
+      "otherTickMs": 26.9,
+      "calls": {
+        "texImage2D": 4,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          1.1
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.8
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          2.5
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          2.1
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": 1366.300000011921,
+      "inWindow": true,
+      "tickMs": 17.799999997019768,
+      "followingIntervalMs": 18.299999997019768,
+      "destinationPreparationMs": 3.5,
+      "restoreMs": 1.7,
+      "preparationMs": 5.2,
+      "otherTickMs": 12.599999997019768,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          1.3
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          1.2
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.6
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          3.5
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          1.7
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": 1649.5,
+      "inWindow": true,
+      "tickMs": 14.800000011920929,
+      "followingIntervalMs": 16.80000001192093,
+      "destinationPreparationMs": 3.3,
+      "restoreMs": 0.8,
+      "preparationMs": 4.1,
+      "otherTickMs": 10.700000011920928,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.9
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          1.2
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.5
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          3.3
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.8
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": 7049.300000011921,
+      "inWindow": false,
+      "tickMs": 15.899999991059303,
+      "followingIntervalMs": 16.599999994039536,
+      "destinationPreparationMs": 3.3,
+      "restoreMs": 0.8,
+      "preparationMs": 4.1,
+      "otherTickMs": 11.799999991059302,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          1.2
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          1.1
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.4
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          3.3
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          0.8
+        ]
+      ]
+    },
+    {
+      "relativeToPaintingMs": 7465.9000000059605,
+      "inWindow": false,
+      "tickMs": 19.900000005960464,
+      "followingIntervalMs": 20.599999994039536,
+      "destinationPreparationMs": 3.7,
+      "restoreMs": 2.5,
+      "preparationMs": 6.2,
+      "otherTickMs": 13.700000005960465,
+      "calls": {
+        "texImage2D": 1,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 2,
+        "readPixels": 0
+      },
+      "timings": [
+        [
+          "c-main-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          1.4
+        ],
+        [
+          "c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1",
+          1.3
+        ],
+        [
+          "c-destination-glimpse-draw:1053",
+          0.4
+        ],
+        [
+          "c-destination-glimpse-total:1053",
+          3.7
+        ],
+        [
+          "c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0",
+          2.5
+        ]
+      ]
+    }
+  ],
+  "glimpse": {
+    "frames": 20,
+    "maxPreparationMs": 10.7,
+    "worstTickMs": 41.6000000089407,
+    "ticksOver50Ms": 0,
+    "aggregateCalls": {
+      "texImage2D": 35,
+      "texSubImage2D": 20,
+      "bindFramebuffer": 40,
+      "readPixels": 0
+    },
+    "restoreMoonReadbacks": 0
+  },
+  "windowGlimpse": {
+    "frames": 4,
+    "maxPreparationMs": 5.2,
+    "aggregateCalls": {
+      "texImage2D": 9,
+      "texSubImage2D": 4,
+      "bindFramebuffer": 8,
+      "readPixels": 0
+    }
+  },
+  "moonSwitches": [
+    {
+      "phase": "current",
+      "result": {
+        "phase": "current",
+        "cachedSets": 1,
+        "current": 1053,
+        "currentMoons": 1,
+        "destination": 1058,
+        "destinationMoons": 0
+      },
+      "calls": {
+        "texImage2D": 8,
+        "texSubImage2D": 0,
+        "bindFramebuffer": 1,
+        "readPixels": 1
+      }
+    },
+    {
+      "phase": "destination",
+      "result": {
+        "phase": "destination",
+        "cachedSets": 2,
+        "current": 1053,
+        "currentMoons": 1,
+        "destination": 1058,
+        "destinationMoons": 0
+      },
+      "calls": {
+        "texImage2D": 0,
+        "texSubImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "phase": "restore",
+      "result": {
+        "phase": "restore",
+        "cachedSets": 2,
+        "current": 1053,
+        "currentMoons": 1,
+        "destination": 1058,
+        "destinationMoons": 0
+      },
+      "calls": {
+        "texImage2D": 0,
+        "texSubImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "phase": "light",
+      "result": {
+        "phase": "light",
+        "cachedSets": 3,
+        "current": 1053,
+        "currentMoons": 1,
+        "destination": 1058,
+        "destinationMoons": 0
+      },
+      "calls": {
+        "texImage2D": 2,
+        "texSubImage2D": 0,
+        "bindFramebuffer": 1,
+        "readPixels": 1
+      }
+    },
+    {
+      "phase": "restore",
+      "result": {
+        "phase": "restore",
+        "cachedSets": 3,
+        "current": 1053,
+        "currentMoons": 1,
+        "destination": 1058,
+        "destinationMoons": 0
+      },
+      "calls": {
+        "texImage2D": 0,
+        "texSubImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    },
+    {
+      "phase": "bound",
+      "result": {
+        "phase": "bound",
+        "cachedSets": 8,
+        "current": 1053,
+        "currentMoons": 1,
+        "destination": 1058,
+        "destinationMoons": 0
+      },
+      "calls": {
+        "texImage2D": 40,
+        "texSubImage2D": 0,
+        "bindFramebuffer": 20,
+        "readPixels": 20
+      }
+    },
+    {
+      "phase": "restore",
+      "result": {
+        "phase": "restore",
+        "cachedSets": 8,
+        "current": 1053,
+        "currentMoons": 1,
+        "destination": 1058,
+        "destinationMoons": 0
+      },
+      "calls": {
+        "texImage2D": 2,
+        "texSubImage2D": 0,
+        "bindFramebuffer": 1,
+        "readPixels": 1
+      }
+    },
+    {
+      "phase": "dispose",
+      "result": {
+        "disposed": true
+      },
+      "calls": {
+        "texImage2D": 0,
+        "texSubImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      }
+    }
+  ],
+  "planetSurfaces": [
+    {
+      "source": "nebplnt19bmp.mdl",
+      "sha256": "d45b9289c4af2f02a55e2d88958c2fd290e4a8c0d2b22d1432fc7a726489564d",
+      "width": 2048,
+      "height": 2048,
+      "preparationFrames": 257,
+      "residentFrames": 483
+    }
+  ],
+  "neighbourPlanet": {
+    "sector": 1053,
+    "name": "nebplnt45bmp",
+    "observedFlightFrames": 247,
+    "elapsedMs": 4488.9000000059605,
+    "source": "nebplnt45bmp.mdl",
+    "sha256": null,
+    "width": 2048,
+    "height": 2048,
+    "preparationFrames": 257,
+    "residentFrames": 257
+  },
+  "routeSlowTicks": [
+    {
+      "relativeToPaintingMs": -46003.89999999106,
+      "tickMs": 369,
+      "calls": {
+        "texImage2D": 239,
+        "texSubImage2D": 0,
+        "bindFramebuffer": 11,
+        "readPixels": 7
+      },
+      "methods": [
+        "at Allegiance.ClientCore.MonoGame.Game1.Draw(GameTime gameTime)",
+        "at Allegiance.ClientCore.MonoGame.Game1.DrawOnlineFlight()",
+        "at Allegiance.ClientCore.MonoGame.Game1.LoadFlightRenderers()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.GaugeTextures.<Load>g__Load|16_0(Dictionary`2 into, GaugeKind kind, String stem, IAssetSource assets, GraphicsDevice gd)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.GaugeTextures.Load(GraphicsDevice gd, IAssetSource assets)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.FramesFor(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.LoadFrames(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.SliceStrip(MdlTexture tex)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.TextureFor(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.UploadOpaque(MdlTexture tex, Int32 ox, Int32 oy, Int32 w, Int32 h)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.TargetPaneTextures.<>c__DisplayClass39_0.<Load>g__LoadOne|8(String stem, Action`1 set)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.TargetPaneTextures.Load(GraphicsDevice gd, IAssetSource assets)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.WarpRenderer..ctor(GraphicsDevice gd, IAssetSource assets, HdMaterialRenderer hd)"
+      ]
+    },
+    {
+      "relativeToPaintingMs": -45514.29999999702,
+      "tickMs": 110.29999999701977,
+      "calls": {
+        "texImage2D": 26,
+        "texSubImage2D": 0,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "methods": [
+        "at Allegiance.ClientCore.MonoGame.Game1.BeginScene(ClientWorld world, ShipEntity own, Matrix view, Matrix projection, Vector3 eye)",
+        "at Allegiance.ClientCore.MonoGame.Game1.Draw(GameTime gameTime)",
+        "at Allegiance.ClientCore.MonoGame.Game1.DrawOnlineFlight()",
+        "at Allegiance.ClientCore.MonoGame.Game1.DrawSceneExtras(ClientWorld world, ShipEntity own, Matrix view, Matrix projection, Vector3 eye)",
+        "at Allegiance.ClientCore.MonoGame.Game1.EnsureSceneRenderers()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.AlephGlimpseRenderer..ctor(GraphicsDevice gd, Func`1 skySource)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.AlephGlimpseRenderer.CreateFlareTexture(GraphicsDevice gd)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.AmbientDustRenderer..ctor(GraphicsDevice gd, IAssetSource assets)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.AmbientDustRenderer.LoadDebrisTexture(GraphicsDevice gd, IAssetSource assets, Boolean& native)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.BlackSkyRenderer.Draw(Matrix view, Matrix projection, Vector3 cameraEye, SpaceVisualFrame frame)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.EngineNozzleGlowRenderer.Draw(IReadOnlyList`1 glows, Vector3 cameraEye, Matrix view, Matrix projection)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.LensFlareRenderer.Draw(Matrix view, Matrix projection, Boolean simGlare)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.LensFlareRenderer.EnsureLoaded()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.MdlTexture2D.Get(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.FramesFor(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.GenerateSoftSprite(GraphicsDevice gd, Int32 size)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.LoadFrames(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.SliceStrip(MdlTexture tex)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.TextureFor(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.UploadOpaque(MdlTexture tex, Int32 ox, Int32 oy, Int32 w, Int32 h)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.get_SoftFallback()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeMaterialParts.Draw(GraphicsDevice gd, HdMaterialRenderer hd, String model, String inheritedStem, Texture2D inheritedTexture, Func`2 textureFor, BasicEffect native, VertexBuffer vertices, IndexBuffer indices, Matrix world, Matrix view, Matrix projection, Single opacity, Nullable`1 lighting, Nullable`1 mode)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeScene.DrawSky(ISkyRenderer sky, Matrix view, Matrix projection, Vector3 eye, SpaceVisualFrame frame)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeStationRenderer.Draw(NativeStationGeometry geo, Texture2D texture, Matrix world, Matrix view, Matrix projection, Single nativeScale, Nullable`1 lighting, String modelStem, String textureStem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeStationRenderer.TextureFor(String textureStem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeStationTexture.Load(GraphicsDevice gd, IAssetSource assets, String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeStationTexture.Upload(GraphicsDevice gd, Int32 width, Int32 height, Byte[] rgba)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.WarpRenderer.Draw(Matrix world, Matrix view, Matrix projection, Double deltaSeconds, Single worldRadius, String textureName, Int16 warpId, Single funnelBoost, Single destabilize, Boolean advanceClock)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.WarpRenderer.FunnelTexture(String textureName)"
+      ]
+    },
+    {
+      "relativeToPaintingMs": -35066.29999999702,
+      "tickMs": 793.1000000089407,
+      "calls": {
+        "texImage2D": 282,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "methods": [
+        "at Allegiance.ClientCore.MonoGame.Game1.BeginCombat(ClientWorld world, ShipEntity own)",
+        "at Allegiance.ClientCore.MonoGame.Game1.Draw(GameTime gameTime)",
+        "at Allegiance.ClientCore.MonoGame.Game1.DrawOnlineFlight()",
+        "at Allegiance.ClientCore.MonoGame.Game1.EnsureCombatRenderers()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.ExplosionAssets.Load(GraphicsDevice gd, IAssetSource assets)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.ExplosionAssets.SliceStrip(GraphicsDevice gd, MdlTexture tex)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.ExplosionAssets.ToTexture(GraphicsDevice gd, MdlTexture tex, Int32 ox, Int32 oy, Int32 w, Int32 h)"
+      ]
+    },
+    {
+      "relativeToPaintingMs": -32152.69999998808,
+      "tickMs": 105,
+      "calls": {
+        "texImage2D": 16,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 1,
+        "readPixels": 1
+      },
+      "methods": [
+        "at Allegiance.ClientCore.MonoGame.Game1.BeginScene(ClientWorld world, ShipEntity own, Matrix view, Matrix projection, Vector3 eye)",
+        "at Allegiance.ClientCore.MonoGame.Game1.Draw(GameTime gameTime)",
+        "at Allegiance.ClientCore.MonoGame.Game1.DrawOnlineFlight()",
+        "at Allegiance.ClientCore.MonoGame.Game1.EnsureSceneRenderers()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.BlackSkyRenderer.Draw(Matrix view, Matrix projection, Vector3 cameraEye, SpaceVisualFrame frame)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.BlackSkyRenderer.SetCluster(DataClusterIGC cluster)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.LensFlareRenderer.Draw(Matrix view, Matrix projection, Boolean simGlare)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.LensFlareRenderer.EnsureLoaded()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.MdlTexture2D.Get(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.MoonRenderer.EnsureLoaded()",
+        "at Allegiance.ClientCore.MonoGame.Rendering.MoonRenderer.SetCluster(DataClusterIGC cluster)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.FramesFor(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.LoadFrames(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeEffectTextures.TextureFor(String stem)",
+        "at Allegiance.ClientCore.MonoGame.Rendering.NativeScene.DrawSky(ISkyRenderer sky, Matrix view, Matrix projection, Vector3 eye, SpaceVisualFrame frame)"
+      ]
+    },
+    {
+      "relativeToPaintingMs": -25319.0,
+      "tickMs": 58.1000000089407,
+      "calls": {
+        "texImage2D": 0,
+        "texSubImage2D": 1,
+        "bindFramebuffer": 0,
+        "readPixels": 0
+      },
+      "methods": []
+    }
+  ],
+  "maximumPumpMs": 16.1
+}

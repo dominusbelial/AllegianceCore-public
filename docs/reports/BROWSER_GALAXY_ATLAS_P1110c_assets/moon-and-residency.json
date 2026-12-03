@@ -1,0 +1,296 @@
+{
+  "classic": {
+    "neighbour": {
+      "sector": 1053,
+      "name": "nebplnt45bmp",
+      "observedFlightFrames": 247,
+      "elapsedMs": 4488.9000000059605,
+      "source": "nebplnt45bmp.mdl",
+      "sha256": null,
+      "width": 2048,
+      "height": 2048,
+      "preparationFrames": 257,
+      "residentFrames": 257
+    },
+    "switches": [
+      {
+        "phase": "current",
+        "result": {
+          "phase": "current",
+          "cachedSets": 1,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 8,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 1,
+          "readPixels": 1
+        }
+      },
+      {
+        "phase": "destination",
+        "result": {
+          "phase": "destination",
+          "cachedSets": 2,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 0,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 0,
+          "readPixels": 0
+        }
+      },
+      {
+        "phase": "restore",
+        "result": {
+          "phase": "restore",
+          "cachedSets": 2,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 0,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 0,
+          "readPixels": 0
+        }
+      },
+      {
+        "phase": "light",
+        "result": {
+          "phase": "light",
+          "cachedSets": 3,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 2,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 1,
+          "readPixels": 1
+        }
+      },
+      {
+        "phase": "restore",
+        "result": {
+          "phase": "restore",
+          "cachedSets": 3,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 0,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 0,
+          "readPixels": 0
+        }
+      },
+      {
+        "phase": "bound",
+        "result": {
+          "phase": "bound",
+          "cachedSets": 8,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 40,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 20,
+          "readPixels": 20
+        }
+      },
+      {
+        "phase": "restore",
+        "result": {
+          "phase": "restore",
+          "cachedSets": 8,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 2,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 1,
+          "readPixels": 1
+        }
+      },
+      {
+        "phase": "dispose",
+        "result": {
+          "disposed": true
+        },
+        "calls": {
+          "texImage2D": 0,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 0,
+          "readPixels": 0
+        }
+      }
+    ]
+  },
+  "modern": {
+    "neighbour": {
+      "sector": 1053,
+      "name": "nebplnt45bmp",
+      "observedFlightFrames": 249,
+      "elapsedMs": 4548.0999999940395,
+      "source": "nebplnt45bmp.mdl",
+      "sha256": null,
+      "width": 2048,
+      "height": 2048,
+      "preparationFrames": 257,
+      "residentFrames": 257
+    },
+    "switches": [
+      {
+        "phase": "current",
+        "result": {
+          "phase": "current",
+          "cachedSets": 1,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 8,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 1,
+          "readPixels": 1
+        }
+      },
+      {
+        "phase": "destination",
+        "result": {
+          "phase": "destination",
+          "cachedSets": 2,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 0,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 0,
+          "readPixels": 0
+        }
+      },
+      {
+        "phase": "restore",
+        "result": {
+          "phase": "restore",
+          "cachedSets": 2,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 0,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 0,
+          "readPixels": 0
+        }
+      },
+      {
+        "phase": "light",
+        "result": {
+          "phase": "light",
+          "cachedSets": 3,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 2,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 1,
+          "readPixels": 1
+        }
+      },
+      {
+        "phase": "restore",
+        "result": {
+          "phase": "restore",
+          "cachedSets": 3,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 0,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 0,
+          "readPixels": 0
+        }
+      },
+      {
+        "phase": "bound",
+        "result": {
+          "phase": "bound",
+          "cachedSets": 8,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 40,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 20,
+          "readPixels": 20
+        }
+      },
+      {
+        "phase": "restore",
+        "result": {
+          "phase": "restore",
+          "cachedSets": 8,
+          "current": 1053,
+          "currentMoons": 1,
+          "destination": 1058,
+          "destinationMoons": 0
+        },
+        "calls": {
+          "texImage2D": 2,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 1,
+          "readPixels": 1
+        }
+      },
+      {
+        "phase": "dispose",
+        "result": {
+          "disposed": true
+        },
+        "calls": {
+          "texImage2D": 0,
+          "texSubImage2D": 0,
+          "bindFramebuffer": 0,
+          "readPixels": 0
+        }
+      }
+    ]
+  }
+}

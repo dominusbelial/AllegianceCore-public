@@ -423,7 +423,15 @@ list in **reverse**.
   `Assets/IncrementalSurface.cs` and `Assets/SectorTexturePool.cs` prepare original
   textures in bounded rows per RAF. Shared renderers optionally look up already
   prepared textures through `src/Allegiance.ClientCore.Game/Assets/IResidentTextureSource.cs`;
-  desktop sources keep their synchronous native loader. Browser starmap/aleph
+  desktop sources keep their synchronous native loader. P1110c also queues resident
+  base/mapgen planet MDLs through that same eight-row pump, retaining at most
+  eight posters (current, prefetch and six eligible glimpse destinations).
+  The browser branch of `src/Allegiance.ClientCore.Game/Rendering/MoonRenderer.cs`
+  retains eight sector/light disc sets so a glimpse restore reuses its moons;
+  desktop-active renderer sources are locked by `tools/p1110c-desktop-source-tests.py`.
+  Scratch-only split timings and resident planet/funnel/glimpse captures use
+  `tools/p1110-browser-atlas/GlimpseProof.cs`; results are in
+  `docs/reports/BROWSER_GALAXY_ATLAS_P1110.md`. Browser starmap/aleph
   selection lives in `src/Allegiance.ClientCore.Game.Browser/Game1.Sectors.cs`.
   Independent original-byte/budget audit: `tools/p1054-sector-audit.py`.
   Proof: `tools/p1054-browser-sectors.cjs`; report:

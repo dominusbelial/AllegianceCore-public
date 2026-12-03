@@ -13,6 +13,9 @@ parser.add_argument('output', type=Path)
 parser.add_argument('--legacy-galaxy', type=Path, help='Saved pre-change GalaxyFieldRenderer.cs')
 parser.add_argument('--legacy-distant', type=Path, help='Saved pre-P1110b DistantObjectRenderer.cs')
 parser.add_argument('--distant-capture', action='store_true', help='Face the first distant painting in the fixed sector')
+parser.add_argument('--glimpse-trace', action='store_true', help='Time planet/moon/destination/restore work in scratch sources')
+parser.add_argument('--glimpse-capture', action='store_true', help='Fixed resident planet + aleph capture and moon-cache GPU proof')
+parser.add_argument('--source-root', type=Path, help='Saved renderer/browser sources for an otherwise identical baseline')
 args = parser.parse_args()
 out = args.output.resolve()
 out.mkdir(parents=True, exist_ok=True)
@@ -69,12 +72,32 @@ if args.distant_capture:
     game_proof = out / 'GameProof.cs'
 items = {'Allegiance.ClientCore.Browser': [repo / 'tools/p1109-browser-review/Diagnostics.cs', repo / 'tools/p1110-browser-atlas/MenuProof.cs'],
          'Allegiance.ClientCore.Game.Browser': [game_proof, out / 'GalaxyFieldRenderer.cs', out / 'DistantObjectRenderer.cs']}
+removes = ['../Allegiance.ClientCore.Game/Rendering/' + name for name in ['GalaxyFieldRenderer.cs', 'DistantObjectRenderer.cs']]
+if args.glimpse_trace:
+    import glimpse
+    extra, old = glimpse.prepare(repo, (args.source_root or repo).resolve(), out)
+    items['Allegiance.ClientCore.Game.Browser'].extend(extra)
+    removes.extend(old)
+if args.glimpse_capture:
+    text = game_proof.read_text()
+    start = text.index('    public byte[] ReviewSkyCapture()')
+    opening = text.index('{', start)
+    depth, end = 1, opening + 1
+    while depth:
+        depth += (text[end] == '{') - (text[end] == '}')
+        end += 1
+    (out / 'GameProof.cs').write_text(text[:opening+1] + '\n        return ReviewGlimpseSkyCapture();\n    ' + text[end-1:])
+    items['Allegiance.ClientCore.Game.Browser'][0] = out / 'GameProof.cs'
+    items['Allegiance.ClientCore.Game.Browser'].append(repo / 'tools/p1110-browser-atlas/GlimpseProof.cs')
+    menu = (repo / 'tools/p1110-browser-atlas/MenuProof.cs').read_text().replace('    [JSInvokable]', '    [JSInvokable] public object ReviewMoonSwitch(string phase) => _game!.ReviewMoonSwitch(phase);\n    [JSInvokable]', 1)
+    (out / 'MenuProof.cs').write_text(menu)
+    items['Allegiance.ClientCore.Browser'][1] = out / 'MenuProof.cs'
 lines = ['<Project>']
 for project, paths in items.items():
     lines.append(f'''  <ItemGroup Condition="'$(MSBuildProjectName)' == '{project}'">''')
     if project.endswith('Game.Browser'):
-        for name in ['GalaxyFieldRenderer.cs', 'DistantObjectRenderer.cs']:
-            lines.append(f'    <Compile Remove="../Allegiance.ClientCore.Game/Rendering/{name}" />')
+        for name in removes:
+            lines.append(f'    <Compile Remove="{name}" />')
     for path in paths:
         lines.append(f'    <Compile Include="{escape(str(path))}" />')
     lines.append('  </ItemGroup>')

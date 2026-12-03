@@ -117,6 +117,8 @@ public sealed partial class Game1
         _sceneEffects.BeginFrame(world, own, (float)_flightElapsedSeconds, _nowSeconds, _flightWarps);
         var frame = _sceneMotion.Step(_visuals, view, eye, _nowSeconds,
             ((long)own.SectorId << 32) ^ ((long)_cameraMode << 16) ^ 1L);
+        _sceneEffects.GatherGlimpses(world, eye);
+        RetainSkyPlanets(world, own.SectorId, projection);
         if (_flightSky is not null)
         {
             // P1073 — keep requesting the sector's generated-map art (deduped by the
@@ -146,7 +148,6 @@ public sealed partial class Game1
                     BattlePackReady?.Invoke("scene-giants") == true)) _sceneGlimpses!.InvalidateAll();
             // P1075 — glimpse targets use DiscardContents. Prepare before the main
             // sky/geometry pass; rebinding the backbuffer after it discards the scene.
-            _sceneEffects.GatherGlimpses(world, eye);
             _sceneGlimpses!.Draw(_sceneEffects.Glimpses, eye, view, projection, cluster,
                 _sceneEffects.PulseStrength, static (_, _, _, _) => false, prepareOnly: true);
             GraphicsDevice.Clear(Color.Black);

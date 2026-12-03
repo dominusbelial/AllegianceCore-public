@@ -224,6 +224,30 @@ public sealed class AlephGlimpseRenderer : IDisposable
         return list;
     }
 
+#if BROWSER
+    /// <summary>The same nearest-six / size / fade / inside-disc gates as Draw,
+    /// used only to retain the browser textures those preparations may select.</summary>
+    public static void CollectPreparationTargets(IReadOnlyList<GlimpseTarget> targets,
+        Matrix projection, int viewportHeight, Func<short, float> pulseStrength, List<GlimpseTarget> output)
+    {
+        output.Clear();
+        for (int i = 0; i < targets.Count; i++) output.Add(targets[i]);
+        output.Sort(static (a, b) => a.DistSq.CompareTo(b.DistSq));
+        if (output.Count > MaxGlimpses) output.RemoveRange(MaxGlimpses, output.Count - MaxGlimpses);
+        for (int i = output.Count - 1; i >= 0; i--)
+        {
+            var target = output[i];
+            float dist = MathF.Sqrt(target.DistSq);
+            float strength = Math.Max(0f, pulseStrength(target.Warp.WarpId));
+            float fade = ApproachFade(dist);
+            float radius = Mix(RestingDiscRadiusFactor, PulseDiscRadiusFactor, strength);
+            if (dist < 1f || (target.Warp.Radius / dist) * (viewportHeight / 2f) * projection.M22 < MinScreenRadiusPx
+                || (strength <= 0.001f && RestingCentreOpacity * fade <= 0.001f)
+                || dist <= target.Warp.Radius * radius) output.RemoveAt(i);
+        }
+    }
+#endif
+
     /// <summary>
     /// P585 — the resting-glimpse approach fade as a pure function of
     /// camera-to-aleph distance: 1 at ≤ <see cref="FadeFullDistance"/>, 0 at ≥

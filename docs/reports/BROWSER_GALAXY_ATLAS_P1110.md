@@ -480,3 +480,284 @@ under ignored scratch. The supplied brief remains untouched and untracked.
 No commits, pushes, stash or hosted deployment.
 
 Completed **2026-11-29 05:24 UTC**.
+
+## P1110c glimpse preparation
+
+The browser now prepares resident planet posters through the existing eight-row
+pump and reuses bounded moon-disc sets when restoring the shared sky. The final
+Classic/Modern P1110b windows have **zero ticks over 50 ms** and **zero restore
+readbacks**. All four fixed-camera captures are pixel-identical.
+
+Work began 2026-11-29 and resumed 2026-12-03 UTC after a usage pause. The report
+was created before implementation and updated during work. The resumed checkout
+already contained a WIP checkpoint; this continuation creates no commits or
+pushes and leaves its remaining changes in the working tree. Approximate item
+times below are active working minutes and overlap; they exclude the usage pause.
+
+### Brief items
+
+| Item | Status | Evidence | Time |
+|---|---|---|---|
+| 1. Attribute first, both styles | done | [Initial attribution](BROWSER_GALAXY_ATLAS_P1110c_assets/attribution.json), recorded before renderer edits; 74.6 / 75.8 ms glimpse ticks | ~15 min |
+| 2. Incremental browser planets and bounded residency | done | 66 focused browser cases ×3; [real neighbour residency](BROWSER_GALAXY_ATLAS_P1110c_assets/moon-and-residency.json): 257 pump frames in each style; eight-poster interest bound | ~12 min |
+| 3. Reuse moons on restore | done | [GPU switches](BROWSER_GALAXY_ATLAS_P1110c_assets/moon-and-residency.json): populated Ceto restore has zero readbacks/uploads; changed light builds once; twenty cluster selections retain eight sets | ~4 min |
+| 4. Pixel parity and four captures | done | Fixture + all 30 binary native planets pass ×3; [Classic](BROWSER_GALAXY_ATLAS_P1110c_assets/classic-pixels.json) / [Modern](BROWSER_GALAXY_ATLAS_P1110c_assets/modern-pixels.json): zero differing pixels/channels | ~8 min |
+| 5. Fresh generations and both-style measurements | done | [Classic](BROWSER_GALAXY_ATLAS_P1110c_assets/after-classic.json) / [Modern](BROWSER_GALAXY_ATLAS_P1110c_assets/after-modern.json): no window ticks >50 ms; every glimpse frame and GL count retained | ~20 min |
+| Light gate | not done | All required checks executed; Debug/Release/tools/focused/Python checks pass. Fast remains red: seven ledgered failures and five timing offenders, all qualified ×3 | ~23 min |
+
+### Attribution and corrections to the premise
+
+The shared-sky switches described in the brief are real. An actual target
+preparation selects its destination, renders the postcard, then restores the
+current cluster. Cached targets skip preparation until invalidation or a newly
+eligible approach. The browser resident lookup could fall through to a full
+native decode; each moon selection rebuilt its discs.
+
+The reproduced long tick, however, decodes the **restored current planet**:
+current **Ixion (1058), `nebplnt19bmp`, zero moons**; destination **Ceto (1053),
+`nebplnt45bmp`, one moon**. The destination poster was already cached. Thus this
+particular restore does no moon work; Ceto's populated restore is separately
+proved below. Both initial ticks have five `texImage2D`, three
+`bindFramebuffer`, and one `readPixels`.
+
+| Initial split, ms | Modern | Classic |
+|---|---:|---:|
+| Planet decode, on restore | 17.0 | 11.6 |
+| Planet colour-key/premultiply, on restore | 26.2 | 24.0 |
+| Planet upload, on restore | 5.4 | 2.5 |
+| Complete restore switch | 49.6 | 39.8 |
+| Destination moon readback | 3.3 | 3.7 |
+| Destination moon disc generation | 14.1 | 14.8 |
+| Destination moon upload | 0.4 | 0.6 |
+| Complete destination switch | 18.5 | 20.5 |
+| Glimpse sky draw | 0.2 | 0.3 |
+| Destination preparation, including target work | 19.0 | 21.3 |
+| Other tick work, outside destination + restore | 6.0 | 14.7 |
+| Whole tick | 74.6 | 75.8 |
+
+Nested totals are not additive. The first initial Modern long tick falls 3.5 s
+before painting promotion, outside its narrow window. The fresh comparison
+baseline also retains the cold tick across the complete route, so the window
+boundary cannot hide it. Planet and moon work dominate; implementation proceeded
+only after both-style attribution established that.
+
+A destination's first moon build alone exceeds **10 ms**. The proposed next
+step is cooperative CPU generation of lit-disc rows followed by upload; it is
+**not implemented** here. Publishing native planets pre-premultiplied is another
+future option if their remaining decode/latency cost matters; planet publication
+and formats remain unchanged.
+
+### Implementation, ownership and desktop parity
+
+Browser `PlanetPoster.PlanetTextureFor` always uses the resident-texture seam;
+it cannot enter the desktop decoder. `SectorTexturePool` handles base/mapgen
+bytes and streamed sector bytes with the same `IncrementalSurface` RGB565
+implementation. Its two queues share **one eight-row budget per RAF**. For RGB565, texture
+allocation occupies a separate pump frame. RGB565 decode and colour-key 10 are
+fused into the row buffer, without a full managed RGBA allocation. Pending
+posters render empty; successful completion advances the existing texture
+revision and re-prepares the main sky and eligible glimpse targets.
+
+Resident bytes are queued when current/prefetch/glimpse interest changes or a
+verified byte promotion supplies them, and on a lookup that finds them still
+unprepared. Names are deduplicated. Dropped ready textures are disposed and
+unfinished poster jobs are cancelled/disposed. Interest contains at most **eight
+posters**: current, prefetch, and six nearest eligible glimpse destinations.
+Eligibility uses the existing size/fade/inside-disc gates. Eight 2048² GPU
+posters occupy 128 MiB; an active upload uses a 64 KiB eight-row staging buffer.
+The existing byte-store lifetime is unchanged. ASCII image namespaces and sibling
+PNG fallbacks preserve their previous decode/pixels, executed from the pump;
+those legacy fallbacks do not use the RGB565 row decoder. A disposed borrowed
+poster is skipped while replacement sky bytes arrive.
+
+Browser moons cache **eight LRU sets**, keyed by cluster, planet placement and
+normalized light direction: at most sixteen cached discs, alongside the original
+three source textures. A hit returns before readback, generation or upload.
+Changing light creates another set; partial source-library promotion invalidates
+the sets. The post-flight proof selects populated Ceto → empty Ixion → Ceto,
+changes/restores light, and cycles twenty cluster IDs. Both populated restores
+have **0 `texImage2D`, 0 `bindFramebuffer`, 0 `readPixels`**; a changed light has
+one readback and two texture-storage calls. The twenty-cluster cycle leaves
+eight sets. A revisit after eviction legitimately rebuilds once.
+
+[Desktop preprocessing](BROWSER_GALAXY_ATLAS_P1110c_assets/desktop-source.json)
+matches all four original renderer fingerprints byte-for-byte after excluding
+browser branches. `tools/p1110c-desktop-source-tests.py` freezes those hashes;
+draws, decode/premultiply, loading order and fallback pixels remain unchanged
+on desktop. Existing placement and UV rules remain native
+`Igc/clusterIGC.cpp:44-57`, `WinTrek/trekigc.cpp:243-248`,
+`effect/efimage.cpp:515-563`, `engine/modeler.cpp:723-733`, and
+`engine/device3d.cpp:2245-2246`. No new native game/wire rule, user option,
+service, port, deployment, atlas/distant format or giants-layer change is introduced.
+
+### Browser measurements
+
+Fresh Release generations use the same authenticated P1110b/P1109 loopback route:
+PCore001 / XXV_simple, seed 1051, five ordinary MCP pilots, Chromium
+153.0.8010.0 / Playwright 1.65.1, SwiftShader, 1280×800, DPR 1. Final after
+flights resumed from the saved publication after restoring cached browser shared
+libraries locally. [Starter/join/sector/battle manifests](BROWSER_GALAXY_ATLAS_P1110c_assets/publication.json)
+are byte-identical. Split timers are scratch-source hooks; production builds
+contain no timers or capture callbacks. Counts include submission without a GPU
+fence. The broad gate starts after flight measurements finish.
+
+Before receipts: [Classic](BROWSER_GALAXY_ATLAS_P1110c_assets/before-classic.json),
+[Modern](BROWSER_GALAXY_ATLAS_P1110c_assets/before-modern.json).
+After receipts: [Classic](BROWSER_GALAXY_ATLAS_P1110c_assets/after-classic.json),
+[Modern](BROWSER_GALAXY_ATLAS_P1110c_assets/after-modern.json).
+The unchanged window starts two seconds before first painting upload and ends
+two seconds after the final promotion tick. Preparation includes destination
+selection/target/draw and restoration.
+
+| Metric | Classic before | Classic after | Modern before | Modern after |
+|---|---:|---:|---:|---:|
+| Window maximum glimpse preparation, ms | 66.1 | 5.2 | 24.5 | 4.1 |
+| Window worst tick, ms | 74.4 | **31.5** | 46.3 | **23.9** |
+| Window worst interval, ms | 126.5 | 129.8 | 112.4 | 111.2 |
+| Window ticks >50 ms | 1 | **0** | 0 | **0** |
+| Window intervals >50 ms | 16 | 7 | 6 | 8 |
+| Window glimpse frames | 6 | 4 | 8 | 7 |
+| `texImage2D`, summed window glimpse frames | 27 | 9 | 39 | 18 |
+| `bindFramebuffer`, summed window glimpse frames | 18 | 8 | 24 | 14 |
+| `readPixels`, summed window glimpse frames | 6 | **0** | 8 | **0** |
+| Whole-route maximum glimpse preparation, ms | 66.1 | 10.7 | 71.0 | 6.5 |
+| Whole-route worst glimpse tick, ms | 74.4 | 41.6 | 76.6 | 28.2 |
+| Whole-route glimpse restore readbacks | 5 | **0** | 5 | **0** |
+
+These are whole-frame GL counts, including unrelated row uploads/layer work.
+Different promotion timing and texture completion change the number of glimpse
+frames; every frame is listed in the receipts. Across the complete route,
+glimpse-frame `texImage2D` / `bindFramebuffer` / `readPixels` totals are
+78/60/22 → 35/40/0 in Classic and 90/66/24 → 32/38/0 in Modern. Neither final
+after route has a glimpse tick over 50 ms. The Modern baseline's 76.6 ms cold
+tick sits outside this narrow promotion window; its complete-route comparison
+is included above explicitly.
+
+After timing stops, ordinary starmap prefetch selects neighbouring **Ceto**.
+Its already-resident `nebplnt45bmp` bytes become GPU-ready in **257 pump frames**
+in both styles: one allocation plus 256 eight-row frames. The UI polling
+observes the remaining 247 / 249 flight frames over 4,488.9 / 4,548.1 ms;
+queueing begins during the selection interaction. Pump-owned queue-to-ready
+counters record the full 257 frames. No manual pumping enters this measurement.
+The current Ixion poster also needs 257 actual preparation steps; its complete
+queue latency is 483 / 509 frames while earlier poster work runs. Maximum pump
+submission is 16.1 / 5.8 ms. Both final flights have zero page errors.
+
+### Pixel comparison
+
+All 30 binary native planet surfaces, including route planets 19/45, match
+`MdlTextureDecoder.Decode(flipVertical: false)` plus
+`ToPremultipliedRgba(..., 10)` byte-for-byte. The synthetic pitched fixture
+includes RGB565 values around the colour-key threshold and partial final rows.
+The thirteen small ASCII planet namespaces use the preserved PNG fallback.
+
+Each fixed 1280×670 browser capture uses real Ixion/Ceto cluster and warp data,
+looks at Ixion's resident planet, and places the real funnel/glimpse 15 degrees
+away at 1,200 units. The funnel clock and sky time are fixed. Both posters are
+resident before capture. Capture-only warm-up and all readbacks happen after
+timing stops. All four PNGs were opened and reviewed:
+
+| Style | Before | After | Pixel comparison |
+|---|---|---|---|
+| Classic | [Capture](BROWSER_GALAXY_ATLAS_P1110c_assets/sky-before-classic.png) | [Capture](BROWSER_GALAXY_ATLAS_P1110c_assets/sky-after-classic.png) | 0 differing pixels/channels |
+| Modern | [Capture](BROWSER_GALAXY_ATLAS_P1110c_assets/sky-before-modern.png) | [Capture](BROWSER_GALAXY_ATLAS_P1110c_assets/sky-after-modern.png) | 0 differing pixels/channels |
+
+All four PNGs are byte-identical, 62,600 bytes, SHA256
+`37250fb9d31acff820e3b5fa3fbd984b7bb7eaef2894cb369eea95077222bf24`;
+RGBA SHA256 `db9c82a5b0da3b9b49e483b447ff986ef4fb1a75beba310ce641db9f97b5796c`.
+These four captures are the only new image files. Raw samples, decoded pixels,
+publication generations and credentials remain under ignored scratch.
+
+### Remaining slow work outside scope
+
+The long between-tick intervals remain unattributed and unchanged in scope.
+These additional whole-route ticks exceed 50 ms before the painting window;
+listed methods are work present in the sampled call stacks, not separate CPU
+attribution for every component:
+
+| Traced work in the tick | Classic, ms | Modern, ms |
+|---|---:|---:|
+| Initial flight renderers/gauges/effects | 369.0 | 328.3 |
+| Hangar launch/background art | — | 113.9 |
+| Station textures / first scene setup | 110.3 | 144.0 |
+| HUD glyph/text work | — | 73.0 |
+| Funnel texture upload | — | 54.8 |
+| Combat explosion-strip loading | 793.1 | 505.4 |
+| First native moon library / scene promotion | 105.0 | 58.5 |
+| Unattributed, no texture-storage calls/readbacks | 58.1 | — |
+
+Complete-route totals are five / seven ticks >50 ms and 42 / 37 intervals >50
+ms; worst intervals are 804.1 / 509.6 ms. The receipts retain every slow tick
+and available stack. No changes were made to those loaders, Brotli packs, menu
+work, culling, AOT, other cache scans, offline skirmish or hosting.
+
+### Gate and failure qualification
+
+[Validation receipt](BROWSER_GALAXY_ATLAS_P1110c_assets/validation.json) records
+commands, timings, outcomes, case names and log/TRX hashes. Debug **58.8 s** and
+Release **57.5 s** solution builds pass with **zero warnings and zero errors**.
+All **161 tool projects** pass in **448.5 s**. Production assemblies contain no
+proof/capture hooks. The NuGet HTTP/package caches and XDG configuration remain
+under scratch.
+
+Final-source focused qualification passes **three times alone**: 43 Core +
+68 desktop + 66 browser cases per repetition, **531 passing executions**.
+These include all P1110 cases, planet, moon, glimpse, native station texture,
+P1054 sector pool and P1075 presentation coverage. Python scene tests **3/3 ×3**,
+publish tests **4/4 ×3**, and desktop source checks **×3** pass. Glossary links
+pass, **1,234 distinct paths**.
+
+The no-artwork selections pass **37 cases and cleanly skip 32**: the existing
+Core real-galaxy fingerprint and real-helix fingerprint, plus the 30 rows of
+`P1110cGlimpsePreparationTests.Real_planets_match_native_premultiplied_pixels`.
+Every synthetic fixture, queue, cancellation, interest-bound, late-byte and
+manifest case still runs. Real artwork is optional for Fast.
+
+The one [Fast sweep](BROWSER_GALAXY_ATLAS_P1110c_assets/fast.json) finishes in
+**624.5 s**, **16,425 passed / 7 failed / 7 skipped**, with nine passing
+infrastructure checks. All **69 P1110/P1110c cases**, including all 36 new cases,
+pass in that sweep. The calibrated limit is **11.568 s**; five assertion-passing
+executions exceed it. **Fast remains red.**
+
+Every failing/timing method was rerun three times in fresh isolated hosts,
+including all its theory companions: **10 exact methods, 30 hosts, 162
+executions**, **141 passed / 21 failed**. The 21 failures repeat the same seven
+known assertions; every timing case passes below the calibrated limit.
+[Full isolated qualification](BROWSER_GALAXY_ATLAS_P1110c_assets/isolations.json).
+
+| Broad observation | Three isolated runs | Existing ledger match |
+|---|---|---|
+| P1091 Classic/Modern 1920/default HUD goldens | 19 pass / 2 fail each run | Same `C100F69A43C7A4E8` / `1093B39B5B9BA161` prefixes already recorded in [TEST_FLAKES](../TEST_FLAKES.md) |
+| Five bundle-path failures across four methods | Same five fail ×3; two selected theory companions pass each repetition | Scratch-local temporary directories discover ancestor `local.env`; existing `PlayerBundlePathsTests` signature |
+| P796 varied purchases, civ 35: 13.146 s | 3 cases pass each run; maxima 6.249 / 6.311 / 6.172 s | Existing varied-purchase timing family |
+| P814 turret carrier preference: 16.423 s | pass / pass / pass; 3.506 / 3.573 / 3.545 s | Existing gunner timing family |
+| SC2 Nanite support, civ 25: 17.925 s | 2 cases pass each run; maxima 4.450 / 4.471 / 4.395 s | Existing support-selection timing family |
+| P1000 immutable profiles, civ 3: 14.062 s | 10 cases pass each run; maxima 1.820 / 1.911 / 1.840 s | Existing immutable-profile timing family |
+| P999 actual-side buy gates, civ 5: 16.426 s | 10 cases pass each run; maxima 5.279 / 5.971 / 5.955 s | Existing portfolio/buy-gate timing family |
+
+All these signatures already occur in [TEST_FLAKES](../TEST_FLAKES.md); no new
+failure family was found, so the ledger is unchanged. No unrelated source,
+assertion, quarantine, timeout or calibration was changed to make the gate pass.
+
+### Disposition and artifact hygiene
+
+All five requested implementation/proof items are complete, including both-style
+performance targets, populated-moon restores, real-frame neighbour residency,
+exact real-art pixels and four exact browser captures. All required checks and
+failure qualifications ran. The only non-green required check is the broad Fast
+sweep described above.
+
+[Owned-host receipts](BROWSER_GALAXY_ATLAS_P1110c_assets/owned-hosts.json) retain
+ten runs: eight completed samples, one usage-interrupted execution, and one
+resumed launch that stopped after discovering missing cached browser libraries.
+Both successful final resumed hosts stopped through their owned stop-file/wait
+lifecycle. The usage-interrupted execution session no longer exists; stale PIDs
+were never signalled. Only self-started loopback proof hosts were used.
+
+[Hygiene checks](BROWSER_GALAXY_ATLAS_P1110c_assets/hygiene.json) cover the changed
+source/report files, four reviewed captures, LF endings, report links and
+`git diff --check`. No new secrets, personal emails, home paths, machine
+addresses, artwork bundles or decoded pixel files were added to the deliverable.
+The supplied brief and pre-existing WIP checkpoint were left intact. Temporary
+files, generated textures, raw samples, credentials and publication outputs stay
+under ignored scratch. No new commits, pushes, stash or deployment.

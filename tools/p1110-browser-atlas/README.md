@@ -103,3 +103,41 @@ upload through two seconds after the last. `distantLoaderTotalMs` includes first
 enumeration plus all uploads without counting the nested first upload twice.
 Fallback checks also verify one upload at each of six steps, no visible objects
 before step six, and no reload on a later sector change.
+
+## P1110c glimpse preparation
+
+Use `prepare.py OUTPUT --glimpse-trace --glimpse-capture` for split planet
+(decode, premultiply, upload), moon (readback, generation, upload), destination
+sky draw, full preparation and restore timings. These are scratch copies; the
+shipped assemblies have no timers. `--source-root SAVED_ROOT` selects a baseline
+snapshot with the same paths for the four shared renderers (`PlanetPoster`,
+`MoonRenderer`, `BlackSkyRenderer`, `AlephGlimpseRenderer`) and browser
+`Game1.Scene.cs`, `Game1.Sectors.cs`, `Assets/SectorTexturePool.cs`. Save those
+seven pre-change sources before editing; the unchanged galaxy/distant renderer
+and all packs stay identical across generations.
+
+Run the sample with `REVIEW_GLIMPSE=1`, and also set
+`REVIEW_EXPECT_CACHED_MOONS=1` for the changed generation. After timing stops,
+the changed generation uses the ordinary starmap to prefetch Ceto and records
+actual flight-frame latency and the pump's queue-to-resident frame count for
+`nebplnt45bmp`. No manual pump calls enter this residency measurement.
+The GPU proof then selects Ceto → Ixion → Ceto, changes and restores the light,
+and visits twenty synthetic cluster IDs: it requires zero restores' readbacks,
+a new disc for changed light, and eight cached sets. The fixed capture uses
+real Ixion/Ceto cluster/warp data, faces Ixion's planet, and puts the real
+funnel/glimpse 15 degrees away at 1,200 units, with a fixed funnel clock.
+Both native planets are resident before capture; proof-only warm-up may drive
+pump steps after measurement. Readbacks/capture do not enter flight timings.
+
+```bash
+REVIEW_ART_TRACE=1 REVIEW_GLIMPSE=1 REVIEW_EXPECT_CACHED_MOONS=1 REVIEW_STYLE=Modern \
+  node tools/p1110-browser-atlas/sample.cjs "$NPM" "$HOST_DIRECTORY" "$OUTPUT_JSON"
+python3 tools/p1110-browser-atlas/glimpse-summary.py "$GENERATION" "$OUTPUT_JSON" "$SUMMARY_JSON"
+python3 tools/p1110c-desktop-source-tests.py
+```
+
+The summary preserves P1110b's exact promotion window, lists every preparation
+frame and its GL calls/split timings, and separates the full-route slow ticks
+from that window. Use `compare.py` for the four fixed-sector PNGs. Keep all
+raw samples, generated pixels, publication outputs and credentials in scratch;
+only the four comparison captures belong in the report assets.

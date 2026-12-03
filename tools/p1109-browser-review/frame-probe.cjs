@@ -69,6 +69,6 @@ module.exports = function installFrameProbe() {
   window.reviewFrame = {
     start() { previous = undefined; counts = {}; frames = []; },
     snapshot() { return {firstFrame, frames}; },
-    stop() { const result = frames; frames = null; return {firstFrame, frames: result}; }
+    stop() { const result = frames; frames = null; return {firstFrame, frames: result, tailCounts: counts}; }
   };
 };

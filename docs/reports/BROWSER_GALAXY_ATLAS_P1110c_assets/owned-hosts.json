@@ -1,0 +1,72 @@
+[
+  {
+    "run": "after-final-classic",
+    "stopMarker": true,
+    "sampleComplete": true,
+    "pageErrors": [],
+    "interrupted": false
+  },
+  {
+    "run": "after-final-modern",
+    "stopMarker": true,
+    "sampleComplete": true,
+    "pageErrors": [],
+    "interrupted": false
+  },
+  {
+    "run": "after-qualified-classic",
+    "stopMarker": false,
+    "sampleComplete": false,
+    "pageErrors": [],
+    "interrupted": true
+  },
+  {
+    "run": "before-classic",
+    "stopMarker": true,
+    "sampleComplete": true,
+    "pageErrors": [],
+    "interrupted": false
+  },
+  {
+    "run": "before-final-classic",
+    "stopMarker": true,
+    "sampleComplete": true,
+    "pageErrors": [],
+    "interrupted": false
+  },
+  {
+    "run": "before-final-modern",
+    "stopMarker": true,
+    "sampleComplete": true,
+    "pageErrors": [],
+    "interrupted": false
+  },
+  {
+    "run": "before-modern",
+    "stopMarker": true,
+    "sampleComplete": true,
+    "pageErrors": [],
+    "interrupted": false
+  },
+  {
+    "run": "resumed-classic",
+    "stopMarker": true,
+    "sampleComplete": false,
+    "pageErrors": [],
+    "interrupted": false
+  },
+  {
+    "run": "resumed-classic2",
+    "stopMarker": true,
+    "sampleComplete": true,
+    "pageErrors": [],
+    "interrupted": false
+  },
+  {
+    "run": "resumed-modern",
+    "stopMarker": true,
+    "sampleComplete": true,
+    "pageErrors": [],
+    "interrupted": false
+  }
+]

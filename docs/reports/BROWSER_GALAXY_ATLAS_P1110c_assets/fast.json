@@ -1,0 +1,103 @@
+{
+  "tier": "fast",
+  "seconds": 624.4962687930092,
+  "projects": {
+    "Allegiance.ClientCore.Browser.Tests": {
+      "count": 52,
+      "outcomes": {
+        "Passed": 52
+      }
+    },
+    "Allegiance.ClientCore.Game.Browser.Tests": {
+      "count": 369,
+      "outcomes": {
+        "Passed": 369
+      }
+    },
+    "Allegiance.Lobby.Tests": {
+      "count": 327,
+      "outcomes": {
+        "Passed": 327
+      }
+    },
+    "Allegiance.Update.Tests": {
+      "count": 55,
+      "outcomes": {
+        "Passed": 55
+      }
+    },
+    "Allegiance.ClientCore.MonoGame.Tests": {
+      "count": 6115,
+      "outcomes": {
+        "Passed": 6109,
+        "Failed": 2,
+        "NotExecuted": 4
+      }
+    },
+    "Allegiance.ClientCore.Tests": {
+      "count": 2633,
+      "outcomes": {
+        "Passed": 2633
+      }
+    },
+    "Allegiance.Core.Tests": {
+      "count": 6888,
+      "outcomes": {
+        "Passed": 6880,
+        "NotExecuted": 3,
+        "Failed": 5
+      }
+    }
+  },
+  "calibration": {
+    "factor": 1.1567639257294429,
+    "referenceMs": 4.361,
+    "nominalMs": 3.77,
+    "fastLimitSeconds": 11.567639257294429
+  },
+  "timingOffenders": [
+    {
+      "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+      "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+      "outcome": "Passed",
+      "seconds": 13.1458829
+    },
+    {
+      "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "outcome": "Passed",
+      "seconds": 16.4228779
+    },
+    {
+      "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+      "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+      "outcome": "Passed",
+      "seconds": 17.9247894
+    },
+    {
+      "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+      "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+      "outcome": "Passed",
+      "seconds": 16.4261893
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+      "method": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes",
+      "outcome": "Passed",
+      "seconds": 14.0619311
+    }
+  ],
+  "errors": [
+    "Allegiance.ClientCore.MonoGame.Tests: main failed",
+    "Allegiance.Core.Tests: main failed",
+    "5 Fast test executions exceeded the calibrated 10 second limit"
+  ],
+  "quarantineFlakes": [],
+  "infrastructure": {
+    "tier": "Fast",
+    "count": 9,
+    "seconds": 0.03611560400167946,
+    "exitCode": 0,
+    "timingGuardPassed": true
+  }
+}

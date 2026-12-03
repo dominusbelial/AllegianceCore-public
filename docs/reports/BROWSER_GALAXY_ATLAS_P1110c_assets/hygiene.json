@@ -1,0 +1,40 @@
+{
+  "scannedFiles": 37,
+  "excludedSuppliedBrief": "P1110C_BRIEF.md",
+  "contentHits": [],
+  "crlfFiles": [],
+  "images": [
+    {
+      "path": "docs/reports/BROWSER_GALAXY_ATLAS_P1110c_assets/sky-after-classic.png",
+      "width": 1280,
+      "height": 670,
+      "bytes": 62600,
+      "sha256": "37250fb9d31acff820e3b5fa3fbd984b7bb7eaef2894cb369eea95077222bf24"
+    },
+    {
+      "path": "docs/reports/BROWSER_GALAXY_ATLAS_P1110c_assets/sky-after-modern.png",
+      "width": 1280,
+      "height": 670,
+      "bytes": 62600,
+      "sha256": "37250fb9d31acff820e3b5fa3fbd984b7bb7eaef2894cb369eea95077222bf24"
+    },
+    {
+      "path": "docs/reports/BROWSER_GALAXY_ATLAS_P1110c_assets/sky-before-classic.png",
+      "width": 1280,
+      "height": 670,
+      "bytes": 62600,
+      "sha256": "37250fb9d31acff820e3b5fa3fbd984b7bb7eaef2894cb369eea95077222bf24"
+    },
+    {
+      "path": "docs/reports/BROWSER_GALAXY_ATLAS_P1110c_assets/sky-before-modern.png",
+      "width": 1280,
+      "height": 670,
+      "bytes": 62600,
+      "sha256": "37250fb9d31acff820e3b5fa3fbd984b7bb7eaef2894cb369eea95077222bf24"
+    }
+  ],
+  "reviewedImages": 4,
+  "diffCheckExitCode": 0,
+  "missingReportLinks": [],
+  "newCommitsOrPushes": false
+}

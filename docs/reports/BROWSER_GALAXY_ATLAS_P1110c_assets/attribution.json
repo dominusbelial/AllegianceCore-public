@@ -1,0 +1,104 @@
+{
+  "modern": {
+    "tickMs": 74.59999990463257,
+    "at": 60415.40000009537,
+    "calls": {
+      "texImage2D": 5,
+      "bindFramebuffer": 3,
+      "readPixels": 1
+    },
+    "layers": [
+      {
+        "at": 60420.300000190735,
+        "message": "[p1110-layer] c-destination-moon-readback 3.300"
+      },
+      {
+        "at": 60434.700000047684,
+        "message": "[p1110-layer] c-destination-moon-generate 14.100"
+      },
+      {
+        "at": 60435.300000190735,
+        "message": "[p1110-layer] c-destination-moon-upload 0.400"
+      },
+      {
+        "at": 60435.300000190735,
+        "message": "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 18.500"
+      },
+      {
+        "at": 60435.700000047684,
+        "message": "[p1110-layer] c-destination-glimpse-draw:1053 0.200"
+      },
+      {
+        "at": 60435.800000190735,
+        "message": "[p1110-layer] c-destination-glimpse-total:1053 19.000"
+      },
+      {
+        "at": 60453.10000014305,
+        "message": "[p1110-layer] c-restore-planet-decode:nebplnt19bmp 17.000"
+      },
+      {
+        "at": 60479.60000014305,
+        "message": "[p1110-layer] c-restore-planet-premultiply:nebplnt19bmp 26.200"
+      },
+      {
+        "at": 60485.10000014305,
+        "message": "[p1110-layer] c-restore-planet-upload:nebplnt19bmp 5.400"
+      },
+      {
+        "at": 60485.5,
+        "message": "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 49.600"
+      }
+    ]
+  },
+  "classic": {
+    "tickMs": 75.80000019073486,
+    "at": 62785.699999809265,
+    "calls": {
+      "texImage2D": 5,
+      "bindFramebuffer": 3,
+      "readPixels": 1
+    },
+    "layers": [
+      {
+        "at": 62799.199999809265,
+        "message": "[p1110-layer] c-destination-moon-readback 3.700"
+      },
+      {
+        "at": 62814.299999952316,
+        "message": "[p1110-layer] c-destination-moon-generate 14.800"
+      },
+      {
+        "at": 62815,
+        "message": "[p1110-layer] c-destination-moon-upload 0.600"
+      },
+      {
+        "at": 62815.799999952316,
+        "message": "[p1110-layer] c-destination-set-cluster:1053:Ceto:nebplnt45bmp:moons=1 20.500"
+      },
+      {
+        "at": 62816.5,
+        "message": "[p1110-layer] c-destination-glimpse-draw:1053 0.300"
+      },
+      {
+        "at": 62816.59999990463,
+        "message": "[p1110-layer] c-destination-glimpse-total:1053 21.300"
+      },
+      {
+        "at": 62828.39999985695,
+        "message": "[p1110-layer] c-restore-planet-decode:nebplnt19bmp 11.600"
+      },
+      {
+        "at": 62852.699999809265,
+        "message": "[p1110-layer] c-restore-planet-premultiply:nebplnt19bmp 24.000"
+      },
+      {
+        "at": 62855.5,
+        "message": "[p1110-layer] c-restore-planet-upload:nebplnt19bmp 2.500"
+      },
+      {
+        "at": 62856.59999990463,
+        "message": "[p1110-layer] c-restore-set-cluster:1058:Ixion:nebplnt19bmp:moons=0 39.800"
+      }
+    ]
+  }
+}

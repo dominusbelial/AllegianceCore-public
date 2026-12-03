@@ -1,0 +1,18 @@
+{
+  "sector-manifest.json": {
+    "equal": true,
+    "sha256": "e52af06ee298c01d4cb0db6b365686d4bf513e9cdbd9ee25efe351cb892f3f4c"
+  },
+  "starter-manifest.json": {
+    "equal": true,
+    "sha256": "bd730e2c0b13e8c24339d240ca976e33e87f4ecebee691aa415540762c1cf319"
+  },
+  "join-manifest.json": {
+    "equal": true,
+    "sha256": "cb4afbf642b238d77deee2a04eab18b743527db98905cc81e735e5c9a4e91426"
+  },
+  "battle-manifest.json": {
+    "equal": true,
+    "sha256": "ac4454f16c4b17233f978289609ca1d2316af87bdc7c03d76b31d40310b68f99"
+  }
+}

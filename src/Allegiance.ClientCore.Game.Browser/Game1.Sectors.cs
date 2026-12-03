@@ -9,6 +9,9 @@ public sealed partial class Game1
 {
     private SectorTexturePool? _sectorTextures;
     private SectorManifest? _sectorVisualManifest;
+    private short? _visualPrefetchSector;
+    private readonly List<GlimpseTarget> _skyPreparationTargets = new(AlephGlimpseRenderer.MaxGlimpses);
+    private readonly List<string> _skyPlanetNames = new(SectorTexturePool.MaximumPlanetPosters);
     private long _skyTextureRevision = -1;
     private StarmapRenderer? _browserStarmap;
     private bool _viewRock;
@@ -25,11 +28,31 @@ public sealed partial class Game1
         _sectorTextures = new(manifest, (StagedAssetSource)_assets);
     }
     public void EndSectorVisuals()
-    { _sectorTextures?.Dispose(); _sectorTextures = null; PrefetchSector = null; StarmapOpen = false; SelectedMapSector = null; _viewRock = false; }
+    { _sectorTextures?.Dispose(); _sectorTextures = null; _visualPrefetchSector = null; PrefetchSector = null; StarmapOpen = false; SelectedMapSector = null; _viewRock = false; }
     public Task PrepareSectorVisualsAsync(SectorVisualPack batch, StagedAssetSource staged, CancellationToken token)
         => _sectorTextures?.PrepareAsync(batch, staged, token) ?? Task.FromCanceled(new CancellationToken(true));
     public bool SectorVisualsReady(short sector) => _sectorTextures?.IsResident(sector) == true;
-    public void RetainSectorVisuals(short sector, short? prefetch) => _sectorTextures?.Retain(sector, prefetch);
+    public void RetainSectorVisuals(short sector, short? prefetch)
+    { _visualPrefetchSector = prefetch; _sectorTextures?.Retain(sector, prefetch); }
+
+    private void RetainSkyPlanets(Allegiance.ClientCore.State.ClientWorld world, short current,
+        Microsoft.Xna.Framework.Matrix projection)
+    {
+        if (_sectorTextures is null) return;
+        AlephGlimpseRenderer.CollectPreparationTargets(_sceneEffects.Glimpses, projection,
+            GraphicsDevice.Viewport.Height, _sceneEffects.PulseStrength, _skyPreparationTargets);
+        _skyPlanetNames.Clear();
+        void Add(short sector)
+        {
+            if (world.Clusters.TryGetValue(sector, out var cluster) && !string.IsNullOrEmpty(cluster.PlanetName))
+                _skyPlanetNames.Add(cluster.PlanetName);
+        }
+        Add(current);
+        if (_visualPrefetchSector is { } prefetch && prefetch != current) Add(prefetch);
+        foreach (var target in _skyPreparationTargets)
+            Add(target.DestSector);
+        _sectorTextures.RetainPlanets(_skyPlanetNames);
+    }
     public object? SectorTextureMetrics => _sectorTextures?.Metrics;
     public object? SectorSkyMetrics
     {

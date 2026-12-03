@@ -43,6 +43,16 @@ public sealed class MoonRenderer : IDisposable
     private readonly AssetContentRevision _revision;
     private List<(Vector3 Dir, float HalfDeg, Texture2D Disc)> _moons = [];
     private Vector3 _towardLight = new(0, 0, 1);
+#if BROWSER
+    // Six glimpse destinations plus the current sector fit without evicting
+    // the sector to which Draw must restore. One extra slot covers transitions.
+    private const int MaxMoonSets = AlephGlimpseRenderer.MaxGlimpses + 2;
+    private readonly record struct MoonKey(short Cluster, string Planet, float Latitude,
+        float Longitude, float Radius, Vector3 Light);
+    private sealed record MoonSet(List<(Vector3 Dir, float HalfDeg, Texture2D Disc)> Discs, long Used);
+    private readonly Dictionary<MoonKey, MoonSet> _cache = new();
+    private long _use;
+#endif
 
     public MoonRenderer(GraphicsDevice gd, IAssetSource assets)
     {
@@ -58,7 +68,18 @@ public sealed class MoonRenderer : IDisposable
         _towardLight = TowardLight(cluster);
         EnsureLoaded();
 
+#if BROWSER
+        var key = new MoonKey(cluster.ClusterId, cluster.PlanetName, cluster.PlanetSinLatitude,
+            cluster.PlanetLongitude, cluster.PlanetRadius, _towardLight);
+        if (_cache.TryGetValue(key, out var ready))
+        {
+            _cache[key] = ready with { Used = ++_use };
+            _moons = ready.Discs;
+            return;
+        }
+#else
         ClearDiscs();
+#endif
         int count = SpaceObjectMath.MoonCount(cluster.ClusterId);
         var list = new List<(Vector3, float, Texture2D)>(count);
         if (_textures.Count > 0 && !string.IsNullOrEmpty(cluster.PlanetName))
@@ -78,6 +99,15 @@ public sealed class MoonRenderer : IDisposable
             }
         }
         _moons = list;
+#if BROWSER
+        _cache.Add(key, new(list, ++_use));
+        if (_cache.Count > MaxMoonSets)
+        {
+            var oldest = _cache.MinBy(pair => pair.Value.Used);
+            foreach (var (_, _, disc) in oldest.Value.Discs) disc.Dispose();
+            _cache.Remove(oldest.Key);
+        }
+#endif
     }
 
     public void Draw(Matrix view, Matrix projection, Vector3 cameraEye, float shellDist)
@@ -178,8 +208,17 @@ public sealed class MoonRenderer : IDisposable
 
     private void EnsureLoaded()
     {
+#if BROWSER
+        if (_revision.Changed() && _textures.Count < MoonArt.Length)
+        {
+            // A partial source library changes the placement texture indices.
+            ClearDiscs();
+            _loaded = false; _textures.Clear();
+        }
+#else
         if (_revision.Changed() && _textures.Count < MoonArt.Length)
         { _loaded = false; _textures.Clear(); }
+#endif
         if (_loaded) return;
         foreach (var stem in MoonArt)
         {
@@ -191,7 +230,13 @@ public sealed class MoonRenderer : IDisposable
 
     private void ClearDiscs()
     {
+#if BROWSER
+        foreach (var set in _cache.Values)
+            foreach (var (_, _, disc) in set.Discs) disc.Dispose();
+        _cache.Clear();
+#else
         foreach (var (_, _, d) in _moons) d?.Dispose();
+#endif
         _moons = [];
     }
 

@@ -1,0 +1,22 @@
+{
+  "PlanetPoster": {
+    "beforeSha256": "05dd6181521d098939b5b3788bf6e8b96ece8149131a338d579b2ba4b7d1713e",
+    "afterSha256": "05dd6181521d098939b5b3788bf6e8b96ece8149131a338d579b2ba4b7d1713e",
+    "equal": true
+  },
+  "MoonRenderer": {
+    "beforeSha256": "34c211c88d8408528d4a7349dbb72962249e65443a894261063b71110808c9d4",
+    "afterSha256": "34c211c88d8408528d4a7349dbb72962249e65443a894261063b71110808c9d4",
+    "equal": true
+  },
+  "BlackSkyRenderer": {
+    "beforeSha256": "6596106bb6f58922d1358282cc202de26b5032799c91b496210480b9db47da6c",
+    "afterSha256": "6596106bb6f58922d1358282cc202de26b5032799c91b496210480b9db47da6c",
+    "equal": true
+  },
+  "AlephGlimpseRenderer": {
+    "beforeSha256": "d3a8fb6f196eeffc4a70302f0e754259b39f5230165f1a9a78c489491c2ef52a",
+    "afterSha256": "d3a8fb6f196eeffc4a70302f0e754259b39f5230165f1a9a78c489491c2ef52a",
+    "equal": true
+  }
+}
