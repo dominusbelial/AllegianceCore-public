@@ -447,7 +447,8 @@ public sealed class HudModel
                 // Native reads the mounted burner's power, never the key alone
                 // (WinTrek/trekigc.cpp:820-825; Igc/shipIGC.h:1137).
                 AfterburnerActive = t.Power > 0f,
-                WeaponSystems = Array.AsReadOnly(t.WeaponSystems.ToArray()),
+                WeaponSystems = buffers is { } weaponBuffers ? weaponBuffers.WeaponSystems.Set(t.WeaponSystems)
+                    : Array.AsReadOnly(t.WeaponSystems.ToArray()),
                 AmmoFraction = t.IsAdriftLifepod ? 0 : t.AmmoFraction,
                 EnergyFraction = t.IsAdriftLifepod ? 0 : t.EnergyFraction,
                 Throttle = context.Turret ? -1f
@@ -457,7 +458,8 @@ public sealed class HudModel
             : null;
         Context = context with
         {
-            Notices = Array.AsReadOnly(context.Notices.ToArray()),
+            Notices = buffers is { } noticeBuffers ? noticeBuffers.Notices.Set(context.Notices)
+                : Array.AsReadOnly(context.Notices.ToArray()),
             // HUD-11 — the contact snapshot is the hottest per-frame copy
             // (~214 contacts at 107v107); reuse the caller's buffer when one was
             // supplied, otherwise keep the old isolated copy for other callers.
@@ -470,18 +472,16 @@ public sealed class HudModel
                 LineColors = chat.LineColors is { } colors
                     ? Array.AsReadOnly(colors.ToArray()) : null
             } : null,
-            Console = context.Console is { } console ? console with
+            Console = context.Console is { } console ? buffers is { } consoleBuffers
+                ? consoleBuffers.CaptureConsole(console) : console with
             {
                 OrdinaryTips = Array.AsReadOnly(console.OrdinaryTips.ToArray()),
                 CriticalTips = Array.AsReadOnly(console.CriticalTips.ToArray())
             } : null,
             CommandLines = Array.AsReadOnly(context.CommandLines.ToArray()),
-            InventoryPane = context.InventoryPane is { } pane ? pane with
-            {
-                Rows = buffers is { } rowBuffers
-                    ? rowBuffers.InventoryRows.Set(pane.Rows)
-                    : Array.AsReadOnly(pane.Rows.ToArray())
-            } : null
+            InventoryPane = context.InventoryPane is { } pane ? buffers is { } rowBuffers
+                ? rowBuffers.CaptureInventory(pane)
+                : pane with { Rows = Array.AsReadOnly(pane.Rows.ToArray()) } : null
         };
         var gauges = new List<HudGauge>();
         if (Telemetry is { } f)

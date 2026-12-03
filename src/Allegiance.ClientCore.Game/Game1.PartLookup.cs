@@ -47,8 +47,8 @@ public sealed partial class Game1
         {
             if (_session.World.MyShipId is { } id && _session.World.Ships.TryGetValue(id, out var ship)
                 && _shopCatalog is { } catalog)
-                foreach (var hull in catalog.Hulls)
-                    if (hull.HullId == ship.HullId) return hull.MaxFixedWeapons;
+                for (int i = 0; i < catalog.Hulls.Count; i++)
+                    if (catalog.Hulls[i].HullId == ship.HullId) return catalog.Hulls[i].MaxFixedWeapons;
         }
         return 0;
     }

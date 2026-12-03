@@ -1494,6 +1494,22 @@ list in **reverse**.
   `Style` as a renderer adapter, and saves only the canonical id. Report:
   `docs/reports/SKINS_1B_IDS_MIGRATION_P981.md`.
 
+- **Shared browser HUD info panels (P1124, C1)** — the console, mission clock,
+  tips, cargo/parts, mounted-system status and flight inventory builders live in
+  `src/Allegiance.ClientCore.Game/Game1.HudInfo.cs`; shared native tip retention
+  and expiry in `src/Allegiance.ClientCore.Game/Game1.HudFeedback.cs`.
+  Each head supplies real local selection/visibility through its
+  `Game1.HudInfoState.cs`. The shared collapsed-map snapshot is
+  `src/Allegiance.ClientCore.Game/Rendering/FlightMinimapInputs.cs`; measured
+  geometry is retained by `src/Allegiance.ClientCore.Game/Rendering/MinimapLayoutCache.cs`.
+  `src/Allegiance.ClientCore.Game/Rendering/HudGameStateInputs.cs` feeds the
+  existing game-state pane's clock (no standalone badge). Actual-head equality
+  and zero-allocation checks live under `tests/_shared/P1124HudInfoTests.cs` and
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1124CrossHeadTests.cs`.
+  Live paired proof: `tools/p1124-hud-proof/Program.cs`; parity:
+  `docs/parity/p1124-browser-hud-c1.csv`; report:
+  `docs/reports/BROWSER_HUD_C1_P1124.md`.
+
 - **Compact Modern HUD (P1107)** — the **`visuals.compactHud`** flag
   (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs`, label "Compact HUD", default OFF,
   Modern only) plus its one geometry table

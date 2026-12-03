@@ -20,18 +20,6 @@ namespace Allegiance.ClientCore.MonoGame;
 /// </summary>
 public sealed partial class Game1
 {
-    /// <summary>P578/HUD-9 — the three ordinary tip slots, newest first,
-    /// retained until overwritten (native <c>TipText/TipText1/TipText2</c> are
-    /// not cleared by the expiry path, console.cpp:913-931; dialog.mdl:5347-5349).</summary>
-    private readonly string[] _ordinaryTips = new string[Rendering.HudConsoleFormat.OrdinaryTipSlots];
-
-    /// <summary>P578/HUD-9 — the up-to-four critical tip slots, oldest first
-    /// (the renderer draws the newest at the bottom, matching native slot 0),
-    /// each expiring after the native lifetime (<see cref="HudConsoleFormat"/>
-    /// <c>CriticalTipLifetime</c>: 7.5 s, or 30 s during training — native
-    /// <c>CriticalTipText0..3</c>, console.cpp:726-730, 913-931).</summary>
-    private readonly List<(string Text, double SetAt)> _criticalTips = new();
-
     /// <summary>P578 — the override camera's tracked world point (native
     /// <c>cmExternalOverride</c> tracks a fixed target position,
     /// WinTrek.cpp:7199-7206), set by <see cref="RequestOverrideCamera"/> and
@@ -67,23 +55,7 @@ public sealed partial class Game1
         // + the native "new command" chime, exactly once per order. The player
         // then presses Accept to select/store it. P675's distinct Execute action
         // also engages the intercept autopilot when the ship can fly.
-        short qid;
-        lock (_session.Gate)
-            qid = world.MyQueuedCommand is { } qc ? qc.CommandId : Allegiance.Core.Wire.OrderChange.CidNone;
-        if (qid != Allegiance.Core.Wire.OrderChange.CidNone && qid != _queuedCmdAnnouncedId)
-        {
-            _queuedCmdAnnouncedId = qid;
-            _sound?.PlayNonCriticalMessage();   // native "new command" cue
-            Console.WriteLine($"[monogame] queued order announced: commandID={qid} — press [Home] to accept");
-            PushOrdinaryTip(
-                qid == Allegiance.Core.Wire.OrderChange.CidPickup
-                    ? "NEW ORDER: pick up a teammate - [Home] to accept"
-                    : "NEW COMMAND RECEIVED - [Home] to accept");
-        }
-        else if (qid == Allegiance.Core.Wire.OrderChange.CidNone)
-        {
-            _queuedCmdAnnouncedId = -1;   // pending order cleared → a new one re-announces
-        }
+        if (AnnounceQueuedHudOrder()) _sound?.PlayNonCriticalMessage();
 
         foreach (var line in lines)
         {
@@ -129,59 +101,11 @@ public sealed partial class Game1
         // Prune expired critical tips (native expires each critical slot after
         // fTipTextDuration, evaluated per frame — 7.5 s normally, 30 s during a
         // training mission, console.cpp:913-931). Ordinary tips are retained.
-        double tipLifetime = Rendering.HudConsoleFormat.CriticalTipLifetime(
-            Allegiance.ClientCore.Training.TrainingController.IsTraining);
-        _criticalTips.RemoveAll(t => _nowSeconds - t.SetAt >= tipLifetime);
+        PruneHudTips();
 
         // Revert a finished override camera back to the normal chase view.
         UpdateOverrideCameraExpiry();
     }
-
-    /// <summary>P578/HUD-9 — route one feedback line into its native slot: the
-    /// three retained ordinary slots or the four expiring critical slots.</summary>
-    private void PushTip(string text, bool critical)
-    {
-        // HUD-15 — the HUD fonts carry printable ASCII only, and the ordinary
-        // tip slots are measured/drawn without the Printable pass the other
-        // console rows go through, so a server tip with a non-ASCII glyph (the
-        // queued-order announcement's em dash) made SpriteFont.MeasureString
-        // throw mid-frame. Sanitise once at the slot write.
-        text = Rendering.HudFormat.Printable(text);
-        if (critical)
-        {
-            // Native stamps each slot's set time (m_timeLastCriticalTipSetN) and
-            // evaluates the lifetime per frame (console.cpp:914-931), so a tip pushed
-            // before a training mission ends keeps the 30 s lifetime while training
-            // lasts. The port stores the set time and prunes the same way.
-            // WinTrek/console.cpp:1047-1060: training overwrites slot 0;
-            // slots 1..3 keep their values and timestamps.
-            if (Allegiance.ClientCore.Training.TrainingController.IsTraining && _criticalTips.Count > 0)
-                _criticalTips[^1] = (text, _nowSeconds);
-            else
-                _criticalTips.Add((text, _nowSeconds));
-            if (_criticalTips.Count > Rendering.HudConsoleFormat.CriticalTipSlots)
-                _criticalTips.RemoveAt(0);
-        }
-        else
-        {
-            PushOrdinaryTip(text);
-        }
-    }
-
-    /// <summary>P578/HUD-9 — push an ordinary tip into the newest-first three
-    /// slots, shifting older lines down (native PostText(false) → TipText
-    /// newest-first shift, console.cpp:723-725).</summary>
-    private void PushOrdinaryTip(string text)
-    {
-        // HUD-15 — see PushTip: the announcement strings below use an em dash,
-        // which the HUD font cannot measure.
-        text = Rendering.HudFormat.Printable(text);
-        for (int i = Rendering.HudConsoleFormat.OrdinaryTipSlots - 1; i > 0; i--)
-            _ordinaryTips[i] = _ordinaryTips[i - 1];
-        _ordinaryTips[0] = text;
-    }
-
-
 
     /// <summary>P578 — resolve the credited killer's live world position and a
     /// framing radius (half its hull length when known, else a fighter-scale

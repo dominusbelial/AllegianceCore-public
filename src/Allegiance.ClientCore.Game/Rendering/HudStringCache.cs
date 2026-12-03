@@ -47,6 +47,13 @@ public static class HudStringCache
     [ThreadStatic] private static Dictionary<string, string>? _turretType;
     [ThreadStatic] private static Dictionary<string, string>? _location;
     [ThreadStatic] private static Dictionary<string, string>? _tti;
+    [ThreadStatic] private static Dictionary<(short Ammo, short Capacity, bool Consumes, string Tag), string>? _weaponStatus;
+
+    /// <summary>The existing systems-pane ammo/status wording, retained until a
+    /// displayed value changes rather than formatted on every render frame.</summary>
+    public static string WeaponStatus(short ammo, short capacity, bool consumes, string tag) =>
+        Get(ref _weaponStatus, (Ammo: ammo, Capacity: capacity, Consumes: consumes, Tag: tag), static k =>
+            $"{(k.Consumes ? $"{k.Ammo}/{k.Capacity}" : "--")}  |  {k.Tag}");
 
     /// <summary>Native whole-number formatting (<c>"0"</c>): round half away
     /// from zero, like <c>string.Format</c>.</summary>

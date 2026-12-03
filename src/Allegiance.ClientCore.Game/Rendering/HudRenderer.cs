@@ -1404,8 +1404,9 @@ public class HudRenderer
         // native TipTextImage slots: slot 0 medBoldVerdana, slot 1 medVerdana,
         // slot 2 smVerdana (dialog.mdl:2006-2031).
         int ordinary = 0;
-        foreach (var tip in console.OrdinaryTips)
+        for (int tipIndex = 0; tipIndex < console.OrdinaryTips.Count; tipIndex++)
         {
+            var tip = console.OrdinaryTips[tipIndex];
             var tipFont = NativeFontAt(ordinary switch { 0 => NativeFont.MedBoldVerdana, 1 => NativeFont.MedVerdana, _ => NativeFont.SmVerdana });
             var tsz = tipFont.MeasureString(tip);
             float fromBottom = 14f + ordinary * 11f;
@@ -2383,12 +2384,12 @@ public class HudRenderer
         _weaponRows.Clear();
         float height = line;
         bool heading = true;
-        foreach (var r in rows)
+        for (int i = 0; i < rows.Count; i++)
         {
+            var r = rows[i];
             var (tag, color) = StatusTag(r.Status);
-            string ammo = r.ConsumesAmmo ? $"{r.Ammo}/{r.CapacityAmmo}" : "--";
-            string status = FitText(wsFont, $"{ammo}  |  {tag}", panelW - 16, scale);
-            string name = FitText(wsFont, HudFormat.Printable(r.Name), panelW - 16, scale);
+            string status = FitWeaponText(wsFont, HudStringCache.WeaponStatus(r.Ammo, r.CapacityAmmo, r.ConsumesAmmo, tag), panelW - 16, scale);
+            string name = FitWeaponText(wsFont, HudFormat.Printable(r.Name), panelW - 16, scale);
             var nameSize = wsFont.MeasureString(name) * scale;
             var statusSize = wsFont.MeasureString(status) * scale;
             float statusY = Math.Max(line, nameSize.Y + 4);
@@ -2405,6 +2406,16 @@ public class HudRenderer
             height += barY + line;
         }
         DrawWeaponColumn(wsFont, x, y, panelW, height, heading);
+    }
+
+    private readonly Dictionary<(SpriteFont Font, string Text, float Width, float Scale), string> _weaponFits = [];
+
+    private string FitWeaponText(SpriteFont font, string text, float width, float scale)
+    {
+        var key = (font, text, width, scale);
+        if (_weaponFits.TryGetValue(key, out var fitted)) return fitted;
+        if (_weaponFits.Count >= 256) _weaponFits.Clear();
+        return _weaponFits[key] = FitText(font, text, width, scale);
     }
 
     private void DrawWeaponColumn(SpriteFont wsFont, float x, float y, float panelW, float height, bool heading)

@@ -1,0 +1,5886 @@
+{
+  "layout": "desktop | browser",
+  "browserVersion": "153.0.8010.0",
+  "pageErrors": [],
+  "cases": [
+    {
+      "case": "flight-Classic-1920",
+      "pair": "flight-Classic-1920.png",
+      "widthPerHead": 1920,
+      "height": 1080,
+      "desktopUtc": "2026-12-03T19:23:13.9879399+00:00",
+      "browserUtc": "2026-12-03T19:23:14.247+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [
+            {
+              "Text": "Teleport Probe 2 active in Ixion",
+              "Critical": true,
+              "Opacity": 1
+            }
+          ],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 70,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 259.061,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [
+            {
+              "text": "Teleport Probe 2 active in Ixion",
+              "critical": true,
+              "opacity": 1
+            }
+          ],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 70,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "11c4b116b0998645cf56a2b0edb21e010f0905dafc735709f979ba5fffcafa48"
+    },
+    {
+      "case": "flight-Classic-800",
+      "pair": "flight-Classic-800.png",
+      "widthPerHead": 800,
+      "height": 480,
+      "desktopUtc": "2026-12-03T19:23:15.8656745+00:00",
+      "browserUtc": "2026-12-03T19:23:16.079+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [
+            {
+              "Text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "Critical": true,
+              "Opacity": 1
+            }
+          ],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 72,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 213.326,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [
+            {
+              "text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "critical": true,
+              "opacity": 1
+            }
+          ],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 72,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "5850bcc0295aea4143a93256f9b8d69dfb270d734d3c7d64120dc7f3a5da99a7"
+    },
+    {
+      "case": "flight-Modern-1920",
+      "pair": "flight-Modern-1920.png",
+      "widthPerHead": 1920,
+      "height": 1080,
+      "desktopUtc": "2026-12-03T19:23:18.1407624+00:00",
+      "browserUtc": "2026-12-03T19:23:18.381+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [
+            {
+              "Text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "Critical": true,
+              "Opacity": 1
+            }
+          ],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 74,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 240.238,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [
+            {
+              "text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "critical": true,
+              "opacity": 1
+            }
+          ],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 74,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "b1fca7d822c0d3242aadd7d8f0749adec3f7b41fc1d8a770262c7e4b6b0f0a81"
+    },
+    {
+      "case": "flight-Modern-800",
+      "pair": "flight-Modern-800.png",
+      "widthPerHead": 800,
+      "height": 480,
+      "desktopUtc": "2026-12-03T19:23:19.9596946+00:00",
+      "browserUtc": "2026-12-03T19:23:20.179+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [
+            {
+              "Text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "Critical": true,
+              "Opacity": 1
+            }
+          ],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 76,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 219.306,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [
+            {
+              "text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "critical": true,
+              "opacity": 1
+            }
+          ],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 76,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "4d9b298730d7dcbb1aa6b1cb9b7f3fc7584e300ade27226544ba795d12cf81fe"
+    },
+    {
+      "case": "clock-Classic-1920",
+      "pair": "clock-Classic-1920.png",
+      "widthPerHead": 1920,
+      "height": 1080,
+      "desktopUtc": "2026-12-03T19:23:22.1787541+00:00",
+      "browserUtc": "2026-12-03T19:23:22.382+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [
+            {
+              "Text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "Critical": true,
+              "Opacity": 1
+            }
+          ],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 78,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 203.246,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [
+            {
+              "text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "critical": true,
+              "opacity": 1
+            }
+          ],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 78,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": true
+      },
+      "sha256": "624c774348853cdb0b9378cf4446def4eb95d48572ef5ae26e65434d8465f694"
+    },
+    {
+      "case": "clock-Classic-800",
+      "pair": "clock-Classic-800.png",
+      "widthPerHead": 800,
+      "height": 480,
+      "desktopUtc": "2026-12-03T19:23:24.194028+00:00",
+      "browserUtc": "2026-12-03T19:23:24.409+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [
+            {
+              "Text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "Critical": true,
+              "Opacity": 1
+            }
+          ],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 80,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 214.972,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [
+            {
+              "text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "critical": true,
+              "opacity": 1
+            }
+          ],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 80,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": true
+      },
+      "sha256": "be42d021a547230c7b3b49e071138ff68bb2bfcd2a46681f0fdb6d0fbdfb4a25"
+    },
+    {
+      "case": "clock-Modern-1920",
+      "pair": "clock-Modern-1920.png",
+      "widthPerHead": 1920,
+      "height": 1080,
+      "desktopUtc": "2026-12-03T19:23:26.4747025+00:00",
+      "browserUtc": "2026-12-03T19:23:26.727+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [
+            {
+              "Text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "Critical": true,
+              "Opacity": 1
+            },
+            {
+              "Text": "Review25726198 has discovered a Helium 3 asteroid in sector Ixion",
+              "Critical": true,
+              "Opacity": 1
+            }
+          ],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 82,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 252.29800000000003,
+      "unequalLiveInfoFields": [
+        "consoletext"
+      ],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [
+            {
+              "text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "critical": true,
+              "opacity": 1
+            },
+            {
+              "text": "You've discovered a Helium 3 asteroid in sector Ixion",
+              "critical": true,
+              "opacity": 1
+            }
+          ],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 82,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": true
+      },
+      "sha256": "da9247ec855bb3b0bad98e7dca4f87528adb8a0b536793a0c921991266ef20d0"
+    },
+    {
+      "case": "clock-Modern-800",
+      "pair": "clock-Modern-800.png",
+      "widthPerHead": 800,
+      "height": 480,
+      "desktopUtc": "2026-12-03T19:23:28.5631497+00:00",
+      "browserUtc": "2026-12-03T19:23:28.762+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [
+            {
+              "Text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "Critical": true,
+              "Opacity": 1
+            },
+            {
+              "Text": "Review25726198 has discovered a Helium 3 asteroid in sector Ixion",
+              "Critical": true,
+              "Opacity": 1
+            }
+          ],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 84,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 198.851,
+      "unequalLiveInfoFields": [
+        "consoletext"
+      ],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [
+            {
+              "text": "mcp-w1-b010-2077 has discovered a Helium 3 asteroid in sector Ixion",
+              "critical": true,
+              "opacity": 1
+            },
+            {
+              "text": "You've discovered a Helium 3 asteroid in sector Ixion",
+              "critical": true,
+              "opacity": 1
+            }
+          ],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 84,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": true
+      },
+      "sha256": "ba4dd09172a6987f6c07b110e040875ea39b78b64e4ded5cabf79e1488607914"
+    },
+    {
+      "case": "inventory-Classic-1920",
+      "pair": "inventory-Classic-1920.png",
+      "widthPerHead": 1920,
+      "height": 1080,
+      "desktopUtc": "2026-12-03T19:23:31.033983+00:00",
+      "browserUtc": "2026-12-03T19:23:31.264+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [
+            {
+              "Text": "Review25726198 has discovered a Helium 3 asteroid in sector Ixion",
+              "Critical": true,
+              "Opacity": 1
+            }
+          ],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 86,
+        "Countdown": false,
+        "Inventory": {
+          "ShipName": "Adv Scout",
+          "Rows": [
+            {
+              "Kind": 0,
+              "Key": "1.",
+              "Name": "PE Gat Gun 3",
+              "Selected": true,
+              "Active": true,
+              "OutOfAmmo": false,
+              "StatsText": "660m / 5 X 10",
+              "ReadyState": 3,
+              "MountedFraction": 1,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": true,
+              "IsEmpty": false
+            },
+            {
+              "Kind": 12,
+              "Key": "S.",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            }
+          ]
+        },
+        "InventoryVisible": true,
+        "InventorySlide": 1
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 230.017,
+      "unequalLiveInfoFields": [
+        "consoletext"
+      ],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [
+            {
+              "text": "You've discovered a Helium 3 asteroid in sector Ixion",
+              "critical": true,
+              "opacity": 1
+            }
+          ],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 86,
+        "countdown": false,
+        "inventory": {
+          "shipName": "Adv Scout",
+          "rows": [
+            {
+              "kind": 0,
+              "key": "1.",
+              "name": "PE Gat Gun 3",
+              "selected": true,
+              "active": true,
+              "outOfAmmo": false,
+              "statsText": "660m / 5 X 10",
+              "readyState": 3,
+              "mountedFraction": 1,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": true,
+              "isEmpty": false
+            },
+            {
+              "kind": 12,
+              "key": "S.",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            }
+          ]
+        },
+        "inventoryVisible": true,
+        "inventorySlide": 1,
+        "gameStateVisible": false
+      },
+      "sha256": "58600ef53649bd18af7155fb92dc0dc2d81e50bdea0564d8d7cd79bc3387058d"
+    },
+    {
+      "case": "inventory-Classic-800",
+      "pair": "inventory-Classic-800.png",
+      "widthPerHead": 800,
+      "height": 480,
+      "desktopUtc": "2026-12-03T19:23:33.0928717+00:00",
+      "browserUtc": "2026-12-03T19:23:33.292+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 88,
+        "Countdown": false,
+        "Inventory": {
+          "ShipName": "Adv Scout",
+          "Rows": [
+            {
+              "Kind": 0,
+              "Key": "1.",
+              "Name": "PE Gat Gun 3",
+              "Selected": true,
+              "Active": true,
+              "OutOfAmmo": false,
+              "StatsText": "660m / 5 X 10",
+              "ReadyState": 3,
+              "MountedFraction": 1,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": true,
+              "IsEmpty": false
+            },
+            {
+              "Kind": 12,
+              "Key": "S.",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            }
+          ]
+        },
+        "InventoryVisible": true,
+        "InventorySlide": 1
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 199.129,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 88,
+        "countdown": false,
+        "inventory": {
+          "shipName": "Adv Scout",
+          "rows": [
+            {
+              "kind": 0,
+              "key": "1.",
+              "name": "PE Gat Gun 3",
+              "selected": true,
+              "active": true,
+              "outOfAmmo": false,
+              "statsText": "660m / 5 X 10",
+              "readyState": 3,
+              "mountedFraction": 1,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": true,
+              "isEmpty": false
+            },
+            {
+              "kind": 12,
+              "key": "S.",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            }
+          ]
+        },
+        "inventoryVisible": true,
+        "inventorySlide": 1,
+        "gameStateVisible": false
+      },
+      "sha256": "feb2c917ed0723859c33ba9de833e351d6364ebc79f9d51730494da5cb1d031a"
+    },
+    {
+      "case": "inventory-Modern-1920",
+      "pair": "inventory-Modern-1920.png",
+      "widthPerHead": 1920,
+      "height": 1080,
+      "desktopUtc": "2026-12-03T19:23:35.5648916+00:00",
+      "browserUtc": "2026-12-03T19:23:35.812+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 90,
+        "Countdown": false,
+        "Inventory": {
+          "ShipName": "Adv Scout",
+          "Rows": [
+            {
+              "Kind": 0,
+              "Key": "1.",
+              "Name": "PE Gat Gun 3",
+              "Selected": true,
+              "Active": true,
+              "OutOfAmmo": false,
+              "StatsText": "660m / 5 X 10",
+              "ReadyState": 3,
+              "MountedFraction": 1,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": true,
+              "IsEmpty": false
+            },
+            {
+              "Kind": 12,
+              "Key": "S.",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            }
+          ]
+        },
+        "InventoryVisible": true,
+        "InventorySlide": 1
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 247.109,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 90,
+        "countdown": false,
+        "inventory": {
+          "shipName": "Adv Scout",
+          "rows": [
+            {
+              "kind": 0,
+              "key": "1.",
+              "name": "PE Gat Gun 3",
+              "selected": true,
+              "active": true,
+              "outOfAmmo": false,
+              "statsText": "660m / 5 X 10",
+              "readyState": 3,
+              "mountedFraction": 1,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": true,
+              "isEmpty": false
+            },
+            {
+              "kind": 12,
+              "key": "S.",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            }
+          ]
+        },
+        "inventoryVisible": true,
+        "inventorySlide": 1,
+        "gameStateVisible": false
+      },
+      "sha256": "e28cf49b6da0ff95a3831deab72c80d22bb34b2dbcdd6dfe86afb193de6b5d46"
+    },
+    {
+      "case": "inventory-Modern-800",
+      "pair": "inventory-Modern-800.png",
+      "widthPerHead": 800,
+      "height": 480,
+      "desktopUtc": "2026-12-03T19:23:37.5994198+00:00",
+      "browserUtc": "2026-12-03T19:23:37.81+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 92,
+        "Countdown": false,
+        "Inventory": {
+          "ShipName": "Adv Scout",
+          "Rows": [
+            {
+              "Kind": 0,
+              "Key": "1.",
+              "Name": "PE Gat Gun 3",
+              "Selected": true,
+              "Active": true,
+              "OutOfAmmo": false,
+              "StatsText": "660m / 5 X 10",
+              "ReadyState": 3,
+              "MountedFraction": 1,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": true,
+              "IsEmpty": false
+            },
+            {
+              "Kind": 12,
+              "Key": "S.",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            },
+            {
+              "Kind": 12,
+              "Key": "",
+              "Name": "<cargo mount>",
+              "Selected": false,
+              "Active": false,
+              "OutOfAmmo": false,
+              "StatsText": null,
+              "ReadyState": 0,
+              "MountedFraction": 0,
+              "ArmedFraction": null,
+              "Quantity": null,
+              "IsWeapon": false,
+              "IsEmpty": true
+            }
+          ]
+        },
+        "InventoryVisible": true,
+        "InventorySlide": 1
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 210.581,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 92,
+        "countdown": false,
+        "inventory": {
+          "shipName": "Adv Scout",
+          "rows": [
+            {
+              "kind": 0,
+              "key": "1.",
+              "name": "PE Gat Gun 3",
+              "selected": true,
+              "active": true,
+              "outOfAmmo": false,
+              "statsText": "660m / 5 X 10",
+              "readyState": 3,
+              "mountedFraction": 1,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": true,
+              "isEmpty": false
+            },
+            {
+              "kind": 12,
+              "key": "S.",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            },
+            {
+              "kind": 12,
+              "key": "",
+              "name": "<cargo mount>",
+              "selected": false,
+              "active": false,
+              "outOfAmmo": false,
+              "statsText": null,
+              "readyState": 0,
+              "mountedFraction": 0,
+              "armedFraction": null,
+              "quantity": null,
+              "isWeapon": false,
+              "isEmpty": true
+            }
+          ]
+        },
+        "inventoryVisible": true,
+        "inventorySlide": 1,
+        "gameStateVisible": false
+      },
+      "sha256": "761c2bd61d74f030975602946d0c66c63c6d9d407d5950a8b5e72372115ad6ba"
+    },
+    {
+      "case": "notice-Classic-1920",
+      "pair": "notice-Classic-1920.png",
+      "widthPerHead": 1920,
+      "height": 1080,
+      "desktopUtc": "2026-12-03T19:23:40.5994589+00:00",
+      "browserUtc": "2026-12-03T19:23:40.801+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [
+          {
+            "Text": "NEW COMMAND RECEIVED - [Home] to accept",
+            "Critical": false,
+            "Opacity": 1
+          }
+        ],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": "defend Garrison",
+          "VoteText": null,
+          "OrdinaryTips": [
+            "NEW COMMAND RECEIVED - [Home] to accept"
+          ],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 95,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 201.542,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": "defend Garrison",
+          "voteText": null,
+          "ordinaryTips": [
+            "NEW COMMAND RECEIVED - [Home] to accept"
+          ],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [
+          {
+            "text": "NEW COMMAND RECEIVED - [Home] to accept",
+            "critical": false,
+            "opacity": 1
+          }
+        ],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 95,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "24c0d9f02991dae9dea0de31cdce0b913ae6a395f31546486aeeec528c16b7f7"
+    },
+    {
+      "case": "notice-Classic-800",
+      "pair": "notice-Classic-800.png",
+      "widthPerHead": 800,
+      "height": 480,
+      "desktopUtc": "2026-12-03T19:23:42.3603545+00:00",
+      "browserUtc": "2026-12-03T19:23:42.581+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [
+          {
+            "Text": "NEW COMMAND RECEIVED - [Home] to accept",
+            "Critical": false,
+            "Opacity": 1
+          }
+        ],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": "defend Garrison",
+          "VoteText": null,
+          "OrdinaryTips": [
+            "NEW COMMAND RECEIVED - [Home] to accept"
+          ],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 96,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 220.64600000000002,
+      "unequalLiveInfoFields": [
+        "clock"
+      ],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": "defend Garrison",
+          "voteText": null,
+          "ordinaryTips": [
+            "NEW COMMAND RECEIVED - [Home] to accept"
+          ],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [
+          {
+            "text": "NEW COMMAND RECEIVED - [Home] to accept",
+            "critical": false,
+            "opacity": 1
+          }
+        ],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 97,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "3d3ccd8e15952807ee2b515a73a9ae2172192dbb89f0d100f46fa885ad752936"
+    },
+    {
+      "case": "notice-Modern-1920",
+      "pair": "notice-Modern-1920.png",
+      "widthPerHead": 1920,
+      "height": 1080,
+      "desktopUtc": "2026-12-03T19:23:44.6510403+00:00",
+      "browserUtc": "2026-12-03T19:23:44.884+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [
+          {
+            "Text": "NEW COMMAND RECEIVED - [Home] to accept",
+            "Critical": false,
+            "Opacity": 1
+          }
+        ],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": "defend Garrison",
+          "VoteText": null,
+          "OrdinaryTips": [
+            "NEW COMMAND RECEIVED - [Home] to accept"
+          ],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 98,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 232.96,
+      "unequalLiveInfoFields": [
+        "clock"
+      ],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": "defend Garrison",
+          "voteText": null,
+          "ordinaryTips": [
+            "NEW COMMAND RECEIVED - [Home] to accept"
+          ],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [
+          {
+            "text": "NEW COMMAND RECEIVED - [Home] to accept",
+            "critical": false,
+            "opacity": 1
+          }
+        ],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 99,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "40a4c088e663100ed1e3f6ddd5bc137abd72a10314bc759f264026ee6ef3420a"
+    },
+    {
+      "case": "notice-Modern-800",
+      "pair": "notice-Modern-800.png",
+      "widthPerHead": 800,
+      "height": 480,
+      "desktopUtc": "2026-12-03T19:23:46.4715269+00:00",
+      "browserUtc": "2026-12-03T19:23:46.683+00:00",
+      "desktopSector": 1058,
+      "browserSector": 1058,
+      "desktopStation": -1,
+      "browserStation": -1,
+      "desktopInfo": {
+        "Notices": [
+          {
+            "Text": "mcp-w1-b009-8257 ejected",
+            "Critical": false,
+            "Opacity": 1
+          },
+          {
+            "Text": "NEW COMMAND RECEIVED - [Home] to accept",
+            "Critical": false,
+            "Opacity": 1
+          }
+        ],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "ConsoleText": {
+          "SectorName": "Ixion",
+          "ViewedSectorName": null,
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": "defend Garrison",
+          "VoteText": null,
+          "OrdinaryTips": [
+            "mcp-w1-b009-8257 ejected",
+            "NEW COMMAND RECEIVED - [Home] to accept"
+          ],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 100,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 211.474,
+      "unequalLiveInfoFields": [],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ixion",
+          "viewedSectorName": null,
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": "defend Garrison",
+          "voteText": null,
+          "ordinaryTips": [
+            "mcp-w1-b009-8257 ejected",
+            "NEW COMMAND RECEIVED - [Home] to accept"
+          ],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [
+          {
+            "text": "mcp-w1-b009-8257 ejected",
+            "critical": false,
+            "opacity": 1
+          },
+          {
+            "text": "NEW COMMAND RECEIVED - [Home] to accept",
+            "critical": false,
+            "opacity": 1
+          }
+        ],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF  [1:PE Gat Gun 3]",
+        "clock": 100,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "6a3afa92b50be006f584093a057896bb735bfddb0e80211291624c1b8a45b56f"
+    },
+    {
+      "case": "docked-Classic-1920",
+      "pair": "docked-Classic-1920.png",
+      "widthPerHead": 1920,
+      "height": 1080,
+      "desktopUtc": "2026-12-03T19:25:21.2661335+00:00",
+      "browserUtc": "2026-12-03T19:25:21.567+00:00",
+      "desktopSector": 1053,
+      "browserSector": 1053,
+      "desktopStation": 1051,
+      "browserStation": 1051,
+      "desktopInfo": {
+        "Notices": [
+          {
+            "Text": "Review25726198 ejected",
+            "Critical": false,
+            "Opacity": 1
+          },
+          {
+            "Text": "Ammo depleted.",
+            "Critical": false,
+            "Opacity": 1
+          },
+          {
+            "Text": "mcp-w1-b010-2077 ejected",
+            "Critical": false,
+            "Opacity": 1
+          }
+        ],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF",
+        "ConsoleText": {
+          "SectorName": "Ceto",
+          "ViewedSectorName": "Ceto",
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [
+            "Review25726198 ejected",
+            "Ammo depleted.",
+            "mcp-w1-b010-2077 ejected"
+          ],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 187,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 300.867,
+      "unequalLiveInfoFields": [
+        "notices",
+        "consoletext"
+      ],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ceto",
+          "viewedSectorName": "Ceto",
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [
+            "mcp-P1124-HUD ejected",
+            "mcp-w1-b010-2077 ejected",
+            "mcp-w1-b009-8257 ejected"
+          ],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [
+          {
+            "text": "mcp-P1124-HUD ejected",
+            "critical": false,
+            "opacity": 1
+          },
+          {
+            "text": "mcp-w1-b010-2077 ejected",
+            "critical": false,
+            "opacity": 1
+          },
+          {
+            "text": "mcp-w1-b009-8257 ejected",
+            "critical": false,
+            "opacity": 1
+          }
+        ],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF",
+        "clock": 187,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "e6639059de8c0eadba56b4871ac920d4f79de43f3873ba3804d7a141a267bd8b"
+    },
+    {
+      "case": "docked-Classic-800",
+      "pair": "docked-Classic-800.png",
+      "widthPerHead": 800,
+      "height": 480,
+      "desktopUtc": "2026-12-03T19:25:24.4697694+00:00",
+      "browserUtc": "2026-12-03T19:25:24.666+00:00",
+      "desktopSector": 1053,
+      "browserSector": 1053,
+      "desktopStation": 1051,
+      "browserStation": 1051,
+      "desktopInfo": {
+        "Notices": [
+          {
+            "Text": "Review25726198 ejected",
+            "Critical": false,
+            "Opacity": 1
+          },
+          {
+            "Text": "Ammo depleted.",
+            "Critical": false,
+            "Opacity": 1
+          },
+          {
+            "Text": "mcp-w1-b010-2077 ejected",
+            "Critical": false,
+            "Opacity": 1
+          }
+        ],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF",
+        "ConsoleText": {
+          "SectorName": "Ceto",
+          "ViewedSectorName": "Ceto",
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [
+            "Review25726198 ejected",
+            "Ammo depleted.",
+            "mcp-w1-b010-2077 ejected"
+          ],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 189,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 196.231,
+      "unequalLiveInfoFields": [
+        "notices",
+        "consoletext",
+        "clock"
+      ],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ceto",
+          "viewedSectorName": "Ceto",
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [
+            "mcp-P1124-HUD ejected",
+            "mcp-w1-b010-2077 ejected",
+            "mcp-w1-b009-8257 ejected"
+          ],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [
+          {
+            "text": "mcp-P1124-HUD ejected",
+            "critical": false,
+            "opacity": 1
+          },
+          {
+            "text": "mcp-w1-b010-2077 ejected",
+            "critical": false,
+            "opacity": 1
+          },
+          {
+            "text": "mcp-w1-b009-8257 ejected",
+            "critical": false,
+            "opacity": 1
+          }
+        ],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF",
+        "clock": 190,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "1fcd96f673a89747ddb9993863368724797a8c1f3add7eb7598c9da51cfa2c4b"
+    },
+    {
+      "case": "docked-Modern-1920",
+      "pair": "docked-Modern-1920.png",
+      "widthPerHead": 1920,
+      "height": 1080,
+      "desktopUtc": "2026-12-03T19:25:27.4598004+00:00",
+      "browserUtc": "2026-12-03T19:25:27.568+00:00",
+      "desktopSector": 1053,
+      "browserSector": 1053,
+      "desktopStation": 1051,
+      "browserStation": 1051,
+      "desktopInfo": {
+        "Notices": [
+          {
+            "Text": "Review25726198 ejected",
+            "Critical": false,
+            "Opacity": 1
+          },
+          {
+            "Text": "Ammo depleted.",
+            "Critical": false,
+            "Opacity": 1
+          },
+          {
+            "Text": "mcp-w1-b010-2077 ejected",
+            "Critical": false,
+            "Opacity": 1
+          }
+        ],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF",
+        "ConsoleText": {
+          "SectorName": "Ceto",
+          "ViewedSectorName": "Ceto",
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [
+            "Review25726198 ejected",
+            "Ammo depleted.",
+            "mcp-w1-b010-2077 ejected"
+          ],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 192,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 108.2,
+      "unequalLiveInfoFields": [
+        "notices",
+        "consoletext"
+      ],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ceto",
+          "viewedSectorName": "Ceto",
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [
+            "mcp-P1124-HUD ejected",
+            "mcp-w1-b010-2077 ejected",
+            "mcp-w1-b009-8257 ejected"
+          ],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [
+          {
+            "text": "mcp-P1124-HUD ejected",
+            "critical": false,
+            "opacity": 1
+          },
+          {
+            "text": "mcp-w1-b010-2077 ejected",
+            "critical": false,
+            "opacity": 1
+          },
+          {
+            "text": "mcp-w1-b009-8257 ejected",
+            "critical": false,
+            "opacity": 1
+          }
+        ],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF",
+        "clock": 192,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "e6639059de8c0eadba56b4871ac920d4f79de43f3873ba3804d7a141a267bd8b"
+    },
+    {
+      "case": "docked-Modern-800",
+      "pair": "docked-Modern-800.png",
+      "widthPerHead": 800,
+      "height": 480,
+      "desktopUtc": "2026-12-03T19:25:30.4728677+00:00",
+      "browserUtc": "2026-12-03T19:25:30.674+00:00",
+      "desktopSector": 1053,
+      "browserSector": 1053,
+      "desktopStation": 1051,
+      "browserStation": 1051,
+      "desktopInfo": {
+        "Notices": [
+          {
+            "Text": "Review25726198 ejected",
+            "Critical": false,
+            "Opacity": 1
+          },
+          {
+            "Text": "Ammo depleted.",
+            "Critical": false,
+            "Opacity": 1
+          },
+          {
+            "Text": "mcp-w1-b010-2077 ejected",
+            "Critical": false,
+            "Opacity": 1
+          }
+        ],
+        "Cargo": null,
+        "Parts": "WEAPONS: GROUP  BOOST: OFF",
+        "ConsoleText": {
+          "SectorName": "Ceto",
+          "ViewedSectorName": "Ceto",
+          "CarrierName": null,
+          "BoardState": 0,
+          "AcceptedOrder": null,
+          "QueuedOrder": null,
+          "VoteText": null,
+          "OrdinaryTips": [
+            "Review25726198 ejected",
+            "Ammo depleted.",
+            "mcp-w1-b010-2077 ejected"
+          ],
+          "CriticalTips": [],
+          "Lives": 32767,
+          "MissionKills": 0,
+          "Deathmatch": false,
+          "SideColor": {
+            "R": 0.7372549,
+            "G": 0.627451,
+            "B": 0,
+            "A": 1
+          }
+        },
+        "Clock": 195,
+        "Countdown": false,
+        "Inventory": null,
+        "InventoryVisible": false,
+        "InventorySlide": 0
+      },
+      "desktopMap": [
+        {
+          "Id": 1051,
+          "Name": "Arrokoth",
+          "ScreenX": 0,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1052,
+          "Name": "Borasisi",
+          "ScreenX": 0.435,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1053,
+          "Name": "Ceto",
+          "ScreenX": 0.783,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1054,
+          "Name": "Deucalion",
+          "ScreenX": 1.217,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1055,
+          "Name": "Eris",
+          "ScreenX": 1.565,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1056,
+          "Name": "Farout",
+          "ScreenX": 2,
+          "ScreenY": 0.8
+        },
+        {
+          "Id": 1057,
+          "Name": "Haumea",
+          "ScreenX": 0.212,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1058,
+          "Name": "Ixion",
+          "ScreenX": 1,
+          "ScreenY": 0.4
+        },
+        {
+          "Id": 1059,
+          "Name": "Makemake",
+          "ScreenX": 0,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1060,
+          "Name": "Orcus",
+          "ScreenX": 0.435,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1061,
+          "Name": "Quaoar",
+          "ScreenX": 0.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1062,
+          "Name": "Varda",
+          "ScreenX": 1.783,
+          "ScreenY": 0
+        },
+        {
+          "Id": 1063,
+          "Name": "Sedna",
+          "ScreenX": 1.217,
+          "ScreenY": 0
+        }
+      ],
+      "browserMap": [
+        {
+          "id": 1051,
+          "name": "Arrokoth",
+          "screenX": 0,
+          "screenY": 0.8
+        },
+        {
+          "id": 1052,
+          "name": "Borasisi",
+          "screenX": 0.435,
+          "screenY": 0.8
+        },
+        {
+          "id": 1053,
+          "name": "Ceto",
+          "screenX": 0.783,
+          "screenY": 0.8
+        },
+        {
+          "id": 1054,
+          "name": "Deucalion",
+          "screenX": 1.217,
+          "screenY": 0.8
+        },
+        {
+          "id": 1055,
+          "name": "Eris",
+          "screenX": 1.565,
+          "screenY": 0.8
+        },
+        {
+          "id": 1056,
+          "name": "Farout",
+          "screenX": 2,
+          "screenY": 0.8
+        },
+        {
+          "id": 1057,
+          "name": "Haumea",
+          "screenX": 0.212,
+          "screenY": 0.4
+        },
+        {
+          "id": 1058,
+          "name": "Ixion",
+          "screenX": 1,
+          "screenY": 0.4
+        },
+        {
+          "id": 1059,
+          "name": "Makemake",
+          "screenX": 0,
+          "screenY": 0
+        },
+        {
+          "id": 1060,
+          "name": "Orcus",
+          "screenX": 0.435,
+          "screenY": 0
+        },
+        {
+          "id": 1061,
+          "name": "Quaoar",
+          "screenX": 0.783,
+          "screenY": 0
+        },
+        {
+          "id": 1062,
+          "name": "Varda",
+          "screenX": 1.783,
+          "screenY": 0
+        },
+        {
+          "id": 1063,
+          "name": "Sedna",
+          "screenX": 1.217,
+          "screenY": 0
+        }
+      ],
+      "equalMapSites": true,
+      "captureGapMs": 201.133,
+      "unequalLiveInfoFields": [
+        "notices",
+        "consoletext"
+      ],
+      "browserInfo": {
+        "consoleText": {
+          "sectorName": "Ceto",
+          "viewedSectorName": "Ceto",
+          "carrierName": null,
+          "boardState": 0,
+          "acceptedOrder": null,
+          "queuedOrder": null,
+          "voteText": null,
+          "ordinaryTips": [
+            "mcp-w1-b006-8641 ejected",
+            "mcp-P1124-HUD ejected",
+            "mcp-w1-b010-2077 ejected"
+          ],
+          "criticalTips": [],
+          "lives": 32767,
+          "missionKills": 0,
+          "deathmatch": false,
+          "sideColor": {
+            "r": 0.7372549,
+            "g": 0.627451,
+            "b": 0,
+            "a": 1
+          }
+        },
+        "notices": [
+          {
+            "text": "mcp-w1-b006-8641 ejected",
+            "critical": false,
+            "opacity": 1
+          },
+          {
+            "text": "mcp-P1124-HUD ejected",
+            "critical": false,
+            "opacity": 1
+          },
+          {
+            "text": "mcp-w1-b010-2077 ejected",
+            "critical": false,
+            "opacity": 1
+          }
+        ],
+        "cargo": null,
+        "parts": "WEAPONS: GROUP  BOOST: OFF",
+        "clock": 195,
+        "countdown": false,
+        "inventory": null,
+        "inventoryVisible": false,
+        "inventorySlide": 0,
+        "gameStateVisible": false
+      },
+      "sha256": "1fcd96f673a89747ddb9993863368724797a8c1f3add7eb7598c9da51cfa2c4b"
+    }
+  ]
+}

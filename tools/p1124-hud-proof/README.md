@@ -1,0 +1,67 @@
+# P1124 HUD proof
+
+Use the P1109/P1110 loopback host, verified artwork packs, Playwright and Chromium.
+No production screenshot or benchmark hooks are installed. `prepare.py` copies the
+browser frame into scratch and writes a targets file that adds `GameProof.cs` and
+`MenuProof.cs` only to that publish. The C1 switch excludes the added builders,
+fields and collapsed map, leaving scene, session and frame-probe code identical.
+
+```bash
+python3 tools/p1124-hud-proof/prepare.py .scratch/p1124/browser-proof
+dotnet publish src/Allegiance.ClientCore.Browser -c Release \
+  -p:CustomAfterMicrosoftCommonTargets="$PWD/.scratch/p1124/browser-proof/proof.targets" \
+  -o .scratch/p1124/proof-publish
+```
+
+Stage the ordinary starter/join/sector/battle packs, run the current scene builder
+with a `tools/galaxy-atlas` derived directory, and finalize once with
+`tools/p1053-browser-publish.py` and `tools/p1061-browser-provenance.py` as described
+in `tools/p1110-browser-atlas/README.md`. Start a fresh host for that finalized
+generation: the lobby deliberately snapshots its closed file registry at startup.
+
+Reserve two side-0 seats through the existing bot driver's `despawn_bot` command
+(the host already reserves one). This keeps both human clients on the same side
+within the normal team-balance rule. Keep at least three ordinary combat bots for
+the battle. Start the desktop witness and browser against this one host:
+
+```bash
+dotnet build tools/p1124-hud-proof
+xvfb-run -a -s '-screen 0 3840x2160x24' env SDL_VIDEODRIVER=x11 LIBGL_ALWAYS_SOFTWARE=1 ALLEGIANCE_FRAME_CAP=30 \
+  dotnet tools/p1124-hud-proof/bin/Debug/net10.0/p1124-hud-proof.dll \
+  "$HOST_DIRECTORY" "$DESKTOP_OUTPUT" &
+REVIEW_STYLE=Classic node tools/p1124-hud-proof/sample.cjs \
+  "$NPM" "$HOST_DIRECTORY" "$OUTPUT_JSON" "$DESKTOP_OUTPUT"
+```
+
+`NPM` is a scratch npm project containing `playwright@1.65.1` and
+`@sparticuz/chromium@153.0.0`; the latter needs Linux NSS/NSPR libraries on this
+lane. Keep dependencies, credentials and raw JSON under ignored scratch.
+
+Xvfb is required for resizable desktop captures on this lane: SDL offscreen
+retains a smaller physical drawable when resized, clipping 1920 images.
+The desktop tool runs the actual DesktopGL `Game1` with an ordinary authenticated
+TCP session, uses the existing autopilot and real incoming orders, and captures
+its real backbuffer. The browser follows the same ordinary join/warp/dock path.
+Each paired receipt verifies the sector and exact canvas/backbuffer size. Captures
+cover Classic/Modern at 1920x1080 and 800x480, ordinary flight, clock pane,
+inventory pane, an actual queued-order tip, and the docked screen. `ReviewHudInfo`
+reports shared builder inputs after capture; these calls/readbacks are outside
+the timed window. A native hangar intentionally hides the flight HUD; the browser
+has no docked command-view scene, documented as a proof limitation in the report.
+
+Use `run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT both-timing` to measure
+Classic and Modern on one connection; `captures` runs only the capture matrix.
+For a single style timing run without captures, use mode `timing` and
+`REVIEW_STYLE=Modern`. The off/on windows stay in the same live browser session.
+The original P1109 frame probe counts actual managed ticks and GL calls without
+readback or a GPU fence. These software-rendered timings are comparative CPU
+submission measurements, not hardware GPU benchmarks.
+
+Stop the desktop via its output directory's `stop` file and wait for its owned
+process. Then stop the host via its `stop` file and wait for it. The host owns its
+proxy and bot driver. Keep only reviewed PNG pairs and sanitized summary receipts
+under the report assets; no artwork bundles, bearer tokens or raw host state.
+
+After a completed capture run, `python3 tools/p1124-hud-proof/collect.py OUTPUT
+REPORT_ASSETS` creates the twenty full-size desktop | browser pairs using the
+P1063 image tool and writes the sanitized C1 receipts and image hashes.

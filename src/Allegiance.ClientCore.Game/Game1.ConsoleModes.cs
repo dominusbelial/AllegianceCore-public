@@ -270,30 +270,7 @@ public sealed partial class Game1
     private IReadOnlyList<TeamPaneLayout.Line> CaptureConsoleLines()
     {
         if (_playerPingsVisible) return PlayerPingPage();
-        if (!_consolePanes.GameState) return [];
-        var lines = new List<TeamPaneLayout.Line>();
-        if (_consolePanes.GameState)
-        {
-            lines.Add(new(TeamPaneLayout.LineKind.Title, "GAME STATE"));
-            lines.Add(new(TeamPaneLayout.LineKind.Note, $"MISSION STAGE: {_session.World.Mission?.Stage}  |  MONEY: {_session.World.MyMoney}"));
-            // HUD-10 — native WinTrek.cpp:8128-8143 feeds the game-state container
-            // the countdown-game remaining time or the elapsed mission time. The
-            // standalone CountdownOn/timebmp badge (dialog.mdl:5091-5106) is
-            // never fed natively, so no separate clock badge is drawn.
-            if (_session.World.Mission is { } mission && _session.World.MissionElapsedSeconds() is { } elapsed)
-            {
-                int clock = Rendering.MissionClock.DisplaySeconds(mission.GameLengthSeconds, elapsed);
-                lines.Add(new(TeamPaneLayout.LineKind.Note,
-                    $"{Rendering.MissionClock.Label(mission.GameLengthSeconds)}: {Rendering.MissionClock.Format(clock)}"));
-            }
-            foreach (var group in _session.World.ScoreRoster.GroupBy(e => e.SideId).OrderBy(g => g.Key))
-                lines.Add(new(TeamPaneLayout.LineKind.SideHeader, $"SIDE {group.Key}: {(_session.World.IsSideActive(group.Key) ? "ACTIVE" : "ELIMINATED")}  PILOTS {group.Count()}  KILLS {group.Sum(e => e.Kills)}"));
-        }
-        // HUD-7 — the centre team-pane "INVENTORY" list is gone: F4 now shows
-        // only the native bottom-right equipment pane (the native mask
-        // ofInventory, dialog.mdl:5237). The old list duplicated the pane and
-        // covered the gauges, so it is no longer drawn here.
-        return lines;
+        return _gameStateInputs.Capture(_session.World, _consolePanes.GameState);
     }
     private void DrawMainMenu()
     {

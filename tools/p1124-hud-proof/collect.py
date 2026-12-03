@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Pair completed live captures and retain only sanitized C1 evidence."""
+import hashlib
+from datetime import datetime
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+source, destination = map(Path, sys.argv[1:3])
+destination.mkdir(parents=True, exist_ok=True)
+review = json.loads((source / "review.json").read_text())
+assert len(review["captures"]) == 20
+assert not review["errors"]
+receipt = {"layout": "desktop | browser", "browserVersion": review["browser"],
+           "pageErrors": review["errors"], "cases": []}
+
+
+def normalize(value):
+    if isinstance(value, dict):
+        return {key.lower(): normalize(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [normalize(item) for item in value]
+    return value
+
+
+for case in review["captures"]:
+    name, browser, desktop = case["id"], case["info"], case["desktop"]
+    request = desktop["request"]
+    assert browser["sectorId"] == desktop["SectorId"]
+    assert browser["viewport"]["width"] == request["width"]
+    assert browser["viewport"]["height"] == request["height"]
+    assert normalize(browser["map"]) == normalize(desktop["map"])
+    if name.startswith("inventory-"):
+        assert browser["inventoryVisible"] and desktop["info"]["InventoryVisible"]
+        assert browser["inventorySlide"] >= .999 and desktop["info"]["InventorySlide"] >= .999
+    if name.startswith("clock-"):
+        assert browser["gameStateVisible"]
+    if name.startswith("notice-"):
+        for tips in (browser["consoleText"]["ordinaryTips"], desktop["info"]["ConsoleText"]["OrdinaryTips"]):
+            assert any("NEW COMMAND RECEIVED" in tip for tip in tips)
+    pair = destination / (name + ".png")
+    subprocess.run([sys.executable, "tools/p1063-pair-images.py", str(pair),
+                    "--height", str(request["height"]),
+                    str(source / "desktop" / (name + ".png")),
+                    str(source / "browser-captures" / (name + ".png"))], check=True)
+    receipt["cases"].append({
+        "case": name, "pair": pair.name, "widthPerHead": request["width"],
+        "height": request["height"], "desktopUtc": desktop["utc"],
+        "browserUtc": browser["utc"], "desktopSector": desktop["SectorId"],
+        "browserSector": browser["sectorId"], "desktopStation": desktop["StationId"],
+        "browserStation": browser["stationId"], "desktopInfo": desktop["info"],
+        "desktopMap": desktop["map"], "browserMap": browser["map"],
+        "equalMapSites": True,
+        "captureGapMs": (datetime.fromisoformat(browser["utc"]) - datetime.fromisoformat(desktop["utc"])).total_seconds() * 1000,
+        "unequalLiveInfoFields": [key for key, value in normalize(desktop["info"]).items()
+                                 if value != normalize(browser).get(key)],
+        "browserInfo": {k: browser[k] for k in ["consoleText", "notices", "cargo",
+            "parts", "clock", "countdown", "inventory", "inventoryVisible",
+            "inventorySlide", "gameStateVisible"]},
+        "sha256": hashlib.sha256(pair.read_bytes()).hexdigest()})
+(destination / "captures.json").write_text(json.dumps(receipt, indent=2) + "\n")

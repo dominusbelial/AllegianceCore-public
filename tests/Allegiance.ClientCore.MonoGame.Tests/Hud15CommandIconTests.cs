@@ -270,8 +270,8 @@ public class Hud15CommandIconTests
         // The HUD fonts carry printable ASCII; the ordinary tip row measures its
         // text directly, so the queued-order announcement's em dash made
         // SpriteFont.MeasureString throw mid-frame in the real client. HUD-15
-        // sanitises at the slot write (Game1.Feedback.cs PushTip).
-        var feedback = Src("Game1.Feedback.cs");
+        // sanitises at the slot write (Game1.HudFeedback.cs PushTip).
+        var feedback = Src("Game1.HudFeedback.cs");
         Assert.Contains("HudFormat.Printable(text)", Method(feedback, "void PushTip("));
         // The queued-order announcement calls PushOrdinaryTip directly.
         Assert.Contains("HudFormat.Printable(text)", Method(feedback, "void PushOrdinaryTip("));

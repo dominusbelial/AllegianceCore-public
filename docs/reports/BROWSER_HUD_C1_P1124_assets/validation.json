@@ -1,0 +1,2284 @@
+{
+  "base": "4833deac2b28ce420959d34206c337771878e57a",
+  "recordedUtc": "2026-12-03T20:09:01.326525+00:00",
+  "solutionBuild": {
+    "command": "dotnet build AllegianceCore.slnx",
+    "warnings": 0,
+    "errors": 0,
+    "elapsedSeconds": 29.29,
+    "logSha256": "c7d1c2c69504c8a0cd0e85037c54a65c5455b4d4067ef3d3843beefe07b1ba61"
+  },
+  "toolsBuild": {
+    "command": "tools/build-tools.sh",
+    "projects": 164,
+    "success": true,
+    "logSha256": "165125e4e96492aa5476534d4f63b49815dc6996d62016b81c8a66f3f4d4c1ae"
+  },
+  "productionPublish": {
+    "success": true,
+    "scratchHooksAbsent": true,
+    "logSha256": "5f74e7d9af3940ba0f8638503d05ec5affa411e46558b72e195618b930b989e2"
+  },
+  "finalFocused": {
+    "desktop": [
+      {
+        "path": ".scratch/p1124/final-focus/desktop-1.trx",
+        "sha256": "3a8b2455546f36642d43154da1124d8ce8190e35efa1d0fcb2caa733ea2b195b",
+        "counts": {
+          "total": "37",
+          "executed": "37",
+          "passed": "37",
+          "failed": "0",
+          "error": "0",
+          "timeout": "0",
+          "aborted": "0",
+          "inconclusive": "0",
+          "passedButRunAborted": "0",
+          "notRunnable": "0",
+          "notExecuted": "0",
+          "disconnected": "0",
+          "warning": "0",
+          "completed": "0",
+          "inProgress": "0",
+          "pending": "0"
+        },
+        "times": {
+          "creation": "2026-12-03T13:55:50.4887515-05:00",
+          "queuing": "2026-12-03T13:55:50.4887515-05:00",
+          "start": "2026-12-03T13:55:49.2516931-05:00",
+          "finish": "2026-12-03T13:55:54.3177713-05:00"
+        },
+        "nonPassing": []
+      },
+      {
+        "path": ".scratch/p1124/final-focus/desktop-2.trx",
+        "sha256": "902f98f33a8bb4ada605955cf4e69b11319d730b09decf1eab642e001fbbc8ce",
+        "counts": {
+          "total": "37",
+          "executed": "37",
+          "passed": "37",
+          "failed": "0",
+          "error": "0",
+          "timeout": "0",
+          "aborted": "0",
+          "inconclusive": "0",
+          "passedButRunAborted": "0",
+          "notRunnable": "0",
+          "notExecuted": "0",
+          "disconnected": "0",
+          "warning": "0",
+          "completed": "0",
+          "inProgress": "0",
+          "pending": "0"
+        },
+        "times": {
+          "creation": "2026-12-03T13:55:58.1538643-05:00",
+          "queuing": "2026-12-03T13:55:58.1538643-05:00",
+          "start": "2026-12-03T13:55:56.6986517-05:00",
+          "finish": "2026-12-03T13:56:01.9249613-05:00"
+        },
+        "nonPassing": []
+      },
+      {
+        "path": ".scratch/p1124/final-focus/desktop-3.trx",
+        "sha256": "7c46559192076ccb91feba073fd35dab5d7bea3bf1a52819691e18a41cfdb5ec",
+        "counts": {
+          "total": "37",
+          "executed": "37",
+          "passed": "37",
+          "failed": "0",
+          "error": "0",
+          "timeout": "0",
+          "aborted": "0",
+          "inconclusive": "0",
+          "passedButRunAborted": "0",
+          "notRunnable": "0",
+          "notExecuted": "0",
+          "disconnected": "0",
+          "warning": "0",
+          "completed": "0",
+          "inProgress": "0",
+          "pending": "0"
+        },
+        "times": {
+          "creation": "2026-12-03T13:56:06.3220689-05:00",
+          "queuing": "2026-12-03T13:56:06.3220690-05:00",
+          "start": "2026-12-03T13:56:04.5579998-05:00",
+          "finish": "2026-12-03T13:56:10.2037325-05:00"
+        },
+        "nonPassing": []
+      }
+    ],
+    "browser": [
+      {
+        "path": ".scratch/p1124/final-focus/browser-1.trx",
+        "sha256": "cc78afbeb624f732d7c2fcedcb316450a911300afee3ca924e3ae6a7d92c9517",
+        "counts": {
+          "total": "34",
+          "executed": "34",
+          "passed": "34",
+          "failed": "0",
+          "error": "0",
+          "timeout": "0",
+          "aborted": "0",
+          "inconclusive": "0",
+          "passedButRunAborted": "0",
+          "notRunnable": "0",
+          "notExecuted": "0",
+          "disconnected": "0",
+          "warning": "0",
+          "completed": "0",
+          "inProgress": "0",
+          "pending": "0"
+        },
+        "times": {
+          "creation": "2026-12-03T13:55:55.8192154-05:00",
+          "queuing": "2026-12-03T13:55:55.8192154-05:00",
+          "start": "2026-12-03T13:55:55.0236004-05:00",
+          "finish": "2026-12-03T13:55:56.0268884-05:00"
+        },
+        "nonPassing": []
+      },
+      {
+        "path": ".scratch/p1124/final-focus/browser-2.trx",
+        "sha256": "02691fc849155673a42ec6939e34f938d83eefea1acbab8014757bc9b2a282f6",
+        "counts": {
+          "total": "34",
+          "executed": "34",
+          "passed": "34",
+          "failed": "0",
+          "error": "0",
+          "timeout": "0",
+          "aborted": "0",
+          "inconclusive": "0",
+          "passedButRunAborted": "0",
+          "notRunnable": "0",
+          "notExecuted": "0",
+          "disconnected": "0",
+          "warning": "0",
+          "completed": "0",
+          "inProgress": "0",
+          "pending": "0"
+        },
+        "times": {
+          "creation": "2026-12-03T13:56:03.5378345-05:00",
+          "queuing": "2026-12-03T13:56:03.5378345-05:00",
+          "start": "2026-12-03T13:56:02.6224522-05:00",
+          "finish": "2026-12-03T13:56:03.8539520-05:00"
+        },
+        "nonPassing": []
+      },
+      {
+        "path": ".scratch/p1124/final-focus/browser-3.trx",
+        "sha256": "88aaa12dcc1deaabdd19e0041dd1af04f62961ae8e95798d80c1a529c794d3bd",
+        "counts": {
+          "total": "34",
+          "executed": "34",
+          "passed": "34",
+          "failed": "0",
+          "error": "0",
+          "timeout": "0",
+          "aborted": "0",
+          "inconclusive": "0",
+          "passedButRunAborted": "0",
+          "notRunnable": "0",
+          "notExecuted": "0",
+          "disconnected": "0",
+          "warning": "0",
+          "completed": "0",
+          "inProgress": "0",
+          "pending": "0"
+        },
+        "times": {
+          "creation": "2026-12-03T13:56:11.9347263-05:00",
+          "queuing": "2026-12-03T13:56:11.9347264-05:00",
+          "start": "2026-12-03T13:56:10.9586777-05:00",
+          "finish": "2026-12-03T13:56:12.1269541-05:00"
+        },
+        "nonPassing": []
+      }
+    ]
+  },
+  "broaderAffected": [
+    {
+      "head": "desktop",
+      "repeat": 1,
+      "startUtc": "2026-12-03T18:46:43.414345+00:00",
+      "endUtc": "2026-12-03T18:46:58.931274+00:00",
+      "exit": 1,
+      "filter": "FullyQualifiedName~P1124|FullyQualifiedName~Hud|FullyQualifiedName~Minimap|FullyQualifiedName~P642ConsoleZoom|FullyQualifiedName~OwnLauncherArming|FullyQualifiedName~WeaponReloadTracker|FullyQualifiedName~SectorMap|FullyQualifiedName~P785TrainingHandler",
+      "counts": {
+        "total": "1046",
+        "executed": "1046",
+        "passed": "1044",
+        "failed": "2",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+        }
+      ],
+      "logSha256": "b0e87b6da3f3ae13bf27b102dc30dcffdace0b4f7a527adcac25391f9f6b3b7c"
+    },
+    {
+      "head": "browser",
+      "repeat": 1,
+      "startUtc": "2026-12-03T18:46:58.944762+00:00",
+      "endUtc": "2026-12-03T18:47:00.109910+00:00",
+      "exit": 0,
+      "filter": "FullyQualifiedName~P1124|FullyQualifiedName~P1066|FullyQualifiedName~P1051OnlineDetachment|FullyQualifiedName~P1074Keyboard",
+      "counts": {
+        "total": "55",
+        "executed": "55",
+        "passed": "55",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "6d44ef416a3698f7795190f14f3421b4e4c15b9ef02e3edf04b9c3423c7a2802"
+    },
+    {
+      "name": "scene",
+      "repeat": 1,
+      "exit": 0
+    },
+    {
+      "name": "frame",
+      "repeat": 1,
+      "exit": 0
+    },
+    {
+      "head": "desktop",
+      "repeat": 2,
+      "startUtc": "2026-12-03T18:47:00.248686+00:00",
+      "endUtc": "2026-12-03T18:47:17.397007+00:00",
+      "exit": 1,
+      "filter": "FullyQualifiedName~P1124|FullyQualifiedName~Hud|FullyQualifiedName~Minimap|FullyQualifiedName~P642ConsoleZoom|FullyQualifiedName~OwnLauncherArming|FullyQualifiedName~WeaponReloadTracker|FullyQualifiedName~SectorMap|FullyQualifiedName~P785TrainingHandler",
+      "counts": {
+        "total": "1046",
+        "executed": "1046",
+        "passed": "1044",
+        "failed": "2",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+        }
+      ],
+      "logSha256": "573837e120f1b298b01d8e27b33e1c8587cdadd93def245f4e8147c0146249b7"
+    },
+    {
+      "head": "browser",
+      "repeat": 2,
+      "startUtc": "2026-12-03T18:47:17.409641+00:00",
+      "endUtc": "2026-12-03T18:47:18.553919+00:00",
+      "exit": 0,
+      "filter": "FullyQualifiedName~P1124|FullyQualifiedName~P1066|FullyQualifiedName~P1051OnlineDetachment|FullyQualifiedName~P1074Keyboard",
+      "counts": {
+        "total": "55",
+        "executed": "55",
+        "passed": "55",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "0cf6d2f1ee185c4c1b53c6a09f821fa64fdcec3c0ddce1ab41b8101b02b2c4eb"
+    },
+    {
+      "name": "scene",
+      "repeat": 2,
+      "exit": 0
+    },
+    {
+      "name": "frame",
+      "repeat": 2,
+      "exit": 0
+    },
+    {
+      "head": "desktop",
+      "repeat": 3,
+      "startUtc": "2026-12-03T18:47:18.693264+00:00",
+      "endUtc": "2026-12-03T18:47:35.587263+00:00",
+      "exit": 1,
+      "filter": "FullyQualifiedName~P1124|FullyQualifiedName~Hud|FullyQualifiedName~Minimap|FullyQualifiedName~P642ConsoleZoom|FullyQualifiedName~OwnLauncherArming|FullyQualifiedName~WeaponReloadTracker|FullyQualifiedName~SectorMap|FullyQualifiedName~P785TrainingHandler",
+      "counts": {
+        "total": "1046",
+        "executed": "1046",
+        "passed": "1044",
+        "failed": "2",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+        }
+      ],
+      "logSha256": "d25d85cb67071d2e88593b2615d2d23e65798bca54c325023b580ee29da95247"
+    },
+    {
+      "head": "browser",
+      "repeat": 3,
+      "startUtc": "2026-12-03T18:47:35.602035+00:00",
+      "endUtc": "2026-12-03T18:47:36.813962+00:00",
+      "exit": 0,
+      "filter": "FullyQualifiedName~P1124|FullyQualifiedName~P1066|FullyQualifiedName~P1051OnlineDetachment|FullyQualifiedName~P1074Keyboard",
+      "counts": {
+        "total": "55",
+        "executed": "55",
+        "passed": "55",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "a9e8cdbe8fbf8f15f37baabe80b073c4323afc2f764ee3fa9e6120d5b31046fb"
+    },
+    {
+      "name": "scene",
+      "repeat": 3,
+      "exit": 0
+    },
+    {
+      "name": "frame",
+      "repeat": 3,
+      "exit": 0
+    }
+  ],
+  "desktopMatrix": [
+    {
+      "path": ".scratch/p1124/matrix-1/matrix.trx",
+      "sha256": "b9b04e4be50a2a3181118bd1c75dc2f2555476420a8f51655bfc52df5f8a0e24",
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "times": {
+        "creation": "2026-12-03T14:27:04.9304089-05:00",
+        "queuing": "2026-12-03T14:27:04.9304089-05:00",
+        "start": "2026-12-03T14:25:21.6021853-05:00",
+        "finish": "2026-12-03T14:27:04.9331199-05:00"
+      },
+      "nonPassing": []
+    },
+    {
+      "path": ".scratch/p1124/matrix-2/matrix.trx",
+      "sha256": "8f66e23e068bc7d8597e4eb2aad33f0c3115b392ec466575cfb31c2e4d07a665",
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "times": {
+        "creation": "2026-12-03T14:28:41.7252680-05:00",
+        "queuing": "2026-12-03T14:28:41.7252680-05:00",
+        "start": "2026-12-03T14:27:05.2699837-05:00",
+        "finish": "2026-12-03T14:28:41.7279317-05:00"
+      },
+      "nonPassing": []
+    },
+    {
+      "path": ".scratch/p1124/matrix-3/matrix.trx",
+      "sha256": "0b5626727ec324c881334020464facbf855e8e897c28b2c5ce2b97c32501974f",
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "times": {
+        "creation": "2026-12-03T14:30:17.9044598-05:00",
+        "queuing": "2026-12-03T14:30:17.9044598-05:00",
+        "start": "2026-12-03T14:28:42.0699010-05:00",
+        "finish": "2026-12-03T14:30:17.9070994-05:00"
+      },
+      "nonPassing": []
+    }
+  ],
+  "fullFast": {
+    "tier": "fast",
+    "seconds": 691.5200848799723,
+    "projects": {
+      "Allegiance.ClientCore.Browser.Tests": {
+        "count": 52,
+        "outcomes": {
+          "Passed": 52
+        }
+      },
+      "Allegiance.ClientCore.Game.Browser.Tests": {
+        "count": 420,
+        "outcomes": {
+          "Passed": 420
+        }
+      },
+      "Allegiance.Lobby.Tests": {
+        "count": 327,
+        "outcomes": {
+          "Passed": 327
+        }
+      },
+      "Allegiance.Update.Tests": {
+        "count": 55,
+        "outcomes": {
+          "Passed": 55
+        }
+      },
+      "Allegiance.ClientCore.MonoGame.Tests": {
+        "count": 6686,
+        "outcomes": {
+          "Passed": 6681,
+          "NotExecuted": 3,
+          "Failed": 2
+        }
+      },
+      "Allegiance.ClientCore.Tests": {
+        "count": 2637,
+        "outcomes": {
+          "Passed": 2636,
+          "Failed": 1
+        }
+      },
+      "Allegiance.Core.Tests": {
+        "count": 6894,
+        "outcomes": {
+          "Passed": 6887,
+          "NotExecuted": 3,
+          "Failed": 4
+        }
+      }
+    },
+    "calibration": {
+      "factor": 1.2552785145888594,
+      "referenceMs": 4.7324,
+      "nominalMs": 3.77,
+      "fastLimitSeconds": 12.552785145888594
+    },
+    "timingOffenders": [
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+        "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+        "outcome": "Passed",
+        "seconds": 14.8063753
+      },
+      {
+        "name": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+        "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+        "outcome": "Passed",
+        "seconds": 15.0986077
+      },
+      {
+        "name": "Allegiance.Core.Tests.AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission",
+        "method": "Allegiance.Core.Tests.AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission",
+        "outcome": "Failed",
+        "seconds": 14.5170701
+      },
+      {
+        "name": "Allegiance.Core.Tests.SideEliminationLiveTests.Eliminating_side2_sends_side_only_gameover_to_it_alone",
+        "method": "Allegiance.Core.Tests.SideEliminationLiveTests.Eliminating_side2_sends_side_only_gameover_to_it_alone",
+        "outcome": "Failed",
+        "seconds": 18.4166468
+      }
+    ],
+    "errors": [
+      "Allegiance.ClientCore.MonoGame.Tests: main failed",
+      "Allegiance.ClientCore.Tests: main failed",
+      "Allegiance.Core.Tests: main failed",
+      "Test coverage differs: missing 12 cases, sample={'Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P700_GlobalRecallCannotDefendSectorWithoutFriendlyStation': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.Gate_b_recent_ejects_can_substitute_for_live_pods_then_all_true_drops_once': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P831_Rearm_still_waits_inside_the_grace': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P832d_Side_intel_contains_only_wire_observed_artifacts_and_forgets_a_pickup': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P926_Intel_generation_detects_restart_without_resetting_for_late_joiners_or_repeated_samples': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P953_Recon_completes_enemy_sighting_and_raid_then_scouts_the_existing_rendezvous': 1, 'Allegiance.ClientCore.Tests.P1077CommanderStallTests.Stalled_constructor_releases_the_rock_and_retargets_another_compatible_rock': 1, 'Allegiance.ClientCore.Tests.P1077CommanderStallTests.Shrinking_distance_is_progress_and_never_triggers_the_net': 1, 'Allegiance.ClientCore.Tests.P1077CommanderStallTests.A_rock_reporting_building_is_never_abandoned': 1}; extra 0 cases, sample={}",
+      "4 Fast test executions exceeded the calibrated 10 second limit"
+    ],
+    "quarantineFlakes": [
+      "Allegiance.Core.Tests.SideEliminationLiveTests.Eliminating_side2_sends_side_only_gameover_to_it_alone"
+    ],
+    "infrastructure": {
+      "tier": "Fast",
+      "count": 9,
+      "seconds": 0.03881718500633724,
+      "exitCode": 0,
+      "timingGuardPassed": true
+    }
+  },
+  "isolatedFailuresAndTiming": [
+    {
+      "method": "Allegiance.Core.Tests.SideEliminationLiveTests.Eliminating_side2_sends_side_only_gameover_to_it_alone",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:21:28.569407+00:00",
+      "endUtc": "2026-12-03T19:21:30.264058+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "9d3191ad56ba9d2c6dc6d8c8ddd318c035ffac7b0af69471db4c61ecac84ee89"
+    },
+    {
+      "method": "Allegiance.Core.Tests.SideEliminationLiveTests.Eliminating_side2_sends_side_only_gameover_to_it_alone",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:21:30.264273+00:00",
+      "endUtc": "2026-12-03T19:21:32.015124+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "91786c49732c4cf3ce446c8e3fe03e947d328da593620f4848450c25fdeabae2"
+    },
+    {
+      "method": "Allegiance.Core.Tests.SideEliminationLiveTests.Eliminating_side2_sends_side_only_gameover_to_it_alone",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:21:32.015364+00:00",
+      "endUtc": "2026-12-03T19:21:33.739983+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "af9c51518de7e22e6f9c378d694f9cf3095ec4b3c3182d2b60f54f81beda143c"
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.P974SessionOwnershipTests.Overall_deadline_includes_the_join_answer_and_never_accepts_silence",
+      "project": "Allegiance.ClientCore.Tests",
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:21:33.740238+00:00",
+      "endUtc": "2026-12-03T19:21:34.858184+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "e5af2d5f9c288e589398d5ec7b12c4586ecb2aef02f17db3ab62a0e339ea4c92"
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.P974SessionOwnershipTests.Overall_deadline_includes_the_join_answer_and_never_accepts_silence",
+      "project": "Allegiance.ClientCore.Tests",
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:21:34.858444+00:00",
+      "endUtc": "2026-12-03T19:21:35.977370+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "dd92ac7f36a6a0e16fc4ff038ea836c85aa2cf658379e96819108a32053ec62a"
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.P974SessionOwnershipTests.Overall_deadline_includes_the_join_answer_and_never_accepts_silence",
+      "project": "Allegiance.ClientCore.Tests",
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:21:35.977641+00:00",
+      "endUtc": "2026-12-03T19:21:37.102812+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "17a976e8b49ed4d0d918639884a9650113ba1cbf702af8a978c54b08fc98c617"
+    },
+    {
+      "method": "Allegiance.Core.Tests.Transport.P1051ResumeAuthenticationTests.Valid_WS_resume_retires_both_prelogon_deadlines_and_restores_human_classification",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:21:37.103085+00:00",
+      "endUtc": "2026-12-03T19:21:41.876692+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "df055f4a2e03332effecb4488e87b7d26d6587b307478cd27cd0db8cff20a40b"
+    },
+    {
+      "method": "Allegiance.Core.Tests.Transport.P1051ResumeAuthenticationTests.Valid_WS_resume_retires_both_prelogon_deadlines_and_restores_human_classification",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:21:41.876975+00:00",
+      "endUtc": "2026-12-03T19:21:46.639158+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "8edf895accbaea318470b7b8ee8d611b5fd10d0db2bedf5462e45e4e463401f8"
+    },
+    {
+      "method": "Allegiance.Core.Tests.Transport.P1051ResumeAuthenticationTests.Valid_WS_resume_retires_both_prelogon_deadlines_and_restores_human_classification",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:21:46.639442+00:00",
+      "endUtc": "2026-12-03T19:21:51.400275+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "8472c3bb2aef06959fda0a70a737434e073e7564955f497bc82c9d41e6fd8723"
+    },
+    {
+      "method": "Allegiance.Core.Tests.ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:21:51.400565+00:00",
+      "endUtc": "2026-12-03T19:21:53.005401+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "f45e0371fede0d3c39dd24805537b0180d380755a49850e5848879a24d4f1687"
+    },
+    {
+      "method": "Allegiance.Core.Tests.ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:21:53.005694+00:00",
+      "endUtc": "2026-12-03T19:21:54.619959+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "c6191147800492acb3e717b3368ad39a97a09a85a5a4b6e99f167c52178d71da"
+    },
+    {
+      "method": "Allegiance.Core.Tests.ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:21:54.620257+00:00",
+      "endUtc": "2026-12-03T19:21:56.259615+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "b8d49998c9eaf864340cf5411790a75f6b5c32f4180aa28ad75a6b378ed7dd05"
+    },
+    {
+      "method": "Allegiance.Core.Tests.AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:21:56.260045+00:00",
+      "endUtc": "2026-12-03T19:21:57.971797+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "3e8081ba3862d04ce0de07928e2fd0ecee90bda555d8b5997f2f9f2cb5b2aa20"
+    },
+    {
+      "method": "Allegiance.Core.Tests.AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:21:57.972120+00:00",
+      "endUtc": "2026-12-03T19:21:59.660167+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "58cfe8f8106d45791008e3116100eeada2ad4cbb127e790d2522be710f07943a"
+    },
+    {
+      "method": "Allegiance.Core.Tests.AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:21:59.660454+00:00",
+      "endUtc": "2026-12-03T19:22:01.368311+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "64bfb8dad675ab73dfbb560e71ad23a3515780bbc6fe8c83df1aaf418c6aa6de"
+    },
+    {
+      "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:22:01.368624+00:00",
+      "endUtc": "2026-12-03T19:22:07.997536+00:00",
+      "exit": 1,
+      "counts": {
+        "total": "21",
+        "executed": "21",
+        "passed": "19",
+        "failed": "2",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+        }
+      ],
+      "logSha256": "a6aef673b0effa7665547bde61b3202b7583ef7346f9d9e013a8ab62f186c016"
+    },
+    {
+      "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:22:07.997903+00:00",
+      "endUtc": "2026-12-03T19:22:15.883802+00:00",
+      "exit": 1,
+      "counts": {
+        "total": "21",
+        "executed": "21",
+        "passed": "19",
+        "failed": "2",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+        }
+      ],
+      "logSha256": "9eff1c65478970e9d5e1078aacc00277d1cbc0f9a30e6dab61733b9c9ead99e5"
+    },
+    {
+      "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:22:15.884196+00:00",
+      "endUtc": "2026-12-03T19:22:23.874105+00:00",
+      "exit": 1,
+      "counts": {
+        "total": "21",
+        "executed": "21",
+        "passed": "19",
+        "failed": "2",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+        }
+      ],
+      "logSha256": "c70cc2fa94c48e3d5293c1634a893ea2365c0f0aa7f24b3ed2f4a896b54cb819"
+    },
+    {
+      "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:22:23.874574+00:00",
+      "endUtc": "2026-12-03T19:23:14.004655+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "10",
+        "executed": "10",
+        "passed": "10",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "8228839ce855f9875e2e811707265561f8e41edb602e755f31a70339e01d3f8e"
+    },
+    {
+      "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:23:14.005184+00:00",
+      "endUtc": "2026-12-03T19:24:08.233612+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "10",
+        "executed": "10",
+        "passed": "10",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "5144b39cdf7adf5fbcd98a174f7fd7fa11f4eee747dea2d28d70023a189e5573"
+    },
+    {
+      "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:24:08.234022+00:00",
+      "endUtc": "2026-12-03T19:25:05.861848+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "10",
+        "executed": "10",
+        "passed": "10",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "5a6bf3e49db533c11e49eea87757355eeb8fa8cfe486bce9c1e69ae1c3c52fb8"
+    },
+    {
+      "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:25:05.862259+00:00",
+      "endUtc": "2026-12-03T19:25:10.445274+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "893a976a4768ca4c72dacc5bf72fbda895b7d380eec2b101454940d1e86552ba"
+    },
+    {
+      "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:25:10.445685+00:00",
+      "endUtc": "2026-12-03T19:25:15.570532+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "e2b144f5e217ad4bf8d3041b81d22c15d7fb031f2a311f5aa1df05cddd4905d2"
+    },
+    {
+      "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+      "project": "Allegiance.Core.Tests",
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:25:15.571139+00:00",
+      "endUtc": "2026-12-03T19:25:21.001543+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "failures": [],
+      "logSha256": "07b1522da252c1bb5dc3f41a56913952e02c586e73a80d8c9da6ae01f5c3b12d"
+    }
+  ],
+  "missingPlusLifecycle": [
+    {
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:23:42.576415+00:00",
+      "endUtc": "2026-12-03T19:23:54.215477+00:00",
+      "exit": 1,
+      "counts": {
+        "total": "13",
+        "executed": "13",
+        "passed": "13",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P700_GlobalRecallCannotDefendSectorWithoutFriendlyStation",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.Gate_b_recent_ejects_can_substitute_for_live_pods_then_all_true_drops_once",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P831_Rearm_still_waits_inside_the_grace",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P832d_Side_intel_contains_only_wire_observed_artifacts_and_forgets_a_pickup",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P926_Intel_generation_detects_restart_without_resetting_for_late_joiners_or_repeated_samples",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P953_Recon_completes_enemy_sighting_and_raid_then_scouts_the_existing_rendezvous"
+      ],
+      "processAborted": true
+    },
+    {
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:23:54.215699+00:00",
+      "endUtc": "2026-12-03T19:24:06.282021+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "20",
+        "executed": "20",
+        "passed": "20",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": [],
+      "processAborted": false
+    },
+    {
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:24:06.282345+00:00",
+      "endUtc": "2026-12-03T19:24:18.014036+00:00",
+      "exit": 1,
+      "counts": {
+        "total": "13",
+        "executed": "13",
+        "passed": "13",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P700_GlobalRecallCannotDefendSectorWithoutFriendlyStation",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.Gate_b_recent_ejects_can_substitute_for_live_pods_then_all_true_drops_once",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P831_Rearm_still_waits_inside_the_grace",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P832d_Side_intel_contains_only_wire_observed_artifacts_and_forgets_a_pickup",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P926_Intel_generation_detects_restart_without_resetting_for_late_joiners_or_repeated_samples",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P953_Recon_completes_enemy_sighting_and_raid_then_scouts_the_existing_rendezvous"
+      ],
+      "processAborted": true
+    }
+  ],
+  "missingOnlyCombined": [
+    {
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:25:08.796420+00:00",
+      "endUtc": "2026-12-03T19:25:16.485439+00:00",
+      "exit": 1,
+      "counts": {
+        "total": "5",
+        "executed": "5",
+        "passed": "5",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P700_GlobalRecallCannotDefendSectorWithoutFriendlyStation",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.Gate_b_recent_ejects_can_substitute_for_live_pods_then_all_true_drops_once",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P831_Rearm_still_waits_inside_the_grace",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P832d_Side_intel_contains_only_wire_observed_artifacts_and_forgets_a_pickup",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P926_Intel_generation_detects_restart_without_resetting_for_late_joiners_or_repeated_samples",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P953_Recon_completes_enemy_sighting_and_raid_then_scouts_the_existing_rendezvous"
+      ],
+      "processAborted": true
+    },
+    {
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:25:16.485705+00:00",
+      "endUtc": "2026-12-03T19:25:24.111046+00:00",
+      "exit": 1,
+      "counts": {
+        "total": "0",
+        "executed": "0",
+        "passed": "0",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": [
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P700_GlobalRecallCannotDefendSectorWithoutFriendlyStation",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.Gate_b_recent_ejects_can_substitute_for_live_pods_then_all_true_drops_once",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P831_Rearm_still_waits_inside_the_grace",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P832d_Side_intel_contains_only_wire_observed_artifacts_and_forgets_a_pickup",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P926_Intel_generation_detects_restart_without_resetting_for_late_joiners_or_repeated_samples",
+        "Allegiance.ClientCore.Tests.BotFixRegressionTests.P953_Recon_completes_enemy_sighting_and_raid_then_scouts_the_existing_rendezvous",
+        "Allegiance.ClientCore.Tests.P1077CommanderStallTests.Stalled_constructor_releases_the_rock_and_retargets_another_compatible_rock",
+        "Allegiance.ClientCore.Tests.P1077CommanderStallTests.Shrinking_distance_is_progress_and_never_triggers_the_net",
+        "Allegiance.ClientCore.Tests.P1077CommanderStallTests.A_rock_reporting_building_is_never_abandoned",
+        "Allegiance.ClientCore.Tests.P1077CommanderStallTests.No_alternative_rock_defers_the_step_then_retries_it_once_later",
+        "Allegiance.ClientCore.Tests.P1077CommanderStallTests.Without_wire_positions_only_the_hard_step_cap_moves_the_step"
+      ],
+      "processAborted": true
+    },
+    {
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:25:24.111305+00:00",
+      "endUtc": "2026-12-03T19:25:31.386108+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "12",
+        "executed": "12",
+        "passed": "12",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": [],
+      "processAborted": false
+    }
+  ],
+  "missingCostAlone": [
+    {
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:26:40.639896+00:00",
+      "endUtc": "2026-12-03T19:26:45.228653+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": []
+    },
+    {
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:26:45.228827+00:00",
+      "endUtc": "2026-12-03T19:26:49.898989+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": []
+    },
+    {
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:26:49.899230+00:00",
+      "endUtc": "2026-12-03T19:26:54.482529+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": []
+    }
+  ],
+  "missingOthersAlone": [
+    {
+      "repeat": 1,
+      "startUtc": "2026-12-03T19:26:36.760258+00:00",
+      "endUtc": "2026-12-03T19:26:38.069554+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "11",
+        "executed": "11",
+        "passed": "11",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": []
+    },
+    {
+      "repeat": 2,
+      "startUtc": "2026-12-03T19:26:38.069744+00:00",
+      "endUtc": "2026-12-03T19:26:39.366766+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "11",
+        "executed": "11",
+        "passed": "11",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": []
+    },
+    {
+      "repeat": 3,
+      "startUtc": "2026-12-03T19:26:39.367058+00:00",
+      "endUtc": "2026-12-03T19:26:40.622250+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "11",
+        "executed": "11",
+        "passed": "11",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "stillMissing": []
+    }
+  ],
+  "fullTraining": {
+    "command": "tools/run-training-tests.sh --no-build --repeat 3",
+    "status": "interrupted; not qualified",
+    "reason": "Brief 4-hour cap; recorded P1050 P912 window class alone takes 3.80 hours per pass",
+    "completed": [
+      {
+        "path": ".scratch/p1124/training/1/Allegiance.ClientCore.Tests/training.trx",
+        "sha256": "2a518b138d96b4c2092ab613e6553771cf7e7d212abfed2aa795e7f7d1951ce1",
+        "counts": {
+          "total": "131",
+          "executed": "131",
+          "passed": "131",
+          "failed": "0",
+          "error": "0",
+          "timeout": "0",
+          "aborted": "0",
+          "inconclusive": "0",
+          "passedButRunAborted": "0",
+          "notRunnable": "0",
+          "notExecuted": "0",
+          "disconnected": "0",
+          "warning": "0",
+          "completed": "0",
+          "inProgress": "0",
+          "pending": "0"
+        },
+        "times": {
+          "creation": "2026-12-03T14:30:19.9575228-05:00",
+          "queuing": "2026-12-03T14:30:19.9575228-05:00",
+          "start": "2026-12-03T14:30:18.2474993-05:00",
+          "finish": "2026-12-03T14:30:28.8016877-05:00"
+        },
+        "nonPassing": []
+      }
+    ]
+  },
+  "boundedTraining": [
+    {
+      "repeat": 1,
+      "project": "Allegiance.ClientCore.Tests",
+      "startUtc": "2026-12-03T19:33:31.473132+00:00",
+      "endUtc": "2026-12-03T19:33:42.672791+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "131",
+        "executed": "131",
+        "passed": "131",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "naniteCases": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P934TrainingSupportTests.Targetless_nanite_wingman_does_not_retreat_and_takes_the_normal_default_order(lesson: 6)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0057276"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P934TrainingSupportTests.Targetless_nanite_wingman_does_not_retreat_and_takes_the_normal_default_order(lesson: 8)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0115444"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P911TrainingArenaTests.Negative_tech_support_mounts_nanite_and_repairs_via_real_shots",
+          "outcome": "Passed",
+          "duration": "00:00:00.0145050"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P917TrainingBranchTests.Station_goto_replaces_a_nanite_repair_plan",
+          "outcome": "Passed",
+          "duration": "00:00:00.0061515"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P934TrainingSupportTests.Targetless_nanite_wingman_does_not_retreat_and_takes_the_normal_default_order(lesson: 10)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0072757"
+        }
+      ],
+      "nonPassing": [],
+      "lessonCompletionCases": [
+        {
+          "name": "Allegiance.ClientCore.Tests.TR3TrainingMissions34Tests.Mission4_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.1151870"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR5TrainingMissions810Tests.Mission10_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:02.1780938"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR5TrainingMissions810Tests.Mission8_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.4093008"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TrainingHostMission2Tests.Mission2_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.1850145"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR3TrainingMissions34Tests.Mission3_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.0740082"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR4TrainingMissions56Tests.Mission6_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:02.0582179"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TrainingMission2Tests.Mission2_RunsToCompletion_WithExpectedMilestonesInOrder",
+          "outcome": "Passed",
+          "duration": "00:00:00.0015625"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR4TrainingMissions56Tests.Mission5_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.0612499"
+        }
+      ]
+    },
+    {
+      "repeat": 1,
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "startUtc": "2026-12-03T19:33:42.673011+00:00",
+      "endUtc": "2026-12-03T19:44:50.927442+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "257",
+        "executed": "257",
+        "passed": "257",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "naniteCases": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P882aTrainingIntegrationTests.Universe_has_six_native_sides_all_techs_real_equipment_and_commander(nanite: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0110949"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P882aTrainingIntegrationTests.Universe_has_six_native_sides_all_techs_real_equipment_and_commander(nanite: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0046796"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P910TrainingIntegrationTests.Recommendation_advances_only_recommended_launch_skips_seven_and_caps_at_nanite",
+          "outcome": "Passed",
+          "duration": "00:00:00.0005266"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P912TrainingUniverseTests.Nanite_escort_crosses_the_real_aleph_once_and_reaches_the_bomber",
+          "outcome": "Passed",
+          "duration": "00:00:00.1018875"
+        }
+      ],
+      "nonPassing": [],
+      "lessonCompletionCases": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P881aTrainingMissionsTests.Mission4_completes_with_real_transit_guns_constructor_and_landing",
+          "outcome": "Passed",
+          "duration": "00:06:24.8284547"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P881aTrainingMissionsTests.Mission3_completes_in_a_real_loopback_client_with_real_guns_and_a_real_landing",
+          "outcome": "Passed",
+          "duration": "00:02:22.9856489"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P881aTrainingMissionsTests.Mission2_completes_in_a_real_loopback_client_by_flying_and_docking",
+          "outcome": "Passed",
+          "duration": "00:01:34.5321469"
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "project": "Allegiance.ClientCore.Tests",
+      "startUtc": "2026-12-03T19:44:50.927781+00:00",
+      "endUtc": "2026-12-03T19:45:02.282182+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "131",
+        "executed": "131",
+        "passed": "131",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "naniteCases": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P911TrainingArenaTests.Negative_tech_support_mounts_nanite_and_repairs_via_real_shots",
+          "outcome": "Passed",
+          "duration": "00:00:00.0142774"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P934TrainingSupportTests.Targetless_nanite_wingman_does_not_retreat_and_takes_the_normal_default_order(lesson: 6)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0059087"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P934TrainingSupportTests.Targetless_nanite_wingman_does_not_retreat_and_takes_the_normal_default_order(lesson: 10)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0086832"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P934TrainingSupportTests.Targetless_nanite_wingman_does_not_retreat_and_takes_the_normal_default_order(lesson: 8)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0088850"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P917TrainingBranchTests.Station_goto_replaces_a_nanite_repair_plan",
+          "outcome": "Passed",
+          "duration": "00:00:00.0136059"
+        }
+      ],
+      "nonPassing": [],
+      "lessonCompletionCases": [
+        {
+          "name": "Allegiance.ClientCore.Tests.TR5TrainingMissions810Tests.Mission10_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:02.0860439"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR3TrainingMissions34Tests.Mission4_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.1103258"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TrainingHostMission2Tests.Mission2_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.1814616"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR3TrainingMissions34Tests.Mission3_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.0698947"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TrainingMission2Tests.Mission2_RunsToCompletion_WithExpectedMilestonesInOrder",
+          "outcome": "Passed",
+          "duration": "00:00:00.0017146"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR5TrainingMissions810Tests.Mission8_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.1422725"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR4TrainingMissions56Tests.Mission5_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.0592756"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR4TrainingMissions56Tests.Mission6_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:02.0520255"
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "startUtc": "2026-12-03T19:45:02.282483+00:00",
+      "endUtc": "2026-12-03T19:56:11.951540+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "257",
+        "executed": "257",
+        "passed": "257",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "naniteCases": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P882aTrainingIntegrationTests.Universe_has_six_native_sides_all_techs_real_equipment_and_commander(nanite: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0084007"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P910TrainingIntegrationTests.Recommendation_advances_only_recommended_launch_skips_seven_and_caps_at_nanite",
+          "outcome": "Passed",
+          "duration": "00:00:00.0005303"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P882aTrainingIntegrationTests.Universe_has_six_native_sides_all_techs_real_equipment_and_commander(nanite: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0048896"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P912TrainingUniverseTests.Nanite_escort_crosses_the_real_aleph_once_and_reaches_the_bomber",
+          "outcome": "Passed",
+          "duration": "00:00:00.1022320"
+        }
+      ],
+      "nonPassing": [],
+      "lessonCompletionCases": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P881aTrainingMissionsTests.Mission3_completes_in_a_real_loopback_client_with_real_guns_and_a_real_landing",
+          "outcome": "Passed",
+          "duration": "00:02:22.9626146"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P881aTrainingMissionsTests.Mission4_completes_with_real_transit_guns_constructor_and_landing",
+          "outcome": "Passed",
+          "duration": "00:06:26.2277667"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P881aTrainingMissionsTests.Mission2_completes_in_a_real_loopback_client_by_flying_and_docking",
+          "outcome": "Passed",
+          "duration": "00:01:34.5705644"
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "project": "Allegiance.ClientCore.Tests",
+      "startUtc": "2026-12-03T19:56:11.951910+00:00",
+      "endUtc": "2026-12-03T19:56:23.203042+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "131",
+        "executed": "131",
+        "passed": "131",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "naniteCases": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P934TrainingSupportTests.Targetless_nanite_wingman_does_not_retreat_and_takes_the_normal_default_order(lesson: 8)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0098230"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P911TrainingArenaTests.Negative_tech_support_mounts_nanite_and_repairs_via_real_shots",
+          "outcome": "Passed",
+          "duration": "00:00:00.0135465"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P934TrainingSupportTests.Targetless_nanite_wingman_does_not_retreat_and_takes_the_normal_default_order(lesson: 6)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0055982"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P917TrainingBranchTests.Station_goto_replaces_a_nanite_repair_plan",
+          "outcome": "Passed",
+          "duration": "00:00:00.0086933"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P934TrainingSupportTests.Targetless_nanite_wingman_does_not_retreat_and_takes_the_normal_default_order(lesson: 10)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0085644"
+        }
+      ],
+      "nonPassing": [],
+      "lessonCompletionCases": [
+        {
+          "name": "Allegiance.ClientCore.Tests.TR3TrainingMissions34Tests.Mission3_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.0693244"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TrainingMission2Tests.Mission2_RunsToCompletion_WithExpectedMilestonesInOrder",
+          "outcome": "Passed",
+          "duration": "00:00:00.0016581"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR4TrainingMissions56Tests.Mission6_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:02.0594468"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR5TrainingMissions810Tests.Mission8_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.1406321"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR3TrainingMissions34Tests.Mission4_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.1106188"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR4TrainingMissions56Tests.Mission5_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.0616080"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TrainingHostMission2Tests.Mission2_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:00.1798736"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.TR5TrainingMissions810Tests.Mission10_RunsToCompletion_AgainstTheRealEmbeddedHost",
+          "outcome": "Passed",
+          "duration": "00:00:02.0700972"
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "startUtc": "2026-12-03T19:56:23.203358+00:00",
+      "endUtc": "2026-12-03T20:07:32.750609+00:00",
+      "exit": 0,
+      "counts": {
+        "total": "257",
+        "executed": "257",
+        "passed": "257",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "naniteCases": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P912TrainingUniverseTests.Nanite_escort_crosses_the_real_aleph_once_and_reaches_the_bomber",
+          "outcome": "Passed",
+          "duration": "00:00:00.1051020"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P882aTrainingIntegrationTests.Universe_has_six_native_sides_all_techs_real_equipment_and_commander(nanite: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0082484"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P910TrainingIntegrationTests.Recommendation_advances_only_recommended_launch_skips_seven_and_caps_at_nanite",
+          "outcome": "Passed",
+          "duration": "00:00:00.0005293"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P882aTrainingIntegrationTests.Universe_has_six_native_sides_all_techs_real_equipment_and_commander(nanite: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0050462"
+        }
+      ],
+      "nonPassing": [],
+      "lessonCompletionCases": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P881aTrainingMissionsTests.Mission2_completes_in_a_real_loopback_client_by_flying_and_docking",
+          "outcome": "Passed",
+          "duration": "00:01:34.5668465"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P881aTrainingMissionsTests.Mission3_completes_in_a_real_loopback_client_with_real_guns_and_a_real_landing",
+          "outcome": "Passed",
+          "duration": "00:02:23.0518162"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P881aTrainingMissionsTests.Mission4_completes_with_real_transit_guns_constructor_and_landing",
+          "outcome": "Passed",
+          "duration": "00:06:25.8874700"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "glossaryPaths": 1295,
+    "parityRows": 6,
+    "newParityCredit": 0,
+    "diffWhitespace": "pass"
+  },
+  "hygiene": {
+    "scope": "working-tree content equivalent of commit-range publish guard; user-owned P1124_BRIEF.md excluded",
+    "files": 73,
+    "hits": [],
+    "media": [
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/clock-Classic-1920.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/clock-Classic-800.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/clock-Modern-1920.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/clock-Modern-800.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/docked-Classic-1920.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/docked-Classic-800.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/docked-Modern-1920.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/docked-Modern-800.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/flight-Classic-1920.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/flight-Classic-800.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/flight-Modern-1920.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/flight-Modern-800.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/inventory-Classic-1920.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/inventory-Classic-800.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/inventory-Modern-1920.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/inventory-Modern-800.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/notice-Classic-1920.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/notice-Classic-800.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/notice-Modern-1920.png",
+      "docs/reports/BROWSER_HUD_C1_P1124_assets/notice-Modern-800.png"
+    ],
+    "reportBrokenLinks": [],
+    "mediaReview": "All 20 final synchronized pairs reviewed in five four-case contact sheets. Original in-game imagery and generated callsigns only; no private content.",
+    "noCommitOrPush": true
+  },
+  "captures": {
+    "count": 20,
+    "pageErrors": [],
+    "mapSitesEqualAll": true,
+    "maxReceiptGapMs": 300.867,
+    "imageDimensionsAndHashes": "pass",
+    "mapSeed": 1051,
+    "matrix": "5 states x 2 styles x 2 sizes",
+    "missing": "Docked command-view location/viewed-sector HUD unavailable; genuine native hangars suppress it"
+  },
+  "sourceSha256": {
+    "src/Allegiance.ClientCore.Game.Browser/Allegiance.ClientCore.Game.Browser.csproj": "039161feb7ca554e7e5d9db36535e3872042393a8efc9cc9e4b69dfa850a8845",
+    "src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs": "4f39823594b1a9b397ea8549ad68f6a4f322b57b4cb6319073560ee237b01ff6",
+    "src/Allegiance.ClientCore.Game.Browser/Game1.HudInfoState.cs": "d72c78510169faeae2ca1f8e0506685ef898847b2322ad85eca94de464acca80",
+    "src/Allegiance.ClientCore.Game.Browser/Game1.Sectors.cs": "7cc4a5d26d5f4ab20bf209a3cdbeb6a2db70a7808a99312765cfa25a8dcbd8c5",
+    "src/Allegiance.ClientCore.Game/Flight/WeaponReloadTracker.cs": "a42d3745601e384b5cd10438a3fb155af641f6ecfe3a229afd468627a0e34392",
+    "src/Allegiance.ClientCore.Game/Game1.Camera.cs": "4672798b677e143dc7c48dffc14f5f06b1926ba9ed14ad795f8b699014f21adb",
+    "src/Allegiance.ClientCore.Game/Game1.ConsoleModes.cs": "60f715ffb0f4519763cd6d197d233aab8a9f21f33968a2d499baa9ea5d43327e",
+    "src/Allegiance.ClientCore.Game/Game1.Feedback.cs": "61998e1cc3e13809e67afbcca20d76cbc163e55bb3eedaa77b12c488747a0816",
+    "src/Allegiance.ClientCore.Game/Game1.FlightParts.cs": "68cd8e480b9a77dea39ab0d9746d7ef80733f442dc329b5520024f77ad8667b3",
+    "src/Allegiance.ClientCore.Game/Game1.HudFeedback.cs": "52770851a06a4cdd2c793ef74c2f046f90364588c59962aa14c9758781dd0992",
+    "src/Allegiance.ClientCore.Game/Game1.HudInfo.cs": "e08b3d7b8e04034ffdfe5aa7044c70871a77aaa40736f14d88c9a61bf148fed3",
+    "src/Allegiance.ClientCore.Game/Game1.HudInfoState.cs": "3579c90e7bda2aefc902bf658bc5b2008a8ce7dc7c839982b85ad11afac7e34f",
+    "src/Allegiance.ClientCore.Game/Game1.InFlightUtility.cs": "fe121be1c86f4fdb19eb57075410d43a025351157f263cf0a10da8d533759964",
+    "src/Allegiance.ClientCore.Game/Game1.Panes.cs": "3607718d04d1661ab62f333f084a1b7d0cb6dcd665120f1c31c008126f2f9de1",
+    "src/Allegiance.ClientCore.Game/Game1.PartLookup.cs": "4f089f5488ba8206c43a25736f58b29710c84052aabde565aee453ad7bd65343",
+    "src/Allegiance.ClientCore.Game/Game1.Rendering.cs": "156de3bbd60682fedf765a0d58273a7d637d404ef7f58bba68b8d64a3be3ac90",
+    "src/Allegiance.ClientCore.Game/Rendering/FlightMinimapInputs.cs": "4a48905e5c6f3973aba2eefbc81f902ce98cf35a135c6a142a64ce6df2e67692",
+    "src/Allegiance.ClientCore.Game/Rendering/HudGameStateInputs.cs": "d2f24e71997e9ef9b2529bfbeaf7cedb711f4370b8d7526ef4cfdee7f9ec7125",
+    "src/Allegiance.ClientCore.Game/Rendering/HudModel.cs": "c7b327c7b46e2ca82e7153d8d98c82bc58db3ec8241bb63761e09b941c2e70e4",
+    "src/Allegiance.ClientCore.Game/Rendering/HudRenderer.cs": "9a19e0fcf04ee3b9da9daf6b062856bc76d2d29bfef939c53b389fd38e84d52b",
+    "src/Allegiance.ClientCore.Game/Rendering/HudSnapshotBuffers.cs": "8ca589348b4889bf0fd4d8f7715f3cfbefa07ccc0383a63aec66a8f861fccb07",
+    "src/Allegiance.ClientCore.Game/Rendering/HudStringCache.cs": "11329d36a804ad1f8ddd32fd504471be44a8767d312cb83e0f2b2694f3b6e839",
+    "src/Allegiance.ClientCore.Game/Rendering/HudWorldValues.cs": "f7dd6a6d15c1c675a3949b04db78f7fa2e025f870cd6b3824b67e4a6367ca7f3",
+    "src/Allegiance.ClientCore.Game/Rendering/MinimapLayout.cs": "1cd1c1384d73866f8f7ab358b76017884cea97b12ff8fbffee051f2718b34b8e",
+    "src/Allegiance.ClientCore.Game/Rendering/MinimapLayoutCache.cs": "c3739808d977834d48f4c7483b916b57d592694b7d585f93e533d19bec05ec6e",
+    "src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs": "f3c191df225d767a97fe61df953e38d1f214f61d9438ab130c4f509ab1e3b8ec",
+    "src/Allegiance.ClientCore.Game/Rendering/SectorMapQueries.cs": "080b5f27c77816eeb601c5756285566b3f0f94959edf0ae84974a2199bb180e9",
+    "src/Allegiance.ClientCore.Game/Rendering/StarmapRenderer.cs": "32df2a5e86ac3adf40b852b1e02e2e1b10668a8e775957604a4565456227629a",
+    "tests/Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj": "3db1af9e9cddf8f813ca7888f797f1e790ff07f2d507eeb806514241b1467e2c",
+    "tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj": "3b6ac15b32eb303d57cc261c52db21f952286d9fe31ff95b49c45d530e7aec5b",
+    "tests/Allegiance.ClientCore.MonoGame.Tests/Hud15CommandIconTests.cs": "6112354b37afd60c8b552bbc9afce6c2168c7ffef6ca0822a3c2828cafe3884f",
+    "tests/Allegiance.ClientCore.MonoGame.Tests/P1124CrossHeadTests.cs": "9eeb0a3c05196dc2146928d3989beb61385a43c86f5cff0fc01a9a7df52eb6da",
+    "tests/_shared/P1124HudInfoFixture.cs": "02ad27a3c3b88e1cf4cf1e89e527adeb19e06c5abc2ce0c248885b73505bd32b",
+    "tests/_shared/P1124HudInfoTests.cs": "7f217c265a5098a547ebdcea5321f0ca0f8659d054ad55241f6256422228b39d",
+    "tests/_shared/P1124HudWiringTests.cs": "06e8a6a0c1e80aa3dc4eb3b2d35733ee70c8de16c1deb1005caacec11a0d95aa",
+    "tools/p1066-scene-packs.py": "1d4b18da84bd7f8e8263e5f005f0c298bbe4317cc16365c18d8cd295f50e9e87",
+    "tools/p1124-hud-proof/GameProof.cs": "4d6d559a1f8678a6abf87d1dcec440f75b2a6a4f48d89dff280a7be107af1c80",
+    "tools/p1124-hud-proof/MenuProof.cs": "f831e32ac54ed1b581b5b607bd79d2db029aab0746cea29ff447f569c1e76089",
+    "tools/p1124-hud-proof/Program.cs": "a1ae795ed7dcab3b5ad478f3906e40ac983a49bf7da4be7c697994cb5025dce1",
+    "tools/p1124-hud-proof/README.md": "52c5a9aa2b43930176c67ebae65d6d40ec77732d59b903d1e3d5c574d425cc98",
+    "tools/p1124-hud-proof/collect.py": "d3193d51a6744cf743fbc4408b999f00fcf934de30e221dfcdaa447d56620cf0",
+    "tools/p1124-hud-proof/p1124-hud-proof.csproj": "9f48701063eba0c00b964f1ae7d439b6541eee1a00a6171a807fc36506e0729e",
+    "tools/p1124-hud-proof/prepare.py": "d1143f663eed2d0aa334d9c21b648192e71d410097588b375c13c6521a760103",
+    "tools/p1124-hud-proof/run.sh": "69f5d120c9203f0de562148be6f90876e571a3cc1241cd664085e70d74447794",
+    "tools/p1124-hud-proof/sample.cjs": "a092122324a6f9bed926d5f50f87a433972151c3742408b6a4797e5b980508c9",
+    "tools/test-p1066-scene-packs.py": "504bcdb1f84f53c1ce3419cdbd784279ff4cf9edea04b67ee2dc551d84d9593e"
+  }
+}

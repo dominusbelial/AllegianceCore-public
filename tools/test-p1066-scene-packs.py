@@ -52,7 +52,7 @@ class ScenePacksTests(unittest.TestCase):
                          'bgrnd03', 'bgrnd03bmp', 'bgrnd05', 'bgrnd05bmp', 'bgrnd51', 'bgrnd51bmp',
                          'bgrnd52', 'bgrnd52bmp', 'bgrnd53', 'bgrnd53bmp', 'bgrnd55', 'bgrnd55bmp',
                          'bgrnd56', 'bgrnd56bmp'] + [f'globe{n}' for n in range(1, 9)] + [f'environment{n}bmp' for n in range(1, 9)]
-            for name in ['moonbmp', 'moon7bmp', 'moonnebbmp', 'f104bmp', 'f105bmp', 'f106bmp', 'f101bmp', 'debris1bmp', 'build', 'exp20bmp', 'exp22bmp', 'exp23bmp', 'exp24bmp', 'exp25bmp', 'fx18bmp', 'fx09bmp', 'fx11bmp', 'f103bmp', 'utl10', 'fxminebmp', 'cc_cmtexbmp'] + generated:
+            for name in ['moonbmp', 'moon7bmp', 'moonnebbmp', 'f104bmp', 'f105bmp', 'f106bmp', 'f101bmp', 'debris1bmp', 'build', 'exp20bmp', 'exp22bmp', 'exp23bmp', 'exp24bmp', 'exp25bmp', 'fx18bmp', 'fx09bmp', 'fx11bmp', 'f103bmp', 'utl10', 'fxminebmp', 'cc_cmtexbmp', 'sectorwarningbmp', 'sectorcapitalbmp', 'sectorbomberbmp', 'sectorminerbmp', 'sectorcombatbmp'] + generated:
                 (art / (name + '.mdl')).write_text('fixture ' + name)
             (art / 'lens30.x').write_bytes(b'fixture lens geometry')
             (art / 'e_telebmp.mdl').write_text('use "model"; ImageFromFile("e_tele.png", false);')
@@ -97,6 +97,12 @@ class ScenePacksTests(unittest.TestCase):
             index = json.loads((root / 'battle-manifest.json').read_text())
             native = next(p for p in index['packs'] if p['key'] == 'scene-b1')
             names = {n for p in index['packs'] for n in p['sources']}
+            # P1124: every DrawMini warning tier ships original bytes in the
+            # existing verified priority-1 scene closure (join stays unchanged).
+            for stem in ['sectorwarningbmp', 'sectorcapitalbmp', 'sectorbomberbmp', 'sectorminerbmp', 'sectorcombatbmp']:
+                self.assertIn(stem + '.mdl', native['sources'])
+                asset = next(a for a in index['assets'] if a['source'] == stem + '.mdl')
+                self.assertEqual((art / (stem + '.mdl')).read_bytes(), (root / asset['path']).read_bytes())
             self.assertNotIn('build.mdl', native['sources'])
             self.assertFalse(any(n.startswith('p589') for n in native['sources']))
             self.assertEqual([1057], index['sceneGiantSectors'])

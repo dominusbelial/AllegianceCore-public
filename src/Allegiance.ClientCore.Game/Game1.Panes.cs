@@ -1213,52 +1213,6 @@ public sealed partial class Game1
     }
 
     /// <summary>
-    /// P362 — build the per-mounted-system status list for the local ship.
-    /// Resolves each mounted weapon/missile system in the Loadout (identity +
-    /// ammo semantics from the BUY_LOADOUT_ACK-granted entries) to its name and
-    /// ammo semantics via the shop catalogue, then advances the reload tracker
-    /// with the ship's live ammo fraction. Systems that consume the shared
-    /// magazine (projectile weapons) can be Ready/Reloading/Depleted; systems
-    /// that never consume it (energy weapons, missile racks) are always Ready.
-    /// Returns empty when the loadout is unknown or the catalogue is unavailable.
-    /// </summary>
-    private IReadOnlyList<Flight.WeaponStatusRow> BuildWeaponStatusRows(ShipEntity entity, float ammoFrac)
-    {
-        // A successful P361 auto-reload is signalled to the client by the
-        // sector RELOAD(129) relay the server broadcasts (the ammo fraction
-        // never shows 0 — the server refills synchronously in the same tick),
-        // so edge-detect the own ship's ReloadCount across frames.
-        bool reloadArrived = entity.ReloadCount != _lastWeaponReloadCount;
-        _lastWeaponReloadCount = entity.ReloadCount;
-
-        var cat = _shopCatalog;
-        if (cat is null || entity.Loadout is not { Count: > 0 } lo)
-            return _weaponReloadTracker.Update((float)_nowSeconds, ammoFrac, reloadArrived, Array.Empty<Flight.WeaponSlotDescriptor>());
-
-        var slots = new List<Flight.WeaponSlotDescriptor>(lo.Count);
-        foreach (var p in lo)
-        {
-            DataPartTypeIGC part = default;
-            bool found = false;
-            foreach (var pt in cat.Parts) if (pt.PartId == p.PartId) { part = pt; found = true; break; }
-            if (!found) continue;
-
-            bool consumes;
-            bool launcher = false;
-            if (part.Type is DataPartTypeIGC.Weapon w) consumes = w.CAmmoPerShot != 0;
-            else if (part.Type is DataPartTypeIGC.MissileLauncher) { consumes = false; launcher = true; }
-            else continue;   // not a weapon system (shield/cloak/pack/afterburner)
-
-            slots.Add(new Flight.WeaponSlotDescriptor(
-                p.MountId, Rendering.ShopLayout.AsciiSafe(part.Name), consumes, p.Amount,
-                p.FractionMounted == 255 && (part.Type is not DataPartTypeIGC.MissileLauncher || _session.World.MissileLock.IsReady),
-                // P1038 — the Jet stores block shows a launcher's count and arming state.
-                IsLauncher: launcher));
-        }
-        return _weaponReloadTracker.Update((float)_nowSeconds, ammoFrac, reloadArrived, slots);
-    }
-
-    /// <summary>
     /// P272 — advance the starmap's selected cluster one step (delta +1 next,
     /// -1 prev) through the whole-mission graph's cluster-id order. First press
     /// (no selection yet) picks the player's current sector. Pure wrap-around

@@ -110,6 +110,10 @@ def build(root, artwork, galaxy_atlas=None):
             paths[name] = p
     native = ['moonbmp.mdl', 'moon7bmp.mdl', 'moonnebbmp.mdl', 'f104bmp.mdl',
               'f105bmp.mdl', 'f106bmp.mdl', 'f101bmp.mdl', 'debris1bmp.mdl', 'e_telebmp.mdl']
+    # P1124: DrawMini uses the same native warning bitmaps as desktop.
+    # AssetMissCache retries a miss when this verified scene closure promotes.
+    native += [name + '.mdl' for name in ('sectorwarningbmp', 'sectorcapitalbmp',
+               'sectorbomberbmp', 'sectorminerbmp', 'sectorcombatbmp')]
     # P1069 B2 — the afterburner fire/smoke art the desktop exhaust renderer
     # decodes (e_firebmp.mdl / e_smokebmp.mdl scripts import e_fire/e_smoke.png).
     # The nozzle glow already uses f101bmp.mdl from scene-b1.

@@ -53,37 +53,38 @@ public static class SectorMapQueries
         IEnumerable<(short SideId, short StationTypeId)> stations,
         Func<short, bool> isPedestalType)
     {
-        var counts = new Dictionary<short, int>();
-        foreach (var (side, typeId) in stations)
+        return GetClusterOwners(stations as IReadOnlyList<(short, short)> ?? stations.ToArray(), isPedestalType, new Dictionary<short, int>());
+    }
+
+    /// <summary>Same owner rule with caller-owned scratch storage for frame capture.</summary>
+    public static ClusterOwners? GetClusterOwners(
+        IReadOnlyList<(short SideId, short StationTypeId)> stations,
+        Func<short, bool> isPedestalType, Dictionary<short, int> counts)
+    {
+        counts.Clear();
+        for (int i = 0; i < stations.Count; i++)
         {
-            if (isPedestalType(typeId))
-                continue;                 // native: `!HasCapability(c_sabmPedestal)`
-            counts.TryGetValue(side, out int c);
-            counts[side] = c + 1;
+            var (side, typeId) = stations[i];
+            if (isPedestalType(typeId)) continue;
+            counts[side] = counts.GetValueOrDefault(side) + 1;
         }
-
-        if (counts.Count == 0)
-            return null;                  // no (countable) stations → no owner
-
-        // Native's two-pass selection (sectormap.cpp:25-48), run over the sides
-        // in ascending id order with strict `>` so lower side ids win ties.
         short owner = -1, secondary = -1;
         int ownerCount = 0, secondaryCount = 0;
-        foreach (var side in counts.Keys.OrderBy(s => s))
+        foreach (var (side, n) in counts)
         {
-            int n = counts[side];
-            if (n > ownerCount)
+            // Equivalent to native's ascending-side, strictly-greater walk:
+            // rank count descending, then side ascending, without sorting/allocating.
+            if (n > ownerCount || n == ownerCount && side < owner)
             {
                 secondary = owner; secondaryCount = ownerCount;
                 owner = side; ownerCount = n;
             }
-            else if (n > secondaryCount)
+            else if (n > secondaryCount || n == secondaryCount && side < secondary)
             {
                 secondary = side; secondaryCount = n;
             }
         }
-
-        return new ClusterOwners(owner, secondary < 0 ? null : secondary);
+        return ownerCount == 0 ? null : new ClusterOwners(owner, secondary < 0 ? null : secondary);
     }
 
     /// <summary>

@@ -754,8 +754,9 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         }
         if (criticalCount > 0) Mark("Critical tip text lines");
         int ordinary = 0;
-        foreach (var tip in console.OrdinaryTips)
+        for (int tipIndex = 0; tipIndex < console.OrdinaryTips.Count; tipIndex++)
         {
+            var tip = console.OrdinaryTips[tipIndex];
             var tsz = _small.MeasureString(tip);
             float fromBottom = (14f + ordinary * 11f) * _scale;
             DrawMeasuredText(_small, tip, new(w / 2f - tsz.X / 2, h - fromBottom - tsz.Y), side);

@@ -30,6 +30,9 @@ public sealed class StarmapRenderer
     private readonly Texture2D _white;
     private readonly SpriteFont _small;
 
+    private readonly MinimapLayoutCache _miniLayouts = new();
+    private Func<string, NumericsVec2>? _miniMeasure;
+
     // P762 — native sector-map artwork (sectormap.cpp:1056-1099), decoded from
     // the same .mdl texture pipeline the rest of the HUD/art uses. Null when
     // the caller supplies no asset source (tests/headless), in which case the
@@ -240,17 +243,17 @@ public sealed class StarmapRenderer
         Func<short, Color?>? sideColor = null,
         IReadOnlyDictionary<short, int>? knownEnemySectors = null,
         IReadOnlySet<short>? highlightedClusters = null,
-        short? chatClusterId = null)
+        short? chatClusterId = null, string expandKey = "TAB")
     {
         if (sites.Count == 0)
             return;   // nothing to draw until the join burst populates the graph
 
-        var mini = MinimapLayout.Build(sites, edges, currentSectorId,
-            viewport.Width, viewport.Height, text =>
+        var mini = _miniLayouts.Get(sites, edges, currentSectorId,
+            viewport.Width, viewport.Height, _miniMeasure ??= text =>
             {
                 var size = _small.MeasureString(text);
                 return new NumericsVec2(size.X, size.Y);
-            });
+            }, expandKey);
         var panel = mini.Panel;
         var layout = mini.Map;
         float px = panel.X, py = panel.Y, pw = panel.Width, ph = panel.Height;
@@ -264,8 +267,9 @@ public sealed class StarmapRenderer
             FillRect(px, py, pw, 2f, PanelBorder);
 
             // Warp edges (thinner than the full pane — this is a glance).
-            foreach (var e in edges)
+            for (int edgeIndex = 0; edgeIndex < edges.Count; edgeIndex++)
             {
+                var e = edges[edgeIndex];
                 if (layout.TryGetPoint(e.SourceClusterId, out var a)
                     && layout.TryGetPoint(e.DestClusterId, out var b))
                     DrawLine(new Vector2(a.X, a.Y), new Vector2(b.X, b.Y), 1.1f, EdgeColor);
@@ -273,8 +277,9 @@ public sealed class StarmapRenderer
 
             // One ring+dot per sector; neighbours get a dim name; the current
             // sector gets the bright gold treatment + its name above the dot.
-            foreach (var site in sites)
+            for (int siteIndex = 0; siteIndex < sites.Count; siteIndex++)
             {
+                var site = sites[siteIndex];
                 if (!layout.TryGetPoint(site.Id, out var pt))
                     continue;
 
@@ -315,11 +320,17 @@ public sealed class StarmapRenderer
                     DrawEnemyMarker(pt, ecount, mini: true);
             }
 
-            foreach (var label in mini.SectorLabels)
+            for (int labelIndex = 0; labelIndex < mini.SectorLabels.Count; labelIndex++)
+            {
+                var label = mini.SectorLabels[labelIndex];
                 _sb.DrawString(_small, label.Text, new Vector2(label.Rectangle.X, label.Rectangle.Y),
                     label.IsCurrent ? YouName : NameDim);
-            foreach (var label in mini.FooterLabels)
+            }
+            for (int labelIndex = 0; labelIndex < mini.FooterLabels.Count; labelIndex++)
+            {
+                var label = mini.FooterLabels[labelIndex];
                 _sb.DrawString(_small, label.Text, new Vector2(label.Rectangle.X, label.Rectangle.Y), TitleDim);
+            }
         }
         finally
         {

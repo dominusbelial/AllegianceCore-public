@@ -135,11 +135,13 @@ public sealed class WeaponReloadTracker
     /// ship arrived since the previous frame (a successful P361 auto-reload).</param>
     /// <param name="slots">The mounted systems to evaluate.</param>
     public IReadOnlyList<WeaponStatusRow> Update(
-        float nowSec, float ammoFrac, bool reloadArrived, IReadOnlyList<WeaponSlotDescriptor> slots)
+        float nowSec, float ammoFrac, bool reloadArrived, IReadOnlyList<WeaponSlotDescriptor> slots, List<WeaponStatusRow>? destination = null)
     {
-        var rows = new List<WeaponStatusRow>(slots.Count);
-        foreach (var s in slots)
+        var rows = destination ?? new List<WeaponStatusRow>(slots.Count);
+        rows.Clear();
+        for (int i = 0; i < slots.Count; i++)
         {
+            var s = slots[i];
             if (!s.IsReady)
             {
                 rows.Add(new WeaponStatusRow(s.MountId, s.Name, s.ConsumesAmmo,

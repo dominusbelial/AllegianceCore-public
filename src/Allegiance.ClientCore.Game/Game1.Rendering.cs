@@ -2929,7 +2929,6 @@ public sealed partial class Game1
             }
         }
         return new(frame,
-            inventoryPane,
             hudDocked,
             hudDead,
             hudGhost,
@@ -2938,24 +2937,17 @@ public sealed partial class Game1
             CommandeeLabel(),
             IsTurretGunner(),
             ComputeTargetPane(),
-            BuildTipNotices(),
             BuildChatModel(),
-            BuildCargoHudText(),
-            BuildFlightPartsHudText(),
             BuildCommandHudLines(),
-            BuildConsoleText(),
-            MissionClockSeconds(),
-            _session.World.Mission is { } clockMission
-                && Rendering.MissionClock.IsCountdownGame(clockMission.GameLengthSeconds));
+            CaptureHudInfo(inventoryPane));
     }
 
     private readonly record struct FlightHudInputs(
-        HudFrame? Telemetry, HudInventoryPane? Inventory, bool Docked,
+        HudFrame? Telemetry, bool Docked,
         bool Dead, bool Ghost, MissileTrackState? MissileTrack,
         string? Ripcord, string? Commandee, bool Turret,
-        HudTargetPane? Target, HudNotice[] Notices, HudChat Chat,
-        string? Cargo, string? Parts, IReadOnlyList<string> Commands,
-        HudConsoleText ConsoleText, int? Clock, bool Countdown);
+        HudTargetPane? Target, HudChat Chat, IReadOnlyList<string> Commands,
+        FlightHudInfoInputs Info);
 
     private HudModel DrawHud()
     {
@@ -2972,7 +2964,7 @@ public sealed partial class Game1
             leaderCommand: _leaderBotCommand, ripcord: hud.Ripcord,
             commandee: hud.Commandee, turret: hud.Turret,
             targetPane: hud.Target,
-            inventorySlide: _paneSlides.Progress(SlidingPane.Inventory, _nowSeconds),
+            inventorySlide: hud.Info.InventorySlide,
             centreHudVisible: _hudSettings.ShowCenterHud,
             targetHudVisible: _hudSettings.ShowTargetHud,
             chatHistoryVisible: _chatHistoryVisible,
@@ -2985,15 +2977,15 @@ public sealed partial class Game1
             hidden: _hideHud || _directorActive || _hudHidden,
             docked: hud.Docked, dead: hud.Dead, commandView: CommandCameraActive, ghost: hud.Ghost,
             trainingOverlayId: TrainingOverlay.Current,
-            notices: hud.Notices,
+            notices: hud.Info.Notices,
             contacts: _drawRadarContacts,
             radarPulse: (MathF.Sin((float)_nowSeconds * 5f) + 1f) * 0.5f, radarMode: _radarMode,
             chat: chat,
-            cargoLine: hud.Cargo, flightPartsLine: hud.Parts,
-            commandLines: hud.Commands, inventoryVisible: _consolePanes.Inventory,
-            inventoryPane: hud.Inventory,
+            cargoLine: hud.Info.Cargo, flightPartsLine: hud.Info.Parts,
+            commandLines: hud.Commands, inventoryVisible: hud.Info.InventoryVisible,
+            inventoryPane: hud.Info.Inventory,
             lastBaseObjectives: _lastBaseHud, hitConfirmation: _nowSeconds < _hudHitUntil,
-            console: hud.ConsoleText,
+            console: hud.Info.ConsoleText,
             podReturnInstruction: $"{KeyOf("TargetFriendlyBaseNearest").Label} / {KeyOf("ToggleAutopilot").Label} AUTOPILOT TO BASE",
             roundRadar: _hudSettings.RoundRadar,
             showJoystickIndicator: _hudSettings.ShowJoystickIndicator,
@@ -3009,8 +3001,8 @@ public sealed partial class Game1
             commandWing: _commandWing,
             commandRecipientColumn: _commandRecipientColumn,
             commandVerb: _commandVerb,
-            missionClockSeconds: hud.Clock,
-            missionCountdown: hud.Countdown,
+            missionClockSeconds: hud.Info.Clock,
+            missionCountdown: hud.Info.Countdown,
             buffers: _hudSnapshotBuffers);
         _hudRenderer.TargetPaneApart = _vrEyesDrawn && VrHudZoned(model);
         ActiveHud.Draw(model, new(GraphicsDevice.Viewport, _hudTargetModelPreview, _hudSettings.SelectionBracketOn));
@@ -3081,17 +3073,6 @@ public sealed partial class Game1
             Rendering.ChatPaneLayout.ConfiguredLines(_hudSettings.ChatLines, _dockedActive));
     }
 
-    /// <summary>
-    /// P1040 — the shared mission clock in seconds (native <c>dt = time - timeStart</c>;
-    /// a countdown game reports the remainder, otherwise the elapsed time, WinTrek.cpp:8128-8143)
-    /// or null when the world has no mission/elapsed reading. Presentation only: Classic and
-    /// Modern draw their own game-state pane from the same <see cref="MissionClock"/> rule.
-    /// </summary>
-    private int? MissionClockSeconds()
-        => _session.World.Mission is { } mission && _session.World.MissionElapsedSeconds() is { } elapsed
-            ? Rendering.MissionClock.DisplaySeconds(mission.GameLengthSeconds, elapsed)
-            : null;
-
     /// <summary>HUD-6 — native signature percentage = 100·signature / side
     /// c_gaSignature (WinTrek/console.cpp:865-866), evaluated on the SOURCE ship
     /// (a turret gunner reads the carrier's signature, console.cpp:845) with
@@ -3112,104 +3093,6 @@ public sealed partial class Game1
             firing, groupFire, selectedMount, afterburnerActive, cloakActive, resistance, cloaking);
     }
 
-    /// <summary>P578/HUD-9 — flat tip view for the shared snapshot: the three
-    /// retained ordinary slots plus the up-to-four critical slots (opacity 1;
-    /// native has no fade — expiry alone clears criticals, console.cpp:913-931).</summary>
-    private HudNotice[] BuildTipNotices()
-    {
-        var list = new List<HudNotice>();
-        foreach (var text in _ordinaryTips)
-            if (!string.IsNullOrEmpty(text)) list.Add(new(text, false, 1));
-        foreach (var (text, expiresAt) in _criticalTips)
-            if (_nowSeconds < expiresAt) list.Add(new(text, true, 1));
-        return list.ToArray();
-    }
-
-    /// <summary>HUD-9 — resolve the console text and banner frame from the live
-    /// world under the gate lock. Sector follows the flight/docked context
-    /// (console.cpp:870; dialog.mdl:1430-1456), carrier/board state follow the
-    /// parent ship (console.cpp:797-804), orders use the verb+target wording
-    /// (console.cpp:875-908), and the vote banner reads the active ballot
-    /// (console.cpp:935-937). Mission lives/kills stay null (not on the wire).</summary>
-    private HudConsoleText BuildConsoleText()
-    {
-        var world = _session.World;
-        string? sector = null, carrier = null, accepted = null, queued = null, vote = null;
-        string? viewedSector = null;
-        int boardState = 0;
-        int? lives = null, missionKills = null;
-        bool deathmatch = false;
-        lock (_session.Gate)
-        {
-            if (world.MyShipId is { } me && world.Ships.TryGetValue(me, out var own))
-            {
-                short sectorId = own.SectorId;
-                if (own.StationId >= 0 && world.Stations.TryGetValue(own.StationId, out var station))
-                    sectorId = station.ClusterId;
-                if (world.Clusters.TryGetValue(sectorId, out var cluster) && cluster.Name is { Length: > 0 })
-                    sector = cluster.Name;
-                // HUD-20 — docked command view shows the VIEWED sector: native
-                // GetCluster() returns the view cluster when one is set, else the
-                // ship's (clintlib.h:996); the port's docking rule is
-                // ViewedClusterId ?? station cluster (ClientWorld.Commanding.cs:10).
-                // "Currently viewing:" is drawn only in ofInStationCommand
-                // (dialog.mdl:5421-5422), so resolve it only while docked.
-                if (own.StationId >= 0)
-                {
-                    short viewedId = HudConsoleFormat.ViewedSectorId(world.ViewedClusterId, sectorId);
-                    if (world.Clusters.TryGetValue(viewedId, out var viewedCluster)
-                        && viewedCluster.Name is { Length: > 0 } viewedName)
-                        viewedSector = viewedName;
-                }
-
-                if (own.ParentId != -1)
-                {
-                    // Native BoardState: parented non-turret = observer, parented
-                    // turret = gunner (console.cpp:797-804).
-                    boardState = own.State == ShipStatusMessage.StateTurret ? 2 : 1;
-                    if (world.Ships.TryGetValue(own.ParentId, out var parent)
-                        && parent.CharacterName is { Length: > 0 } name)
-                        carrier = name;
-                }
-            }
-            accepted = ResolveOrderText(world, world.MyAcceptedCommand);
-            queued = ResolveOrderText(world, world.MyQueuedCommand);
-            if (world.ActiveBallot is { } ballot && ballot.BallotText is { Length: > 0 } ballotText)
-                vote = ballotText;
-            // HUD-12 — native console lives/kills (console.cpp:812-821):
-            // iLives − MissionDeaths() and MissionKills(), plus the deathmatch
-            // gate for the kills badge. All three readings are real client state:
-            // MISSIONDEF's iLives, and the own PlayerInfo counters seeded by
-            // PLAYERINFO and maintained from KILL_SHIP (native appmsg.cpp).
-            if (world.TryGetOwnMissionStats(out short kills, out short deaths))
-            {
-                lives = HudConsoleFormat.RemainingLives(world.MissionLives, deaths);
-                missionKills = kills;
-            }
-            deathmatch = world.MissionBriefing?.Deathmatch == true;
-        }
-        HudColor? sideColor = null;
-        lock (_session.Gate)
-            if (world.MySideId is { } mySide && world.TryGetSideColor(mySide, out var sr, out var sg, out var sb))
-                sideColor = new HudColor(sr, sg, sb);
-        return new HudConsoleText
-        {
-            SectorName = sector,
-            ViewedSectorName = viewedSector,
-            CarrierName = carrier,
-            BoardState = boardState,
-            AcceptedOrder = accepted,
-            QueuedOrder = queued,
-            VoteText = vote,
-            OrdinaryTips = _ordinaryTips.Where(t => !string.IsNullOrEmpty(t)).ToArray(),
-            CriticalTips = _criticalTips.Select(t => new HudNotice(t.Text, true, 1)).ToArray(),
-            Lives = lives,
-            MissionKills = missionKills,
-            Deathmatch = deathmatch,
-            SideColor = sideColor
-        };
-    }
-
     /// <summary>P803 — the loadout screen's board state for DrawBoardText:
     /// native BoardState (console.cpp:797-804) — parented non-turret = 1
     /// (observer), parented turret = 2 (gunner) — plus the carrier's character
@@ -3226,17 +3109,6 @@ public sealed partial class Game1
                 || parent.CharacterName is not { Length: > 0 } name) return null;
             return (own.State == ShipStatusMessage.StateTurret ? 2 : 1, name);
         }
-    }
-
-    /// <summary>Resolve the native accepted/queued order target name and defer the
-    /// verb + target formatting to the tested
-    /// <see cref="HudConsoleFormat.OrderText"/> (console.cpp:875-908).</summary>
-    private static string? ResolveOrderText(ClientWorld world, QueuedCommandState? command)
-    {
-        if (command is not { } c || c.CommandId == OrderChange.CidNone) return null;
-        string? name = world.TryCommandTarget(c, out _, out var targetName) && targetName.Length > 0
-            ? targetName : null;
-        return HudConsoleFormat.OrderText(c.CommandId, name);
     }
 
     /// <summary>P425 — the HUD commandee readout label, or null when the pilot is
@@ -3338,14 +3210,7 @@ public sealed partial class Game1
         return ga > 0f ? ripcordSpeed / ga : ripcordSpeed;
     }
 
-    private readonly List<(short SectorId, short SideId, bool HasRealIdentity, bool Unknown)> _mapShips = [];
-    private readonly List<(short Cluster, short Side, short Type)> _mapStations = [];
-    private readonly Dictionary<short, Color> _mapStationColors = [];
-    private readonly Dictionary<short, short> _mapWarningSnapshot = [];
-    private readonly HashSet<short> _mapHighlights = [];
-    private readonly List<StarmapLayout.ClusterSite> _mapSites = [];
-    private readonly Dictionary<short, SectorMapQueries.ClusterOwners> _mapOwners = [];
-    private readonly Dictionary<short, Color> _mapSideColors = [];
+    private readonly FlightMinimapInputs _flightMinimap = new();
 
     /// <summary>
     /// P249+P360 — gather the whole-mission cluster graph (positions from the
@@ -3363,64 +3228,20 @@ public sealed partial class Game1
     private Action? CaptureStarmap(GameTime gameTime)
     {
         var world = _session.World;
-        // P374 — the threat-icon / highlight blink phase, computed from wall
-        // time (frame-independent): ~2.5 Hz on-off. Native toggles its
-        // m_bFlashFrame every 2 pane events (sectormap.cpp:729-740); the exact
-        // event cadence is unspecified, so the port uses a fixed ~400 ms phase.
-        bool flashOn = (((long)gameTime.TotalGameTime.TotalMilliseconds / 400) & 1) == 0;
-        var warningSnapshot = _mapWarningSnapshot;
-        warningSnapshot.Clear();
-        var highlights = _mapHighlights;
-        highlights.Clear();
-        var sites = _mapSites;
-        sites.Clear();
-        IReadOnlyList<ClusterInfo.WarpEdge>? edges = null;
-        short? current = null;
-        // P762b — native's chat cluster (GetChatCluster(), clintlib.h:998-1009):
-        // the viewed cluster when set, else the ship's own cluster. This drives
-        // sectorhighlightbmp (sectormap.cpp:1095), separately from the
-        // commander's HIGHLIGHT_CLUSTER set in `highlights`.
-        short? chatCluster = null;
+        _flightMinimap.Capture(world, _shopCatalog, RenderShipId(world),
+            (long)gameTime.TotalGameTime.TotalMilliseconds);
+        var sites = _flightMinimap.Sites;
+        var edges = _flightMinimap.Edges;
+        var current = _flightMinimap.Current;
+        var chatCluster = _flightMinimap.ChatCluster;
+        var warningSnapshot = _flightMinimap.Warnings;
+        var highlights = _flightMinimap.Highlights;
+        var owners = _flightMinimap.Owners;
+        var sideColors = _flightMinimap.SideColors;
+        var flashOn = _flightMinimap.FlashOn;
         SectorInfoPaneLayout.Data? pane = null;
-        // P460 — per-cluster ownership (sector id -> owners) and the side-colour
-        // lookup for the owner/secondary rings.
-        var owners = _mapOwners;
-        owners.Clear();
-        var sideColors = _mapSideColors;
-        sideColors.Clear();
-        _mapShips.Clear();
-        _mapStations.Clear();
-        _mapStationColors.Clear();
-        highlights.UnionWith(world.HighlightedClusters);
-        if (world.Graph is { } g)
+        if (world.Graph is not null)
         {
-            edges = g.Warps;
-            foreach (var ship in world.Ships.Values)
-                _mapShips.Add((ship.SectorId, ship.SideId, ship.HasRealIdentity, ship.Unknown));
-            foreach (var station in world.Stations.Values)
-            {
-                _mapStations.Add((station.ClusterId, station.SideId, station.StationTypeId));
-                if (!_mapStationColors.ContainsKey(station.SideId)
-                    && world.TryGetSideColor(station.SideId, out var r, out var green, out var b))
-                    _mapStationColors[station.SideId] = new Color(r, green, b);
-            }
-            foreach (var ce in g.Clusters)
-            {
-                // A graph cluster always has a matching EXPORT OT_cluster
-                // (both are built from the mission's sectors), but guard
-                // anyway so a missing position can never crash the draw.
-                if (world.Clusters.TryGetValue(ce.Id, out var dc))
-                    sites.Add(new StarmapLayout.ClusterSite(ce.Id, dc.Name, dc.ScreenX, dc.ScreenY));
-                // P374 — snapshot this sector's current threat level under the
-                // gate lock (ClusterWarningFor reads a dict the receive thread
-                // mutates, so it must not be read outside the lock).
-                warningSnapshot[ce.Id] = world.ClusterWarningFor(ce.Id);
-
-            }
-            if (RenderShipId(world) is { } me && world.Ships.TryGetValue(me, out var own))
-                current = own.SectorId;
-            chatCluster = world.ViewedClusterId ?? current;
-
             // P272 — the info pane for the selected cluster: gather that
             // cluster's asteroids from the client's own decoded EXPORT
             // data (world.Asteroids is keyed by AsteroidId and carries
@@ -3475,13 +3296,7 @@ public sealed partial class Game1
             }
         }
 
-        void RememberSideColor(short id)
-        {
-            if (_mapStationColors.TryGetValue(id, out var color)) sideColors[id] = color;
-        }
-        bool IsPedestalType(short typeId)
-            => _shopCatalog?.StationTypes is { } st && st.TryGetValue(typeId, out var t) && t.HasCapability(Allegiance.Core.DataStationTypeIGC.SabmPedestal);
-        Color? SideColor(short sideId) => sideColors.TryGetValue(sideId, out var c) ? c : null;
+        var SideColor = _flightMinimap.ColorFor;
 
         if (edges is null || sites.Count == 0) return null;
         var myMapSide = world.MySideId;
@@ -3489,14 +3304,7 @@ public sealed partial class Game1
 
         void DrawMap()
         {
-            var knownEnemySectors = SectorMapQueries.KnownEnemySectors(_mapShips, myMapSide);
-            foreach (var group in _mapStations.GroupBy(station => station.Cluster))
-                if (warningSnapshot.ContainsKey(group.Key) && SectorMapQueries.GetClusterOwners(group.Select(station => (station.Side, station.Type)), IsPedestalType) is { } o)
-                {
-                    owners[group.Key] = o;
-                    RememberSideColor(o.Owner);
-                    if (o.Secondary is { } secondary) RememberSideColor(secondary);
-                }
+            var knownEnemySectors = _flightMinimap.KnownEnemySectors;
             var vp = GraphicsDevice.Viewport;
             if (_minimapExpanded)
             {

@@ -1,0 +1,207 @@
+{
+  "browser": "153.0.8010.0",
+  "pageErrors": [],
+  "method": "P1109 managed TickDotNet/GL probe; sequential 15-second C1 off/on windows, one live battle connection; 1280x800 browser viewport (canvas follows existing menu chrome); software Chromium and desktop Xvfb; no overlapping builds/tests/captures",
+  "windows": {
+    "c1Off": {
+      "frames": 899,
+      "elapsedMs": 15167.40000000596,
+      "allocatedBytes": 24975688,
+      "tick": {
+        "mean": 4.21735261385645,
+        "p95": 5.4000000059604645,
+        "max": 6.700000017881393
+      },
+      "gap": {
+        "mean": 16.665850945488366,
+        "p95": 16.899999976158142,
+        "max": 19.599999994039536
+      },
+      "draws": {
+        "mean": 75.41935483870968,
+        "p95": 77,
+        "max": 78
+      },
+      "kni": {
+        "mean": 909.4338153503893,
+        "p95": 944,
+        "max": 977
+      },
+      "readbacks": {
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "uploads": {
+        "mean": 44.93993325917686,
+        "p95": 51,
+        "max": 51
+      },
+      "textures": {
+        "mean": 0.002224694104560623,
+        "p95": 0,
+        "max": 2
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 670
+      },
+      "managedHeapBefore": 190543016,
+      "managedHeapAfter": 195267120,
+      "contactsBeforeAfter": [
+        3,
+        4
+      ]
+    },
+    "c1On": {
+      "frames": 899,
+      "elapsedMs": 15172.90000000596,
+      "allocatedBytes": 30441360,
+      "tick": {
+        "mean": 5.605672970994296,
+        "p95": 8.100000023841858,
+        "max": 16.80000001192093
+      },
+      "gap": {
+        "mean": 16.665962180220113,
+        "p95": 16.80000001192093,
+        "max": 18.599999994039536
+      },
+      "draws": {
+        "mean": 105.05228031145718,
+        "p95": 149,
+        "max": 168
+      },
+      "kni": {
+        "mean": 1197.694104560623,
+        "p95": 1537,
+        "max": 1707
+      },
+      "readbacks": {
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "uploads": {
+        "mean": 63.00889877641824,
+        "p95": 107,
+        "max": 139
+      },
+      "textures": {
+        "mean": 0.028921023359288096,
+        "p95": 0,
+        "max": 18
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 670
+      },
+      "managedHeapBefore": 195331696,
+      "managedHeapAfter": 197292488,
+      "contactsBeforeAfter": [
+        4,
+        4
+      ]
+    },
+    "modernOff": {
+      "frames": 898,
+      "elapsedMs": 15113.699999988079,
+      "allocatedBytes": 59327240,
+      "tick": {
+        "mean": 4.999554564931611,
+        "p95": 6.0999999940395355,
+        "max": 32
+      },
+      "gap": {
+        "mean": 16.68452115814909,
+        "p95": 16.80000001192093,
+        "max": 35.599999994039536
+      },
+      "draws": {
+        "mean": 83.50890868596882,
+        "p95": 94,
+        "max": 100
+      },
+      "kni": {
+        "mean": 1017.6291759465479,
+        "p95": 1251,
+        "max": 1281
+      },
+      "readbacks": {
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "uploads": {
+        "mean": 55.87861915367483,
+        "p95": 99,
+        "max": 107
+      },
+      "textures": {
+        "mean": 0.0066815144766146995,
+        "p95": 0,
+        "max": 4
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 670
+      },
+      "managedHeapBefore": 200304672,
+      "managedHeapAfter": 235161880,
+      "contactsBeforeAfter": [
+        4,
+        6
+      ]
+    },
+    "modernOn": {
+      "frames": 899,
+      "elapsedMs": 15162.699999988079,
+      "allocatedBytes": 26870408,
+      "tick": {
+        "mean": 6.067964405484406,
+        "p95": 7.5999999940395355,
+        "max": 11.199999988079071
+      },
+      "gap": {
+        "mean": 16.66607341488556,
+        "p95": 16.900000005960464,
+        "max": 18.700000017881393
+      },
+      "draws": {
+        "mean": 117.6106785317019,
+        "p95": 127,
+        "max": 134
+      },
+      "kni": {
+        "mean": 1401.8264738598443,
+        "p95": 1537,
+        "max": 1576
+      },
+      "readbacks": {
+        "mean": 0,
+        "p95": 0,
+        "max": 0
+      },
+      "uploads": {
+        "mean": 70.82647385984427,
+        "p95": 94,
+        "max": 98
+      },
+      "textures": {
+        "mean": 0.008898776418242492,
+        "p95": 0,
+        "max": 2
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 670
+      },
+      "managedHeapBefore": 236875160,
+      "managedHeapAfter": 239348456,
+      "contactsBeforeAfter": [
+        6,
+        4
+      ]
+    }
+  }
+}

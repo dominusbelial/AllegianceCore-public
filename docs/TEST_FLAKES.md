@@ -11684,3 +11684,34 @@ alone in fresh processes:
 No quarantine, assertion, timing limit or test filter was relaxed. The change is the Android
 OpenXR loader-init call plus the artwork manifest and its generator; none of the failing
 classes reads either.
+
+### P1124 qualification — 2026-12-03
+
+The one full Fast sweep executed **17,071 cases: 17,058 passed / 7 failed / 6 not executed** in
+691.5 seconds (calibrated limit **12.553 s**). ClientCore's host aborted, leaving **12 missing cases**.
+No assertion, timeout, tier, fixture or golden was changed to make the gate pass.
+
+| Non-task result | Three fresh isolated runs |
+| --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` | **19 passed / 2 failed ×3**, same ledgered 1920/default hashes `C100F69A43C7A4E8…` / `1093B39B5B9BA161…`; other rows pass. |
+| `P974SessionOwnershipTests.Overall_deadline_includes_the_join_answer_and_never_accepts_silence` (null ACK) | **1/1 ×3**, slowest 0.216 s. |
+| `Transport.P1051ResumeAuthenticationTests.Valid_WS_resume_retires_both_prelogon_deadlines_and_restores_human_classification` (8096 vs null) | **1/1 ×3**, slowest 3.572 s. |
+| `ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts` (empty receipt) | **1/1 ×3**, slowest 0.407 s. |
+| `AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission` (lethal hit absent; 14.517 s) | **1/1 ×3**, slowest 0.446 s. |
+| `SideEliminationLiveTests.Eliminating_side2_sends_side_only_gameover_to_it_alone` (lethal hit absent; 18.417 s; quarantine retry passed) | **1/1 ×3**, slowest 0.508 s. |
+| `P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates` (civ 5 passed in 14.806 s) | **10/10 ×3**, slowest theory row 8.191 s. |
+| `P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names` (passed in 15.099 s) | **1/1 ×3**, slowest 3.047 s. |
+
+A distinct **non-task fixture/keepalive host crash remains open**: `InvalidOperationException: not connected`
+from `TcpTransport.Send:609 → ConnectionSession.Send:1398 → SendPing:638 → KeepAliveLoop:597`.
+The interrupted P1104c collection-cost fixture uses `BotFixRegressionTests.Session(true)` (line 67), which marks a
+`TcpTransport` connected **without opening a socket**, and creates 130 such sessions. Its three measured phases
+can outlive the unchanged **6-second** keepalive interval. This fixture setup provides a source-level explanation consistent with the observed background
+send into a socketless transport; no HUD or transport change is involved in P1124.
+
+Three fresh runs of the twelve missing cases plus `P974SessionOwnershipTests` produced **abort after 13 passes /
+20 passes / abort after 13 passes**, with the same keepalive stack. The twelve missing cases alone produced
+**abort after 5 passes / abort before any result / 12 passes**. Separating the interrupted P1104c cost method
+then gave **1/1 ×3**; the other eleven missing cases gave **11/11 ×3**. Thus every missing method has three
+isolated passing executions, but the broad host crash is reproduced and is **not fixed**. The Fast gate remains
+red. Details and sanitized receipts: [P1124 report](reports/BROWSER_HUD_C1_P1124.md).

@@ -227,6 +227,9 @@ public sealed partial class Game1
         // headless lifecycle fixture). The first actual scene initializes itself.
         if (_flightLoaded) ResetScene();
         _flightSession = session;
+        _consolePanes = default; _paneSlides?.Reset();
+        if (_ordinaryTips is not null) Array.Clear(_ordinaryTips);
+        _criticalTips?.Clear(); _queuedCmdAnnouncedId = -1;
         _browserSelectedTarget = null; _browserKeyHelp = false; _browserBoosterToggle = false; _browserCargoMount = 0; _browserInventoryPart = null;
         if (session is null) return;
         _shopCatalog ??= ShopCatalog.TryLoad(_assets);
@@ -282,6 +285,7 @@ public sealed partial class Game1
         var world = _session.World;
         if (world.MyShipId is not { } id || !world.Ships.TryGetValue(id, out var own) || own.Latest is not { } up)
         { _lastFlightKeys = rawKeys; return; }
+        UpdateBrowserHudFeedback();
         UpdateOwnShipSimulation(world, own, up);
         // P1067 — Watch needs a live flying ship: a docked hangar screen or a
         // death view is not b-roll, so the mode ends with the flight.
@@ -308,6 +312,11 @@ public sealed partial class Game1
         if (Edge("ThrottleZero")) _throttle = -1;
         if (Edge("ThrottleFull")) _throttle = 1;
         if (Edge("ToggleStarmap")) ToggleStarmap();
+        if (Edge("ConModeNav")) ToggleStarmap();
+        if (Edge("ConModeInventory")) _consolePanes = ConsoleModeRules.Switch(_consolePanes, "ConModeInventory");
+        if (Edge("ConModeGameState")) _consolePanes = ConsoleModeRules.Switch(_consolePanes, "ConModeGameState");
+        if (Edge("ConModeCombat")) _consolePanes = ConsoleModeRules.Switch(_consolePanes, "ConModeCombat");
+        _paneSlides.SetTarget(SlidingPane.Inventory, _nowSeconds, _consolePanes.Inventory ? 1 : 0);
         if (Edge("ToggleGroupFire")) _groupFire = !_groupFire;
         // Same hull-limited shared cycling as desktop (clintlib.cpp:1935-1975).
         if (Edge("PrevWeapon")) _selectedMount = FlightInput.PrevMount(_selectedMount, FixedMountCount());
@@ -646,14 +655,30 @@ public sealed partial class Game1
         DrawSceneExtras(world, own, view, projection, eye);
         DrawCombatHits(world, own, view, projection, eye);
         float warpFlash = _sceneEffects.EndFrame(own, _ownSim.Position, _ownSim.Velocity, orientation, length * .5f);
+        if (_weaponFrameShipId != id) { _weaponReloadTracker.Reset(); _weaponFrameShipId = id; }
+        var weaponRows = BuildWeaponStatusRows(own, up.AmmoFraction);
+        UpdateLauncherArming(own);
+        var inventoryPane = HudInventoryPaneBuilder.ShouldBuild(_consolePanes.Inventory, own.StationId >= 0, own.IsDead)
+            ? BuildInventoryPane(own, up) : null;
         var frame = new HudFrame(up.HullFraction, up.ShieldFraction, up.AmmoFraction, up.FuelFraction, up.EnergyFraction,
             _ownSim.Power, _ownSim.Velocity.Length(), _throttle, (_ownSim.StateM & ShipControlState.AfterburnerButton) != 0,
             (_ownSim.StateM & ShipControlState.WeaponsMask) != 0, _groupFire, _selectedMount, false, warpFlash, false, _cloakToggled,
-            world.KillBonusPercent, up.Orientation.GetRollDegrees(), [], false, 0, world.MyMoney, TurnYaw: _ownSim.Controls.Yaw, TurnPitch: _ownSim.Controls.Pitch, AutopilotEngaged: _browserAutoTarget is not null, WarningMask: world.ShipWarnings.Mask, TimeDilationPercent: (float)world.TimeScale * 100);
+            world.KillBonusPercent, up.Orientation.GetRollDegrees(), weaponRows, false, 0, world.MyMoney, TurnYaw: _ownSim.Controls.Yaw, TurnPitch: _ownSim.Controls.Pitch, AutopilotEngaged: _browserAutoTarget is not null, WarningMask: world.ShipWarnings.Mask, TimeDilationPercent: (float)world.TimeScale * 100);
         var hud = _hudSettings.Style == HudStyle.Classic ? _classicFlightHud! : _modernFlightHud!;
-        hud.Draw(HudModelAdapter.Create(frame, _cameraMode, radarMode: _browserRadarMode, contacts: _flightContacts, buffers: _flightHudBuffers,
-            cameraLabel: Watch.Active ? DirectorWatch.HudLabel : null), GraphicsDevice.Viewport);
-        DrawBrowserStarmap(own.SectorId);
+        var info = CaptureHudInfo(inventoryPane);
+        var model = HudModelAdapter.Create(frame, _cameraMode,
+            radarMode: _browserRadarMode, contacts: _flightContacts, buffers: _flightHudBuffers,
+            cameraLabel: Watch.Active ? DirectorWatch.HudLabel : null,
+            notices: info.Notices, console: info.ConsoleText,
+            cargoLine: info.Cargo, flightPartsLine: info.Parts,
+            inventoryPane: info.Inventory, inventoryVisible: info.InventoryVisible,
+            inventorySlide: info.InventorySlide,
+            missionClockSeconds: info.Clock,
+            missionCountdown: info.Countdown);
+        hud.Draw(model, GraphicsDevice.Viewport);
+        if (!Watch.Active) DrawBrowserStarmap(own.SectorId);
+        if (_hudSettings.Style == HudStyle.Classic && !Watch.Active) { DrawCargoHud(model); DrawFlightPartsHud(model); }
+        DrawBrowserGameState();
         FlightFrames++;
     }
 }

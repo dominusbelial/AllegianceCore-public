@@ -7,6 +7,9 @@
     <PackageReference Include="Xunit.SkippableFact" Version="1.5.85" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <Using Include="Xunit" />
+    <Compile Include="../_shared/P1124HudInfoFixture.cs" Link="_shared/P1124HudInfoFixture.cs" />
+    <Compile Include="../_shared/P1124HudInfoTests.cs" Link="_shared/P1124HudInfoTests.cs" />
+    <Compile Include="../_shared/P1124HudWiringTests.cs" Link="_shared/P1124HudWiringTests.cs" />
     <Compile Include="../../tools/p1083-kni-shaders/LegacyVolumetric.cs" Link="LegacyVolumetric.cs" />
     <Compile Include="../Allegiance.ClientCore.MonoGame.Tests/LinearHudTextLayout.cs" Link="LinearHudTextLayout.cs" />
     <Compile Include="../Allegiance.ClientCore.MonoGame.Tests/P1096HudTextLayoutTests.cs" Link="P1096HudTextLayoutTests.cs" />

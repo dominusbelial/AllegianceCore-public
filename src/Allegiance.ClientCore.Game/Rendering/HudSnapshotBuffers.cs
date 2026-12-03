@@ -57,5 +57,39 @@ public sealed class HudSnapshotBuffers
 {
     public SnapshotList<HudContact> Contacts { get; } = new();
     public SnapshotList<HudInventoryRow> InventoryRows { get; } = new();
+    public SnapshotList<Flight.WeaponStatusRow> WeaponSystems { get; } = new();
+    public SnapshotList<HudNotice> Notices { get; } = new();
+    private HudConsoleText? _sourceConsole, _console;
+    private HudInventoryPane? _inventory;
+
+    public HudInventoryPane CaptureInventory(HudInventoryPane source)
+    {
+        InventoryRows.Set(source.Rows);
+        // Rows already have frame-owned lifetime. Keep their wrapper too when
+        // its only other field (the ship name) has not changed.
+        if (_inventory is null || _inventory.ShipName != source.ShipName)
+            _inventory = source with { Rows = InventoryRows };
+        return _inventory;
+    }
+
+    public HudConsoleText CaptureConsole(HudConsoleText source)
+    {
+        if (ReferenceEquals(_sourceConsole, source) && _console is { } previous
+            && Same(source.OrdinaryTips, previous.OrdinaryTips) && Same(source.CriticalTips, previous.CriticalTips)) return previous;
+        _sourceConsole = source;
+        return _console = source with
+        {
+            OrdinaryTips = Array.AsReadOnly(source.OrdinaryTips.ToArray()),
+            CriticalTips = Array.AsReadOnly(source.CriticalTips.ToArray())
+        };
+    }
+
+    private static bool Same<T>(IReadOnlyList<T> a, IReadOnlyList<T> b)
+    {
+        if (a.Count != b.Count) return false;
+        for (int i = 0; i < a.Count; i++) if (!EqualityComparer<T>.Default.Equals(a[i], b[i])) return false;
+        return true;
+    }
+
     public RadarLabelCache RadarLabels { get; } = new();
 }

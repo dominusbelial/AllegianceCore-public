@@ -28,6 +28,9 @@
   <ItemGroup>
     <None Update="Fixtures/P701StationModels.json" CopyToOutputDirectory="PreserveNewest" />
     <Using Include="Xunit" />
+    <Compile Include="../_shared/P1124HudInfoFixture.cs" Link="_shared/P1124HudInfoFixture.cs" />
+    <Compile Include="../_shared/P1124HudInfoTests.cs" Link="_shared/P1124HudInfoTests.cs" />
+    <Compile Include="../_shared/P1124HudWiringTests.cs" Link="_shared/P1124HudWiringTests.cs" />
   </ItemGroup>
 
   <!-- P597 — shared skip-helpers for corpus-backed tests (see TestRequire.cs). -->
@@ -56,6 +59,7 @@
     <ProjectReference Include="../../tools/hud2-proof/hud2-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/hd2-proof/hd2-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/fsr-proof/fsr-proof.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../src/Allegiance.ClientCore.Game/Allegiance.ClientCore.Game.csproj" />
     <ProjectReference Include="../../src/Allegiance.ClientCore.Vr/Allegiance.ClientCore.Vr.csproj" />
     <ProjectReference Include="../../src/Allegiance.Server/Allegiance.Server.csproj" />

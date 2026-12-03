@@ -44,18 +44,18 @@ public sealed class MinimapLayout
     /// </summary>
     public static MinimapLayout Build(IReadOnlyList<StarmapLayout.ClusterSite> sites,
         IReadOnlyList<ClusterInfo.WarpEdge> edges, short? currentSectorId,
-        float viewportWidth, float viewportHeight, Func<string, Vector2> measure)
+        float viewportWidth, float viewportHeight, Func<string, Vector2> measure, string expandKey = "TAB")
     {
         var (px, py, pw, ph) = MinimapGeometry.CornerPanel(viewportWidth, viewportHeight);
         float textWidth = pw - 2f * Border;
         string name = currentSectorId is { } id
             ? sites.FirstOrDefault(s => s.Id == id).Name ?? "?" : "?";
         if (name.Length == 0) name = "?";
-        string footer = $"MINIMAP  YOU: {name}   [TAB] EXPAND";
-        if (measure(footer).X > textWidth) footer = $"YOU: {name}   [TAB] EXPAND";
+        string footer = $"MINIMAP  YOU: {name}   [{expandKey}] EXPAND";
+        if (measure(footer).X > textWidth) footer = $"YOU: {name}   [{expandKey}] EXPAND";
         string[] lines = measure(footer).X <= textWidth
             ? [footer]
-            : [FitText($"YOU: {name}", textWidth, measure), FitText("[TAB] EXPAND", textWidth, measure)];
+            : [FitText($"YOU: {name}", textWidth, measure), FitText($"[{expandKey}] EXPAND", textWidth, measure)];
         const float padding = 4f, lineGap = 2f, mapGap = 4f;
         float footerHeight = lines.Sum(line => measure(line).Y) + (lines.Length - 1) * lineGap
             + 2f * padding + mapGap;

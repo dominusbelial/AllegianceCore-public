@@ -1095,24 +1095,6 @@ public sealed partial class Game1
     }
 
     /// <summary>
-    /// P295 — whether the local pilot is currently boarded as a gunner on a
-    /// carrier's turret. Reuses the port's existing turret-boarding state
-    /// (<see cref="Allegiance.ClientCore.State.ShipEntity.ParentId"/> ≠ NA/-1),
-    /// the same state P109/P273 use to identify a boarded gunner; it is not
-    /// re-derived here. Drives which modes the <c>V</c> camera cycle offers.
-    /// </summary>
-    private bool IsTurretGunner()
-    {
-        var world = _session.World;
-        lock (_session.Gate)
-        {
-            if (world.MyShipId is not { } me) return false;
-            if (!world.Ships.TryGetValue(me, out var own)) return false;
-            return own.ParentId != -1;   // NA when not docked/turreted
-        }
-    }
-
-    /// <summary>
     /// P295 — the carrier's render pose for the external-turret camera: the
     /// position/rotation of the ship the local pilot is gunning on (its
     /// <see cref="Allegiance.ClientCore.State.ShipEntity.ParentId"/>). Returns

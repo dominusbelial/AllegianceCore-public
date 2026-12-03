@@ -14,6 +14,9 @@ public sealed partial class Game1
     private readonly List<string> _skyPlanetNames = new(SectorTexturePool.MaximumPlanetPosters);
     private long _skyTextureRevision = -1;
     private StarmapRenderer? _browserStarmap;
+    private readonly FlightMinimapInputs _flightMinimap = new();
+    private KeyBinding? _minimapBinding;
+    private string _minimapExpandKey = "TAB";
     private bool _viewRock;
     private short _waypointId = 30000;
     private readonly Dictionary<string, int[]> _drawnRockSurfaces = new(StringComparer.Ordinal);
@@ -108,7 +111,21 @@ public sealed partial class Game1
     }
     private void DrawBrowserStarmap(short sector)
     {
-        if (!StarmapOpen) return;
+        _browserStarmap ??= new(_spriteBatch, _whitePixel, _hudSmall, GraphicsDevice, _assets);
+        if (!StarmapOpen)
+        {
+            var binding = KeyBindingStore.Instance.Map.BindingOf("ToggleStarmap");
+            if (_minimapBinding != binding)
+            {
+                _minimapBinding = binding; _minimapExpandKey = binding.Label.ToUpperInvariant();
+            }
+            _flightMinimap.Capture(_session.World, _shopCatalog, _session.World.MyShipId, (long)(_nowSeconds * 1000));
+            _browserStarmap.DrawMini(_flightMinimap.Sites, _flightMinimap.Edges, _flightMinimap.Current,
+                _flightMinimap.WarningFor, _flightMinimap.FlashOn, GraphicsDevice.Viewport,
+                _flightMinimap.Owners, _flightMinimap.ColorFor, _flightMinimap.KnownEnemySectors,
+                _flightMinimap.Highlights, _flightMinimap.ChatCluster, _minimapExpandKey);
+            return;
+        }
         var sites = _session.World.Clusters.Values.Select(c => new StarmapLayout.ClusterSite(c.ClusterId, c.Name, c.ScreenX, c.ScreenY)).ToArray();
         _browserStarmap ??= new(_spriteBatch, _whitePixel, _hudSmall, GraphicsDevice, _assets);
         var vp = GraphicsDevice.Viewport;
