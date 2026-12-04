@@ -1,6 +1,5 @@
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
-using System.Linq;
 
 /// <summary>
 /// P377 — pure helpers for the lifepod oxygen countdown display. The MonoGame
@@ -24,9 +23,14 @@ public static class LifepodHud
     public static bool IsAdriftLifepod(ShopCatalog? catalog, short hullId, short stationId)
     {
         if (catalog is not { } sc) return false;
-        var hull = sc.Hulls.FirstOrDefault(h => h.HullId == hullId);
-        if (hull.HullId == 0) return false;   // no matching hull (HullId 0 = not-found / not-yet-known)
-        return hull.HasCapability(Allegiance.Core.DataHullTypeIGC.HabmLifepod) && stationId < 0;
+        for (int i = 0; i < sc.Hulls.Count; i++)
+        {
+            var hull = sc.Hulls[i];
+            if (hull.HullId != hullId) continue;
+            if (hull.HullId == 0) return false; // preserve the existing unknown-hull sentinel
+            return hull.HasCapability(Allegiance.Core.DataHullTypeIGC.HabmLifepod) && stationId < 0;
+        }
+        return false;
     }
 
     /// <summary>

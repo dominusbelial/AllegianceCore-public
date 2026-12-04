@@ -34,15 +34,15 @@ public sealed class P1124HudWiringTests
             // Commands: orders, commandee, command pane, ripcord and turret status.
             "orderArrows", "leaderCommand", "ripcord", "commandee", "turret", "commandLines",
             "commandPaneSlide", "commandWing", "commandRecipientColumn", "commandVerb",
-            // C4: death/pod overlays and docked command view.
-            "lastBaseObjectives", "hitConfirmation", "podReturnInstruction", "docked", "dead", "commandView", "ghost",
             // Desktop options / VR / training (no browser option or mode yet).
             "centreReticleInWorld", "flightReferenceInWorld", "diagnostics", "hidden", "trainingOverlayId",
             "showJoystickIndicator", "controlHint"];
-        Assert.Contains("SignaturePercent: CaptureOwnSignaturePercent(", File.ReadAllText(Path.Combine(root, "src/Allegiance.ClientCore.Game/Game1.Rendering.cs")));
+        Assert.Contains("SignaturePercent: CaptureOwnSignaturePercent(", File.ReadAllText(Path.Combine(root, "src/Allegiance.ClientCore.Game/Game1.HudFrame.cs")));
+        string[] c4 = ["lastBaseObjectives", "hitConfirmation", "podReturnInstruction", "docked", "dead", "commandView", "ghost"];
+        foreach (string name in c4) { Assert.Contains(name, supplied); Assert.DoesNotContain(name, excluded); }
         string[] c3 = ["chat", "chatHistoryVisible"];
         foreach (string name in c3) { Assert.Contains(name, supplied); Assert.DoesNotContain(name, excluded); }
-        Assert.Contains("SignaturePercent: CaptureOwnSignaturePercent(", File.ReadAllText(Path.Combine(root, "src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs")));
+        Assert.Contains("SignaturePercent: CaptureOwnSignaturePercent(", File.ReadAllText(Path.Combine(root, "src/Allegiance.ClientCore.Game/Game1.HudFrame.cs")));
         string[] radar = ["radarMode", "contacts", "roundRadar"];
         foreach (string name in radar) { Assert.Contains(name, supplied); Assert.DoesNotContain(name, excluded); }
         string[] c2 = ["lockBracket", "lead", "target", "bearing", "velocityMarker", "chaseAim", "flightReference",
@@ -57,6 +57,25 @@ public sealed class P1124HudWiringTests
             string Field(string call) => Regex.Match(call, @"\b" + name + @":\s*(?:hud\.Info|info)\.(\w+)").Groups[1].Value;
             Assert.NotEmpty(Field(desktop)); Assert.Equal(Field(desktop), Field(browser));
         }
+    }
+
+    [Fact]
+    public void Both_render_paths_use_the_shared_C4_capture_projection_and_event_consumer()
+    {
+        string root=RepositoryRoot();
+        string desktop=File.ReadAllText(Path.Combine(root,"src/Allegiance.ClientCore.Game/Game1.Rendering.cs"));
+        string browser=File.ReadAllText(Path.Combine(root,"src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs"));
+        string project=File.ReadAllText(Path.Combine(root,"src/Allegiance.ClientCore.Game.Browser/Allegiance.ClientCore.Game.Browser.csproj"));
+        Assert.Contains("frame = CaptureHudFrame(world, entity, up, weaponRows, flashing, warpFlash);",desktop);
+        Assert.Contains("var frame = CaptureHudFrame(world, own, up, weaponRows, flashing, warpFlash);",browser);
+        Assert.DoesNotContain("new HudFrame(",browser);
+        Assert.Contains("ComputeLastBaseHud(view, projection, eye);",browser);
+        Assert.Contains("UpdateBrowserHitConfirmation();",browser);
+        Assert.Contains("DrawEjectDeathOverlays(model);",browser);
+        string hangar=File.ReadAllText(Path.Combine(root,"src/Allegiance.ClientCore.Game.Browser/Game1.Hangar.cs"));
+        Assert.Contains("DrawBrowserGhostHud(world, own);",hangar);
+        Assert.Contains("var model = CaptureBrowserGhostHud(world, own);",browser);
+        foreach(string file in new[]{"Game1.HudFrame.cs","Game1.HudLifeDrawing.cs","Game1.LastBase.cs"}) Assert.Contains(file,project);
     }
 
     [Fact]

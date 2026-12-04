@@ -245,18 +245,28 @@ public sealed partial class Game1
     /// Re-resolved every frame so the waypoint advances as the ship transits.
     /// </summary>
     private bool TryResolveClusterWaypoint(ClientWorld world, short targetCluster, out SimVec pos)
+        => TryResolveClusterWaypoint(world, targetCluster, out pos, null);
+
+    private bool TryResolveClusterWaypoint(ClientWorld world, short targetCluster, out SimVec pos,
+        PodReturnNavigation.Workspace? navigation)
     {
         pos = default;
         if (world.MyShipId is not { } me || !world.Ships.TryGetValue(me, out var own)) return false;
         short cur = own.SectorId;
         if (cur == targetCluster) return false;              // arrived
 
-        if (_shopCatalog?.Hulls.FirstOrDefault(h => h.HullId == own.HullId)
-            is { } podHull && podHull.HasCapability(DataHullTypeIGC.HabmLifepod) && own.Latest is { } pose)
+        DataHullTypeIGC podHull = default;
+        if (_shopCatalog is { } catalog)
+            for (int i = 0; i < catalog.Hulls.Count; i++)
+                if (catalog.Hulls[i].HullId == own.HullId) { podHull = catalog.Hulls[i]; break; }
+        if (podHull.HasCapability(DataHullTypeIGC.HabmLifepod) && own.Latest is { } pose)
         {
             SimVec? destination = _autoTarget is { Kind: TargetKind.Station } target
                 && world.Stations.TryGetValue(target.Id, out var station) ? Vec(station.Position) : null;
-            if (PodReturnNavigation.NextWarp(world.Warps, cur, targetCluster, pose.Position, destination) is not { } mouth)
+            var next = navigation is null
+                ? PodReturnNavigation.NextWarp(world.Warps, cur, targetCluster, pose.Position, destination)
+                : PodReturnNavigation.NextWarp(world.Warps, cur, targetCluster, pose.Position, destination, navigation);
+            if (next is not { } mouth)
                 return false;
             pos = Vec(mouth.Position);
             return true;

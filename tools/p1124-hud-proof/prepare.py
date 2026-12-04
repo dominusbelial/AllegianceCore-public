@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape
 
 parser = argparse.ArgumentParser()
 parser.add_argument('output', type=Path)
-parser.add_argument('--slice', choices=['C1','C2','Radar','C3'], default='C1')
+parser.add_argument('--slice', choices=['C1','C2','Radar','C3','C4'], default='C1')
 args = parser.parse_args()
 repo = Path(__file__).resolve().parents[2]
 out = args.output.resolve()
@@ -48,7 +48,7 @@ elif args.slice == 'C2':
     source = source.replace('        DrawHudShipTags(model,', '        if (ReviewC1Enabled) DrawHudShipTags(model,').replace('        DrawTargetNoMatchFeedback();','        if (ReviewC1Enabled) DrawTargetNoMatchFeedback();')
 if args.slice == 'Radar':
     import subprocess
-    baseline = subprocess.check_output(['git','show','HEAD:src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs'],cwd=repo,text=True)
+    baseline = subprocess.check_output(['git','show','fa7ea3cb6f24:src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs'],cwd=repo,text=True)
     start = baseline.index('            // Contact first:')
     end = baseline.index('            var matrix =',start)
     contacts = baseline[start:end].replace('_browserRadarMode','_radarMode').replace('_flightContacts','_drawRadarContacts')
@@ -170,6 +170,35 @@ if args.slice == 'C3':
     <ItemGroup Condition="'$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game'">
       <Compile Remove="Game1.RenderSnapshot.cs" />
       <Compile Include="{escape(str(out/'Game1.RenderSnapshot.cs'))}" />
+    </ItemGroup>'''
+if args.slice == 'C4':
+    # This copy is the exact pre-C4 browser frame, for paired cost windows.
+    import subprocess
+    old = subprocess.check_output(['git','show','fa7ea3cb6f24:src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs'],cwd=repo,text=True)
+    start=old.index('        var frame = new HudFrame(')
+    end=old.index('\n        var hud =',start)
+    legacy=old[start:end].replace('var frame =','frame =')
+    source=source.replace('        _rockFrustum.Matrix = view * projection;', '        ReviewRadarCamera(ref view,ref projection,ref eye);\n        _rockFrustum.Matrix = view * projection;',1)
+    source=source.replace('        var frame = CaptureHudFrame(world, own, up, weaponRows, flashing, warpFlash);',
+        '        long c4Start=System.Diagnostics.Stopwatch.GetTimestamp(),c4Bytes=GC.GetAllocatedBytesForCurrentThread();\n        HudFrame frame;\n        if (ReviewC4Enabled) frame = CaptureHudFrame(world, own, up, weaponRows, flashing, warpFlash);\n        else {\n'+legacy+'\n        }')
+    source=source.replace('        ComputeLastBaseHud(view, projection, eye);', '        if (ReviewC4Enabled) ComputeLastBaseHud(view, projection, eye);\n        string c4Instruction=PodReturnInstruction();\n        ReviewC4Record(System.Diagnostics.Stopwatch.GetTimestamp()-c4Start,GC.GetAllocatedBytesForCurrentThread()-c4Bytes);')
+    source=source.replace('lastBaseObjectives: _lastBaseHud, hitConfirmation: _nowSeconds < _hudHitUntil,', 'lastBaseObjectives: ReviewC4Enabled ? _lastBaseHud : null, hitConfirmation: ReviewC4Enabled && _nowSeconds < _hudHitUntil,')
+    source=source.replace('            podReturnInstruction: PodReturnInstruction(),\n            chat:', '            podReturnInstruction: c4Instruction,\n            chat:')
+    source=source.replace('        hud.Draw(model, GraphicsDevice.Viewport);', '        _reviewC4Model=model;\n        hud.Draw(model, GraphicsDevice.Viewport);')
+    (out/'Game1.Flight.cs').write_text(source)
+    desktop=(repo/'src/Allegiance.ClientCore.Game/Game1.RenderSnapshot.cs').read_text().replace('        _targetHudViewport = GraphicsDevice.Viewport;', '        ReviewRadarCamera(ref view,ref proj,ref cameraEye);\n        _targetHudViewport = GraphicsDevice.Viewport;')
+    (out/'Game1.RenderSnapshot.cs').write_text(desktop)
+    rendering=(repo/'src/Allegiance.ClientCore.Game/Game1.Rendering.cs').read_text().replace('        ActiveHud.Draw(model,', '        _reviewC4Model=model;\n        ActiveHud.Draw(model,')
+    (out/'Game1.Rendering.cs').write_text(rendering)
+    extra=f'''<PropertyGroup><DefineConstants>$(DefineConstants);P1126_PROOF;P1129_PROOF</DefineConstants></PropertyGroup>
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game.Browser' Or '$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game'">
+      <Compile Include="{escape(str(repo/'tools/p1124-hud-proof/RadarProof.cs'))}" />
+      <Compile Include="{escape(str(repo/'tools/p1124-hud-proof/LifeProof.cs'))}" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game'">
+      <Compile Remove="Game1.RenderSnapshot.cs;Game1.Rendering.cs" />
+      <Compile Include="{escape(str(out/'Game1.RenderSnapshot.cs'))}" />
+      <Compile Include="{escape(str(out/'Game1.Rendering.cs'))}" />
     </ItemGroup>'''
 (out/'proof.targets').write_text(f'''<Project>
   {extra}

@@ -12,12 +12,18 @@ destination.mkdir(parents=True, exist_ok=True)
 review = json.loads((source / "review.json").read_text())
 c2 = review.get("slice") == "C2"
 c3 = review.get("slice") == "C3"
+c4 = review.get("slice") == "C4"
 radar = review.get("slice") == "Radar"
-assert len(review["captures"]) == (16 if radar or c3 else 28 if c2 else 20)
+assert len(review["captures"]) == ((20 if review.get("lastBase",{}).get("reached") else 16) if c4 else 16 if radar or c3 else 28 if c2 else 20)
+if c4:
+    assert "lastBase" in review, "C4 run did not complete its lifecycle matrix"
+    scenes=["flying","hit","pod","death"] + (["last-base"] if review["lastBase"]["reached"] else [])
+    expected={f"{scene}-{style}-{width}" for scene in scenes for style in ("Classic","Modern") for width in (1920,800)}
+    assert {case["id"] for case in review["captures"]} == expected, "Incomplete or duplicated C4 cases"
 assert not review.get("missing")
 assert not review["errors"]
 receipt = {"layout": "desktop | browser", "browserVersion": review["browser"],
-           "slice": "C3" if c3 else "Radar" if radar else "C2" if c2 else "C1", "pageErrors": review["errors"], "cases": []}
+           "slice": "C4" if c4 else "C3" if c3 else "Radar" if radar else "C2" if c2 else "C1", "pageErrors": review["errors"], "cases": []}
 if radar:
     receipt["radar"] = {"camerasByViewport": {}, "countsByMode": {}}
 
@@ -31,13 +37,30 @@ def normalize(value):
 
 
 for case in review["captures"]:
-    name, browser, desktop = case["id"], case["info"], case["desktop"]
+    name, browser, desktop = case["id"], case["browser"] if c4 else case["info"], case["desktop"]
     request = desktop["request"]
     assert browser["sectorId"] == desktop["SectorId"]
-    viewport = browser["radar"]["viewport"] if c3 else browser["viewport"]
+    viewport = ({"width":case["width"],"height":case["height"]} if c4 and browser["radar"] is None else browser["radar"]["viewport"]) if c3 or c4 else browser["viewport"]
     assert viewport["width"] == request["width"]
     assert viewport["height"] == request["height"]
-    if c3:
+    if c4:
+        native = normalize(desktop["c4"]); web = normalize(browser)
+        if native["radar"] is not None and web["radar"] is not None:
+            for key in ("cameraeye", "view", "projection", "viewport"):
+                assert native["radar"][key] == web["radar"][key], (name,key)
+        assert native["ghost"] == web["ghost"], name
+        if native["hudrendered"] and web["hudrendered"]:
+            for key in ("flight","instruments","pod","death","instruction"):
+                assert native[key] == web[key], (name,key)
+        if name.startswith("last-base-"):
+            assert native["objectives"] and native["objectives"] == web["objectives"], name
+        if name.startswith("pod-"):
+            assert native["pod"] and web["pod"]
+        if name.startswith("death-"):
+            assert native["drawndeath"] and web["drawndeath"] and web["ghost"]
+        if name.startswith("hit-"):
+            assert native["hit"] and web["hit"]
+    elif c3:
         native = normalize(desktop["chat"])
         web = normalize(browser)
         for key in ("cameraeye", "view", "projection", "viewport"):
@@ -80,7 +103,12 @@ for case in review["captures"]:
         "browserStation": browser["stationId"],
         "captureGapMs": (datetime.fromisoformat(browser["utc"]) - datetime.fromisoformat(desktop["utc"])).total_seconds() * 1000,
         "sha256": hashlib.sha256(pair.read_bytes()).hexdigest()}
-    if c3:
+    if c4:
+        common.update({"sameCamera":web["radar"] is not None,"desktopScreen":native["screen"],"browserScreen":web["screen"],"desktopDrawnDeath":native["drawndeath"],"browserDrawnDeath":web["drawndeath"],"flight":web["flight"],"instruments":web["instruments"],
+            "pod":web["pod"],"death":web["death"],"ghost":web["ghost"],"hit":web["hit"],
+            "instruction":web["instruction"],"desktopOxygen":native["frame"]["oxygensecondsremaining"] if native["frame"] else None,
+            "browserOxygen":web["frame"]["oxygensecondsremaining"] if web["frame"] else None,"objectives":web["objectives"]})
+    elif c3:
         common.update({"sameCamera":True,"signature":web["signature"],"sameChatLines":True,
             "lines":web["chat"]["lines"],"desktopColours":native["chat"]["linecolors"],"browserColours":web["chat"]["linecolors"],
             "desktopOrdinary":native["ordinary"],"browserOrdinary":web["ordinary"],
@@ -125,6 +153,21 @@ for case in review["captures"]:
             "browserInfo": {k: browser[k] for k in ["consoleText", "notices", "cargo", "parts", "clock", "countdown",
                 "inventory", "inventoryVisible", "inventorySlide", "gameStateVisible"]}})
     receipt["cases"].append(common)
+if c4:
+    groups = {}
+    for case in receipt.pop("cases"):
+        _, style, width = case["case"].rsplit("-", 2)
+        groups.setdefault(f"{style}-{width}", {"style":style,"widthPerHead":case["widthPerHead"],
+            "height":case["height"],"cases":[]})["cases"].append(case)
+    receipt["groups"] = []
+    for name, group in groups.items():
+        file = "captures-" + name + ".json"
+        (destination/file).write_text(json.dumps(group,separators=(",",":"))+"\n")
+        receipt["groups"].append(file)
+    receipt["lastBase"] = review.get("lastBase")
+    receipt["events"] = {"baseDestroyed":review.get("baseDestroyed",{}).get("details"),
+        "eject":[dict(ship=e["ship"],**e["details"]) for e in review.get("eject",[])],
+        "death":[dict(ship=e["ship"],**e["details"]) for e in review.get("death",[])]}
 if c3:
     # Keep reviewed evidence small: four independently readable viewport/style
     # receipts, with repeated text/colour/tip values interned within each one.

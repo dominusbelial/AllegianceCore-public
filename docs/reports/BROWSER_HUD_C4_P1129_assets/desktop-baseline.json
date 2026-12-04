@@ -1,0 +1,45 @@
+{
+  "base": "fa7ea3cb6f24",
+  "goldens": 1848,
+  "pristineSource": "git archive of base; no source edits",
+  "animationMasks": "existing hud2-proof masks unchanged",
+  "comparisons": [
+    {
+      "combinations": 1848,
+      "pixelDifferences": 0,
+      "semanticDifferences": 0,
+      "animationOnly": 83,
+      "corruptGoldens": 0
+    },
+    {
+      "combinations": 1848,
+      "pixelDifferences": 0,
+      "semanticDifferences": 0,
+      "animationOnly": 84,
+      "corruptGoldens": 0
+    },
+    {
+      "combinations": 1848,
+      "pixelDifferences": 0,
+      "semanticDifferences": 0,
+      "animationOnly": 84,
+      "corruptGoldens": 0
+    }
+  ],
+  "inheritedP1091": [
+    {
+      "style": "Classic",
+      "runs": 3,
+      "rgba": [
+        "C100F69A43C7A4E8DE520F90D3DD9675EE813BA149F6A7BF83715465E78C73C1"
+      ]
+    },
+    {
+      "style": "Modern",
+      "runs": 3,
+      "rgba": [
+        "1093B39B5B9BA1616BF0C8AD8D27D83BA6DC81FF5B1DF46EBEC58618246F6364"
+      ]
+    }
+  ]
+}

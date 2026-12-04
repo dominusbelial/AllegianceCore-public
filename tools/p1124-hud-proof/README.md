@@ -185,3 +185,27 @@ methods, timing counters and camera switches are selected only by the scratch
 MSBuild overlay; normal production assemblies contain none of them. Fontconfig,
 NSS and Xvfb must be supplied by the local runner environment, as for the earlier
 slices. Keep rejected runs and credential-bearing raw state in ignored scratch.
+
+## P1129 C4 telemetry and lifecycle proof
+
+Use `prepare.py OUTPUT --slice C4`, then publish and build this same witness with
+its generated targets and an isolated `--artifacts-path`. Stage the existing
+verified packs/notices and finalize with `--client-version 2.0.0` as above.
+Run `run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT c4 WITNESS_RUNTIME` for
+flying, hit, last-base, adrift-pod and ghost pairs, both styles at both requested sizes,
+and paired before/after frame-cost windows on that same browser connection.
+`c4-captures` omits timing; `c4-timing` stops after timing.
+
+The loopback host's optional `--lives 0` selects the ordinary finite-life mission
+rule. Real authored projectile models, with each pilot as launcher, travel into
+an enemy through the production collision pass for confirmation events. Positive
+production damage ejects each pilot, then kills its pod to reach the real ghost
+state. No client HUD value, death count or wire packet is fabricated. The model
+receipt is the actual model just drawn; the Classic native bitmap pass is shared
+with desktop. Both timings retain the same live witness and battle; the receipt
+separately measures shared capture/objective/key-text work and its warm bytes.
+The real docked ghost uses the same death model/banner over the browser's existing
+hangar explanation; the desktop retains its command scene. `collect.py` pairs the
+images and validates all twenty C4 cases and exact flight cameras, recording the
+different docked backdrops explicitly.
+Large raw event/identity receipts remain in scratch.

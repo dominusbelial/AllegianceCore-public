@@ -912,7 +912,6 @@ public sealed partial class Game1
     /// same [monogame] audio convention as P232/P236), used for the P463 live
     /// proof.
     /// </summary>
-    private double _hudHitUntil;
     private void UpdateHitSounds()
     {
         var world = _session.World;
@@ -940,8 +939,7 @@ public sealed partial class Game1
             }
         }
         if (events.Count == 0) return;
-        if (events.Any(e => e.SourceId == myShipId && e.TargetId != myShipId && e.ClusterId == mySector))
-            _hudHitUntil = _nowSeconds + .16;
+        CaptureHudHitConfirmation(events, myShipId, mySector);
         // P871 / SIM-0179 — positive credited damage to the local source ship
         // rumbles with the native impact direction (WinTrek/trekigc.cpp:4296-4302).
         if (ownSourceShipId is { } source && ownOrientation is { } orientation)

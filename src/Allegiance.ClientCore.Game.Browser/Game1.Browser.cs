@@ -235,6 +235,7 @@ public sealed partial class Game1 : Game
             _sectorTextures?.Dispose();
             DisposeScene();
             _browserRadarIcons?.Dispose();
+            _feedbackTextures?.Dispose(); _hudNativeTextures?.Dispose();
             _menuAudio?.Dispose(); _modernFlightHud?.Dispose();
             _browserPreviewRenderer?.Dispose(); _flightShips?.Dispose(); _flightStations?.Dispose(); _flightRocks?.Dispose(); _flightSky?.Dispose(); _flightBolts?.Dispose(); _flightWarps?.Dispose(); _browserNativeMaterials?.Dispose();
         }

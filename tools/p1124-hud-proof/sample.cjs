@@ -10,6 +10,7 @@ const mode = process.argv[6] || 'all';
 const c2 = mode.startsWith('c2');
 const radar = mode.startsWith('radar');
 const c3 = mode.startsWith('c3');
+const c4 = mode.startsWith('c4');
 const modules = path.join(npm, 'node_modules');
 const state = () => JSON.parse(fs.readFileSync(path.join(dir, 'state.json')));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -41,7 +42,7 @@ async function main() {
         await route.fulfill({response,body});
       });
     }
-    if(radar || c3) await context.addInitScript(() => {
+    if(radar || c3 || c4) await context.addInitScript(() => {
       // Same existing P1083 benchmark seam: preserve the sampler, pin pixels
       // and ambient effect quality for exact-sized pairs and paired timings.
       let pacingClass;
@@ -56,7 +57,7 @@ async function main() {
     await context.addInitScript(() => {
       Object.defineProperty(window, 'menuText', {configurable:true, set(original) {
         Object.defineProperty(window, 'menuText', {configurable:true, writable:true, value(instance) {
-          window.hudProof = { chat:()=>instance.invokeMethod('ReviewChatInfo'), chatSettings:(...args)=>instance.invokeMethod('ReviewChatSettings',...args), chatEnable:on=>instance.invokeMethod('ReviewChatEnable',on), chatReset:()=>instance.invokeMethod('ReviewChatResetCost'), radarRendezvous:goal=>instance.invokeMethod('ReviewRadarRendezvous',goal), radar:()=>instance.invokeMethod('ReviewRadarInfo'), radarConfigure:(...args)=>instance.invokeMethod('ReviewRadarConfigure',...args), radarReset:()=>instance.invokeMethod('ReviewRadarResetCost'), orderDesktop: () => instance.invokeMethod('ReviewOrderDesktop'), info: () => instance.invokeMethod('ReviewHudInfo'), enable: on => instance.invokeMethod('ReviewC1Enable', on), c2: () => instance.invokeMethod('ReviewC2Info'), target: (kind,id,scenario) => instance.invokeMethod('ReviewC2Target',kind,id,scenario), fit: () => instance.invokeMethod('ReviewC2Fit'), preview: on => instance.invokeMethod('ReviewC2Preview',on), reset: () => instance.invokeMethod('ReviewC2ResetCost') };
+          window.hudProof = { c4:()=>instance.invokeMethod('ReviewC4Info'), c4Enable:on=>instance.invokeMethod('ReviewC4Enable',on), c4Reset:()=>instance.invokeMethod('ReviewC4ResetCost'), chat:()=>instance.invokeMethod('ReviewChatInfo'), chatSettings:(...args)=>instance.invokeMethod('ReviewChatSettings',...args), chatEnable:on=>instance.invokeMethod('ReviewChatEnable',on), chatReset:()=>instance.invokeMethod('ReviewChatResetCost'), radarRendezvous:goal=>instance.invokeMethod('ReviewRadarRendezvous',goal), radar:()=>instance.invokeMethod('ReviewRadarInfo'), radarConfigure:(...args)=>instance.invokeMethod('ReviewRadarConfigure',...args), radarReset:()=>instance.invokeMethod('ReviewRadarResetCost'), orderDesktop: () => instance.invokeMethod('ReviewOrderDesktop'), info: () => instance.invokeMethod('ReviewHudInfo'), enable: on => instance.invokeMethod('ReviewC1Enable', on), c2: () => instance.invokeMethod('ReviewC2Info'), target: (kind,id,scenario) => instance.invokeMethod('ReviewC2Target',kind,id,scenario), fit: () => instance.invokeMethod('ReviewC2Fit'), preview: on => instance.invokeMethod('ReviewC2Preview',on), reset: () => instance.invokeMethod('ReviewC2ResetCost') };
           return original(instance);
         }});
       }});
@@ -96,6 +97,7 @@ async function main() {
       if (c2) await page.evaluate(()=>hudProof.reset());
       if (radar) await page.evaluate(()=>hudProof.radarReset());
       if (c3) await page.evaluate(()=>hudProof.chatReset());
+      if (c4) await page.evaluate(()=>hudProof.c4Reset());
       const before = await page.evaluate(() => gameMenu.metrics());
       const allocatedBefore = await page.evaluate(()=>hudProof.info().allocated);
       const from = await diag();
@@ -107,6 +109,7 @@ async function main() {
       const elapsed = await page.evaluate(() => performance.now()) - start;
       const to = await diag();
       const allocatedAfter = await page.evaluate(()=>hudProof.info().allocated);
+      if (c4) evidence[name+'C4Cost']=await page.evaluate(()=>hudProof.c4().cost);
       if (c3) evidence[name+'ChatCost']=await page.evaluate(()=>hudProof.chat().cost);
       if (radar) evidence[name+'RosterCost'] = await page.evaluate(()=>hudProof.radar().cost);
       if (c2) evidence[name+'PreviewCost'] = await page.evaluate(()=>hudProof.c2().previewCost);
@@ -157,6 +160,7 @@ async function main() {
       return m.flight.battle.contacts >= 3 && m.flight.battle.standIns === 0 && m.flight.battle.hullQueued === 0;
     },null,{timeout:90000,polling:500});
     await sleep(10000);
+    if (c4) { await lifeProof(); return; }
     if (c3) { await chatProof(); return; }
     if (radar) { await radarProof(); return; }
     if (c2) { await targetProof(); return; }
@@ -205,6 +209,96 @@ async function main() {
         const c=document.querySelector('#theCanvas'); return c.width===w && c.height===h;
       },[width,height]);
     }
+    async function lifeProof() {
+      evidence.slice='C4'; evidence.captures=[]; evidence.missing=[];
+      const destination=path.join(path.dirname(out),'browser-captures');fs.mkdirSync(destination,{recursive:true});
+      async function mcp(tool,args,name) {
+        const file=path.join(dir,name+'.json');fs.appendFileSync(path.join(dir,'mcp_cmds.jsonl'),JSON.stringify({tool,args,result_file:file})+'\n');
+        const receipt=await waitFile(file);assert(!receipt.isError,tool);
+        return JSON.parse(receipt.content.filter(c=>c.type==='text').map(c=>c.text).join('\n'));
+      }
+      const bots=(await mcp('list_active_bots',{},'life-bots')).filter(b=>b.status==='active');
+      for(let i=0;i<bots.length;i++)await mcp('bot_behavior',{name:bots[i].name,push:'idle'},'life-idle-'+i);
+      let number=0,style='Classic',width=1920,height=1080;
+      const desktopRequest=async(extra={})=>{
+        const id='life-action-'+(++number);
+        const request={id,phase:'life',style,width,height,c4:true,...extra};
+        fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify(request));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+        return waitFile(path.join(desktop,id+'.json'));
+      };
+      const first=await desktopRequest();
+      const webId=(await page.evaluate(()=>hudProof.c4())).shipId,desktopId=first.c4.ShipId;
+      const snapshot=await page.evaluate(()=>hudProof.radar());
+      const sector=snapshot.sectorId;
+      const center=[0,550,0],eye=[0,1250,3200];
+      await page.evaluate(args=>hudProof.radarConfigure(...args),[true,'All',-1,eye,center]);
+      await desktopRequest({radarMode:'All',stationId:-1,eye,center});
+      async function combat(action,ship,extra={}) {
+        fs.rmSync(path.join(dir,'combat-response.json'),{force:true});
+        fs.writeFileSync(path.join(dir,'combat-request.json'),JSON.stringify({action,ship,...extra}));
+        return waitFile(path.join(dir,'combat-response.json'));
+      }
+      async function capture(scene) {
+        for(const nextStyle of ['Classic','Modern']) {
+          style=nextStyle;await page.getByRole('button',{name:style,exact:true}).click();
+          for(const size of [[1920,1080],[800,480]]) {
+            [width,height]=size;await resize(width,height);
+            const id=`${scene}-${style}-${width}`;
+            if(scene==='hit')await combat('hud-hits',webId,{pilots:[webId,desktopId]});
+            const request={id,phase:'life',style,width,height,c4:true,radarMode:'All',stationId:-1,eye,center};
+            fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify(request));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+            const receipt=await waitFile(path.join(desktop,id+'.json'));
+            if(scene==='hit') await page.waitForFunction(()=>hudProof.c4().hit);
+            const live=await page.evaluate(()=>hudProof.c4());
+            if(scene==='pod') {assert(live.pod);assert(receipt.c4.pod);assert(live.frame.oxygenSecondsRemaining>0);}
+            if(scene==='death') {assert(live.ghost);assert(live.hudRendered && live.drawnDeath && live.death);assert(receipt.c4.ghost);assert(receipt.c4.death);}
+            if(scene==='hit') {assert(live.hit);assert(receipt.c4.hit);}
+            await page.locator('#theCanvas').screenshot({path:path.join(destination,id+'.png')});
+            const after=await page.evaluate(()=>hudProof.c4());
+            evidence.captures.push({id,scene,style,width,height,desktop:receipt,browser:live,after});save();
+          }
+        }
+      }
+      // Cost windows share this live connection, renderer and desktop witness.
+      // Captures happen first while both pilots still have a flying hull.
+      await capture('flying');await capture('hit');
+      const type=snapshot.stations.find(s=>s.sideId===0).stationTypeId;
+      fs.writeFileSync(path.join(dir,'build-station.json'),JSON.stringify({sector,type}));
+      const built=await waitFile(path.join(dir,'built-station.json'));
+      await page.waitForFunction(id=>hudProof.radar().stations.some(s=>s.stationId===id),built.id);
+      await sleep(1000); // ordinary host ticks observe the two-base peak
+      evidence.baseDestroyed=await combat('hud-base-destroy',webId,{station:built.id});
+      assert.equal(evidence.baseDestroyed.details.result,'Killed');
+      let lastBaseReached=false;
+      try {
+        await page.waitForFunction(()=>hudProof.c4().objectives?.length>0,null,{timeout:15000});
+        lastBaseReached=true;
+      } catch(error) {
+        if(error.name!=='TimeoutError')throw error;
+        evidence.lastBaseAttempt={unavailable:String(error),host:evidence.baseDestroyed,browser:await page.evaluate(()=>hudProof.c4())};save();
+      }
+      if(lastBaseReached)await capture('last-base');
+      if(mode!=='c4-captures') {
+        // Both cost variants keep the same live witness and battle.
+        for(const nextStyle of ['Classic','Modern']) {
+          await page.getByRole('button',{name:nextStyle,exact:true}).click();await resize(1920,1080);await sleep(15000);
+          await page.evaluate(()=>hudProof.c4Enable(false));await sample(nextStyle+'Before');
+          await page.evaluate(()=>hudProof.c4Enable(true));await sample(nextStyle+'After');
+        }
+        fs.writeFileSync(path.join(path.dirname(out),'timing-done'),'');
+        if (mode==='c4-timing') return;
+      }
+      evidence.eject=[];
+      for(const id of [webId,desktopId])evidence.eject.push(await combat('chat-kill',id));
+      await page.waitForFunction(()=>hudProof.c4().pod,null,{timeout:15000});await capture('pod');
+      evidence.death=[];
+      for(const id of [webId,desktopId])evidence.death.push(await combat('chat-kill',id));
+      await page.waitForFunction(()=>hudProof.c4().ghost,null,{timeout:15000});await capture('death');
+      const objectives=await page.evaluate(()=>hudProof.c4().objectives);
+      evidence.lastBase={reached:lastBaseReached,reason:lastBaseReached?'Authoritative objectives after construction and real destruction of the second restart base':'Construction/destruction fixture did not produce an authoritative last-base objective.'};
+      assert.equal(evidence.errors.length,0);save();
+    }
+
     async function chatProof() {
       evidence.slice='C3'; evidence.captures=[]; evidence.missing=[];
       const destination=path.join(path.dirname(out),'browser-captures');fs.mkdirSync(destination,{recursive:true});

@@ -6,6 +6,13 @@ public sealed partial class ClientWorld
 {
     private LastBaseNotice _lastBases = new();
 
+    // P1129: reuse unchanged objectives; validity gates above are still evaluated
+    // on every call, including ghost/side/game transitions and alliance changes.
+    private LastBaseNotice? _lastBaseCacheNotice;
+    private short _lastBaseCacheSide;
+    private int _lastBaseCacheEnemies;
+    private IReadOnlyList<LastBaseObjective> _lastBaseCache = [];
+
     public bool FinaleClockArmed => _lastBases.FinaleSecondsRemaining >= 0;
 
     /// <summary>Only seated humans consume this HUD model. Observer worlds have no own ship;
@@ -14,10 +21,19 @@ public sealed partial class ClientWorld
     {
         if (spectating || MyShipId is null || MySideId is not { } mine || mine < 0 || _gameOver is not null
             || _mission?.Stage != MissionStageMessage.StageStarted) return [];
-        return _lastBases.Targets.Where(t => t.SideId == mine || !AreAllied(mine, t.SideId))
+        int enemies = 0;
+        for (int i = 0; i < _lastBases.Targets.Length; i++)
+            if (!AreAllied(mine, _lastBases.Targets[i].SideId)) enemies |= 1 << i;
+        if (ReferenceEquals(_lastBaseCacheNotice, _lastBases) && _lastBaseCacheSide == mine && _lastBaseCacheEnemies == enemies)
+            return _lastBaseCache;
+        _lastBaseCacheNotice = _lastBases; _lastBaseCacheSide = mine; _lastBaseCacheEnemies = enemies;
+        return _lastBaseCache = BuildLastBaseObjectives(mine);
+    }
+
+    private IReadOnlyList<LastBaseObjective> BuildLastBaseObjectives(short mine)
+        => _lastBases.Targets.Where(t => t.SideId == mine || !AreAllied(mine, t.SideId))
             .OrderBy(t => t.SideId == mine).ThenBy(t => t.SideId)
             .Select(t => new LastBaseObjective(t, t.SideId == mine, _lastBases.FinaleSecondsRemaining)).ToArray();
-    }
 
     private void Apply(LastBaseNotice notice)
     {

@@ -1511,6 +1511,27 @@ list in **reverse**.
   `docs/parity/p1124-browser-hud-c1.csv`; report:
   `docs/reports/BROWSER_HUD_C1_P1124.md`.
 
+- **Shared flight telemetry and lifecycle HUD (P1129, C4)** — both heads compile
+  `src/Allegiance.ClientCore.Game/Game1.HudFrame.cs` for every named telemetry
+  field, life flags, live return-key text and the existing 160 ms hit pulse.
+  Per-head `src/Allegiance.ClientCore.Game/Game1.HudFrameState.cs` and
+  `src/Allegiance.ClientCore.Game.Browser/Game1.HudFrameState.cs` adapt controls and supported local options; the shared capture reads each
+  head's real prediction and mouse controller. Classic shares the native bitmap pass in
+  `src/Allegiance.ClientCore.Game/Game1.HudLifeDrawing.cs`; Modern retains its
+  textual panel. The existing ghost hangar in
+  `src/Allegiance.ClientCore.Game.Browser/Game1.Hangar.cs` draws the same gated HUD
+  banner over its explanation, without a command camera. Both compile `src/Allegiance.ClientCore.Game/Game1.LastBase.cs`
+  for authoritative objectives and real aleph routing. Objective projection wrappers
+  have frame-owned lifetime, like chat animation; unchanged world objectives and
+  normal-ship routes are cached without changing native output. Pod queries use a
+  retained workspace in `src/Allegiance.Core/Sim/PodReturnNavigation.cs`; the original
+  simulation API and the HUD share the same routing loop and tie rules. Cross-head fixtures:
+  `tests/_shared/P1129HudFrameFixture.cs`, `tests/_shared/P1129HudFrameTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1129CrossHeadTests.cs`,
+  `tests/Allegiance.ClientCore.Game.Browser.Tests/P1129GhostHangarTests.cs`.
+  Proof: `tools/p1124-hud-proof/LifeProof.cs`; report:
+  `docs/reports/BROWSER_HUD_C4_P1129.md`.
+
 - **Shared flight chat and compose (P1127, C3)** — both heads compile
   `src/Allegiance.ClientCore.Game/Game1.Chat.cs` (capture, colours, recipient labels,
   compose/history, quick-chat and wire send), `src/Allegiance.ClientCore.Game/Game1.ChatSubjects.cs`,

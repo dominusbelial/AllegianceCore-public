@@ -89,7 +89,7 @@ server.Boot(new ServerConfig
     Games = [new() { Name = options.MapGen is null ? "P1061 public mission" : "P1073 generated " + options.MapGen,
         Map = options.MapGen is null ? "XXV_simple.igc" : "", MapGen = options.MapGen is null ? null : new() { Type = options.MapGen, Seed = options.MapSeed },
         Teams = 2, CivIds = options.CivIds ?? [1, 3], CivSeed = 1051, SideNames = ["Alpha", "Bravo"],
-        Password = GamePassword, AutoStart = true, AllowEmptyTeams = true, StartCountdownSeconds = 0 }],
+        Lives = options.Lives, Password = GamePassword, AutoStart = true, AllowEmptyTeams = true, StartCountdownSeconds = 0 }],
 });
 using var proxy = Process.Start(new ProcessStartInfo("node") { UseShellExecute = false,
     ArgumentList = { "tools/p1051-loopback-proxy.cjs", certPath, keyPath, options.LobbyPort.ToString(), server.WebSocketPort.ToString(), scratch, options.HttpsPort.ToString() } })!;

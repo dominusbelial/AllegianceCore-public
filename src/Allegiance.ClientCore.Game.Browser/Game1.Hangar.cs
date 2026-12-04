@@ -249,6 +249,7 @@ public sealed partial class Game1
             _flightDocked!.Draw(GraphicsDevice.Viewport,
                 [new(ShopLayout.Kind.Title, "COMMAND VIEW"), new(ShopLayout.Kind.Info, own.CharacterName),
                  new(ShopLayout.Kind.Info, "Ghosts cannot buy or launch again in this mission.")], money: world.MyMoney);
+            DrawBrowserGhostHud(world, own);
             return;
         }
         if (own.StationId < 0) return;

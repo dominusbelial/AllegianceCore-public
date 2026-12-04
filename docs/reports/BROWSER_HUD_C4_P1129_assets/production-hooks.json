@@ -1,0 +1,12 @@
+[
+  {
+    "assembly": "Allegiance.ClientCore.Game.Browser",
+    "sha256": "2b019ef81e68471ae1534c8183f52218b0fa3119a7f091da51cf68615713204f",
+    "proofHooks": false
+  },
+  {
+    "assembly": "Allegiance.ClientCore.Browser",
+    "sha256": "1e58b50eddf6f54aff5c9c8fba3710cfbc185122092a6993a5e28702637e79ec",
+    "proofHooks": false
+  }
+]

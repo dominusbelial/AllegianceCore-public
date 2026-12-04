@@ -1,0 +1,115 @@
+{
+  "browser": "153.0.8010.0",
+  "run": "live-accepted",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "sameConnection": true,
+  "sameDesktopWitness": true,
+  "warmupSecondsPerStyle": 15,
+  "settleSecondsPerWindow": 2,
+  "sampleSecondsPerWindow": 15,
+  "before": "Pristine P1127 browser HudFrame expression selected in scratch overlay",
+  "after": "Shared C4 capture, last-base projection and C4 model wiring",
+  "scope": "tick is whole managed Update/Draw dispatch; c4Capture is only shared frame capture, instruction lookup and last-base projection, excluding drawing and JS serialization",
+  "pageErrors": [],
+  "windows": [
+    {
+      "style": "Classic",
+      "variant": "before",
+      "frames": 900,
+      "elapsedMs": 15181.6,
+      "tickMs": {
+        "mean": 10.3592,
+        "p95": 11.6
+      },
+      "gapMs": {
+        "mean": 16.6606,
+        "p95": 16.8
+      },
+      "meanDraws": 238.84,
+      "meanKniCalls": 2490.81,
+      "wholeWindowManagedAllocatedBytes": 40480392,
+      "c4Capture": {
+        "frames": 915,
+        "meanMs": 0.03278688196721311,
+        "p95Ms": 0.1,
+        "allocatedBytes": 109800,
+        "maxAllocatedBytes": 120
+      }
+    },
+    {
+      "style": "Classic",
+      "variant": "after",
+      "frames": 899,
+      "elapsedMs": 15166.1,
+      "tickMs": {
+        "mean": 10.132,
+        "p95": 11.4
+      },
+      "gapMs": {
+        "mean": 16.6661,
+        "p95": 16.8
+      },
+      "meanDraws": 241.86,
+      "meanKniCalls": 2517.29,
+      "wholeWindowManagedAllocatedBytes": 41084432,
+      "c4Capture": {
+        "frames": 910,
+        "meanMs": 0.08659341978021977,
+        "p95Ms": 0.2,
+        "allocatedBytes": 0,
+        "maxAllocatedBytes": 0
+      }
+    },
+    {
+      "style": "Modern",
+      "variant": "before",
+      "frames": 899,
+      "elapsedMs": 15115.3,
+      "tickMs": {
+        "mean": 8.8853,
+        "p95": 10.2
+      },
+      "gapMs": {
+        "mean": 16.666,
+        "p95": 16.8
+      },
+      "meanDraws": 164.87,
+      "meanKniCalls": 1729.36,
+      "wholeWindowManagedAllocatedBytes": 40777608,
+      "c4Capture": {
+        "frames": 907,
+        "meanMs": 0.030540255788313122,
+        "p95Ms": 0.1,
+        "allocatedBytes": 108840,
+        "maxAllocatedBytes": 120
+      }
+    },
+    {
+      "style": "Modern",
+      "variant": "after",
+      "frames": 899,
+      "elapsedMs": 15152,
+      "tickMs": {
+        "mean": 8.926,
+        "p95": 10.2
+      },
+      "gapMs": {
+        "mean": 16.6661,
+        "p95": 16.8
+      },
+      "meanDraws": 168.85,
+      "meanKniCalls": 1769.22,
+      "wholeWindowManagedAllocatedBytes": 41082864,
+      "c4Capture": {
+        "frames": 911,
+        "meanMs": 0.08562018331503843,
+        "p95Ms": 0.2,
+        "allocatedBytes": 0,
+        "maxAllocatedBytes": 0
+      }
+    }
+  ]
+}

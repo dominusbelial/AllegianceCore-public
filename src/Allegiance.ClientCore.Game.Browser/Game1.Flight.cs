@@ -295,6 +295,7 @@ public sealed partial class Game1
         { _lastFlightKeys = rawKeys; return; }
         UpdateHudAutoLevel(time.TotalGameTime.TotalSeconds);
         UpdateBrowserHudFeedback();
+        UpdateBrowserHitConfirmation();
         UpdateHostileTracking();
         UpdateTargetKilled();
         UpdateOwnShipSimulation(world, own, up);
@@ -455,7 +456,8 @@ public sealed partial class Game1
         using (var qc = new System.IO.StreamReader(typeof(Game1).Assembly.GetManifestResourceStream("FlightChat.quickchat.mdl")!))
         using (var sounds = new System.IO.StreamReader(typeof(Game1).Assembly.GetManifestResourceStream("FlightChat.sounddef.mdl")!))
             _quickChatDb = QuickChat.QuickChatMdlParser.Parse(qc.ReadToEnd(), sounds.ReadToEnd());
-        var nativeHud = HudNativeTextures.Load(GraphicsDevice, _assets);
+        var nativeHud = _hudNativeTextures = HudNativeTextures.Load(GraphicsDevice, _assets);
+        _feedbackTextures = FeedbackTextures.Load(GraphicsDevice, _assets);
         _chatRenderer = new ChatRenderer(_spriteBatch, _whitePixel, _hudSmall, nativeHud, nativeFonts);
         _classicFlightHud = new HudRenderer(_spriteBatch, _whitePixel, _hudSmall, _hudBig, gauges, locks, status, indicators, target, inventory,
             damageWash: _hudSettings.DamageWash, nativeHudTextures: nativeHud, gaugePercentage: _hudSettings.GaugePercentage,
@@ -484,6 +486,28 @@ public sealed partial class Game1
         var (view, proj, eye, _) = Watch.Update(dt, snapshot, hullLength * .5f, hullLength, aspect);
         return (view, proj, eye);
     }
+    private HudModel CaptureBrowserGhostHud(ClientWorld world, ShipEntity own)
+    {
+        var life = CaptureHudLife(world, own, own.StationId >= 0);
+        HudFrame? frame = own.Latest is { } update
+            ? CaptureHudFrame(world, own, update, Array.Empty<WeaponStatusRow>(), false, 0)
+            : null;
+        return HudModelAdapter.Create(frame, CameraMode.Chase,
+            docked: life.Docked, dead: life.Dead, ghost: life.Ghost, commandView: CommandCameraActive,
+            lastBaseObjectives: _lastBaseHud, hitConfirmation: _nowSeconds < _hudHitUntil,
+            podReturnInstruction: PodReturnInstruction(), buffers: _flightHudBuffers);
+    }
+
+    // The docked ghost keeps the existing hangar explanation. Draw only the HUD
+    // allowed by its real docked/ghost gates; no command camera or scene is needed.
+    private void DrawBrowserGhostHud(ClientWorld world, ShipEntity own)
+    {
+        var model = CaptureBrowserGhostHud(world, own);
+        var hud = _hudSettings.Style == HudStyle.Classic ? _classicFlightHud! : _modernFlightHud!;
+        hud.Draw(model, GraphicsDevice.Viewport);
+        if (_hudSettings.Style == HudStyle.Classic) DrawEjectDeathOverlays(model);
+    }
+
     private void DrawOnlineFlight()
     {
         LoadFlightRenderers();
@@ -701,11 +725,16 @@ public sealed partial class Game1
         UpdateLauncherArming(own);
         var inventoryPane = HudInventoryPaneBuilder.ShouldBuild(_consolePanes.Inventory, own.StationId >= 0, own.IsDead)
             ? BuildInventoryPane(own, up) : null;
-        var frame = new HudFrame(up.HullFraction, up.ShieldFraction, up.AmmoFraction, up.FuelFraction, up.EnergyFraction,
-            _ownSim.Power, _ownSim.Velocity.Length(), _throttle, (_ownSim.StateM & ShipControlState.AfterburnerButton) != 0,
-            (_ownSim.StateM & ShipControlState.WeaponsMask) != 0, _groupFire, _selectedMount, false, warpFlash, false, _cloakToggled,
-            world.KillBonusPercent, up.Orientation.GetRollDegrees(), weaponRows, false, 0, world.MyMoney, TurnYaw: _ownSim.Controls.Yaw, TurnPitch: _ownSim.Controls.Pitch, AutopilotEngaged: BrowserAutopilotTarget is not null, WarningMask: world.ShipWarnings.Mask, TimeDilationPercent: (float)world.TimeScale * 100,
-            SignaturePercent: CaptureOwnSignaturePercent(world, own, up.StateM, _groupFire, _selectedMount));
+        long hitVersion = world.VictimDamageVersion;
+        if (hitVersion != _lastFlashHitVersion)
+        {
+            _lastFlashHitVersion = hitVersion;
+            _flashTracker.Arm((float)_nowSeconds);
+        }
+        bool flashing = _flashTracker.Update((float)_nowSeconds, up.HullFraction, up.ShieldFraction);
+        var frame = CaptureHudFrame(world, own, up, weaponRows, flashing, warpFlash);
+        var life = CaptureHudLife(world, own, own.StationId >= 0);
+        ComputeLastBaseHud(view, projection, eye);
         var hud = _hudSettings.Style == HudStyle.Classic ? _classicFlightHud! : _modernFlightHud!;
         var info = CaptureHudInfo(inventoryPane);
         var chatInput = BuildChatModel();
@@ -726,6 +755,9 @@ public sealed partial class Game1
             missileTrack: world.MissileTrack, radarPulse: (MathF.Sin((float)_nowSeconds * 5f) + 1f) * .5f,
             roundRadar: _hudSettings.RoundRadar, radarMode: _radarMode, contacts: _drawRadarContacts, buffers: _flightHudBuffers,
             cameraLabel: Watch.Active ? DirectorWatch.HudLabel : null,
+            docked: life.Docked, dead: life.Dead, commandView: CommandCameraActive, ghost: life.Ghost,
+            lastBaseObjectives: _lastBaseHud, hitConfirmation: _nowSeconds < _hudHitUntil,
+            podReturnInstruction: PodReturnInstruction(),
             chat: chat, chatHistoryVisible: _chatHistoryVisible,
             notices: info.Notices, console: info.ConsoleText,
             cargoLine: info.Cargo, flightPartsLine: info.Parts,
@@ -737,6 +769,7 @@ public sealed partial class Game1
         DrawHudShipTags(model, _hudSettings.Style == HudStyle.Modern);
         Rendering.Skins.HudSkinRenderer.ApplyTargetPresentation(hud, hud.TargetModelPreview, model.Context.SelectionBracket);
         hud.Draw(model, GraphicsDevice.Viewport);
+        if (_hudSettings.Style == HudStyle.Classic) DrawEjectDeathOverlays(model);
         DrawTargetNoMatchFeedback();
         if (!Watch.Active) DrawBrowserStarmap(own.SectorId);
         if (_hudSettings.Style == HudStyle.Classic && !Watch.Active) { DrawChat(model); DrawCargoHud(model); DrawFlightPartsHud(model); }

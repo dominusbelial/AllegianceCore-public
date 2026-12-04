@@ -141,7 +141,11 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
                 ? world.Stations.Values.First(s => s.SideId == 0).ClusterId
                 : world.Clusters.Values.Single(c => c.Name == "Ixion").ClusterId;
             if (_request is JsonElement sectorRequest && sectorRequest.TryGetProperty("sector", out var requestedSector)) target = requestedSector.GetInt16();
-            if (_phase == "docked")
+            if (world.OwnIsGhost)
+            {
+                Set("_autoPilotEngaged",false); _routedSector=null;
+            }
+            else if (_phase == "docked")
             {
                 if (own.StationId < 0 && _routedSector != -1)
                 {
@@ -192,6 +196,8 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
             bool ready = _phase == "docked" ? own.StationId >= 0
                 : own.SectorId == (_phase == "station" ? world.Stations.Values.First(s => s.SideId == 0).ClusterId
                     : world.Clusters.Values.Single(c => c.Name == "Ixion").ClusterId);
+            if (_request is JsonElement ghostRequest && ghostRequest.TryGetProperty("c4",out _) && world.OwnIsGhost)
+                ready=own.StationId>=0; // capture the genuine home ghost/command branch
             if (_phase == "notice")
                 ready &= Get<string[]>("_ordinaryTips").Any(t => t?.Contains("NEW COMMAND RECEIVED", StringComparison.Ordinal) == true);
             if (_request is JsonElement request && request.TryGetProperty("targetKind", out _))
@@ -214,6 +220,7 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
             {
                 utc = DateTimeOffset.UtcNow, request = _request, own.SectorId, own.StationId,
                 info = JsonSerializer.SerializeToElement(info, info.GetType()),
+                c4 = _request is JsonElement lifeRequest && lifeRequest.TryGetProperty("c4",out _) ? Call("ReviewC4Info") : null,
                 chat = _request is JsonElement chatRequest && chatRequest.TryGetProperty("chatSettings",out _) ? Call("ReviewChatInfo") : null,
                 targetHud = _selectionReady ? Call("ReviewC2Info") : null,
                 radar = _request is JsonElement radarRequest && radarRequest.TryGetProperty("radarMode",out _) ? Call("ReviewRadarInfo") : null,

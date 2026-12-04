@@ -1,0 +1,74 @@
+{
+  "layout": "desktop | browser",
+  "browserVersion": "153.0.8010.0",
+  "slice": "C4",
+  "pageErrors": [],
+  "groups": [
+    "captures-Classic-1920.json",
+    "captures-Classic-800.json",
+    "captures-Modern-1920.json",
+    "captures-Modern-800.json"
+  ],
+  "lastBase": {
+    "reached": true,
+    "reason": "Authoritative objectives after construction and real destruction of the second restart base"
+  },
+  "events": {
+    "baseDestroyed": {
+      "station": 9187,
+      "result": "Killed",
+      "Dead": true,
+      "type": 18,
+      "capabilities": 887,
+      "stage": "Started",
+      "restart": [
+        {
+          "StationId": 1051,
+          "SideId": 0,
+          "Name": "Garrison"
+        },
+        {
+          "StationId": 1052,
+          "SideId": 1,
+          "Name": "Garrison"
+        }
+      ]
+    },
+    "eject": [
+      {
+        "ship": 8118,
+        "beforeHull": 13,
+        "hull": 33,
+        "damage": 16,
+        "result": "Killed",
+        "Dead": false
+      },
+      {
+        "ship": 8117,
+        "beforeHull": 13,
+        "hull": 33,
+        "damage": 16,
+        "result": "Killed",
+        "Dead": false
+      }
+    ],
+    "death": [
+      {
+        "ship": 8118,
+        "beforeHull": 33,
+        "hull": 33,
+        "damage": 16,
+        "result": "Killed",
+        "Dead": false
+      },
+      {
+        "ship": 8117,
+        "beforeHull": 33,
+        "hull": 33,
+        "damage": 16,
+        "result": "Killed",
+        "Dead": false
+      }
+    ]
+  }
+}

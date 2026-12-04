@@ -18,12 +18,32 @@ internal static class CombatProof
     private static readonly BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
     private static short? _protectedPilot;
     private static Probe? _chatProbe;
+    private static short[] _hudHitPilots = [];
+    private static double _hudHitUntil, _hudHitNext;
+    private static void TickHudShots(Server server, Ship[] ships)
+    {
+        if (server.SimNow >= _hudHitUntil || server.SimNow < _hudHitNext) return;
+        _hudHitNext = server.SimNow + .1;
+        foreach (short id in _hudHitPilots)
+        {
+            var source = ships.FirstOrDefault(s=>s.Id==id && !s.Dead && s.StationId is null);
+            if (source?.Sector is not { } sector) continue;
+            var victim = ships.FirstOrDefault(s=>s.SideId!=source.SideId && s.Sector==sector && !s.Dead && s.StationId is null);
+            if (victim is null) continue;
+            var type=source.Mission!.Core.ProjectileTypes.Values.Where(t=>t.Power>0 && t.BlastPower==0 && t.Lifespan>=1 && t.Speed>0 && (t.DamageType & 0x40)==0 && source.Mission.Core.Constants.DamageConstants[t.DamageType & 0x1f][victim.HullType.DefenseType]>0).OrderBy(t=>t.Power).First();
+            var direction=new SimVec(0,0,-1);
+            var round=new Projectile(source.Mission.NextObjectId(),sector,type,
+                victim.Position-direction*(victim.HullType.Length+type.Speed*.2f+20),direction*type.Speed,direction,server.SimNow,source);
+            sector.Add(round);
+        }
+    }
 
     internal static void ObserveLog(string scratch) => Console.SetOut(new ExplosionLog(Console.Out, scratch));
 
     internal static void Poll(Server server, string scratch)
     {
         var ships = server.Missions.SelectMany(m => m.GetShips()).ToArray();
+        TickHudShots(server, ships);
         if (_protectedPilot is { } protectedId && ships.FirstOrDefault(s => s.Id == protectedId) is { } protectedShip)
         { protectedShip.SetFraction(1); protectedShip.SetShieldFraction(1); }
         string request = Path.Combine(scratch, "combat-request.json");
@@ -51,6 +71,24 @@ internal static class CombatProof
         object details = new { };
         switch (action)
         {
+            case "hud-base-destroy":
+            {
+                var station=sector.StationRuntimes.Single(s=>s.StationId==data.RootElement.GetProperty("station").GetInt16());
+                var attacker=ships.First(s=>s.SideId!=pilot.SideId && s.Sector==sector && !s.Dead);
+                byte damage=mission.Core.ProjectileTypes.Values.First(p=>p.Power>0 &&
+                    mission.Core.Constants.DamageConstants[p.DamageType & 0x1f][station.Type.DefenseTypeArmor]>0).DamageType;
+                sector.ResolveExplosion(new Explosion(damage,1000000,station.Radius+1,server.SimNow,station.Center,attacker),server.SimNow);
+                string result=station.Dead && !sector.StationRuntimes.Contains(station) ? "Killed" : "NotKilled";
+                details=new {station=station.StationId,result,station.Dead,
+                    type=station.Type.StationTypeId,capabilities=station.Type.SabmCapabilities,
+                    stage=mission.Stage.ToString(),restart=mission.Sectors.SelectMany(s=>s.StationRuntimes)
+                        .Where(s=>!s.Dead&&s.Type.HasCapability(DataStationTypeIGC.SabmRestart))
+                        .Select(s=>new {s.StationId,s.SideId,s.Type.Name}).ToArray()}; break;
+            }
+            case "hud-hits":
+                _hudHitPilots=data.RootElement.GetProperty("pilots").Deserialize<short[]>()!;
+                _hudHitUntil=server.SimNow+6; _hudHitNext=0;
+                details=new { pilots=_hudHitPilots, until=_hudHitUntil }; break;
             case "protect": _protectedPilot = id; break;
             case "unprotect": _protectedPilot = null; break;
             case "chat-probe":

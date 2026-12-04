@@ -10,19 +10,48 @@ namespace Allegiance.Core.Sim;
 /// No oxygen or transit rule changes.</summary>
 public static class PodReturnNavigation
 {
+    /// <summary>Caller-owned scratch for repeated presentation queries. No route
+    /// or tie rule changes; ordinary simulation callers retain the original API.</summary>
+    public sealed class Workspace
+    {
+        internal readonly Dictionary<short, List<short>> Incoming = new();
+        internal readonly Dictionary<short, int> Hops = new();
+        internal readonly Queue<short> Queue = new();
+        internal readonly Dictionary<short, float> Costs = new();
+        internal readonly Dictionary<short, DataWarpIGC> First = new();
+        internal readonly PriorityQueue<short, float> Frontier = new();
+        private readonly Stack<List<short>> _sources = new();
+        internal void Reset()
+        {
+            foreach (var list in Incoming.Values) { list.Clear(); _sources.Push(list); }
+            Incoming.Clear(); Hops.Clear(); Queue.Clear(); Costs.Clear(); First.Clear(); Frontier.Clear();
+        }
+        internal List<short> Sources() => _sources.TryPop(out var list) ? list : new();
+    }
+
     public static DataWarpIGC? NextWarp(IReadOnlyDictionary<short, DataWarpIGC> warps,
         short current, short home, Vector3 position, Vector3? homePosition = null)
+        => NextWarpCore(warps, current, home, position, homePosition, null);
+
+    public static DataWarpIGC? NextWarp(IReadOnlyDictionary<short, DataWarpIGC> warps,
+        short current, short home, Vector3 position, Vector3? homePosition, Workspace workspace)
+        => NextWarpCore(warps, current, home, position, homePosition, workspace);
+
+    private static DataWarpIGC? NextWarpCore(IReadOnlyDictionary<short, DataWarpIGC> warps,
+        short current, short home, Vector3 position, Vector3? homePosition, Workspace? workspace)
     {
         if (current == home) return null;
-        var incoming = new Dictionary<short, List<short>>();
-        foreach (var w in warps.Values)
+        workspace?.Reset();
+        var incoming = workspace?.Incoming ?? new Dictionary<short, List<short>>();
+        foreach (var w in new WarpValues(warps))
         {
             if (!warps.TryGetValue(w.DestinationId, out var exit)) continue;
-            if (!incoming.TryGetValue(exit.ClusterId, out var list)) incoming[exit.ClusterId] = list = [];
+            if (!incoming.TryGetValue(exit.ClusterId, out var list)) incoming[exit.ClusterId] = list = workspace?.Sources() ?? [];
             list.Add(w.ClusterId);
         }
-        var hops = new Dictionary<short, int> { [home] = 0 };
-        var queue = new Queue<short>(); queue.Enqueue(home);
+        var hops = workspace?.Hops ?? new Dictionary<short, int>();
+        hops[home] = 0;
+        var queue = workspace?.Queue ?? new Queue<short>(); queue.Enqueue(home);
         while (queue.TryDequeue(out var sector))
             if (incoming.TryGetValue(sector, out var sources))
                 foreach (var source in sources)
@@ -32,10 +61,10 @@ public static class PodReturnNavigation
             // Dijkstra over arrival mouths, not sector centers. Transit itself
             // has no travel distance (FedSrv/fsship.cpp:126-134 relocates the
             // ship). Cooldown is enforced by the existing server gate, not here.
-            var costs = new Dictionary<short, float>();
-            var first = new Dictionary<short, DataWarpIGC>();
-            var frontier = new PriorityQueue<short, float>();
-            foreach (var mouth in warps.Values)
+            var costs = workspace?.Costs ?? new Dictionary<short, float>();
+            var first = workspace?.First ?? new Dictionary<short, DataWarpIGC>();
+            var frontier = workspace?.Frontier ?? new PriorityQueue<short, float>();
+            foreach (var mouth in new WarpValues(warps))
                 if (mouth.ClusterId == current && warps.TryGetValue(mouth.DestinationId, out var exit)
                     && hops.ContainsKey(exit.ClusterId))
                 {
@@ -57,7 +86,7 @@ public static class PodReturnNavigation
                     if (total < bestCost) { bestCost = total; answer = first[id]; }
                     continue;
                 }
-                foreach (var mouth in warps.Values)
+                foreach (var mouth in new WarpValues(warps))
                     if (mouth.ClusterId == exit.ClusterId && mouth.WarpId != id
                         && warps.TryGetValue(mouth.DestinationId, out var next) && hops.ContainsKey(next.ClusterId))
                     {
@@ -75,7 +104,7 @@ public static class PodReturnNavigation
         DataWarpIGC? best = null;
         int bestHops = int.MaxValue;
         float bestDistance = float.MaxValue;
-        foreach (var w in warps.Values)
+        foreach (var w in new WarpValues(warps))
         {
             if (w.ClusterId != current || !warps.TryGetValue(w.DestinationId, out var exit)
                 || !hops.TryGetValue(exit.ClusterId, out int remaining)) continue;
@@ -87,4 +116,25 @@ public static class PodReturnNavigation
         }
         return best;
     }
+    // The production client owns a Dictionary; avoid boxing its value enumerator
+    // while retaining the original IReadOnlyDictionary contract for other callers.
+    private readonly struct WarpValues(IReadOnlyDictionary<short, DataWarpIGC> source)
+    {
+        public Enumerator GetEnumerator() => new(source);
+        public struct Enumerator : IDisposable
+        {
+            private Dictionary<short, DataWarpIGC>.ValueCollection.Enumerator _dictionary;
+            private readonly IEnumerator<DataWarpIGC>? _other;
+            public Enumerator(IReadOnlyDictionary<short, DataWarpIGC> source)
+            {
+                if (source is Dictionary<short, DataWarpIGC> dictionary)
+                { _dictionary=dictionary.Values.GetEnumerator(); _other=null; }
+                else { _dictionary=default; _other=source.Values.GetEnumerator(); }
+            }
+            public DataWarpIGC Current => _other is null ? _dictionary.Current : _other.Current;
+            public bool MoveNext() => _other is null ? _dictionary.MoveNext() : _other.MoveNext();
+            public void Dispose() { if (_other is null) _dictionary.Dispose(); else _other.Dispose(); }
+        }
+    }
+
 }

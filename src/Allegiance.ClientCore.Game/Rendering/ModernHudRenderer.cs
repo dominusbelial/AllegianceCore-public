@@ -39,6 +39,8 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
     private static readonly Color Alert = new(255, 121, 74);
     private static readonly Color CloakViolet = new(158, 140, 250);
     private static readonly Color CarryGold = new(255, 213, 94);
+    private int _podOxygenSeconds = -1;
+    private string _podOxygenText = "";
     // HUD-18 — the four in-range diamond diagonals, a static array so the draw
     // path no longer allocates a new int[] every frame.
     private static readonly (int X, int Y)[] DiamondCorners = [(-1, -1), (-1, 1), (1, -1), (1, 1)];
@@ -643,10 +645,14 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         if (model.PodVisible)
         {
             float y = Math.Min(h * .82f, h - 190 * _scale);
-            string[] lines = { "YOU ARE IN AN EJECT POD", model.Context.PodReturnInstruction ?? "SELECT FRIENDLY BASE / AUTOPILOT TO BASE",
-                $"OXYGEN {TimeSpan.FromSeconds(model.Telemetry!.Value.OxygenSecondsRemaining):mm\\:ss}" };
-            foreach (var text in lines)
+            int seconds = model.Telemetry!.Value.OxygenSecondsRemaining;
+            if (seconds != _podOxygenSeconds)
+            { _podOxygenSeconds = seconds; _podOxygenText = $"OXYGEN {TimeSpan.FromSeconds(seconds):mm\\:ss}"; }
+            for (int i = 0; i < 3; i++)
             {
+                string text = i == 0 ? "YOU ARE IN AN EJECT POD"
+                    : i == 1 ? model.Context.PodReturnInstruction ?? "SELECT FRIENDLY BASE / AUTOPILOT TO BASE"
+                    : _podOxygenText;
                 DrawMeasuredText(_small, text, new((w - _small.MeasureString(text).X) / 2, y), Accent);
                 y += line;
             }
@@ -656,7 +662,7 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         if (model.IndicatorsVisible && model.Context.HitConfirmation)
         {
             var c = new Vector2(w / 2, h / 2);
-            foreach (int x in new[] { -1, 1 }) foreach (int y in new[] { -1, 1 })
+            foreach (var (x, y) in DiamondCorners)
                 DrawLine(c + new Vector2(x * 19, y * 19) * _scale, c + new Vector2(x * 25, y * 25) * _scale, 2 * _scale, Color.White);
         }
         DrawHudLevelTag(model, viewport);
