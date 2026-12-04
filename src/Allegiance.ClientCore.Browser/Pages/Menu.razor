@@ -123,6 +123,13 @@
                     <p id="online-pose">@_pose</p>
                 }
                 <p class="flight-help">@BrowserFlightKeyHint() · click canvas for mouse steering · Shift+Tab toolbar · Escape returns to flight/releases mouse · Alt+Enter fullscreen</p>
+                <button id="flight-chat-history" @onclick="() => _game?.ToggleFlightChatHistory()">@(_game?.ChatHistoryVisible == true ? "Hide chat history" : "Show chat history")</button>
+                @if (_game?.ChatOwnsKeyboard == true)
+                {
+                    <label>Chat recipient <select id="flight-chat-recipient" value="@_game.FlightChatRecipientValue" @onchange="SetFlightChatRecipient">
+                        @foreach (var recipient in _game.FlightChatRecipients()) { <option value="@recipient.Value">@recipient.Label</option> }
+                    </select></label>
+                }
                 <button id="flight-keys" @onclick="() => _game?.ToggleBrowserKeyHelp()">Key reference</button>
                 <button id="flight-contact" @onclick="ToggleContactView">@(_game?.ViewingContact == true ? "Chase view" : "View nearby ships")</button>
                 <button id="flight-watch" @onclick="ToggleWatch">@(_game?.Watching == true ? "Stop watching" : "Watch")</button>

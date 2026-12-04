@@ -144,3 +144,44 @@ prewarm, whose counters are retained separately, then the usual two-second warmu
 before each measured window. `radar` combines captures and timing,
 stopping the desktop before timing. Keep other builds and proofs idle for those
 windows. All review methods and the legacy code exist only in this scratch build.
+
+## P1127 C3 chat proof
+
+Use `prepare.py OUTPUT --slice C3`, publish with the generated targets, and build
+this same desktop witness with those targets and an isolated `--artifacts-path`.
+Stage the ordinary starter/join/sector/battle/scene packs and finalize with
+`--client-version 2.0.0`. The join builder now includes the original compiled
+`Sounds/text` cue; the browser application embeds the same repository-maintained
+quick-chat and sound-definition text that the desktop head ships.
+
+Run `run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT c3-captures WITNESS_RUNTIME`
+for sixteen synchronized pairs: history, recipient compose, browser send and
+desktop send, in both styles and both requested sizes. The proof reuses P1126's
+real warp/rendezvous and identical world-space camera. It checks actual team,
+all, wing, sector and individual chat through the shared compose handler, and
+requires browser messages in the desktop's received history. WASD/Space/slash/G/M
+text, F1 and Tab must leave authoritative turn, movement and firing controls
+neutral while compose owns the keyboard. Quick chat must open and cancel.
+
+The existing host's combat fixture can deploy an authored teleport-probe type
+and damage it through production simulation callbacks. The death sample damages
+three real enemy bots and their pods through the same production damage path. Each requires a new credited death packet and matching feedback; the probe requires a new activation, a Killed damage result and a new destruction notice. No chat
+line, kill packet, ship pose, sector, HUD value or notification is injected into
+either client. The witness's compose requests drive its actual text/key handler;
+filters are set through the same saved-option state used by both panes.
+
+`c3-timing` runs paired before/after windows on one live browser connection in
+Classic and Modern; `c3` combines captures and timing. Run timing with other
+builds/tests/proofs idle. Only C3 presentation/history work and its signature
+input change through the scratch switch. The original frame probe measures
+managed submission cost without readbacks or fences. Retained counters separately
+measure chat capture/projection/snapshot and Classic/Modern chat drawing. Full
+process allocations still include the existing scene/network/framework paths.
+The headless warm fixture also measures the actual shared signature calculation.
+
+`collect.py OUTPUT REPORT_ASSETS` validates the complete C3 matrix, equal cameras,
+chat text and signature, then pairs the actual backbuffer/canvas PNGs. A notice arriving between captures can trigger a read-only desktop refresh after both clients receive it. Compact receipts are split by style/viewport and intern repeated text/colour values. All review
+methods, timing counters and camera switches are selected only by the scratch
+MSBuild overlay; normal production assemblies contain none of them. Fontconfig,
+NSS and Xvfb must be supplied by the local runner environment, as for the earlier
+slices. Keep rejected runs and credential-bearing raw state in ignored scratch.

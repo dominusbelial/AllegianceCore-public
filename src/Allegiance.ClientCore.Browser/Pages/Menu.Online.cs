@@ -340,6 +340,7 @@ public partial class Menu
             await WaitOnlineAsync(session, () => session.World.MySideId == side && session.World.MyShipId is not null);
             if (!ReferenceEquals(_session, session)) return;
             session.SendAutoAccept(side, true);
+            _game?.ConfigureFlightDirectoryChat(Http, LobbyUri("").ToString(), _account?.Id);
             _game?.AttachOnlineSession(session);
             _onlineState = "Hangar";
         }

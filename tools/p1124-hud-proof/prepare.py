@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape
 
 parser = argparse.ArgumentParser()
 parser.add_argument('output', type=Path)
-parser.add_argument('--slice', choices=['C1','C2','Radar'], default='C1')
+parser.add_argument('--slice', choices=['C1','C2','Radar','C3'], default='C1')
 args = parser.parse_args()
 repo = Path(__file__).resolve().parents[2]
 out = args.output.resolve()
@@ -138,6 +138,37 @@ if args.slice == 'C2':
     <ItemGroup Condition="'$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game'">
       <Compile Remove="Game1.RenderSnapshot.cs;Game1.FlightInput.cs" />
       <Compile Include="{escape(str(out/'Game1.FlightInput.cs'))}" />
+      <Compile Include="{escape(str(out/'Game1.RenderSnapshot.cs'))}" />
+    </ItemGroup>'''
+if args.slice == 'C3':
+    source = source.replace('        _rockFrustum.Matrix = view * projection;', '        ReviewRadarCamera(ref view,ref projection,ref eye);\n        _rockFrustum.Matrix = view * projection;', 1)
+    source = source.replace('bool composing = UpdateFlightChat(rawKeys);', 'bool composing = ReviewChatEnabled && UpdateFlightChat(rawKeys);')
+    source = source.replace('SignaturePercent: CaptureOwnSignaturePercent(', 'SignaturePercent: ReviewChatEnabled ? CaptureOwnSignaturePercent(')
+    source = source.replace('own, up.StateM, _groupFire, _selectedMount));', 'own, up.StateM, _groupFire, _selectedMount) : null);')
+    source = source.replace('        var chatInput = BuildChatModel();', '        long chatStart=System.Diagnostics.Stopwatch.GetTimestamp(),chatBytes=GC.GetAllocatedBytesForCurrentThread();\n        var chatInput = ReviewChatEnabled ? BuildChatModel() : null;')
+    source = source.replace('        var chat = ProjectChatModel(chatInput);', '        var chat = chatInput is null ? null : ProjectChatModel(chatInput);\n        if(chat is not null) _flightHudBuffers.CaptureChat(chat);\n        ReviewChatRecord(System.Diagnostics.Stopwatch.GetTimestamp()-chatStart,GC.GetAllocatedBytesForCurrentThread()-chatBytes);')
+    (out/'Game1.Flight.cs').write_text(source)
+    desktop=(repo/'src/Allegiance.ClientCore.Game/Game1.RenderSnapshot.cs').read_text().replace('        _targetHudViewport = GraphicsDevice.Viewport;', '        ReviewRadarCamera(ref view,ref proj,ref cameraEye);\n        _targetHudViewport = GraphicsDevice.Viewport;')
+    (out/'Game1.RenderSnapshot.cs').write_text(desktop)
+    modern=(repo/'src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs').read_text()
+    modern=modern.replace('        if (model.Context.Chat is { } chat)', '        long reviewChatBytes=GC.GetAllocatedBytesForCurrentThread();\n        if (model.Context.Chat is { } chat)',1)
+    modern=modern.replace('        if (model.FlightVisible)\n        {\n            string radar =',
+        '        ReviewChatDrawing.Record(reviewChatBytes);\n        if (model.FlightVisible)\n        {\n            string radar =',1)
+    (out/'ModernHudRenderer.cs').write_text(modern)
+    classic=(repo/'src/Allegiance.ClientCore.Game/Rendering/ChatRenderer.cs').read_text()
+    classic=classic.replace('        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);', '        long reviewChatBytes=GC.GetAllocatedBytesForCurrentThread();\n        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);',1)
+    classic=classic.replace('            _sb.End();', '            _sb.End();\n            ReviewChatDrawing.Record(reviewChatBytes);',1)
+    (out/'ChatRenderer.cs').write_text(classic)
+    extra=f'''<PropertyGroup><DefineConstants>$(DefineConstants);P1126_PROOF;P1127_PROOF</DefineConstants></PropertyGroup>
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game.Browser' Or '$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game'">
+      <Compile Include="{escape(str(repo/'tools/p1124-hud-proof/RadarProof.cs'))}" />
+      <Compile Include="{escape(str(repo/'tools/p1124-hud-proof/ChatProof.cs'))}" />
+      <Compile Remove="Rendering/ModernHudRenderer.cs;../Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs;Rendering/ChatRenderer.cs;../Allegiance.ClientCore.Game/Rendering/ChatRenderer.cs" />
+      <Compile Include="{escape(str(out/'ModernHudRenderer.cs'))}" />
+      <Compile Include="{escape(str(out/'ChatRenderer.cs'))}" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game'">
+      <Compile Remove="Game1.RenderSnapshot.cs" />
       <Compile Include="{escape(str(out/'Game1.RenderSnapshot.cs'))}" />
     </ItemGroup>'''
 (out/'proof.targets').write_text(f'''<Project>

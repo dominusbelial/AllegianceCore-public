@@ -230,6 +230,9 @@ public sealed partial class Game1
         // headless lifecycle fixture). The first actual scene initializes itself.
         if (_flightLoaded) ResetScene();
         _flightSession = session;
+        if (_chatBuffer is not null) { SetComposeState(NativeComposeState.NotComposing); CloseQuickChat(); }
+        _browserChatPrevious = default; _browserChatConsumedFrame = false;
+        _enterWasDown = _backWasDown = _chatTabKeyWasDown = _qcRWasDown = false;
         _consolePanes = default; _paneSlides?.Reset();
         if (_ordinaryTips is not null) Array.Clear(_ordinaryTips);
         _criticalTips?.Clear(); _queuedCmdAnnouncedId = -1;
@@ -286,7 +289,7 @@ public sealed partial class Game1
         _sceneGameSeconds += _flightElapsedSeconds * _session.World.TimeScale;
         PumpServerClock();
         var rawKeys = _flightKeys;
-        bool helpOwnsKeys = UpdateBrowserKeyHelp(rawKeys);
+        bool helpOwnsKeys = UpdateBrowserKeyHelp(ChatOwnsKeyboard ? default : rawKeys);
         var world = _session.World;
         if (world.MyShipId is not { } id || !world.Ships.TryGetValue(id, out var own) || own.Latest is not { } up)
         { _lastFlightKeys = rawKeys; return; }
@@ -305,7 +308,9 @@ public sealed partial class Game1
         if (!Flying) { _lastFlightKeys = rawKeys; _autoPilotEngaged = false; return; }
         if (BrowserAutopilotTarget is { Kind: TargetKind.Warp } warpTarget && world.Warps.TryGetValue(warpTarget.Id, out var oldWarp) && oldWarp.ClusterId != own.SectorId)
             _autoPilotEngaged = false;
-        var keys = helpOwnsKeys ? default : rawKeys;
+        bool composing = UpdateFlightChat(rawKeys);
+        var keys = helpOwnsKeys || composing ? default : rawKeys;
+        UpdateChatComposition();
         bool Edge(string action) => ActionDown(keys, action) && !ActionDown(_lastFlightKeys, action);
         // P1067 — desktop F2 (action "Director", Game1.Director.cs:514-523).
         if (Edge("Director")) ToggleWatch();
@@ -342,14 +347,17 @@ public sealed partial class Game1
         var deflection = _pointerLocked ? _mouseFlight.Update(_pointerDx, _pointerDy) : default;
         var (yaw, pitch) = MouseFlightController.MapResponse(deflection, _mouseFlight.Deadzone, _mouseFlight.LinearControls);
         command = BrowserFlightSteering.Combine(command, input, _pointerLocked, yaw, pitch);
-        if (_browserPad is not null) command = ApplyGamePadFlight(command);
+        // Same modal gate as desktop ApplyAnalogFlightSources: StartChat
+        // removes flight focus (native WinTrek.cpp:9441-9446).
+        if (!composing && _browserPad is not null) command = ApplyGamePadFlight(command);
+        if (composing) command = new(new ControlData(0, 0, 0, _throttle), 0);
         _pointerDx = _pointerDy = 0;
         bool padTurnActive = _browserPad is { } pad &&
             (Math.Abs(pad.ThumbSticks.Left.X) > JoystickFlightController.DeadZone ||
              Math.Abs(pad.ThumbSticks.Right.X) > JoystickFlightController.DeadZone ||
              Math.Abs(pad.ThumbSticks.Right.Y) > JoystickFlightController.DeadZone);
-        if (padTurnActive || input.ThrottleForward || input.ThrottleBack || input.StrafeLeft || input.StrafeRight || input.PitchUp || input.PitchDown || input.YawLeft || input.YawRight || input.RollLeft || input.RollRight
-            || (_pointerLocked && _mouseFlight.DeflectionMovedPast(_browserAutoMouseBaseline, MouseFlightController.AutopilotDisengageThreshold)))
+        if (!composing && (padTurnActive || input.ThrottleForward || input.ThrottleBack || input.StrafeLeft || input.StrafeRight || input.PitchUp || input.PitchDown || input.YawLeft || input.YawRight || input.RollLeft || input.RollRight
+            || (_pointerLocked && _mouseFlight.DeflectionMovedPast(_browserAutoMouseBaseline, MouseFlightController.AutopilotDisengageThreshold))))
             _autoPilotEngaged = false;
         if (BrowserAutopilotTarget is { } target)
         {
@@ -419,6 +427,7 @@ public sealed partial class Game1
     {
         if (_flightLoaded) return;
         _targetChime = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/newtargetneutral");
+        _chatKeySound = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/text");
         // Browser packs carry native materials. Select that path explicitly so
         // native preview/scene draws do not enter desktop HD lazy-buffer closures.
         _browserNativeMaterials = new(GraphicsDevice, NativeMaterialParts.NativeReader(_assets)) { Mode = HdDrawMode.Off };
@@ -443,7 +452,11 @@ public sealed partial class Game1
         var indicators = IndicatorTextures.Load(GraphicsDevice, _assets);
         var target = TargetPaneTextures.Load(GraphicsDevice, _assets);
         var inventory = InventoryPaneTextures.Load(GraphicsDevice, _assets);
+        using (var qc = new System.IO.StreamReader(typeof(Game1).Assembly.GetManifestResourceStream("FlightChat.quickchat.mdl")!))
+        using (var sounds = new System.IO.StreamReader(typeof(Game1).Assembly.GetManifestResourceStream("FlightChat.sounddef.mdl")!))
+            _quickChatDb = QuickChat.QuickChatMdlParser.Parse(qc.ReadToEnd(), sounds.ReadToEnd());
         var nativeHud = HudNativeTextures.Load(GraphicsDevice, _assets);
+        _chatRenderer = new ChatRenderer(_spriteBatch, _whitePixel, _hudSmall, nativeHud, nativeFonts);
         _classicFlightHud = new HudRenderer(_spriteBatch, _whitePixel, _hudSmall, _hudBig, gauges, locks, status, indicators, target, inventory,
             damageWash: _hudSettings.DamageWash, nativeHudTextures: nativeHud, gaugePercentage: _hudSettings.GaugePercentage,
             nativeFonts: nativeFonts, selectionBracket: _hudSettings.SelectionBracketOn, joystickMesh: JoystickMeshTexture.Create(GraphicsDevice));
@@ -621,8 +634,14 @@ public sealed partial class Game1
         if (ShipPassMilliseconds > MaxShipPassMilliseconds) MaxShipPassMilliseconds = ShipPassMilliseconds;
         foreach (var station in world.Stations.Values)
         {
-            if (station.ClusterId != own.SectorId || _shopCatalog?.StationTypes?.GetValueOrDefault(station.StationTypeId) is not { } type) continue;
-            if (_flightStations!.MeshFor(type.ModelName) is not { } mesh) continue;
+            if (station.ClusterId != own.SectorId) continue;
+            if (_shopCatalog?.StationTypes?.GetValueOrDefault(station.StationTypeId) is not { } type)
+            { RecordMissingStationModel(station.StationTypeId, null); continue; }
+            if (_flightStations!.MeshFor(type.ModelName) is not { } mesh)
+            {
+                RecordMissingStationModel(station.StationTypeId, type.ModelName);
+                continue;
+            }
             string? texture = _flightStations.TextureStemFor(type.ModelName, type.TextureName);
             var facing = _stationFacing; facing.Reset();
             if (station.Forward is { Length: 3 } sf && station.Up is { Length: 3 } su) facing.Set(Vec(sf), Vec(su));
@@ -685,9 +704,13 @@ public sealed partial class Game1
         var frame = new HudFrame(up.HullFraction, up.ShieldFraction, up.AmmoFraction, up.FuelFraction, up.EnergyFraction,
             _ownSim.Power, _ownSim.Velocity.Length(), _throttle, (_ownSim.StateM & ShipControlState.AfterburnerButton) != 0,
             (_ownSim.StateM & ShipControlState.WeaponsMask) != 0, _groupFire, _selectedMount, false, warpFlash, false, _cloakToggled,
-            world.KillBonusPercent, up.Orientation.GetRollDegrees(), weaponRows, false, 0, world.MyMoney, TurnYaw: _ownSim.Controls.Yaw, TurnPitch: _ownSim.Controls.Pitch, AutopilotEngaged: BrowserAutopilotTarget is not null, WarningMask: world.ShipWarnings.Mask, TimeDilationPercent: (float)world.TimeScale * 100);
+            world.KillBonusPercent, up.Orientation.GetRollDegrees(), weaponRows, false, 0, world.MyMoney, TurnYaw: _ownSim.Controls.Yaw, TurnPitch: _ownSim.Controls.Pitch, AutopilotEngaged: BrowserAutopilotTarget is not null, WarningMask: world.ShipWarnings.Mask, TimeDilationPercent: (float)world.TimeScale * 100,
+            SignaturePercent: CaptureOwnSignaturePercent(world, own, up.StateM, _groupFire, _selectedMount));
         var hud = _hudSettings.Style == HudStyle.Classic ? _classicFlightHud! : _modernFlightHud!;
         var info = CaptureHudInfo(inventoryPane);
+        var chatInput = BuildChatModel();
+        foreach (string warning in _stationNotices) _flightChatWindow.AddSystem(warning);
+        var chat = ProjectChatModel(chatInput);
         _targetHudViewport = GraphicsDevice.Viewport;
         CaptureRadarFrame();
         DrawRadar(view, projection, eye, _nowSeconds);
@@ -703,6 +726,7 @@ public sealed partial class Game1
             missileTrack: world.MissileTrack, radarPulse: (MathF.Sin((float)_nowSeconds * 5f) + 1f) * .5f,
             roundRadar: _hudSettings.RoundRadar, radarMode: _radarMode, contacts: _drawRadarContacts, buffers: _flightHudBuffers,
             cameraLabel: Watch.Active ? DirectorWatch.HudLabel : null,
+            chat: chat, chatHistoryVisible: _chatHistoryVisible,
             notices: info.Notices, console: info.ConsoleText,
             cargoLine: info.Cargo, flightPartsLine: info.Parts,
             inventoryPane: info.Inventory, inventoryVisible: info.InventoryVisible,
@@ -715,8 +739,13 @@ public sealed partial class Game1
         hud.Draw(model, GraphicsDevice.Viewport);
         DrawTargetNoMatchFeedback();
         if (!Watch.Active) DrawBrowserStarmap(own.SectorId);
-        if (_hudSettings.Style == HudStyle.Classic && !Watch.Active) { DrawCargoHud(model); DrawFlightPartsHud(model); }
+        if (_hudSettings.Style == HudStyle.Classic && !Watch.Active) { DrawChat(model); DrawCargoHud(model); DrawFlightPartsHud(model); }
         DrawBrowserGameState();
+        if (_qcMenuOpen && _qcMenuNode is { } quickNode)
+            (_gameStatePainter ??= new(_spriteBatch, _whitePixel, _hudSmall, _hudBig)).Draw(
+                Rendering.Screens.PanelScreenFrames.QuickChatFrame(quickNode, _qcMenuPath, GraphicsDevice.Viewport, _hudSmall));
+        foreach (string warning in _stationNotices) world.PostSystemLine(warning);
+        _stationNotices.Clear();
         FlightFrames++;
     }
 }

@@ -167,9 +167,6 @@ public sealed partial class Game1
     private FsrPostProcessor? _fsr;
     private SceneAntialiasing? _sceneAntialiasing;
     private bool _graphicsSettingsVisible, _graphicsOpenWasDown;
-    /// <summary>P805 (row 470) — native ShowChatHistoryHUD toggle (menu-only,
-    /// NOT persisted: WinTrek.cpp:2897,5074-5078,3934), default on.</summary>
-    private bool _chatHistoryVisible = true;
     private KeyboardState _graphicsPrevious;
     private int _graphicsRow, _graphicsFirstRow;
     /// <summary>P828 — the number of rows in the Ctrl+F6 settings panel (13 → 16

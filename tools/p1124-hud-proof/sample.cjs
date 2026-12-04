@@ -9,6 +9,7 @@ const [npm, dir, out, desktop] = process.argv.slice(2,6).map(p => path.resolve(p
 const mode = process.argv[6] || 'all';
 const c2 = mode.startsWith('c2');
 const radar = mode.startsWith('radar');
+const c3 = mode.startsWith('c3');
 const modules = path.join(npm, 'node_modules');
 const state = () => JSON.parse(fs.readFileSync(path.join(dir, 'state.json')));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -22,7 +23,7 @@ async function main() {
   const launcher = (await import(pathToFileURL(path.join(modules,'@sparticuz/chromium/build/index.js')))).default;
   const browser = await require(path.join(modules,'playwright')).chromium.launch({
     executablePath: await launcher.executablePath(),
-    args: [...launcher.args.filter(a => !['--disable-web-security','--allow-running-insecure-content'].includes(a)),
+    args: [...launcher.args.filter(a => !['--single-process','--disable-web-security','--allow-running-insecure-content'].includes(a)),
       '--ignore-certificate-errors','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE ' + url.hostname]
   });
   const evidence = {browser:browser.version(), errors:[]};
@@ -40,7 +41,7 @@ async function main() {
         await route.fulfill({response,body});
       });
     }
-    if(radar) await context.addInitScript(() => {
+    if(radar || c3) await context.addInitScript(() => {
       // Same existing P1083 benchmark seam: preserve the sampler, pin pixels
       // and ambient effect quality for exact-sized pairs and paired timings.
       let pacingClass;
@@ -55,7 +56,7 @@ async function main() {
     await context.addInitScript(() => {
       Object.defineProperty(window, 'menuText', {configurable:true, set(original) {
         Object.defineProperty(window, 'menuText', {configurable:true, writable:true, value(instance) {
-          window.hudProof = { radarRendezvous:goal=>instance.invokeMethod('ReviewRadarRendezvous',goal), radar:()=>instance.invokeMethod('ReviewRadarInfo'), radarConfigure:(...args)=>instance.invokeMethod('ReviewRadarConfigure',...args), radarReset:()=>instance.invokeMethod('ReviewRadarResetCost'), orderDesktop: () => instance.invokeMethod('ReviewOrderDesktop'), info: () => instance.invokeMethod('ReviewHudInfo'), enable: on => instance.invokeMethod('ReviewC1Enable', on), c2: () => instance.invokeMethod('ReviewC2Info'), target: (kind,id,scenario) => instance.invokeMethod('ReviewC2Target',kind,id,scenario), fit: () => instance.invokeMethod('ReviewC2Fit'), preview: on => instance.invokeMethod('ReviewC2Preview',on), reset: () => instance.invokeMethod('ReviewC2ResetCost') };
+          window.hudProof = { chat:()=>instance.invokeMethod('ReviewChatInfo'), chatSettings:(...args)=>instance.invokeMethod('ReviewChatSettings',...args), chatEnable:on=>instance.invokeMethod('ReviewChatEnable',on), chatReset:()=>instance.invokeMethod('ReviewChatResetCost'), radarRendezvous:goal=>instance.invokeMethod('ReviewRadarRendezvous',goal), radar:()=>instance.invokeMethod('ReviewRadarInfo'), radarConfigure:(...args)=>instance.invokeMethod('ReviewRadarConfigure',...args), radarReset:()=>instance.invokeMethod('ReviewRadarResetCost'), orderDesktop: () => instance.invokeMethod('ReviewOrderDesktop'), info: () => instance.invokeMethod('ReviewHudInfo'), enable: on => instance.invokeMethod('ReviewC1Enable', on), c2: () => instance.invokeMethod('ReviewC2Info'), target: (kind,id,scenario) => instance.invokeMethod('ReviewC2Target',kind,id,scenario), fit: () => instance.invokeMethod('ReviewC2Fit'), preview: on => instance.invokeMethod('ReviewC2Preview',on), reset: () => instance.invokeMethod('ReviewC2ResetCost') };
           return original(instance);
         }});
       }});
@@ -94,6 +95,7 @@ async function main() {
       await sleep(2000);
       if (c2) await page.evaluate(()=>hudProof.reset());
       if (radar) await page.evaluate(()=>hudProof.radarReset());
+      if (c3) await page.evaluate(()=>hudProof.chatReset());
       const before = await page.evaluate(() => gameMenu.metrics());
       const allocatedBefore = await page.evaluate(()=>hudProof.info().allocated);
       const from = await diag();
@@ -105,6 +107,7 @@ async function main() {
       const elapsed = await page.evaluate(() => performance.now()) - start;
       const to = await diag();
       const allocatedAfter = await page.evaluate(()=>hudProof.info().allocated);
+      if (c3) evidence[name+'ChatCost']=await page.evaluate(()=>hudProof.chat().cost);
       if (radar) evidence[name+'RosterCost'] = await page.evaluate(()=>hudProof.radar().cost);
       if (c2) evidence[name+'PreviewCost'] = await page.evaluate(()=>hudProof.c2().previewCost);
       evidence[name] = {before, after:await page.evaluate(() => gameMenu.metrics()), from, to, allocatedBytes:allocatedAfter-allocatedBefore, elapsed, gcLog:gcWindow, ...data, resources:await resources()};
@@ -154,6 +157,7 @@ async function main() {
       return m.flight.battle.contacts >= 3 && m.flight.battle.standIns === 0 && m.flight.battle.hullQueued === 0;
     },null,{timeout:90000,polling:500});
     await sleep(10000);
+    if (c3) { await chatProof(); return; }
     if (radar) { await radarProof(); return; }
     if (c2) { await targetProof(); return; }
     // Paired before/after samples on the same live connection, scene, viewport,
@@ -201,6 +205,180 @@ async function main() {
         const c=document.querySelector('#theCanvas'); return c.width===w && c.height===h;
       },[width,height]);
     }
+    async function chatProof() {
+      evidence.slice='C3'; evidence.captures=[]; evidence.missing=[];
+      const destination=path.join(path.dirname(out),'browser-captures');fs.mkdirSync(destination,{recursive:true});
+      const snapshot=await page.evaluate(()=>hudProof.radar());
+      const sector=snapshot.sectorId, type=snapshot.stations.find(s=>s.sideId===0).stationTypeId;
+      fs.writeFileSync(path.join(dir,'build-station.json'),JSON.stringify({sector,type}));
+      const station=await waitFile(path.join(dir,'built-station.json'));
+      await page.waitForFunction(id=>hudProof.radar().stations.some(s=>s.stationId===id),station.id);
+      async function mcp(tool,args,name) {
+        const file=path.join(dir,name+'.json');fs.appendFileSync(path.join(dir,'mcp_cmds.jsonl'),JSON.stringify({tool,args,result_file:file})+'\n');
+        const receipt=await waitFile(file);assert(!receipt.isError,tool);
+        return JSON.parse(receipt.content.filter(c=>c.type==='text').map(c=>c.text).join('\n'));
+      }
+      const bots=(await mcp('list_active_bots',{},'chat-bots')).filter(b=>b.status==='active');
+      for(let i=0;i<bots.length;i++) await mcp('bot_behavior',{name:bots[i].name,push:'idle'},'chat-idle-'+i);
+      evidence.botControls={routine:'idle',count:bots.length};
+      let requestNumber=0;
+      const desktopRequest=async(extra={})=>{
+        const id='chat-action-'+(++requestNumber);
+        const request={id,phase:'chat',style:gameStyle,width:gameWidth,height:gameHeight,chatSettings:true,...extra};
+        fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify(request));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+        return waitFile(path.join(desktop,id+'.json'));
+      };
+      let gameStyle='Classic',gameWidth=1920,gameHeight=1080;
+      if(!mode.endsWith('timing')) {
+        const goal=[0,550,0];
+        const travel=desktopRequest({radarGoal:goal});await page.evaluate(goal=>hudProof.radarRendezvous(goal),goal);await travel;
+        const until=Date.now()+120000;
+        while(true) {
+          const web=await page.evaluate(()=>hudProof.radar()),witness=await waitFile(path.join(desktop,'desktop-state.json'));
+          const distance=p=>Math.hypot(...p.map((v,i)=>v-goal[i]));
+          if(witness.position&&distance(web.ownPosition)<65&&distance(witness.position)<65&&web.speed<5&&witness.speed<5)break;
+          if(Date.now()>until)throw Error('Chat rendezvous did not settle');await sleep(500);
+        }
+      }
+      const center=station.position,eye=[center[0],center[1]+700,center[2]+3200];
+      await page.evaluate(args=>hudProof.radarConfigure(...args),[true,'All',station.id,eye,center]);
+      await page.evaluate(()=>hudProof.chatSettings(true,false));
+      async function browserChat(text,tabs=0) {
+        await page.locator('#theCanvas').focus();await action('StartChat');
+        for(let i=0;i<tabs;i++)await action('CycleChatTarget');
+        await page.keyboard.type(text,{delay:25});await action('StartChat');
+        await page.waitForFunction(text=>hudProof.chat().rawChats.some(m=>m.message===text),text);
+      }
+      async function combat(action,ship) {
+        fs.rmSync(path.join(dir,'combat-response.json'),{force:true});
+        fs.writeFileSync(path.join(dir,'combat-request.json'),JSON.stringify({action,ship}));
+        return waitFile(path.join(dir,'combat-response.json'));
+      }
+      const own=(await page.evaluate(()=>hudProof.chat())).shipId;
+      const activeBefore=(await page.evaluate(()=>hudProof.chat())).rawChats.filter(m=>m.sidSender===-1&&m.message.includes('active in')).length;
+      evidence.probe=await combat('chat-probe',own);
+      await sleep(evidence.probe.details.DtRipcord*1000+1000);
+      await page.waitForFunction(n=>hudProof.chat().rawChats.filter(m=>m.sidSender===-1&&m.message.includes('active in')).length>n,activeBefore);
+      const destroyedBefore=(await page.evaluate(()=>hudProof.chat())).rawChats.filter(m=>m.sidSender===-1&&m.message.includes('was destroyed')).length;
+      evidence.probeDestroy=await combat('chat-probe-destroy',own);
+      assert.equal(evidence.probeDestroy.details.result,'Killed');
+      await page.waitForFunction(n=>hudProof.chat().rawChats.filter(m=>m.sidSender===-1&&m.message.includes('was destroyed')).length>n,destroyedBefore);
+      if(!mode.endsWith('timing')) {
+        const actual=state().ships.filter(s=>s.sectorId===sector&&s.Name.startsWith('mcp-')&&s.Name!=='mcp-P1124-HUD'&&s.SideId!==0);
+        const victims=actual.filter(s=>s.hullId>=0).slice(0,3);assert.equal(victims.length,3,'real enemy bots for death events');
+        evidence.kill=[];
+        // Fill all three ordinary slots with new observer events received by
+        // both pilots; earlier self/ejection feedback is recipient-relative.
+        for(const victim of victims) {
+          const priorDeaths=(await page.evaluate(()=>hudProof.chat())).kills.filter(k=>k.shipId===victim.Id&&k.bDeathCredit).length;
+          for(let attempt=0;attempt<3;attempt++) {
+            evidence.kill.push(await combat('chat-kill',victim.Id));await sleep(300);
+            if((await page.evaluate(()=>hudProof.chat())).kills.filter(k=>k.shipId===victim.Id&&k.bDeathCredit).length>priorDeaths)break;
+          }
+          assert((await page.evaluate(()=>hudProof.chat())).kills.filter(k=>k.shipId===victim.Id&&k.bDeathCredit).length>priorDeaths,'new real victim death packet');
+          assert((await page.evaluate(()=>hudProof.chat())).ordinary.some(t=>t?.includes(victim.Name)&&t.includes('was killed')),'real matching kill feedback');
+        }
+        await browserChat('P1127 browser team');
+        await browserChat('P1127 browser all',1);
+        await browserChat('P1127 browser wing',1);
+        await browserChat('P1127 browser sector',1);
+        let receipt=await desktopRequest({chatText:'P1127 desktop all',chatChannel:'Everyone',chatSend:true});
+        await page.waitForFunction(()=>hudProof.chat().rawChats.some(m=>m.message==='P1127 desktop all'));
+        receipt=await desktopRequest({chatText:'P1127 desktop team',chatChannel:'Team',chatSend:true});
+        await page.waitForFunction(()=>hudProof.chat().rawChats.some(m=>m.message==='P1127 desktop team'));
+        evidence.delivery={browserSent:receipt.chat.rawChats.some(m=>m.Message==='P1127 browser team'),desktopSent:true};
+        assert(evidence.delivery.browserSent,'browser text reached real desktop session');
+        await action('ChatPageUp');
+        assert((await page.evaluate(()=>hudProof.chat())).chat.offset>0,'real history scroll');
+        await action('ChatPageDown');
+        assert.equal((await page.evaluate(()=>hudProof.chat())).chat.offset,0);
+        await page.locator('#flight-chat-history').click();
+        await page.waitForFunction(()=>!hudProof.chat().history);
+        await page.locator('#flight-chat-history').click();
+        await page.waitForFunction(()=>hudProof.chat().history);
+        await action('ChatPaneFilter');
+        assert.equal((await page.evaluate(()=>hudProof.chat())).chat.filterLabel,'PLAYERS');
+        await action('ChatPaneFilter');
+        assert.equal((await page.evaluate(()=>hudProof.chat())).chat.filterLabel,'ALL');
+        evidence.chatControls={historyScroll:true,historyToggle:true,playerFilter:true};
+        for(const style of ['Classic','Modern']) {
+          gameStyle=style;await page.getByRole('button',{name:style,exact:true}).click();
+          for(const [width,height] of [[1920,1080],[800,480]]) {
+            gameWidth=width;gameHeight=height;await resize(width,height);
+            for(const scene of ['history','compose','browser-send','desktop-send']) {
+              const id=`${scene}-${style}-${width}`;
+              let extra={};
+              const desktopId=receipt.chat.ShipId;
+              if(scene==='compose') {
+                await page.locator('#theCanvas').focus();await action('StartChat');
+                await page.locator('#flight-chat-recipient').selectOption('ship:'+desktopId);
+                await page.locator('#theCanvas').focus();await page.keyboard.type('P1127 composing wads / gm',{delay:25});
+                await page.keyboard.press('F1');await page.keyboard.press('Tab');
+                assert.equal((await page.evaluate(()=>gameMenu.metrics())).flight.keyboard.keyHelpOpen,false);
+                await sleep(250);
+                const controls=state().ships.find(s=>s.Id===own);
+                assert.equal(controls.yaw,0);assert.equal(controls.pitch,0);assert.equal(controls.roll,0);assert.equal(controls.StateM & 49152,0);assert.equal(controls.StateM & 1008,0);
+                evidence.composeNeutral={yaw:controls.yaw,pitch:controls.pitch,roll:controls.roll,weapons:controls.StateM & 49152,movement:controls.StateM & 1008};
+                extra={chatText:'P1127 composing wads / gm',chatChannel:'Individual',chatRecipient:desktopId,chatSend:false};
+              }
+              if(scene==='browser-send') { await page.locator('#theCanvas').focus();await action('StartChat');extra={chatCancel:true}; }
+              if(scene==='desktop-send')extra={chatText:'P1127 desktop '+style+' '+width,chatChannel:'Team',chatSend:true};
+              await resize(width,height);
+              const request={id,phase:'chat',style,width,height,chatSettings:true,radarMode:'All',stationId:station.id,eye,center,...extra};
+              fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify(request));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+              receipt=await waitFile(path.join(desktop,id+'.json'));
+              if(scene==='desktop-send')await page.waitForFunction(t=>hudProof.chat().rawChats.some(m=>m.message===t),extra.chatText);
+              if(scene==='browser-send') {
+                // Refresh the witness after the browser's actual send has arrived.
+                assert(receipt.chat.rawChats.some(m=>m.Message==='P1127 composing wads / gm'));
+              }
+              let info=await page.evaluate(()=>hudProof.chat());
+              // A real server notice can arrive in the handoff interval. Once
+              // both clients have it, refresh only the desktop read-only capture.
+              const sameFeed=()=>JSON.stringify(info.chat.lines)===JSON.stringify(receipt.chat.chat.Lines)&&JSON.stringify(info.ordinary)===JSON.stringify(receipt.chat.ordinary);
+              for(let attempt=1;attempt<=3 && !sameFeed();attempt++) {
+                const refreshed={...request,id:id+'-refresh-'+attempt};
+                delete refreshed.chatText;delete refreshed.chatSend;delete refreshed.chatCancel;
+                fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify(refreshed));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+                receipt=await waitFile(path.join(desktop,refreshed.id+'.json'));
+                fs.copyFileSync(path.join(desktop,refreshed.id+'.png'),path.join(desktop,id+'.png'));
+                info=await page.evaluate(()=>hudProof.chat());
+              }
+              assert.deepEqual(info.chat.lines,receipt.chat.chat.Lines);
+              assert.deepEqual(info.ordinary,receipt.chat.ordinary);
+
+              assert.equal(info.sectorId,receipt.SectorId);assert.equal(info.signature,receipt.chat.signature);assert.equal(info.radar.viewport.width,width);assert.equal(info.radar.viewport.height,height);
+              const numbers=a=>a.map(n=>n===0?0:n);
+              for(const key of ['cameraEye','view','projection'])assert.deepEqual(numbers(info.radar[key]),numbers(receipt.chat.radar[key]));
+              await page.locator('#theCanvas').screenshot({path:path.join(destination,id+'.png')});
+              evidence.captures.push({id,info,desktop:receipt});save();console.log('capture',id);
+            }
+          }
+        }
+      }
+      await page.locator('#theCanvas').focus();await action('QuickChat');
+      assert.equal((await page.evaluate(()=>hudProof.chat())).liveState,'Quick');
+      await page.keyboard.press('Escape');
+      evidence.quickChatOpenedAndCancelled=(await page.evaluate(()=>hudProof.chat())).liveState==='NotComposing';
+      assert(evidence.quickChatOpenedAndCancelled);
+      if(!mode.endsWith('captures')) {
+        if(fs.existsSync(desktop))fs.writeFileSync(path.join(desktop,'stop'),'');await sleep(4000);
+        // Retain identical scene, connection, viewport and frame probe; switch only C3.
+        for(const style of ['Classic','Modern']) {
+          await page.getByRole('button',{name:style,exact:true}).click();await resize(1920,1080);
+          for(const enabled of [false,true]) {
+            await page.evaluate(on=>hudProof.chatEnable(on),enabled);await sleep(15000);
+            await sample('chat'+style+(enabled?'After':'Before'));
+          }
+          await page.locator('#theCanvas').focus();await action('StartChat');
+          await page.keyboard.type('P1127 warm compose with a long typed line to exercise the existing width fitter',{delay:10});
+          await sleep(15000);await sample('chat'+style+'Compose');
+          await page.keyboard.press('Escape');
+        }
+      }
+      assert.deepEqual(evidence.errors,[],'JavaScript page errors');save();
+    }
+
     async function radarProof() {
       evidence.slice='Radar'; evidence.captures=[]; evidence.missing=[];
       const destination=path.join(path.dirname(out),'browser-captures'); fs.mkdirSync(destination,{recursive:true});

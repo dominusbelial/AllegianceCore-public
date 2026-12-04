@@ -34,13 +34,15 @@ public sealed class P1124HudWiringTests
             // Commands: orders, commandee, command pane, ripcord and turret status.
             "orderArrows", "leaderCommand", "ripcord", "commandee", "turret", "commandLines",
             "commandPaneSlide", "commandWing", "commandRecipientColumn", "commandVerb",
-            // C3: chat and compose/history presentation.
-            "chatHistoryVisible", "chat",
             // C4: death/pod overlays and docked command view.
             "lastBaseObjectives", "hitConfirmation", "podReturnInstruction", "docked", "dead", "commandView", "ghost",
             // Desktop options / VR / training (no browser option or mode yet).
             "centreReticleInWorld", "flightReferenceInWorld", "diagnostics", "hidden", "trainingOverlayId",
             "showJoystickIndicator", "controlHint"];
+        Assert.Contains("SignaturePercent: CaptureOwnSignaturePercent(", File.ReadAllText(Path.Combine(root, "src/Allegiance.ClientCore.Game/Game1.Rendering.cs")));
+        string[] c3 = ["chat", "chatHistoryVisible"];
+        foreach (string name in c3) { Assert.Contains(name, supplied); Assert.DoesNotContain(name, excluded); }
+        Assert.Contains("SignaturePercent: CaptureOwnSignaturePercent(", File.ReadAllText(Path.Combine(root, "src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs")));
         string[] radar = ["radarMode", "contacts", "roundRadar"];
         foreach (string name in radar) { Assert.Contains(name, supplied); Assert.DoesNotContain(name, excluded); }
         string[] c2 = ["lockBracket", "lead", "target", "bearing", "velocityMarker", "chaseAim", "flightReference",

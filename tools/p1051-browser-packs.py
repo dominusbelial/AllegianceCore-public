@@ -113,12 +113,14 @@ def main():
         entries[key]=dict(source=key,path='packs/'+sha,byteSize=len(data),sha256=sha,contentType='application/octet-stream',provenance=provenance,dependencies=dependencies[key])
     # P1125: native SetTarget's UI chime, baked by the existing desktop pipeline.
     # It belongs to flight admission, not the menu starter closure.
-    cue_source = 'content/sounds/newtargetneutral.xnb'
-    cue_data = (args.content / 'Sounds/newtargetneutral.xnb').read_bytes()
-    cue_sha = hashlib.sha256(cue_data).hexdigest()
-    data_by_hash[cue_sha] = cue_data
-    entries[cue_source] = dict(source=cue_source, path='packs/'+cue_sha, byteSize=len(cue_data), sha256=cue_sha,
-        contentType='application/octet-stream', provenance='FreeAllegiance Artwork; MIT (2017 FreeAllegiance); desktop MonoGame XNB bake', dependencies=[])
+    # P1127: the same native text wave for compose start/printable key cues.
+    for cue in ('newtargetneutral', 'text'):
+        cue_source = 'content/sounds/' + cue + '.xnb'
+        cue_data = (args.content / ('Sounds/' + cue + '.xnb')).read_bytes()
+        cue_sha = hashlib.sha256(cue_data).hexdigest()
+        data_by_hash[cue_sha] = cue_data
+        entries[cue_source] = dict(source=cue_source, path='packs/'+cue_sha, byteSize=len(cue_data), sha256=cue_sha,
+            contentType='application/octet-stream', provenance='FreeAllegiance Artwork; MIT (2017 FreeAllegiance); desktop MonoGame XNB bake', dependencies=[])
     for sha,data in data_by_hash.items():
         (args.output/'packs'/sha).write_bytes(data);(args.output/'packs'/(sha+'.gz')).write_bytes(gzip.compress(data,9,mtime=0))
     manifest=dict(version=2,assets=list(entries.values()));(args.output/'join-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')

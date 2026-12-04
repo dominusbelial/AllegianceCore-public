@@ -1511,6 +1511,21 @@ list in **reverse**.
   `docs/parity/p1124-browser-hud-c1.csv`; report:
   `docs/reports/BROWSER_HUD_C1_P1124.md`.
 
+- **Shared flight chat and compose (P1127, C3)** — both heads compile
+  `src/Allegiance.ClientCore.Game/Game1.Chat.cs` (capture, colours, recipient labels,
+  compose/history, quick-chat and wire send), `src/Allegiance.ClientCore.Game/Game1.ChatSubjects.cs`,
+  and `src/Allegiance.ClientCore.Game/Game1.DirectoryChat.cs`. Per-head
+  `src/Allegiance.ClientCore.Game/Game1.ChatState.cs` and
+  `src/Allegiance.ClientCore.Game.Browser/Game1.ChatState.cs` adapt profile, identity,
+  text events and UI cues. The browser uses the same Classic/Modern pane and native
+  signature calculation; its DOM bridge routes compose before flight/page shortcuts.
+  Retained chat projection, snapshot and text caches preserve warm frame allocations.
+  Cross-head fixtures: `tests/_shared/P1127ChatFixture.cs`,
+  `tests/_shared/P1127ChatTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1127CrossHeadTests.cs`.
+  Proof reuses `tools/p1124-hud-proof/`; report:
+  `docs/reports/BROWSER_HUD_C3_P1127.md`.
+
 - **Shared browser radar roster (P1126)** — both heads compile
   `src/Allegiance.ClientCore.Game/Game1.RadarRoster.cs`: native per-kind contacts,
   LOD/labels, selection/nearest-enemy geometry, ore/lifetime fills and side tags.

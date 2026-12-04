@@ -81,8 +81,9 @@ public static class OwnStatusData
         float signature = hullSignature;
         if (loadout is not null)
         {
-            foreach (var mounted in loadout)
+            for (int i = 0; i < loadout.Count; i++)
             {
+                var mounted = loadout[i];
                 // Negative mount (the byte's high bit) = cargo, never
                 // mounted/active (native part activation is per mount).
                 int mount = unchecked((sbyte)mounted.MountId);

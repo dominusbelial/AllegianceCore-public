@@ -1507,67 +1507,8 @@ public sealed partial class Game1 : Game
     private List<ServerListing>? _lobbyResultData;
     private string? _lobbyResultError;
 
-    // Chat (P214): a text-input line composed from Window.TextInput characters
-    // and sent via ConnectionSession.SendChat; a log overlay drawn from the
-    // already-populated ClientWorld.Events.Chats. P456: the compose recipient
-    // (_chatTarget) defaults to Team and persists across compose sessions
-    // (native's m_chsChat is a member, console.cpp:644), so it lives here beside
-    // the buffer, never reset when the input line closes.
-    private bool _chatActive;
-    private readonly StringBuilder _chatBuffer = new();
-    // P818 — native keeps the compose recipient AND its ship list in one
-    // ChatSubject member, m_chsChat(CHAT_TEAM) (console.cpp:537,644), which
-    // survives QuitComposing. ChatSubjects is the port of that struct; _chatTarget
-    // stays the recipient view of it so every existing reader is unchanged.
-    private readonly ChatSubjects _chatRecipient = new();
-    private ChatTarget _chatTarget => _chatRecipient.Target;
-    // P787b — the compose's sector recipient override (SIM-0332): native's
-    // console PickCluster starts a chat compose whose recipient is
-    // CHAT_FRIENDLY_SECTOR addressed to the RIGHT-CLICKED cluster
-    // (console.cpp:1743-1751, SetRecipient(CHAT_FRIENDLY_SECTOR, clusterID,
-    // pcluster)); the compose state (m_chsChat) is a member, so the recipient
-    // persists across compose sessions exactly like _chatTarget does. Null
-    // until the first sector right-click; BaseClient::SendChat's NA →
-    // GetChatCluster() fallback (clintlib.cpp:2352-2366: the viewed cluster,
-    // else the ship's own) keeps applying while null.
-    private short? _chatSectorRecipient;
-    // P784 — the live compose state (native m_csComposeState,
-    // console.cpp:524-529). _chatActive now means "a keyboard composer owns
-    // typing" (Chat or Shell); Command/MouseCommand are mouse-driven compose
-    // states that live only here. Quick stays derived from _qcMenuOpen.
-    private NativeComposeState _composeState = NativeComposeState.NotComposing;
-    private const int MaxChatLen = 880;
+    private bool _rcChatTabWasDown, _lobbyChatChannelsApplied;
     private ChatRenderer _chatRenderer = null!;
-    // P757 — the chat pane's history view: native ChatListPaneImpl's channel
-    // filter + autoscroll rules (chatpane.cpp), replacing the bare P626
-    // offset. The rendered window still reads the model's Offset (lines pulled
-    // from the newest edge; 0 = live edge).
-    private readonly Rendering.ChatPaneModel _chatPane = new();
-    // P806 — the native chat filter is TWO independent mechanisms, and the port
-    // now drives both the native way (no cycle):
-    //  * m_bPlayerChatsOnly (chatpane.cpp:146,228-233), the Game Options
-    //    "Filter/Chats" switch: drops non-critical (non-player) chatter. Seeded
-    //    from the persisted preference; the ChatPaneFilter key toggles it.
-    //  * the LOBBY chat pane's channel list, which native sets from the chat
-    //    target buttons [target, Individual, IndividualNoFilter, Admin]
-    //    (teamscreen.cpp:3085-3118) and which the in-flight console pane leaves
-    //    EMPTY (console.cpp:3439-3442). The port applies the lobby set on the
-    //    ReadyCheck (team lobby) screen and clears it on the way into flight.
-    private bool _chatPlayerChatsOnly;
-    // P806 — native m_bFilterChatsToAll (WinTrek.cpp:3271, default true): drop
-    // CHAT_EVERYONE lines while in game (trekigc.cpp:4493). Seeded from the
-    // persisted Game Options value.
-    private bool _chatFilterChatsToAll = true;
-    private bool _chatPaneFilterWasDown;
-    private bool _chatPaneFilterSeeded;
-    // P806 — the team lobby's chat target (native m_chattargetChannel, default
-    // Everyone on first open: teamscreen.cpp:1384-1390 restores the last tab,
-    // 0 = Everyone) and the Tab edge latch for its three-button cycle.
-    private ChatTarget _lobbyChatTarget = ChatTarget.Everyone;
-    private bool _rcChatTabWasDown;
-    private bool _lobbyChatChannelsApplied;
-    private bool _chatPgUpWasDown, _chatPgDnWasDown, _chatMsgUpWasDown, _chatMsgDnWasDown;
-    private int _lastChatCount;
     // P626 — vote keys (TK_VoteYes/VoteNo) edge latches.
     private bool _voteYesWasDown, _voteNoWasDown;
     // P626 — in-flight cargo keys (NextCargo/NextPart/PrevPart/DropCargo/Reload).
@@ -1582,14 +1523,7 @@ public sealed partial class Game1 : Game
     // receive path plays the matching voice for incoming quick-chats (which
     // includes the sender's own server relay echo — see
     // ClientWorld sound events).
-    private QuickChatDatabase? _quickChatDb;
     private QuickChatMenuRenderer _quickChatRenderer = null!;
-    private bool _qcMenuOpen;
-    private QuickChatMenu? _qcMenuNode;
-    private List<QuickChatMenu> _qcMenuPath = new();
-    private readonly HashSet<Keys> _qcKeysPrev = new();  // last-frame nav keys (rising-edge detection)
-    private bool _qcRWasDown;                            // edge-detect the R open toggle
-
     // Rising-edge detectors so a held key neither re-fires nor (Escape) both
     // cancels chat and then quits the game across consecutive frames.
     private bool _escWasDown, _padBackWasDown, _enterWasDown, _backWasDown, _upWasDown, _downWasDown, _rWasDown;

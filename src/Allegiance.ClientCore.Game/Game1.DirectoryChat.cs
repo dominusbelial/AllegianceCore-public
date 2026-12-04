@@ -63,11 +63,11 @@ public sealed partial class Game1
         // The client's configured lobby (`--lobby`, or the connect screen's
         // setting) wins over the remembered one: P871 read only player.json, so a
         // command-line lobby never received the chat relay.
-        string lobby = string.IsNullOrWhiteSpace(_lobbyUrl) ? IntroPreferences.Load().Lobby : _lobbyUrl;
+        string lobby = DirectoryLobbyUrl;
         if (string.IsNullOrWhiteSpace(lobby)) return;
         if (_directoryChatClient is null || _directoryChatLobby != lobby)
         {
-            _directoryChatClient = new LobbyChatClient(_http, lobby, bearer: () => _identityClient?.SessionBearer);
+            _directoryChatClient = new LobbyChatClient(DirectoryHttp, lobby, bearer: () => DirectoryBearer);
             _directoryChatLobby = lobby;
         }
         if (_directoryChatPollInFlight is { IsCompleted: false }) return;
@@ -78,7 +78,7 @@ public sealed partial class Game1
     }
 
     /// <summary>The signed-in lobby account id (the relay's own-echo filter).</summary>
-    private string? CurrentOwnAccountId() => _identityClient?.Account?.Id;
+    private string? CurrentOwnAccountId() => DirectoryOwnAccountId;
 
     /// <summary>Send a line to the directory channel (the <c>/lobby</c> console
     /// prefix, the port's channel selector for the HTTP directory).</summary>

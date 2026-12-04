@@ -62,6 +62,26 @@ public sealed class HudSnapshotBuffers
     private HudConsoleText? _sourceConsole, _console;
     private HudInventoryPane? _inventory;
 
+    private HudChat? _sourceChat, _chat;
+    private readonly SnapshotList<string> _chatLines = new();
+    private readonly SnapshotList<HudColor?> _chatColors = new();
+    private readonly SnapshotList<bool> _chatLeaders = new();
+    public HudChat CaptureChat(HudChat source)
+    {
+        _chatLines.Set(source.Lines);
+        if (source.LineColors is { } colors) _chatColors.Set(colors);
+        if (source.LeaderLines is { } leaders) _chatLeaders.Set(leaders);
+        if (!ReferenceEquals(_sourceChat, source) || _chat is null)
+        {
+            _sourceChat = source;
+            _chat = source with { Lines = _chatLines,
+                LineColors = source.LineColors is null ? null : _chatColors,
+                LeaderLines = source.LeaderLines is null ? null : _chatLeaders };
+        }
+        _chat.AdvanceAnimation(source.NowSeconds, source.ComposeProgress);
+        return _chat;
+    }
+
     public HudInventoryPane CaptureInventory(HudInventoryPane source)
     {
         InventoryRows.Set(source.Rows);

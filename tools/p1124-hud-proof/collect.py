@@ -11,12 +11,13 @@ source, destination = map(Path, sys.argv[1:3])
 destination.mkdir(parents=True, exist_ok=True)
 review = json.loads((source / "review.json").read_text())
 c2 = review.get("slice") == "C2"
+c3 = review.get("slice") == "C3"
 radar = review.get("slice") == "Radar"
-assert len(review["captures"]) == (16 if radar else 28 if c2 else 20)
+assert len(review["captures"]) == (16 if radar or c3 else 28 if c2 else 20)
 assert not review.get("missing")
 assert not review["errors"]
 receipt = {"layout": "desktop | browser", "browserVersion": review["browser"],
-           "slice": "Radar" if radar else "C2" if c2 else "C1", "pageErrors": review["errors"], "cases": []}
+           "slice": "C3" if c3 else "Radar" if radar else "C2" if c2 else "C1", "pageErrors": review["errors"], "cases": []}
 if radar:
     receipt["radar"] = {"camerasByViewport": {}, "countsByMode": {}}
 
@@ -33,9 +34,21 @@ for case in review["captures"]:
     name, browser, desktop = case["id"], case["info"], case["desktop"]
     request = desktop["request"]
     assert browser["sectorId"] == desktop["SectorId"]
-    assert browser["viewport"]["width"] == request["width"]
-    assert browser["viewport"]["height"] == request["height"]
-    if radar:
+    viewport = browser["radar"]["viewport"] if c3 else browser["viewport"]
+    assert viewport["width"] == request["width"]
+    assert viewport["height"] == request["height"]
+    if c3:
+        native = normalize(desktop["chat"])
+        web = normalize(browser)
+        for key in ("cameraeye", "view", "projection", "viewport"):
+            assert native["radar"][key] == web["radar"][key], (name,key)
+        assert native["signature"] == web["signature"],name
+        assert native["chat"]["lines"] == web["chat"]["lines"],name
+        assert native["ordinary"] == web["ordinary"],name
+        if name.startswith("compose-"):
+            for key in ("input","recipient","composestate","composing"):
+                assert native["chat"][key] == web["chat"][key],(name,key)
+    elif radar:
         native = normalize(desktop["radar"])
         web = normalize(browser)
         for key in ("cameraeye", "view", "projection", "mode"):
@@ -67,7 +80,12 @@ for case in review["captures"]:
         "browserStation": browser["stationId"],
         "captureGapMs": (datetime.fromisoformat(browser["utc"]) - datetime.fromisoformat(desktop["utc"])).total_seconds() * 1000,
         "sha256": hashlib.sha256(pair.read_bytes()).hexdigest()}
-    if radar:
+    if c3:
+        common.update({"sameCamera":True,"signature":web["signature"],"sameChatLines":True,
+            "lines":web["chat"]["lines"],"desktopColours":native["chat"]["linecolors"],"browserColours":web["chat"]["linecolors"],
+            "desktopOrdinary":native["ordinary"],"browserOrdinary":web["ordinary"],
+            "compose":{"input":web["chat"]["input"],"recipient":web["chat"]["recipient"],"state":web["chat"]["composestate"]}})
+    elif radar:
         # Common live inputs are identical throughout this matrix. Retain them
         # once, and fail rather than silently compressing unequal receipts.
         shared = receipt["radar"]
@@ -107,4 +125,59 @@ for case in review["captures"]:
             "browserInfo": {k: browser[k] for k in ["consoleText", "notices", "cargo", "parts", "clock", "countdown",
                 "inventory", "inventoryVisible", "inventorySlide", "gameStateVisible"]}})
     receipt["cases"].append(common)
-(destination / "captures.json").write_text(json.dumps(receipt, indent=None if radar else 2, separators=(",", ":") if radar else None) + "\n")
+if c3:
+    # Keep reviewed evidence small: four independently readable viewport/style
+    # receipts, with repeated text/colour/tip values interned within each one.
+    groups = {}
+    for case in receipt.pop("cases"):
+        _, style, width = case["case"].rsplit("-", 2)
+        group = groups.setdefault(f"{style}-{width}", {"widthPerHead": case["widthPerHead"],
+            "height": case["height"], "desktopSector": case["desktopSector"], "browserSector": case["browserSector"],
+            "signature": case["signature"], "sameCamera": True, "sameChatLines": True,
+            "lines": [], "colours": [], "tips": [], "cases": []})
+        def intern(pool, value):
+            if value not in pool: pool.append(value)
+            return pool.index(value)
+        row = {key: case[key] for key in ("case", "pair", "desktopUtc", "browserUtc", "captureGapMs", "sha256", "compose")}
+        row["lines"] = [intern(group["lines"], value) for value in case["lines"]]
+        for head in ("desktop", "browser"):
+            row[head + "Colours"] = [intern(group["colours"], value) for value in case[head + "Colours"]]
+            row[head + "Ordinary"] = intern(group["tips"], case[head + "Ordinary"])
+        group["cases"].append(row)
+    receipt["groups"] = []
+    for name, group in groups.items():
+        file = "captures-" + name + ".json"
+        (destination / file).write_text(json.dumps(group, separators=(",", ":")) + "\n")
+        receipt["groups"].append(file)
+    receipt["wireEvidence"] = {
+        "probe": review["probe"]["details"], "probeDestroyed": review["probeDestroy"]["details"],
+        "kill": [dict(ship=entry["ship"], **entry["details"]) for entry in review["kill"]],
+        "delivery": review["delivery"], "composeNeutral": review["composeNeutral"],
+        "chatControls": review["chatControls"],
+        "quickChatOpenedAndCancelled": review["quickChatOpenedAndCancelled"]}
+    first, last = review["captures"][0], review["captures"][-1]
+    web, native = normalize(first["info"]), normalize(first["desktop"]["chat"])
+    receipt["camera"] = {"eye": web["radar"]["cameraeye"], "view": web["radar"]["view"], "projections": {}}
+    receipt["pilots"] = {"desktop": {"ship": native["shipid"], "position": native["radar"]["ownposition"]},
+        "browser": {"ship": web["shipid"], "position": web["radar"]["ownposition"]}}
+    for case in review["captures"]:
+        radar_info = normalize(case["info"])["radar"]
+        assert receipt["camera"]["eye"] == radar_info["cameraeye"]
+        assert receipt["camera"]["view"] == radar_info["view"]
+        viewport = radar_info["viewport"]
+        size = f'{viewport["width"]}x{viewport["height"]}'
+        assert receipt["camera"]["projections"].setdefault(size, radar_info["projection"]) == radar_info["projection"]
+    web, native = normalize(last["info"]), normalize(last["desktop"]["chat"])
+    victims = {entry["ship"] for entry in review["kill"]}
+    receipt["wireEvidence"]["creditedDeaths"] = [entry for entry in web["kills"] if entry["shipid"] in victims and entry["bdeathcredit"]]
+    assert {entry["shipid"] for entry in receipt["wireEvidence"]["creditedDeaths"]} == victims
+    messages = []
+    for text in ["P1127 browser team", "P1127 browser all", "P1127 browser wing", "P1127 browser sector",
+                 "P1127 composing wads / gm", "P1127 desktop all", "P1127 desktop team"]:
+        browser_message = next(entry for entry in web["rawchats"] if entry["message"] == text)
+        desktop_message = next(entry for entry in native["rawchats"] if entry["message"] == text)
+        assert browser_message == desktop_message, text
+        messages.append({"text": text, "sender": browser_message["sidsender"], "target": browser_message["chattarget"],
+            "recipient": browser_message["oidrecipient"], "bothHistories": True})
+    receipt["wireEvidence"]["messages"] = messages
+(destination / "captures.json").write_text(json.dumps(receipt, indent=None if radar or c3 else 2, separators=(",", ":") if radar or c3 else None) + "\n")

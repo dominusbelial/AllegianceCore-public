@@ -21,16 +21,6 @@ public sealed partial class Game1
     private readonly PaneSlideTracker _paneSlides = new();
     private ConsoleOverlayMask _lastOverlayMask;
     private bool _overlayMaskInitialized;
-    private NativeComposeState _composeVisualState = NativeComposeState.NotComposing;
-    // P770 review: the live compose state for sound decisions. _composeVisualState
-    // only updates in UpdateConsoleOverlay and lags a frame (and stays Chat while the
-    // pane slides out), so it is not native's m_csComposeState.
-    // P784 — _composeState IS the live m_csComposeState now (all five states);
-    // Quick stays derived from the quick-chat menu bool (the port's adaptation
-    // of native StartQuickChat, console.cpp:1508-1532).
-    private NativeComposeState LiveComposeState =>
-        _qcMenuOpen ? NativeComposeState.Quick
-        : _composeState;
     private readonly ActionPressEdges _playerPingsPressEdges = new();
     private readonly FlightCameraZoom _flightZoom = new();
     private static readonly string[] ConsoleActions = ["ConModeCombat", "ConModeGameState", "ConModeNav",
@@ -116,30 +106,13 @@ public sealed partial class Game1
     {
         var mask = ComputeOverlayMask();
         bool changed = _paneSlides.Update(_nowSeconds, mask);
-        // The compose panel slides on the compose state, not the overlay mask.
-        // P784 — the mouse-command/command/shell states slide the pane too
-        // (native SetComposeState drives ComposeState, dialog.mdl:5355-5387);
-        // MouseCommand shows the chatmouse art exactly like native's
-        // c_csComposeMouseCommand pane.
-        _paneSlides.SetTarget(SlidingPane.ChatComposition, _nowSeconds,
-            _composeState != NativeComposeState.NotComposing || _qcMenuOpen ? 1f : 0f);
         if (changed && _overlayMaskInitialized)
             _sound?.PlayPaneSlide();
         _overlayMaskInitialized = true;
         _lastOverlayMask = mask;
 
-        // Keep the compose panel's visual state while it slides out (native
-        // Show(false) animates the pane off screen rather than popping it).
-        // P784 — every live compose state now drives the slide target and the
-        // ComposingPane art variant; not just Chat/Quick.
-        if (LiveComposeState != NativeComposeState.NotComposing)
-            _composeVisualState = LiveComposeState;
-        else if (_paneSlides.IsOff(SlidingPane.ChatComposition, _nowSeconds))
-            _composeVisualState = NativeComposeState.NotComposing;
+        UpdateChatComposition();
     }
-
-    private float ChatComposeProgress =>
-        _paneSlides.Progress(SlidingPane.ChatComposition, _nowSeconds);
 
     private void HandleConsoleKeys(KeyboardState keys, bool composing, float dt)
     {

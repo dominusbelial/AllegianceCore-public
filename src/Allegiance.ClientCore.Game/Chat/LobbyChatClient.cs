@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Allegiance.ClientCore.MonoGame.Chat;
 
@@ -21,14 +22,13 @@ namespace Allegiance.ClientCore.MonoGame.Chat;
 /// semantics it borrows from native are the in-mission relay's (sender echo
 /// suppression, per-player mute, the shell <c>!mute</c> command).</para>
 /// </summary>
-public sealed class LobbyChatClient
+public sealed partial class LobbyChatClient
 {
     public sealed record PostBody(string Channel, string Text);
     public sealed record MuteBody(string AccountId);
     public sealed record LineDto(long Sequence, DateTimeOffset At, string Channel,
         string SenderId, string Sender, string Text);
 
-    private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
     private readonly HttpClient _http;
     private readonly Uri _base;
@@ -67,7 +67,7 @@ public sealed class LobbyChatClient
             Authorize(request);
             using var response = await _http.SendAsync(request, ct).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return null;
-            var lines = await response.Content.ReadFromJsonAsync<LineDto[]>(Json, ct).ConfigureAwait(false);
+            var lines = await response.Content.ReadFromJsonAsync(ChatJsonContext.Default.LineDtoArray, ct).ConfigureAwait(false);
             if (lines is null) return null;
             var relayed = lines.Select(l => new DirectoryChatLine(l.Sequence, l.Channel, l.SenderId,
                 l.Sender, l.Text, l.At));
@@ -87,12 +87,12 @@ public sealed class LobbyChatClient
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_base, "api/chat"))
             {
-                Content = JsonContent.Create(new PostBody(_channel, text), options: Json),
+                Content = JsonContent.Create(new PostBody(_channel, text), ChatJsonContext.Default.PostBody),
             };
             Authorize(request);
             using var response = await _http.SendAsync(request, ct).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return null;
-            var ok = await response.Content.ReadFromJsonAsync<PostOk>(Json, ct).ConfigureAwait(false);
+            var ok = await response.Content.ReadFromJsonAsync(ChatJsonContext.Default.PostOk, ct).ConfigureAwait(false);
             return ok?.Sequence;
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException)
@@ -111,7 +111,7 @@ public sealed class LobbyChatClient
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_base, "api/chat/mute"))
             {
-                Content = JsonContent.Create(new MuteBody(senderAccountId), options: Json),
+                Content = JsonContent.Create(new MuteBody(senderAccountId), ChatJsonContext.Default.MuteBody),
             };
             Authorize(request);
             using var response = await _http.SendAsync(request, ct).ConfigureAwait(false);
@@ -130,7 +130,7 @@ public sealed class LobbyChatClient
         {
             using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_base, "api/chat/unmute"))
             {
-                Content = JsonContent.Create(new MuteBody(senderAccountId), options: Json),
+                Content = JsonContent.Create(new MuteBody(senderAccountId), ChatJsonContext.Default.MuteBody),
             };
             Authorize(request);
             using var response = await _http.SendAsync(request, ct).ConfigureAwait(false);
@@ -143,4 +143,10 @@ public sealed class LobbyChatClient
     }
 
     private sealed record PostOk(long Sequence);
+    [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+    [JsonSerializable(typeof(LineDto[]))]
+    [JsonSerializable(typeof(PostBody))]
+    [JsonSerializable(typeof(MuteBody))]
+    [JsonSerializable(typeof(PostOk))]
+    private partial class ChatJsonContext : JsonSerializerContext { }
 }

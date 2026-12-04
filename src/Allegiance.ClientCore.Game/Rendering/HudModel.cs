@@ -185,7 +185,16 @@ public sealed record HudChat(IReadOnlyList<string> Lines, int Offset, string Inp
     /// height (<c>ChatLines</c> preference, capped at 6 in the loadout view),
     /// NOT the number of history lines currently shown. Drives the native pane
     /// geometry and the vote/critical-tip Y offsets.</summary>
-    int PaneLines = ChatPaneLayout.DefaultLines);
+    int PaneLines = ChatPaneLayout.DefaultLines)
+{
+    // Frame-owned chat snapshots retain their wrapper while the blink/slide clock advances.
+    private double _nowSeconds = NowSeconds;
+    private float _composeProgress = ComposeProgress;
+    public double NowSeconds { get => _nowSeconds; init => _nowSeconds = value; }
+    public float ComposeProgress { get => _composeProgress; init => _composeProgress = value; }
+    internal void AdvanceAnimation(double nowSeconds, float progress)
+    { _nowSeconds = nowSeconds; _composeProgress = progress; }
+}
 
 /// <summary>Presentation context supplied by the client; no textures, fonts,
 /// graphics device or classic skin settings belong here.</summary>
@@ -466,7 +475,7 @@ public sealed class HudModel
             Contacts = buffers is { } contactBuffers
                 ? contactBuffers.Contacts.Set(context.Contacts)
                 : Array.AsReadOnly(context.Contacts.ToArray()),
-            Chat = context.Chat is { } chat ? chat with
+            Chat = context.Chat is { } chat ? buffers is { } chatBuffers ? chatBuffers.CaptureChat(chat) : chat with
             {
                 Lines = Array.AsReadOnly(chat.Lines.ToArray()),
                 LineColors = chat.LineColors is { } colors

@@ -145,8 +145,7 @@ public sealed partial class Game1
         {
             // m_chsCommand's list: the command compose's recipients (P784's
             // commandee/group selection, set by the same pick/rectangle paths).
-            foreach (var target in _commandGroup) _composeSubjectIds.Add(target.Id);
-            if (_commandGroup.Count == 0 && _commandee is { } commandee) _composeSubjectIds.Add(commandee.Id);
+            CaptureCommandChatSubjects(_composeSubjectIds);
         }
         else
         {
@@ -165,7 +164,7 @@ public sealed partial class Game1
         {
             // A wing column (c_iRecipientWing0 = 4, console.cpp:13-18) addresses
             // every same-side ship in that wing; otherwise the picked subjects.
-            if (_commandRecipientColumn >= 4) return ChatTarget.Wing;
+            if (ChatCommandRecipientColumn >= 4) return ChatTarget.Wing;
             return subjectCount >= 2 ? ChatTarget.Group : ChatTarget.Individual;
         }
         return _chatTarget;

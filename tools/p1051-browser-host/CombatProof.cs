@@ -17,6 +17,7 @@ internal static class CombatProof
 {
     private static readonly BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
     private static short? _protectedPilot;
+    private static Probe? _chatProbe;
 
     internal static void ObserveLog(string scratch) => Console.SetOut(new ExplosionLog(Console.Out, scratch));
 
@@ -52,6 +53,26 @@ internal static class CombatProof
         {
             case "protect": _protectedPilot = id; break;
             case "unprotect": _protectedPilot = null; break;
+            case "chat-probe":
+            {
+                // P1127: real authored teleport-probe type, ordinary activation
+                // and damage notifications. No client text/event is injected.
+                var type = mission.Core.ProbeTypes.Values.Where(t => t.DtRipcord >= 0).OrderBy(t => t.DtRipcord).First();
+                _chatProbe = new Probe(mission.NextObjectId(), sector, type, center, server.SimNow, pilot.SideId, pilot);
+                sector.Add(_chatProbe); Invoke("BroadcastExportProbe", _chatProbe);
+                details = new { probe=_chatProbe.Id, type=type.ExpendableTypeId, type.DtRipcord, type.LauncherName };
+                break;
+            }
+            case "chat-probe-destroy":
+            {
+                var probe = _chatProbe ?? throw new InvalidOperationException("Create the real chat probe first.");
+                var attacker = ships.First(s => s.SideId != pilot.SideId && s.Sector == sector && !s.Dead);
+                byte damage = mission.Core.ProjectileTypes.Values.First(p => p.Power > 0 &&
+                    mission.Core.Constants.DamageConstants[p.DamageType & 0x1f][probe.ProbeType.DefenseType] > 0).DamageType;
+                var result = probe.ReceiveDamage(damage,1000000,server.SimNow,probe.Position,attacker.Position,attacker);
+                details = new { probe=probe.Id, damage, result=result.ToString(), probe.Fraction }; _chatProbe=null;
+                break;
+            }
             case "props":
             {
                 var mine = new Mine(mission.NextObjectId(), sector, mission.Core.MineTypes.Values.First(), center + right * 14, server.SimNow, pilot);
@@ -108,6 +129,17 @@ internal static class CombatProof
             case "explosion":
                 Invoke("SendExplosionEvent", peers, ExplosionType.SmallShip, sector.Id, center, SimVec.Zero, pilot.HullType.Length);
                 break;
+            case "chat-kill":
+            {
+                var attacker = ships.First(s => s.SideId != pilot.SideId && s.Sector == sector && !s.Dead);
+                byte damage = mission.Core.ProjectileTypes.Values.First(p => p.Power > 0 &&
+                    mission.Core.Constants.DamageConstants[p.DamageType & 0x1f][pilot.HullType.DefenseType] > 0).DamageType;
+                short beforeHull=pilot.HullType.HullId;
+                pilot.SetShieldFraction(0);
+                var result=pilot.ReceiveDamage(damage,1000000,server.SimNow,pilot.Position,attacker.Position,attacker);
+                details=new { beforeHull, hull=pilot.HullType.HullId, damage, result=result.ToString(), pilot.Dead };
+                break;
+            }
             case "pod":
             {
                 _protectedPilot = null;

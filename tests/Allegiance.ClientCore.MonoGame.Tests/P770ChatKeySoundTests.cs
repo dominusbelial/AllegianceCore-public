@@ -80,7 +80,7 @@ public class P770ChatKeySoundTests
     [Fact]
     public void Char_site_routes_through_ChatKeySound_OnChar_before_playing()
     {
-        var body = Method(Src("Game1.Session.cs"), "void OnTextInput(object? sender, TextInputEventArgs e)");
+        var body = Method(Src("Game1.Chat.cs"), "void OnTextInput(object? sender, TextInputEventArgs e)");
         int gate = body.IndexOf("ChatKeySound.OnChar(LiveComposeState)", StringComparison.Ordinal);
         int play = body.IndexOf("_sound?.PlayChatKey()", StringComparison.Ordinal);
         Assert.True(gate >= 0, "missing ChatKeySound.OnChar call");
@@ -90,7 +90,7 @@ public class P770ChatKeySoundTests
     [Fact]
     public void StartChat_site_routes_through_ChatKeySound_OnStartChat_before_playing()
     {
-        var body = Method(Src("Game1.FlightInput.cs"), "void HandleChatCompose(KeyboardState ks)");
+        var body = Method(Src("Game1.Chat.cs"), "void HandleChatCompose(KeyboardState ks)");
         int gate = body.IndexOf("ChatKeySound.OnStartChat(", StringComparison.Ordinal);
         int play = body.IndexOf("_sound?.PlayChatKey()", StringComparison.Ordinal);
         Assert.True(gate >= 0, "missing ChatKeySound.OnStartChat call");

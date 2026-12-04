@@ -169,12 +169,27 @@ public partial class Menu
             + $"{map.LabelOf("FireWeapon")} fire · {map.LabelOf("FireBooster")} boost · {map.LabelOf("FireMissile")} missile · {map.LabelOf("Help")} keys";
     }
 
+    private void SetFlightChatRecipient(Microsoft.AspNetCore.Components.ChangeEventArgs e) => _game?.SelectFlightChatRecipient(e.Value?.ToString() ?? "Team");
+
     [JSInvokable]
     public void FlightKeys(string[] codes) => _game?.FlightKeys(codes);
     [JSInvokable]
     public bool ReferenceKey(string[] codes) => _game?.ReferenceKey(codes) == true;
     [JSInvokable]
-    public bool FlightEscape() => _game?.CloseBrowserKeyHelp() == true;
+    public bool FlightEscape() => _game?.CloseFlightCompose() == true || _game?.CloseBrowserKeyHelp() == true;
+    [JSInvokable]
+    public bool FlightComposeKeys(string[] codes)
+    {
+        bool before = _game?.ChatOwnsKeyboard == true;
+        string? recipient = _game?.FlightChatRecipientValue;
+        bool consumed = _game?.FlightComposeKeys(codes) == true;
+        if (before != (_game?.ChatOwnsKeyboard == true) || recipient != _game?.FlightChatRecipientValue) StateHasChanged();
+        return consumed;
+    }
+    [JSInvokable]
+    public bool FlightComposeActive() => _game?.ChatOwnsKeyboard == true;
+    [JSInvokable]
+    public void FlightChatText(string text) => _game?.FlightChatText(text);
     [JSInvokable]
     public bool MouseToggleKey(string[] codes) => _game?.MouseToggleKey(codes) == true;
     // P1070 — the docked screens' pointer: the canvas has no KNI mouse position, so

@@ -826,13 +826,7 @@ public sealed partial class Game1
                     }
                     else
                     {
-                        string typeName = _shopCatalog is { StationTypes: not null } catalog && catalog.StationTypes.TryGetValue(sTypeId, out var type)
-                            ? type.Name : $"Unknown station type {sTypeId}";
-                        if (_stationFallbackWarnings.Take(sTypeId, typeName, sModel) is { } warning)
-                        {
-                            if (string.IsNullOrEmpty(sModel)) Console.WriteLine($"[monogame] {warning}");
-                            _stationNotices.Add(warning);
-                        }
+                        RecordMissingStationModel(sTypeId, sModel);
                         var sWorld = sRot * Matrix.CreateScale(sRadius) * Matrix.CreateTranslation(sXnaPos - cameraEye);
                         var sTint = (_frame.Identity.Side ?? -1) == sSide
                             ? Rendering.StationRenderer.FriendlyColor
@@ -2493,9 +2487,7 @@ public sealed partial class Game1
                     // signature by the LIVE GetCloaking() ramp
                     // (shipIGC.h:268-270), streamed owner-only per tick by
                     // OwnShipCloakUpdate(220) — not the engaged end state.
-                    SignaturePercent: OwnSignaturePercent(world, ownStatus.SourceShip,
-                        firing, _groupFire, _selectedMount, afterburnerActive, cloakActive,
-                        world.MyCloaking),
+                    SignaturePercent: CaptureOwnSignaturePercent(world, entity, up.StateM, _groupFire, _selectedMount),
                     Detected: entity.Detected,
                     AutopilotEngaged: ownStatus.AutopilotEngaged,
                     VectorLockEngaged: ownStatus.VectorLockEngaged,
@@ -2544,8 +2536,7 @@ public sealed partial class Game1
         if (LocalSpectating) return HudModelAdapter.Create(null, _cameraMode, hidden: true);
         var hud = _frameHud;
         foreach (string warning in _stationNotices) _flightChatWindow.AddSystem(warning);
-        var (lines, colors, leaders) = _flightChatWindow.Project(hud.Chat.Offset);
-        var chat = hud.Chat with { Lines = lines, LineColors = colors, LeaderLines = leaders };
+        var chat = ProjectChatModel(hud.Chat);
         ApplyFrameTransits();
         var model = HudModelAdapter.Create(hud.Telemetry, _cameraMode, lockBracket: _lockBracket, lead: _leadIndicator,
             cameraLabel: _captureSpec is not null ? "OVERVIEW" : null, target: _targetSelectionBracket, bearing: _targetBearingScreenDir,
@@ -2605,74 +2596,6 @@ public sealed partial class Game1
             finally { _spriteBatch.End(); }
         }
         return model;
-    }
-
-    /// <summary>HUD-10 — build the chat snapshot with the native compose state
-    /// (console.cpp:524-529) and the per-line sender side colours
-    /// (trekigc.cpp:4736-4741). P784 — all five compose states are live
-    /// (ComposeMachine), the recipient label resolves the actual recipient name
-    /// (UpdateComposedChat, console.cpp:1299-1338) and history lines carry the
-    /// native leader flag (trekigc.cpp:4498).</summary>
-    private HudChat BuildChatModel()
-    {
-        CaptureChatWindow(_flightChatWindow);
-        NativeComposeState state = _composeVisualState;
-        float composeProgress = ChatComposeProgress;
-        Rendering.HudColor? side = null;
-        string recipientLabel;
-        lock (_session.Gate)
-        {
-            var world = _session.World;
-            if (world.MyShipId is { } me && world.Ships.TryGetValue(me, out var own)
-                && world.TryGetSideColor(own.SideId, out float r, out float g, out float b))
-                side = new Rendering.HudColor(r * 0.85f, g * 0.85f, b * 0.85f, 1f);
-
-            // P784 — native UpdateComposedChat fills the compose line's
-            // recipient box with the RESOLVED recipient (side name / wing name /
-            // cluster name / ship name, console.cpp:1299-1338); resolve the same
-            // names from the world, falling back to the plain channel tag.
-            string? sideName = null, wingName = null, sectorName = null, shipName = null;
-            if (_chatTarget == ChatTarget.Team)
-                sideName = world.SideRoster?.Sides.FirstOrDefault(s => s.SideId == world.MySideId).Name;
-            else if (_chatTarget == ChatTarget.Wing && world.MyShipId is { } meWing
-                     && world.Ships.TryGetValue(meWing, out var wingOwn))
-                wingName = Allegiance.ClientCore.State.WingNames.For(wingOwn.WingId);
-            else if (_chatTarget == ChatTarget.FriendlySector && world.MyShipId is { } meSector
-                     && world.Ships.TryGetValue(meSector, out var sectorOwn))
-                sectorName = world.Clusters.TryGetValue(sectorOwn.SectorId, out var cluster) ? cluster.Name : null;
-            else if (_chatTarget == ChatTarget.Individual
-                     && _chatRecipient.IndividualShipId is { } individualShip
-                     && world.Ships.TryGetValue(individualShip, out var picked) /* P818: the PICKED ship's name */)
-                shipName = picked.CharacterName;
-            recipientLabel = ChatTargetLogic.ResolvedLabel(_chatTarget, sideName, wingName, sectorName, shipName);
-        }
-        return new HudChat([], _chatPane.Offset,
-            _chatActive ? _chatBuffer.ToString() : string.Empty,
-            state != NativeComposeState.NotComposing, _nowSeconds,
-            recipientLabel, ChatPaneFilterLabel(),
-            state, composeProgress, side, [],
-            [],
-            Rendering.ChatPaneLayout.ConfiguredLines(_hudSettings.ChatLines, _dockedActive));
-    }
-
-    /// <summary>HUD-6 — native signature percentage = 100·signature / side
-    /// c_gaSignature (WinTrek/console.cpp:865-866), evaluated on the SOURCE ship
-    /// (a turret gunner reads the carrier's signature, console.cpp:845) with
-    /// the native per-part gating in <see cref="OwnStatusData.SignaturePercent"/>.
-    /// Unknown hull/side data leaves the readout absent rather than inventing a
-    /// value.</summary>
-    private float? OwnSignaturePercent(ClientWorld world, ShipEntity entity,
-        bool firing, bool groupFire, int selectedMount, bool afterburnerActive, bool cloakActive,
-        float? cloaking)
-    {
-        short sideId = entity.SideId;
-        if (_shopCatalog is null) return null;
-        // HUD-6b — the per-frame LINQ hull scan is replaced by the catalogue
-        // dictionary built once in Game1.Lifecycle (same cache HUD-4b uses).
-        if (!_hullById.TryGetValue(entity.HullId, out var ownHull)) return null;
-        float resistance = world.GlobalAttributesFor(sideId).Get(Allegiance.Core.Model.GlobalAttributeSet.Signature);
-        return OwnStatusData.SignaturePercent(ownHull.Signature, entity.Loadout, ResolveFlightPart,
-            firing, groupFire, selectedMount, afterburnerActive, cloakActive, resistance, cloaking);
     }
 
     /// <summary>P803 — the loadout screen's board state for DrawBoardText:

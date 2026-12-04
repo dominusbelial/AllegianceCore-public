@@ -48,6 +48,11 @@ public sealed class DirectoryChatLog
         get { lock (_gate) return _lines.ToArray(); }
     }
 
+    public void CopyLinesTo(List<DirectoryChatLine> target)
+    {
+        lock (_gate) { target.Clear(); target.AddRange(_lines); }
+    }
+
     public IReadOnlyCollection<string> Muted
     {
         get { lock (_gate) return _muted.ToArray(); }

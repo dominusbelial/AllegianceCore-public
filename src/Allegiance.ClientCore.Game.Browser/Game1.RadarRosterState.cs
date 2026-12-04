@@ -12,12 +12,16 @@ public sealed partial class Game1
     private readonly FlightRenderSnapshot _radarFrame = new();
     private FlightRenderSnapshot RadarFrame => _radarFrame;
     private Viewport RadarViewport => GraphicsDevice.Viewport;
-    private static bool RadarCommandCamera => false; // no browser command camera
+    private bool RadarCommandCamera => _cameraMode == CameraMode.Command;
     private bool RadarOwnHullVisible => IsExternalFlightCamera(_cameraMode);
     private short? _investAsteroidAabm => null; // no investment hover in browser
     private static void RadarModeChanged() { }
-    private static (bool, IReadOnlyList<short>, ChatTarget, short) RadarSubjects(short wing)
-        => (false, Array.Empty<short>(), default, wing); // browser has no compose surface
+    private (bool, IReadOnlyList<short>, ChatTarget, short) RadarSubjects(short wing)
+    {
+        var state = LiveComposeState;
+        var ships = ComposeSubjectIds(state);
+        return (state is not (NativeComposeState.NotComposing or NativeComposeState.Shell), ships, ComposeSubjectTarget(state, ships.Count), wing);
+    }
     private SimVec RadarAnchor(short id, FlightRenderSnapshot.Ship ship)
         => _poses.TryGetValue(id, out var pose) ? pose.Position : ship.Latest.Position;
     private void CaptureRadarFrame()

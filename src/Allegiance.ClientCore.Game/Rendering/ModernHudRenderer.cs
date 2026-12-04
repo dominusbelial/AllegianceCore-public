@@ -180,6 +180,7 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         finally { _sb.End(); }
     }
     protected override void ElementDrawn(params string[] ids) => Mark(ids);
+    private void Mark(string id) => _drawn.Add(id);
     private void Mark(params string[] ids) { foreach (var id in ids) _drawn.Add(id); }
 
     private Vector2 GaugeCenter(HudGauge gauge, Viewport viewport)
@@ -534,6 +535,34 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         }
     }
 
+    private string? _chatFilterSource, _chatFilterText, _chatComposeRecipient, _chatComposeInput, _chatComposeText;
+    private string ChatFilterText(string source)
+    {
+        if (_chatFilterSource != source) { _chatFilterSource = source; _chatFilterText = $"[{source}]"; }
+        return _chatFilterText!;
+    }
+    private string ChatComposeText(string recipient, string input)
+    {
+        if (_chatComposeRecipient != recipient || _chatComposeInput != input)
+        {
+            _chatComposeRecipient = recipient; _chatComposeInput = input;
+            _chatComposeText = HudFormat.Printable(recipient.Trim() + " " + input + "|");
+        }
+        return _chatComposeText!;
+    }
+    private string? _chatFitSource, _chatFitText;
+    private float _chatFitWidth, _chatFitScale;
+    private string FitChatCompose(string text, float width)
+    {
+        if (_chatFitSource != text || _chatFitWidth != width || _chatFitScale != TextScale)
+        {
+            _chatFitSource = text; _chatFitWidth = width; _chatFitScale = TextScale;
+            _chatFitText = FitChatComposeSlow(text, width, TextScale);
+        }
+        return _chatFitText!;
+    }
+    private string FitChatComposeSlow(string text, float width, float scale)
+        => ChatLineTruncationCache.FitToWidth(text, width, s => _small.MeasureString(s).X * scale);
     private void DrawModelOverlays(HudModel model, Viewport viewport)
     {
         float w = viewport.Width, h = viewport.Height, line = (_small.LineSpacing + 5) * _scale;
@@ -563,7 +592,7 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
                 _smallSdf.Draw(_sb, "(OLDER - PgDn to newest)", new(paneLeft, markerY), Muted, textScale);
             if (chat.FilterLabel is { } fl && take > 0)
             {
-                string label = $"[{fl}]";
+                string label = ChatFilterText(fl);
                 float labelX = Math.Max(paneLeft, paneLeft + maxWidth - _small.MeasureString(label).X * textScale);
                 _smallSdf.Draw(_sb, label, new(labelX, markerY), Muted, textScale);
             }
@@ -586,7 +615,11 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
                     ? NativeComposeState.Chat : chat.ComposeState);
                 float composeTop = ComposePaneLayout.Top(viewport.Height, variant.PanelHeight, 1f);
                 Color colour = chat.SideColor is { } sc ? new Color(sc.R, sc.G, sc.B, sc.A) : Color.White;
-                DrawMeasuredText(_small, chat.Recipient.Trim() + " " + chat.Input + "|",
+                string composeText = ChatComposeText(chat.Recipient, chat.Input);
+                float composeWidth = Math.Min(_viewportWidth - 16, maxWidth);
+                if (_small.MeasureString(composeText).X * TextScale > composeWidth)
+                    composeText = FitChatCompose(composeText, composeWidth);
+                DrawMeasuredText(_small, composeText,
                     new(ComposePaneLayout.Left(viewport.Width, 1f) + variant.TextLeft * _scale,
                         composeTop + variant.TextTop * _scale), colour, centerAtScale: false, maxWidth: maxWidth);
                 Mark("Chat composition and recipient");

@@ -118,6 +118,12 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
                 if(request.TryGetProperty("radarMode",out var radarMode))
                     Call("ReviewRadarConfigure",true,radarMode.GetString()!,request.GetProperty("stationId").GetInt16(),
                         request.GetProperty("eye").Deserialize<float[]>()!,request.GetProperty("center").Deserialize<float[]>()!);
+                if(request.TryGetProperty("chatSettings",out _)) Call("ReviewChatSettings",true,false);
+                if(request.TryGetProperty("chatCancel",out _)) Call("CancelChatComposition");
+                if(request.TryGetProperty("chatText",out var chatText))
+                    Call("ReviewChatCompose",request.GetProperty("chatChannel").GetString()!,
+                        request.TryGetProperty("chatRecipient",out var recipient)?recipient.GetInt16():(short)-1,
+                        chatText.GetString()!,request.GetProperty("chatSend").GetBoolean());
                 Get<HudSettings>("_hudSettings").Style = Enum.Parse<HudStyle>(request.GetProperty("style").GetString()!);
                 var graphics = Get<GraphicsDeviceManager>("_graphics");
                 graphics.PreferredBackBufferWidth = request.GetProperty("width").GetInt32();
@@ -208,6 +214,7 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
             {
                 utc = DateTimeOffset.UtcNow, request = _request, own.SectorId, own.StationId,
                 info = JsonSerializer.SerializeToElement(info, info.GetType()),
+                chat = _request is JsonElement chatRequest && chatRequest.TryGetProperty("chatSettings",out _) ? Call("ReviewChatInfo") : null,
                 targetHud = _selectionReady ? Call("ReviewC2Info") : null,
                 radar = _request is JsonElement radarRequest && radarRequest.TryGetProperty("radarMode",out _) ? Call("ReviewRadarInfo") : null,
                 map = Get<FlightMinimapInputs>("_flightMinimap").Sites,

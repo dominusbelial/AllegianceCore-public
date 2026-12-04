@@ -39,7 +39,7 @@
   }
   window.installFlightInput = instance => {
     const canvas = document.getElementById('theCanvas'), held = new Set(), listeners = [];
-    let alive = true, pointerPending = false, wantsPointer = false, padConnected = false, padIndex = null, toolbarNavigation = false, toggleWasDown = false;
+    let alive = true, pointerPending = false, wantsPointer = false, padConnected = false, padIndex = null, toolbarNavigation = false, toggleWasDown = false, composeActive = false;
     const playing = () => document.getElementById('online-panel')?.dataset.state === 'Flight';
     // P1070 — the hangar and loadout are driven in the game window (the canvas), so the
     // same key stream and a canvas pointer feed them: the desktop reads keys through the
@@ -77,6 +77,26 @@
     on(window, 'keydown', event => {
       if (event.isTrusted) audio(!document.hidden, true);
       if (!owns()) return;
+      // The recipient picker is a native HTML control, like the existing
+      // toolbar selectors. Its navigation/type-ahead belongs to that control.
+      if (document.activeElement?.id === 'flight-chat-recipient') {
+        if (event.code === 'Escape') { event.preventDefault(); focusCanvas(); }
+        return;
+      }
+      // Preserve the fullscreen gesture's synchronous first action outside compose.
+      // While composing, the shared handler owns the chord and suppresses it.
+      if (!composeActive && event.altKey && event.code === 'Enter' && playing()) { event.preventDefault(); if (!event.repeat) fullscreen(); return; }
+      const chatCodes = [...held, event.code];
+      if (playing() && invoke('FlightComposeKeys', chatCodes) === true) {
+        composeActive = invoke('FlightComposeActive') === true;
+        event.preventDefault(); event.stopImmediatePropagation();
+        held.add(event.code);
+        if (!event.ctrlKey && !event.altKey && !event.metaKey && event.key?.length === 1)
+          invoke('FlightChatText', event.key);
+        invoke('FlightKeys', []);
+        return;
+      }
+      composeActive = false;
       if (event.altKey && event.code === 'Enter' && playing()) { event.preventDefault(); if (!event.repeat) fullscreen(); return; }
       // Shift+Tab leaves the game; Tab then visits toolbar controls normally.
       // Escape returns to flight. Space/Enter deliberately activate a control
@@ -108,7 +128,7 @@
       toggleWasDown = toggle;
       invoke('FlightKeys', [...held]);
     }, true);
-    on(window, 'keyup', event => { held.delete(event.code); toggleWasDown = invoke('MouseToggleKey', [...held]) === true; invoke('FlightKeys', [...held]); }, true);
+    on(window, 'keyup', event => { held.delete(event.code); if (owns() && playing() && invoke('FlightComposeKeys', [...held]) === true) { composeActive = invoke('FlightComposeActive') === true; event.preventDefault(); event.stopImmediatePropagation(); invoke('FlightKeys', []); return; } toggleWasDown = invoke('MouseToggleKey', [...held]) === true; invoke('FlightKeys', [...held]); }, true);
     on(canvas, 'mousedown', event => {
       if (!playing()) return;
       canvas.focus();

@@ -106,7 +106,7 @@ public sealed class ChatRenderer
 
                 if (filterLabel is not null)
                 {
-                    string label = $"[{filterLabel}]";
+                    string label = FilterText(filterLabel);
                     float lx = paneLeft + ChatPaneLayout.Width - historyFont.MeasureString(label).X * textScale - 8f;
                     _sb.DrawString(historyFont, label, new Vector2(Math.Max(paneLeft, lx), paneTop - historyFont.LineSpacing * textScale),
                         OlderHint, 0f, Vector2.Zero, textScale, SpriteEffects.None, 0f);
@@ -145,6 +145,22 @@ public sealed class ChatRenderer
         }
     }
 
+    private string? _filterSource, _filterText, _recipientSource, _recipientText, _inputSource, _inputText;
+    private string FilterText(string source)
+    {
+        if (_filterSource != source) { _filterSource = source; _filterText = $"[{source}]"; }
+        return _filterText!;
+    }
+    private string RecipientText(string source)
+    {
+        if (_recipientSource != source) { _recipientSource = source; _recipientText = source.Trim(); }
+        return _recipientText!;
+    }
+    private string InputText(string source)
+    {
+        if (_inputSource != source) { _inputSource = source; _inputText = source + "|"; }
+        return _inputText!;
+    }
     private void DrawCompose(string inputLine, string targetLabel, NativeComposeState state,
         float progress, Viewport viewport, HudColor? sideColor)
     {
@@ -169,7 +185,7 @@ public sealed class ChatRenderer
         // bright command bar art (the port font is not the native smallFont).
         if (variant.HasRecipient)
         {
-            string recipient = targetLabel.Trim();
+            string recipient = RecipientText(targetLabel);
             DrawBoxedCentered(composeFont, recipient, panel.X + variant.RecipientLeft, panel.Y + variant.RecipientTop,
                 variant.RecipientWidth, variant.RecipientHeight, colour);
         }
@@ -186,7 +202,7 @@ public sealed class ChatRenderer
             // UpdateComposedChat renders m_strTypedText + "|" (console.cpp:1290-1292).
             string text = state == NativeComposeState.Command
                 ? inputLine
-                : inputLine + "|";
+                : InputText(inputLine);
             string fit = text;
             if (composeFont.MeasureString(fit).X > variant.TextWidth)
                 fit = TruncateToWidth(composeFont, fit, variant.TextWidth);
@@ -239,12 +255,16 @@ public sealed class ChatRenderer
             historyVisible: model.ChatHistoryVisible);
     }
 
+    private readonly Dictionary<(SpriteFont Font, string Text, float Width), string> _truncations = [];
     private string TruncateToWidth(SpriteFont font, string s, float maxWidth)
     {
+        var key = (font, s, maxWidth);
+        if (_truncations.TryGetValue(key, out var previous)) return previous;
         string t = s;
         while (t.Length > 0 && font.MeasureString(t).X > maxWidth)
             t = t.Substring(0, t.Length - 1);
-        return t + "...";
+        if (_truncations.Count >= 512) _truncations.Clear();
+        return _truncations[key] = t + "...";
     }
 
     private static Color From(HudColor c) => new(c.R, c.G, c.B, c.A);

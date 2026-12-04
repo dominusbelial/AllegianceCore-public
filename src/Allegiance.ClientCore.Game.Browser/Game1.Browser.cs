@@ -42,7 +42,6 @@ public sealed partial class Game1 : Game
     private Audio.IMenuMusic? OptionsMusic => null;
     private bool? OptionsHdrSceneActive => false;
     private bool _graphicsSettingsVisible;
-    private bool _chatFilterChatsToAll;
     private readonly Audio.ForceFeedbackController ForceFeedback = new(null);
     private KeyboardState _previous;
     private bool _keyboardFocus = true;

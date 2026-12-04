@@ -19,5 +19,11 @@ public partial class Menu
     [JSInvokable] public void ReviewRadarConfigure(bool enabled,string mode,short station,float[] eye,float[] center)
         => _game!.ReviewRadarConfigure(enabled,mode,station,eye,center);
 #endif
+#if P1127_PROOF
+    [JSInvokable] public object ReviewChatInfo() => _game!.ReviewChatInfo();
+    [JSInvokable] public void ReviewChatSettings(bool history,bool filterAll) => _game!.ReviewChatSettings(history,filterAll);
+    [JSInvokable] public void ReviewChatEnable(bool enabled) => _game!.ReviewChatEnabled=enabled;
+    [JSInvokable] public void ReviewChatResetCost() => _game!.ReviewChatResetCost();
+#endif
     [JSInvokable] public void ReviewC1Enable(bool enabled) => _game!.ReviewC1Enabled = enabled;
 }

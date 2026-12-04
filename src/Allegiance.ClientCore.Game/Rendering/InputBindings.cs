@@ -237,8 +237,16 @@ public sealed partial class ActionMap
     {
         var kb = BindingOf(action);
         if (kb.Matches(ks)) return true;
-        foreach (var alt in AlternatesOf(action))
-            if (alt.Matches(ks)) return true;
+        // Query the two immutable sources directly: constructing AlternatesOf's
+        // combined list for every held-key poll allocated in idle chat frames.
+        if (_defs.TryGetValue(action, out var definition) && definition.Alternate is { } alternates)
+            for (int i = 0; i < alternates.Count; i++)
+                if (alternates[i].Matches(ks)) return true;
+        if (Layout == InputLayout.Native)
+        {
+            var native = InputLayouts.Alternates(action);
+            for (int i = 0; i < native.Count; i++) if (native[i].Matches(ks)) return true;
+        }
         return false;
     }
 
