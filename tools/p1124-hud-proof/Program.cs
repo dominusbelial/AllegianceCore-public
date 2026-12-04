@@ -114,6 +114,10 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
                 _phase = request.GetProperty("phase").GetString()!;
                 if (request.TryGetProperty("targetKind", out var travelKind))
                     Call("ReviewC2Target", travelKind.GetString()!, request.GetProperty("targetId").GetInt16(), "travel");
+                if(request.TryGetProperty("radarGoal",out var radarGoal)) Call("ReviewRadarRendezvous",radarGoal.Deserialize<float[]>()!);
+                if(request.TryGetProperty("radarMode",out var radarMode))
+                    Call("ReviewRadarConfigure",true,radarMode.GetString()!,request.GetProperty("stationId").GetInt16(),
+                        request.GetProperty("eye").Deserialize<float[]>()!,request.GetProperty("center").Deserialize<float[]>()!);
                 Get<HudSettings>("_hudSettings").Style = Enum.Parse<HudStyle>(request.GetProperty("style").GetString()!);
                 var graphics = Get<GraphicsDeviceManager>("_graphics");
                 graphics.PreferredBackBufferWidth = request.GetProperty("width").GetInt32();
@@ -167,7 +171,8 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
                 _selectionReady = true;
             }
             File.WriteAllText(Path.Combine(output, "desktop-state.json"), JsonSerializer.Serialize(new
-            { own.ShipId, own.SectorId, own.StationId, target, phase = _phase, current = world.Clusters.GetValueOrDefault(own.SectorId).Name }));
+            { own.ShipId, own.SectorId, own.StationId, target, phase = _phase, current = world.Clusters.GetValueOrDefault(own.SectorId).Name,
+                position=own.Latest is { } livePose ? new[]{livePose.Position.X,livePose.Position.Y,livePose.Position.Z} : null, speed=own.Latest?.Velocity.Length() }));
         }
     }
 
@@ -204,6 +209,7 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
                 utc = DateTimeOffset.UtcNow, request = _request, own.SectorId, own.StationId,
                 info = JsonSerializer.SerializeToElement(info, info.GetType()),
                 targetHud = _selectionReady ? Call("ReviewC2Info") : null,
+                radar = _request is JsonElement radarRequest && radarRequest.TryGetProperty("radarMode",out _) ? Call("ReviewRadarInfo") : null,
                 map = Get<FlightMinimapInputs>("_flightMinimap").Sites,
                 width, height
             }));

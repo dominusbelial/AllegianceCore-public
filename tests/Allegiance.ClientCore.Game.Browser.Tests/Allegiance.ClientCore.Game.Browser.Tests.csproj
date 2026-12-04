@@ -7,6 +7,9 @@
     <PackageReference Include="Xunit.SkippableFact" Version="1.5.85" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <Using Include="Xunit" />
+    <Compile Include="../_shared/P1126RadarIconTests.cs" Link="_shared/P1126RadarIconTests.cs" />
+    <Compile Include="../_shared/P1126RadarFixture.cs" Link="_shared/P1126RadarFixture.cs" />
+    <Compile Include="../_shared/P1126RadarTests.cs" Link="_shared/P1126RadarTests.cs" />
     <Compile Include="../_shared/P1125TargetTests.cs" Link="_shared/P1125TargetTests.cs" />
     <Compile Include="../_shared/P1125TargetFixture.cs" Link="_shared/P1125TargetFixture.cs" />
     <Compile Include="../_shared/P1124HudInfoFixture.cs" Link="_shared/P1124HudInfoFixture.cs" />

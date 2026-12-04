@@ -2013,14 +2013,7 @@ public sealed partial class Game1
 
         // P624 — RADAR MODE (TK_CycleRadar, edge, native WinTrek.cpp:9955-9975):
         // cycle All → Default → Target → Minimal.
-        bool cycRadar = ActionDown(ks, "CycleRadar");
-        if (!composing && cycRadar && !_cycleRadarKeyWasDown)
-        {
-            _radarMode = Rendering.RadarLod.Next(_radarMode);
-            TrainingRadarLod.Current = (int)_radarMode;
-            Console.WriteLine($"[monogame] radar mode: {Rendering.RadarLod.Label(_radarMode)}");
-        }
-        _cycleRadarKeyWasDown = cycRadar;
+        HandleRadarKey(ks, composing);
 
         // P836 — MODERN-HUD DENSITY LEVEL (port extension; native has no HUD
         // levels). Classic ignores it (keeps native '.' = TK_CycleRadar above).

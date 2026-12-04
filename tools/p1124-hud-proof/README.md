@@ -111,3 +111,36 @@ overlay separately measures the preview pass with retained histogram storage.
 All readbacks and receipt serialization occur outside timed frames. Whole-frame
 allocation totals include the pre-existing scene/network path; preview-pass
 allocations and the headless warm-builder assertion isolate the added work.
+
+## P1126 radar roster proof
+
+Use `prepare.py OUTPUT --slice Radar`, then publish the browser with that targets
+file as above. Build the desktop witness with the same targets file and an
+isolated `--artifacts-path`; the optional sixth `WITNESS_RUNTIME` argument may point at its output directory
+so other normal builds cannot replace the witness's scratch overlay. Stage the
+ordinary packs and finalize the generation. The existing host's P1075 station
+fixture builds a station through the native construction path in the battle
+sector; ordinary bots are switched to their existing idle routine afterwards.
+No ship pose, health, ore, contact or HUD value is injected.
+For this local host, finalize with `--client-version 2.0.0`; its ordinary minimum
+version check deliberately refuses a publish with missing release metadata.
+
+Run `run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT radar-captures` for sixteen
+pairs: all four radar modes × Classic/Modern × 1920×1080/800×480. The proof pins render scale and ambient effect quality through the existing P1083
+benchmark seam while keeping the real pacing sampler. The cameras use
+one supplied world-space eye/center and projection. The driver asserts exact eye,
+view and projection equality in each pair. The pilots retain their own real
+positions, so range labels and own-relative bearings may differ; raw receipts
+record both positions. `collect.py` keeps compact camera/count/hash receipts and
+PNG pairs; full contacts stay in scratch.
+
+`radar-timing` runs eight 15-second windows on one browser connection: the old
+browser roster and the shared roster, both styles and both sizes, in All mode.
+The scratch legacy method is extracted from HEAD rather than kept in production.
+Only the roster/drawing passes change; scene, camera, network and frame probe are
+the same. The shared snapshot + roster pass is also timed directly, with retained
+histogram storage and allocation counters. Both variants receive a 20-second
+prewarm, whose counters are retained separately, then the usual two-second warmup
+before each measured window. `radar` combines captures and timing,
+stopping the desktop before timing. Keep other builds and proofs idle for those
+windows. All review methods and the legacy code exist only in this scratch build.

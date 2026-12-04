@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const [npm, dir, out, desktop] = process.argv.slice(2,6).map(p => path.resolve(p));
 const mode = process.argv[6] || 'all';
 const c2 = mode.startsWith('c2');
+const radar = mode.startsWith('radar');
 const modules = path.join(npm, 'node_modules');
 const state = () => JSON.parse(fs.readFileSync(path.join(dir, 'state.json')));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -39,12 +40,22 @@ async function main() {
         await route.fulfill({response,body});
       });
     }
+    if(radar) await context.addInitScript(() => {
+      // Same existing P1083 benchmark seam: preserve the sampler, pin pixels
+      // and ambient effect quality for exact-sized pairs and paired timings.
+      let pacingClass;
+      Object.defineProperty(window,'FramePacing',{configurable:true,get:()=>pacingClass,set:value=>{
+        const sample=value.prototype.sample;
+        value.prototype.sample=function(...args) { sample.apply(this,args);this.scale=1;this.effectLoad=true; };
+        pacingClass=value;
+      }});
+    });
     await context.addInitScript(() => performance.setResourceTimingBufferSize(20000));
     if (process.env.REVIEW_ART_TRACE) await context.addInitScript(() => { window.reviewTraceUploads = true; });
     await context.addInitScript(() => {
       Object.defineProperty(window, 'menuText', {configurable:true, set(original) {
         Object.defineProperty(window, 'menuText', {configurable:true, writable:true, value(instance) {
-          window.hudProof = { orderDesktop: () => instance.invokeMethod('ReviewOrderDesktop'), info: () => instance.invokeMethod('ReviewHudInfo'), enable: on => instance.invokeMethod('ReviewC1Enable', on), c2: () => instance.invokeMethod('ReviewC2Info'), target: (kind,id,scenario) => instance.invokeMethod('ReviewC2Target',kind,id,scenario), fit: () => instance.invokeMethod('ReviewC2Fit'), preview: on => instance.invokeMethod('ReviewC2Preview',on), reset: () => instance.invokeMethod('ReviewC2ResetCost') };
+          window.hudProof = { radarRendezvous:goal=>instance.invokeMethod('ReviewRadarRendezvous',goal), radar:()=>instance.invokeMethod('ReviewRadarInfo'), radarConfigure:(...args)=>instance.invokeMethod('ReviewRadarConfigure',...args), radarReset:()=>instance.invokeMethod('ReviewRadarResetCost'), orderDesktop: () => instance.invokeMethod('ReviewOrderDesktop'), info: () => instance.invokeMethod('ReviewHudInfo'), enable: on => instance.invokeMethod('ReviewC1Enable', on), c2: () => instance.invokeMethod('ReviewC2Info'), target: (kind,id,scenario) => instance.invokeMethod('ReviewC2Target',kind,id,scenario), fit: () => instance.invokeMethod('ReviewC2Fit'), preview: on => instance.invokeMethod('ReviewC2Preview',on), reset: () => instance.invokeMethod('ReviewC2ResetCost') };
           return original(instance);
         }});
       }});
@@ -82,6 +93,7 @@ async function main() {
     async function sample(name) {
       await sleep(2000);
       if (c2) await page.evaluate(()=>hudProof.reset());
+      if (radar) await page.evaluate(()=>hudProof.radarReset());
       const before = await page.evaluate(() => gameMenu.metrics());
       const allocatedBefore = await page.evaluate(()=>hudProof.info().allocated);
       const from = await diag();
@@ -93,6 +105,7 @@ async function main() {
       const elapsed = await page.evaluate(() => performance.now()) - start;
       const to = await diag();
       const allocatedAfter = await page.evaluate(()=>hudProof.info().allocated);
+      if (radar) evidence[name+'RosterCost'] = await page.evaluate(()=>hudProof.radar().cost);
       if (c2) evidence[name+'PreviewCost'] = await page.evaluate(()=>hudProof.c2().previewCost);
       evidence[name] = {before, after:await page.evaluate(() => gameMenu.metrics()), from, to, allocatedBytes:allocatedAfter-allocatedBefore, elapsed, gcLog:gcWindow, ...data, resources:await resources()};
       gcWindow = null;
@@ -141,6 +154,7 @@ async function main() {
       return m.flight.battle.contacts >= 3 && m.flight.battle.standIns === 0 && m.flight.battle.hullQueued === 0;
     },null,{timeout:90000,polling:500});
     await sleep(10000);
+    if (radar) { await radarProof(); return; }
     if (c2) { await targetProof(); return; }
     // Paired before/after samples on the same live connection, scene, viewport,
     // process and frame probe. Only C1 presentation is switched by scratch code.
@@ -186,6 +200,91 @@ async function main() {
       await page.waitForFunction(([w,h])=>{
         const c=document.querySelector('#theCanvas'); return c.width===w && c.height===h;
       },[width,height]);
+    }
+    async function radarProof() {
+      evidence.slice='Radar'; evidence.captures=[]; evidence.missing=[];
+      const destination=path.join(path.dirname(out),'browser-captures'); fs.mkdirSync(destination,{recursive:true});
+      const sector=(await page.evaluate(()=>hudProof.radar())).sectorId;
+      const stations=(await page.evaluate(()=>hudProof.radar())).stations;
+      const type=stations.find(s=>s.sideId===0).stationTypeId;
+      // Reuse P1075's production station-construction fixture on the host thread.
+      fs.writeFileSync(path.join(dir,'build-station.json'),JSON.stringify({sector,type}));
+      const station=await waitFile(path.join(dir,'built-station.json'));
+      await page.waitForFunction(id=>hudProof.radar().stations.some(s=>s.stationId===id),station.id);
+      const inventoryFile=path.join(dir,'radar-inventory.json');
+      fs.appendFileSync(path.join(dir,'mcp_cmds.jsonl'),JSON.stringify({tool:'list_active_bots',args:{},result_file:inventoryFile})+'\n');
+      const inventory=await waitFile(inventoryFile);
+      const bots=JSON.parse(inventory.content.filter(c=>c.type==='text').map(c=>c.text).join('\n')).filter(b=>b.status==='active');
+      for(let i=0;i<bots.length;i++) {
+        const file=path.join(dir,'radar-idle-'+i+'.json');
+        fs.appendFileSync(path.join(dir,'mcp_cmds.jsonl'),JSON.stringify({tool:'bot_behavior',args:{name:bots[i].name,push:'idle'},result_file:file})+'\n');
+        assert(!(await waitFile(file)).isError);
+      }
+      evidence.botControls={routine:'idle',count:bots.length};
+      if(!mode.endsWith('timing')) {
+        const goal=[0,550,0],request={id:'radar-rendezvous',phase:'radar',style:'Classic',width:1920,height:1080,radarGoal:goal};
+        fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify(request));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+        await page.evaluate(goal=>hudProof.radarRendezvous(goal),goal);
+        const until=Date.now()+120000;
+        while(true) {
+          const web=await page.evaluate(()=>hudProof.radar());
+          const witness=await waitFile(path.join(desktop,'desktop-state.json'));
+          const distance=p=>Math.hypot(...p.map((v,i)=>v-goal[i]));
+          if(witness.position && distance(web.ownPosition)<65 && distance(witness.position)<65 && web.speed<5 && witness.speed<5) break;
+          if(Date.now()>until) throw new Error('Real rendezvous did not settle '+JSON.stringify({web:web.ownPosition,witness:witness.position}));
+          await sleep(500);
+        }
+      }
+      const center=station.position,eye=[center[0],center[1]+700,center[2]+3200];
+      const configure=async(enabled,lod)=>page.evaluate(args=>hudProof.radarConfigure(...args),[enabled,lod,station.id,eye,center]);
+      await configure(true,'All'); await sleep(8000);
+      evidence.scene=await page.evaluate(()=>hudProof.radar()); save();
+      if(!mode.endsWith('timing')) {
+        for(const style of ['Classic','Modern']) {
+          await page.getByRole('button',{name:style,exact:true}).click();
+          for(const [width,height] of [[1920,1080],[800,480]]) {
+            await resize(width,height);
+            for(const radarMode of ['All','Default','Target','Minimal']) {
+              const id=`${radarMode}-${style}-${width}`;
+              await configure(true,radarMode); await sleep(500);
+              const request={id,phase:'radar',style,width,height,radarMode,stationId:station.id,eye,center};
+              fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify(request));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+              const receipt=await waitFile(path.join(desktop,id+'.json'));
+              const info=await page.evaluate(()=>hudProof.radar());
+              assert.equal(info.sectorId,receipt.SectorId); assert.equal(info.mode,receipt.radar.mode);
+              const numbers=a=>a.map(n=>n===0?0:n);
+              assert.deepEqual(numbers(info.cameraEye),numbers(receipt.radar.cameraEye));assert.deepEqual(numbers(info.view),numbers(receipt.radar.view));assert.deepEqual(numbers(info.projection),numbers(receipt.radar.projection));
+              assert.equal(info.viewport.width,width);assert.equal(info.viewport.height,height);
+              await page.locator('#theCanvas').screenshot({path:path.join(destination,id+'.png')});
+              evidence.captures.push({id,info,desktop:receipt});save();console.log('capture',id);
+            }
+          }
+        }
+      }
+      if(!mode.endsWith('captures')) {
+        if(fs.existsSync(desktop)) fs.writeFileSync(path.join(desktop,'stop'),'');
+        await sleep(4000);
+        // Exercise both code paths before measured windows. The interpreter and
+        // deferred scene can still initialize during the first short sample;
+        // retain those warmup counters separately instead of discarding bytes.
+        evidence.timingWarmup = {secondsPerVariant:20};
+        for(const enabled of [false,true]) {
+          await configure(enabled,'All');
+          await page.evaluate(()=>hudProof.radarReset());
+          await sleep(20000);
+          evidence.timingWarmup[enabled?'shared':'legacy'] = await page.evaluate(()=>hudProof.radar().cost);
+          save();
+        }
+        for(const style of ['Classic','Modern']) {
+          await page.getByRole('button',{name:style,exact:true}).click();
+          for(const [width,height] of [[800,480],[1920,1080]]) {
+            await resize(width,height);
+            await configure(false,'All');await sample(`${style}${width}Before`);
+            await configure(true,'All');await sample(`${style}${width}After`);
+          }
+        }
+      }
+      assert.deepEqual(evidence.errors,[],'JavaScript page errors');save();
     }
     async function targetProof() {
       evidence.slice='C2'; evidence.captures=[]; evidence.missing=[];

@@ -328,20 +328,10 @@ public sealed partial class Game1 : Game
     private readonly List<DamageDebrisView> _drawDebrisViews = new();
     private readonly List<TrailParticleView> _drawEngineTrailViews = new();
     private readonly List<Rendering.ShipTrailStrip> _drawMotionTrailStrips = new();
-    private readonly List<HudContact> _drawRadarContacts = new();
     // HUD-11 — long-lived snapshot scratch: the per-frame HUD snapshot copies
     // the hot contact/inventory lists into these reused buffers (no ToArray per
     // frame) and shares the HUD-5b label cache with the row-count pass.
     private readonly Rendering.HudSnapshotBuffers _hudSnapshotBuffers = new();
-    // HUD-5b — reused candidate buffer for the native nearest-enemy lookup
-    // (RadarLabelModel.NearestEnemy), filled only while bRangeLabels is on.
-    private readonly List<RadarLabelModel.NearestEnemyCandidate> _nearestEnemyScratch = new();
-    // HUD-5b — opt-in real-client evidence: ALLEGIANCE_RADAR_PROOF=1 makes the
-    // client log the radar snapshot held on the frame each autoshot captures
-    // (which contacts, which of them enemies, their range labels and the
-    // nearest-enemy bracket), so a screenshot can be tied to real radar state.
-    private readonly bool _radarProofEnabled = Environment.GetEnvironmentVariable("ALLEGIANCE_RADAR_PROOF") == "1";
-    private string? _radarProofLine;
     // P372 — the per-ship in-world side-colour "team tags" (hull-attached side
     // indicator for the 3D view), gathered in the same DrawRadar pass as the
     // brackets and rendered by ShipSideTagRenderer.
@@ -609,7 +599,6 @@ public sealed partial class Game1 : Game
     private RadarBracketRenderer _radarRenderer = null!;
     // HUD-16 — the native per-contact radar icon surfaces and their
     // type-id → surface-stem resolution cache (built once from the core).
-    private Rendering.RadarIconNameCache? _radarIconNames;
     private Rendering.RadarIconTextures? _radarIconTextures;
     private Rendering.ShipSideTagRenderer _shipTagRenderer = null!;
     private Rendering.HelpOverlayRenderer _helpOverlayRenderer = null!;

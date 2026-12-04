@@ -143,6 +143,20 @@ public sealed partial class Game1
         short ProjectileTypeId, long ReceivedLocalMs);
     private readonly List<BoltInput> _frameProjectiles = [];
 
+    private void CaptureDrawShips(ClientWorld world, short sector, short? hidden)
+    {
+        _frame.DrawShips.Clear();
+        foreach (var (id, ship) in world.Ships)
+        {
+            // Retain the original outer radar-visible/own/Latest gate before
+            // applying the desktop art and camera-specific drawing filters.
+            if (!_frame.Ships.ContainsKey(id)) continue;
+            if (hidden != id && _shipArt.TryGetValue(id, out var art) && art.Hull == ship.HullId && art.Side == ship.SideId
+                && (LocalSpectating ? ship.CanDrawInSector(sector) : ship.ParentId < 0 && ship.SectorId == sector && !ship.Unknown))
+                _frame.DrawShips.Add(id);
+        }
+    }
+
     private bool CaptureRenderSnapshot(GameTime gameTime)
     {
         var world = _session.World;
@@ -176,27 +190,10 @@ public sealed partial class Game1
             long now = ClientNowMilliseconds;
             world.PruneExpiredMissiles(now);
             _frame.CaptureSector(_alephGlimpse);
-            _frame.DrawShips.Clear();
-            _frame.Ships.Clear();
-            _frame.OwnLoadout.Clear();
+            CaptureRadarShips(_frame, me, sector);
             short? hidden = !LocalSpectating && _cameraMode == CameraMode.DroneCockpit && _commandee is { } target
                 ? CommandCamera.FollowSubject(world, target.Id, sector)?.ShipId : null;
-            short side = view.Side ?? -1;
-            foreach (var (id, ship) in world.Ships)
-            {
-                bool radarVisible = !ship.IsNotVisible && !ship.Unknown && ship.ParentId < 0 && ship.SectorId == sector;
-                if ((!radarVisible && id != me) || ship.Latest is not { } up) continue;
-                if (id == me && ship.Loadout is { } loadout) _frame.OwnLoadout.AddRange(loadout);
-                int? rip = world.TryGetRemoteRipcord(id, out long start)
-                    ? RadarOverlayRules.FriendlyRipcordSeconds(false, ship.SideId == side, true, start,
-                        (long)(world.NowSeconds() * 1000), RipcordDurationSecondsFor(world, ship)) : null;
-                _frame.Ships.Add(id, new(ship.HullId, ship.SideId, ship.WingId, ship.CharacterName,
-                    ship.CarriedFlagSideId, up, RadarOverlayRules.PilotTypeOf(ship.Player),
-                    RadarLabelModel.ShowDetectionEyeFor(ship, side, false), radarVisible, rip));
-                if (hidden != id && _shipArt.TryGetValue(id, out var art) && art.Hull == ship.HullId && art.Side == ship.SideId
-                    && (LocalSpectating ? ship.CanDrawInSector(sector) : ship.ParentId < 0 && ship.SectorId == sector && !ship.Unknown))
-                    _frame.DrawShips.Add(id);
-            }
+            CaptureDrawShips(world, sector, hidden);
             _frameTimeMs = now;
             PrepareEjectBlasts(world, sector);
             CaptureFrameCamera(gameTime, pose);

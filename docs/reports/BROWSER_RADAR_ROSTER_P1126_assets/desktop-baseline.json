@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "baselineCommit": "519926e663cc",
+  "baselineDirty": true,
+  "compared": 1848,
+  "pixelDifferences": 0,
+  "animationOnlyDifferences": 83,
+  "semanticDifferences": 0,
+  "corruptGoldens": 0,
+  "pass": true,
+  "source": "unmodified git archive of HEAD; dirty metadata discovers outer worktree",
+  "manifestSha256": "5a72d8f2d0dbd106b10ba1afdc164a824d35b4650d8e1cce5055558ab2aecc67",
+  "rawDirectory": ".scratch/p1126/hud-base",
+  "qualification": "Final-source comparison after snapshot visibility restoration; existing mask unchanged"
+}

@@ -106,6 +106,8 @@ public sealed class P1125TargetFixture : IDisposable
         Head.Call("HandleP623TargetingKeys", keys, false);
         Head.Call("HandleSimpleTargetingKeys", keys);
     }
+    private P1126RadarFixture? _radar;
+    public HudContact? SelectedStaticContact() => (_radar ??= new P1126RadarFixture(this)).SelectedStatic();
     public HudModel Model()
     {
         object? Call(string method) => Head.Call(method, View, Projection, Eye);
@@ -159,7 +161,7 @@ public sealed class P1125TargetFixture : IDisposable
         }
         var context = f.Model().Context;
         return JsonSerializer.Serialize(new { context.Lock, context.Lead, context.Target, context.TargetBearing,
-            NativeSelectedContact = f.Head.Call("ComputeSelectedNonShipContact", f.View, f.Projection, f.Eye),
+            NativeSelectedContact = f.SelectedStaticContact(),
             context.TargetPane, context.TargetPaneSlide, context.VelocityMarker, context.ChaseAim, context.FlightReference,
             context.MissileTrack, context.RadarPulse, context.CentreHudVisible, context.TargetHudVisible, context.SelectionBracket },
             new JsonSerializerOptions { IncludeFields = true });

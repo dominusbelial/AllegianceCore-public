@@ -70,6 +70,48 @@ def map_asteroid_models(paths):
     return models
 
 
+def radar_icon_sources(paths):
+    """P1126: native model icon names (trekigc.cpp:2731-2744).
+
+    Core buyables: iconName @22; expendable objects: @450, launchers @86.
+    Authored asteroid/warp exports: @100/@19. The existing dictionaries are
+    case-folded; original files, dependencies and provenance remain unchanged.
+    """
+    names = {'icontechbmp.mdl', 'cashiconbmp.mdl', 'iconpubmp.mdl', 'flagbmp.mdl', 'articonbmp.mdl', 'alephbmp.mdl'}
+    for path in paths.values():
+        if path.suffix.lower() != '.igc':
+            continue
+        data = path.read_bytes()
+        if len(data) < 8:
+            continue
+        start = 8 if struct.unpack_from('<i', data, 4)[0] == len(data)-8 else (4 if struct.unpack_from('<I', data, 0)[0] == len(data)-4 else None)
+        if start is None:
+            continue
+        position = start
+        while position + 6 <= len(data):
+            kind, size = struct.unpack_from('<hi', data, position)
+            position += 6
+            if size < 0 or position+size > len(data):
+                break
+            record = data[position:position+size]; position += size
+            offsets = ([22] if kind in (29,31,32) or kind == 34 and size > 24 else
+                       [450,86] if kind in (23,24,25,26) and size >= 463 else
+                       [100] if kind == 5 and size == 144 else
+                       [19] if kind == 4 and size >= 32 else [])
+            for offset in offsets:
+                if offset+13 > size:
+                    raise ValueError('Truncated radar icon record')
+                try:
+                    name = record[offset:offset+13].split(b'\0')[0].decode('ascii').strip().lower()
+                except UnicodeDecodeError:
+                    # Some unused legacy icon buffers contain 0xCC debug fill.
+                    # They cannot name any of the validated ASCII art paths.
+                    continue
+                if name:
+                    names.add(name+'bmp.mdl')
+    return sorted(name for name in names if name in paths)
+
+
 def notices(root):
     repo = Path(__file__).resolve().parents[1]
     parts = ['B1 scene artwork. Native Allegiance art: MIT (2017 FreeAllegiance); see artwork-NOTICE.txt.\n'
@@ -114,6 +156,8 @@ def build(root, artwork, galaxy_atlas=None):
     # AssetMissCache retries a miss when this verified scene closure promotes.
     native += [name + '.mdl' for name in ('sectorwarningbmp', 'sectorcapitalbmp',
                'sectorbomberbmp', 'sectorminerbmp', 'sectorcombatbmp')]
+    # Native contact icons share the already verified scene-b1 closure.
+    native += radar_icon_sources(paths)
     # P1069 B2 — the afterburner fire/smoke art the desktop exhaust renderer
     # decodes (e_firebmp.mdl / e_smokebmp.mdl scripts import e_fire/e_smoke.png).
     # The nozzle glow already uses f101bmp.mdl from scene-b1.

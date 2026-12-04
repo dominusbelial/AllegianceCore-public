@@ -14,64 +14,6 @@ public sealed partial class Game1
     private static float TargetContactSurfaceSeparation(float distance, float ownRadius, float radius)
         => MathF.Max(0f, distance - ownRadius - radius);
 
-    // The browser's existing radar roster contains ships. Supply the selected
-    // static contact from the shared target/world values so Classic can use its
-    // native targetedbmp marker even when the optional port box is disabled.
-    private HudContact? ComputeSelectedNonShipContact(Matrix view, Matrix projection, Vector3 eye)
-    {
-        lock (_session.Gate)
-        {
-            var world = _session.World;
-            if (_autoTarget is not { } target || target.Kind == TargetKind.Ship || ObjectTypeFor(target.Kind) is not { } type
-                || world.MyShipId is not { } me || !world.Ships.TryGetValue(me, out var own) || own.Latest is not { } up
-                || !ResolveTargetPosition(target, out var position)) return null;
-            short sector = -1; short? side = null;
-            HudContactKind? kind = target.Kind switch
-            {
-                TargetKind.Station => HudContactKind.Station, TargetKind.Asteroid => HudContactKind.Asteroid,
-                TargetKind.Warp => HudContactKind.Warp, TargetKind.Probe => HudContactKind.Probe,
-                TargetKind.Treasure => HudContactKind.Treasure, _ => null
-            };
-            if (kind is null) return null;
-            switch (target.Kind)
-            {
-                case TargetKind.Station when world.Stations.TryGetValue(target.Id, out var station): sector = station.ClusterId; side = station.SideId; break;
-                case TargetKind.Asteroid when world.Asteroids.TryGetValue(target.Id, out var rock): sector = rock.ClusterId; break;
-                case TargetKind.Warp when world.Warps.TryGetValue(target.Id, out var warp): sector = warp.ClusterId; break;
-                case TargetKind.Probe when world.Probes.TryGetValue(target.Id, out var probe): sector = probe.ClusterId; side = probe.SideId; break;
-                case TargetKind.Treasure when world.Treasures.TryGetValue(target.Id, out var treasure): sector = treasure.ClusterId; break;
-            }
-            if (sector < 0 || sector != own.SectorId) return null;
-            var point = PoseConverter.ToXna(position);
-            var site = RadarProjection.Project(point, eye, view, projection, _targetHudViewport.Width, _targetHudViewport.Height,
-                RadarBracketLayout.NativeBorderSide, _hudSettings.RoundRadar);
-            float radius = TargetRadius(type, target.Id);
-            var bracket = TargetContactGeometry(site, radius, point, eye, _targetHudViewport, projection);
-            var ownPosition = _poses.TryGetValue(me, out var pose) ? pose.Position : up.Position;
-            float range = (position - ownPosition).Length();
-            var pane = ComputeTargetPane();
-            HudColor? color = side is { } sideId && world.TryGetSideColor(sideId, out float r, out float g, out float b) ? new(r,g,b) : null;
-            bool sameSide = side == own.SideId, allied = side is { } s && world.AreAllied(own.SideId, s);
-            return new(kind.Value, new(site.Point.X, site.Point.Y), site.Placement == RadarBracketLayout.RadarPlacement.OnScreen,
-                RadarBracketLayout.NativeContactOpacity, color, true, false, Name: pane?.Name ?? target.Name,
-                Range: (int)(range + .5f), Hull: pane?.HullFraction, Shield: pane?.ShieldFraction,
-                IsSameSide: sameSide, IsAllied: allied, IsEnemy: side is not null && !sameSide && !allied,
-                ScreenRadius: bracket.ScreenRadius, DistanceToEdge: bracket.DistanceToEdge,
-                ClipSeparation: TargetContactSurfaceSeparation(range, HullLength(own.HullId) * .5f, radius),
-                CameraDistance: (point - eye).Length());
-        }
-    }
-
-    private readonly List<HudContact> _selectedTargetContacts = new(1);
-    private void DrawSelectedTargetRadar(RadarBracketRenderer renderer, HudModel model, Viewport viewport)
-    {
-        if (!model.FlightVisible) return;
-        _selectedTargetContacts.Clear();
-        for (int i = 0; i < model.Context.Contacts.Count; i++)
-            if (model.Context.Contacts[i].Selected) _selectedTargetContacts.Add(model.Context.Contacts[i]);
-        renderer.Draw(_selectedTargetContacts, viewport, model.Context.RadarPulse, false);
-    }
-
     private string? _targetNoMatchTextNoun, _targetNoMatchText;
     private readonly List<ShipSideTagRenderer.ShipTag> _colourBlindShipTags = new();
     private void CollectShipSideTag(RadarBracketLayout.RadarSite site, Color? sideColor)

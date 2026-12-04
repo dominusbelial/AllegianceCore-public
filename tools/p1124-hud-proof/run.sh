@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Own one loopback host, two clients and their shutdown. Build/publish first.
 set -euo pipefail
-if (( $# < 4 || $# > 5 )); then echo 'Usage: run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT [all|captures|timing|both-timing|c2|c2-captures|c2-timing]' >&2; exit 2; fi
+if (( $# < 4 || $# > 6 )); then echo 'Usage: run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT [all|captures|timing|both-timing|c2|c2-captures|c2-timing|radar|radar-captures|radar-timing] [WITNESS_RUNTIME]' >&2; exit 2; fi
 root=$(realpath "$1")
 npm=$(realpath "$2")
 output=$(realpath -m "$3")
 port=$4
 mode=${5:-all}
-desktop_args=(); bots=5; if [[ $mode == c2* ]]; then desktop_args=(--c2); bots=10; fi
+desktop_args=(); bots=5; if [[ $mode == radar* ]]; then bots=10; fi; if [[ $mode == c2* ]]; then desktop_args=(--c2); bots=10; fi
 mkdir -p "$output/host" "$output/desktop"
 # Freeze the witness binaries so later normal builds cannot replace its overlay.
-cp -a tools/p1124-hud-proof/bin/Debug/net10.0 "$output/desktop-runtime"
+cp -a "${6:-tools/p1124-hud-proof/bin/Debug/net10.0}" "$output/desktop-runtime"
 [[ ! -f "$output/host/state.json" ]] || { echo 'Choose a fresh output directory.' >&2; exit 2; }
 dotnet=${DOTNET:-$(command -v dotnet)}
 "$dotnet" tools/p1051-browser-host/bin/Debug/net10.0/p1051-browser-host.dll \
@@ -45,7 +45,7 @@ for ((attempt=0;attempt<90;attempt++)); do
   sleep 1
 done
 test -f "$output/host/reserve-hud.json"
-if [[ $mode != c2-timing ]]; then
+if [[ $mode != c2-timing && $mode != radar-timing ]]; then
 xvfb-run -a -s '-screen 0 3840x2160x24' env SDL_VIDEODRIVER=x11 MONOGAME_GL_PROFILE=OpenGL LIBGL_ALWAYS_SOFTWARE=1 ALLEGIANCE_FRAME_CAP=30 \
   "$dotnet" "$output/desktop-runtime/p1124-hud-proof.dll" \
   "$output/host" "$output/desktop" "${desktop_args[@]}" > "$output/desktop.log" 2>&1 &

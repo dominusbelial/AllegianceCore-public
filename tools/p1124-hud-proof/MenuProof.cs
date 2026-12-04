@@ -12,5 +12,12 @@ public partial class Menu
     [JSInvokable] public void ReviewC2Target(string kind, short id, string scenario) => _game!.ReviewC2Target(kind, id, scenario);
     [JSInvokable] public void ReviewC2Preview(bool enabled) => _game!.ReviewPreviewEnabled = enabled;
 #endif
+#if P1126_PROOF
+    [JSInvokable] public void ReviewRadarRendezvous(float[] goal) => _game!.ReviewRadarRendezvous(goal);
+    [JSInvokable] public object ReviewRadarInfo() => _game!.ReviewRadarInfo();
+    [JSInvokable] public void ReviewRadarResetCost() => _game!.ReviewRadarResetCost();
+    [JSInvokable] public void ReviewRadarConfigure(bool enabled,string mode,short station,float[] eye,float[] center)
+        => _game!.ReviewRadarConfigure(enabled,mode,station,eye,center);
+#endif
     [JSInvokable] public void ReviewC1Enable(bool enabled) => _game!.ReviewC1Enabled = enabled;
 }

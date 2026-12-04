@@ -1511,6 +1511,21 @@ list in **reverse**.
   `docs/parity/p1124-browser-hud-c1.csv`; report:
   `docs/reports/BROWSER_HUD_C1_P1124.md`.
 
+- **Shared browser radar roster (P1126)** — both heads compile
+  `src/Allegiance.ClientCore.Game/Game1.RadarRoster.cs`: native per-kind contacts,
+  LOD/labels, selection/nearest-enemy geometry, ore/lifetime fills and side tags.
+  Each head's `Game1.RadarRosterState.cs` supplies its captured world and actual
+  camera/poses; `src/Allegiance.ClientCore.Game/Rendering/FlightRenderSnapshot.cs`
+  shares sector capture. One radar-mode field/key handler serves both heads.
+  Warm attitude and catalogue/core mask caches retain the original values;
+  browser options use the saved `hud.json` profile, including declutter and colour.
+  Fixtures: `tests/_shared/P1126RadarFixture.cs`,
+  `tests/_shared/P1126RadarTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1126CrossHeadTests.cs`.
+  Existing live harness: `tools/p1124-hud-proof/README.md`; parity ledger:
+  `docs/parity/p1126-browser-radar-roster.csv`; report:
+  `docs/reports/BROWSER_RADAR_ROSTER_P1126.md`.
+
 - **Shared browser targeting and target HUD (P1125, C2)** — both heads compile
   `src/Allegiance.ClientCore.Game/Game1.Targeting.cs`, `Game1.TargetCommands.cs`,
   `src/Allegiance.ClientCore.Game/Game1.TargetCommit.cs`,

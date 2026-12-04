@@ -1,0 +1,32 @@
+using Allegiance.Core.Sim;
+using Allegiance.Core;
+using Allegiance.ClientCore.MonoGame.Rendering;
+using Allegiance.ClientCore.MonoGame.Flight;
+using Allegiance.Core.Wire;
+using Microsoft.Xna.Framework.Graphics;
+using SimVec = Allegiance.Core.Collision.Vector3;
+namespace Allegiance.ClientCore.MonoGame;
+public sealed partial class Game1
+{
+    private RadarIconTextures? _browserRadarIcons;
+    private readonly FlightRenderSnapshot _radarFrame = new();
+    private FlightRenderSnapshot RadarFrame => _radarFrame;
+    private Viewport RadarViewport => GraphicsDevice.Viewport;
+    private static bool RadarCommandCamera => false; // no browser command camera
+    private bool RadarOwnHullVisible => IsExternalFlightCamera(_cameraMode);
+    private short? _investAsteroidAabm => null; // no investment hover in browser
+    private static void RadarModeChanged() { }
+    private static (bool, IReadOnlyList<short>, ChatTarget, short) RadarSubjects(short wing)
+        => (false, Array.Empty<short>(), default, wing); // browser has no compose surface
+    private SimVec RadarAnchor(short id, FlightRenderSnapshot.Ship ship)
+        => _poses.TryGetValue(id, out var pose) ? pose.Position : ship.Latest.Position;
+    private void CaptureRadarFrame()
+    {
+        var world = _session.World;
+        var id = world.MyShipId;
+        short? sector = id is { } me && world.Ships.TryGetValue(me, out var own) ? own.SectorId : null;
+        _radarFrame.CaptureHeader(FlightRenderSnapshot.View.Read(world, id, sector));
+        _radarFrame.CaptureSector(false);
+        if (id is { } reference && sector is { } cluster) CaptureRadarShips(_radarFrame, reference, cluster);
+    }
+}

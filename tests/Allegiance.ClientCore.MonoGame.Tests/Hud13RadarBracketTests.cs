@@ -193,8 +193,8 @@ public class Hud13RadarBracketTests
         // kind from the shared projection, and the renderer consumes them
         // instead of a fixed 15 px bracket radius.
         // P1125 moved the shared contact projection into Game1.TargetHudDrawing.cs
-        // (compiled by both heads); DrawRadar in Game1.Rendering.cs still fills the inputs.
-        string radar = Src("Game1.Rendering.cs") + "\n" + Src("Game1.TargetHudDrawing.cs");
+        // (compiled by both heads); DrawRadar in Game1.RadarRoster.cs fills the inputs.
+        string radar = Src("Game1.RadarRoster.cs") + "\n" + Src("Game1.TargetHudDrawing.cs");
         Assert.Contains("RadarScreenRadius.ForContact(", radar);
         Assert.Contains("site.Placement == RadarBracketLayout.RadarPlacement.OnScreen", radar);
         Assert.Contains("ScreenRadius: shipBracket.ScreenRadius", radar);

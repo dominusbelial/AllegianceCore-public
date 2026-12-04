@@ -141,12 +141,12 @@ public sealed class P1125TargetTests
             ("Station",20,true), ("Warp",30,true), ("Treasure",40,true), ("Probe",300,false), ("Warp",32,false), ("Ship",102,false) })
         {
             f.Select(kind,id,"selected");
-            var contact = (HudContact?)f.Head.Call("ComputeSelectedNonShipContact",f.View,f.Projection,f.Eye);
+            var contact = f.SelectedStaticContact();
             Assert.Equal(expected,contact.HasValue);
             if (contact is { } c) { Assert.True(c.Selected); Assert.True(c.ScreenRadius > 0); Assert.True(c.DistanceToEdge >= 0); }
         }
         f.Select("Station",20,"Home");
-        var station = (HudContact)f.Head.Call("ComputeSelectedNonShipContact",f.View,f.Projection,f.Eye)!;
+        var station = f.SelectedStaticContact()!.Value;
         Assert.Equal(100,station.Range); Assert.True(station.IsSameSide); Assert.False(station.IsEnemy);
     }
 
@@ -154,13 +154,13 @@ public sealed class P1125TargetTests
     public void Warm_native_selected_static_contact_allocates_zero_bytes()
     {
         using var f = new P1125TargetFixture(); f.SeedCommandTargets();
-        var build = f.Head.Bind<Func<Matrix,Matrix,Vector3,HudContact?>>("ComputeSelectedNonShipContact");
+        var build = f.SelectedStaticContact;
         foreach (var (kind,id) in new (string,short)[] { ("Station",20), ("Warp",30), ("Treasure",40) })
         {
             f.Select(kind,id,"selected");
-            for(int i=0;i<1000;i++) _=build(f.View,f.Projection,f.Eye);
+            for(int i=0;i<1000;i++) _=build();
             long start=GC.GetAllocatedBytesForCurrentThread();
-            for(int i=0;i<1000;i++) _=build(f.View,f.Projection,f.Eye);
+            for(int i=0;i<1000;i++) _=build();
             Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-start);
         }
     }

@@ -1,4 +1,3 @@
-#if !BROWSER
 using Allegiance.ClientCore.State;
 using Allegiance.Core;
 using Allegiance.Core.Model;
@@ -93,6 +92,7 @@ internal sealed class FlightRenderSnapshot
         Countdown = world.IsIntermission ? world.CountdownRemainingSeconds() : null;
     }
 
+#if !BROWSER
     internal GameOverScreenRenderer.Tables BuildTables(GameOverTablesLayout.SideSort sideSort, GameOverTablesLayout.PlayerSort playerSort)
     {
         var result = Result!;
@@ -108,6 +108,9 @@ internal sealed class FlightRenderSnapshot
                 Commanders, result.EjectPods, playerSort), sideSort, playerSort, colors);
     }
 
+#endif
+    // ClientWorld exposes its owned dictionaries as read-only views. Use their
+    // struct enumerators here; an interface foreach boxes once per collection.
     internal void CaptureSector(bool glimpses)
     {
         var world = Identity.Owner;
@@ -129,7 +132,7 @@ internal sealed class FlightRenderSnapshot
             if (world.AreAllied(side, s)) Allies.Add(s);
         Stations.Clear();
         StationLive.Clear();
-        foreach (var (id, station) in world.Stations)
+        foreach (var (id, station) in (Dictionary<short, DataStationIGC>)world.Stations)
             if (station.ClusterId == sector)
             {
                 Stations.Add(id, station);
@@ -137,7 +140,7 @@ internal sealed class FlightRenderSnapshot
             }
         Asteroids.Clear();
         AsteroidLive.Clear();
-        foreach (var (id, rock) in world.Asteroids)
+        foreach (var (id, rock) in (Dictionary<short, DataAsteroidIGC>)world.Asteroids)
             if (rock.ClusterId == sector)
             {
                 Asteroids.Add(id, rock);
@@ -145,7 +148,7 @@ internal sealed class FlightRenderSnapshot
             }
         Warps.Clear();
         Glimpses.Clear();
-        foreach (var warp in world.Warps.Values)
+        foreach (var warp in ((Dictionary<short, DataWarpIGC>)world.Warps).Values)
             if (warp.ClusterId == sector)
             {
                 Warps.Add(warp);
@@ -154,7 +157,7 @@ internal sealed class FlightRenderSnapshot
                     Glimpses.Add(new(warp, dest, FreezeSky(dc), 0));
             }
         Missiles.Clear();
-        foreach (var m in world.Missiles.Values)
+        foreach (var m in ((Dictionary<short, MissileEntity>)world.Missiles).Values)
             if (m.ClusterId == sector)
             {
                 bool targetsOwn = m.TargetType switch
@@ -167,14 +170,13 @@ internal sealed class FlightRenderSnapshot
                 Missiles.Add(new(m.MissileId, m.TypeId, m.Position, m.Forward, launcher, targetsOwn));
             }
         Probes.Clear();
-        foreach (var (id, p) in world.Probes)
+        foreach (var (id, p) in (Dictionary<short, ProbeEntity>)world.Probes)
             if (p.ClusterId == sector) Probes.Add(new(id, new(p.SideId, p.ProbetypeId, p.Position, p.Fraction, p.Time0ClientSeconds)));
         Mines.Clear();
-        foreach (var m in world.Mines.Values)
+        foreach (var m in ((Dictionary<short, MineEntity>)world.Mines).Values)
             if (m.ClusterId == sector) Mines.Add(new(m.MineId, m.SideId, m.MinetypeId, m.Position, m.Strength, m.Time0ClientSeconds));
         Treasures.Clear();
-        foreach (var t in world.Treasures.Values)
+        foreach (var t in ((Dictionary<short, TreasureEntity>)world.Treasures).Values)
             if (t.ClusterId == sector) Treasures.Add(new(t.TreasureId, t.Code, t.PayloadId, t.Position));
     }
 }
-#endif

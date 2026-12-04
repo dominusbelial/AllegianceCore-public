@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Platform;
 using System.Text;
 using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.MonoGame.Flight;
@@ -51,7 +52,8 @@ public sealed partial class Game1 : Game
     public string OptionsPage => _optionsMenu.Current.ToString();
     public bool InvertMouseY => _mouseFlight.InvertPitch;
     public bool MenuSoundEnabled => _menuAudio is not null;
-    private readonly HudSettings _hudSettings = new();
+    private readonly HudSettings _hudSettings = HudSettings.Load("hud.json",
+        ProfileStorage.Default.Exists("player.json"), ProfileStorage.Default);
     public string HudStyleName => _hudSettings.Style.ToString();
     public void SelectHudStyle(HudStyle style) => _hudSettings.Style = style;
     public long ManagedHeapBytes => GC.GetTotalMemory(false);
@@ -233,6 +235,7 @@ public sealed partial class Game1 : Game
         {
             _sectorTextures?.Dispose();
             DisposeScene();
+            _browserRadarIcons?.Dispose();
             _menuAudio?.Dispose(); _modernFlightHud?.Dispose();
             _browserPreviewRenderer?.Dispose(); _flightShips?.Dispose(); _flightStations?.Dispose(); _flightRocks?.Dispose(); _flightSky?.Dispose(); _flightBolts?.Dispose(); _flightWarps?.Dispose(); _browserNativeMaterials?.Dispose();
         }

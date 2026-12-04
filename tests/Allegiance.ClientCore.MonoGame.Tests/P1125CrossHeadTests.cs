@@ -12,7 +12,8 @@ public sealed class P1125CrossHeadTests
         private readonly AssemblyDependencyResolver _resolver = new(entry);
         protected override Assembly? Load(AssemblyName name) => _resolver.ResolveAssemblyToPath(name) is { } path ? LoadFromAssemblyPath(path) : null;
     }
-    private static string Browser(string method, params object[] args)
+    private static string Browser(string method, params object[] args) => Browser(typeof(P1125TargetFixture), method, args);
+    internal static string Browser(Type fixture, string method, params object[] args)
     {
         string configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
         string entry = Path.Combine(P1124HudWiringTests.RepositoryRoot(), "tests", "Allegiance.ClientCore.Game.Browser.Tests", "bin", configuration,
@@ -21,7 +22,7 @@ public sealed class P1125CrossHeadTests
         try
         {
             var assembly = context.LoadFromAssemblyPath(entry);
-            return (string)assembly.GetType(typeof(P1125TargetFixture).FullName!)!.GetMethod(method)!.Invoke(null, args)!;
+            return (string)assembly.GetType(fixture.FullName!)!.GetMethod(method)!.Invoke(null, args)!;
         }
         finally { context.Unload(); }
     }

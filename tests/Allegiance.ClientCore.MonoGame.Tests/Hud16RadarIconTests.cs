@@ -342,7 +342,7 @@ public class Hud16RadarIconTests
     [Fact]
     public void The_gather_resolves_a_native_icon_stem_for_every_contact_kind()
     {
-        var gather = Src(Path.Combine("Game1.Rendering.cs"));
+        var gather = Src(Path.Combine("Game1.RadarRoster.cs"));
         Assert.Contains("var iconNames = _radarIconNames;", gather);
         // Own ship + every other ship use the HULL type icon.
         Assert.Contains("IconStem: iconNames?.Ship(ownEnt.HullId)", gather);

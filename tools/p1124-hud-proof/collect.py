@@ -11,11 +11,14 @@ source, destination = map(Path, sys.argv[1:3])
 destination.mkdir(parents=True, exist_ok=True)
 review = json.loads((source / "review.json").read_text())
 c2 = review.get("slice") == "C2"
-assert len(review["captures"]) == (28 if c2 else 20)
+radar = review.get("slice") == "Radar"
+assert len(review["captures"]) == (16 if radar else 28 if c2 else 20)
 assert not review.get("missing")
 assert not review["errors"]
 receipt = {"layout": "desktop | browser", "browserVersion": review["browser"],
-           "slice": "C2" if c2 else "C1", "pageErrors": review["errors"], "cases": []}
+           "slice": "Radar" if radar else "C2" if c2 else "C1", "pageErrors": review["errors"], "cases": []}
+if radar:
+    receipt["radar"] = {"camerasByViewport": {}, "countsByMode": {}}
 
 
 def normalize(value):
@@ -32,7 +35,13 @@ for case in review["captures"]:
     assert browser["sectorId"] == desktop["SectorId"]
     assert browser["viewport"]["width"] == request["width"]
     assert browser["viewport"]["height"] == request["height"]
-    if c2:
+    if radar:
+        native = normalize(desktop["radar"])
+        web = normalize(browser)
+        for key in ("cameraeye", "view", "projection", "mode"):
+            assert native[key] == web[key], (name, key)
+        assert native["viewport"] == web["viewport"], name
+    elif c2:
         assert normalize(browser["target"]) == normalize(desktop["targetHud"]["target"])
         assert browser["pane"]["present"] and desktop["targetHud"]["pane"]["Present"]
     else:
@@ -58,7 +67,30 @@ for case in review["captures"]:
         "browserStation": browser["stationId"],
         "captureGapMs": (datetime.fromisoformat(browser["utc"]) - datetime.fromisoformat(desktop["utc"])).total_seconds() * 1000,
         "sha256": hashlib.sha256(pair.read_bytes()).hexdigest()}
-    if c2:
+    if radar:
+        # Common live inputs are identical throughout this matrix. Retain them
+        # once, and fail rather than silently compressing unequal receipts.
+        shared = receipt["radar"]
+        for key in ("desktopSector", "browserSector", "desktopStation", "browserStation"):
+            value = common.pop(key)
+            assert shared.setdefault(key, value) == value, (name, key)
+        for key, value in (("desktopOwnPosition", desktop["radar"]["ownPosition"]),
+                           ("browserOwnPosition", browser["ownPosition"])):
+            assert shared.setdefault(key, value) == value, (name, key)
+        camera = {key: browser[key] for key in ("cameraEye", "view", "projection")}
+        viewport = f'{request["width"]}x{request["height"]}'
+        assert shared["camerasByViewport"].setdefault(viewport, camera) == camera
+        assert desktop["radar"]["counts"] == browser["counts"], name
+        assert shared["countsByMode"].setdefault(browser["mode"], browser["counts"]) == browser["counts"]
+        native_target = next(c for c in native["contacts"] if c["selected"])
+        web_target = next(c for c in web["contacts"] if c["selected"])
+        for key in ("kind", "name", "x", "y", "screenradius", "distancetoedge"):
+            assert native_target[key] == web_target[key], (name, key)
+        target = {"id": request["stationId"], "name": web_target["name"],
+                  "desktopRange": native_target["range"], "browserRange": web_target["range"]}
+        assert shared.setdefault("selectedStation", target) == target
+        common.update({"mode": browser["mode"], "sameCamera": True, "sameCounts": True})
+    elif c2:
         keys = ["target", "pane", "bracket", "bearing", "lockBracket", "lead", "aim",
                 "velocity", "reference", "preview", "missileTrack", "lockState", "parts", "buyAcks"]
         native = normalize(desktop["targetHud"])
@@ -75,4 +107,4 @@ for case in review["captures"]:
             "browserInfo": {k: browser[k] for k in ["consoleText", "notices", "cargo", "parts", "clock", "countdown",
                 "inventory", "inventoryVisible", "inventorySlide", "gameStateVisible"]}})
     receipt["cases"].append(common)
-(destination / "captures.json").write_text(json.dumps(receipt, indent=2) + "\n")
+(destination / "captures.json").write_text(json.dumps(receipt, indent=None if radar else 2, separators=(",", ":") if radar else None) + "\n")

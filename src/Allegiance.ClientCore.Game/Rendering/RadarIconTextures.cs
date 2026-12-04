@@ -46,6 +46,8 @@ public sealed partial class RadarIconTextures : IDisposable
     // lower-cased file-name index (built lazily, startup-only) when the exact
     // spelling is absent — the same courtesy StatusTextures pays 'Targetedbmp'.
     private Dictionary<string, string>? _caseInsensitiveFiles;
+    private readonly AssetMissCache _missing;
+    private readonly AssetContentRevision _pathRevision;
     private bool _disposed;
 
     /// <summary>Surfaces decoded successfully.</summary>
@@ -59,6 +61,7 @@ public sealed partial class RadarIconTextures : IDisposable
     {
         _gd = gd;
         _assets = assets;
+        _missing = new(assets); _pathRevision = new(assets);
     }
 
     /// <summary>Create the cache and preload every surface the core's type
@@ -101,8 +104,10 @@ public sealed partial class RadarIconTextures : IDisposable
     {
         if (string.IsNullOrEmpty(stem)) return null;
         if (_byStem.TryGetValue(stem, out var cached)) return cached;
+        if (_missing.Contains(stem)) return null;
         var texture = Decode(stem);
-        _byStem[stem] = texture;
+        if (texture is null) _missing.Add(stem);
+        else _byStem[stem] = texture;
         if (texture is not null) LoadedCount++;
         return texture;
     }
@@ -188,6 +193,7 @@ public sealed partial class RadarIconTextures : IDisposable
     /// when the asset source cannot be enumerated.</summary>
     private string ResolvePath(string relativePath)
     {
+        if (_pathRevision.Changed()) _caseInsensitiveFiles = null;
         if (_assets.Exists(relativePath)) return relativePath;
         if (_caseInsensitiveFiles is null)
         {

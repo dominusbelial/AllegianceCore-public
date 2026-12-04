@@ -8,7 +8,7 @@ from xml.sax.saxutils import escape
 
 parser = argparse.ArgumentParser()
 parser.add_argument('output', type=Path)
-parser.add_argument('--slice', choices=['C1','C2'], default='C1')
+parser.add_argument('--slice', choices=['C1','C2','Radar'], default='C1')
 args = parser.parse_args()
 repo = Path(__file__).resolve().parents[2]
 out = args.output.resolve()
@@ -23,14 +23,14 @@ if args.slice == 'C1':
     end = source.index('        FlightFrames++;', start)
     source = source[:start] + '''        if (!ReviewC1Enabled)
             {
-                hud.Draw(HudModelAdapter.Create(frame, _cameraMode, radarMode: _browserRadarMode,
-                    contacts: _flightContacts, buffers: _flightHudBuffers,
+                hud.Draw(HudModelAdapter.Create(frame, _cameraMode, radarMode: _radarMode,
+                    contacts: _drawRadarContacts, buffers: _flightHudBuffers,
                     cameraLabel: Watch.Active ? DirectorWatch.HudLabel : null), GraphicsDevice.Viewport);
             }
             else
             {
     ''' + source[start:end] + '        }\n' + source[end:]
-else:
+elif args.slice == 'C2':
     source = source.replace('        StepOwnShipSimulation(_flightElapsedSeconds, command.Controls, command.StateM);', '        command = command with { Controls = ReviewC2Controls(command.Controls) };\n        StepOwnShipSimulation(_flightElapsedSeconds, command.Controls, command.StateM);')
     source = source.replace('        UpdateHostileTracking();', '        if (ReviewC1Enabled) UpdateHostileTracking();')
     source = source.replace('            _poses[ship.ShipId] = new(p, o);', '            if (ReviewC1Enabled) _poses[ship.ShipId] = new(p, o);')
@@ -46,8 +46,66 @@ else:
         source = source.replace(': '+method, ': ReviewC1Enabled ? '+method+' : null')
     source = source.replace('        if (_hudSettings.Style == HudStyle.Classic) DrawSelectedTargetRadar(', '        if (ReviewC1Enabled && _hudSettings.Style == HudStyle.Classic) DrawSelectedTargetRadar(')
     source = source.replace('        DrawHudShipTags(model,', '        if (ReviewC1Enabled) DrawHudShipTags(model,').replace('        DrawTargetNoMatchFeedback();','        if (ReviewC1Enabled) DrawTargetNoMatchFeedback();')
+if args.slice == 'Radar':
+    import subprocess
+    baseline = subprocess.check_output(['git','show','HEAD:src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs'],cwd=repo,text=True)
+    start = baseline.index('            // Contact first:')
+    end = baseline.index('            var matrix =',start)
+    contacts = baseline[start:end].replace('_browserRadarMode','_radarMode').replace('_flightContacts','_drawRadarContacts')
+    legacy = """using Allegiance.ClientCore.MonoGame.Rendering;
+using Allegiance.Core;
+using Microsoft.Xna.Framework;
+namespace Allegiance.ClientCore.MonoGame;
+public sealed partial class Game1
+{
+    private void ReviewRadarLegacy(Matrix view, Matrix projection, Vector3 eye)
+    {
+        var world=_session.World; short id=world.MyShipId!.Value; var own=world.Ships[id];
+        foreach(var ship in _battleScene!.Ships)
+        {
+            var pose=ship.Latest!; var p=_poses[ship.ShipId].Position; var hull=_battleScene.Hull(ship.HullId);
+""" + contacts + """
+        }
+        if (ReviewLegacySelectedContact(view,projection,eye) is { } contact) _drawRadarContacts.Add(contact);
+    }
+"""
+    original = subprocess.check_output(['git','show','HEAD:src/Allegiance.ClientCore.Game/Game1.TargetHudDrawing.cs'],cwd=repo,text=True)
+    a=original.index('    private HudContact? ComputeSelectedNonShipContact(')
+    b=original.index('    private readonly List<HudContact> _selectedTargetContacts',a)
+    legacy += original[a:b].replace('ComputeSelectedNonShipContact','ReviewLegacySelectedContact')
+    a=original.index('    private readonly List<HudContact> _selectedTargetContacts')
+    b=original.index('    private string? _targetNoMatchTextNoun',a)
+    legacy += original[a:b].replace('DrawSelectedTargetRadar(RadarBracketRenderer renderer, HudModel model, Viewport viewport)',
+        'ReviewRadarLegacyDraw(HudModel model)').replace('renderer.Draw(_selectedTargetContacts, viewport,','_targetRadarRenderer.Draw(_selectedTargetContacts, GraphicsDevice.Viewport,') + '}\n'
+    legacy=legacy.replace('using Microsoft.Xna.Framework;','using Microsoft.Xna.Framework;\nusing Microsoft.Xna.Framework.Graphics;')
+    (out/'LegacyRadar.cs').write_text(legacy)
+    old='        CaptureRadarFrame();\n        DrawRadar(view, projection, eye, _nowSeconds);'
+    assert old in source
+    source=source.replace(old,"""        long radarBytes=GC.GetAllocatedBytesForCurrentThread(), radarStart=System.Diagnostics.Stopwatch.GetTimestamp();
+        if (ReviewRadarEnabled) { CaptureRadarFrame(); DrawRadar(view,projection,eye,_nowSeconds); }
+        else ReviewRadarLegacy(view,projection,eye);
+        ReviewRadarRecord(System.Diagnostics.Stopwatch.GetTimestamp()-radarStart,GC.GetAllocatedBytesForCurrentThread()-radarBytes);""")
+    source=source.replace('        _rockFrustum.Matrix = view * projection;', '        ReviewRadarCamera(ref view,ref projection,ref eye);\n        _rockFrustum.Matrix = view * projection;',1)
+    # The old Classic path drew just its selected-target native bracket.
+    source=source.replace('        if (_hudSettings.Style == HudStyle.Classic) _targetRadarRenderer.Draw(model, GraphicsDevice.Viewport);',
+        '        if (_hudSettings.Style == HudStyle.Classic) { if (ReviewRadarEnabled) _targetRadarRenderer.Draw(model, GraphicsDevice.Viewport); else ReviewRadarLegacyDraw(model); }')
 (out/'Game1.Flight.cs').write_text(source)
 extra = ''
+if args.slice == 'Radar':
+    desktop=(repo/'src/Allegiance.ClientCore.Game/Game1.RenderSnapshot.cs').read_text().replace('        _targetHudViewport = GraphicsDevice.Viewport;',
+        '        ReviewRadarCamera(ref view,ref proj,ref cameraEye);\n        _targetHudViewport = GraphicsDevice.Viewport;')
+    (out/'Game1.RenderSnapshot.cs').write_text(desktop)
+    extra=f'''<PropertyGroup><DefineConstants>$(DefineConstants);P1126_PROOF</DefineConstants></PropertyGroup>
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game.Browser' Or '$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game'">
+      <Compile Include="{escape(str(repo/'tools/p1124-hud-proof/RadarProof.cs'))}" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game.Browser'">
+      <Compile Include="{escape(str(out/'LegacyRadar.cs'))}" />
+    </ItemGroup>
+    <ItemGroup Condition="'$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game'">
+      <Compile Remove="Game1.RenderSnapshot.cs" />
+      <Compile Include="{escape(str(out/'Game1.RenderSnapshot.cs'))}" />
+    </ItemGroup>'''
 if args.slice == 'C2':
     desktop = (repo/'src/Allegiance.ClientCore.Game/Game1.RenderSnapshot.cs').read_text().replace('        _targetHudViewport = GraphicsDevice.Viewport;', '        ReviewC2Camera(ref view, ref proj, ref cameraEye);\n        _targetHudViewport = GraphicsDevice.Viewport;')
     (out/'Game1.RenderSnapshot.cs').write_text(desktop)

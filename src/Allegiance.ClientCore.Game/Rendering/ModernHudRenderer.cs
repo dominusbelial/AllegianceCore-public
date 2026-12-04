@@ -780,15 +780,21 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
 
 public static class HudPalette
 {
+    private static readonly Color[] NativeSides = [new(0,120,255),new(255,0,0),new(0,255,0),new(255,255,0),new(255,0,255),new(0,255,255)];
+    private static readonly Color[] SafeSides = [new(86,180,233),new(230,159,0),new(0,158,115),new(240,228,66),new(204,121,167),new(0,114,178)];
     // Blue/orange plus neutral white; marker shapes carry relationship as well.
     public static Color Relationship(bool? enemy) => enemy switch { true => new(255, 179, 71), false => new(86, 180, 233), _ => new(224, 231, 235) };
     public static Color Side(Color color)
     {
         // Preserve side identity by nearest native side hue rather than treating
         // every contact as friendly/enemy (alliances remain native semantics).
-        Color[] native = { new(0, 120, 255), new(255, 0, 0), new(0, 255, 0), new(255, 255, 0), new(255, 0, 255), new(0, 255, 255) };
-        Color[] safe = { new(86, 180, 233), new(230, 159, 0), new(0, 158, 115), new(240, 228, 66), new(204, 121, 167), new(0, 114, 178) };
-        int nearest = Enumerable.Range(0, native.Length).MinBy(i => Vector3.DistanceSquared(color.ToVector3(), native[i].ToVector3()));
-        return safe[nearest];
+        var source=color.ToVector3();
+        int nearest=0; float distance=float.PositiveInfinity;
+        for(int i=0;i<NativeSides.Length;i++)
+        {
+            float candidate=Vector3.DistanceSquared(source,NativeSides[i].ToVector3());
+            if(candidate<distance) { nearest=i;distance=candidate; }
+        }
+        return SafeSides[nearest];
     }
 }

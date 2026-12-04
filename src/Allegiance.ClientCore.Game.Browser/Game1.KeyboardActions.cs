@@ -11,7 +11,6 @@ namespace Allegiance.ClientCore.MonoGame;
 public sealed partial class Game1
 {
     private double _browserLastMissile = double.NegativeInfinity;
-    private RadarMode _browserRadarMode = RadarMode.Default;
     public object KeyboardMetrics => new
     {
         keyHelpOpen = KeyHelpOpen, keyHelpTopic = _browserHelpManual?.CurrentTopic,
@@ -19,7 +18,7 @@ public sealed partial class Game1
         targetId = _autoTarget?.Id, targetType = _autoTarget?.Kind.ToString(), targetName = _autoTarget?.Name,
         speed = _ownSim.Velocity.Length(), forward = _ownSim.Orientation.GetForward(), up = _ownSim.Orientation.GetUp(),
         cargoMount = _browserCargoMount, inventoryPartId = _browserInventoryPart?.PartId, inventoryMount = _browserInventoryPart?.MountId,
-        roll = _ownSim.Controls.Roll, radarMode = _browserRadarMode.ToString(),
+        roll = _ownSim.Controls.Roll, radarMode = _radarMode.ToString(),
     };
 
     private void ApplyBrowserKeyboardActions(KeyboardState keys, ShipEntity own)
@@ -57,7 +56,7 @@ public sealed partial class Game1
         {
             Watch.Stop(); _cameraMode = camera; _consolePanes = default;
         }
-        if (Edge("CycleRadar")) _browserRadarMode = RadarLod.Next(_browserRadarMode);
+        HandleRadarKey(keys, false);
         if (Edge("CycleView") || Edge("ViewExternal")) ToggleContactView();
         if (Edge("CycleHudSkin")) _hudSettings.Style = _hudSettings.Style == HudStyle.Classic ? HudStyle.Modern : HudStyle.Classic;
         if (Edge("ScreenShot")) DownloadScreenshot?.Invoke();

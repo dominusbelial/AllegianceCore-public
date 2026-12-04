@@ -14,11 +14,7 @@ public sealed partial class Game1
     public void ReviewC2Target(string kind, short id, string scenario)
     {
         _autoPilotEngaged = false;
-#if BROWSER
-        _browserRadarMode = RadarMode.Default;
-#else
         _radarMode = RadarMode.Default;
-#endif
         if (scenario is "velocity" or "cockpit-velocity" && _reviewTargetScene is not ("velocity" or "cockpit-velocity")
             && TryOwnPose(out var velocityPosition, out var velocityOrientation, out _))
             _reviewVelocityGoal = velocityPosition + velocityOrientation.GetRight() * 5000 + velocityOrientation.GetUp() * 2000;

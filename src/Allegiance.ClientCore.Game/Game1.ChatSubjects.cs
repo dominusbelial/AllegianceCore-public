@@ -150,7 +150,7 @@ public sealed partial class Game1
         }
         else
         {
-            foreach (short id in _chatRecipient.Ships) _composeSubjectIds.Add(id);
+            for (int i = 0; i < _chatRecipient.Ships.Count; i++) _composeSubjectIds.Add(_chatRecipient.Ships[i]);
         }
         return _composeSubjectIds;
     }

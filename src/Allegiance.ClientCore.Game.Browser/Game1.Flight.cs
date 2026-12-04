@@ -143,7 +143,6 @@ public sealed partial class Game1
     public int DrawnShips { get; private set; }
     private BattleShipScene? _battleScene;
     private readonly List<string> _visibleShipNames = new(32);
-    private readonly List<HudContact> _flightContacts = new(32);
     private readonly HudSnapshotBuffers _flightHudBuffers = new();
     private readonly BoundingFrustum _rockFrustum = new(Matrix.Identity);
     private readonly Dictionary<short, DataAsteroidIGC[]> _sectorRocks = new();
@@ -192,7 +191,7 @@ public sealed partial class Game1
             && dockShip.StationId >= 0,
         hud = new { readoutActive = _ownSim.Power > 0f, power = _ownSim.Power, afterburnerActive = (_ownSim.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
             serverPower = _flightSession?.World.MyShipId is { } hpId && _flightSession.World.Ships.TryGetValue(hpId, out var hpShip) ? hpShip.Latest?.Power : null },
-        battle = new { sectorShips = SectorShipCount, contacts = _flightContacts.Count, meshes = DrawnMeshes,
+        battle = new { sectorShips = SectorShipCount, contacts = _drawRadarContacts.Count, meshes = DrawnMeshes,
             standIns = DrawnStandIns, hullIds = _battleScene?.Ships.Select(s => s.HullId).Distinct().ToArray(),
             culledRocks = CulledRocks, shipPassMs = ShipPassMilliseconds, maxShipPassMs = MaxShipPassMilliseconds,
             // P1069 — first-draw hitch accounting: how long a promoted hull waited
@@ -291,6 +290,7 @@ public sealed partial class Game1
         var world = _session.World;
         if (world.MyShipId is not { } id || !world.Ships.TryGetValue(id, out var own) || own.Latest is not { } up)
         { _lastFlightKeys = rawKeys; return; }
+        UpdateHudAutoLevel(time.TotalGameTime.TotalSeconds);
         UpdateBrowserHudFeedback();
         UpdateHostileTracking();
         UpdateTargetKilled();
@@ -453,6 +453,10 @@ public sealed partial class Game1
             Content.Load<SpriteFont>("HUDModern"), nativeArt: status, nativeHudTextures: nativeHud, visuals: _visuals);
         _shipTagRenderer = new(_spriteBatch, _whitePixel);
         _targetRadarRenderer = new(_spriteBatch, _whitePixel, status);
+        _radarIconNames = new RadarIconNameCache(_shopCatalog);
+        _browserRadarIcons = RadarIconTextures.Load(GraphicsDevice, _assets, _radarIconNames);
+        _targetRadarRenderer.SetRadarIcons(_browserRadarIcons);
+        _modernFlightHud.SetRadarIcons(_browserRadarIcons);
         _flightLoaded = true;
     }
     private static Vector3 V(SimVec value) => new(value.X, value.Y, value.Z);
@@ -549,7 +553,7 @@ public sealed partial class Game1
         BeginCombat(world, own);
         long shipPassStart = System.Diagnostics.Stopwatch.GetTimestamp();
         DrawnShips = DrawnMeshes = DrawnStandIns = 0;
-        _visibleShipNames.Clear(); _flightContacts.Clear(); _poses.Clear(); _drawShipTags.Clear();
+        _visibleShipNames.Clear(); _drawRadarContacts.Clear(); _poses.Clear(); _drawShipTags.Clear();
         unchecked { _hudFrame++; }
         _battleScene!.Gather(world, own.SectorId, RequestBattlePack);
         SectorShipCount = world.ShipsInSector(own.SectorId).Count;
@@ -564,19 +568,7 @@ public sealed partial class Game1
             { p = remotePosition; o = remoteOrientation; }
             _poses[ship.ShipId] = new(p, o);
             if (hull is { } knownHull) _hullById[knownHull.HullId] = knownHull;
-            // Contact first: asset failure must never suppress a visible ship.
-            var site = RadarProjection.Project(V(p), eye, view, projection, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height, RadarBracketLayout.NativeBorderSide, _hudSettings.RoundRadar);
             HudColor? sideColor = world.TryGetSideColor(ship.SideId, out float red, out float green, out float blue) ? new HudColor(red, green, blue) : null;
-            bool isSelected = _autoTarget is { Kind: TargetKind.Ship } selected && selected.Id == ship.ShipId;
-            var targetContact = isSelected ? TargetContactGeometry(site, (hull?.Length ?? 0) * .5f, V(p), eye, GraphicsDevice.Viewport, projection) : default;
-            if (ship.ShipId != id && !ship.Unknown && ship.ParentId < 0
-                && RadarLod.ShowShip(_browserRadarMode, ship.SideId == own.SideId || world.AreAllied(own.SideId, ship.SideId), false, isSelected))
-                CollectShipSideTag(site, sideColor is { } tag ? new Color(tag.R, tag.G, tag.B) : null);
-            if (ship.ShipId != id || _cameraMode != CameraMode.Cockpit) _flightContacts.Add(new(HudContactKind.Ship, new(site.Point.X, site.Point.Y), site.Placement == RadarBracketLayout.RadarPlacement.OnScreen,
-                1, sideColor, isSelected, false, Name: ship.CharacterName, Range: (int)((p - _ownSim.Position).Length() + .5f),
-                Shield: pose.ShieldFraction, Hull: pose.HullFraction, IsSelf: ship.ShipId == id, IsSameSide: ship.SideId == own.SideId,
-                IsEnemy: ship.SideId != own.SideId && !world.AreAllied(own.SideId, ship.SideId),
-                ScreenRadius: isSelected ? targetContact.ScreenRadius : null, DistanceToEdge: isSelected ? targetContact.DistanceToEdge : null));
             var matrix = PoseConverter.ToXnaWorldRelative(V(p), o, eye);
             // P1069 — queue a newly promoted hull (once) and keep its stand-in
             // until the budgeted decode/upload has completed.
@@ -697,7 +689,8 @@ public sealed partial class Game1
         var hud = _hudSettings.Style == HudStyle.Classic ? _classicFlightHud! : _modernFlightHud!;
         var info = CaptureHudInfo(inventoryPane);
         _targetHudViewport = GraphicsDevice.Viewport;
-        if (ComputeSelectedNonShipContact(view, projection, eye) is { } selectedContact) _flightContacts.Add(selectedContact);
+        CaptureRadarFrame();
+        DrawRadar(view, projection, eye, _nowSeconds);
         ComputeLeadIndicators(view, projection, eye, out var leadIndicator, out var chaseAim);
         var model = HudModelAdapter.Create(frame, _cameraMode,
             lockBracket: ComputeLockBracket(view, projection, eye), lead: leadIndicator,
@@ -708,7 +701,7 @@ public sealed partial class Game1
             targetPaneSlide: _paneSlides.Progress(SlidingPane.TargetPane, _nowSeconds),
             selectionBracket: _hudSettings.SelectionBracketOn,
             missileTrack: world.MissileTrack, radarPulse: (MathF.Sin((float)_nowSeconds * 5f) + 1f) * .5f,
-            radarMode: _browserRadarMode, contacts: _flightContacts, buffers: _flightHudBuffers,
+            roundRadar: _hudSettings.RoundRadar, radarMode: _radarMode, contacts: _drawRadarContacts, buffers: _flightHudBuffers,
             cameraLabel: Watch.Active ? DirectorWatch.HudLabel : null,
             notices: info.Notices, console: info.ConsoleText,
             cargoLine: info.Cargo, flightPartsLine: info.Parts,
@@ -716,7 +709,7 @@ public sealed partial class Game1
             inventorySlide: info.InventorySlide,
             missionClockSeconds: info.Clock,
             missionCountdown: info.Countdown);
-        if (_hudSettings.Style == HudStyle.Classic) DrawSelectedTargetRadar(_targetRadarRenderer, model, GraphicsDevice.Viewport);
+        if (_hudSettings.Style == HudStyle.Classic) _targetRadarRenderer.Draw(model, GraphicsDevice.Viewport);
         DrawHudShipTags(model, _hudSettings.Style == HudStyle.Modern);
         Rendering.Skins.HudSkinRenderer.ApplyTargetPresentation(hud, hud.TargetModelPreview, model.Context.SelectionBracket);
         hud.Draw(model, GraphicsDevice.Viewport);
