@@ -1,0 +1,4653 @@
+{
+  "schema": "RS2.1",
+  "baseline": "85ec8623c1cb4c50a5293a970bb340ddee1530ec",
+  "scope": "Tracked C# physical lines. Public writable server config graph incl. external DTOs and custom setters. CLI switch labels plus bootstrap --config. Direct literal env reads plus injected sizing lookup and ExternalPaths key declarations, in server/sim/transport/profiling scope. Leading bracket-tag string literals in that scope are a static index, including fragments; dynamic/untagged logs and CSV require parser goldens. References are direct ProjectReference declarations, not a count of end users.",
+  "source_counts": {
+    "src/Allegiance.Server/": {
+      "files": 101,
+      "physical_lines": 47976
+    },
+    "src/Allegiance.Core/": {
+      "files": 420,
+      "physical_lines": 82186
+    }
+  },
+  "server_files": [
+    "src/Allegiance.Server/Allegiance.Server.csproj",
+    "src/Allegiance.Server/BotsConfig.cs",
+    "src/Allegiance.Server/BroadcastPool.cs",
+    "src/Allegiance.Server/BroadcastSnapshot.cs",
+    "src/Allegiance.Server/BroadcastTelemetry.cs",
+    "src/Allegiance.Server/CivIdsJsonConverter.cs",
+    "src/Allegiance.Server/CredentialGuessGuard.cs",
+    "src/Allegiance.Server/CrossSideSweepCache.cs",
+    "src/Allegiance.Server/Discovery/DiscoveryResponder.cs",
+    "src/Allegiance.Server/DiscoveryLatch.cs",
+    "src/Allegiance.Server/Dockerfile",
+    "src/Allegiance.Server/GoalRotationConfig.cs",
+    "src/Allegiance.Server/HomeAssignments.cs",
+    "src/Allegiance.Server/InboundPacket.cs",
+    "src/Allegiance.Server/InboundTrace.cs",
+    "src/Allegiance.Server/LobbyHeartbeat.cs",
+    "src/Allegiance.Server/MapRotationConfig.cs",
+    "src/Allegiance.Server/MatchCivilizations.cs",
+    "src/Allegiance.Server/PerPeerRateLimiter.cs",
+    "src/Allegiance.Server/PlayLog.cs",
+    "src/Allegiance.Server/PlayerGameProvisioning.cs",
+    "src/Allegiance.Server/PlayerScore.cs",
+    "src/Allegiance.Server/PlayerWallet.cs",
+    "src/Allegiance.Server/PodTripTelemetry.cs",
+    "src/Allegiance.Server/PoolSizing.cs",
+    "src/Allegiance.Server/PooledPosePacket.cs",
+    "src/Allegiance.Server/Program.cs",
+    "src/Allegiance.Server/Properties/AssemblyInfo.cs",
+    "src/Allegiance.Server/RegisteredCallsignCache.cs",
+    "src/Allegiance.Server/Server.AdminCheats.cs",
+    "src/Allegiance.Server/Server.Broadcast.cs",
+    "src/Allegiance.Server/Server.BroadcastBuffers.cs",
+    "src/Allegiance.Server/Server.BroadcastSnapshot.cs",
+    "src/Allegiance.Server/Server.BroadcastTelemetry.cs",
+    "src/Allegiance.Server/Server.BroadcastTestSeams.cs",
+    "src/Allegiance.Server/Server.Callbacks.cs",
+    "src/Allegiance.Server/Server.CivCoverage.cs",
+    "src/Allegiance.Server/Server.CivStrategy.cs",
+    "src/Allegiance.Server/Server.CollisionRoster.cs",
+    "src/Allegiance.Server/Server.Combat.cs",
+    "src/Allegiance.Server/Server.CommandRelay.cs",
+    "src/Allegiance.Server/Server.Console.cs",
+    "src/Allegiance.Server/Server.CredentialLimits.cs",
+    "src/Allegiance.Server/Server.Dispatch.cs",
+    "src/Allegiance.Server/Server.DispatchParity.cs",
+    "src/Allegiance.Server/Server.Docking.cs",
+    "src/Allegiance.Server/Server.Economy.cs",
+    "src/Allegiance.Server/Server.Egress.cs",
+    "src/Allegiance.Server/Server.FireAudience.cs",
+    "src/Allegiance.Server/Server.GunfireBatch.cs",
+    "src/Allegiance.Server/Server.Identity.cs",
+    "src/Allegiance.Server/Server.InterestTiers.cs",
+    "src/Allegiance.Server/Server.LanHost.cs",
+    "src/Allegiance.Server/Server.LastBase.cs",
+    "src/Allegiance.Server/Server.Lifecycle.cs",
+    "src/Allegiance.Server/Server.Lobby.cs",
+    "src/Allegiance.Server/Server.MissionCookies.cs",
+    "src/Allegiance.Server/Server.MissionParams.cs",
+    "src/Allegiance.Server/Server.Moderation.cs",
+    "src/Allegiance.Server/Server.NativeBroadcastOrder.cs",
+    "src/Allegiance.Server/Server.NativeOwnership.cs",
+    "src/Allegiance.Server/Server.Periodic.cs",
+    "src/Allegiance.Server/Server.PlayLog.cs",
+    "src/Allegiance.Server/Server.PlayerActivity.cs",
+    "src/Allegiance.Server/Server.Privileges.cs",
+    "src/Allegiance.Server/Server.ProbeNotifications.cs",
+    "src/Allegiance.Server/Server.Provisioning.cs",
+    "src/Allegiance.Server/Server.RankedPose.cs",
+    "src/Allegiance.Server/Server.ReconnectGrace.cs",
+    "src/Allegiance.Server/Server.Research.cs",
+    "src/Allegiance.Server/Server.ResearchTelemetry.cs",
+    "src/Allegiance.Server/Server.SchedulingMetrics.cs",
+    "src/Allegiance.Server/Server.ShipCommands.cs",
+    "src/Allegiance.Server/Server.ShipStatusGate.cs",
+    "src/Allegiance.Server/Server.ShipWarnings.cs",
+    "src/Allegiance.Server/Server.Showcase.cs",
+    "src/Allegiance.Server/Server.SideDeparture.cs",
+    "src/Allegiance.Server/Server.SideIntegrity.cs",
+    "src/Allegiance.Server/Server.Skills.cs",
+    "src/Allegiance.Server/Server.Spectate.cs",
+    "src/Allegiance.Server/Server.Squads.cs",
+    "src/Allegiance.Server/Server.StaticMaps.cs",
+    "src/Allegiance.Server/Server.TeamCiv.cs",
+    "src/Allegiance.Server/Server.TeammateScratch.cs",
+    "src/Allegiance.Server/Server.Timescale.cs",
+    "src/Allegiance.Server/Server.Treasure.cs",
+    "src/Allegiance.Server/Server.Update.cs",
+    "src/Allegiance.Server/Server.UpdateCadence.cs",
+    "src/Allegiance.Server/Server.WorldRetirement.cs",
+    "src/Allegiance.Server/Server.cs",
+    "src/Allegiance.Server/ServerConfig.cs",
+    "src/Allegiance.Server/ServerHost.cs",
+    "src/Allegiance.Server/ServerJsonContext.cs",
+    "src/Allegiance.Server/ShipUpdateRanking.cs",
+    "src/Allegiance.Server/SimConfig.cs",
+    "src/Allegiance.Server/StandaloneCharacterIds.cs",
+    "src/Allegiance.Server/StrategyReceiptJsonContext.cs",
+    "src/Allegiance.Server/Transport/WebSocketAdmission.cs",
+    "src/Allegiance.Server/Transport/WebSocketConfig.cs",
+    "src/Allegiance.Server/Transport/WebSocketSendQueue.cs",
+    "src/Allegiance.Server/Transport/WebSocketServerTransport.cs",
+    "src/Allegiance.Server/Transport/WebSocketTransportFactory.cs",
+    "src/Allegiance.Server/TrapHack.cs",
+    "src/Allegiance.Server/server.example.json",
+    "src/Allegiance.Server/server.example.linux.json",
+    "src/Allegiance.Server/server.example.windows.json",
+    "src/Allegiance.Server/server.lobby-example.json"
+  ],
+  "domain_cs_physical_lines": {
+    "src/Allegiance.Server/BotsConfig.cs": 18,
+    "src/Allegiance.Server/BroadcastPool.cs": 21,
+    "src/Allegiance.Server/BroadcastSnapshot.cs": 391,
+    "src/Allegiance.Server/BroadcastTelemetry.cs": 700,
+    "src/Allegiance.Server/CivIdsJsonConverter.cs": 34,
+    "src/Allegiance.Server/CredentialGuessGuard.cs": 228,
+    "src/Allegiance.Server/CrossSideSweepCache.cs": 107,
+    "src/Allegiance.Server/Discovery/DiscoveryResponder.cs": 218,
+    "src/Allegiance.Server/DiscoveryLatch.cs": 113,
+    "src/Allegiance.Server/GoalRotationConfig.cs": 72,
+    "src/Allegiance.Server/HomeAssignments.cs": 30,
+    "src/Allegiance.Server/InboundPacket.cs": 115,
+    "src/Allegiance.Server/InboundTrace.cs": 47,
+    "src/Allegiance.Server/LobbyHeartbeat.cs": 874,
+    "src/Allegiance.Server/MapRotationConfig.cs": 121,
+    "src/Allegiance.Server/MatchCivilizations.cs": 70,
+    "src/Allegiance.Server/PerPeerRateLimiter.cs": 81,
+    "src/Allegiance.Server/PlayLog.cs": 126,
+    "src/Allegiance.Server/PlayerGameProvisioning.cs": 191,
+    "src/Allegiance.Server/PlayerScore.cs": 724,
+    "src/Allegiance.Server/PlayerWallet.cs": 72,
+    "src/Allegiance.Server/PodTripTelemetry.cs": 146,
+    "src/Allegiance.Server/PoolSizing.cs": 484,
+    "src/Allegiance.Server/PooledPosePacket.cs": 71,
+    "src/Allegiance.Server/Program.cs": 75,
+    "src/Allegiance.Server/Properties/AssemblyInfo.cs": 23,
+    "src/Allegiance.Server/RegisteredCallsignCache.cs": 133,
+    "src/Allegiance.Server/Server.AdminCheats.cs": 458,
+    "src/Allegiance.Server/Server.Broadcast.cs": 3793,
+    "src/Allegiance.Server/Server.BroadcastBuffers.cs": 206,
+    "src/Allegiance.Server/Server.BroadcastSnapshot.cs": 322,
+    "src/Allegiance.Server/Server.BroadcastTelemetry.cs": 667,
+    "src/Allegiance.Server/Server.BroadcastTestSeams.cs": 500,
+    "src/Allegiance.Server/Server.Callbacks.cs": 96,
+    "src/Allegiance.Server/Server.CivCoverage.cs": 83,
+    "src/Allegiance.Server/Server.CivStrategy.cs": 171,
+    "src/Allegiance.Server/Server.CollisionRoster.cs": 69,
+    "src/Allegiance.Server/Server.Combat.cs": 3248,
+    "src/Allegiance.Server/Server.CommandRelay.cs": 186,
+    "src/Allegiance.Server/Server.Console.cs": 257,
+    "src/Allegiance.Server/Server.CredentialLimits.cs": 136,
+    "src/Allegiance.Server/Server.Dispatch.cs": 2791,
+    "src/Allegiance.Server/Server.DispatchParity.cs": 91,
+    "src/Allegiance.Server/Server.Docking.cs": 2711,
+    "src/Allegiance.Server/Server.Economy.cs": 1327,
+    "src/Allegiance.Server/Server.Egress.cs": 134,
+    "src/Allegiance.Server/Server.FireAudience.cs": 399,
+    "src/Allegiance.Server/Server.GunfireBatch.cs": 179,
+    "src/Allegiance.Server/Server.Identity.cs": 125,
+    "src/Allegiance.Server/Server.InterestTiers.cs": 303,
+    "src/Allegiance.Server/Server.LanHost.cs": 24,
+    "src/Allegiance.Server/Server.LastBase.cs": 55,
+    "src/Allegiance.Server/Server.Lifecycle.cs": 2848,
+    "src/Allegiance.Server/Server.Lobby.cs": 5885,
+    "src/Allegiance.Server/Server.MissionCookies.cs": 108,
+    "src/Allegiance.Server/Server.MissionParams.cs": 724,
+    "src/Allegiance.Server/Server.Moderation.cs": 106,
+    "src/Allegiance.Server/Server.NativeBroadcastOrder.cs": 132,
+    "src/Allegiance.Server/Server.NativeOwnership.cs": 39,
+    "src/Allegiance.Server/Server.Periodic.cs": 124,
+    "src/Allegiance.Server/Server.PlayLog.cs": 105,
+    "src/Allegiance.Server/Server.PlayerActivity.cs": 36,
+    "src/Allegiance.Server/Server.Privileges.cs": 96,
+    "src/Allegiance.Server/Server.ProbeNotifications.cs": 46,
+    "src/Allegiance.Server/Server.Provisioning.cs": 146,
+    "src/Allegiance.Server/Server.RankedPose.cs": 166,
+    "src/Allegiance.Server/Server.ReconnectGrace.cs": 452,
+    "src/Allegiance.Server/Server.Research.cs": 119,
+    "src/Allegiance.Server/Server.ResearchTelemetry.cs": 40,
+    "src/Allegiance.Server/Server.SchedulingMetrics.cs": 23,
+    "src/Allegiance.Server/Server.ShipCommands.cs": 3356,
+    "src/Allegiance.Server/Server.ShipStatusGate.cs": 473,
+    "src/Allegiance.Server/Server.ShipWarnings.cs": 20,
+    "src/Allegiance.Server/Server.Showcase.cs": 131,
+    "src/Allegiance.Server/Server.SideDeparture.cs": 67,
+    "src/Allegiance.Server/Server.SideIntegrity.cs": 130,
+    "src/Allegiance.Server/Server.Skills.cs": 16,
+    "src/Allegiance.Server/Server.Spectate.cs": 89,
+    "src/Allegiance.Server/Server.Squads.cs": 311,
+    "src/Allegiance.Server/Server.StaticMaps.cs": 82,
+    "src/Allegiance.Server/Server.TeamCiv.cs": 286,
+    "src/Allegiance.Server/Server.TeammateScratch.cs": 66,
+    "src/Allegiance.Server/Server.Timescale.cs": 329,
+    "src/Allegiance.Server/Server.Treasure.cs": 69,
+    "src/Allegiance.Server/Server.Update.cs": 74,
+    "src/Allegiance.Server/Server.UpdateCadence.cs": 477,
+    "src/Allegiance.Server/Server.WorldRetirement.cs": 152,
+    "src/Allegiance.Server/Server.cs": 1608,
+    "src/Allegiance.Server/ServerConfig.cs": 1789,
+    "src/Allegiance.Server/ServerHost.cs": 2607,
+    "src/Allegiance.Server/ServerJsonContext.cs": 63,
+    "src/Allegiance.Server/ShipUpdateRanking.cs": 38,
+    "src/Allegiance.Server/SimConfig.cs": 38,
+    "src/Allegiance.Server/StandaloneCharacterIds.cs": 18,
+    "src/Allegiance.Server/StrategyReceiptJsonContext.cs": 33,
+    "src/Allegiance.Server/Transport/WebSocketAdmission.cs": 82,
+    "src/Allegiance.Server/Transport/WebSocketConfig.cs": 70,
+    "src/Allegiance.Server/Transport/WebSocketSendQueue.cs": 75,
+    "src/Allegiance.Server/Transport/WebSocketServerTransport.cs": 399,
+    "src/Allegiance.Server/Transport/WebSocketTransportFactory.cs": 39,
+    "src/Allegiance.Server/TrapHack.cs": 178,
+    "src/Allegiance.Core/Collision/BroadPhase.cs": 201,
+    "src/Allegiance.Core/Collision/Collider.cs": 345,
+    "src/Allegiance.Core/Collision/CollisionDetector.cs": 272,
+    "src/Allegiance.Core/Collision/CollisionEvent.cs": 11,
+    "src/Allegiance.Core/Collision/CollisionHullCache.cs": 64,
+    "src/Allegiance.Core/Collision/CollisionQueue.cs": 74,
+    "src/Allegiance.Core/Collision/CvhReader.cs": 205,
+    "src/Allegiance.Core/Collision/CvhTypes.cs": 60,
+    "src/Allegiance.Core/Collision/HitShape.cs": 30,
+    "src/Allegiance.Core/Collision/HullLandingBay.cs": 179,
+    "src/Allegiance.Core/Collision/HullLandingBayCache.cs": 64,
+    "src/Allegiance.Core/Collision/HullWeaponPositions.cs": 67,
+    "src/Allegiance.Core/Collision/NarrowPhase.cs": 533,
+    "src/Allegiance.Core/Collision/Separate.cs": 252,
+    "src/Allegiance.Core/Collision/StationLandingBayCache.cs": 79,
+    "src/Allegiance.Core/Collision/Vector3.cs": 52,
+    "src/Allegiance.Core/Collision/WeaponMuzzleCache.cs": 52,
+    "src/Allegiance.Core/Data/DataAsteroidIGC.cs": 197,
+    "src/Allegiance.Core/Data/DataBuoyIGC.cs": 84,
+    "src/Allegiance.Core/Data/DataChaffTypeIGC.cs": 101,
+    "src/Allegiance.Core/Data/DataCivilizationIGC.cs": 69,
+    "src/Allegiance.Core/Data/DataClusterIGC.cs": 148,
+    "src/Allegiance.Core/Data/DataConstantsIGC.cs": 59,
+    "src/Allegiance.Core/Data/DataDevelopmentIGC.cs": 65,
+    "src/Allegiance.Core/Data/DataDroneTypeIGC.cs": 73,
+    "src/Allegiance.Core/Data/DataHullTypeIGC.cs": 397,
+    "src/Allegiance.Core/Data/DataLauncherTypeIGC.cs": 52,
+    "src/Allegiance.Core/Data/DataMineTypeIGC.cs": 107,
+    "src/Allegiance.Core/Data/DataMissileTypeIGC.cs": 150,
+    "src/Allegiance.Core/Data/DataPartTypeIGC.cs": 465,
+    "src/Allegiance.Core/Data/DataProbeTypeIGC.cs": 131,
+    "src/Allegiance.Core/Data/DataProjectileTypeIGC.cs": 85,
+    "src/Allegiance.Core/Data/DataStationIGC.cs": 129,
+    "src/Allegiance.Core/Data/DataStationTypeIGC.cs": 303,
+    "src/Allegiance.Core/Data/DataTreasureIGC.cs": 104,
+    "src/Allegiance.Core/Data/DataTreasureSetIGC.cs": 114,
+    "src/Allegiance.Core/Data/DataWarpIGC.cs": 143,
+    "src/Allegiance.Core/Data/DirectXMeshFile.cs": 169,
+    "src/Allegiance.Core/Data/MdlFile.cs": 629,
+    "src/Allegiance.Core/Data/MdlFrameImage.cs": 432,
+    "src/Allegiance.Core/Data/MdlTextureDecoder.cs": 246,
+    "src/Allegiance.Core/Data/MdlTextureWriter.cs": 324,
+    "src/Allegiance.Core/Data/NativeAsteroidTypes.cs": 167,
+    "src/Allegiance.Core/Data/RgbPng.cs": 214,
+    "src/Allegiance.Core/Model/AlephConeHitTest.cs": 290,
+    "src/Allegiance.Core/Model/AlephExit.cs": 175,
+    "src/Allegiance.Core/Model/Bucket.cs": 726,
+    "src/Allegiance.Core/Model/CrossRefValidator.cs": 156,
+    "src/Allegiance.Core/Model/DevelopmentLogic.cs": 60,
+    "src/Allegiance.Core/Model/DockStation.cs": 34,
+    "src/Allegiance.Core/Model/GlobalAttributeSet.cs": 241,
+    "src/Allegiance.Core/Model/Mission.Countdown.cs": 91,
+    "src/Allegiance.Core/Model/Mission.FileMap.cs": 51,
+    "src/Allegiance.Core/Model/Mission.GoalObjects.cs": 67,
+    "src/Allegiance.Core/Model/Mission.LastBase.cs": 15,
+    "src/Allegiance.Core/Model/Mission.Lifetime.cs": 53,
+    "src/Allegiance.Core/Model/Mission.Lookup.cs": 23,
+    "src/Allegiance.Core/Model/Mission.Registry.cs": 304,
+    "src/Allegiance.Core/Model/Mission.ShipLosses.cs": 30,
+    "src/Allegiance.Core/Model/Mission.StationKills.cs": 39,
+    "src/Allegiance.Core/Model/Mission.StationVictory.cs": 41,
+    "src/Allegiance.Core/Model/Mission.TechOverrides.cs": 46,
+    "src/Allegiance.Core/Model/Mission.Treasure.cs": 143,
+    "src/Allegiance.Core/Model/Mission.cs": 1888,
+    "src/Allegiance.Core/Model/MissionGoals.cs": 65,
+    "src/Allegiance.Core/Model/MissionMap.cs": 108,
+    "src/Allegiance.Core/Model/PendingBallot.cs": 150,
+    "src/Allegiance.Core/Model/ResearchPlan.cs": 90,
+    "src/Allegiance.Core/Model/ResearchSettings.cs": 30,
+    "src/Allegiance.Core/Model/ResearchTree.cs": 221,
+    "src/Allegiance.Core/Model/ResolvedWarp.cs": 90,
+    "src/Allegiance.Core/Model/Sector.Pickables.cs": 38,
+    "src/Allegiance.Core/Model/Sector.Scratch.cs": 41,
+    "src/Allegiance.Core/Model/Sector.TickOrder.cs": 307,
+    "src/Allegiance.Core/Model/Sector.TrainingVisibility.cs": 107,
+    "src/Allegiance.Core/Model/Sector.cs": 6063,
+    "src/Allegiance.Core/Model/Side.cs": 717,
+    "src/Allegiance.Core/Model/SidePalette.cs": 46,
+    "src/Allegiance.Core/Model/SideSpec.cs": 19,
+    "src/Allegiance.Core/Model/SkillTelemetry.cs": 115,
+    "src/Allegiance.Core/Model/StaticCore.cs": 323,
+    "src/Allegiance.Core/Model/StaticCoreCache.cs": 116,
+    "src/Allegiance.Core/Model/SuccessorUpgrade.cs": 121,
+    "src/Allegiance.Core/Model/TechBitOverrides.cs": 58,
+    "src/Allegiance.Core/Model/TechTreeBitMask.cs": 175,
+    "src/Allegiance.Core/Model/TreasureParameters.cs": 22,
+    "src/Allegiance.Core/Model/TreasurePickupGrid.cs": 68,
+    "src/Allegiance.Core/Model/WarpDestinationResolver.cs": 40,
+    "src/Allegiance.Core/Sim/Asteroid.cs": 365,
+    "src/Allegiance.Core/Sim/AttachLeashSteer.cs": 88,
+    "src/Allegiance.Core/Sim/BlastDamage.cs": 28,
+    "src/Allegiance.Core/Sim/BuildingEffect.cs": 58,
+    "src/Allegiance.Core/Sim/Buoy.cs": 29,
+    "src/Allegiance.Core/Sim/CallbackText.cs": 19,
+    "src/Allegiance.Core/Sim/Chaff.cs": 154,
+    "src/Allegiance.Core/Sim/ClusterSite.cs": 17,
+    "src/Allegiance.Core/Sim/ClusterWarnings.cs": 199,
+    "src/Allegiance.Core/Sim/ConstructionPhase.cs": 29,
+    "src/Allegiance.Core/Sim/ControlData.cs": 41,
+    "src/Allegiance.Core/Sim/DamageResult.cs": 22,
+    "src/Allegiance.Core/Sim/DamageTrack.cs": 164,
+    "src/Allegiance.Core/Sim/DamageTrackClock.cs": 14,
+    "src/Allegiance.Core/Sim/DockApproach.cs": 469,
+    "src/Allegiance.Core/Sim/DroneChatterCue.cs": 65,
+    "src/Allegiance.Core/Sim/EquipmentTarget.cs": 96,
+    "src/Allegiance.Core/Sim/Explosion.cs": 45,
+    "src/Allegiance.Core/Sim/ExplosionType.cs": 39,
+    "src/Allegiance.Core/Sim/FreeHardware.cs": 46,
+    "src/Allegiance.Core/Sim/HitSource.cs": 15,
+    "src/Allegiance.Core/Sim/IIgcSite.cs": 686,
+    "src/Allegiance.Core/Sim/IOrdnance.cs": 65,
+    "src/Allegiance.Core/Sim/IgcEnums.cs": 70,
+    "src/Allegiance.Core/Sim/IgcMarkers.cs": 56,
+    "src/Allegiance.Core/Sim/IgcTime.cs": 9,
+    "src/Allegiance.Core/Sim/LeadSolver.cs": 101,
+    "src/Allegiance.Core/Sim/Mine.cs": 312,
+    "src/Allegiance.Core/Sim/Missile.cs": 277,
+    "src/Allegiance.Core/Sim/MissileIntercept.cs": 103,
+    "src/Allegiance.Core/Sim/Model.cs": 133,
+    "src/Allegiance.Core/Sim/MountedPart.cs": 56,
+    "src/Allegiance.Core/Sim/NativeGotoPlan.cs": 396,
+    "src/Allegiance.Core/Sim/NativeSkyMath.cs": 122,
+    "src/Allegiance.Core/Sim/NavMath.cs": 77,
+    "src/Allegiance.Core/Sim/NotificationCue.cs": 10,
+    "src/Allegiance.Core/Sim/NullIgcSite.cs": 18,
+    "src/Allegiance.Core/Sim/Orientation.cs": 402,
+    "src/Allegiance.Core/Sim/PodReturnNavigation.cs": 140,
+    "src/Allegiance.Core/Sim/Probe.cs": 708,
+    "src/Allegiance.Core/Sim/Projectile.cs": 129,
+    "src/Allegiance.Core/Sim/ProjectileDrawRadius.cs": 40,
+    "src/Allegiance.Core/Sim/RecordingIgcSite.cs": 317,
+    "src/Allegiance.Core/Sim/RipcordRules.cs": 92,
+    "src/Allegiance.Core/Sim/Ship.CommandPlan.cs": 33,
+    "src/Allegiance.Core/Sim/Ship.CommandSlots.cs": 166,
+    "src/Allegiance.Core/Sim/Ship.Equipment.cs": 196,
+    "src/Allegiance.Core/Sim/Ship.NativeGotoPlan.cs": 435,
+    "src/Allegiance.Core/Sim/Ship.NpcUpdates.cs": 374,
+    "src/Allegiance.Core/Sim/Ship.SideDeparture.cs": 52,
+    "src/Allegiance.Core/Sim/Ship.TickOrder.cs": 342,
+    "src/Allegiance.Core/Sim/Ship.WarpNavigation.cs": 53,
+    "src/Allegiance.Core/Sim/Ship.cs": 9861,
+    "src/Allegiance.Core/Sim/ShipControlState.cs": 96,
+    "src/Allegiance.Core/Sim/ShipDetection.cs": 107,
+    "src/Allegiance.Core/Sim/ShipDodgeLaw.cs": 204,
+    "src/Allegiance.Core/Sim/ShipKinematics.cs": 215,
+    "src/Allegiance.Core/Sim/ShipWarningMask.cs": 10,
+    "src/Allegiance.Core/Sim/SideVisibilityState.cs": 228,
+    "src/Allegiance.Core/Sim/Station.cs": 751,
+    "src/Allegiance.Core/Sim/ThingSite.cs": 29,
+    "src/Allegiance.Core/Sim/TimeDilationController.cs": 198,
+    "src/Allegiance.Core/Sim/Treasure.cs": 67,
+    "src/Allegiance.Core/Sim/TreasureMotion.cs": 28,
+    "src/Allegiance.Core/Sim/VisibilityMath.cs": 164,
+    "src/Allegiance.Core/Sim/Weapon.cs": 435,
+    "src/Allegiance.Core/Sim/WeaponReadyCue.cs": 10,
+    "src/Allegiance.Core/Wire/AcquireTreasure.cs": 84,
+    "src/Allegiance.Core/Wire/ActiveTurretUpdate.cs": 168,
+    "src/Allegiance.Core/Wire/AddPart.cs": 87,
+    "src/Allegiance.Core/Wire/AsteroidDestroyed.cs": 75,
+    "src/Allegiance.Core/Wire/AsteroidMined.cs": 93,
+    "src/Allegiance.Core/Wire/AsteroidsUpdate.cs": 261,
+    "src/Allegiance.Core/Wire/AutoAccept.cs": 77,
+    "src/Allegiance.Core/Wire/AutoDonate.cs": 85,
+    "src/Allegiance.Core/Wire/AutoDonateUpdate.cs": 87,
+    "src/Allegiance.Core/Wire/Ballot.cs": 131,
+    "src/Allegiance.Core/Wire/BoardNack.cs": 57,
+    "src/Allegiance.Core/Wire/BoardShip.cs": 60,
+    "src/Allegiance.Core/Wire/BucketDonate.cs": 90,
+    "src/Allegiance.Core/Wire/BucketStatus.cs": 100,
+    "src/Allegiance.Core/Wire/BuildingEffectDestroyed.cs": 73,
+    "src/Allegiance.Core/Wire/BuyLoadoutAck.cs": 140,
+    "src/Allegiance.Core/Wire/BuyLoadoutRequest.cs": 113,
+    "src/Allegiance.Core/Wire/CancelBallot.cs": 62,
+    "src/Allegiance.Core/Wire/CaptureStream.cs": 109,
+    "src/Allegiance.Core/Wire/ChangeAlliance.cs": 71,
+    "src/Allegiance.Core/Wire/ChangeAlliances.cs": 74,
+    "src/Allegiance.Core/Wire/ChangeTeamCiv.cs": 85,
+    "src/Allegiance.Core/Wire/ChatBuoy.cs": 113,
+    "src/Allegiance.Core/Wire/ChatData.cs": 75,
+    "src/Allegiance.Core/Wire/ChatMessage.cs": 129,
+    "src/Allegiance.Core/Wire/ClientShipUpdate.cs": 141,
+    "src/Allegiance.Core/Wire/ClusterInfo.cs": 183,
+    "src/Allegiance.Core/Wire/ClusterWarningUpdate.cs": 122,
+    "src/Allegiance.Core/Wire/CollisionEvent.cs": 152,
+    "src/Allegiance.Core/Wire/Compact/Quant.cs": 282,
+    "src/Allegiance.Core/Wire/CreateBuckets.cs": 95,
+    "src/Allegiance.Core/Wire/CreateChaff.cs": 101,
+    "src/Allegiance.Core/Wire/DataBuildingEffectExport.cs": 141,
+    "src/Allegiance.Core/Wire/DataMineExport.cs": 135,
+    "src/Allegiance.Core/Wire/DataProbeExport.cs": 163,
+    "src/Allegiance.Core/Wire/DelPositionReq.cs": 73,
+    "src/Allegiance.Core/Wire/DelPositionReqReason.cs": 90,
+    "src/Allegiance.Core/Wire/DestroyTreasure.cs": 71,
+    "src/Allegiance.Core/Wire/DevCompleted.cs": 57,
+    "src/Allegiance.Core/Wire/Docked.cs": 65,
+    "src/Allegiance.Core/Wire/DockedNotify.cs": 64,
+    "src/Allegiance.Core/Wire/DropPart.cs": 94,
+    "src/Allegiance.Core/Wire/Eject.cs": 114,
+    "src/Allegiance.Core/Wire/EndSpoofing.cs": 55,
+    "src/Allegiance.Core/Wire/EnterGame.cs": 54,
+    "src/Allegiance.Core/Wire/EnterLifepod.cs": 68,
+    "src/Allegiance.Core/Wire/ExpandedPartData.cs": 57,
+    "src/Allegiance.Core/Wire/ExplosionEvent.cs": 132,
+    "src/Allegiance.Core/Wire/ExportAsteroid.cs": 103,
+    "src/Allegiance.Core/Wire/ExportBuildingEffect.cs": 158,
+    "src/Allegiance.Core/Wire/ExportCluster.cs": 99,
+    "src/Allegiance.Core/Wire/ExportMine.cs": 137,
+    "src/Allegiance.Core/Wire/ExportProbe.cs": 171,
+    "src/Allegiance.Core/Wire/ExportShip.cs": 217,
+    "src/Allegiance.Core/Wire/ExportStation.cs": 152,
+    "src/Allegiance.Core/Wire/ExportWarp.cs": 99,
+    "src/Allegiance.Core/Wire/FedMessageDumper.cs": 434,
+    "src/Allegiance.Core/Wire/FedMessageHeader.cs": 53,
+    "src/Allegiance.Core/Wire/FedMsgCrc.cs": 53,
+    "src/Allegiance.Core/Wire/FedPacket.cs": 156,
+    "src/Allegiance.Core/Wire/FireExpendable.cs": 69,
+    "src/Allegiance.Core/Wire/FireExpendableRequest.cs": 71,
+    "src/Allegiance.Core/Wire/FireMissile.cs": 179,
+    "src/Allegiance.Core/Wire/ForceTeamReady.cs": 72,
+    "src/Allegiance.Core/Wire/GainFlag.cs": 114,
+    "src/Allegiance.Core/Wire/GameOver.cs": 325,
+    "src/Allegiance.Core/Wire/GameOverPlayers.cs": 239,
+    "src/Allegiance.Core/Wire/GameState.cs": 131,
+    "src/Allegiance.Core/Wire/GunfireBatch.cs": 222,
+    "src/Allegiance.Core/Wire/HeavyShipsUpdate.cs": 582,
+    "src/Allegiance.Core/Wire/HighlightCluster.cs": 79,
+    "src/Allegiance.Core/Wire/IChatRoutingTarget.cs": 22,
+    "src/Allegiance.Core/Wire/IFedMessage.cs": 12,
+    "src/Allegiance.Core/Wire/InactiveTurretUpdate.cs": 42,
+    "src/Allegiance.Core/Wire/JoinSide.cs": 59,
+    "src/Allegiance.Core/Wire/JoinedMission.cs": 119,
+    "src/Allegiance.Core/Wire/KillShip.cs": 88,
+    "src/Allegiance.Core/Wire/LastBaseNotice.cs": 63,
+    "src/Allegiance.Core/Wire/LeaveShip.cs": 55,
+    "src/Allegiance.Core/Wire/LightShipsUpdate.cs": 240,
+    "src/Allegiance.Core/Wire/LoadoutChange.cs": 172,
+    "src/Allegiance.Core/Wire/LockLobby.cs": 60,
+    "src/Allegiance.Core/Wire/LockSides.cs": 62,
+    "src/Allegiance.Core/Wire/Logoff.cs": 43,
+    "src/Allegiance.Core/Wire/LogonAck.cs": 113,
+    "src/Allegiance.Core/Wire/LogonRequest.cs": 314,
+    "src/Allegiance.Core/Wire/MineDestroyed.cs": 69,
+    "src/Allegiance.Core/Wire/MineStrength.cs": 72,
+    "src/Allegiance.Core/Wire/MissileDestroyed.cs": 77,
+    "src/Allegiance.Core/Wire/MissileLaunchData.cs": 91,
+    "src/Allegiance.Core/Wire/MissileLockUpdate.cs": 173,
+    "src/Allegiance.Core/Wire/MissileSpoofed.cs": 60,
+    "src/Allegiance.Core/Wire/MissileTrackWarningUpdate.cs": 104,
+    "src/Allegiance.Core/Wire/MissileUpdate.cs": 182,
+    "src/Allegiance.Core/Wire/MissionBriefingInfo.cs": 94,
+    "src/Allegiance.Core/Wire/MissionDef.cs": 451,
+    "src/Allegiance.Core/Wire/MissionParamsMsg.cs": 602,
+    "src/Allegiance.Core/Wire/MissionStage.cs": 77,
+    "src/Allegiance.Core/Wire/MoneyChange.cs": 91,
+    "src/Allegiance.Core/Wire/NewShipInstance.cs": 170,
+    "src/Allegiance.Core/Wire/NotSupportedFedMsgs.cs": 132,
+    "src/Allegiance.Core/Wire/ObjectSpotted.cs": 84,
+    "src/Allegiance.Core/Wire/OrderChange.cs": 288,
+    "src/Allegiance.Core/Wire/OwnShipCloakUpdate.cs": 87,
+    "src/Allegiance.Core/Wire/OwnShipMiningUpdate.cs": 101,
+    "src/Allegiance.Core/Wire/PartData.cs": 44,
+    "src/Allegiance.Core/Wire/PassengerData.cs": 62,
+    "src/Allegiance.Core/Wire/Payday.cs": 62,
+    "src/Allegiance.Core/Wire/Ping.cs": 81,
+    "src/Allegiance.Core/Wire/PingData.cs": 77,
+    "src/Allegiance.Core/Wire/PlayerDonate.cs": 88,
+    "src/Allegiance.Core/Wire/PlayerInfo.cs": 363,
+    "src/Allegiance.Core/Wire/PlayerReady.cs": 72,
+    "src/Allegiance.Core/Wire/PlayerRescued.cs": 70,
+    "src/Allegiance.Core/Wire/PositionAck.cs": 78,
+    "src/Allegiance.Core/Wire/PositionReq.cs": 61,
+    "src/Allegiance.Core/Wire/PositionReqBroadcast.cs": 68,
+    "src/Allegiance.Core/Wire/ProbeDestroyed.cs": 69,
+    "src/Allegiance.Core/Wire/ProbesUpdate.cs": 190,
+    "src/Allegiance.Core/Wire/ProjectileHullHit.cs": 179,
+    "src/Allegiance.Core/Wire/ProjectileInstance.cs": 166,
+    "src/Allegiance.Core/Wire/Promote.cs": 124,
+    "src/Allegiance.Core/Wire/QueuedCommandUpdate.cs": 110,
+    "src/Allegiance.Core/Wire/QuitMission.cs": 90,
+    "src/Allegiance.Core/Wire/QuitSide.cs": 87,
+    "src/Allegiance.Core/Wire/QuitSideReason.cs": 56,
+    "src/Allegiance.Core/Wire/RandomizeTeams.cs": 50,
+    "src/Allegiance.Core/Wire/RankInfo.cs": 210,
+    "src/Allegiance.Core/Wire/RankNameLookup.cs": 59,
+    "src/Allegiance.Core/Wire/RelaunchShip.cs": 196,
+    "src/Allegiance.Core/Wire/Reload.cs": 148,
+    "src/Allegiance.Core/Wire/ReqPingData.cs": 51,
+    "src/Allegiance.Core/Wire/RequestMoney.cs": 98,
+    "src/Allegiance.Core/Wire/ResearchBriefing.cs": 60,
+    "src/Allegiance.Core/Wire/ResearchProduction.cs": 37,
+    "src/Allegiance.Core/Wire/RipcordAborted.cs": 56,
+    "src/Allegiance.Core/Wire/RipcordActivate.cs": 75,
+    "src/Allegiance.Core/Wire/RipcordDenied.cs": 38,
+    "src/Allegiance.Core/Wire/RipcordRequest.cs": 59,
+    "src/Allegiance.Core/Wire/ScriptedWarpHandshake.cs": 144,
+    "src/Allegiance.Core/Wire/ServerShipUpdate.cs": 260,
+    "src/Allegiance.Core/Wire/SetBriefingText.cs": 112,
+    "src/Allegiance.Core/Wire/SetCluster.cs": 69,
+    "src/Allegiance.Core/Wire/SetMissionOwner.cs": 60,
+    "src/Allegiance.Core/Wire/SetMoney.cs": 96,
+    "src/Allegiance.Core/Wire/SetStartTime.cs": 62,
+    "src/Allegiance.Core/Wire/SetTeamInfo.cs": 103,
+    "src/Allegiance.Core/Wire/SetTeamLeader.cs": 61,
+    "src/Allegiance.Core/Wire/SetWingId.cs": 106,
+    "src/Allegiance.Core/Wire/ShipDelete.cs": 127,
+    "src/Allegiance.Core/Wire/ShipReset.cs": 60,
+    "src/Allegiance.Core/Wire/ShipStatus.cs": 146,
+    "src/Allegiance.Core/Wire/ShipUpdate.cs": 66,
+    "src/Allegiance.Core/Wire/ShipUpdateEncodingCounters.cs": 8,
+    "src/Allegiance.Core/Wire/ShipWarningUpdate.cs": 34,
+    "src/Allegiance.Core/Wire/ShipWireSnapshot.cs": 26,
+    "src/Allegiance.Core/Wire/ShowcaseFinaleRequest.cs": 29,
+    "src/Allegiance.Core/Wire/SideAttributeChange.cs": 93,
+    "src/Allegiance.Core/Wire/SideInactive.cs": 100,
+    "src/Allegiance.Core/Wire/SideRoster.cs": 133,
+    "src/Allegiance.Core/Wire/SideTechChange.cs": 86,
+    "src/Allegiance.Core/Wire/SingleShipUpdate.cs": 60,
+    "src/Allegiance.Core/Wire/StartGame.cs": 49,
+    "src/Allegiance.Core/Wire/StaticMapInfo.cs": 67,
+    "src/Allegiance.Core/Wire/StationCapture.cs": 85,
+    "src/Allegiance.Core/Wire/StationDestroyed.cs": 73,
+    "src/Allegiance.Core/Wire/StationsUpdate.cs": 175,
+    "src/Allegiance.Core/Wire/Suicide.cs": 41,
+    "src/Allegiance.Core/Wire/SwapPart.cs": 110,
+    "src/Allegiance.Core/Wire/TeamReady.cs": 67,
+    "src/Allegiance.Core/Wire/TeleportAck.cs": 73,
+    "src/Allegiance.Core/Wire/TimescaleUpdate.cs": 58,
+    "src/Allegiance.Core/Wire/TreasureAck.cs": 81,
+    "src/Allegiance.Core/Wire/TreasureSets.cs": 179,
+    "src/Allegiance.Core/Wire/TreasureSpawn.cs": 119,
+    "src/Allegiance.Core/Wire/VictimDamaged.cs": 95,
+    "src/Allegiance.Core/Wire/ViewClusterReply.cs": 89,
+    "src/Allegiance.Core/Wire/ViewClusterRequest.cs": 77,
+    "src/Allegiance.Core/Wire/Vote.cs": 61,
+    "src/Allegiance.Core/Wire/WarpBomb.cs": 85,
+    "src/Allegiance.Core/Wire/WireWire.cs": 166,
+    "src/Allegiance.Core/Wire/ZtsBlob.cs": 47
+  },
+  "config_properties": [
+    {
+      "owner": "BotsConfig",
+      "name": "CivStrategy",
+      "declaration": "public bool CivStrategy { get; set; }",
+      "source": "src/Allegiance.Server/BotsConfig.cs:6"
+    },
+    {
+      "owner": "BotsConfig",
+      "name": "CivStrategyCoverageShare",
+      "declaration": "public double CivStrategyCoverageShare { get; set; } = Allegiance.Core.Strategy.CivExecutionPlan.DefaultCoverageShare;",
+      "source": "src/Allegiance.Server/BotsConfig.cs:7"
+    },
+    {
+      "owner": "CredentialGuessLimitsConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; } = true;",
+      "source": "src/Allegiance.Server/CredentialGuessGuard.cs:21"
+    },
+    {
+      "owner": "CredentialGuessLimitsConfig",
+      "name": "MaxFailuresPerConnection",
+      "declaration": "public int MaxFailuresPerConnection { get; set; } = 3;",
+      "source": "src/Allegiance.Server/CredentialGuessGuard.cs:27"
+    },
+    {
+      "owner": "CredentialGuessLimitsConfig",
+      "name": "FailuresPerWindow",
+      "declaration": "public int FailuresPerWindow { get; set; } = 5;",
+      "source": "src/Allegiance.Server/CredentialGuessGuard.cs:31"
+    },
+    {
+      "owner": "CredentialGuessLimitsConfig",
+      "name": "WindowSeconds",
+      "declaration": "public double WindowSeconds { get; set; } = 60;",
+      "source": "src/Allegiance.Server/CredentialGuessGuard.cs:34"
+    },
+    {
+      "owner": "CredentialGuessLimitsConfig",
+      "name": "BaseLockoutSeconds",
+      "declaration": "public double BaseLockoutSeconds { get; set; } = 15;",
+      "source": "src/Allegiance.Server/CredentialGuessGuard.cs:38"
+    },
+    {
+      "owner": "CredentialGuessLimitsConfig",
+      "name": "MaxLockoutSeconds",
+      "declaration": "public double MaxLockoutSeconds { get; set; } = 300;",
+      "source": "src/Allegiance.Server/CredentialGuessGuard.cs:42"
+    },
+    {
+      "owner": "CredentialGuessLimitsConfig",
+      "name": "MaxTrackedAddresses",
+      "declaration": "public int MaxTrackedAddresses { get; set; } = 4096;",
+      "source": "src/Allegiance.Server/CredentialGuessGuard.cs:47"
+    },
+    {
+      "owner": "GoalRotationConfig",
+      "name": "Mode",
+      "declaration": "public string Mode { get; set; } = \"cycle\";",
+      "source": "src/Allegiance.Server/GoalRotationConfig.cs:11"
+    },
+    {
+      "owner": "GoalRotationConfig",
+      "name": "Entries",
+      "declaration": "public GoalRotationEntry[] Entries { get; set; } =",
+      "source": "src/Allegiance.Server/GoalRotationConfig.cs:12"
+    },
+    {
+      "owner": "GoalRotationEntry",
+      "name": "Name",
+      "declaration": "public string Name { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/GoalRotationConfig.cs:70"
+    },
+    {
+      "owner": "GoalRotationEntry",
+      "name": "Goals",
+      "declaration": "public MissionGoals Goals { get; set; } = new();",
+      "source": "src/Allegiance.Server/GoalRotationConfig.cs:71"
+    },
+    {
+      "owner": "MapRotationConfig",
+      "name": "Mode",
+      "declaration": "public string Mode { get; set; } = \"cycle\";",
+      "source": "src/Allegiance.Server/MapRotationConfig.cs:12"
+    },
+    {
+      "owner": "MapRotationConfig",
+      "name": "Seed",
+      "declaration": "public int? Seed { get; set; }",
+      "source": "src/Allegiance.Server/MapRotationConfig.cs:13"
+    },
+    {
+      "owner": "MapRotationConfig",
+      "name": "Entries",
+      "declaration": "public MapRotationEntry[] Entries { get; set; } = [];",
+      "source": "src/Allegiance.Server/MapRotationConfig.cs:14"
+    },
+    {
+      "owner": "MapRotationEntry",
+      "name": "Map",
+      "declaration": "public string? Map { get; set; }",
+      "source": "src/Allegiance.Server/MapRotationConfig.cs:57"
+    },
+    {
+      "owner": "MapRotationEntry",
+      "name": "MapGen",
+      "declaration": "public MapGenConfig? MapGen { get; set; }",
+      "source": "src/Allegiance.Server/MapRotationConfig.cs:58"
+    },
+    {
+      "owner": "PlayLogConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; }",
+      "source": "src/Allegiance.Server/PlayLog.cs:9"
+    },
+    {
+      "owner": "PlayLogConfig",
+      "name": "Path",
+      "declaration": "public string Path { get; set; } = \"data/plays.jsonl\";",
+      "source": "src/Allegiance.Server/PlayLog.cs:10"
+    },
+    {
+      "owner": "PlayLogConfig",
+      "name": "BotNames",
+      "declaration": "public string[] BotNames { get; set; } = Allegiance.Core.Identity.BotNameRules.Defaults();",
+      "source": "src/Allegiance.Server/PlayLog.cs:11"
+    },
+    {
+      "owner": "PlayLogConfig",
+      "name": "QueueCapacity",
+      "declaration": "public int QueueCapacity { get; set; } = 1024;",
+      "source": "src/Allegiance.Server/PlayLog.cs:12"
+    },
+    {
+      "owner": "PlayLogConfig",
+      "name": "MaxFileBytes",
+      "declaration": "public long MaxFileBytes { get; set; } = 64 * 1024 * 1024;",
+      "source": "src/Allegiance.Server/PlayLog.cs:13"
+    },
+    {
+      "owner": "ServerIdentityConfig",
+      "name": "Issuer",
+      "declaration": "public string Issuer { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/Server.Identity.cs:13"
+    },
+    {
+      "owner": "ServerIdentityConfig",
+      "name": "PublicKeyFile",
+      "declaration": "public string PublicKeyFile { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/Server.Identity.cs:14"
+    },
+    {
+      "owner": "ServerIdentityConfig",
+      "name": "Audience",
+      "declaration": "public string Audience { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/Server.Identity.cs:15"
+    },
+    {
+      "owner": "ServerIdentityConfig",
+      "name": "AllowAnonymous",
+      "declaration": "public bool AllowAnonymous { get; set; } = true;",
+      "source": "src/Allegiance.Server/Server.Identity.cs:16"
+    },
+    {
+      "owner": "ShowcaseConfig",
+      "name": "TechMode",
+      "declaration": "public string TechMode { get; set; } = \"unlocked\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:12"
+    },
+    {
+      "owner": "ShowcaseConfig",
+      "name": "IncomeMultiplier",
+      "declaration": "public double IncomeMultiplier { get; set; } = 1;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:13"
+    },
+    {
+      "owner": "ShowcaseConfig",
+      "name": "ResearchTimeScale",
+      "declaration": "public double ResearchTimeScale { get; set; } = 1;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:15"
+    },
+    {
+      "owner": "ShowcaseConfig",
+      "name": "FinaleTimeoutSeconds",
+      "declaration": "public double FinaleTimeoutSeconds { get; set; } = 300;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:17"
+    },
+    {
+      "owner": "ShowcaseConfig",
+      "name": "MatchCapSeconds",
+      "declaration": "public double MatchCapSeconds { get; set; } = 3600;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:20"
+    },
+    {
+      "owner": "ShowcaseConfig",
+      "name": "StationKillsDecideDeadline",
+      "declaration": "public bool StationKillsDecideDeadline { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:22"
+    },
+    {
+      "owner": "ShowcaseConfig",
+      "name": "LoopResearchPlans",
+      "declaration": "public bool LoopResearchPlans { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:23"
+    },
+    {
+      "owner": "ShowcaseConfig",
+      "name": "GoalRotation",
+      "declaration": "public GoalRotationConfig? GoalRotation { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:25"
+    },
+    {
+      "owner": "ShowcaseConfig",
+      "name": "MapRotation",
+      "declaration": "public MapRotationConfig? MapRotation { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:26"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "TechBitOverrides",
+      "declaration": "public TechBitOverrideConfig[] TechBitOverrides { get; set; } = [];",
+      "source": "src/Allegiance.Server/ServerConfig.cs:54"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "SkirmishPreset",
+      "declaration": "public bool SkirmishPreset { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:72"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "Goals",
+      "declaration": "public Allegiance.Core.Model.MissionGoals Goals { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:76"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AllowDevelopments",
+      "declaration": "public bool AllowDevelopments { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:115"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "ShowMap",
+      "declaration": "public bool ShowMap { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:126"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "ShowHomeSector",
+      "declaration": "public bool ShowHomeSector { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:135"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "NpcWingmanAmmoResupply",
+      "declaration": "public bool NpcWingmanAmmoResupply { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:149"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AllowShipyardPath",
+      "declaration": "public bool AllowShipyardPath { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:150"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AllowExpansionPath",
+      "declaration": "public bool AllowExpansionPath { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:151"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AllowTacticalPath",
+      "declaration": "public bool AllowTacticalPath { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:152"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AllowSupremacyPath",
+      "declaration": "public bool AllowSupremacyPath { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:153"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "InitialMinersPerTeam",
+      "declaration": "public int InitialMinersPerTeam { get; set; } = 1;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:154"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "ResearchPlanDirectory",
+      "declaration": "public string? ResearchPlanDirectory { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:156"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "ResearchPlans",
+      "declaration": "public Dictionary<short, string> ResearchPlans { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:158"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AllowAlliedRip",
+      "declaration": "public bool AllowAlliedRip { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:160"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AllowFriendlyFire",
+      "declaration": "public bool AllowFriendlyFire { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:175"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AllowAlliedViz",
+      "declaration": "public bool AllowAlliedViz { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:193"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "Name",
+      "declaration": "public string Name { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:196"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "Map",
+      "declaration": "public string Map { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:199"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "Teams",
+      "declaration": "public int Teams { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:202"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "MaxPlayersPerTeam",
+      "declaration": "public int MaxPlayersPerTeam { get; set; } = 100;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:206"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "Password",
+      "declaration": "public string Password { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:209"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "MaxTeamImbalance",
+      "declaration": "public int MaxTeamImbalance { get; set; } = 0x7ffe;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:214"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "MinPlayersPerTeam",
+      "declaration": "public int MinPlayersPerTeam { get; set; } = 1;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:222"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AllowDefections",
+      "declaration": "public bool AllowDefections { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:230"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "CivIds",
+      "declaration": "public int[] CivIds { get; set; } = [];",
+      "source": "src/Allegiance.Server/ServerConfig.cs:235"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "CivSeed",
+      "declaration": "public int? CivSeed { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:239"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "HomeSwap",
+      "declaration": "public string HomeSwap { get; set; } = \"off\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:244"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "CivRotation",
+      "declaration": "public string CivRotation { get; set; } = \"off\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:249"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "SideNames",
+      "declaration": "public string[] SideNames { get; set; } = [];",
+      "source": "src/Allegiance.Server/ServerConfig.cs:252"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "MapGen",
+      "declaration": "public MapGenConfig? MapGen { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:262"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "Treasure",
+      "declaration": "public Allegiance.Core.Model.TreasureParameters Treasure { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:265"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AutoRestart",
+      "declaration": "public bool AutoRestart { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:278"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AutoStart",
+      "declaration": "public bool AutoStart { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:290"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "StartCountdownSeconds",
+      "declaration": "public double? StartCountdownSeconds { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:300"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "LockTeamSettings",
+      "declaration": "public bool LockTeamSettings { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:309"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "SquadGame",
+      "declaration": "public bool SquadGame { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:322"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "SideInvitations",
+      "declaration": "public Dictionary<short, List<string>> SideInvitations { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:338"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "AllowEmptyTeams",
+      "declaration": "public bool AllowEmptyTeams { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:342"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "MinimumPlayersPerTeam",
+      "declaration": "public int MinimumPlayersPerTeam { get; set; } = 1;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:345"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "GameLengthSeconds",
+      "declaration": "public double? GameLengthSeconds { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:348"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "Lives",
+      "declaration": "public short Lives { get; set; } = Allegiance.Core.Wire.MissionDef.UnlimitedLives;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:365"
+    },
+    {
+      "owner": "GameConfig",
+      "name": "RestartCountdownSeconds",
+      "declaration": "public double? RestartCountdownSeconds { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:373"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "Type",
+      "declaration": "public string Type { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:390"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "Seed",
+      "declaration": "public int? Seed { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:397"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "MapSize",
+      "declaration": "public int? MapSize { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:400"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "PlayerSectorMineableAsteroids",
+      "declaration": "public int? PlayerSectorMineableAsteroids { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:402"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "PlayerSectorSpecialAsteroids",
+      "declaration": "public int? PlayerSectorSpecialAsteroids { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:403"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "PlayerSectorAsteroids",
+      "declaration": "public int? PlayerSectorAsteroids { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:404"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "PlayerSectorTreasures",
+      "declaration": "public int? PlayerSectorTreasures { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:405"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "NeutralSectorMineableAsteroids",
+      "declaration": "public int? NeutralSectorMineableAsteroids { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:406"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "NeutralSectorSpecialAsteroids",
+      "declaration": "public int? NeutralSectorSpecialAsteroids { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:407"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "NeutralSectorAsteroids",
+      "declaration": "public int? NeutralSectorAsteroids { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:408"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "NeutralSectorTreasures",
+      "declaration": "public int? NeutralSectorTreasures { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:409"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "He3Density",
+      "declaration": "public double? He3Density { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:411"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "FlagsGame",
+      "declaration": "public bool? FlagsGame { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:412"
+    },
+    {
+      "owner": "MapGenConfig",
+      "name": "ArtifactsGame",
+      "declaration": "public bool? ArtifactsGame { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:413"
+    },
+    {
+      "owner": "LobbyConfig",
+      "name": "EnrollmentFile",
+      "declaration": "public string EnrollmentFile { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:426"
+    },
+    {
+      "owner": "LobbyConfig",
+      "name": "Url",
+      "declaration": "public string Url { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:429"
+    },
+    {
+      "owner": "LobbyConfig",
+      "name": "DisplayName",
+      "declaration": "public string DisplayName { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:432"
+    },
+    {
+      "owner": "LobbyConfig",
+      "name": "PublicAddress",
+      "declaration": "public string PublicAddress { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:435"
+    },
+    {
+      "owner": "LobbyConfig",
+      "name": "HeartbeatIntervalSeconds",
+      "declaration": "public int HeartbeatIntervalSeconds { get; set; } = 25;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:439"
+    },
+    {
+      "owner": "LobbyConfig",
+      "name": "PublishPlayerNames",
+      "declaration": "public bool PublishPlayerNames { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:448"
+    },
+    {
+      "owner": "LobbyConfig",
+      "name": "MinimumClientVersion",
+      "declaration": "public string? MinimumClientVersion { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:456"
+    },
+    {
+      "owner": "LobbyConfig",
+      "name": "Location",
+      "declaration": "public string Location { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:463"
+    },
+    {
+      "owner": "AutoNextMatchConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:470"
+    },
+    {
+      "owner": "AutoNextMatchConfig",
+      "name": "IntermissionSeconds",
+      "declaration": "public double IntermissionSeconds { get; set; } = 30;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:472"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "SeenWarpRouting",
+      "declaration": "public bool SeenWarpRouting { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:482"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "AutoNextMatch",
+      "declaration": "public AutoNextMatchConfig AutoNextMatch { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:487"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "DebugMode",
+      "declaration": "public bool DebugMode { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:499"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "TimeScale",
+      "declaration": "public double? TimeScale { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:513"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "TimeDilation",
+      "declaration": "public string TimeDilation { get; set; } = \"auto\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:538"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "TimeDilationAlpha",
+      "declaration": "public double? TimeDilationAlpha { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:542"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "TimeDilationEngageRatio",
+      "declaration": "public double? TimeDilationEngageRatio { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:546"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "TimeDilationReleaseRatio",
+      "declaration": "public double? TimeDilationReleaseRatio { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:551"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "TimeDilationDeadband",
+      "declaration": "public double? TimeDilationDeadband { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:555"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "TimeDilationMaxChangePerSecond",
+      "declaration": "public double? TimeDilationMaxChangePerSecond { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:560"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "TimeDilationControlIntervalSeconds",
+      "declaration": "public double? TimeDilationControlIntervalSeconds { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:565"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "LifepodEnduranceSeconds",
+      "declaration": "public double? LifepodEnduranceSeconds { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:579"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "TestHarness",
+      "declaration": "public TestHarnessConfig? TestHarness { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:598"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "TestUnlock",
+      "declaration": "public TestUnlockConfig? TestUnlock { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:610"
+    },
+    {
+      "owner": "LiveSettingsConfig",
+      "name": "AdminCheats",
+      "declaration": "public AdminCheatsConfig? AdminCheats { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:625"
+    },
+    {
+      "owner": "TestHarnessConfig",
+      "name": "Secret",
+      "declaration": "public string? Secret { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:639"
+    },
+    {
+      "owner": "TestHarnessConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:644"
+    },
+    {
+      "owner": "TestHarnessConfig",
+      "name": "CharacterNamePrefix",
+      "declaration": "public string CharacterNamePrefix { get; set; } = \"mcp-\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:649"
+    },
+    {
+      "owner": "TestHarnessConfig",
+      "name": "Money",
+      "declaration": "public int Money { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:654"
+    },
+    {
+      "owner": "TestHarnessConfig",
+      "name": "IgnoreTechGate",
+      "declaration": "public bool IgnoreTechGate",
+      "source": "src/Allegiance.Server/ServerConfig.cs:664"
+    },
+    {
+      "owner": "TestUnlockConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:705"
+    },
+    {
+      "owner": "TestUnlockConfig",
+      "name": "AllTech",
+      "declaration": "public bool AllTech",
+      "source": "src/Allegiance.Server/ServerConfig.cs:713"
+    },
+    {
+      "owner": "TestUnlockConfig",
+      "name": "Money",
+      "declaration": "public int Money { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:723"
+    },
+    {
+      "owner": "AdminCheatsConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:747"
+    },
+    {
+      "owner": "AdminCheatsConfig",
+      "name": "AllowNames",
+      "declaration": "public List<string> AllowNames { get; set; } = [];",
+      "source": "src/Allegiance.Server/ServerConfig.cs:754"
+    },
+    {
+      "owner": "AdminCheatsConfig",
+      "name": "Secret",
+      "declaration": "public string? Secret { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:759"
+    },
+    {
+      "owner": "ProfilerConfig",
+      "name": "BroadcastBudget",
+      "declaration": "public bool BroadcastBudget { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:789"
+    },
+    {
+      "owner": "ProfilerConfig",
+      "name": "SchedulingMetrics",
+      "declaration": "public bool SchedulingMetrics { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:793"
+    },
+    {
+      "owner": "ProfilerConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:797"
+    },
+    {
+      "owner": "ProfilerConfig",
+      "name": "ReportIntervalSeconds",
+      "declaration": "public int ReportIntervalSeconds { get; set; } = 5;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:801"
+    },
+    {
+      "owner": "ProfilerConfig",
+      "name": "CsvPath",
+      "declaration": "public string? CsvPath { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:806"
+    },
+    {
+      "owner": "ProfilerConfig",
+      "name": "SlowTickCapture",
+      "declaration": "public bool SlowTickCapture { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:819"
+    },
+    {
+      "owner": "ProfilerConfig",
+      "name": "SlowTickMs",
+      "declaration": "public double SlowTickMs { get; set; } = 250;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:823"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "ImmutableSnapshot",
+      "declaration": "public bool ImmutableSnapshot { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:846"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "EncodeOnce",
+      "declaration": "public bool EncodeOnce { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:851"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "PendingStreamIndex",
+      "declaration": "public bool PendingStreamIndex { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:857"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "ShipStatusChangeGate",
+      "declaration": "public bool ShipStatusChangeGate { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:881"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "GunfireBatch",
+      "declaration": "public bool GunfireBatch { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:887"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "FireAudienceCull",
+      "declaration": "public bool FireAudienceCull { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:911"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "InterestTiers",
+      "declaration": "public bool InterestTiers { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:915"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "Tier1Hz",
+      "declaration": "public double Tier1Hz { get; set; } = 5;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:916"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "Tier2Hz",
+      "declaration": "public double Tier2Hz { get; set; } = 2;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:917"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "EngagementRange",
+      "declaration": "public float EngagementRange { get; set; } = 1500;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:919"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "MidDistanceRange",
+      "declaration": "public float MidDistanceRange { get; set; } = 6000;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:921"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "PromotionEpsilon",
+      "declaration": "public float PromotionEpsilon { get; set; } = 200;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:931"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "MinUpdateHz",
+      "declaration": "public double MinUpdateHz { get; set; } = 2;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:937"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "ParallelBuild",
+      "declaration": "public bool? ParallelBuild { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:950"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "MaxDegreeOfParallelism",
+      "declaration": "public int? MaxDegreeOfParallelism { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:960"
+    },
+    {
+      "owner": "BroadcastConfig",
+      "name": "ShipUpdateModel",
+      "declaration": "public string? ShipUpdateModel { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:977"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "TcpBatchWrites",
+      "declaration": "public bool TcpBatchWrites { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:993"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "Protocol",
+      "declaration": "public string? Protocol { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:996"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "UdpPort",
+      "declaration": "public ushort? UdpPort { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:998"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "Mode",
+      "declaration": "public string? Mode { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1007"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "PoolWorkers",
+      "declaration": "public int? PoolWorkers { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1015"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "HumanGraceSeconds",
+      "declaration": "public int? HumanGraceSeconds { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1024"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "MaxConnections",
+      "declaration": "public int? MaxConnections { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1029"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "MaxConnectionsPerIp",
+      "declaration": "public int? MaxConnectionsPerIp { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1036"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "MaxPendingHandshake",
+      "declaration": "public int? MaxPendingHandshake { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1041"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "MaxFrameBytes",
+      "declaration": "public int? MaxFrameBytes { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1048"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "ReliableOneShot",
+      "declaration": "public bool? ReliableOneShot { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1062"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "DataFrameReadTimeoutSeconds",
+      "declaration": "public int? DataFrameReadTimeoutSeconds { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1071"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "DataLinkIdleTimeoutSeconds",
+      "declaration": "public int? DataLinkIdleTimeoutSeconds { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1080"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "PreLogonTimeoutSeconds",
+      "declaration": "public int? PreLogonTimeoutSeconds { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1092"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "ChatBudgetProfile",
+      "declaration": "public string? ChatBudgetProfile { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1105"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "ChatBudgetMax",
+      "declaration": "public int? ChatBudgetMax { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1112"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "ChatBudgetCost",
+      "declaration": "public int? ChatBudgetCost { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1118"
+    },
+    {
+      "owner": "TransportConfig",
+      "name": "ChatBudgetRefillPerTick",
+      "declaration": "public int? ChatBudgetRefillPerTick { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1125"
+    },
+    {
+      "owner": "ReceiveConfig",
+      "name": "Decouple",
+      "declaration": "public bool Decouple { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1133"
+    },
+    {
+      "owner": "ReceiveConfig",
+      "name": "Measure",
+      "declaration": "public bool Measure { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1135"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "PlayLog",
+      "declaration": "public PlayLogConfig PlayLog { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1147"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Identity",
+      "declaration": "public ServerIdentityConfig? Identity { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1148"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "RequireFileList",
+      "declaration": "public bool RequireFileList { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1159"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "ExpectedFileListCrc",
+      "declaration": "public int? ExpectedFileListCrc { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1163"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "AlwaysRefuseDuplicateLogons",
+      "declaration": "public bool AlwaysRefuseDuplicateLogons { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1168"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "MinimumClientVersion",
+      "declaration": "public string? MinimumClientVersion { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1181"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "ModeratorAccounts",
+      "declaration": "public string[] ModeratorAccounts { get; set; } = [];",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1227"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "BenchmarkSeed",
+      "declaration": "public int? BenchmarkSeed { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1230"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "HostProfile",
+      "declaration": "public string? HostProfile { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1243"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "ExpectedPlayers",
+      "declaration": "public int? ExpectedPlayers { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1253"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Showcase",
+      "declaration": "public ShowcaseConfig Showcase { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1254"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Bots",
+      "declaration": "public BotsConfig Bots { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1255"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Sim",
+      "declaration": "public SimConfig Sim { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1281"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Receive",
+      "declaration": "public ReceiveConfig? Receive { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1282"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "ArtPath",
+      "declaration": "public string ArtPath { get; set; } =",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1288"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "StaticCore",
+      "declaration": "public string StaticCore { get; set; } = \"PCore001.igc\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1292"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "StaticCoreEncrypted",
+      "declaration": "public bool StaticCoreEncrypted { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1296"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "BotAuthenticationSecret",
+      "declaration": "public string? BotAuthenticationSecret { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1300"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Port",
+      "declaration": "public int Port { get; set; } = 6073;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1303"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "MaxGames",
+      "declaration": "public int MaxGames",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1309"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "BindAddress",
+      "declaration": "public string? BindAddress { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1317"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "UpdatesPerSecond",
+      "declaration": "public int UpdatesPerSecond { get; set; } = 20;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1320"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "CapturePath",
+      "declaration": "public string? CapturePath { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1328"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "ConsoleVerbose",
+      "declaration": "public bool ConsoleVerbose { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1339"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Lobby",
+      "declaration": "public LobbyConfig? Lobby { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1344"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "WarpReEntryGuard",
+      "declaration": "public bool? WarpReEntryGuard { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1357"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "SideSelectAutoSeatSeconds",
+      "declaration": "public double? SideSelectAutoSeatSeconds { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1375"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "LiveSettings",
+      "declaration": "public LiveSettingsConfig LiveSettings { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1382"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Games",
+      "declaration": "public List<GameConfig> Games { get; set; } = [];",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1385"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Profiler",
+      "declaration": "public ProfilerConfig? Profiler { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1391"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Broadcast",
+      "declaration": "public BroadcastConfig? Broadcast { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1398"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Transport",
+      "declaration": "public TransportConfig? Transport { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1404"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "WebSocket",
+      "declaration": "public WebSocketConfig WebSocket { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1407"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Discovery",
+      "declaration": "public DiscoveryConfig? Discovery { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1416"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Reconnect",
+      "declaration": "public ReconnectConfig Reconnect { get; set; } = new();",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1423"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "CredentialGuessLimits",
+      "declaration": "public CredentialGuessLimitsConfig? CredentialGuessLimits { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1433"
+    },
+    {
+      "owner": "ServerConfig",
+      "name": "Updates",
+      "declaration": "public UpdatesConfig? Updates { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1445"
+    },
+    {
+      "owner": "ReconnectConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1473"
+    },
+    {
+      "owner": "ReconnectConfig",
+      "name": "GraceSeconds",
+      "declaration": "public double GraceSeconds { get; set; } = 5;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1478"
+    },
+    {
+      "owner": "UpdatesConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1494"
+    },
+    {
+      "owner": "UpdatesConfig",
+      "name": "FeedUrl",
+      "declaration": "public string FeedUrl { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1497"
+    },
+    {
+      "owner": "UpdatesConfig",
+      "name": "PublicKeyPem",
+      "declaration": "public string PublicKeyPem { get; set; } = \"\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1502"
+    },
+    {
+      "owner": "DiscoveryConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; } = true;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1526"
+    },
+    {
+      "owner": "DiscoveryConfig",
+      "name": "Port",
+      "declaration": "public int? Port { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1531"
+    },
+    {
+      "owner": "DiscoveryConfig",
+      "name": "RateLimitPerSecond",
+      "declaration": "public int RateLimitPerSecond { get; set; } = 20;",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1536"
+    },
+    {
+      "owner": "DiscoveryConfig",
+      "name": "MulticastGroup",
+      "declaration": "public string MulticastGroup { get; set; } = \"239.255.7.31\";",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1541"
+    },
+    {
+      "owner": "TechBitOverrideConfig",
+      "name": "Side",
+      "declaration": "public int Side { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1786"
+    },
+    {
+      "owner": "TechBitOverrideConfig",
+      "name": "Bit",
+      "declaration": "public int Bit { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1787"
+    },
+    {
+      "owner": "TechBitOverrideConfig",
+      "name": "Setting",
+      "declaration": "public bool Setting { get; set; }",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1788"
+    },
+    {
+      "owner": "SimConfig",
+      "name": "NativeGotoPlan",
+      "declaration": "public bool NativeGotoPlan { get; set; } = true;",
+      "source": "src/Allegiance.Server/SimConfig.cs:10"
+    },
+    {
+      "owner": "SimConfig",
+      "name": "NativeBroadcastOrder",
+      "declaration": "public bool NativeBroadcastOrder { get; set; }",
+      "source": "src/Allegiance.Server/SimConfig.cs:21"
+    },
+    {
+      "owner": "SimConfig",
+      "name": "NativeShipPhases",
+      "declaration": "public bool NativeShipPhases { get; set; }",
+      "source": "src/Allegiance.Server/SimConfig.cs:24"
+    },
+    {
+      "owner": "SimConfig",
+      "name": "NativeCollisionQueue",
+      "declaration": "public bool NativeCollisionQueue { get; set; }",
+      "source": "src/Allegiance.Server/SimConfig.cs:27"
+    },
+    {
+      "owner": "SimConfig",
+      "name": "CrowdingPenalty",
+      "declaration": "public string CrowdingPenalty { get; set; } = \"native\";",
+      "source": "src/Allegiance.Server/SimConfig.cs:30"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "Enabled",
+      "declaration": "public bool Enabled { get; set; }",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:14"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "PublicUrl",
+      "declaration": "public string? PublicUrl { get; set; }",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:16"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "Port",
+      "declaration": "public ushort Port { get; set; } = 6080;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:19"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "BindAddress",
+      "declaration": "public string BindAddress { get; set; } = \"127.0.0.1\";",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:20"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "Path",
+      "declaration": "public string Path { get; set; } = \"/game\";",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:21"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "AllowedOrigins",
+      "declaration": "public string[] AllowedOrigins { get; set; } = [];",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:22"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "KnownProxies",
+      "declaration": "public string[] KnownProxies { get; set; } = [];",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:24"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "AllowLoopbackDevelopment",
+      "declaration": "public bool AllowLoopbackDevelopment { get; set; }",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:25"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "MaxConnections",
+      "declaration": "public int MaxConnections { get; set; } = 1024;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:26"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "MaxConnectionsPerIp",
+      "declaration": "public int MaxConnectionsPerIp { get; set; } = 64;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:27"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "MaxPendingHandshakes",
+      "declaration": "public int MaxPendingHandshakes { get; set; } = 256;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:28"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "HandshakeAttemptsPerWindow",
+      "declaration": "public int HandshakeAttemptsPerWindow { get; set; } = 2048;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:29"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "HandshakeAttemptsPerIpPerWindow",
+      "declaration": "public int HandshakeAttemptsPerIpPerWindow { get; set; } = 128;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:30"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "MaxTrackedSources",
+      "declaration": "public int MaxTrackedSources { get; set; } = 4096;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:31"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "HandshakeWindowSeconds",
+      "declaration": "public double HandshakeWindowSeconds { get; set; } = 60;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:32"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "HandshakeTimeoutSeconds",
+      "declaration": "public double HandshakeTimeoutSeconds { get; set; } = 10;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:33"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "AuthenticationTimeoutSeconds",
+      "declaration": "public double AuthenticationTimeoutSeconds { get; set; } = 60;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:34"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "FragmentProgressTimeoutSeconds",
+      "declaration": "public double FragmentProgressTimeoutSeconds { get; set; } = 5;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:35"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "MessageTimeoutSeconds",
+      "declaration": "public double MessageTimeoutSeconds { get; set; } = 30;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:36"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "IdleTimeoutSeconds",
+      "declaration": "public double IdleTimeoutSeconds { get; set; } = 30;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:37"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "PreLogonMaxMessageBytes",
+      "declaration": "public int PreLogonMaxMessageBytes { get; set; } = 16 * 1024;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:38"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "MaxFragments",
+      "declaration": "public int MaxFragments { get; set; } = 256;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:39"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "MaxQueuedBytes",
+      "declaration": "public long MaxQueuedBytes { get; set; } = 32L * 1024 * 1024;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:41"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "MaxQueuedEntries",
+      "declaration": "public int MaxQueuedEntries { get; set; } = 8192;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:42"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "MaxGuaranteedAgeSeconds",
+      "declaration": "public double MaxGuaranteedAgeSeconds { get; set; } = 60;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:43"
+    },
+    {
+      "owner": "WebSocketConfig",
+      "name": "SendTimeoutSeconds",
+      "declaration": "public double SendTimeoutSeconds { get; set; } = 30;",
+      "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:44"
+    },
+    {
+      "owner": "MissionGoals",
+      "name": "ConquestPercentage",
+      "declaration": "public short ConquestPercentage { get; set; }",
+      "source": "src/Allegiance.Core/Model/MissionGoals.cs:9"
+    },
+    {
+      "owner": "MissionGoals",
+      "name": "TerritoryPercentage",
+      "declaration": "public short TerritoryPercentage { get; set; } = 100;",
+      "source": "src/Allegiance.Core/Model/MissionGoals.cs:10"
+    },
+    {
+      "owner": "MissionGoals",
+      "name": "TeamKills",
+      "declaration": "public short TeamKills { get; set; }",
+      "source": "src/Allegiance.Core/Model/MissionGoals.cs:11"
+    },
+    {
+      "owner": "MissionGoals",
+      "name": "Flags",
+      "declaration": "public short Flags { get; set; }",
+      "source": "src/Allegiance.Core/Model/MissionGoals.cs:12"
+    },
+    {
+      "owner": "MissionGoals",
+      "name": "Artifacts",
+      "declaration": "public short Artifacts { get; set; }",
+      "source": "src/Allegiance.Core/Model/MissionGoals.cs:13"
+    },
+    {
+      "owner": "MissionGoals",
+      "name": "TeamMoney",
+      "declaration": "public float TeamMoney { get; set; }",
+      "source": "src/Allegiance.Core/Model/MissionGoals.cs:14"
+    },
+    {
+      "owner": "MissionGoals",
+      "name": "GameLengthSeconds",
+      "declaration": "public float GameLengthSeconds { get; set; }",
+      "source": "src/Allegiance.Core/Model/MissionGoals.cs:15"
+    },
+    {
+      "owner": "TreasureParameters",
+      "name": "PlayerSectorTreasureRate",
+      "declaration": "public float PlayerSectorTreasureRate { get; set; } = 0.2f / 60f;",
+      "source": "src/Allegiance.Core/Model/TreasureParameters.cs:7"
+    },
+    {
+      "owner": "TreasureParameters",
+      "name": "NeutralSectorTreasureRate",
+      "declaration": "public float NeutralSectorTreasureRate { get; set; } = 0.5f / 60f;",
+      "source": "src/Allegiance.Core/Model/TreasureParameters.cs:8"
+    },
+    {
+      "owner": "TreasureParameters",
+      "name": "PlayerRegenerateSet",
+      "declaration": "public short PlayerRegenerateSet { get; set; } = 1;",
+      "source": "src/Allegiance.Core/Model/TreasureParameters.cs:9"
+    },
+    {
+      "owner": "TreasureParameters",
+      "name": "NeutralRegenerateSet",
+      "declaration": "public short NeutralRegenerateSet { get; set; } = 1;",
+      "source": "src/Allegiance.Core/Model/TreasureParameters.cs:10"
+    },
+    {
+      "owner": "TreasureParameters",
+      "name": "PlayerStartSet",
+      "declaration": "public short PlayerStartSet { get; set; } = 1;",
+      "source": "src/Allegiance.Core/Model/TreasureParameters.cs:11"
+    },
+    {
+      "owner": "TreasureParameters",
+      "name": "NeutralStartSet",
+      "declaration": "public short NeutralStartSet { get; set; } = 1;",
+      "source": "src/Allegiance.Core/Model/TreasureParameters.cs:12"
+    },
+    {
+      "owner": "TreasureParameters",
+      "name": "AllowDevelopments",
+      "declaration": "public bool AllowDevelopments { get; set; } = true;",
+      "source": "src/Allegiance.Core/Model/TreasureParameters.cs:13"
+    }
+  ],
+  "cli_cases": [
+    {
+      "key": "--config",
+      "source": "src/Allegiance.Server/Program.cs:30"
+    },
+    {
+      "key": "--config",
+      "source": "src/Allegiance.Server/Program.cs:32"
+    },
+    {
+      "key": "--identity-issuer",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1648"
+    },
+    {
+      "key": "--identityissuer",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1649"
+    },
+    {
+      "key": "--artpath",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1652"
+    },
+    {
+      "key": "--art",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1653"
+    },
+    {
+      "key": "--staticcore",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1655"
+    },
+    {
+      "key": "--port",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1657"
+    },
+    {
+      "key": "--updatespersec",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1661"
+    },
+    {
+      "key": "--ups",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1662"
+    },
+    {
+      "key": "--rate",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1663"
+    },
+    {
+      "key": "--goal",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1667"
+    },
+    {
+      "key": "--goals",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1672"
+    },
+    {
+      "key": "--friendly-fire",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1684"
+    },
+    {
+      "key": "--friendlyfire",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1685"
+    },
+    {
+      "key": "--allowfriendlyfire",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1686"
+    },
+    {
+      "key": "--allied-viz",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1693"
+    },
+    {
+      "key": "--alliedviz",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1694"
+    },
+    {
+      "key": "--allowalliedviz",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1695"
+    },
+    {
+      "key": "--civs",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1702"
+    },
+    {
+      "key": "--civseed",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1709"
+    },
+    {
+      "key": "--civ-seed",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1710"
+    },
+    {
+      "key": "--mapseed",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1715"
+    },
+    {
+      "key": "--map-seed",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1716"
+    },
+    {
+      "key": "--capture",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1730"
+    },
+    {
+      "key": "--capturefile",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1731"
+    },
+    {
+      "key": "--verbose",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1735"
+    },
+    {
+      "key": "--consoleverbose",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1736"
+    },
+    {
+      "key": "--warpreentryguard",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1742"
+    },
+    {
+      "key": "--reconnect",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1748"
+    },
+    {
+      "key": "--hostprofile",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1756"
+    },
+    {
+      "key": "--host-profile",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1757"
+    },
+    {
+      "key": "--expectedplayers",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1761"
+    },
+    {
+      "key": "--expected-players",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1762"
+    },
+    {
+      "key": "--reconnectgrace",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1767"
+    },
+    {
+      "key": "--reconnectgraceseconds",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1768"
+    }
+  ],
+  "environment_sites": {
+    "ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:74"
+    ],
+    "ALLEGIANCE_ARTWORK_PATH": [
+      "src/Allegiance.Core/ExternalPaths.cs:41"
+    ],
+    "ALLEGIANCE_BENCHMARK_METRICS": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:954",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1771",
+      "src/Allegiance.Core/Profiling/TickProfiler.cs:473",
+      "src/Allegiance.Core/Transport/EgressAccounting.Transports.cs:6"
+    ],
+    "ALLEGIANCE_BOTS_CIV_STRATEGY": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:72"
+    ],
+    "ALLEGIANCE_BROADCAST_ENCODE_ONCE": [
+      "src/Allegiance.Server/Server.BroadcastSnapshot.cs:69"
+    ],
+    "ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL": [
+      "src/Allegiance.Server/Server.FireAudience.cs:60"
+    ],
+    "ALLEGIANCE_BROADCAST_GUNFIRE_BATCH": [
+      "src/Allegiance.Server/Server.GunfireBatch.cs:116"
+    ],
+    "ALLEGIANCE_BROADCAST_MAX_PARALLELISM": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1851"
+    ],
+    "ALLEGIANCE_BROADCAST_PARALLEL_BUILD": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1836"
+    ],
+    "ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX": [
+      "src/Allegiance.Server/Server.BroadcastSnapshot.cs:71"
+    ],
+    "ALLEGIANCE_BROADCAST_SHIP_STATUS_CHANGE_GATE": [
+      "src/Allegiance.Server/Server.ShipStatusGate.cs:113"
+    ],
+    "ALLEGIANCE_BROADCAST_SNAPSHOT": [
+      "src/Allegiance.Server/Server.BroadcastSnapshot.cs:67"
+    ],
+    "ALLEGIANCE_BROADCAST_TELEMETRY": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:116"
+    ],
+    "ALLEGIANCE_BROADCAST_TIERS": [
+      "src/Allegiance.Server/Server.BroadcastSnapshot.cs:65"
+    ],
+    "ALLEGIANCE_EXPECTED_PLAYERS": [
+      "src/Allegiance.Server/PoolSizing.cs:252"
+    ],
+    "ALLEGIANCE_GAME_ALLOW_ALLIED_VIZ": [
+      "src/Allegiance.Server/ServerConfig.cs:1586"
+    ],
+    "ALLEGIANCE_GAME_ALLOW_FRIENDLY_FIRE": [
+      "src/Allegiance.Server/ServerConfig.cs:1585"
+    ],
+    "ALLEGIANCE_GAME_GOALS": [
+      "src/Allegiance.Server/ServerConfig.cs:1583"
+    ],
+    "ALLEGIANCE_HD_PACK_PATH": [
+      "src/Allegiance.Core/ExternalPaths.cs:43"
+    ],
+    "ALLEGIANCE_HOST_PROFILE": [
+      "src/Allegiance.Server/PoolSizing.cs:246"
+    ],
+    "ALLEGIANCE_MINIMUM_CLIENT_VERSION": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:75"
+    ],
+    "ALLEGIANCE_NATIVE_SRC_PATH": [
+      "src/Allegiance.Core/ExternalPaths.cs:42"
+    ],
+    "ALLEGIANCE_RECEIVE_DECOUPLE": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:865"
+    ],
+    "ALLEGIANCE_SHIP_UPDATE_MODEL": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:2037"
+    ],
+    "ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER": [
+      "src/Allegiance.Server/Server.NativeBroadcastOrder.cs:27"
+    ],
+    "ALLEGIANCE_SIM_NATIVE_GOTOPLAN": [
+      "src/Allegiance.Server/SimConfig.cs:13"
+    ],
+    "ALLEGIANCE_SIZING_PROFILE": [
+      "src/Allegiance.Server/PoolSizing.cs:325"
+    ],
+    "ALLEGIANCE_SKY_PACK_PATH": [
+      "src/Allegiance.Core/ExternalPaths.cs:44"
+    ],
+    "ALLEGIANCE_SLOW_TICK_MS": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1790"
+    ],
+    "ALLEGIANCE_TICK_PROFILER": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1777"
+    ],
+    "ALLEGIANCE_TICK_PROFILER_INTERVAL": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1784"
+    ],
+    "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_COST": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1986"
+    ],
+    "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_MAX": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1984"
+    ],
+    "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_PROFILE": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1975"
+    ],
+    "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_REFILL": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1988"
+    ],
+    "ALLEGIANCE_TRANSPORT_DATA_FRAME_TIMEOUT_SECONDS": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1955"
+    ],
+    "ALLEGIANCE_TRANSPORT_HUMAN_GRACE_SECONDS": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1915"
+    ],
+    "ALLEGIANCE_TRANSPORT_IDLE_TIMEOUT_SECONDS": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1957"
+    ],
+    "ALLEGIANCE_TRANSPORT_MAX_CONNECTIONS": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1947"
+    ],
+    "ALLEGIANCE_TRANSPORT_MAX_FRAME_BYTES": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1953"
+    ],
+    "ALLEGIANCE_TRANSPORT_MAX_PENDING_HANDSHAKE": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1951"
+    ],
+    "ALLEGIANCE_TRANSPORT_MAX_PER_IP": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1949"
+    ],
+    "ALLEGIANCE_TRANSPORT_MODE": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1888"
+    ],
+    "ALLEGIANCE_TRANSPORT_POOL_WORKERS": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1904"
+    ],
+    "ALLEGIANCE_TRANSPORT_PRELOGON_TIMEOUT_SECONDS": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1959"
+    ],
+    "ALLEGIANCE_TRANSPORT_PROTOCOL": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:976",
+      "src/Allegiance.Core/Transport/TransportFactory.cs:12"
+    ],
+    "ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1924"
+    ],
+    "ALLEGIANCE_TRANSPORT_UDP_PORT": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:980",
+      "src/Allegiance.Core/Transport/TransportFactory.cs:50"
+    ]
+  },
+  "log_tag_sites": {
+    "alliances": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1869",
+      "src/Allegiance.Server/Server.Dispatch.cs:1873",
+      "src/Allegiance.Server/Server.Dispatch.cs:1877",
+      "src/Allegiance.Server/Server.Dispatch.cs:1881",
+      "src/Allegiance.Server/Server.Dispatch.cs:1885",
+      "src/Allegiance.Server/Server.Lobby.cs:3668"
+    ],
+    "allied-dock": [
+      "src/Allegiance.Server/Server.Combat.cs:3237",
+      "src/Allegiance.Server/Server.Docking.cs:2043",
+      "src/Allegiance.Server/Server.Docking.cs:2059",
+      "src/Allegiance.Server/Server.Docking.cs:2080",
+      "src/Allegiance.Server/Server.Docking.cs:2113"
+    ],
+    "asteroid": [
+      "src/Allegiance.Server/Server.Combat.cs:1008",
+      "src/Allegiance.Server/Server.Combat.cs:2808"
+    ],
+    "asteroids": [
+      "src/Allegiance.Server/Server.Broadcast.cs:2849"
+    ],
+    "autoaccept": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1706",
+      "src/Allegiance.Server/Server.Dispatch.cs:1710",
+      "src/Allegiance.Server/Server.Dispatch.cs:1714",
+      "src/Allegiance.Server/Server.Dispatch.cs:1721",
+      "src/Allegiance.Server/Server.Dispatch.cs:1725",
+      "src/Allegiance.Server/Server.Dispatch.cs:1738",
+      "src/Allegiance.Server/Server.Dispatch.cs:1747",
+      "src/Allegiance.Server/Server.DispatchParity.cs:50",
+      "src/Allegiance.Server/Server.Lobby.cs:3701",
+      "src/Allegiance.Server/Server.Lobby.cs:3856"
+    ],
+    "autobalance": [
+      "src/Allegiance.Server/Server.DispatchParity.cs:65"
+    ],
+    "autodonate": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1410",
+      "src/Allegiance.Server/Server.Economy.cs:113",
+      "src/Allegiance.Server/Server.Economy.cs:146",
+      "src/Allegiance.Server/Server.Economy.cs:159",
+      "src/Allegiance.Server/Server.Economy.cs:170",
+      "src/Allegiance.Server/Server.Economy.cs:220"
+    ],
+    "autoreload": [
+      "src/Allegiance.Server/Server.Combat.cs:629",
+      "src/Allegiance.Server/Server.Combat.cs:634",
+      "src/Allegiance.Server/Server.Combat.cs:639",
+      "src/Allegiance.Server/Server.Combat.cs:644"
+    ],
+    "ballot": [
+      "src/Allegiance.Server/Server.Lobby.cs:2840",
+      "src/Allegiance.Server/Server.Lobby.cs:2852",
+      "src/Allegiance.Server/Server.Lobby.cs:3177",
+      "src/Allegiance.Server/Server.Lobby.cs:3189"
+    ],
+    "bb-age": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:390"
+    ],
+    "bb-age-why": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:392",
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:393"
+    ],
+    "bb-category": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:182"
+    ],
+    "bb-keyed": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:297"
+    ],
+    "bb-lane": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:253"
+    ],
+    "bb-other": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:272"
+    ],
+    "bb-queue": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:199"
+    ],
+    "bb-top": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:229"
+    ],
+    "bb-trend": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:186"
+    ],
+    "boardship": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2077",
+      "src/Allegiance.Server/Server.Docking.cs:96",
+      "src/Allegiance.Server/Server.Docking.cs:110",
+      "src/Allegiance.Server/Server.Docking.cs:118",
+      "src/Allegiance.Server/Server.Docking.cs:176",
+      "src/Allegiance.Server/Server.Docking.cs:183",
+      "src/Allegiance.Server/Server.Docking.cs:204",
+      "src/Allegiance.Server/Server.ShipCommands.cs:110",
+      "src/Allegiance.Server/Server.ShipCommands.cs:119",
+      "src/Allegiance.Server/Server.ShipCommands.cs:143"
+    ],
+    "boot": [
+      "src/Allegiance.Server/PoolSizing.cs:82",
+      "src/Allegiance.Server/Server.AdminCheats.cs:127",
+      "src/Allegiance.Server/Server.BroadcastSnapshot.cs:72",
+      "src/Allegiance.Server/Server.BroadcastSnapshot.cs:73",
+      "src/Allegiance.Server/Server.BroadcastSnapshot.cs:74",
+      "src/Allegiance.Server/Server.BroadcastSnapshot.cs:75",
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:121",
+      "src/Allegiance.Server/Server.CredentialLimits.cs:53",
+      "src/Allegiance.Server/Server.CredentialLimits.cs:60",
+      "src/Allegiance.Server/Server.FireAudience.cs:62",
+      "src/Allegiance.Server/Server.FireAudience.cs:63",
+      "src/Allegiance.Server/Server.GunfireBatch.cs:117",
+      "src/Allegiance.Server/Server.Lifecycle.cs:73",
+      "src/Allegiance.Server/Server.Lifecycle.cs:92",
+      "src/Allegiance.Server/Server.Lifecycle.cs:93",
+      "src/Allegiance.Server/Server.Lifecycle.cs:95",
+      "src/Allegiance.Server/Server.Lifecycle.cs:111",
+      "src/Allegiance.Server/Server.Lifecycle.cs:121",
+      "src/Allegiance.Server/Server.Lifecycle.cs:124",
+      "src/Allegiance.Server/Server.Lifecycle.cs:134",
+      "src/Allegiance.Server/Server.Lifecycle.cs:143",
+      "src/Allegiance.Server/Server.Lifecycle.cs:172",
+      "src/Allegiance.Server/Server.Lifecycle.cs:292",
+      "src/Allegiance.Server/Server.Lifecycle.cs:516",
+      "src/Allegiance.Server/Server.Lifecycle.cs:533",
+      "src/Allegiance.Server/Server.Lifecycle.cs:589",
+      "src/Allegiance.Server/Server.Lifecycle.cs:828",
+      "src/Allegiance.Server/Server.Lifecycle.cs:835",
+      "src/Allegiance.Server/Server.Lifecycle.cs:841",
+      "src/Allegiance.Server/Server.Lifecycle.cs:858",
+      "src/Allegiance.Server/Server.Lifecycle.cs:882",
+      "src/Allegiance.Server/Server.Lifecycle.cs:969",
+      "src/Allegiance.Server/Server.Lifecycle.cs:971",
+      "src/Allegiance.Server/Server.Lifecycle.cs:973",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1012",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1013",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1014",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1089",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1248",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1261",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1466",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1542",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1576",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1579",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1580",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1652",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1765",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1860",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1862",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1995",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1996",
+      "src/Allegiance.Server/Server.Lifecycle.cs:2043",
+      "src/Allegiance.Server/Server.NativeBroadcastOrder.cs:30",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:116",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:119",
+      "src/Allegiance.Server/Server.ShipStatusGate.cs:115",
+      "src/Allegiance.Server/Server.ShipStatusGate.cs:116",
+      "src/Allegiance.Server/Server.Timescale.cs:79",
+      "src/Allegiance.Server/Server.Timescale.cs:84",
+      "src/Allegiance.Server/Server.Timescale.cs:85",
+      "src/Allegiance.Server/Server.Timescale.cs:102",
+      "src/Allegiance.Server/Server.Timescale.cs:111",
+      "src/Allegiance.Server/Server.Timescale.cs:133",
+      "src/Allegiance.Server/Server.Timescale.cs:151",
+      "src/Allegiance.Server/Server.UpdateCadence.cs:45"
+    ],
+    "briefing": [
+      "src/Allegiance.Server/Server.Lobby.cs:5158",
+      "src/Allegiance.Server/Server.Lobby.cs:5170",
+      "src/Allegiance.Server/Server.Lobby.cs:5825"
+    ],
+    "broadcast-budget": [
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:154",
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:179"
+    ],
+    "broadcast-publish": [
+      "src/Allegiance.Server/Server.BroadcastSnapshot.cs:84"
+    ],
+    "broadcast-snapshot": [
+      "src/Allegiance.Server/Server.BroadcastSnapshot.cs:197"
+    ],
+    "browser": [
+      "src/Allegiance.Core/Transport/WebSocketTransport.cs:111",
+      "src/Allegiance.Core/Transport/WebSocketTransport.cs:147"
+    ],
+    "bucketcomplete": [
+      "src/Allegiance.Server/Server.Economy.cs:782",
+      "src/Allegiance.Server/Server.Economy.cs:820"
+    ],
+    "bucketdonate": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2284",
+      "src/Allegiance.Server/Server.Economy.cs:561",
+      "src/Allegiance.Server/Server.Economy.cs:566",
+      "src/Allegiance.Server/Server.Economy.cs:572",
+      "src/Allegiance.Server/Server.Economy.cs:578",
+      "src/Allegiance.Server/Server.Economy.cs:583",
+      "src/Allegiance.Server/Server.Economy.cs:590",
+      "src/Allegiance.Server/Server.Economy.cs:606",
+      "src/Allegiance.Server/Server.Economy.cs:621",
+      "src/Allegiance.Server/Server.Economy.cs:641"
+    ],
+    "bucketstatus": [
+      "src/Allegiance.Server/Server.Economy.cs:705",
+      "src/Allegiance.Server/Server.Economy.cs:729",
+      "src/Allegiance.Server/Server.Lobby.cs:4631"
+    ],
+    "build": [
+      "src/Allegiance.Server/Server.Docking.cs:1339",
+      "src/Allegiance.Server/Server.Docking.cs:1376",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1819",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2349",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2548",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2564"
+    ],
+    "changeciv": [
+      "src/Allegiance.Server/PlayerScore.cs:496",
+      "src/Allegiance.Server/Server.Dispatch.cs:1787",
+      "src/Allegiance.Server/Server.Dispatch.cs:1791",
+      "src/Allegiance.Server/Server.Dispatch.cs:1795",
+      "src/Allegiance.Server/Server.Dispatch.cs:1802",
+      "src/Allegiance.Server/Server.Dispatch.cs:1806",
+      "src/Allegiance.Server/Server.Dispatch.cs:1810",
+      "src/Allegiance.Server/Server.Dispatch.cs:1823",
+      "src/Allegiance.Server/Server.Dispatch.cs:1838",
+      "src/Allegiance.Server/Server.TeamCiv.cs:160",
+      "src/Allegiance.Server/Server.TeamCiv.cs:227",
+      "src/Allegiance.Server/Server.TeamCiv.cs:236",
+      "src/Allegiance.Server/Server.TeamCiv.cs:241",
+      "src/Allegiance.Server/Server.TeamCiv.cs:284"
+    ],
+    "changestation": [
+      "src/Allegiance.Server/ServerHost.cs:1845",
+      "src/Allegiance.Server/ServerHost.cs:1849",
+      "src/Allegiance.Server/ServerHost.cs:1855",
+      "src/Allegiance.Server/ServerHost.cs:1881"
+    ],
+    "chat": [
+      "src/Allegiance.Server/Server.Combat.cs:1137",
+      "src/Allegiance.Server/Server.Dispatch.cs:627",
+      "src/Allegiance.Server/Server.Dispatch.cs:651",
+      "src/Allegiance.Server/Server.Dispatch.cs:657",
+      "src/Allegiance.Server/Server.Lobby.cs:4210"
+    ],
+    "chatbuoy": [
+      "src/Allegiance.Server/Server.Dispatch.cs:773",
+      "src/Allegiance.Server/Server.Dispatch.cs:784",
+      "src/Allegiance.Server/Server.Dispatch.cs:790"
+    ],
+    "civ-coverage": [
+      "src/Allegiance.Server/Server.CivCoverage.cs:80"
+    ],
+    "civ-strategy": [
+      "src/Allegiance.Server/Server.CivStrategy.cs:53"
+    ],
+    "client": [
+      "src/Allegiance.Core/Transport/TcpTransport.cs:618",
+      "src/Allegiance.Core/Transport/TcpTransport.cs:1414"
+    ],
+    "clusterWarn": [
+      "src/Allegiance.Server/Server.Broadcast.cs:3759"
+    ],
+    "clusterinfo": [
+      "src/Allegiance.Server/Server.Lobby.cs:5490"
+    ],
+    "collision": [
+      "src/Allegiance.Server/Server.Combat.cs:272"
+    ],
+    "combat": [
+      "src/Allegiance.Server/Server.Combat.cs:1794",
+      "src/Allegiance.Server/Server.Combat.cs:1988",
+      "src/Allegiance.Server/Server.Combat.cs:2042",
+      "src/Allegiance.Server/Server.Combat.cs:2064",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3300",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3317",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3332",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3341",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3346",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3351"
+    ],
+    "conn": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:2193",
+      "src/Allegiance.Server/Server.Lifecycle.cs:2205",
+      "src/Allegiance.Server/Server.Lifecycle.cs:2217",
+      "src/Allegiance.Server/Server.Lifecycle.cs:2220",
+      "src/Allegiance.Server/Server.Lifecycle.cs:2371",
+      "src/Allegiance.Core/Transport/TcpTransport.cs:938",
+      "src/Allegiance.Core/Transport/TcpTransport.cs:1271"
+    ],
+    "conn-drop": [
+      "src/Allegiance.Core/Transport/TcpTransport.cs:1248",
+      "src/Allegiance.Core/Transport/TcpTransport.cs:1280"
+    ],
+    "console": [
+      "src/Allegiance.Server/Server.Console.cs:111",
+      "src/Allegiance.Server/Server.Console.cs:124",
+      "src/Allegiance.Server/Server.Console.cs:131",
+      "src/Allegiance.Server/Server.Console.cs:137",
+      "src/Allegiance.Server/Server.Console.cs:150",
+      "src/Allegiance.Server/Server.Console.cs:169",
+      "src/Allegiance.Server/Server.Console.cs:171",
+      "src/Allegiance.Server/Server.Console.cs:180",
+      "src/Allegiance.Server/Server.Console.cs:183",
+      "src/Allegiance.Server/Server.Console.cs:184",
+      "src/Allegiance.Server/Server.Console.cs:198",
+      "src/Allegiance.Server/Server.Console.cs:214",
+      "src/Allegiance.Server/Server.Console.cs:214"
+    ],
+    "constr": [
+      "src/Allegiance.Server/Server.Economy.cs:858",
+      "src/Allegiance.Server/Server.Economy.cs:865",
+      "src/Allegiance.Server/Server.Economy.cs:872",
+      "src/Allegiance.Server/Server.Economy.cs:879",
+      "src/Allegiance.Server/Server.Economy.cs:888"
+    ],
+    "create": [
+      "src/Allegiance.Server/Server.Lobby.cs:5002",
+      "src/Allegiance.Server/Server.Lobby.cs:5015"
+    ],
+    "createbuckets": [
+      "src/Allegiance.Server/Server.Lobby.cs:4610"
+    ],
+    "ctrl": [
+      "src/Allegiance.Server/Server.Dispatch.cs:440",
+      "src/Allegiance.Server/Server.Dispatch.cs:445",
+      "src/Allegiance.Server/Server.Dispatch.cs:455",
+      "src/Allegiance.Server/Server.Dispatch.cs:489",
+      "src/Allegiance.Server/Server.Dispatch.cs:539"
+    ],
+    "ctrlak": [
+      "src/Allegiance.Server/Server.Broadcast.cs:612",
+      "src/Allegiance.Server/Server.Dispatch.cs:507",
+      "src/Allegiance.Server/Server.Dispatch.cs:2604",
+      "src/Allegiance.Server/Server.Dispatch.cs:2618",
+      "src/Allegiance.Server/Server.Dispatch.cs:2699",
+      "src/Allegiance.Server/Server.Dispatch.cs:2729"
+    ],
+    "debugmode": [
+      "src/Allegiance.Server/Server.Lobby.cs:97",
+      "src/Allegiance.Server/Server.Lobby.cs:224"
+    ],
+    "debugtopology": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:584",
+      "src/Allegiance.Server/Server.Lifecycle.cs:633"
+    ],
+    "delreq": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1217",
+      "src/Allegiance.Server/Server.Dispatch.cs:1221",
+      "src/Allegiance.Server/Server.Dispatch.cs:1228",
+      "src/Allegiance.Server/Server.Dispatch.cs:1239",
+      "src/Allegiance.Server/Server.Dispatch.cs:1249",
+      "src/Allegiance.Server/Server.Lobby.cs:3239"
+    ],
+    "depart": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:2595",
+      "src/Allegiance.Server/Server.Lifecycle.cs:2651",
+      "src/Allegiance.Server/Server.Lifecycle.cs:2698"
+    ],
+    "devcomplete": [
+      "src/Allegiance.Server/Server.Economy.cs:1147"
+    ],
+    "devcompleted": [
+      "src/Allegiance.Server/Server.Economy.cs:1207"
+    ],
+    "disconnect-summary": [
+      "src/Allegiance.Server/Server.Broadcast.cs:564"
+    ],
+    "discover": [
+      "src/Allegiance.Server/Server.Broadcast.cs:2202",
+      "src/Allegiance.Server/Server.Broadcast.cs:2218",
+      "src/Allegiance.Server/Server.Broadcast.cs:2236",
+      "src/Allegiance.Server/Server.Broadcast.cs:2262"
+    ],
+    "discovery": [
+      "src/Allegiance.Server/Discovery/DiscoveryResponder.cs:107",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1031",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1040",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1067",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1074"
+    ],
+    "dock": [
+      "src/Allegiance.Server/ServerHost.cs:1247",
+      "src/Allegiance.Server/ServerHost.cs:1252",
+      "src/Allegiance.Server/ServerHost.cs:1267",
+      "src/Allegiance.Server/ServerHost.cs:1413"
+    ],
+    "dock-restock": [
+      "src/Allegiance.Server/Server.Docking.cs:1907",
+      "src/Allegiance.Server/Server.Docking.cs:1909",
+      "src/Allegiance.Server/Server.Docking.cs:1986",
+      "src/Allegiance.Server/Server.Docking.cs:2000",
+      "src/Allegiance.Server/Server.Docking.cs:2018"
+    ],
+    "docked": [
+      "src/Allegiance.Server/Server.Combat.cs:3198",
+      "src/Allegiance.Server/Server.Combat.cs:3219",
+      "src/Allegiance.Server/Server.Combat.cs:3245"
+    ],
+    "drain": [
+      "src/Allegiance.Server/ServerHost.cs:2530"
+    ],
+    "drone": [
+      "src/Allegiance.Server/Server.Economy.cs:1031",
+      "src/Allegiance.Server/Server.Economy.cs:1040",
+      "src/Allegiance.Server/Server.Economy.cs:1047",
+      "src/Allegiance.Server/Server.Economy.cs:1054",
+      "src/Allegiance.Server/Server.Economy.cs:1070",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1694",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1703",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1712",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1762",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1774",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1861",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2046",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2053",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2074",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2083",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2109",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2273"
+    ],
+    "droppart": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2180",
+      "src/Allegiance.Server/Server.ShipCommands.cs:643",
+      "src/Allegiance.Server/Server.ShipCommands.cs:654",
+      "src/Allegiance.Server/Server.ShipCommands.cs:677",
+      "src/Allegiance.Server/Server.ShipCommands.cs:678",
+      "src/Allegiance.Server/Server.ShipCommands.cs:694",
+      "src/Allegiance.Server/Server.ShipCommands.cs:707",
+      "src/Allegiance.Server/Server.ShipCommands.cs:717",
+      "src/Allegiance.Server/Server.ShipCommands.cs:721"
+    ],
+    "egress": [
+      "src/Allegiance.Server/Server.Broadcast.cs:594"
+    ],
+    "egress-by-type": [
+      "src/Allegiance.Server/Server.Egress.cs:109"
+    ],
+    "egress-by-type-table": [
+      "src/Allegiance.Server/Server.Egress.cs:129",
+      "src/Allegiance.Server/Server.Egress.cs:132"
+    ],
+    "eject": [
+      "src/Allegiance.Server/Server.Combat.cs:2660",
+      "src/Allegiance.Server/Server.Combat.cs:2666",
+      "src/Allegiance.Server/Server.Combat.cs:2672",
+      "src/Allegiance.Server/Server.Combat.cs:2764"
+    ],
+    "entergame": [
+      "src/Allegiance.Server/Server.Lobby.cs:2298",
+      "src/Allegiance.Server/Server.Lobby.cs:5473",
+      "src/Allegiance.Server/Server.Lobby.cs:5477"
+    ],
+    "explosion": [
+      "src/Allegiance.Server/Server.Combat.cs:842"
+    ],
+    "export": [
+      "src/Allegiance.Server/Server.Lobby.cs:5530",
+      "src/Allegiance.Server/Server.Lobby.cs:5625"
+    ],
+    "finale": [
+      "src/Allegiance.Server/Server.Lobby.cs:568",
+      "src/Allegiance.Server/Server.Lobby.cs:569",
+      "src/Allegiance.Server/Server.Periodic.cs:51",
+      "src/Allegiance.Server/Server.Periodic.cs:53",
+      "src/Allegiance.Server/Server.Showcase.cs:37",
+      "src/Allegiance.Server/Server.Showcase.cs:56"
+    ],
+    "fire-audience": [
+      "src/Allegiance.Server/Server.FireAudience.cs:395"
+    ],
+    "fireexpendable": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2339",
+      "src/Allegiance.Server/Server.ShipCommands.cs:776",
+      "src/Allegiance.Server/Server.ShipCommands.cs:786",
+      "src/Allegiance.Server/Server.ShipCommands.cs:797",
+      "src/Allegiance.Server/Server.ShipCommands.cs:807",
+      "src/Allegiance.Server/Server.ShipCommands.cs:824",
+      "src/Allegiance.Server/Server.ShipCommands.cs:867"
+    ],
+    "firemissile": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2373",
+      "src/Allegiance.Server/Server.ShipCommands.cs:891",
+      "src/Allegiance.Server/Server.ShipCommands.cs:896",
+      "src/Allegiance.Server/Server.ShipCommands.cs:903",
+      "src/Allegiance.Server/Server.ShipCommands.cs:908",
+      "src/Allegiance.Server/Server.ShipCommands.cs:919",
+      "src/Allegiance.Server/Server.ShipCommands.cs:923",
+      "src/Allegiance.Server/Server.ShipCommands.cs:924"
+    ],
+    "flag": [
+      "src/Allegiance.Server/Server.Combat.cs:3119",
+      "src/Allegiance.Server/Server.Docking.cs:1100"
+    ],
+    "forceready": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1283",
+      "src/Allegiance.Server/Server.Dispatch.cs:1287",
+      "src/Allegiance.Server/Server.Dispatch.cs:1291",
+      "src/Allegiance.Server/Server.Dispatch.cs:1298",
+      "src/Allegiance.Server/Server.Dispatch.cs:1306"
+    ],
+    "gainflag": [
+      "src/Allegiance.Server/Server.Docking.cs:1311",
+      "src/Allegiance.Server/Server.Lobby.cs:5445"
+    ],
+    "gameover": [
+      "src/Allegiance.Server/Server.Lobby.cs:597",
+      "src/Allegiance.Server/Server.Lobby.cs:680",
+      "src/Allegiance.Server/Server.Lobby.cs:773",
+      "src/Allegiance.Server/Server.Lobby.cs:3144"
+    ],
+    "gameover-players": [
+      "src/Allegiance.Server/Server.Lobby.cs:1740"
+    ],
+    "gameover-timing": [
+      "src/Allegiance.Server/Server.Lobby.cs:625",
+      "src/Allegiance.Server/Server.Lobby.cs:642",
+      "src/Allegiance.Server/Server.Lobby.cs:771",
+      "src/Allegiance.Server/Server.Lobby.cs:802",
+      "src/Allegiance.Server/Server.Lobby.cs:1016",
+      "src/Allegiance.Server/Server.Lobby.cs:1310",
+      "src/Allegiance.Server/Server.Lobby.cs:1325"
+    ],
+    "gamestate": [
+      "src/Allegiance.Server/Server.Combat.cs:1611",
+      "src/Allegiance.Server/Server.Combat.cs:1684",
+      "src/Allegiance.Server/Server.Combat.cs:1730"
+    ],
+    "gcprof": [
+      "src/Allegiance.Core/Profiling/TickProfiler.cs:510",
+      "src/Allegiance.Core/Profiling/TickProfiler.cs:519"
+    ],
+    "goto": [
+      "src/Allegiance.Core/Sim/Ship.cs:6318",
+      "src/Allegiance.Core/Sim/Ship.cs:6335",
+      "src/Allegiance.Core/Sim/Ship.cs:6339",
+      "src/Allegiance.Core/Sim/Ship.cs:6500",
+      "src/Allegiance.Core/Sim/Ship.cs:6516"
+    ],
+    "highlight": [
+      "src/Allegiance.Server/Server.Dispatch.cs:878",
+      "src/Allegiance.Server/Server.Dispatch.cs:887",
+      "src/Allegiance.Server/Server.Dispatch.cs:899"
+    ],
+    "hull-hit": [
+      "src/Allegiance.Server/Server.Combat.cs:117"
+    ],
+    "identity": [
+      "src/Allegiance.Server/RegisteredCallsignCache.cs:92",
+      "src/Allegiance.Server/RegisteredCallsignCache.cs:99",
+      "src/Allegiance.Server/RegisteredCallsignCache.cs:109"
+    ],
+    "inbound": [
+      "src/Allegiance.Server/InboundTrace.cs:35"
+    ],
+    "inbound-window": [
+      "src/Allegiance.Server/InboundTrace.cs:39"
+    ],
+    "initial-miner": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:735",
+      "src/Allegiance.Server/Server.Lifecycle.cs:742",
+      "src/Allegiance.Server/Server.Lifecycle.cs:753",
+      "src/Allegiance.Server/Server.Lifecycle.cs:763",
+      "src/Allegiance.Server/Server.Lifecycle.cs:798"
+    ],
+    "intermission": [
+      "src/Allegiance.Server/Server.Lobby.cs:1234"
+    ],
+    "join": [
+      "src/Allegiance.Server/Server.Lobby.cs:2349",
+      "src/Allegiance.Server/Server.Lobby.cs:4827",
+      "src/Allegiance.Server/Server.MissionCookies.cs:78",
+      "src/Allegiance.Server/Server.MissionCookies.cs:81"
+    ],
+    "kill": [
+      "src/Allegiance.Server/Server.Combat.cs:1998"
+    ],
+    "kills": [
+      "src/Allegiance.Server/Server.Lobby.cs:559"
+    ],
+    "launch": [
+      "src/Allegiance.Server/Server.Dispatch.cs:368"
+    ],
+    "launcher": [
+      "src/Allegiance.Server/Server.Combat.cs:666",
+      "src/Allegiance.Server/Server.Combat.cs:671",
+      "src/Allegiance.Server/Server.Combat.cs:676"
+    ],
+    "layer": [
+      "src/Allegiance.Server/Server.ShipCommands.cs:2163",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2169",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2205",
+      "src/Allegiance.Core/Sim/Ship.cs:5196",
+      "src/Allegiance.Core/Sim/Ship.cs:5202",
+      "src/Allegiance.Core/Sim/Ship.cs:5208",
+      "src/Allegiance.Core/Sim/Ship.cs:5220",
+      "src/Allegiance.Core/Sim/Ship.cs:6368",
+      "src/Allegiance.Core/Sim/Ship.cs:6372"
+    ],
+    "lead": [
+      "src/Allegiance.Server/Server.Lobby.cs:2361",
+      "src/Allegiance.Server/Server.Lobby.cs:2994"
+    ],
+    "leaveship": [
+      "src/Allegiance.Server/Server.Docking.cs:237",
+      "src/Allegiance.Server/Server.Docking.cs:242",
+      "src/Allegiance.Server/Server.Docking.cs:273",
+      "src/Allegiance.Server/Server.Docking.cs:287",
+      "src/Allegiance.Server/Server.Docking.cs:291"
+    ],
+    "lifepod": [
+      "src/Allegiance.Server/Server.Combat.cs:2087",
+      "src/Allegiance.Server/Server.Combat.cs:2107",
+      "src/Allegiance.Server/Server.Combat.cs:2115",
+      "src/Allegiance.Server/Server.Combat.cs:2128",
+      "src/Allegiance.Server/Server.Combat.cs:2134",
+      "src/Allegiance.Server/Server.Combat.cs:2159"
+    ],
+    "lives": [
+      "src/Allegiance.Server/Server.Combat.cs:2174"
+    ],
+    "loadout": [
+      "src/Allegiance.Server/Server.Combat.cs:527",
+      "src/Allegiance.Server/Server.Combat.cs:532",
+      "src/Allegiance.Server/Server.Combat.cs:606",
+      "src/Allegiance.Server/Server.Dispatch.cs:975",
+      "src/Allegiance.Server/Server.Docking.cs:1835",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2783",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2801",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2836",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2903",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2955",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2976",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3057",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3097",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3129",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3133",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3160",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3161",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3237",
+      "src/Allegiance.Server/Server.ShipCommands.cs:3249"
+    ],
+    "lobby": [
+      "src/Allegiance.Server/LobbyHeartbeat.cs:265",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:278",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:288",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:292",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:300",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:306",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:401",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:424",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:437",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:467",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:471",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:503",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:506",
+      "src/Allegiance.Server/Server.Lifecycle.cs:338",
+      "src/Allegiance.Server/Server.Lifecycle.cs:376",
+      "src/Allegiance.Server/Server.Lobby.cs:1593"
+    ],
+    "lobby-dirty": [
+      "src/Allegiance.Server/Server.MissionParams.cs:601"
+    ],
+    "locklobby": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1495",
+      "src/Allegiance.Server/Server.Dispatch.cs:1499",
+      "src/Allegiance.Server/Server.Dispatch.cs:1503",
+      "src/Allegiance.Server/Server.Dispatch.cs:1515",
+      "src/Allegiance.Server/Server.Dispatch.cs:1525"
+    ],
+    "lockout": [
+      "src/Allegiance.Server/Server.CredentialLimits.cs:105",
+      "src/Allegiance.Server/Server.CredentialLimits.cs:115",
+      "src/Allegiance.Server/Server.CredentialLimits.cs:120",
+      "src/Allegiance.Server/Server.Dispatch.cs:132",
+      "src/Allegiance.Server/Server.Dispatch.cs:134"
+    ],
+    "locksides": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1549",
+      "src/Allegiance.Server/Server.Dispatch.cs:1553",
+      "src/Allegiance.Server/Server.Dispatch.cs:1557",
+      "src/Allegiance.Server/Server.Dispatch.cs:1565",
+      "src/Allegiance.Server/Server.Dispatch.cs:1574"
+    ],
+    "logoff": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2010",
+      "src/Allegiance.Server/Server.Lifecycle.cs:2737",
+      "src/Allegiance.Server/Server.Lifecycle.cs:2760"
+    ],
+    "logon": [
+      "src/Allegiance.Server/Server.Dispatch.cs:148",
+      "src/Allegiance.Server/Server.Dispatch.cs:150",
+      "src/Allegiance.Server/Server.Dispatch.cs:194",
+      "src/Allegiance.Server/Server.Dispatch.cs:196",
+      "src/Allegiance.Server/Server.Dispatch.cs:228",
+      "src/Allegiance.Server/Server.Dispatch.cs:230",
+      "src/Allegiance.Server/Server.Dispatch.cs:236",
+      "src/Allegiance.Server/Server.Dispatch.cs:238",
+      "src/Allegiance.Server/Server.Dispatch.cs:262",
+      "src/Allegiance.Server/Server.Dispatch.cs:270",
+      "src/Allegiance.Server/Server.Dispatch.cs:291",
+      "src/Allegiance.Server/Server.Dispatch.cs:381"
+    ],
+    "loot": [
+      "src/Allegiance.Server/Server.Combat.cs:1833",
+      "src/Allegiance.Server/Server.Combat.cs:2274",
+      "src/Allegiance.Server/Server.Combat.cs:2297",
+      "src/Allegiance.Server/Server.Combat.cs:2323",
+      "src/Allegiance.Server/Server.Combat.cs:2342",
+      "src/Allegiance.Server/Server.Combat.cs:2424",
+      "src/Allegiance.Server/Server.Combat.cs:2450"
+    ],
+    "matchup": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1527"
+    ],
+    "mine": [
+      "src/Allegiance.Server/Server.Combat.cs:687",
+      "src/Allegiance.Server/Server.Combat.cs:692",
+      "src/Allegiance.Server/Server.Combat.cs:716",
+      "src/Allegiance.Server/Server.Combat.cs:749",
+      "src/Allegiance.Server/Server.Combat.cs:755",
+      "src/Allegiance.Server/Server.Combat.cs:789",
+      "src/Allegiance.Server/Server.Combat.cs:793",
+      "src/Allegiance.Server/Server.Combat.cs:806",
+      "src/Allegiance.Core/Model/Sector.cs:5015",
+      "src/Allegiance.Core/Model/Sector.cs:5036",
+      "src/Allegiance.Core/Model/Sector.cs:5041"
+    ],
+    "mine-event": [
+      "src/Allegiance.Server/Server.Combat.cs:2792",
+      "src/Allegiance.Server/Server.Combat.cs:2795"
+    ],
+    "mine-sell": [
+      "src/Allegiance.Server/ServerHost.cs:1389",
+      "src/Allegiance.Server/ServerHost.cs:1398",
+      "src/Allegiance.Server/ServerHost.cs:1406"
+    ],
+    "missile": [
+      "src/Allegiance.Server/Server.Combat.cs:341",
+      "src/Allegiance.Server/Server.Combat.cs:346",
+      "src/Allegiance.Server/Server.Combat.cs:382",
+      "src/Allegiance.Server/Server.Combat.cs:393",
+      "src/Allegiance.Server/Server.Combat.cs:398",
+      "src/Allegiance.Server/Server.Combat.cs:435"
+    ],
+    "missilelock": [
+      "src/Allegiance.Server/Server.Broadcast.cs:3543"
+    ],
+    "missiletrack": [
+      "src/Allegiance.Server/Server.Broadcast.cs:3604"
+    ],
+    "missionparams": [
+      "src/Allegiance.Server/Server.Lobby.cs:5721",
+      "src/Allegiance.Server/Server.MissionParams.cs:152",
+      "src/Allegiance.Server/Server.MissionParams.cs:157",
+      "src/Allegiance.Server/Server.MissionParams.cs:164",
+      "src/Allegiance.Server/Server.MissionParams.cs:171",
+      "src/Allegiance.Server/Server.MissionParams.cs:222",
+      "src/Allegiance.Server/Server.MissionParams.cs:235",
+      "src/Allegiance.Server/Server.MissionParams.cs:298",
+      "src/Allegiance.Server/Server.MissionParams.cs:304",
+      "src/Allegiance.Server/Server.MissionParams.cs:319",
+      "src/Allegiance.Server/Server.MissionParams.cs:358",
+      "src/Allegiance.Server/Server.MissionParams.cs:383",
+      "src/Allegiance.Server/Server.MissionParams.cs:447"
+    ],
+    "moderation": [
+      "src/Allegiance.Server/Server.Moderation.cs:38",
+      "src/Allegiance.Server/Server.Moderation.cs:56"
+    ],
+    "moneychange": [
+      "src/Allegiance.Server/Server.Economy.cs:451",
+      "src/Allegiance.Server/Server.Economy.cs:534",
+      "src/Allegiance.Server/Server.Economy.cs:653",
+      "src/Allegiance.Server/Server.Economy.cs:678"
+    ],
+    "notable": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:2128"
+    ],
+    "npc": [
+      "src/Allegiance.Server/Server.cs:1412",
+      "src/Allegiance.Server/ServerHost.cs:1327",
+      "src/Allegiance.Server/ServerHost.cs:1355",
+      "src/Allegiance.Core/Sim/Ship.cs:7474",
+      "src/Allegiance.Core/Sim/Ship.cs:7485",
+      "src/Allegiance.Core/Sim/Ship.cs:7800",
+      "src/Allegiance.Core/Sim/Ship.cs:7823",
+      "src/Allegiance.Core/Sim/Ship.cs:7877",
+      "src/Allegiance.Core/Sim/Ship.cs:7883",
+      "src/Allegiance.Core/Sim/Ship.cs:7918",
+      "src/Allegiance.Core/Sim/Ship.cs:7924",
+      "src/Allegiance.Core/Sim/Ship.cs:7970",
+      "src/Allegiance.Core/Sim/Ship.cs:7977",
+      "src/Allegiance.Core/Sim/Ship.cs:8027",
+      "src/Allegiance.Core/Sim/Ship.cs:8038",
+      "src/Allegiance.Core/Sim/Ship.cs:8100",
+      "src/Allegiance.Core/Sim/Ship.cs:8107",
+      "src/Allegiance.Core/Sim/Ship.cs:8120",
+      "src/Allegiance.Core/Sim/Ship.cs:8141",
+      "src/Allegiance.Core/Sim/Ship.cs:8148",
+      "src/Allegiance.Core/Sim/Ship.cs:8336",
+      "src/Allegiance.Core/Sim/Ship.cs:8358",
+      "src/Allegiance.Core/Sim/Ship.cs:8372",
+      "src/Allegiance.Core/Sim/Ship.cs:8397",
+      "src/Allegiance.Core/Sim/Ship.cs:8416"
+    ],
+    "npc-autolaunch": [
+      "src/Allegiance.Server/Server.Docking.cs:2705"
+    ],
+    "orderchange": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2311",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1133",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1173",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1211",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1255",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1257",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1300",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1364",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1368",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1378",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1384",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1408",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1445",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1465",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1482",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2608",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2614"
+    ],
+    "overrun": [
+      "src/Allegiance.Server/Server.Broadcast.cs:2590"
+    ],
+    "own": [
+      "src/Allegiance.Server/Server.Lobby.cs:2372"
+    ],
+    "oxygen": [
+      "src/Allegiance.Core/Sim/Ship.cs:9675"
+    ],
+    "p634-queue": [
+      "src/Allegiance.Server/Server.Timescale.cs:207"
+    ],
+    "p646": [
+      "src/Allegiance.Server/Server.Timescale.cs:226"
+    ],
+    "p729-view": [
+      "src/Allegiance.Server/Server.Dispatch.cs:64"
+    ],
+    "payday": [
+      "src/Allegiance.Server/Server.Economy.cs:1263",
+      "src/Allegiance.Server/Server.Economy.cs:1285",
+      "src/Allegiance.Server/Server.Economy.cs:1292",
+      "src/Allegiance.Server/Server.Economy.cs:1323"
+    ],
+    "periodic": [
+      "src/Allegiance.Server/Server.Periodic.cs:91"
+    ],
+    "pickup": [
+      "src/Allegiance.Server/Server.Broadcast.cs:692",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1157",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2118",
+      "src/Allegiance.Core/Sim/Ship.cs:6717"
+    ],
+    "ping": [
+      "src/Allegiance.Server/Server.Dispatch.cs:95",
+      "src/Allegiance.Server/Server.Dispatch.cs:97"
+    ],
+    "pingdata": [
+      "src/Allegiance.Server/Server.ShipCommands.cs:1078"
+    ],
+    "player": [
+      "src/Allegiance.Server/Server.Console.cs:156",
+      "src/Allegiance.Server/Server.Console.cs:161"
+    ],
+    "playerdonate": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1464",
+      "src/Allegiance.Server/Server.Economy.cs:323",
+      "src/Allegiance.Server/Server.Economy.cs:328",
+      "src/Allegiance.Server/Server.Economy.cs:336",
+      "src/Allegiance.Server/Server.Economy.cs:344",
+      "src/Allegiance.Server/Server.Economy.cs:376",
+      "src/Allegiance.Server/Server.Economy.cs:390",
+      "src/Allegiance.Server/Server.Economy.cs:416"
+    ],
+    "playerinfo": [
+      "src/Allegiance.Server/Server.Lobby.cs:5088"
+    ],
+    "playerinfo-announce": [
+      "src/Allegiance.Server/Server.Broadcast.cs:1970"
+    ],
+    "playlog": [
+      "src/Allegiance.Server/PlayLog.cs:114",
+      "src/Allegiance.Server/PlayLog.cs:124"
+    ],
+    "pod-trip": [
+      "src/Allegiance.Server/PodTripTelemetry.cs:70",
+      "src/Allegiance.Server/PodTripTelemetry.cs:114",
+      "src/Allegiance.Server/PodTripTelemetry.cs:140"
+    ],
+    "posack": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1138",
+      "src/Allegiance.Server/Server.Dispatch.cs:1142",
+      "src/Allegiance.Server/Server.Dispatch.cs:1146",
+      "src/Allegiance.Server/Server.Dispatch.cs:1153",
+      "src/Allegiance.Server/Server.Dispatch.cs:1161",
+      "src/Allegiance.Server/Server.Dispatch.cs:1177",
+      "src/Allegiance.Server/Server.Dispatch.cs:1190"
+    ],
+    "posreq": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1025",
+      "src/Allegiance.Server/Server.Dispatch.cs:1029",
+      "src/Allegiance.Server/Server.Dispatch.cs:1033",
+      "src/Allegiance.Server/Server.Dispatch.cs:1044",
+      "src/Allegiance.Server/Server.Dispatch.cs:1065",
+      "src/Allegiance.Server/Server.Dispatch.cs:1077",
+      "src/Allegiance.Server/Server.Dispatch.cs:1092",
+      "src/Allegiance.Server/Server.Lobby.cs:3227",
+      "src/Allegiance.Server/Server.Lobby.cs:3869"
+    ],
+    "probe": [
+      "src/Allegiance.Server/Server.Combat.cs:867",
+      "src/Allegiance.Server/Server.Combat.cs:872",
+      "src/Allegiance.Server/Server.Combat.cs:894",
+      "src/Allegiance.Server/Server.Combat.cs:918",
+      "src/Allegiance.Core/Sim/Ship.cs:5107"
+    ],
+    "probes": [
+      "src/Allegiance.Server/Server.Broadcast.cs:2935"
+    ],
+    "projectile": [
+      "src/Allegiance.Server/Server.Combat.cs:46",
+      "src/Allegiance.Server/Server.Combat.cs:51",
+      "src/Allegiance.Server/Server.Combat.cs:69"
+    ],
+    "projectile-hit": [
+      "src/Allegiance.Server/Server.Combat.cs:148",
+      "src/Allegiance.Server/Server.Combat.cs:177"
+    ],
+    "promote": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2102",
+      "src/Allegiance.Server/Server.Lifecycle.cs:2290",
+      "src/Allegiance.Server/Server.ShipCommands.cs:316",
+      "src/Allegiance.Server/Server.ShipCommands.cs:324",
+      "src/Allegiance.Server/Server.ShipCommands.cs:345"
+    ],
+    "provision": [
+      "src/Allegiance.Server/LobbyHeartbeat.cs:371",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:377",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:382",
+      "src/Allegiance.Server/Server.Provisioning.cs:63",
+      "src/Allegiance.Server/Server.Provisioning.cs:70",
+      "src/Allegiance.Server/Server.Provisioning.cs:75",
+      "src/Allegiance.Server/Server.Provisioning.cs:81",
+      "src/Allegiance.Server/Server.Provisioning.cs:103",
+      "src/Allegiance.Server/Server.Provisioning.cs:114",
+      "src/Allegiance.Server/Server.Provisioning.cs:127",
+      "src/Allegiance.Server/Server.Provisioning.cs:140"
+    ],
+    "queuedcmd": [
+      "src/Allegiance.Server/Server.ShipCommands.cs:1556",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1561",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1600",
+      "src/Allegiance.Server/Server.ShipCommands.cs:1627",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2301"
+    ],
+    "quit": [
+      "src/Allegiance.Server/Server.Lobby.cs:2385"
+    ],
+    "quitside": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2421",
+      "src/Allegiance.Server/Server.Dispatch.cs:2425",
+      "src/Allegiance.Server/Server.Lobby.cs:2396",
+      "src/Allegiance.Server/Server.Lobby.cs:2582",
+      "src/Allegiance.Server/Server.Lobby.cs:2586"
+    ],
+    "randomizeteams": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1370",
+      "src/Allegiance.Server/Server.Dispatch.cs:1374",
+      "src/Allegiance.Server/Server.Dispatch.cs:1378",
+      "src/Allegiance.Server/Server.Dispatch.cs:1382",
+      "src/Allegiance.Server/Server.Lobby.cs:3379",
+      "src/Allegiance.Server/Server.Lobby.cs:3500"
+    ],
+    "rankinfo": [
+      "src/Allegiance.Server/Server.Lobby.cs:5192"
+    ],
+    "ready": [
+      "src/Allegiance.Server/Server.Lobby.cs:1831",
+      "src/Allegiance.Server/Server.Lobby.cs:1840",
+      "src/Allegiance.Server/Server.Lobby.cs:1910",
+      "src/Allegiance.Server/Server.Lobby.cs:1971",
+      "src/Allegiance.Server/Server.PlayerActivity.cs:33"
+    ],
+    "reconnect": [
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:136",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:170",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:179",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:241",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:275",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:290",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:337",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:352",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:385",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:413"
+    ],
+    "reconnect-summary": [
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:449"
+    ],
+    "redacted": [
+      "src/Allegiance.Server/Server.Console.cs:244",
+      "src/Allegiance.Server/Server.Console.cs:246"
+    ],
+    "relaunch": [
+      "src/Allegiance.Server/Server.Docking.cs:1448",
+      "src/Allegiance.Server/Server.Docking.cs:1541",
+      "src/Allegiance.Server/Server.Docking.cs:1602",
+      "src/Allegiance.Server/Server.Docking.cs:1607"
+    ],
+    "reliable": [
+      "src/Allegiance.Server/Server.Egress.cs:60"
+    ],
+    "reload": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2153",
+      "src/Allegiance.Server/Server.ShipCommands.cs:513",
+      "src/Allegiance.Server/Server.ShipCommands.cs:524",
+      "src/Allegiance.Server/Server.ShipCommands.cs:533",
+      "src/Allegiance.Server/Server.ShipCommands.cs:542",
+      "src/Allegiance.Server/Server.ShipCommands.cs:571",
+      "src/Allegiance.Server/Server.ShipCommands.cs:582"
+    ],
+    "requestmoney": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1437",
+      "src/Allegiance.Server/Server.Economy.cs:247",
+      "src/Allegiance.Server/Server.Economy.cs:257",
+      "src/Allegiance.Server/Server.Economy.cs:266",
+      "src/Allegiance.Server/Server.Economy.cs:297",
+      "src/Allegiance.Server/Server.Economy.cs:306"
+    ],
+    "rescue": [
+      "src/Allegiance.Server/Server.Docking.cs:786",
+      "src/Allegiance.Server/Server.Docking.cs:819",
+      "src/Allegiance.Server/Server.Docking.cs:831",
+      "src/Allegiance.Server/Server.Docking.cs:888",
+      "src/Allegiance.Server/Server.Docking.cs:911",
+      "src/Allegiance.Server/Server.Docking.cs:958",
+      "src/Allegiance.Server/Server.Docking.cs:971",
+      "src/Allegiance.Server/Server.Docking.cs:987",
+      "src/Allegiance.Core/Model/Sector.cs:1758"
+    ],
+    "research": [
+      "src/Allegiance.Server/Server.ResearchTelemetry.cs:37"
+    ],
+    "research-done": [
+      "src/Allegiance.Server/Server.ResearchTelemetry.cs:26"
+    ],
+    "research-map": [
+      "src/Allegiance.Server/Server.Showcase.cs:83",
+      "src/Allegiance.Server/Server.Showcase.cs:126"
+    ],
+    "research-plan": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1500",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1520"
+    ],
+    "reseat": [
+      "src/Allegiance.Server/Server.Lobby.cs:879",
+      "src/Allegiance.Server/Server.Lobby.cs:888",
+      "src/Allegiance.Server/Server.Lobby.cs:1043",
+      "src/Allegiance.Server/Server.Lobby.cs:1119",
+      "src/Allegiance.Server/Server.Lobby.cs:1161",
+      "src/Allegiance.Server/Server.Lobby.cs:1163",
+      "src/Allegiance.Server/Server.Lobby.cs:1189",
+      "src/Allegiance.Server/Server.Lobby.cs:1193"
+    ],
+    "ripcord": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2255",
+      "src/Allegiance.Server/Server.Docking.cs:337",
+      "src/Allegiance.Server/Server.Docking.cs:342",
+      "src/Allegiance.Server/Server.Docking.cs:347",
+      "src/Allegiance.Server/Server.Docking.cs:352",
+      "src/Allegiance.Server/Server.Docking.cs:360",
+      "src/Allegiance.Server/Server.Docking.cs:427",
+      "src/Allegiance.Server/Server.Docking.cs:452",
+      "src/Allegiance.Server/Server.Docking.cs:457",
+      "src/Allegiance.Server/Server.Docking.cs:463",
+      "src/Allegiance.Server/Server.Docking.cs:636",
+      "src/Allegiance.Server/Server.Docking.cs:648",
+      "src/Allegiance.Server/Server.Docking.cs:674",
+      "src/Allegiance.Server/Server.Docking.cs:703",
+      "src/Allegiance.Server/Server.Docking.cs:706"
+    ],
+    "rx": [
+      "src/Allegiance.Server/ServerHost.cs:2367",
+      "src/Allegiance.Server/ServerHost.cs:2369"
+    ],
+    "samestidenpc": [
+      "src/Allegiance.Server/Server.Broadcast.cs:1214",
+      "src/Allegiance.Server/Server.Broadcast.cs:1646"
+    ],
+    "samestidenpcstatus": [
+      "src/Allegiance.Server/Server.Broadcast.cs:1229",
+      "src/Allegiance.Server/Server.Broadcast.cs:1658"
+    ],
+    "scoring": [
+      "src/Allegiance.Server/Server.Combat.cs:1059",
+      "src/Allegiance.Server/Server.Combat.cs:1544",
+      "src/Allegiance.Server/Server.Combat.cs:1912",
+      "src/Allegiance.Server/Server.Combat.cs:1930",
+      "src/Allegiance.Server/Server.Combat.cs:1937",
+      "src/Allegiance.Server/Server.Combat.cs:2011",
+      "src/Allegiance.Server/Server.Combat.cs:2027",
+      "src/Allegiance.Server/Server.Combat.cs:2228",
+      "src/Allegiance.Server/Server.Combat.cs:3130",
+      "src/Allegiance.Server/Server.Docking.cs:800",
+      "src/Allegiance.Server/Server.Lobby.cs:1357",
+      "src/Allegiance.Server/Server.Lobby.cs:1423"
+    ],
+    "send-peer": [
+      "src/Allegiance.Server/Server.Egress.cs:80"
+    ],
+    "send-pool": [
+      "src/Allegiance.Server/Server.Egress.cs:70"
+    ],
+    "send-stall": [
+      "src/Allegiance.Server/Server.Egress.cs:83"
+    ],
+    "send-worker": [
+      "src/Allegiance.Server/Server.Egress.cs:74"
+    ],
+    "server-counters": [
+      "src/Allegiance.Server/Server.Egress.cs:28"
+    ],
+    "setleader": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2456",
+      "src/Allegiance.Server/Server.Dispatch.cs:2460",
+      "src/Allegiance.Server/Server.Lobby.cs:2629"
+    ],
+    "setmoney": [
+      "src/Allegiance.Server/Server.Lobby.cs:5113"
+    ],
+    "setwingid": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2206",
+      "src/Allegiance.Server/Server.ShipCommands.cs:936",
+      "src/Allegiance.Server/Server.ShipCommands.cs:945",
+      "src/Allegiance.Server/Server.ShipCommands.cs:957",
+      "src/Allegiance.Server/Server.ShipCommands.cs:967",
+      "src/Allegiance.Server/Server.ShipCommands.cs:995"
+    ],
+    "shipdelete": [
+      "src/Allegiance.Server/Server.Combat.cs:3054"
+    ],
+    "shipdmg": [
+      "src/Allegiance.Server/Server.Combat.cs:1394",
+      "src/Allegiance.Server/Server.Combat.cs:1450"
+    ],
+    "ships": [
+      "src/Allegiance.Server/Server.Broadcast.cs:3404"
+    ],
+    "shipstatus": [
+      "src/Allegiance.Server/Server.Broadcast.cs:888",
+      "src/Allegiance.Server/Server.Broadcast.cs:1495",
+      "src/Allegiance.Server/Server.Lobby.cs:5404",
+      "src/Allegiance.Server/Server.ShipStatusGate.cs:471"
+    ],
+    "shutdown": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:2807"
+    ],
+    "sideattr": [
+      "src/Allegiance.Server/Server.Economy.cs:1224"
+    ],
+    "sidegameover": [
+      "src/Allegiance.Server/Server.Lobby.cs:1706"
+    ],
+    "sideinactive": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1600",
+      "src/Allegiance.Server/Server.Dispatch.cs:1604",
+      "src/Allegiance.Server/Server.Dispatch.cs:1608",
+      "src/Allegiance.Server/Server.Dispatch.cs:1612",
+      "src/Allegiance.Server/Server.Dispatch.cs:1619",
+      "src/Allegiance.Server/Server.Dispatch.cs:1627",
+      "src/Allegiance.Server/Server.Dispatch.cs:1675",
+      "src/Allegiance.Server/Server.Lobby.cs:235",
+      "src/Allegiance.Server/Server.Lobby.cs:240",
+      "src/Allegiance.Server/Server.Lobby.cs:374",
+      "src/Allegiance.Server/Server.Lobby.cs:379"
+    ],
+    "sides": [
+      "src/Allegiance.Server/Server.Lobby.cs:4911"
+    ],
+    "sideselect": [
+      "src/Allegiance.Server/Server.Lobby.cs:4361",
+      "src/Allegiance.Server/Server.Lobby.cs:4544",
+      "src/Allegiance.Server/Server.Lobby.cs:4561",
+      "src/Allegiance.Server/Server.Lobby.cs:4565",
+      "src/Allegiance.Server/Server.Lobby.cs:5736",
+      "src/Allegiance.Server/Server.Lobby.cs:5764",
+      "src/Allegiance.Server/Server.Lobby.cs:5864",
+      "src/Allegiance.Server/Server.Lobby.cs:5870",
+      "src/Allegiance.Server/Server.Lobby.cs:5871",
+      "src/Allegiance.Server/Server.SideIntegrity.cs:128"
+    ],
+    "sidetech": [
+      "src/Allegiance.Server/Server.Economy.cs:1190"
+    ],
+    "simpass": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:2106"
+    ],
+    "skills": [
+      "src/Allegiance.Core/Model/SkillTelemetry.cs:104"
+    ],
+    "slowtick": [
+      "src/Allegiance.Core/Profiling/TickProfiler.cs:445"
+    ],
+    "spawn": [
+      "src/Allegiance.Server/Server.cs:1264",
+      "src/Allegiance.Server/Server.cs:1266",
+      "src/Allegiance.Server/Server.cs:1273"
+    ],
+    "spot": [
+      "src/Allegiance.Server/Server.Combat.cs:2901"
+    ],
+    "stage": [
+      "src/Allegiance.Server/Server.Lobby.cs:2319",
+      "src/Allegiance.Server/Server.Lobby.cs:5372"
+    ],
+    "start": [
+      "src/Allegiance.Server/Server.Lobby.cs:2137",
+      "src/Allegiance.Server/Server.Lobby.cs:2264"
+    ],
+    "startgame": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1332",
+      "src/Allegiance.Server/Server.Dispatch.cs:1336",
+      "src/Allegiance.Server/Server.Dispatch.cs:1340",
+      "src/Allegiance.Server/Server.Dispatch.cs:1344",
+      "src/Allegiance.Server/Server.Dispatch.cs:1348"
+    ],
+    "station": [
+      "src/Allegiance.Server/Server.Combat.cs:1101",
+      "src/Allegiance.Server/Server.Combat.cs:1242",
+      "src/Allegiance.Server/Server.Combat.cs:1278",
+      "src/Allegiance.Server/Server.Combat.cs:1502",
+      "src/Allegiance.Server/Server.Combat.cs:1506",
+      "src/Allegiance.Server/Server.Combat.cs:1565"
+    ],
+    "station-damage": [
+      "src/Allegiance.Core/Sim/Station.cs:627"
+    ],
+    "station-export": [
+      "src/Allegiance.Server/Server.Research.cs:53"
+    ],
+    "stations": [
+      "src/Allegiance.Server/Server.Broadcast.cs:2669"
+    ],
+    "suicide": [
+      "src/Allegiance.Server/Server.Dispatch.cs:1950",
+      "src/Allegiance.Server/Server.Lobby.cs:1785",
+      "src/Allegiance.Server/Server.Lobby.cs:1791",
+      "src/Allegiance.Server/Server.Lobby.cs:1797"
+    ],
+    "swappart": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2128",
+      "src/Allegiance.Server/Server.ShipCommands.cs:404",
+      "src/Allegiance.Server/Server.ShipCommands.cs:415",
+      "src/Allegiance.Server/Server.ShipCommands.cs:431",
+      "src/Allegiance.Server/Server.ShipCommands.cs:447",
+      "src/Allegiance.Server/Server.ShipCommands.cs:464"
+    ],
+    "syncmoney": [
+      "src/Allegiance.Server/Server.Economy.cs:478"
+    ],
+    "teamchat": [
+      "src/Allegiance.Server/Server.Economy.cs:932"
+    ],
+    "teamexport": [
+      "src/Allegiance.Server/Server.Broadcast.cs:1031",
+      "src/Allegiance.Server/Server.Broadcast.cs:1547"
+    ],
+    "teaminfo": [
+      "src/Allegiance.Server/Server.MissionParams.cs:456",
+      "src/Allegiance.Server/Server.MissionParams.cs:461",
+      "src/Allegiance.Server/Server.MissionParams.cs:469",
+      "src/Allegiance.Server/Server.MissionParams.cs:502",
+      "src/Allegiance.Server/Server.MissionParams.cs:557",
+      "src/Allegiance.Server/Server.Squads.cs:289",
+      "src/Allegiance.Server/Server.Squads.cs:293"
+    ],
+    "teamloadout": [
+      "src/Allegiance.Server/Server.Broadcast.cs:1172",
+      "src/Allegiance.Server/Server.Broadcast.cs:1609"
+    ],
+    "teamlobby": [
+      "src/Allegiance.Server/Server.Lobby.cs:3408",
+      "src/Allegiance.Server/Server.Lobby.cs:3436"
+    ],
+    "teamshipstatus": [
+      "src/Allegiance.Server/Server.Broadcast.cs:1064",
+      "src/Allegiance.Server/Server.Broadcast.cs:1562"
+    ],
+    "tech": [
+      "src/Allegiance.Server/Server.Combat.cs:2873"
+    ],
+    "teleport": [
+      "src/Allegiance.Server/Server.Docking.cs:2528",
+      "src/Allegiance.Server/Server.Docking.cs:2563",
+      "src/Allegiance.Server/Server.Docking.cs:2577",
+      "src/Allegiance.Server/Server.Docking.cs:2585",
+      "src/Allegiance.Server/Server.Docking.cs:2606",
+      "src/Allegiance.Server/Server.Docking.cs:2610",
+      "src/Allegiance.Server/Server.Docking.cs:2629"
+    ],
+    "testharness": [
+      "src/Allegiance.Server/Server.Lobby.cs:4721",
+      "src/Allegiance.Server/Server.Lobby.cs:4725"
+    ],
+    "testunlock": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1688",
+      "src/Allegiance.Server/Server.Lobby.cs:4739",
+      "src/Allegiance.Server/Server.Lobby.cs:4743"
+    ],
+    "thread-pool": [
+      "src/Allegiance.Server/Server.SchedulingMetrics.cs:15"
+    ],
+    "tick-quantiles": [
+      "src/Allegiance.Core/Profiling/TickProfiler.cs:478"
+    ],
+    "tickprof": [
+      "src/Allegiance.Core/Profiling/TickProfiler.cs:470"
+    ],
+    "tidi": [
+      "src/Allegiance.Server/Server.Timescale.cs:190",
+      "src/Allegiance.Server/Server.Timescale.cs:256"
+    ],
+    "timescale": [
+      "src/Allegiance.Server/Server.Timescale.cs:283",
+      "src/Allegiance.Server/Server.Timescale.cs:288"
+    ],
+    "transport-egress": [
+      "src/Allegiance.Server/Server.Egress.cs:41"
+    ],
+    "traphack": [
+      "src/Allegiance.Server/TrapHack.cs:44",
+      "src/Allegiance.Server/TrapHack.cs:162",
+      "src/Allegiance.Server/TrapHack.cs:175"
+    ],
+    "treasure": [
+      "src/Allegiance.Server/Server.Docking.cs:1071",
+      "src/Allegiance.Server/Server.Docking.cs:1134",
+      "src/Allegiance.Server/Server.Docking.cs:1149",
+      "src/Allegiance.Server/Server.Docking.cs:1160",
+      "src/Allegiance.Server/Server.Docking.cs:1166",
+      "src/Allegiance.Server/Server.Docking.cs:1191",
+      "src/Allegiance.Server/Server.Docking.cs:1204",
+      "src/Allegiance.Server/Server.Docking.cs:1238",
+      "src/Allegiance.Server/Server.Docking.cs:1245",
+      "src/Allegiance.Server/Server.Docking.cs:1269",
+      "src/Allegiance.Server/Server.Docking.cs:1281"
+    ],
+    "treasureack": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2232",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2681",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2686",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2701",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2712",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2734",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2747",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2750",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2762",
+      "src/Allegiance.Server/Server.ShipCommands.cs:2772"
+    ],
+    "treasuresets": [
+      "src/Allegiance.Server/Server.Lobby.cs:5211",
+      "src/Allegiance.Server/Server.Lobby.cs:5215"
+    ],
+    "turret": [
+      "src/Allegiance.Server/Server.Dispatch.cs:561",
+      "src/Allegiance.Server/Server.Dispatch.cs:592",
+      "src/Allegiance.Server/Server.Dispatch.cs:596",
+      "src/Allegiance.Server/Server.Dispatch.cs:601",
+      "src/Allegiance.Server/Server.ShipCommands.cs:189",
+      "src/Allegiance.Server/Server.ShipCommands.cs:219",
+      "src/Allegiance.Server/Server.ShipCommands.cs:259",
+      "src/Allegiance.Server/Server.ShipCommands.cs:264"
+    ],
+    "udp-receive": [
+      "src/Allegiance.Server/Server.SchedulingMetrics.cs:21"
+    ],
+    "undock": [
+      "src/Allegiance.Server/Server.Dispatch.cs:942",
+      "src/Allegiance.Server/Server.Dispatch.cs:946",
+      "src/Allegiance.Server/Server.Docking.cs:2438",
+      "src/Allegiance.Server/Server.Docking.cs:2486"
+    ],
+    "update": [
+      "src/Allegiance.Server/Server.Update.cs:49",
+      "src/Allegiance.Server/Server.Update.cs:51",
+      "src/Allegiance.Server/Server.Update.cs:52",
+      "src/Allegiance.Server/Server.Update.cs:58"
+    ],
+    "update-age": [
+      "src/Allegiance.Server/Server.UpdateCadence.cs:126"
+    ],
+    "upgradedrones": [
+      "src/Allegiance.Server/ServerHost.cs:2029"
+    ],
+    "victim-damaged": [
+      "src/Allegiance.Server/Server.Combat.cs:209"
+    ],
+    "viewcluster": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2031",
+      "src/Allegiance.Server/Server.Dispatch.cs:2044",
+      "src/Allegiance.Server/Server.Dispatch.cs:2048",
+      "src/Allegiance.Server/Server.ShipCommands.cs:33",
+      "src/Allegiance.Server/Server.ShipCommands.cs:66"
+    ],
+    "vote": [
+      "src/Allegiance.Server/Server.Dispatch.cs:711",
+      "src/Allegiance.Server/Server.Dispatch.cs:715",
+      "src/Allegiance.Server/Server.Dispatch.cs:724",
+      "src/Allegiance.Server/Server.Dispatch.cs:731",
+      "src/Allegiance.Server/Server.Dispatch.cs:737"
+    ],
+    "warp": [
+      "src/Allegiance.Server/Server.Combat.cs:3004",
+      "src/Allegiance.Server/Server.Combat.cs:3011",
+      "src/Allegiance.Server/Server.Dispatch.cs:2559",
+      "src/Allegiance.Server/Server.Dispatch.cs:2563",
+      "src/Allegiance.Server/ServerHost.cs:1645",
+      "src/Allegiance.Server/ServerHost.cs:1652",
+      "src/Allegiance.Server/ServerHost.cs:1667",
+      "src/Allegiance.Server/ServerHost.cs:1739",
+      "src/Allegiance.Core/Model/Sector.cs:4479"
+    ],
+    "warpbomb": [
+      "src/Allegiance.Server/Server.Combat.cs:962"
+    ],
+    "wire": [
+      "src/Allegiance.Server/Server.Dispatch.cs:41",
+      "src/Allegiance.Server/Server.Dispatch.cs:60",
+      "src/Allegiance.Server/Server.Dispatch.cs:101",
+      "src/Allegiance.Server/Server.Dispatch.cs:109",
+      "src/Allegiance.Server/Server.Dispatch.cs:117",
+      "src/Allegiance.Server/Server.Dispatch.cs:544",
+      "src/Allegiance.Server/Server.Dispatch.cs:565",
+      "src/Allegiance.Server/Server.Dispatch.cs:606",
+      "src/Allegiance.Server/Server.Dispatch.cs:694",
+      "src/Allegiance.Server/Server.Dispatch.cs:744",
+      "src/Allegiance.Server/Server.Dispatch.cs:850",
+      "src/Allegiance.Server/Server.Dispatch.cs:911",
+      "src/Allegiance.Server/Server.Dispatch.cs:960",
+      "src/Allegiance.Server/Server.Dispatch.cs:984",
+      "src/Allegiance.Server/Server.Dispatch.cs:990",
+      "src/Allegiance.Server/Server.Dispatch.cs:1119",
+      "src/Allegiance.Server/Server.Dispatch.cs:1198",
+      "src/Allegiance.Server/Server.Dispatch.cs:1264",
+      "src/Allegiance.Server/Server.Dispatch.cs:1319",
+      "src/Allegiance.Server/Server.Dispatch.cs:1357",
+      "src/Allegiance.Server/Server.Dispatch.cs:1395",
+      "src/Allegiance.Server/Server.Dispatch.cs:1419",
+      "src/Allegiance.Server/Server.Dispatch.cs:1446",
+      "src/Allegiance.Server/Server.Dispatch.cs:1473",
+      "src/Allegiance.Server/Server.Dispatch.cs:1531",
+      "src/Allegiance.Server/Server.Dispatch.cs:1580",
+      "src/Allegiance.Server/Server.Dispatch.cs:1685",
+      "src/Allegiance.Server/Server.Dispatch.cs:1758",
+      "src/Allegiance.Server/Server.Dispatch.cs:1846",
+      "src/Allegiance.Server/Server.Dispatch.cs:1894",
+      "src/Allegiance.Server/Server.Dispatch.cs:1908",
+      "src/Allegiance.Server/Server.Dispatch.cs:1922",
+      "src/Allegiance.Server/Server.Dispatch.cs:1936",
+      "src/Allegiance.Server/Server.Dispatch.cs:1959",
+      "src/Allegiance.Server/Server.Dispatch.cs:2014",
+      "src/Allegiance.Server/Server.Dispatch.cs:2058",
+      "src/Allegiance.Server/Server.Dispatch.cs:2086",
+      "src/Allegiance.Server/Server.Dispatch.cs:2111",
+      "src/Allegiance.Server/Server.Dispatch.cs:2137",
+      "src/Allegiance.Server/Server.Dispatch.cs:2162",
+      "src/Allegiance.Server/Server.Dispatch.cs:2189",
+      "src/Allegiance.Server/Server.Dispatch.cs:2215",
+      "src/Allegiance.Server/Server.Dispatch.cs:2241",
+      "src/Allegiance.Server/Server.Dispatch.cs:2264",
+      "src/Allegiance.Server/Server.Dispatch.cs:2293",
+      "src/Allegiance.Server/Server.Dispatch.cs:2320",
+      "src/Allegiance.Server/Server.Dispatch.cs:2348",
+      "src/Allegiance.Server/Server.Dispatch.cs:2382",
+      "src/Allegiance.Server/Server.Dispatch.cs:2403",
+      "src/Allegiance.Server/Server.Dispatch.cs:2434",
+      "src/Allegiance.Server/Server.Dispatch.cs:2440",
+      "src/Allegiance.Server/Server.Dispatch.cs:2469",
+      "src/Allegiance.Server/Server.Dispatch.cs:2484",
+      "src/Allegiance.Server/Server.Dispatch.cs:2486",
+      "src/Allegiance.Core/Transport/TcpTransport.cs:1472"
+    ],
+    "xcatchup": [
+      "src/Allegiance.Server/Server.ShipStatusGate.cs:318"
+    ],
+    "xcopy": [
+      "src/Allegiance.Server/Server.ShipStatusGate.cs:302"
+    ],
+    "xexport": [
+      "src/Allegiance.Server/Server.Broadcast.cs:2035",
+      "src/Allegiance.Server/Server.Broadcast.cs:2128"
+    ]
+  },
+  "server_project_consumers": [
+    {
+      "project": "docs/reports/P734_assets/showcase-ring/showcase.csproj",
+      "source": "docs/reports/P734_assets/showcase-ring/showcase.csproj:7",
+      "planned_disposition": "retain archived C# evidence"
+    },
+    {
+      "project": "docs/reports/P734_assets/showcase/showcase.csproj",
+      "source": "docs/reports/P734_assets/showcase/showcase.csproj:7",
+      "planned_disposition": "retain archived C# evidence"
+    },
+    {
+      "project": "docs/reports/P734b_assets/showcase/showcase.csproj",
+      "source": "docs/reports/P734b_assets/showcase/showcase.csproj:7",
+      "planned_disposition": "retain archived C# evidence"
+    },
+    {
+      "project": "src/Allegiance.ClientCore.Explorer/Allegiance.ClientCore.Explorer.csproj",
+      "source": "src/Allegiance.ClientCore.Explorer/Allegiance.ClientCore.Explorer.csproj:9",
+      "planned_disposition": "retain C# embedded/offline"
+    },
+    {
+      "project": "src/Allegiance.SinglePlayer/Allegiance.SinglePlayer.csproj",
+      "source": "src/Allegiance.SinglePlayer/Allegiance.SinglePlayer.csproj:3",
+      "planned_disposition": "retain C# embedded/offline"
+    },
+    {
+      "project": "tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "source": "tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj:75",
+      "planned_disposition": "retain C# oracle tests; replay applicable contracts externally"
+    },
+    {
+      "project": "tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "source": "tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj:50",
+      "planned_disposition": "retain C# oracle tests; replay applicable contracts externally"
+    },
+    {
+      "project": "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "source": "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj:48",
+      "planned_disposition": "retain C# oracle tests; replay applicable contracts externally"
+    },
+    {
+      "project": "tools/asteroid-lighting-proof/asteroid-lighting-proof.csproj",
+      "source": "tools/asteroid-lighting-proof/asteroid-lighting-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/asteroid-ore-proof/asteroid-ore-proof.csproj",
+      "source": "tools/asteroid-ore-proof/asteroid-ore-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/chatdemo/chatdemo.csproj",
+      "source": "tools/chatdemo/chatdemo.csproj:5",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/font1c-proof/font1c-proof.csproj",
+      "source": "tools/font1c-proof/font1c-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/glow-proof/glow-proof.csproj",
+      "source": "tools/glow-proof/glow-proof.csproj:14",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hitsound-proof/hitsound-proof.csproj",
+      "source": "tools/hitsound-proof/hitsound-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hud10-proof/hud10-proof.csproj",
+      "source": "tools/hud10-proof/hud10-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hud11-proof/hud11-proof.csproj",
+      "source": "tools/hud11-proof/hud11-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hud12-proof/hud12-proof.csproj",
+      "source": "tools/hud12-proof/hud12-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hud13-proof/hud13-proof.csproj",
+      "source": "tools/hud13-proof/hud13-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hud15-proof/hud15-proof.csproj",
+      "source": "tools/hud15-proof/hud15-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hud16-proof/hud16-proof.csproj",
+      "source": "tools/hud16-proof/hud16-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hud17-proof/hud17-proof.csproj",
+      "source": "tools/hud17-proof/hud17-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hud18-proof/hud18-proof.csproj",
+      "source": "tools/hud18-proof/hud18-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hud20-proof/hud20-proof.csproj",
+      "source": "tools/hud20-proof/hud20-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hullhit-proof/hullhit-proof.csproj",
+      "source": "tools/hullhit-proof/hullhit-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/hullswap-proof/hullswap-proof.csproj",
+      "source": "tools/hullswap-proof/hullswap-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/livecombat/livecombat.csproj",
+      "source": "tools/livecombat/livecombat.csproj:5",
+      "planned_disposition": "external endpoint adapter in proof harness; retain embedded C# mode"
+    },
+    {
+      "project": "tools/minimap-proof/minimap-proof.csproj",
+      "source": "tools/minimap-proof/minimap-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p1006-ui-proof/p1006-ui-proof.csproj",
+      "source": "tools/p1006-ui-proof/p1006-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p1014-ui-proof/p1014-ui-proof.csproj",
+      "source": "tools/p1014-ui-proof/p1014-ui-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p1041-options-proof/p1041-options-proof.csproj",
+      "source": "tools/p1041-options-proof/p1041-options-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p1048-ws-proof/p1048-ws-proof.csproj",
+      "source": "tools/p1048-ws-proof/p1048-ws-proof.csproj:5",
+      "planned_disposition": "external endpoint adapter in proof harness; retain embedded C# mode"
+    },
+    {
+      "project": "tools/p1048b-browser-host/p1048b-browser-host.csproj",
+      "source": "tools/p1048b-browser-host/p1048b-browser-host.csproj:6",
+      "planned_disposition": "external endpoint adapter in proof harness; retain embedded C# mode"
+    },
+    {
+      "project": "tools/p1051-browser-host/p1051-browser-host.csproj",
+      "source": "tools/p1051-browser-host/p1051-browser-host.csproj:6",
+      "planned_disposition": "external endpoint adapter in proof harness; retain embedded C# mode"
+    },
+    {
+      "project": "tools/p1051-flight-opens/p1051-flight-opens.csproj",
+      "source": "tools/p1051-flight-opens/p1051-flight-opens.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p1078-afk-proof/p1078-afk-proof.csproj",
+      "source": "tools/p1078-afk-proof/p1078-afk-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p1084-eject-proof/p1084-eject-proof.csproj",
+      "source": "tools/p1084-eject-proof/p1084-eject-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p1114-parity-proof/p1114-parity-proof.csproj",
+      "source": "tools/p1114-parity-proof/p1114-parity-proof.csproj:9",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p1123-aleph-proof/p1123-aleph-proof.csproj",
+      "source": "tools/p1123-aleph-proof/p1123-aleph-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p629-proof/p629-proof.csproj",
+      "source": "tools/p629-proof/p629-proof.csproj:5",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p655-proof/p655-proof.csproj",
+      "source": "tools/p655-proof/p655-proof.csproj:3",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p748-ui-proof/p748-ui-proof.csproj",
+      "source": "tools/p748-ui-proof/p748-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p752-ui-proof/p752-ui-proof.csproj",
+      "source": "tools/p752-ui-proof/p752-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p757-ui-proof/p757-ui-proof.csproj",
+      "source": "tools/p757-ui-proof/p757-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p759-ui-proof/p759-ui-proof.csproj",
+      "source": "tools/p759-ui-proof/p759-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p761-ui-proof/p761-ui-proof.csproj",
+      "source": "tools/p761-ui-proof/p761-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p762b-sector-map-proof/p762b-sector-map-proof.csproj",
+      "source": "tools/p762b-sector-map-proof/p762b-sector-map-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p774b-ui-proof/p774b-ui-proof.csproj",
+      "source": "tools/p774b-ui-proof/p774b-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p789-ui-proof/p789-ui-proof.csproj",
+      "source": "tools/p789-ui-proof/p789-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p802-civ-proof/p802-civ-proof.csproj",
+      "source": "tools/p802-civ-proof/p802-civ-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p804-proof/p804-proof.csproj",
+      "source": "tools/p804-proof/p804-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p806-ui-proof/p806-ui-proof.csproj",
+      "source": "tools/p806-ui-proof/p806-ui-proof.csproj:12",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p817-gotoplan-proof/p817-gotoplan-proof.csproj",
+      "source": "tools/p817-gotoplan-proof/p817-gotoplan-proof.csproj:3",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p819-side-bias-proof/p819-side-bias-proof.csproj",
+      "source": "tools/p819-side-bias-proof/p819-side-bias-proof.csproj:5",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p820b-teampane-proof/p820b-teampane-proof.csproj",
+      "source": "tools/p820b-teampane-proof/p820b-teampane-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p832a-goals-proof/p832a-goals-proof.csproj",
+      "source": "tools/p832a-goals-proof/p832a-goals-proof.csproj:12",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p853b-hostedit-proof/p853b-hostedit-proof.csproj",
+      "source": "tools/p853b-hostedit-proof/p853b-hostedit-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p864d-teamlobby-proof/p864d-teamlobby-proof.csproj",
+      "source": "tools/p864d-teamlobby-proof/p864d-teamlobby-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p883-join-proof/p883-join-proof.csproj",
+      "source": "tools/p883-join-proof/p883-join-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p895-transport-proof/p895-transport-proof.csproj",
+      "source": "tools/p895-transport-proof/p895-transport-proof.csproj:7",
+      "planned_disposition": "external endpoint adapter in proof harness; retain embedded C# mode"
+    },
+    {
+      "project": "tools/p896-strike-proof/p896-strike-proof.csproj",
+      "source": "tools/p896-strike-proof/p896-strike-proof.csproj:5",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p897-transport-proof/p897-transport-proof.csproj",
+      "source": "tools/p897-transport-proof/p897-transport-proof.csproj:12",
+      "planned_disposition": "external endpoint adapter in proof harness; retain embedded C# mode"
+    },
+    {
+      "project": "tools/p906-tick-order-proof/p906-tick-order-proof.csproj",
+      "source": "tools/p906-tick-order-proof/p906-tick-order-proof.csproj:8",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p911-arena-proof/p911-arena-proof.csproj",
+      "source": "tools/p911-arena-proof/p911-arena-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p914-ui-proof/p914-ui-proof.csproj",
+      "source": "tools/p914-ui-proof/p914-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p915-smoke-proof/p915-smoke-proof.csproj",
+      "source": "tools/p915-smoke-proof/p915-smoke-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p916-texture-proof/p916-texture-proof.csproj",
+      "source": "tools/p916-texture-proof/p916-texture-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p922-target-proof/p922-target-proof.csproj",
+      "source": "tools/p922-target-proof/p922-target-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p923-routing-proof/p923-routing-proof.csproj",
+      "source": "tools/p923-routing-proof/p923-routing-proof.csproj:8",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p925-home-geometry/p925-home-geometry.csproj",
+      "source": "tools/p925-home-geometry/p925-home-geometry.csproj:8",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p959-strike-proof/p959-strike-proof.csproj",
+      "source": "tools/p959-strike-proof/p959-strike-proof.csproj:5",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p988-skin-switch-proof/p988-skin-switch-proof.csproj",
+      "source": "tools/p988-skin-switch-proof/p988-skin-switch-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p996-ui-proof/p996-ui-proof.csproj",
+      "source": "tools/p996-ui-proof/p996-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/p998-ui-proof/p998-ui-proof.csproj",
+      "source": "tools/p998-ui-proof/p998-ui-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/receive-proof/receive-proof.csproj",
+      "source": "tools/receive-proof/receive-proof.csproj:8",
+      "planned_disposition": "external endpoint adapter in proof harness; retain embedded C# mode"
+    },
+    {
+      "project": "tools/reconnect-fault/reconnect-fault.csproj",
+      "source": "tools/reconnect-fault/reconnect-fault.csproj:5",
+      "planned_disposition": "external endpoint adapter in proof harness; retain embedded C# mode"
+    },
+    {
+      "project": "tools/ripcord-proof/ripcord-proof.csproj",
+      "source": "tools/ripcord-proof/ripcord-proof.csproj:6",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/rock-texture-proof/rock-texture-proof.csproj",
+      "source": "tools/rock-texture-proof/rock-texture-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/sector-lighting-proof/sector-lighting-proof.csproj",
+      "source": "tools/sector-lighting-proof/sector-lighting-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/shieldflare-proof/shieldflare-proof.csproj",
+      "source": "tools/shieldflare-proof/shieldflare-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/strobe-proof/strobe-proof.csproj",
+      "source": "tools/strobe-proof/strobe-proof.csproj:14",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/targetinfo-proof/targetinfo-proof.csproj",
+      "source": "tools/targetinfo-proof/targetinfo-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/vizfight/vizfight.csproj",
+      "source": "tools/vizfight/vizfight.csproj:5",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/warp-visual-proof/warp-visual-proof.csproj",
+      "source": "tools/warp-visual-proof/warp-visual-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    },
+    {
+      "project": "tools/weapon-status-proof/weapon-status-proof.csproj",
+      "source": "tools/weapon-status-proof/weapon-status-proof.csproj:7",
+      "planned_disposition": "retain offline C# proof; exercise shipped wire consumer in external suite"
+    }
+  ],
+  "compose_interpolation_sites": {
+    "ACME_EMAIL": [
+      "docker/public/docker-compose.yml:38"
+    ],
+    "ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS": [
+      "docker-compose.yml:140"
+    ],
+    "ALLEGIANCE_ARTWORK_PATH": [
+      "docker/compose.override.debugserver.yml:8",
+      "docker/rig/compose.websocket-experiment.yml:8"
+    ],
+    "ALLEGIANCE_BENCHMARK_METRICS": [
+      "docker-compose.yml:127"
+    ],
+    "ALLEGIANCE_BOTS_CIV_STRATEGY": [
+      "docker-compose.yml:129"
+    ],
+    "ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL": [
+      "docker-compose.yml:157"
+    ],
+    "ALLEGIANCE_BROADCAST_GUNFIRE_BATCH": [
+      "docker-compose.yml:155"
+    ],
+    "ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX": [
+      "docker-compose.yml:150"
+    ],
+    "ALLEGIANCE_BROADCAST_SHIP_STATUS_CHANGE_GATE": [
+      "docker-compose.yml:154"
+    ],
+    "ALLEGIANCE_BROWSER_PREVIEW_ENABLED": [
+      "docker-compose.yml:22"
+    ],
+    "ALLEGIANCE_BROWSER_PREVIEW_PREFIX": [
+      "docker-compose.yml:26"
+    ],
+    "ALLEGIANCE_BROWSER_PUBLIC_ORIGIN": [
+      "docker-compose.yml:27"
+    ],
+    "ALLEGIANCE_BROWSER_WS_PATH": [
+      "docker-compose.yml:28"
+    ],
+    "ALLEGIANCE_GAME_ALLOW_ALLIED_VIZ": [
+      "docker-compose.yml:138"
+    ],
+    "ALLEGIANCE_GAME_ALLOW_FRIENDLY_FIRE": [
+      "docker-compose.yml:137"
+    ],
+    "ALLEGIANCE_GAME_GOALS": [
+      "docker-compose.yml:134"
+    ],
+    "ALLEGIANCE_LOBBY_GAME_FACTOR": [
+      "docker-compose.yml:57"
+    ],
+    "ALLEGIANCE_LOBBY_MAX_LOAD": [
+      "docker-compose.yml:58"
+    ],
+    "ALLEGIANCE_LOBBY_OPERATOR_ID": [
+      "docker-compose.yml:40",
+      "docker/public/docker-compose.yml:69"
+    ],
+    "ALLEGIANCE_LOBBY_PLAYER_HOSTED_GAMES": [
+      "docker-compose.yml:31"
+    ],
+    "ALLEGIANCE_LOBBY_PROTOCOL_VERSION": [
+      "docker-compose.yml:47"
+    ],
+    "ALLEGIANCE_LOBBY_PUBLIC_URL": [
+      "docker-compose.yml:35",
+      "docker-compose.yml:103"
+    ],
+    "ALLEGIANCE_LOBBY_SERVER_FILTER_MODE": [
+      "docker-compose.yml:54"
+    ],
+    "ALLEGIANCE_LOBBY_STUN_BIND_ADDRESS": [
+      "docker-compose.yml:32"
+    ],
+    "ALLEGIANCE_LOBBY_STUN_PRIMARY_PORT": [
+      "docker-compose.yml:19",
+      "docker-compose.yml:33"
+    ],
+    "ALLEGIANCE_LOBBY_STUN_SECONDARY_PORT": [
+      "docker-compose.yml:20",
+      "docker-compose.yml:34"
+    ],
+    "ALLEGIANCE_LOBBY_ZONE_WEB_URL": [
+      "docker-compose.yml:43"
+    ],
+    "ALLEGIANCE_MINIMUM_CLIENT_VERSION": [
+      "docker-compose.yml:144",
+      "docker/public/docker-compose.yml:106"
+    ],
+    "ALLEGIANCE_POSTGRES_PASSWORD": [
+      "docker/compose.override.postgres.yml:9",
+      "docker/compose.override.postgres.yml:21"
+    ],
+    "ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER": [
+      "docker-compose.yml:152"
+    ],
+    "ALLEGIANCE_SIM_NATIVE_GOTOPLAN": [
+      "docker-compose.yml:147"
+    ],
+    "ALLEGIANCE_TRANSPORT_PROTOCOL": [
+      "docker-compose.yml:131"
+    ],
+    "ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT": [
+      "docker-compose.yml:159"
+    ],
+    "ALLEGIANCE_TRANSPORT_UDP_PORT": [
+      "docker-compose.yml:113",
+      "docker-compose.yml:132"
+    ],
+    "P1072_BIND_ADDRESS": [
+      "docker/rig/compose.websocket-experiment.yml:16",
+      "docker/rig/compose.websocket-experiment.yml:25"
+    ],
+    "P1072_SERVER_CONFIG": [
+      "docker/rig/compose.websocket-experiment.yml:9"
+    ],
+    "P1072_SERVER_IMAGE": [
+      "docker/rig/compose.websocket-experiment.yml:6"
+    ],
+    "P1072_WS_HOST": [
+      "docker/rig/compose.websocket-experiment.yml:23"
+    ],
+    "PUBLIC_HOST": [
+      "docker/public/docker-compose.yml:37",
+      "docker/public/docker-compose.yml:61",
+      "docker/public/docker-compose.yml:64",
+      "docker/public/docker-compose.yml:91"
+    ],
+    "RELEASE": [
+      "docker/public/docker-compose.yml:53",
+      "docker/public/docker-compose.yml:89"
+    ]
+  },
+  "deployment_file_sha256": {
+    "docker-compose.yml": "14df6bc35cd36119d2430d46f1db399d08320deb714009be206bf84e3f8dd411",
+    "docker/compose.override.debugserver.yml": "bfd7b4a198725293f9ef0b931ad5ffd06b26aa8cd46c0bd41ca8847cc6488608",
+    "docker/compose.override.postgres.yml": "cedd0ae6f4f23a1d9594d255d7a238b0b7f5e1fbcd1519add9c5428520729ae1",
+    "docker/public/compose.override.example.yml": "e2d79795cebd45fe1273bf3e001175f5a00f1568aeef7f697c1ed72f3c6dec56",
+    "docker/public/docker-compose.yml": "2090f4f4cae94a5161af696e0dfad8aea95dc92be7541c26a9e3ce8a55abb16f",
+    "docker/rig/compose.websocket-experiment.yml": "f00166cabb71edc749f6bdf28e961033ad3c86ec10217fea2c36b963b8849f91",
+    "docker/compose.server.debugmode.json": "1d4d7c164a806b4175c93a7aa51ce75373c8b94c109c401caf2bed3051f108bb",
+    "docker/compose.server.debugmode.mapgen.json": "051abd2b7cc4d6e980830af83bbb33b3750cf47e131dc1fd2ced5317c782b810",
+    "docker/compose.server.json": "2240f01ad07d847e9ef53275c07b110686bfd7180b74de145cbd3f2f0b6583e2",
+    "docker/public/server.example.json": "d98499851b45c5f107dc3f9036ca3da2ea30cd00855216543609524df5fa1808",
+    "docker/public/server.perpetual.example.json": "2d85c0469013cd1075f045b58dd9e87e3cd6c3fcdd9700e9cfa206e5d8e0e469",
+    "docker/rig/server.websocket.example.json": "6ae6428d8ddf132128abd29955cbab45feab41da1d5ea1bb30f6f5b3b7736e5b",
+    "src/Allegiance.Server/server.example.json": "cc2a65405a4ccb63c9cd306bfd3791a9f004683c252340d8be8791a1a908bf87",
+    "src/Allegiance.Server/server.example.linux.json": "f1b211fe5bd58f9fd449cf2e9b98d4f626ec2c40ee6f7093859d7ff0ce531797",
+    "src/Allegiance.Server/server.example.windows.json": "dcfae09b1f05aa58b78083078f316977a58df873b6e5e1f8a2a776e0ea0ba631",
+    "src/Allegiance.Server/server.lobby-example.json": "1e1d5fad583f87eef7907daceb0a41ddc507430c6deaf7f44e4547275612dfa7"
+  },
+  "runtime_contracts": {
+    "Desktop and MCP over TCP": [
+      "src/Allegiance.Core/Transport/TcpTransport.cs:152",
+      "src/Allegiance.Core/Transport/TcpTransport.cs:218",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1011",
+      "tools/allegiance-mcp/WorkerSupervisor.cs:179"
+    ],
+    "Optional UDP game route and LAN discovery": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:987",
+      "src/Allegiance.Core/Transport/UdpTransport.cs:18",
+      "src/Allegiance.Core/Transport/TransportFactory.cs:53",
+      "src/Allegiance.Core/Discovery/DiscoveryProtocol.cs:28"
+    ],
+    "Browser and WS bots": [
+      "src/Allegiance.Server/Transport/WebSocketConfig.cs:12",
+      "src/Allegiance.Server/Transport/WebSocketServerTransport.cs:129",
+      "src/Allegiance.Server/Transport/WebSocketServerTransport.cs:309",
+      "src/Allegiance.Core/Transport/SourceAddressBudget.cs:11",
+      "src/Allegiance.Lobby/ServerRegistry.cs:440",
+      "src/Allegiance.ClientCore.Browser/Pages/Menu.Online.cs:254"
+    ],
+    "Version and admission matrix": [
+      "src/Allegiance.Core/Wire/LogonRequest.cs:39",
+      "src/Allegiance.Server/Server.Dispatch.cs:314",
+      "src/Allegiance.Server/Server.Dispatch.cs:377",
+      "src/Allegiance.Server/Server.ReconnectGrace.cs:220",
+      "src/Allegiance.Core/LobbyProtocol.cs:36"
+    ],
+    "Directory, identity and side effects": [
+      "src/Allegiance.Server/LobbyHeartbeat.cs:249",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:333",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:397",
+      "src/Allegiance.Server/LobbyHeartbeat.cs:500",
+      "src/Allegiance.Lobby/LobbyEndpoints.cs:22",
+      "src/Allegiance.Lobby/LobbyEndpoints.cs:78",
+      "src/Allegiance.Server/RegisteredCallsignCache.cs:92"
+    ],
+    "Config and assets": [
+      "src/Allegiance.Server/Program.cs:30",
+      "src/Allegiance.Server/ServerJsonContext.cs:29",
+      "src/Allegiance.Server/ServerConfig.cs:1583",
+      "src/Allegiance.Server/Server.Lifecycle.cs:841",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1230",
+      "src/Allegiance.Core/IgcReader.cs:26",
+      "src/Allegiance.Core/MapGen/MissionMapGenerator.cs:124"
+    ],
+    "Missions, bots and skirmish": [
+      "src/Allegiance.Server/Server.Provisioning.cs:59",
+      "src/Allegiance.Server/ServerConfig.cs:72",
+      "src/Allegiance.Server/MapRotationConfig.cs:118",
+      "tools/allegiance-mcp/ScenarioSideSpec.cs:12",
+      "src/Allegiance.Server/Server.LanHost.cs:9",
+      "src/Allegiance.Server/Allegiance.Server.csproj:25"
+    ],
+    "Console, records and metrics": [
+      "src/Allegiance.Server/Server.Console.cs:16",
+      "src/Allegiance.Server/PlayLog.cs:37",
+      "src/Allegiance.Core/Wire/CaptureStream.cs:37",
+      "src/Allegiance.Core/Profiling/TickProfiler.cs:162",
+      "src/Allegiance.Server/Server.BroadcastTelemetry.cs:629",
+      "src/Allegiance.Server/Server.Egress.cs:41",
+      "tools/p819-side-bias-proof/matchups.py:30",
+      "tools/allegiance-mcp/ShowcaseBattleSector.cs:72"
+    ],
+    "Updater": [
+      "src/Allegiance.Server/Server.Update.cs:28",
+      "src/Allegiance.Update/UpdateClient.cs:61",
+      "src/Allegiance.Update/UpdateApplier.cs:245"
+    ],
+    "Tick journal": [
+      "src/Allegiance.Server/ServerHost.cs:2387",
+      "src/Allegiance.Server/ServerHost.cs:2475",
+      "src/Allegiance.Server/Server.UpdateCadence.cs:25",
+      "src/Allegiance.Server/Server.Timescale.cs:239"
+    ],
+    "RNG and external entropy": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:78",
+      "src/Allegiance.Server/Server.Lifecycle.cs:881",
+      "src/Allegiance.Server/Server.Lifecycle.cs:1359",
+      "src/Allegiance.Core/Sim/Weapon.cs:434",
+      "src/Allegiance.Core/Model/Mission.Treasure.cs:32"
+    ],
+    "Byte and refusal goldens": [
+      "src/Allegiance.Server/Server.Dispatch.cs:2477",
+      "src/Allegiance.Core/Wire/FedMessageHeader.cs:13",
+      "src/Allegiance.Core/Wire/FedPacket.cs:28",
+      "src/Allegiance.Core/Wire/FedMsgCrc.cs:43",
+      "src/Allegiance.Server/InboundPacket.cs:61"
+    ],
+    "Live consumers": [
+      "tools/p1051-browser-flight.cjs:54",
+      "tools/p1051-browser-flight.cjs:157",
+      "src/Allegiance.ClientCore.Browser/Pages/Menu.Online.cs:135",
+      "tools/allegiance-mcp/McpTools.cs:76"
+    ],
+    "Ingress cutoff, drain ordering and failed-handler isolation": [
+      "src/Allegiance.Server/ServerHost.cs:2387",
+      "src/Allegiance.Server/ServerHost.cs:2475",
+      "src/Allegiance.Server/ServerHost.cs:2523"
+    ],
+    "Cadence, auto sizing, parallel build and projection": [
+      "src/Allegiance.Server/Server.Lifecycle.cs:1715",
+      "src/Allegiance.Server/PoolSizing.cs:139",
+      "src/Allegiance.Server/Server.Broadcast.cs:1307",
+      "src/Allegiance.Server/Server.Broadcast.cs:1385",
+      "src/Allegiance.Server/SimConfig.cs:10",
+      "src/Allegiance.Server/Server.RankedPose.cs:144"
+    ],
+    "Downstream parser entry points": [
+      "tools/p819-side-bias-proof/matchups.py:22",
+      "tools/p819-side-bias-proof/audit.py:41",
+      "tools/p819-side-bias-proof/transits.py:22",
+      "tools/ws-load-report.py:27",
+      "scripts/p619c-ab.sh:131",
+      "scripts/p605-ab.sh:95"
+    ]
+  },
+  "log_text_index": {
+    "file": "log-text-sites.csv",
+    "sites": 987,
+    "scope": "Console[.Out/.Error].Write/WriteLine and ConsoleLog.Write call starts in server, Core Sim/Model/Transport/Profiling and ConsoleLog. Excerpts extend through the first closing statement within 30 lines. Call sites and tag literals index different things. Conditional dispatch, helpers, prefix assembly, CSV and rendered output require parser fixtures."
+  }
+}

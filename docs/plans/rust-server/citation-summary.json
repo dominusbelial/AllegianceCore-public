@@ -1,0 +1,9 @@
+{
+  "baseline": "a4aa0505374781cb6463b166c23612eaa310c654",
+  "plan_unique_source_citations": 246,
+  "report_unique_source_citations": 7,
+  "all_unique_source_citations": 1318,
+  "regrep_passed": 1318,
+  "source_files": 177,
+  "method": "For each cited file:line read the exact nonblank source line, run rg -n -F, and require that numbered line in its output. Semantic relevance was reviewed separately. native: paths resolve under the external native src tree."
+}
