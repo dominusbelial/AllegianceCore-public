@@ -11715,3 +11715,15 @@ Three fresh runs of the twelve missing cases plus `P974SessionOwnershipTests` pr
 then gave **1/1 ×3**; the other eleven missing cases gave **11/11 ×3**. Thus every missing method has three
 isolated passing executions, but the broad host crash is reproduced and is **not fixed**. The Fast gate remains
 red. Details and sanitized receipts: [P1124 report](reports/BROWSER_HUD_C1_P1124.md).
+
+
+## P1125 Fast qualification — shared Console diagnostic capture (2026-12-03)
+
+`Allegiance.Core.Tests.PartMaskArmingTests.Hardpoint_with_no_compatible_weapon_is_left_unmounted_and_logged`
+failed once in the full Fast process: the expected `no PartMask-compatible weapon in core` diagnostic was absent;
+the captured output instead contained another test's P847 diagnostics. Three fresh isolated processes passed
+**1/1 ×3**. The test and Core arming code are untouched by P1125. This is consistent with interference between
+parallel tests redirecting process-global `Console.Out`; that cause is an inference from the captured output,
+not a fix. Keep the broad failure visible. Other failures and calibrated timing offenders from this sweep,
+including the already ledgered two P1091 default-layout hashes, are recorded in the
+[P1125 report](reports/BROWSER_HUD_C2_P1125.md) with all three isolated outcomes.

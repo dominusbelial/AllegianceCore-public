@@ -63,6 +63,7 @@ public sealed class NativeShipRenderer : IDisposable
     private readonly AssetMissCache _missingModelLogged;
     private readonly AssetMissCache _missingTextureLogged;
     private readonly BasicEffect _effect;
+    private readonly Func<string, Texture2D?> _textureFor;
     private readonly HdMaterialRenderer _hd;
     private readonly bool _ownsHd;
     public bool HdTexturesEnabled { get; set; } = true;
@@ -78,6 +79,7 @@ public sealed class NativeShipRenderer : IDisposable
         _missingModelLogged = new(assets);
         _missingTextureLogged = new(assets);
         _effect = new BasicEffect(gd);
+        _textureFor = TextureFor;
         _hd = hd ?? new HdMaterialRenderer(gd, NativeMaterialParts.NativeReader(assets), hdPack, shaders: shaders, seconds: seconds);
         _ownsHd = hd is null;
         _cullCcw = new RasterizerState { CullMode = CullMode.CullCounterClockwiseFace };
@@ -380,7 +382,7 @@ public sealed class NativeShipRenderer : IDisposable
             _ => _hd.Mode,
         };
         geo.Materials.Draw(gd, _hd, modelStem, textureStem,
-            texture, TextureFor, _effect, geo.Vertices, geo.Indices, local, view, projection,
+            texture, _textureFor, _effect, geo.Vertices, geo.Indices, local, view, projection,
             opacity, lighting, drawMode);
 
         if (translucent)

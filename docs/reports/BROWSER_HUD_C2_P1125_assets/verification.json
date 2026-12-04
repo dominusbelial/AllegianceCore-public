@@ -1,0 +1,56 @@
+{
+  "startedUtc": "2026-12-03 20:53:08",
+  "finalChecksUtc": "2026-12-04 00:01:02",
+  "elapsedSeconds": 11274,
+  "base": "2cc3f231b06ac8645d1a77efed4bad6a02f88afc",
+  "head": "2cc3f231b06ac8645d1a77efed4bad6a02f88afc",
+  "noCommitsOrPushes": true,
+  "stagedDiffEmpty": true,
+  "solution": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "toolsBuilt": 164,
+  "affected": {
+    "repetitions": 3,
+    "desktopPassedPerRun": 462,
+    "desktopOptionalHdSkippedPerRun": 1,
+    "browserPassedPerRun": 62
+  },
+  "desktopComparisons": {
+    "processes": 5,
+    "casesEach": 1848,
+    "pixelDifferences": 0,
+    "semanticDifferences": 0,
+    "corruptGoldens": 0,
+    "existingAnimationOnlyCases": [
+      84,
+      84,
+      83,
+      84,
+      84
+    ]
+  },
+  "oneFullFastRun": {
+    "passed": 17162,
+    "failed": 8,
+    "notExecuted": 7,
+    "seconds": 661.1124496150005,
+    "passingTimingOffenders": 7,
+    "infrastructurePassed": 9,
+    "gatePassed": false,
+    "note": "Broad run precedes final adapters/fixtures; final affected code qualified three times separately, respecting the one-sweep limit."
+  },
+  "capturePairs": 28,
+  "allPairsReviewed": true,
+  "capturePageErrors": 0,
+  "timingPageErrors": 0,
+  "literalChaseVelocityMarker": "not produced: preserved native cockpit-only gate, with extra cockpit proof",
+  "previewWarmAllocatedBytes": 0,
+  "builderWarmAllocatedBytes": 0,
+  "glossaryPaths": 1305,
+  "parityRows": 11,
+  "syntaxAndWhitespacePassed": true,
+  "proofHostsShutdownCleanly": true,
+  "productionReviewHooksAbsent": true
+}

@@ -57,12 +57,6 @@ public sealed partial class Game1
             _browserHelpRenderer ??= new(_spriteBatch, _whitePixel, _hudSmall, _hudBig);
             _browserHelpRenderer.Draw(GraphicsDevice.Viewport, _browserHelpManual);
         }
-        else if (Flying && _browserSelectedTarget is { } target)
-        {
-            _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-            var text = target.Name + (_browserAutoTarget is not null ? "  AUTOPILOT" : "");
-            _spriteBatch.DrawString(_hudSmall, text, new Vector2(20, 20), Color.LightGoldenrodYellow);
-            _spriteBatch.End();
-        }
+
     }
 }

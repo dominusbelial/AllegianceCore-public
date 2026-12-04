@@ -1,0 +1,154 @@
+{
+  "browserVersion": "153.0.8010.0",
+  "webgl": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "shadingLanguageVersion": "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)",
+    "colorBufferFloat": true,
+    "colorBufferHalfFloat": true,
+    "textureFloatLinear": true,
+    "maxTextureUnits": 32,
+    "maxCombinedTextureUnits": 64,
+    "fragmentHighp": true,
+    "fragmentHighpPrecision": {
+      "precision": 23,
+      "rangeMin": 127,
+      "rangeMax": 127
+    },
+    "renderer": "WebKit WebGL",
+    "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "viewport": {
+    "width": 1280,
+    "height": 670
+  },
+  "pageErrors": [],
+  "botControls": {
+    "routine": "idle",
+    "count": 18
+  },
+  "method": "one connection, six 15-second windows after two-second warm-up; instrumented CPU submission, no GPU fence/readback; desktop witness stopped",
+  "styles": {
+    "Classic": {
+      "windows": {
+        "Off": {
+          "frames": 899,
+          "elapsedMs": 15131.799999982119,
+          "tickMeanMs": 3.8477196882378406,
+          "tickP50Ms": 3.9000000059604645,
+          "tickP95Ms": 4.699999988079071,
+          "gapMeanMs": 16.665962180220113,
+          "wholeAllocatedBytes": 16484568,
+          "wholeBytesPerFrame": 18336.56062291435,
+          "drawsPerFrame": 78.10567296996663,
+          "textureCalls": 0,
+          "readbacks": 0
+        },
+        "NoPreview": {
+          "frames": 899,
+          "elapsedMs": 15139.90000000596,
+          "tickMeanMs": 4.40022246905906,
+          "tickP50Ms": 4.5,
+          "tickP95Ms": 5.199999988079071,
+          "gapMeanMs": 16.66607341488556,
+          "wholeAllocatedBytes": 20630432,
+          "wholeBytesPerFrame": 22948.20022246941,
+          "drawsPerFrame": 90.13459399332592,
+          "textureCalls": 0,
+          "readbacks": 0
+        },
+        "On": {
+          "frames": 899,
+          "elapsedMs": 15110.5,
+          "tickMeanMs": 4.551612903365038,
+          "tickP50Ms": 4.5999999940395355,
+          "tickP95Ms": 5.4000000059604645,
+          "gapMeanMs": 16.665850945488366,
+          "wholeAllocatedBytes": 16526336,
+          "wholeBytesPerFrame": 18383.021134593993,
+          "drawsPerFrame": 93.10567296996663,
+          "textureCalls": 0,
+          "readbacks": 0
+        }
+      },
+      "onMinusOffMeanMs": 0.7038932151271977,
+      "noPreviewMinusOffMeanMs": 0.5525027808212197,
+      "previewPass": {
+        "frames": 907,
+        "drawn": 907,
+        "stages": {
+          "captureMean": 0,
+          "beginMean": 0,
+          "drawMean": 0,
+          "endMean": 0
+        },
+        "meanMs": 0.26890849614112455,
+        "p50Ms": 0.299,
+        "p95Ms": 0.4,
+        "allocatedMean": 0,
+        "allocatedP50": 0,
+        "allocatedP95": 0
+      }
+    },
+    "Modern": {
+      "windows": {
+        "Off": {
+          "frames": 899,
+          "elapsedMs": 15096.59999999404,
+          "tickMeanMs": 4.299777530921049,
+          "tickP50Ms": 4.399999976158142,
+          "tickP95Ms": 5.0999999940395355,
+          "gapMeanMs": 16.665962180220113,
+          "wholeAllocatedBytes": 16489288,
+          "wholeBytesPerFrame": 18341.810901001114,
+          "drawsPerFrame": 85.13459399332592,
+          "textureCalls": 0,
+          "readbacks": 0
+        },
+        "NoPreview": {
+          "frames": 899,
+          "elapsedMs": 15139.5,
+          "tickMeanMs": 4.876084539098655,
+          "tickP50Ms": 5,
+          "tickP95Ms": 5.700000017881393,
+          "gapMeanMs": 16.66607341491871,
+          "wholeAllocatedBytes": 16481208,
+          "wholeBytesPerFrame": 18332.823136818686,
+          "drawsPerFrame": 96.10567296996663,
+          "textureCalls": 0,
+          "readbacks": 0
+        },
+        "On": {
+          "frames": 899,
+          "elapsedMs": 15149.199999988079,
+          "tickMeanMs": 4.95906562882748,
+          "tickP50Ms": 4.9000000059604645,
+          "tickP95Ms": 6,
+          "gapMeanMs": 16.665962180220113,
+          "wholeAllocatedBytes": 16462504,
+          "wholeBytesPerFrame": 18312.017797552835,
+          "drawsPerFrame": 99.13459399332592,
+          "textureCalls": 0,
+          "readbacks": 0
+        }
+      },
+      "onMinusOffMeanMs": 0.6592880979064306,
+      "noPreviewMinusOffMeanMs": 0.576307008177606,
+      "previewPass": {
+        "frames": 909,
+        "drawn": 909,
+        "stages": {
+          "captureMean": 0,
+          "beginMean": 0,
+          "drawMean": 0,
+          "endMean": 0
+        },
+        "meanMs": 0.2607260495049505,
+        "p50Ms": 0.299,
+        "p95Ms": 0.4,
+        "allocatedMean": 0,
+        "allocatedP50": 0,
+        "allocatedP95": 0
+      }
+    }
+  }
+}

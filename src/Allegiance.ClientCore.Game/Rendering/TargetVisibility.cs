@@ -248,24 +248,24 @@ public static class TargetVisibility
         // Friendly ships — native registers every ship as a scanner for its
         // side on entering a cluster (clusterIGC.h:148, shipIGC.cpp:3700) and
         // only unparented ships evaluate the range test (shipIGC.h:346).
-        foreach (var ship in world.Ships.Values)
+        foreach (var ship in new HudWorldValues<ShipEntity>(world.Ships))
         {
             if (ship.SideId != mySide || !ship.CanDrawInSector(cluster)) continue;
             if (hullTypes is null || !hullTypes.TryGetValue(ship.HullId, out var hull)) continue;
             if (ship.Latest is not { } up) continue;
             into.Add(new SideScanner(
                 up.Position, 0.5f * hull.Length, hull.ScannerRange,
-                IsShip: true, up.Orientation.GetForward()));
+                IsShip: true, HudWireValues.ReadAttitude(up).GetForward()));
         }
         // Friendly probes (clusterIGC.h:219).
-        foreach (var probe in world.Probes.Values)
+        foreach (var probe in new HudWorldValues<ProbeEntity>(world.Probes))
         {
             if (probe.SideId != mySide || probe.ClusterId != cluster) continue;
             if (probeTypes is null || !probeTypes.TryGetValue(probe.ProbetypeId, out var pt)) continue;
             into.Add(new SideScanner(probe.Position, pt.Radius, pt.ScannerRange, IsShip: false, default));
         }
         // Friendly stations (clusterIGC.h:126, stationIGC.h:275).
-        foreach (var station in world.Stations.Values)
+        foreach (var station in new HudWorldValues<DataStationIGC>(world.Stations))
         {
             if (station.SideId != mySide || station.ClusterId != cluster) continue;
             if (stationTypes is null || !stationTypes.TryGetValue(station.StationTypeId, out var stt)) continue;
@@ -299,7 +299,7 @@ public static class TargetVisibility
             ownSector: own.SectorId,
             targetSector: target.SectorId,
             ownPosition: ownUp.Position,
-            ownForwardNose: ownUp.Orientation.GetForward(),
+            ownForwardNose: HudWireValues.ReadAttitude(ownUp).GetForward(),
             ownRadius: ownRadius,
             ownScannerRange: ownHull.ScannerRange,
             targetPosition: target.Latest?.Position ?? default,

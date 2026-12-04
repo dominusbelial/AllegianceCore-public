@@ -647,7 +647,7 @@ public class Hud21TargetModelPreviewTests
     [Fact]
     public void Production_gate_uses_the_real_source_ids_and_the_max_vertex_scale()
     {
-        var src = SourceFile("Game1.Rendering.cs");
+        var src = SourceFile("Game1.TargetPreview.cs");
         var render = MethodSource(src, "private bool RenderTargetModelPreview(Vector3 cameraEye, in Matrix view, RenderTarget2D? restoreTo)");
         // Fix 5 — the gate (inside TargetPreviewCache.Step) takes the CLIMBED ids.
         Assert.Contains("_previewCache.Step(key, targetSourceId, ownSourceId,", render);

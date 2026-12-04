@@ -27,6 +27,8 @@ public static class HudStringCache
     /// every later caller failed. A thread-local dictionary cannot be shared and
     /// still returns the SAME string instance for a repeated value, so a steady
     /// frame allocates nothing. Each slot is created once, on its thread's first use.</summary>
+    [ThreadStatic] private static Dictionary<string, string>? _targetNativeSafe;
+    [ThreadStatic] private static Dictionary<short, string>? _targetShipName;
     [ThreadStatic] private static Dictionary<int, string>? _lives;
     [ThreadStatic] private static Dictionary<int, string>? _kills;
     [ThreadStatic] private static Dictionary<int, string>? _cloak;
@@ -54,6 +56,9 @@ public static class HudStringCache
     public static string WeaponStatus(short ammo, short capacity, bool consumes, string tag) =>
         Get(ref _weaponStatus, (Ammo: ammo, Capacity: capacity, Consumes: consumes, Tag: tag), static k =>
             $"{(k.Consumes ? $"{k.Ammo}/{k.Capacity}" : "--")}  |  {k.Tag}");
+
+    public static string TargetNativeSafe(string value) => Get(ref _targetNativeSafe, value, ScoreboardLayout.AsciiSafe);
+    public static string TargetShipName(short id) => Get(ref _targetShipName, id, static value => $"ship {value}");
 
     /// <summary>Native whole-number formatting (<c>"0"</c>): round half away
     /// from zero, like <c>string.Format</c>.</summary>

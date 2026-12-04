@@ -389,7 +389,8 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game.Browser/Game1.KeyboardActions.cs`,
   `src/Allegiance.ClientCore.Game.Browser/Game1.KeyboardUtility.cs` and
   `src/Allegiance.ClientCore.Game.Browser/Game1.KeyboardHelp.cs`; its visible target
-  adapter is `src/Allegiance.ClientCore.Game.Browser/BrowserTargeting.cs`.
+  camera/lifecycle adapter is `src/Allegiance.ClientCore.Game.Browser/Game1.TargetingState.cs`;
+  P1125 source-shares desktop targeting instead of keeping browser selection rules.
   Proof: `tools/p1074-browser-keyboard.cjs`, `tools/p1074-keyboard-input-tests.cjs`;
   parity: `docs/parity/p1074-browser-keyboard.csv`; report:
   `docs/reports/BROWSER_KEYBOARD_PARITY_P1074.md`. Desktop input/defaults unchanged.
@@ -1509,6 +1510,29 @@ list in **reverse**.
   Live paired proof: `tools/p1124-hud-proof/Program.cs`; parity:
   `docs/parity/p1124-browser-hud-c1.csv`; report:
   `docs/reports/BROWSER_HUD_C1_P1124.md`.
+
+- **Shared browser targeting and target HUD (P1125, C2)** — both heads compile
+  `src/Allegiance.ClientCore.Game/Game1.Targeting.cs`, `Game1.TargetCommands.cs`,
+  `src/Allegiance.ClientCore.Game/Game1.TargetCommit.cs`,
+  `src/Allegiance.ClientCore.Game/Game1.TargetHud.cs`,
+  `src/Allegiance.ClientCore.Game/Game1.TargetHudDrawing.cs` and
+  `src/Allegiance.ClientCore.Game/Game1.TargetPreview.cs`. Per-head
+  `Game1.TargetingState.cs` and `Game1.TargetPreviewState.cs` adapt cameras,
+  native renderer ownership and local lifecycle. The existing bounded
+  `src/Allegiance.ClientCore.Game/Rendering/HudStringCache.cs` and
+  `src/Allegiance.ClientCore.Game/Rendering/HudWireValues.cs` retain unchanged
+  target text/compact attitudes; `HudWorldValues` keeps dictionary scans unboxed.
+  `src/Allegiance.ClientCore.Game/Rendering/NativeMaterialParts.cs` keeps its native
+  draw path outside HD closures; native ship/station/asteroid renderers retain
+  texture lookup delegates for allocation-free warm preview draws. Shared target
+  contact geometry supplies native selected-contact brackets, including the
+  browser's selected non-ship contact.
+  `src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinRenderer.cs` applies live
+  preview/selection settings before either head draws, including style changes.
+  Cross-head key/model fixtures: `tests/_shared/P1125TargetFixture.cs` and
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1125CrossHeadTests.cs`.
+  Live proof reuses `tools/p1124-hud-proof/` with `--slice C2`;
+  report: `docs/reports/BROWSER_HUD_C2_P1125.md`.
 
 - **Compact Modern HUD (P1107)** — the **`visuals.compactHud`** flag
   (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs`, label "Compact HUD", default OFF,

@@ -1,4 +1,5 @@
 using Allegiance.ClientCore.State;
+using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.Core.Wire;
 using SimVec = Allegiance.Core.Collision.Vector3;
 
@@ -73,4 +74,14 @@ public sealed partial class Game1
         return false;
     }
 
+    // WinTrek.cpp:9820-9864,9357-9383: discrete view toggles return to cockpit,
+    // reset head orientation and leave command overlays. Also observe suppressed
+    // presses so composing/held keys never leak a delayed action.
+    internal static CameraMode? CameraKeyTransition(CameraMode current, CameraMode requested,
+        bool down, ref bool wasDown, bool suppressed, bool docked = false)
+    {
+        bool press = down && !wasDown && !suppressed;
+        wasDown = down;
+        return press ? docked || current == requested ? CameraMode.Cockpit : requested : null;
+    }
 }

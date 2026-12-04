@@ -74,6 +74,34 @@ public sealed class NativeMaterialParts : IDisposable
         VertexBuffer vertices, IndexBuffer indices, Matrix world, Matrix view, Matrix projection,
         float opacity, SectorLighting? lighting, HdDrawMode? mode = null)
     {
+        if ((mode ?? hd.Mode) == HdDrawMode.Off)
+        {
+            // The preview shares the native scene renderer. Keep the native
+            // path outside the HD lazy-buffer closures, which otherwise create
+            // a display class even when HD is disabled (P1125 WebGL allocation
+            // measurement). The material order and draw calls are identical.
+            foreach (var part in _parts)
+            {
+                var texture = part.TextureStem is { } own &&
+                    !string.Equals(own, inheritedStem, StringComparison.OrdinalIgnoreCase)
+                    ? textureFor(own) : inheritedTexture;
+                native.Texture = texture;
+                native.TextureEnabled = texture is not null;
+                native.CurrentTechnique.Passes[0].Apply();
+                gd.SetVertexBuffer(vertices); gd.Indices = indices;
+                gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, part.StartIndex, part.TriangleCount);
+            }
+            return;
+        }
+        DrawHd(gd, hd, model, inheritedStem, inheritedTexture, textureFor, native,
+            vertices, indices, world, view, projection, opacity, lighting, mode);
+    }
+
+    private void DrawHd(GraphicsDevice gd, HdMaterialRenderer hd, string? model, string? inheritedStem,
+        Texture2D? inheritedTexture, Func<string, Texture2D?> textureFor, BasicEffect native,
+        VertexBuffer vertices, IndexBuffer indices, Matrix world, Matrix view, Matrix projection,
+        float opacity, SectorLighting? lighting, HdDrawMode? mode)
+    {
         var drawMode = mode ?? hd.Mode;
         // Classic HD mirrors the PBR path's screen-footprint mip selection so an
         // up-close hull samples its full-resolution basecolor (native stays

@@ -185,21 +185,6 @@ public sealed partial class Game1
         return mouse.X >= x && mouse.X <= x + w && mouse.Y >= y && mouse.Y <= y + h;
     }
 
-    private void AnchorCommandCandidates(List<CandidateObject> candidates)
-    {
-        lock (_session.Gate)
-        {
-            for (int i = candidates.Count - 1; i >= 0; i--)
-                if (candidates[i].Kind == TargetKind.Ship)
-                {
-                    if (_session.World.Ships.TryGetValue(candidates[i].Id, out var ship) && (ship.Unknown || ship.ParentId >= 0))
-                        candidates.RemoveAt(i);
-                    else if (_poses.TryGetValue(candidates[i].Id, out var pose))
-                        candidates[i] = candidates[i] with { Position = pose.Position };
-                }
-        }
-    }
-
     private readonly List<AutopilotTarget> _commandGroup = new();
 
     // Native console.cpp:2081-2178: select visible friendly ships in a drag

@@ -1530,7 +1530,6 @@ public sealed partial class Game1
             DisarmJoystick();
         }
 
-
         // P572 — --auto-goto / --auto-target / --auto-dock-after (only airborne;
         // the docked branch above consumed this frame instead).
         ApplyAutoProofFlying();
@@ -2263,15 +2262,7 @@ public sealed partial class Game1
             // Keys: ; and ' are punctuation unclaimed by every binding
             // (grep-verified; the sole OemSemicolon/OemQuotes-adjacent
             // keys in use are , / . starmap nav and the [+/-] music volume).
-            bool semiNothing = ActionDown(ks, "TargetNothing") || JoystickHoldsAction("TargetNothing");
-            if (semiNothing && !_semicolonNothingKeyWasDown)
-                ClearTarget();
-            _semicolonNothingKeyWasDown = semiNothing;
-
-            bool apostropheCenter = ActionDown(ks, "TargetCenter") || JoystickHoldsAction("TargetCenter");
-            if (apostropheCenter && !_apostropheCenterKeyWasDown)
-                SelectCentermostTarget();
-            _apostropheCenterKeyWasDown = apostropheCenter;
+            HandleSimpleTargetingKeys(ks);
 
             // P417 — screenshot (TK_ScrnShot): latch a request; the actual
             // backbuffer capture happens at the end of Draw (Game1.Rendering.cs)
@@ -3561,115 +3552,6 @@ public sealed partial class Game1
         }
     }
 
-    /// <summary>Re-resolve a stored target's live world position. False when the
-    /// object is gone, or the ship has died (you cannot steer at a corpse).</summary>
-    private bool ResolveTargetPosition(AutopilotTarget tgt, out SimVec pos)
-    {
-        var world = _session.World;
-        lock (_session.Gate)
-        {
-            switch (tgt.Kind)
-            {
-                case TargetKind.Buoy:
-                    if (world.CommandBuoys.TryGetValue(tgt.Id, out var buoy))
-                    { pos = Vec(buoy.Position); return true; }
-                    break;
-                case TargetKind.Ship:
-                    // P523 — anchor to the pose the renderer drew THIS frame
-                    // (_poses: own local sim for self, P448b dead-reckoned for
-                    // remotes), not the raw 20 Hz ServerShipUpdate pose — else
-                    // the bracket/label/bearing jitter around the smooth hull.
-                    if (ResolveShipAnchor(_poses, world.Ships, tgt.Id, out pos))
-                        return true;
-                    break;
-                case TargetKind.Station:
-                    if (world.Stations.TryGetValue(tgt.Id, out var st))
-                    {
-                        pos = Vec(st.Position);
-                        return true;
-                    }
-                    break;
-                case TargetKind.Asteroid:
-                    if (world.Asteroids.TryGetValue(tgt.Id, out var ast))
-                    {
-                        pos = Vec(ast.Position);
-                        return true;
-                    }
-                    break;
-                case TargetKind.Treasure:
-                    if (world.Treasures.TryGetValue(tgt.Id, out var treasure))
-                    {
-                        pos = treasure.Position;
-                        return true;
-                    }
-                    break;
-                case TargetKind.Warp:
-                    if (world.Warps.TryGetValue(tgt.Id, out var wp))
-                    {
-                        pos = Vec(wp.Position);
-                        return true;
-                    }
-                    break;
-                case TargetKind.Probe:
-                    // P540 — a rescue probe can be the eject autopilot's target
-                    // (native's c_ttProbe in the eject FindTarget); probes never
-                    // move, so the live world position is the single stored one.
-                    if (world.Probes.TryGetValue(tgt.Id, out var pb))
-                    {
-                        pos = pb.Position;
-                        return true;
-                    }
-                    break;
-                case TargetKind.Cluster:
-                    // P541 — a cluster "goto" target resolves to the live
-                    // waypoint the client autopilot must steer toward right now:
-                    // the connecting warp's mouth toward the next route hop (or
-                    // arrival, handled by the caller before this is reached).
-                    if (TryResolveClusterWaypoint(world, tgt.Id, out pos))
-                        return true;
-                    break;
-            }
-        }
-        pos = default;
-        return false;
-    }
-
-    /// <summary>
-    /// P541 — resolve the client autopilot's current steering waypoint for a
-    /// cross-cluster "goto" to <paramref name="targetCluster"/>: the position of
-    /// the warp in the ship's CURRENT sector that leads toward the target, found
-    /// by routing over the REAL warp table (<c>world.Warps</c>) via the pure
-    /// <see cref="Flight.StarmapGotoRouter"/> (BFS over actual warp connectivity —
-    /// so the next hop always has a real warp). Returns false when already in the
-    /// target sector (arrival — the caller disengages) or when unreachable.
-    /// Re-resolved every frame so the waypoint advances as the ship transits.
-    /// </summary>
-    private bool TryResolveClusterWaypoint(ClientWorld world, short targetCluster, out SimVec pos)
-    {
-        pos = default;
-        if (world.MyShipId is not { } me || !world.Ships.TryGetValue(me, out var own)) return false;
-        short cur = own.SectorId;
-        if (cur == targetCluster) return false;              // arrived
-
-        if (_shopCatalog?.Hulls.FirstOrDefault(h => h.HullId == own.HullId)
-            is { } podHull && podHull.HasCapability(DataHullTypeIGC.HabmLifepod) && own.Latest is { } pose)
-        {
-            SimVec? destination = _autoTarget is { Kind: TargetKind.Station } target
-                && world.Stations.TryGetValue(target.Id, out var station) ? Vec(station.Position) : null;
-            if (PodReturnNavigation.NextWarp(world.Warps, cur, targetCluster, pose.Position, destination) is not { } mouth)
-                return false;
-            pos = Vec(mouth.Position);
-            return true;
-        }
-
-        var warps = AllWarps(world);
-
-        if (!Flight.StarmapGotoRouter.TryNextWaypointFromWarps(cur, targetCluster, warps, out var wp))
-            return false;
-        pos = new SimVec(wp.X, wp.Y, wp.Z);
-        return true;
-    }
-
     /// <summary>P541 — is the own ship currently in <paramref name="clusterId"/>?
     /// The arrival predicate for the cluster-goto autopilot (the own ship is
     /// deemed "at" a cluster once it is physically in its sector).</summary>
@@ -3693,44 +3575,6 @@ public sealed partial class Game1
                 return own.SectorId;
         }
         return fallback;
-    }
-
-    /// <summary>P540b — flatten the world's warp table into the router's
-    /// ground-truth records (mouth position, source sector, DESTINATION SECTOR),
-    /// resolving the destination from the warp's PARTNER. A warp's raw
-    /// <c>DestinationId</c> is the id of its PARTNER warp (native
-    /// <c>warpIGC.h:129-141</c>; <c>Mission.cs:519</c>), NOT the destination
-    /// sector — routing by the raw id aimed at a phantom sector the server never
-    /// transits to (the P540b oscillation). The partner warp's <c>ClusterId</c>
-    /// is the destination sector, exactly the resolution the server's transit
-    /// performs and the MCP bot's <c>TryBuildWarpDestMap</c> uses. The same shape
-    /// P541's <see cref="TryResolveClusterWaypoint"/> used; shared so the cluster-
-    /// goto and the cross-sector autopilot route over the SAME data.
-    ///
-    /// <para>P797/P859 — the input is the DISCOVERED aleph table, so this is the
-    /// port's <c>pship-&gt;CanSee(pwarp)</c> filter: since native map discovery a
-    /// side only receives the alephs it has seen (<c>fsmission.cpp:4175-4186</c>,
-    /// <c>shipIGC.h:380-390</c>), and native <c>FindPath</c>
-    /// (<c>Igc/common.cpp:894-1009</c>) only expands hops through warps the ship
-    /// can see. An aleph whose partner record has not arrived is therefore an
-    /// edge the route may not use. Internal so the fast tier can pin that rule
-    /// (<c>P859RegressionProofTests</c>).</para></summary>
-    internal static List<Flight.StarmapGotoRouter.AllWarp> AllWarps(ClientWorld world)
-    {
-        var warps = new List<Flight.StarmapGotoRouter.AllWarp>();
-        foreach (var w in world.Warps.Values)
-        {
-            if (w.Position is not { Length: 3 }) continue;
-            // P540c — destination sector from the PARTNER warp (never guess):
-            // if the partner warp isn't known yet, skip this edge rather than
-            // feed a warp id in as a sector id (which aimed at a phantom sector
-            // the server never transits to). Native warpIGC.h:129-141.
-            if (WarpDestinationResolver.DestinationSector(world.Warps, w.WarpId) is not { } destSector) continue;
-            warps.Add(new Flight.StarmapGotoRouter.AllWarp(
-                new System.Numerics.Vector3(w.Position[0], w.Position[1], w.Position[2]),
-                w.ClusterId, destSector));
-        }
-        return warps;
     }
 
     /// <summary>P540b — the sector (cluster) an autopilot target lives in, per
@@ -4023,26 +3867,6 @@ public sealed partial class Game1
     /// degrades to all-zero offsets (the historic ship-centre tracer), never a
     /// crash, mirroring the client's degrade-not-fail asset convention.
     /// </summary>
-    private Allegiance.Core.Collision.Vector3[] MuzzleOffsetsFor(DataHullTypeIGC hull)
-    {
-        if (_muzzleOffsetsById.TryGetValue(hull.HullId, out var cached)) return cached;
-
-        Allegiance.Core.Collision.Vector3[] offsets;
-        try
-        {
-            var rel = hull.ModelName + ".cvh";
-            var model = _assets.Exists(rel)
-                ? Allegiance.Core.Collision.CvhReader.Parse(Assets.AssetSources.ReadAllText(_assets, rel))
-                : null;
-            offsets = Allegiance.Core.Collision.HullWeaponPositions.Compute(hull, model);
-        }
-        catch
-        {
-            offsets = new Allegiance.Core.Collision.Vector3[hull.Hardpoints.Length];
-        }
-        _muzzleOffsetsById[hull.HullId] = offsets;
-        return offsets;
-    }
 
     /// <summary>
     /// P462 — ensure the client's own-shot echo is installed as the world's
@@ -4100,7 +3924,7 @@ public sealed partial class Game1
         _autoPilotHold.Reset();
         Console.WriteLine($"[monogame] autopilot OFF ({reason})");
         if (ShouldPlayAutopilotDisengageCue(wasEngaged, reason)) _sound?.PlayAutopilotDisengage();
-        RefreshWindowTitle();
+        RefreshTargetTitle();
     }
 
     // Native CheckCountdownSound (WinTrek.cpp:11137-11159) runs while the

@@ -31,10 +31,17 @@ public sealed class HudSkinRenderer : IHudSkinRenderer
     {
         if (_modern is null) _resources.Radar(model);
         _resources.ShipTags(model, _modern is not null);
-        _drawing.TargetModelPreview = frame.TargetModelPreview;
-        _drawing.SelectionBracket = frame.SelectionBracket;
+        ApplyTargetPresentation(_drawing, frame.TargetModelPreview, frame.SelectionBracket);
         _drawing.Draw(model, frame.Viewport);
         if (_modern is null) _resources.PodDeath(model);
+    }
+
+    /// <summary>Live target-pane texture and selection-box option, shared with
+    /// browser heads that call the same drawing implementation directly.</summary>
+    public static void ApplyTargetPresentation(HudRenderer drawing, Texture2D? preview, bool selectionBracket)
+    {
+        drawing.TargetModelPreview = preview;
+        drawing.SelectionBracket = selectionBracket;
     }
 
     public void DrawCommand(HudModel model) => _resources.Command(model, _modern is null);

@@ -362,6 +362,7 @@ public sealed partial class Game1
         // stage the target-box descriptor for DrawHud (null when no target or
         // it is out of view). Uses the same camera-relative projection as the
         // P212 target-pick.
+        _targetHudViewport = GraphicsDevice.Viewport;
         _lockBracket = ComputeLockBracket(view, proj, cameraEye);
         // P804 — solve the lead on the CLIENT (native indicator.cpp:183-405)
         // and stage the cockpit lead marker / aim predictor, or the

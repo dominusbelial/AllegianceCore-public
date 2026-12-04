@@ -49,6 +49,7 @@ public sealed class NativeStationRenderer : IDisposable
     private readonly HdMaterialRenderer _hd;
     private readonly bool _ownsHd;
     private readonly BasicEffect _effect;
+    private readonly Func<string, Texture2D?> _textureFor;
     private readonly RasterizerState _cullCcw;
 
     public NativeStationRenderer(GraphicsDevice gd, Assets.IAssetSource assets, HdMaterialRenderer? hd = null)
@@ -60,6 +61,7 @@ public sealed class NativeStationRenderer : IDisposable
         _missingModelLogged = new(assets);
         _missingTextureLogged = new(assets);
         _effect = new BasicEffect(gd);
+        _textureFor = TextureFor;
         _cullCcw = new RasterizerState { CullMode = CullMode.CullCounterClockwiseFace };
     }
 
@@ -215,7 +217,7 @@ public sealed class NativeStationRenderer : IDisposable
         }
         _effect.DiffuseColor = Color.White.ToVector3();
         geo.Materials.Draw(gd, _hd, modelStem, textureStem,
-            texture, TextureFor, _effect, geo.Vertices, geo.Indices, local, view, projection,
+            texture, _textureFor, _effect, geo.Vertices, geo.Indices, local, view, projection,
             1, lighting);
     }
 

@@ -65,3 +65,49 @@ under the report assets; no artwork bundles, bearer tokens or raw host state.
 After a completed capture run, `python3 tools/p1124-hud-proof/collect.py OUTPUT
 REPORT_ASSETS` creates the twenty full-size desktop | browser pairs using the
 P1063 image tool and writes the sanitized C1 receipts and image hashes.
+
+## C2 targeting proof
+
+Use `prepare.py OUTPUT --slice C2` and the same custom targets for both the browser
+publish and the desktop witness build. The overlay adds `TargetProof.cs` only to
+these scratch builds. A normal solution build/publish contains no review exports.
+Stage the ordinary packs, including the native target-selection chime in the join
+closure, and finalize the generation as above. Then run:
+
+```bash
+tools/p1124-hud-proof/run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT c2-captures
+python3 tools/p1124-hud-proof/collect.py OUTPUT REPORT_ASSETS
+tools/p1124-hud-proof/run.sh GENERATION NPM_PROJECT TIMING_OUTPUT HTTPS_PORT c2-timing
+```
+
+`c2` combines both modes. C2 reserves two ordinary side-0 pilot seats and runs ten
+bots per side. Both pilots buy the same compatible mounted kit in PCore001's human-faction
+terminal stealth fighter (hull 17, native lead capability) through real
+loadout requests, launch and navigate real warps. The read-only camera overlay
+frames the same selected live object in both heads for ship/off-screen/crowd and
+station cases. Velocity and lock use the actual pilot camera; lock steering uses
+the existing autopilot steering calculation and real missile-lock snapshots.
+After a real enemy reaches the battle sector, the driver pushes its ordinary
+`idle` routine onto the bots. This stops fresh gunfire during the paired handoff;
+all real flight/server snapshots continue. No pose, sector, visibility, damage,
+lock fraction or HUD value is fabricated.
+The harness retries a capture when a selected enemy dies or warps; exhausted
+retries are recorded as missing evidence rather than silently omitted.
+
+The matrix is seven situations × two styles × two sizes: ship, off-screen ship,
+crowded ship view, chase velocity, cockpit velocity, friendly station and real
+lock with granted lead. Native velocity/lead surfaces are cockpit-only: the chase
+case proves their absence and the additional cockpit case proves the marker.
+Receipts retain target identity, sector, exact viewport, timestamps and the real
+shared-builder values. The pilots have distinct positions, so live distances,
+lock state and target-relative values can differ even at the same moment.
+
+For timing, run with other software-rendered proofs idle. One connection targets
+a real friendly station throughout Classic/Modern off/no-preview/on windows.
+The timing mode leaves the desktop witness stopped to avoid a second software
+renderer competing with the browser. The existing frame probe measures managed
+CPU submission and GL calls; the C2
+overlay separately measures the preview pass with retained histogram storage.
+All readbacks and receipt serialization occur outside timed frames. Whole-frame
+allocation totals include the pre-existing scene/network path; preview-pass
+allocations and the headless warm-builder assertion isolate the added work.

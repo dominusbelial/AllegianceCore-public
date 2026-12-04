@@ -1,0 +1,233 @@
+{
+  "layout": "desktop | browser",
+  "reviewedAll28Pairs": true,
+  "pageErrors": [],
+  "maxReceiptGapMs": 198.20399999999998,
+  "vectorReceiptLimit": "XNA vector fields serialize as empty objects through the live bridge; screenshots prove placement. Headless fixture uses IncludeFields and compares exact vectors.",
+  "cases": [
+    {
+      "case": "lock-Classic-1920",
+      "assessment": "difference",
+      "reason": "Both have full real missile lock and granted lead. Different pilot poses/ranges produce different scene scale, lead/flower placement and preview basis; local animation phase differs.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "1f2d47355eb112191210260fbe6e3826ee41fd9ee1aa4084468ed1f64db37801"
+    },
+    {
+      "case": "lock-Classic-800",
+      "assessment": "difference",
+      "reason": "Both have full real missile lock and granted lead. Different pilot poses/ranges produce different scene scale, lead/flower placement and preview basis; local animation phase differs.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "3f8cb11cb64289d5d3bbeb02efb68dec47f12225c2933e89358052949d070d9c"
+    },
+    {
+      "case": "lock-Modern-1920",
+      "assessment": "difference",
+      "reason": "Both have full real missile lock and granted lead. Different pilot poses/ranges produce different scene scale, lead/flower placement and preview basis; local animation phase differs.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "8e34aaff0590f8964e075bf69cf76b12b49da8dcac4ad35f4a1d07eb1b8694ea"
+    },
+    {
+      "case": "lock-Modern-800",
+      "assessment": "difference",
+      "reason": "Both have full real missile lock and granted lead. Different pilot poses/ranges produce different scene scale, lead/flower placement and preview basis; local animation phase differs.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "37e3160f68666cd9b1a13a63b9503eac85905525426788f8cb1553a735b941ea"
+    },
+    {
+      "case": "ship-Classic-1920",
+      "assessment": "difference",
+      "reason": "Same target pane, native selected marker, style-specific box and native preview. Own ranges differ (independent pilots); other radar/order overlays remain different.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "713c80d6eb064ad0b2b95c6763af89b320b663dd25ee9ce37689006c8b9e5bcc"
+    },
+    {
+      "case": "ship-Classic-800",
+      "assessment": "difference",
+      "reason": "Same target pane, native selected marker, style-specific box and native preview. Own ranges differ (independent pilots); other radar/order overlays remain different.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "dc6c8ce0cce91960fa6a0c8ba02c29ce3b1d9a6bc858abd555a357fd2db2d09c"
+    },
+    {
+      "case": "ship-Modern-1920",
+      "assessment": "difference",
+      "reason": "Same target pane, native selected marker, style-specific box and native preview. Own ranges differ (independent pilots); other radar/order overlays remain different.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "91e01fcd9936df72284b777ff8d09bb102b05102290d460cd848a4263879f3eb"
+    },
+    {
+      "case": "ship-Modern-800",
+      "assessment": "difference",
+      "reason": "Same target pane, native selected marker, style-specific box and native preview. Own ranges differ (independent pilots); other radar/order overlays remain different.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "bc6b809be3c6d878d3726335e2f035fee2abf7d967679080ea1ee32e3a6e1bae"
+    },
+    {
+      "case": "offscreen-Classic-1920",
+      "assessment": "difference",
+      "reason": "Same target pane and bearing; selection bracket correctly absent off screen. Extra desktop radar objects/annotations differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "7e67d8721299751b75bcea5c7a71a63c387ab097a304190ab0bffa4b1ae9942d"
+    },
+    {
+      "case": "offscreen-Classic-800",
+      "assessment": "difference",
+      "reason": "Same target pane and bearing; selection bracket correctly absent off screen. Extra desktop radar objects/annotations differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "20fc8d96d14d5f31f868310f4679fb3d3fbfcf166deab4721d51bb44caa45419"
+    },
+    {
+      "case": "offscreen-Modern-1920",
+      "assessment": "difference",
+      "reason": "Same target pane and bearing; selection bracket correctly absent off screen. Extra desktop radar objects/annotations differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "4e5abbf0b469f6f874b529e5fbeaa8ce1abf0a50c385c00e69829a7b5e1dcde9"
+    },
+    {
+      "case": "offscreen-Modern-800",
+      "assessment": "difference",
+      "reason": "Same target pane and bearing; selection bracket correctly absent off screen. Extra desktop radar objects/annotations differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "6513aad46b157c4858f92b89d35a516aeea0a5a8d2bf3a0cb334d7208ce42209"
+    },
+    {
+      "case": "crowd-Classic-1920",
+      "assessment": "difference",
+      "reason": "Same side-tag shapes/colors and target HUD. Desktop has additional non-target radar annotations; local pulse phases differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "60c98b824458c4be1ffa6419db3947208370948b774f2f7fb53f7eeab7770847"
+    },
+    {
+      "case": "crowd-Classic-800",
+      "assessment": "difference",
+      "reason": "Same side-tag shapes/colors and target HUD. Desktop has additional non-target radar annotations; local pulse phases differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "75c09970ecec6512b27440a6131cf7bb616bd5167af5cdf48e8eee77eb13ac0b"
+    },
+    {
+      "case": "crowd-Modern-1920",
+      "assessment": "difference",
+      "reason": "Same side-tag shapes/colors and target HUD. Desktop has additional non-target radar annotations; local pulse phases differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "ed9637edf7e984efe516f3c71cc26b088a77b9000ec7e6d492390c97ddda4e19"
+    },
+    {
+      "case": "crowd-Modern-800",
+      "assessment": "difference",
+      "reason": "Same side-tag shapes/colors and target HUD. Desktop has additional non-target radar annotations; local pulse phases differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "b314596a60c76ea5d29ce5d3ebdfc617fbe5cf527e3643da25013f3f6070d0af"
+    },
+    {
+      "case": "velocity-Classic-1920",
+      "assessment": "difference",
+      "reason": "Native velocity direction marker is absent in chase in both heads. Actual speed/vector/roll, collision wash and other scene overlays differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "eb9b83092d11e7f4f47a9043601e5e7ff3ec01498c99fbeb627bf47356e31e8a"
+    },
+    {
+      "case": "velocity-Classic-800",
+      "assessment": "difference",
+      "reason": "Native velocity direction marker is absent in chase in both heads. Actual speed/vector/roll, collision wash and other scene overlays differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "f66c5a7f5fe8168e197fba1d036edd74c87215a544cd24015a40430cb728cca5"
+    },
+    {
+      "case": "velocity-Modern-1920",
+      "assessment": "difference",
+      "reason": "Native velocity direction marker is absent in chase in both heads. Actual speed/vector/roll, collision wash and other scene overlays differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "3a1123d8a1ae72d9a3e69b8923fb469ebb468d1f1f3bdc87a36613faccf6504c"
+    },
+    {
+      "case": "velocity-Modern-800",
+      "assessment": "difference",
+      "reason": "Native velocity direction marker is absent in chase in both heads. Actual speed/vector/roll, collision wash and other scene overlays differ.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "dbd70ff3a1ebc7043487abf2faa009b013dc729439da5272e99977ad49ca1b7a"
+    },
+    {
+      "case": "cockpit-velocity-Classic-1920",
+      "assessment": "difference",
+      "reason": "Native velocity marker is present in cockpit in both heads. Actual speed/vector/roll and collision wash differ; the marker follows each real velocity.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "cbfaf53f62085dab7c11924b397fb96d7af61d9f33371550b7058a74cfb4d53b"
+    },
+    {
+      "case": "cockpit-velocity-Classic-800",
+      "assessment": "difference",
+      "reason": "Native velocity marker is present in cockpit in both heads. Actual speed/vector/roll and collision wash differ; the marker follows each real velocity.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "17b882fc78f1712cac535eed233966bf2a0c62ad44dc58522abb255362d30fad"
+    },
+    {
+      "case": "cockpit-velocity-Modern-1920",
+      "assessment": "difference",
+      "reason": "Native velocity marker is present in cockpit in both heads. Actual speed/vector/roll and collision wash differ; the marker follows each real velocity.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "2ca88fc18cf6cdd29e1d99372e6aeb1a994e9b0e469104df256d7a42b559d3e1"
+    },
+    {
+      "case": "cockpit-velocity-Modern-800",
+      "assessment": "difference",
+      "reason": "Native velocity marker is present in cockpit in both heads. Actual speed/vector/roll and collision wash differ; the marker follows each real velocity.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "924fee40f76fad5ac059da60ab8653cef6187a085ccc3b4ad406e1cf61c99d33"
+    },
+    {
+      "case": "station-Classic-1920",
+      "assessment": "difference",
+      "reason": "Same friendly Garrison pane, native selected marker and 3-D preview. Range/closure and actual own-ship status differ; additional desktop command/radar annotations remain.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "01a256697c4cb89aa8ac1054fddec6d597ee0d417288ec51a7fa78f8ba00bc14"
+    },
+    {
+      "case": "station-Classic-800",
+      "assessment": "difference",
+      "reason": "Same friendly Garrison pane, native selected marker and 3-D preview. Range/closure and actual own-ship status differ; additional desktop command/radar annotations remain.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "f4ffa0d0b9f2d209b7333801961a9cdb16b8fc78aa9fbaace5cd0427745b9850"
+    },
+    {
+      "case": "station-Modern-1920",
+      "assessment": "difference",
+      "reason": "Same friendly Garrison pane, native selected marker and 3-D preview. Range/closure and actual own-ship status differ; additional desktop command/radar annotations remain.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "bd77bd05cf4560434b8e59d9f1ffe74dfd9a64c2c1aafd06e5fb51454c758ee7"
+    },
+    {
+      "case": "station-Modern-800",
+      "assessment": "difference",
+      "reason": "Same friendly Garrison pane, native selected marker and 3-D preview. Range/closure and actual own-ship status differ; additional desktop command/radar annotations remain.",
+      "c2BehaviorAndContent": "same, subject to the recorded real-input differences",
+      "previewBoth": true,
+      "sha256": "9327fd8731ffef430a3aba718a2d0eecd25a604d582a40cf7cf09e54b395ac8c"
+    }
+  ]
+}

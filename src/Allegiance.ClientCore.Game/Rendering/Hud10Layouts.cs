@@ -453,6 +453,14 @@ public sealed class PaneSlideTracker
 {
     public const float NativeSlideSeconds = 0.5f;
 
+    // console.cpp's cockpit/chase bits; external views do not set either bit.
+    public static ConsoleOverlayMask FlightCamera(CameraMode camera) => camera switch
+    {
+        CameraMode.Cockpit => ConsoleOverlayMask.InCockpit,
+        CameraMode.Chase => ConsoleOverlayMask.InChase,
+        _ => ConsoleOverlayMask.None,
+    };
+
     private readonly record struct Slide(double Start, float From, float To);
 
     private readonly Dictionary<SlidingPane, Slide> _slides = new();

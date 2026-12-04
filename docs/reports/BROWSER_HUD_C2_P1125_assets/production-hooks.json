@@ -1,0 +1,12 @@
+[
+  {
+    "file": "Allegiance.ClientCore.Game.Browser.9esc5pydf3.wasm",
+    "sha256": "c1a3a7c64776a64501d70d5d2cf3b16f62421c9d9ce4208de3a7a65c36129c08",
+    "reviewHooksPresent": false
+  },
+  {
+    "file": "Allegiance.ClientCore.Browser.17nr89plh3.wasm",
+    "sha256": "d3b55e11e6f7a74aa56cab598663716a5d0e92ff7e4f98bdc694c3e5514b2b1a",
+    "reviewHooksPresent": false
+  }
+]

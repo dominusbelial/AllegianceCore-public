@@ -985,7 +985,6 @@ public sealed partial class Game1 : Game
     /// <summary>P566 — the resolved native art for one ship: the <c>.mdl</c> model
     /// stem, its texture stem, and the native uniform scale
     /// <c>m_scale = (0.5·Length)/meshRadius</c>.</summary>
-    private sealed record NativeShipRef(string? ModelStem, string? TextureStem, float NativeScale);
 
     // P338 — the local ship's real rendered radius (0.5 × HullType.Length,
     // the radius P333 normalized the model to), captured under the Gate in the
@@ -1242,7 +1241,6 @@ public sealed partial class Game1 : Game
     // real manual flight input auto-disengages (native WinTrek SenseJoystick
     // behaviour). _autoTarget is null when nothing is selected; engaged is
     // orthogonal — you can hold a target while autopilot is off.
-    private AutopilotTarget? _autoTarget;
     /// <summary>P425 — the COMMANDEE: the same-side ship/drone the local player
     /// is currently commanding (selected by the commandee key, distinct from the
     /// target reticle <see cref="_autoTarget"/>). A drone order needs TWO

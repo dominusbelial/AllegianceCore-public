@@ -87,7 +87,7 @@ public static class TargetPaneModel
                     // is seeded from PLAYERINFO's fExperience (appmsg.cpp:2280) and
                     // kept current from KILL_SHIP (:2769,2807-2811).
                     killBonus = TargetExperience(ship.Experience);
-                    name = Safe(string.IsNullOrEmpty(ship.CharacterName) ? $"ship {id}" : ship.CharacterName);
+                    name = Safe(string.IsNullOrEmpty(ship.CharacterName) ? HudStringCache.TargetShipName(id) : ship.CharacterName);
                     // P786 — the type description IS the last-seen hull type:
                     // ShipEntity.HullId is the SHIP_STATUS(90) HullID (native
                     // PlayerInfo::LastSeenShipType = m_shipStatus.GetHullID(),
@@ -323,7 +323,7 @@ public static class TargetPaneModel
             : 0f;
         short sector = target.SectorId;
         OccluderScratch.Clear();
-        foreach (var ast in world.Asteroids.Values)
+        foreach (var ast in new HudWorldValues<DataAsteroidIGC>(world.Asteroids))
         {
             if (ast.ClusterId != sector) continue;
             OccluderScratch.Add(new VisibilityMath.SightBody(
@@ -388,7 +388,7 @@ public static class TargetPaneModel
     /// <summary>Printable-ASCII sanitisation (spritefont range 32..126), but
     /// null/empty stays null so renderers keep the native "unknown" fallback.</summary>
     private static string? Safe(string? s) =>
-        string.IsNullOrEmpty(s) ? null : ScoreboardLayout.AsciiSafe(s);
+        string.IsNullOrEmpty(s) ? null : HudStringCache.TargetNativeSafe(s);
 
     private static string? SideName(ClientWorld world, short sideId)
     {

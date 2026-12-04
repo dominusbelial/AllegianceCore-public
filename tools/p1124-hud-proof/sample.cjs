@@ -7,6 +7,7 @@ const {networkInterfaces} = require('node:os');
 const assert = require('node:assert/strict');
 const [npm, dir, out, desktop] = process.argv.slice(2,6).map(p => path.resolve(p));
 const mode = process.argv[6] || 'all';
+const c2 = mode.startsWith('c2');
 const modules = path.join(npm, 'node_modules');
 const state = () => JSON.parse(fs.readFileSync(path.join(dir, 'state.json')));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -43,7 +44,7 @@ async function main() {
     await context.addInitScript(() => {
       Object.defineProperty(window, 'menuText', {configurable:true, set(original) {
         Object.defineProperty(window, 'menuText', {configurable:true, writable:true, value(instance) {
-          window.hudProof = { orderDesktop: () => instance.invokeMethod('ReviewOrderDesktop'), info: () => instance.invokeMethod('ReviewHudInfo'), enable: on => instance.invokeMethod('ReviewC1Enable', on) };
+          window.hudProof = { orderDesktop: () => instance.invokeMethod('ReviewOrderDesktop'), info: () => instance.invokeMethod('ReviewHudInfo'), enable: on => instance.invokeMethod('ReviewC1Enable', on), c2: () => instance.invokeMethod('ReviewC2Info'), target: (kind,id,scenario) => instance.invokeMethod('ReviewC2Target',kind,id,scenario), fit: () => instance.invokeMethod('ReviewC2Fit'), preview: on => instance.invokeMethod('ReviewC2Preview',on), reset: () => instance.invokeMethod('ReviewC2ResetCost') };
           return original(instance);
         }});
       }});
@@ -80,6 +81,7 @@ async function main() {
       DotNet.invokeMethod('Allegiance.ClientCore.Browser','ReviewCounters')) : null;
     async function sample(name) {
       await sleep(2000);
+      if (c2) await page.evaluate(()=>hudProof.reset());
       const before = await page.evaluate(() => gameMenu.metrics());
       const allocatedBefore = await page.evaluate(()=>hudProof.info().allocated);
       const from = await diag();
@@ -91,6 +93,7 @@ async function main() {
       const elapsed = await page.evaluate(() => performance.now()) - start;
       const to = await diag();
       const allocatedAfter = await page.evaluate(()=>hudProof.info().allocated);
+      if (c2) evidence[name+'PreviewCost'] = await page.evaluate(()=>hudProof.c2().previewCost);
       evidence[name] = {before, after:await page.evaluate(() => gameMenu.metrics()), from, to, allocatedBytes:allocatedAfter-allocatedBefore, elapsed, gcLog:gcWindow, ...data, resources:await resources()};
       gcWindow = null;
       save();
@@ -112,7 +115,9 @@ async function main() {
     await page.locator('#join-password').waitFor({timeout:20000});
     await type(page,'#join-password',fs.readFileSync(path.join(dir,'game-password'),'utf8').trim());
     await page.locator('.online-join').first().click(); await page.locator('.online-side').first().click();
-    await page.locator('#online-panel[data-state="Hangar"]').waitFor(); await page.locator('#online-launch').click();
+    await page.locator('#online-panel[data-state="Hangar"]').waitFor();
+    if (c2) { evidence.fit = await page.evaluate(()=>hudProof.fit()); await page.waitForFunction(()=>hudProof.c2().buyAcks.length>0); }
+    await page.locator('#online-launch').click();
     await page.locator('#online-panel[data-state="Flight"]').waitFor();
     await page.locator('#theCanvas').focus(); await page.keyboard.press('Backspace',{delay:100});
     const sector = await page.evaluate(() => gameMenu.metrics().flight.sectorId);
@@ -136,6 +141,7 @@ async function main() {
       return m.flight.battle.contacts >= 3 && m.flight.battle.standIns === 0 && m.flight.battle.hullQueued === 0;
     },null,{timeout:90000,polling:500});
     await sleep(10000);
+    if (c2) { await targetProof(); return; }
     // Paired before/after samples on the same live connection, scene, viewport,
     // process and frame probe. Only C1 presentation is switched by scratch code.
     if (mode !== 'captures') {
@@ -180,6 +186,123 @@ async function main() {
       await page.waitForFunction(([w,h])=>{
         const c=document.querySelector('#theCanvas'); return c.width===w && c.height===h;
       },[width,height]);
+    }
+    async function targetProof() {
+      evidence.slice='C2'; evidence.captures=[]; evidence.missing=[];
+      const destination=path.join(path.dirname(out),'browser-captures'); fs.mkdirSync(destination,{recursive:true});
+      const stations=(await page.evaluate(()=>hudProof.c2())).stations;
+      const friendly=stations.find(s=>s.sideId===0);
+      const liveEnemy=async()=>{
+        const flight=(await page.evaluate(()=>gameMenu.metrics())).flight;
+        const visible=new Set(flight.ships);
+        return state().ships.find(s=>s.SideId===1&&s.sectorId===flight.sectorId&&s.StationId==null&&visible.has(s.Name));
+      };
+      let enemy=await liveEnemy();
+      const enemyDeadline=Date.now()+180000;
+      while(!enemy&&Date.now()<enemyDeadline) {await sleep(500);enemy=await liveEnemy();}
+      if(!enemy) {
+        enemy=state().ships.find(s=>s.SideId===1&&s.StationId==null);assert(enemy,'real enemy exists');
+        await navigate(enemy.sectorId);evidence.rendezvous=enemy.sectorId;
+        await sleep(3000);enemy=await liveEnemy();
+      }
+      assert(enemy,'real enemy in visited sector');
+      // Freeze only the bots' ordinary control routines after they have actually
+      // reached the battle. Their real poses, damage and visibility stay on wire;
+      // idle prevents a target dying during the paired camera/lock handoff.
+      const inventoryFile=path.join(dir,'c2-inventory.json');
+      fs.appendFileSync(path.join(dir,'mcp_cmds.jsonl'),JSON.stringify({tool:'list_active_bots',args:{},result_file:inventoryFile})+'\n');
+      const inventory=await waitFile(inventoryFile);
+      const bots=JSON.parse(inventory.content.filter(c=>c.type==='text').map(c=>c.text).join('\n')).filter(b=>b.status==='active');
+      for(let i=0;i<bots.length;i++) {
+        const result=path.join(dir,'c2-idle-'+i+'.json');
+        fs.appendFileSync(path.join(dir,'mcp_cmds.jsonl'),JSON.stringify({tool:'bot_behavior',args:{name:bots[i].name,push:'idle'},result_file:result})+'\n');
+        const ack=await waitFile(result);assert(!ack.isError,'real bot idle command accepted');
+      }
+      evidence.botControls={routine:'idle',count:bots.length};
+      await sleep(8000);enemy=await liveEnemy();assert(enemy,'visible real enemy after bot controls settle');
+
+      await page.evaluate(id=>hudProof.target('Ship',id,'ship'),enemy.Id);
+      if (!mode.endsWith('captures')) {
+        // A real stationary target keeps the preview eligible across all six
+        // windows, despite bots dying or warping during this live battle.
+        await page.evaluate(id=>hudProof.target('Station',id,'travel'),friendly.stationId);
+        await navigate(friendly.clusterId);
+        await page.evaluate(id=>hudProof.target('Station',id,'station'),friendly.stationId);
+        await sleep(3000);
+        for (const style of ['Classic','Modern']) {
+          await page.getByRole('button',{name:style,exact:true}).click();
+          await page.evaluate(()=>hudProof.enable(false)); await sample(style+'C2Off');
+          await page.evaluate(()=>{hudProof.enable(true);hudProof.preview(false);}); await sample(style+'C2NoPreview');
+          await page.evaluate(()=>hudProof.preview(true)); await sample(style+'C2On');
+        }
+      }
+      if(mode==='c2-timing') return;
+      async function navigate(target) {
+        for(let hop=0;hop<8;hop++) {
+          const current=(await page.evaluate(()=>gameMenu.metrics())).flight.sectorId;
+          if(current===target) return;
+          const chart=state().chart, queue=[{sector:current,first:null}], seen=new Set([current]); let chosen=null;
+          while(queue.length&&!chosen) {
+            const from=queue.shift();
+            for(const edge of chart.filter(w=>w.ClusterId===from.sector)) {
+              if(seen.has(edge.destinationSectorId)) continue;
+              const first=from.first??edge;
+              if(edge.destinationSectorId===target) {chosen=first;break;}
+              seen.add(edge.destinationSectorId);queue.push({sector:edge.destinationSectorId,first});
+            }
+          }
+          assert(chosen,'known route');
+          await page.locator('#flight-warp').selectOption(String(chosen.WarpId));
+          await page.waitForFunction(id=>gameMenu.metrics().flight.sectorId===id,chosen.destinationSectorId,{timeout:180000});
+          await sleep(500);
+        }
+        throw new Error('route did not arrive');
+      }
+      for(const scenario of ['lock','ship','offscreen','crowd','velocity','cockpit-velocity','station']) {
+        if(scenario==='station') {
+          await page.evaluate(id=>hudProof.target('Station',id,'travel'),friendly.stationId);await navigate(friendly.clusterId);
+        } else if((await page.evaluate(()=>gameMenu.metrics())).flight.sectorId!==evidence.rendezvous) {
+          await page.evaluate(id=>hudProof.target('Station',id,'travel'),friendly.stationId);await navigate(evidence.rendezvous);
+        }
+        for(const style of ['Classic','Modern']) {
+          await page.getByRole('button',{name:style,exact:true}).click();
+          for(const [width,height] of [[1920,1080],[800,480]]) {
+            const id=`${scenario}-${style}-${width}`;
+            let captured=false, reason='';
+            for(let attempt=0;attempt<3&&!captured;attempt++) {
+              try {
+                let targetId=friendly.stationId,kind='Station';
+                if(scenario!=='station') {
+                  const deadline=Date.now()+30000;
+                  enemy=await liveEnemy();
+                  while(!enemy&&Date.now()<deadline) {await sleep(500);enemy=await liveEnemy();}
+                  assert(enemy,'No surviving visible enemy in the real battle');
+                  kind='Ship';targetId=enemy.Id;
+                }
+                await page.evaluate(([kind,id,scene])=>hudProof.target(kind,id,scene),[kind,targetId,scenario]);
+                await resize(width,height);await sleep(500);
+                if(scenario==='lock') await page.waitForFunction(()=>{const x=hudProof.c2();return x.lockBracket&&x.lockState.lockFraction>=.5&&x.lead&&x.lead.granted;},null,{timeout:45000});
+                const request={id:id+'-try'+attempt,phase:scenario==='station'?'station':scenario==='lock'?'lock':'battle',scene:scenario,style,width,height,targetKind:kind,targetId,sector:(await page.evaluate(()=>gameMenu.metrics())).flight.sectorId};
+                fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify(request));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+                let receipt=await waitFile(path.join(desktop,request.id+'.json'),scenario==='lock'?60000:120000);
+                const syncId=request.id+'-synced';
+                fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify({...request,id:syncId}));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+                receipt=await waitFile(path.join(desktop,syncId+'.json'),60000);
+                const info=await page.evaluate(()=>hudProof.c2());
+                assert.equal(info.viewport.width,width);assert.equal(info.viewport.height,height);assert.equal(info.sectorId,receipt.SectorId);
+                assert.equal(info.target.id,targetId);assert.equal(receipt.targetHud.target.Id,targetId);assert(info.pane.present);
+                if(scenario==='offscreen') {assert.equal(info.bracket,null);assert(info.bearing);}
+                if(scenario==='lock') {assert(info.lockBracket);assert(info.lead?.granted);assert(receipt.targetHud.lockBracket);assert(receipt.targetHud.lead?.Granted);}
+                fs.copyFileSync(path.join(desktop,syncId+'.png'),path.join(desktop,id+'.png'));
+                await page.locator('#theCanvas').screenshot({path:path.join(destination,id+'.png')});
+                evidence.captures.push({id,info,desktop:receipt});save();captured=true;console.log('capture',id,targetId);
+              } catch(error) { reason=String(error);evidence.lastAttempt={id,info:await page.evaluate(()=>hudProof.c2())};save();console.log('retry',id,attempt,reason); }
+            }
+            if(!captured) {evidence.missing.push({id,reason});save();}
+          }
+        }
+      }
+      assert.deepEqual(evidence.errors,[],'JavaScript page errors');
     }
     // A real queued order from the desktop pilot supplies the ordinary native tip.
     for (const phase of ['flight','clock','inventory','notice','docked']) {

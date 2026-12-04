@@ -19,19 +19,29 @@ public sealed class P1124HudWiringTests
         desktop = desktop[desktop.IndexOf("var model = HudModelAdapter.Create(hud.Telemetry", StringComparison.Ordinal)..];
         desktop = desktop[..desktop.IndexOf("buffers: _hudSnapshotBuffers);", StringComparison.Ordinal)];
         string browser = File.ReadAllText(Path.Combine(root, "src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs"));
+        Assert.Contains("ComputeSelectedNonShipContact(", browser);
+        Assert.Contains("DrawSelectedTargetRadar(", browser);
         browser = browser[browser.IndexOf("var model = HudModelAdapter.Create(frame", StringComparison.Ordinal)..];
         browser = browser[..browser.IndexOf("hud.Draw(model", StringComparison.Ordinal)];
         static HashSet<string> Arguments(string call) => Regex.Matches(Regex.Replace(call, @"//[^\r\n]*", ""), @"\b(\w+):\s")
             .Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("HudSkinRenderer.ApplyTargetPresentation(", browser);
         var supplied = Arguments(browser);
-        // Explicit exclusions are documented in the P1124 report. C2 targeting,
-        // C3 chat/commands, C4 lifecycle; desktop-only VR/training/user options.
-        string[] excluded = ["velocityMarker", "chaseAim", "orderArrows", "flightReference", "leaderCommand",
-            "ripcord", "commandee", "turret", "targetPane", "centreHudVisible", "targetHudVisible", "chatHistoryVisible",
-            "targetPaneSlide", "selectionBracket", "centreReticleInWorld", "flightReferenceInWorld", "diagnostics",
-            "hidden", "docked", "dead", "commandView", "ghost", "trainingOverlayId", "radarPulse", "chat", "commandLines",
-            "lastBaseObjectives", "hitConfirmation", "podReturnInstruction", "roundRadar", "showJoystickIndicator", "controlHint",
-            "missileTrack", "commandPaneSlide", "commandWing", "commandRecipientColumn", "commandVerb"];
+        // The only remaining gaps belong to the named future slices/options.
+        string[] excluded = [
+            // Commands: orders, commandee, command pane, ripcord and turret status.
+            "orderArrows", "leaderCommand", "ripcord", "commandee", "turret", "commandLines",
+            "commandPaneSlide", "commandWing", "commandRecipientColumn", "commandVerb",
+            // C3: chat and compose/history presentation.
+            "chatHistoryVisible", "chat",
+            // C4: death/pod overlays and docked command view.
+            "lastBaseObjectives", "hitConfirmation", "podReturnInstruction", "docked", "dead", "commandView", "ghost",
+            // Desktop options / VR / training (no browser option or mode yet).
+            "centreReticleInWorld", "flightReferenceInWorld", "diagnostics", "hidden", "trainingOverlayId",
+            "roundRadar", "showJoystickIndicator", "controlHint"];
+        string[] c2 = ["lockBracket", "lead", "target", "bearing", "velocityMarker", "chaseAim", "flightReference",
+            "targetPane", "centreHudVisible", "targetHudVisible", "targetPaneSlide", "selectionBracket", "radarPulse", "missileTrack"];
+        foreach (string name in c2) { Assert.Contains(name, supplied); Assert.DoesNotContain(name, excluded); }
         Assert.Empty(Arguments(desktop).Except(supplied).Except(excluded));
         string[] c1 = ["notices", "console", "cargoLine", "flightPartsLine", "inventoryPane", "inventoryVisible",
             "inventorySlide", "missionClockSeconds", "missionCountdown"];

@@ -1692,6 +1692,8 @@ public sealed partial class ClientWorld
     /// drain: who last hurt the local ship and by how much, fed to Game1's
     /// TK_TargetHostile tracker (the port of native's DamageBucket population).
     /// Drained atomically under the gate lock exactly once per frame.</summary>
+    public IReadOnlyList<(short AttackerId, float Damage, long Ms)> VictimDamages => _victimDamages;
+
     public List<(short AttackerId, float Damage, long Ms)> TakeNewVictimDamages()
     {
         var taken = new List<(short, float, long)>(_victimDamages);

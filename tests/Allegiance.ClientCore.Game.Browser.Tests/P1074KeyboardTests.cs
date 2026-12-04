@@ -142,11 +142,9 @@ public sealed class P1074KeyboardTests
         var game = (Game1)RuntimeHelpers.GetUninitializedObject(typeof(Game1));
         GC.SuppressFinalize(game);
         var flags = BindingFlags.Instance | BindingFlags.NonPublic;
-        typeof(Game1).GetField("_browserTargetEye", flags)!.SetValue(game, new Microsoft.Xna.Framework.Vector3(10, 0, 0));
         var frustum = new Microsoft.Xna.Framework.BoundingFrustum(Microsoft.Xna.Framework.Matrix.Identity);
         typeof(Game1).GetField("_rockFrustum", flags)!.SetValue(game, frustum);
-        var project = typeof(Game1).GetMethod("ProjectBrowserTarget", flags)!;
-        object? Project(float x) => project.Invoke(game, [new BrowserTargeting.Choice(IgcObjectType.Ship, 1, "target", new(x, .25f, 0), default, 1)]);
+        object? Project(float x) => Game1.ProjectTargetCandidate(new(x, .25f, 0), frustum.Matrix, new(10,0,0));
         Assert.Equal((.25f, .25f), Project(10.25f));
         Assert.Null(Project(12));
         var behind = Microsoft.Xna.Framework.Matrix.Identity;
@@ -156,24 +154,37 @@ public sealed class P1074KeyboardTests
     }
 
     [Fact]
+    public void Engaged_browser_autopilot_reads_new_shared_selections()
+    {
+        using var fixture = new Allegiance.TestInfra.P1125TargetFixture();
+        fixture.Head.Set("_autoPilotEngaged", true);
+        fixture.Key("TargetEnemyFighterNearest");
+        var property = typeof(Game1).GetProperty("BrowserAutopilotTarget", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        Assert.Equal((short)102, ((Game1.AutopilotTarget)property.GetValue(fixture.Game)!).Id);
+        fixture.Key("TargetEnemyFighter");
+        Assert.Equal((short)103, ((Game1.AutopilotTarget)property.GetValue(fixture.Game)!).Id);
+        fixture.Key("TargetNothing"); Assert.Null(property.GetValue(fixture.Game));
+    }
+
+    [Fact]
     public void Target_center_cycle_and_friendly_home_filter_have_observable_selections()
     {
-        var choices = new[]
+        var choices = new List<Game1.CandidateObject>
         {
-            new BrowserTargeting.Choice(IgcObjectType.Ship, 1, "front", new(0,0,-20), default, 1, 1),
-            new BrowserTargeting.Choice(IgcObjectType.Ship, 2, "next", new(2,0,-20), default, 1, 1),
-            new BrowserTargeting.Choice(IgcObjectType.Ship, 3, "behind", new(0,0,10), default, 1, 1),
-            new BrowserTargeting.Choice(IgcObjectType.Station, 4, "home", new(10,0,0), default, 1, 0, DataStationTypeIGC.SabmLand),
-            new BrowserTargeting.Choice(IgcObjectType.Station, 5, "enemy", new(1,0,0), default, 1, 1, DataStationTypeIGC.SabmLand),
+            new(new(0,0,-20), Game1.TargetKind.Ship, 1, "front", 1),
+            new(new(2,0,-20), Game1.TargetKind.Ship, 2, "next", 1),
+            new(new(0,0,10), Game1.TargetKind.Ship, 3, "behind", 1),
+            new(new(10,0,0), Game1.TargetKind.Station, 4, "home", 0, DataStationTypeIGC.SabmLand),
+            new(new(1,0,0), Game1.TargetKind.Station, 5, "enemy", 1, DataStationTypeIGC.SabmLand),
         };
-        BrowserTargeting.Choice? Pick(string action, BrowserTargeting.Choice? selected = null) => BrowserTargeting.Select(action, choices, selected,
-            default, 1, 0, DataHullTypeIGC.HabmFighter, (_, _) => false,
-            c => c.Position.Z >= 0 ? null : (c.Position.X / -c.Position.Z, c.Position.Y / -c.Position.Z));
-        var center = Pick("TargetCenter"); Assert.Equal((short)1, center?.Id);
-        Assert.Equal((short)2, Pick("Target", center)?.Id);
-        Assert.Equal((short)1, Pick("Target", Pick("Target", center))?.Id);
-        Assert.Equal((short)4, Pick("TargetFriendlyBaseNearest")?.Id);
-        Assert.Equal((short)5, Pick("TargetEnemyBaseNearest")?.Id);
-        Assert.Null(Pick("TargetNothing"));
+        var center = Game1.PickFrontTarget(choices, default, new(0,0,-1), null);
+        Assert.Equal((short)1, center?.Id);
+        var pool = Game1.SelectCandidates(choices, p => p.Z >= 0 ? null : (p.X / -p.Z, p.Y / -p.Z), out _, out _, out _, out _, out _);
+        Assert.Equal((short)2, Game1.StepCycle(pool, center).Id);
+        Assert.Equal((short)1, Game1.StepCycle(pool, Game1.StepCycle(pool, center)).Id);
+        var friendly = Game1.FilterCandidates(choices, 0, 99, default, Game1.FriendlyBaseSpec(DataHullTypeIGC.HabmFighter));
+        var enemy = Game1.FilterCandidates(choices, 0, 99, default, Game1.EnemyBaseSpec());
+        Assert.Equal((short)4, friendly[0].Id);
+        Assert.Equal((short)5, enemy[0].Id);
     }
 }

@@ -36,7 +36,6 @@ public sealed partial class Game1
             _mouseFlight.Deadzone = presets[(i + 1) % presets.Length];
         }
         if (Edge("MouseResponseCurve")) _mouseFlight.LinearControls = !_mouseFlight.LinearControls;
-        if (Edge("OccupyNextTurret") && own.ParentId >= 0) _session.SendBoardShip(own.ParentId);
         if (Edge("VoteYes") || Edge("VoteNo"))
         {
             if (world.ActiveBallot is { } vote) _session.SendVote(vote.BallotId, Edge("VoteYes"));

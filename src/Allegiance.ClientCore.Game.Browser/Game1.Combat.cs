@@ -55,7 +55,7 @@ public sealed partial class Game1
     {
         QueueCombatPack("scene-combat");
         _combatMissiles ??= new(GraphicsDevice, _assets);
-        _combatTreasures ??= new(GraphicsDevice, _assets);
+        _combatTreasures ??= new(GraphicsDevice, _assets, _browserNativeMaterials);
         _combatGem ??= new(GraphicsDevice);
         _combatTrails ??= new(GraphicsDevice, _sceneTextures!);
         _combatDebris ??= new(GraphicsDevice, _sceneTextures!);

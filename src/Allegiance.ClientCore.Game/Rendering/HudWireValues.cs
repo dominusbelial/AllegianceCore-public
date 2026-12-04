@@ -1,5 +1,9 @@
 using Allegiance.Core;
 
+using System.Buffers.Binary;
+using Allegiance.Core.Sim;
+using Allegiance.Core.Wire;
+
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
 /// <summary>
@@ -10,6 +14,24 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// </summary>
 public static class HudWireValues
 {
+    [ThreadStatic] private static Dictionary<ulong, Orientation>? _attitudes;
+    /// <summary>Read-only HUD attitude, keyed by the exact compact bytes. Decode
+    /// only new wire values; keep the original codec's arithmetic and mutable-wire
+    /// semantics. Consumers never mutate this retained presentation value.</summary>
+    internal static Orientation ReadAttitude(ServerShipUpdate update)
+    {
+        _attitudes ??= new();
+        Span<byte> bytes = stackalloc byte[ServerShipUpdate.Width];
+        var writer = new WireWriter(bytes);
+        update.EncodeBody(ref writer);
+        ulong key = BinaryPrimitives.ReadUInt64LittleEndian(bytes.Slice(24, 8));
+        if (_attitudes.TryGetValue(key, out var value)) return value;
+        value = update.Orientation;
+        if (_attitudes.Count >= 2048) _attitudes.Clear();
+        _attitudes.Add(key, value);
+        return value;
+    }
+
     /// <summary>
     /// Native <c>IprobeIGC::GetTimeFraction</c> (<c>Igc/probeigc.h:271-279</c>)
     /// / <c>ImineIGC::GetTimeFraction</c> (<c>Igc/mineigc.h:183-191</c>): the

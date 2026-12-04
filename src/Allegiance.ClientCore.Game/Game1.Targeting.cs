@@ -10,7 +10,6 @@ using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
 using Allegiance.ClientCore.MonoGame.Flight;
 using Allegiance.ClientCore.MonoGame.QuickChat;
-using Allegiance.ClientCore.MonoGame.Capture;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -29,7 +28,8 @@ namespace Allegiance.ClientCore.MonoGame;
 /// </summary>
 public sealed partial class Game1
 {
-
+    // One selected model for keys, target HUD, match speed and engaged autopilot.
+    private AutopilotTarget? _autoTarget;
 
     /// <summary>
     /// P255 — the own ship's mining-facing render override, delegated to the
@@ -39,7 +39,6 @@ public sealed partial class Game1
     /// </summary>
     private Orientation MiningFacing(Orientation original, SimVec shipPos, float[] rockPos, float dtSeconds)
         => MiningOrientation.Facing(original, shipPos, rockPos, dtSeconds);
-
 
     /// <summary>
     /// Soft-lock target candidates (P212, cycling added live 2026-09-14; P256
@@ -75,23 +74,7 @@ public sealed partial class Game1
     private List<AutopilotTarget> CollectTargetCandidates(SimVec simPos, Orientation simOrient)
     {
         var world = _session.World;
-        var xnaPos = PoseConverter.ToXna(simPos);
-        var rot = PoseConverter.ToXnaRotation(simOrient);
-        float aspect = GraphicsDevice.Viewport.AspectRatio;
-
-        Matrix view, projection;
-        Vector3 eye;
-        if (_cameraMode == CameraMode.Cockpit)
-            (view, projection) = _cockpitCamera.Matrices(xnaPos, rot, aspect, out eye);
-        else if (_directorActive)
-            // Director b-roll: targeting returns to the normal chase framing
-            // (the director is cinematic only and cancels on any flight input).
-            (view, projection) = _chaseCamera.Matrices(xnaPos, rot, aspect, 0f, out eye, _myRenderRadius);
-        else
-            // P580 — every other mode (incl. the native external modes) projects
-            // candidates through the SAME camera the Draw pass is using this
-            // frame, so targeting is accurate in the current view.
-            (view, projection, eye) = ComputeFlightCamera(xnaPos, rot, simOrient, aspect, 0f);
+        var (view, projection, eye) = TargetingCamera(simPos, simOrient);
         var viewProj = view * projection;
 
         var objs = new List<CandidateObject>();
@@ -107,16 +90,7 @@ public sealed partial class Game1
                                               ShipRoleBits, StationRoleBits);
         }
 
-        var ordered = SelectCandidates(objs, p =>
-        {
-            var rel = PoseConverter.ToXna(p) - eye;
-            var clip = Vector4.Transform(new Vector4(rel.X, rel.Y, rel.Z, 1f), viewProj);
-            if (clip.W <= 1e-6f) return null;                         // behind the camera
-            float sx = clip.X / clip.W;
-            float sy = clip.Y / clip.W;
-            if (MathF.Abs(sx) > 1f || MathF.Abs(sy) > 1f) return null;// outside the FOV frustum
-            return (sx, sy);
-        }, out int shipsInFrustum, out int warpsInFrustum, out int stationsInFrustum,
+        var ordered = SelectCandidates(objs, p => ProjectTargetCandidate(p, viewProj, eye), out int shipsInFrustum, out int warpsInFrustum, out int stationsInFrustum,
            out int asteroidsInFrustum, out string winningTier);
 
         int shipsSeen = objs.Count(o => o.Kind == TargetKind.Ship);
@@ -805,7 +779,7 @@ public sealed partial class Game1
         // Ship.CommandTarget drives the lead predictor, and install the client
         // slot the red order arrow reads.
         SendCurrentCommandToServer(picked);
-        if (changed) _sound?.PlayNewTarget();
+        if (changed) PlayTargetChanged();
     }
 
     /// <summary>The P769/SIM-0197 TargetKilled retarget decision: whether native
@@ -823,7 +797,11 @@ public sealed partial class Game1
     private void UpdateTargetKilled()
     {
         List<ClientWorld.TargetKilledModel> kills;
-        lock (_session.Gate) kills = _session.World.TakeTargetKilledModels();
+        lock (_session.Gate)
+        {
+            if (_session.World.TargetKilledModels.Count == 0) return;
+            kills = _session.World.TakeTargetKilledModels();
+        }
         foreach (var killed in kills) OnTargetKilled(killed);
     }
 
@@ -1141,7 +1119,7 @@ public sealed partial class Game1
         CommitTargetForPlayer(picked);
         _targetNoMatchNoun = null;
         Console.WriteLine($"[monogame] target friendly base: {picked.Name} (#{picked.Id})");
-        RefreshWindowTitle();
+        RefreshTargetTitle();
     }
 
     /// <summary>
@@ -1169,127 +1147,8 @@ public sealed partial class Game1
         CommitTargetForPlayer(picked);
         _targetNoMatchNoun = null;
         Console.WriteLine($"[monogame] target enemy base: {picked.Name} (#{picked.Id})");
-        RefreshWindowTitle();
+        RefreshTargetTitle();
     }
-
-    /// <summary>
-    /// P425 — select the COMMANDEE: the same-side ship/drone the local player is
-    /// commanding, stored in the separate <see cref="_commandee"/> slot (DISTINCT
-    /// from the target reticle <see cref="_autoTarget"/> — a drone order needs
-    /// two selections at once: who to command AND what to order them at). Rather
-    /// than build a new candidate-gathering system, it reuses the exact same-side
-    /// machinery the P415 friendly-ship keys use (<see cref="GatherSectorCandidates"/>
-    /// + <see cref="FilterCandidates"/> + <see cref="StepCycle"/> with
-    /// <see cref="TargetRelation.Friendly"/>, ships only), which already gathers
-    /// and side-classifies every same-side ship. First press = nearest friendly
-    /// ship; repeats cycle through same-side ships and wrap — the P415 shape.
-    /// A friendly ship here may be an NPC drone (the interesting case) or another
-    /// same-side peer; the specific ORDER issued later is gated on the commandee's
-    /// role + the target's kind by <see cref="CommandOrderResolver"/>.
-    /// </summary>
-    private void SelectCommandee(bool cycle)
-    {
-        var world = _session.World;
-        if (world.MyShipId is not { } me || !world.Ships.TryGetValue(me, out var own)) return;
-        if (!TryOwnPose(out var pos, out var orient, out _)) return;
-        List<CandidateObject> objs;
-        lock (_session.Gate)
-            objs = GatherSectorCandidates(world.Ships, world.Warps, world.Stations, world.Asteroids,
-                                          me, own.SectorId, ShipRoleBits, StationRoleBits);
-        var filtered = FilterCandidates(objs, world.MySideId, me, pos,
-                                        new TargetFilterSpec(TargetRelation.Friendly));
-        if (filtered.Count == 0)
-        {
-            _commandGroup.Clear();
-            _commandee = null;
-            ClearWingRecipient();
-            Console.WriteLine("[monogame] commandee: no friendly ship to command in sector");
-            return;
-        }
-        var picked = cycle ? StepCycle(filtered, _commandee) : filtered[0];
-        _commandGroup.Clear();
-        _commandee = picked;
-        ClearWingRecipient();
-        Console.WriteLine($"[monogame] commandee: {picked.Name} (ship #{picked.Id})");
-    }
-
-    /// <summary>Issue the role/target's default command through native command
-    /// chat (WinTrek/console.cpp:1450-1504). The recipient acknowledges its own
-    /// queued slot; the server validates drone capabilities and target legality.</summary>
-    private void TryIssueOrderToSingleCommandee()
-    {
-        var world = _session.World;
-        if (_commandee is not { } cmd)
-        {
-            Console.WriteLine("[monogame] issue order: no commandee selected (cycle a friendly ship with the commandee key)");
-            return;
-        }
-        if (_autoTarget is not { } tgt)
-        {
-            Console.WriteLine("[monogame] issue order: no target selected (point the reticle / T-cycle an asteroid)");
-            return;
-        }
-
-        // The commandee's hull role bits come from the same ShopCatalog the P415
-        // keys read (HabmCapabilities) — the client-side mirror of the server's
-        // c_habmBuilder gate, so an obviously-illegal order is refused HERE first.
-        short roleBits;
-        bool commandeeOnParent;
-        bool commandeeIsLayer;
-        short? builderAbm;
-        lock (_session.Gate)
-        {
-            if (!world.Ships.TryGetValue(cmd.Id, out var ent))
-            {
-                Console.WriteLine($"[monogame] issue order: commandee {cmd.Name} (#{cmd.Id}) no longer known — reselect");
-                return;
-            }
-            roleBits = ShipRoleBits(ent.HullId);
-            commandeeOnParent = ent.ParentId != -1;   // native m_pshipParent != NULL
-            commandeeIsLayer = ShipIsLayer(ent.HullId);
-            builderAbm = BuilderOrdersAbm(ent.HullId);
-        }
-
-        // P757 — the target profile for the full native GetDefaultOrder table
-        // (Igc/shipIGC.h:2071-2161): side relationship + the target's
-        // hull/station/probe capabilities, resolved from the same client-side
-        // catalogues the rest of the commander UI reads.
-        CommandTargetProfile profile;
-        lock (_session.Gate) profile = BuildTargetProfile(world, tgt);
-        var order = CommandOrderResolver.ResolveDefaultOrder(roleBits, commandeeIsLayer, commandeeOnParent, profile, builderAbm);
-        if (order is not { } o)
-        {
-            Console.WriteLine($"[monogame] issue order: no applicable order for commandee {cmd.Name} (#{cmd.Id}) + target {tgt.Name} ({tgt.Kind}#{tgt.Id})");
-            return;
-        }
-
-        // HUD-10 — a verb chosen on the native command bar overrides the
-        // role/target default for this order (console.cpp:1276 SetVerb).
-        short command = _commandVerb != 0 ? _commandVerb : o.CommandId;
-        lock (_session.Gate)
-        {
-            _commanderBuildOrders.Cancel(cmd.Id);
-            if (command == Allegiance.Core.Wire.OrderChange.CidBuild)
-                command = _commanderBuildOrders.Begin(world, cmd.Id, o.ObjectId);
-        }
-        _session.SendChat("", Allegiance.Core.Sim.ChatTarget.Individual, oidRecipient: cmd.Id,
-            commandId: command, otTarget: (short)o.ObjectType, oidTarget: o.ObjectId);
-        Console.WriteLine($"[monogame] order: {OrderLabel(command)} at {tgt.Name} (#{tgt.Id}) issued to {cmd.Name} (#{cmd.Id}) (CHAT recipient={cmd.Id} commandID={command} {o.ObjectType}/{o.ObjectId})");
-        _sound?.PlayAutopilotEngage();
-    }
-
-    /// <summary>P425 — a short human label for a <see cref="OrderChange"/> command
-    /// id, for the issue-order console line.</summary>
-    private static string OrderLabel(short commandId) => commandId switch
-    {
-        Allegiance.Core.Wire.OrderChange.CidBuild => "BUILD",
-        Allegiance.Core.Wire.OrderChange.CidMine => "MINE",
-        Allegiance.Core.Wire.OrderChange.CidAttack => "ATTACK",
-        Allegiance.Core.Wire.OrderChange.CidDefend => "DEFEND",
-        Allegiance.Core.Wire.OrderChange.CidGoto => "GOTO",
-        Allegiance.Core.Wire.OrderChange.CidPickup => "PICKUP",
-        _ => $"commandID={commandId}",
-    };
 
     /// <summary>HUD-11 — the target half of the native default-order table
     /// (<see cref="CommandOrderResolver.ResolveDefaultOrder"/>): side relationship
@@ -1423,7 +1282,7 @@ public sealed partial class Game1
         // never resolves a default order here. Keep the no-command payload.
         CommitTargetForPlayer(new AutopilotTarget(TargetKind.Ship, myId, name, UseDefault: false));
         Console.WriteLine($"[monogame] target: self ({name} #{myId})");
-        RefreshWindowTitle();
+        RefreshTargetTitle();
     }
 
     /// <summary>P417 — TK_TargetNothing: clear the current target and disengage
@@ -1499,7 +1358,7 @@ public sealed partial class Game1
         {
             CommitTargetForPlayer(p);
             Console.WriteLine($"[monogame] target center: {p.Name} ({p.Kind}#{p.Id})");
-            RefreshWindowTitle();
+            RefreshTargetTitle();
         }
         else
             Console.WriteLine("[monogame] target center: nothing in the sector");
@@ -1717,7 +1576,10 @@ public sealed partial class Game1
         var world = _session.World;
         List<(short AttackerId, float Damage, long Ms)> items;
         lock (_session.Gate)
+        {
+            if (world.VictimDamages.Count == 0) return;
             items = world.TakeNewVictimDamages();
+        }
         foreach (var (attackerId, damage, _) in items)
             _hostileTracker.Record(attackerId, damage, (long)(_nowSeconds * 1000.0));
     }
@@ -1757,7 +1619,7 @@ public sealed partial class Game1
                     CommitTargetForPlayer(new AutopilotTarget(TargetKind.Ship, top, name));
                     _targetNoMatchNoun = null;
                     Console.WriteLine($"[monogame] target hostile: {name} (#{top}) (in-window damage {damagers[0].Total:0.##})");
-                    RefreshWindowTitle();
+                    RefreshTargetTitle();
                     return;
                 }
             }
@@ -1776,7 +1638,7 @@ public sealed partial class Game1
             CommitTargetForPlayer(f);
             _targetNoMatchNoun = null;
             Console.WriteLine($"[monogame] target hostile: no recent damager — nearest enemy {f.Name} (#{f.Id})");
-            RefreshWindowTitle();
+            RefreshTargetTitle();
         }
         else
         {
@@ -1800,5 +1662,28 @@ public sealed partial class Game1
                 if (st.ConstructionDroneTypeId == drone.DroneTypeId) return st.AabmBuild;
         }
         return null;
+    }
+    private void HandleSimpleTargetingKeys(KeyboardState ks)
+    {
+        bool semiNothing = ActionDown(ks, "TargetNothing") || JoystickHoldsAction("TargetNothing");
+        if (semiNothing && !_semicolonNothingKeyWasDown)
+            ClearTarget();
+        _semicolonNothingKeyWasDown = semiNothing;
+
+        bool apostropheCenter = ActionDown(ks, "TargetCenter") || JoystickHoldsAction("TargetCenter");
+        if (apostropheCenter && !_apostropheCenterKeyWasDown)
+            SelectCentermostTarget();
+        _apostropheCenterKeyWasDown = apostropheCenter;
+
+    }
+    internal static (float Sx, float Sy)? ProjectTargetCandidate(SimVec p, Matrix viewProj, Vector3 eye)
+    {
+        var rel = PoseConverter.ToXna(p) - eye;
+        var clip = Vector4.Transform(new Vector4(rel.X, rel.Y, rel.Z, 1f), viewProj);
+        if (clip.W <= 1e-6f) return null;                         // behind the camera
+        float sx = clip.X / clip.W;
+        float sy = clip.Y / clip.W;
+        if (MathF.Abs(sx) > 1f || MathF.Abs(sy) > 1f) return null;// outside the FOV frustum
+        return (sx, sy);
     }
 }

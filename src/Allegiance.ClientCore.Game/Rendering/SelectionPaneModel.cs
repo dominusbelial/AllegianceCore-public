@@ -14,14 +14,14 @@ public static class SelectionPaneModel
         if (kind == IgcObjectType.Ship)
         {
             if (!world.Ships.TryGetValue(id, out var ship) || ship.IsNotVisible || ship.IsGone || ship.IsDead) return null;
-            return new(ScoreboardLayout.AsciiSafe(string.IsNullOrEmpty(ship.CharacterName) ? $"ship {id}" : ship.CharacterName),
+            return new(HudStringCache.TargetNativeSafe(string.IsNullOrEmpty(ship.CharacterName) ? HudStringCache.TargetShipName(id) : ship.CharacterName),
                 ship.Latest?.HullFraction, ship.Latest?.ShieldFraction,
                 world.MySideId is { } mine ? ship.SideId != mine && !world.AreAllied(mine, ship.SideId) : null, null);
         }
         if (kind == IgcObjectType.Station && world.Stations.TryGetValue(id, out var station))
         {
             bool live = world.StationLive.TryGetValue(id, out var state);
-            return new(ScoreboardLayout.AsciiSafe(station.Name), live ? state.HullFraction : null,
+            return new(HudStringCache.TargetNativeSafe(station.Name), live ? state.HullFraction : null,
                 live ? state.ShieldFraction : null, null, null);
         }
         if (kind == IgcObjectType.Asteroid && world.AsteroidLive.TryGetValue(id, out var asteroid))

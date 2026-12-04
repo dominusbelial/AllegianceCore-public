@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json;
 using Allegiance.ClientCore.MonoGame;
+using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.Flight;
 using Allegiance.ClientCore.State;
 using Allegiance.ClientCore.MonoGame.Flight;
@@ -35,6 +36,19 @@ while (session.World.MySideId != 0)
     Thread.Sleep(20);
 }
 session.SendPlayerReady(true, (session.World.MyShipId ?? session.World.JoinedShipId)!.Value);
+if (args.Contains("--c2"))
+{
+    var catalog = ShopCatalog.TryLoad(AssetSources.Game)!;
+    short assignedId = (session.World.MyShipId ?? session.World.JoinedShipId)!.Value;
+    while ((!session.World.Ships.TryGetValue(assignedId, out var candidate) || candidate.Loadout is null) && until.Elapsed.TotalSeconds < 45) Thread.Sleep(20);
+    var mine = session.World.Ships[assignedId];
+    short proofHull = (short)typeof(Game1).GetField("ReviewC2Hull")!.GetRawConstantValue()!;
+    var parts = (IReadOnlyList<ExpandedPartData>)typeof(Game1).GetMethod("ReviewC2BuildFit", BindingFlags.Public | BindingFlags.Static)!
+        .Invoke(null, [catalog, proofHull])!;
+    session.ResetBuyLoadoutAcks(); session.SendBuyLoadout(proofHull, false, parts);
+    while (session.BuyLoadoutAcks.Count == 0 && until.Elapsed.TotalSeconds < 45) Thread.Sleep(20);
+    Console.WriteLine("C2 fit " + JsonSerializer.Serialize(new { mine.HullId, parts, acks = session.BuyLoadoutAcks }));
+}
 session.SendDocked();
 while (session.World.MyShipId is not { } ownId || !session.World.Ships.TryGetValue(ownId, out var own) || own.StationId >= 0)
 {
@@ -62,13 +76,13 @@ game.Run();
 
 sealed class Proof(Game1 game, ConnectionSession session, string output) : DrawableGameComponent(game)
 {
-    private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+    private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private readonly Stopwatch _watch = Stopwatch.StartNew();
     private string? _id;
     private int _waitFrames;
     private string _phase = "battle";
     private short? _routedSector;
-    private bool _noticeSent;
+    private bool _noticeSent, _selectionReady;
     private object? _request;
     private T Get<T>(string name) => (T)typeof(Game1).GetField(name, Hidden)!.GetValue(game)!;
     private void Set(string name, object? value) => typeof(Game1).GetField(name, Hidden)!.SetValue(game, value);
@@ -96,8 +110,10 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
             string id = request.GetProperty("id").GetString()!;
             if (_id != id)
             {
-                _id = id; _request = request.Clone(); _waitFrames = 20;
+                _id = id; _request = request.Clone(); _waitFrames = 20; _selectionReady = false;
                 _phase = request.GetProperty("phase").GetString()!;
+                if (request.TryGetProperty("targetKind", out var travelKind))
+                    Call("ReviewC2Target", travelKind.GetString()!, request.GetProperty("targetId").GetInt16(), "travel");
                 Get<HudSettings>("_hudSettings").Style = Enum.Parse<HudStyle>(request.GetProperty("style").GetString()!);
                 var graphics = Get<GraphicsDeviceManager>("_graphics");
                 graphics.PreferredBackBufferWidth = request.GetProperty("width").GetInt32();
@@ -111,9 +127,10 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
         {
             var world = session.World;
             if (world.MyShipId is not { } id || !world.Ships.TryGetValue(id, out var own)) return;
-            short target = _phase == "docked"
+            short target = _phase is "docked" or "station"
                 ? world.Stations.Values.First(s => s.SideId == 0).ClusterId
                 : world.Clusters.Values.Single(c => c.Name == "Ixion").ClusterId;
+            if (_request is JsonElement sectorRequest && sectorRequest.TryGetProperty("sector", out var requestedSector)) target = requestedSector.GetInt16();
             if (_phase == "docked")
             {
                 if (own.StationId < 0 && _routedSector != -1)
@@ -128,12 +145,8 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
             else if (own.SectorId != target && (_routedSector != own.SectorId || !Get<bool>("_autoPilotEngaged")))
             {
                 string targetName = world.Clusters[target].Name;
-                var warp = world.Warps.Values.FirstOrDefault(w => w.ClusterId == own.SectorId && w.Name.TrimStart('*') == targetName);
-                if (warp.WarpId != 0)
-                {
-                    Call("EngageAutopilotToward", Target("Warp", warp.WarpId, warp.Name), "P1124 rendezvous");
-                    _routedSector = own.SectorId;
-                }
+                Call("EngageAutopilotToward", Target("Cluster", target, targetName), "P1125 rendezvous");
+                _routedSector = own.SectorId;
             }
             else if (own.SectorId == target && _routedSector is not null)
             {
@@ -146,6 +159,12 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
                     session.SendChat("", ChatTarget.Individual, pilot.ShipId, commandId: OrderChange.CidDefend,
                         objectModel: true, oidTarget: station.StationId, otTarget: (short)IgcObjectType.Station);
                 _noticeSent = true;
+            }
+            if (own.SectorId == target && own.StationId < 0 && !_selectionReady && _request is JsonElement request
+                && request.TryGetProperty("targetKind", out var kind))
+            {
+                Call("ReviewC2Target", kind.GetString()!, request.GetProperty("targetId").GetInt16(), request.GetProperty("scene").GetString()!);
+                _selectionReady = true;
             }
             File.WriteAllText(Path.Combine(output, "desktop-state.json"), JsonSerializer.Serialize(new
             { own.ShipId, own.SectorId, own.StationId, target, phase = _phase, current = world.Clusters.GetValueOrDefault(own.SectorId).Name }));
@@ -160,9 +179,17 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
             var world = session.World;
             var own = world.Ships[world.MyShipId!.Value];
             bool ready = _phase == "docked" ? own.StationId >= 0
-                : world.Clusters.GetValueOrDefault(own.SectorId).Name == "Ixion";
+                : own.SectorId == (_phase == "station" ? world.Stations.Values.First(s => s.SideId == 0).ClusterId
+                    : world.Clusters.Values.Single(c => c.Name == "Ixion").ClusterId);
             if (_phase == "notice")
                 ready &= Get<string[]>("_ordinaryTips").Any(t => t?.Contains("NEW COMMAND RECEIVED", StringComparison.Ordinal) == true);
+            if (_request is JsonElement request && request.TryGetProperty("targetKind", out _))
+            {
+                ready = _selectionReady && own.StationId < 0;
+                if (request.TryGetProperty("sector", out var sector)) ready &= own.SectorId == sector.GetInt16();
+            }
+            if (_phase == "lock") ready &= world.MissileLock.HasTarget && world.MissileLock.LockFraction >= .5f
+                && Get<object?>("_leadIndicator") is not null;
             if (!ready || --_waitFrames > 0) return;
             string path = Path.Combine(output, _id + ".png");
             int width = GraphicsDevice.PresentationParameters.BackBufferWidth, height = GraphicsDevice.PresentationParameters.BackBufferHeight;
@@ -176,6 +203,7 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
             {
                 utc = DateTimeOffset.UtcNow, request = _request, own.SectorId, own.StationId,
                 info = JsonSerializer.SerializeToElement(info, info.GetType()),
+                targetHud = _selectionReady ? Call("ReviewC2Info") : null,
                 map = Get<FlightMinimapInputs>("_flightMinimap").Sites,
                 width, height
             }));
