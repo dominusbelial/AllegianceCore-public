@@ -890,7 +890,8 @@ public sealed partial class Server
                 var sink = new FileStream(journalPath, FileMode.Create, FileAccess.Write, FileShare.Read,
                     1 << 16, FileOptions.SequentialScan);
                 journal = new InboundJournal(sink, InboundJournal.BuildVersion,
-                    InboundJournal.Digest(ServerHost.JournalConfig(decouple)), decouple);
+                    InboundJournal.Digest(ServerHost.JournalConfig(decouple)), decouple,
+                    maxBytes: TestJournalMaxBytes ?? 64L * 1024 * 1024);
                 Console.WriteLine($"[boot] inbound journal = on -> '{journalPath}' " +
                     $"(RS-H02; config {Convert.ToHexString(journal.ConfigDigest.AsSpan(0, 8))})");
             }
@@ -904,7 +905,7 @@ public sealed partial class Server
         if (journal is not null)
         {
             Tape = journal;
-            ClockTape = new Allegiance.Core.Determinism.RecordingClock(journal);
+            ClockTape = TestClockPlayback ?? new Allegiance.Core.Determinism.RecordingClock(journal);
             if (_rand is not Allegiance.Core.Determinism.TapedSource)
                 _rand = new Allegiance.Core.Determinism.RecordingRandom(
                     _rand, Allegiance.Core.Determinism.TapeStreams.Mission, journal);

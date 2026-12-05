@@ -261,9 +261,17 @@ internal sealed class TickHashRecorder : ITickPhaseObserver
     /// per-offer lane, guarantee, coalesce key, padding+CRC byte length and bytes; the
     /// count is folded in as the final <c>u32</c>. Keys are emitted in ascending peer
     /// order so the record sequence is stable.</summary>
+    /// <summary>RS-H05 — the completed snapshot's deterministic offer shape for the
+    /// tick (packets and byte lengths over every recipient), exposed for the replay
+    /// driver's writer-progress record.</summary>
+    internal int LastOfferPackets { get; private set; }
+    internal int LastOfferBytes { get; private set; }
+
     internal void OfferPhase(List<BroadcastDelivery> deliveries, uint tick,
         (uint Tick, uint Peer, int Offset)? perturbation = null)
     {
+        LastOfferPackets = 0;
+        LastOfferBytes = 0;
         // Preserve delivery order per peer, then emit peers in id order.
         var peers = new SortedDictionary<uint, List<BroadcastDelivery>>();
         foreach (var delivery in deliveries)
@@ -290,6 +298,8 @@ internal sealed class TickHashRecorder : ITickPhaseObserver
                     bytes = (byte[])bytes.Clone();
                     bytes[p.Offset] ^= 0x5A;   // digest-only perturbation (not transmitted)
                 }
+                LastOfferPackets++;
+                LastOfferBytes += bytes.Length;
                 _offers.U8(Lane(delivery.Key, delivery.Guaranteed));
                 _offers.U8((byte)(delivery.Guaranteed ? 1 : 0));
                 _offers.I32(delivery.Key);

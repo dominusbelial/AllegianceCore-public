@@ -8,6 +8,9 @@ namespace Allegiance.ClientCore.MonoGame;
 public sealed partial class Game1
 {
     public bool ReviewCommandsEnabled { get; set; } = true;
+    private long _reviewModelsBytes, _reviewModelsMaxBytes, _reviewModelsSamples;
+    private void ReviewModelsRecord(long bytes)
+    { _reviewModelsBytes += bytes; _reviewModelsMaxBytes = Math.Max(_reviewModelsMaxBytes, bytes); _reviewModelsSamples++; }
     private HudModel? _reviewCommandsModel;
     private readonly int[] _reviewCommandsTimes = new int[10001];
     private long _reviewCommandsFrames,_reviewCommandsTicks,_reviewCommandsBytes,_reviewCommandsMaxBytes;
@@ -18,7 +21,7 @@ public sealed partial class Game1
     private void ReviewCommandChromeRecord(long ticks,long bytes)
     { _reviewCommandChromeFrames++; _reviewCommandChromeTicks+=ticks; _reviewCommandChromeBytes+=bytes; _reviewCommandChromeMaxBytes=Math.Max(_reviewCommandChromeMaxBytes,bytes); }
     public void ReviewCommandsResetCost()
-    { _reviewCommandChromeBytes=_reviewCommandChromeMaxBytes=_reviewCommandChromeFrames=_reviewCommandChromeTicks=0; _reviewCommandViewBytes=_reviewCommandViewMaxBytes=_reviewCommandViewFrames=_reviewCommandViewTicks=0; Array.Clear(_reviewCommandsTimes); _reviewCommandsFrames=_reviewCommandsTicks=_reviewCommandsBytes=_reviewCommandsMaxBytes=0; }
+    { _reviewModelsBytes=_reviewModelsMaxBytes=_reviewModelsSamples=0; _reviewCommandChromeBytes=_reviewCommandChromeMaxBytes=_reviewCommandChromeFrames=_reviewCommandChromeTicks=0; _reviewCommandViewBytes=_reviewCommandViewMaxBytes=_reviewCommandViewFrames=_reviewCommandViewTicks=0; Array.Clear(_reviewCommandsTimes); _reviewCommandsFrames=_reviewCommandsTicks=_reviewCommandsBytes=_reviewCommandsMaxBytes=0; }
     private void ReviewCommandsRecord(long ticks,long bytes)
     {
         _reviewCommandsFrames++;_reviewCommandsTicks+=ticks;_reviewCommandsBytes+=bytes;_reviewCommandsMaxBytes=Math.Max(_reviewCommandsMaxBytes,bytes);
@@ -71,6 +74,11 @@ public sealed partial class Game1
     public object ReviewCommandsInfo()
     {
         var world=_session.World;var own=world.Ships[world.MyShipId!.Value];var model=_reviewCommandsModel;
+        object? models = null;
+#if BROWSER
+        models = new { rocks = _sceneRocks.Count, ships = _battleScene?.Ships.Count ?? 0, meshes = DrawnMeshes,
+            standIns = DrawnStandIns, pending = _hullUploads?.PendingCount ?? 0, art = SectorArtMetrics };
+#endif
         long cumulative=0;int p95=0;
         for(int i=0;i<_reviewCommandsTimes.Length;i++){cumulative+=_reviewCommandsTimes[i];if(cumulative>=_reviewCommandsFrames*.95){p95=i;break;}}
         return new {utc=DateTimeOffset.UtcNow,own.ShipId,own.SectorId,own.StationId,own.ParentId,own.BoardTurretId,
@@ -87,7 +95,8 @@ public sealed partial class Game1
             world.RipcordActive,world.IsTeamLeader,
             ships=world.Ships.Values.Select(s=>new{s.ShipId,s.CharacterName,s.SideId,s.SectorId,s.StationId,s.ParentId,s.HullId,
                 s.AcceptedCommandId,s.AcceptedTargetType,s.AcceptedTargetId,position=s.Latest is {} pose?new[]{pose.Position.X,pose.Position.Y,pose.Position.Z}:null,drone=s.Player?.DtidDrone}).ToArray(),
-            radar=ReviewRadarInfo(),
+            radar=ReviewRadarInfo(), models,
+            modelsCost=new {samples=_reviewModelsSamples,allocatedBytes=_reviewModelsBytes,maxAllocatedBytes=_reviewModelsMaxBytes},
             chromeCost=new {frames=_reviewCommandChromeFrames,allocatedBytes=_reviewCommandChromeBytes,maxAllocatedBytes=_reviewCommandChromeMaxBytes,
                 meanMs=_reviewCommandChromeFrames==0?0:1000d*_reviewCommandChromeTicks/System.Diagnostics.Stopwatch.Frequency/_reviewCommandChromeFrames},
             viewCost=new {frames=_reviewCommandViewFrames,allocatedBytes=_reviewCommandViewBytes,maxAllocatedBytes=_reviewCommandViewMaxBytes,

@@ -2336,6 +2336,31 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
     void ITransportSite.OnReceive(ConnectionId from, ReadOnlySpan<byte> data) => Receive(from, data, null);
     void ITransportSite.OnReceiveOwned(ConnectionId from, byte[] body) => Receive(from, body, body);
 
+    /// <summary>
+    /// RS-H05 — enqueue a receive whose predecode-ready has NOT landed yet (the
+    /// replay of a frame that was still decoding at a drain boundary). The next
+    /// drain defers its whole peer lane (<c>pending.ReadySequence &gt; readyThrough</c>),
+    /// so the frame is selected one tick later. Called only by the differential
+    /// harness; every production path decodes in <see cref="Receive"/>.
+    /// </summary>
+    internal ReceivedEvt TestQueuePendingReceive(ConnectionId from, byte[] body)
+        => EnqueueReceive(from, body, body, pending: true)
+           ?? throw new InvalidOperationException("pending receive was refused by the queue budget");
+
+    /// <summary>RS-H05 — publish a pending receive's predecode result at the current
+    /// segment and record the late-ready event (the journal, when installed, is the
+    /// only cost when no harness uses this).</summary>
+    internal void TestCompletePendingReceive(ReceivedEvt evt)
+    {
+        lock (_decodePublication)
+        {
+            long sequence = _decodeSequence + 1;
+            evt.Complete(InboundPacket.Prepare(evt.Data, decode: true), sequence);
+            Volatile.Write(ref _decodeSequence, sequence);
+        }
+        _journal?.LateReady(evt.From.Value, evt.ReadySequence);
+    }
+
     private void Receive(ConnectionId from, ReadOnlySpan<byte> data, byte[]? ownedBody)
     {
         if (!ReceiveDecouple)

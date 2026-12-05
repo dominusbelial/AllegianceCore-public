@@ -233,7 +233,9 @@ public sealed class RSH03TapeTests
         Assert.Equal(MaskGuids(a.Tape), MaskGuids(b.Tape));
 
         var tape = JournalFile.Parse(a.Tape);
-        Assert.Equal(2, tape.Header.FormatVersion);
+        // RS-H05 bumped the format to v3 (injected externals); the RS-H03 records it
+        // replays here keep their v2 layout.
+        Assert.Equal(3, tape.Header.FormatVersion);
         Assert.NotEmpty(tape.Draws);
         Assert.NotEmpty(tape.Times);
         Assert.Contains(tape.Draws, d => d.Stream == TapeStreams.Mission && d.Site == TapeSites.WeaponSpread);

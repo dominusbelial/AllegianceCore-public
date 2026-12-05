@@ -8,6 +8,7 @@
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <Using Include="Xunit" />
     <Compile Include="../_shared/P1131CommandViewFixture.cs" Link="_shared/P1131CommandViewFixture.cs" />
+    <Compile Include="../_shared/P1131BSceneFixture.cs" Link="_shared/P1131BSceneFixture.cs" />
     <Compile Include="../_shared/P1131CommandViewTests.cs" Link="_shared/P1131CommandViewTests.cs" />
     <Compile Include="../_shared/P1130CommandsFixture.cs" Link="_shared/P1130CommandsFixture.cs" />
     <Compile Include="../_shared/P1130CommandsTests.cs" Link="_shared/P1130CommandsTests.cs" />

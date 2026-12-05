@@ -63,6 +63,10 @@
          assembly would duplicate RsOracle.Journal types); its output is copied below. -->
     <ProjectReference Include="..\..\tools\rs-oracle\state-hash-runner\state-hash-runner.csproj"
                       ReferenceOutputAssembly="false" />
+    <!-- RS-H05: the differential replay driver is spawned from the test output, like
+         the RS-H04 proof runner (its sources are not compiled into the test assembly). -->
+    <ProjectReference Include="..\..\tools\rs-oracle\runner\runner.csproj"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <!-- RS-H04: copy the proof runner (exe + deps + runtimeconfig) next to the tests. -->
@@ -71,6 +75,14 @@
       <RunnerOutput Include="..\..\tools\rs-oracle\state-hash-runner\bin\$(Configuration)\net10.0\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(RunnerOutput)" DestinationFolder="$(OutDir)%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <!-- RS-H05: copy the differential driver next to the tests. -->
+  <Target Name="CopyReplayRunner" AfterTargets="Build">
+    <ItemGroup>
+      <ReplayRunnerOutput Include="..\..\tools\rs-oracle\runner\bin\$(Configuration)\net10.0\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ReplayRunnerOutput)" DestinationFolder="$(OutDir)%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
 
   <ItemGroup>

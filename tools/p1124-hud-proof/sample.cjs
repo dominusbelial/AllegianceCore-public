@@ -12,6 +12,7 @@ const radar = mode.startsWith('radar');
 const c3 = mode.startsWith('c3');
 const c4 = mode.startsWith('c4');
 const commands = mode.startsWith('commands');
+const dockedModels = mode === 'commands-b-models';
 const modules = path.join(npm, 'node_modules');
 const state = () => JSON.parse(fs.readFileSync(path.join(dir, 'state.json')));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -117,6 +118,10 @@ async function main() {
       const to = await diag();
       const allocatedAfter = await page.evaluate(()=>hudProof.info().allocated);
       if (commands) { evidence[name+'CommandsCost']=await page.evaluate(()=>hudProof.commands().cost);evidence[name+'CommandViewCost']=await page.evaluate(()=>hudProof.commands().viewCost);evidence[name+'CommandChromeCost']=await page.evaluate(()=>hudProof.commands().chromeCost); }
+      if (dockedModels) {
+        const info=await page.evaluate(()=>hudProof.commands());
+        evidence[name+'ModelsCost']=info.modelsCost;evidence[name+'Models']=info.models;
+      }
       if (c4) evidence[name+'C4Cost']=await page.evaluate(()=>hudProof.c4().cost);
       if (c3) evidence[name+'ChatCost']=await page.evaluate(()=>hudProof.chat().cost);
       if (radar) evidence[name+'RosterCost'] = await page.evaluate(()=>hudProof.radar().cost);
@@ -279,6 +284,7 @@ async function main() {
       await page.waitForFunction(id=>hudProof.radar().stations.some(s=>s.stationId===id),evidence.ripcordAnchor.id);
       async function commandViewProof() {
         evidence.commandViewB=true;
+        evidence.dockedModels=dockedModels;
         let focus=station.position;
         const commandRequest=extra=>desktopRequest({commandView:'',commandFocus:focus,...extra});
         async function frame(scene,extra={}) {
@@ -318,7 +324,7 @@ async function main() {
           throw Error('Actual top-down transition did not settle in both heads');
         }
         if(mode!=='commands-b-timing') {
-          for(const nextStyle of ['Classic','Modern']) {
+          if (!dockedModels) for(const nextStyle of ['Classic','Modern']) {
             style=nextStyle;await page.getByRole('button',{name:style,exact:true}).click();
             for(const size of [[1920,1080],[800,480]]) {
               [width,height]=size;await resize(width,height);await cursor(width/2,height/2);
@@ -394,6 +400,11 @@ async function main() {
               [width,height]=size;await resize(width,height);
               if(!(await page.evaluate(()=>hudProof.commands())).commandView) await action('ViewCommand');
               let d=await commandRequest({phase:'docked',sector,commandDockStation:built.id});if(!d.commands.commandView)await commandRequest({phase:'docked',sector,commandDockStation:built.id,commandView:'ViewCommand'});
+              if (dockedModels) {
+                await orientation(true);await anchor();
+                await page.waitForFunction(()=>{const m=hudProof.commands().models;return m.rocks>0&&m.meshes>0&&m.pending===0;},null,{timeout:120000});
+                await sleep(3000);
+              }
               await cursor(width/2,height/2);const docked=await frame('docked-command',{phase:'docked',sector,commandDockStation:built.id});assert.equal(docked.info.stationId,built.id);assert.equal(docked.receipt.commands.StationId,built.id);
             }
           }
@@ -405,6 +416,7 @@ async function main() {
             style=nextStyle;await page.getByRole('button',{name:style,exact:true}).click();await resize(1920,1080);
             if(!(await page.evaluate(()=>hudProof.commands())).commandView)await action('ViewCommand');
             await page.evaluate(f=>hudProof.commandView('',f),focus);await cursor(960,540);await sleep(10000);
+            if (dockedModels) assert((await page.evaluate(()=>hudProof.commands())).stationId>=0,'timing must remain docked');
             await page.evaluate(()=>hudProof.commandsEnable(false));await sample(nextStyle+'Before');
             await page.evaluate(()=>hudProof.commandsEnable(true));await sample(nextStyle+'After');
           }

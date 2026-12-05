@@ -358,6 +358,9 @@ public sealed partial class Game1
         _paneSlides.SetTarget(SlidingPane.Inventory, _nowSeconds, _consolePanes.Inventory ? 1 : 0);
         _paneSlides.SetTarget(SlidingPane.CommandPane, _nowSeconds, CommandCameraActive ? 1 : 0);
         if (Edge("ToggleGrid")) ToggleCommandGrid();
+        // Scene residency/spin belongs to the viewed sector even when the
+        // reference cannot fly (docked or ghost). Keep it outside pilot simulation.
+        UpdateSceneModels(world, own);
         if (!Flying) { _lastFlightKeys = rawKeys; _autoPilotEngaged = false; return; }
         if (Edge("ToggleGroupFire")) _groupFire = !_groupFire;
         // Same hull-limited shared cycling as desktop (clintlib.cpp:1935-1975).
@@ -418,12 +421,6 @@ public sealed partial class Game1
         _ownShipSendArmed = true;
         StepOwnShipSimulation(_flightElapsedSeconds, command.Controls, command.StateM);
         MaybeSendOwnShipUpdate();
-        // P1069 — the frame's hull decode/upload budget runs in the update path,
-        // never on the draw path; a hull observed last draw is uploaded here and
-        // replaces its stand-in in this frame's ship pass.
-        _hullUploads?.Step(ClientNowMilliseconds);
-        _ = RocksInSector(world, own.SectorId); // Register discoveries only when the spatial set changes.
-        _browserSpins.Advance(own.SectorId, _flightElapsedSeconds * world.TimeScale);
         _lastFlightKeys = rawKeys;
     }
     /// <summary>P1069 — decode a hull's original mesh and upload its GPU
@@ -626,10 +623,10 @@ public sealed partial class Game1
         DrawnShips = DrawnMeshes = DrawnStandIns = 0;
         _visibleShipNames.Clear(); _drawRadarContacts.Clear(); _poses.Clear(); _drawShipTags.Clear();
         unchecked { _hudFrame++; }
-        _battleScene!.Gather(world, RenderSector(own.SectorId), RequestBattlePack);
+        CollectSceneModels(world, own, eye);
         SectorShipCount = world.ShipsInSector(RenderSector(own.SectorId)).Count;
         long nowMs = ClientNowMilliseconds;
-        foreach (var ship in _battleScene.Ships)
+        foreach (var ship in _battleScene!.Ships)
         {
             var pose = ship.Latest!;
             var hull = _battleScene.Hull(ship.HullId);
@@ -712,12 +709,11 @@ public sealed partial class Game1
                     PoseConverter.ToXnaRotation(facing), type.Radius, NativeStationResolver.ScaleForRadius(type.Radius, mesh.MeshRadius),
                     eye, view, projection, GraphicsDevice.Viewport.Width, (float)_nowSeconds, _sceneEffects.Strobes);
         }
-        _drawnRockSurfaces.Clear(); CulledRocks = 0;
+        _drawnRockSurfaces.Clear();
         _rockFrustum.Matrix = view * projection;
         _targetCamera = (view, projection, eye);
-        foreach (var rock in RocksInSector(world, RenderSector(own.SectorId)))
+        foreach (var rock in _sceneRocks)
         {
-            if (!BattleShipScene.RockInView(V(rock.Position) - eye, rock.Radius, _rockFrustum)) { CulledRocks++; continue; }
             if (_flightRocks!.GeometryFor(rock.ModelName) is not { } mesh) continue;
             string? texture = _flightRocks.TextureStemFor(rock.ModelName, rock.TextureName);
             var rotation = _browserSpins.Rotation(rock.AsteroidId);

@@ -142,6 +142,11 @@ The final-source repeat also passes all 1,848 combinations.
 
 ## Same-moment proof and panel review
 
+The four `docked-command` PNG pairs and their grouped receipts were refreshed by
+[P1131B](BROWSER_DOCKED_COMMAND_MODELS_P1131B.md) after fixing browser model uploads
+and asteroid clipping while docked. That report contains the replacement scene
+evidence and isolated frame-cost measurements; the other 24 panels retain this run.
+
 The existing `tools/p1124-hud-proof` **Commands** slice now supports
 `commands-b-captures`, `commands-b-timing` and `commands-b`. The accepted run uses
 real authenticated browser WebSocket and desktop TCP sessions and ordinary production

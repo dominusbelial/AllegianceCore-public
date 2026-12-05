@@ -8,12 +8,15 @@ admission and ordering, the tape freezes it, and every later row (Rust ingress
 RS-H26, clocks/RNG RS-H03, state/offers RS-H04, the multi-stage runner RS-H05)
 compares against it.
 
-* **Format version:** `2` (this file; RS-H03). v2 changed only the two extension
+* **Format version:** `3` (this file; RS-H05). v2 changed only the two extension
   kinds reserved in v1 — `TimeSample` (0x0100) and `RngDraw` (0x0101) now carry a
   numeric **site id**, and `TimeSample` carries its clock **source** instead of five
-  fixed fields. Every RS-H02 record keeps its v1 layout byte for byte. The reader
-  accepts 1 and 2 and refuses any other version instead of guessing; `schema.v1.json`
-  is kept as the frozen v1 layout, `schema.v2.json` is the current one.
+  fixed fields. v3 adds the RS-H05 injected-external records (`LateReady` 0x0005,
+  `ConsoleCommand` 0x0300, `HttpExchange` 0x0301, `WriterProgress` 0x0302,
+  `CompletionBarrier` 0x0303, `TimerFire` 0x0304, `Cancellation` 0x0305). Every
+  v1/v2 record keeps its layout byte for byte. The reader accepts 1, 2 and 3 and
+  refuses any other version instead of guessing; `schema.v1.json` and
+  `schema.v2.json` are kept frozen, `schema.v3.json` is the current layout.
 * **Writer (production):** `src/Allegiance.Server/InboundJournal.cs`, attached to
   `ServerHost.Journal`. Off by default.
 * **Reader + replay driver:** `tools/rs-oracle/journal-replay/` (project
@@ -283,6 +286,37 @@ whole world, 1 ships, 2 stations, 3 rocks, 4 ordnance, 5 treasures, 6 warps,
 recipient's flush/close markers (see the state README); the opt-in full-bytes
 debug file is `ALLEGIANCE_RSH04_OFFER_BYTES=<path>`, a side file — never a tape
 record.
+
+## `0x0005` LateReady — a predecode-ready that landed after a drain boundary (RS-H05)
+
+| Field | Type | Meaning / C# source |
+|---|---|---|
+| `tick` | u64 | segment where readiness landed (the drain that saw the frame pending is `tick - 1`) |
+| `peer` | u32 | the peer whose receive completed |
+| `sequence` | i64 | the decode sequence published (`ServerHost.cs:2360-2362`), compared by the drain's eligibility gate (`ServerHost.cs:2505`: `pending.ReadySequence > readyThrough`) |
+
+Producer: `ServerHost.TestCompletePendingReceive` (RS-H05 harness seam). The frame's
+body lives once, in its `Packet` record (recorded when it was queued pending).
+
+## `0x0300`–`0x0305` — injected externals (RS-H05)
+
+These are the inputs a differential replay cannot take from the wire. Every record
+carries `tick u64` (the segment in progress) and a per-kind `ordinal u64` in tape
+order, so a replay serves them in exactly the recorded sequence.
+
+| Kind | Record | Fields | C# consumption point |
+|---|---|---|---|
+| `0x0300` | ConsoleCommand | `tick, ordinal, line string` | `Server.RequestConsoleCommand` → `ProcessConsoleCommands` → `ExecuteConsoleCommand` (`Server.Console.cs:80-95`) |
+| `0x0301` | HttpExchange | `tick, ordinal, method u8 (0 GET/1 POST/2 DELETE), path string, request_len u32, request_sha256 32 B, outcome u8 (0 ok/1 lost/2 cancelled), status u16, response_len u32, response bytes` | LobbyHeartbeat: register POST (`:260`), games GET (`:353`), claim POST (`:368`); the reply/exception at `:263-303`, `:369-380`; cancellation catch `:263`, `:380` |
+| `0x0302` | WriterProgress | `tick, ordinal, packets u32, bytes u32, cumulative u64, flushed u8` | the completed snapshot's deliveries (`Server.TickHashes.cs` `OfferPhase`) and the publisher flush (`FlushBroadcastSnapshots`) |
+| `0x0303` | CompletionBarrier | `tick, ordinal, marker u64, pending u64` | `FlushBroadcastSnapshots` (`Server.BroadcastSnapshot.cs`) |
+| `0x0304` | TimerFire | `tick, ordinal, timer u16, at_bits i64` | `LobbyHeartbeat.Fire` → `PumpAsync` (`LobbyHeartbeat.cs:184-194`); production producer is the heartbeat timer (`:173-174`) |
+| `0x0305` | Cancellation | `tick, ordinal, source u16, reason u8` | the heartbeat's `TaskCanceledException` branches (`:263`, `:380`) |
+
+The request body is carried as a SHA-256 (the replay proves it sent the same bytes
+and journals their hash); the reply body is carried whole because it is what the
+replay serves. `LateReady` is listed with the arrival records because it modifies
+an arrival's eligibility, not a tick's external work.
 
 ## Replay contract
 

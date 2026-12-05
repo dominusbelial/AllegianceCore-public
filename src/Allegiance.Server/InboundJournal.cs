@@ -41,13 +41,17 @@ namespace Allegiance.Server;
 /// emits none of them (RS-H03 writes the clocks/draws, RS-H04 the state, offer
 /// and callback digests — no layout or format-version change).</para>
 /// </remarks>
-internal sealed class InboundJournal : IDisposable, ISimTape
+internal sealed partial class InboundJournal : IDisposable, ISimTape
 {
     // ── Format ──────────────────────────────────────────────────────────────
     // v2 (RS-H03): TimeSample and RngDraw carry a source/site field, so a sample
     // names the caller as well as the stream. Both layouts were reserved in v1 and
-    // no v1 tape carries either kind; the reader accepts 1 and 2.
-    internal const ushort FormatVersion = 2;
+    // no v1 tape carries either kind.
+    // v3 (RS-H05): the injected-external records (LateReady, ConsoleCommand,
+    // HttpExchange, WriterProgress, CompletionBarrier, TimerFire, Cancellation)
+    // are new kinds; every v1/v2 record keeps its layout byte for byte. The
+    // reader accepts 1, 2 and 3.
+    internal const ushort FormatVersion = 3;
     internal static ReadOnlySpan<byte> Magic => "ALJ1"u8;
 
     internal const ushort RecPeerJoin = 0x0001;
@@ -64,6 +68,13 @@ internal sealed class InboundJournal : IDisposable, ISimTape
     internal const ushort RecRngDraw = 0x0101;      // RS-H03
     internal const ushort RecStateHash = 0x0200;    // reserved RS-H04
     internal const ushort RecOfferHash = 0x0201;    // reserved RS-H04
+    internal const ushort RecLateReady = 0x0005;    // RS-H05: predecode-ready after the tick boundary
+    internal const ushort RecConsoleCommand = 0x0300;   // RS-H05
+    internal const ushort RecHttpExchange = 0x0301;     // RS-H05
+    internal const ushort RecWriterProgress = 0x0302;   // RS-H05
+    internal const ushort RecCompletionBarrier = 0x0303; // RS-H05
+    internal const ushort RecTimerFire = 0x0304;        // RS-H05
+    internal const ushort RecCancellation = 0x0305;     // RS-H05
 
     internal const byte TransportUnknown = 0;
     internal const byte TransportTcp = 1;
@@ -95,6 +106,7 @@ internal sealed class InboundJournal : IDisposable, ISimTape
     private byte[] _buffer;
     private int _pos;
     private int _recordStart;
+    private ushort _recordKind;
     private long _flushed;
     private bool _stopped;
     private long _eventOrdinal;
@@ -528,6 +540,7 @@ internal sealed class InboundJournal : IDisposable, ISimTape
             if (_stopped) return false;
         }
         _recordStart = _pos;
+        _recordKind = kind;
         BinaryPrimitives.WriteUInt32LittleEndian(_buffer.AsSpan(_pos), (uint)payloadBytes);
         BinaryPrimitives.WriteUInt16LittleEndian(_buffer.AsSpan(_pos + 4), kind);
         _pos += 6;
@@ -537,7 +550,10 @@ internal sealed class InboundJournal : IDisposable, ISimTape
 
     private void EndRecord()
         // payloadBytes excludes the 4-byte length and the 2-byte kind.
-        => BinaryPrimitives.WriteUInt32LittleEndian(_buffer.AsSpan(_recordStart), (uint)(_pos - _recordStart - 6));
+    {
+        BinaryPrimitives.WriteUInt32LittleEndian(_buffer.AsSpan(_recordStart), (uint)(_pos - _recordStart - 6));
+        TestRecordTap?.Invoke(_recordKind, _buffer.AsSpan(_recordStart + 6, _pos - _recordStart - 6));
+    }
 
     private void FlushBuffer()
     {

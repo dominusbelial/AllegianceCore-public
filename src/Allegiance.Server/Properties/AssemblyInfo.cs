@@ -31,3 +31,4 @@ using System.Runtime.CompilerServices;
 
 // RS-H17: config-only oracle; never boots a world or binds a listener.
 [assembly: InternalsVisibleTo("config-dump")]
+[assembly: InternalsVisibleTo("rs-oracle-runner")]

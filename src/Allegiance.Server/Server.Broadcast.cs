@@ -122,6 +122,9 @@ public sealed partial class Server
         double drainMs = 0;
         Step("drain", () =>
         {
+            // RS-H05 test seam: a selected-event-only replay applies the recorded
+            // selection directly and skips the scheduler itself.
+            if (TestSkipDrain) return;
             long started = inboundTrace is not null ? Stopwatch.GetTimestamp() : 0;
             _host.Drain(HandleTransportEvent);
             if (inboundTrace is not null) drainMs = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
