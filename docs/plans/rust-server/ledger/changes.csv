@@ -1,0 +1,3 @@
+commit,symbol_contract,direction_or_parity_id,native_citation_or_port_only_reason,fixture,impact,task_owner,due_cycle,implemented_sha,verifier,status
+85ec8623c1cb4c50a5293a970bb340ddee1530ec,oracle baseline: frozen contract index (manifest + crosswalk),baseline,n/a (acknowledgement of the oracle SHA; no rule change),n/a,none,RS-H01,acknowledged at freeze,85ec8623c1cb4c50a5293a970bb340ddee1530ec,Claude (review),classified
+f88420d691b6246384f8d1a0e5559be78a1070e0,no watched path changed (17 file(s) outside the watched set),none,n/a (the diff intersects no contract path),n/a,none,RS-H01 catch-up,next review (<=2 working days),,,outstanding

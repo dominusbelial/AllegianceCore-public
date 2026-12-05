@@ -1,0 +1,16 @@
+test_audit_clean_records_impact_none (test_classifier.ClassifierTests.test_audit_clean_records_impact_none) ... ok
+test_change_outside_watched_set_produces_none (test_classifier.ClassifierTests.test_change_outside_watched_set_produces_none) ... ok
+test_changed_config_and_codec_produce_exact_rows (test_classifier.ClassifierTests.test_changed_config_and_codec_produce_exact_rows) ... ok
+test_check_flags_rows_older_than_two_cycles (test_classifier.ClassifierTests.test_check_flags_rows_older_than_two_cycles) ... ok
+test_sensitivity_broken_expectation_fails (test_classifier.ClassifierTests.test_sensitivity_broken_expectation_fails)
+The assertions above are sensitive: a deliberately wrong expectation fails. ... ok
+test_area_digest_matches_git_tree (test_manifest.ManifestTests.test_area_digest_matches_git_tree) ... ok
+test_inventory_counts_recomputed (test_manifest.ManifestTests.test_inventory_counts_recomputed) ... ok
+test_manifest_shape_and_frozen_digests (test_manifest.ManifestTests.test_manifest_shape_and_frozen_digests) ... ok
+test_rescan_is_byte_identical (test_manifest.ManifestTests.test_rescan_is_byte_identical)
+Two fresh generator runs over the same tree are byte-identical. ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 4.416s
+
+OK

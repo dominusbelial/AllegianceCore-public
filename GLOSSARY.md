@@ -28,7 +28,13 @@ list in **reverse**.
   bots, broadcast).
 - **Dedicated Rust server port (RS2)** — C# behavior oracle, paired rig acceptance and whole-server fallback in
   [the port plan](docs/plans/RUST_SERVER_PLAN.md). The [Hermes sequence](docs/plans/rust-server/hermes-task-sequence.md)
-  assigns the implementation sessions and Claude verification gates.
+  assigns the implementation sessions and Claude verification gates. The frozen oracle (RS-H01) is
+  `tools/rs-oracle/manifest/manifest.json` (schema in `tools/rs-oracle/manifest/README.md`, private corpus as
+  locators + hashes in `tools/rs-oracle/manifest/private-inputs.json`); the rule/wire/config/consumer crosswalk and
+  the change ledger live in `docs/plans/rust-server/ledger/` (workflow: `docs/plans/rust-server/ledger/README.md`,
+  rows: `docs/plans/rust-server/ledger/changes.csv`); drift is detected by `tools/rs-oracle/classify_changes.py`
+  (generators `tools/rs-oracle/build_manifest.py` and `tools/rs-oracle/build_crosswalk.py`, tests under
+  `tools/rs-oracle/tests`).
 - **`src/Allegiance.Lobby`** — the server-directory web app.
 - **`src/Allegiance.ClientCore`** — headless client world-state (session,
   flight prediction, replay).

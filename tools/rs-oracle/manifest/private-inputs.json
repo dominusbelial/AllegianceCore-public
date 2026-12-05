@@ -1,0 +1,234 @@
+{
+  "corpus_locator": {
+    "env": "ALLEGIANCE_ARTWORK_PATH",
+    "note": "Private artwork corpus. Referenced by locator and expected hash only; no artwork bytes are copied into the repository."
+  },
+  "cvh_corpus": {
+    "count": 627,
+    "locator": "ALLEGIANCE_ARTWORK_PATH/*.cvh",
+    "sha256": "5ec1b39ed09e8c67863792e8f6b05e616ac4442187d497a8ddccfb782bc484fe"
+  },
+  "files": [
+    {
+      "bytes": 648118,
+      "locator": "ALLEGIANCE_ARTWORK_PATH/PCore001.igc",
+      "sha256": "f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8"
+    },
+    {
+      "bytes": 838,
+      "locator": "ALLEGIANCE_ARTWORK_PATH/maps.txt",
+      "sha256": "9a6bae5c08806d75d872976013274ea11d095421d1524bfc3ce2b28f780c70ce"
+    },
+    {
+      "bytes": 489,
+      "locator": "ALLEGIANCE_ARTWORK_PATH/ranks.txt",
+      "sha256": "0c3d0105b907457229dc25b3d0ba0b8733349efa35bf73dc1448230ad1019322"
+    }
+  ],
+  "maps": {
+    "catalog": "ALLEGIANCE_ARTWORK_PATH/maps.txt",
+    "entries": 39,
+    "files": [
+      {
+        "exists": true,
+        "name": "XXV_simple",
+        "sha256": "84c06bc649682f8fd4a96aa7efa6ba49bcd408b75442e352a49c2922802c7b71"
+      },
+      {
+        "exists": true,
+        "name": "m2scatter",
+        "sha256": "4a3b0ba9946b6a9aeeef7cdc3149a701fd2ae6364dcc754cb11ba242608b6ab3"
+      },
+      {
+        "exists": true,
+        "name": "m2sideways",
+        "sha256": "0422f9a05c41d2cd803cb00cb9375457e638f1a9d13d1d557c78701cd94175ee"
+      },
+      {
+        "exists": true,
+        "name": "m2slither",
+        "sha256": "81e26378c1a72c16f23ceec148b71318d1211007aa498ff2f52a991c5e54d96d"
+      },
+      {
+        "exists": true,
+        "name": "m2split",
+        "sha256": "45f172c6a9965567b8c6829f50f82bd7ac5149dc62f19e957b61fcc4743df5c1"
+      },
+      {
+        "exists": false,
+        "name": "m2v2lead",
+        "sha256": ""
+      },
+      {
+        "exists": true,
+        "name": "m2waspnova",
+        "sha256": "e347e6211ae61de20143426b0a40b39a3cb59dd20b73ec9b3828f0589ecb278c"
+      },
+      {
+        "exists": true,
+        "name": "m2x3agate",
+        "sha256": "0efae2573d85b25c5fc3bc53f50290af725f41e924e162ffad862c4bb8b5ab44"
+      },
+      {
+        "exists": true,
+        "name": "m2x3amber",
+        "sha256": "41a624d65a228226aeff223f07ba51b400bc194815f779b8379a70987284fb9f"
+      },
+      {
+        "exists": true,
+        "name": "m2x3ammolite",
+        "sha256": "43433e3772bcf529da7cd15e557c799b164ed52823f1f6214bcb80ad9c420389"
+      },
+      {
+        "exists": true,
+        "name": "m2x3brass",
+        "sha256": "cb5f93807e60935c36b2b3fb7c500dc51983aa3415e2bfd0745e6dcf005fc98e"
+      },
+      {
+        "exists": true,
+        "name": "m2x3bronze",
+        "sha256": "70282b6ab91adeda6cac3a982625854155418148af4b2c3d02545eeaf27a785f"
+      },
+      {
+        "exists": true,
+        "name": "m2x3const",
+        "sha256": "57935c1cb8778519c9bd06ffd54984066ee46a9f331118004e9cc6991710c231"
+      },
+      {
+        "exists": true,
+        "name": "m2x3glass",
+        "sha256": "8441e8ee65883009e2dcf3c3f0c2dad0162eac2745bf45163c9b8897e788beb4"
+      },
+      {
+        "exists": true,
+        "name": "m2x3marble",
+        "sha256": "4ec6f8c971e14fde8e6bc828c15f85f5a82e73d2bc173cdf523812b3bdde0560"
+      },
+      {
+        "exists": true,
+        "name": "m2x3nexus",
+        "sha256": "3c63533d6a3be7e716911a5dbe1e098acd14c97d82666c6f21dd7d0e012c60e6"
+      },
+      {
+        "exists": true,
+        "name": "m2x3peridot",
+        "sha256": "f975cfd29066c9b34b7631fc8a63b7b10f2efc3f709c145dfb081252f547f8b9"
+      },
+      {
+        "exists": true,
+        "name": "m2x3pewter",
+        "sha256": "9f5ad433759d94a34f64d9ef30c6ebe69e9ac82c894cbfd30153f5e52716af9b"
+      },
+      {
+        "exists": true,
+        "name": "m2x3pyrite",
+        "sha256": "90ada4f4132afa55b66ed481c95330aeeef35120eb8e9c855123a0265e672f02"
+      },
+      {
+        "exists": false,
+        "name": "m2x3pyritel",
+        "sha256": ""
+      },
+      {
+        "exists": true,
+        "name": "m2x3pyritep",
+        "sha256": "7cd1cb0497d1c960f003d7b3b805ac5506401a713d0cce04d754df855f7d241d"
+      },
+      {
+        "exists": true,
+        "name": "m2x3schist",
+        "sha256": "0dd8abbc8dc2c767270cd1fda9a1155944042375b886b400604d38a079e91218"
+      },
+      {
+        "exists": true,
+        "name": "m2x3serp",
+        "sha256": "53ab1e09095e63208c5bed6eef9ca856a8f60430386cd6bad77a8da7ed09d927"
+      },
+      {
+        "exists": true,
+        "name": "m2x3starfl",
+        "sha256": "eafbc485ced702eadd0a12b511a042da4ecf01350f2b9276044a04b3a30522ad"
+      },
+      {
+        "exists": true,
+        "name": "m2x3veil",
+        "sha256": "8396cfab2bae9731cc0b840b1c360829ce93c9bcf82f9ab625f4fcbca2f688ce"
+      },
+      {
+        "exists": true,
+        "name": "m2xbrawlv2",
+        "sha256": "f310c51da3108f90254acdcae751dbec281067d9ba7331e6c9db52e04c368afa"
+      },
+      {
+        "exists": true,
+        "name": "m2xhighway",
+        "sha256": "94d75216cb7e8e2c083efa359b8ae16986a59115cafa6c18abf4ee37742457ce"
+      },
+      {
+        "exists": true,
+        "name": "m2xibblender",
+        "sha256": "37d2d680ee00816f6b68fde0a2442baf8d8d862cb803d0b5143b240b22fd2b67"
+      },
+      {
+        "exists": true,
+        "name": "m2xibcrush",
+        "sha256": "3be18071519183b2c6edda1b760510ed2ad65416088d15093731b6a3a17a523b"
+      },
+      {
+        "exists": true,
+        "name": "m2xibdestroy",
+        "sha256": "83ced98818f77e7836531479ca6eecda6a1e296eca39beb1fbbfa9d2a4cd9a92"
+      },
+      {
+        "exists": true,
+        "name": "m2xibgran",
+        "sha256": "f503721b4bb300aef29c43c2040e35673cc9b3304adff3febcd72ea698437d32"
+      },
+      {
+        "exists": true,
+        "name": "m2xibiron",
+        "sha256": "330a21ad2b8e5e3cbc9e1aefd54388571a8c151474df17955afc18726be60100"
+      },
+      {
+        "exists": true,
+        "name": "m2xiblead",
+        "sha256": "ccb1ab6022e6a774871ff2b0801bf34658034d5c0d7c102d444e26566ef1e4e2"
+      },
+      {
+        "exists": true,
+        "name": "m2xiblimited",
+        "sha256": "1cec4378d95603ef6d388cf641361f7b48c225c805665ec6a418abb39a0e22ea"
+      },
+      {
+        "exists": true,
+        "name": "m2xibpolishe",
+        "sha256": "a4ffa4f2e0fc0cb0acb4621a0a89a5bfcfd13d6715939f595b7bf5dd8fa99305"
+      },
+      {
+        "exists": true,
+        "name": "m2xibsilver",
+        "sha256": "464977f374fec6eb2543aee4eab3cd8795fdbc45c47db260d3f62b5a1142423d"
+      },
+      {
+        "exists": true,
+        "name": "m2xibtopaz",
+        "sha256": "de90dc574a1b25acdf524ad2dfa46854079d9a8011a065333b61be7d7daf8e3a"
+      },
+      {
+        "exists": true,
+        "name": "m2xspiderw",
+        "sha256": "2e0011f7f23e3a05d6e2e323c80aba8b2eacfaee92aa64c796f631dda740111c"
+      },
+      {
+        "exists": true,
+        "name": "xxv_special",
+        "sha256": "e7640e99f13c5c76c2a251b9b01d733e002edfcba93ac20cb4fe681fd77abc7a"
+      }
+    ],
+    "missing": [
+      "m2x3pyritel",
+      "m2v2lead"
+    ]
+  },
+  "schema": "rs-oracle-private-inputs/1"
+}

@@ -1,0 +1,3 @@
+observed descriptors: ['none (no crosswalk site in this file)']
+SENSITIVITY BREAK DETECTED: deliberately wrong expectation: expected wire:204
+exit-intent: non-zero if this were a gate
