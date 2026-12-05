@@ -105,21 +105,9 @@ public sealed partial class Game1
         switch (_cameraMode)
         {
             case CameraMode.Command:
-                UpdateCommandFraming(myPos);
-                return _commandCamera.Matrices(aspect);
             case CameraMode.DroneFollow:
             case CameraMode.DroneCockpit:
-                if (TryCommandedPose(out var dronePos, out var droneRot, out var droneRadius))
-                {
-                    if (_cameraMode == CameraMode.DroneCockpit)
-                    {
-                        var (dv, dp) = _cockpitCamera.Matrices(dronePos, droneRot, aspect, out var de);
-                        return (dv, dp, de);
-                    }
-                    var (dv2, dp2) = _chaseCamera.Matrices(dronePos, droneRot, aspect, dt, out var de2, droneRadius);
-                    return (dv2, dp2, de2);
-                }
-                _cameraMode = CameraMode.Chase;
+                if (TryComputeCommandCamera(myPos, aspect, dt, out var commandView)) return commandView;
                 return ChaseFallback(myPos, myRot, aspect, dt);
             case CameraMode.Cockpit:
             {

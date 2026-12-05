@@ -215,6 +215,7 @@ public sealed partial class Game1
     {
         ReleaseFlightInput();
         Watch.Stop();
+        if (CommandCameraActive) _cameraMode = CameraMode.Chase;
         ResetBrowserHangar();   // P1070 — a new (or detached) session has no dock state
         if (_flightSession is { } previous)
         {
@@ -236,6 +237,7 @@ public sealed partial class Game1
         _consolePanes = default; _paneSlides?.Reset();
         if (_ordinaryTips is not null) Array.Clear(_ordinaryTips);
         _criticalTips?.Clear(); _queuedCmdAnnouncedId = -1;
+        _commandHeld?.Clear(); _commandCentered = false; _commandViewVersion = 0;
         _commandee = null; _commandGroup?.Clear(); _leaderBotCommand = null;
         _commandActionInput?.Prime(default, KeyBindingStore.Instance.Map);
         _pageDownKeyWasDown = _insertKeyWasDown = _xKeyWasDown = false;
@@ -296,14 +298,16 @@ public sealed partial class Game1
         var rawKeys = _flightKeys;
         bool helpOwnsKeys = UpdateBrowserKeyHelp(ChatOwnsKeyboard ? default : rawKeys);
         var world = _session.World;
-        if (world.MyShipId is not { } id || !world.Ships.TryGetValue(id, out var own) || own.Latest is not { } up)
+        if (world.MyShipId is not { } id || !world.Ships.TryGetValue(id, out var own))
         { _lastFlightKeys = rawKeys; return; }
+        HandleCommandKeys(rawKeys, helpOwnsKeys || ChatOwnsKeyboard, (float)_flightElapsedSeconds);
+        if (!TryBrowserRenderPose(own, out var up)) { _lastFlightKeys = rawKeys; return; }
         UpdateHudAutoLevel(time.TotalGameTime.TotalSeconds);
         UpdateBrowserHudFeedback();
         UpdateBrowserHitConfirmation();
         UpdateHostileTracking();
         UpdateTargetKilled();
-        UpdateOwnShipSimulation(world, own, up);
+        if (own.Latest is not null) UpdateOwnShipSimulation(world, own, up);
         // P1067 — Watch needs a live flying ship: a docked hangar screen or a
         // death view is not b-roll, so the mode ends with the flight.
         if (Watch.Active && (!Flying || own.IsDead))
@@ -311,7 +315,7 @@ public sealed partial class Game1
             Watch.Stop();
             Console.WriteLine("[browser] watch OFF (not flying)");
         }
-        if (!Flying) { _lastFlightKeys = rawKeys; _autoPilotEngaged = false; return; }
+        if (!Flying && !CommandCameraActive) { _lastFlightKeys = rawKeys; _autoPilotEngaged = false; return; }
         if (BrowserAutopilotTarget is { Kind: TargetKind.Warp } warpTarget && world.Warps.TryGetValue(warpTarget.Id, out var oldWarp) && oldWarp.ClusterId != own.SectorId)
             _autoPilotEngaged = false;
         bool composing = UpdateFlightChat(rawKeys);
@@ -330,7 +334,7 @@ public sealed partial class Game1
             _insertKeyWasDown = ActionDown(rawKeys, "IssueBuild");
             _xKeyWasDown = ActionDown(rawKeys, "LeaderCommand");
         }
-        HandleBrowserCommandPointer(helpOwnsKeys || composing);
+        HandleBrowserCommandPointer(helpOwnsKeys || (_cameraMode == CameraMode.Command ? LiveComposeState == NativeComposeState.Shell : composing));
         bool Edge(string action) => ActionDown(keys, action) && !ActionDown(_lastFlightKeys, action);
         // P1067 — desktop F2 (action "Director", Game1.Director.cs:514-523).
         if (Edge("Director")) ToggleWatch();
@@ -352,6 +356,9 @@ public sealed partial class Game1
         _paneSlides.SetTarget(SlidingPane.TargetPane, _nowSeconds,
             PaneSlideTracker.Target(PaneSlideTracker.FlightCamera(_cameraMode), SlidingPane.TargetPane));
         _paneSlides.SetTarget(SlidingPane.Inventory, _nowSeconds, _consolePanes.Inventory ? 1 : 0);
+        _paneSlides.SetTarget(SlidingPane.CommandPane, _nowSeconds, CommandCameraActive ? 1 : 0);
+        if (Edge("ToggleGrid")) ToggleCommandGrid();
+        if (!Flying) { _lastFlightKeys = rawKeys; _autoPilotEngaged = false; return; }
         if (Edge("ToggleGroupFire")) _groupFire = !_groupFire;
         // Same hull-limited shared cycling as desktop (clintlib.cpp:1935-1975).
         if (Edge("PrevWeapon")) _selectedMount = FlightInput.PrevMount(_selectedMount, FixedMountCount());
@@ -376,7 +383,7 @@ public sealed partial class Game1
             (Math.Abs(pad.ThumbSticks.Left.X) > JoystickFlightController.DeadZone ||
              Math.Abs(pad.ThumbSticks.Right.X) > JoystickFlightController.DeadZone ||
              Math.Abs(pad.ThumbSticks.Right.Y) > JoystickFlightController.DeadZone);
-        if (!composing && (padTurnActive || input.ThrottleForward || input.ThrottleBack || input.StrafeLeft || input.StrafeRight || input.PitchUp || input.PitchDown || input.YawLeft || input.YawRight || input.RollLeft || input.RollRight
+        if (!composing && !CommandCameraActive && (padTurnActive || input.ThrottleForward || input.ThrottleBack || input.StrafeLeft || input.StrafeRight || input.PitchUp || input.PitchDown || input.YawLeft || input.YawRight || input.RollLeft || input.RollRight
             || (_pointerLocked && _mouseFlight.DeflectionMovedPast(_browserAutoMouseBaseline, MouseFlightController.AutopilotDisengageThreshold))))
             _autoPilotEngaged = false;
         if (BrowserAutopilotTarget is { } target)
@@ -407,6 +414,7 @@ public sealed partial class Game1
                     command = new(AutopilotSteering.Pursue(_ownSim.Position, _ownSim.Orientation, dodgeGoal), 0);
             }
         }
+        if (CommandCameraActive && !_autoPilotEngaged) command = new(new ControlData(0, 0, 0, -1), 0);
         _ownShipSendArmed = true;
         StepOwnShipSimulation(_flightElapsedSeconds, command.Controls, command.StateM);
         MaybeSendOwnShipUpdate();
@@ -533,8 +541,8 @@ public sealed partial class Game1
     {
         LoadFlightRenderers();
         var world = _session.World;
-        if (world.MyShipId is not { } id || !world.Ships.TryGetValue(id, out var own) || own.Latest is not { } up) return;
-        if (own.StationId >= 0)
+        if (world.MyShipId is not { } id || !world.Ships.TryGetValue(id, out var own)) return;
+        if (own.StationId >= 0 && !CommandCameraActive)
         {
             // P1070 — the docked screen is the desktop hangar / loadout screen inside
             // the game window (the browser copy of Game1.Hangar.cs/Game1.LoadoutV2.cs).
@@ -542,6 +550,7 @@ public sealed partial class Game1
             DrawBrowserHangar();
             return;
         }
+        if (!TryBrowserRenderPose(own, out var up)) return;
         // Undocked: the hangar model only updates from DrawBrowserHangar, so leave the dock
         // here. Without this a launched pilot kept the old shop, and the next dock (respawn,
         // re-dock) skipped EnterDock and showed that stale shop (desktop: Game1.Panes.cs:127-206
@@ -552,17 +561,21 @@ public sealed partial class Game1
         var forward = V(orientation.GetForward()); var above = V(orientation.GetUp());
         var ownHull = _battleScene?.Hull(own.HullId);
         float length = ownHull?.Length ?? 1;
-        var (view, projection) = _browserChase.Matrices(position, PoseConverter.ToXnaRotation(orientation),
-            GraphicsDevice.Viewport.AspectRatio, (float)_flightElapsedSeconds, out var eye, shipRadius: length * .5f);
-        if (_cameraMode == CameraMode.Cockpit)
+        Matrix view, projection; Vector3 eye;
+        if (TryComputeCommandCamera(position, GraphicsDevice.Viewport.AspectRatio, (float)_flightElapsedSeconds, out var commandCamera))
+            (view, projection, eye) = commandCamera;
+        else if (_cameraMode == CameraMode.Cockpit)
             (view, projection) = _browserCockpit.Matrices(position, PoseConverter.ToXnaRotation(orientation), GraphicsDevice.Viewport.AspectRatio, out eye);
+        else
+            (view, projection) = _browserChase.Matrices(position, PoseConverter.ToXnaRotation(orientation),
+                GraphicsDevice.Viewport.AspectRatio, (float)_flightElapsedSeconds, out eye, shipRadius: length * .5f);
         if (Watch.Active)
         {
             (view, projection, eye) = UpdateWatchPose(position, GraphicsDevice.Viewport.AspectRatio, (float)_flightElapsedSeconds, length);
         }
         else if (_cameraMode == CameraMode.ExternalFlyBy)
         {
-            var viewContacts = world.ShipsInSector(own.SectorId).Where(s => s.ShipId != id && s.CanDrawInSector(own.SectorId) && s.StationId < 0)
+            var viewContacts = world.ShipsInSector(RenderSector(own.SectorId)).Where(s => s.ShipId != id && s.CanDrawInSector(RenderSector(own.SectorId)) && s.StationId < 0)
                 .OrderBy(s => (s.Latest!.Position - _ownSim.Position).LengthSquared()).Take(1).ToArray();
             if (viewContacts.Length != 0)
             {
@@ -573,7 +586,7 @@ public sealed partial class Game1
         }
         if (_viewRock && !Watch.Active)
         {
-            var rocks = RocksInSector(world, own.SectorId)
+            var rocks = RocksInSector(world, RenderSector(own.SectorId))
                 .OrderBy(r => (Vec(r.Position) - _ownSim.Position).LengthSquared()).Take(1).ToArray();
             if (rocks.Length != 0)
             {
@@ -586,10 +599,10 @@ public sealed partial class Game1
         // neither the pilot's pose nor commands sent to the authoritative server.
         float[]? proofPosition = null; float proofRadius = 100;
         if (_proofViewKind == "station" && world.Stations.TryGetValue(_proofViewId, out var proofStation)
-            && proofStation.ClusterId == own.SectorId)
+            && proofStation.ClusterId == RenderSector(own.SectorId))
         { proofPosition = proofStation.Position; proofRadius = _shopCatalog?.StationTypes?.GetValueOrDefault(proofStation.StationTypeId).Radius ?? 100; }
         else if (_proofViewKind == "warp" && world.Warps.TryGetValue(_proofViewId, out var proofWarp)
-            && proofWarp.ClusterId == own.SectorId)
+            && proofWarp.ClusterId == RenderSector(own.SectorId))
         { proofPosition = proofWarp.Position; proofRadius = proofWarp.Radius; }
         if (proofPosition is not null)
         {
@@ -613,8 +626,8 @@ public sealed partial class Game1
         DrawnShips = DrawnMeshes = DrawnStandIns = 0;
         _visibleShipNames.Clear(); _drawRadarContacts.Clear(); _poses.Clear(); _drawShipTags.Clear();
         unchecked { _hudFrame++; }
-        _battleScene!.Gather(world, own.SectorId, RequestBattlePack);
-        SectorShipCount = world.ShipsInSector(own.SectorId).Count;
+        _battleScene!.Gather(world, RenderSector(own.SectorId), RequestBattlePack);
+        SectorShipCount = world.ShipsInSector(RenderSector(own.SectorId)).Count;
         long nowMs = ClientNowMilliseconds;
         foreach (var ship in _battleScene.Ships)
         {
@@ -636,7 +649,7 @@ public sealed partial class Game1
             // the native mesh (and its authored nozzle frame) is resident.
             _sceneEffects.GatherEngines(world, ship, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity,
                 o, hull, (float)_flightElapsedSeconds, EngineAftOffset(ship.HullId, hull, o));
-            bool ownCockpit = ship.ShipId == id && _cameraMode == CameraMode.Cockpit;
+            bool ownCockpit = (ship.ShipId == id && _cameraMode == CameraMode.Cockpit) || (_cameraMode == CameraMode.DroneCockpit && ship.ShipId == _commandee?.Id);
             if (!ownCockpit && _hullUploads.Uploaded(ship.HullId) && hull is { } h && _flightShips!.MeshFor(h.ModelName) is { } mesh)
             {
                 string? texture = _flightShips.TextureStemFor(h.ModelName, h.TextureName);
@@ -679,7 +692,7 @@ public sealed partial class Game1
         if (ShipPassMilliseconds > MaxShipPassMilliseconds) MaxShipPassMilliseconds = ShipPassMilliseconds;
         foreach (var station in world.Stations.Values)
         {
-            if (station.ClusterId != own.SectorId) continue;
+            if (station.ClusterId != RenderSector(own.SectorId)) continue;
             if (_shopCatalog?.StationTypes?.GetValueOrDefault(station.StationTypeId) is not { } type)
             { RecordMissingStationModel(station.StationTypeId, null); continue; }
             if (_flightStations!.MeshFor(type.ModelName) is not { } mesh)
@@ -702,7 +715,7 @@ public sealed partial class Game1
         _drawnRockSurfaces.Clear(); CulledRocks = 0;
         _rockFrustum.Matrix = view * projection;
         _targetCamera = (view, projection, eye);
-        foreach (var rock in RocksInSector(world, own.SectorId))
+        foreach (var rock in RocksInSector(world, RenderSector(own.SectorId)))
         {
             if (!BattleShipScene.RockInView(V(rock.Position) - eye, rock.Radius, _rockFrustum)) { CulledRocks++; continue; }
             if (_flightRocks!.GeometryFor(rock.ModelName) is not { } mesh) continue;
@@ -758,6 +771,7 @@ public sealed partial class Game1
         ComputeLastBaseHud(view, projection, eye);
         var hud = _hudSettings.Style == HudStyle.Classic ? _classicFlightHud! : _modernFlightHud!;
         _targetHudViewport = GraphicsDevice.Viewport;
+        DrawCommandGrid(view, projection, eye);
         var commands = CaptureFlightCommands(view, projection, eye);
         var info = CaptureHudInfo(inventoryPane);
         var chatInput = BuildChatModel();
@@ -770,6 +784,11 @@ public sealed partial class Game1
             lockBracket: ComputeLockBracket(view, projection, eye), lead: leadIndicator,
             target: ComputeTargetSelectionBracket(view, projection, eye), bearing: ComputeTargetBearing(view, projection, eye),
             velocityMarker: ComputeVelocityMarker(view, projection), chaseAim: chaseAim,
+            commandLines: BuildCommandHudLines(),
+            commandPaneSlide: _paneSlides.Progress(SlidingPane.CommandPane, _nowSeconds),
+            commandWing: _commandWing, commandRecipientColumn: _commandRecipientColumn, commandVerb: _commandVerb,
+            centreReticleInWorld: false, flightReferenceInWorld: false, diagnostics: null, hidden: false,
+            trainingOverlayId: 0, showJoystickIndicator: true, controlHint: null,
             orderArrows: commands.Arrows,
             leaderCommand: commands.Leader, ripcord: commands.Ripcord,
             commandee: commands.Commandee, turret: commands.Turret,
@@ -795,8 +814,9 @@ public sealed partial class Game1
         Rendering.Skins.HudSkinRenderer.ApplyTargetPresentation(hud, hud.TargetModelPreview, model.Context.SelectionBracket);
         hud.Draw(model, GraphicsDevice.Viewport);
         if (_hudSettings.Style == HudStyle.Classic) DrawEjectDeathOverlays(model);
+        DrawCommandHud(model, _hudSettings.Style == HudStyle.Classic);
         DrawTargetNoMatchFeedback();
-        if (!Watch.Active) DrawBrowserStarmap(own.SectorId);
+        if (!Watch.Active) DrawBrowserStarmap(RenderSector(own.SectorId));
         if (_hudSettings.Style == HudStyle.Classic && !Watch.Active) { DrawChat(model); DrawCargoHud(model); DrawFlightPartsHud(model); }
         DrawBrowserGameState();
         if (_qcMenuOpen && _qcMenuNode is { } quickNode)

@@ -114,22 +114,22 @@ public sealed partial class Game1
         if (_sceneMissionGeneration != world.MissionGeneration)
         { ResetScene(); _sceneMissionGeneration = world.MissionGeneration; }
         EnsureSceneRenderers();
-        _sceneLighting = NativeScene.Light(world.Clusters.TryGetValue(own.SectorId, out var cluster) ? cluster : null);
+        _sceneLighting = NativeScene.Light(world.Clusters.TryGetValue(RenderSector(own.SectorId), out var cluster) ? cluster : null);
         // P1069 — the browser-only reduced-effect decision gates exhaust only.
         _sceneEffects.Visuals = _visuals;
         _sceneEffects.FullEffectLoad = _fullEffectLoad;
-        _sceneEffects.BeginFrame(world, own, (float)_flightElapsedSeconds, _nowSeconds, _flightWarps);
+        _sceneEffects.BeginFrame(world, own, (float)_flightElapsedSeconds, _nowSeconds, _flightWarps, RenderSector(own.SectorId));
         var frame = _sceneMotion.Step(_visuals, view, eye, _nowSeconds,
-            ((long)own.SectorId << 32) ^ ((long)_cameraMode << 16) ^ 1L);
+            ((long)RenderSector(own.SectorId) << 32) ^ ((long)_cameraMode << 16) ^ 1L);
         _sceneEffects.GatherGlimpses(world, eye);
-        RetainSkyPlanets(world, own.SectorId, projection);
+        RetainSkyPlanets(world, RenderSector(own.SectorId), projection);
         if (_flightSky is not null)
         {
             // P1073 — keep requesting the sector's generated-map art (deduped by the
             // streamer) and hold the cluster switch until the sky closures that this
             // generation declares are verified-resident. A later promotion invalidates
             // the renderers' logged misses through the content revision.
-            RequestSectorArt(own.SectorId);
+            RequestSectorArt(RenderSector(own.SectorId));
             long revision = ((_sectorTextures?.Revision ?? 0) << 32)
                 ^ ((_assets as StagedAssetSource)?.ContentRevision ?? 0);
             if (_skyTextureRevision != revision)
@@ -139,14 +139,14 @@ public sealed partial class Game1
                 _skyTextureRevision = revision;
                 foreach (var sector in world.Clusters.Keys) _sceneGlimpses?.Invalidate(sector);
             }
-            if (_skySector != own.SectorId && !SkyArtReady(own.SectorId))
+            if (_skySector != RenderSector(own.SectorId) && !SkyArtReady(RenderSector(own.SectorId)))
             {
                 // Bytes are still in flight: keep the previous sky instead of
                 // permanently logging the new sector's textures as missing.
             }
-            else if (_skySector != own.SectorId)
+            else if (_skySector != RenderSector(own.SectorId))
             {
-                _flightSky.SetCluster(cluster); _skySector = own.SectorId;
+                _flightSky.SetCluster(cluster); _skySector = RenderSector(own.SectorId);
             }
             if (_flightSky.PromoteResidentLayers(BattlePackReady?.Invoke("scene-paintings") == true,
                     BattlePackReady?.Invoke("scene-giants") == true)) _sceneGlimpses?.InvalidateAll();
@@ -198,7 +198,7 @@ public sealed partial class Game1
         // Concrete iteration avoids a boxed enumerator in the interpreter.
         foreach (var entry in (Dictionary<short, BuildingEffectEntity>)effects)
         {
-            if (entry.Value.ClusterId != own.SectorId) continue;
+            if (entry.Value.ClusterId != RenderSector(own.SectorId)) continue;
             var phase = entry.Value.Phase(now);
             if (!BattleShipScene.RockInView(V(phase.Position) - eye, phase.Radius, _rockFrustum)) continue;
             if (_sceneBuildings is null && BattlePackReady?.Invoke("scene-build") == true)
@@ -206,7 +206,7 @@ public sealed partial class Game1
             if (_sceneBuildings is not null)
                 NativeScene.DrawBuilding(_sceneBuildings, phase, eye, view, projection, (float)_nowSeconds);
         }
-        if (_visuals.IsOn(VisualFlags.AlephGlimpseKey) && _sceneGlimpses is not null && world.Clusters.TryGetValue(own.SectorId, out var cluster))
+        if (_visuals.IsOn(VisualFlags.AlephGlimpseKey) && _sceneGlimpses is not null && world.Clusters.TryGetValue(RenderSector(own.SectorId), out var cluster))
         {
             _sceneGlimpses.Draw(_sceneEffects.Glimpses, eye, view, projection,
                 cluster, _sceneEffects.PulseStrength, static (_, _, _, _) => false, allowPreparation: false);

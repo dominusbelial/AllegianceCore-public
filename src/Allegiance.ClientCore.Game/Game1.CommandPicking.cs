@@ -64,7 +64,6 @@ public sealed partial class Game1
             return;
         }
 
-#if !BROWSER
         // HUD-10 — the native command bar owns clicks inside its rect; consume
         // them before the world pick can select a ship behind the bar.
         if (_cameraMode == CameraMode.Command && left && !_ptrLeftWasDown
@@ -76,7 +75,6 @@ public sealed partial class Game1
         }
 
 
-#endif
         bool leftEdge = left && !_ptrLeftWasDown;
         bool leftReleased = !left && _ptrLeftWasDown;
         bool rightEdge = right && !_ptrRightWasDown;
@@ -101,11 +99,9 @@ public sealed partial class Game1
             bool wasClick = _ptrLeftDown && SquaredDrag(ms.X, ms.Y, _ptrDragStart) <= PointerDragCancelSq;
             bool wasDrag = _ptrLeftDown && (MathF.Abs(_ptrDragStart.X - ms.X) > 5 || MathF.Abs(_ptrDragStart.Y - ms.Y) > 5);
             _ptrLeftDown = false;
-#if !BROWSER
             if (wasDrag && _cameraMode == CameraMode.Command) SelectCommandRectangle(me, own, pos, orient, ms);
 
             else
-#endif
             if (wasClick) ActOnLeftPick(me, own, pos, orient, ms);
         }
         if (rightReleased)
@@ -114,9 +110,7 @@ public sealed partial class Game1
             bool wasClick = wasDown && SquaredDrag(ms.X, ms.Y, _ptrDragStart) <= PointerDragCancelSq;
             _ptrRightDown = false;
             if (wasClick) ActOnRightPick(me, own, pos, orient, ms);
-#if !BROWSER
             else if (wasDown && _cameraMode == CameraMode.Command) IssueCommandAtPosition(ms);
-#endif
 
         }
 
@@ -153,24 +147,13 @@ public sealed partial class Game1
             bool wasComposing = LiveComposeState is not (NativeComposeState.NotComposing or NativeComposeState.Shell);
             if (LiveComposeState == NativeComposeState.NotComposing)
                 SetComposeState(NativeComposeState.MouseCommand);
-            bool shiftAdd = ActionDown(Keyboard.GetState(), "CommandSelectionAdd");
+            bool shiftAdd = ActionDown(CommandSelectionKeys, "CommandSelectionAdd");
             // P818 — the same pick is native's chat-subject pick: the ship
             // becomes CHAT_INDIVIDUAL, SHIFT toggles it in/out of the group
             // (console.cpp:2155-2185, PickShip/ToggleSubject). Locked because it
             // reads the world roster.
             lock (_session.Gate) ApplyLeftPickSubjects(p, shiftAdd, wasComposing);
-#if !BROWSER
-            if (_cameraMode == CameraMode.Command && shiftAdd)
-            {
-                if (_commandGroup.Count == 0 && _commandee is { } previous) _commandGroup.Add(previous);
-                if (_commandGroup.Any(t => t.Id == p.Id)) _commandGroup.RemoveAll(t => t.Id == p.Id);
-                else _commandGroup.Add(p);
-                _commandee = _commandGroup.Count > 0 ? _commandGroup[0] : null;
-            }
-
-            else
-#endif
-            { _commandGroup.Clear(); _commandee = p; }
+            ApplyCommandShipSelection(p, shiftAdd);
             ClearWingRecipient();
             Console.WriteLine($"[monogame] pointer: commandee {p.Name} (ship #{p.Id}) chat recipient {_chatTarget}");
         }
@@ -181,9 +164,7 @@ public sealed partial class Game1
             // single-point branch).
             if (LiveComposeState is not (NativeComposeState.NotComposing or NativeComposeState.Shell))
                 SetComposeState(NativeComposeState.NotComposing);
-#if !BROWSER
             if (_cameraMode == CameraMode.Command) { _commandGroup.Clear(); _commandee = null; ClearWingRecipient(); }
-#endif
 
             Console.WriteLine("[monogame] pointer: no own-side ship under the cursor");
         }
@@ -205,12 +186,16 @@ public sealed partial class Game1
         var cursor = NormalizedCursor(ms);
         var picked = ResolvePointerPick(objs, proj, cursor.X, cursor.Y, PointerPickRadius,
                                         world.MySideId, me, leftButton: false);
+        ApplyRightPointerPick(picked, ms);
+    }
+
+    private void ApplyRightPointerPick(AutopilotTarget? picked, MouseState ms)
+    {
         if (picked is { } p)
         {
             // HUD-8b — a pointer pick is native TK_TargetCenter/SetTarget, so it
             // also writes c_cmdCurrent (the red order arrow reads this slot).
             SendCurrentCommandToServer(p);
-#if !BROWSER
             if (_cameraMode == CameraMode.Command && _commandee is not null)
             {
                 _autoTarget = p;
@@ -218,17 +203,14 @@ public sealed partial class Game1
             }
 
             else
-#endif
                 EngageAutopilotToward(p, "pointer:");
             Console.WriteLine($"[monogame] pointer: target {p.Name} ({p.Kind}#{p.Id})");
         }
         else
         {
-#if !BROWSER
             if (_cameraMode == CameraMode.Command) IssueCommandAtPosition(ms);
 
             else
-#endif
                 Console.WriteLine("[monogame] pointer: no command target under the cursor");
         }
     }
@@ -292,4 +274,18 @@ public sealed partial class Game1
         }
         return best;
     }
+    private void ApplyCommandShipSelection(AutopilotTarget p, bool shiftAdd)
+    {
+            if (_cameraMode == CameraMode.Command && shiftAdd)
+            {
+                if (_commandGroup.Count == 0 && _commandee is { } previous) _commandGroup.Add(previous);
+                if (_commandGroup.Any(t => t.Id == p.Id)) _commandGroup.RemoveAll(t => t.Id == p.Id);
+                else _commandGroup.Add(p);
+                _commandee = _commandGroup.Count > 0 ? _commandGroup[0] : null;
+            }
+
+            else
+            { _commandGroup.Clear(); _commandee = p; }
+    }
+
 }

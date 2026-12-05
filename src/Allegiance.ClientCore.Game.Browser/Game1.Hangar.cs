@@ -70,7 +70,7 @@ public sealed partial class Game1
 
     /// <summary>True while the game window owns the docked screen (the page's "hangar
     /// visible" hook).</summary>
-    public bool HangarVisible => _hangarField?.Active == true;
+    public bool HangarVisible => !CommandCameraActive && _hangarField?.Active == true;
 
     /// <summary>True while the loadout screen is up inside the game window.</summary>
     public bool LoadoutOpen => _hangarField?.Active == true
@@ -303,6 +303,8 @@ public sealed partial class Game1
             bool cancel = Edge(_hangarKeys, _hangarLastKeys, "MenuBack") || Edge(_hangarKeys, _hangarLastKeys, "MainMenu");
             if (confirm || cancel) hangar.ConfirmQuit(confirm && !cancel, _session.World.MyShipId ?? -1);
         }
+        else if (click && hover == HangarAction.Command)
+            OpenCommandView();
         else if (click && hover != HangarAction.None)
         {
             var world = _session.World;

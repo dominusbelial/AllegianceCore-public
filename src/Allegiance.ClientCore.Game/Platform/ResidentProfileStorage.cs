@@ -12,7 +12,7 @@ public sealed class ResidentProfileStorage : IProfileStorage
     {
         var key = Path.GetFileName(path).ToLowerInvariant();
         var baseKey = key.EndsWith(".tmp", StringComparison.Ordinal) ? key[..^4] : key;
-        if (baseKey is not ("player.json" or "hud.json" or "keymap.json" or "graphics.json"))
+        if (baseKey is not ("player.json" or "hud.json" or "keymap.json" or "graphics.json" or "console-settings.json"))
             throw new InvalidDataException("Only non-secret game preferences may be persisted in the browser.");
         return key;
     }

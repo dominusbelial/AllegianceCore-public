@@ -79,6 +79,7 @@ public sealed partial class Game1
     {
         if (_flightSession?.World.Clusters.ContainsKey(sector) != true) return;
         SelectedMapSector = sector; PrefetchSector?.Invoke(sector);
+        if (_cameraMode == CameraMode.Command && CommandViewerDocked) _session.SendViewClusterRequest(sector);
     }
     public void SelectWarp(short warpId)
     {

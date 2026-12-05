@@ -11,8 +11,6 @@ public sealed partial class Game1
     // gamepad throttle uses the same separate fold in both heads.
     private FlightHudFrameState HudFrameState => new(_ownSim.Controls, false, null);
     private long _lastFlashHitVersion;
-    // No browser command-camera screen exists; Watch is a director, not command view.
-    private static bool CommandCameraActive => false;
     private static bool SpectatorCameraActive => false;
 
     private void UpdateBrowserHitConfirmation()

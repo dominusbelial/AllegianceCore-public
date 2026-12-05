@@ -65,17 +65,18 @@ public sealed class BrowserSceneEffects
         _burst = null; _accumulator = 0; _emitterCount = 0; _frame = 0;
     }
 
-    public void BeginFrame(ClientWorld world, ShipEntity own, float dt, double now, WarpRenderer? warpRenderer = null)
+    public void BeginFrame(ClientWorld world, ShipEntity own, float dt, double now, WarpRenderer? warpRenderer = null, short? viewSector = null)
     {
         if (_generation != world.MissionGeneration || _own != own.ShipId)
         {
             Reset(); _generation = world.MissionGeneration; _own = own.ShipId;
         }
         _warpRenderer = warpRenderer;
+        short sector = viewSector ?? own.SectorId;
         _now = now; _frame++;
-        if (_viewGeneration != world.SectorGeneration || _sector != own.SectorId)
+        if (_viewGeneration != world.SectorGeneration || _sector != sector)
         {
-            _viewGeneration = world.SectorGeneration; _sector = own.SectorId; _warpCount = -1;
+            _viewGeneration = world.SectorGeneration; _sector = sector; _warpCount = -1;
             // Same per-view reset as desktop GatherRenderPoses: an old sighting
             // in another view is not evidence that this ship just arrived here.
             Particles.Reset(); Pulses.Reset(); _lastPosition.Clear(); _lastSector.Clear();
@@ -87,7 +88,7 @@ public sealed class BrowserSceneEffects
         {
             Warps.Clear();
             foreach (var warp in world.Warps.Values)
-                if (warp.ClusterId == own.SectorId) Warps.Add(warp);
+                if (warp.ClusterId == sector) Warps.Add(warp);
             _warpCount = world.Warps.Count; _clusterCount = world.Clusters.Count;
         }
         Strobes.Clear(); _emitterCount = 0;
@@ -107,7 +108,7 @@ public sealed class BrowserSceneEffects
         world.DrainAlephTransits(_signals);
         // Drain even when disabled; enabling later must not replay old transits.
         for (int i = _signals.Count - 1; i >= 0; i--)
-            if (!world.Warps.TryGetValue(_signals[i].WarpId, out var warp) || warp.ClusterId != own.SectorId)
+            if (!world.Warps.TryGetValue(_signals[i].WarpId, out var warp) || warp.ClusterId != sector)
                 _signals.RemoveAt(i);
         AlephVisuals.DispatchTransits(Visuals, _signals, Pulses,
             _triggerSwell, null, now);

@@ -26,7 +26,6 @@ public sealed partial class Game1
     private (Matrix View, Matrix Projection, Vector3 Eye) _targetCamera;
     private (Matrix view, Matrix projection, Vector3 eye) TargetingCamera(SimVec position, Orientation orientation) => _targetCamera;
     private static short? RenderShipId(ClientWorld world) => world.MyShipId;
-    private static short RenderSector(short sector) => sector;
     private float HullLength(short hull) => _hullById.TryGetValue(hull, out var type) ? type.Length : 0;
     private static bool JoystickHoldsAction(string action) => false;
     private static void RefreshTargetTitle() { }

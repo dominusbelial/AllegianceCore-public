@@ -41,12 +41,13 @@
     const canvas = document.getElementById('theCanvas'), held = new Set(), listeners = [];
     let pointerMode = false;
     let alive = true, pointerPending = false, wantsPointer = false, padConnected = false, padIndex = null, toolbarNavigation = false, toggleWasDown = false, composeActive = false;
-    const playing = () => document.getElementById('online-panel')?.dataset.state === 'Flight';
+    const commanding = () => instance.invokeMethod('CommandViewActive') === true;
+    const playing = () => document.getElementById('online-panel')?.dataset.state === 'Flight' || commanding();
     // P1070 — the hangar and loadout are driven in the game window (the canvas), so the
     // same key stream and a canvas pointer feed them: the desktop reads keys through the
     // action map (confirm/back/menu) and the pointer through Mouse.GetState() for hover
     // and click. Pointer lock, fullscreen and the audio gesture stay flight-only.
-    const docked = () => document.getElementById('online-panel')?.dataset.state === 'Hangar';
+    const docked = () => document.getElementById('online-panel')?.dataset.state === 'Hangar' && !commanding();
     const textEntry = () => !!document.activeElement?.closest('input:not([type=button]):not([type=submit]):not([type=reset]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"]');
     const control = () => document.activeElement?.closest('button,a,select,input[type=checkbox],input[type=radio],input[type=range]');
     const owns = () => (playing() || docked()) && !textEntry();
@@ -118,6 +119,10 @@
       event.preventDefault();
       if (control()) focusCanvas();
       held.add(event.code);
+      if (!event.repeat && invoke('CommandCameraKey', [...held]) === true) {
+        pointerMode = true; wantsPointer = false;
+        if (document.pointerLockElement === canvas) document.exitPointerLock();
+      }
       // The synchronous check keeps a deliberate mouse-toggle gesture inside
       // the trusted event, and respects the live action binding. No other key
       // press ever captures the pointer, including after a refused request.
@@ -131,7 +136,7 @@
     }, true);
     on(window, 'keyup', event => { held.delete(event.code); if (owns() && playing() && invoke('FlightComposeKeys', [...held]) === true) { composeActive = invoke('FlightComposeActive') === true; event.preventDefault(); event.stopImmediatePropagation(); invoke('FlightKeys', []); return; } toggleWasDown = invoke('MouseToggleKey', [...held]) === true; invoke('FlightKeys', [...held]); }, true);
     const flightPoint = event => {
-      if (!pointerMode || !playing() || document.pointerLockElement === canvas) return;
+      if ((!pointerMode && !commanding()) || !playing() || document.pointerLockElement === canvas) return;
       const box = canvas.getBoundingClientRect();
       invoke('FlightPointer', Math.round((event.clientX - box.left) * canvas.width / box.width),
         Math.round((event.clientY - box.top) * canvas.height / box.height));
@@ -141,7 +146,7 @@
       if (!playing()) return;
       flightPoint(event);
       canvas.focus();
-      if (event.isTrusted) { audio(true, true); if (!pointerMode) { wantsPointer = true; lock(); } }
+      if (event.isTrusted) { audio(true, true); if (!pointerMode && !commanding()) { wantsPointer = true; lock(); } }
       invoke('FlightMouseButtons', event.buttons);
       event.preventDefault();
     });
@@ -168,6 +173,11 @@
       if (hangarPoint(event)) { hangarDown = false; hangarFeed(); }
     });
     on(canvas, 'wheel', event => {
+      if (commanding() && owns()) {
+        event.preventDefault();
+        if (event.deltaY) invoke('CommandWheel', event.deltaY < 0 ? 1 : -1);
+        return;
+      }
       if (!docked()) return;
       event.preventDefault();
       hangarWheel += event.deltaY < 0 ? 120 : -120;
@@ -178,7 +188,7 @@
       pointerPending = false;
       const locked = document.pointerLockElement === canvas;
       invoke('PointerCapture', locked);
-      if (!locked) { wantsPointer = false; release(); }
+      if (!locked) { wantsPointer = false; if (pointerMode) { invoke('FlightKeys', [...held]); } else release(); }
     });
     on(document, 'pointerlockerror', () => { pointerPending = false; console.info('[browser] Pointer lock refused; retry on the next gesture.'); });
     on(window, 'blur', () => { focused = false; release(); audio(false); });

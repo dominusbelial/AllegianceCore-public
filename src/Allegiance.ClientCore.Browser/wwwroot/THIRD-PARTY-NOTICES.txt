@@ -147,3 +147,8 @@ SOFTWARE.
 
 
 The publish target appends the installed runtime and Blazor third-party notices below.
+
+CommandPointerProjection scalar operations: MonoGame v3.8.5.1
+Copyright (C) MonoGame Foundation, Inc; The Mono.Xna Team.
+Source: https://github.com/MonoGame/MonoGame/tree/v3.8.5.1/MonoGame.Framework
+Covered by the Microsoft Public License reproduced above.

@@ -20,6 +20,7 @@ public partial class Menu
         => _game!.ReviewRadarConfigure(enabled,mode,station,eye,center);
 #endif
 #if P1130_PROOF
+    [JSInvokable] public void ReviewCommandView(string action,float[] focus) => _game!.ReviewCommandView(action,focus);
     [JSInvokable] public object ReviewCommandsInfo() => _game!.ReviewCommandsInfo();
     [JSInvokable] public void ReviewCommandsEnable(bool enabled) => _game!.ReviewCommandsEnabled=enabled;
     [JSInvokable] public void ReviewCommandsResetCost() => _game!.ReviewCommandsResetCost();

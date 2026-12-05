@@ -39,8 +39,8 @@ public sealed class P1129HudFrameTests
         f.Head.Set("_cameraMode",CameraMode.Command);
         var property=typeof(Allegiance.ClientCore.MonoGame.Game1).GetProperty("CommandCameraActive",
             System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic)!;
-        bool browser=typeof(Allegiance.ClientCore.MonoGame.Game1).Assembly.GetName().Name!.EndsWith(".Browser",StringComparison.Ordinal);
-        Assert.Equal(!browser,(bool)property.GetValue(f.Head.Game)!);
+        // P1131: the browser now has the shared command camera, so both heads report it active.
+        Assert.True((bool)property.GetValue(f.Head.Game)!);
     }
     [Theory]
     [InlineData("status",true,false)]

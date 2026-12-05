@@ -171,8 +171,10 @@ public partial class Menu
 
     private void SetFlightChatRecipient(Microsoft.AspNetCore.Components.ChangeEventArgs e) => _game?.SelectFlightChatRecipient(e.Value?.ToString() ?? "Team");
 
-    [JSInvokable]
-    public void FlightKeys(string[] codes) => _game?.FlightKeys(codes);
+    [JSInvokable] public void CommandWheel(float notches) => _game?.CommandWheel(notches);
+    [JSInvokable] public bool CommandViewActive() => _game?.CommandViewActive == true;
+    [JSInvokable] public bool CommandCameraKey(string[] codes) => _game?.CommandCameraKey(codes) == true;
+    [JSInvokable] public void FlightKeys(string[] codes) => _game?.FlightKeys(codes);
     [JSInvokable]
     public bool ReferenceKey(string[] codes) => _game?.ReferenceKey(codes) == true;
     [JSInvokable]

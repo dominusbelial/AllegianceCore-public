@@ -31,8 +31,8 @@ public sealed class CommandCamera
     {
         position = default;
         var (view, projection, eye) = Matrices(viewport.AspectRatio);
-        Vector3 Ray(Vector2 p) => viewport.Unproject(new Vector3(p, 1), projection, view, Matrix.Identity)
-            - viewport.Unproject(new Vector3(p, 0), projection, view, Matrix.Identity);
+        Vector3 Ray(Vector2 p) => CommandPointerProjection.Unproject(new Vector3(p, 1), projection, view, viewport)
+            - CommandPointerProjection.Unproject(new Vector3(p, 0), projection, view, viewport);
         var first = Ray(start);
         if (MathF.Abs(first.Z) < 1e-6f) return false;
         position = eye - first * (eye.Z / first.Z);

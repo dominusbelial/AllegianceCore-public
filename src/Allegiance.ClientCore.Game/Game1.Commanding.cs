@@ -1,3 +1,6 @@
+using Allegiance.Core;
+using Allegiance.Core.Sim;
+using Allegiance.Core.Wire;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -27,15 +30,25 @@ public sealed partial class Game1
     private long _commandViewVersion;
     private bool CommandCameraActive => _cameraMode is CameraMode.Command or CameraMode.DroneFollow or CameraMode.DroneCockpit;
 
+    private static readonly string[] CommandCameraActions = ["ViewCommand", "ToggleCommand", "TrackCommandView", "DroneFollow", "DroneCockpit"];
+
     // WinTrek.cpp:9894-9953. Use the live action map for edges AND held controls.
     private void HandleCommandKeys(KeyboardState keys, bool composing, float dt)
     {
-        foreach (var action in new[] { "ViewCommand", "ToggleCommand", "TrackCommandView", "DroneFollow", "DroneCockpit" })
+        if (HandleCommandTransitions(keys, composing)) SetCommandPointerVisibility();
+        if (_cameraMode != CameraMode.Command || composing || _ptrLeftDown) return;
+        StepCommandCamera(keys, composing, dt, ReadCommandMouse(), GraphicsDevice.Viewport, CommandWindowActive);
+    }
+
+    private bool HandleCommandTransitions(KeyboardState keys, bool composing)
+    {
+        bool changed = false;
+        foreach (var action in CommandCameraActions)
         {
             bool down = ActionDown(keys, action);
             bool fresh = down && !_commandHeld.Contains(action);
             if (down) _commandHeld.Add(action); else _commandHeld.Remove(action);
-            if (!fresh || composing || _state != ClientState.Flying) continue;
+            if (!fresh || composing || !CommandInputActive) continue;
             if (action == "ToggleCommand")
             {
                 _commandCamera.TopDown = !_commandCamera.TopDown;
@@ -49,37 +62,45 @@ public sealed partial class Game1
             }
             else
             {
-                var mode = action == "ViewCommand" ? CameraMode.Command
-                    : action == "DroneFollow" ? CameraMode.DroneFollow : CameraMode.DroneCockpit;
-                if (mode != CameraMode.Command)
-                {
-                    if (_commandee is null) SelectCommandee(false);
-                    if (!TryCommandedPose(out _, out _, out _)) continue;
-                }
-                ApplyConsoleMode("ViewCommand");
-                _cameraMode = CommandCameraActive && mode == CameraMode.Command || _cameraMode == mode ? CameraMode.Cockpit : mode;
-                _directorActive = false;
-                _freeCamActive = _orbitCamActive = false;
-                _minimapExpanded = false;
-                _commandCentered = false;
-                IsMouseVisible = CommandCameraActive || !_mouseFlightEnabled;
-                if (_cameraMode == CameraMode.Command && _dockedActive)
-                {
-                    lock (_session.Gate)
-                        if (_session.World.MyShipId is { } me && _session.World.Ships.TryGetValue(me, out var ship))
-                            _session.SendViewClusterRequest(ship.SectorId);
-                }
+                changed |= ApplyCommandCameraMode(action);
             }
         }
+        return changed;
+    }
+
+    private bool ApplyCommandCameraMode(string action)
+    {
+        var mode = action == "ViewCommand" ? CameraMode.Command
+            : action == "DroneFollow" ? CameraMode.DroneFollow : CameraMode.DroneCockpit;
+        if (mode != CameraMode.Command)
+        {
+            if (_commandee is null) SelectCommandee(false);
+            if (!TryCommandedPose(out _, out _, out _)) return false;
+        }
+        ApplyCommandConsoleMode();
+        _cameraMode = CommandCameraActive && mode == CameraMode.Command || _cameraMode == mode ? CameraMode.Cockpit : mode;
+        StopOtherCommandCameras();
+        CloseCommandStarmap();
+        _commandCentered = false;
+        if (_cameraMode == CameraMode.Command && CommandDockedActive)
+        {
+            lock (_session.Gate)
+                if (_session.World.MyShipId is { } me && _session.World.Ships.TryGetValue(me, out var ship))
+                    _session.SendViewClusterRequest(ship.SectorId);
+        }
+        return true;
+    }
+
+    private void StepCommandCamera(KeyboardState keys, bool composing, float dt, MouseState mouse,
+        Microsoft.Xna.Framework.Graphics.Viewport vp, bool active)
+    {
         if (_cameraMode != CameraMode.Command || composing || _ptrLeftDown) return;
         float Axis(string positive, string negative) => (ActionDown(keys, positive) ? 1 : 0) - (ActionDown(keys, negative) ? 1 : 0);
         float right = Axis("YawRight", "YawLeft") + .5f * Axis("ThrustRight", "ThrustLeft");
         float downAxis = Axis("PitchDown", "PitchUp") + .5f * Axis("ThrustDown", "ThrustUp");
-        var mouse = ReadProofMouse();
-        var vp = GraphicsDevice.Viewport;
         // Native 8px gutter / 12px divisor; suppress pan while selecting (8469).
-        if (IsActive && mouse.LeftButton != ButtonState.Pressed && mouse.RightButton != ButtonState.Pressed
-            && mouse.X >= 0 && mouse.Y >= 0 && mouse.X < vp.Width && mouse.Y < vp.Height && !_minimapExpanded)
+        if (active && mouse.LeftButton != ButtonState.Pressed && mouse.RightButton != ButtonState.Pressed
+            && mouse.X >= 0 && mouse.Y >= 0 && mouse.X < vp.Width && mouse.Y < vp.Height && !CommandStarmapExpanded)
         {
             right += CommandEdgePan(mouse.X, vp.Width);
             downAxis += CommandEdgePan(mouse.Y, vp.Height);
@@ -97,7 +118,7 @@ public sealed partial class Game1
             if (!_commandCentered)
             {
                 Vector3 center = ownPosition;
-                float radius = _myRenderRadius;
+                float radius = CommandOwnRadius;
                 bool stationAnchor = false;
                 if (world.MyShipId is { } me && world.Ships.TryGetValue(me, out var own)
                     && own.StationId >= 0 && world.Stations.TryGetValue(own.StationId, out var station))
@@ -150,7 +171,9 @@ public sealed partial class Game1
             if (ship?.Latest is not { } update) return false;
             position = _poses.TryGetValue(ship.ShipId, out var rendered) ? PoseConverter.ToXna(rendered.Position) : PoseConverter.ToXna(update.Position);
             rotation = PoseConverter.ToXnaRotation(_poses.TryGetValue(ship.ShipId, out var posed) ? posed.Orientation : update.Orientation);
-            if (_shopCatalog?.Hulls.FirstOrDefault(h => h.HullId == ship.HullId) is { } hull) radius = hull.Length / 2;
+            if (_shopCatalog is { } catalog)
+                for (int i = 0; i < catalog.Hulls.Count; i++)
+                    if (catalog.Hulls[i].HullId == ship.HullId) { radius = catalog.Hulls[i].Length / 2; break; }
             return true;
         }
     }
@@ -159,19 +182,6 @@ public sealed partial class Game1
     // Use the actual ship station, including ghosts and training, for previews.
     private bool CommandViewerDocked => _session.World.MyShipId is { } me
         && _session.World.Ships.TryGetValue(me, out var own) && own.StationId >= 0;
-
-    // Only a server-confirmed docked sector preview changes the drawn cluster.
-    private short RenderSector(short ownSector) => _benchmark is not null && _benchViewSector is { } benchmarkSector ? benchmarkSector : LocalSpectating ? _skirmishCamera.SectorId : _cameraMode == CameraMode.Command && CommandViewerDocked
-        ? _session.World.ViewedClusterId ?? ownSector : ownSector;
-    private bool PointerOverStarmap(MouseState mouse)
-    {
-        if (_minimapExpanded) return true;
-        if (_directorActive) return false;
-        var vp = GraphicsDevice.Viewport;
-        var (x, y, w, h) = MinimapGeometry.CornerPanel(vp.Width, vp.Height);
-        return mouse.X >= x && mouse.X <= x + w && mouse.Y >= y && mouse.Y <= y + h;
-    }
-
 
     // Native console.cpp:2081-2178: select visible friendly ships in a drag
     // rectangle; Shift-click toggles individual recipients. The port uses its
@@ -202,8 +212,13 @@ public sealed partial class Game1
         var vp = GraphicsDevice.Viewport;
         var start = new Vector2(_ptrDragStart.X / vp.Width * 2 - 1, 1 - _ptrDragStart.Y / vp.Height * 2);
         var end = new Vector2(mouse.X / (float)vp.Width * 2 - 1, 1 - mouse.Y / (float)vp.Height * 2);
+        ApplyCommandRectangle(ResolveCommandRectangle(candidates, project, start, end, _session.World.MySideId, me));
+    }
+
+    private void ApplyCommandRectangle(List<AutopilotTarget> selected)
+    {
         _commandGroup.Clear();
-        _commandGroup.AddRange(ResolveCommandRectangle(candidates, project, start, end, _session.World.MySideId, me));
+        _commandGroup.AddRange(selected);
         _commandee = _commandGroup.Count > 0 ? _commandGroup[0] : null;
         ClearWingRecipient();
         // P818 — native's drag rectangle sets CHAT_GROUP over the ships it
@@ -222,96 +237,86 @@ public sealed partial class Game1
             SetComposeState(NativeComposeState.NotComposing);
     }
 
-    private CommandGridRenderer? _commandGridRenderer;
-    private void DrawCommandGrid(Matrix view, Matrix projection, Vector3 eye)
-    {
-        if (!CommandGridRenderer.IsVisible(_commandGridVisible, _cameraMode == CameraMode.Command)) return;
-        var objects = new List<Vector3>();
-        if (_frame.Identity.Reference is null) return;
-        foreach (var (id, pose) in _poses)
-            if (_frame.DrawShips.Contains(id)) objects.Add(PoseConverter.ToXna(pose.Position));
-        foreach (var station in _frame.Stations.Values) objects.Add(PoseConverter.ToXna(Vec(station.Position)));
-        foreach (var asteroid in _frame.Asteroids.Values) objects.Add(PoseConverter.ToXna(Vec(asteroid.Position)));
-        foreach (var warp in _frame.Warps) objects.Add(PoseConverter.ToXna(Vec(warp.Position)));
-        _commandGridRenderer ??= new CommandGridRenderer(GraphicsDevice);
-        _commandGridRenderer.Draw(objects, view, projection, eye);
-    }
-
+    private readonly List<string> _commandHudLines = new();
+    private readonly List<string?> _commandHudMarkNames = new();
+    private readonly List<short> _commandHudMarks = new();
+    private string? _commandHudCamera, _commandHudRecipients;
+    private CameraMode _commandHudMode;
+    private bool _commandHudTopDown, _commandHudActive;
+    private string? _commandHudName;
+    private int _commandHudRecipientCount = -1;
     private IReadOnlyList<string> BuildCommandHudLines()
     {
-        if (_hudHidden || _directorActive) return Array.Empty<string>();
-        var lines = new List<string>();
+        if (CommandHudSuppressed) return Array.Empty<string>();
         lock (_session.Gate)
         {
             var world = _session.World;
-            if (CommandCameraActive)
+            bool active = CommandCameraActive;
+            string? name = _commandee?.Name;
+            int count = Math.Max(_commandGroup.Count, _commandee is null ? 0 : 1);
+            bool changed = _commandHudActive != active || _commandHudMode != _cameraMode
+                || _commandHudTopDown != _commandCamera.TopDown || _commandHudName != name || _commandHudRecipientCount != count;
+            if (changed)
             {
-                string camera = _cameraMode == CameraMode.Command ? (_commandCamera.TopDown ? "COMMAND: TOP DOWN" : "COMMAND: THREE QUARTER")
+                _commandHudActive = active; _commandHudMode = _cameraMode; _commandHudTopDown = _commandCamera.TopDown;
+                _commandHudName = name; _commandHudRecipientCount = count;
+                _commandHudCamera = _cameraMode == CameraMode.Command ? (_commandCamera.TopDown ? "COMMAND: TOP DOWN" : "COMMAND: THREE QUARTER")
                     : $"COMMAND: {_cameraMode} - {_commandee?.Name}";
-                lines.Add(camera);
-                if (_cameraMode == CameraMode.Command) lines.Add($"RECIPIENTS: {Math.Max(_commandGroup.Count, _commandee is null ? 0 : 1)} | LEFT SELECT / DRAG | RIGHT ORDER");
+                _commandHudRecipients = $"RECIPIENTS: {count} | LEFT SELECT / DRAG | RIGHT ORDER";
             }
-            foreach (short id in world.HighlightedClusters.OrderBy(id => id))
-                if (world.Clusters.TryGetValue(id, out var sector)) lines.Add($"COMMANDER MARK: {sector.Name}");
+            bool marksChanged = _commandHudMarks.Count != world.HighlightedClusters.Count;
+            if (!marksChanged)
+                foreach (short id in _commandHudMarks)
+                    if (!world.HighlightedClusters.Contains(id)) { marksChanged = true; break; }
+            if (marksChanged)
+            { _commandHudMarks.Clear(); _commandHudMarks.AddRange(world.HighlightedClusters); _commandHudMarks.Sort(); }
+            bool labelsChanged = _commandHudMarkNames.Count != _commandHudMarks.Count;
+            if (!labelsChanged)
+                for (int i = 0; i < _commandHudMarks.Count; i++)
+                    if (_commandHudMarkNames[i] != (world.Clusters.TryGetValue(_commandHudMarks[i], out var marked) ? marked.Name : null))
+                    { labelsChanged = true; break; }
+            // Sector labels can arrive after the highlight; retain that dependency too.
+            int expected = active ? (_cameraMode == CameraMode.Command ? 2 : 1) : 0;
+            foreach (short id in _commandHudMarks) if (world.Clusters.ContainsKey(id)) expected++;
+            if (changed || marksChanged || labelsChanged || _commandHudLines.Count != expected)
+            {
+                _commandHudLines.Clear();
+                if (active)
+                {
+                    _commandHudLines.Add(_commandHudCamera!);
+                    if (_cameraMode == CameraMode.Command) _commandHudLines.Add(_commandHudRecipients!);
+                }
+                _commandHudMarkNames.Clear();
+                foreach (short id in _commandHudMarks)
+                {
+                    _commandHudMarkNames.Add(world.Clusters.TryGetValue(id, out var sector) ? sector.Name : null);
+                    if (sector.Name is { } sectorName) _commandHudLines.Add($"COMMANDER MARK: {sectorName}");
+                }
+            }
+            return _commandHudLines;
         }
-        return lines;
-    }
-
-    /// <summary>HUD-10 — draw the native CommandPane (dialog.mdl:73-87) at its
-    /// SideBottom(-135,-190)→(-135,40) slide anchor (dialog.mdl:5416) while the
-    /// command view is up. The three real CortUI button-bar bitmaps are drawn
-    /// unscaled; the wing combo shows the current native wing name.</summary>
-    private void DrawCommandBar()
-    {
-        if (_hudNativeTextures is not { } art) return;
-        float progress = _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds);
-        if (progress <= 0f) return;
-        float left = Rendering.CommandBarLayout.Left(GraphicsDevice.Viewport.Width, progress);
-        float top = Rendering.CommandBarLayout.Top(GraphicsDevice.Viewport.Height, progress);
-
-        if (art.CommandBackground is { } bg)
-            _spriteBatch.Draw(bg, new Rectangle((int)left, (int)top,
-                Rendering.CommandBarLayout.PanelWidth, Rendering.CommandBarLayout.PanelHeight),
-                new Rectangle(0, 0, Rendering.CommandBarLayout.PanelWidth, Rendering.CommandBarLayout.PanelHeight), Color.White);
-        if (art.RecipientsBar is { } recipients)
-            _spriteBatch.Draw(recipients, new Rectangle(
-                (int)left + Rendering.CommandBarLayout.RecipientsLeft,
-                (int)top + Rendering.CommandBarLayout.RecipientsTop,
-                Rendering.CommandBarLayout.RecipientsWidth, Rendering.CommandBarLayout.RecipientsHeight),
-                new Rectangle(0, 0, Rendering.CommandBarLayout.RecipientsWidth, Rendering.CommandBarLayout.RecipientsHeight), Color.White);
-        if (art.VerbsBar is { } verbs)
-            _spriteBatch.Draw(verbs, new Rectangle(
-                (int)left + Rendering.CommandBarLayout.VerbsLeft,
-                (int)top + Rendering.CommandBarLayout.VerbsTop,
-                Rendering.CommandBarLayout.VerbsWidth, Rendering.CommandBarLayout.VerbsHeight),
-                new Rectangle(0, 0, Rendering.CommandBarLayout.VerbsWidth, Rendering.CommandBarLayout.VerbsHeight), Color.White);
-        if (art.WingCombo is { } wing)
-            _spriteBatch.Draw(wing, new Rectangle(
-                (int)left + Rendering.CommandBarLayout.WingLeft,
-                (int)top + Rendering.CommandBarLayout.WingTop,
-                Rendering.CommandBarLayout.WingWidth, Rendering.CommandBarLayout.WingHeight),
-                new Rectangle(0, 0, Rendering.CommandBarLayout.WingWidth, Rendering.CommandBarLayout.WingHeight), Color.White);
-
-        // HUD-11 — the native ImageComboFacePane ignores SetString and shows only
-        // the baked "WING ▾" art (effect/combopane.cpp:88-99), so drawing the
-        // wing name on the combo overprinted "WING" (HUD-10 shot). Keep the
-        // selected wing legible in a caption BELOW the panel instead.
-        string name = Rendering.CommandBarLayout.WingNames[Math.Clamp(_commandWing, 0,
-            Rendering.CommandBarLayout.WingNames.Length - 1)];
-        var size = _hudSmall.MeasureString(name);
-        _spriteBatch.DrawString(_hudSmall, name,
-            new Vector2(left + Rendering.CommandBarLayout.WingLeft + (Rendering.CommandBarLayout.WingWidth - size.X) / 2f,
-                Rendering.CommandBarLayout.WingCaptionTop(top)),
-            Color.White);
     }
 
     private bool TryCommandBarPick(MouseState mouse)
     {
-        if (_cameraMode != CameraMode.Command || (TrainingActive && !_trainingCommandPane)) return false;
-        float progress = _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds);
-        if (progress < 0.9f) return false;
-        float left = Rendering.CommandBarLayout.Left(GraphicsDevice.Viewport.Width, progress);
-        float top = Rendering.CommandBarLayout.Top(GraphicsDevice.Viewport.Height, progress);
+        void PlayVerb()
+        {
+            if (ChatKeySound.OnVerb(LiveComposeState))
+#if BROWSER
+                PlayChatKeySound();
+#else
+                _sound?.PlayChatKey();
+#endif
+        }
+        return TryCommandBarPickAt(mouse, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height,
+            _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds), PlayVerb);
+    }
+
+    private bool TryCommandBarPickAt(MouseState mouse, int width, int height, float progress, Action? playVerb)
+    {
+        if (_cameraMode != CameraMode.Command || !CommandPaneAllowed || progress < 0.9f) return false;
+        float left = Rendering.CommandBarLayout.Left(width, progress);
+        float top = Rendering.CommandBarLayout.Top(height, progress);
         int x = (int)(mouse.X - left), y = (int)(mouse.Y - top);
         if (Rendering.CommandBarLayout.InWingCombo(x, y))
         {
@@ -325,8 +330,7 @@ public sealed partial class Game1
         {
             // SIM-0317 — native OnVerbButton plays chatKeySound only away from
             // the shell state (console.cpp:1266), then arms the selected verb.
-            if (ChatKeySound.OnVerb(LiveComposeState))
-                _sound?.PlayChatKey();
+            playVerb?.Invoke();
             // P784 — native OnVerbButton then starts (from NotComposing) or
             // force-moves the compose to the COMMAND state
             // (console.cpp:1270-1273); Shell swallows the press (:1266).
@@ -355,63 +359,63 @@ public sealed partial class Game1
         return false;
     }
 
-    private void DrawCommandHud(Rendering.HudModel model, bool classicSummary)
+
+    private short _positionBuoyId = 30000;
+
+    // WinTrek/console.cpp:1940-1972: a visible recipient can receive a
+    // waypoint order on empty space; an explicit Build permits tower layers.
+    // A click lands on the XY plane; a drag selects native height (:1705-1735).
+    private void IssueCommandAtPosition(MouseState mouse) => IssueCommandAtPositionInViewport(mouse, GraphicsDevice.Viewport);
+
+    private void IssueCommandAtPositionInViewport(MouseState mouse, Microsoft.Xna.Framework.Graphics.Viewport viewport)
     {
-        var lines = model.Context.CommandLines;
-        if (!model.Visible) return;
-        _spriteBatch.Begin();
-        try
+        List<AutopilotTarget> recipients;
+        short sector;
+        bool layer;
+        lock (_session.Gate)
         {
-            DrawCommandChromeBody(commandBar: true);
-            float y = Rendering.ChatPaneLayout.BottomFromTop + 6;
-            foreach (var line in lines)
-            {
-                if (!classicSummary) continue;
-                var size = _hudSmall.MeasureString(line);
-                _spriteBatch.DrawString(_hudSmall, line, new Vector2((GraphicsDevice.Viewport.Width - size.X) / 2, y), Color.Cyan);
-                y += size.Y + 4;
-            }
+            var world = _session.World;
+            recipients = CommandFanout.Recipients(_commandGroup, _commandee, _commandRecipientColumn >= 4,
+                (short)_commandWing, world.MyShipId ?? -1, world.Ships, world.MySideId);
+            sector = RenderSector(CurrentOwnSector() ?? -1);
+            layer = recipients.Any(r => world.Ships.TryGetValue(r.Id, out var ship) && ShipIsLayer(ship.HullId));
         }
-        finally { _spriteBatch.End(); }
+        if (recipients.Count == 0 || sector < 0) return;
+        if (LiveComposeState == NativeComposeState.Command && _commandVerb != OrderChange.CidGoto
+            && !(_commandVerb == OrderChange.CidBuild && layer)) return;
+        if (!_commandCamera.TryPickPosition(new Vector2(_ptrDragStart.X, _ptrDragStart.Y),
+            new Vector2(mouse.X, mouse.Y), viewport, out var point)) return;
+        short verb = LiveComposeState == NativeComposeState.Command ? _commandVerb : OrderChange.CidDefault;
+        lock (_session.Gate)
+            while (_session.World.CommandBuoys.ContainsKey(_positionBuoyId)) _positionBuoyId--;
+        var buoy = new DataBuoyIGC([point.X, point.Y, point.Z], sector, DataBuoyIGC.CBuoyWaypoint, _positionBuoyId--, true);
+        foreach (var recipient in recipients)
+            _session.SendChatBuoy("", Allegiance.Core.Sim.ChatTarget.Individual, recipient.Id, buoy, commandId: verb);
+        SetComposeState(NativeComposeState.NotComposing);
+        Console.WriteLine($"[monogame] pointer: position order {verb} sector {sector} to {recipients.Count} ships");
     }
 
-    /// <summary>
-    /// P1040 — the command-camera chrome alone (native NORTH marker + the drag rectangle),
-    /// for a skin that draws its own command console. Same drawing as the Classic path; only
-    /// the bar art and the port's summary lines are left out because the skin owns them.
-    /// </summary>
-    internal void DrawCommandChrome(Rendering.HudModel model)
-    {
-        if (!model.Visible) return;
-        _spriteBatch.Begin();
-        try { DrawCommandChromeBody(commandBar: false); }
-        finally { _spriteBatch.End(); }
-    }
 
-    /// <summary>The chrome body, inside the caller's SpriteBatch session.
-    /// <paramref name="commandBar"/> is false only for a skin that draws its own command
-    /// console (Jet): the native bar art would otherwise double-draw under the vector panel.</summary>
-    private void DrawCommandChromeBody(bool commandBar)
+    // WinTrek.cpp:7424-7544: shared tactical and source-ship camera numbers.
+    private bool TryComputeCommandCamera(Vector3 ownPosition, float aspect, float dt,
+        out (Matrix View, Matrix Projection, Vector3 Eye) camera)
     {
-        // HUD-10 — the native command bar is a separate CommandPane image,
-        // visible only under ofInFlightCommand (dialog.mdl:5416).
-        if (commandBar && CommandCameraActive && (!TrainingActive || _trainingCommandPane)) DrawCommandBar();
         if (_cameraMode == CameraMode.Command)
+        { UpdateCommandFraming(ownPosition); camera = _commandCamera.Matrices(aspect); return true; }
+        if (_cameraMode is CameraMode.DroneFollow or CameraMode.DroneCockpit)
         {
-            if (_camSmoothInit && ProjectToScreen(new Vector3(0, 3 * CommandGridRenderer.Radius / 4, 0),
-                _camDisplay.RelativeView(), _camDisplay.Projection(GraphicsDevice.Viewport.AspectRatio, 10, 80000), _camDisplay.Eye, out var north))
-                _spriteBatch.DrawString(_hudSmall, "NORTH", north, Color.White);
-            var mouse = ReadProofMouse();
-            if (_ptrLeftDown)
+            if (TryCommandedPose(out var position, out var rotation, out var radius))
             {
-                int x = (int)MathF.Min(_ptrDragStart.X, mouse.X), y0 = (int)MathF.Min(_ptrDragStart.Y, mouse.Y);
-                int w = (int)MathF.Abs(_ptrDragStart.X - mouse.X), h = (int)MathF.Abs(_ptrDragStart.Y - mouse.Y);
-                _spriteBatch.Draw(_whitePixel, new Rectangle(x, y0, w, 1), Color.White);
-                _spriteBatch.Draw(_whitePixel, new Rectangle(x, y0 + h, w, 1), Color.White);
-                _spriteBatch.Draw(_whitePixel, new Rectangle(x, y0, 1, h), Color.White);
-                _spriteBatch.Draw(_whitePixel, new Rectangle(x + w, y0, 1, h), Color.White);
+                Vector3 eye; Matrix view, projection;
+                if (_cameraMode == CameraMode.DroneCockpit)
+                    (view, projection) = CommandCockpitCamera.Matrices(position, rotation, aspect, out eye);
+                else
+                    (view, projection) = CommandChaseCamera.Matrices(position, rotation, aspect, dt, out eye, radius);
+                camera = (view, _cameraMode == CameraMode.DroneFollow ? CommandChaseProjection(projection, aspect) : projection, eye); return true;
             }
+            _cameraMode = CameraMode.Chase;
         }
+        camera = default; return false;
     }
 
 }

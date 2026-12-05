@@ -12,7 +12,7 @@ public sealed partial class Game1
     private readonly FlightRenderSnapshot _radarFrame = new();
     private FlightRenderSnapshot RadarFrame => _radarFrame;
     private Viewport RadarViewport => GraphicsDevice.Viewport;
-    private bool RadarCommandCamera => _cameraMode == CameraMode.Command;
+    private bool RadarCommandCamera => CommandCameraActive;
     private bool RadarOwnHullVisible => IsExternalFlightCamera(_cameraMode);
     private short? _investAsteroidAabm => null; // no investment hover in browser
     private static void RadarModeChanged() { }
@@ -20,7 +20,7 @@ public sealed partial class Game1
     {
         var state = LiveComposeState;
         var ships = ComposeSubjectIds(state);
-        return (state is not (NativeComposeState.NotComposing or NativeComposeState.Shell), ships, ComposeSubjectTarget(state, ships.Count), wing);
+        return (state is not (NativeComposeState.NotComposing or NativeComposeState.Shell), ships, ComposeSubjectTarget(state, ships.Count), state is NativeComposeState.Command or NativeComposeState.MouseCommand ? (short)_commandWing : wing);
     }
     private SimVec RadarAnchor(short id, FlightRenderSnapshot.Ship ship)
         => _poses.TryGetValue(id, out var pose) ? pose.Position : ship.Latest.Position;
@@ -28,7 +28,7 @@ public sealed partial class Game1
     {
         var world = _session.World;
         var id = world.MyShipId;
-        short? sector = id is { } me && world.Ships.TryGetValue(me, out var own) ? own.SectorId : null;
+        short? sector = id is { } me && world.Ships.TryGetValue(me, out var own) ? RenderSector(own.SectorId) : null;
         _radarFrame.CaptureHeader(FlightRenderSnapshot.View.Read(world, id, sector));
         _radarFrame.CaptureSector(false);
         if (id is { } reference && sector is { } cluster) CaptureRadarShips(_radarFrame, reference, cluster);

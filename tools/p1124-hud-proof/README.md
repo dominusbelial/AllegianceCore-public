@@ -246,3 +246,39 @@ The scratch switch removes the command input/update and five new HUD inputs in
 the before window. Retained histograms measure the added shared HUD capture;
 readbacks/serialization occur outside timed frames. Use otherwise idle software
 rendering, as in the earlier slices. A normal build contains no review exports.
+
+## P1131 command view proof
+
+The existing `Commands` slice also accepts `commands-b-captures`,
+`commands-b-timing`, or `commands-b` for both. Prepare and publish that slice as
+above, and build the desktop witness with the same generated targets. Both heads
+use their production command camera, command bar, pointer selection and session
+sends. The comparison overlay changes camera framing only: it anchors the view
+to the median of actual friendly positions (the actual station while docked),
+zooms to the shared 20 km limit and uses the
+existing desktop centered-pointer/instant-camera proof switches. No world pose,
+visibility, selection result, order slot or HUD value is fabricated.
+
+Enemy bots enter their existing idle routine before travel; friendly bots reach
+the battle before the fixture holds them. The browser drags in drawing-buffer
+coordinates, avoiding the corner map and command bar, then chooses Defend on the
+real bar and right-clicks a projected, visible friendly ship. Selected bots resume ordinary
+combat behavior before that send. Receipts require accepted target/verb over TCP
+and authoritative position changes for the first order; the retained final run
+witnessed movement in all four variants. Both pilots dock at the same real constructed
+station for the docked command-view comparisons.
+
+There are 28 panels: three-quarter, top-down, drag group, delivered order, drone
+follow, drone cockpit and docked command view, in both styles and both sizes.
+`collect.py` validates the complete matrix, camera/sector agreement (live drone
+poses may advance between samples), actual delivery and movement, and zero page
+errors. It retains only reviewed paired PNGs and compact receipts. Large raw
+receipts remain in the chosen scratch output.
+
+Timing switches the new grid/command-line work on and off with the tactical
+camera open on one connection. `viewCost` measures buffered grid draw and command
+line capture; `chromeCost` measures the real shared bar/NORTH/rectangle/Classic
+summary draw, and the pre-existing `cost` counter measures the five flight-command
+inputs. The before windows omit these additions while retaining the tactical camera
+and scene. The desktop witness stops before the windows; run other graphics/build
+work idle. Whole managed frame/heap totals remain separate from these scopes.

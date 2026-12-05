@@ -15,10 +15,42 @@ public sealed partial class Game1
     private LeaderBotCommand? _leaderBotCommand;
     private bool _pageDownKeyWasDown, _insertKeyWasDown, _xKeyWasDown;
     private readonly Audio.RipcordCountdownSound _ripcordCountdownSound = new();
-    private static int CommandRecipientColumn => -1;
-    private static int CommandWing => 0;
-    private static short CommandVerb => 0;
-    private static void ClearWingRecipient() { }
+    private int CommandRecipientColumn => _commandRecipientColumn;
+    private int CommandWing => _commandWing;
+    private short CommandVerb => _commandVerb;
+    private CockpitCamera CommandCockpitCamera => _browserCockpit;
+    private ChaseCamera CommandChaseCamera => _browserChase;
+    private static Matrix CommandChaseProjection(Matrix projection, float aspect) =>
+        Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(50), aspect, 10, ExternalCameras.FarPlane);
+    private bool ProjectCommandNorth(out Vector2 north) => ProjectToScreen(
+        new Vector3(0, 3 * CommandGridRenderer.Radius / 4, 0), _targetCamera.View, _targetCamera.Projection, _targetCamera.Eye, out north);
+    private KeyboardState CommandSelectionKeys => _flightKeys;
+    private bool CommandInputActive => _flightSession is not null;
+    private bool CommandDockedActive => CommandViewerDocked;
+    private bool CommandStarmapExpanded => StarmapOpen;
+    private bool CommandWindowActive => IsActive;
+    private bool CommandHudSuppressed => Watching;
+    private static bool CommandPaneAllowed => true;
+    private float CommandOwnRadius => HullLength(_session.World.Ships.GetValueOrDefault(_session.World.MyShipId ?? -1)?.HullId ?? -1) / 2;
+    private MouseState ReadCommandMouse() => new(_flightPointerX, _flightPointerY, 0,
+        (_mouseButtons & 1) != 0 ? ButtonState.Pressed : ButtonState.Released, ButtonState.Released,
+        (_mouseButtons & 2) != 0 ? ButtonState.Pressed : ButtonState.Released, ButtonState.Released, ButtonState.Released);
+    private void StopOtherCommandCameras() => Watch.Stop();
+    private void CloseCommandStarmap() { if (StarmapOpen) ToggleStarmap(); }
+    private void SetCommandPointerVisibility() => IsMouseVisible = CommandCameraActive || !_mouseFlightEnabled;
+    private void ApplyCommandConsoleMode()
+    {
+        if (LiveComposeState == NativeComposeState.MouseCommand) SetComposeState(NativeComposeState.NotComposing);
+        _consolePanes = ConsoleModeRules.Switch(_consolePanes, "ViewCommand");
+    }
+    private short RenderSector(short ownSector) => _cameraMode == CameraMode.Command && CommandViewerDocked
+        ? _session.World.ViewedClusterId ?? ownSector : ownSector;
+    private bool _commandGridVisible = CommandGridPreference.Load("console-settings.json");
+    private void ToggleCommandGrid()
+    {
+        _commandGridVisible = !_commandGridVisible;
+        CommandGridPreference.Save("console-settings.json", _commandGridVisible);
+    }
     private Microsoft.Xna.Framework.Audio.SoundEffect? _commandAcceptedSound, _commandIssuedSound;
     private void PlayCommandAccepted() { if (_menuAudio is not null) _commandAcceptedSound?.Play(); }
     private void PlayOrderIssued() { if (_menuAudio is not null) _commandIssuedSound?.Play(); }
@@ -28,7 +60,7 @@ public sealed partial class Game1
     private void HandleBrowserCommandPointer(bool suppressed)
     {
         bool left = (_mouseButtons & 1) != 0, right = (_mouseButtons & 2) != 0;
-        if (_pointerLocked || suppressed || _flightPointerX < 0)
+        if ((_pointerLocked && !CommandCameraActive) || suppressed || _flightPointerX < 0)
         {
             _ptrLeftDown = _ptrRightDown = false;
             _ptrLeftWasDown = left; _ptrRightWasDown = right;
@@ -61,4 +93,73 @@ public sealed partial class Game1
         };
         return _targetHudViewport.Width > 0;
     }
+    private CommandGridRenderer? _commandGridRenderer;
+    private readonly List<Vector3> _commandGridObjects = new();
+    private void DrawCommandGrid(Matrix view, Matrix projection, Vector3 eye)
+    {
+        if (!CommandGridRenderer.IsVisible(_commandGridVisible, _cameraMode == CameraMode.Command)) return;
+        CaptureCommandGridObjects();
+        (_commandGridRenderer ??= new(GraphicsDevice)).DrawBuffered(_commandGridObjects, view, projection, eye);
+    }
+
+    private void CaptureCommandGridObjects()
+    {
+        _commandGridObjects.Clear();
+        var world = _session.World;
+        short sector = RenderSector(CurrentOwnSector() ?? -1);
+        foreach (var pose in _poses.Values) _commandGridObjects.Add(PoseConverter.ToXna(pose.Position));
+        foreach (var station in ((Dictionary<short, DataStationIGC>)world.Stations).Values)
+            if (station.ClusterId == sector) _commandGridObjects.Add(PoseConverter.ToXna(Vec(station.Position)));
+        foreach (var asteroid in ((Dictionary<short, DataAsteroidIGC>)world.Asteroids).Values)
+            if (asteroid.ClusterId == sector) _commandGridObjects.Add(PoseConverter.ToXna(Vec(asteroid.Position)));
+        foreach (var warp in ((Dictionary<short, DataWarpIGC>)world.Warps).Values)
+            if (warp.ClusterId == sector) _commandGridObjects.Add(PoseConverter.ToXna(Vec(warp.Position)));
+    }
+
+    private short? CurrentOwnSector() => _session.World.MyShipId is { } me && _session.World.Ships.TryGetValue(me, out var own) ? own.SectorId : null;
+    private float ResolveStationRadius(DataStationIGC station) => _shopCatalog?.StationTypes?.GetValueOrDefault(station.StationTypeId).Radius is > 0 and var radius
+        ? radius : StationRenderer.DefaultFallbackRadius;
+    private float TargetRadiusHint() => _autoTarget is { Kind: TargetKind.Ship } target && _session.World.Ships.TryGetValue(target.Id, out var ship)
+        && HullLength(ship.HullId) > 0 ? HullLength(ship.HullId) / 2 : 25;
+    public bool CommandViewActive => CommandCameraActive;
+    // WinTrek.cpp:10469-10488: command wheel uses the same bounded zoom law as desktop.
+    public void CommandWheel(float notches)
+    {
+        if (_cameraMode == CameraMode.Command && !ChatOwnsKeyboard && !KeyHelpOpen && !_ptrLeftDown
+            && !ActionDown(_flightKeys, "ZoomIn") && !ActionDown(_flightKeys, "ZoomOut"))
+            _commandCamera.ZoomWheel(notches);
+    }
+    public bool CommandCameraKey(string[] codes)
+    {
+        var keys = BrowserKeyboard.State(codes);
+        return ActionDown(keys, "ViewCommand") || ActionDown(keys, "DroneFollow") || ActionDown(keys, "DroneCockpit");
+    }
+    public void OpenCommandView()
+    {
+        ApplyCommandCameraMode("ViewCommand");
+        SetCommandPointerVisibility();
+    }
+
+    // A newly joined docked/ghost player need not have a flight update yet.
+    // The preview's reference is presentation-only; the world/own simulator stay untouched.
+    private ServerShipUpdate? _commandDockedPose;
+    private short _commandDockedStation = -1;
+    private bool TryBrowserRenderPose(ShipEntity own, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ServerShipUpdate? pose)
+    {
+        if (own.Latest is { } latest) { pose = latest; return true; }
+        if (CommandCameraActive && own.StationId >= 0 && _session.World.Stations.TryGetValue(own.StationId, out var station))
+        {
+            var position = Vec(station.Position);
+            if (_commandDockedPose is null || _commandDockedPose.ShipId != own.ShipId
+                || _commandDockedStation != own.StationId || _commandDockedPose.Position != position)
+            {
+                _commandDockedStation = own.StationId;
+                _commandDockedPose = ServerShipUpdate.FromValues(own.ShipId, 0, ControlData.Neutral, 0, position,
+                    Orientation.Identity, SimVec.Zero, [0, 0, 0], 0, 0, 0, 0, 0, 0, 0);
+            }
+            pose = _commandDockedPose; return true;
+        }
+        pose = default; return false;
+    }
+
 }

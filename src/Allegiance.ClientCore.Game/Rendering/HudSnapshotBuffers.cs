@@ -55,6 +55,7 @@ public sealed class SnapshotList<T> : IReadOnlyList<T>
 /// </summary>
 public sealed class HudSnapshotBuffers
 {
+    public SnapshotList<string> CommandLines { get; } = new();
     public SnapshotList<HudContact> Contacts { get; } = new();
     public SnapshotList<HudInventoryRow> InventoryRows { get; } = new();
     public SnapshotList<Flight.WeaponStatusRow> WeaponSystems { get; } = new();

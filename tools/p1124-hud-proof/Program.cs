@@ -118,6 +118,9 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
                 if(request.TryGetProperty("radarMode",out var radarMode))
                     Call("ReviewRadarConfigure",true,radarMode.GetString()!,request.GetProperty("stationId").GetInt16(),
                         request.GetProperty("eye").Deserialize<float[]>()!,request.GetProperty("center").Deserialize<float[]>()!);
+                if(request.TryGetProperty("commandView",out var commandView)) Call("ReviewCommandView",commandView.GetString()!,request.GetProperty("commandFocus").Deserialize<float[]>()!);
+                if(request.TryGetProperty("commandPointer",out var commandPointer))
+                { var points=commandPointer.Deserialize<int[]>()!;Call("ReviewCommandPointer",points[0],points[1],points[2],points[3],points[4]!=0); }
                 if(request.TryGetProperty("commandKey",out var commandKey)) Call("ReviewCommandsKey",commandKey.GetString()!);
                 if(request.TryGetProperty("commandSelect",out var commandSelect)) Call("ReviewCommandsSelect",commandSelect.GetInt16());
                 if(request.TryGetProperty("commandSendTo",out var commandSendTo)) Call("ReviewCommandsSend",commandSendTo.GetInt16(),request.GetProperty("commandStation").GetInt16());
@@ -155,7 +158,8 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
                 {
                     // A cross-sector station target uses the desktop route planner's
                     // fly-through waypoint, then its real station bay approach.
-                    var station = world.Stations.Values.First(s => s.SideId == 0);
+                    var station = _request is JsonElement dockRequest && dockRequest.TryGetProperty("commandDockStation",out var dockStation)
+                        ? world.Stations[dockStation.GetInt16()] : world.Stations.Values.First(s => s.SideId == 0);
                     Call("EngageAutopilotToward", Target("Station", station.StationId, station.Name), "P1124 dock");
                     _routedSector = -1;
                 }

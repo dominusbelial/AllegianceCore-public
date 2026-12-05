@@ -17,7 +17,7 @@ public sealed partial class Game1
     private bool ChatHelpVisible => KeyHelpOpen;
     private static bool ChatBriefingVisible => false;
     private static bool ChatTrainingActive => false;
-    private static int ChatCommandRecipientColumn => -1;
+    private int ChatCommandRecipientColumn => _commandRecipientColumn;
     private void CaptureCommandChatSubjects(List<short> ids)
     {
         foreach (var member in _commandGroup) ids.Add(member.Id);

@@ -1,7 +1,7 @@
 // Browser-only platform boundary. Cache bytes are immutable; metadata and settings use IndexedDB.
 const limit = 64 * 1024 * 1024;
 const hashPattern = /^[0-9a-f]{64}$/;
-const settingsNames = new Set(['player.json', 'hud.json', 'keymap.json', 'graphics.json']);
+const settingsNames = new Set(['player.json', 'hud.json', 'keymap.json', 'graphics.json', 'console-settings.json']);
 function safeSettings(snapshot) {
   for (const [name, text] of Object.entries(snapshot)) {
     if (!settingsNames.has(name) || typeof text !== 'string' || text.length > 128 * 1024) throw new Error('Invalid browser preference');

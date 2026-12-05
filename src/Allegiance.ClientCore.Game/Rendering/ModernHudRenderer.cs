@@ -637,10 +637,11 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         // HUD-11 — below the native chat pane (its bottom is always 126 px from
         // the top, dialog.mdl:5394), so the summary never overprints it.
         float commandY = ChatPaneLayout.BottomFromTop + 6;
-        foreach (var command in model.Context.CommandLines)
+        for (int i = 0; i < model.Context.CommandLines.Count; i++)
         {
+            var command = model.Context.CommandLines[i];
             DrawMeasuredText(_small, command, new((w - _small.MeasureString(command).X) / 2, commandY), Accent);
-            commandY += line; Mark("Command view ship summary");
+            commandY += line; _drawn.Add("Command view ship summary");
         }
         if (model.PodVisible)
         {

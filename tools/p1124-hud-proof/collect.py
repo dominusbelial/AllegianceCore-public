@@ -10,6 +10,53 @@ from pathlib import Path
 source, destination = map(Path, sys.argv[1:3])
 destination.mkdir(parents=True, exist_ok=True)
 review = json.loads((source / "review.json").read_text())
+if review.get('commandViewB'):
+    def lower(value):
+        if isinstance(value,dict):return {key.lower():lower(item) for key,item in value.items()}
+        if isinstance(value,list):return [lower(item) for item in value]
+        return value
+    assert not review['errors'],review['errors']
+    scenes=['three-quarter','top-down','drag-group','ordered','drone-follow','drone-cockpit','docked-command']
+    expected={f'{scene}-{style}-{width}' for scene in scenes for style in ['Classic','Modern'] for width in [1920,800]}
+    assert {c['id'] for c in review['captures']}==expected,'Incomplete command view matrix'
+    assert len(review['captures'])==28
+    assert len(review['viewDeliveries'])==4 and all(d['realWire'] for d in review['viewDeliveries']) and any(d['moved'] for d in review['viewDeliveries'])
+    groups={}
+    for case in review['captures']:
+        name=case['id'];native=lower(case['desktop']['commands']);web=lower(case['info'])
+        assert native['cameramode']==web['cameramode'],name
+        assert native['rendersector']==web['rendersector'],name
+        expectedMode={'drone-follow':'DroneFollow','drone-cockpit':'DroneCockpit'}.get(case['scene'],'Command')
+        assert native['cameramode']==expectedMode,(name,'wrong scene camera')
+        if expectedMode=='Command':assert native['topdown']==web['topdown']==(case['scene']!='three-quarter'),name
+        for field in ['lines','wing','column','verb']:
+            assert native[field]==web[field],(name,field)
+        # Each real pilot excludes itself and can select the other human.
+        # Exact same-own-id selection equality is separately covered headlessly.
+        nativeGroup=sorted('other-human' if id==review['pilots']['webId'] else str(id) for id in native['group'])
+        webGroup=sorted('other-human' if id==review['pilots']['desktopId'] else str(id) for id in web['group'])
+        assert nativeGroup==webGroup,(name,'group recipients')
+        cameraFields=['cameraeye','view','projection','viewport']
+        sameCamera=all(native['radar'][field]==web['radar'][field] for field in cameraFields)
+        if case['scene'] not in ['drone-follow','drone-cockpit']:
+            assert sameCamera,(name,'camera numbers differ')
+        if case['scene']=='docked-command':assert native['stationid']==web['stationid'] and web['stationid']>=0
+        pair=destination/(name+'.png')
+        subprocess.run([sys.executable,'tools/p1063-pair-images.py',str(pair),'--height',str(case['height']),
+            str(source/'desktop'/(name+'.png')),str(source/'browser-captures'/(name+'.png'))],check=True)
+        group=groups.setdefault(f"{case['style']}-{case['width']}",{'style':case['style'],'widthPerHead':case['width'],'height':case['height'],'cases':[]})
+        fields=['cameramode','commandview','topdown','focus','distance','group','lines','wing','column','verb','stationid','rendersector']
+        group['cases'].append({'scene':case['scene'],'pair':pair.name,'sha256':hashlib.sha256(pair.read_bytes()).hexdigest(),
+            'sameCamera':sameCamera,'sameCommandFields':True,'selectionEquivalentWithPilotIdentity':True,'desktopUtc':native['utc'],'browserUtc':web['utc'],
+            'captureGapMs':round((datetime.fromisoformat(web['utc'])-datetime.fromisoformat(native['utc'])).total_seconds()*1000,3),
+            'desktop':{key:native.get(key) for key in fields},'browser':{key:web.get(key) for key in fields}})
+    summary={'slice':'Commands B','layout':'desktop | browser','browserVersion':review['browser'],'pageErrors':review['errors'],
+        'cases':28,'pilots':review['pilots'],'deliveries':review['viewDeliveries'],'groups':[]}
+    for name,group in groups.items():
+        file='captures-'+name+'.json';(destination/file).write_text(json.dumps(group,separators=(',',':'))+'\n');summary['groups'].append(file)
+    (destination/'captures.json').write_text(json.dumps(summary,separators=(',',':'))+'\n')
+    sys.exit(0)
+
 if review.get('slice') == 'Commands':
     def normalize_commands(value):
         if isinstance(value,dict): return {key.lower():normalize_commands(item) for key,item in value.items()}

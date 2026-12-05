@@ -90,39 +90,6 @@ public sealed partial class Game1
         return 0;
     }
 
-    private short _positionBuoyId = 30000;
-
-    // WinTrek/console.cpp:1940-1972: a visible recipient can receive a
-    // waypoint order on empty space; an explicit Build permits tower layers.
-    // A click lands on the XY plane; a drag selects native height (:1705-1735).
-    private void IssueCommandAtPosition(MouseState mouse)
-    {
-        List<AutopilotTarget> recipients;
-        short sector;
-        bool layer;
-        lock (_session.Gate)
-        {
-            var world = _session.World;
-            recipients = CommandFanout.Recipients(_commandGroup, _commandee, _commandRecipientColumn >= 4,
-                (short)_commandWing, world.MyShipId ?? -1, world.Ships, world.MySideId);
-            sector = RenderSector(CurrentOwnSector() ?? -1);
-            layer = recipients.Any(r => world.Ships.TryGetValue(r.Id, out var ship) && ShipIsLayer(ship.HullId));
-        }
-        if (recipients.Count == 0 || sector < 0) return;
-        if (LiveComposeState == NativeComposeState.Command && _commandVerb != OrderChange.CidGoto
-            && !(_commandVerb == OrderChange.CidBuild && layer)) return;
-        if (!_commandCamera.TryPickPosition(new Vector2(_ptrDragStart.X, _ptrDragStart.Y),
-            new Vector2(mouse.X, mouse.Y), GraphicsDevice.Viewport, out var point)) return;
-        short verb = LiveComposeState == NativeComposeState.Command ? _commandVerb : OrderChange.CidDefault;
-        lock (_session.Gate)
-            while (_session.World.CommandBuoys.ContainsKey(_positionBuoyId)) _positionBuoyId--;
-        var buoy = new DataBuoyIGC([point.X, point.Y, point.Z], sector, DataBuoyIGC.CBuoyWaypoint, _positionBuoyId--, true);
-        foreach (var recipient in recipients)
-            _session.SendChatBuoy("", Allegiance.Core.Sim.ChatTarget.Individual, recipient.Id, buoy, commandId: verb);
-        SetComposeState(NativeComposeState.NotComposing);
-        Console.WriteLine($"[monogame] pointer: position order {verb} sector {sector} to {recipients.Count} ships");
-    }
-
     /// <summary>
     /// P587 — build a world→normalized-screen projector for the CURRENT flight
     /// camera framing (mirrors the targeting pass's camera selection so the

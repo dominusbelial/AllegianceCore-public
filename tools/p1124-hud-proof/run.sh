@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Own one loopback host, two clients and their shutdown. Build/publish first.
 set -euo pipefail
-if (( $# < 4 || $# > 6 )); then echo 'Usage: run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT [all|captures|timing|both-timing|c2|c2-captures|c2-timing|radar|radar-captures|radar-timing|c3|c3-captures|c3-timing|c4|c4-captures|c4-timing|commands|commands-captures|commands-timing] [WITNESS_RUNTIME]' >&2; exit 2; fi
+if (( $# < 4 || $# > 6 )); then echo 'Usage: run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT [all|captures|timing|both-timing|c2|c2-captures|c2-timing|radar|radar-captures|radar-timing|c3|c3-captures|c3-timing|c4|c4-captures|c4-timing|commands|commands-captures|commands-timing|commands-b|commands-b-captures|commands-b-timing] [WITNESS_RUNTIME]' >&2; exit 2; fi
 root=$(realpath "$1")
 npm=$(realpath "$2")
 output=$(realpath -m "$3")
 port=$4
 mode=${5:-all}
 host_args=(); if [[ $mode == c4* ]]; then host_args=(--lives 0); fi
+pointer_args=(); if [[ $mode == commands-b* ]]; then pointer_args=(ALLEGIANCE_TRAIN_PROOF=1 ALLEGIANCE_INSTANT_CAMERA=1); fi
 desktop_args=(); bots=5; if [[ $mode == radar* || $mode == c3* || $mode == c4* || $mode == commands* ]]; then bots=10; fi; if [[ $mode == c2* ]]; then desktop_args=(--c2); bots=10; fi
 mkdir -p "$output/host" "$output/desktop"
 # Freeze the witness binaries so later normal builds cannot replace its overlay.
@@ -47,7 +48,7 @@ for ((attempt=0;attempt<90;attempt++)); do
 done
 test -f "$output/host/reserve-hud.json"
 if [[ $mode != c2-timing && $mode != radar-timing && $mode != c3-timing ]]; then
-xvfb-run -a -s '-screen 0 3840x2160x24' env SDL_VIDEODRIVER=x11 MONOGAME_GL_PROFILE=OpenGL LIBGL_ALWAYS_SOFTWARE=1 ALLEGIANCE_FRAME_CAP=30 \
+xvfb-run -a -s '-screen 0 3840x2160x24' env "${pointer_args[@]}" SDL_VIDEODRIVER=x11 MONOGAME_GL_PROFILE=OpenGL LIBGL_ALWAYS_SOFTWARE=1 ALLEGIANCE_FRAME_CAP=30 \
   "$dotnet" "$output/desktop-runtime/p1124-hud-proof.dll" \
   "$output/host" "$output/desktop" "${desktop_args[@]}" > "$output/desktop.log" 2>&1 &
 desktop_pid=$!

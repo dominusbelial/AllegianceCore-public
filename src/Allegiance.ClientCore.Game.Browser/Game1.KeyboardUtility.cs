@@ -21,7 +21,8 @@ public sealed partial class Game1
     {
         bool Edge(string action) => ActionDown(keys, action) && !ActionDown(_lastFlightKeys, action);
         var world = _session.World;
-        if (ActionDown(keys, "ZoomIn") || ActionDown(keys, "ZoomOut"))
+        if ((ActionDown(keys, "ZoomIn") || ActionDown(keys, "ZoomOut"))
+            && (_cameraMode == CameraMode.Cockpit || FlightCameraZoom.CanZoomExternal(_cameraMode)))
         {
             _browserFlightZoom.Step((float)_flightElapsedSeconds, ActionDown(keys, "ZoomIn"), ActionDown(keys, "ZoomOut"), false);
             _browserChase.DistanceOverride = _browserFlightZoom.ExternalDistance;

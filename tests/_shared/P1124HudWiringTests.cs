@@ -33,16 +33,10 @@ public sealed class P1124HudWiringTests
             .Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
         Assert.Contains("HudSkinRenderer.ApplyTargetPresentation(", browser);
         var supplied = Arguments(browser);
-        // The only remaining gaps belong to the named future slices/options.
-        string[] excluded = [
-            // P1131 command camera and its command pane.
-            "commandLines",
-            "commandPaneSlide", "commandWing", "commandRecipientColumn", "commandVerb",
-            // Desktop options / VR / training (no browser option or mode yet).
-            "centreReticleInWorld", "flightReferenceInWorld", "diagnostics", "hidden", "trainingOverlayId",
-            "showJoystickIndicator", "controlHint"];
+        string[] excluded = [];
+        Assert.Empty(excluded);
         Assert.Contains("SignaturePercent: CaptureOwnSignaturePercent(", File.ReadAllText(Path.Combine(root, "src/Allegiance.ClientCore.Game/Game1.HudFrame.cs")));
-        string[] commands = ["orderArrows", "leaderCommand", "ripcord", "commandee", "turret"];
+        string[] commands = ["commandLines", "commandPaneSlide", "commandWing", "commandRecipientColumn", "commandVerb", "orderArrows", "leaderCommand", "ripcord", "commandee", "turret"];
         foreach (string name in commands) { Assert.Contains(name, supplied); Assert.DoesNotContain(name, excluded); }
         string[] c4 = ["lastBaseObjectives", "hitConfirmation", "podReturnInstruction", "docked", "dead", "commandView", "ghost"];
         foreach (string name in c4) { Assert.Contains(name, supplied); Assert.DoesNotContain(name, excluded); }

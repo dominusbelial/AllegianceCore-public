@@ -487,7 +487,8 @@ public sealed class HudModel
                 OrdinaryTips = Array.AsReadOnly(console.OrdinaryTips.ToArray()),
                 CriticalTips = Array.AsReadOnly(console.CriticalTips.ToArray())
             } : null,
-            CommandLines = Array.AsReadOnly(context.CommandLines.ToArray()),
+            CommandLines = buffers is { } commandBuffers ? commandBuffers.CommandLines.Set(context.CommandLines)
+                : Array.AsReadOnly(context.CommandLines.ToArray()),
             InventoryPane = context.InventoryPane is { } pane ? buffers is { } rowBuffers
                 ? rowBuffers.CaptureInventory(pane)
                 : pane with { Rows = Array.AsReadOnly(pane.Rows.ToArray()) } : null

@@ -244,6 +244,17 @@ list in **reverse**.
   1920×1080 and 800×480) and `tools/p1059-dev-switch-tests.cjs`; parity:
   `docs/parity/p1059-browser-dev-controls.csv`; hosting note: `docs/BROWSER_HOSTING.md`.
 
+- **Browser command camera (P1131)** — both heads compile the tactical camera transitions/framing,
+  drag/group selection, native command bar and waypoint/build pick path in
+  `src/Allegiance.ClientCore.Game/Game1.Commanding.cs`, `Game1.CommandPicking.cs` and
+  `src/Allegiance.ClientCore.Game/Game1.CommandDrawing.cs`. Per-head `Game1.CommandState.cs`
+  supplies pointer ownership and lifecycle; desktop-only scene collection is in
+  `src/Allegiance.ClientCore.Game/Game1.CommandViewState.cs`. The browser uses the confirmed
+  docked preview cluster. `src/Allegiance.ClientCore.Game/Rendering/CommandPointerProjection.cs`
+  retains desktop scalar unprojection at the waypoint wire boundary; buffered
+  `CommandGridRenderer` and cached HUD lines avoid warm command-view allocations.
+  Cross-head fixtures: `tests/_shared/P1131CommandViewFixture.cs`; live proof extends
+  `tools/p1124-hud-proof/` Commands. Report: `docs/reports/BROWSER_COMMANDS_B_P1131.md`.
 - **Public browser host (P1061)** — production `/play/` generation served by the lobby with the host cache contract, a scoped CSP whose `connect-src` adds exactly the same-origin `wss` route, and extensionless `packs/<sha256>` files (`src/Allegiance.Lobby/BrowserPreview/BrowserPreviewSettings.cs`, `BrowserPreviewHosting.cs`). The browser join decision (`src/Allegiance.ClientCore.Browser/Pages/BrowserJoinPolicy.cs`) requires the page's own HTTPS origin, a verified identity server and a reported build identity when the server enforces `minimumClientVersion`; the game password is typed and sent in `MissionPassword`, and the server's existing gates stay authoritative. Publication adds `client-version.json` and a per-pack `artwork-provenance.json` (`tools/p1053-browser-publish.py`, `tools/p1061-browser-provenance.py`). The public stack is `docker/public/docker-compose.yml` with `docker/public/Caddyfile`, `docker/public/server.example.json` and `docker/public/lobby.env.example`; deploy/rollback checks are in `docs/BROWSER_HOSTING.md`, and `tools/p1061-deploy-check.py` statically validates the compose shape, Caddy routes, server JSON and Dockerfile COPY sources. Report: `docs/reports/BROWSER_PUBLIC_HOST_P1061.md`.
   Report: `docs/reports/BROWSER_DEV_CONTROLS_P1059.md`.
 - **Browser battle ships (P1065)** — `src/Allegiance.ClientCore.Game.Browser/BattleShipScene.cs`
@@ -1588,8 +1599,8 @@ list in **reverse**.
   HUD builders in `src/Allegiance.ClientCore.Game/Game1.CommandHud.cs`. Per-head
   `Game1.CommandState.cs` adapters supply local audio, pause and pointer/camera state;
   turret truth remains shared `Game1.HudInfo.cs`. Browser DOM pointer coordinates keep
-  the free-pointer mode after mouse flight is toggled off. Command-camera-only picks,
-  drag rectangles and command-bar state remain desktop-only for P1131.
+  the free-pointer mode after mouse flight is toggled off. P1131 extends these shared
+  picks with command-camera drag rectangles, group orders and command-bar state.
   Cross-head state/key/wire fixtures: `tests/_shared/P1130CommandsFixture.cs`,
   `tests/_shared/P1130CommandsTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1130CrossHeadTests.cs`.
@@ -1606,7 +1617,8 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.HudLifeDrawing.cs`; Modern retains its
   textual panel. The existing ghost hangar in
   `src/Allegiance.ClientCore.Game.Browser/Game1.Hangar.cs` draws the same gated HUD
-  banner over its explanation, without a command camera. Both compile `src/Allegiance.ClientCore.Game/Game1.LastBase.cs`
+  banner over its explanation; P1131 adds the same station-sector command camera
+  available on desktop. Both compile `src/Allegiance.ClientCore.Game/Game1.LastBase.cs`
   for authoritative objectives and real aleph routing. Objective projection wrappers
   have frame-owned lifetime, like chat animation; unchanged world objectives and
   normal-ship routes are cached without changing native output. Pod queries use a

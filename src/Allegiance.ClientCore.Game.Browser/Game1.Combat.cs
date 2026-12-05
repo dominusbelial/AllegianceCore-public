@@ -90,10 +90,10 @@ public sealed partial class Game1
         if (world.SideRoster is { } roster)
             foreach (var side in roster.Sides)
                 if (ResolveLifepodHull(side.SideId) is { } pod) QueueCombatPack("hull-" + pod);
-        _lastCombatSector = own.SectorId;
+        _lastCombatSector = RenderSector(own.SectorId);
         _combatMissileCount = _combatExplosionCount = _combatPodCount = _combatOwnPodCount = _combatOwnPodMeshes = 0;
         _combatMineCount = _combatChaffCount = _combatProbeCount = _combatTreasureCount = 0;
-        _combat.BeginFrame(world, own.SectorId, (float)_flightElapsedSeconds);
+        _combat.BeginFrame(world, RenderSector(own.SectorId), (float)_flightElapsedSeconds);
     }
 
     // Desktop Game1.Rendering.cs:1192-1442: missiles → probes → mines → chaff → treasures.
@@ -105,7 +105,7 @@ public sealed partial class Game1
         world.PruneExpiredMissiles(now);
         foreach (var missile in world.Missiles.Values)
         {
-            if (missile.ClusterId != own.SectorId) continue;
+            if (missile.ClusterId != RenderSector(own.SectorId)) continue;
             _combat.GatherMissile(missile);
             string model = MissileModelSource.ResolveModelName(missile.TypeId, _shopCatalog?.MissileTypes);
             QueueCombatPack("missile-" + missile.TypeId);
@@ -119,7 +119,7 @@ public sealed partial class Game1
         }
         foreach (var probe in world.Probes.Values)
         {
-            if (probe.ClusterId != own.SectorId) continue;
+            if (probe.ClusterId != RenderSector(own.SectorId)) continue;
             QueueCombatPack("probe-" + probe.ProbetypeId);
             if (CombatProbe(probe.ProbetypeId) is { } renderer)
             {
@@ -134,7 +134,7 @@ public sealed partial class Game1
         if (_combatMines is not null)
             foreach (var mine in world.Mines.Values)
             {
-                if (mine.ClusterId != own.SectorId) continue;
+                if (mine.ClusterId != RenderSector(own.SectorId)) continue;
                 _combatMines.DrawCloud(V(mine.Position) - eye, MineModelSource.ResolveRadius(mine.MinetypeId, _shopCatalog?.MineTypes),
                     mine.Strength, mine.MineId, eye, view, projection); _combatMineCount++;
             }
@@ -153,7 +153,7 @@ public sealed partial class Game1
             }
         foreach (var treasure in world.Treasures.Values)
         {
-            if (treasure.ClusterId != own.SectorId) continue;
+            if (treasure.ClusterId != RenderSector(own.SectorId)) continue;
             var visual = TreasureVisualResolver.Resolve(treasure.Code, treasure.PayloadId, _shopCatalog);
             QueueCombatPack(visual.IsDecal ? "treasure-flags" : "treasure-model-" + visual.ModelStem?.ToLowerInvariant());
             if (!_treasureBorn.TryGetValue(treasure.TreasureId, out double began)) _treasureBorn[treasure.TreasureId] = began = _nowSeconds;
@@ -208,12 +208,12 @@ public sealed partial class Game1
     private void DrawCombatHits(ClientWorld world, ShipEntity own, Matrix view, Matrix projection, Vector3 eye)
     {
         long now = ClientNowMilliseconds;
-        BrowserCombatEffects.GatherExplosions(world, own.SectorId, now, _combatBlasts);
+        BrowserCombatEffects.GatherExplosions(world, RenderSector(own.SectorId), now, _combatBlasts);
         _combat.AppendEjectExplosions(world, _combatBlasts);
         if (_combatExplosions is not null)
         {
-            if (!DrawBrowserVolumetric(own.SectorId, now, eye, view, projection))
-                _combatExplosions.Draw(_combatBlasts, own.SectorId, now, eye, view, projection);
+            if (!DrawBrowserVolumetric(RenderSector(own.SectorId), now, eye, view, projection))
+                _combatExplosions.Draw(_combatBlasts, RenderSector(own.SectorId), now, eye, view, projection);
             _combatExplosionCount = _combatBlasts.Count;
             foreach (var blast in _combatBlasts)
                 if (_combatSeenBlasts.Add(blast))
