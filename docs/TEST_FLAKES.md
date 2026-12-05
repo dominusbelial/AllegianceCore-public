@@ -11755,3 +11755,20 @@ the change (with the recorder off every taped site is master's draw).
 | `DeadLatchRespawnLiveTests.Remote_client_sees_victim_again_after_death_and_respawn` | fail | 3/3 pass |
 | `P1091HudOverlapTests` 1920 default Classic + Modern | ledgered software-GL hashes | ledgered |
 | `P1068GuestIdentityTests.Browser_script_uses_crypto_and_handles_present_absent_and_blocked_storage` | needs `node`, absent on the lane host | infrastructure |
+
+## P1131 review sweep (lane-runner), 2026-12-05
+
+Fast tier on `1ef18c47` (P1131 merged onto the Rust-port master), lane-runner, 612.8 s: 9 failures, none reproducible
+alone in code P1131 touched.
+
+| Test | Isolation 3× (workstation, same build) |
+|---|---|
+| `P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes` | 11/11 pass ×3 (whole class) |
+| `P890OwnAimLoopbackTests.Turning_and_firing_preserve_client_aim(training: False, model: "port")` | pass ×3 |
+| `ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts` | pass ×3 |
+| `DockedStationUpdateLiveTests.Docked_player_receives_own_station_update_when_own_station_has_no_scanner` | pass ×3 |
+| `LiveShieldRegenBroadcastTests.Stationary_ship_streams_its_regenerating_shield_over_the_wire` | pass ×3 |
+| `Transport.P855TrapHackTests.Out_of_range_wing_id_emits_one_traphack_event_and_flood_is_rate_limited` | pass ×3 |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | pre-existing intermittent (RS-H03 entry: 5/20 on base) |
+| `P1091HudOverlapTests` 1920 default (Classic + Modern) | ledgered software-GL hashes |
+| `P1068GuestIdentityTests.Browser_script_uses_crypto_and_handles_present_absent_and_blocked_storage` | needs `node` (absent on the runner image) |
