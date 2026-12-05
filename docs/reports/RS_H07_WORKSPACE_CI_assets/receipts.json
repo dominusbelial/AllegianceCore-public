@@ -1,0 +1,123 @@
+{
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+  "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+  "cargo_deny": "cargo-deny 0.19.0",
+  "host_arch": "x86_64",
+  "host_cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+  "portable_features": [
+    "fxsr",
+    "sse",
+    "sse2"
+  ],
+  "host_native_features": [
+    "adx",
+    "aes",
+    "avx",
+    "avx2",
+    "avx512bf16",
+    "avx512bitalg",
+    "avx512bw",
+    "avx512cd",
+    "avx512dq",
+    "avx512f",
+    "avx512ifma",
+    "avx512vbmi",
+    "avx512vbmi2",
+    "avx512vl",
+    "avx512vnni",
+    "avx512vp2intersect",
+    "avx512vpopcntdq",
+    "avxvnni",
+    "bmi1",
+    "bmi2",
+    "cmpxchg16b",
+    "f16c",
+    "fma",
+    "fxsr",
+    "gfni",
+    "lzcnt",
+    "movbe",
+    "pclmulqdq",
+    "popcnt",
+    "rdrand",
+    "sha",
+    "sse",
+    "sse2",
+    "sse3",
+    "sse4.1",
+    "sse4.2",
+    "sse4a",
+    "ssse3",
+    "vaes",
+    "vpclmulqdq",
+    "xsave",
+    "xsavec",
+    "xsaveopt",
+    "xsaves"
+  ],
+  "release": [
+    {
+      "binary": "allegiance-server",
+      "bytes": 831096,
+      "sha256": "6058b37adc7cf274d73785f497f10485e2ef84ab2f6ff8dd654f3c7f05c64ab8"
+    },
+    {
+      "binary": "rs-journal",
+      "bytes": 890936,
+      "sha256": "88de17bfd569c87f03650876bda28102ccd34781c76f589240b2a3aaf0fb7920"
+    }
+  ],
+  "index_snapshot_tree": "ca760cfcfc8a8951cb5be9438597734166426e4c",
+  "initial_distinct_paths": [
+    {
+      "checkout": "a",
+      "binary": "allegiance-server",
+      "bytes": 831264,
+      "sha256": "2011f1c325168ef147b36ea25e83e033d31fe96b0bdb271a6beb09ac2906e253"
+    },
+    {
+      "checkout": "a",
+      "binary": "rs-journal",
+      "bytes": 891136,
+      "sha256": "0f2ba1efb4e62169ce1a7a3935d0ef21146d95ee1a20a6213872b487c94201e7"
+    },
+    {
+      "checkout": "b",
+      "binary": "allegiance-server",
+      "bytes": 831264,
+      "sha256": "fadd3408f7ec209256160020e01cdb192dcc9fd3ba6b6a35fa631e59b8c98d75"
+    },
+    {
+      "checkout": "b",
+      "binary": "rs-journal",
+      "bytes": 891136,
+      "sha256": "701dfebf83ee0dd90cc3c5468682a7c987236b9bc1e9a001bec7fbc62dc9e053"
+    }
+  ],
+  "canonical_path": [
+    {
+      "checkout": "a",
+      "binary": "allegiance-server",
+      "bytes": 831320,
+      "sha256": "d1457c6fb73a6a56817d9ffa943b63b66bb19d8c4fe880a95441330004505e71"
+    },
+    {
+      "checkout": "a",
+      "binary": "rs-journal",
+      "bytes": 891216,
+      "sha256": "5bce4008d347bd24a170bb9bc128f79d0fc84c645c75140e9425767fc4a69c07"
+    },
+    {
+      "checkout": "b",
+      "binary": "allegiance-server",
+      "bytes": 831320,
+      "sha256": "d1457c6fb73a6a56817d9ffa943b63b66bb19d8c4fe880a95441330004505e71"
+    },
+    {
+      "checkout": "b",
+      "binary": "rs-journal",
+      "bytes": 891216,
+      "sha256": "5bce4008d347bd24a170bb9bc128f79d0fc84c645c75140e9425767fc4a69c07"
+    }
+  ]
+}

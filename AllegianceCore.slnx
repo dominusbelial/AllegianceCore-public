@@ -4,6 +4,7 @@
     <Project Path="src/Allegiance.Core/Allegiance.Core.csproj" />
     <Project Path="src/Allegiance.Core.Browser/Allegiance.Core.Browser.csproj" />
     <Project Path="src/Allegiance.Server/Allegiance.Server.csproj" />
+    <Project Path="src/Allegiance.Server.Rust/Allegiance.Server.Rust.csproj" />
     <Project Path="src/Allegiance.SinglePlayer/Allegiance.SinglePlayer.csproj" />
     <Project Path="src/Allegiance.Bot/Allegiance.Bot.csproj" />
     <Project Path="src/Allegiance.Lobby/Allegiance.Lobby.csproj" />

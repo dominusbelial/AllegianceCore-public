@@ -35,6 +35,16 @@ list in **reverse**.
   rows: `docs/plans/rust-server/ledger/changes.csv`); drift is detected by `tools/rs-oracle/classify_changes.py`
   (generators `tools/rs-oracle/build_manifest.py` and `tools/rs-oracle/build_crosswalk.py`, tests under
   `tools/rs-oracle/tests`).
+- **Rust server workspace (RS-H07)** — edition 2024, pinned Rust 1.95.0 and portable thin-LTO release
+  profile in `src/Allegiance.Server.Rust/Cargo.toml` + `rust-toolchain.toml` in that directory;
+  documented empty architecture boundaries in `src/Allegiance.Server.Rust/src/lib.rs`.
+  `src/Allegiance.Server.Rust/Allegiance.Server.Rust.csproj` exposes explicit `CargoBuild` / `CargoTest`
+  targets; ordinary solution builds skip Cargo. Dependency/license policy:
+  `docs/plans/rust-server/DEPENDENCIES.md`, enforced by `src/Allegiance.Server.Rust/deny.toml`
+  and `.github/workflows/rust.yml`. The dependency-free ALJ1 header/framing tool lives in
+  `tools/rs-journal/` (usage: `tools/rs-journal/README.md`), with integration tests and sanitized
+  synthetic fixtures under `tests/Allegiance.Server.Rust.Tests/`. Receipt:
+  `docs/reports/RS_H07_WORKSPACE_CI.md`. No game logic or deployable Rust backend yet.
 - **Tick-input journal (RS-H02)** — the opt-in, default-off recorder of what the C# host admitted and selected each
   drain, and the replay that proves a second C# process reproduces the selected stream byte for byte (plan §4 "Tick
   journal"). Writer: `src/Allegiance.Server/InboundJournal.cs` attached to `ServerHost.Journal` (one null test per

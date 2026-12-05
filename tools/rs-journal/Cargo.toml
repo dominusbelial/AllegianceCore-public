@@ -1,0 +1,19 @@
+[package]
+name = "rs-journal"
+workspace = "../../src/Allegiance.Server.Rust"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "rs-journal"
+path = "src/main.rs"
+
+[[test]]
+name = "journal_cli"
+path = "../../tests/Allegiance.Server.Rust.Tests/journal_cli.rs"

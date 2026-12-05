@@ -1,0 +1,53 @@
+name: Rust server scaffold
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src/Allegiance.Server.Rust
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned toolchain from rust-toolchain.toml
+        run: |
+          cargo --version
+          rustc -Vv
+      - name: Format
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Test
+        run: cargo test --workspace --locked
+      - name: Portable release
+        run: cargo build --workspace --release --locked
+      - name: Install license and advisory checker
+        run: cargo install cargo-deny --version 0.19.0 --locked
+      - name: Licenses, advisories, bans and sources
+        run: cargo deny --locked check
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.403'
+      - name: Build C# oracle tool
+        run: dotnet build tools/rs-oracle/journal-replay.csproj
+        working-directory: .
+      - name: CLI framing smoke against C# dump
+        run: python3 tools/rs-journal/check-smoke.py
+        working-directory: .
+      - name: Locked package inventory (dependency-free SBOM input)
+        run: cargo metadata --locked --format-version 1 > package-inventory.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-scaffold-inventory
+          retention-days: 7
+          path: |
+            src/Allegiance.Server.Rust/package-inventory.json
+            src/Allegiance.Server.Rust/Cargo.lock

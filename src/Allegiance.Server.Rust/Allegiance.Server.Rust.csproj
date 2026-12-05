@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Explicit Cargo build/test entrypoints; no client references.</Description>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- No Cargo process, download or compilation on the ordinary managed build. -->
+  <Target Name="ExplainManagedOnlyBuild" BeforeTargets="Build">
+    <Message Importance="high" Text="Rust: skipping optional Cargo build (also supported without cargo on PATH). Use -t:CargoBuild or -t:CargoTest explicitly." />
+  </Target>
+  <Target Name="CargoBuild">
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="cargo build --release --locked" />
+  </Target>
+  <Target Name="CargoTest">
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="cargo test --workspace --locked" />
+  </Target>
+</Project>
