@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 11: frame forward: expected 3 floats, got 2."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

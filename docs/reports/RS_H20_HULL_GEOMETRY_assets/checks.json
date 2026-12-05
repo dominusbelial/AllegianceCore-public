@@ -1,0 +1,52 @@
+{
+  "schema": "rs-h20-checks/1",
+  "base": "93d0db15deb4ee772369f20e65d5bf5629fbca20",
+  "oracle": {
+    "syntheticCases": 97,
+    "accepted": 42,
+    "refused": 55,
+    "mountedTests": 4,
+    "missingCorpusPassed": 2,
+    "missingCorpusSkipped": 2,
+    "repeats": 3,
+    "privateCvhFiles": 627,
+    "privateHullTypes": 447,
+    "privateStationTypes": 143
+  },
+  "solutionBuild": {
+    "errors": 0,
+    "warnings": 0,
+    "nugetAudit": false
+  },
+  "toolsBuild": {
+    "projects": 169,
+    "failed": 0
+  },
+  "rust": {
+    "fmt": "pass",
+    "clippy": "pass",
+    "clippyWarningsDenied": true,
+    "workspaceTests": 31,
+    "workspaceRepeats": 3,
+    "newTests": 7,
+    "newTestRepeats": 3,
+    "cargoDeny": "unavailable"
+  },
+  "rsH18Oracle": "pass",
+  "rsH06Bundle": {
+    "payloadFiles": 19,
+    "status": "pass"
+  },
+  "parityRows": 11,
+  "glossaryLinks": "pass",
+  "fastTier": "not required by brief: no C# production change or seam",
+  "protectedPaths": "unchanged",
+  "commits": 0,
+  "pushes": 0,
+  "stash": false,
+  "verificationStartedUtc": "2026-12-05T20:52:05Z",
+  "verificationEndedUtc": "2026-12-05T20:52:21Z",
+  "finishedUtc": "2026-12-05T20:55:48Z",
+  "ciEntrypoint": "pass; 2 public passed / 2 missing-corpus skips",
+  "optimizedReleaseOracle": "4/4 public/private passed"
+}

@@ -53,6 +53,9 @@ jobs:
       - name: IGC table oracle equality and private-corpus disposition
         run: python3 tools/rs-igc-oracle/check.py
         working-directory: .
+      - name: CVH geometry oracle equality and private-corpus disposition
+        run: python3 tools/rs-cvh-oracle/check.py
+        working-directory: .
       - name: Locked SPDX SBOM and license notices
         run: python3 ../../tools/rs-oracle/config/sbom.py --out sbom
       - name: Locked package inventory

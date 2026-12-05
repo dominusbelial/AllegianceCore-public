@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 5: hull 0: adjacency sum 1 != declared nAdjacencies 2."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

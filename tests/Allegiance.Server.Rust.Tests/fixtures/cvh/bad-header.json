@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 1: expected 5 floats (radius ee.x ee.y ee.z erm), got 4."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

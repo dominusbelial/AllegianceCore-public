@@ -1,0 +1,47 @@
+{
+  "schema": "rs-h20-load-bench/1",
+  "samples": [
+    {
+      "input": "synthetic",
+      "language": "Rust",
+      "files": 96,
+      "iterations": 1000,
+      "medianNs": 145681.145,
+      "minNs": 144739.697,
+      "maxNs": 147674.809,
+      "allocationCallsPerSet": 661.0,
+      "requestedBytesPerSet": 136566.003
+    },
+    {
+      "input": "synthetic",
+      "language": "C#",
+      "files": 96,
+      "iterations": 1000,
+      "medianNs": 594668.2,
+      "minNs": 589973.7,
+      "maxNs": 600177.9,
+      "allocatedBytesPerSet": 777704
+    },
+    {
+      "input": "private-cvh",
+      "language": "Rust",
+      "files": 627,
+      "iterations": 50,
+      "medianNs": 12705240.34,
+      "minNs": 12566567.48,
+      "maxNs": 12865393.72,
+      "allocationCallsPerSet": 11562.0,
+      "requestedBytesPerSet": 9316904.02
+    },
+    {
+      "input": "private-cvh",
+      "language": "C#",
+      "files": 627,
+      "iterations": 50,
+      "medianNs": 35887030,
+      "minNs": 35522792,
+      "maxNs": 39797432,
+      "allocatedBytesPerSet": 63363496
+    }
+  ]
+}

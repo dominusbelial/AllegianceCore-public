@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 1: non-finite float token \u0027Infinity\u0027."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

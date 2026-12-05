@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 3: hull 0: counts must be positive (got 1/0)."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

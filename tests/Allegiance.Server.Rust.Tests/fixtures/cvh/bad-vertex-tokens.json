@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 4: hull 0 vertex 0: expected 4 tokens (x y z n), got 3."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

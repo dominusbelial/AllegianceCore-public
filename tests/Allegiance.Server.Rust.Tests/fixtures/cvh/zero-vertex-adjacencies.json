@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 4: hull 0 vertex 0: adjacency count 0 must be positive."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

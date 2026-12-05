@@ -1,0 +1,2 @@
+commit,symbol_contract,direction_or_parity_id,native_citation_or_port_only_reason,fixture,impact,task_owner,due_cycle,implemented_sha,verifier,status
+PENDING,no watched path changed (223 file(s) outside the watched set),none,n/a (the diff intersects no contract path),n/a,none,RS-H20,next review (<=2 working days),,Claude (review),outstanding

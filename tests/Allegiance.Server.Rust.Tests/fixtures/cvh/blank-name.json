@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 9: frame name line is empty."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}
