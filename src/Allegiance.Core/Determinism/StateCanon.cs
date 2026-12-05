@@ -240,7 +240,7 @@ public static class StateCanon
         w.U32((uint)missions.Count);
         foreach (var mission in missions)
         {
-            w.Label("mission=" + mission.Cookie);
+            w.Label("mission=", mission.Cookie);
             w.U32(mission.Cookie);
             w.Label("mission.body");
             switch (family)
@@ -280,7 +280,7 @@ public static class StateCanon
         w.U32((uint)sectors.Count);
         foreach (var sector in sectors)
         {
-            w.Label("sector=" + sector.Id);
+            w.Label("sector=", sector.Id);
             w.U32((uint)sector.Id);
             w.Label("sector.body");
             WriteSectorFamily(w, sector, family, sideCount);
@@ -315,7 +315,7 @@ public static class StateCanon
 
     private static void WriteShip(CanonicalBytes w, Ship ship, int sideCount)
     {
-        w.Label("ship=" + ship.Id);
+        w.Label("ship=", ship.Id);
         w.I16(ship.Id);
         w.Label("ship.hull"); w.I16(ship.HullType.HullId);
         w.Label("ship.pilot"); w.U8(ship.PilotType);
@@ -444,7 +444,7 @@ public static class StateCanon
         w.U32((uint)stations.Count);
         foreach (var station in stations)
         {
-            w.Label("station=" + station.StationId);
+            w.Label("station=", station.StationId);
             w.I16(station.StationId);
             w.Label("station.side"); w.I16(station.SideId);
             w.Label("station.cluster"); w.I16(station.ClusterId);
@@ -467,7 +467,7 @@ public static class StateCanon
         w.U32((uint)rocks.Count);
         foreach (var rock in rocks)
         {
-            w.Label("rock=" + rock.Data.AsteroidId);
+            w.Label("rock=", rock.Data.AsteroidId);
             w.I16(rock.Data.AsteroidId);
             w.Label("rock.cluster"); w.I16(rock.Data.ClusterId);
             w.Label("rock.position"); w.Vec(Position3(rock.Data.Position));
@@ -490,7 +490,7 @@ public static class StateCanon
         w.U32((uint)warps.Count);
         foreach (var warp in warps)
         {
-            w.Label("warp=" + warp.Warp.WarpId);
+            w.Label("warp=", warp.Warp.WarpId);
             w.I16(warp.Warp.WarpId);
             w.Label("warp.cluster"); w.I16(warp.Warp.ClusterId);
             w.Label("warp.destination"); w.I16(warp.Warp.DestinationId);
@@ -569,7 +569,7 @@ public static class StateCanon
         w.U32((uint)treasures.Count);
         foreach (var treasure in treasures)
         {
-            w.Label("treasure=" + treasure.Id);
+            w.Label("treasure=", treasure.Id);
             w.I16(treasure.Id);
             w.Label("treasure.data"); w.I16(treasure.Data.TreasureId);
             w.Label("treasure.code"); w.U8((byte)treasure.Code);
@@ -591,7 +591,7 @@ public static class StateCanon
         w.U32((uint)sides.Count);
         foreach (var side in sides)
         {
-            w.Label("side=" + side.Id);
+            w.Label("side=", side.Id);
             w.I16(side.Id);
             w.Label("side.money"); w.I64(side.Money);                    // pooled side cash (fsmission.cpp side money)
             w.Label("side.developmentTechs"); w.Bytes(side.DevelopmentTechs.AsSpan());
@@ -699,6 +699,14 @@ public sealed class CanonicalBytes
         if (_pendingLabel is not null) _labels(_pendingLabel, _pendingStart, _pos - _pendingStart);
         _pendingLabel = name;
         _pendingStart = _pos;
+    }
+
+    /// <summary>Entity label (<c>prefix + id</c>), formatted only while a trace sink is
+    /// attached, so the recorder's hashing path allocates no strings per entity.</summary>
+    public void Label(string prefix, long id)
+    {
+        if (_labels is null) return;
+        Label(prefix + id.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
     /// <summary>Close the last labelled span (end of a family body).</summary>
