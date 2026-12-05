@@ -1,0 +1,14 @@
+{
+  "base": "2f11171dd48a444a894bd4b27ff4a4ef0204c2e0",
+  "method": "Fresh detached git worktree in a temporary shared local clone; copy exact tracked WIP changes and new task files; no WIP commit or index mutation.",
+  "overlayFiles": 46,
+  "publicPayloads": 19,
+  "sha256sumsDigest": "49a1f4a12f344c9f3d00b7581671d09283c9fc6b1aa373d6cd22c5b75b286fb8",
+  "publicRegeneration": "byte-identical in original and fresh worktree; clean missing-corpus branch explicitly skipped",
+  "privateRegeneration": "byte-identical in original and fresh worktree; original locator hashes verified",
+  "privateReceiptSha256": "39be5fe8d3377557cc2d0492052369adb0692996f3bb62e08629a506d5617e77",
+  "privateInputs": 38,
+  "privateTables": 162,
+  "noCommits": true,
+  "rootIndexChanged": false
+}

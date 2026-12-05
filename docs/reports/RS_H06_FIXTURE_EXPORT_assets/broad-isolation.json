@@ -1,0 +1,389 @@
+[
+  {
+    "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+    "project": "Allegiance.ClientCore.MonoGame.Tests",
+    "repeat": 1,
+    "broadFailure": true,
+    "ledgerLines": [
+      23,
+      94,
+      11453,
+      11477,
+      11503
+    ],
+    "exitCode": 1,
+    "counts": {
+      "Passed": 19,
+      "Failed": 2,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 0.687244,
+    "failedCases": [
+      "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+      "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")"
+    ]
+  },
+  {
+    "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+    "project": "Allegiance.ClientCore.MonoGame.Tests",
+    "repeat": 2,
+    "broadFailure": true,
+    "ledgerLines": [
+      23,
+      94,
+      11453,
+      11477,
+      11503
+    ],
+    "exitCode": 1,
+    "counts": {
+      "Passed": 19,
+      "Failed": 2,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 0.6742899,
+    "failedCases": [
+      "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+      "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")"
+    ]
+  },
+  {
+    "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+    "project": "Allegiance.ClientCore.MonoGame.Tests",
+    "repeat": 3,
+    "broadFailure": true,
+    "ledgerLines": [
+      23,
+      94,
+      11453,
+      11477,
+      11503
+    ],
+    "exitCode": 1,
+    "counts": {
+      "Passed": 19,
+      "Failed": 2,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 0.4183467,
+    "failedCases": [
+      "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+      "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")"
+    ]
+  },
+  {
+    "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+    "project": "Allegiance.ClientCore.Tests",
+    "repeat": 1,
+    "broadFailure": false,
+    "ledgerLines": [
+      53,
+      203,
+      290,
+      316,
+      366
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 3,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 6.4926114,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+    "project": "Allegiance.ClientCore.Tests",
+    "repeat": 2,
+    "broadFailure": false,
+    "ledgerLines": [
+      53,
+      203,
+      290,
+      316,
+      366
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 3,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 6.662213,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+    "project": "Allegiance.ClientCore.Tests",
+    "repeat": 3,
+    "broadFailure": false,
+    "ledgerLines": [
+      53,
+      203,
+      290,
+      316,
+      366
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 3,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 6.4270566,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+    "project": "Allegiance.ClientCore.Tests",
+    "repeat": 1,
+    "broadFailure": false,
+    "ledgerLines": [
+      54,
+      169,
+      204,
+      288,
+      315
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 1,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 3.8271246,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+    "project": "Allegiance.ClientCore.Tests",
+    "repeat": 2,
+    "broadFailure": false,
+    "ledgerLines": [
+      54,
+      169,
+      204,
+      288,
+      315
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 1,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 3.8774141,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+    "project": "Allegiance.ClientCore.Tests",
+    "repeat": 3,
+    "broadFailure": false,
+    "ledgerLines": [
+      54,
+      169,
+      204,
+      288,
+      315
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 1,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 3.8631594,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+    "project": "Allegiance.ClientCore.Tests",
+    "repeat": 1,
+    "broadFailure": false,
+    "ledgerLines": [
+      52,
+      170,
+      246,
+      289,
+      314
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 2,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 5.0487065,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+    "project": "Allegiance.ClientCore.Tests",
+    "repeat": 2,
+    "broadFailure": false,
+    "ledgerLines": [
+      52,
+      170,
+      246,
+      289,
+      314
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 2,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 4.9791887,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+    "project": "Allegiance.ClientCore.Tests",
+    "repeat": 3,
+    "broadFailure": false,
+    "ledgerLines": [
+      52,
+      170,
+      246,
+      289,
+      314
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 2,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 4.9732568,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+    "project": "Allegiance.Core.Tests",
+    "repeat": 1,
+    "broadFailure": true,
+    "ledgerLines": [
+      176,
+      2350,
+      2591,
+      2881,
+      3229
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 1,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 4.0079507,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+    "project": "Allegiance.Core.Tests",
+    "repeat": 2,
+    "broadFailure": true,
+    "ledgerLines": [
+      176,
+      2350,
+      2591,
+      2881,
+      3229
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 1,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 5.421662,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+    "project": "Allegiance.Core.Tests",
+    "repeat": 3,
+    "broadFailure": true,
+    "ledgerLines": [
+      176,
+      2350,
+      2591,
+      2881,
+      3229
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 1,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 4.14855,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+    "project": "Allegiance.Core.Tests",
+    "repeat": 1,
+    "broadFailure": false,
+    "ledgerLines": [
+      57,
+      119,
+      177,
+      208,
+      293
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 10,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 5.5990147,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+    "project": "Allegiance.Core.Tests",
+    "repeat": 2,
+    "broadFailure": false,
+    "ledgerLines": [
+      57,
+      119,
+      177,
+      208,
+      293
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 10,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 6.2561475,
+    "failedCases": []
+  },
+  {
+    "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+    "project": "Allegiance.Core.Tests",
+    "repeat": 3,
+    "broadFailure": false,
+    "ledgerLines": [
+      57,
+      119,
+      177,
+      208,
+      293
+    ],
+    "exitCode": 0,
+    "counts": {
+      "Passed": 10,
+      "Failed": 0,
+      "NotExecuted": 0
+    },
+    "maxSeconds": 4.9795927,
+    "failedCases": []
+  }
+]

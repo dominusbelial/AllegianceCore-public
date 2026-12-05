@@ -1,0 +1,27 @@
+{
+  "fmt": "pass",
+  "clippy": "pass (--workspace --all-targets --locked -- -D warnings)",
+  "workspaceRuns": [
+    {
+      "receipt": "rust-final-1.log",
+      "passed": 16,
+      "failed": 0,
+      "bundleReaderTests": 3
+    },
+    {
+      "receipt": "rust-final-2.log",
+      "passed": 16,
+      "failed": 0,
+      "bundleReaderTests": 3
+    },
+    {
+      "receipt": "rust-final-3.log",
+      "passed": 16,
+      "failed": 0,
+      "bundleReaderTests": 3
+    }
+  ],
+  "newCrates": 0,
+  "cargoHome": "ignored worktree scratch",
+  "toolchain": "Rust 1.95.0"
+}

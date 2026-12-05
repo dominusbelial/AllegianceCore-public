@@ -11,6 +11,7 @@ machinery every later session consumes:
 | `build_manifest.py` | RS-H01 | Deterministic generator for the manifest. |
 | `build_crosswalk.py` | RS-H01 | Regenerates `docs/plans/rust-server/ledger/{rules,wire,config}.csv` from the RS2 inventories and `docs/parity/*.csv`. |
 | `classify_changes.py` | RS-H01 (consumed by RS-H79) | Diffs the watched path set and drafts outstanding ledger rows; `--check` gates stale rows. |
+| `bundles/`, `bundle-export/` | RS-H06 | Versioned independent Wire bytes, production examples, CRC/refusal fixtures, decoded table manifests and explicit private-corpus skip; see `bundles/README.md`. |
 | `tests/` | RS-H01 | Determinism, fixture-branch, outside-set, sensitivity and `--check` tests. |
 
 ## Commands

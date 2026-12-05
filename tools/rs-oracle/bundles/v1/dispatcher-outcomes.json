@@ -1,0 +1,149 @@
+[
+  {
+    "name": "unknown-id",
+    "provenance": "csharp-production",
+    "layer": "Server.ProcessDatagram",
+    "nativeCitations": [
+      "FedSrv/FedSrv.CPP:7811-7814"
+    ],
+    "initial": {
+      "seated": false,
+      "peer": 7,
+      "ship": null,
+      "sector": null,
+      "simTime": 1,
+      "diagnosticClockMs": 1000,
+      "diagnosticWindow": "fixed single window"
+    },
+    "inputHex": "0400ffff4ba5ffef",
+    "repetitions": 1,
+    "status": "ignored",
+    "exceptionType": null,
+    "logs": [
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[ping] 7 \u003C- echo (client 123, server 1000)"
+    ],
+    "trapRecords": 0,
+    "refusalLogs": 1,
+    "summaryLogs": 0,
+    "closed": 0,
+    "peerStillSeated": false,
+    "nextValidInputHex": "100023007b0000000000000000000000cdf2be11",
+    "nextValidReplyHex": "100023007b000000e80300000000000084d66370"
+  },
+  {
+    "name": "unknown-id-flood",
+    "provenance": "csharp-production",
+    "layer": "Server.ProcessDatagram",
+    "nativeCitations": [
+      "FedSrv/FedSrv.CPP:7811-7814"
+    ],
+    "initial": {
+      "seated": false,
+      "peer": 7,
+      "ship": null,
+      "sector": null,
+      "simTime": 1,
+      "diagnosticClockMs": 1000,
+      "diagnosticWindow": "fixed single window"
+    },
+    "inputHex": "0400ffff4ba5ffef",
+    "repetitions": 106,
+    "status": "ignored",
+    "exceptionType": null,
+    "logs": [
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[wire] from 7: 100 more unsupported-fmid messages suppressed (P315 rate limit)",
+      "[ping] 7 \u003C- echo (client 123, server 1000)"
+    ],
+    "trapRecords": 0,
+    "refusalLogs": 5,
+    "summaryLogs": 1,
+    "closed": 0,
+    "peerStillSeated": false,
+    "nextValidInputHex": "100023007b0000000000000000000000cdf2be11",
+    "nextValidReplyHex": "100023007b000000e80300000000000084d66370"
+  },
+  {
+    "name": "unknown-id",
+    "provenance": "csharp-production",
+    "layer": "Server.ProcessDatagram",
+    "nativeCitations": [
+      "FedSrv/FedSrv.CPP:7811-7814"
+    ],
+    "initial": {
+      "seated": true,
+      "peer": 7,
+      "ship": 7,
+      "sector": 0,
+      "simTime": 1,
+      "diagnosticClockMs": 1000,
+      "diagnosticWindow": "fixed single window"
+    },
+    "inputHex": "0400ffff4ba5ffef",
+    "repetitions": 1,
+    "status": "ignored",
+    "exceptionType": null,
+    "logs": [
+      "[traphack] kind=boot check=\u0022false\u0022 site=FedSrv.CPP:7814 player=\u0022seed-7\u0022 ship=7 conn=7 action=log-and-ignore (native boots; this port does not disconnect)",
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[ping] 7 \u003C- echo (client 123, server 1000)"
+    ],
+    "trapRecords": 1,
+    "refusalLogs": 1,
+    "summaryLogs": 0,
+    "closed": 0,
+    "peerStillSeated": true,
+    "nextValidInputHex": "100023007b0000000000000000000000cdf2be11",
+    "nextValidReplyHex": "100023007b000000e80300000000000084d66370"
+  },
+  {
+    "name": "unknown-id-flood",
+    "provenance": "csharp-production",
+    "layer": "Server.ProcessDatagram",
+    "nativeCitations": [
+      "FedSrv/FedSrv.CPP:7811-7814"
+    ],
+    "initial": {
+      "seated": true,
+      "peer": 7,
+      "ship": 7,
+      "sector": 0,
+      "simTime": 1,
+      "diagnosticClockMs": 1000,
+      "diagnosticWindow": "fixed single window"
+    },
+    "inputHex": "0400ffff4ba5ffef",
+    "repetitions": 106,
+    "status": "ignored",
+    "exceptionType": null,
+    "logs": [
+      "[traphack] kind=boot check=\u0022false\u0022 site=FedSrv.CPP:7814 player=\u0022seed-7\u0022 ship=7 conn=7 action=log-and-ignore (native boots; this port does not disconnect)",
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[traphack] kind=boot check=\u0022false\u0022 site=FedSrv.CPP:7814 player=\u0022seed-7\u0022 ship=7 conn=7 action=log-and-ignore (native boots; this port does not disconnect)",
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[traphack] kind=boot check=\u0022false\u0022 site=FedSrv.CPP:7814 player=\u0022seed-7\u0022 ship=7 conn=7 action=log-and-ignore (native boots; this port does not disconnect)",
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[traphack] kind=boot check=\u0022false\u0022 site=FedSrv.CPP:7814 player=\u0022seed-7\u0022 ship=7 conn=7 action=log-and-ignore (native boots; this port does not disconnect)",
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[traphack] kind=boot check=\u0022false\u0022 site=FedSrv.CPP:7814 player=\u0022seed-7\u0022 ship=7 conn=7 action=log-and-ignore (native boots; this port does not disconnect)",
+      "[wire] from 7: unsupported fmid 65535 \u2014 ignored at headless milestone",
+      "[traphack] kind=boot check=\u0022false\u0022 site=FedSrv.CPP:7814 player=\u0022seed-7\u0022 ship=7 conn=7 action=log-and-ignore (native boots; this port does not disconnect)",
+      "[traphack] kind=boot check=\u0022false\u0022 site=FedSrv.CPP:7814 player=\u0022seed-7\u0022 ship=7 conn=7 action=log-and-ignore (native boots; this port does not disconnect)",
+      "[traphack] kind=boot check=\u0022false\u0022 site=FedSrv.CPP:7814 player=\u0022seed-7\u0022 ship=7 conn=7 action=log-and-ignore (native boots; this port does not disconnect)",
+      "[wire] from 7: 100 more unsupported-fmid messages suppressed (P315 rate limit)",
+      "[ping] 7 \u003C- echo (client 123, server 1000)"
+    ],
+    "trapRecords": 8,
+    "refusalLogs": 5,
+    "summaryLogs": 1,
+    "closed": 0,
+    "peerStillSeated": true,
+    "nextValidInputHex": "100023007b0000000000000000000000cdf2be11",
+    "nextValidReplyHex": "100023007b000000e80300000000000084d66370"
+  }
+]

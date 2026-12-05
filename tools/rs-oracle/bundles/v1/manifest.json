@@ -1,0 +1,1226 @@
+{
+  "schema": "rs-oracle-fixture-bundle/1",
+  "oracleSha": "85ec8623c1cb4c50a5293a970bb340ddee1530ec",
+  "endian": "little",
+  "endianVersion": 1,
+  "mathVersion": "ieee754-raw-bits/1",
+  "architecture": "linux-x64",
+  "runtime": "net10.0",
+  "buildFlags": [
+    "Debug",
+    "checked=false",
+    "invariant-culture"
+  ],
+  "seeds": [],
+  "scenario": "stateless-wire-and-table-export/1",
+  "initialState": {
+    "registries": [],
+    "missionCookies": [],
+    "nextIdCounters": [],
+    "reason": "No live server boot. Independent stateless calls plus offline dispatcher fixtures with explicit seeded peer/ship/sector initial state in dispatcher-outcomes.json."
+  },
+  "inputs": [
+    {
+      "Path": "Directory.Build.props",
+      "Sha256": "dcb930395e757491ac31795b6dde6669f065f2f4a6a5a635db7c273b3cf170ce"
+    },
+    {
+      "Path": "data/benchmarks/battle.alr",
+      "Sha256": "c16676c5a064b122df57b6e40ebc1e216f00dd924d5a376ef483a3d2b4f36972"
+    },
+    {
+      "Path": "data/showcase-plans/PCore001/civ25-plan_a.json",
+      "Sha256": "bcab387a2f2878110c5ee520b77767adcea5b7878274c9f826876ee96e044f50"
+    },
+    {
+      "Path": "data/showcase-plans/PCore001/civ25-plan_b.json",
+      "Sha256": "78a1cbef4385fd41b607e84a3b0738e1a488e284620b83fd63955dc6b4bbabee"
+    },
+    {
+      "Path": "data/showcase-plans/PCore001/civ3-plan_a.json",
+      "Sha256": "29771d32c5b740b8b50938b509a08316a95ac9c45e011606aaad0dc98ebb4b6e"
+    },
+    {
+      "Path": "data/showcase-plans/PCore001/civ3-plan_b.json",
+      "Sha256": "671aeaa1032165ad589fd2aa0ad82a326c33615ac39a6d6871753f685cd2ea07"
+    },
+    {
+      "Path": "docs/plans/rust-server/ledger/wire.csv",
+      "Sha256": "79e6c10f9c24f9a36974defa3882f2f055d73a064bb2c289b70b45aaff2865e5"
+    },
+    {
+      "Path": "src/Allegiance.ClientCore/Replay/WireRecording.cs",
+      "Sha256": "6f33b4cb81596dec05880e97bca50997f9b361dd396680fca211b1b878fc28ce"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataAsteroidIGC.cs",
+      "Sha256": "473ef62b09cafb72600df742da9e817ab957b99489b2449ad1ef492482157c57"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataBuoyIGC.cs",
+      "Sha256": "bcb65cc72f763c65a5ce5ce37d76451af2d6d76eb2a152f93122cc3997b7878d"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataChaffTypeIGC.cs",
+      "Sha256": "bb42bb0fe644971d6e3d3a061d1c74d61337cfa8850c6446dfd0d0fa476af866"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataCivilizationIGC.cs",
+      "Sha256": "250c831dad7819e67dcfc2db8e70c9d1e2ffa25dd00525d91c1cce3f90c54c3b"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataClusterIGC.cs",
+      "Sha256": "af9a05064e57b09623a897c3b9c206948973d00b32d8222064dac40d1eedec09"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataConstantsIGC.cs",
+      "Sha256": "fbb9caffd37540602d662078f8cfec448bc59f970d9f7d6877a740f7abf25d62"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataDevelopmentIGC.cs",
+      "Sha256": "e2f6e2b40986a73f409691853e26bce8bb09714ec2faed1c24f3646558c4a9f1"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataDroneTypeIGC.cs",
+      "Sha256": "a2888a1910454e823b75d35b00a9e9c7da82d559cc5b7fa28ba02d48aba31b33"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataHullTypeIGC.cs",
+      "Sha256": "8367a9079a6db49a100195079118b6cef658f396dbb7d3c7c1a15a9c8be4fa11"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataLauncherTypeIGC.cs",
+      "Sha256": "d86b780b15212fd593b4c12f750153ec7705d4485261e086b44e9f9cfe935573"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataMineTypeIGC.cs",
+      "Sha256": "12279492946e68dd85a9b056701e353c723c4bb84cab842c8fdf0e5ed44d1ab7"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataMissileTypeIGC.cs",
+      "Sha256": "43e9cbc4a680429f9cd6b37c8ac0ce5444251463d9cd355829fdc03773e3e16c"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataPartTypeIGC.cs",
+      "Sha256": "7145f44d1352a0867d3386bba4e1ce26bcd37e9ca9deb027146f17a13488a93f"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataProbeTypeIGC.cs",
+      "Sha256": "73b8d1f7ca15584fee692978d52d2530c48fb5c4787aa3b9627cbb67d05d65f9"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataProjectileTypeIGC.cs",
+      "Sha256": "41fa2031c5d9cc0a5e433f17930486a083da7e67fb3c870d3c1c1b698eb4524e"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataStationIGC.cs",
+      "Sha256": "c62f280d19ec0aaacebbdff6aa4b4c20a8ea8df3f47397800799167a05e07b24"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataStationTypeIGC.cs",
+      "Sha256": "257314a258512a569550d72041727ce40ab59dad4320dc782f75eb19965eb8aa"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataTreasureIGC.cs",
+      "Sha256": "743224ad995f39a7532307178f333d48fa6783150b022286892a8c9efc9e9fec"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataTreasureSetIGC.cs",
+      "Sha256": "97c1f793d65568025bd57582b50273cad63c5e17f65ab716e01bb3d52521d98d"
+    },
+    {
+      "Path": "src/Allegiance.Core/Data/DataWarpIGC.cs",
+      "Sha256": "f747befabb77f16dc26e292b8b2b998057aaabb8948cd73a1882634ca61eceb0"
+    },
+    {
+      "Path": "src/Allegiance.Core/IgcReader.cs",
+      "Sha256": "7d10bab5f366ee0fb9afc6c5abc077db25a40555059932f95eee6e3acb5d2738"
+    },
+    {
+      "Path": "src/Allegiance.Core/Model/MissionMap.cs",
+      "Sha256": "f4808ef41e7bd3dd6638cc252ecd4a37a9e716e52efd7335f634438350540098"
+    },
+    {
+      "Path": "src/Allegiance.Core/Model/ResearchPlan.cs",
+      "Sha256": "ee6941889e6cd0861c872a6691cfd40f8971043f0fb8cee2ee8836e5f1d9c7a0"
+    },
+    {
+      "Path": "src/Allegiance.Core/Model/StaticCore.cs",
+      "Sha256": "455107173d0ee5ce08b8f80354d2286c74c2a44878eb0c03b0bebad684fbe513"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/AcquireTreasure.cs",
+      "Sha256": "c244666294b44740b2c94520653f87574dcaaaa5b3e529c4d51a46f6611bfe7d"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ActiveTurretUpdate.cs",
+      "Sha256": "0543b4c9dee8a7ac704c87134ed54957b54ee638edbfd25a81cf9d346983b26d"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/AddPart.cs",
+      "Sha256": "5e98f6c5c0da2b520e4f7f3a9979b5b022676a7faf061a80fcb04ca26bb98bd3"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/AsteroidDestroyed.cs",
+      "Sha256": "bf4f25310dc21e0fac96c3c1be759b6b3888e4bf4505c2e81ed400947ce82a2f"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/AsteroidMined.cs",
+      "Sha256": "b957082dbf70abfc2c5e83e54dab67ac33c09a4ffcbea06b20ad45ccb5c06d05"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/AsteroidsUpdate.cs",
+      "Sha256": "3a41faa2cd522cc2b221064a0271b49364728e08a62619a0f3ff216f0c7eb701"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/AutoAccept.cs",
+      "Sha256": "b8c0af7ec807a359b810dbb1b7cc86994abc88999f6b9fe54036477d4081efa2"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/AutoDonate.cs",
+      "Sha256": "5271a8897946b9e6c1ce985b7cf3e8496f26762147910b9531b564eb18a572a1"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/AutoDonateUpdate.cs",
+      "Sha256": "5befeabf892f5ae771ba60aaab19272a45ad379175eea1752ad72a1dbef3e138"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Ballot.cs",
+      "Sha256": "d24e7f2fa63daa1bcf41b6aa3a5f5bfbbab7e269349496a6ebea217562e44d39"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/BoardNack.cs",
+      "Sha256": "e750c92a05c02ac21e44ba9cae520866acea58a9dc823a45f769018c005b8854"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/BoardShip.cs",
+      "Sha256": "2a62a7e009909715312c733ae45989205eba1845131da50277095231a93dc28f"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/BucketDonate.cs",
+      "Sha256": "632e46044104578255891aa7bed74dbee544d24018cebc14f0aab25d5d328a93"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/BucketStatus.cs",
+      "Sha256": "1497e734445fcc1e2b15e14193d8d816a18ced24191ab3f60b8613859806ab90"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/BuildingEffectDestroyed.cs",
+      "Sha256": "328c274f68b5e1db7c9f85d05b9bfe9666ca83207bb51266291d5348e753f8b5"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/BuyLoadoutAck.cs",
+      "Sha256": "5f775c716e2a662bc58a4761db735b744f8643b7b6f4d086af55f71a17a112dc"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/BuyLoadoutRequest.cs",
+      "Sha256": "88fa2fd684a7a8843c18e4bb331985cd5ad1d5d7479caeaa86c9e7ba9a4688f4"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/CancelBallot.cs",
+      "Sha256": "39db8a64441259f1bbc90f81785b91c82dd383052c9d7d6ba968be325741dc6f"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/CaptureStream.cs",
+      "Sha256": "5583fddb35740b434256ed16cdcdfa86945b9d282bffee8ca92e00aa32b5374e"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ChangeAlliance.cs",
+      "Sha256": "86a0100eb838f356ac7856d622cb70f4a88494b4e4b7bda6dc5e43cf0d077b37"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ChangeAlliances.cs",
+      "Sha256": "ba3c56f570bc8fd0811269a97f50c877b3d2fa7368c9013e8d9577a47e5ea6ba"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ChangeTeamCiv.cs",
+      "Sha256": "575682bbbd208b713e6e24a86a42ebe6d0de0fe94342b3c2f308b1bf3c3963a7"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ChatBuoy.cs",
+      "Sha256": "2dbae6969e9da3643a20e2c86f1cd50ed7f6553b505d2b749d445ea11a6ccb6e"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ChatData.cs",
+      "Sha256": "a8056ca906a4e0255bf1d016bd3e44c17ed8e443686c51e90e8a5daf9590a69e"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ChatMessage.cs",
+      "Sha256": "6c9ae32066c97d8d8e6000ad8aa0c0cf11e797fb1feae3385ec0bbc43e8c6ea9"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ClientShipUpdate.cs",
+      "Sha256": "8a893e9e60c77f32c007dce032c7312beb51ce035a0c136f16b39b74b2f8750f"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ClusterInfo.cs",
+      "Sha256": "343217beb728ee978c297d03744958fa9aaa1d6d96e218e65f21e5e18bf989a8"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ClusterWarningUpdate.cs",
+      "Sha256": "071dc0c62418d746fb17729991566132dbc6ee12169468bc4788d1a813c294ee"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/CollisionEvent.cs",
+      "Sha256": "9f1bb46501eb469108367b2eb4c742b5b8b9cb2d4132a0145a82bf9ed7966114"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Compact/Quant.cs",
+      "Sha256": "96c3326c1480e9510e7ddd839cc121851d8a2cc0438551b84fbcafe098d686a7"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/CreateBuckets.cs",
+      "Sha256": "057898600517508a87b6cf18966a3656a56325275fc163a8483f00f0fa8c1522"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/CreateChaff.cs",
+      "Sha256": "58fd7f73093e16ec489b24424de6980601fc6de379120516609b81df26b3c201"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/DataBuildingEffectExport.cs",
+      "Sha256": "ac2feeb2834b4ce8ef0f662506499b2a63f3472352a7bcfebbff5d9bd342851b"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/DataMineExport.cs",
+      "Sha256": "c789c914346c3dbf631ef73ce0eefe756db51d17a4fccab530f8df13c77d9777"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/DataProbeExport.cs",
+      "Sha256": "12f0c844f0f4a6bd133674b4715a1d10e3d053b55258373623f7e97d5ea0ca5a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/DelPositionReq.cs",
+      "Sha256": "b6f11bfef215f7eec806537aabee1db9fe8b930dbbde67b603f7d21b2db8b718"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/DelPositionReqReason.cs",
+      "Sha256": "af640b68cad77e42e39ce74e2d7bb92575a80eeebbf552750ee43c0de1132225"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/DestroyTreasure.cs",
+      "Sha256": "7917837d0f2eba1380c6b97bc207d15d911a0457c5ddf47bb27f150d2835a0c2"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/DevCompleted.cs",
+      "Sha256": "f2dfc792a0c1e970c9f1e2bb163758eb068b42af42df733f4cbe44ebe1e58e5a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Docked.cs",
+      "Sha256": "a796e66084e20738dbb29879d41719c0e91692a8b99387b3826a01615f7b5cc3"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/DockedNotify.cs",
+      "Sha256": "c9606dc20262edbfdef6079e390af640bf4a0fb886ff49a2fe20f18301fdca6e"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/DropPart.cs",
+      "Sha256": "c9e4805dcce4c0965c731b19f7a827d30b4839ba17427dcaa6659d1ba3e8a641"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Eject.cs",
+      "Sha256": "5084ad037c5d26f6eda53cdd71e148cbd0c248a660eae789a75bfe12fec95922"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/EndSpoofing.cs",
+      "Sha256": "693e5885171ce705402c719f85f4dfc7dfcb6f565155aa647007c9effc793959"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/EnterGame.cs",
+      "Sha256": "889cd07734ea48e79d2088cbc5e47fcb9143172cf927c48235d6232be860d0db"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/EnterLifepod.cs",
+      "Sha256": "84d646eeaf1eb04c652bca4fac16d5108eeec1551c31fd56888c5c8bba747d82"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ExpandedPartData.cs",
+      "Sha256": "2bebf71a158607297c0e455426e8a8e2702a8c276f53b4c03360f1038dc51968"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ExplosionEvent.cs",
+      "Sha256": "25196a69adb0015a10eb9784f4922b95cc37215dba553a2b552400fa2388f87a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ExportAsteroid.cs",
+      "Sha256": "84c5c70c08b5e350304836963d2347d4cb97a2029a459f80094f4b6f472f216c"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ExportBuildingEffect.cs",
+      "Sha256": "7b6c047d9692cff506e22c59fee0b317eaf5622667bffc4d05d08571850d4c27"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ExportCluster.cs",
+      "Sha256": "f661b1c83e204a8c2ec662b789dac1ee74d30ba4b9f455d626a98566e5a1c9ee"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ExportMine.cs",
+      "Sha256": "80b33377f1b1120b1a959c39e6786d207101fb1d7023695f3d3f947e22dfef03"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ExportProbe.cs",
+      "Sha256": "aab45a278dbfbdd630e6c2aeeb9ff50c097baffc3b82ab5736b28df2fe355e2c"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ExportShip.cs",
+      "Sha256": "e96ebf60b4b44effb54f08b4188ec59544ab9ff3eaa3542752819afedc824f17"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ExportStation.cs",
+      "Sha256": "807614ebf065a97b38fecf01055a978ab88e1e8acda1940de27d59c87c8e8a2f"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ExportWarp.cs",
+      "Sha256": "a16ce945a1ca97d16c187bcee3f2996714669e67db15cb6bdd3875c70d1f56de"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/FedMessageDumper.cs",
+      "Sha256": "92abea569eeb2cca3be41ec070248b44b5a5d38e117d970b6757d2c59fbf8dd6"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/FedMessageHeader.cs",
+      "Sha256": "00928a8b4bee6dbc7415ca2b4b56a345039ddf212d91c719881e87acdb6ae374"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/FedMsgCrc.cs",
+      "Sha256": "8d9842d7f7ec2272b32e0a4273ff92bdf61f25cddfea1dcffe4921eb3f3dd97e"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/FedPacket.cs",
+      "Sha256": "ed8ae9d826a7b0aed46e4011f9bba4b98fde0c466344c881a60f3b347477d4fe"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/FireExpendable.cs",
+      "Sha256": "8a356d529a87f45dedbf573a756c44216a39687fd11ef3b3e2ede8d54b2686ba"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/FireExpendableRequest.cs",
+      "Sha256": "250c3c7e8eba4139eed8b23d221139dc06a93a1a7f9e57a34f88fd573680149d"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/FireMissile.cs",
+      "Sha256": "3b59ebb02608a869f0f668d303a1d3b4978b40ae0abe2c2c30d49940b3dd3956"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ForceTeamReady.cs",
+      "Sha256": "c7501d6b4d883206381c9d14007054e2b59eb1f1e51e464252cf771b2d350e6c"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/GainFlag.cs",
+      "Sha256": "f856e855ae2988545b626a83c4a8bf096c8650ad95391a65dbaa034ab3917298"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/GameOver.cs",
+      "Sha256": "f42f086976a852d0e0fd177cd1efa137ad12821a3ee06d5e14f87d205b463f07"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/GameOverPlayers.cs",
+      "Sha256": "d215af7f9c5978f152d6708d34c96d7976a4ddac6b8e2198c5b4973656df07b4"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/GameState.cs",
+      "Sha256": "311b0cfc67cd14ac8f0952240ab633bc57a82d47b393c18403b1dafbb7b37cdf"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/GunfireBatch.cs",
+      "Sha256": "79291b00305a78245c85b7aad4f4ccbec9c1f482caafea14bf0cb11de50524d2"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/HeavyShipsUpdate.cs",
+      "Sha256": "cfc77f405b97a843b94c6cbcaf6eeb3f705312be6152509cde1131f04b24515c"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/HighlightCluster.cs",
+      "Sha256": "fbc0ed71a3fe66b7982fdec6f4883661ccfb1938090963e3137cd6eb40cb6855"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/IChatRoutingTarget.cs",
+      "Sha256": "3021b942a752f4bcb457d7225788287639172b3ae0a7bccbfca1a0d9db6fa58d"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/IFedMessage.cs",
+      "Sha256": "0606142e1e8d60f3ad6c87d0d05402d939780676a442f6e50687721849fe5bca"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/InactiveTurretUpdate.cs",
+      "Sha256": "0ccd614faf4b36bfd23ce484d46be83e2c985d68fa2b357095dfe5a066f5233b"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/JoinSide.cs",
+      "Sha256": "b2ce8a8dc614e8d78b1e2d1dd262cf245108683d883ba402e2f9990251a61f71"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/JoinedMission.cs",
+      "Sha256": "7af8254a9f5c66ca9161afa54f2babd617f9a2966fef62b0460bb78fec4e94da"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/KillShip.cs",
+      "Sha256": "02a06272b5c5113e21748f8c4d36ecd221b1dd9da7165c70cc4d97371367e37c"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/LastBaseNotice.cs",
+      "Sha256": "e31d45c513e5af60cdc39ae58562697cc0115dc4907fb2d116a262f4c5e5dc77"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/LeaveShip.cs",
+      "Sha256": "16ead8e3e4b936ea1e8cff52ec4bedc91386e6a8dec7477cb57c399e94b28b4f"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/LightShipsUpdate.cs",
+      "Sha256": "4deb1756804b742b747a4853910d3484e7d23ec01cd53ed360eb64df3da6c6c0"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/LoadoutChange.cs",
+      "Sha256": "61eddce93b421584577cac7393bac106ea0bb0b74751dab09a990a14c85d8972"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/LockLobby.cs",
+      "Sha256": "ec2d9cf11aed27e64b29af31dedcd32a687f64f990a1f8bd2876ac37cb31d9f5"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/LockSides.cs",
+      "Sha256": "d12a76076dad0232f2954c699ded90e0202994baa98af73aeb09f55043fed57a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Logoff.cs",
+      "Sha256": "6181b4cc0eec6f4d608d1d246e65dc9038bd079f2cf4aba2faaf6d72553c82f0"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/LogonAck.cs",
+      "Sha256": "5e01bc0fed6d740fcd1fa0d5d324b5bdfbc8a43c7685ed454b0837d7dfb778d2"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/LogonRequest.cs",
+      "Sha256": "c0ac4241a95f48b1c602fc2aa334c1621b991b8a2618577bd1d2aa9ff12806d9"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MineDestroyed.cs",
+      "Sha256": "d26d938bd7e5305353aaf8405a37cc84be9ffcabf2e83032e987aee10fe86aa6"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MineStrength.cs",
+      "Sha256": "5cc02c800f1f6f3ba81b5e2e0346c20eefd8cba7b2567c7c30d4bf54edb00b22"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MissileDestroyed.cs",
+      "Sha256": "9ae719d1569f1911b7be249383e28d49d6f34e1de5a8b8712b7940514496f1ae"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MissileLaunchData.cs",
+      "Sha256": "f26d38beb1e4df59d0ce8d45b76d933039d9140a4da1050af88d35a6e6601fc2"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MissileLockUpdate.cs",
+      "Sha256": "4a828ec726f8bdf64afd33b9ed05f6fc293f4c2d1370b192a007bd59e826c2e3"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MissileSpoofed.cs",
+      "Sha256": "bb7ded52d3da9ab2cd7e43a085cf761006cefcb6d4dfc6fd2514a722ba89f886"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MissileTrackWarningUpdate.cs",
+      "Sha256": "526376862b3fee44710c8a8ca664914276aeb0828e3054dd7419222b543c6ed6"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MissileUpdate.cs",
+      "Sha256": "e2fadaa00f002b451e45d367b92743561c66268a1a853b887c4874ae43fc8328"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MissionBriefingInfo.cs",
+      "Sha256": "1a9207c0da1896efb31ed844c31c4232503d518927abdd5010872751b291f061"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MissionDef.cs",
+      "Sha256": "f200c1136e3a2cefd83d15f6b9042ef4ca8b331ce92f069403d50d95a2ce7de5"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MissionParamsMsg.cs",
+      "Sha256": "9b40d3306f6aa22dd957d617200beb75feeff07e2c6668a2a7f7cb5e7a47d89c"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MissionStage.cs",
+      "Sha256": "2a1e03b9cdc15115a1bd55efd2165facb0d31ef27742b2c22abb9656301dfbf5"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/MoneyChange.cs",
+      "Sha256": "c382dc189b6bb11366022a156387a091cf2d054909500d2eaa439bfbff24e0fd"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/NewShipInstance.cs",
+      "Sha256": "74c3fbed017c9ab31ff2f170c4a16b19c8bfe27190b89fb536a83da4fe19a792"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/NotSupportedFedMsgs.cs",
+      "Sha256": "21e645bfb2763120dd68de95c891ab1cb941637157908e07a52a54e0ae0729df"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ObjectSpotted.cs",
+      "Sha256": "71f1cce634af0481d4926bd7950b4b9b07f82c86de6bf2c9ccf622d567df026f"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/OrderChange.cs",
+      "Sha256": "8b8e0cb570a4beed969d0b72a765398359846aaa222e6050708c5db16e5ca1ee"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/OwnShipCloakUpdate.cs",
+      "Sha256": "bf712ecafe4d1d308dee0746c55be3d78d0c73b27905b6dd5a03da0116525d63"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/OwnShipMiningUpdate.cs",
+      "Sha256": "93e3497d76323e96d0645f93bed1d2180213660c686cd729b568693630e23c26"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/PartData.cs",
+      "Sha256": "3280ade3dc75c9ff1e00d65f1c76afe8582b354dd7235f730fa640db5ecad47e"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/PassengerData.cs",
+      "Sha256": "187f9a072c76943d5f57674f2053adb492eca6d9a08897ea29adcadbd385bf81"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Payday.cs",
+      "Sha256": "e728823e6a4d4cbd3e79775f34832ef25e88da5f6f236187f968699c2390165b"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Ping.cs",
+      "Sha256": "b9696af2e97fa66d3c6009bb9a2013f181aa87201619b47a813f78ed8bef9a47"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/PingData.cs",
+      "Sha256": "6a462ab77b7333b229a6cdc0f3bce8ebc7097bc5a7f8df5868edc214556863b4"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/PlayerDonate.cs",
+      "Sha256": "d1c39932a726a908a1ad692a0ef43cb48467a804acad98901df19b0c9325729a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/PlayerInfo.cs",
+      "Sha256": "8580bb23d32b7646b415aafc0ed01ed5fc92110ccf28e73a490b7dd1f21876c0"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/PlayerReady.cs",
+      "Sha256": "4b2a4b3e19c47d93e4558fc95995f70591567e25c29bf4132c56bdd9f591126a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/PlayerRescued.cs",
+      "Sha256": "4842e86ba8365b259c9dd2385761d70d62efbdbfc75373242e04535f4500f7bd"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/PositionAck.cs",
+      "Sha256": "888e46ea09006acb78a7efb273640f7a592c3386b91b3545b462ab345f099f70"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/PositionReq.cs",
+      "Sha256": "e3abed5505ebd6262490c2d183e1bf52b396f4283cde9aa1d59183af8b797007"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/PositionReqBroadcast.cs",
+      "Sha256": "7e35a646ce59a74a63776fa6f10c43e345121aec882b87409cc85f23f476f7fe"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ProbeDestroyed.cs",
+      "Sha256": "7988d2d0bff8df2fa54fd24d2bf23d6d1cfc785736eb799aae0f0f52f3b90f5a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ProbesUpdate.cs",
+      "Sha256": "3c91d12bdb1190ef0423398066d8ae12dec36d06ea7eb974423f7fd58022c090"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ProjectileHullHit.cs",
+      "Sha256": "d98797f6ec411fe915ec801d5b56e4fc4ceb208a2500fb81f97effd9e5c29b66"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ProjectileInstance.cs",
+      "Sha256": "749a1e34d5691e3f00a451cb4f6c08ff392010733bae515aef167ec24c0edc6a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Promote.cs",
+      "Sha256": "5b263d77a450457f03a3c45c07b09d8c5ba2a75d964280e9579ba24846d363bf"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/QueuedCommandUpdate.cs",
+      "Sha256": "b90ca2068fe0fb2dc65e682926f30748b5e00e5f29f0df333421d4e8d3308c0a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/QuitMission.cs",
+      "Sha256": "08e14f22c32459757645df89f18d51952561fc7af20de40595e8032e4e7f13f8"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/QuitSide.cs",
+      "Sha256": "75d3b144239bbe273388f3c6b0b30058d17382dad54a36eff6d8a892a3af42e8"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/QuitSideReason.cs",
+      "Sha256": "680638318361b341a9d55ad0e015aaf1917fb0f028ee1d69f313c26efd244288"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/RandomizeTeams.cs",
+      "Sha256": "fdf4e0adb6ec93f68673dddbb7fc1ac9ca398af6c2f342d4428e5661c4f3ee9d"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/RankInfo.cs",
+      "Sha256": "da7b685f7795dd3960d36f6bd11ba486d3d65571951c1f441b48b62bbcc93fc3"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/RankNameLookup.cs",
+      "Sha256": "7de2ab8bcf217f5d68dd8d16b37e98d9566673a78b1cf8e111920fac4c17e211"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/RelaunchShip.cs",
+      "Sha256": "236c023e59c85c415105364b7f7f0585a231bcaec06f8173f9fd333c5d47d7ac"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Reload.cs",
+      "Sha256": "bc16f214b2b74252a42d8b58df303321ca5b7782a54e8090f13ab8c37f2d6f4b"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ReqPingData.cs",
+      "Sha256": "30cad1210761b3b5863dfe186bc4015969352a211b9a3382a03f79627254270b"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/RequestMoney.cs",
+      "Sha256": "02142fd46ae697eb162042d21219bf1c9fcb915ddef3f0ef5353a22bb3065426"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ResearchBriefing.cs",
+      "Sha256": "9321008a1771e426475cdf920bb3bde0d004e4e118fd0341110e0e8c7c35ce12"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ResearchProduction.cs",
+      "Sha256": "391f597274550452001e98b8e139aa3dccdd1c3a10603e5a28f4b420dc165d09"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/RipcordAborted.cs",
+      "Sha256": "a8df9ee295e6e6dc97e3f8097c9620e83ee005347a507511caf91ae2f69d9b75"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/RipcordActivate.cs",
+      "Sha256": "c138c4c6f527ddaf60b758b9ffd17b16bfb9b0baaa92b3a1344f080a11e4f97b"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/RipcordDenied.cs",
+      "Sha256": "cca71a10b0f4f3622c681f7410035e4b433861378a06b1104cf2ec6c7cffb9dd"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/RipcordRequest.cs",
+      "Sha256": "44ecfa2dcd4ebaa6fa14a4a1e92dd02a9dc464271ff9357d280f8f5ab03e1fdf"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ScriptedWarpHandshake.cs",
+      "Sha256": "da4b5535c973c7b31b7a1b85bcdf2a71eaa3062cd5e84b477bebb6fef5519a6f"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ServerShipUpdate.cs",
+      "Sha256": "38dec924e162a85bfaf85f1c29dad0ee25ee644c0351ec671c3ce1be2db7c5f0"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SetBriefingText.cs",
+      "Sha256": "30ad1aff4bb67c077dcdb0395b3cfce48bd20b53caa4ac9b45280d80cf942118"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SetCluster.cs",
+      "Sha256": "f22c4d1f565d173627f189f2e90c769d7ed843fbd1aeb347bd398659887f6d65"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SetMissionOwner.cs",
+      "Sha256": "9fffefd611fc0824c96e7ea8217d55cb2677db1c834a8f70beb29b09b2a009ff"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SetMoney.cs",
+      "Sha256": "29607235b6ee4893a4c0796770174663d074ba794f5b1c83d370e89de0ceee22"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SetStartTime.cs",
+      "Sha256": "bb133d337bf377ca9d976b629218200bb8c3d7ef8d46e162ff16543312eeae42"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SetTeamInfo.cs",
+      "Sha256": "0779f584007e4142b87834fb609f22447fef02a3a488b65d4e4e557342300215"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SetTeamLeader.cs",
+      "Sha256": "4a7a41a6953fcdedf8658b1c7d372bfe68fe3ac538d7e65fa13ab9d9fd11d0ef"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SetWingId.cs",
+      "Sha256": "1a13499e1298f50f5f9022a0d61bfc64bf9f4f6e2d6c45ecc0b4b9486a3e7f26"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ShipDelete.cs",
+      "Sha256": "505f62defd02c8314f00e8d00d3de8ab01d8d690e259f4e72e0a815a00fc1ee1"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ShipReset.cs",
+      "Sha256": "d7955cfb3ceec0a246c36dd2421f51556e20cf4c748d2c37b7db1a41582d04ca"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ShipStatus.cs",
+      "Sha256": "131f7f86e3f58196b3d7125e058f71a2e0125ba6e6c345661a8ae0fbde86c874"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ShipUpdate.cs",
+      "Sha256": "f11e9f072b6aa303e45027b325e3e094c502c6e4c93f753bee5a248f528502b4"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ShipUpdateEncodingCounters.cs",
+      "Sha256": "f678d8f6ba25a56748108013249d695130025f1b479bdb6c75df6a6e0d662999"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ShipWarningUpdate.cs",
+      "Sha256": "6a1808b807d87be14c75f56e4d490d0071560e881333dfb448b5011d64a16137"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ShipWireSnapshot.cs",
+      "Sha256": "d65549cd3d2f9d32fb549ccd91fe70de22251bfa882bdcb2622bf7d72a7a243c"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ShowcaseFinaleRequest.cs",
+      "Sha256": "d5d0f6a3c5fb05396fb20a9480c4619df62b85c8b52e3b3dac780eb1a1d2efae"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SideAttributeChange.cs",
+      "Sha256": "6e5984ec2e6784e76423b2d52fa0e4cb53e545f80e2acf998802ce9e58e37e17"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SideInactive.cs",
+      "Sha256": "854cab97769464cdad653990e49221a50049f10f716c7b2a1a6c21305c158047"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SideRoster.cs",
+      "Sha256": "146c38e798f21dd2879945c9ea44f81965c406de9334c4c89b9fbbb22671339b"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SideTechChange.cs",
+      "Sha256": "0bb0840367d6b5de903412add8fcba07ce2d81435dad56e08038f05e549051f8"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SingleShipUpdate.cs",
+      "Sha256": "158fffc73309ddb1b60c5123b1a3e7e9430a5dacf3126cea38c04b67586ae7cc"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/StartGame.cs",
+      "Sha256": "de98829910366da3545ccba36e315a16419263da587f976a6adefe69b49d49b4"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/StaticMapInfo.cs",
+      "Sha256": "6d516efd28d9dd74059dda3fc59642db2fa0d529028c317c8006f298c89ea063"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/StationCapture.cs",
+      "Sha256": "8da9fac7cf469613020ab1efcbd39f58547a31d74a2af47500ad0d12205c8e9a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/StationDestroyed.cs",
+      "Sha256": "d12a9608a9d5b02e56bcd48d18cbab250dca94fb4619613b5dd968a7fc1d7f51"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/StationsUpdate.cs",
+      "Sha256": "910199d0e551b48447ac5cdfa7010e2c469b61de0eb69ca0df72fd63ac77a6ed"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Suicide.cs",
+      "Sha256": "8e0ea02c9354fbfb69412128c536274fc40327b6299efbbcbcc50951b26a35d3"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/SwapPart.cs",
+      "Sha256": "565a111df6ba3fd1901d956bced15e82349539c17ae0aed69ca025172c00fb6a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/TeamReady.cs",
+      "Sha256": "34e21074007ff4b63e953aa343bcf9ea28705c67ccfd06ca06f4f3020e81ce48"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/TeleportAck.cs",
+      "Sha256": "c331ab98e1585ba60f5fa7e319c45b0bea117fd9603a5457b5ac27d3dccc3893"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/TimescaleUpdate.cs",
+      "Sha256": "a60c84620913456a66fb8f9ce9817629b31774fd9889df286a25aae7540b2018"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/TreasureAck.cs",
+      "Sha256": "13e0d809828cb936598f671127c432ec5e61ebc303a31e08e01ea96dcf00942d"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/TreasureSets.cs",
+      "Sha256": "801cbc6f02fda3324489229738ee319f40014f31d26eab72044c9169960bfc06"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/TreasureSpawn.cs",
+      "Sha256": "eacad9d9cacf9c04f7721f6b20100c0281eee2ef564bd8b893295040a8eca4ba"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/VictimDamaged.cs",
+      "Sha256": "30a6b9f71ed4d932b047e600b24c44823fdbd701ad03133b57f8411791df22f3"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ViewClusterReply.cs",
+      "Sha256": "5d1f0e0c03dc13d1522517745f54cbf7c558ff71f89fccf02425171208a53789"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ViewClusterRequest.cs",
+      "Sha256": "ad78d1dd2d15ef7cbeb799089a06220fa3a6ebf27ae729c24027c0ec25ff22a3"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/Vote.cs",
+      "Sha256": "8d32c987e539134d15f2e14435c810bb3f3f50acc50d1251f5908be3ef163397"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/WarpBomb.cs",
+      "Sha256": "a15bb71b6f1e4b61950047026df5ec7994ef152e8d0110b3f95c28e498bcce9b"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/WireWire.cs",
+      "Sha256": "e3c69908050dd0f137359a7bbef256a0c506fd1b94f2318016fda295b7e5644a"
+    },
+    {
+      "Path": "src/Allegiance.Core/Wire/ZtsBlob.cs",
+      "Sha256": "2dae69727bcbe2d1b27a9813afda8d5f4b3ebfc3c9d19b531dafda10c5149ab3"
+    },
+    {
+      "Path": "src/Allegiance.Server/InboundPacket.cs",
+      "Sha256": "a8010158eb98833f2aabd1660372d726dc937c9420f696e547b2030e06c4982f"
+    },
+    {
+      "Path": "src/Allegiance.Server/PerPeerRateLimiter.cs",
+      "Sha256": "44d41071951d3f118da4a64993e450e28511f040a7615502f4a6621ece4d3800"
+    },
+    {
+      "Path": "src/Allegiance.Server/Server.BroadcastTestSeams.cs",
+      "Sha256": "c75103244e7b4d3902bcb26b386488d9260a851afe0955a4156fbea3c6becc38"
+    },
+    {
+      "Path": "src/Allegiance.Server/Server.Dispatch.cs",
+      "Sha256": "024c79736de5b1997aca4f30cbc83942f1d71ca53779fcb17b8b45308fb8837b"
+    },
+    {
+      "Path": "src/Allegiance.Server/TrapHack.cs",
+      "Sha256": "b9475b121f34735cc87d5a7d174c14000fe6f0f3c36bf41e6ae0974d4d2941dd"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/AsteroidMinedWireCodecsWireTests.cs",
+      "Sha256": "713bcde32ba5d400f649de37ef62643d094b9527adeceec7a0e09e1c1769a3e4"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/BoardingWireTests.cs",
+      "Sha256": "517dd7cac62b42f78cff97f0ea520b25fcb5187396645aa6d405564ae5e8bc8c"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/BucketWireTests.cs",
+      "Sha256": "44f93ee7c9ecbc505b04e5bad3b4b486d8f8699f2b0f5ac18ce51525e138ac87"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/BuildingEffectDestroyedWireTests.cs",
+      "Sha256": "988206520ce34077ee71f55aa0b7ed23312e0f89c24c62941a6ce7946c51f1c4"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/BuildingEffectWireCodecsWireTests.cs",
+      "Sha256": "177dcb60a6911dffa74f55d2d845b89fa5e0bceecb940a8a486dffe762663990"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/BuyLoadoutAckWireTests.cs",
+      "Sha256": "1530318300e1f3384ecedd8f78f1ca776348fec7acecb51d2a0133df906a8e85"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/BuyLoadoutRequestWireTests.cs",
+      "Sha256": "adc8a713b27f5ddfdd4c20d8925be773bfedffba8c787721ee77b4ffea53287d"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ByteLevelTests.cs",
+      "Sha256": "04fde6b5f9ddbcff269eba54867f6a4116a33404e2f3721a7cf3a9b000f061f8"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/CaptureStreamTests.cs",
+      "Sha256": "05bf04d609b3071cb29cf86598807184c13ebd6df40e062c823310770838cdea"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ChatBuoyWireTests.cs",
+      "Sha256": "f6b2039292706016d503d348a37d4a3b1c5e6815fca866b7354edf3bf95f7c0a"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ChatMessageWireTests.cs",
+      "Sha256": "fe62d655a96dde462aaa18d424a5458067d34c881ae89596553ef5d96bb9b2f4"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ClusterWarningUpdateWireTests.cs",
+      "Sha256": "497a18d9f8c89939b3d36c348927bc44f87524a507ef552c706061020e73893b"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/EnterGameWireTests.cs",
+      "Sha256": "2943f270e3a1ff955450d4b1ba95be76eb499c67d70e78d09d7043395da35d46"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ExportClusterWireTests.cs",
+      "Sha256": "9f14f2f1f7484b723fa76bd6ca6a04a06251d3236133fe31b6e468b0e8d0e205"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ExportShipWireTests.cs",
+      "Sha256": "260e7d982c078639a36911830ea44069c2c7811c3e6314395e7c94e23a0fddb6"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ExportStationWireTests.cs",
+      "Sha256": "527356fd2ab13b5c716066177f82beed62979205e163d1aea14513988543f625"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ExportWarpWireTests.cs",
+      "Sha256": "f167197249f80605293aea0462350a0231d4728b2e22c496a5d807adeaa45fd2"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/FedMessageDumperTests.cs",
+      "Sha256": "ad10ac9013817ec0f94c92e0c794c6bc83b916bbd52e76579dc2315fc9493275"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/FedMsgCrcTests.cs",
+      "Sha256": "42cab246097dc27c4b5432071f76efb91cb26775306d24389504e38250785a23"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/FedPacketGoldenBytesTests.cs",
+      "Sha256": "ef93fdd096ddfbd5e5a2a3e69231cc1a3c5849a3f9dcd35e299252fcdf9dca46"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/GainFlagWireTests.cs",
+      "Sha256": "ed9e4e23ad17353d633a3a331a8d01411ce5e957208fc958418bec4243470a09"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/GameMessageRoundTripTests.cs",
+      "Sha256": "a2d1609bf37e38ca940ad13540fdac55ce62b91d5f8c3ff7559cdb01784c8ba9"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/HighlightClusterWireTests.cs",
+      "Sha256": "f144f14cc839d7fa38713f4f071a4480a0a7a7df3fba601f7e5226edb3f6eedc"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/LogonRoundTripTests.cs",
+      "Sha256": "cafdc4957ab5134d7983fec6980386781e12d97b33ad7e6218204b90680eac28"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/MineWireCodecsWireTests.cs",
+      "Sha256": "5b769bea7dd0f2cdd6747205279bafa26a86b021431d4c345e0c549c0411c98d"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/MissileLockUpdateWireTests.cs",
+      "Sha256": "a9f522ccf97ae8e78f467b128f72827aa709eb5dcc0c14232bbef156043b3328"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/MissileTrackWarningUpdateWireTests.cs",
+      "Sha256": "40d735aa5924f971f381c34cae5ffe63f2f3a2c3d747801409d8f2187b7cf1b9"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/MissileWireCodecsWireTests.cs",
+      "Sha256": "ab2679f44a239ac8888f5b0e42d21c80a7bcf580db25d825cd3ae787d43de00a"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/MissionDefJoinedMissionWireTests.cs",
+      "Sha256": "3019851c7b9e782f5135bf279d154e50b493428618d3d96fa8318957444334f2"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/MissionStageWireTests.cs",
+      "Sha256": "89c7db5ac60641c00998bf389edb4871deb7ec9047f8da1114aade5c145d740e"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/MoneyChangeSetMoneyWireTests.cs",
+      "Sha256": "a325d7772e23dd109299b6f1edff00ff8fa431f84cad3fd6e87030c176dfa5e4"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/NewShipInstanceWireTests.cs",
+      "Sha256": "bea39a871570638698155f8b9cb73e1ae862e038ac438e0100e1d6889a07455c"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ObjectSpottedPlayerRescuedWireTests.cs",
+      "Sha256": "252723bd72101c3dd50e382a73edb076db7b94063366fe3c8820d91cdfb7ec4c"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/P675MissionDiscoveryWireTests.cs",
+      "Sha256": "45256dcc17b62c6ef89a987aeb61becf5ae70df25fe6fefd1a335067fb2494c0"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/P680CountdownWireTests.cs",
+      "Sha256": "e1daf3b4a219d0eec4d37f6d237ac81760a72146dcc9248bb958fd2a5f89488e"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/P713LobbyWireTests.cs",
+      "Sha256": "bf1b6658f3dd7661767e737afc81633156a4ce3ee8f1e29dba04ff387f5ddf99"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/PlayerInfoWireTests.cs",
+      "Sha256": "c4394a1f52a082f5fac77154297ae25237b8ecaa74b254ed2b9c64387c3fa87b"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ProbeWireCodecsWireTests.cs",
+      "Sha256": "24b7160832a8c7552179827c1c08876e194d2a00899c89546f21e807d55b6245"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/PromoteWireTests.cs",
+      "Sha256": "b6cd3c57dc78f5c0ff897d46bd1c4e5cf97c1988b2c24daab0d7432643b14f4f"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/RankInfoWireTests.cs",
+      "Sha256": "805386bb920502c93f835a6506d5352139db825bac366e19527229d4beafca80"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/RelaunchShipWireTests.cs",
+      "Sha256": "5c1565cd8b7d42fb1b05190191c153e92e613bc28691da08e7e38c5daa40080c"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ResearchBriefingWireTests.cs",
+      "Sha256": "f20ead55f0a43967b41381198c9a65a42c81a14b0f10f81095028c5e84e17957"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/RipcordWireTests.cs",
+      "Sha256": "54d013615cbee166796cc581b0deaff8d5bd977e422738d3c27c0f73023f1ca6"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/SetBriefingTextWireTests.cs",
+      "Sha256": "644a5ea0f5d73af99159a88fa9679a18e83a771cc27d5012e89e33008a21d7ed"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/ShipStatusWireTests.cs",
+      "Sha256": "bd4e8a9350680ccf68ab8ed31114cb7bc10185354f338ec5373dd035b821c0ec"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/StationCaptureWireCodecsWireTests.cs",
+      "Sha256": "3ff5c645dda521ea604fb9814052a8fc20500a2e9952d2a2d11419aa40d8e019"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/StationDestroyedWireCodecsWireTests.cs",
+      "Sha256": "679247293010c5955599a55e3d3ef2bc171a018f55e600c1b6f9ebddb8e445fc"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/TreasureWireTests.cs",
+      "Sha256": "b1d13c49e9fa5f3963acd4a06294c956feeef942c9e324a7f24345f5cb3eac38"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/TurretWireTests.cs",
+      "Sha256": "18859ace397dffc7e36a29db1d2d8ac946f3b2b0a0d52d28182b32f1ab5cadce"
+    },
+    {
+      "Path": "tests/Allegiance.Core.Tests/Wire/WarpBombWireCodecsWireTests.cs",
+      "Sha256": "2ef7582ddf0544d9074ce93380e5c09b9d8d1322f15a13b45b95c45dfd3e82c3"
+    },
+    {
+      "Path": "tools/rs-oracle/bundle-export/Examples.cs",
+      "Sha256": "d0ab80badc3d0fa3dc5910d86123a2204ec1e510fd8308aeae35c8d00007d619"
+    },
+    {
+      "Path": "tools/rs-oracle/bundle-export/Program.cs",
+      "Sha256": "7e3fa02289691b4b1c7c9fa55933fb880f84d44a9fd368e9e23afb539839b874"
+    },
+    {
+      "Path": "tools/rs-oracle/bundle-export/ServerOutcomes.cs",
+      "Sha256": "1aeb02f0212716ff533aa228728cb144e7653fa0c3b352d84a33da50ac806e5a"
+    },
+    {
+      "Path": "tools/rs-oracle/bundle-export/Tables.cs",
+      "Sha256": "837064173413dddd6933c72692beb8a1d511027378f3f7fe560b7f6186dc1ab8"
+    },
+    {
+      "Path": "tools/rs-oracle/bundle-export/WireSources.cs",
+      "Sha256": "abaa8b0efc6110e8ceb107390f3098fae665902e7bdd70c5ef7041f1b48cd425"
+    },
+    {
+      "Path": "tools/rs-oracle/bundle-export/bundle-export.csproj",
+      "Sha256": "65ea4c447de13447c460a68d35db55489046168a0663533e640ae542fbc2c330"
+    },
+    {
+      "Path": "tools/rs-oracle/manifest/private-inputs.json",
+      "Sha256": "551a682897b3bc72b9448b227d54181288c79d8935b87f5237ce1be386f78150"
+    }
+  ],
+  "redaction": "Public synthetic test identities only. No private rows/bytes, secrets, paths or captured player identities exported. Private tables are hashes and IDs only, opt-in outside the repository.",
+  "files": [
+    {
+      "path": "alr.json",
+      "bytes": 3919,
+      "sha256": "af1dd953047bdb4be17649663f98e8a06cab9257c2a0ecedf0fb7f5322f487ed"
+    },
+    {
+      "path": "boundaries.json",
+      "bytes": 737,
+      "sha256": "9470c5b27d0112e7097c17961a870227a00d88a3e80a882a8992f22267828530"
+    },
+    {
+      "path": "captured-numeric-packet.bin",
+      "bytes": 16,
+      "sha256": "b7b22fb00649f5165e40292ca809ed92e2335df417ce75ad9c3b1bf8665e0483"
+    },
+    {
+      "path": "captured.json",
+      "bytes": 3830,
+      "sha256": "d0bf08acadbd5846fd121dbb5feca0f5400c29d3fb10e51b15bfb3e9da55becb"
+    },
+    {
+      "path": "crc.json",
+      "bytes": 2422,
+      "sha256": "e337876333e2ea01cc73421c918c21a24bc12789b7aef9032f89a461cd30226b"
+    },
+    {
+      "path": "dispatcher-outcomes.json",
+      "bytes": 6134,
+      "sha256": "17e9e663dbc2034a8ee2b7e2f0d42f399cfc30d81583fecb628fa7d332c6fe9e"
+    },
+    {
+      "path": "errors.json",
+      "bytes": 135934,
+      "sha256": "9898c5f1b8e6237fe2348ab7d5c519088c42c38b5795b1c319acffd095884bf7"
+    },
+    {
+      "path": "legacy.alr",
+      "bytes": 48,
+      "sha256": "2758868b453d874cd284de351850e6d344d17ee0b08cabf3c381ec9fdf91b8bd"
+    },
+    {
+      "path": "literal-sites.json",
+      "bytes": 12962,
+      "sha256": "a548ed77a6893022c5ca864c529592784fbe7777e3add74c2109552c29b633f8"
+    },
+    {
+      "path": "production.json",
+      "bytes": 62236,
+      "sha256": "e9baea6f82fcf06485ead931f42f2d62a86eafc6f5183911729b5f5236d0c6a5"
+    },
+    {
+      "path": "schema.v1.json",
+      "bytes": 2260,
+      "sha256": "0f24ee02069cd7e9328fba9d7bd510d1bde3211118d7c2693a4d8b6db2437722"
+    },
+    {
+      "path": "source-coverage.json",
+      "bytes": 605,
+      "sha256": "31301ed6ffe283c5518c6a7b4bddd4d1014910c504227e4951d9d1cbbe269503"
+    },
+    {
+      "path": "source-vectors.json",
+      "bytes": 627795,
+      "sha256": "aec8decb79a7aa45a54cd22ec5149655c2238df8ecaf73720d67ff77d4f6bd7d"
+    },
+    {
+      "path": "synthetic-core-encrypted.igc",
+      "bytes": 6568,
+      "sha256": "ba41775d43b6f21fbbd07197e51f978c63d6c9a35de49646b6c530e565dfe68b"
+    },
+    {
+      "path": "synthetic-core.igc",
+      "bytes": 6568,
+      "sha256": "d592c5256689b48da64c8acee74a6b6136f665142cb5cb8d419c994eb9ea620d"
+    },
+    {
+      "path": "synthetic-map.igc",
+      "bytes": 460,
+      "sha256": "e8dd96d40da109bc2ec3575f5ff9e13c06e6e979fd3e80716d9aaf2ec2a3e922"
+    },
+    {
+      "path": "tables.json",
+      "bytes": 168918,
+      "sha256": "e6e320ae40c1da430c100d55bd0c5354157e835388319a17144e7129871b63ec"
+    },
+    {
+      "path": "var-item-max.bin",
+      "bytes": 65535,
+      "sha256": "0b79324988c55669e9c75a2e33e8d67c9820895093ca3d0ab227313e1b1cb3c7"
+    },
+    {
+      "path": "wire-coverage.json",
+      "bytes": 84443,
+      "sha256": "d3c1b89c56e1049cdaf10d7068a8822bc7566dd951c6efc3077e5280d91d0c5e"
+    }
+  ]
+}

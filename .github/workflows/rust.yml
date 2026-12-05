@@ -45,6 +45,11 @@ jobs:
       - name: C# resolved-config drift
         run: python3 tools/rs-oracle/config/check.py
         working-directory: .
+      - name: C# wire and data fixture drift
+        run: |
+          python3 tools/rs-oracle/bundles/check.py --private
+          python3 -m unittest discover -s tools/rs-oracle/bundles/tests -v
+        working-directory: .
       - name: Locked SPDX SBOM and license notices
         run: python3 ../../tools/rs-oracle/config/sbom.py --out sbom
       - name: Locked package inventory

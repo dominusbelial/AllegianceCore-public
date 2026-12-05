@@ -1,0 +1,8 @@
+{
+  "files": 50,
+  "testCases": 388,
+  "excluded": [
+    "ExportWarpWireTests.ExportWarp_RealMap_WireCarriesPartnerWarpId_NativeParity: private corpus; --private exports table manifests, not this live-world test"
+  ],
+  "extraction": "Roslyn semantic all semantically typed byte[]/Span\u003Cbyte\u003E/ReadOnlySpan\u003Cbyte\u003E array/collection literals, byte[] locals, equality expectations and production Encode/EncodeBody/Pack calls. Original assertions execute; copied-harness Directory.GetFiles discovery is ordinally sorted to resolve authored-plan ties deterministically; no copied literals."
+}

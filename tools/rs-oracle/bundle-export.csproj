@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- tools/build-tools.sh discovers tools/*/*.csproj. -->
+  <PropertyGroup><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyName>bundle-export-build</AssemblyName></PropertyGroup>
+  <ItemGroup><ProjectReference Include="bundle-export/bundle-export.csproj" /></ItemGroup>
+</Project>

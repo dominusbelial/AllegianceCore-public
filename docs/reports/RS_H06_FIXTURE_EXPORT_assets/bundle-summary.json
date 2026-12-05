@@ -1,0 +1,21 @@
+{
+  "schema": "rs-h06-receipt/1",
+  "sourceVectors": 908,
+  "provenanceCounts": {
+    "csharp-production": 654,
+    "literal-native-cited": 210,
+    "hand-worked": 44
+  },
+  "wireTestFiles": 50,
+  "publicWireCasesExecutedByExporter": 388,
+  "literalSourceLocations": 114,
+  "codecTypes": 156,
+  "codecIds": 149,
+  "frozenCrosswalkRows": 157,
+  "exportSubtypes": 8,
+  "inactiveNoProducerRows": 9,
+  "portExtensionRows": 21,
+  "payloads": 19,
+  "payloadBytes": 1240707,
+  "sha256sumsDigest": "49a1f4a12f344c9f3d00b7581671d09283c9fc6b1aa373d6cd22c5b75b286fb8"
+}

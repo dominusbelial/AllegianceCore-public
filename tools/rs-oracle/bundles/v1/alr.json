@@ -1,0 +1,251 @@
+{
+  "reader": "Allegiance.ClientCore.Replay.BattleReplay",
+  "legacy": {
+    "path": "legacy.alr",
+    "version": "P729RPL1",
+    "provenance": "hand-worked",
+    "stateSha256": "C3119C6F07726F1F8D50E70A9023E1A937116B81B6AFC80D32231CDDAC2D391C",
+    "decodedThrough": "ConnectionSession.ReplayPacket",
+    "packets": 1,
+    "durationMicroseconds": 1234,
+    "decodedMessageId": 35
+  },
+  "committedCapture": {
+    "source": "data/benchmarks/battle.alr",
+    "provenance": "captured-sanitized",
+    "redaction": "Only counts and hashes retained; no packet contents or identities exported.",
+    "packets": 31990,
+    "durationMicroseconds": 180145043,
+    "payloadSha256": "0905e7c649786a19bb659a2b21397308194896bab183ff1b962bbe6bafb17172",
+    "messageCounts": [
+      {
+        "id": 2,
+        "count": 1
+      },
+      {
+        "id": 5,
+        "count": 2
+      },
+      {
+        "id": 7,
+        "count": 2
+      },
+      {
+        "id": 8,
+        "count": 1
+      },
+      {
+        "id": 9,
+        "count": 1
+      },
+      {
+        "id": 10,
+        "count": 23
+      },
+      {
+        "id": 12,
+        "count": 454
+      },
+      {
+        "id": 13,
+        "count": 1
+      },
+      {
+        "id": 14,
+        "count": 1
+      },
+      {
+        "id": 20,
+        "count": 5
+      },
+      {
+        "id": 23,
+        "count": 11
+      },
+      {
+        "id": 26,
+        "count": 255
+      },
+      {
+        "id": 35,
+        "count": 107
+      },
+      {
+        "id": 37,
+        "count": 2
+      },
+      {
+        "id": 38,
+        "count": 2
+      },
+      {
+        "id": 45,
+        "count": 8
+      },
+      {
+        "id": 46,
+        "count": 2
+      },
+      {
+        "id": 57,
+        "count": 364
+      },
+      {
+        "id": 60,
+        "count": 5
+      },
+      {
+        "id": 61,
+        "count": 1
+      },
+      {
+        "id": 65,
+        "count": 496
+      },
+      {
+        "id": 70,
+        "count": 7
+      },
+      {
+        "id": 75,
+        "count": 1
+      },
+      {
+        "id": 78,
+        "count": 17164
+      },
+      {
+        "id": 83,
+        "count": 7
+      },
+      {
+        "id": 89,
+        "count": 1
+      },
+      {
+        "id": 90,
+        "count": 454
+      },
+      {
+        "id": 95,
+        "count": 1
+      },
+      {
+        "id": 96,
+        "count": 3
+      },
+      {
+        "id": 114,
+        "count": 3
+      },
+      {
+        "id": 115,
+        "count": 1
+      },
+      {
+        "id": 121,
+        "count": 2
+      },
+      {
+        "id": 123,
+        "count": 1
+      },
+      {
+        "id": 128,
+        "count": 1
+      },
+      {
+        "id": 176,
+        "count": 3633
+      },
+      {
+        "id": 177,
+        "count": 8
+      },
+      {
+        "id": 179,
+        "count": 364
+      },
+      {
+        "id": 191,
+        "count": 1
+      },
+      {
+        "id": 197,
+        "count": 1
+      },
+      {
+        "id": 198,
+        "count": 2
+      },
+      {
+        "id": 200,
+        "count": 19
+      },
+      {
+        "id": 205,
+        "count": 308
+      },
+      {
+        "id": 206,
+        "count": 3633
+      },
+      {
+        "id": 207,
+        "count": 7
+      },
+      {
+        "id": 208,
+        "count": 3633
+      },
+      {
+        "id": 209,
+        "count": 7
+      },
+      {
+        "id": 210,
+        "count": 3633
+      },
+      {
+        "id": 211,
+        "count": 1
+      },
+      {
+        "id": 212,
+        "count": 3633
+      },
+      {
+        "id": 213,
+        "count": 332
+      },
+      {
+        "id": 214,
+        "count": 32
+      },
+      {
+        "id": 216,
+        "count": 2
+      },
+      {
+        "id": 218,
+        "count": 3633
+      },
+      {
+        "id": 219,
+        "count": 3
+      },
+      {
+        "id": 991,
+        "count": 1
+      },
+      {
+        "id": 992,
+        "count": 1
+      },
+      {
+        "id": 993,
+        "count": 2
+      }
+    ]
+  }
+}

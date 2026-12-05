@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:allegiance:rs-oracle-fixture-bundle:1",
+  "title": "Stateless public wire and decoded table fixture bundle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "oracleSha", "endian", "endianVersion", "mathVersion", "architecture", "runtime", "buildFlags", "seeds", "scenario", "initialState", "inputs", "redaction", "files"],
+  "properties": {
+    "schema": {"const": "rs-oracle-fixture-bundle/1"},
+    "oracleSha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "endian": {"const": "little"},
+    "endianVersion": {"const": 1},
+    "mathVersion": {"const": "ieee754-raw-bits/1"},
+    "architecture": {"const": "linux-x64"},
+    "runtime": {"const": "net10.0"},
+    "buildFlags": {"type": "array", "items": {"type": "string"}},
+    "seeds": {"type": "array", "items": {"type": "integer"}},
+    "scenario": {"const": "stateless-wire-and-table-export/1"},
+    "initialState": {"type": "object", "required": ["registries", "missionCookies", "nextIdCounters", "reason"]},
+    "inputs": {"type": "array", "items": {"type": "object", "required": ["Path", "Sha256"], "properties": {"Path": {"type": "string"}, "Sha256": {"$ref": "#/$defs/sha256"}}}},
+    "redaction": {"type": "string"},
+    "files": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["path", "bytes", "sha256"], "properties": {"path": {"type": "string", "pattern": "^[a-z0-9][a-z0-9./-]*$"}, "bytes": {"type": "integer", "minimum": 0}, "sha256": {"$ref": "#/$defs/sha256"}}}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "provenance": {"enum": ["literal-native-cited", "captured-sanitized", "hand-worked", "csharp-production"]},
+    "vector": {"type": "object", "required": ["Id", "Provenance", "Source", "NativeCitations", "Role", "Hex", "Sha256"], "properties": {"Id": {"type": "string"}, "Provenance": {"$ref": "#/$defs/provenance"}, "Source": {"type": "string"}, "NativeCitations": {"type": "array", "items": {"type": "string", "pattern": "\\.(cpp|CPP|h|H|idl):[0-9]+"}}, "Role": {"type": "string"}, "Hex": {"type": "string", "pattern": "^([0-9a-f]{2})*$"}, "Sha256": {"$ref": "#/$defs/sha256"}}}
+  }
+}

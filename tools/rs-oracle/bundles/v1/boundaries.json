@@ -1,0 +1,28 @@
+{
+  "varItem": {
+    "path": "var-item-max.bin",
+    "provenance": "csharp-production",
+    "source": "src/Allegiance.Core/Wire/LogonAck.cs:47",
+    "length": 65535,
+    "ib": 20,
+    "cb": 65515,
+    "decodedStringLength": 65514
+  },
+  "compactPose": {
+    "provenance": "csharp-production",
+    "nativeCitations": [
+      "Igc/igc.h:2444",
+      "Igc/igc.h:2137",
+      "Igc/igc.h:2275"
+    ],
+    "hex": "38004e00ffffffffffffffff81407fc1ffffffff0000f742000000c000000000ffff000000000000282090c0000014ecf078003cb4f07800"
+  },
+  "multiMessage": {
+    "provenance": "csharp-production",
+    "hex": "170002001400030000000000ffff0100000000004f4b0010002300ffffffff0000000001000000204e4c4f",
+    "messageIds": [
+      2,
+      35
+    ]
+  }
+}

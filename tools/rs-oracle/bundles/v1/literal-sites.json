@@ -1,0 +1,458 @@
+[
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/AsteroidMinedWireCodecsWireTests.cs:99",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BoardingWireTests.cs:127",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BoardingWireTests.cs:57",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BoardingWireTests.cs:92",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BucketWireTests.cs:180",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BucketWireTests.cs:181",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BuildingEffectDestroyedWireTests.cs:49",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BuildingEffectDestroyedWireTests.cs:50",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BuildingEffectWireCodecsWireTests.cs:113",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BuyLoadoutAckWireTests.cs:106",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BuyLoadoutAckWireTests.cs:47",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BuyLoadoutAckWireTests.cs:85",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BuyLoadoutRequestWireTests.cs:50",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/BuyLoadoutRequestWireTests.cs:68",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ByteLevelTests.cs:122",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ByteLevelTests.cs:125",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ByteLevelTests.cs:36",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ByteLevelTests.cs:60",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ByteLevelTests.cs:76",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/CaptureStreamTests.cs:103",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/CaptureStreamTests.cs:16",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/CaptureStreamTests.cs:26",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/CaptureStreamTests.cs:39",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/CaptureStreamTests.cs:40",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/CaptureStreamTests.cs:59",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/CaptureStreamTests.cs:76",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ChatBuoyWireTests.cs:91",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ChatMessageWireTests.cs:79",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ClusterWarningUpdateWireTests.cs:68",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/EnterGameWireTests.cs:43",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ExportClusterWireTests.cs:81",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ExportShipWireTests.cs:175",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ExportShipWireTests.cs:72",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ExportStationWireTests.cs:73",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ExportWarpWireTests.cs:78",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/FedMessageDumperTests.cs:115",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/FedMessageDumperTests.cs:149",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/FedMessageDumperTests.cs:18",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/FedMessageDumperTests.cs:81",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/FedMsgCrcTests.cs:105",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/FedMsgCrcTests.cs:23",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/FedMsgCrcTests.cs:36",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/FedMsgCrcTests.cs:48",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/FedPacketGoldenBytesTests.cs:26",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/FedPacketGoldenBytesTests.cs:91",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/GainFlagWireTests.cs:46",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/GameMessageRoundTripTests.cs:172",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/GameMessageRoundTripTests.cs:21",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/GameMessageRoundTripTests.cs:219",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/GameMessageRoundTripTests.cs:60",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/HighlightClusterWireTests.cs:57",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/LogonRoundTripTests.cs:11",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/LogonRoundTripTests.cs:18",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MineWireCodecsWireTests.cs:107",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MineWireCodecsWireTests.cs:280",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissileLockUpdateWireTests.cs:100",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissileTrackWarningUpdateWireTests.cs:80",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissileWireCodecsWireTests.cs:358",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissileWireCodecsWireTests.cs:372",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissionDefJoinedMissionWireTests.cs:108",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissionDefJoinedMissionWireTests.cs:112",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissionDefJoinedMissionWireTests.cs:150",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissionDefJoinedMissionWireTests.cs:180",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissionDefJoinedMissionWireTests.cs:196",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissionDefJoinedMissionWireTests.cs:60",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissionDefJoinedMissionWireTests.cs:69",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissionDefJoinedMissionWireTests.cs:72",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissionDefJoinedMissionWireTests.cs:74",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MissionStageWireTests.cs:40",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MoneyChangeSetMoneyWireTests.cs:141",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MoneyChangeSetMoneyWireTests.cs:142",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MoneyChangeSetMoneyWireTests.cs:73",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/MoneyChangeSetMoneyWireTests.cs:74",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/NewShipInstanceWireTests.cs:62",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ObjectSpottedPlayerRescuedWireTests.cs:148",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ObjectSpottedPlayerRescuedWireTests.cs:149",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ObjectSpottedPlayerRescuedWireTests.cs:83",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ObjectSpottedPlayerRescuedWireTests.cs:84",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/P675MissionDiscoveryWireTests.cs:11",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/P675MissionDiscoveryWireTests.cs:24",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/P675MissionDiscoveryWireTests.cs:32",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/PlayerInfoWireTests.cs:210",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/PlayerInfoWireTests.cs:220",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/PlayerInfoWireTests.cs:233",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/PlayerInfoWireTests.cs:255",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/PlayerInfoWireTests.cs:59",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ProbeWireCodecsWireTests.cs:136",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ProbeWireCodecsWireTests.cs:313",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/PromoteWireTests.cs:51",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/PromoteWireTests.cs:96",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/RankInfoWireTests.cs:101",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/RankInfoWireTests.cs:102",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/RelaunchShipWireTests.cs:156",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/RelaunchShipWireTests.cs:157",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ResearchBriefingWireTests.cs:90",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ResearchBriefingWireTests.cs:97",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ResearchBriefingWireTests.cs:99",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/RipcordWireTests.cs:117",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/RipcordWireTests.cs:138",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/RipcordWireTests.cs:140",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/RipcordWireTests.cs:180",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/RipcordWireTests.cs:63",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/SetBriefingTextWireTests.cs:106",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/SetBriefingTextWireTests.cs:107",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/ShipStatusWireTests.cs:95",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/TreasureWireTests.cs:291",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/TreasureWireTests.cs:292",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/TreasureWireTests.cs:94",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/TreasureWireTests.cs:95",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/TurretWireTests.cs:132",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/TurretWireTests.cs:152",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/TurretWireTests.cs:37",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/TurretWireTests.cs:41",
+    "status": "exported"
+  },
+  {
+    "source": "tests/Allegiance.Core.Tests/Wire/WarpBombWireCodecsWireTests.cs:74",
+    "status": "exported"
+  }
+]

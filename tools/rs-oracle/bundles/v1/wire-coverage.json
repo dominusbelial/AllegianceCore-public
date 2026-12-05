@@ -1,0 +1,2505 @@
+[
+  {
+    "id": 1,
+    "message": "LOGONREQ",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "LogonRequest"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:113",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 2,
+    "message": "LOGONACK",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "LogonAck"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:239;src/Allegiance.Server/Server.ReconnectGrace.cs:327",
+    "nativeCitationAtOracle": "appmsg.cpp:34",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 3,
+    "message": "LOGOFF",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "Logoff"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1962;src/Allegiance.Server/Server.Dispatch.cs:1988",
+    "nativeCitationAtOracle": "appmsg.cpp:1984",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 4,
+    "message": "BUY_LOADOUT",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "BuyLoadoutRequest"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:963",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 5,
+    "message": "BUY_LOADOUT_ACK",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "BuyLoadoutAck"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:3211;src/Allegiance.Server/Server.Lobby.cs:5268;src/Allegiance.Server/Server.ShipCommands.cs:2828",
+    "nativeCitationAtOracle": "appmsg.cpp:3176",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 6,
+    "message": "OBJECT_SPOTTED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ObjectSpotted"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:2277;src/Allegiance.Server/Server.Research.cs:37",
+    "nativeCitationAtOracle": "appmsg.cpp:3223",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 7,
+    "message": "SET_CLUSTER",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "SetCluster"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:2978;src/Allegiance.Server/Server.Docking.cs:710;src/Allegiance.Server/Server.Lobby.cs:5631",
+    "nativeCitationAtOracle": "appmsg.cpp:991",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 8,
+    "message": "DEV_COMPLETED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "DevCompleted"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Economy.cs:1204",
+    "nativeCitationAtOracle": "appmsg.cpp:3318",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 9,
+    "message": "SET_BRIEFING_TEXT",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "SetBriefingText"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:5156",
+    "nativeCitationAtOracle": "appmsg.cpp:3330",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 10,
+    "message": "PLAYERINFO",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "PlayerInfo"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:1962",
+    "nativeCitationAtOracle": "appmsg.cpp:2217",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 11,
+    "message": "STATIC_MAP_INFO",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "StaticMapInfo"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:389",
+    "nativeCitationAtOracle": "appmsg.cpp:3353",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 12,
+    "message": "PROJECTILE_INSTANCE",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ProjectileInstance"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:40",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 13,
+    "message": "RANK_INFO",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "RankInfo"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:5191;src/Allegiance.Server/Server.Lifecycle.cs:857",
+    "nativeCitationAtOracle": "appmsg.cpp:3372",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 14,
+    "message": "SET_START_TIME",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "SetStartTime"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:2146",
+    "nativeCitationAtOracle": "appmsg.cpp:2702",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 15,
+    "message": "SET_TEAM_INFO",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "SetTeamInfo"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1897;src/Allegiance.Server/Server.MissionParams.cs:550;src/Allegiance.Server/Server.Squads.cs:278",
+    "nativeCitationAtOracle": "appmsg.cpp:2541",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 16,
+    "message": "PLAYER_RESCUED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "PlayerRescued"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Docking.cs:809",
+    "nativeCitationAtOracle": "appmsg.cpp:309",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 17,
+    "message": "BALLOT",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "Ballot"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:2826",
+    "nativeCitationAtOracle": "appmsg.cpp:344",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 18,
+    "message": "CANCEL_BALLOT",
+    "declaredDirection": "S",
+    "directionsAtOracle": "neither",
+    "statusAtOracle": "codec-only",
+    "origin": "native ID",
+    "codecs": [
+      "CancelBallot"
+    ],
+    "serverSitesAtOracle": "",
+    "nativeCitationAtOracle": "clintlib/appmsg.cpp:377-392; clintlib/clintlib.cpp:2497-2522",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 19,
+    "message": "VOTE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "Vote"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:697",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 20,
+    "message": "SHIP_DELETE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ShipDelete"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:2050;src/Allegiance.Server/Server.Docking.cs:2108;src/Allegiance.Server/Server.Research.cs:96",
+    "nativeCitationAtOracle": "appmsg.cpp:455",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 21,
+    "message": "RANDOMIZE_TEAMS",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "RandomizeTeams"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1360",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 23,
+    "message": "CHATMESSAGE",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "ChatMessage"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:609;src/Allegiance.Server/Server.AdminCheats.cs:449;src/Allegiance.Server/Server.Combat.cs:481;src/Allegiance.Server/Server.Console.cs:199",
+    "nativeCitationAtOracle": "appmsg.cpp:2640",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 24,
+    "message": "SHIP_UPDATE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "ShipUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:419",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 26,
+    "message": "EXPORT",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ExportAsteroid",
+      "ExportBuildingEffect",
+      "ExportCluster",
+      "ExportMine",
+      "ExportProbe",
+      "ExportShip",
+      "ExportStation",
+      "ExportWarp"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:1020;src/Allegiance.Server/Server.BroadcastBuffers.cs:34;src/Allegiance.Server/Server.Lobby.cs:4992",
+    "nativeCitationAtOracle": "appmsg.cpp:80",
+    "consumer": "RS-H11",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 27,
+    "message": "POSTER",
+    "declaredDirection": "S",
+    "directionsAtOracle": "neither",
+    "statusAtOracle": "inactive",
+    "origin": "native ID",
+    "codecs": [],
+    "serverSitesAtOracle": "",
+    "nativeCitationAtOracle": "appmsg.cpp:107",
+    "consumer": "RS-H10",
+    "fixture": null,
+    "note": "No production server producer at the frozen oracle. Any encoding here is an offline codec example only."
+  },
+  {
+    "id": 28,
+    "message": "TREASURE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "TreasureSpawn"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:2257;src/Allegiance.Server/Server.Docking.cs:511;src/Allegiance.Server/Server.Treasure.cs:25",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 30,
+    "message": "DESTROY_TREASURE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "DestroyTreasure"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Docking.cs:1272",
+    "nativeCitationAtOracle": "appmsg.cpp:244",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 31,
+    "message": "NEW_SHIP_INSTANCE",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "neither",
+    "statusAtOracle": "inactive",
+    "origin": "native ID",
+    "codecs": [
+      "NewShipInstance"
+    ],
+    "serverSitesAtOracle": "",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "No production server producer at the frozen oracle. Any encoding here is an offline codec example only."
+  },
+  {
+    "id": 33,
+    "message": "DROP_PART",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "DropPart"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2165;src/Allegiance.Server/Server.Combat.cs:674;src/Allegiance.Server/Server.ShipCommands.cs:687",
+    "nativeCitationAtOracle": "appmsg.cpp:1411",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 34,
+    "message": "SWAP_PART",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "SwapPart"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2114;src/Allegiance.Server/Server.ShipCommands.cs:456",
+    "nativeCitationAtOracle": "appmsg.cpp:1430",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 35,
+    "message": "PING",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "Ping"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:68;src/Allegiance.Server/Server.Broadcast.cs:206;src/Allegiance.Server/Server.Lobby.cs:2145;src/Allegiance.Server/Server.Treasure.cs:62",
+    "nativeCitationAtOracle": "appmsg.cpp:394",
+    "consumer": "RS-H10",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 36,
+    "message": "URLROOT",
+    "declaredDirection": "S",
+    "directionsAtOracle": "neither",
+    "statusAtOracle": "inactive",
+    "origin": "native ID",
+    "codecs": [],
+    "serverSitesAtOracle": "",
+    "nativeCitationAtOracle": "appmsg.cpp:73",
+    "consumer": "RS-H12",
+    "fixture": null,
+    "note": "No production server producer at the frozen oracle. Any encoding here is an offline codec example only."
+  },
+  {
+    "id": 37,
+    "message": "MISSION_STAGE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "MissionStageMessage"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:2311",
+    "nativeCitationAtOracle": "appmsg.cpp:2314",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 38,
+    "message": "MISSIONDEF",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "MissionDef"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:4787;src/Allegiance.Server/Server.MissionParams.cs:415",
+    "nativeCitationAtOracle": "appmsg.cpp:2408",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 39,
+    "message": "POSITIONREQ",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "PositionReq"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:992",
+    "nativeCitationAtOracle": "appmsg.cpp:2470",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 40,
+    "message": "POSITIONREQ",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "PositionReqBroadcast"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:3225",
+    "nativeCitationAtOracle": "clintlib/appmsg.cpp:2470-2483; clintlib/clintlib.cpp:943-954",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 41,
+    "message": "POSITIONACK",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "PositionAck"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1122",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 42,
+    "message": "DELPOSITIONREQ",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "DelPositionReq"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1201;src/Allegiance.Server/Server.Dispatch.cs:1042;src/Allegiance.Server/Server.Lobby.cs:3237;src/Allegiance.Server/Server.MissionCookies.cs:49",
+    "nativeCitationAtOracle": "clintlib/appmsg.cpp:2486-2499; WinTrek/teamscreen.cpp:3545-3658; clintlib/clintlib.cpp:4133-4135",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 43,
+    "message": "LOCK_LOBBY",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "LockLobby"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1476;src/Allegiance.Server/Server.Dispatch.cs:1519",
+    "nativeCitationAtOracle": "clintlib/appmsg.cpp:2611-2617",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 44,
+    "message": "LOCK_SIDES",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "LockSides"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1534;src/Allegiance.Server/Server.Dispatch.cs:1569",
+    "nativeCitationAtOracle": "clintlib/appmsg.cpp:2620-2627",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 45,
+    "message": "PLAYER_READY",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "PlayerReady"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1925;src/Allegiance.Server/Server.Lobby.cs:5322",
+    "nativeCitationAtOracle": "appmsg.cpp:2297",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 46,
+    "message": "TEAM_READY",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "TeamReady"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:1901",
+    "nativeCitationAtOracle": "appmsg.cpp:2572",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 47,
+    "message": "FORCE_TEAM_READY",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "ForceTeamReady"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1267;src/Allegiance.Server/Server.Lobby.cs:5302",
+    "nativeCitationAtOracle": "appmsg.cpp:2594",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 48,
+    "message": "DOCKED",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "Docked"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:914",
+    "nativeCitationAtOracle": "appmsg.cpp:1092",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 51,
+    "message": "CHANGE_TEAM_CIV",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "ChangeTeamCiv"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1761;src/Allegiance.Server/Server.Dispatch.cs:1830",
+    "nativeCitationAtOracle": "Inc/Messages.h:407-411; clintlib/appmsg.cpp:2530-2539; FedSrv.CPP:7344-7366; fsmission.cpp:5268-5284",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 52,
+    "message": "AUTO_ACCEPT",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "AutoAccept"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1688;src/Allegiance.Server/Server.Lobby.cs:3406",
+    "nativeCitationAtOracle": "clintlib/appmsg.cpp:2602-2609",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 57,
+    "message": "STATIONS_UPDATE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "StationsUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:2665",
+    "nativeCitationAtOracle": "appmsg.cpp:558",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 58,
+    "message": "STATION_CAPTURE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "StationCapture"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:1554",
+    "nativeCitationAtOracle": "appmsg.cpp:637",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 59,
+    "message": "STATION_DESTROYED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "StationDestroyed"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:1093",
+    "nativeCitationAtOracle": "appmsg.cpp:514",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 60,
+    "message": "MONEY_CHANGE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "MoneyChange"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Economy.cs:353;src/Allegiance.Server/Server.Lobby.cs:2949",
+    "nativeCitationAtOracle": "appmsg.cpp:1326",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 61,
+    "message": "DOCKED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "DockedNotify"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:3196;src/Allegiance.Server/Server.Docking.cs:40;src/Allegiance.Server/Server.SideDeparture.cs:60",
+    "nativeCitationAtOracle": "appmsg.cpp:1092",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 62,
+    "message": "GAME_OVER",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "GameOver"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:1722",
+    "nativeCitationAtOracle": "appmsg.cpp:3048",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 63,
+    "message": "GAME_OVER_PLAYERS",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "GameOverPlayers"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:1732",
+    "nativeCitationAtOracle": "appmsg.cpp:3094",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 64,
+    "message": "BUCKET_DONATE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "BucketDonate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2267",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 65,
+    "message": "BUCKET_STATUS",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "BucketStatus"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Economy.cs:696;src/Allegiance.Server/Server.Lobby.cs:4615",
+    "nativeCitationAtOracle": "appmsg.cpp:2455",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 67,
+    "message": "PLAYER_DONATE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "PlayerDonate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1449",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 68,
+    "message": "SIDE_INACTIVE",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "SideInactive"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1583;src/Allegiance.Server/Server.Lobby.cs:233;src/Allegiance.Server/Server.MissionParams.cs:302",
+    "nativeCitationAtOracle": "appmsg.cpp:2580",
+    "consumer": "RS-H12",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 70,
+    "message": "FIRE_MISSILE",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "FireMissile"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2351;src/Allegiance.Server/Server.Combat.cs:354",
+    "nativeCitationAtOracle": "appmsg.cpp:1568",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 75,
+    "message": "SIDE_TECH_CHANGE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "SideTechChange"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Economy.cs:1187",
+    "nativeCitationAtOracle": "appmsg.cpp:2431",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 76,
+    "message": "SIDE_ATTRIBUTE_CHANGE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "SideAttributeChange"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Economy.cs:1221",
+    "nativeCitationAtOracle": "appmsg.cpp:2441",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 77,
+    "message": "EJECT",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "Eject"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:2760",
+    "nativeCitationAtOracle": "appmsg.cpp:170",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 78,
+    "message": "SINGLE_SHIP_UPDATE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "SingleShipUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:1122;src/Allegiance.Server/Server.BroadcastSnapshot.cs:102;src/Allegiance.Server/Server.FireAudience.cs:357",
+    "nativeCitationAtOracle": "appmsg.cpp:1118",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 80,
+    "message": "SUICIDE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "Suicide"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1939",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 82,
+    "message": "FIRE_EXPENDABLE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "FireExpendableRequest"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2323",
+    "nativeCitationAtOracle": "appmsg.cpp:1617",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 83,
+    "message": "MISSILE_DESTROYED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "MissileDestroyed"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:402",
+    "nativeCitationAtOracle": "appmsg.cpp:1790",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 84,
+    "message": "MINE_DESTROYED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "MineDestroyed"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:740",
+    "nativeCitationAtOracle": "appmsg.cpp:1808",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 85,
+    "message": "PROBE_DESTROYED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ProbeDestroyed"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:911",
+    "nativeCitationAtOracle": "appmsg.cpp:1761",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 86,
+    "message": "ASTEROID_DESTROYED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "AsteroidDestroyed"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:987;src/Allegiance.Server/Server.Research.cs:45",
+    "nativeCitationAtOracle": "Inc/Messages.h:613-617; Inc/messagecore.h:77-86,767-774; clintlib/appmsg.cpp:1692-1718",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 87,
+    "message": "FIRE_EXPENDABLE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "FireExpendable"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.ShipCommands.cs:835",
+    "nativeCitationAtOracle": "appmsg.cpp:1617",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 89,
+    "message": "TREASURE_SETS",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "TreasureSets"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:5209",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 90,
+    "message": "SHIP_STATUS",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ShipStatusMessage"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.BroadcastBuffers.cs:157",
+    "nativeCitationAtOracle": "appmsg.cpp:2713",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 92,
+    "message": "PROBES_UPDATE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ProbesUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:2931",
+    "nativeCitationAtOracle": "Inc/Messages.h:636-646; clintlib/appmsg.cpp:584-606",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 93,
+    "message": "ORDER_CHANGE",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "OrderChange"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2296;src/Allegiance.Server/Server.CommandRelay.cs:175;src/Allegiance.Server/Server.ShipCommands.cs:2098;src/Allegiance.Server/ServerHost.cs:1932",
+    "nativeCitationAtOracle": "appmsg.cpp:1822",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 94,
+    "message": "LEAVE_SHIP",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "LeaveShip"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Docking.cs:281",
+    "nativeCitationAtOracle": "appmsg.cpp:1914",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 95,
+    "message": "JOINED_MISSION",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "JoinedMission"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:4819",
+    "nativeCitationAtOracle": "appmsg.cpp:2150",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 96,
+    "message": "LOADOUT_CHANGE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "LoadoutChange"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:558",
+    "nativeCitationAtOracle": "appmsg.cpp:1991",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 99,
+    "message": "ACTIVE_TURRET_UPDATE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "ActiveTurretUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:547",
+    "nativeCitationAtOracle": "appmsg.cpp:2087",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 100,
+    "message": "INACTIVE_TURRET_UPDATE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "InactiveTurretUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:568",
+    "nativeCitationAtOracle": "appmsg.cpp:2110",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 102,
+    "message": "TELEPORT_ACK",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "TeleportAck"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:1501;src/Allegiance.Server/Server.Docking.cs:2437",
+    "nativeCitationAtOracle": "appmsg.cpp:1856",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 103,
+    "message": "BOARD_SHIP",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "BoardShip"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2061",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 104,
+    "message": "VIEW_CLUSTER",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "ViewClusterRequest"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2017",
+    "nativeCitationAtOracle": "appmsg.cpp:443",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 105,
+    "message": "KILL_SHIP",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "KillShip"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:1977",
+    "nativeCitationAtOracle": "appmsg.cpp:2747",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 106,
+    "message": "SET_WINGID",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "SetWingId"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2192;src/Allegiance.Server/Server.Lobby.cs:2984;src/Allegiance.Server/Server.ShipCommands.cs:972",
+    "nativeCitationAtOracle": "Inc/Messages.h:705-709; clintlib/appmsg.cpp:2129-2147; Igc/common.cpp:23-35",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 107,
+    "message": "ICQ_CHAT_ACK",
+    "declaredDirection": "S",
+    "directionsAtOracle": "neither",
+    "statusAtOracle": "inactive",
+    "origin": "native ID",
+    "codecs": [],
+    "serverSitesAtOracle": "",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H13",
+    "fixture": null,
+    "note": "No production server producer at the frozen oracle. Any encoding here is an offline codec example only."
+  },
+  {
+    "id": 108,
+    "message": "CHATBUOY",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "ChatBuoy"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:747;src/Allegiance.Server/Server.Dispatch.cs:842",
+    "nativeCitationAtOracle": "appmsg.cpp:2660",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 109,
+    "message": "CREATE_CHAFF",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "CreateChaff"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.ShipCommands.cs:839",
+    "nativeCitationAtOracle": "appmsg.cpp:1642",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 110,
+    "message": "MISSILE_SPOOFED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "MissileSpoofed"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.ShipCommands.cs:846",
+    "nativeCitationAtOracle": "appmsg.cpp:1667",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 111,
+    "message": "END_SPOOFING",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "EndSpoofing"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.ShipCommands.cs:847",
+    "nativeCitationAtOracle": "appmsg.cpp:1686",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 112,
+    "message": "AUTODONATE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "AutoDonate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1398",
+    "nativeCitationAtOracle": "appmsg.cpp:1192",
+    "consumer": "RS-H13",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 113,
+    "message": "MISSIONPARAMS",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "MissionParamsMsg"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1911",
+    "nativeCitationAtOracle": "appmsg.cpp:2692",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 114,
+    "message": "PAYDAY",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "Payday"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Economy.cs:1297",
+    "nativeCitationAtOracle": "appmsg.cpp:1281",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 115,
+    "message": "SET_MONEY",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "SetMoney"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Economy.cs:475;src/Allegiance.Server/Server.Lobby.cs:5111",
+    "nativeCitationAtOracle": "appmsg.cpp:1367",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 116,
+    "message": "AUTODONATE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "AutoDonateUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Economy.cs:106",
+    "nativeCitationAtOracle": "appmsg.cpp:1192",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 117,
+    "message": "MUTE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "neither",
+    "statusAtOracle": "inactive",
+    "origin": "native ID",
+    "codecs": [],
+    "serverSitesAtOracle": "",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H14",
+    "fixture": null,
+    "note": "No production server producer at the frozen oracle. Any encoding here is an offline codec example only."
+  },
+  {
+    "id": 121,
+    "message": "SET_TEAM_LEADER",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "SetTeamLeader"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2442;src/Allegiance.Server/Server.Lobby.cs:2359",
+    "nativeCitationAtOracle": "appmsg.cpp:2930",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 122,
+    "message": "SET_TEAM_INVESTOR",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "neither",
+    "statusAtOracle": "inactive",
+    "origin": "native ID",
+    "codecs": [],
+    "serverSitesAtOracle": "",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H14",
+    "fixture": null,
+    "note": "No production server producer at the frozen oracle. Any encoding here is an offline codec example only."
+  },
+  {
+    "id": 123,
+    "message": "SET_MISSION_OWNER",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "SetMissionOwner"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2437;src/Allegiance.Server/Server.Lobby.cs:2370",
+    "nativeCitationAtOracle": "appmsg.cpp:2971",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 124,
+    "message": "QUIT_MISSION",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "QuitMission"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:987;src/Allegiance.Server/Server.DispatchParity.cs:29;src/Allegiance.Server/Server.Identity.cs:32;src/Allegiance.Server/Server.LanHost.cs:16",
+    "nativeCitationAtOracle": "Inc/Messages.h:812-818; clintlib/appmsg.cpp:2501-2526; clintlib/clintlib.cpp:4037-4077,3805-3848; appmsg.cpp:2501",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 125,
+    "message": "JOIN_SIDE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "JoinSide"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:2347",
+    "nativeCitationAtOracle": "appmsg.cpp:2909",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 126,
+    "message": "QUIT_SIDE",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "QuitSide"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2406;src/Allegiance.Server/Server.Lobby.cs:2394",
+    "nativeCitationAtOracle": "Inc/Messages.h:825-829; clintlib/appmsg.cpp:2993-3002; clintlib/clintlib.cpp:3889-4034,3723-3787; Igc/missionigc.cpp:3804-3831; appmsg.cpp:2993",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 128,
+    "message": "ENTER_GAME",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "EnterGame"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:2290;src/Allegiance.Server/Server.SideDeparture.cs:65",
+    "nativeCitationAtOracle": "Inc/Messages.h:831-835; clintlib/appmsg.cpp:3040-3045; clintlib/clintlib.cpp:3851-3857",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 129,
+    "message": "RELOAD",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "Reload"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2140;src/Allegiance.Server/Server.Combat.cs:642;src/Allegiance.Server/Server.ShipCommands.cs:580",
+    "nativeCitationAtOracle": "appmsg.cpp:1458",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 131,
+    "message": "THREAT",
+    "declaredDirection": "S",
+    "directionsAtOracle": "neither",
+    "statusAtOracle": "inactive",
+    "origin": "native ID",
+    "codecs": [],
+    "serverSitesAtOracle": "",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H14",
+    "fixture": null,
+    "note": "No production server producer at the frozen oracle. Any encoding here is an offline codec example only."
+  },
+  {
+    "id": 155,
+    "message": "GAME_STATE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "GameState"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:1602;src/Allegiance.Server/Server.Lobby.cs:5449",
+    "nativeCitationAtOracle": "Inc/Messages.h:854-860; clintlib/appmsg.cpp:2392-2407",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 156,
+    "message": "GAIN_FLAG",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "GainFlag"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Docking.cs:1296;src/Allegiance.Server/Server.Lobby.cs:5434;src/Allegiance.Server/ServerHost.cs:1813",
+    "nativeCitationAtOracle": "appmsg.cpp:3113",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 157,
+    "message": "START_GAME",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "StartGame"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1322",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 162,
+    "message": "ACQUIRE_TREASURE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "AcquireTreasure"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Docking.cs:1228",
+    "nativeCitationAtOracle": "appmsg.cpp:262",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 163,
+    "message": "TREASURE_ACK",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "TreasureAck"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2218",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 164,
+    "message": "ADD_PART",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "AddPart"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.ShipCommands.cs:2756",
+    "nativeCitationAtOracle": "appmsg.cpp:1384",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 166,
+    "message": "ENTER_LIFEPOD",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "EnterLifepod"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:2157",
+    "nativeCitationAtOracle": "appmsg.cpp:1945",
+    "consumer": "RS-H14",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 175,
+    "message": "LIGHT_SHIPS_UPDATE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "LightShipsUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:3382;src/Allegiance.Server/Server.InterestTiers.cs:38;src/Allegiance.Server/Server.RankedPose.cs:111",
+    "nativeCitationAtOracle": "appmsg.cpp:684; FedSrv/FedSrv.CPP:4182-4189",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 176,
+    "message": "HEAVY_SHIPS_UPDATE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "HeavyShipsUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:3351",
+    "nativeCitationAtOracle": "appmsg.cpp:736; FedSrv/FedSrv.CPP:4179-4194",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 177,
+    "message": "VIEW_CLUSTER",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ViewClusterReply"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.ShipCommands.cs:55",
+    "nativeCitationAtOracle": "appmsg.cpp:443",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 178,
+    "message": "BOARD_NACK",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "BoardNack"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Docking.cs:2291",
+    "nativeCitationAtOracle": "appmsg.cpp:1899",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 179,
+    "message": "ASTEROIDS_UPDATE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "AsteroidsUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:2845",
+    "nativeCitationAtOracle": "appmsg.cpp:607",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 180,
+    "message": "ASTEROID_DRAINED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "neither",
+    "statusAtOracle": "inactive",
+    "origin": "native ID",
+    "codecs": [],
+    "serverSitesAtOracle": "",
+    "nativeCitationAtOracle": "appmsg.cpp:1718",
+    "consumer": "RS-H15",
+    "fixture": null,
+    "note": "No production server producer at the frozen oracle. Any encoding here is an offline codec example only."
+  },
+  {
+    "id": 181,
+    "message": "BUILDINGEFFECT_DESTROYED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "BuildingEffectDestroyed"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Docking.cs:1328",
+    "nativeCitationAtOracle": "appmsg.cpp:1775",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 182,
+    "message": "REQUEST_MONEY",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "RequestMoney"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1422;src/Allegiance.Server/Server.Economy.cs:302",
+    "nativeCitationAtOracle": "appmsg.cpp:2629",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 183,
+    "message": "SHIP_RESET",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ShipReset"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2723",
+    "nativeCitationAtOracle": "appmsg.cpp:1179",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 184,
+    "message": "RIPCORD_REQUEST",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "RipcordRequest"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2244",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 185,
+    "message": "RIPCORD_ACTIVATE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "RipcordActivate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Docking.cs:442",
+    "nativeCitationAtOracle": "appmsg.cpp:899",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 186,
+    "message": "RIPCORD_DENIED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "RipcordDenied"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Docking.cs:462",
+    "nativeCitationAtOracle": "appmsg.cpp:965",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 187,
+    "message": "RIPCORD_ABORTED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "RipcordAborted"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:271;src/Allegiance.Server/Server.Docking.cs:426",
+    "nativeCitationAtOracle": "appmsg.cpp:973",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 188,
+    "message": "WARP_BOMB",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "WarpBomb"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:949",
+    "nativeCitationAtOracle": "appmsg.cpp:850",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 189,
+    "message": "PROMOTE",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "Promote"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lifecycle.cs:2283;src/Allegiance.Server/Server.ShipCommands.cs:350;src/Allegiance.Server/Server.SideDeparture.cs:20",
+    "nativeCitationAtOracle": "appmsg.cpp:824",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 190,
+    "message": "PROMOTE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "PromoteRequest"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2089",
+    "nativeCitationAtOracle": "appmsg.cpp:824",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 191,
+    "message": "CREATE_BUCKETS",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "CreateBuckets"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:4604",
+    "nativeCitationAtOracle": "appmsg.cpp:2372",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 192,
+    "message": "RELAUNCH_SHIP",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "RelaunchShip"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Docking.cs:1523",
+    "nativeCitationAtOracle": "appmsg.cpp:132",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 193,
+    "message": "BANDWIDTH",
+    "declaredDirection": "C",
+    "directionsAtOracle": "neither",
+    "statusAtOracle": "inactive",
+    "origin": "native ID",
+    "codecs": [],
+    "serverSitesAtOracle": "",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H15",
+    "fixture": null,
+    "note": "No production server producer at the frozen oracle. Any encoding here is an offline codec example only."
+  },
+  {
+    "id": 194,
+    "message": "PINGDATA",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "PingData"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.ShipCommands.cs:1049",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 195,
+    "message": "REQPINGDATA",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "ReqPingData"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:2385",
+    "nativeCitationAtOracle": "WinTrek/WinTrek.cpp:6150-6155",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 196,
+    "message": "CHANGE_ALLIANCE",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "native ID",
+    "codecs": [
+      "ChangeAlliance"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:1849",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 197,
+    "message": "CHANGE_ALLIANCES",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ChangeAlliances"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:3663",
+    "nativeCitationAtOracle": "appmsg.cpp:2554",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 198,
+    "message": "ASTEROID_MINED",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "AsteroidMined"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:2797",
+    "nativeCitationAtOracle": "appmsg.cpp:1733",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 199,
+    "message": "HIGHLIGHT_CLUSTER",
+    "declaredDirection": "CS",
+    "directionsAtOracle": "CS",
+    "statusAtOracle": "both",
+    "origin": "native ID",
+    "codecs": [
+      "HighlightCluster"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:853;src/Allegiance.Server/Server.Dispatch.cs:903",
+    "nativeCitationAtOracle": "appmsg.cpp:1749",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 200,
+    "message": "CLUSTERINFO",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "native ID",
+    "codecs": [
+      "ClusterInfo"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:5485",
+    "nativeCitationAtOracle": "\u2014",
+    "consumer": "RS-H15",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 204,
+    "message": "MissileLockUpdate",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "MissileLockUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:3540",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 205,
+    "message": "MissileUpdate",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "MissileUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:3697;src/Allegiance.Server/Server.Combat.cs:423",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 206,
+    "message": "OwnShipMiningUpdate",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "OwnShipMiningUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.BroadcastBuffers.cs:182",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 207,
+    "message": "ExplosionEvent",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "ExplosionEvent"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:831",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 208,
+    "message": "MissileTrackWarningUpdate",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "MissileTrackWarningUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.BroadcastBuffers.cs:201",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 211,
+    "message": "SideRoster",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "SideRoster"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:5664;src/Allegiance.Server/Server.Lobby.cs:5653",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 213,
+    "message": "ProjectileHullHit",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "ProjectileHullHit"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:105",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 214,
+    "message": "ClusterWarningUpdate",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "ClusterWarningUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Broadcast.cs:3752",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 215,
+    "message": "QueuedCommandUpdate",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "QueuedCommandUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.ShipCommands.cs:1163",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 216,
+    "message": "CollisionEvent",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "CollisionEvent"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:236",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 217,
+    "message": "VictimDamaged",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "VictimDamaged"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:196",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 218,
+    "message": "ShipWarningUpdate",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "ShipWarningUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.BroadcastBuffers.cs:173",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 220,
+    "message": "OwnShipCloakUpdate",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "OwnShipCloakUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.BroadcastBuffers.cs:192",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 221,
+    "message": "GUNFIRE_BATCH",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "GunfireBatch"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:36;src/Allegiance.Server/Server.GunfireBatch.cs:152",
+    "nativeCitationAtOracle": "port-only; array/compact-value inspiration Inc/Messages.h:890-900 and Igc/igc.h:2198-2255",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 853,
+    "message": "MineStrength",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "MineStrength"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Combat.cs:798",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 991,
+    "message": "TimescaleUpdate",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "TimescaleUpdate"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Timescale.cs:296",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 992,
+    "message": "ResearchBriefing",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "ResearchBriefing"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.TeamCiv.cs:265",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 993,
+    "message": "ResearchProduction",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "ResearchProduction"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Research.cs:114",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 994,
+    "message": "ShowcaseFinaleRequest",
+    "declaredDirection": "C",
+    "directionsAtOracle": "C",
+    "statusAtOracle": "input",
+    "origin": "port-only",
+    "codecs": [
+      "ShowcaseFinaleRequest"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Dispatch.cs:106",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 995,
+    "message": "LastBaseNotice",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "LastBaseNotice"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.LastBase.cs:36",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  },
+  {
+    "id": 996,
+    "message": "MissionBriefingInfo",
+    "declaredDirection": "S",
+    "directionsAtOracle": "S",
+    "statusAtOracle": "output",
+    "origin": "port-only",
+    "codecs": [
+      "MissionBriefingInfo"
+    ],
+    "serverSitesAtOracle": "src/Allegiance.Server/Server.Lobby.cs:5797",
+    "nativeCitationAtOracle": "port-only: port extension (RS-H16)",
+    "consumer": "RS-H16",
+    "fixture": "production.json",
+    "note": "Production encoder bytes; independent literals are separately labeled in source-vectors.json."
+  }
+]

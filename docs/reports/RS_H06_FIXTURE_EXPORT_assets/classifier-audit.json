@@ -1,0 +1,9 @@
+{
+  "command": "python3 tools/rs-oracle/config/classify_wip.py --from 2f11171d --to WIP --audit-clean",
+  "adapter": "existing read-only RS-H17 adapter; calls unchanged classify_changes.py",
+  "result": "no watched path changed (53 file(s) outside the watched set)",
+  "ledgerOwner": "RS-H06",
+  "commitColumn": "PENDING",
+  "explicitToolingRows": 4,
+  "watchedProductionPathsChanged": 0
+}

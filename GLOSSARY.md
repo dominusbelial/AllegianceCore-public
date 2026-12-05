@@ -56,6 +56,16 @@ list in **reverse**.
   `src/Allegiance.Server/ServerConfigArguments.cs`; CPU/path/boot seams are default-inactive.
   Report: `docs/reports/RS_H17_CONFIG_COMPAT.md`. Runtime consumers remain refused until
   implemented; `--print-config` is available without starting a backend.
+- **Wire and decoded-table fixture bundle (RS-H06)** — the versioned public corpus in
+  `tools/rs-oracle/bundles/v1/` carries source-extracted independent Wire goldens,
+  production examples for all codecs, numeric-only captured bytes, CRC/boundary/error
+  and offline dispatcher outcomes, canonical synthetic core/map table manifests and
+  legacy ALR replay. Contract: `tools/rs-oracle/bundles/README.md` + `tools/rs-oracle/bundles/schema.v1.json`;
+  generator: `tools/rs-oracle/bundle-export/bundle-export.csproj`; CI drift checker:
+  `tools/rs-oracle/bundles/check.py`. Private inputs use the RS-H01 locator, produce
+  local counts/IDs/hashes only, and explicitly skip when missing. Rust integrity/CRC
+  smoke: `tests/Allegiance.Server.Rust.Tests/bundle_reader.rs`; report:
+  `docs/reports/RS_H06_FIXTURE_EXPORT.md`. No Rust packet/data codec or game rule added.
 - **Tick-input journal (RS-H02)** — the opt-in, default-off recorder of what the C# host admitted and selected each
   drain, and the replay that proves a second C# process reproduces the selected stream byte for byte (plan §4 "Tick
   journal"). Writer: `src/Allegiance.Server/InboundJournal.cs` attached to `ServerHost.Journal` (one null test per

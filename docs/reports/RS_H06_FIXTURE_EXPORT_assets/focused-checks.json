@@ -1,0 +1,42 @@
+{
+  "wireClassesThreeFreshProcesses": [
+    {
+      "receipt": "wire-1.trx",
+      "total": 389,
+      "passed": 389,
+      "failed": 0,
+      "executed": 389
+    },
+    {
+      "receipt": "wire-2.trx",
+      "total": 389,
+      "passed": 389,
+      "failed": 0,
+      "executed": 389
+    },
+    {
+      "receipt": "wire-3.trx",
+      "total": 389,
+      "passed": 389,
+      "failed": 0,
+      "executed": 389
+    }
+  ],
+  "sharedDotnetLock": true,
+  "artworkPresent": true,
+  "pythonMissingCorpusThreeProcesses": {
+    "tests": 8,
+    "passed": 7,
+    "skipped": 1,
+    "reason": "private corpus missing",
+    "finalCode": true
+  },
+  "pythonMountedCorpusThreeProcesses": {
+    "tests": 8,
+    "passed": 8,
+    "skipped": 0,
+    "finalCode": true
+  },
+  "tamperSensitivity": "public fixture byte flip rejected by manifest hash; Rust hash sensitivity also passes",
+  "literalCoverage": "Array and byte-span literals, including arrays implicitly converted to spans and malformed-input empty spans; separate source scan guards direct Decode([]) cases."
+}

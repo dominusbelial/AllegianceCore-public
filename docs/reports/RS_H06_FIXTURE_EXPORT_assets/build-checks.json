@@ -1,0 +1,15 @@
+{
+  "solution": {
+    "configuration": "Debug",
+    "warnings": 0,
+    "errors": 0,
+    "nugetAudit": true
+  },
+  "standaloneTools": {
+    "built": 167,
+    "failed": 0
+  },
+  "nugetCaches": "local ignored scratch copies; no source or advisory exception",
+  "initialBootstrap": "default read-only NuGet caches could not accept missing packages/advisory cache writes; final builds use writable scratch caches and normal audit",
+  "exporterFinalRebuilt": true
+}

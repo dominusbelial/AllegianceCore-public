@@ -1,0 +1,17 @@
+{
+  "scannedCandidateFiles": 52,
+  "excludedSuppliedBrief": true,
+  "secretHits": 0,
+  "personalEmailHits": 0,
+  "absoluteHomePathHits": 0,
+  "privateIpHits": 0,
+  "protectedPathsChanged": [],
+  "privateRowsOrOriginalAssetsExported": false,
+  "binaryReview": "Synthetic core/map/encrypted-core contain only authored zero/bit-pattern records; legacy ALR is one synthetic PING; boundary is X characters; captured bytes restricted to six numeric-only IDs and one untouched allowlisted packet from already-committed battle.alr.",
+  "headUnchanged": "2f11171dd48a444a894bd4b27ff4a4ef0204c2e0",
+  "indexClean": true,
+  "closureUtc": "2026-12-05T17:06:46Z",
+  "curatedTaskBytes": 1367429,
+  "evidenceLimitBytes": 2000000,
+  "finalScan": "pass"
+}

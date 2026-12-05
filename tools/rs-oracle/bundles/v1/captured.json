@@ -1,0 +1,110 @@
+[
+  {
+    "id": 115,
+    "codec": "SetMoney",
+    "provenance": "captured-sanitized",
+    "source": "data/benchmarks/battle.alr",
+    "packetIndex": 8,
+    "messageIndex": 0,
+    "nativeCitations": [
+      "AGCIDL.idl:246",
+      "FedSrv/fsmission.cpp:4270-4299",
+      "appmsg.cpp:1367-1379",
+      "fsmission.cpp:539",
+      "messagecore.h:714",
+      "src/Inc/Messages.h:751-754"
+    ],
+    "redaction": "Fixed-size numeric-only allowlist. Exact message bytes retained; other messages/identities/chat/core/map data omitted. No repacking.",
+    "hex": "0c00730000000000b11f0000",
+    "sha256": "6805833224158473b8487057e130a37ca5d17c873c8786af2a42812e37566862"
+  },
+  {
+    "id": 37,
+    "codec": "MissionStageMessage",
+    "provenance": "captured-sanitized",
+    "source": "data/benchmarks/battle.alr",
+    "packetIndex": 541,
+    "messageIndex": 0,
+    "nativeCitations": [
+      "AGCIDL.idl:480",
+      "AGCIDL.idl:482",
+      "AGCIDL.idl:483",
+      "AGCIDL.idl:484",
+      "AGCIDL.idl:485",
+      "AGCIDL.idl:486",
+      "Inc/Messages.h:290-292",
+      "appmsg.cpp:2314-2349",
+      "clusterIGC.cpp:103-231",
+      "missionigc.cpp:3133-3134"
+    ],
+    "redaction": "Fixed-size numeric-only allowlist. Exact message bytes retained; other messages/identities/chat/core/map data omitted. No repacking.",
+    "hex": "0800250001000000",
+    "sha256": "89efa60a0da251b58f5d374bd66a745ffc7760b1e821e374fa287d2fe3933e22"
+  },
+  {
+    "id": 35,
+    "codec": "Ping",
+    "provenance": "captured-sanitized",
+    "source": "data/benchmarks/battle.alr",
+    "packetIndex": 542,
+    "messageIndex": 0,
+    "nativeCitations": [
+      "FedSrv.CPP:4897-4911",
+      "Messages.h:280-284",
+      "messagecore.h:299-303"
+    ],
+    "redaction": "Fixed-size numeric-only allowlist. Exact message bytes retained; other messages/identities/chat/core/map data omitted. No repacking.",
+    "hex": "1000230000000000e803000000000000",
+    "sha256": "331b72dd04b3f807c01dc8e692818535cfe4bbbab851ce7717efba3c295df0a8"
+  },
+  {
+    "id": 14,
+    "codec": "SetStartTime",
+    "provenance": "captured-sanitized",
+    "source": "data/benchmarks/battle.alr",
+    "packetIndex": 542,
+    "messageIndex": 1,
+    "nativeCitations": [
+      "Messages.h:153-155",
+      "ztime.h:20-21"
+    ],
+    "redaction": "Fixed-size numeric-only allowlist. Exact message bytes retained; other messages/identities/chat/core/map data omitted. No repacking.",
+    "hex": "08000e00c43b0000",
+    "sha256": "2fcfa1c60d18265201f4c12e82fe235feb6a4b68b3df0554a4059bd685e5e158"
+  },
+  {
+    "id": 78,
+    "codec": "SingleShipUpdate",
+    "provenance": "captured-sanitized",
+    "source": "data/benchmarks/battle.alr",
+    "packetIndex": 569,
+    "messageIndex": 0,
+    "nativeCitations": [
+      "Messages.h:583-588",
+      "igc.h:115",
+      "igc.h:477"
+    ],
+    "redaction": "Fixed-size numeric-only allowlist. Exact message bytes retained; other messages/identities/chat/core/map data omitted. No repacking.",
+    "hex": "38004e000000b11fb11f0000000000811400000000003445008036440000cd44ffff0000000000000000000000000000f000f0f0c800f000",
+    "sha256": "79cf89f5d07eb322d7a3d74a40ded280a3c44abe0b02e1c04a386ff16d953732"
+  },
+  {
+    "id": 60,
+    "codec": "MoneyChange",
+    "provenance": "captured-sanitized",
+    "source": "data/benchmarks/battle.alr",
+    "packetIndex": 2557,
+    "messageIndex": 0,
+    "nativeCitations": [
+      "AGCIDL.idl:246",
+      "FedSrv.CPP:2435-2441",
+      "FedSrv.CPP:7202-7206",
+      "igc.h:477",
+      "messagecore.h:43",
+      "src/Inc/Messages.h:441-445"
+    ],
+    "redaction": "Fixed-size numeric-only allowlist. Exact message bytes retained; other messages/identities/chat/core/map data omitted. No repacking.",
+    "hex": "0c003c00f6ffffffab1fab1f",
+    "sha256": "b907985b73781b33acf13801670835fd8b67c6af7a2299298c2bba8218bd9cc1"
+  }
+]
