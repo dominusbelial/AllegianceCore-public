@@ -1,4 +1,5 @@
 using Allegiance.Core.Collision;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Model;
 
 namespace Allegiance.Core.Sim;
@@ -430,6 +431,8 @@ public sealed class Weapon
                 && (_mountId == ((stateM & ShipControlState.SelectedWeaponMask) >> ShipControlState.SelectedWeaponShift)));
     }
 
-    /// <summary>A uniform draw in [min, max) — the C++ <c>random(min,max)</c> (zlib) used for dispersion.</summary>
-    private float NextRandom(float min, float max) => min + (float)((_rng ?? _ship.Mission?.Random ?? Random.Shared).NextDouble() * (max - min));
+    /// <summary>A uniform draw in [min, max) — the C++ <c>random(min,max)</c> (zlib) used for dispersion.
+    /// RS-H03: the draw is taped at <see cref="TapeSites.WeaponSpread"/>; with no
+    /// recorder installed <see cref="Rng.NextDouble"/> is the same virtual draw master made.</summary>
+    private float NextRandom(float min, float max) => min + (float)(Rng.NextDouble(_rng ?? _ship.Mission?.Random ?? Random.Shared, TapeSites.WeaponSpread) * (max - min));
 }

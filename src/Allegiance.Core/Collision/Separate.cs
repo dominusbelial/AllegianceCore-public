@@ -1,3 +1,4 @@
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Sim;
 
 namespace Allegiance.Core.Collision;
@@ -244,8 +245,8 @@ public static class Separate
     /// (<c>zlib/vector.cpp:37-46</c>), used when the centres coincide.</summary>
     private static Vector3 RandomDirection(Random random)
     {
-        double u = random.NextDouble() * 2.0 - 1.0;
-        double phi = random.NextDouble() * 2.0 * Math.PI;
+        double u = Rng.NextDouble(random, TapeSites.CollisionDirection) * 2.0 - 1.0;
+        double phi = Rng.NextDouble(random, TapeSites.CollisionDirection) * 2.0 * Math.PI;
         double r = Math.Sqrt(Math.Max(0.0, 1.0 - u * u));
         return new Vector3((float)(r * Math.Cos(phi)), (float)(r * Math.Sin(phi)), (float)u);
     }

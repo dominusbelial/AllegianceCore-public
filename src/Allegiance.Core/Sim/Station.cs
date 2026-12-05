@@ -1,4 +1,5 @@
 using Allegiance.Core.Collision;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Model;
 
 namespace Allegiance.Core.Sim;
@@ -94,7 +95,7 @@ public sealed class Station : IStationIgc, ISideVisible
     {
         random ??= ship.Mission?.Random ?? Random.Shared;
         const float maxOffset = 5;
-        float Jitter() => (float)(random.NextDouble() * (2 * maxOffset) - maxOffset);
+        float Jitter() => (float)(Rng.NextDouble(random, TapeSites.StationLaunch) * (2 * maxOffset) - maxOffset);
         var position = new Vector3(Jitter(), Jitter(), Jitter());
         var orientation = Orientation;
         float speed = ship.Mission!.Core.Constants.FloatConstants[4];
@@ -106,8 +107,8 @@ public sealed class Station : IStationIgc, ISideVisible
             if (ship.PilotType < Ship.PilotTypePlayer && Type.HasCapability(DataStationTypeIGC.SabmRipcord))
             {
                 // Vector::RandomDirection (zlib/vector.cpp:37-46).
-                double z = random.NextDouble() * 2 - 1;
-                double angle = random.NextDouble() * 2 * Math.PI;
+                double z = Rng.NextDouble(random, TapeSites.StationLaunch) * 2 - 1;
+                double angle = Rng.NextDouble(random, TapeSites.StationLaunch) * 2 * Math.PI;
                 double r = Math.Sqrt(1 - z * z);
                 forward = new Vector3((float)(r * Math.Cos(angle)), (float)(r * Math.Sin(angle)), (float)z);
             }

@@ -1,4 +1,5 @@
 using Allegiance.Core.Collision;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Sim;
 
 namespace Allegiance.Core.Model;
@@ -37,7 +38,7 @@ public sealed partial class Mission
             if (!Core.TreasureSets.TryGetValue(setId, out var set)) return null;
             int total = set.Entries.Sum(e => (int)e.Chance);
             if (total == 0) return null;
-            int choice = random.Next(1, total + 1);
+            int choice = Rng.Next(random, TapeSites.TreasureChoice, 1, total + 1);
             var entry = set.Entries.First(e => (choice -= e.Chance) <= 0);
             code = entry.Code;
             payload = unchecked((short)entry.TreasureId);
@@ -54,10 +55,10 @@ public sealed partial class Mission
         int tries = code == TreasureCode.Flag ? int.MaxValue : 3;
         while (true)
         {
-            float z = (float)(2 * random.NextDouble() - 1);
-            float angle = (float)(2 * Math.PI * random.NextDouble());
+            float z = (float)(2 * Rng.NextDouble(random, TapeSites.TreasurePositionZ) - 1);
+            float angle = (float)(2 * Math.PI * Rng.NextDouble(random, TapeSites.TreasurePositionAngle));
             float xy = MathF.Sqrt(Math.Max(0, 1 - z * z));
-            float distance = radius * MathF.Pow(0.001f + 0.999f * (float)random.NextDouble(), 1f / 3f);
+            float distance = radius * MathF.Pow(0.001f + 0.999f * (float)Rng.NextDouble(random, TapeSites.TreasurePositionDistance), 1f / 3f);
             position = new Vector3(xy * MathF.Cos(angle) * distance, xy * MathF.Sin(angle) * distance, z * distance * 0.2f);
             if (!TooClose(position)) break;
             radius *= 1.05f;
@@ -70,14 +71,14 @@ public sealed partial class Mission
         else if (code == TreasureCode.Part)
         {
             if (Core.Launchers.TryGetValue(payload, out var launcher))
-                amount = (short)random.Next(1, launcher.Amount + 1);
+                amount = (short)Rng.Next(random, TapeSites.TreasureAmount, 1, launcher.Amount + 1);
             else if (Core.PartTypes.TryGetValue(payload, out var part))
                 amount = part.Type is DataPartTypeIGC.Pack pack
-                    ? (short)random.Next(pack.Amount / 2, pack.Amount + 1) : (short)0;
+                    ? (short)Rng.Next(random, TapeSites.TreasureAmount, pack.Amount / 2, pack.Amount + 1) : (short)0;
             else return null;
         }
         var data = new DataTreasureIGC([position.X, position.Y, position.Z], [0, 0, 0],
-            code == TreasureCode.Flag ? 10f * 24 * 3600 : 300f + 300f * (float)random.NextDouble(),
+            code == TreasureCode.Flag ? 10f * 24 * 3600 : 300f + 300f * (float)Rng.NextDouble(random, TapeSites.TreasureLifetime),
             (uint)(now * 1000), NextObjectId(), payload, sector.Id, amount, code, true);
         var treasure = new Treasure(data.ObjectId, sector, data, now, this);
         sector.Add(treasure);
@@ -125,7 +126,7 @@ public sealed partial class Mission
     {
         random ??= Random;
         var neutral = Sectors.Where(s => !s.Cluster.HomeSector).ToArray();
-        return neutral.Length == 0 ? null : GenerateTreasure(now, neutral[random.Next(neutral.Length)], -2, random);
+        return neutral.Length == 0 ? null : GenerateTreasure(now, neutral[Rng.Next(random, TapeSites.TreasureNeutralPick, neutral.Length)], -2, random);
     }
 
     /// <summary>Initial population for generated missions (Igc/common.cpp:3081-3107).</summary>

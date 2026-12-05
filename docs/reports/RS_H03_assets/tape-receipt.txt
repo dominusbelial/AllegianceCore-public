@@ -1,0 +1,26 @@
+$ python3 tools/rs-oracle/tapes/check_tape.py dump tape-1.alj
+file=~/allegiance-evidence/RS_H03/tape-1.alj bytes=162185 version=2 flags=0 oracle=rs-h03-test
+records=0x0100:3, 0x0101:3001
+  draw stream=1(mission) site=3 op=4: 1
+  draw stream=1(mission) site=5 op=4: 2
+  draw stream=1(mission) site=6 op=3: 1
+  draw stream=1(mission) site=7 op=4: 1
+  draw stream=1(mission) site=8 op=4: 1
+  draw stream=1(mission) site=9 op=4: 1
+  draw stream=1(mission) site=11 op=4: 1
+  draw stream=1(mission) site=14 op=2: 1
+  draw stream=1(mission) site=28 op=8: 1
+  draw stream=2(warp) site=18 op=5: 10
+  draw stream=3(map) site=21 op=1: 4
+  draw stream=3(map) site=22 op=3: 178
+  draw stream=3(map) site=23 op=4: 2799
+  time source=2(sim_seconds) site=31: 1
+  time source=3(time_scale) site=32: 1
+  time source=4(monotonic_ms) site=29: 1
+
+$ python3 tools/rs-oracle/tapes/check_tape.py compare tape-1.alj tape-2.alj
+IDENTICAL: 162185 bytes, 1 and 1 GUID records masked (24 argument/result bytes each)
+
+$ sha256sum tape-1.alj tape-2.alj
+059c756fb1699d897e2af75633947c16586abb47a5c75d1f3cf1c951e0347c63  ~/allegiance-evidence/RS_H03/tape-1.alj
+410d8e3d93f317026f2c70050aab36881c52f3fb25a8c9ac216f8681e10aff22  ~/allegiance-evidence/RS_H03/tape-2.alj

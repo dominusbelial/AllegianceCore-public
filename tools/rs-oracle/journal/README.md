@@ -8,9 +8,12 @@ admission and ordering, the tape freezes it, and every later row (Rust ingress
 RS-H26, clocks/RNG RS-H03, state/offers RS-H04, the multi-stage runner RS-H05)
 compares against it.
 
-* **Format version:** `1` (this file). A field layout change bumps
-  `InboundJournal.FormatVersion` and adds `schema.v2.json`; readers refuse an
-  unknown version instead of guessing.
+* **Format version:** `2` (this file; RS-H03). v2 changed only the two extension
+  kinds reserved in v1 — `TimeSample` (0x0100) and `RngDraw` (0x0101) now carry a
+  numeric **site id**, and `TimeSample` carries its clock **source** instead of five
+  fixed fields. Every RS-H02 record keeps its v1 layout byte for byte. The reader
+  accepts 1 and 2 and refuses any other version instead of guessing; `schema.v1.json`
+  is kept as the frozen v1 layout, `schema.v2.json` is the current one.
 * **Writer (production):** `src/Allegiance.Server/InboundJournal.cs`, attached to
   `ServerHost.Journal`. Off by default.
 * **Reader + replay driver:** `tools/rs-oracle/journal-replay/` (project
@@ -30,7 +33,9 @@ compares against it.
 | `journal.enabled` / `journal.path` | config property (`src/Allegiance.Server/ServerConfig.cs:1141`) |
 | `ALLEGIANCE_INBOUND_JOURNAL` | `1`/`true`/`on` → `inbound-journal.alj` in the working dir; `0`/`false`/`off` → off; any other value → that path |
 
-Boot prints `[boot] inbound journal = on -> '<path>' (RS-H02; config <digest8>)`;
+Boot prints `[boot] inbound journal = on -> '<path>' (RS-H02; config <digest8>)` and,
+when the tape is installed, `[boot] time/RNG tape = on (RS-H03; ...)` — the time and
+RNG records ride this same switch and this same file (no second env var);
 a tape that cannot be opened logs the reason and leaves the server running with
 the recorder off. The tape is flushed at every tick end and closed in
 `Server.Shutdown` (`src/Allegiance.Server/Server.Lifecycle.cs:2817`).
@@ -60,8 +65,8 @@ fixed by the schema.
 
 | Field | Type | Value and C# source |
 |---|---|---|
-| `magic` | 4 B | ASCII `ALJ1` (`InboundJournal.cs:46`) |
-| `format_version` | u16 | `1` (`InboundJournal.cs:45`) |
+| `magic` | 4 B | ASCII `ALJ1` (`InboundJournal.cs:50`) |
+| `format_version` | u16 | `2` (`InboundJournal.cs:49`) |
 | `flags` | u16 | bit 0 set = `ServerHost.ReceiveDecouple` (`ServerHost.cs:66`, resolved at `Server.Lifecycle.cs:861-864`) |
 | `oracle_sha_len` | u8 | byte length of the oracle string |
 | `oracle_sha` | bytes | the build's informational version (SDK stamps `<version>+<commit>`), `InboundJournal.BuildVersion` |
@@ -214,15 +219,58 @@ limits mid-run.
 `u64 bytes_flushed` — the tape hit its byte budget (`InboundJournal.cs` `Stop`);
 no record follows. Readers stop at this kind.
 
-## Extension points for RS-H03 (time/RNG) and RS-H04 (state/offers)
+## `0x0100` TimeSample — one clock read (RS-H03)
 
-Typed writers already exist in `InboundJournal.cs`; RS-H02 emits none of them. A
-later row attaches at its own site and does not change this layout.
+| Field | Type | Meaning / C# source |
+|---|---|---|
+| `tick` | u64 | drain segment the sample was taken in (`InboundJournal._segment`) |
+| `source` | u8 | 0 monotonic ticks (`Stopwatch.GetTimestamp`), 1 UTC ticks, 2 sim dt seconds (f64 bits), 3 time scale (f64 bits), 4 monotonic milliseconds (`Environment.TickCount64`) — `Determinism/TimeSources.cs` |
+| `site` | u16 | `TapeSites` value = that caller's `site_code` in `tools/rs-oracle/tapes/sites.csv` |
+| `value_bits` | i64 | the raw value the site read (clock ticks, or the IEEE-754 binary64 pattern for sources 2/3) |
+
+Producers: `TapeClock.Monotonic/MonotonicSeconds/UtcTicks/MillisecondCount` (a real
+read, recorded) and `TapeClock.Sample/SampleLong` (a value the site computed —
+sim dt, time scale, the time-dilation wall delta). With no recorder installed the
+clock source is `null` and each helper is master's own OS read plus one null test;
+nothing is written. The monotonic-tick reads port the reference engine's tick clock
+(`FedSrv/FedSrv.CPP` main loop); the sim dt/time scale pair is the P612/P618 model
+(`src/Allegiance.Server/Server.Timescale.cs:310`, applied per tick).
+
+## `0x0101` RngDraw — one random draw (RS-H03)
+
+| Field | Type | Meaning / C# source |
+|---|---|---|
+| `tick` | u64 | drain segment the draw happened in |
+| `stream` | u16 | generator stream (`Determinism/TapeStreams.cs`): 1 mission, 2 warp, 3 map, 4 civ, 5 goals, 6 cadence, 7 timescale, 8 cookie, 9 rotation |
+| `site` | u16 | `TapeSites` value = the caller's `site_code` in `sites.csv` (weapon spread, treasure choice, chatter, hull placement, ...) |
+| `ordinal` | u64 | per-**stream** call index, 0-based and contiguous — the value a playback provider checks, so a skipped or added draw is a mismatch at the caller |
+| `operation` | u32 | 1 `Next()`, 2 `Next(max)`, 3 `Next(min,max)`, 4 `NextDouble()`, 5 `NextSingle()`, 6 `NextBytes(count)`, 7 `NextInt64()`, 8 `Guid.NewGuid()` (`RngOperations`) |
+| `argument_a` | i64 | `max` / `min` / byte count / the GUID's high 64 bits |
+| `argument_b` | i64 | `max` of `Next(min,max)`; 0 otherwise; the GUID's low 64 bits |
+| `result_bits` | u64 | returned bit pattern (int zero-extended, f32/f64 raw bits, GUID low half) |
+
+`stream` follows the **generator**, not the subsystem: native seeds one process-wide
+`rand()` per mission (`zlib/zmath.h:114-129`, `FedSrv/FedSrv.CPP:10245`), so weapon
+spread, treasure placement and chatter draws all come from the mission stream and
+must keep one ordinal sequence to be replayable. The subsystem is the `site`; the
+`sites.csv` row for each site names both (logical stream and `tape_stream_id`).
+`NextBytes` has no taped producer (the byte draws in the process are discovery
+nonces and UDP secrets — security entropy); its `result_bits` is an FNV-1a-64
+fingerprint and a playback provider refuses to serve it. A GUID is OS entropy: with
+the recorder on it is recorded as its two 64-bit halves (and does not advance the
+wrapped generator), so a replay reconstructs the same value; with the recorder off
+it is `Guid.NewGuid()` exactly as master.
+
+Producers: `Determinism/RecordingRandom` (mission, warp, civ, goals, rotation),
+`RecordingMapRandom` (`MapGen/MapRandom.cs`) and `Rng.Next(...)` for the ambient
+`Random.Shared` boot draws. Each wrapper draws from the **same** `System.Random`
+instance it wraps, so outputs are byte-identical to a recorder-off run with the
+same seed; it only adds one record per draw.
+
+## Extension points for RS-H04 (state/offers)
 
 | Kind | Record | Fields |
 |---|---|---|
-| `0x0100` | TimeSample | `tick u64`, `monotonic_ns i64`, `utc_ticks i64`, `sim_seconds u64`*, `dt_seconds u64`*, `time_scale u64`* (*raw IEEE-754 f64 bit patterns) |
-| `0x0101` | RngDraw | `tick u64`, `stream u16`, `ordinal u64`, `operation u32`, `arguments u64`, `result_bits u64` |
 | `0x0200` | StateHash | `tick u64`, `stage u8`, `hash u64 × 4` (256-bit canonical, versioned by the hashing row) |
 | `0x0201` | OfferHash | `tick u64`, `stage u8`, `peer u32`, `hash u64 × 4` |
 
@@ -266,6 +314,18 @@ dotnet run --project tools/rs-oracle/journal-replay.csproj -- verify <tape> [--j
 dotnet run --project tools/rs-oracle/journal-replay.csproj -- dump <tape>
 ```
 
+## Playback providers (test-only, RS-H03)
+
+`Determinism/PlaybackRandom` (a `Random`), `PlaybackClock` and
+`journal-replay`'s `TapePlayback` (`IDrawSource`, built from the tape bytes) serve
+**recorded** values, never a generator's: a playback run of the same code asks for
+the next recorded draw of its stream and refuses — at that call — an extra draw
+(nothing recorded left / an ordinal past the end), a missing draw (the next
+record's ordinal is ahead) or a differently typed/bounded draw (operation or
+`argument_a/b` differ). The exception is `TapeDivergenceException` and carries
+`Stream`, `Site`, `Ordinal`, `Expected` and `Actual`. No production caller
+constructs a playback provider.
+
 ## Tests
 
 `tests/Allegiance.Core.Tests/Transport/RSH02JournalTests.cs` records with the real
@@ -276,6 +336,18 @@ right tick/field. The replay engine it uses is
 `tools/rs-oracle/journal-replay/Replay.cs`, compiled into the test project with
 `<Compile Include>` (the P895 fixture pattern), so the test and the CLI run the
 same code.
+
+`tests/Allegiance.Core.Tests/Determinism/RSH03TapeTests.cs` records the RS-H03
+scenario (seed → warp exits → weapon fire with dispersion → treasure spawn → a map
+generation → clock samples) twice and compares the two tapes byte for byte (the
+cookie GUID's 24 argument/result bytes, OS entropy by design, are the only masked
+bytes); replays the tape through `PlaybackRandom` and reproduces the same sim
+outputs; proves a skipped draw, an added draw and a rebound draw each fail at the
+caller with the stream/site/ordinal; proves the recorder-off weapon draw path
+allocates zero bytes; and compares the first draws of every seeded stream against
+a golden generated from base `0c8624df` (`Fixtures/RSH03RngGolden.txt`). The
+per-site inventory those records' `site` values name is
+`tools/rs-oracle/tapes/SITES.md` + `sites.csv`.
 
 ## Everything here is synthetic
 

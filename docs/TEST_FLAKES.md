@@ -11742,3 +11742,16 @@ Fast tier on the RS-H02 tree (hermes lane, 16 CPUs, 17,569 tests, 618 s): 8 fail
 | `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | fail | pass / pass / pass |
 | `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920 default Classic + Modern | ledgered software-GL hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail ×3 (ledgered) |
 | `P1068GuestIdentityTests.Browser_script_uses_crypto_and_handles_present_absent_and_blocked_storage` | needs `node`, absent on the lane host | infrastructure |
+
+## RS-H03 review sweep, 2026-12-05
+
+Fast tier on the RS-H03 tree plus the review fix (hermes lane, 16 CPUs, 17,578 tests, 584 s): 6 failures, none caused by
+the change (with the recorder off every taped site is master's draw).
+
+| Test | Sweep | Isolation |
+|---|---|---|
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | extra `AsteroidMined` broadcast | intermittent alone: **5/20 fail on RS-H03 and 5/20 fail on the RS-H02 base**, interleaved runs on the same host → pre-existing rate, not a regression |
+| `NpcWingmanAttackLiveTests.Wingman_engages_nearest_enemy_closes_distance_and_deals_damage` | fail | 9/9 pass |
+| `DeadLatchRespawnLiveTests.Remote_client_sees_victim_again_after_death_and_respawn` | fail | 3/3 pass |
+| `P1091HudOverlapTests` 1920 default Classic + Modern | ledgered software-GL hashes | ledgered |
+| `P1068GuestIdentityTests.Browser_script_uses_crypto_and_handles_present_absent_and_blocked_storage` | needs `node`, absent on the lane host | infrastructure |

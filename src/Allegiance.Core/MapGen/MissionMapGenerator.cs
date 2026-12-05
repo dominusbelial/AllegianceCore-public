@@ -121,7 +121,8 @@ public sealed class MissionMapGenerator
     /// than two teams — native asserts <c>nTeams >= 2</c> at
     /// <c>mapmakerigc.cpp:172</c> — or too few civ ids) or an as-yet
     /// unimplemented topology.</exception>
-    public static MissionMap Generate(MapGenParams pmp, StaticCore core, double now)
+    public static MissionMap Generate(MapGenParams pmp, StaticCore core, double now,
+        Allegiance.Core.Determinism.ISimTape? tape = null)
     {
         ArgumentNullException.ThrowIfNull(pmp);
         ArgumentNullException.ThrowIfNull(core);
@@ -138,7 +139,7 @@ public sealed class MissionMapGenerator
         // P811 — a set seed drives every draw through a deterministic stream so
         // the generated map is exactly reproducible; an absent seed keeps the
         // historic shared-RNG (non-reproducible) behaviour.
-        var rng = MapRandomFactory.FromSeed(pmp.Seed);
+        var rng = MapRandomFactory.FromSeed(pmp.Seed, tape);
         var gen = new MissionMapGenerator(new MapGenContext(pmp, now, rng), core, rng);
         switch (pmp.Type)
         {
@@ -1271,9 +1272,10 @@ public sealed class MissionMapGenerator
     /// <summary>File-map top-up (Igc/missionigc.cpp:3978-4007,4048-4051).
     /// Existing rocks count towards the shared He3 budget and are never replaced.
     /// Uses the same placement/type rules as generated maps (common.cpp:3020-3079).</summary>
-    public static void PopulateFileMapAsteroids(Mission mission, MapGenParams parameters)
+    public static void PopulateFileMapAsteroids(Mission mission, MapGenParams parameters,
+        Allegiance.Core.Determinism.ISimTape? tape = null)
     {
-        var rng = MapRandomFactory.FromSeed(parameters.Seed);
+        var rng = MapRandomFactory.FromSeed(parameters.Seed, tape);
         var generator = new MissionMapGenerator(new MapGenContext(parameters, mission.LastUpdate, rng), mission.Core, rng);
         generator._paths = (mission.Research.AllowExpansionPath, mission.Research.AllowTacticalPath,
             mission.Research.AllowSupremacyPath);

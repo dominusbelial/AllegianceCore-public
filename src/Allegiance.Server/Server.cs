@@ -257,6 +257,11 @@ public sealed partial class Server : IDisposable
     // [gameover-timing] migration lines to attribute a batch's fan-out.
     private long _egressPacketsOffered;
     private long _lastEgressWrittenBytes, _lastEgressEnqueuedBytes;
+    // RS-H03 — the installed time/RNG tape. Null in every production run without the
+    // recorder (`ALLEGIANCE_INBOUND_JOURNAL`), where each site takes master's path.
+    internal Allegiance.Core.Determinism.ISimTape? Tape;
+    internal Allegiance.Core.Determinism.IClockSource? ClockTape;
+
     private long _egressWindowStarted = System.Diagnostics.Stopwatch.GetTimestamp();
     // P604b — last window's GC collection counts, so the [egress] summary can
     // report the per-window GC delta (ties any allocation-burst tick hitch to a

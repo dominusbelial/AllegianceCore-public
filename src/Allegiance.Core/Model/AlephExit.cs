@@ -1,4 +1,5 @@
 using Allegiance.Core.Collision;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Sim;
 
 namespace Allegiance.Core.Model;
@@ -171,5 +172,5 @@ internal static class AlephExit
     /// <c>FLT_EPSILON = 1.19209290e-7</c>.
     /// </summary>
     internal static float NativeRandom(Random rng, float min, float max)
-        => rng.NextSingle() * (max * (1f - 1.19209290e-7f) - min) + min;
+        => Rng.NextSingle(rng, TapeSites.WarpExitSeed) * (max * (1f - 1.19209290e-7f) - min) + min;
 }

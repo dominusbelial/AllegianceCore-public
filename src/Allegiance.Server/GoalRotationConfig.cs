@@ -46,10 +46,15 @@ public sealed class GoalRotationConfig
 
     // The match seed uses an independent RNG so civ selection/simulation consume
     // exactly the same random draws as before. Random excludes the previous entry.
-    internal int Select(int match, int seed, int previousIndex = -1)
+    internal int Select(int match, int seed, int previousIndex = -1,
+        Allegiance.Core.Determinism.ISimTape? tape = null)
     {
         if (Mode == "cycle") return match % Entries.Length;
-        int index = new Random(seed).Next(Entries.Length - (previousIndex >= 0 ? 1 : 0));
+        Random random = tape is null ? new Random(seed)
+            : new Allegiance.Core.Determinism.RecordingRandom(new Random(seed),
+                Allegiance.Core.Determinism.TapeStreams.Goals, tape);
+        int index = Allegiance.Core.Determinism.Rng.Next(random,
+            Allegiance.Core.Determinism.TapeSites.GoalRotationDraw, Entries.Length - (previousIndex >= 0 ? 1 : 0));
         return previousIndex >= 0 && index >= previousIndex ? index + 1 : index;
     }
 

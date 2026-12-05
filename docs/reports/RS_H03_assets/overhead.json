@@ -1,0 +1,45 @@
+{
+  "task": "RS-H03",
+  "what": "recorder off vs base, and recorder on, on the weapon draw hot path",
+  "shape": {
+    "draws": 256000,
+    "loop": "64 ships x 10 shots x 2 draws x 200 ticks (Weapon.NextRandom + dispersion pattern, weaponIGC.cpp:262-267)",
+    "harness": "same Program.cs compiled against base 0c8624df (plain Random.NextDouble) and this tree; recorder-on arm uses RecordingRandom + a counting tape with the RS-H02 record framing",
+    "build": "Release, server GC, --disable-build-servers"
+  },
+  "host": {
+    "name": "lane-hermes",
+    "os": "Linux 7.0.14.31 (Debian container)",
+    "cpus": 16,
+    "runtime": "10.0.15"
+  },
+  "arms": {
+    "base": [
+      {"run": 1, "allocated_bytes": 0, "elapsed_ms": 3.6167, "ns_per_draw": 14.127734375, "sink": "9858.986969453415"},
+      {"run": 2, "allocated_bytes": 0, "elapsed_ms": 3.6281, "ns_per_draw": 14.172265625, "sink": "9858.986969453415"},
+      {"run": 3, "allocated_bytes": 0, "elapsed_ms": 3.8114, "ns_per_draw": 14.88828125, "sink": "9858.986969453415"}
+    ],
+    "off": [
+      {"run": 1, "allocated_bytes": 0, "elapsed_ms": 3.8327, "ns_per_draw": 14.971484375, "sink": "9858.986969453415"},
+      {"run": 2, "allocated_bytes": 0, "elapsed_ms": 3.7261, "ns_per_draw": 14.555078125, "sink": "9858.986969453415"},
+      {"run": 3, "allocated_bytes": 0, "elapsed_ms": 3.8265, "ns_per_draw": 14.947265625, "sink": "9858.986969453415"}
+    ],
+    "on": [
+      {"run": 1, "allocated_bytes": 0, "elapsed_ms": 4.3953, "ns_per_draw": 17.169140625, "tape_bytes": 14904000, "tape_records": 276000, "tape_bytes_per_tick": 74520.0, "tape_draws_per_tick": 1380.0},
+      {"run": 2, "allocated_bytes": 0, "elapsed_ms": 4.429, "ns_per_draw": 17.30078125, "tape_bytes": 14904000, "tape_records": 276000, "tape_bytes_per_tick": 74520.0, "tape_draws_per_tick": 1380.0},
+      {"run": 3, "allocated_bytes": 0, "elapsed_ms": 4.9522, "ns_per_draw": 19.34453125, "tape_bytes": 14904000, "tape_records": 276000, "tape_bytes_per_tick": 74520.0, "tape_draws_per_tick": 1380.0}
+    ]
+  },
+  "summary": {
+    "allocations": "0 bytes in every arm and every run",
+    "off_vs_base": "mean 14.49 vs 14.83 ns/draw (+0.34 ns, +2.3%); the two arms' ranges overlap (base 14.13-14.89, off 14.56-14.97), so the difference is inside run-to-run spread",
+    "sink_equality": "the fixed-seed output is bit-identical in all nine runs (9858.986969453415), i.e. recorder-off and recorder-on produce master's draws",
+    "recorder_on": "17.2-19.3 ns/draw (one record write per draw), 74,520 tape bytes and 1,380 records per tick at this synthetic rate",
+    "real_tape_crosscheck": {
+      "file": "~/allegiance-evidence/RS_H03/tape-1.alj",
+      "bytes": 162185,
+      "records": {"0x0100 TimeSample": 3, "0x0101 RngDraw": 3001},
+      "bytes_per_rngdraw": "6 framing + 48 payload = 54 (162185 = 3001*54 + 3*25 + 56-byte header)"
+    }
+  }
+}

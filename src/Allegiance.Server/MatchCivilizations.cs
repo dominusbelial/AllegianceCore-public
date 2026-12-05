@@ -49,18 +49,24 @@ internal static class MatchCivilizations
     private static int[] Pool(GameConfig game, StaticCore core) => Server.LegalLobbyCivs(core)
         .Select(c => (int)c.CivilizationId).Except(game.CivIds.Take(game.Teams).Where(id => id >= 0)).ToArray();
 
-    internal static int[] Resolve(GameConfig game, StaticCore core, int seed)
+    internal static int[] Resolve(GameConfig game, StaticCore core, int seed,
+        Allegiance.Core.Determinism.ISimTape? tape = null)
     {
         Validate(game, core);
         var result = game.CivIds.Take(game.Teams).ToArray();
         var pool = Pool(game, core);
         var remaining = (int[])pool.Clone();
-        var random = new Random(seed);
+        // RS-H03 — the civ-selection generator is its own stream; with a recorder the
+        // SAME seeded instance draws and one record is written per draw.
+        Random random = tape is null ? new Random(seed)
+            : new Allegiance.Core.Determinism.RecordingRandom(new Random(seed),
+                Allegiance.Core.Determinism.TapeStreams.Civ, tape);
         int count = remaining.Length;
         for (int side = 0; side < result.Length; side++)
         {
             if (result[side] != -1) continue;
-            int index = count == 1 ? 0 : random.Next(count);
+            int index = count == 1 ? 0
+                : Allegiance.Core.Determinism.Rng.Next(random, Allegiance.Core.Determinism.TapeSites.CivResolveDraw, count);
             result[side] = remaining[index];
             remaining[index] = remaining[--count];
             if (count == 0) { pool.CopyTo(remaining, 0); count = pool.Length; }

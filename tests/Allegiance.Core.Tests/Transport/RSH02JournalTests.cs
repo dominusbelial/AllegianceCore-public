@@ -122,7 +122,10 @@ public sealed class RSH02JournalTests
             byte[] tape = recorder.Finish();
 
             var journal = JournalFile.Parse(tape);
-            Assert.Equal((ushort)1, journal.Header.FormatVersion);
+            // RS-H03 bumped the format to v2 (typed TimeSample/RngDraw carry a site);
+            // every RS-H02 record in this tape keeps its v1 layout, so the replay below is
+            // still an exact v1/v2-compatible check of the same bytes.
+            Assert.Equal((ushort)2, journal.Header.FormatVersion);
             Assert.Equal(decouple, journal.Header.Decouple);
             Assert.Equal(3 + 12 + 2 + 3, journal.Arrivals.Count);
             // The peer/transport map is in the join records.

@@ -887,6 +887,17 @@ public sealed partial class Server
                 Console.WriteLine($"[boot] inbound journal disabled: cannot open '{journalPath}' ({e.GetType().Name}: {e.Message})");
             }
         }
+        // RS-H03 — the same opt-in switch carries the time/RNG tape: every taped draw
+        // and clock sample rides this journal (no second switch, no second file).
+        if (journal is not null)
+        {
+            Tape = journal;
+            ClockTape = new Allegiance.Core.Determinism.RecordingClock(journal);
+            if (_rand is not Allegiance.Core.Determinism.TapedSource)
+                _rand = new Allegiance.Core.Determinism.RecordingRandom(
+                    _rand, Allegiance.Core.Determinism.TapeStreams.Mission, journal);
+            Console.WriteLine("[boot] time/RNG tape = on (RS-H03; typed TimeSample/RngDraw records in the journal)");
+        }
         _host = new ServerHost
         {
             ReceiveDecouple = decouple,
@@ -902,6 +913,11 @@ public sealed partial class Server
             _host.WarpExitRandom = simulationRandom;
         else if (_config.BenchmarkSeed is { } warpSeed)
             _host.WarpExitRandom = new Random(warpSeed ^ 0x57415250);
+        // RS-H03 — the warp-exit generator is its own stream ('WARP'); wrapping it
+        // draws from the same instance, so a recorder-off run is unchanged.
+        if (Tape is { } warpTape && _host.WarpExitRandom is { } warpRandom and not Allegiance.Core.Determinism.TapedSource)
+            _host.WarpExitRandom = new Allegiance.Core.Determinism.RecordingRandom(
+                warpRandom, Allegiance.Core.Determinism.TapeStreams.Warp, warpTape);
         Console.WriteLine($"[boot] receive.decouple = {decouple.ToString().ToLowerInvariant()} (receive-worker decode; tick-boundary apply)");
         Allegiance.Core.Strategy.CivExecutionPlan.ValidateCoverageShare(_config.Bots.CivStrategyCoverageShare);
         if (_config.Bots.CivStrategy)
@@ -1165,7 +1181,8 @@ public sealed partial class Server
     /// <see cref="MapGenType"/>. Throws on an unknown topology name so a typo'd
     /// config fails loudly at boot rather than silently falling back to a file.
     /// </summary>
-    private static MapGenParams ToCoreParams(MapGenConfig cfg, int teams, int[] civIds, MissionGoals? goals = null, int? seedOverride = null, ResearchSettings? research = null)
+    private static MapGenParams ToCoreParams(MapGenConfig cfg, int teams, int[] civIds, MissionGoals? goals = null, int? seedOverride = null, ResearchSettings? research = null,
+        Allegiance.Core.Determinism.ISimTape? tape = null)
     {
         if (!Enum.TryParse<MapGenType>(cfg.Type, ignoreCase: true, out var type))
             throw new InvalidDataException(
@@ -1181,7 +1198,9 @@ public sealed partial class Server
             // unseeded game draws a fresh seed per generated map (native
             // srand(iSeed) per run) and logs it, so EVERY generated map — boot
             // and each game-over rotation — is rebuildable with --map-seed N.
-            Seed = seedOverride ?? cfg.Seed ?? Random.Shared.Next(),
+            Seed = seedOverride ?? cfg.Seed ?? Allegiance.Core.Determinism.Rng.Next(
+                Random.Shared, tape, Allegiance.Core.Determinism.TapeStreams.Map,
+                Allegiance.Core.Determinism.TapeSites.MapSeedShared, int.MaxValue),
             Teams = teams,
             CivIds = civIds,
             MapSize = cfg.MapSize ?? 0,
@@ -1378,9 +1397,12 @@ public sealed partial class Server
 
     private int NextCivSeed(GameConfig game)
     {
-        if (_civSeedStreams.TryGetValue(game, out var stream)) return stream.Next();
+        if (_civSeedStreams.TryGetValue(game, out var stream))
+            return Allegiance.Core.Determinism.Rng.Next(stream, Allegiance.Core.Determinism.TapeSites.CivSeedDraw);
         int seed = game.CivSeed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);
-        _civSeedStreams.Add(game, new Random(seed));
+        _civSeedStreams.Add(game, Tape is { } civTape
+            ? new Allegiance.Core.Determinism.RecordingRandom(new Random(seed), Allegiance.Core.Determinism.TapeStreams.Civ, civTape)
+            : new Random(seed));
         return seed;
     }
 
@@ -1470,7 +1492,7 @@ public sealed partial class Server
             goals.GameLengthSeconds = (float)(goals.IsCountdownGame
                 ? Math.Min(goals.GameLengthSeconds, _config.Showcase.MatchCapSeconds)
                 : _config.Showcase.MatchCapSeconds);
-        var civIds = MatchCivilizations.Rotate(g, MatchCivilizations.Resolve(g, core, civSeed), homeMatch);
+        var civIds = MatchCivilizations.Rotate(g, MatchCivilizations.Resolve(g, core, civSeed, Tape), homeMatch);
         MissionMap map;
         var selectedMap = !playerCreated && _config.Showcase.MapRotation is not null ? NextMap(g) : ((MapRotationEntry Entry, int Seed, string Receipt)?)null;
         MapGenConfig? mg = selectedMap is { } selected ? selected.Entry.MapGen : g.MapGen;
@@ -1479,10 +1501,11 @@ public sealed partial class Server
         if (fromMapGen)
         {
             // Generated station types must belong to the receiving civilization.
-            var pmp = ToCoreParams(mg!, g.Teams, swapHomes ? civIds.Reverse().ToArray() : civIds, goals, selectedMap?.Seed ?? mg!.Seed ?? SimulationRandom?.Next(),
-                ResearchSettingsFor(g));
+            var pmp = ToCoreParams(mg!, g.Teams, swapHomes ? civIds.Reverse().ToArray() : civIds, goals, selectedMap?.Seed ?? mg!.Seed ?? (SimulationRandom is { } mapSeedStream
+                ? Allegiance.Core.Determinism.Rng.Next(mapSeedStream, Allegiance.Core.Determinism.TapeSites.MapSeedFromMission)
+                : (int?)null), ResearchSettingsFor(g), Tape);
             strategyMapSeed = pmp.Seed;
-            map = MissionMapGenerator.Generate(pmp, core, _simNow);
+            map = MissionMapGenerator.Generate(pmp, core, _simNow, Tape);
             // P811 — one reproducible line per generated map: the topology,
             // the seed actually used (configured or freshly drawn) and the
             // resulting object counts, so `--map-seed N` rebuilds it exactly.
@@ -1604,7 +1627,10 @@ public sealed partial class Server
         g.Treasure.Validate();
         mission.TreasureParameters = g.Treasure;
         if (fromMapGen) mission.PopulateGoalObjects(_simNow);
-        else mission.PopulateFileMap(_simNow, MapGenParams.FileMapDefaults(g.Teams, selectedMap?.Seed ?? SimulationRandom?.Next()));
+        else mission.PopulateFileMap(_simNow, MapGenParams.FileMapDefaults(g.Teams,
+            selectedMap?.Seed ?? (SimulationRandom is { } fileSeedStream
+                ? Allegiance.Core.Determinism.Rng.Next(fileSeedStream, Allegiance.Core.Determinism.TapeSites.MapSeedFromMission)
+                : (int?)null)), Tape);
 
         if (mg is not null)
         {
@@ -1656,7 +1682,10 @@ public sealed partial class Server
         // uses, the wall-clock moment GetContextName renders, and the mission id
         // (native m_missionID — boot order, one per configured game).
         mission.CreatedAt = _simNow;
-        mission.CreatedWallTime = DateTimeOffset.UtcNow;
+        mission.CreatedWallTime = ClockTape is null
+            ? DateTimeOffset.UtcNow
+            : new DateTimeOffset(ClockTape.Read(Allegiance.Core.Determinism.TimeSources.UtcTicks,
+                Allegiance.Core.Determinism.TapeSites.MissionCreatedWallTime), TimeSpan.Zero);
         mission.MissionId = (short)(_config.Games.IndexOf(g) + 1);   // native mission ids start at 1 (imission 0 is the NA sentinel)
         // P903 / SIM-0750: native GenerateMission marks the initial generation
         // before counting subsequent reuses (Igc/missionigc.cpp:3846-3857).

@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Text;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Transport;
 using Allegiance.Server;
 
@@ -40,6 +41,10 @@ public sealed class JournalFile
     public List<Refusal> Refusals { get; } = [];
     public List<Segment> Segments { get; } = [];
     public int ExtensionRecords { get; private set; }
+    /// <summary>Every <c>RngDraw</c> (0x0101) in tape order (RS-H03).</summary>
+    public List<RngDrawRecord> Draws { get; } = [];
+    /// <summary>Every <c>TimeSample</c> (0x0100) in tape order (RS-H03).</summary>
+    public List<(byte Source, ushort Site, long Bits, long Tick)> Times { get; } = [];
     public bool Truncated { get; private set; }
     public ulong StopBytes { get; private set; }
     public long Records { get; private set; }
@@ -64,7 +69,9 @@ public sealed class JournalFile
         var file = new JournalFile();
         int pos = 4;
         ushort version = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(pos)); pos += 2;
-        if (version != 1) throw new JournalFormatException($"unsupported format version {version}");
+        // v1 (RS-H02) and v2 (RS-H03: TimeSample/RngDraw carry source/site) differ only
+        // in the two reserved extension layouts; every v1 record is unchanged.
+        if (version is not (1 or 2)) throw new JournalFormatException($"unsupported format version {version}");
         ushort flags = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(pos)); pos += 2;
         int shaLength = data[pos++];
         string sha = Encoding.ASCII.GetString(data, pos, shaLength); pos += shaLength;
@@ -194,8 +201,38 @@ public sealed class JournalFile
                     pos = data.Length;   // nothing follows a stop marker
                     break;
                 }
+                case 0x0100:   // TimeSample (RS-H03, format v2)
+                {
+                    if (version < 2) throw new JournalFormatException("v1 tape carries a TimeSample record");
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    byte source = c.U8();
+                    ushort site = c.U16();
+                    long bits = c.I64();
+                    c.Done();
+                    file.Times.Add((source, site, bits, (long)tick));
+                    file.ExtensionRecords++;
+                    break;
+                }
+                case 0x0101:   // RngDraw (RS-H03, format v2)
+                {
+                    if (version < 2) throw new JournalFormatException("v1 tape carries an RngDraw record");
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    ushort stream = c.U16();
+                    ushort site = c.U16();
+                    long ordinal = (long)c.U64();
+                    uint operation = c.U32();
+                    long a = c.I64();
+                    long b = c.I64();
+                    ulong bits = c.U64();
+                    c.Done();
+                    file.Draws.Add(new RngDrawRecord(stream, site, operation, a, b, bits, ordinal, (long)tick));
+                    file.ExtensionRecords++;
+                    break;
+                }
                 default:
-                    // Reserved extension records (RS-H03 time/RNG, RS-H04 hashes)
+                    // Reserved extension records (RS-H04 hashes)
                     // are structurally opaque to the drain replay.
                     if (kind >= 0x0100) file.ExtensionRecords++;
                     break;
@@ -242,7 +279,7 @@ public sealed class JournalFile
             var bytes = Bytes((uint)length);
             return Encoding.UTF8.GetString(bytes);
         }
-        private ushort U16()
+        public ushort U16()
         {
             if (_pos + 2 > _data.Length) throw new JournalFormatException("record truncated");
             ushort v = BinaryPrimitives.ReadUInt16LittleEndian(_data[_pos..]); _pos += 2; return v;
@@ -503,4 +540,45 @@ public static class DrainReplay
 
     private static ReplayResult Fail(ulong tick, string field, string expected, string actual)
         => new() { First = new ReplayMismatch(tick, field, expected, actual) };
+}
+
+/// <summary>
+/// RS-H03 — the tape as playback providers see it: the recorded draws in tape
+/// order, grouped by generator stream, exposed through
+/// <see cref="IDrawSource"/> so <see cref="PlaybackRandom"/> can serve the exact
+/// recorded bit patterns. A stream's draws keep their recorded ordinal, so a
+/// skipped or extra draw at a caller is a stream/site/ordinal mismatch at that
+/// caller; the caller that asks past the end of a stream gets a
+/// <see cref="TapeDivergenceException"/> naming the site it asked for.
+/// </summary>
+public sealed class TapePlayback : IDrawSource
+{
+    private readonly Dictionary<ushort, List<RngDrawRecord>> _byStream = new();
+    private readonly Dictionary<ushort, int> _cursor = new();
+
+    public TapePlayback(JournalFile file)
+    {
+        foreach (var draw in file.Draws)
+        {
+            if (!_byStream.TryGetValue(draw.Stream, out var list)) _byStream[draw.Stream] = list = [];
+            list.Add(draw);
+        }
+    }
+
+    /// <summary>The recorded clock samples, ready for <see cref="PlaybackClock"/>.</summary>
+    public static IEnumerable<(byte Source, ushort Site, long Bits)> Times(JournalFile file)
+        => file.Times.Select(t => (t.Source, t.Site, t.Bits));
+
+    public int Count(ushort stream) => _byStream.TryGetValue(stream, out var list) ? list.Count : 0;
+
+    public RngDrawRecord Next(ushort stream)
+    {
+        int index = _cursor.TryGetValue(stream, out int c) ? c : 0;
+        if (!_byStream.TryGetValue(stream, out var list) || index >= list.Count)
+            throw new TapeDivergenceException(
+                $"RngDraw missing at stream {stream}: the tape has {Count(stream)} draws, the caller asked for one more",
+                stream, 0, index, "end of stream", "one more draw");
+        _cursor[stream] = index + 1;
+        return list[index];
+    }
 }

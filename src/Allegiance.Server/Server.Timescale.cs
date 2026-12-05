@@ -260,7 +260,9 @@ public sealed partial class Server
     /// (used for rate-limiting). Resets the rolling baseline.</summary>
     private double ConsumeTidiWallDelta()
     {
-        long nowMs = _tidiWall.ElapsedMilliseconds;
+        long nowMs = Allegiance.Core.Determinism.TapeClock.SampleLong(ClockTape,
+            Allegiance.Core.Determinism.TimeSources.MonotonicMilliseconds,
+            Allegiance.Core.Determinism.TapeSites.TimescaleClock, _tidiWall.ElapsedMilliseconds);
         double d = (nowMs - _lastTidiWallMs) / 1000.0;
         _lastTidiWallMs = nowMs;
         return d < 0 ? 0 : d;

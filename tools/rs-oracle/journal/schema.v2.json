@@ -1,0 +1,507 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://allegiancecore/rs-oracle/journal/schema.v2.json",
+  "title": "RS-H02/RS-H03 tick-input journal, format version 2",
+  "description": "Binary record stream written by src/Allegiance.Server/InboundJournal.cs and read by tools/rs-oracle/journal-replay. All integers little-endian. Records are u32 payloadBytes, u16 kind, payload; payloadBytes excludes the length and kind fields. Spec prose: README.md. v2 (RS-H03) changes ONLY the two extension kinds reserved in v1 (TimeSample 0x0100, RngDraw 0x0101): each now carries a numeric site id, and TimeSample carries its clock source instead of five fixed fields. Every v1 record (0x0001-0x00ff) is unchanged; readers accept 1 and 2 and refuse anything else.",
+  "format_version": 2,
+  "magic": "ALJ1",
+  "endianness": "little",
+  "strings": {
+    "length_prefix": "u16",
+    "encoding": "utf-8",
+    "terminator": "none",
+    "note": "peer names are capped at 4 KiB by the transport greet"
+  },
+  "header": {
+    "fields": [
+      {
+        "name": "magic",
+        "type": "bytes4",
+        "value": "ALJ1",
+        "source": "InboundJournal.cs Magic"
+      },
+      {
+        "name": "format_version",
+        "type": "u16",
+        "value": 2,
+        "source": "InboundJournal.cs FormatVersion"
+      },
+      {
+        "name": "flags",
+        "type": "u16",
+        "bits": {
+          "0": "decouple (ServerHost.ReceiveDecouple)"
+        },
+        "source": "ServerHost.cs ReceiveDecouple"
+      },
+      {
+        "name": "oracle_sha_len",
+        "type": "u8"
+      },
+      {
+        "name": "oracle_sha",
+        "type": "bytes",
+        "length_from": "oracle_sha_len",
+        "semantic": "build informational version <version>+<commit>",
+        "source": "InboundJournal.BuildVersion"
+      },
+      {
+        "name": "config_digest_len",
+        "type": "u32",
+        "value": 32
+      },
+      {
+        "name": "config_digest",
+        "type": "bytes32",
+        "semantic": "sha256(canonical admission settings: format, decoder mode, per-peer byte cap, per-event charge, per-peer queued-event cap; drain budget/fair share are per tick in TickBegin)",
+        "source": "ServerHost.JournalConfig(decouple) -> InboundJournal.Digest"
+      }
+    ]
+  },
+  "record": {
+    "framing": [
+      {
+        "name": "payload_bytes",
+        "type": "u32"
+      },
+      {
+        "name": "kind",
+        "type": "u16"
+      }
+    ],
+    "kinds": {
+      "0x0001": {
+        "name": "PeerJoin",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64",
+            "semantic": "drain segment"
+          },
+          {
+            "name": "peer",
+            "type": "u32"
+          },
+          {
+            "name": "ordinal",
+            "type": "u64",
+            "semantic": "queue order"
+          },
+          {
+            "name": "transport",
+            "type": "u8",
+            "enum": {
+              "0": "unknown",
+              "1": "tcp",
+              "2": "udp",
+              "3": "ws"
+            }
+          },
+          {
+            "name": "source",
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          }
+        ]
+      },
+      "0x0002": {
+        "name": "PeerLeave",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64"
+          },
+          {
+            "name": "peer",
+            "type": "u32"
+          },
+          {
+            "name": "ordinal",
+            "type": "u64"
+          }
+        ]
+      },
+      "0x0003": {
+        "name": "SessionLost",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64"
+          },
+          {
+            "name": "ordinal",
+            "type": "u64"
+          }
+        ]
+      },
+      "0x0004": {
+        "name": "Packet",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64"
+          },
+          {
+            "name": "peer",
+            "type": "u32"
+          },
+          {
+            "name": "ordinal",
+            "type": "u64",
+            "sentinel": {
+              "0xFFFFFFFFFFFFFFFF": "refused; never queued"
+            }
+          },
+          {
+            "name": "reservation",
+            "type": "u8",
+            "enum": {
+              "0": "queued",
+              "1": "refused_bytes",
+              "2": "refused_events"
+            }
+          },
+          {
+            "name": "charge",
+            "type": "u32",
+            "semantic": "body_len + PerEventOverheadBytes"
+          },
+          {
+            "name": "body_kind",
+            "type": "u8",
+            "enum": {
+              "0": "owned",
+              "1": "borrowed"
+            }
+          },
+          {
+            "name": "body_len",
+            "type": "u32"
+          },
+          {
+            "name": "body",
+            "type": "bytes",
+            "length_from": "body_len",
+            "semantic": "complete framed packet incl. CRC"
+          }
+        ],
+        "disposition": {
+          "accepted": "reservation 0 and ordinal in Drain.selected",
+          "deferred": "reservation 0 and ordinal in Drain.carry",
+          "refused": "reservation 1 or 2"
+        }
+      },
+      "0x0030": {
+        "name": "TickBegin",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64",
+            "semantic": "drain segment, 1-based; 0 = before the first drain"
+          },
+          {
+            "name": "ready_through",
+            "type": "i64",
+            "semantic": "predecode-ready cutoff"
+          },
+          {
+            "name": "budget",
+            "type": "u64"
+          },
+          {
+            "name": "fair_share",
+            "type": "u32"
+          },
+          {
+            "name": "snapshot",
+            "type": "u32",
+            "semantic": "queue length at the boundary; queued events the replay injects for this segment"
+          }
+        ]
+      },
+      "0x0031": {
+        "name": "Drain",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64"
+          },
+          {
+            "name": "selected_count",
+            "type": "u32"
+          },
+          {
+            "name": "selected",
+            "type": "entries",
+            "count_from": "selected_count"
+          },
+          {
+            "name": "lane_count",
+            "type": "u32"
+          },
+          {
+            "name": "lanes",
+            "type": "lanes",
+            "count_from": "lane_count"
+          }
+        ],
+        "entry": [
+          {
+            "name": "kind",
+            "type": "u8",
+            "enum": {
+              "0": "receive",
+              "1": "join",
+              "2": "leave",
+              "3": "session_lost"
+            }
+          },
+          {
+            "name": "peer",
+            "type": "u32"
+          },
+          {
+            "name": "ordinal",
+            "type": "u64",
+            "semantic": "packet record ordinal for receives; 0 otherwise"
+          }
+        ],
+        "lane": [
+          {
+            "name": "peer",
+            "type": "u32"
+          },
+          {
+            "name": "count",
+            "type": "u32"
+          },
+          {
+            "name": "entries",
+            "type": "entries",
+            "count_from": "count"
+          }
+        ],
+        "order": "written after the (peer, sequence) sort and before any handler runs; selected is the exact service order, lanes are in rotation order with per-peer FIFO inside"
+      },
+      "0x0032": {
+        "name": "TickEnd",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64"
+          },
+          {
+            "name": "selected",
+            "type": "u32"
+          },
+          {
+            "name": "deferred",
+            "type": "u32"
+          },
+          {
+            "name": "drained_total",
+            "type": "u64"
+          },
+          {
+            "name": "deferred_total",
+            "type": "u64"
+          },
+          {
+            "name": "empty",
+            "type": "u8",
+            "semantic": "1 = nothing selected and nothing carried (empty final drain marker)"
+          }
+        ]
+      },
+      "0x0040": {
+        "name": "AdmissionParam",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "from",
+            "type": "i64"
+          },
+          {
+            "name": "to",
+            "type": "i64"
+          }
+        ],
+        "producers": "none in RS-H02 (reserved: RS-H65 admin, harness mid-run changes)"
+      },
+      "0x0041": {
+        "name": "AdmissionTimeout",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64"
+          },
+          {
+            "name": "peer",
+            "type": "u32"
+          },
+          {
+            "name": "deadline_seconds",
+            "type": "u64"
+          }
+        ]
+      },
+      "0x00ff": {
+        "name": "Stop",
+        "fields": [
+          {
+            "name": "bytes_flushed",
+            "type": "u64"
+          }
+        ],
+        "semantic": "byte budget reached; nothing follows"
+      },
+      "0x0100": {
+        "name": "TimeSample",
+        "owner": "RS-H03",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64",
+            "semantic": "drain segment the sample was taken in"
+          },
+          {
+            "name": "source",
+            "type": "u8",
+            "enum": {
+              "0": "monotonic_ticks (Stopwatch.GetTimestamp)",
+              "1": "utc_ticks (DateTime.UtcNow.Ticks)",
+              "2": "sim_seconds (raw IEEE-754 binary64 bits)",
+              "3": "time_scale (raw IEEE-754 binary64 bits)",
+              "4": "monotonic_milliseconds (Environment.TickCount64)"
+            }
+          },
+          {
+            "name": "site",
+            "type": "u16",
+            "semantic": "TapeSites value = sites.csv site_id of the caller"
+          },
+          {
+            "name": "value_bits",
+            "type": "i64",
+            "semantic": "raw value: clock ticks, or the f64 bit pattern for sources 2/3"
+          }
+        ],
+        "producers": "src/Allegiance.Core/Determinism/TapeSeam.cs RecordingClock + TapeClock.Sample; sites in tools/rs-oracle/tapes/sites.csv",
+        "native": "monotonic/UTC reads port the reference engine clocks (FedSrv/FedSrv.CPP tick loop; sim dt/time scale is the P612/P618 model, Server.Timescale.cs)"
+      },
+      "0x0101": {
+        "name": "RngDraw",
+        "owner": "RS-H03",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64",
+            "semantic": "drain segment the draw happened in"
+          },
+          {
+            "name": "stream",
+            "type": "u16",
+            "semantic": "generator stream id (TapeStreams): 1 mission, 2 warp, 3 map, 4 civ, 5 goals, 6 cadence, 7 timescale, 8 cookie, 9 rotation"
+          },
+          {
+            "name": "site",
+            "type": "u16",
+            "semantic": "TapeSites value = sites.csv site_id of the caller (weapon spread, treasure choice, ...)"
+          },
+          {
+            "name": "ordinal",
+            "type": "u64",
+            "semantic": "per-stream call index, 0-based and contiguous"
+          },
+          {
+            "name": "operation",
+            "type": "u32",
+            "enum": {
+              "1": "Next()",
+              "2": "Next(max)",
+              "3": "Next(min,max)",
+              "4": "NextDouble()",
+              "5": "NextSingle()",
+              "6": "NextBytes(count) - result_bits is an FNV-1a64 fingerprint",
+              "7": "NextInt64()",
+              "8": "Guid.NewGuid() - argument_a/b are the high/low 64 bits"
+            }
+          },
+          {
+            "name": "argument_a",
+            "type": "i64",
+            "semantic": "max / min / byte count / GUID high half"
+          },
+          {
+            "name": "argument_b",
+            "type": "i64",
+            "semantic": "max (Next(min,max)), 0 otherwise, GUID low half"
+          },
+          {
+            "name": "result_bits",
+            "type": "u64",
+            "semantic": "returned bit pattern: int zero-extended, f64/f32 raw bits, GUID low half"
+          }
+        ],
+        "producers": "src/Allegiance.Core/Determinism/RecordingRandom + RecordingMapRandom; sites in tools/rs-oracle/tapes/sites.csv",
+        "native": "one process-wide rand()/srand() per mission (zlib/zmath.h:114-129, FedSrv/FedSrv.CPP:10245); the warp stream is the separate WARP-seeded generator (fsship.cpp:96-132)"
+      },
+      "0x0200": {
+        "name": "StateHash",
+        "owner": "RS-H04",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64"
+          },
+          {
+            "name": "stage",
+            "type": "u8"
+          },
+          {
+            "name": "hash",
+            "type": "u64x4"
+          }
+        ]
+      },
+      "0x0201": {
+        "name": "OfferHash",
+        "owner": "RS-H04",
+        "fields": [
+          {
+            "name": "tick",
+            "type": "u64"
+          },
+          {
+            "name": "stage",
+            "type": "u8"
+          },
+          {
+            "name": "peer",
+            "type": "u32"
+          },
+          {
+            "name": "hash",
+            "type": "u64x4"
+          }
+        ]
+      }
+    }
+  },
+  "changes_from_v1": {
+    "format_version": "1 -> 2",
+    "0x0100 TimeSample": "fields tick, monotonic_ns, utc_ticks, sim_seconds, dt_seconds, time_scale -> tick, source u8, site u16, value_bits i64",
+    "0x0101 RngDraw": "fields tick, stream, ordinal, operation, arguments, result_bits -> tick, stream, site, ordinal, operation, argument_a, argument_b, result_bits",
+    "other kinds": "unchanged (every RS-H02 record keeps its v1 layout)"
+  }
+}

@@ -135,7 +135,15 @@ public sealed partial class Server
         // most one extra tick. No-op when the deadline is off (0) or empty.
         Step("preLogonTimeouts", SweepPreLogonConnections);
         BroadcastBeforeMissionUpdate();
-        lock (_statsLock) _simNow += EffectiveSimPeriod;   // P612 — period × sim.timeScale for slow motion
+        // RS-H03 — the two values the tick advances the world by are clock samples:
+        // recorded with a recorder, served by a playback tape, untouched otherwise.
+        double simDt = Allegiance.Core.Determinism.TapeClock.Sample(ClockTape,
+            Allegiance.Core.Determinism.TimeSources.SimSeconds,
+            Allegiance.Core.Determinism.TapeSites.SimDt, EffectiveSimPeriod);
+        Allegiance.Core.Determinism.TapeClock.Sample(ClockTape,
+            Allegiance.Core.Determinism.TimeSources.TimeScale,
+            Allegiance.Core.Determinism.TapeSites.TimeScaleSample, _timeScale);
+        lock (_statsLock) _simNow += simDt;   // P612 — period × sim.timeScale for slow motion
         double now;
         lock (_statsLock) now = _simNow;
         // P983 — the clocks the broadcast diagnostic measures against: sim ms for

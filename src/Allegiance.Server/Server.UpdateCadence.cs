@@ -22,8 +22,11 @@ public sealed partial class Server
     private double _updateAgeWindowStart;
     // Deterministic test clock; production always uses monotonic wall time.
     internal Func<double>? TestUpdateCadenceClock;
+    // RS-H03 — the cadence clock is a taped monotonic sample; with no recorder the
+    // expression is master's (one null test on the tape field).
     private double UpdateCadenceNow => TestUpdateCadenceClock?.Invoke()
-        ?? Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+        ?? Allegiance.Core.Determinism.TapeClock.MonotonicSeconds(ClockTape,
+            Allegiance.Core.Determinism.TapeSites.CadenceClock);
 
     private void InitUpdateCadence()
     {

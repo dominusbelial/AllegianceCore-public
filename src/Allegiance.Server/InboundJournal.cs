@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Transport;
 
 namespace Allegiance.Server;
@@ -39,10 +40,13 @@ namespace Allegiance.Server;
 /// typed writers for record kinds already defined in the schema; RS-H02 emits
 /// none of them.</para>
 /// </remarks>
-internal sealed class InboundJournal : IDisposable
+internal sealed class InboundJournal : IDisposable, ISimTape
 {
     // ── Format ──────────────────────────────────────────────────────────────
-    internal const ushort FormatVersion = 1;
+    // v2 (RS-H03): TimeSample and RngDraw carry a source/site field, so a sample
+    // names the caller as well as the stream. Both layouts were reserved in v1 and
+    // no v1 tape carries either kind; the reader accepts 1 and 2.
+    internal const ushort FormatVersion = 2;
     internal static ReadOnlySpan<byte> Magic => "ALJ1"u8;
 
     internal const ushort RecPeerJoin = 0x0001;
@@ -55,8 +59,8 @@ internal sealed class InboundJournal : IDisposable
     internal const ushort RecAdmissionParam = 0x0040;
     internal const ushort RecAdmissionTimeout = 0x0041;
     internal const ushort RecStop = 0x00ff;
-    internal const ushort RecTimeSample = 0x0100;   // reserved RS-H03
-    internal const ushort RecRngDraw = 0x0101;      // reserved RS-H03
+    internal const ushort RecTimeSample = 0x0100;   // RS-H03
+    internal const ushort RecRngDraw = 0x0101;      // RS-H03
     internal const ushort RecStateHash = 0x0200;    // reserved RS-H04
     internal const ushort RecOfferHash = 0x0201;    // reserved RS-H04
 
@@ -378,39 +382,40 @@ internal sealed class InboundJournal : IDisposable
 
     // ── Typed extension points (RS-H03 time/RNG, RS-H04 state/offers) ──────
 
-    /// <summary>RS-H03 — one clock sample. Doubles are written as their raw
-    /// 64-bit patterns so a replay compares bits, not a formatted value.</summary>
-    internal void TimeSample(long monotonicNs, long utcTicks, double simSeconds, double dtSeconds,
-        double timeScale)
+    /// <summary>RS-H03 — one clock sample: source (<see cref="TimeSources"/>), site
+    /// (<see cref="TapeSites"/>) and the raw bits the site read (monotonic ticks,
+    /// UTC ticks, or the IEEE-754 pattern of a sim dt/time-scale value).</summary>
+    public void Time(byte source, ushort site, long valueBits)
     {
         lock (_gate)
         {
             if (_stopped) return;
-            if (!StartRecord(RecTimeSample, 8 + 8 + 8 + 8 + 8 + 8)) return;
+            if (!StartRecord(RecTimeSample, 8 + 1 + 2 + 8)) return;
             WriteU64(_segment);
-            WriteU64((long)monotonicNs);
-            WriteU64((long)utcTicks);
-            WriteU64((long)BitConverter.DoubleToInt64Bits(simSeconds));
-            WriteU64((long)BitConverter.DoubleToInt64Bits(dtSeconds));
-            WriteU64((long)BitConverter.DoubleToInt64Bits(timeScale));
+            WriteU8(source);
+            WriteU16(site);
+            WriteU64(valueBits);
             EndRecord();
         }
     }
 
-    /// <summary>RS-H03 — one random draw: stream, per-stream ordinal, operation,
-    /// argument and returned bit pattern.</summary>
-    internal void RngDraw(ushort stream, ulong ordinal, uint operation, ulong arguments,
-        ulong resultBits)
+    /// <summary>RS-H03 — one random draw: generator stream, call site, per-stream
+    /// call ordinal, operation, its two integer arguments (bounds, or the two
+    /// 64-bit halves of a GUID) and the returned bit pattern.</summary>
+    public void Rng(ushort stream, ushort site, long ordinal, uint operation, long argumentA,
+        long argumentB, ulong resultBits)
     {
         lock (_gate)
         {
             if (_stopped) return;
-            if (!StartRecord(RecRngDraw, 8 + 2 + 8 + 4 + 8 + 8)) return;
+            if (!StartRecord(RecRngDraw, 8 + 2 + 2 + 8 + 4 + 8 + 8 + 8)) return;
             WriteU64(_segment);
             WriteU16(stream);
-            WriteU64((long)ordinal);
+            WriteU16(site);
+            WriteU64(ordinal);
             WriteU32(operation);
-            WriteU64((long)arguments);
+            WriteU64(argumentA);
+            WriteU64(argumentB);
             WriteU64((long)resultBits);
             EndRecord();
         }

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Allegiance.Core.Collision;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Model;
 using Allegiance.Core.Wire;
 
@@ -4753,8 +4754,8 @@ public sealed partial class Ship : Model, IShipIgc
     /// unit sphere via the equirectangular (latitude/longitude) construction.</summary>
     private Vector3 RandomDirection()
     {
-        double u = (Mission?.Random ?? Random.Shared).NextDouble() * 2.0 - 1.0;   // z ∈ [-1, 1]
-        double phi = (Mission?.Random ?? Random.Shared).NextDouble() * 2.0 * Math.PI;
+        double u = Rng.NextDouble(Mission?.Random ?? Random.Shared, TapeSites.ShipHullVector) * 2.0 - 1.0;   // z ∈ [-1, 1]
+        double phi = Rng.NextDouble(Mission?.Random ?? Random.Shared, TapeSites.ShipHullVector) * 2.0 * Math.PI;
         double r = Math.Sqrt(Math.Max(0.0, 1.0 - u * u));
         return new Vector3((float)(r * Math.Cos(phi)), (float)(r * Math.Sin(phi)), (float)u);
     }
@@ -5306,7 +5307,7 @@ public sealed partial class Ship : Model, IShipIgc
             float f = chaffStrength > resistance
                 ? cm - 0.5f * resistance * resistance
                 : 0.5f * chaffStrength * chaffStrength;
-            float roll = (float)(r.NextDouble() * cm);
+            float roll = (float)(Rng.NextDouble(r, TapeSites.ShipRoll) * cm);
             if (roll <= f)
             {
                 m.Target = chaff;          // pmissile->SetTarget(c) (FedSrv.CPP:5705)
@@ -8799,7 +8800,7 @@ public sealed partial class Ship : Model, IShipIgc
         if (now < _lastComplaint + _complaintInterval) return;
         _lastComplaint = now;
         if (_complaintInterval < 600f)
-            _complaintInterval *= 1.5f + (Mission?.Random ?? Random.Shared).NextSingle();
+            _complaintInterval *= 1.5f + Rng.NextSingle(Mission?.Random ?? Random.Shared, TapeSites.ShipChatter);
         SendDroneChat(DroneTooCrowdedSound, "Miner requesting unoccupied He3 asteriod.");
     }
 
@@ -8817,7 +8818,7 @@ public sealed partial class Ship : Model, IShipIgc
         if (now < _lastComplaint + _complaintInterval) return;
         _lastComplaint = now;
         if (_complaintInterval < 600f)
-            _complaintInterval *= 1.5f + (Mission?.Random ?? Random.Shared).NextSingle();
+            _complaintInterval *= 1.5f + Rng.NextSingle(Mission?.Random ?? Random.Shared, TapeSites.ShipChatter);
 
         switch (PilotType)
         {

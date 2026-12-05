@@ -2,6 +2,7 @@ namespace Allegiance.Core.Model;
 
 using System.Globalization;
 using Allegiance.Core.Collision;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Profiling;
 using Allegiance.Core.Sim;
 
@@ -850,7 +851,9 @@ public sealed partial class Mission : IMissionIgc
     public Dictionary<short, ResearchPlan> ResearchPlans { get; } = new();
 
     /// <summary>P703 port-extension identity for client executor reset across rotations.</summary>
-    public string ResearchEpoch { get; } = Guid.NewGuid().ToString("N");
+    /// <summary>RS-H03 — an identity stamp that reaches the wire (`TeamCiv.Epoch`); with a
+    /// recorder installed the value comes from the cookie stream so a replay reproduces it.</summary>
+    public string ResearchEpoch { get; internal set; } = Guid.NewGuid().ToString("N");
     /// <summary>P703 explicit showcase extension; scales periodic native income only, before
     /// DoPayday distributes it to player wallets. Starting money and mining are unchanged.</summary>
     /// <summary>Port-only showcase research accelerator. Native bucket and construction timers use 1.</summary>
@@ -977,6 +980,11 @@ public sealed partial class Mission : IMissionIgc
             Random = random ?? Random.Shared,
             LastUpdate = initialTime, Goals = goals, Research = research, AllowDevelopments = research.AllowDevelopments,
             TechOverrides = techOverrides };
+        // RS-H03 — with a recorder installed the mission's epoch GUID comes from the
+        // cookie stream (it reaches the wire as TeamCiv.Epoch), so a replay of the
+        // recorded run reproduces the same epoch; without one the field initializer's
+        // Guid.NewGuid() value stands (master's behaviour).
+        if (random is TapedSource taped) mission.ResearchEpoch = Rng.NextGuid(taped, TapeSites.ResearchEpoch).ToString("N");
         mission.DamageClock.Initialize(initialTime);
         foreach (var sector in sectors)
         {

@@ -106,12 +106,17 @@ public sealed partial class Server
         if (!_mapRotations.TryGetValue(game, out var state))
         {
             int seed = rotation.Seed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);
-            state = (new Random(seed), seed, 0, -1);
+            // RS-H03 — the rotation stream is its own generator; the OS picks the seed
+            // (security entropy stays with the OS) and the draws it makes are taped.
+            state = (Tape is { } rotationTape
+                ? new Allegiance.Core.Determinism.RecordingRandom(new Random(seed),
+                    Allegiance.Core.Determinism.TapeStreams.Rotation, rotationTape)
+                : new Random(seed), seed, 0, -1);
         }
         int index = rotation.Select(state.Match, state.Stream, state.Index);
         // Consume one seed on every match, including file and pinned entries, so
         // layout RNG consumption cannot perturb the entry selection stream.
-        int drawnSeed = state.Stream.Next();
+        int drawnSeed = Allegiance.Core.Determinism.Rng.Next(state.Stream, Allegiance.Core.Determinism.TapeSites.RotationSeedDraw);
         int mapSeed = rotation.Entries[index].MapGen?.Seed ?? drawnSeed;
         var entry = rotation.Entries[index];
         _mapRotations[game] = (state.Stream, state.Seed, state.Match + 1, index);
