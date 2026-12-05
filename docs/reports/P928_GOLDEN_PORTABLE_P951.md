@@ -185,3 +185,27 @@ from first divergence at tick 1 of a fresh environment pair; the strict
 columns (discrete state minus `StateM`, event identity, RNG/collision/kill/
 shot counts) were bit-stable in the worst pair measured. If the mini ever
 shows a new mismatch, the failing tick's row pinpoints the column immediately.
+
+## 2026-12-05 — supplemental golden refreshed after P1007
+
+`P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)` (Live tier) had failed in
+every lane-runner nightly kept (2026-11-30 onward) with `events-discrete` mismatches only. Cause, bisected by building
+`tools/p928-allocation-proof` at both commits: **P1007** (`57d5f8b9`, 2026-11-13, skirmish garrison alert) moved
+`Mission.Site.DamageStationEvent` inside the station's shield-damage branch, after the friendly-immunity and
+damage-matrix checks, as native does (`stationIGC.cpp:126-169`). At `57d5f8b9^1` the trace matched this golden exactly; at
+`57d5f8b9` and at today's master (identical traces) 153 of 500 ticks differ **only in the events column** — state,
+continuous, RNG draws, collisions, damage, kills and shots are unchanged.
+
+Per-type counts in the supplemental (detailed) callback stream:
+
+| Callback | before P1007 | after P1007 |
+|---|---:|---:|
+| `DamageStationEvent` | 536 | 0 |
+| `KillStationEvent` | 0 | 0 |
+| `ProbeDestroyedEvent` | 3 | 3 |
+| `MineDestroyedEvent` | 0 | 0 |
+
+Both P928 stations end all 500 ticks at armor 1 / shield 1 in both versions: the 536 callbacks were zero-effect hits
+that native never reports, so P1007 is the native behaviour and the golden was stale. P1007's light gate ran only the
+fast tier, which does not include this Live-tier golden. The supplemental golden is regenerated from master
+(`p928-allocation-proof --supplemental`); the non-supplemental golden is unchanged and still passes. Both cases pass 3/3.
