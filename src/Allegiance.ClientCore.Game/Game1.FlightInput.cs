@@ -2085,15 +2085,7 @@ public sealed partial class Game1
             // Keys: PageDown/Insert are unclaimed (grep-verified — no binding
             // uses either; PageUp/F5 are also free but PageDown reads naturally
             // as "reach down the roster" and Insert as "dispatch the order").
-            bool pgdn = ActionDown(ks, "CycleCommandee");
-            if (pgdn && !_pageDownKeyWasDown)
-                SelectCommandee(cycle: true);
-            _pageDownKeyWasDown = pgdn;
-
-            bool ins = ActionDown(ks, "IssueBuild");
-            if (ins && !_insertKeyWasDown)
-                TryIssueOrderToCommandee();
-            _insertKeyWasDown = ins;
+            HandleFlightCommandKeys(ks);
 
             // P416 — Promote-Turret seat keys (TK_PromoteTurret1-4, native
             // WinTrek.cpp:9583-9601): the captain's hand-off. Digit N promotes
@@ -2135,14 +2127,7 @@ public sealed partial class Game1
             // server's dock/launch arms act on. A non-leader never has
             // _leaderBotCommand set, so this key does nothing for them — no UI,
             // no wire — matching native's gate.
-            bool xPress = ActionDown(ks, "LeaderCommand");
-            if (xPress && !_xKeyWasDown && _leaderBotCommand is { } lbCmd)
-            {
-                _session.SendOrderChange(lbCmd.TargetShipId, Allegiance.Core.Wire.OrderChange.CidGoto, Allegiance.Core.Wire.OrderChange.CmdAccepted);
-                Console.WriteLine($"[monogame] leader command: {lbCmd.Label} on bot {lbCmd.TargetShipId} (ORDER_CHANGE c_cidGoto/c_cmdAccepted)");
-                _sound?.PlayAutopilotEngage();
-            }
-            _xKeyWasDown = xPress;
+            HandleLeaderCommandKey(ks);
 
             // P424 — accept / reject / clear a received queued order (native
         }
@@ -2967,19 +2952,6 @@ public sealed partial class Game1
         float ga = world.GlobalAttributesFor(ship.SideId)
             .Get(Allegiance.Core.Model.GlobalAttributeSet.RipcordTime);
         return ga > 0f ? ripcordSpeed / ga : ripcordSpeed;
-    }
-
-    /// <summary>
-    /// P366 — resolve the leader-only bot dock/launch command for the current
-    /// frame, or null when it should NOT be offered. Delegates the pure decision
-    /// to <see cref="LeaderBotCommandResolver"/> (testable); all the gating
-    /// mirrors native (WinTrek.cpp:4349-4368) — leader-only, selected target is
-    /// a same-side bot — so a non-leader sees nothing at all, not a disabled
-    /// button.</summary>
-    private LeaderBotCommand? ResolveLeaderBotCommand(ClientWorld world)
-    {
-        short? selId = _autoTarget is { Kind: TargetKind.Ship } t ? t.Id : null;
-        return LeaderBotCommandResolver.Resolve(world, selId);
     }
 
     private int _autopilotMovementButtons;

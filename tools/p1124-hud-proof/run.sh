@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Own one loopback host, two clients and their shutdown. Build/publish first.
 set -euo pipefail
-if (( $# < 4 || $# > 6 )); then echo 'Usage: run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT [all|captures|timing|both-timing|c2|c2-captures|c2-timing|radar|radar-captures|radar-timing|c3|c3-captures|c3-timing|c4|c4-captures|c4-timing] [WITNESS_RUNTIME]' >&2; exit 2; fi
+if (( $# < 4 || $# > 6 )); then echo 'Usage: run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT [all|captures|timing|both-timing|c2|c2-captures|c2-timing|radar|radar-captures|radar-timing|c3|c3-captures|c3-timing|c4|c4-captures|c4-timing|commands|commands-captures|commands-timing] [WITNESS_RUNTIME]' >&2; exit 2; fi
 root=$(realpath "$1")
 npm=$(realpath "$2")
 output=$(realpath -m "$3")
 port=$4
 mode=${5:-all}
 host_args=(); if [[ $mode == c4* ]]; then host_args=(--lives 0); fi
-desktop_args=(); bots=5; if [[ $mode == radar* || $mode == c3* || $mode == c4* ]]; then bots=10; fi; if [[ $mode == c2* ]]; then desktop_args=(--c2); bots=10; fi
+desktop_args=(); bots=5; if [[ $mode == radar* || $mode == c3* || $mode == c4* || $mode == commands* ]]; then bots=10; fi; if [[ $mode == c2* ]]; then desktop_args=(--c2); bots=10; fi
 mkdir -p "$output/host" "$output/desktop"
 # Freeze the witness binaries so later normal builds cannot replace its overlay.
 cp -a "${6:-tools/p1124-hud-proof/bin/Debug/net10.0}" "$output/desktop-runtime"

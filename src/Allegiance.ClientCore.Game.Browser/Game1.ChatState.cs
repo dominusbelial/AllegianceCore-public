@@ -17,8 +17,12 @@ public sealed partial class Game1
     private bool ChatHelpVisible => KeyHelpOpen;
     private static bool ChatBriefingVisible => false;
     private static bool ChatTrainingActive => false;
-    private static int ChatCommandRecipientColumn => 0;
-    private static void CaptureCommandChatSubjects(List<short> ids) { }
+    private static int ChatCommandRecipientColumn => -1;
+    private void CaptureCommandChatSubjects(List<short> ids)
+    {
+        foreach (var member in _commandGroup) ids.Add(member.Id);
+        if (_commandGroup.Count == 0 && _commandee is { } target) ids.Add(target.Id);
+    }
     private static void DismissChatBriefing() { }
     private Microsoft.Xna.Framework.Audio.SoundEffect? _chatKeySound;
     private void PlayChatKeySound() { if (_menuAudio is not null) _chatKeySound?.Play(); }

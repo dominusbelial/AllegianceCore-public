@@ -260,6 +260,7 @@ public sealed partial class Game1
         var hangar = Hangar;
         hangar.Catalog = _shopCatalog ?? ShopCatalog.Empty;
         HangarKeys();
+        HandleCommandActionKeys(_flightKeys, KeyHelpOpen);
         if (!hangar.Update(world, own, readiness, missionStarted))
         {
             _flightDocked!.Draw(GraphicsDevice.Viewport,

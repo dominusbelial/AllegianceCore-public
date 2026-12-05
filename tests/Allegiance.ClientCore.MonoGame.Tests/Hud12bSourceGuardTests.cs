@@ -68,6 +68,6 @@ public class Hud12bSourceGuardTests
     public void Self_target_and_command_selection_do_not_resolve_a_default_order()
     {
         Assert.Contains("new AutopilotTarget(TargetKind.Ship, myId, name, UseDefault: false)", Src("Game1.Targeting.cs"));
-        Assert.Contains("c.CommandId, UseDefault: false)", Src("Game1.Orders.cs"));
+        Assert.Contains("c.CommandId, UseDefault: false)", Src("Game1.ReceivedOrders.cs"));
     }
 }

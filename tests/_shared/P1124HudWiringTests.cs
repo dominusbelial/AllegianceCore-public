@@ -19,6 +19,10 @@ public sealed class P1124HudWiringTests
         desktop = desktop[desktop.IndexOf("var model = HudModelAdapter.Create(hud.Telemetry", StringComparison.Ordinal)..];
         desktop = desktop[..desktop.IndexOf("buffers: _hudSnapshotBuffers);", StringComparison.Ordinal)];
         string browser = File.ReadAllText(Path.Combine(root, "src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs"));
+        int commandViewport = browser.IndexOf("_targetHudViewport = GraphicsDevice.Viewport;", StringComparison.Ordinal);
+        int commandCapture = browser.IndexOf("var commands = CaptureFlightCommands(", StringComparison.Ordinal);
+        Assert.True(commandViewport >= 0 && commandCapture > commandViewport,
+            "Command arrows must use this frame's viewport, including the first frame after resize.");
         Assert.Contains("CaptureRadarFrame();", browser);
         Assert.Contains("DrawRadar(view, projection, eye,", browser);
         Assert.DoesNotContain("ComputeSelectedNonShipContact", browser);
@@ -31,13 +35,15 @@ public sealed class P1124HudWiringTests
         var supplied = Arguments(browser);
         // The only remaining gaps belong to the named future slices/options.
         string[] excluded = [
-            // Commands: orders, commandee, command pane, ripcord and turret status.
-            "orderArrows", "leaderCommand", "ripcord", "commandee", "turret", "commandLines",
+            // P1131 command camera and its command pane.
+            "commandLines",
             "commandPaneSlide", "commandWing", "commandRecipientColumn", "commandVerb",
             // Desktop options / VR / training (no browser option or mode yet).
             "centreReticleInWorld", "flightReferenceInWorld", "diagnostics", "hidden", "trainingOverlayId",
             "showJoystickIndicator", "controlHint"];
         Assert.Contains("SignaturePercent: CaptureOwnSignaturePercent(", File.ReadAllText(Path.Combine(root, "src/Allegiance.ClientCore.Game/Game1.HudFrame.cs")));
+        string[] commands = ["orderArrows", "leaderCommand", "ripcord", "commandee", "turret"];
+        foreach (string name in commands) { Assert.Contains(name, supplied); Assert.DoesNotContain(name, excluded); }
         string[] c4 = ["lastBaseObjectives", "hitConfirmation", "podReturnInstruction", "docked", "dead", "commandView", "ghost"];
         foreach (string name in c4) { Assert.Contains(name, supplied); Assert.DoesNotContain(name, excluded); }
         string[] c3 = ["chat", "chatHistoryVisible"];

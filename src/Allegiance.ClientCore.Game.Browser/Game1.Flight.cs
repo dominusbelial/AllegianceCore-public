@@ -236,6 +236,11 @@ public sealed partial class Game1
         _consolePanes = default; _paneSlides?.Reset();
         if (_ordinaryTips is not null) Array.Clear(_ordinaryTips);
         _criticalTips?.Clear(); _queuedCmdAnnouncedId = -1;
+        _commandee = null; _commandGroup?.Clear(); _leaderBotCommand = null;
+        _commandActionInput?.Prime(default, KeyBindingStore.Instance.Map);
+        _pageDownKeyWasDown = _insertKeyWasDown = _xKeyWasDown = false;
+        _ptrLeftDown = _ptrRightDown = _ptrLeftWasDown = _ptrRightWasDown = false;
+        _flightPointerX = _flightPointerY = -1;
         _autoTarget = null; _autoPilotEngaged = false; _browserKeyHelp = false; _browserBoosterToggle = false; _browserCargoMount = 0; _browserInventoryPart = null;
         if (session is null) return;
         _shopCatalog ??= ShopCatalog.TryLoad(_assets);
@@ -312,6 +317,20 @@ public sealed partial class Game1
         bool composing = UpdateFlightChat(rawKeys);
         var keys = helpOwnsKeys || composing ? default : rawKeys;
         UpdateChatComposition();
+        UpdateCommanderBuildOrders();
+        HandleCommandActionKeys(rawKeys, helpOwnsKeys || composing);
+        if (!helpOwnsKeys && !composing)
+        {
+            HandleFlightCommandKeys(keys);
+            HandleLeaderCommandKey(keys);
+        }
+        else
+        {
+            _pageDownKeyWasDown = ActionDown(rawKeys, "CycleCommandee");
+            _insertKeyWasDown = ActionDown(rawKeys, "IssueBuild");
+            _xKeyWasDown = ActionDown(rawKeys, "LeaderCommand");
+        }
+        HandleBrowserCommandPointer(helpOwnsKeys || composing);
         bool Edge(string action) => ActionDown(keys, action) && !ActionDown(_lastFlightKeys, action);
         // P1067 — desktop F2 (action "Director", Game1.Director.cs:514-523).
         if (Edge("Director")) ToggleWatch();
@@ -429,6 +448,8 @@ public sealed partial class Game1
         if (_flightLoaded) return;
         _targetChime = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/newtargetneutral");
         _chatKeySound = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/text");
+        _commandAcceptedSound = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/accept");
+        _commandIssuedSound = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/vo_sal_autopilotengage");
         // Browser packs carry native materials. Select that path explicitly so
         // native preview/scene draws do not enter desktop HD lazy-buffer closures.
         _browserNativeMaterials = new(GraphicsDevice, NativeMaterialParts.NativeReader(_assets)) { Mode = HdDrawMode.Off };
@@ -736,11 +757,12 @@ public sealed partial class Game1
         var life = CaptureHudLife(world, own, own.StationId >= 0);
         ComputeLastBaseHud(view, projection, eye);
         var hud = _hudSettings.Style == HudStyle.Classic ? _classicFlightHud! : _modernFlightHud!;
+        _targetHudViewport = GraphicsDevice.Viewport;
+        var commands = CaptureFlightCommands(view, projection, eye);
         var info = CaptureHudInfo(inventoryPane);
         var chatInput = BuildChatModel();
         foreach (string warning in _stationNotices) _flightChatWindow.AddSystem(warning);
         var chat = ProjectChatModel(chatInput);
-        _targetHudViewport = GraphicsDevice.Viewport;
         CaptureRadarFrame();
         DrawRadar(view, projection, eye, _nowSeconds);
         ComputeLeadIndicators(view, projection, eye, out var leadIndicator, out var chaseAim);
@@ -748,6 +770,9 @@ public sealed partial class Game1
             lockBracket: ComputeLockBracket(view, projection, eye), lead: leadIndicator,
             target: ComputeTargetSelectionBracket(view, projection, eye), bearing: ComputeTargetBearing(view, projection, eye),
             velocityMarker: ComputeVelocityMarker(view, projection), chaseAim: chaseAim,
+            orderArrows: commands.Arrows,
+            leaderCommand: commands.Leader, ripcord: commands.Ripcord,
+            commandee: commands.Commandee, turret: commands.Turret,
             flightReference: ComputeFlightReference(), targetPane: ComputeTargetPane(),
             centreHudVisible: _hudSettings.ShowCenterHud, targetHudVisible: _hudSettings.ShowTargetHud,
             targetPaneSlide: _paneSlides.Progress(SlidingPane.TargetPane, _nowSeconds),

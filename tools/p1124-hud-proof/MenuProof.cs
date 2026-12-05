@@ -19,6 +19,15 @@ public partial class Menu
     [JSInvokable] public void ReviewRadarConfigure(bool enabled,string mode,short station,float[] eye,float[] center)
         => _game!.ReviewRadarConfigure(enabled,mode,station,eye,center);
 #endif
+#if P1130_PROOF
+    [JSInvokable] public object ReviewCommandsInfo() => _game!.ReviewCommandsInfo();
+    [JSInvokable] public void ReviewCommandsEnable(bool enabled) => _game!.ReviewCommandsEnabled=enabled;
+    [JSInvokable] public void ReviewCommandsResetCost() => _game!.ReviewCommandsResetCost();
+    [JSInvokable] public void ReviewCommandsSend(short recipient,short station) => _game!.ReviewCommandsSend(recipient,station);
+    [JSInvokable] public void ReviewCommandsSelect(short id) => _game!.ReviewCommandsSelect(id);
+    [JSInvokable] public void ReviewCommandsMapSector(short sector) => _game!.ReviewCommandsMapSector(sector);
+    [JSInvokable] public void ReviewCommandsRipcord(short sector) => _game!.ReviewCommandsRipcord(sector);
+#endif
 #if P1129_PROOF
     [JSInvokable] public object ReviewC4Info() => _game!.ReviewC4Info();
     [JSInvokable] public void ReviewC4Enable(bool enabled) => _game!.ReviewC4Enabled=enabled;

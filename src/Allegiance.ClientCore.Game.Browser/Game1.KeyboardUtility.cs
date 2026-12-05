@@ -48,7 +48,11 @@ public sealed partial class Game1
             int i = Array.IndexOf(sectors, SelectedMapSector ?? own.SectorId);
             if (sectors.Length > 0) SelectMapSector(sectors[(i + (Edge("SelectSectorNext") ? 1 : sectors.Length - 1)) % sectors.Length]);
         }
-        if (Edge("Ripcord") && SelectedMapSector is { } sector) _session.SendRipcordRequest(sector);
+        if (Edge("Ripcord"))
+        {
+            if (world.RipcordActive) _session.SendRipcordRequest(-1);
+            else if (SelectedMapSector is { } sector) _session.SendRipcordRequest(sector);
+        }
         if (own.ParentId >= 0 || own.IsDead || own.StationId >= 0) return;
         if (Edge("ToggleBooster")) _browserBoosterToggle = !_browserBoosterToggle;
         if (Edge("DropMine")) _session.SendFireExpendable(EquipmentType.Dispenser);

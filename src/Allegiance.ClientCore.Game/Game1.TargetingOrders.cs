@@ -103,17 +103,12 @@ public sealed partial class Game1
 
         // HUD-10 — a verb chosen on the native command bar overrides the
         // role/target default for this order (console.cpp:1276 SetVerb).
-        short command = _commandVerb != 0 ? _commandVerb : o.CommandId;
-        lock (_session.Gate)
-        {
-            _commanderBuildOrders.Cancel(cmd.Id);
-            if (command == Allegiance.Core.Wire.OrderChange.CidBuild)
-                command = _commanderBuildOrders.Begin(world, cmd.Id, o.ObjectId);
-        }
+        short command = CommandVerb != 0 ? CommandVerb : o.CommandId;
+        command = PrepareBuildOrder(cmd.Id, o.ObjectId, command);
         _session.SendChat("", Allegiance.Core.Sim.ChatTarget.Individual, oidRecipient: cmd.Id,
             commandId: command, otTarget: (short)o.ObjectType, oidTarget: o.ObjectId);
         Console.WriteLine($"[monogame] order: {OrderLabel(command)} at {tgt.Name} (#{tgt.Id}) issued to {cmd.Name} (#{cmd.Id}) (CHAT recipient={cmd.Id} commandID={command} {o.ObjectType}/{o.ObjectId})");
-        _sound?.PlayAutopilotEngage();
+        PlayOrderIssued();
     }
 
     /// <summary>P425 — a short human label for a <see cref="OrderChange"/> command

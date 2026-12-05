@@ -10,6 +10,47 @@ from pathlib import Path
 source, destination = map(Path, sys.argv[1:3])
 destination.mkdir(parents=True, exist_ok=True)
 review = json.loads((source / "review.json").read_text())
+if review.get('slice') == 'Commands':
+    def normalize_commands(value):
+        if isinstance(value,dict): return {key.lower():normalize_commands(item) for key,item in value.items()}
+        if isinstance(value,list): return [normalize_commands(item) for item in value]
+        return value
+    assert not review['errors'],review['errors']
+    expected={f'{scene}-{style}-{width}' for scene in ['received','accepted','commandee','issued','ripcord']
+              for style in ['Classic','Modern'] for width in [1920,800]}
+    assert {case['id'] for case in review['captures']}==expected,'Incomplete/duplicated command matrix'
+    assert len(review['captures'])==20
+    assert review['acknowledgement']['seenByDesktop'] and review['delivery']['realWire']
+    groups={}
+    for case in review['captures']:
+        name=case['id'];native=normalize_commands(case['desktop']['commands']);web=normalize_commands(case['info'])
+        assert native['sectorid']==web['sectorid']
+        for field in ['cameraeye','view','projection','viewport']:
+            assert native['radar'][field]==web['radar'][field],(name,field)
+        assert web['radar']['viewport']=={'width':case['width'],'height':case['height']}
+        assert native['arrows']==web['arrows'],(name,'arrows')
+        assert native['turret']==web['turret'] and native['leader']==web['leader'],name
+        if case['scene']=='received':assert native['queued']==web['queued'] and web['queued']
+        if case['scene']=='accepted':assert native['accepted']==web['accepted'] and web['accepted']
+        if case['scene']=='ripcord':assert native['ripcord'] and web['ripcord'] and native['ripcordactive'] and web['ripcordactive']
+        pair=destination/(name+'.png')
+        subprocess.run([sys.executable,'tools/p1063-pair-images.py',str(pair),'--height',str(case['height']),
+            str(source/'desktop'/(name+'.png')),str(source/'browser-captures'/(name+'.png'))],check=True)
+        group=groups.setdefault(f"{case['style']}-{case['width']}",{'style':case['style'],'widthPerHead':case['width'],
+            'height':case['height'],'sameCamera':True,'sameArrows':True,'cases':[]})
+        fields=['queued','accepted','current','commandee','label','ripcord','ripcordactive','turret','leader']
+        group['cases'].append({'scene':case['scene'],'pair':pair.name,'sha256':hashlib.sha256(pair.read_bytes()).hexdigest(),
+            'desktopUtc':native['utc'],'browserUtc':web['utc'],
+            'captureGapMs':round((datetime.fromisoformat(web['utc'])-datetime.fromisoformat(native['utc'])).total_seconds()*1000,3),
+            'arrows':web['arrows'],'desktop':{k:native[k] for k in fields},'browser':{k:web[k] for k in fields}})
+    summary={'slice':'Commands','layout':'desktop | browser','browserVersion':review['browser'],'pageErrors':review['errors'],
+        'cases':20,'pilots':review['pilots'],'acknowledgement':review['acknowledgement'],'delivery':review['delivery'],
+        'ripcordAnchor':review['ripcordAnchor'],'optional':review['optional'],'groups':[]}
+    for name,group in groups.items():
+        file='captures-'+name+'.json';(destination/file).write_text(json.dumps(group,separators=(',',':'))+'\n');summary['groups'].append(file)
+    (destination/'captures.json').write_text(json.dumps(summary,separators=(',',':'))+'\n')
+    sys.exit(0)
+
 c2 = review.get("slice") == "C2"
 c3 = review.get("slice") == "C3"
 c4 = review.get("slice") == "C4"

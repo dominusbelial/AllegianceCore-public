@@ -39,6 +39,7 @@
   }
   window.installFlightInput = instance => {
     const canvas = document.getElementById('theCanvas'), held = new Set(), listeners = [];
+    let pointerMode = false;
     let alive = true, pointerPending = false, wantsPointer = false, padConnected = false, padIndex = null, toolbarNavigation = false, toggleWasDown = false, composeActive = false;
     const playing = () => document.getElementById('online-panel')?.dataset.state === 'Flight';
     // P1070 — the hangar and loadout are driven in the game window (the canvas), so the
@@ -122,17 +123,25 @@
       // press ever captures the pointer, including after a refused request.
       const toggle = playing() && invoke('MouseToggleKey', [...held]) === true;
       if (toggle && !toggleWasDown && !event.repeat && event.isTrusted) {
-        if (document.pointerLockElement === canvas) { wantsPointer = false; document.exitPointerLock(); }
-        else { wantsPointer = true; lock(); }
+        if (document.pointerLockElement === canvas) { pointerMode = true; wantsPointer = false; document.exitPointerLock(); }
+        else { pointerMode = false; wantsPointer = true; lock(); }
       }
       toggleWasDown = toggle;
       invoke('FlightKeys', [...held]);
     }, true);
     on(window, 'keyup', event => { held.delete(event.code); if (owns() && playing() && invoke('FlightComposeKeys', [...held]) === true) { composeActive = invoke('FlightComposeActive') === true; event.preventDefault(); event.stopImmediatePropagation(); invoke('FlightKeys', []); return; } toggleWasDown = invoke('MouseToggleKey', [...held]) === true; invoke('FlightKeys', [...held]); }, true);
+    const flightPoint = event => {
+      if (!pointerMode || !playing() || document.pointerLockElement === canvas) return;
+      const box = canvas.getBoundingClientRect();
+      invoke('FlightPointer', Math.round((event.clientX - box.left) * canvas.width / box.width),
+        Math.round((event.clientY - box.top) * canvas.height / box.height));
+    };
+    on(canvas, 'mousemove', flightPoint);
     on(canvas, 'mousedown', event => {
       if (!playing()) return;
+      flightPoint(event);
       canvas.focus();
-      if (event.isTrusted) { wantsPointer = true; audio(true, true); lock(); }
+      if (event.isTrusted) { audio(true, true); if (!pointerMode) { wantsPointer = true; lock(); } }
       invoke('FlightMouseButtons', event.buttons);
       event.preventDefault();
     });

@@ -1514,6 +1514,24 @@ list in **reverse**.
   `docs/parity/p1124-browser-hud-c1.csv`; report:
   `docs/reports/BROWSER_HUD_C1_P1124.md`.
 
+- **Shared browser flight commands (P1130)** — both heads compile received-order
+  accept/reject/join/rescue handling in `src/Allegiance.ClientCore.Game/Game1.ReceivedOrders.cs`,
+  arrows in `src/Allegiance.ClientCore.Game/Game1.OrderArrows.cs`, commandee cycling and
+  native command-chat fanout in `src/Allegiance.ClientCore.Game/Game1.FlightCommands.cs`
+  and `src/Allegiance.ClientCore.Game/Game1.TargetingOrders.cs`, flight pointer picks in
+  `src/Allegiance.ClientCore.Game/Game1.CommandPicking.cs`, and leader/ripcord/commandee
+  HUD builders in `src/Allegiance.ClientCore.Game/Game1.CommandHud.cs`. Per-head
+  `Game1.CommandState.cs` adapters supply local audio, pause and pointer/camera state;
+  turret truth remains shared `Game1.HudInfo.cs`. Browser DOM pointer coordinates keep
+  the free-pointer mode after mouse flight is toggled off. Command-camera-only picks,
+  drag rectangles and command-bar state remain desktop-only for P1131.
+  Cross-head state/key/wire fixtures: `tests/_shared/P1130CommandsFixture.cs`,
+  `tests/_shared/P1130CommandsTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1130CrossHeadTests.cs`.
+  Existing live harness: `tools/p1124-hud-proof/README.md`; parity:
+  `docs/parity/p1130-browser-commands-a.csv`; report:
+  `docs/reports/BROWSER_COMMANDS_A_P1130.md`.
+
 - **Shared flight telemetry and lifecycle HUD (P1129, C4)** — both heads compile
   `src/Allegiance.ClientCore.Game/Game1.HudFrame.cs` for every named telemetry
   field, life flags, live return-key text and the existing 160 ms hit pulse.

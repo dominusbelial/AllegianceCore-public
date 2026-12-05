@@ -27,6 +27,7 @@ public sealed class CommanderBuildOrders
     public IReadOnlyList<(short Ship, short Rock)> Tick(ClientWorld world)
     {
         Refresh(world);
+        if (_travelling.Count == 0) return Array.Empty<(short Ship, short Rock)>();
         var ready = new List<(short Ship, short Rock)>();
         foreach (var (id, rock) in _travelling.ToArray())
         {

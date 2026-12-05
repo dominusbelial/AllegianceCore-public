@@ -11,6 +11,7 @@ const c2 = mode.startsWith('c2');
 const radar = mode.startsWith('radar');
 const c3 = mode.startsWith('c3');
 const c4 = mode.startsWith('c4');
+const commands = mode.startsWith('commands');
 const modules = path.join(npm, 'node_modules');
 const state = () => JSON.parse(fs.readFileSync(path.join(dir, 'state.json')));
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -42,7 +43,7 @@ async function main() {
         await route.fulfill({response,body});
       });
     }
-    if(radar || c3 || c4) await context.addInitScript(() => {
+    if(radar || c3 || c4 || commands) await context.addInitScript(() => {
       // Same existing P1083 benchmark seam: preserve the sampler, pin pixels
       // and ambient effect quality for exact-sized pairs and paired timings.
       let pacingClass;
@@ -57,7 +58,7 @@ async function main() {
     await context.addInitScript(() => {
       Object.defineProperty(window, 'menuText', {configurable:true, set(original) {
         Object.defineProperty(window, 'menuText', {configurable:true, writable:true, value(instance) {
-          window.hudProof = { c4:()=>instance.invokeMethod('ReviewC4Info'), c4Enable:on=>instance.invokeMethod('ReviewC4Enable',on), c4Reset:()=>instance.invokeMethod('ReviewC4ResetCost'), chat:()=>instance.invokeMethod('ReviewChatInfo'), chatSettings:(...args)=>instance.invokeMethod('ReviewChatSettings',...args), chatEnable:on=>instance.invokeMethod('ReviewChatEnable',on), chatReset:()=>instance.invokeMethod('ReviewChatResetCost'), radarRendezvous:goal=>instance.invokeMethod('ReviewRadarRendezvous',goal), radar:()=>instance.invokeMethod('ReviewRadarInfo'), radarConfigure:(...args)=>instance.invokeMethod('ReviewRadarConfigure',...args), radarReset:()=>instance.invokeMethod('ReviewRadarResetCost'), orderDesktop: () => instance.invokeMethod('ReviewOrderDesktop'), info: () => instance.invokeMethod('ReviewHudInfo'), enable: on => instance.invokeMethod('ReviewC1Enable', on), c2: () => instance.invokeMethod('ReviewC2Info'), target: (kind,id,scenario) => instance.invokeMethod('ReviewC2Target',kind,id,scenario), fit: () => instance.invokeMethod('ReviewC2Fit'), preview: on => instance.invokeMethod('ReviewC2Preview',on), reset: () => instance.invokeMethod('ReviewC2ResetCost') };
+          window.hudProof = { commands:()=>instance.invokeMethod('ReviewCommandsInfo'), commandsEnable:on=>instance.invokeMethod('ReviewCommandsEnable',on), commandsReset:()=>instance.invokeMethod('ReviewCommandsResetCost'), commandSend:(id,station)=>instance.invokeMethod('ReviewCommandsSend',id,station), commandSelect:id=>instance.invokeMethod('ReviewCommandsSelect',id), commandRipcord:sector=>instance.invokeMethod('ReviewCommandsRipcord',sector), commandMap:sector=>instance.invokeMethod('ReviewCommandsMapSector',sector), c4:()=>instance.invokeMethod('ReviewC4Info'), c4Enable:on=>instance.invokeMethod('ReviewC4Enable',on), c4Reset:()=>instance.invokeMethod('ReviewC4ResetCost'), chat:()=>instance.invokeMethod('ReviewChatInfo'), chatSettings:(...args)=>instance.invokeMethod('ReviewChatSettings',...args), chatEnable:on=>instance.invokeMethod('ReviewChatEnable',on), chatReset:()=>instance.invokeMethod('ReviewChatResetCost'), radarRendezvous:goal=>instance.invokeMethod('ReviewRadarRendezvous',goal), radar:()=>instance.invokeMethod('ReviewRadarInfo'), radarConfigure:(...args)=>instance.invokeMethod('ReviewRadarConfigure',...args), radarReset:()=>instance.invokeMethod('ReviewRadarResetCost'), orderDesktop: () => instance.invokeMethod('ReviewOrderDesktop'), info: () => instance.invokeMethod('ReviewHudInfo'), enable: on => instance.invokeMethod('ReviewC1Enable', on), c2: () => instance.invokeMethod('ReviewC2Info'), target: (kind,id,scenario) => instance.invokeMethod('ReviewC2Target',kind,id,scenario), fit: () => instance.invokeMethod('ReviewC2Fit'), preview: on => instance.invokeMethod('ReviewC2Preview',on), reset: () => instance.invokeMethod('ReviewC2ResetCost') };
           return original(instance);
         }});
       }});
@@ -98,6 +99,7 @@ async function main() {
       if (radar) await page.evaluate(()=>hudProof.radarReset());
       if (c3) await page.evaluate(()=>hudProof.chatReset());
       if (c4) await page.evaluate(()=>hudProof.c4Reset());
+      if (commands) await page.evaluate(()=>hudProof.commandsReset());
       const before = await page.evaluate(() => gameMenu.metrics());
       const allocatedBefore = await page.evaluate(()=>hudProof.info().allocated);
       const from = await diag();
@@ -109,6 +111,7 @@ async function main() {
       const elapsed = await page.evaluate(() => performance.now()) - start;
       const to = await diag();
       const allocatedAfter = await page.evaluate(()=>hudProof.info().allocated);
+      if (commands) evidence[name+'CommandsCost']=await page.evaluate(()=>hudProof.commands().cost);
       if (c4) evidence[name+'C4Cost']=await page.evaluate(()=>hudProof.c4().cost);
       if (c3) evidence[name+'ChatCost']=await page.evaluate(()=>hudProof.chat().cost);
       if (radar) evidence[name+'RosterCost'] = await page.evaluate(()=>hudProof.radar().cost);
@@ -160,6 +163,11 @@ async function main() {
       return m.flight.battle.contacts >= 3 && m.flight.battle.standIns === 0 && m.flight.battle.hullQueued === 0;
     },null,{timeout:90000,polling:500});
     await sleep(10000);
+    if (commands) {
+      try { await commandsProof(); }
+      catch(error) { evidence.commandFailure={info:await page.evaluate(()=>hudProof.commands()),metrics:await page.evaluate(()=>gameMenu.metrics().flight)};save();throw error; }
+      return;
+    }
     if (c4) { await lifeProof(); return; }
     if (c3) { await chatProof(); return; }
     if (radar) { await radarProof(); return; }
@@ -192,9 +200,16 @@ async function main() {
     }
     async function action(name) {
       const binding = await page.evaluate(name => gameMenu.metrics().flight.keyboard.bindings.find(b=>b.action===name).key,name);
-      const chord = binding.replace(/\s+\(browser\)$/,'').split('+').map(s=>s.trim()).join('+');
+      const chord = binding.replace(/\s+\(browser\)$/,'').split('+').map(s=>s.trim()==='Ctrl'?'Control':s.trim()).join('+');
       await page.locator('#theCanvas').focus();
-      await page.keyboard.press(chord,{delay:100});
+      if(commands) {
+        const keys=chord.split('+'),frame=await page.evaluate(()=>gameMenu.metrics().flight.frames);
+        for(const key of keys)await page.keyboard.down(key);
+        try {await page.waitForFunction(frame=>gameMenu.metrics().flight.frames>=frame+2,frame);}
+        finally {for(const key of keys.reverse())await page.keyboard.up(key);}
+        const released=await page.evaluate(()=>gameMenu.metrics().flight.frames);
+        await page.waitForFunction(frame=>gameMenu.metrics().flight.frames>frame,released);
+      } else await page.keyboard.press(chord,{delay:100});
     }
     async function resize(width,height) {
       await page.setViewportSize({width,height:height+130});
@@ -209,6 +224,120 @@ async function main() {
         const c=document.querySelector('#theCanvas'); return c.width===w && c.height===h;
       },[width,height]);
     }
+    async function commandsProof() {
+      evidence.slice='Commands';evidence.captures=[];evidence.missing=[];
+      const destination=path.join(path.dirname(out),'browser-captures');fs.mkdirSync(destination,{recursive:true});
+      async function mcp(tool,args,name) {
+        const file=path.join(dir,name+'.json');fs.appendFileSync(path.join(dir,'mcp_cmds.jsonl'),JSON.stringify({tool,args,result_file:file})+'\n');
+        const receipt=await waitFile(file);assert(!receipt.isError,tool);
+        return JSON.parse(receipt.content.filter(c=>c.type==='text').map(c=>c.text).join('\n'));
+      }
+      const bots=(await mcp('list_active_bots',{},'commands-bots')).filter(b=>b.status==='active');
+      for(let i=0;i<bots.length;i++)await mcp('bot_behavior',{name:bots[i].name,push:'idle'},'commands-idle-'+i);
+      let number=0,style='Classic',width=1920,height=1080;
+      const desktopRequest=async(extra={})=>{
+        const id='commands-action-'+(++number), request={id,phase:'commands',style,width,height,commands:true,...extra};
+        fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify(request));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+        return waitFile(path.join(desktop,id+'.json'));
+      };
+      const first=await desktopRequest();
+      const web=await page.evaluate(()=>hudProof.commands()),webId=web.shipId,desktopId=first.commands.ShipId;
+      const sector=web.sectorId;
+      // Build a genuine friendly base in the battle sector via the existing native construction fixture.
+      const type=web.radar.stations.find(s=>s.sideId===0).stationTypeId;
+      fs.writeFileSync(path.join(dir,'build-station.json'),JSON.stringify({sector,type}));
+      const built=await waitFile(path.join(dir,'built-station.json'));
+      await page.waitForFunction(id=>hudProof.radar().stations.some(s=>s.stationId===id),built.id);
+      const station=(await page.evaluate(()=>hudProof.radar())).stations.find(s=>s.stationId===built.id);
+      const center=[station.position[0]-700,station.position[1],station.position[2]],eye=[center[0],center[1]+400,center[2]+3200];
+      const camera={radarMode:'All',stationId:built.id,eye,center};
+      await page.evaluate(args=>hudProof.radarConfigure(...args),[true,'All',built.id,eye,center]);
+      await desktopRequest(camera);
+      evidence.pilots={webId,desktopId,sector,station:built.id};
+      // The authored Garrison has no ripcord capability. Construct an actual
+      // core-authored teleport station at home through the same production path.
+      const homeSector=web.radar.stations.find(s=>s.sideId===0 && s.clusterId!==sector).clusterId;
+      fs.rmSync(path.join(dir,'built-station.json'),{force:true});
+      fs.writeFileSync(path.join(dir,'build-station.json'),JSON.stringify({sector:homeSector,type:web.ripcordStationType}));
+      evidence.ripcordAnchor=await waitFile(path.join(dir,'built-station.json'));
+      await page.waitForFunction(id=>hudProof.radar().stations.some(s=>s.stationId===id),evidence.ripcordAnchor.id);
+      async function capture(scene,extra={}) {
+        const id=`${scene}-${style}-${width}`,request={id,phase:'commands',style,width,height,commands:true,...camera,...extra};
+        fs.writeFileSync(path.join(desktop,'request.json.tmp'),JSON.stringify(request));fs.renameSync(path.join(desktop,'request.json.tmp'),path.join(desktop,'request.json'));
+        const receipt=await waitFile(path.join(desktop,id+'.json'));
+        const info=await page.evaluate(()=>hudProof.commands());
+        assert.equal(info.sectorId,receipt.SectorId);
+        await page.locator('#theCanvas').screenshot({path:path.join(destination,id+'.png')});
+        evidence.captures.push({id,scene,style,width,height,desktop:receipt,info});save();return {receipt,info};
+      }
+      async function cycleBrowserTo(id) {
+        for(let i=0;i<web.ships.length+3;i++) {
+          if((await page.evaluate(()=>hudProof.commands())).commandee?.id===id)return;
+          await action('CycleCommandee');
+        }
+        throw Error('Browser catalog cycle did not reach '+id);
+      }
+      if(mode!=='commands-timing') {
+      for(const nextStyle of ['Classic','Modern']) {
+        style=nextStyle;await page.getByRole('button',{name:style,exact:true}).click();
+        for(const size of [[1920,1080],[800,480]]) {
+          [width,height]=size;await resize(width,height);
+          await desktopRequest({...camera,commandSelect:-1});await page.evaluate(()=>hudProof.commandSelect(-1));
+          // Real reciprocal command chats deliver each pilot a queued order.
+          await page.evaluate(([id,station])=>hudProof.commandSend(id,station),[desktopId,built.id]);
+          await desktopRequest({...camera,commandSendTo:webId,commandStation:built.id});
+          await page.waitForFunction(()=>hudProof.commands().queued!==null);
+          const incoming=await capture('received');assert(incoming.info.queued);assert(incoming.info.arrows?.currentDirection);
+          await action('AcceptCommand');
+          await page.waitForFunction(()=>!hudProof.commands().queued && hudProof.commands().accepted);
+          let witness=await desktopRequest({...camera,commandKey:'AcceptCommand'});
+          // The desktop witnesses the browser's side-broadcast accepted slot over TCP.
+          let ack=witness.commands.ships.find(s=>s.ShipId===webId);
+          assert.equal(ack.AcceptedCommandId,3);assert.equal(ack.AcceptedTargetId,built.id);
+          evidence.acknowledgement={ship:webId,command:ack.AcceptedCommandId,target:ack.AcceptedTargetId,seenByDesktop:true};
+          const accepted=await capture('accepted');assert(accepted.info.arrows?.acceptedDirection);
+          // Cycle the browser to the real desktop pilot, then issue through the catalog key.
+          await cycleBrowserTo(desktopId);
+          await desktopRequest({...camera,commandSelect:webId});
+          await capture('commandee');
+          await action('IssueBuild');
+          witness=await desktopRequest(camera);
+          assert(witness.commands.queued);assert.equal(witness.commands.queued.TargetId,built.id);
+          evidence.delivery={sender:webId,recipient:desktopId,command:witness.commands.queued.CommandId,target:witness.commands.queued.TargetId,realWire:true};
+          // Retarget both visible commandee captions to the same ordinary friendly ship for a semantic panel comparison.
+          const shared=(await page.evaluate(()=>hudProof.commands())).ships.find(s=>s.SideId===undefined && s.sideId===0 && s.shipId!==webId && s.shipId!==desktopId && s.sectorId===sector && s.stationId<0 && s.parentId<0);
+          if(shared) {await cycleBrowserTo(shared.shipId);await desktopRequest({...camera,commandSelect:shared.shipId});}
+          await capture('issued');
+          // Start/cancel ordinary server ripcords around each capture; no countdown state is injected.
+          await page.evaluate(()=>hudProof.commandRipcord(-1));await desktopRequest({...camera,ripcordSector:-1});
+          const home=(await page.evaluate(()=>hudProof.radar())).stations.find(s=>s.stationId===evidence.ripcordAnchor.id);
+          assert(home,'home ripcord anchor');
+          await page.evaluate(id=>hudProof.commandMap(id),home.clusterId);await action('Ripcord');
+          await desktopRequest({...camera,ripcordSector:home.clusterId});
+          await page.waitForFunction(()=>hudProof.commands().ripcord!==null);
+          const rip=await capture('ripcord');assert(rip.info.ripcord);assert(rip.receipt.commands.ripcord);
+          await action('Ripcord');await desktopRequest({...camera,ripcordSector:-1});
+        }
+      }
+      }
+      const info=await page.evaluate(()=>hudProof.commands());
+      evidence.optional={leaderPrompt:info.leader,turret:info.turret,
+        reason:'The ordinary two-pilot scout fixture has neither an elected human commander with a selected native drone nor a boarded carrier gunner; cross-head fixtures exercise both real state predicates and leader wire messages.'};
+      if(mode!=='commands-captures') {
+        await page.evaluate(([id,station])=>hudProof.commandSend(id,station),[desktopId,built.id]);
+        await desktopRequest({...camera,commandSendTo:webId,commandStation:built.id});
+        await page.waitForFunction(()=>hudProof.commands().queued!==null);await action('AcceptCommand');
+        await desktopRequest({...camera,commandKey:'AcceptCommand'});await cycleBrowserTo(desktopId);
+        // Keep the actual desktop witness and battle present for both variants.
+        for(const nextStyle of ['Classic','Modern']) {
+          await page.getByRole('button',{name:nextStyle,exact:true}).click();await resize(1920,1080);await sleep(10000);
+          await page.evaluate(()=>hudProof.commandsEnable(false));await sample(nextStyle+'Before');
+          await page.evaluate(()=>hudProof.commandsEnable(true));await sample(nextStyle+'After');
+        }
+      }
+      assert.deepEqual(evidence.errors,[],'JavaScript page errors');save();
+    }
+
     async function lifeProof() {
       evidence.slice='C4'; evidence.captures=[]; evidence.missing=[];
       const destination=path.join(path.dirname(out),'browser-captures');fs.mkdirSync(destination,{recursive:true});

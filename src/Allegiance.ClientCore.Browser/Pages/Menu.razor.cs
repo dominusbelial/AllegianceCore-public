@@ -221,6 +221,9 @@ public partial class Menu
     [JSInvokable]
     public void FlightGamepad(float[] axes, float[] buttons) => _game?.FlightGamepad(axes, buttons);
     [JSInvokable]
+    public void FlightPointer(int x, int y) => _game?.FlightPointer(x, y);
+
+    [JSInvokable]
     public void FlightMouseButtons(int buttons) => _game?.FlightMouseButtons(buttons);
     [JSInvokable]
     public void PointerMotion(int dx, int dy) => _game?.PointerMotion(dx, dy);

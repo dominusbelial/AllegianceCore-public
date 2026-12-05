@@ -114,7 +114,8 @@ def main():
     # P1125: native SetTarget's UI chime, baked by the existing desktop pipeline.
     # It belongs to flight admission, not the menu starter closure.
     # P1127: the same native text wave for compose start/printable key cues.
-    for cue in ('newtargetneutral', 'text'):
+    # P1130: shared received-order / commandee handlers keep the native cues.
+    for cue in ('newtargetneutral', 'text', 'accept', 'vo_sal_autopilotengage'):
         cue_source = 'content/sounds/' + cue + '.xnb'
         cue_data = (args.content / ('Sounds/' + cue + '.xnb')).read_bytes()
         cue_sha = hashlib.sha256(cue_data).hexdigest()

@@ -118,6 +118,10 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
                 if(request.TryGetProperty("radarMode",out var radarMode))
                     Call("ReviewRadarConfigure",true,radarMode.GetString()!,request.GetProperty("stationId").GetInt16(),
                         request.GetProperty("eye").Deserialize<float[]>()!,request.GetProperty("center").Deserialize<float[]>()!);
+                if(request.TryGetProperty("commandKey",out var commandKey)) Call("ReviewCommandsKey",commandKey.GetString()!);
+                if(request.TryGetProperty("commandSelect",out var commandSelect)) Call("ReviewCommandsSelect",commandSelect.GetInt16());
+                if(request.TryGetProperty("commandSendTo",out var commandSendTo)) Call("ReviewCommandsSend",commandSendTo.GetInt16(),request.GetProperty("commandStation").GetInt16());
+                if(request.TryGetProperty("ripcordSector",out var ripcordSector)) Call("ReviewCommandsRipcord",ripcordSector.GetInt16());
                 if(request.TryGetProperty("chatSettings",out _)) Call("ReviewChatSettings",true,false);
                 if(request.TryGetProperty("chatCancel",out _)) Call("CancelChatComposition");
                 if(request.TryGetProperty("chatText",out var chatText))
@@ -220,6 +224,7 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
             {
                 utc = DateTimeOffset.UtcNow, request = _request, own.SectorId, own.StationId,
                 info = JsonSerializer.SerializeToElement(info, info.GetType()),
+                commands = _request is JsonElement commandRequest && commandRequest.TryGetProperty("commands",out _) ? Call("ReviewCommandsInfo") : null,
                 c4 = _request is JsonElement lifeRequest && lifeRequest.TryGetProperty("c4",out _) ? Call("ReviewC4Info") : null,
                 chat = _request is JsonElement chatRequest && chatRequest.TryGetProperty("chatSettings",out _) ? Call("ReviewChatInfo") : null,
                 targetHud = _selectionReady ? Call("ReviewC2Info") : null,

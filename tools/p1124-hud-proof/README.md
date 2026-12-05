@@ -209,3 +209,40 @@ hangar explanation; the desktop retains its command scene. `collect.py` pairs th
 images and validates all twenty C4 cases and exact flight cameras, recording the
 different docked backdrops explicitly.
 Large raw event/identity receipts remain in scratch.
+
+## P1130 flight commands proof
+
+Use `prepare.py OUTPUT --slice Commands`, publish with the generated targets,
+then build this same witness with those targets and an isolated `--artifacts-path`.
+Stage the ordinary verified closures, including the two command cues added by
+`tools/p1051-browser-packs.py`, and finalize with `--client-version 2.0.0`.
+Run `run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT commands WITNESS_RUNTIME`;
+`commands-captures` selects images only and `commands-timing` selects cost only.
+
+The real TCP desktop and WebSocket browser exchange native command chats. Browser
+catalog keys accept and issue them; the desktop witnesses the accepted slot and
+receives the issued queued command over the server. Both pilots select a genuine
+mid-session constructed station with one shared world-space camera. The fixture
+also constructs an authored ripcord-capable teleport station at home: PCore001's
+ordinary Garrison does not have that capability. Actual server ripcord requests
+produce and cancel every displayed countdown. No order slot, countdown, pose,
+sector, label or HUD value is injected. Flight commandee selection uses the real
+cycle handler. Native drone leadership and boarded gunner states are reported as
+unavailable if the ordinary scout fixture does not reach them; shared headless
+fixtures cover their actual state and outgoing messages.
+
+Twenty pairs cover received, accepted, commandee, issued and ripcord, in both
+styles and at both requested sizes. `collect.py` checks the complete matrix,
+identical cameras/arrows, received/accepted slots, real-wire acknowledgement and
+delivery, then writes paired PNGs and four compact grouped receipts. Raw ship
+rosters, credentials and rejected runs stay in scratch. The two pilots are at
+different actual positions; range/own-ship radar and reciprocal-recipient names
+can differ. Countdown captures can differ by a second because activation and
+readback times are live.
+
+Cost windows run before/after on one browser connection, with the same scene,
+server, real witness, selected commandee and accepted/current station target.
+The scratch switch removes the command input/update and five new HUD inputs in
+the before window. Retained histograms measure the added shared HUD capture;
+readbacks/serialization occur outside timed frames. Use otherwise idle software
+rendering, as in the earlier slices. A normal build contains no review exports.

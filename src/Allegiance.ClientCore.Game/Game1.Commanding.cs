@@ -7,19 +7,6 @@ namespace Allegiance.ClientCore.MonoGame;
 public sealed partial class Game1
 {
     private readonly CommandCamera _commandCamera = new();
-    private readonly CommanderBuildOrders _commanderBuildOrders = new();
-    private void UpdateCommanderBuildOrders()
-    {
-        if (_skirmish?.Paused == true) return;
-        lock (_session.Gate)
-        {
-            if (_session.World.Mission?.Stage != (int)Allegiance.Core.Sim.MissionStage.Started) return;
-            foreach (var (ship, rock) in _commanderBuildOrders.Tick(_session.World))
-                _session.SendChat("", Allegiance.Core.Sim.ChatTarget.Individual, ship,
-                    commandId: Allegiance.Core.Wire.OrderChange.CidBuild,
-                    otTarget: (short)Allegiance.Core.IgcObjectType.Asteroid, oidTarget: rock);
-        }
-    }
     private readonly HashSet<string> _commandHeld = new();
     // HUD-10 — the native command bar's selected verb/recipient/wing
     // (console.cpp:742-760,1134-1278). The verb overrides the resolver's default
@@ -185,7 +172,6 @@ public sealed partial class Game1
         return mouse.X >= x && mouse.X <= x + w && mouse.Y >= y && mouse.Y <= y + h;
     }
 
-    private readonly List<AutopilotTarget> _commandGroup = new();
 
     // Native console.cpp:2081-2178: select visible friendly ships in a drag
     // rectangle; Shift-click toggles individual recipients. The port uses its
@@ -233,39 +219,6 @@ public sealed partial class Game1
                 SetComposeState(NativeComposeState.MouseCommand);
         }
         else if (LiveComposeState == NativeComposeState.MouseCommand)
-            SetComposeState(NativeComposeState.NotComposing);
-    }
-
-    private void TryIssueOrderToCommandee()
-    {
-        // P784 — per-recipient fan-out (native SendChatInternal's subject loop,
-        // console.cpp:1546-1564): a multi-recipient selection — the drag-group
-        // or a wing chosen on the command bar — sends ONE order message per
-        // recipient, not one order to a single target.
-        List<AutopilotTarget> recipients;
-        lock (_session.Gate)
-        {
-            var world = _session.World;
-            bool wingSelected = _commandRecipientColumn >= 4;   // native c_iRecipientWing0, console.cpp:18
-            short wingId = (short)_commandWing;
-            recipients = CommandFanout.Recipients(_commandGroup, _commandee,
-                wingSelected, wingId, world.MyShipId ?? (short)-1, world.Ships, world.MySideId);
-        }
-        if (recipients.Count == 0)
-        { TryIssueOrderToSingleCommandee(); return; }
-        var primary = _commandee;
-        try
-        {
-            foreach (var ship in recipients)
-            {
-                _commandee = ship;
-                TryIssueOrderToSingleCommandee();
-            }
-        }
-        finally { _commandee = primary; }
-        // P784 — native SendChat ends in QuitComposing (console.cpp:1618-1620):
-        // the issued order closes the mouse-command/command compose.
-        if (LiveComposeState is NativeComposeState.Command or NativeComposeState.MouseCommand)
             SetComposeState(NativeComposeState.NotComposing);
     }
 
