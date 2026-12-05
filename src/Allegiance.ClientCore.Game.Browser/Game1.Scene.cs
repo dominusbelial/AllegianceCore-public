@@ -8,6 +8,33 @@ namespace Allegiance.ClientCore.MonoGame;
 
 public sealed partial class Game1
 {
+    private readonly List<Allegiance.Core.DataAsteroidIGC> _sceneRocks = new(64);
+
+    private void UpdateSceneModels(ClientWorld world, ShipEntity own)
+    {
+        // P1069: one queued hull upload per update, including command-only
+        // references. This is browser delivery policy; native models are local.
+        _hullUploads?.Step(ClientNowMilliseconds);
+        short sector = RenderSector(own.SectorId);
+        _ = RocksInSector(world, sector);
+        _browserSpins.Advance(sector, _flightElapsedSeconds * world.TimeScale);
+    }
+
+    private void CollectSceneModels(ClientWorld world, ShipEntity own, Vector3 eye)
+    {
+        short sector = RenderSector(own.SectorId);
+        _battleScene!.Gather(world, sector, RequestBattlePack);
+        _sceneRocks.Clear(); CulledRocks = 0;
+        // The command projection already clips at 80 km depth. A radial flight
+        // cutoff rejects visible models (even an 80 km sphere clips its corners).
+        // Native: WinTrek/WinTrek.cpp:8073-8077 (separate command clipping).
+        float farPlane = CommandCameraActive ? float.PositiveInfinity : 10000;
+        foreach (var rock in RocksInSector(world, sector))
+            if (BattleShipScene.RockInView(V(rock.Position) - eye, rock.Radius, _rockFrustum, farPlane))
+                _sceneRocks.Add(rock);
+            else CulledRocks++;
+    }
+
     private readonly BrowserSceneEffects _sceneEffects = new();
     private readonly SubtleDust _sceneDust = new();
     private readonly DebrisGeo _sceneDebris = new(1, new RandomTrailSource(1066));

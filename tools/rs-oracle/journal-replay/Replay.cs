@@ -43,6 +43,35 @@ public sealed record OfferHashRecord(ulong Tick, byte Stage, uint Peer, ulong A,
 }
 public sealed record Segment(TickBegin Begin, DrainRecord? Drain, TickEnd? End);
 
+/// <summary>RS-H05 — a predecode-ready that landed after the drain boundary saw the
+/// frame: the frame is carried at <paramref name="Tick"/> and selected later.</summary>
+public sealed record LateReadyRecord(ulong Tick, uint Peer, long Sequence);
+
+/// <summary>RS-H05 — one recorded console command, attributed to the segment whose
+/// tick will execute it.</summary>
+public sealed record ConsoleRecord(ulong Tick, long Ordinal, string Line);
+
+/// <summary>RS-H05 — one lobby/directory HTTP exchange: the request (with its
+/// SHA-256) and the reply the server saw, or the loss/cancellation outcome.</summary>
+public sealed record HttpRecord(ulong Tick, long Ordinal, byte Method, string Path,
+    byte[] Request, byte[] RequestSha, byte Outcome, ushort Status, byte[] Response)
+{
+    public bool Ok => Outcome == 0;
+}
+
+/// <summary>RS-H05 — one tick's writer progress record.</summary>
+public sealed record WriterProgressRecord(ulong Tick, long Ordinal, int Packets, int Bytes,
+    long Cumulative, bool Flushed);
+
+/// <summary>RS-H05 — one publisher completion barrier.</summary>
+public sealed record BarrierRecord(ulong Tick, long Ordinal, ulong Marker, long Pending);
+
+/// <summary>RS-H05 — one timer fire.</summary>
+public sealed record TimerRecord(ulong Tick, long Ordinal, ushort Timer, long Bits);
+
+/// <summary>RS-H05 — one cancellation outcome.</summary>
+public sealed record CancelRecord(ulong Tick, long Ordinal, ushort Source, byte Reason);
+
 public sealed class JournalFormatException(string message) : Exception(message);
 
 /// <summary>A parsed tape: the header, every arrival in recorded order, every
@@ -62,6 +91,20 @@ public sealed class JournalFile
     public List<StateHashRecord> StateHashes { get; } = [];
     /// <summary>Every <c>OfferHash</c> (0x0201) in tape order (RS-H04).</summary>
     public List<OfferHashRecord> OfferHashes { get; } = [];
+    /// <summary>Every <c>LateReady</c> (0x0005) in tape order (RS-H05).</summary>
+    public List<LateReadyRecord> LateReady { get; } = [];
+    /// <summary>Every <c>ConsoleCommand</c> (0x0300) in tape order (RS-H05).</summary>
+    public List<ConsoleRecord> Consoles { get; } = [];
+    /// <summary>Every <c>HttpExchange</c> (0x0301) in tape order (RS-H05).</summary>
+    public List<HttpRecord> Http { get; } = [];
+    /// <summary>Every <c>WriterProgress</c> (0x0302) in tape order (RS-H05).</summary>
+    public List<WriterProgressRecord> WriterProgress { get; } = [];
+    /// <summary>Every <c>CompletionBarrier</c> (0x0303) in tape order (RS-H05).</summary>
+    public List<BarrierRecord> Barriers { get; } = [];
+    /// <summary>Every <c>TimerFire</c> (0x0304) in tape order (RS-H05).</summary>
+    public List<TimerRecord> Timers { get; } = [];
+    /// <summary>Every <c>Cancellation</c> (0x0305) in tape order (RS-H05).</summary>
+    public List<CancelRecord> Cancellations { get; } = [];
     public bool Truncated { get; private set; }
     public ulong StopBytes { get; private set; }
     public long Records { get; private set; }
@@ -86,9 +129,10 @@ public sealed class JournalFile
         var file = new JournalFile();
         int pos = 4;
         ushort version = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(pos)); pos += 2;
-        // v1 (RS-H02) and v2 (RS-H03: TimeSample/RngDraw carry source/site) differ only
-        // in the two reserved extension layouts; every v1 record is unchanged.
-        if (version is not (1 or 2)) throw new JournalFormatException($"unsupported format version {version}");
+        // v1 (RS-H02), v2 (RS-H03: TimeSample/RngDraw carry source/site) and v3
+        // (RS-H05: injected externals) differ only in the record kinds they add;
+        // every older record keeps its layout.
+        if (version is not (1 or 2 or 3)) throw new JournalFormatException($"unsupported format version {version}");
         ushort flags = BinaryPrimitives.ReadUInt16LittleEndian(data.AsSpan(pos)); pos += 2;
         int shaLength = data[pos++];
         string sha = Encoding.ASCII.GetString(data, pos, shaLength); pos += shaLength;
@@ -216,6 +260,104 @@ public sealed class JournalFile
                     c.Done();
                     file.Truncated = true;
                     pos = data.Length;   // nothing follows a stop marker
+                    break;
+                }
+                case 0x0005:   // LateReady (RS-H05, format v3)
+                {
+                    if (version < 3) throw new JournalFormatException("v2 tape carries a LateReady record");
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    uint peer = c.U32();
+                    long sequence = c.I64();
+                    c.Done();
+                    file.LateReady.Add(new LateReadyRecord(tick, peer, sequence));
+                    file.ExtensionRecords++;
+                    break;
+                }
+                case 0x0300:   // ConsoleCommand (RS-H05, format v3)
+                {
+                    if (version < 3) throw new JournalFormatException("v2 tape carries a ConsoleCommand record");
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    long ordinal = c.I64();
+                    string line = c.Str();
+                    c.Done();
+                    file.Consoles.Add(new ConsoleRecord(tick, ordinal, line));
+                    file.ExtensionRecords++;
+                    break;
+                }
+                case 0x0301:   // HttpExchange (RS-H05, format v3)
+                {
+                    if (version < 3) throw new JournalFormatException("v2 tape carries an HttpExchange record");
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    long ordinal = c.I64();
+                    byte method = c.U8();
+                    string path = c.Str();
+                    uint requestLength = c.U32();      // length of the request body the SHA covers
+                    _ = requestLength;
+                    byte[] requestSha = c.Bytes(32);
+                    byte outcome = c.U8();
+                    ushort status = c.U16();
+                    uint responseLength = c.U32();
+                    byte[] response = c.Bytes(responseLength);
+                    c.Done();
+                    file.Http.Add(new HttpRecord(tick, ordinal, method, path, [], requestSha, outcome, status, response));
+                    file.ExtensionRecords++;
+                    break;
+                }
+                case 0x0302:   // WriterProgress (RS-H05, format v3)
+                {
+                    if (version < 3) throw new JournalFormatException("v2 tape carries a WriterProgress record");
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    long ordinal = c.I64();
+                    uint packets = c.U32();
+                    uint bytes = c.U32();
+                    long cumulative = c.I64();
+                    byte flushed = c.U8();
+                    c.Done();
+                    file.WriterProgress.Add(new WriterProgressRecord(tick, ordinal, (int)packets, (int)bytes, cumulative, flushed != 0));
+                    file.ExtensionRecords++;
+                    break;
+                }
+                case 0x0303:   // CompletionBarrier (RS-H05, format v3)
+                {
+                    if (version < 3) throw new JournalFormatException("v2 tape carries a CompletionBarrier record");
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    long ordinal = c.I64();
+                    ulong marker = c.U64();
+                    long pending = c.I64();
+                    c.Done();
+                    file.Barriers.Add(new BarrierRecord(tick, ordinal, marker, pending));
+                    file.ExtensionRecords++;
+                    break;
+                }
+                case 0x0304:   // TimerFire (RS-H05, format v3)
+                {
+                    if (version < 3) throw new JournalFormatException("v2 tape carries a TimerFire record");
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    long ordinal = c.I64();
+                    ushort timer = c.U16();
+                    long bits = c.I64();
+                    c.Done();
+                    file.Timers.Add(new TimerRecord(tick, ordinal, timer, bits));
+                    file.ExtensionRecords++;
+                    break;
+                }
+                case 0x0305:   // Cancellation (RS-H05, format v3)
+                {
+                    if (version < 3) throw new JournalFormatException("v2 tape carries a Cancellation record");
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    long ordinal = c.I64();
+                    ushort source = c.U16();
+                    byte reason = c.U8();
+                    c.Done();
+                    file.Cancellations.Add(new CancelRecord(tick, ordinal, source, reason));
+                    file.ExtensionRecords++;
                     break;
                 }
                 case 0x0100:   // TimeSample (RS-H03, format v2)

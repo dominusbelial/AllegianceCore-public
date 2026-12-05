@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>rs-oracle-runner</AssemblyName>
+    <RootNamespace>RsOracle.Runner</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <!-- The replay hosts run a real Server; server GC keeps their allocation
+         behaviour comparable to the server process. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- RS-H02/H03/H04 — the independent tape reader (JournalFile) and the RS-H03
+         playback classes it builds on. -->
+    <Compile Include="../journal-replay/Replay.cs" Link="Oracle/JournalReplay.cs" />
+    <!-- RS-H05 — checkpoint format and the first-divergence/diff tooling, shared
+         with the test project through this project. -->
+    <Compile Include="../checkpoint/Checkpoint.cs" Link="Oracle/Checkpoint.cs" />
+    <Compile Include="../diff/FirstDiff.cs" Link="Oracle/FirstDiff.cs" />
+    <Compile Include="../diff/AljRecords.cs" Link="Oracle/AljRecords.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" />
+    <ProjectReference Include="../../../src/Allegiance.Server/Allegiance.Server.csproj" />
+  </ItemGroup>
+</Project>

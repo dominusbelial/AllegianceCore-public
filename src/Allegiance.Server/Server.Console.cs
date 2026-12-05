@@ -45,9 +45,15 @@ public sealed partial class Server
     }
 
     /// <summary>Thread-safe stdin/embedding entry point. A full queue rejects immediately;
-    /// at most eight commands execute per tick, on the same owner thread as RequestSkills.</summary>
-    public bool RequestConsoleCommand(string line) =>
-        _consoleCommands.Writer.TryWrite(line.Length > ConsoleCommandLength ? "?" : line);
+    /// at most eight commands execute per tick, on the same owner thread as RequestSkills.
+    /// RS-H05 — when the journal is attached the line is recorded at the current
+    /// segment, so a replay injects the same command on the same tick.</summary>
+    public bool RequestConsoleCommand(string line)
+    {
+        string clean = line.Length > ConsoleCommandLength ? "?" : line;
+        _host?.Journal?.ConsoleCommand(clean);
+        return _consoleCommands.Writer.TryWrite(clean);
+    }
 
     // Runs on the existing background stdin reader. EOF does not stop the server.
     // Discard oversize lines without retaining them or echoing untrusted input.

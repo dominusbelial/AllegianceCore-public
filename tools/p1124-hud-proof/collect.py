@@ -16,11 +16,13 @@ if review.get('commandViewB'):
         if isinstance(value,list):return [lower(item) for item in value]
         return value
     assert not review['errors'],review['errors']
-    scenes=['three-quarter','top-down','drag-group','ordered','drone-follow','drone-cockpit','docked-command']
+    models=review.get('dockedModels',False)
+    scenes=['docked-command'] if models else ['three-quarter','top-down','drag-group','ordered','drone-follow','drone-cockpit','docked-command']
     expected={f'{scene}-{style}-{width}' for scene in scenes for style in ['Classic','Modern'] for width in [1920,800]}
     assert {c['id'] for c in review['captures']}==expected,'Incomplete command view matrix'
-    assert len(review['captures'])==28
-    assert len(review['viewDeliveries'])==4 and all(d['realWire'] for d in review['viewDeliveries']) and any(d['moved'] for d in review['viewDeliveries'])
+    assert len(review['captures'])==len(expected)
+    if not models:
+        assert len(review['viewDeliveries'])==4 and all(d['realWire'] for d in review['viewDeliveries']) and any(d['moved'] for d in review['viewDeliveries'])
     groups={}
     for case in review['captures']:
         name=case['id'];native=lower(case['desktop']['commands']);web=lower(case['info'])
@@ -41,6 +43,8 @@ if review.get('commandViewB'):
         if case['scene'] not in ['drone-follow','drone-cockpit']:
             assert sameCamera,(name,'camera numbers differ')
         if case['scene']=='docked-command':assert native['stationid']==web['stationid'] and web['stationid']>=0
+        if models:
+            assert web['models']['rocks']>0 and web['models']['meshes']>0 and web['models']['pending']==0,(name,'models missing')
         pair=destination/(name+'.png')
         subprocess.run([sys.executable,'tools/p1063-pair-images.py',str(pair),'--height',str(case['height']),
             str(source/'desktop'/(name+'.png')),str(source/'browser-captures'/(name+'.png'))],check=True)
@@ -50,8 +54,10 @@ if review.get('commandViewB'):
             'sameCamera':sameCamera,'sameCommandFields':True,'selectionEquivalentWithPilotIdentity':True,'desktopUtc':native['utc'],'browserUtc':web['utc'],
             'captureGapMs':round((datetime.fromisoformat(web['utc'])-datetime.fromisoformat(native['utc'])).total_seconds()*1000,3),
             'desktop':{key:native.get(key) for key in fields},'browser':{key:web.get(key) for key in fields}})
+        if models:
+            group['cases'][-1]['browserModels']={key:web['models'][key] for key in ['rocks','ships','meshes','standins','pending']}
     summary={'slice':'Commands B','layout':'desktop | browser','browserVersion':review['browser'],'pageErrors':review['errors'],
-        'cases':28,'pilots':review['pilots'],'deliveries':review['viewDeliveries'],'groups':[]}
+        'cases':len(expected),'pilots':review['pilots'],'deliveries':review.get('viewDeliveries',[]),'groups':[]}
     for name,group in groups.items():
         file='captures-'+name+'.json';(destination/file).write_text(json.dumps(group,separators=(',',':'))+'\n');summary['groups'].append(file)
     (destination/'captures.json').write_text(json.dumps(summary,separators=(',',':'))+'\n')

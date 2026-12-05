@@ -4,6 +4,34 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## RS-H18 — offline Rust IGC data qualification (2026-12-05)
+
+One full Fast sweep: **17,667 cases / 722.5 s — 17,655 passed, 5 failed,
+7 not executed**. All nine infrastructure checks passed. Sixteen executions
+from fourteen methods exceeded the unchanged **13.676 s** calibrated limit.
+The solution and all 168 tools built cleanly. This task changes Rust readers
+and offline oracle tooling; C# production and client code remain unchanged.
+The broad gate remains **red**.
+
+All failed/over-limit methods ran **three times alone** under the shared lock,
+including every theory row. The three Core failures passed all isolated runs;
+the two P1091 software-GL goldens retained their existing exact signatures.
+All fourteen timing methods passed below the calibrated limit in isolation.
+This does not establish a fix or identify the cause of sweep-only failures.
+
+| Method / family | Sweep | Three isolated runs |
+| --- | --- | --- |
+| P1091 painted mount/readout goldens, 1920 default Classic + Modern | Existing `C100F69A43C7A4E8` / `1093B39B5B9BA161` hashes | 19 passed / same 2 failed in each run |
+| WarpTransitServerTests sector-change receipt | Expected new-sector receipt absent | pass ×3; 0.314 / 0.305 / 0.317 s |
+| P1031 dropped-part treasure | `the drop never created a treasure` (existing P1103 fixture family) | pass ×3; 0.791 / 0.781 / 0.793 s |
+| NpcDodgeLiveTests station obstacle | clearance `minObsDist=73.4`, `rObs=60.0` | pass ×3; 6.366 / 6.201 / 6.184 s |
+| P1100RenderSnapshotTests.Receive_transitions_between_pose_gather_and_Draw_discard_geometry_and_HUD_contacts | Passed, 14.624 s; newly named timing observation | pass ×3; 3.664 / 3.718 / 3.699 s |
+
+The other thirteen timing methods are already ledgered; their full outcomes and
+isolated durations are retained in
+[RS_H18_IGC_TABLES_I.md](reports/RS_H18_IGC_TABLES_I.md) and its compact receipt.
+No assertion, golden, timeout, tier, quarantine or calibration was changed.
+
 ## P1118 — VR controllers and a gamepad share one flight controller (2026-12-01)
 
 Affected qualification: the new `P1118FlightSourceTests` (13 cases) ran **3/3 alone**;

@@ -282,3 +282,21 @@ summary draw, and the pre-existing `cost` counter measures the five flight-comma
 inputs. The before windows omit these additions while retaining the tactical camera
 and scene. The desktop witness stops before the windows; run other graphics/build
 work idle. Whole managed frame/heap totals remain separate from these scopes.
+
+## P1131B docked scene models
+
+Prepare `--slice Commands --scene-models`, publish and build the witness with the
+generated targets, and run `run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT
+commands-b-models WITNESS_RUNTIME`. This uses the same two real sessions and
+constructed station, skips the launched command/order matrix, docks both pilots,
+and captures the four top-down `docked-command` pairs. `collect.py` accepts this
+four-panel matrix and verifies visible asteroid and uploaded ship models as well
+as the usual matching cameras, confirmed sector and zero page errors.
+
+The `--scene-models` overlay keeps the command camera, input, grid and HUD enabled
+in both timing windows. Only the P1131B upload/spin scheduling and asteroid distance
+limit switch back to their previous behavior for Before. `modelsCost` counts warm
+update and collection allocations; existing input/grid/chrome counters remain
+separate. Run graphics, builds and tests idle during the windows. The desktop
+witness stops before timing, and the browser stays docked on the same connection.
+The overlay is scratch-only; normal publishes contain none of its exports.

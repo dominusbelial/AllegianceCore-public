@@ -25,7 +25,7 @@ namespace Allegiance.Server;
 public sealed class LobbyHeartbeat : IDisposable
 {
     private readonly HttpClient _http;
-    private readonly Timer _timer;
+    private readonly Timer? _timer;
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     private readonly string _enrollmentFile;
@@ -122,8 +122,8 @@ public sealed class LobbyHeartbeat : IDisposable
         Func<LobbyGameParams?>? liveGameParams = null,
         Func<long>? lobbyDirtyVersion = null,
         Func<bool>? canHostPlayerGame = null,
-        string? minimumClientVersion = null)
-        : this(http, ownsHttp: false, config, livePlayerCount, missionName, coreFile, version, port, clock, livePlayerNames, liveGameParams, lobbyDirtyVersion, canHostPlayerGame, minimumClientVersion)
+        string? minimumClientVersion = null, bool startTimer = true)
+        : this(http, ownsHttp: false, config, livePlayerCount, missionName, coreFile, version, port, clock, livePlayerNames, liveGameParams, lobbyDirtyVersion, canHostPlayerGame, minimumClientVersion, startTimer)
     {
     }
 
@@ -133,7 +133,7 @@ public sealed class LobbyHeartbeat : IDisposable
         Func<LobbyGameParams?>? liveGameParams = null,
         Func<long>? lobbyDirtyVersion = null,
         Func<bool>? canHostPlayerGame = null,
-        string? minimumClientVersion = null)
+        string? minimumClientVersion = null, bool startTimer = true)
     {
         _clock = clock ?? TimeProvider.System;
         _canHostPlayerGame = canHostPlayerGame;
@@ -170,9 +170,17 @@ public sealed class LobbyHeartbeat : IDisposable
         _location = config.Location ?? "";
         _intervalSeconds = config.HeartbeatIntervalSeconds > 0 ? config.HeartbeatIntervalSeconds : 25;
 
-        _timer = new Timer(_ => Fire(), null,
-            TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+        _timer = startTimer
+            ? new Timer(_ => Fire(), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1))
+            : null;
     }
+
+    /// <summary>RS-H05 — the heartbeat's externally visible state after a pump, as a
+    /// stable string, so a differential replay can compare what the directory
+    /// exchanges left behind (listing id, token, last published player count and
+    /// attempt time). Test-only read; no cost on the production path.</summary>
+    internal string TestStateSnapshot =>
+        $"{_id ?? "-"}|{_token ?? "-"}|{(_publishedPlayerCount?.ToString() ?? "-")}|{_lastAttempt?.UtcTicks.ToString() ?? "-"}";
 
     private static HttpClient BuildClient(string url) => new()
     {
@@ -452,7 +460,7 @@ public sealed class LobbyHeartbeat : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        _timer.Dispose();
+        _timer?.Dispose();
 
         if (_id is not null && _token is not null)
         {

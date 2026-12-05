@@ -56,6 +56,19 @@ list in **reverse**.
   `src/Allegiance.Server/ServerConfigArguments.cs`; CPU/path/boot seams are default-inactive.
   Report: `docs/reports/RS_H17_CONFIG_COMPAT.md`. Runtime consumers remain refused until
   implemented; `--print-config` is available without starting a backend.
+- **Rust IGC framing and static tables I (RS-H18)** — borrowed plain framing and explicit
+  rolling-XOR body decryption in `src/Allegiance.Server.Rust/src/data/igc.rs`;
+  fixed-width constants, hulls/hardpoints, all five part tails and compact launchers in
+  `src/Allegiance.Server.Rust/src/data/core_parts.rs`. Cold records use contiguous rows
+  plus ID-to-index maps; raw IEEE bits and typed masks survive decoding. Canonical
+  RS-H06 row bytes/hashes live in `src/Allegiance.Server.Rust/src/data/canonical.rs`;
+  the offline dump/benchmark example is `src/Allegiance.Server.Rust/examples/igc_tables.rs`.
+  Public equality/refusal tests: `tests/Allegiance.Server.Rust.Tests/igc_tables.rs`;
+  public/private oracle drift and explicit missing-corpus skips:
+  `tests/Allegiance.Server.Rust.Tests/test_igc_oracle.py`, driven by
+  `tools/rs-igc-oracle/check.py`. Recipe and allocation methodology:
+  `tools/rs-igc-oracle/README.md`; receipt: `docs/reports/RS_H18_IGC_TABLES_I.md`.
+  Other catalogs/geometry remain RS-H19/20; no runtime backend is enabled.
 - **Wire and decoded-table fixture bundle (RS-H06)** — the versioned public corpus in
   `tools/rs-oracle/bundles/v1/` carries source-extracted independent Wire goldens,
   production examples for all codecs, numeric-only captured bytes, CRC/boundary/error
@@ -104,6 +117,20 @@ list in **reverse**.
   `tools/rs-oracle/state-hash-runner` (`Scenario.cs` shared with the test). Tests:
   `tests/Allegiance.Core.Tests/Determinism/RSH04StateHashTests.cs`. Report:
   `docs/reports/RS_H04_STATE_OUTPUT_HASHES.md`.
+- **Differential replay driver (RS-H05)** — the machine that drives two fresh processes from one tape, one
+  logical tick at a time, and stops at the first divergence. Record side: `tools/rs-oracle/runner/` (`record`
+  writes the tape; `host` is the stdin/stdout child: `step`/`checkpoint`/`dump`/`quit`). Driver:
+  `tools/rs-oracle/runner/Driver.cs` (admission → RS-H04 phase hashes in stage order → offers → callbacks,
+  last common checkpoint, bisect by replay from boot, field/byte drill-down, prefix reduction). Checkpoints:
+  `tools/rs-oracle/checkpoint/Checkpoint.cs`; diff and field/offer drill-down: `tools/rs-oracle/diff/`
+  (`FirstDiff.cs`, `AljRecords.cs`). Inputs beyond the wire are journal format v3 records written by
+  `src/Allegiance.Server/InboundJournal.Externals.cs` (console, HTTP, writer progress/barrier, timer,
+  cancellation, late predecode-ready) and served on replay; test-only seams live in
+  `src/Allegiance.Server/Server.Replay.cs`. Both drain sides: the default pre-selection replay re-runs the
+  scheduler, `--selected-only` applies the recorded selection directly. Commands/manifests for Claude's V1
+  gate: `tools/rs-oracle/runner/V1.md`. Tests:
+  `tests/Allegiance.Core.Tests/Determinism/RSH05ReplayTests.cs`. Report:
+  `docs/reports/RS_H05_REPLAY_DRIVER.md`.
 - **`src/Allegiance.Lobby`** — the server-directory web app.
 - **`src/Allegiance.ClientCore`** — headless client world-state (session,
   flight prediction, replay).
@@ -265,6 +292,10 @@ list in **reverse**.
   `CommandGridRenderer` and cached HUD lines avoid warm command-view allocations.
   Cross-head fixtures: `tests/_shared/P1131CommandViewFixture.cs`; live proof extends
   `tools/p1124-hud-proof/` Commands. Report: `docs/reports/BROWSER_COMMANDS_B_P1131.md`.
+  Docked/ghost model updates and command-range asteroid collection (P1131B) live in
+  `src/Allegiance.ClientCore.Game.Browser/Game1.Scene.cs`; the matched desktop/browser
+  scene fixture is `tests/_shared/P1131BSceneFixture.cs`. Report:
+  `docs/reports/BROWSER_DOCKED_COMMAND_MODELS_P1131B.md`.
 - **Public browser host (P1061)** — production `/play/` generation served by the lobby with the host cache contract, a scoped CSP whose `connect-src` adds exactly the same-origin `wss` route, and extensionless `packs/<sha256>` files (`src/Allegiance.Lobby/BrowserPreview/BrowserPreviewSettings.cs`, `BrowserPreviewHosting.cs`). The browser join decision (`src/Allegiance.ClientCore.Browser/Pages/BrowserJoinPolicy.cs`) requires the page's own HTTPS origin, a verified identity server and a reported build identity when the server enforces `minimumClientVersion`; the game password is typed and sent in `MissionPassword`, and the server's existing gates stay authoritative. Publication adds `client-version.json` and a per-pack `artwork-provenance.json` (`tools/p1053-browser-publish.py`, `tools/p1061-browser-provenance.py`). The public stack is `docker/public/docker-compose.yml` with `docker/public/Caddyfile`, `docker/public/server.example.json` and `docker/public/lobby.env.example`; deploy/rollback checks are in `docs/BROWSER_HOSTING.md`, and `tools/p1061-deploy-check.py` statically validates the compose shape, Caddy routes, server JSON and Dockerfile COPY sources. Report: `docs/reports/BROWSER_PUBLIC_HOST_P1061.md`.
   Report: `docs/reports/BROWSER_DEV_CONTROLS_P1059.md`.
 - **Browser battle ships (P1065)** — `src/Allegiance.ClientCore.Game.Browser/BattleShipScene.cs`

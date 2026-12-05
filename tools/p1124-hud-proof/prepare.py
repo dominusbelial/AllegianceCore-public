@@ -9,6 +9,7 @@ from xml.sax.saxutils import escape
 parser = argparse.ArgumentParser()
 parser.add_argument('output', type=Path)
 parser.add_argument('--slice', choices=['C1','C2','Radar','C3','C4','Commands'], default='C1')
+parser.add_argument('--scene-models', action='store_true', help='Commands: compare P1131B scene fixes only; keep command HUD/input enabled')
 args = parser.parse_args()
 repo = Path(__file__).resolve().parents[2]
 out = args.output.resolve()
@@ -212,6 +213,16 @@ if args.slice == 'Commands':
     source=source.replace('        var commands = CaptureFlightCommands(view, projection, eye);',
         '        long commandStart=System.Diagnostics.Stopwatch.GetTimestamp(),commandBytes=GC.GetAllocatedBytesForCurrentThread();\n        var commands = ReviewCommandsEnabled ? CaptureFlightCommands(view, projection, eye) : default;\n        ReviewCommandsRecord(System.Diagnostics.Stopwatch.GetTimestamp()-commandStart,GC.GetAllocatedBytesForCurrentThread()-commandBytes);')
     source=source.replace('        hud.Draw(model, GraphicsDevice.Viewport);','        _reviewCommandsModel=model;\n        hud.Draw(model, GraphicsDevice.Viewport);')
+    if args.scene_models:
+        # Keep the P1131 camera/HUD work in both windows; switch only model preparation.
+        source=source.replace('ReviewCommandsEnabled', 'true')
+        source=source.replace('        UpdateSceneModels(world, own);',
+            '        long modelBytes=GC.GetAllocatedBytesForCurrentThread();\n        if (ReviewCommandsEnabled || Flying) UpdateSceneModels(world, own);\n        ReviewModelsRecord(GC.GetAllocatedBytesForCurrentThread()-modelBytes);')
+        source=source.replace('        CollectSceneModels(world, own, eye);',
+            '        long collectBytes=GC.GetAllocatedBytesForCurrentThread();\n        CollectSceneModels(world, own, eye);\n        ReviewModelsRecord(GC.GetAllocatedBytesForCurrentThread()-collectBytes);')
+        scene=(repo/'src/Allegiance.ClientCore.Game.Browser/Game1.Scene.cs').read_text()
+        scene=scene.replace('CommandCameraActive ? float.PositiveInfinity', 'ReviewCommandsEnabled && CommandCameraActive ? float.PositiveInfinity')
+        (out/'Game1.Scene.cs').write_text(scene)
     (out/'Game1.Flight.cs').write_text(source)
     desktop=(repo/'src/Allegiance.ClientCore.Game/Game1.RenderSnapshot.cs').read_text().replace('        _targetHudViewport = GraphicsDevice.Viewport;', '        ReviewRadarCamera(ref view,ref proj,ref cameraEye);\n        _targetHudViewport = GraphicsDevice.Viewport;')
     (out/'Game1.RenderSnapshot.cs').write_text(desktop)
@@ -226,6 +237,12 @@ if args.slice == 'Commands':
       <Compile Remove="Game1.RenderSnapshot.cs;Game1.Rendering.cs" />
       <Compile Include="{escape(str(out/'Game1.RenderSnapshot.cs'))}" />
       <Compile Include="{escape(str(out/'Game1.Rendering.cs'))}" />
+    </ItemGroup>'''
+if args.scene_models:
+    assert args.slice == 'Commands', '--scene-models requires --slice Commands'
+    extra+=f'''<ItemGroup Condition="'$(MSBuildProjectName)' == 'Allegiance.ClientCore.Game.Browser'">
+      <Compile Remove="Game1.Scene.cs" />
+      <Compile Include="{escape(str(out/'Game1.Scene.cs'))}" />
     </ItemGroup>'''
 (out/'proof.targets').write_text(f'''<Project>
   {extra}

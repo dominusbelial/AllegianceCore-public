@@ -1,8 +1,9 @@
 #![forbid(unsafe_code)]
 
 //! Dedicated-server architecture boundaries from RUST_SERVER_PLAN.md §5.
-//! RS-H17 implements operator configuration; the other modules remain boundaries
-//! without game logic or a runnable networking backend.
+//! RS-H17 implements operator configuration; RS-H18 implements IGC framing and
+//! static tables I. Other modules remain boundaries without game logic or a
+//! runnable networking backend.
 
 pub mod broadcast;
 pub mod collision;

@@ -1,0 +1,52 @@
+{
+  "schema": "rs-h18-verification/1",
+  "base": "4c9cd29cba06e9ef04d20d860b582e0fd2d4ad4b",
+  "oracle": "85ec8623c1cb4c50a5293a970bb340ddee1530ec",
+  "solution": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "buildTools": {
+    "projects": 168,
+    "failed": 0
+  },
+  "focusedCsharpCasesPerRun": [
+    5,
+    5,
+    5
+  ],
+  "rust": {
+    "fmt": "pass",
+    "clippyAllTargetsDenyWarnings": "pass",
+    "newTestsPerRun": [
+      8,
+      8,
+      8
+    ],
+    "workspaceTestsPerRun": [
+      24,
+      24,
+      24
+    ],
+    "independentCsharpCases": 75,
+    "cargoDeny": "unavailable: no such command"
+  },
+  "python": {
+    "privateRuns": 3,
+    "privateTestsPerRun": 2,
+    "missingRuns": 3,
+    "missingPerRun": {
+      "passed": 1,
+      "skipped": 1,
+      "reason": "private corpus missing"
+    }
+  },
+  "bundleDrift": "public manifest/SHA256SUMS and all 19 payload files match; private hashes verified",
+  "correctnessCompletedUtc": "2026-12-05T18:11:00Z",
+  "ciDefaultBuildEntryPoint": "pass: public equality and explicit private corpus missing skip",
+  "dotnetRuntime": "10.0.15",
+  "closureUtc": "2026-12-05T18:15:16Z",
+  "glossary": "pass: 1408 distinct paths",
+  "parity": "pass: 8 RS-H18 test-only provenance rows and repository matrices",
+  "ledger": "7 RS-H18 rows, commit PENDING; implementation entries remain unclassified/outstanding for reviewer"
+}

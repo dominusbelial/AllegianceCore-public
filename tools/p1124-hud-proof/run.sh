@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Own one loopback host, two clients and their shutdown. Build/publish first.
+# commands-b-models captures only the four docked P1131B pairs and measures scene fixes.
 set -euo pipefail
-if (( $# < 4 || $# > 6 )); then echo 'Usage: run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT [all|captures|timing|both-timing|c2|c2-captures|c2-timing|radar|radar-captures|radar-timing|c3|c3-captures|c3-timing|c4|c4-captures|c4-timing|commands|commands-captures|commands-timing|commands-b|commands-b-captures|commands-b-timing] [WITNESS_RUNTIME]' >&2; exit 2; fi
+if (( $# < 4 || $# > 6 )); then echo 'Usage: run.sh GENERATION NPM_PROJECT OUTPUT HTTPS_PORT [all|captures|timing|both-timing|c2|c2-captures|c2-timing|radar|radar-captures|radar-timing|c3|c3-captures|c3-timing|c4|c4-captures|c4-timing|commands|commands-captures|commands-timing|commands-b|commands-b-captures|commands-b-timing|commands-b-models] [WITNESS_RUNTIME]' >&2; exit 2; fi
 root=$(realpath "$1")
 npm=$(realpath "$2")
 output=$(realpath -m "$3")

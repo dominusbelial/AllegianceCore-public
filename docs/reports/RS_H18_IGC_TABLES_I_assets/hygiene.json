@@ -1,0 +1,10 @@
+{
+  "candidateFiles": 104,
+  "candidateBytes": 1874643,
+  "protectedPathsUntouched": true,
+  "candidateContentScan": "pass",
+  "headUnchanged": true,
+  "indexUnchanged": true,
+  "publicBinaryProvenance": "authored pattern/zero/control payloads from RS-H18 C# generator; no private inputs",
+  "noCommitsPushesOrStash": true
+}

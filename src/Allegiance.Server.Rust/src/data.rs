@@ -1,2 +1,6 @@
-//! Immutable content-addressed core tables and cold typed records (§5).
-//! Reserved boundary only; implementation belongs to later Rust port sessions.
+//! Immutable core data (§5). RS-H18 covers framing and constants/hulls/parts.
+//! Remaining catalogs and geometry belong to RS-H19/20.
+
+pub mod canonical;
+pub mod core_parts;
+pub mod igc;

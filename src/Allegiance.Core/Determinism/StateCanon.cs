@@ -153,10 +153,10 @@ public static class StateCanon
     public static void WriteSector(CanonicalBytes w, Sector sector, byte family, int sideCount)
     {
         w.Reset();
-        w.U16(FormatVersion);
-        w.U8(family);
-        w.U32(1);
-        w.U32((uint)sector.Id);
+        w.Label("header.version"); w.U16(FormatVersion);
+        w.Label("header.family"); w.U8(family);
+        w.Label("header.missionCount"); w.U32(1);
+        w.Label("header.sector"); w.U32((uint)sector.Id);
         switch (family)
         {
             case HashFamilies.Whole:
@@ -174,10 +174,10 @@ public static class StateCanon
         IReadOnlyList<long>? streamOrdinals)
     {
         w.Reset();
-        w.U16(FormatVersion);
-        w.U8(family);
-        w.U32(1);
-        w.U32(mission.Cookie);
+        w.Label("header.version"); w.U16(FormatVersion);
+        w.Label("header.family"); w.U8(family);
+        w.Label("header.missionCount"); w.U32(1);
+        w.Label("header.mission"); w.U32(mission.Cookie);
         switch (family)
         {
             case HashFamilies.Whole:
@@ -195,9 +195,9 @@ public static class StateCanon
         IReadOnlyList<long>? streamOrdinals)
     {
         w.Reset();
-        w.U16(FormatVersion);
-        w.U8(family);
-        w.U32((uint)missions.Count);
+        w.Label("header.version"); w.U16(FormatVersion);
+        w.Label("header.family"); w.U8(family);
+        w.Label("header.missionCount"); w.U32((uint)missions.Count);
         var ordered = OrderMissions(missions);
         switch (family)
         {
@@ -240,7 +240,9 @@ public static class StateCanon
         w.U32((uint)missions.Count);
         foreach (var mission in missions)
         {
+            w.Label("mission=", mission.Cookie);
             w.U32(mission.Cookie);
+            w.Label("mission.body");
             switch (family)
             {
                 case HashFamilies.Sides:
@@ -278,7 +280,9 @@ public static class StateCanon
         w.U32((uint)sectors.Count);
         foreach (var sector in sectors)
         {
+            w.Label("sector=", sector.Id);
             w.U32((uint)sector.Id);
+            w.Label("sector.body");
             WriteSectorFamily(w, sector, family, sideCount);
         }
     }
@@ -311,36 +315,38 @@ public static class StateCanon
 
     private static void WriteShip(CanonicalBytes w, Ship ship, int sideCount)
     {
+        w.Label("ship=", ship.Id);
         w.I16(ship.Id);
-        w.I16(ship.HullType.HullId);
-        w.U8(ship.PilotType);
-        w.U8((byte)(ship.IsNpc ? 1 : 0));
-        w.I16(ship.SideId ?? -1);
-        w.Vec(ship.Position);
-        w.Vec(ship.Velocity);
-        w.Basis(ship.Orientation);
+        w.Label("ship.hull"); w.I16(ship.HullType.HullId);
+        w.Label("ship.pilot"); w.U8(ship.PilotType);
+        w.Label("ship.isNpc"); w.U8((byte)(ship.IsNpc ? 1 : 0));
+        w.Label("ship.side"); w.I16(ship.SideId ?? -1);
+        w.Label("ship.position"); w.Vec(ship.Position);
+        w.Label("ship.velocity"); w.Vec(ship.Velocity);
+        w.Label("ship.orientation"); w.Basis(ship.Orientation);
         // Discrete pools (shipIGC.cpp model fields): hull/shield fraction, energy, ammo,
         // fuel and ore are the authoritative combat/economy state the wire derives from.
-        w.F32(ship.Fraction);
-        w.F32(ship.ShieldFraction);
-        w.F32(ship.Energy);
-        w.I16(ship.Ammo);
-        w.F32(ship.Fuel);
-        w.F32(ship.Ore);
-        w.F32(ship.Controls.Yaw);
+        w.Label("ship.fraction"); w.F32(ship.Fraction);
+        w.Label("ship.shieldFraction"); w.F32(ship.ShieldFraction);
+        w.Label("ship.energy"); w.F32(ship.Energy);
+        w.Label("ship.ammo"); w.I16(ship.Ammo);
+        w.Label("ship.fuel"); w.F32(ship.Fuel);
+        w.Label("ship.ore"); w.F32(ship.Ore);
+        w.Label("ship.controls"); w.F32(ship.Controls.Yaw);
         w.F32(ship.Controls.Pitch);
         w.F32(ship.Controls.Roll);
         w.F32(ship.Controls.Throttle);
-        w.I32(ship.StateM);
+        w.Label("ship.state"); w.I32(ship.StateM);
         // Membership / attachment bits (shipIGC.cpp m_stationID, m_pshipParent, m_turretID).
-        w.I16(ship.StationId ?? -1);
-        w.I16(ship.ParentShip?.Id ?? -1);
-        w.I16(ship.TurretId ?? -1);
-        w.I16(ship.WingId);
+        w.Label("ship.station"); w.I16(ship.StationId ?? -1);
+        w.Label("ship.parent"); w.I16(ship.ParentShip?.Id ?? -1);
+        w.Label("ship.turret"); w.I16(ship.TurretId ?? -1);
+        w.Label("ship.wing"); w.I16(ship.WingId);
         // AI / command targets — the model id and its wire type (NA when unset).
-        WriteTarget(w, ship.CommandTarget);
-        WriteTarget(w, ship.PickupTarget);
-        WriteTarget(w, ship.RepairTarget);
+        w.Label("ship.commandTarget"); WriteTarget(w, ship.CommandTarget);
+        w.Label("ship.pickupTarget"); WriteTarget(w, ship.PickupTarget);
+        w.Label("ship.repairTarget"); WriteTarget(w, ship.RepairTarget);
+        w.Label("ship.goto");
         var gotoOrder = ship.GotoWaypoint;
         w.U8((byte)(gotoOrder is null ? 0 : 1));
         if (gotoOrder is { } order)
@@ -352,16 +358,17 @@ public static class StateCanon
             w.I16(order.TargetId ?? -1);
             w.I16(order.TargetStationId ?? -1);
         }
-        w.I16(ship.AcceptedCommandId);
-        w.I16(ship.QueuedCommandId);
-        w.F64(ship.QueuedAt);
+        w.Label("ship.acceptedCommand"); w.I16(ship.AcceptedCommandId);
+        w.Label("ship.queuedCommand"); w.I16(ship.QueuedCommandId);
+        w.Label("ship.queuedAt"); w.F64(ship.QueuedAt);
         // Inventory: the mounted parts ordered by (mount id, part id), each with its
         // wire quantities and its realized weapon's fire clock (weaponIGC.h m_timeBurst).
         var parts = new List<MountedPart>(ship.Parts);
         parts.Sort(MountOrder);
-        w.U32((uint)parts.Count);
+        w.Label("ship.parts"); w.U32((uint)parts.Count);
         foreach (var part in parts)
         {
+            w.Label("ship.part[" + part.MountId + "/" + part.PartId + "]");
             w.I16(part.PartId);
             w.I16(part.Amount);
             w.U8(part.MountId);
@@ -379,20 +386,20 @@ public static class StateCanon
             else w.U8(0);
         }
         // Clocks / timers (shipIGC.cpp m_lastUpdate, warp timers, launch/dock, reload).
-        w.F64(ship.LastUpdate);
-        w.F64(ship.TimeNextWarp);
-        w.F64(ship.LastLaunchTime);
-        w.F64(ship.LastDockTime);
-        w.F64(ship.TimeLastMineExplosion);
-        w.F64(ship.LifepodTimeToDie ?? double.NaN);
-        w.F64(ship.LastAutoReloadAt);
-        w.F64(ship.LastLauncherAutoReloadAt);
-        w.F64(ship.LastFuelAutoReloadAt);
-        w.I32(ship.NextLaunchSlot);
-        w.F32(ship.Cloaking);
+        w.Label("ship.lastUpdate"); w.F64(ship.LastUpdate);
+        w.Label("ship.timeNextWarp"); w.F64(ship.TimeNextWarp);
+        w.Label("ship.lastLaunchTime"); w.F64(ship.LastLaunchTime);
+        w.Label("ship.lastDockTime"); w.F64(ship.LastDockTime);
+        w.Label("ship.timeLastMineExplosion"); w.F64(ship.TimeLastMineExplosion);
+        w.Label("ship.lifepodTimeToDie"); w.F64(ship.LifepodTimeToDie ?? double.NaN);
+        w.Label("ship.lastAutoReloadAt"); w.F64(ship.LastAutoReloadAt);
+        w.Label("ship.lastLauncherAutoReloadAt"); w.F64(ship.LastLauncherAutoReloadAt);
+        w.Label("ship.lastFuelAutoReloadAt"); w.F64(ship.LastFuelAutoReloadAt);
+        w.Label("ship.nextLaunchSlot"); w.I32(ship.NextLaunchSlot);
+        w.Label("ship.cloaking"); w.F32(ship.Cloaking);
         // Discoveries/latches: the per-side visibility bit and current-eye bit
         // (ThingSiteImpl::m_rgSideVisibility, FedSrv.CPP:11172).
-        WriteVisibility(w, ship.SideVisibility, sideCount);
+        w.Label("ship.visibility"); WriteVisibility(w, ship.SideVisibility, sideCount);
     }
 
     private static void WriteTarget(CanonicalBytes w, object? target)
@@ -437,18 +444,19 @@ public static class StateCanon
         w.U32((uint)stations.Count);
         foreach (var station in stations)
         {
+            w.Label("station=", station.StationId);
             w.I16(station.StationId);
-            w.I16(station.SideId);
-            w.I16(station.ClusterId);
-            w.Vec(station.Center);
-            w.F32(station.ArmorFraction);
-            w.F32(station.ShieldFraction);
-            w.I16(station.ConsumedAsteroid?.Data.AsteroidId ?? -1);
+            w.Label("station.side"); w.I16(station.SideId);
+            w.Label("station.cluster"); w.I16(station.ClusterId);
+            w.Label("station.center"); w.Vec(station.Center);
+            w.Label("station.armor"); w.F32(station.ArmorFraction);
+            w.Label("station.shield"); w.F32(station.ShieldFraction);
+            w.Label("station.consumedAsteroid"); w.I16(station.ConsumedAsteroid?.Data.AsteroidId ?? -1);
             var stale = new List<short>(station.StaleRockSides);
             stale.Sort();
-            w.U32((uint)stale.Count);
+            w.Label("station.staleSides"); w.U32((uint)stale.Count);
             foreach (short side in stale) w.I16(side);
-            WriteVisibility(w, station.SideVisibility, sideCount);
+            w.Label("station.visibility"); WriteVisibility(w, station.SideVisibility, sideCount);
         }
     }
 
@@ -459,18 +467,19 @@ public static class StateCanon
         w.U32((uint)rocks.Count);
         foreach (var rock in rocks)
         {
+            w.Label("rock=", rock.Data.AsteroidId);
             w.I16(rock.Data.AsteroidId);
-            w.I16(rock.Data.ClusterId);
-            w.Vec(Position3(rock.Data.Position));
-            w.F32(rock.Data.Radius);
-            w.F32(rock.OreRemaining);
-            w.F32(rock.OreMax);
-            w.F32(rock.Fraction);
+            w.Label("rock.cluster"); w.I16(rock.Data.ClusterId);
+            w.Label("rock.position"); w.Vec(Position3(rock.Data.Position));
+            w.Label("rock.radius"); w.F32(rock.Data.Radius);
+            w.Label("rock.oreRemaining"); w.F32(rock.OreRemaining);
+            w.Label("rock.oreMax"); w.F32(rock.OreMax);
+            w.Label("rock.fraction"); w.F32(rock.Fraction);
             // Per-side ore knowledge (asteroidigc.h:58-82, SetOreWithFraction).
-            w.U32((uint)sideCount);
+            w.Label("rock.oreSeenBySide"); w.U32((uint)sideCount);
             for (short side = 0; side < sideCount; side++) w.F32(rock.GetOreSeenBySide(side));
-            w.I16(rock.BuildingEffect is null ? (short)-1 : rock.ConstructedStation?.StationId ?? -1);
-            WriteVisibility(w, rock.SideVisibility, sideCount);
+            w.Label("rock.buildingEffect"); w.I16(rock.BuildingEffect is null ? (short)-1 : rock.ConstructedStation?.StationId ?? -1);
+            w.Label("rock.visibility"); WriteVisibility(w, rock.SideVisibility, sideCount);
         }
     }
 
@@ -481,13 +490,14 @@ public static class StateCanon
         w.U32((uint)warps.Count);
         foreach (var warp in warps)
         {
+            w.Label("warp=", warp.Warp.WarpId);
             w.I16(warp.Warp.WarpId);
-            w.I16(warp.Warp.ClusterId);
-            w.I16(warp.Warp.DestinationId);
-            w.Vec(warp.Position);
-            w.F32(warp.Radius);
-            w.F32(warp.Warp.MassLimit);
-            WriteVisibility(w, warp.SideVisibility, sideCount);
+            w.Label("warp.cluster"); w.I16(warp.Warp.ClusterId);
+            w.Label("warp.destination"); w.I16(warp.Warp.DestinationId);
+            w.Label("warp.position"); w.Vec(warp.Position);
+            w.Label("warp.radius"); w.F32(warp.Radius);
+            w.Label("warp.massLimit"); w.F32(warp.Warp.MassLimit);
+            w.Label("warp.visibility"); WriteVisibility(w, warp.SideVisibility, sideCount);
         }
     }
 
@@ -507,34 +517,35 @@ public static class StateCanon
         w.U32((uint)ordnance.Count);
         foreach (var model in ordnance)
         {
+            w.Label("ordnance[" + OrdnanceRank(model) + "]=" + model.Id);
             w.U8((byte)OrdnanceRank(model));
             w.I16(model.Id);
-            w.Vec(model.Position);
+            w.Label("ordnance.position"); w.Vec(model.Position);
             switch (model)
             {
                 case Projectile p:
-                    w.Vec(p.Velocity);
-                    w.F64(p.TimeExpire);
-                    w.F64(p.InitialLifespan);
+                    w.Label("projectile.velocity"); w.Vec(p.Velocity);
+                    w.Label("projectile.timeExpire"); w.F64(p.TimeExpire);
+                    w.Label("projectile.initialLifespan"); w.F64(p.InitialLifespan);
                     break;
                 case Missile m:
-                    w.Vec(m.Velocity);
-                    w.F32(m.Fraction);
-                    w.F64(m.TimeExpire);
-                    WriteTarget(w, m.Target);
+                    w.Label("missile.velocity"); w.Vec(m.Velocity);
+                    w.Label("missile.fraction"); w.F32(m.Fraction);
+                    w.Label("missile.timeExpire"); w.F64(m.TimeExpire);
+                    w.Label("missile.target"); WriteTarget(w, m.Target);
                     break;
                 case Mine n:
-                    w.F32(n.Fraction);
-                    w.F64(n.TimeExpire);
-                    w.I16(n.SideId ?? -1);
+                    w.Label("mine.fraction"); w.F32(n.Fraction);
+                    w.Label("mine.timeExpire"); w.F64(n.TimeExpire);
+                    w.Label("mine.side"); w.I16(n.SideId ?? -1);
                     break;
                 case Probe pr:
-                    w.F32(pr.Fraction);
-                    w.I16(pr.Ammo);
-                    w.F64(pr.TimeExpire);
-                    w.I16(pr.SideId ?? -1);
-                    w.Vec(pr.Orientation.GetForward());
-                    WriteTarget(w, pr.Target);
+                    w.Label("probe.fraction"); w.F32(pr.Fraction);
+                    w.Label("probe.ammo"); w.I16(pr.Ammo);
+                    w.Label("probe.timeExpire"); w.F64(pr.TimeExpire);
+                    w.Label("probe.side"); w.I16(pr.SideId ?? -1);
+                    w.Label("probe.forward"); w.Vec(pr.Orientation.GetForward());
+                    w.Label("probe.target"); WriteTarget(w, pr.Target);
                     break;
             }
         }
@@ -558,15 +569,16 @@ public static class StateCanon
         w.U32((uint)treasures.Count);
         foreach (var treasure in treasures)
         {
+            w.Label("treasure=", treasure.Id);
             w.I16(treasure.Id);
-            w.I16(treasure.Data.TreasureId);
-            w.U8((byte)treasure.Code);
-            w.I16(treasure.Amount);
-            w.Vec(treasure.Position);
-            w.Vec(treasure.Velocity);
-            w.F64(treasure.CreatedAt);
-            w.F64(treasure.ExpireAt);
-            WriteVisibility(w, treasure.SideVisibility, sideCount);
+            w.Label("treasure.data"); w.I16(treasure.Data.TreasureId);
+            w.Label("treasure.code"); w.U8((byte)treasure.Code);
+            w.Label("treasure.amount"); w.I16(treasure.Amount);
+            w.Label("treasure.position"); w.Vec(treasure.Position);
+            w.Label("treasure.velocity"); w.Vec(treasure.Velocity);
+            w.Label("treasure.createdAt"); w.F64(treasure.CreatedAt);
+            w.Label("treasure.expireAt"); w.F64(treasure.ExpireAt);
+            w.Label("treasure.visibility"); WriteVisibility(w, treasure.SideVisibility, sideCount);
         }
     }
 
@@ -579,53 +591,55 @@ public static class StateCanon
         w.U32((uint)sides.Count);
         foreach (var side in sides)
         {
+            w.Label("side=", side.Id);
             w.I16(side.Id);
-            w.I64(side.Money);                    // pooled side cash (fsmission.cpp side money)
-            w.Bytes(side.DevelopmentTechs.AsSpan());
-            w.Bytes(side.BuildingTechs.AsSpan());
-            w.I16(side.Kills);
-            w.I16(side.Deaths);
-            w.I16(side.Ejections);
-            w.I16(side.BaseKills);
-            w.I16(side.BaseCaptures);
-            w.I16(side.Flags);
-            w.I16(side.Artifacts);
-            w.U8((byte)(side.Ready ? 1 : 0));
-            w.U8((byte)(side.Active ? 1 : 0));
-            w.U8(side.ConquestPercent);
-            w.U8(side.TerritoryCount);
-            w.I64(side.UpdateCount);
-            w.F64(side.LastUpdate);
+            w.Label("side.money"); w.I64(side.Money);                    // pooled side cash (fsmission.cpp side money)
+            w.Label("side.developmentTechs"); w.Bytes(side.DevelopmentTechs.AsSpan());
+            w.Label("side.buildingTechs"); w.Bytes(side.BuildingTechs.AsSpan());
+            w.Label("side.kills"); w.I16(side.Kills);
+            w.Label("side.deaths"); w.I16(side.Deaths);
+            w.Label("side.ejections"); w.I16(side.Ejections);
+            w.Label("side.baseKills"); w.I16(side.BaseKills);
+            w.Label("side.baseCaptures"); w.I16(side.BaseCaptures);
+            w.Label("side.flags"); w.I16(side.Flags);
+            w.Label("side.artifacts"); w.I16(side.Artifacts);
+            w.Label("side.ready"); w.U8((byte)(side.Ready ? 1 : 0));
+            w.Label("side.active"); w.U8((byte)(side.Active ? 1 : 0));
+            w.Label("side.conquest"); w.U8(side.ConquestPercent);
+            w.Label("side.territory"); w.U8(side.TerritoryCount);
+            w.Label("side.updateCount"); w.I64(side.UpdateCount);
+            w.Label("side.lastUpdate"); w.F64(side.LastUpdate);
         }
     }
 
     private static void WriteMissionCounters(CanonicalBytes w, Mission mission,
         IReadOnlyList<long>? streamOrdinals)
     {
-        w.U32(mission.Cookie);
-        w.U8((byte)mission.Stage);
-        w.F64(mission.LastUpdate);
+        w.Label("missionRecord.cookie"); w.U32(mission.Cookie);
+        w.Label("missionRecord.stage"); w.U8((byte)mission.Stage);
+        w.Label("missionRecord.lastUpdate"); w.F64(mission.LastUpdate);
         // Next-ID counters (P316 / native GenerateNewObjectID).
-        w.I32(mission.NextObjectIdCounter);
-        w.I32(mission.VisibilityRefreshCounter);
-        w.F64(mission.NextPaydayTime);
-        w.U32((uint)mission.Sides.Count);
-        w.U32((uint)mission.Sectors.Count);
-        w.U32((uint)mission.Warps.Count);
+        w.Label("missionRecord.nextObjectId"); w.I32(mission.NextObjectIdCounter);
+        w.Label("missionRecord.visibilityRefresh"); w.I32(mission.VisibilityRefreshCounter);
+        w.Label("missionRecord.nextPayday"); w.F64(mission.NextPaydayTime);
+        w.Label("missionRecord.sideCount"); w.U32((uint)mission.Sides.Count);
+        w.Label("missionRecord.sectorCount"); w.U32((uint)mission.Sectors.Count);
+        w.Label("missionRecord.warpCount"); w.U32((uint)mission.Warps.Count);
         // RNG positions: the mission generator's per-stream ordinal (RS-H03) plus the
         // host's per-stream ordinals when the recorder knows them (9 u64 slots,
         // -1 = generator not installed).
-        w.I64(mission.Random is TapedSource taped ? taped.OrdinalPosition : -1);
-        w.U32((uint)(streamOrdinals?.Count ?? 0));
+        w.Label("missionRecord.rngPosition"); w.I64(mission.Random is TapedSource taped ? taped.OrdinalPosition : -1);
+        w.Label("missionRecord.streamOrdinals"); w.U32((uint)(streamOrdinals?.Count ?? 0));
         if (streamOrdinals is not null)
             foreach (long ordinal in streamOrdinals) w.I64(ordinal);
         // Scheduled work: the drain-deferred queues this mission's sectors hold.
         var sectors = new List<Sector>(mission.Sectors);
         sectors.Sort(static (a, b) => a.Id.CompareTo(b.Id));
-        w.U32((uint)sectors.Count);
+        w.Label("missionRecord.scheduledWork"); w.U32((uint)sectors.Count);
         foreach (var sector in sectors)
         {
             var work = sector.PendingWork;
+            w.Label("missionRecord.scheduledWork[" + sector.Id + "]");
             w.U32((uint)sector.Id);
             w.U32((uint)work.RipcordAborts);
             w.U32((uint)work.RipcordTeleports);
@@ -645,6 +659,7 @@ public static class StateCanon
         w.U32((uint)sideCount);
         for (short side = 0; side < sideCount; side++)
         {
+            w.Label("visibility[" + side + "]");
             w.U8((byte)(visibility.SeenBySide(side) ? 1 : 0));
             w.U8((byte)(visibility.GetCurrentEye(side) ? 1 : 0));
         }
@@ -663,8 +678,44 @@ public sealed class CanonicalBytes
 {
     private byte[] _buffer = new byte[1024];
     private int _pos;
+    private Action<string, int, int>? _labels;
+    private string? _pendingLabel;
+    private int _pendingStart;
 
-    public void Reset() => _pos = 0;
+    public void Reset() { _pos = 0; _pendingLabel = null; }
+
+    /// <summary>RS-H05 — opt-in field labels for the first-divergence drill-down.
+    /// Off (null) is the hashing path: every <see cref="Label"/> is one null test,
+    /// no bytes change. The sink receives (name, byte offset, byte length) for the
+    /// field or group that just ended, so the diff tool can map the first differing
+    /// canonical byte to a named field.</summary>
+    public void EnableTrace(Action<string, int, int> sink) => _labels = sink;
+
+    /// <summary>Close the pending labelled span and open a new one. No-op without
+    /// a trace sink; never writes bytes.</summary>
+    public void Label(string name)
+    {
+        if (_labels is null) return;
+        if (_pendingLabel is not null) _labels(_pendingLabel, _pendingStart, _pos - _pendingStart);
+        _pendingLabel = name;
+        _pendingStart = _pos;
+    }
+
+    /// <summary>Entity label (<c>prefix + id</c>), formatted only while a trace sink is
+    /// attached, so the recorder's hashing path allocates no strings per entity.</summary>
+    public void Label(string prefix, long id)
+    {
+        if (_labels is null) return;
+        Label(prefix + id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>Close the last labelled span (end of a family body).</summary>
+    public void EndTrace()
+    {
+        if (_labels is null) return;
+        if (_pendingLabel is not null) _labels(_pendingLabel, _pendingStart, _pos - _pendingStart);
+        _pendingLabel = null;
+    }
 
     public ReadOnlySpan<byte> Written => _buffer.AsSpan(0, _pos);
 

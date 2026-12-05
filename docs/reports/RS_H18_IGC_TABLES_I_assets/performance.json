@@ -1,0 +1,91 @@
+{
+  "schema": "rs-h18-load-bench/1",
+  "samples": [
+    {
+      "input": "synthetic",
+      "language": "Rust",
+      "parse": false,
+      "iterations": 10000,
+      "medianNs": 277.6068,
+      "minNs": 271.2499,
+      "maxNs": 280.361,
+      "allocationCallsPerLoad": 6.0,
+      "requestedBytesPerLoad": 1256.0004
+    },
+    {
+      "input": "synthetic",
+      "language": "Rust",
+      "parse": true,
+      "iterations": 10000,
+      "medianNs": 298.7804,
+      "minNs": 293.5356,
+      "maxNs": 313.8877,
+      "allocationCallsPerLoad": 6.0,
+      "requestedBytesPerLoad": 1256.0004
+    },
+    {
+      "input": "synthetic",
+      "language": "C#",
+      "parse": false,
+      "iterations": 10000,
+      "medianNs": 2788.64,
+      "minNs": 2742.85,
+      "maxNs": 2844.75,
+      "allocatedBytesPerLoad": 18320
+    },
+    {
+      "input": "private-core",
+      "language": "Rust",
+      "parse": false,
+      "iterations": 1000,
+      "medianNs": 33004.526,
+      "minNs": 32638.13,
+      "maxNs": 33650.236,
+      "allocationCallsPerLoad": 285.0,
+      "requestedBytesPerLoad": 342728.003
+    },
+    {
+      "input": "private-core",
+      "language": "Rust",
+      "parse": true,
+      "iterations": 1000,
+      "medianNs": 35852.659,
+      "minNs": 35648.948,
+      "maxNs": 36232.7,
+      "allocationCallsPerLoad": 285.0,
+      "requestedBytesPerLoad": 342728.003
+    },
+    {
+      "input": "private-core",
+      "language": "C#",
+      "parse": false,
+      "iterations": 1000,
+      "medianNs": 667600.2,
+      "minNs": 664990.2,
+      "maxNs": 677048.4,
+      "allocatedBytesPerLoad": 2389256
+    }
+  ],
+  "scope": "Rust CoreParts: four tables; C# StaticCore: fourteen tables. IO/JSON excluded. Release, 100 warmup loads, seven processes per sample; Rust timing without allocation shim.",
+  "allocationRecipe": "External Linux/glibc requests, N minus zero-measured-load process; C# per-thread managed allocated bytes. Rust requested-byte fractions include argv-length differences; report rounds to bytes.",
+  "host": {
+    "architecture": "x86_64",
+    "cpuModel": "AMD Ryzen 9 9955HX 16-Core Processor",
+    "affinityCpus": 16,
+    "glibc": "glibc 2.41",
+    "gcc": "14.2.0"
+  },
+  "rust": {
+    "version": "1.95.0",
+    "llvm": "22.1.2",
+    "profile": "opt-level 3, thin LTO, one codegen unit, portable x86_64-unknown-linux-gnu",
+    "binarySha256": "80159846a74501bb489d0eb793f5be14055f26e21a9e72716972f15118c63e5e"
+  },
+  "dotnet": {
+    "sdk": "10.0.404",
+    "target": "net10.0",
+    "profile": "Release; DOTNET_TieredCompilation=0",
+    "runtime": "10.0.15"
+  },
+  "completedUtc": "2026-12-05T18:11:07Z"
+}
