@@ -21,33 +21,10 @@ internal static partial class ServerMain
         ConsoleLog.Install();
         try
         {
-            string configPath = "server.json";
-            var overrides = new List<(string Key, string Value)>();
-
-            for (int i = 0; i < args.Length; i++)
+            if (!ServerConfigArguments.TryParse(args, out var configPath, out var overrides, out var error))
             {
-                var a = args[i];
-                if (a == "--config" || a == "--config=")
-                {
-                    if (a == "--config") { if (i + 1 >= args.Length) { Console.Error.WriteLine("--config needs a path"); return 2; } i++; configPath = args[i]; }
-                }
-                else if (a.StartsWith("--config=", StringComparison.Ordinal))
-                {
-                    configPath = a["--config=".Length..];
-                }
-                else if (a.StartsWith("--", StringComparison.Ordinal))
-                {
-                    string key, val;
-                    int eq = a.IndexOf('=');
-                    if (eq > 0) { key = a[2..eq]; val = a[(eq + 1)..]; }
-                    else { key = a[2..]; if (i + 1 >= args.Length) { Console.Error.WriteLine($"--{key} needs a value"); return 2; } i++; val = args[i]; }
-                    overrides.Add((key, val));
-                }
-                else
-                {
-                    Console.Error.WriteLine($"unexpected positional argument '{a}'");
-                    return 2;
-                }
+                Console.Error.WriteLine(error);
+                return 2;
             }
 
             try

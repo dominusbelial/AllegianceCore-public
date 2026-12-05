@@ -1,0 +1,1 @@
+{"error":"broadcast tier rates must be finite and positive; midDistanceRange must be >= engagementRange > 0; promotionEpsilon must be finite and >= 0","exitCode":1}

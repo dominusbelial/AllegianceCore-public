@@ -1,0 +1,9 @@
+{
+  "webSocket": {
+    "enabled": true,
+    "publicUrl": "wss://-bad.example.invalid/game",
+    "allowedOrigins": [
+      "https://game.example.invalid"
+    ]
+  }
+}

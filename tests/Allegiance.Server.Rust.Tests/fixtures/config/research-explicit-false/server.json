@@ -1,0 +1,13 @@
+{
+  "showcase": {
+    "techMode": "research"
+  },
+  "liveSettings": {
+    "testHarness": {
+      "ignoreTechGate": false
+    },
+    "testUnlock": {
+      "allTech": false
+    }
+  }
+}

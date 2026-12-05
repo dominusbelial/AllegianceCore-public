@@ -1,0 +1,6 @@
+{
+  "profiler": {
+    "enabled": true,
+    "csvPath": "logs/file.csv"
+  }
+}

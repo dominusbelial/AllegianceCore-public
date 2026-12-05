@@ -1,0 +1,295 @@
+{
+  "alwaysRefuseDuplicateLogons": false,
+  "artPath": "",
+  "benchmarkSeed": null,
+  "bindAddress": null,
+  "botAuthenticationSecret": null,
+  "bots": {
+    "civStrategy": false,
+    "civStrategyCoverageShare": 0.15
+  },
+  "broadcast": {
+    "encodeOnce": true,
+    "engagementRange": 1500,
+    "fireAudienceCull": false,
+    "gunfireBatch": true,
+    "immutableSnapshot": true,
+    "interestTiers": false,
+    "maxDegreeOfParallelism": null,
+    "midDistanceRange": 6000,
+    "minUpdateHz": 2,
+    "parallelBuild": null,
+    "pendingStreamIndex": false,
+    "promotionEpsilon": 200,
+    "shipStatusChangeGate": true,
+    "shipUpdateModel": null,
+    "tier1Hz": 5,
+    "tier2Hz": 2
+  },
+  "capturePath": null,
+  "consoleVerbose": false,
+  "credentialGuessLimits": {
+    "baseLockoutSeconds": 15,
+    "enabled": true,
+    "failuresPerWindow": 5,
+    "maxFailuresPerConnection": 3,
+    "maxLockoutSeconds": 300,
+    "maxTrackedAddresses": 4096,
+    "windowSeconds": 60
+  },
+  "discovery": {
+    "enabled": true,
+    "multicastGroup": "239.255.7.31",
+    "port": null,
+    "rateLimitPerSecond": 20
+  },
+  "expectedFileListCrc": null,
+  "expectedPlayers": null,
+  "games": [
+    {
+      "allowAlliedRip": false,
+      "allowAlliedViz": false,
+      "allowDefections": true,
+      "allowDevelopments": true,
+      "allowEmptyTeams": true,
+      "allowExpansionPath": true,
+      "allowFriendlyFire": false,
+      "allowShipyardPath": true,
+      "allowSupremacyPath": true,
+      "allowTacticalPath": true,
+      "autoRestart": false,
+      "autoStart": true,
+      "civIds": [],
+      "civRotation": "off",
+      "civSeed": null,
+      "gameLengthSeconds": null,
+      "goals": {
+        "artifacts": 0,
+        "conquestPercentage": 0,
+        "flags": 0,
+        "gameLengthSeconds": 0,
+        "teamKills": 0,
+        "teamMoney": 0,
+        "territoryPercentage": 100
+      },
+      "homeSwap": "off",
+      "initialMinersPerTeam": 1,
+      "lives": 32767,
+      "lockTeamSettings": false,
+      "map": "",
+      "mapGen": {
+        "artifactsGame": null,
+        "flagsGame": null,
+        "he3Density": null,
+        "mapSize": null,
+        "neutralSectorAsteroids": null,
+        "neutralSectorMineableAsteroids": null,
+        "neutralSectorSpecialAsteroids": null,
+        "neutralSectorTreasures": null,
+        "playerSectorAsteroids": null,
+        "playerSectorMineableAsteroids": null,
+        "playerSectorSpecialAsteroids": null,
+        "playerSectorTreasures": null,
+        "seed": null,
+        "type": ""
+      },
+      "maxPlayersPerTeam": 100,
+      "maxTeamImbalance": 32766,
+      "minPlayersPerTeam": 1,
+      "minimumPlayersPerTeam": 1,
+      "name": "",
+      "npcWingmanAmmoResupply": false,
+      "password": "",
+      "researchPlanDirectory": null,
+      "researchPlans": {},
+      "restartCountdownSeconds": null,
+      "showHomeSector": false,
+      "showMap": false,
+      "sideInvitations": {},
+      "sideNames": [],
+      "skirmishPreset": false,
+      "squadGame": false,
+      "startCountdownSeconds": null,
+      "teams": 0,
+      "techBitOverrides": [
+        {
+          "bit": 0,
+          "setting": false,
+          "side": 0
+        }
+      ],
+      "treasure": {
+        "allowDevelopments": true,
+        "neutralRegenerateSet": 1,
+        "neutralSectorTreasureRate": 0.008333334,
+        "neutralStartSet": 1,
+        "playerRegenerateSet": 1,
+        "playerSectorTreasureRate": 0.0033333334,
+        "playerStartSet": 1
+      }
+    }
+  ],
+  "hostProfile": null,
+  "identity": {
+    "allowAnonymous": true,
+    "audience": "",
+    "issuer": "",
+    "publicKeyFile": ""
+  },
+  "journal": {
+    "enabled": false,
+    "path": null
+  },
+  "liveSettings": {
+    "adminCheats": {
+      "allowNames": [],
+      "enabled": false,
+      "secret": null
+    },
+    "autoNextMatch": {
+      "enabled": true,
+      "intermissionSeconds": 30
+    },
+    "debugMode": false,
+    "lifepodEnduranceSeconds": null,
+    "seenWarpRouting": false,
+    "testHarness": {
+      "characterNamePrefix": "mcp-",
+      "enabled": false,
+      "ignoreTechGate": true,
+      "money": 0,
+      "secret": null
+    },
+    "testUnlock": {
+      "allTech": true,
+      "enabled": false,
+      "money": 0
+    },
+    "timeDilation": "auto",
+    "timeDilationAlpha": null,
+    "timeDilationControlIntervalSeconds": null,
+    "timeDilationDeadband": null,
+    "timeDilationEngageRatio": null,
+    "timeDilationMaxChangePerSecond": null,
+    "timeDilationReleaseRatio": null,
+    "timeScale": null
+  },
+  "lobby": {
+    "displayName": "",
+    "enrollmentFile": "",
+    "heartbeatIntervalSeconds": 25,
+    "location": "",
+    "minimumClientVersion": null,
+    "publicAddress": "",
+    "publishPlayerNames": false,
+    "url": ""
+  },
+  "maxGames": 99,
+  "minimumClientVersion": null,
+  "moderatorAccounts": [],
+  "playLog": {
+    "botNames": [
+      "mcp-*",
+      "research-cmd*"
+    ],
+    "enabled": false,
+    "maxFileBytes": 67108864,
+    "path": "data/plays.jsonl",
+    "queueCapacity": 1024
+  },
+  "port": 6073,
+  "profiler": {
+    "broadcastBudget": false,
+    "csvPath": null,
+    "enabled": false,
+    "reportIntervalSeconds": 5,
+    "schedulingMetrics": true,
+    "slowTickCapture": false,
+    "slowTickMs": 250
+  },
+  "receive": {
+    "decouple": false,
+    "measure": false
+  },
+  "reconnect": {
+    "enabled": false,
+    "graceSeconds": 5
+  },
+  "requireFileList": false,
+  "showcase": {
+    "finaleTimeoutSeconds": 300,
+    "goalRotation": null,
+    "incomeMultiplier": 1,
+    "loopResearchPlans": false,
+    "mapRotation": null,
+    "matchCapSeconds": 3600,
+    "researchTimeScale": 1,
+    "stationKillsDecideDeadline": false,
+    "techMode": "unlocked"
+  },
+  "sideSelectAutoSeatSeconds": null,
+  "sim": {
+    "crowdingPenalty": "native",
+    "nativeBroadcastOrder": false,
+    "nativeCollisionQueue": false,
+    "nativeGotoPlan": true,
+    "nativeShipPhases": false
+  },
+  "staticCore": "PCore001.igc",
+  "staticCoreEncrypted": false,
+  "transport": {
+    "chatBudgetCost": null,
+    "chatBudgetMax": null,
+    "chatBudgetProfile": null,
+    "chatBudgetRefillPerTick": null,
+    "dataFrameReadTimeoutSeconds": null,
+    "dataLinkIdleTimeoutSeconds": null,
+    "humanGraceSeconds": null,
+    "maxConnections": null,
+    "maxConnectionsPerIp": null,
+    "maxFrameBytes": null,
+    "maxPendingHandshake": null,
+    "mode": null,
+    "poolWorkers": null,
+    "preLogonTimeoutSeconds": null,
+    "protocol": null,
+    "reliableOneShot": null,
+    "tcpBatchWrites": false,
+    "udpPort": null
+  },
+  "updates": {
+    "enabled": false,
+    "feedUrl": "",
+    "publicKeyPem": ""
+  },
+  "updatesPerSecond": 20,
+  "warpReEntryGuard": null,
+  "webSocket": {
+    "allowLoopbackDevelopment": false,
+    "allowedOrigins": [],
+    "authenticationTimeoutSeconds": 60,
+    "bindAddress": "127.0.0.1",
+    "enabled": false,
+    "fragmentProgressTimeoutSeconds": 5,
+    "handshakeAttemptsPerIpPerWindow": 128,
+    "handshakeAttemptsPerWindow": 2048,
+    "handshakeTimeoutSeconds": 10,
+    "handshakeWindowSeconds": 60,
+    "idleTimeoutSeconds": 30,
+    "knownProxies": [],
+    "maxConnections": 1024,
+    "maxConnectionsPerIp": 64,
+    "maxFragments": 256,
+    "maxGuaranteedAgeSeconds": 60,
+    "maxPendingHandshakes": 256,
+    "maxQueuedBytes": 33554432,
+    "maxQueuedEntries": 8192,
+    "maxTrackedSources": 4096,
+    "messageTimeoutSeconds": 30,
+    "path": "/game",
+    "port": 6080,
+    "preLogonMaxMessageBytes": 16384,
+    "publicUrl": null,
+    "sendTimeoutSeconds": 30
+  }
+}

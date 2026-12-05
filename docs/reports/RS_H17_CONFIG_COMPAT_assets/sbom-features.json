@@ -1,0 +1,17 @@
+{
+  "allegiance-server@0.1.0": [],
+  "itoa@1.0.19": [],
+  "memchr@2.8.3": [
+    "alloc",
+    "std"
+  ],
+  "rs-journal@0.1.0": [],
+  "serde_core@1.0.229": [
+    "result",
+    "std"
+  ],
+  "serde_json@1.0.154": [
+    "std"
+  ],
+  "zmij@1.0.23": []
+}

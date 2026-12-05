@@ -1,0 +1,8 @@
+{
+  "webSocket": {
+    "enabled": true,
+    "allowedOrigins": [
+      "https://game.example.invalid:443"
+    ]
+  }
+}

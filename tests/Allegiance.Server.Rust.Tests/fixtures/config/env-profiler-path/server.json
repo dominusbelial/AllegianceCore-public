@@ -1,0 +1,6 @@
+{
+  "profiler": {
+    "reportIntervalSeconds": -1,
+    "slowTickMs": 300
+  }
+}

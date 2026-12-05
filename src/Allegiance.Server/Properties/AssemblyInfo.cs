@@ -28,3 +28,6 @@ using System.Runtime.CompilerServices;
 // RS-H04 — the state/offer hash proof runner drives the seeded scenario and reads the
 // recorder seams (TestSeedPeers, TestPublicationCapture, FlushBroadcastSnapshots).
 [assembly: InternalsVisibleTo("rs-oracle-state-hash-runner")]
+
+// RS-H17: config-only oracle; never boots a world or binds a listener.
+[assembly: InternalsVisibleTo("config-dump")]

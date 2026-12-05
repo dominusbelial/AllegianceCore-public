@@ -1,0 +1,5 @@
+{
+  "reconnect": {
+    "graceSeconds": 0.1
+  }
+}

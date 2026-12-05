@@ -68,3 +68,6 @@ TestResults/
 
 # allegiance-mcp bot worker stderr, written to the launch directory (tools/allegiance-mcp/WorkerRpc.cs)
 err.worker-*.log
+
+# RS-H17 generated SPDX/license archive (CI artifact).
+src/Allegiance.Server.Rust/sbom/

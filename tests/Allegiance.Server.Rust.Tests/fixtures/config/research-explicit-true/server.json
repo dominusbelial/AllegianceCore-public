@@ -1,0 +1,10 @@
+{
+  "showcase": {
+    "techMode": "research"
+  },
+  "liveSettings": {
+    "testUnlock": {
+      "allTech": true
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "games": [
+    {
+      "teams": 2
+    }
+  ],
+  "broadcast": {
+    "parallelBuild": false,
+    "shipUpdateModel": "native"
+  },
+  "transport": {
+    "mode": "tpp",
+    "maxConnections": 12
+  }
+}

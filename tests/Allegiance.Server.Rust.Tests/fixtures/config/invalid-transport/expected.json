@@ -1,0 +1,1 @@
+{"error":"unknown transport.mode 'bad' (expected 'thread-per-peer' or 'pool'); set it in server.json transport.mode or $ALLEGIANCE_TRANSPORT_MODE","exitCode":1}

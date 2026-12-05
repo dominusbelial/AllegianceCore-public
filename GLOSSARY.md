@@ -45,6 +45,17 @@ list in **reverse**.
   `tools/rs-journal/` (usage: `tools/rs-journal/README.md`), with integration tests and sanitized
   synthetic fixtures under `tests/Allegiance.Server.Rust.Tests/`. Receipt:
   `docs/reports/RS_H07_WORKSPACE_CI.md`. No game logic or deployable Rust backend yet.
+- **Rust config compatibility (RS-H17)** — the real C# config-only oracle in
+  `tools/rs-oracle/config-dump/` exports DTO defaults and canonical resolved settings;
+  `tools/rs-oracle/config/` holds the versioned schema, 353-row runtime supported/refused
+  manifest, drift checker and SPDX generator. Rust parsing, CLI aliases, per-setting
+  env precedence, validation and startup refusal live in
+  `src/Allegiance.Server.Rust/src/config.rs` and its `config/` modules.
+  `tests/Allegiance.Server.Rust.Tests/config_compat.rs` compares the public config fixtures
+  byte for byte. The normal server's grammar is shared through
+  `src/Allegiance.Server/ServerConfigArguments.cs`; CPU/path/boot seams are default-inactive.
+  Report: `docs/reports/RS_H17_CONFIG_COMPAT.md`. Runtime consumers remain refused until
+  implemented; `--print-config` is available without starting a backend.
 - **Tick-input journal (RS-H02)** — the opt-in, default-off recorder of what the C# host admitted and selected each
   drain, and the replay that proves a second C# process reproduces the selected stream byte for byte (plan §4 "Tick
   journal"). Writer: `src/Allegiance.Server/InboundJournal.cs` attached to `ServerHost.Journal` (one null test per

@@ -1,0 +1,12 @@
+{
+  "games": [
+    {
+      "techBitOverrides": [
+        {
+          "side": 6,
+          "bit": 0
+        }
+      ]
+    }
+  ]
+}

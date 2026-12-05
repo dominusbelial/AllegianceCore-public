@@ -1,0 +1,9 @@
+{
+  "games": [
+    {
+      "teams": 2,
+      "maxPlayersPerTeam": 100
+    }
+  ],
+  "hostProfile": "shared"
+}

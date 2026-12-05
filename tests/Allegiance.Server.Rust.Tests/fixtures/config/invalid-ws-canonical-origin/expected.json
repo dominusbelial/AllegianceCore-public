@@ -1,0 +1,1 @@
+{"error":"webSocket.allowedOrigins requires canonical HTTPS origins (HTTP loopback only for development)","exitCode":1}

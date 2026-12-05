@@ -238,10 +238,10 @@ public static class PoolSizingResolver
     /// <summary>Resolve everything the config/environment says before boot. The
     /// env vars win over the config; the calibration profile (if any) only
     /// replaces the resolver's recommendation.</summary>
-    public static PoolSizing ResolveConfig(ServerConfig config, Func<string, string?>? environment = null)
+    public static PoolSizing ResolveConfig(ServerConfig config, Func<string, string?>? environment = null, int? processorCount = null)
     {
         environment ??= Environment.GetEnvironmentVariable;
-        int cores = Math.Max(1, Environment.ProcessorCount);
+        int cores = Math.Max(1, processorCount ?? Environment.ProcessorCount);
 
         string? profileName = environment("ALLEGIANCE_HOST_PROFILE");
         if (string.IsNullOrWhiteSpace(profileName)) profileName = config.HostProfile;
@@ -259,7 +259,8 @@ public static class PoolSizingResolver
         }
         else players = ExpectedPlayersFromConfig(config);
 
-        var calibration = MachineSizingProfile.LoadForThisMachine(cores);
+        // An injected CPU count makes oracle runs independent of the host calibration.
+        var calibration = processorCount.HasValue ? null : MachineSizingProfile.LoadForThisMachine(cores);
         return Resolve(cores, players, profile, calibration);
     }
 

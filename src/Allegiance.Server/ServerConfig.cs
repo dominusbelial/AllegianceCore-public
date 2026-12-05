@@ -1307,7 +1307,7 @@ public sealed class ServerConfig
     /// <see cref="Server.ValidatePaths"/> then fails with an actionable
     /// message). No fallback to an owner's machine path.</summary>
     public string ArtPath { get; set; } =
-        ExternalPaths.Resolve(ExternalResourceKind.Artwork);
+        ServerConfigLoader.ResolveArtworkPath();
 
     /// <summary>Static core file name, relative to <see cref="ArtPath"/>.</summary>
     public string StaticCore { get; set; } = "PCore001.igc";
@@ -1573,6 +1573,13 @@ public sealed class DiscoveryConfig
 /// <summary>Static helpers for reading <see cref="ServerConfig"/> from JSON.</summary>
 public static class ServerConfigLoader
 {
+    // RS-H17 test-only context. Production leaves this null and uses the exact
+    // ExternalPaths default, including executable-relative artwork/local.env.
+    internal static string? ArtworkBaseDirectoryForOracle;
+    internal static string ResolveArtworkPath() => ArtworkBaseDirectoryForOracle is { } directory
+        ? ExternalPaths.Resolve(ExternalResourceKind.Artwork, directory, Environment.CurrentDirectory, Environment.GetEnvironmentVariable)
+        : ExternalPaths.Resolve(ExternalResourceKind.Artwork);
+
     /// <summary>
     /// Load the config file (throwing a helpful error naming the problem file),
     /// then overlay scalar CLI overrides. CLI keys are matched case-insensitively

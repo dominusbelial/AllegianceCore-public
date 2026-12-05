@@ -1,0 +1,11 @@
+{
+  "games": [
+    {
+      "teams": 2,
+      "goals": {
+        "teamKills": 12
+      },
+      "gameLengthSeconds": 30
+    }
+  ]
+}

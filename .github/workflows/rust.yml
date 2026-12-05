@@ -42,7 +42,12 @@ jobs:
       - name: CLI framing smoke against C# dump
         run: python3 tools/rs-journal/check-smoke.py
         working-directory: .
-      - name: Locked package inventory (dependency-free SBOM input)
+      - name: C# resolved-config drift
+        run: python3 tools/rs-oracle/config/check.py
+        working-directory: .
+      - name: Locked SPDX SBOM and license notices
+        run: python3 ../../tools/rs-oracle/config/sbom.py --out sbom
+      - name: Locked package inventory
         run: cargo metadata --locked --format-version 1 > package-inventory.json
       - uses: actions/upload-artifact@v4
         with:
@@ -51,3 +56,4 @@ jobs:
           path: |
             src/Allegiance.Server.Rust/package-inventory.json
             src/Allegiance.Server.Rust/Cargo.lock
+            src/Allegiance.Server.Rust/sbom/

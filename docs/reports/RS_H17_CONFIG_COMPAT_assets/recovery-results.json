@@ -1,0 +1,245 @@
+{
+  "selectedMissingAndQuarantineCases": 479,
+  "selectedMethods": 339,
+  "runs": {
+    "1": {
+      "executions": 479,
+      "outcomes": {
+        "Passed": 478,
+        "Failed": 1
+      }
+    },
+    "2": {
+      "executions": 479,
+      "outcomes": {
+        "Passed": 478,
+        "Failed": 1
+      }
+    },
+    "3": {
+      "executions": 479,
+      "outcomes": {
+        "Passed": 478,
+        "Failed": 1
+      }
+    }
+  },
+  "groups": {
+    "client-cost-1.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "maxSeconds": 4.3888792,
+      "failures": []
+    },
+    "client-cost-2.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "maxSeconds": 4.7944109,
+      "failures": []
+    },
+    "client-cost-3.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "maxSeconds": 4.6613692,
+      "failures": []
+    },
+    "client-missing-1.trx": {
+      "total": 478,
+      "outcomes": {
+        "Passed": 477,
+        "Failed": 1
+      },
+      "maxSeconds": 7.7125429,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.DeadLatchRespawnLiveTests.Remote_client_sees_victim_again_after_death_and_respawn",
+          "outcome": "Failed",
+          "seconds": 3.9059402,
+          "message": "B never saw A's death (IsDead never latched on B) after 2500 delivery polls"
+        }
+      ]
+    },
+    "client-missing-2.trx": {
+      "total": 478,
+      "outcomes": {
+        "Passed": 477,
+        "Failed": 1
+      },
+      "maxSeconds": 25.2816471,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.MissileTrackWarningLiveTests.Warning_routes_by_the_source_ship_for_pilot_and_gunner(gunner: True)",
+          "outcome": "Failed",
+          "seconds": 25.2816471,
+          "message": "gunner must be warned about a missile homing on the carrier (source ship)"
+        }
+      ]
+    },
+    "client-missing-3.trx": {
+      "total": 478,
+      "outcomes": {
+        "Passed": 477,
+        "Failed": 1
+      },
+      "maxSeconds": 7.2714232,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide_OneCrossSide_DeterministicVisibility",
+          "outcome": "Failed",
+          "seconds": 0.8116503,
+          "message": "Assert.Equal() Failure: Values differ\nExpected: 1\nActual:   -2"
+        }
+      ]
+    },
+    "core-receipts-1.trx": {
+      "total": 2,
+      "outcomes": {
+        "Passed": 2
+      },
+      "maxSeconds": 0.7226432,
+      "failures": []
+    },
+    "core-receipts-2.trx": {
+      "total": 2,
+      "outcomes": {
+        "Passed": 2
+      },
+      "maxSeconds": 0.5363163,
+      "failures": []
+    },
+    "core-receipts-3.trx": {
+      "total": 2,
+      "outcomes": {
+        "Passed": 2
+      },
+      "maxSeconds": 0.555625,
+      "failures": []
+    },
+    "core-slow-1.trx": {
+      "total": 34,
+      "outcomes": {
+        "Passed": 34
+      },
+      "maxSeconds": 14.1574921,
+      "failures": []
+    },
+    "core-slow-2.trx": {
+      "total": 34,
+      "outcomes": {
+        "Passed": 34
+      },
+      "maxSeconds": 10.6988876,
+      "failures": []
+    },
+    "core-slow-3.trx": {
+      "total": 34,
+      "outcomes": {
+        "Passed": 34
+      },
+      "maxSeconds": 11.8589575,
+      "failures": []
+    },
+    "gpu-slow-1.trx": {
+      "total": 4,
+      "outcomes": {
+        "Passed": 4
+      },
+      "maxSeconds": 4.8110016,
+      "failures": []
+    },
+    "gpu-slow-2.trx": {
+      "total": 4,
+      "outcomes": {
+        "Passed": 4
+      },
+      "maxSeconds": 4.8706696,
+      "failures": []
+    },
+    "gpu-slow-3.trx": {
+      "total": 4,
+      "outcomes": {
+        "Passed": 4
+      },
+      "maxSeconds": 5.0693053,
+      "failures": []
+    },
+    "dead-latch-1.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "maxSeconds": 1.4568283,
+      "failures": []
+    },
+    "dead-latch-2.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "maxSeconds": 1.3700849,
+      "failures": []
+    },
+    "dead-latch-3.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "maxSeconds": 1.4619729,
+      "failures": []
+    },
+    "missile-1.trx": {
+      "total": 2,
+      "outcomes": {
+        "Passed": 2
+      },
+      "maxSeconds": 1.5908995,
+      "failures": []
+    },
+    "missile-2.trx": {
+      "total": 2,
+      "outcomes": {
+        "Passed": 2
+      },
+      "maxSeconds": 1.6107736,
+      "failures": []
+    },
+    "missile-3.trx": {
+      "total": 2,
+      "outcomes": {
+        "Passed": 2
+      },
+      "maxSeconds": 2.2154195,
+      "failures": []
+    },
+    "three-peer-1.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "maxSeconds": 1.2428229,
+      "failures": []
+    },
+    "three-peer-2.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "maxSeconds": 1.2511777,
+      "failures": []
+    },
+    "three-peer-3.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "maxSeconds": 1.1955328,
+      "failures": []
+    }
+  }
+}

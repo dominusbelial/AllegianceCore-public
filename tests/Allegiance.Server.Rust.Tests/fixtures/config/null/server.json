@@ -1,0 +1,16 @@
+{
+  "broadcast": null,
+  "transport": null,
+  "discovery": null,
+  "reconnect": null,
+  "credentialGuessLimits": null,
+  "liveSettings": null,
+  "lobby": null,
+  "journal": null,
+  "receive": null,
+  "updates": null,
+  "identity": null,
+  "capturePath": "",
+  "hostProfile": "",
+  "minimumClientVersion": ""
+}

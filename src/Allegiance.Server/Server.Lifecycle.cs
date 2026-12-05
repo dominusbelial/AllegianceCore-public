@@ -815,6 +815,18 @@ public sealed partial class Server
                 ExternalPaths.DescribeMissing(ExternalResourceKind.Artwork));
     }
 
+    // RS-H17: resolves the protocol without binding a listener.
+    private (string Protocol, ushort UdpPort) ResolveTransportProtocol()
+    {
+        var protocolOverride = RequireLanListeners ? null : Environment.GetEnvironmentVariable("ALLEGIANCE_TRANSPORT_PROTOCOL");
+        var protocol = (string.IsNullOrWhiteSpace(protocolOverride) ? _config.Transport?.Protocol ?? "tcp" : protocolOverride).Trim().ToLowerInvariant();
+        if (protocol is not ("tcp" or "udp")) throw new ArgumentException("transport.protocol must be tcp or udp");
+        ushort udpPort = _config.Transport?.UdpPort ?? 0;
+        if (!RequireLanListeners && Environment.GetEnvironmentVariable("ALLEGIANCE_TRANSPORT_UDP_PORT") is { Length: > 0 } udpValue)
+            udpPort = ushort.Parse(udpValue, System.Globalization.CultureInfo.InvariantCulture);
+        return (protocol, udpPort);
+    }
+
     private StaticCore LoadCore()
     {
         var corePath = Path.Combine(_config.ArtPath, _config.StaticCore);
@@ -1015,12 +1027,7 @@ public sealed partial class Server
             Console.WriteLine("[boot] transport reliableOneShot=OFF (one-shots ride the ordered lane)");
         LastEgressWindow = null;
         TickProfiler.WindowReported += EmitEgressWindow;
-        var protocolOverride = RequireLanListeners ? null : Environment.GetEnvironmentVariable("ALLEGIANCE_TRANSPORT_PROTOCOL");
-        var protocol = (string.IsNullOrWhiteSpace(protocolOverride) ? _config.Transport?.Protocol ?? "tcp" : protocolOverride).Trim().ToLowerInvariant();
-        if (protocol is not ("tcp" or "udp")) throw new ArgumentException("transport.protocol must be tcp or udp");
-        ushort udpPort = _config.Transport?.UdpPort ?? 0;
-        if (!RequireLanListeners && Environment.GetEnvironmentVariable("ALLEGIANCE_TRANSPORT_UDP_PORT") is { Length: > 0 } udpValue)
-            udpPort = ushort.Parse(udpValue, System.Globalization.CultureInfo.InvariantCulture);
+        var (protocol, udpPort) = ResolveTransportProtocol();
         _udpGameTransport = null;
         _webSocketTransport = null;
         ServerTransportMux? mux = null;
@@ -1823,6 +1830,13 @@ public sealed partial class Server
 
     private static void ApplyProfilerConfig(ProfilerConfig? cfg)
     {
+        var resolved = ResolveProfilerConfig(cfg);
+        TickProfiler.Configure(resolved.Enabled, resolved.Interval, resolved.Csv, resolved.SlowMs, resolved.SlowCapture);
+    }
+
+    // RS-H17: pure resolution seam; ApplyProfilerConfig still owns all side effects.
+    internal static (bool Enabled, int Interval, string? Csv, double SlowMs, bool SlowCapture) ResolveProfilerConfig(ProfilerConfig? cfg)
+    {
         bool enabled = cfg?.Enabled == true || Environment.GetEnvironmentVariable("ALLEGIANCE_BENCHMARK_METRICS") == "1";
         int interval = cfg?.ReportIntervalSeconds ?? 5;
         string? csv = cfg?.CsvPath;
@@ -1849,7 +1863,7 @@ public sealed partial class Server
             slowMs = sm;
         }
 
-        TickProfiler.Configure(enabled, interval, csv, slowMs, slowCapture);
+        return (enabled, interval, csv, slowMs, slowCapture);
     }
 
     /// <summary>
@@ -1859,7 +1873,7 @@ public sealed partial class Server
     /// </summary>
     private void ResolvePoolSizing()
     {
-        _poolSizing = PoolSizingResolver.ResolveConfig(_config);
+        _poolSizing = PoolSizingResolver.ResolveConfig(_config, processorCount: ConfigProcessorCountOverride);
         Console.WriteLine(_poolSizing.BootLine());
     }
 
@@ -1897,7 +1911,7 @@ public sealed partial class Server
 
         _broadcastParallelBuild = enabled;
 
-        int ncpu = Math.Max(2, Environment.ProcessorCount);
+        int ncpu = Math.Max(2, ConfigProcessorCountOverride ?? Environment.ProcessorCount);
         int resolvedWorkers = enabled && _poolSizing.BuildWorkers > 1 ? _poolSizing.BuildWorkers : ncpu - 1;
         int maxPar = bc?.MaxDegreeOfParallelism is { } m && m > 0 ? m : resolvedWorkers;
         // P889 — env override for the build degree (the scalar sibling of the
@@ -1949,7 +1963,7 @@ public sealed partial class Server
 
         _transportMode = ParseTransportMode(modeStr);
 
-        int ncpu = Math.Max(1, Environment.ProcessorCount);
+        int ncpu = Math.Max(1, ConfigProcessorCountOverride ?? Environment.ProcessorCount);
         int workers = tc?.PoolWorkers is { } w && w > 0
             ? w
             : _transportMode == TransportMode.Pool && _poolSizing.TransportWorkers > 0

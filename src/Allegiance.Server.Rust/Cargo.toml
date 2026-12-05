@@ -26,8 +26,15 @@ path = "src/main.rs"
 name = "journal_framing"
 path = "../../tests/Allegiance.Server.Rust.Tests/journal_framing.rs"
 
+[dependencies]
+serde_json = { version = "=1.0.154", default-features = false, features = ["std"] }
+
 [dev-dependencies]
 rs-journal = { version = "=0.1.0", path = "../../tools/rs-journal" }
+
+[[test]]
+name = "config_compat"
+path = "../../tests/Allegiance.Server.Rust.Tests/config_compat.rs"
 
 [profile.release]
 opt-level = 3

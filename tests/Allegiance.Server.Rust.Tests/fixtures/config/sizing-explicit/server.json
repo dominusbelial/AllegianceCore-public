@@ -1,0 +1,11 @@
+{
+  "hostProfile": "shared",
+  "expectedPlayers": 4,
+  "broadcast": {
+    "maxDegreeOfParallelism": 99
+  },
+  "transport": {
+    "mode": "tpp",
+    "poolWorkers": 123
+  }
+}

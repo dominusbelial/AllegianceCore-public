@@ -1,0 +1,15 @@
+{
+  "games": [
+    {
+      "goals": {
+        "teamMoney": 0.100000001
+      },
+      "treasure": {
+        "playerSectorTreasureRate": 1e-07
+      }
+    }
+  ],
+  "broadcast": {
+    "engagementRange": 1500.00001
+  }
+}

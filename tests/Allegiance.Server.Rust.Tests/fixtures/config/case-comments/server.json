@@ -1,0 +1,5 @@
+{// line comment
+ "PoRt": 6088, "ARTPATH":"https://example.invalid///*", /* block */
+ "GaMeS":[{"NaMe":"Escaped \"quote\"","CivIds":[null,-1,2,],"Goals":{},},],
+ "unknownSecret":"ignored synthetic fixture text", "future":{"x":true,},
+ }

@@ -1,0 +1,1 @@
+{"error":"broadcast.minUpdateHz must be finite and non-negative (0 disables the floor)","exitCode":1}

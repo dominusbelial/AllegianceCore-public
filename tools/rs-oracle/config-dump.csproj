@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- tools/build-tools.sh discovers tools/*/*.csproj. Keep the actual tool isolated. -->
+  <PropertyGroup><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyName>config-dump-build</AssemblyName></PropertyGroup>
+  <ItemGroup><ProjectReference Include="config-dump/config-dump.csproj" /></ItemGroup>
+</Project>

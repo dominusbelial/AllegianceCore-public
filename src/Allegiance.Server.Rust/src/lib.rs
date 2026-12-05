@@ -1,7 +1,8 @@
 #![forbid(unsafe_code)]
 
 //! Dedicated-server architecture boundaries from RUST_SERVER_PLAN.md §5.
-//! These modules deliberately contain no implementation or game rules.
+//! RS-H17 implements operator configuration; the other modules remain boundaries
+//! without game logic or a runnable networking backend.
 
 pub mod broadcast;
 pub mod collision;

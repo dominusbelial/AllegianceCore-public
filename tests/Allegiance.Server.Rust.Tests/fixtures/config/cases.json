@@ -1,0 +1,1068 @@
+[
+  {
+    "name": "app-generic",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0,
+    "source": "src/Allegiance.Server/server.example.json"
+  },
+  {
+    "name": "app-linux",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0,
+    "source": "src/Allegiance.Server/server.example.linux.json (Linux artwork placeholder sanitized)"
+  },
+  {
+    "name": "app-windows",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0,
+    "source": "src/Allegiance.Server/server.example.windows.json"
+  },
+  {
+    "name": "app-lobby",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0,
+    "source": "src/Allegiance.Server/server.lobby-example.json"
+  },
+  {
+    "name": "compose-base",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_BENCHMARK_METRICS": "0",
+      "ALLEGIANCE_BOTS_CIV_STRATEGY": "",
+      "ALLEGIANCE_TRANSPORT_PROTOCOL": "",
+      "ALLEGIANCE_TRANSPORT_UDP_PORT": "",
+      "ALLEGIANCE_GAME_GOALS": "",
+      "ALLEGIANCE_GAME_ALLOW_FRIENDLY_FIRE": "",
+      "ALLEGIANCE_GAME_ALLOW_ALLIED_VIZ": "",
+      "ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS": "",
+      "ALLEGIANCE_MINIMUM_CLIENT_VERSION": "",
+      "ALLEGIANCE_SIM_NATIVE_GOTOPLAN": "1",
+      "ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX": "",
+      "ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER": "0",
+      "ALLEGIANCE_BROADCAST_SHIP_STATUS_CHANGE_GATE": "",
+      "ALLEGIANCE_BROADCAST_GUNFIRE_BATCH": "",
+      "ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL": "",
+      "ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT": "0",
+      "ALLEGIANCE_INBOUND_JOURNAL": ""
+    },
+    "cpus": 8,
+    "exitCode": 0,
+    "source": "docker-compose.yml + docker/compose.server.json"
+  },
+  {
+    "name": "compose-debug",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_BENCHMARK_METRICS": "0",
+      "ALLEGIANCE_BOTS_CIV_STRATEGY": "",
+      "ALLEGIANCE_TRANSPORT_PROTOCOL": "",
+      "ALLEGIANCE_TRANSPORT_UDP_PORT": "",
+      "ALLEGIANCE_GAME_GOALS": "",
+      "ALLEGIANCE_GAME_ALLOW_FRIENDLY_FIRE": "",
+      "ALLEGIANCE_GAME_ALLOW_ALLIED_VIZ": "",
+      "ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS": "",
+      "ALLEGIANCE_MINIMUM_CLIENT_VERSION": "",
+      "ALLEGIANCE_SIM_NATIVE_GOTOPLAN": "1",
+      "ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX": "",
+      "ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER": "0",
+      "ALLEGIANCE_BROADCAST_SHIP_STATUS_CHANGE_GATE": "",
+      "ALLEGIANCE_BROADCAST_GUNFIRE_BATCH": "",
+      "ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL": "",
+      "ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT": "0",
+      "ALLEGIANCE_INBOUND_JOURNAL": ""
+    },
+    "cpus": 8,
+    "exitCode": 0,
+    "source": "docker-compose.yml + docker/compose.override.debugserver.yml"
+  },
+  {
+    "name": "compose-public",
+    "args": [
+      "--identity-issuer",
+      "https://game.example.invalid"
+    ],
+    "env": {
+      "ALLEGIANCE_TRANSPORT_PROTOCOL": "udp",
+      "ALLEGIANCE_TRANSPORT_UDP_PORT": "6073",
+      "ALLEGIANCE_MINIMUM_CLIENT_VERSION": "2.0.0"
+    },
+    "cpus": 8,
+    "exitCode": 0,
+    "source": "docker/public/docker-compose.yml + server.example.json (documented placeholder substitution)"
+  },
+  {
+    "name": "compose-ws",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_BENCHMARK_METRICS": "1",
+      "ALLEGIANCE_TICK_PROFILER": "1",
+      "ALLEGIANCE_TICK_PROFILER_INTERVAL": "5"
+    },
+    "cpus": 8,
+    "exitCode": 0,
+    "source": "docker/rig/compose.websocket-experiment.yml + server.websocket.example.json"
+  },
+  {
+    "name": "absent",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "empty",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "null",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "case-comments",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "setters",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "research-absent",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "research-explicit-false",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "research-explicit-true",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "research-harness-true",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "sizing-dedicated-2",
+    "args": [],
+    "env": {},
+    "cpus": 2,
+    "exitCode": 0
+  },
+  {
+    "name": "sizing-shared-2",
+    "args": [],
+    "env": {},
+    "cpus": 2,
+    "exitCode": 0
+  },
+  {
+    "name": "sizing-dedicated-8",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "sizing-shared-8",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "sizing-dedicated-16",
+    "args": [],
+    "env": {},
+    "cpus": 16,
+    "exitCode": 0
+  },
+  {
+    "name": "sizing-shared-16",
+    "args": [],
+    "env": {},
+    "cpus": 16,
+    "exitCode": 0
+  },
+  {
+    "name": "sizing-explicit",
+    "args": [],
+    "env": {},
+    "cpus": 2,
+    "exitCode": 0
+  },
+  {
+    "name": "sizing-env-after-cli",
+    "args": [
+      "--expected-players=20",
+      "--host-profile",
+      "dedicated"
+    ],
+    "env": {
+      "ALLEGIANCE_EXPECTED_PLAYERS": "200",
+      "ALLEGIANCE_HOST_PROFILE": "shared"
+    },
+    "cpus": 16,
+    "exitCode": 0
+  },
+  {
+    "name": "goals-env-before-cli",
+    "args": [
+      "--goal",
+      "conquest",
+      "--friendly-fire=false",
+      "--allied-viz",
+      "yes"
+    ],
+    "env": {
+      "ALLEGIANCE_GAME_GOALS": "{\"flags\":2}",
+      "ALLEGIANCE_GAME_ALLOW_FRIENDLY_FIRE": "1",
+      "ALLEGIANCE_GAME_ALLOW_ALLIED_VIZ": "0"
+    },
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "cli-values",
+    "args": [
+      "--config=server.json",
+      "--art",
+      "fixtures/artwork",
+      "--staticcore=core.igc",
+      "--port=7080",
+      "--rate",
+      "30",
+      "--capture=frames.bin",
+      "--consoleverbose",
+      "nonsense",
+      "--warpReEntryGuard=1",
+      "--reconnectGrace",
+      "10.5",
+      "--civs=1,-1",
+      "--civ-seed",
+      "17",
+      "--map-seed=42",
+      "--identity-issuer=https://example.invalid",
+      "--unknown=ignored"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "cli-config-space",
+    "args": [
+      "--config",
+      "server.json",
+      "--config=",
+      "--ups=24",
+      "--verbose=false",
+      "--reconnect=false",
+      "--reconnectgraceseconds=7"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-allied-viz",
+    "args": [
+      "--allied-viz",
+      "true"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-alliedviz",
+    "args": [
+      "--alliedviz=true"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-allowalliedviz",
+    "args": [
+      "--allowalliedviz",
+      "true"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-allowfriendlyfire",
+    "args": [
+      "--allowfriendlyfire=true"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-art",
+    "args": [
+      "--art",
+      "fixture/art"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-artpath",
+    "args": [
+      "--artpath=fixture/art"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-capture",
+    "args": [
+      "--capture",
+      "capture.bin"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-capturefile",
+    "args": [
+      "--capturefile=capture.bin"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-civ-seed",
+    "args": [
+      "--civ-seed",
+      "42"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-civs",
+    "args": [
+      "--civs=1,3"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-civseed",
+    "args": [
+      "--civseed",
+      "42"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-consoleverbose",
+    "args": [
+      "--consoleverbose=true"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-expected-players",
+    "args": [
+      "--expected-players",
+      "20"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-expectedplayers",
+    "args": [
+      "--expectedplayers=20"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-friendly-fire",
+    "args": [
+      "--friendly-fire",
+      "true"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-friendlyfire",
+    "args": [
+      "--friendlyfire=true"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-goal",
+    "args": [
+      "--goal",
+      "kills"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-goals",
+    "args": [
+      "--goals={\"flags\":2}"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-host-profile",
+    "args": [
+      "--host-profile",
+      "shared"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-hostprofile",
+    "args": [
+      "--hostprofile=shared"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-identity-issuer",
+    "args": [
+      "--identity-issuer",
+      "https://example.invalid"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-identityissuer",
+    "args": [
+      "--identityissuer=https://example.invalid"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-map-seed",
+    "args": [
+      "--map-seed",
+      "7"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-mapseed",
+    "args": [
+      "--mapseed=7"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-port",
+    "args": [
+      "--port",
+      "6074"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-rate",
+    "args": [
+      "--rate=30"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-reconnect",
+    "args": [
+      "--reconnect",
+      "true"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-reconnectgrace",
+    "args": [
+      "--reconnectgrace=8"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-reconnectgraceseconds",
+    "args": [
+      "--reconnectgraceseconds",
+      "8"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-staticcore",
+    "args": [
+      "--staticcore=core.igc"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-updatespersec",
+    "args": [
+      "--updatespersec",
+      "30"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-ups",
+    "args": [
+      "--ups=30"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-verbose",
+    "args": [
+      "--verbose",
+      "true"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "alias-warpreentryguard",
+    "args": [
+      "--warpreentryguard=true"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "env-boot",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_BROADCAST_PARALLEL_BUILD": "FALSE",
+      "ALLEGIANCE_BROADCAST_MAX_PARALLELISM": "3",
+      "ALLEGIANCE_SHIP_UPDATE_MODEL": "port",
+      "ALLEGIANCE_BROADCAST_SNAPSHOT": "0",
+      "ALLEGIANCE_BROADCAST_ENCODE_ONCE": "0",
+      "ALLEGIANCE_BROADCAST_TIERS": "0",
+      "ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX": "1",
+      "ALLEGIANCE_BROADCAST_SHIP_STATUS_CHANGE_GATE": "0",
+      "ALLEGIANCE_BROADCAST_GUNFIRE_BATCH": "0",
+      "ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL": "1",
+      "ALLEGIANCE_RECEIVE_DECOUPLE": "TRUE",
+      "ALLEGIANCE_SIM_NATIVE_GOTOPLAN": "off",
+      "ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER": "1",
+      "ALLEGIANCE_BOTS_CIV_STRATEGY": "on",
+      "ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS": "yes",
+      "ALLEGIANCE_MINIMUM_CLIENT_VERSION": " 2.0.1 ",
+      "ALLEGIANCE_INBOUND_JOURNAL": "tapes/fixture.alj",
+      "ALLEGIANCE_TRANSPORT_MODE": "pool",
+      "ALLEGIANCE_TRANSPORT_POOL_WORKERS": "4",
+      "ALLEGIANCE_TRANSPORT_HUMAN_GRACE_SECONDS": "90",
+      "ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT": "TRUE",
+      "ALLEGIANCE_TRANSPORT_MAX_CONNECTIONS": "44",
+      "ALLEGIANCE_TRANSPORT_MAX_PER_IP": "22",
+      "ALLEGIANCE_TRANSPORT_MAX_PENDING_HANDSHAKE": "11",
+      "ALLEGIANCE_TRANSPORT_MAX_FRAME_BYTES": "32768",
+      "ALLEGIANCE_TRANSPORT_DATA_FRAME_TIMEOUT_SECONDS": "17",
+      "ALLEGIANCE_TRANSPORT_IDLE_TIMEOUT_SECONDS": "19",
+      "ALLEGIANCE_TRANSPORT_PRELOGON_TIMEOUT_SECONDS": "0",
+      "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_PROFILE": "native",
+      "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_MAX": "200",
+      "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_COST": "10",
+      "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_REFILL": "2"
+    },
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "env-empty",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_BOTS_CIV_STRATEGY": "",
+      "ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS": "",
+      "ALLEGIANCE_MINIMUM_CLIENT_VERSION": "",
+      "ALLEGIANCE_HOST_PROFILE": "",
+      "ALLEGIANCE_EXPECTED_PLAYERS": "",
+      "ALLEGIANCE_BROADCAST_PARALLEL_BUILD": "",
+      "ALLEGIANCE_BROADCAST_MAX_PARALLELISM": "",
+      "ALLEGIANCE_BROADCAST_SNAPSHOT": "",
+      "ALLEGIANCE_BROADCAST_ENCODE_ONCE": "",
+      "ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX": "",
+      "ALLEGIANCE_BROADCAST_TIERS": "",
+      "ALLEGIANCE_BROADCAST_SHIP_STATUS_CHANGE_GATE": "",
+      "ALLEGIANCE_BROADCAST_GUNFIRE_BATCH": "",
+      "ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL": "",
+      "ALLEGIANCE_BROADCAST_TELEMETRY": "",
+      "ALLEGIANCE_RECEIVE_DECOUPLE": "",
+      "ALLEGIANCE_SIM_NATIVE_GOTOPLAN": "",
+      "ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER": "",
+      "ALLEGIANCE_SHIP_UPDATE_MODEL": "",
+      "ALLEGIANCE_TRANSPORT_MODE": "",
+      "ALLEGIANCE_TRANSPORT_POOL_WORKERS": "",
+      "ALLEGIANCE_TRANSPORT_HUMAN_GRACE_SECONDS": "",
+      "ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT": "",
+      "ALLEGIANCE_TRANSPORT_MAX_CONNECTIONS": "",
+      "ALLEGIANCE_TRANSPORT_MAX_PER_IP": "",
+      "ALLEGIANCE_TRANSPORT_MAX_PENDING_HANDSHAKE": "",
+      "ALLEGIANCE_TRANSPORT_MAX_FRAME_BYTES": "",
+      "ALLEGIANCE_TRANSPORT_DATA_FRAME_TIMEOUT_SECONDS": "",
+      "ALLEGIANCE_TRANSPORT_IDLE_TIMEOUT_SECONDS": "",
+      "ALLEGIANCE_TRANSPORT_PRELOGON_TIMEOUT_SECONDS": "",
+      "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_PROFILE": "",
+      "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_MAX": "",
+      "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_COST": "",
+      "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_REFILL": "",
+      "ALLEGIANCE_TRANSPORT_PROTOCOL": "",
+      "ALLEGIANCE_TRANSPORT_UDP_PORT": "",
+      "ALLEGIANCE_INBOUND_JOURNAL": "",
+      "ALLEGIANCE_TICK_PROFILER": "",
+      "ALLEGIANCE_TICK_PROFILER_INTERVAL": "",
+      "ALLEGIANCE_SLOW_TICK_MS": "",
+      "ALLEGIANCE_BENCHMARK_METRICS": ""
+    },
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "env-invalid-ignored",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_EXPECTED_PLAYERS": "200",
+      "ALLEGIANCE_BROADCAST_MAX_PARALLELISM": "no",
+      "ALLEGIANCE_TRANSPORT_POOL_WORKERS": "-4",
+      "ALLEGIANCE_RECEIVE_DECOUPLE": "yes",
+      "ALLEGIANCE_INBOUND_JOURNAL": "FALSE"
+    },
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "art-env-before-file",
+    "args": [
+      "--art=cli/art"
+    ],
+    "env": {
+      "ALLEGIANCE_ARTWORK_PATH": "env/art"
+    },
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "art-env-default",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_ARTWORK_PATH": " env/art "
+    },
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "secrets",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "invalid-max-games",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-playlog",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-reconnect",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-showcase",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-crowding",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-port-cli",
+    "args": [
+      "--port=oops"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-config-arg",
+    "args": [
+      "--config"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 2
+  },
+  {
+    "name": "invalid-position",
+    "args": [
+      "oops"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 2
+  },
+  {
+    "name": "invalid-encode-once",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_BROADCAST_SNAPSHOT": "0",
+      "ALLEGIANCE_BROADCAST_ENCODE_ONCE": "1"
+    },
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-transport",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-goal",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-ws",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-env-bots",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_BOTS_CIV_STRATEGY": "yes"
+    },
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "goal-map-rotation",
+    "args": [
+      "--mapseed=321"
+    ],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "duplicate-case",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "numeric-single",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "env-profiler-path",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_TICK_PROFILER": "logs/fixture.csv",
+      "ALLEGIANCE_TICK_PROFILER_INTERVAL": "9",
+      "ALLEGIANCE_SLOW_TICK_MS": "1,000",
+      "ALLEGIANCE_BROADCAST_TELEMETRY": "1"
+    },
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "env-profiler-off",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_BENCHMARK_METRICS": "1",
+      "ALLEGIANCE_TICK_PROFILER": "off"
+    },
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "env-whitespace",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_BROADCAST_PARALLEL_BUILD": " ",
+      "ALLEGIANCE_TICK_PROFILER": " ",
+      "ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT": " ",
+      "ALLEGIANCE_TRANSPORT_CHAT_BUDGET_PROFILE": " "
+    },
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "env-inert",
+    "args": [],
+    "env": {
+      "ALLEGIANCE_HD_PACK_PATH": "fixture/hd",
+      "ALLEGIANCE_SKY_PACK_PATH": "fixture/sky",
+      "ALLEGIANCE_NATIVE_SRC_PATH": "fixture/native",
+      "ALLEGIANCE_SIZING_PROFILE": "fixture/missing-profile.json"
+    },
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "invalid-min-hz",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-tier-hz",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-tech-side",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-tech-bit",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-treasure",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-null-playlog",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-null-bots",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-null-sim",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-null-goals",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-null-showcase",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-null-games",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-ws-public-scheme",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-ws-public-host",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-ws-public-userinfo",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-ws-loopback-origin",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "invalid-ws-canonical-origin",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 1
+  },
+  {
+    "name": "utf8-bom",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "utf16-bom",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "dictionary-keys",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "map-topology-enums",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  },
+  {
+    "name": "all-fields",
+    "args": [],
+    "env": {},
+    "cpus": 8,
+    "exitCode": 0
+  }
+]

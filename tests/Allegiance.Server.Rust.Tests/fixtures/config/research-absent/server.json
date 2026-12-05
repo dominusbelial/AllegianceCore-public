@@ -1,0 +1,10 @@
+{
+  "showcase": {
+    "techMode": "research"
+  },
+  "games": [
+    {
+      "teams": 2
+    }
+  ]
+}

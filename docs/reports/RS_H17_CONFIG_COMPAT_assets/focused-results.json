@@ -1,0 +1,239 @@
+{
+  "config-tests": {
+    "config-1.trx": {
+      "total": 166,
+      "outcomes": {
+        "Passed": 166
+      },
+      "details": [
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Injected_cpu_uses_real_pool_sizing_and_env_still_beats_cli(cpus: 16, reserve: 4, workers: 12)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0016486"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Entry_errors_are_the_production_error_text(arg: \"--port\", expected: \"--port needs a value\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000051"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Injected_cpu_uses_real_pool_sizing_and_env_still_beats_cli(cpus: 2, reserve: 1, workers: 1)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0071373"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Injected_cpu_uses_real_pool_sizing_and_env_still_beats_cli(cpus: 8, reserve: 3, workers: 5)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0189477"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Entry_errors_are_the_production_error_text(arg: \"--config\", expected: \"--config needs a path\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0075699"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Shared_entry_grammar_preserves_config_empty_equals_and_both_value_forms",
+          "outcome": "Passed",
+          "duration": "00:00:00.0206826"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Entry_errors_are_the_production_error_text(arg: \"positional\", expected: \"unexpected positional argument 'positional'\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0001507"
+        }
+      ]
+    },
+    "config-2.trx": {
+      "total": 166,
+      "outcomes": {
+        "Passed": 166
+      },
+      "details": [
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Injected_cpu_uses_real_pool_sizing_and_env_still_beats_cli(cpus: 2, reserve: 1, workers: 1)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0003894"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Entry_errors_are_the_production_error_text(arg: \"--port\", expected: \"--port needs a value\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000045"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Entry_errors_are_the_production_error_text(arg: \"positional\", expected: \"unexpected positional argument 'positional'\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0001688"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Injected_cpu_uses_real_pool_sizing_and_env_still_beats_cli(cpus: 16, reserve: 4, workers: 12)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000629"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Entry_errors_are_the_production_error_text(arg: \"--config\", expected: \"--config needs a path\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0034493"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Injected_cpu_uses_real_pool_sizing_and_env_still_beats_cli(cpus: 8, reserve: 3, workers: 5)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0085421"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Shared_entry_grammar_preserves_config_empty_equals_and_both_value_forms",
+          "outcome": "Passed",
+          "duration": "00:00:00.0185376"
+        }
+      ]
+    },
+    "config-3.trx": {
+      "total": 166,
+      "outcomes": {
+        "Passed": 166
+      },
+      "details": [
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Injected_cpu_uses_real_pool_sizing_and_env_still_beats_cli(cpus: 16, reserve: 4, workers: 12)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000683"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Shared_entry_grammar_preserves_config_empty_equals_and_both_value_forms",
+          "outcome": "Passed",
+          "duration": "00:00:00.0096516"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Injected_cpu_uses_real_pool_sizing_and_env_still_beats_cli(cpus: 2, reserve: 1, workers: 1)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004378"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Injected_cpu_uses_real_pool_sizing_and_env_still_beats_cli(cpus: 8, reserve: 3, workers: 5)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0095086"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Entry_errors_are_the_production_error_text(arg: \"positional\", expected: \"unexpected positional argument 'positional'\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0001743"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Entry_errors_are_the_production_error_text(arg: \"--port\", expected: \"--port needs a value\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000065"
+        },
+        {
+          "name": "Allegiance.Core.Tests.RSH17ConfigTests.Entry_errors_are_the_production_error_text(arg: \"--config\", expected: \"--config needs a path\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0060901"
+        }
+      ]
+    }
+  },
+  "isolation": {
+    "hud-1.trx": {
+      "total": 21,
+      "outcomes": {
+        "Passed": 19,
+        "Failed": 2
+      },
+      "details": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+          "outcome": "Failed",
+          "duration": "00:00:00.3828128",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+          "outcome": "Failed",
+          "duration": "00:00:00.5570839",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+        }
+      ]
+    },
+    "hud-2.trx": {
+      "total": 21,
+      "outcomes": {
+        "Passed": 19,
+        "Failed": 2
+      },
+      "details": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+          "outcome": "Failed",
+          "duration": "00:00:00.7135867",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+          "outcome": "Failed",
+          "duration": "00:00:00.3745801",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+        }
+      ]
+    },
+    "hud-3.trx": {
+      "total": 21,
+      "outcomes": {
+        "Passed": 19,
+        "Failed": 2
+      },
+      "details": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+          "outcome": "Failed",
+          "duration": "00:00:00.7414638",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+        },
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+          "outcome": "Failed",
+          "duration": "00:00:00.6691133",
+          "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+        }
+      ]
+    },
+    "warp-1.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "details": []
+    },
+    "warp-2.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "details": []
+    },
+    "warp-3.trx": {
+      "total": 1,
+      "outcomes": {
+        "Passed": 1
+      },
+      "details": []
+    }
+  },
+  "new-tests": {
+    "new-1.trx": {
+      "total": 7,
+      "outcomes": {
+        "Passed": 7
+      }
+    },
+    "new-2.trx": {
+      "total": 7,
+      "outcomes": {
+        "Passed": 7
+      }
+    },
+    "new-3.trx": {
+      "total": 7,
+      "outcomes": {
+        "Passed": 7
+      }
+    }
+  }
+}

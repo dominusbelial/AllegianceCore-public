@@ -1,0 +1,20 @@
+allegiance-server v0.1.0 (<repo>/src/Allegiance.Server.Rust)
+└── serde_json feature "std"
+    ├── serde_json v1.0.154
+    │   ├── memchr v2.8.3
+    │   ├── serde_core v1.0.229
+    │   ├── itoa feature "default"
+    │   │   └── itoa v1.0.19
+    │   └── zmij feature "default"
+    │       └── zmij v1.0.23
+    ├── memchr feature "std"
+    │   ├── memchr v2.8.3
+    │   └── memchr feature "alloc"
+    │       └── memchr v2.8.3
+    └── serde_core feature "std"
+        └── serde_core v1.0.229
+[dev-dependencies]
+└── rs-journal feature "default" (command-line)
+    └── rs-journal v0.1.0 (<repo>/tools/rs-journal)
+
+rs-journal v0.1.0 (<repo>/tools/rs-journal)

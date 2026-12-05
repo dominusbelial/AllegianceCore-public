@@ -1,0 +1,11 @@
+{
+  "identity": {},
+  "games": [
+    {
+      "teams": 2,
+      "mapGen": {
+        "type": "SingleRing"
+      }
+    }
+  ]
+}

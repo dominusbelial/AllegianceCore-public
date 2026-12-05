@@ -1,0 +1,88 @@
+{
+  "games": [
+    {
+      "teams": 2
+    }
+  ],
+  "showcase": {
+    "mapRotation": {
+      "entries": [
+        {
+          "mapGen": {
+            "type": "SingleRing"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "DoubleRing"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "PinWheel"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "DiamondRing"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "SnowFlake"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "SplitBase"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "Brawl"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "BigRing"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "HiLo"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "HiHigher"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "Star"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "InsideOut"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "Grid"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "EastWest"
+          }
+        },
+        {
+          "mapGen": {
+            "type": "LargeSplit"
+          }
+        }
+      ]
+    }
+  }
+}

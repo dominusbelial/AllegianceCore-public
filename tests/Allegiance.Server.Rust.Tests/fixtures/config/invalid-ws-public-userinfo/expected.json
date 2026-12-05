@@ -1,0 +1,1 @@
+{"error":"Expected a public wss listing endpoint (trusted configuration also permits ws loopback) (Parameter 'route')","exitCode":1}

@@ -1,0 +1,9 @@
+{
+  "webSocket": {
+    "enabled": true,
+    "allowLoopbackDevelopment": true,
+    "allowedOrigins": [
+      "http://localhost.evil.invalid"
+    ]
+  }
+}

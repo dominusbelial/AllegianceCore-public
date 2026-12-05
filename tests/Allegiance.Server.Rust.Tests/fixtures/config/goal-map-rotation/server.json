@@ -1,0 +1,22 @@
+{
+  "games": [
+    {
+      "teams": 2
+    }
+  ],
+  "showcase": {
+    "goalRotation": {},
+    "mapRotation": {
+      "entries": [
+        {
+          "map": "map.igc"
+        },
+        {
+          "mapGen": {
+            "type": "SingleRing"
+          }
+        }
+      ]
+    }
+  }
+}

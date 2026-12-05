@@ -1,0 +1,23 @@
+{
+  "maxGames": 1,
+  "games": [
+    {
+      "teams": 2,
+      "civIds": [
+        null,
+        -1
+      ],
+      "gameLengthSeconds": 120
+    }
+  ],
+  "liveSettings": {
+    "testHarness": {
+      "ignoreTechGate": false
+    },
+    "testUnlock": {
+      "allTech": false
+    },
+    "timeScale": 2,
+    "debugMode": true
+  }
+}
