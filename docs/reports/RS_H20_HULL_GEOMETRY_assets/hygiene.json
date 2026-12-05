@@ -1,0 +1,13 @@
+{
+  "schema": "rs-h20-hygiene/1",
+  "candidateFiles": 222,
+  "candidateBytes": 1537757,
+  "evidenceFiles": 8,
+  "evidenceBytes": 141171,
+  "hits": [],
+  "syntheticCvhFiles": 96,
+  "privateCvhByteMatches": [],
+  "head": "93d0db15deb4ee772369f20e65d5bf5629fbca20",
+  "indexChanged": false,
+  "protectedProductionFilesChanged": []
+}

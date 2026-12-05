@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 2: expected exactly 1 token (nHulls), got 2."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

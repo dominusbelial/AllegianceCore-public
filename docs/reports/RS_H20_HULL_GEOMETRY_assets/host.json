@@ -1,0 +1,23 @@
+{
+  "schema": "rs-h20-host/1",
+  "architecture": "x86_64",
+  "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+  "logicalCpuAffinity": 16,
+  "glibc": "glibc 2.41",
+  "gcc": "14.2.0",
+  "dotnetSdk": "10.0.404",
+  "dotnetRuntimes": [
+    "Microsoft.AspNetCore.App 10.0.15",
+    "Microsoft.NETCore.App 10.0.15"
+  ],
+  "rustc": [
+    "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binary: rustc",
+    "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "commit-date: 2026-04-14",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.95.0",
+    "LLVM version: 22.1.2"
+  ],
+  "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+}

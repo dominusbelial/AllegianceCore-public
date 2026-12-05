@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 28: unexpected end of file."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

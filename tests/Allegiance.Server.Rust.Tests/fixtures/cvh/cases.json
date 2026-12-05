@@ -1,0 +1,1360 @@
+[
+  {
+    "file": "single.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "single",
+    "radius": "40f80000"
+  },
+  {
+    "file": "utf8-bom.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "utf8-bom",
+    "radius": "40f80000"
+  },
+  {
+    "file": "utf16-le.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "utf16-le",
+    "radius": "40f80000"
+  },
+  {
+    "file": "utf16-be.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "utf16-be",
+    "radius": "40f80000"
+  },
+  {
+    "file": "utf32-le.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "utf32-le",
+    "radius": "40f80000"
+  },
+  {
+    "file": "utf32-be.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "utf32-be",
+    "radius": "40f80000"
+  },
+  {
+    "file": "double-bom.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "double-bom",
+    "radius": "40f80000"
+  },
+  {
+    "file": "invalid-utf8-frame.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "invalid-utf8-frame",
+    "radius": "40f80000"
+  },
+  {
+    "file": "multi.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "multi",
+    "radius": "40f80000"
+  },
+  {
+    "file": "zero-hulls.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "zero-hulls",
+    "radius": "40f80000"
+  },
+  {
+    "file": "zero-hulls-frames.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "zero-hulls-frames",
+    "radius": "40f80000"
+  },
+  {
+    "file": null,
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "missing",
+    "radius": "40f80000"
+  },
+  {
+    "file": "empty.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "empty",
+    "radius": "40f80000"
+  },
+  {
+    "file": "no-frames.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "no-frames",
+    "radius": "40f80000"
+  },
+  {
+    "file": "launch-only.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "launch-only",
+    "radius": "40f80000"
+  },
+  {
+    "file": "case-and-gaps.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "case-and-gaps",
+    "radius": "40f80000"
+  },
+  {
+    "file": "plane-gap.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "plane-gap",
+    "radius": "40f80000"
+  },
+  {
+    "file": "max-slots.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "c18b0000",
+    "name": "max-slots",
+    "radius": "be000000"
+  },
+  {
+    "file": "dense-255.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "dense-255",
+    "radius": "40f80000"
+  },
+  {
+    "file": "many-hulls.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "many-hulls",
+    "radius": "40f80000"
+  },
+  {
+    "file": "max-length.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "7f7fffff",
+    "name": "max-length",
+    "radius": "7f7fffff"
+  },
+  {
+    "file": "nan-input.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "7fc12345",
+    "name": "nan-input",
+    "radius": "ffc54321"
+  },
+  {
+    "file": "infinite-input.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "7f800000",
+    "name": "infinite-input",
+    "radius": "ff800000"
+  },
+  {
+    "file": "underflow.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "underflow",
+    "radius": "40f80000"
+  },
+  {
+    "file": "nul-numbers.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "nul-numbers",
+    "radius": "40f80000"
+  },
+  {
+    "file": "unicode-whitespace.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "unicode-whitespace",
+    "radius": "40f80000"
+  },
+  {
+    "file": "odd-scale.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "3f800001",
+    "name": "odd-scale",
+    "radius": "00000001"
+  },
+  {
+    "file": "negative-zero-scale.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "80000000",
+    "name": "negative-zero-scale",
+    "radius": "80000000"
+  },
+  {
+    "file": "zero-radius.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "zero-radius",
+    "radius": "40f80000"
+  },
+  {
+    "file": "negative-radius.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "negative-radius",
+    "radius": "40f80000"
+  },
+  {
+    "file": "rounding.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "rounding",
+    "radius": "40f80000"
+  },
+  {
+    "file": "groups.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "groups",
+    "radius": "40f80000"
+  },
+  {
+    "file": "unicode.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "unicode",
+    "radius": "40f80000"
+  },
+  {
+    "file": "crlf.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "crlf",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-00.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-00",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-01.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-01",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-02.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-02",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-03.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-03",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-04.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-04",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-05.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-05",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-06.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-06",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-07.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-07",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-08.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-08",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-09.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-09",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-10.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-10",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-11.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-11",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-12.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-12",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-13.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-13",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-14.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-14",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-15.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-15",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-16.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-16",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-17.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-17",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-18.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-18",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-19.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-19",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-20.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-20",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-21.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-21",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-22.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-22",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-23.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-23",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-24.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-24",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-25.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-25",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-26.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-26",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-27.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-27",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-28.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-28",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-29.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-29",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-30.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-30",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-31.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-31",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-32.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-32",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-33.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-33",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-34.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-34",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-35.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-35",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-36.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-36",
+    "radius": "40f80000"
+  },
+  {
+    "file": "prefix-37.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "prefix-37",
+    "radius": "40f80000"
+  },
+  {
+    "file": "bad-header.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "bad-header",
+    "radius": "40f80000"
+  },
+  {
+    "file": "bad-hull-count-tokens.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "bad-hull-count-tokens",
+    "radius": "40f80000"
+  },
+  {
+    "file": "negative-count.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "negative-count",
+    "radius": "40f80000"
+  },
+  {
+    "file": "overflow-count.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "overflow-count",
+    "radius": "40f80000"
+  },
+  {
+    "file": "zero-vertices.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "zero-vertices",
+    "radius": "40f80000"
+  },
+  {
+    "file": "zero-adjacencies.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "zero-adjacencies",
+    "radius": "40f80000"
+  },
+  {
+    "file": "max-declared-adjacencies.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "max-declared-adjacencies",
+    "radius": "40f80000"
+  },
+  {
+    "file": "bad-hull-tokens.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "bad-hull-tokens",
+    "radius": "40f80000"
+  },
+  {
+    "file": "bad-vertex-tokens.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "bad-vertex-tokens",
+    "radius": "40f80000"
+  },
+  {
+    "file": "zero-vertex-adjacencies.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "zero-vertex-adjacencies",
+    "radius": "40f80000"
+  },
+  {
+    "file": "bad-adjacency.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "bad-adjacency",
+    "radius": "40f80000"
+  },
+  {
+    "file": "negative-adjacency.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "negative-adjacency",
+    "radius": "40f80000"
+  },
+  {
+    "file": "extra-adjacency.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "extra-adjacency",
+    "radius": "40f80000"
+  },
+  {
+    "file": "sum-mismatch.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "sum-mismatch",
+    "radius": "40f80000"
+  },
+  {
+    "file": "blank-name.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "blank-name",
+    "radius": "40f80000"
+  },
+  {
+    "file": "position-tokens.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "position-tokens",
+    "radius": "40f80000"
+  },
+  {
+    "file": "direction-tokens.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "direction-tokens",
+    "radius": "40f80000"
+  },
+  {
+    "file": "float-0.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "float-0",
+    "radius": "40f80000"
+  },
+  {
+    "file": "float-1.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "float-1",
+    "radius": "40f80000"
+  },
+  {
+    "file": "float-2.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "float-2",
+    "radius": "40f80000"
+  },
+  {
+    "file": "float-3.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "float-3",
+    "radius": "40f80000"
+  },
+  {
+    "file": "float-4.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "float-4",
+    "radius": "40f80000"
+  },
+  {
+    "file": "float-5.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "float-5",
+    "radius": "40f80000"
+  },
+  {
+    "file": "float-6.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "float-6",
+    "radius": "40f80000"
+  },
+  {
+    "file": "float-7.cvh",
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "length": "41540000",
+    "name": "float-7",
+    "radius": "40f80000"
+  }
+]

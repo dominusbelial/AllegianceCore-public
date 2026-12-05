@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 3: hull 0: expected 5 tokens (nVertices nAdjacencies center), got 3."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

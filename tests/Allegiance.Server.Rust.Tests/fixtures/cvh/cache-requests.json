@@ -1,0 +1,138 @@
+[
+  {
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "id": 1,
+    "length": "41540000",
+    "model": "model",
+    "mountCount": 8,
+    "radius": "40f80000"
+  },
+  {
+    "hardpoints": [
+      "Gun"
+    ],
+    "id": 1,
+    "length": "42c60000",
+    "model": "model",
+    "mountCount": 8,
+    "radius": "41780000"
+  },
+  {
+    "hardpoints": [
+      "missing",
+      "Gun"
+    ],
+    "id": 2,
+    "length": "42c60000",
+    "model": "model",
+    "mountCount": 8,
+    "radius": "40f80000"
+  },
+  {
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "id": 3,
+    "length": "41540000",
+    "model": "model",
+    "mountCount": 8,
+    "radius": "00000000"
+  },
+  {
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "id": 3,
+    "length": "42c60000",
+    "model": "model",
+    "mountCount": 8,
+    "radius": "80000000"
+  },
+  {
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "id": 4,
+    "length": "42c60000",
+    "model": "model",
+    "mountCount": 8,
+    "radius": "7fc12345"
+  },
+  {
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "id": 4,
+    "length": "42c60000",
+    "model": "model",
+    "mountCount": 8,
+    "radius": "ffc54321"
+  },
+  {
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "id": 1,
+    "length": "41540000",
+    "model": "Model",
+    "mountCount": 8,
+    "radius": "40f80000"
+  },
+  {
+    "hardpoints": [
+      "gun",
+      "Gun",
+      "missing",
+      "launch1",
+      "garage1A",
+      "gun"
+    ],
+    "id": 1,
+    "length": "41540000",
+    "model": "absent",
+    "mountCount": 8,
+    "radius": "40f80000"
+  },
+  {
+    "hardpoints": [
+      "gun"
+    ],
+    "id": 1,
+    "length": "42c60000",
+    "model": "absent",
+    "mountCount": 8,
+    "radius": "41780000"
+  }
+]

@@ -52,3 +52,7 @@ incremental = false
 debug = "line-tables-only"
 split-debuginfo = "packed"
 panic = "unwind"
+
+[[test]]
+name = "cvh_geometry"
+path = "../../tests/Allegiance.Server.Rust.Tests/cvh_geometry.rs"

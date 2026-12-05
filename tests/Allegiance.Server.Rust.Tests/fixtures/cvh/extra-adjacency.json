@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": "line 5: hull 0 vertex 0: extra adjacency index 0 after the declared 1."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}

@@ -69,6 +69,14 @@ list in **reverse**.
   `tools/rs-igc-oracle/check.py`. Recipe and allocation methodology:
   `tools/rs-igc-oracle/README.md`; receipt: `docs/reports/RS_H18_IGC_TABLES_I.md`.
   Other catalogs/geometry remain RS-H19/20; no runtime backend is enabled.
+- **Rust CVH hull geometry (RS-H20)** — borrowed text/frame names, raw-float decode and flat
+  vertex/adjacency slabs in `src/Allegiance.Server.Rust/src/data/cvh.rs`; immutable model/type
+  geometry and C# bay/muzzle cache semantics in `src/Allegiance.Server.Rust/src/data/cvh/geometry.rs`.
+  Canonical dumps: `src/Allegiance.Server.Rust/src/data/cvh/dump.rs`; offline dump/benchmark:
+  `src/Allegiance.Server.Rust/examples/cvh_geometry.rs`. Independent C# fixtures, drift/private
+  digest checker and allocation recipe: `tools/rs-cvh-oracle/README.md`; equality/refusal tests:
+  `tests/Allegiance.Server.Rust.Tests/cvh_geometry.rs`. Receipt and V2 digest list:
+  `docs/reports/RS_H20_HULL_GEOMETRY.md`. No collision simulation or runtime backend is enabled.
 - **Wire and decoded-table fixture bundle (RS-H06)** — the versioned public corpus in
   `tools/rs-oracle/bundles/v1/` carries source-extracted independent Wire goldens,
   production examples for all codecs, numeric-only captured bytes, CRC/boundary/error

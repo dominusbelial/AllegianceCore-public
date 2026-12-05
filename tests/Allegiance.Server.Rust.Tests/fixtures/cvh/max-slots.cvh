@@ -1,0 +1,239 @@
+2.5 1 -0 3.125 4
+1
+2 4 -1.25 2 -0
+1 0 -3.5 2
+0
+1
+-0 1.401298464324817e-45 1.00000011920928955078125 2
+1 0
+launch1
+1 -0 -1
+0 1 0
+launch2
+2 -0 -2
+0 1 0
+launch3
+3 -0 -3
+0 1 0
+launch4
+4 -0 -4
+0 1 0
+launch5
+5 -0 -5
+0 1 0
+launch6
+6 -0 -6
+0 1 0
+launch7
+7 -0 -7
+0 1 0
+garage1A
+1 0 -0
+-0 -1 1
+garage1B
+1 1 -0
+-0 -1 1
+garage1C
+1 2 -0
+-0 -1 1
+garage1D
+1 3 -0
+-0 -1 1
+garage1E
+1 4 -0
+-0 -1 1
+garage1F
+1 5 -0
+-0 -1 1
+garage1G
+1 6 -0
+-0 -1 1
+garage2A
+2 0 -0
+-0 -1 1
+garage2B
+2 1 -0
+-0 -1 1
+garage2C
+2 2 -0
+-0 -1 1
+garage2D
+2 3 -0
+-0 -1 1
+garage2E
+2 4 -0
+-0 -1 1
+garage2F
+2 5 -0
+-0 -1 1
+garage2G
+2 6 -0
+-0 -1 1
+garage3A
+3 0 -0
+-0 -1 1
+garage3B
+3 1 -0
+-0 -1 1
+garage3C
+3 2 -0
+-0 -1 1
+garage3D
+3 3 -0
+-0 -1 1
+garage3E
+3 4 -0
+-0 -1 1
+garage3F
+3 5 -0
+-0 -1 1
+garage3G
+3 6 -0
+-0 -1 1
+garage4A
+4 0 -0
+-0 -1 1
+garage4B
+4 1 -0
+-0 -1 1
+garage4C
+4 2 -0
+-0 -1 1
+garage4D
+4 3 -0
+-0 -1 1
+garage4E
+4 4 -0
+-0 -1 1
+garage4F
+4 5 -0
+-0 -1 1
+garage4G
+4 6 -0
+-0 -1 1
+garage5A
+5 0 -0
+-0 -1 1
+garage5B
+5 1 -0
+-0 -1 1
+garage5C
+5 2 -0
+-0 -1 1
+garage5D
+5 3 -0
+-0 -1 1
+garage5E
+5 4 -0
+-0 -1 1
+garage5F
+5 5 -0
+-0 -1 1
+garage5G
+5 6 -0
+-0 -1 1
+capgarage1A
+1 0 -0
+-0 -1 1
+capgarage1B
+1 1 -0
+-0 -1 1
+capgarage1C
+1 2 -0
+-0 -1 1
+capgarage1D
+1 3 -0
+-0 -1 1
+capgarage1E
+1 4 -0
+-0 -1 1
+capgarage1F
+1 5 -0
+-0 -1 1
+capgarage1G
+1 6 -0
+-0 -1 1
+capgarage2A
+2 0 -0
+-0 -1 1
+capgarage2B
+2 1 -0
+-0 -1 1
+capgarage2C
+2 2 -0
+-0 -1 1
+capgarage2D
+2 3 -0
+-0 -1 1
+capgarage2E
+2 4 -0
+-0 -1 1
+capgarage2F
+2 5 -0
+-0 -1 1
+capgarage2G
+2 6 -0
+-0 -1 1
+capgarage3A
+3 0 -0
+-0 -1 1
+capgarage3B
+3 1 -0
+-0 -1 1
+capgarage3C
+3 2 -0
+-0 -1 1
+capgarage3D
+3 3 -0
+-0 -1 1
+capgarage3E
+3 4 -0
+-0 -1 1
+capgarage3F
+3 5 -0
+-0 -1 1
+capgarage3G
+3 6 -0
+-0 -1 1
+capgarage4A
+4 0 -0
+-0 -1 1
+capgarage4B
+4 1 -0
+-0 -1 1
+capgarage4C
+4 2 -0
+-0 -1 1
+capgarage4D
+4 3 -0
+-0 -1 1
+capgarage4E
+4 4 -0
+-0 -1 1
+capgarage4F
+4 5 -0
+-0 -1 1
+capgarage4G
+4 6 -0
+-0 -1 1
+capgarage5A
+5 0 -0
+-0 -1 1
+capgarage5B
+5 1 -0
+-0 -1 1
+capgarage5C
+5 2 -0
+-0 -1 1
+capgarage5D
+5 3 -0
+-0 -1 1
+capgarage5E
+5 4 -0
+-0 -1 1
+capgarage5F
+5 5 -0
+-0 -1 1
+capgarage5G
+5 6 -0
+-0 -1 1

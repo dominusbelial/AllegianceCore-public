@@ -1,0 +1,8 @@
+{
+  "error": {
+    "class": "InvalidDataException",
+    "message": ".cvh file is empty."
+  },
+  "schema": "rs-cvh/1",
+  "status": "error"
+}
