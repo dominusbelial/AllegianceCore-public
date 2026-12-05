@@ -472,7 +472,29 @@
             "name": "hash",
             "type": "u64x4"
           }
-        ]
+        ],
+        "semantic": "state hash: stage = (phase<<4)|family (see tools/rs-oracle/state/schema.json); hash = SHA-256 of the canonical family bytes",
+        "phase_values": {
+          "1": "drain",
+          "2": "model",
+          "3": "resolution",
+          "4": "rules",
+          "5": "visibility",
+          "6": "encode",
+          "7": "callbacks",
+          "8": "offers"
+        },
+        "family_values": {
+          "0": "whole",
+          "1": "ships",
+          "2": "stations",
+          "3": "rocks",
+          "4": "ordnance",
+          "5": "treasures",
+          "6": "warps",
+          "7": "sides",
+          "8": "mission"
+        }
       },
       "0x0201": {
         "name": "OfferHash",
@@ -494,7 +516,8 @@
             "name": "hash",
             "type": "u64x4"
           }
-        ]
+        ],
+        "semantic": "per-recipient offer hash: stage 0x80; digest covers the delivery-order offers (lane, guarantee, key, split, category, length, complete packet bytes incl. padding+CRC), the count and the recipient flush/close markers"
       }
     }
   },

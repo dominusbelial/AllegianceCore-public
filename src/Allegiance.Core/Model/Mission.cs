@@ -733,11 +733,26 @@ public sealed partial class Mission : IMissionIgc
     // id assignment. Starts well clear of the small ids the flight/bot tests
     // use for ships, so a projectile can never alias a ship in the model list.
     private int _nextObjectId = 71000;
-
     // P259 — counts mission Updates since the last periodic side-visibility
     // refresh, so the recompute fires every VisibilityRefreshTicks Updates
     // (a per-tick side pass would be wasteful; visibility changes slowly).
     private int _visibilityRefreshCounter;
+
+    /// <summary>RS-H04 — the next-id counter (P316), read by the canonical state hash.</summary>
+    internal int NextObjectIdCounter => _nextObjectId;
+
+    /// <summary>RS-H04 — the periodic visibility refresh counter (P259), read by the
+    /// canonical state hash as a scheduled-work position.</summary>
+    internal int VisibilityRefreshCounter => _visibilityRefreshCounter;
+
+    /// <summary>
+    /// RS-H04 — the optional per-tick phase probe. <c>null</c> on every run without the
+    /// opt-in state-hash recorder; the mission and its sectors then pay one null test
+    /// per phase boundary and nothing else (no delegate, no dispatch, no allocation).
+    /// Set by the host once it has a recorder, so rotated/provisioned missions pick it
+    /// up on their first tick.
+    /// </summary>
+    public ITickPhaseObserver? PhaseObserver { get; set; }
 
     /// <summary>
     /// The sim time of the <em>next</em> payday fire — the port of the FedSrv
@@ -1074,6 +1089,12 @@ public sealed partial class Mission : IMissionIgc
             side.Update(now);
             Site.SideUpdated(side, now);               // observation hook (instrumentation)
         }
+
+        // RS-H04 — phase boundary "rules": the mission's once-per-Update side pass
+        // (economy/payday/ready rules) finished and the cluster chunks below have not
+        // started (missionigc.cpp:3127-3185). One null test when no recorder is on.
+        if (PhaseObserver is { } rulesObserver)
+            rulesObserver.Phase(HashStages.Rules, this, null);
 
         DamageClock.Update(now); // Igc/missionigc.cpp:3146, once before sector chunks
 

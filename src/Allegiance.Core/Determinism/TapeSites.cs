@@ -56,6 +56,18 @@ public static class TapeSites
     public const ushort RotationSeedDraw = 33;         // Server/MapRotationConfig.cs drawn seed
     public const ushort RotationSelectDraw = 34;       // Server/MapRotationConfig.cs entry select
 
+    // ── server loot / respawn / relaunch draws (RS-H03 follow-up, RS-H04 item 0) ─
+    // These were the plain `_rand.Next(5)` / `_rand.Next(n)` / `_rand.NextDouble()`
+    // receivers the RS-H03 review left on the Unrouted catch-all. Each now names its
+    // caller; the generator (and therefore the draw order) is unchanged.
+    public const ushort LootPartRoll = 35;            // Server.Combat.cs DropKillShipLoot part treasure 1-in-5
+    public const ushort LootAmmoRoll = 36;            // Server.Combat.cs DropKillShipLoot ammo 1-in-5
+    public const ushort LootFuelRoll = 37;            // Server.Combat.cs DropKillShipLoot fuel 1-in-5
+    public const ushort FlagPedestalPick = 38;        // Server.Combat.cs RespawnCarriedFlag pedestal candidate
+    public const ushort RandomCivPick = 39;           // Server.TeamCiv.cs CHANGE_TEAM_CIV random civ
+    public const ushort RelaunchJitter = 40;          // Server.cs Jitter (relaunch positional wobble)
+    public const ushort EjectDirection = 41;          // Server.cs RandomDirection (eject fallback heading)
+
     // ── catch-all ──────────────────────────────────────────────────────────
     /// <summary>A draw made through the plain <see cref="System.Random"/> API on a
     /// taped generator (a call site not yet routed through <see cref="Rng"/>).

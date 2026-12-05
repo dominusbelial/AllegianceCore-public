@@ -25,3 +25,6 @@ using System.Runtime.CompilerServices;
 // the tape format and the ServerHost drain seeds (PendingLaneSnapshot,
 // BufferedBytesForPeer, JournalConfig, the drain-limit statics).
 [assembly: InternalsVisibleTo("journal-replay")]
+// RS-H04 — the state/offer hash proof runner drives the seeded scenario and reads the
+// recorder seams (TestSeedPeers, TestPublicationCapture, FlushBroadcastSnapshots).
+[assembly: InternalsVisibleTo("rs-oracle-state-hash-runner")]

@@ -66,6 +66,23 @@ list in **reverse**.
   fields: `tools/rs-oracle/journal/README.md` + `schema.v2.json`. Tests:
   `tests/Allegiance.Core.Tests/Determinism/RSH03TapeTests.cs`. Report:
   `docs/reports/RS_H03_TIME_RNG_TAPES.md`.
+- **State and output hashes (RS-H04)** — the output half of the differential proof: a canonical,
+  versioned, little-endian, length-delimited serialization of mission state hashed **per phase**
+  (drain, model, resolution, rules, visibility, encode) and **per component family** (ships,
+  stations, rocks, ordnance, treasures, warps, sides, mission; family 0 = whole world), a rolling
+  **per-recipient offer** digest of every packet a tick offered (lane, guarantee, key, bytes
+  including padding and CRC, flush/close order), and an **ordered callback-sequence** digest.
+  They are the reserved journal records `StateHash` 0x0200 / `OfferHash` 0x0201 under the same
+  opt-in switch (`ALLEGIANCE_INBOUND_JOURNAL`; no second switch, no format bump — `stage` is
+  `(phase << 4) | family`). Writer: `src/Allegiance.Core/Determinism/StateCanon.cs` (serializer +
+  digest, raw IEEE bits, ids as the only ordering key) and
+  `src/Allegiance.Server/Server.TickHashes.cs` (recorder, phase hooks, offers, callbacks). Phase
+  boundaries: `Server.Broadcast.cs` SimPass, `Mission.Update`, `Sector.Update` (`clusterIGC.cpp`
+  :243/:255-357, `missionigc.cpp:3127-3185`). Spec: `tools/rs-oracle/state/README.md` +
+  `schema.json`. Proof runner (two fresh OS processes):
+  `tools/rs-oracle/state-hash-runner` (`Scenario.cs` shared with the test). Tests:
+  `tests/Allegiance.Core.Tests/Determinism/RSH04StateHashTests.cs`. Report:
+  `docs/reports/RS_H04_STATE_OUTPUT_HASHES.md`.
 - **`src/Allegiance.Lobby`** — the server-directory web app.
 - **`src/Allegiance.ClientCore`** — headless client world-state (session,
   flight prediction, replay).

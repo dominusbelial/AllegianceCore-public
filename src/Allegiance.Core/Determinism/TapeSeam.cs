@@ -150,6 +150,10 @@ public abstract class TapedSource : Random
     /// the playback side compares the recorded one).</summary>
     protected long Ordinal;
 
+    /// <summary>RS-H04 — the live per-stream ordinal, read by the canonical state hash
+    /// (an "RNG position"): the number of draws this generator has produced.</summary>
+    public long OrdinalPosition => Ordinal;
+
     internal abstract double NextDoubleAt(ushort site);
     internal abstract float NextSingleAt(ushort site);
     internal abstract int NextAt(ushort site);

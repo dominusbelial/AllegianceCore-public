@@ -18,6 +18,7 @@ public sealed partial class Server
                 ShipId = peer.Value.Ship.Id, Reason = QuitSideReason.ServerShutdown,
                 Message = "The host ended the LAN game."
             }.Encode()]));
+            _tickHashes?.PeerClosing(peer.Key.Value);   // RS-H04 — close order in the offer digest
             AfterQueuedSends(() => _host.Transport!.ClosePeerAfterFlush(peer.Key));
         }
     }

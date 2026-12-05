@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Transport;
@@ -1438,9 +1439,9 @@ public sealed partial class Server : IDisposable
     /// Independent draw per axis, shared with the port's existing
     /// <see cref="_rand"/>-backed helpers.</summary>
     private Vector3 Jitter(float amplitude) =>
-        new((float)(_rand.NextDouble() * 2.0 - 1.0) * amplitude,
-            (float)(_rand.NextDouble() * 2.0 - 1.0) * amplitude,
-            (float)(_rand.NextDouble() * 2.0 - 1.0) * amplitude);
+        new((float)(Rng.NextDouble(_rand, TapeSites.RelaunchJitter) * 2.0 - 1.0) * amplitude,
+            (float)(Rng.NextDouble(_rand, TapeSites.RelaunchJitter) * 2.0 - 1.0) * amplitude,
+            (float)(Rng.NextDouble(_rand, TapeSites.RelaunchJitter) * 2.0 - 1.0) * amplitude);
 
     /// <summary>
     /// P111/P454 — the port of <c>CshipIGC::FindRipcordModel</c>
@@ -1589,9 +1590,9 @@ public sealed partial class Server : IDisposable
     /// </summary>
     private Vector3 RandomDirection()
     {
-        float sinPitch = (float)(_rand.NextDouble() * 2.0 - 1.0);
+        float sinPitch = (float)(Rng.NextDouble(_rand, TapeSites.EjectDirection) * 2.0 - 1.0);
         float cosPitch = MathF.Sqrt(1.0f - sinPitch * sinPitch);
-        float yaw = (float)(_rand.NextDouble() * 2.0 * Math.PI);
+        float yaw = (float)(Rng.NextDouble(_rand, TapeSites.EjectDirection) * 2.0 * Math.PI);
         return new Vector3(MathF.Cos(yaw) * cosPitch, MathF.Sin(yaw) * cosPitch, sinPitch);
     }
 

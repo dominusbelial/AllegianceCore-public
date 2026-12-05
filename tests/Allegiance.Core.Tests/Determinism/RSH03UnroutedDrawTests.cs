@@ -47,4 +47,45 @@ public sealed class RSH03UnroutedDrawTests
         Assert.Equal(64 * 6, tape.Draws.Count(d => d.Site == TapeSites.Unrouted));
         Assert.Equal(64, tape.Draws.Count(d => d.Site == TapeSites.WeaponSpread));
     }
+
+    /// <summary>RS-H04 item 0 — every receiver the RS-H03 review found now names its
+    /// caller: the loot/ammo/fuel rolls, the pedestal pick, the random civ pick, the
+    /// relaunch jitter and the eject heading record their own frozen site code instead
+    /// of the <see cref="TapeSites.Unrouted"/> catch-all, and the values are exactly the
+    /// unwrapped generator's.</summary>
+    [Fact]
+    public void Routed_server_draws_record_their_own_site_code_and_keep_the_unwrapped_values()
+    {
+        const int seed = 0x5EED;
+        var plain = new Random(seed);
+        var tape = new ListTape();
+        var wrapped = new RecordingRandom(new Random(seed), TapeStreams.Mission, tape);
+
+        int lootPart = Rng.Next(wrapped, TapeSites.LootPartRoll, 5);
+        int lootAmmo = Rng.Next(wrapped, TapeSites.LootAmmoRoll, 5);
+        int lootFuel = Rng.Next(wrapped, TapeSites.LootFuelRoll, 5);
+        int pedestal = Rng.Next(wrapped, TapeSites.FlagPedestalPick, 7);
+        int civ = Rng.Next(wrapped, TapeSites.RandomCivPick, 3);
+        double jitter = Rng.NextDouble(wrapped, TapeSites.RelaunchJitter);
+        double eject = Rng.NextDouble(wrapped, TapeSites.EjectDirection);
+
+        Assert.Equal(plain.Next(5), lootPart);
+        Assert.Equal(plain.Next(5), lootAmmo);
+        Assert.Equal(plain.Next(5), lootFuel);
+        Assert.Equal(plain.Next(7), pedestal);
+        Assert.Equal(plain.Next(3), civ);
+        Assert.Equal(BitConverter.DoubleToInt64Bits(plain.NextDouble()), BitConverter.DoubleToInt64Bits(jitter));
+        Assert.Equal(BitConverter.DoubleToInt64Bits(plain.NextDouble()), BitConverter.DoubleToInt64Bits(eject));
+
+        Assert.Equal(
+            new ushort[]
+            {
+                TapeSites.LootPartRoll, TapeSites.LootAmmoRoll, TapeSites.LootFuelRoll,
+                TapeSites.FlagPedestalPick, TapeSites.RandomCivPick,
+                TapeSites.RelaunchJitter, TapeSites.EjectDirection,
+            },
+            tape.Draws.Select(d => d.Site).ToArray());
+        Assert.DoesNotContain(tape.Draws, d => d.Site == TapeSites.Unrouted);
+        for (int i = 0; i < tape.Draws.Count; i++) Assert.Equal(i, tape.Draws[i].Ordinal);
+    }
 }

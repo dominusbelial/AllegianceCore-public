@@ -8,6 +8,10 @@
     <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
+    <!-- RS-H04: this project lives at tools/rs-oracle/ and the SDK glob would otherwise
+         pull in the sibling proof runner's sources and generated files. -->
+    <Compile Remove="state-hash-runner/**" />
+    <None Remove="state-hash-runner/**" />
     <ProjectReference Include="../../src/Allegiance.Server/Allegiance.Server.csproj" />
   </ItemGroup>
 </Project>

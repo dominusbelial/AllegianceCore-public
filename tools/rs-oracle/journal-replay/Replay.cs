@@ -28,6 +28,19 @@ public sealed record Lane(uint Peer, IReadOnlyList<Entry> Entries);
 public sealed record TickBegin(ulong Tick, long ReadyThrough, ulong Budget, int FairShare, int Snapshot);
 public sealed record DrainRecord(ulong Tick, IReadOnlyList<Entry> Selected, IReadOnlyList<Lane> Lanes);
 public sealed record TickEnd(ulong Tick, int Selected, int Deferred, ulong DrainedTotal, ulong DeferredTotal, bool Empty);
+
+/// <summary>RS-H04 — a parsed <c>StateHash</c> (0x0200) record: the drain segment, the
+/// composed stage byte and the 256-bit digest as four little-endian words.</summary>
+public sealed record StateHashRecord(ulong Tick, byte Stage, ulong A, ulong B, ulong C, ulong D)
+{
+    public string Digest => $"{A:x16}{B:x16}{C:x16}{D:x16}";
+}
+
+/// <summary>RS-H04 — a parsed <c>OfferHash</c> (0x0201) record for one recipient.</summary>
+public sealed record OfferHashRecord(ulong Tick, byte Stage, uint Peer, ulong A, ulong B, ulong C, ulong D)
+{
+    public string Digest => $"{A:x16}{B:x16}{C:x16}{D:x16}";
+}
 public sealed record Segment(TickBegin Begin, DrainRecord? Drain, TickEnd? End);
 
 public sealed class JournalFormatException(string message) : Exception(message);
@@ -45,6 +58,10 @@ public sealed class JournalFile
     public List<RngDrawRecord> Draws { get; } = [];
     /// <summary>Every <c>TimeSample</c> (0x0100) in tape order (RS-H03).</summary>
     public List<(byte Source, ushort Site, long Bits, long Tick)> Times { get; } = [];
+    /// <summary>Every <c>StateHash</c> (0x0200) in tape order (RS-H04).</summary>
+    public List<StateHashRecord> StateHashes { get; } = [];
+    /// <summary>Every <c>OfferHash</c> (0x0201) in tape order (RS-H04).</summary>
+    public List<OfferHashRecord> OfferHashes { get; } = [];
     public bool Truncated { get; private set; }
     public ulong StopBytes { get; private set; }
     public long Records { get; private set; }
@@ -231,9 +248,31 @@ public sealed class JournalFile
                     file.ExtensionRecords++;
                     break;
                 }
+                case 0x0200:   // StateHash (RS-H04)
+                {
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    byte stage = c.U8();
+                    ulong a = c.U64(), b = c.U64(), cc = c.U64(), d = c.U64();
+                    c.Done();
+                    file.StateHashes.Add(new StateHashRecord(tick, stage, a, b, cc, d));
+                    file.ExtensionRecords++;
+                    break;
+                }
+                case 0x0201:   // OfferHash (RS-H04)
+                {
+                    var c = new Cursor(payload);
+                    ulong tick = c.U64();
+                    byte stage = c.U8();
+                    uint peer = c.U32();
+                    ulong a = c.U64(), b = c.U64(), cc = c.U64(), d = c.U64();
+                    c.Done();
+                    file.OfferHashes.Add(new OfferHashRecord(tick, stage, peer, a, b, cc, d));
+                    file.ExtensionRecords++;
+                    break;
+                }
                 default:
-                    // Reserved extension records (RS-H04 hashes)
-                    // are structurally opaque to the drain replay.
+                    // Reserved extension records are structurally opaque to the drain replay.
                     if (kind >= 0x0100) file.ExtensionRecords++;
                     break;
             }

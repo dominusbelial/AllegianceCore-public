@@ -20,6 +20,13 @@ public sealed partial class Server
     /// <summary>P603 test seam — the first mission (null if no games booted).</summary>
     internal Mission? TestMission => _missions.Count > 0 ? _missions[0] : null;
 
+    // RS-H04 — the host seam, so a harness can raise real join/leave/receive events
+    // (ITransportSite) without a socket and read the recorder's journal.
+    internal ServerHost TestHost => _host!;
+
+    /// <summary>RS-H04 — the attached journal (null when the opt-in recorder is off).</summary>
+    internal InboundJournal? TestJournal => _host?.Journal;
+
     /// <summary>P866 test seam — the live host transport (null before boot /
     /// after shutdown), so a test can read the accept-time peer address and the
     /// native server counters without reaching into private state.</summary>

@@ -37,8 +37,9 @@ namespace Allegiance.Server;
 /// serializers); every field is written with <see cref="BinaryPrimitives"/>.</para>
 /// <para><b>Extension points.</b> <see cref="TimeSample"/>/<see cref="RngDraw"/>
 /// (RS-H03) and <see cref="StateHash"/>/<see cref="OfferHash"/> (RS-H04) are
-/// typed writers for record kinds already defined in the schema; RS-H02 emits
-/// none of them.</para>
+/// typed writers for record kinds already defined in the schema; RS-H02 itself
+/// emits none of them (RS-H03 writes the clocks/draws, RS-H04 the state, offer
+/// and callback digests — no layout or format-version change).</para>
 /// </remarks>
 internal sealed class InboundJournal : IDisposable, ISimTape
 {
@@ -102,6 +103,7 @@ internal sealed class InboundJournal : IDisposable, ISimTape
     private long _refused;
     private long _lastSnapshot;
     private long _records;
+    private List<(byte Kind, uint Peer, long Ordinal)>? _lastSelection;
 
     /// <summary>The oracle C# SHA the recorder was built from (informational; the
     /// replay only warns when it differs from its own build).</summary>
@@ -335,6 +337,14 @@ internal sealed class InboundJournal : IDisposable, ISimTape
     {
         lock (_gate)
         {
+            // RS-H04 — the selection the drain is about to run, with each event's queue
+            // ordinal captured BEFORE the handled ones are retired below. The callback
+            // sequence hash reads this list; it is the exact handler order.
+            _lastSelection ??= new List<(byte, uint, long)>(selected.Count);
+            _lastSelection.Clear();
+            foreach (var item in selected)
+                _lastSelection.Add((KindOf(item.Event), item.Key,
+                    _ordinals.TryGetValue(item.Event, out long selectedOrdinal) ? selectedOrdinal : 0L));
             if (_stopped) return;
             int size = 8 + 4 + selected.Count * EntryBytes + 4;
             for (int i = 0; i < order.Count; i++)
@@ -379,6 +389,13 @@ internal sealed class InboundJournal : IDisposable, ISimTape
 
     /// <summary>Snapshot count recorded at the most recent tick begin (report).</summary>
     internal long LastSnapshot => Interlocked.Read(ref _lastSnapshot);
+
+    /// <summary>RS-H04 — the events the most recent drain selected, in handler order, as
+    /// (kind, peer, queue ordinal). Read by the callback-sequence hash; it is written
+    /// before any handler runs, so it is the exact order the drain will execute.
+    /// Empty until the first drain selects anything.</summary>
+    internal IReadOnlyList<(byte Kind, uint Peer, long Ordinal)> LastSelection =>
+        _lastSelection ?? (IReadOnlyList<(byte, uint, long)>)Array.Empty<(byte, uint, long)>();
 
     // ── Typed extension points (RS-H03 time/RNG, RS-H04 state/offers) ──────
 

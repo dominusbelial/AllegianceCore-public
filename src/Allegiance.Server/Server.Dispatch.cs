@@ -2006,7 +2006,11 @@ public sealed partial class Server
                     // built (default since the 2026-10-27 rig A/B): close only
                     // after it reaches the transport, or the client never sees it.
                     var tcp = _host.Transport;
-                    if (tcp is not null) AfterQueuedSends(() => tcp.ClosePeerAfterFlush(from));
+                    if (tcp is not null)
+                    {
+                        _tickHashes?.PeerClosing(from.Value);   // RS-H04 — close order in the offer digest
+                        AfterQueuedSends(() => tcp.ClosePeerAfterFlush(from));
+                    }
                     Console.WriteLine($"[logoff] peer {from} logged off (echo queued, released, close after drain — H-14)");
                 }
                 catch (Exception e)

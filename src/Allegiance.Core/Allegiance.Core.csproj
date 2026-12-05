@@ -18,6 +18,9 @@
     <!-- RS-H02: the journal replay driver feeds owned/borrowed bodies through the
          internal ITransportSite.OnReceiveOwned seam, exactly as the transport does. -->
     <InternalsVisibleTo Include="journal-replay" />
+    <!-- RS-H04: the state/offer hash proof runner raises real join/leave/receive
+         events and reads the tape through the same seams. -->
+    <InternalsVisibleTo Include="rs-oracle-state-hash-runner" />
   </ItemGroup>
 
 </Project>

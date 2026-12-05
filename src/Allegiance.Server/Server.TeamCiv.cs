@@ -1,4 +1,5 @@
 using Allegiance.Core;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Transport;
@@ -76,7 +77,7 @@ public sealed partial class Server
             civ = default;
             return false;
         }
-        civ = legal[_rand.Next(legal.Length)];
+        civ = legal[Rng.Next(_rand, TapeSites.RandomCivPick, legal.Length)];
         return true;
     }
 

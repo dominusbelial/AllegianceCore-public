@@ -175,6 +175,10 @@ public sealed partial class Server
         if (_buildingBroadcastSnapshot is not { } snapshot) return;
         using (TickProfiler.Enter("broadcast.snapshotPublish"))
         {
+            // RS-H04 — hash every packet this snapshot offers to each recipient BEFORE
+            // it is published, so the digest is built on the sim thread from the build
+            // order and no publisher worker can race it.
+            HashOffers(snapshot, (uint)TickIndex);
             _buildingBroadcastSnapshot = null;
             _sharedHeavy.Clear();
             _sharedLight.Clear();
@@ -197,7 +201,11 @@ public sealed partial class Server
         Console.WriteLine(FormattableString.Invariant($"[broadcast-snapshot] built={SnapshotsBuilt} buildMeanMs={SnapshotBuildTimestampTicks * 1000d / Stopwatch.Frequency / Math.Max(1, SnapshotsBuilt):0.###} buildBytesPerTick={SnapshotBuildAllocatedBytes / Math.Max(1, SnapshotsBuilt)} publishMeanMs={Interlocked.Read(ref publisher.PublishTimestampTicks) * 1000d / Stopwatch.Frequency / Math.Max(1, published):0.###} published={published} coalesced={Interlocked.Read(ref publisher.CoalescedSnapshots)} droppedStreams={Interlocked.Read(ref publisher.DroppedStreamFrames)} failures={Interlocked.Read(ref publisher.EncodeFailures)} containers={Interlocked.Read(ref publisher.SnapshotContainersCreated)} heavyEncodes={Interlocked.Read(ref ShipEncodingCounters.HeavyRecords)} singleEncodes={Interlocked.Read(ref ShipEncodingCounters.SingleRecords)} lightEncodes={Interlocked.Read(ref ShipEncodingCounters.LightRecords)} relativePositions={Interlocked.Read(ref ShipEncodingCounters.RelativePositions)} publishAllocatedBytes={Interlocked.Read(ref publisher.PublishAllocatedBytes)}"));
     }
 
-    internal void FlushBroadcastSnapshots() => _broadcastPublisher?.Flush();
+    internal void FlushBroadcastSnapshots()
+    {
+        _tickHashes?.PublisherFlush();
+        _broadcastPublisher?.Flush();
+    }
 
     /// <summary>Run <paramref name="action"/> once everything already queued for
     /// the wire has been handed to the transport: after the snapshot being built

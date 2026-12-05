@@ -274,6 +274,16 @@ same seed; it only adds one record per draw.
 | `0x0200` | StateHash | `tick u64`, `stage u8`, `hash u64 × 4` (256-bit canonical, versioned by the hashing row) |
 | `0x0201` | OfferHash | `tick u64`, `stage u8`, `peer u32`, `hash u64 × 4` |
 
+RS-H04 filled these in (same layout, no format bump — `tools/rs-oracle/state/`
+is the authority). `stage` is `(phase << 4) | family`: phase 1 drain, 2 model,
+3 resolution, 4 rules, 5 visibility, 6 encode, 7 callbacks, 8 offers; family 0
+whole world, 1 ships, 2 stations, 3 rocks, 4 ordnance, 5 treasures, 6 warps,
+7 sides, 8 mission. The callback sequence is a `0x0200` record with
+`stage = 0x70`. An `OfferHash` digest folds in the offer count and the
+recipient's flush/close markers (see the state README); the opt-in full-bytes
+debug file is `ALLEGIANCE_RSH04_OFFER_BYTES=<path>`, a side file — never a tape
+record.
+
 ## Replay contract
 
 `journal-replay verify <tape>` re-drives the real `ServerHost` admission and drain

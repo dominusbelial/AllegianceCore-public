@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://allegiancecore/rs-oracle/state/schema.json",
+  "title": "RS-H04 canonical state and output hashes",
+  "description": "Machine-readable schema for the StateHash (0x0200) and OfferHash (0x0201) records written into the RS-H02 tick-input journal. All integers little-endian. Prose authority: README.md. Layout version 1; no journal format-version bump because no record layout changes.",
+  "format_version": 1,
+  "journal_records": {
+    "0x0200": "StateHash",
+    "0x0201": "OfferHash"
+  },
+  "stage_composition": {
+    "formula": "(phase << 4) | family",
+    "examples": {
+      "0x10": "drain/whole",
+      "0x24": "model/ordnance",
+      "0x57": "visibility/sides",
+      "0x60": "encode/whole",
+      "0x70": "callbacks/whole",
+      "0x80": "offers/whole"
+    }
+  },
+  "phases": {
+    "1": { "name": "drain", "scope": "world", "boundary": "after ServerHost.Drain applied every admitted event (Server.Broadcast.cs SimPass stage 'drain'; ServerHost.cs:2475)" },
+    "2": { "name": "model", "scope": "sector", "boundary": "after the sector model loop, before collisions (Sector.cs sim.models; clusterIGC.cpp:243 vs :255)" },
+    "3": { "name": "resolution", "scope": "sector", "boundary": "end of the cluster Update: collisions/mines/economy/rescue/docking/visibility (clusterIGC.cpp:255-357)" },
+    "4": { "name": "rules", "scope": "mission", "boundary": "after the once-per-Update side pass, before sectors (Mission.Update; missionigc.cpp:3127-3185)" },
+    "5": { "name": "visibility", "scope": "world", "boundary": "after the post-update detection/visibility sweeps (SimPass stage 'shipDetection')" },
+    "6": { "name": "encode", "scope": "world", "boundary": "after CompleteBroadcastSnapshot built and published the snapshot" },
+    "7": { "name": "callbacks", "scope": "world", "boundary": "ordered drained-handler sequence, once per tick" },
+    "8": { "name": "offers", "scope": "world", "boundary": "per-recipient offer digest of the completed snapshot" }
+  },
+  "families": {
+    "0": { "name": "whole", "note": "all families concatenated in family order" },
+    "1": { "name": "ships", "order": "model Id" },
+    "2": { "name": "stations", "order": "StationId" },
+    "3": { "name": "rocks", "order": "Data.AsteroidId" },
+    "4": { "name": "ordnance", "order": "kind rank (projectile 1, missile 2, mine 3, probe 4) then model Id" },
+    "5": { "name": "treasures", "order": "model Id" },
+    "6": { "name": "warps", "order": "Warp.WarpId" },
+    "7": { "name": "sides", "order": "Side.Id" },
+    "8": { "name": "mission", "order": "mission cookie (world) / the single mission (rules)" }
+  },
+  "world_order": {
+    "missions": "Cookie ascending",
+    "sectors": "Id ascending",
+    "note": "no dictionary, hash-set, capacity, pointer or bucket index enters a digest"
+  },
+  "floats": {
+    "encoding": "raw IEEE-754 bits, little-endian (BinaryPrimitives.WriteSingleLittleEndian / WriteDoubleLittleEndian)",
+    "quantisation": "none",
+    "note": "signed zero, denormals and NaN payloads preserved; f32/f64 widths preserved"
+  },
+  "framing": {
+    "family_body": [
+      { "name": "format_version", "type": "u16", "value": 1 },
+      { "name": "family", "type": "u8" },
+      { "name": "count", "type": "u32" }
+    ],
+    "variable_lists": "u32 count before every list"
+  },
+  "target_reference": [
+    { "name": "present", "type": "u8" },
+    { "name": "id", "type": "i16" },
+    { "name": "wire_kind", "type": "u8", "enum": {
+      "1": "ship", "2": "station", "3": "asteroid", "4": "treasure", "5": "probe",
+      "6": "mine", "7": "warp", "8": "missile", "9": "projectile", "254": "other", "255": "absent" } }
+  ],
+  "state_hash": {
+    "record": "0x0200",
+    "fields": [
+      { "name": "tick", "type": "u64", "semantic": "journal drain segment" },
+      { "name": "stage", "type": "u8", "semantic": "(phase << 4) | family" },
+      { "name": "hash", "type": "u64x4", "semantic": "SHA-256 of the family bytes, four little-endian words" }
+    ]
+  },
+  "offer_hash": {
+    "record": "0x0201",
+    "fields": [
+      { "name": "tick", "type": "u64", "semantic": "journal drain segment" },
+      { "name": "stage", "type": "u8", "value": 128, "semantic": "(offers << 4) | whole" },
+      { "name": "peer", "type": "u32", "semantic": "recipient connection id; records emitted in ascending id" },
+      { "name": "hash", "type": "u64x4", "semantic": "SHA-256 over the recipient's offers in delivery order" }
+    ],
+    "offer_fields": [
+      { "name": "lane", "type": "u8", "enum": { "0": "ordered reliable (key 0)", "1": "guaranteed coalescing", "2": "best-effort coalescing", "3": "unkeyed best-effort" } },
+      { "name": "guarantee", "type": "u8" },
+      { "name": "key", "type": "i32", "semantic": "coalesce key" },
+      { "name": "split_bytes", "type": "i32" },
+      { "name": "category", "type": "u32", "semantic": "BroadcastCategory" },
+      { "name": "byte_length", "type": "u32" },
+      { "name": "bytes", "type": "bytes", "semantic": "complete packet incl. padding and CRC" }
+    ],
+    "count": "folded into the digest as the last hashed field (u32), so a missing offer changes the hash",
+    "markers": { "1": "close-after-flush for this peer", "2": "publisher flush", "255": "end of the recipient's offer stream" },
+    "full_bytes_debug": "ALLEGIANCE_RSH04_OFFER_BYTES=<path> writes u32 payloadBytes, u64 tick, u32 peer, u8 lane, u8 guarantee, i32 key, u32 byteLength, u32 category, bytes per offer"
+  },
+  "callback_hash": {
+    "record": "0x0200",
+    "stage": 112,
+    "body": [
+      { "name": "format_version", "type": "u16" },
+      { "name": "stage", "type": "u8", "value": 112 },
+      { "name": "count", "type": "u32" },
+      { "name": "entries", "type": "entries", "entry": [
+        { "name": "kind", "type": "u8", "enum": { "0": "receive", "1": "join", "2": "leave", "3": "session_lost" } },
+        { "name": "peer", "type": "u32" },
+        { "name": "ordinal", "type": "i64", "semantic": "queue ordinal captured before handlers ran" }
+      ] }
+    ]
+  }
+}

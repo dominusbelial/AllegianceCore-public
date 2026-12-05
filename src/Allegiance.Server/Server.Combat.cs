@@ -3,6 +3,7 @@ using Allegiance.Core.Profiling;
 using System.Runtime.InteropServices;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Transport;
@@ -2267,7 +2268,8 @@ public sealed partial class Server
         //     wire and in the hangar's CURRENT SHIP pane.)
         foreach (var part in victim.Parts.ToArray())
         {
-            if (_rand.Next(5) == 0)   // randomInt(0,4)==0 — uniform pick in [0,4], p=1/5
+            // RS-H04 item 0 — this was a plain `_rand.Next(5)` (site Unrouted).
+            if (Rng.Next(_rand, TapeSites.LootPartRoll, 5) == 0)   // randomInt(0,4)==0 — uniform pick in [0,4], p=1/5
             {
                 var treasure = victim.CreateDropTreasure(part.Type, part.Amount, now, time0, dv: 100.0f, lifespan: 60.0f);
                 SendTreasureSpawnSectorWide(sector, treasure);
@@ -2290,7 +2292,7 @@ public sealed partial class Server
                     ammoPack = p;
                     break;
                 }
-            if (ammoPack is { } ap && _rand.Next(5) == 0)
+            if (ammoPack is { } ap && Rng.Next(_rand, TapeSites.LootAmmoRoll, 5) == 0)
             {
                 var treasure = victim.CreateDropTreasure(ap, ammo, now, time0, dv: 100.0f, lifespan: 30.0f);
                 SendTreasureSpawnSectorWide(sector, treasure);
@@ -2316,7 +2318,7 @@ public sealed partial class Server
                     fuelPack = p;
                     break;
                 }
-            if (fuelPack is { } fp && _rand.Next(5) == 0)
+            if (fuelPack is { } fp && Rng.Next(_rand, TapeSites.LootFuelRoll, 5) == 0)
             {
                 var treasure = victim.CreateDropTreasure(fp, (short)fuel, now, time0, dv: 100.0f, lifespan: 30.0f);
                 SendTreasureSpawnSectorWide(sector, treasure);
@@ -2425,7 +2427,7 @@ public sealed partial class Server
             return;
         }
 
-        var (sec, st, stype) = candidates[_rand.Next(candidates.Count)];
+        var (sec, st, stype) = candidates[Rng.Next(_rand, TapeSites.FlagPedestalPick, candidates.Count)];
         var sp = st.Position;
         // p0 = station position with z raised by radius + c_fFlagOffset (FedSrv.CPP:13932-13933; igc.h:27).
         var p0 = new Vector3(sp[0], sp[1], sp[2] + stype.Radius + 50.0f);

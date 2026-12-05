@@ -904,6 +904,9 @@ public sealed partial class Server
             InboundTrace = _config.Receive?.Measure == true ? new InboundTrace() : null,
             Journal = journal,
         };
+        // RS-H04 — attach the state/offer hash recorder when the journal is on (no
+        // second switch: the hashes are typed records in the same tape).
+        ResolveTickHashes();
         // P777 — the warp-exit RNG (ServerHost.WarpExitRandom, native's
         // random(2,5)/±error draws, fsship.cpp:96-132). Seeded separately from
         // Server._rand (a different stream: 'WARP' in little-endian) so the
@@ -2843,6 +2846,7 @@ public sealed partial class Server
         _broadcastPublisher?.Dispose();
         _broadcastPublisher = null;
         _host?.Transport?.Shutdown();
+        _tickHashes?.Flush();        // RS-H04 — the opt-in full-offer-bytes side file
         _host?.Journal?.Dispose();   // RS-H02 — final flush + close of the tick-input tape
         ShutdownPlayLog();
         if (_missions is not null) foreach (var mission in _missions) mission.Dispose();

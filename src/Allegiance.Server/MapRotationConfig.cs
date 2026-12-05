@@ -1,4 +1,5 @@
 using Allegiance.Core;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.MapGen;
 using Allegiance.Core.Model;
 using Allegiance.Core.Wire;
@@ -47,7 +48,7 @@ public sealed class MapRotationConfig
     internal int Select(int match, Random stream, int previous)
     {
         if (Mode == "cycle") return match % Entries.Length;
-        int index = stream.Next(Entries.Length - (previous >= 0 ? 1 : 0));
+        int index = Rng.Next(stream, TapeSites.RotationSelectDraw, Entries.Length - (previous >= 0 ? 1 : 0));
         return previous >= 0 && index >= previous ? index + 1 : index;
     }
 }

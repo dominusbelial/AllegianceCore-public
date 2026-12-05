@@ -36,6 +36,9 @@
     <Compile Include="../../tools/p895-transport-proof/PoseTiming.cs" Link="Transport/PoseTiming.cs" />
     <!-- RS-H02: the journal replay engine, so the tests and the CLI run the same code. -->
     <Compile Include="../../tools/rs-oracle/journal-replay/Replay.cs" Link="Oracle/JournalReplay.cs" />
+    <!-- RS-H04: the state/offer hash scenario, so the test and the proof runner run the
+         same code (the runner DLL is copied here by the project reference below). -->
+    <Compile Include="../../tools/rs-oracle/state-hash-runner/Scenario.cs" Link="Oracle/StateHashScenario.cs" />
     <Compile Include="../_shared/JsonDefaultsGuard.cs" Link="_shared/JsonDefaultsGuard.cs" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <Compile Include="../_shared/EconomyLoadoutTestSetup.cs" Link="_shared/EconomyLoadoutTestSetup.cs" />
@@ -54,7 +57,21 @@
     <ProjectReference Include="..\..\tools\mdl-to-glb\mdl-to-glb.csproj" />
     <!-- P870: native Core2Text/Text2Core static-core text round trip tool -->
     <ProjectReference Include="..\..\tools\core2txt\core2txt.csproj" />
+    <!-- RS-H04: the proof runner (two fresh OS processes) is spawned from the test
+         output. It is built with this project but NOT referenced at compile time (the
+         test compiles its own copy of the tape reader, so referencing the runner's
+         assembly would duplicate RsOracle.Journal types); its output is copied below. -->
+    <ProjectReference Include="..\..\tools\rs-oracle\state-hash-runner\state-hash-runner.csproj"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
+
+  <!-- RS-H04: copy the proof runner (exe + deps + runtimeconfig) next to the tests. -->
+  <Target Name="CopyStateHashRunner" AfterTargets="Build">
+    <ItemGroup>
+      <RunnerOutput Include="..\..\tools\rs-oracle\state-hash-runner\bin\$(Configuration)\net10.0\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(RunnerOutput)" DestinationFolder="$(OutDir)%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
 
   <ItemGroup>
     <EmbeddedResource Include="Fixtures/P817NativeGotoTrace.csv" />

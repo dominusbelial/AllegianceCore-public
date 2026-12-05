@@ -12,23 +12,28 @@ and seeding for that code).
 ## How the list is derived (the counts must match)
 
 Three greps from the repository root, deduplicated by `file:line`; comment-only
-lines are dropped. The union is exactly the row set of `sites.csv`.
+lines are dropped. The union is exactly the row set of `sites.csv`. Command D is
+the plain-receiver check: it must be **empty**, because a draw through the plain
+`System.Random` API on a receiver the recorder wraps (`_rand`, a `Random stream`)
+would be recorded at the `Unrouted` catch-all instead of a named site.
 
 ```sh
 grep -rn --include=*.cs -E 'new Random\(|Random\.Shared|DateTime\.UtcNow|DateTimeOffset\.UtcNow|Stopwatch\.(GetTimestamp|StartNew)|Environment\.TickCount(64)?|Guid\.NewGuid|RandomNumberGenerator' src/Allegiance.Server src/Allegiance.Core | grep -v '/Determinism/'
 grep -rn --include=*.cs -E '\.(Next|NextDouble|NextSingle|NextBytes|NextInt64)\(' src/Allegiance.Core/Model/Mission.Treasure.cs src/Allegiance.Core/Sim/Weapon.cs src/Allegiance.Core/Sim/Ship.cs src/Allegiance.Core/Sim/Station.cs src/Allegiance.Core/Collision/Separate.cs src/Allegiance.Core/MapGen/MapRandom.cs src/Allegiance.Core/MapGen/MissionMapGenerator.cs src/Allegiance.Core/MapGen/MapGenContext.cs src/Allegiance.Core/Model/Mission.cs src/Allegiance.Core/Model/AlephExit.cs src/Allegiance.Server/Server.Lifecycle.cs src/Allegiance.Server/MapRotationConfig.cs
 grep -rn --include=*.cs -E 'TapeClock\.|TapeSites\.|Rng\.(Next|NextDouble|NextSingle|NextGuid|NextBytes)' src/Allegiance.Server src/Allegiance.Core | grep -v '/Determinism/'
+grep -rn --include=*.cs -E '(\b_rand|\bstream)\.(Next|NextDouble|NextSingle|NextBytes|NextInt64)\(' src/Allegiance.Server src/Allegiance.Core | grep -v '/Determinism/'
 ```
 
 | Command | Rows | What it finds |
 |---|---:|---|
 | A (source patterns) | 160 | RNG construction, ambient `Random.Shared`, UTC/monotonic reads, GUIDs, CSPRNGs |
 | B (draw calls on taped generators) | 53 | `Next`/`NextDouble`/`NextSingle`/`NextBytes` in sim, treasure, weapon, station, collision, mapgen, server streams |
-| C (seam emissions) | 42 | every `TapeClock`/`Rng`/`TapeSites` call outside the seam itself |
-| duplicates removed (same `file:line` in two commands) | 33 | |
-| **Union** | **222** | **over 50 files — 80 taped, 134 diagnostic, 8 security** |
+| C (seam emissions) | 53 | every `TapeClock`/`Rng`/`TapeSites` call outside the seam itself |
+| D (plain draws on a taped receiver) | 0 | must be **0**: a `_rand`/`stream` `System.Random` draw left unrouted |
+| duplicates removed (same `file:line` in two commands) | 34 | |
+| **Union** | **232** | **over 52 files — 90 taped, 134 diagnostic, 8 security** |
 
-`sites.csv` has exactly this many rows (header excluded): 160 + 53 + 42 - 33 = 222.
+`sites.csv` has exactly this many rows (header excluded): 160 + 53 + 53 + 0 - 34 = 232.
 Line numbers are the tree
 after the RS-H03 changes; re-running `python3 tools/rs-oracle/tapes/gen_sites.py`
 regenerates both files.
@@ -51,7 +56,7 @@ ordinal sequence (native seeds one `rand()` per mission — `zlib/zmath.h:114-12
 
 | Stream | Logical stream | Generator and seeding | Site codes |
 |---:|---|---|---|
-| 1 | mission | `Server._rand` = `new Random(benchmarkSeed)` else `new Random()`; each mission's `Random` (native process `rand()`) | 1–17 |
+| 1 | mission | `Server._rand` = `new Random(benchmarkSeed)` else `new Random()`; each mission's `Random` (native process `rand()`) | 1–17, 35–41 |
 | 2 | warp | `ServerHost.WarpExitRandom` = `new Random(benchmarkSeed ^ 0x57415250)` (aleph exit, `FedSrv/fsship.cpp:96-132`) | 18 |
 | 3 | map | the generated-map stream: `SeededMapRandom(pmp.Seed)` or `Random.Shared` (`Igc/mapmakerigc.cpp` `srand(iSeed)`) | 19–23 |
 | 4 | civ | per-game `_civSeedStreams` and `MatchCivilizations.Resolve` (seed = `game.CivSeed` or an OS draw) | 24–26 |
@@ -77,6 +82,7 @@ ordinal sequence (native seeds one `rand()` per mission — `zlib/zmath.h:114-12
 | civ / goals / rotation | 24–27, 33–34 | entry/seed/selection draws | `FedSrv.CPP` mission setup |
 | cookie | 28 | one GUID at mission creation | port-only (research epoch identity) |
 | clocks | 29–32 | one sample per site; sim dt + scale per tick | `FedSrv/FedSrv.CPP` tick loop; P612/P618 |
+| server loot / respawn / relaunch | 35–41 | part/ammo/fuel 1-in-5, pedestal pick, random civ, jitter ×3, eject ×2 | `FedSrv.CPP:11686-11728,13906-13920,12965-12967`; `teamscreen.cpp:1065-1067`; `vector.cpp:37-49` |
 
 The map generator draws through the `IMapRandom` interface, so its records carry the
 wrapper's method-level site (21 `Next()`, 22 `Next(min,max)`, 23 `NextDouble()`); the
@@ -146,9 +152,9 @@ method-level site and the source line in this table.
 | 46 | `src/Allegiance.Core/Model/Mission.Treasure.cs:129` | treasure / 12 | taped | `return neutral.Length == 0 ? null : GenerateTreasure(now, neutral[Rng.Next(random, TapeSites.TreasureNeutralPick, neutral.Length)], -2, random);` |
 | 47 | `src/Allegiance.Core/Model/Mission.cs:35` | mission / 2 | taped | `public Random Random { get; set; } = Random.Shared;` |
 | 48 | `src/Allegiance.Core/Model/Mission.cs:112` | mission / 4 | taped | `public DateTimeOffset CreatedWallTime { get; internal set; } = DateTimeOffset.UtcNow;` |
-| 49 | `src/Allegiance.Core/Model/Mission.cs:856` | cookie / 28 | taped | `public string ResearchEpoch { get; internal set; } = Guid.NewGuid().ToString("N");` |
-| 50 | `src/Allegiance.Core/Model/Mission.cs:980` | mission / 3 | taped | `Random = random ?? Random.Shared,` |
-| 51 | `src/Allegiance.Core/Model/Mission.cs:987` | cookie / 28 | taped | `if (random is TapedSource taped) mission.ResearchEpoch = Rng.NextGuid(taped, TapeSites.ResearchEpoch).ToString("N");` |
+| 49 | `src/Allegiance.Core/Model/Mission.cs:871` | cookie / 28 | taped | `public string ResearchEpoch { get; internal set; } = Guid.NewGuid().ToString("N");` |
+| 50 | `src/Allegiance.Core/Model/Mission.cs:995` | mission / 3 | taped | `Random = random ?? Random.Shared,` |
+| 51 | `src/Allegiance.Core/Model/Mission.cs:1002` | cookie / 28 | taped | `if (random is TapedSource taped) mission.ResearchEpoch = Rng.NextGuid(taped, TapeSites.ResearchEpoch).ToString("N");` |
 | 52 | `src/Allegiance.Core/Profiling/ThreadPoolTelemetry.cs:10` | - | diagnostic | `private long _windowStart = Stopwatch.GetTimestamp();` |
 | 53 | `src/Allegiance.Core/Profiling/ThreadPoolTelemetry.cs:24` | - | diagnostic | `long now = Stopwatch.GetTimestamp();` |
 | 54 | `src/Allegiance.Core/Profiling/ThreadPoolTelemetry.cs:33` | - | diagnostic | `_elapsed = Stopwatch.GetTimestamp() - _queuedAt;` |
@@ -169,7 +175,7 @@ method-level site and the source line in this table.
 | 69 | `src/Allegiance.Core/Sim/Station.cs:98` | mission / 16 | taped | `float Jitter() => (float)(Rng.NextDouble(random, TapeSites.StationLaunch) * (2 * maxOffset) - maxOffset);` |
 | 70 | `src/Allegiance.Core/Sim/Station.cs:110` | mission / 16 | taped | `double z = Rng.NextDouble(random, TapeSites.StationLaunch) * 2 - 1;` |
 | 71 | `src/Allegiance.Core/Sim/Station.cs:111` | mission / 16 | taped | `double angle = Rng.NextDouble(random, TapeSites.StationLaunch) * 2 * Math.PI;` |
-| 72 | `src/Allegiance.Core/Sim/Weapon.cs:437` | weapon / 5 | taped | `private float NextRandom(float min, float max) => min + (float)(Rng.NextDouble(_rng ?? _ship.Mission?.Random ?? Random.Shared, TapeSites.WeaponSpread)` |
+| 72 | `src/Allegiance.Core/Sim/Weapon.cs:440` | weapon / 5 | taped | `private float NextRandom(float min, float max) => min + (float)(Rng.NextDouble(_rng ?? _ship.Mission?.Random ?? Random.Shared, TapeSites.WeaponSpread)` |
 | 73 | `src/Allegiance.Core/StaticCoreText/StaticCoreRoundtrip.cs:263` | - | diagnostic | `int ver = version ?? unchecked((int)DateTimeOffset.UtcNow.ToUnixTimeSeconds());` |
 | 74 | `src/Allegiance.Core/Transport/EgressAccounting.cs:17` | - | diagnostic | `private long _windowStart = Stopwatch.GetTimestamp();` |
 | 75 | `src/Allegiance.Core/Transport/EgressAccounting.cs:127` | - | diagnostic | `long now = Stopwatch.GetTimestamp();` |
@@ -243,11 +249,11 @@ method-level site and the source line in this table.
 | 143 | `src/Allegiance.Server/GoalRotationConfig.cs:54` | goals / 27 | taped | `: new Allegiance.Core.Determinism.RecordingRandom(new Random(seed),` |
 | 144 | `src/Allegiance.Server/GoalRotationConfig.cs:56` | goals / 27 | taped | `int index = Allegiance.Core.Determinism.Rng.Next(random,` |
 | 145 | `src/Allegiance.Server/GoalRotationConfig.cs:57` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.GoalRotationDraw, Entries.Length - (previousIndex >= 0 ? 1 : 0));` |
-| 146 | `src/Allegiance.Server/MapRotationConfig.cs:50` | rotation / 34 | taped | `int index = stream.Next(Entries.Length - (previous >= 0 ? 1 : 0));` |
-| 147 | `src/Allegiance.Server/MapRotationConfig.cs:108` | - | security | `int seed = rotation.Seed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);` |
-| 148 | `src/Allegiance.Server/MapRotationConfig.cs:112` | rotation / 33 | taped | `? new Allegiance.Core.Determinism.RecordingRandom(new Random(seed),` |
-| 149 | `src/Allegiance.Server/MapRotationConfig.cs:114` | rotation / 33 | taped | `: new Random(seed), seed, 0, -1);` |
-| 150 | `src/Allegiance.Server/MapRotationConfig.cs:119` | rotation / 33 | taped | `int drawnSeed = Allegiance.Core.Determinism.Rng.Next(state.Stream, Allegiance.Core.Determinism.TapeSites.RotationSeedDraw);` |
+| 146 | `src/Allegiance.Server/MapRotationConfig.cs:51` | rotation / 34 | taped | `int index = Rng.Next(stream, TapeSites.RotationSelectDraw, Entries.Length - (previous >= 0 ? 1 : 0));` |
+| 147 | `src/Allegiance.Server/MapRotationConfig.cs:109` | - | security | `int seed = rotation.Seed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);` |
+| 148 | `src/Allegiance.Server/MapRotationConfig.cs:113` | rotation / 33 | taped | `? new Allegiance.Core.Determinism.RecordingRandom(new Random(seed),` |
+| 149 | `src/Allegiance.Server/MapRotationConfig.cs:115` | rotation / 33 | taped | `: new Random(seed), seed, 0, -1);` |
+| 150 | `src/Allegiance.Server/MapRotationConfig.cs:120` | rotation / 33 | taped | `int drawnSeed = Allegiance.Core.Determinism.Rng.Next(state.Stream, Allegiance.Core.Determinism.TapeSites.RotationSeedDraw);` |
 | 151 | `src/Allegiance.Server/MatchCivilizations.cs:61` | - | diagnostic | `Random random = tape is null ? new Random(seed)` |
 | 152 | `src/Allegiance.Server/MatchCivilizations.cs:62` | civ / 26 | taped | `: new Allegiance.Core.Determinism.RecordingRandom(new Random(seed),` |
 | 153 | `src/Allegiance.Server/MatchCivilizations.cs:69` | civ / 26 | taped | `: Allegiance.Core.Determinism.Rng.Next(random, Allegiance.Core.Determinism.TapeSites.CivResolveDraw, count);` |
@@ -258,68 +264,78 @@ method-level site and the source line in this table.
 | 158 | `src/Allegiance.Server/PoolSizing.cs:358` | - | diagnostic | `Machine = Environment.MachineName, UpdatedUtc = DateTimeOffset.UtcNow, Entries = entries,` |
 | 159 | `src/Allegiance.Server/PoolSizing.cs:483` | - | diagnostic | `&& value.TryGetDateTimeOffset(out var parsed) ? parsed : DateTimeOffset.UtcNow;` |
 | 160 | `src/Allegiance.Server/Server.Broadcast.cs:125` | - | diagnostic | `long started = inboundTrace is not null ? Stopwatch.GetTimestamp() : 0;` |
-| 161 | `src/Allegiance.Server/Server.Broadcast.cs:140` | timescale / 31 | taped | `double simDt = Allegiance.Core.Determinism.TapeClock.Sample(ClockTape,` |
-| 162 | `src/Allegiance.Server/Server.Broadcast.cs:142` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.SimDt, EffectiveSimPeriod);` |
-| 163 | `src/Allegiance.Server/Server.Broadcast.cs:143` | - | diagnostic | `Allegiance.Core.Determinism.TapeClock.Sample(ClockTape,` |
-| 164 | `src/Allegiance.Server/Server.Broadcast.cs:145` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.TimeScaleSample, _timeScale);` |
-| 165 | `src/Allegiance.Server/Server.Broadcast.cs:583` | - | diagnostic | `long stamp = System.Diagnostics.Stopwatch.GetTimestamp();` |
-| 166 | `src/Allegiance.Server/Server.Broadcast.cs:1395` | - | diagnostic | `var sw = slow ? Stopwatch.StartNew() : null;` |
+| 161 | `src/Allegiance.Server/Server.Broadcast.cs:144` | timescale / 31 | taped | `double simDt = Allegiance.Core.Determinism.TapeClock.Sample(ClockTape,` |
+| 162 | `src/Allegiance.Server/Server.Broadcast.cs:146` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.SimDt, EffectiveSimPeriod);` |
+| 163 | `src/Allegiance.Server/Server.Broadcast.cs:147` | - | diagnostic | `Allegiance.Core.Determinism.TapeClock.Sample(ClockTape,` |
+| 164 | `src/Allegiance.Server/Server.Broadcast.cs:149` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.TimeScaleSample, _timeScale);` |
+| 165 | `src/Allegiance.Server/Server.Broadcast.cs:597` | - | diagnostic | `long stamp = System.Diagnostics.Stopwatch.GetTimestamp();` |
+| 166 | `src/Allegiance.Server/Server.Broadcast.cs:1409` | - | diagnostic | `var sw = slow ? Stopwatch.StartNew() : null;` |
 | 167 | `src/Allegiance.Server/Server.BroadcastSnapshot.cs:167` | - | diagnostic | `_snapshotBuildStart = Stopwatch.GetTimestamp();` |
-| 168 | `src/Allegiance.Server/Server.BroadcastSnapshot.cs:186` | - | diagnostic | `SnapshotBuildTimestampTicks += Stopwatch.GetTimestamp() - _snapshotBuildStart;` |
+| 168 | `src/Allegiance.Server/Server.BroadcastSnapshot.cs:190` | - | diagnostic | `SnapshotBuildTimestampTicks += Stopwatch.GetTimestamp() - _snapshotBuildStart;` |
 | 169 | `src/Allegiance.Server/Server.BroadcastTelemetry.cs:633` | - | diagnostic | `long unix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();` |
-| 170 | `src/Allegiance.Server/Server.BroadcastTestSeams.cs:295` | - | diagnostic | `long shipsUpdateStart = TestProjectionTimingCapture is null ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();` |
-| 171 | `src/Allegiance.Server/Server.BroadcastTestSeams.cs:297` | - | diagnostic | `TestProjectionTimingCapture?.Invoke("step:broadcastShipsUpdate", System.Diagnostics.Stopwatch.GetTimestamp() - shipsUpdateStart);` |
-| 172 | `src/Allegiance.Server/Server.BroadcastTestSeams.cs:335` | - | diagnostic | `internal void TestSeedSurgeRandom(int seed) => _rand = new Random(seed);` |
-| 173 | `src/Allegiance.Server/Server.Console.cs:29` | - | diagnostic | `_consoleStarted = Stopwatch.GetTimestamp();` |
-| 174 | `src/Allegiance.Server/Server.Console.cs:228` | - | diagnostic | `string entry = $"[{(alert && _consoleAlertsEnabled ? "admin-alert" : "admin-chat")}] {DateTimeOffset.UtcNow:O} " +` |
-| 175 | `src/Allegiance.Server/Server.Identity.cs:109` | - | security | `var now = DateTimeOffset.UtcNow;` |
-| 176 | `src/Allegiance.Server/Server.Lifecycle.cs:78` | mission / 1 | taped | `_rand = SimulationRandom ?? (config.BenchmarkSeed is { } seed ? new Random(seed) : new Random());` |
-| 177 | `src/Allegiance.Server/Server.Lifecycle.cs:915` | warp / 18 | taped | `_host.WarpExitRandom = new Random(warpSeed ^ 0x57415250);` |
-| 178 | `src/Allegiance.Server/Server.Lifecycle.cs:1201` | map / 19 | taped | `Seed = seedOverride ?? cfg.Seed ?? Allegiance.Core.Determinism.Rng.Next(` |
-| 179 | `src/Allegiance.Server/Server.Lifecycle.cs:1202` | map / 19 | taped | `Random.Shared, tape, Allegiance.Core.Determinism.TapeStreams.Map,` |
-| 180 | `src/Allegiance.Server/Server.Lifecycle.cs:1203` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.MapSeedShared, int.MaxValue),` |
-| 181 | `src/Allegiance.Server/Server.Lifecycle.cs:1401` | civ / 25 | taped | `return Allegiance.Core.Determinism.Rng.Next(stream, Allegiance.Core.Determinism.TapeSites.CivSeedDraw);` |
-| 182 | `src/Allegiance.Server/Server.Lifecycle.cs:1402` | - | security | `int seed = game.CivSeed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);` |
-| 183 | `src/Allegiance.Server/Server.Lifecycle.cs:1404` | civ / 24 | taped | `? new Allegiance.Core.Determinism.RecordingRandom(new Random(seed), Allegiance.Core.Determinism.TapeStreams.Civ, civTape)` |
-| 184 | `src/Allegiance.Server/Server.Lifecycle.cs:1405` | civ / 24 | taped | `: new Random(seed));` |
-| 185 | `src/Allegiance.Server/Server.Lifecycle.cs:1505` | map / 20 | taped | `? Allegiance.Core.Determinism.Rng.Next(mapSeedStream, Allegiance.Core.Determinism.TapeSites.MapSeedFromMission)` |
-| 186 | `src/Allegiance.Server/Server.Lifecycle.cs:1632` | map / 20 | taped | `? Allegiance.Core.Determinism.Rng.Next(fileSeedStream, Allegiance.Core.Determinism.TapeSites.MapSeedFromMission)` |
-| 187 | `src/Allegiance.Server/Server.Lifecycle.cs:1686` | mission / 4 | taped | `? DateTimeOffset.UtcNow` |
-| 188 | `src/Allegiance.Server/Server.Lifecycle.cs:1688` | mission / 4 | taped | `Allegiance.Core.Determinism.TapeSites.MissionCreatedWallTime), TimeSpan.Zero);` |
-| 189 | `src/Allegiance.Server/Server.Lifecycle.cs:1770` | - | diagnostic | `var sw = Stopwatch.StartNew();` |
-| 190 | `src/Allegiance.Server/Server.Lifecycle.cs:2236` | - | diagnostic | `long now = Environment.TickCount64;` |
-| 191 | `src/Allegiance.Server/Server.Lifecycle.cs:2257` | - | diagnostic | `_preLogonSinceMs[j.Id] = Environment.TickCount64;   // P1023 — start its logon clock` |
-| 192 | `src/Allegiance.Server/Server.Lobby.cs:544` | - | diagnostic | `var sw = (ConsoleLog.Verbose \|\| TickProfiler.Instance is not null) ? Stopwatch.StartNew() : null;` |
-| 193 | `src/Allegiance.Server/Server.Lobby.cs:746` | - | diagnostic | `var swR = (ConsoleLog.Verbose \|\| TickProfiler.Instance is not null) ? Stopwatch.StartNew() : null;` |
-| 194 | `src/Allegiance.Server/Server.Lobby.cs:794` | - | diagnostic | `var swMigrate = swR is not null ? Stopwatch.StartNew() : null;` |
-| 195 | `src/Allegiance.Server/Server.Lobby.cs:1007` | - | diagnostic | `var sw = (ConsoleLog.Verbose \|\| TickProfiler.Instance is not null) ? Stopwatch.StartNew() : null;` |
-| 196 | `src/Allegiance.Server/Server.Lobby.cs:1150` | - | diagnostic | `long t0 = phaseSw is not null ? Stopwatch.GetTimestamp() : 0;` |
-| 197 | `src/Allegiance.Server/Server.Lobby.cs:1159` | - | diagnostic | `t0 = phaseSw is not null ? Stopwatch.GetTimestamp() : 0;` |
-| 198 | `src/Allegiance.Server/Server.Lobby.cs:1277` | - | diagnostic | `var stepSw = sw is not null ? Stopwatch.StartNew() : null;` |
-| 199 | `src/Allegiance.Server/Server.PlayLog.cs:9` | - | diagnostic | `private readonly string _playRun = Guid.NewGuid().ToString("N");` |
-| 200 | `src/Allegiance.Server/Server.PlayLog.cs:16` | - | diagnostic | `internal readonly DateTimeOffset Start = DateTimeOffset.UtcNow;` |
-| 201 | `src/Allegiance.Server/Server.PlayLog.cs:24` | - | diagnostic | `internal readonly DateTimeOffset Start = DateTimeOffset.UtcNow;` |
-| 202 | `src/Allegiance.Server/Server.PlayLog.cs:80` | - | diagnostic | `var end = DateTimeOffset.UtcNow;` |
-| 203 | `src/Allegiance.Server/Server.PlayLog.cs:94` | - | diagnostic | `_playLog.TryWrite(new PlayMatchEntry(match.Id, match.Start, DateTimeOffset.UtcNow, match.Civs,` |
-| 204 | `src/Allegiance.Server/Server.Timescale.cs:263` | timescale / 30 | taped | `long nowMs = Allegiance.Core.Determinism.TapeClock.SampleLong(ClockTape,` |
-| 205 | `src/Allegiance.Server/Server.Timescale.cs:265` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.TimescaleClock, _tidiWall.ElapsedMilliseconds);` |
-| 206 | `src/Allegiance.Server/Server.UpdateCadence.cs:28` | cadence / 29 | taped | `?? Allegiance.Core.Determinism.TapeClock.MonotonicSeconds(ClockTape,` |
-| 207 | `src/Allegiance.Server/Server.UpdateCadence.cs:29` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.CadenceClock);` |
-| 208 | `src/Allegiance.Server/Server.cs:265` | - | diagnostic | `private long _egressWindowStarted = System.Diagnostics.Stopwatch.GetTimestamp();` |
-| 209 | `src/Allegiance.Server/ServerHost.cs:254` | - | diagnostic | `long now = DateTime.UtcNow.Ticks;` |
-| 210 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:83` | - | diagnostic | `if (address is null \|\| !_physical.TryAttempt(address, Environment.TickCount64)) { connection.Abort(); return; }` |
-| 211 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:88` | - | diagnostic | `var admission = new UpgradeAdmission(lease, registration, Environment.TickCount64);` |
-| 212 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:127` | - | diagnostic | `if (!_running \|\| address is null \|\| !_sources.TryAttempt(address, Environment.TickCount64))` |
-| 213 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:140` | - | diagnostic | `if (upgrade is not null && Environment.TickCount64 - upgrade.Accepted >= _settings.HandshakeTimeoutSeconds * 1000)` |
-| 214 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:149` | - | diagnostic | `context.Features.Get<UpgradeAdmission>()?.Accepted ?? Environment.TickCount64);` |
-| 215 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:204` | - | diagnostic | `_settings.MessageTimeoutSeconds - (Environment.TickCount64 - start) / 1000d);` |
-| 216 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:216` | - | diagnostic | `long now = Environment.TickCount64;` |
-| 217 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:283` | - | diagnostic | `long now = Environment.TickCount64;` |
-| 218 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:318` | - | diagnostic | `expired = !p.Authenticated && Environment.TickCount64 - p.Accepted >= _settings.AuthenticationTimeoutSeconds * 1000;` |
-| 219 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:331` | - | diagnostic | `expired = !p.Authenticated && Environment.TickCount64 - p.Accepted >= _settings.AuthenticationTimeoutSeconds * 1000;` |
-| 220 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:360` | - | diagnostic | `reason = p.Queue.Enqueue(data, key, guaranteed, Environment.TickCount64);` |
-| 221 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:382` | - | diagnostic | `var q = p.Queue.Sample(Environment.TickCount64); peers++;` |
-| 222 | `src/Allegiance.Server/TrapHack.cs:86` | - | diagnostic | `_nowMs = nowMs ?? (() => Environment.TickCount64);` |
+| 170 | `src/Allegiance.Server/Server.BroadcastTestSeams.cs:302` | - | diagnostic | `long shipsUpdateStart = TestProjectionTimingCapture is null ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();` |
+| 171 | `src/Allegiance.Server/Server.BroadcastTestSeams.cs:304` | - | diagnostic | `TestProjectionTimingCapture?.Invoke("step:broadcastShipsUpdate", System.Diagnostics.Stopwatch.GetTimestamp() - shipsUpdateStart);` |
+| 172 | `src/Allegiance.Server/Server.BroadcastTestSeams.cs:342` | - | diagnostic | `internal void TestSeedSurgeRandom(int seed) => _rand = new Random(seed);` |
+| 173 | `src/Allegiance.Server/Server.Combat.cs:2272` | mission / 35 | taped | `if (Rng.Next(_rand, TapeSites.LootPartRoll, 5) == 0)   // randomInt(0,4)==0 — uniform pick in [0,4], p=1/5` |
+| 174 | `src/Allegiance.Server/Server.Combat.cs:2295` | mission / 36 | taped | `if (ammoPack is { } ap && Rng.Next(_rand, TapeSites.LootAmmoRoll, 5) == 0)` |
+| 175 | `src/Allegiance.Server/Server.Combat.cs:2321` | mission / 37 | taped | `if (fuelPack is { } fp && Rng.Next(_rand, TapeSites.LootFuelRoll, 5) == 0)` |
+| 176 | `src/Allegiance.Server/Server.Combat.cs:2430` | mission / 38 | taped | `var (sec, st, stype) = candidates[Rng.Next(_rand, TapeSites.FlagPedestalPick, candidates.Count)];` |
+| 177 | `src/Allegiance.Server/Server.Console.cs:29` | - | diagnostic | `_consoleStarted = Stopwatch.GetTimestamp();` |
+| 178 | `src/Allegiance.Server/Server.Console.cs:228` | - | diagnostic | `string entry = $"[{(alert && _consoleAlertsEnabled ? "admin-alert" : "admin-chat")}] {DateTimeOffset.UtcNow:O} " +` |
+| 179 | `src/Allegiance.Server/Server.Identity.cs:109` | - | security | `var now = DateTimeOffset.UtcNow;` |
+| 180 | `src/Allegiance.Server/Server.Lifecycle.cs:78` | mission / 1 | taped | `_rand = SimulationRandom ?? (config.BenchmarkSeed is { } seed ? new Random(seed) : new Random());` |
+| 181 | `src/Allegiance.Server/Server.Lifecycle.cs:918` | warp / 18 | taped | `_host.WarpExitRandom = new Random(warpSeed ^ 0x57415250);` |
+| 182 | `src/Allegiance.Server/Server.Lifecycle.cs:1204` | map / 19 | taped | `Seed = seedOverride ?? cfg.Seed ?? Allegiance.Core.Determinism.Rng.Next(` |
+| 183 | `src/Allegiance.Server/Server.Lifecycle.cs:1205` | map / 19 | taped | `Random.Shared, tape, Allegiance.Core.Determinism.TapeStreams.Map,` |
+| 184 | `src/Allegiance.Server/Server.Lifecycle.cs:1206` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.MapSeedShared, int.MaxValue),` |
+| 185 | `src/Allegiance.Server/Server.Lifecycle.cs:1404` | civ / 25 | taped | `return Allegiance.Core.Determinism.Rng.Next(stream, Allegiance.Core.Determinism.TapeSites.CivSeedDraw);` |
+| 186 | `src/Allegiance.Server/Server.Lifecycle.cs:1405` | - | security | `int seed = game.CivSeed ?? System.Security.Cryptography.RandomNumberGenerator.GetInt32(int.MaxValue);` |
+| 187 | `src/Allegiance.Server/Server.Lifecycle.cs:1407` | civ / 24 | taped | `? new Allegiance.Core.Determinism.RecordingRandom(new Random(seed), Allegiance.Core.Determinism.TapeStreams.Civ, civTape)` |
+| 188 | `src/Allegiance.Server/Server.Lifecycle.cs:1408` | civ / 24 | taped | `: new Random(seed));` |
+| 189 | `src/Allegiance.Server/Server.Lifecycle.cs:1508` | map / 20 | taped | `? Allegiance.Core.Determinism.Rng.Next(mapSeedStream, Allegiance.Core.Determinism.TapeSites.MapSeedFromMission)` |
+| 190 | `src/Allegiance.Server/Server.Lifecycle.cs:1635` | map / 20 | taped | `? Allegiance.Core.Determinism.Rng.Next(fileSeedStream, Allegiance.Core.Determinism.TapeSites.MapSeedFromMission)` |
+| 191 | `src/Allegiance.Server/Server.Lifecycle.cs:1689` | mission / 4 | taped | `? DateTimeOffset.UtcNow` |
+| 192 | `src/Allegiance.Server/Server.Lifecycle.cs:1691` | mission / 4 | taped | `Allegiance.Core.Determinism.TapeSites.MissionCreatedWallTime), TimeSpan.Zero);` |
+| 193 | `src/Allegiance.Server/Server.Lifecycle.cs:1773` | - | diagnostic | `var sw = Stopwatch.StartNew();` |
+| 194 | `src/Allegiance.Server/Server.Lifecycle.cs:2239` | - | diagnostic | `long now = Environment.TickCount64;` |
+| 195 | `src/Allegiance.Server/Server.Lifecycle.cs:2260` | - | diagnostic | `_preLogonSinceMs[j.Id] = Environment.TickCount64;   // P1023 — start its logon clock` |
+| 196 | `src/Allegiance.Server/Server.Lobby.cs:544` | - | diagnostic | `var sw = (ConsoleLog.Verbose \|\| TickProfiler.Instance is not null) ? Stopwatch.StartNew() : null;` |
+| 197 | `src/Allegiance.Server/Server.Lobby.cs:746` | - | diagnostic | `var swR = (ConsoleLog.Verbose \|\| TickProfiler.Instance is not null) ? Stopwatch.StartNew() : null;` |
+| 198 | `src/Allegiance.Server/Server.Lobby.cs:794` | - | diagnostic | `var swMigrate = swR is not null ? Stopwatch.StartNew() : null;` |
+| 199 | `src/Allegiance.Server/Server.Lobby.cs:1007` | - | diagnostic | `var sw = (ConsoleLog.Verbose \|\| TickProfiler.Instance is not null) ? Stopwatch.StartNew() : null;` |
+| 200 | `src/Allegiance.Server/Server.Lobby.cs:1150` | - | diagnostic | `long t0 = phaseSw is not null ? Stopwatch.GetTimestamp() : 0;` |
+| 201 | `src/Allegiance.Server/Server.Lobby.cs:1159` | - | diagnostic | `t0 = phaseSw is not null ? Stopwatch.GetTimestamp() : 0;` |
+| 202 | `src/Allegiance.Server/Server.Lobby.cs:1277` | - | diagnostic | `var stepSw = sw is not null ? Stopwatch.StartNew() : null;` |
+| 203 | `src/Allegiance.Server/Server.PlayLog.cs:9` | - | diagnostic | `private readonly string _playRun = Guid.NewGuid().ToString("N");` |
+| 204 | `src/Allegiance.Server/Server.PlayLog.cs:16` | - | diagnostic | `internal readonly DateTimeOffset Start = DateTimeOffset.UtcNow;` |
+| 205 | `src/Allegiance.Server/Server.PlayLog.cs:24` | - | diagnostic | `internal readonly DateTimeOffset Start = DateTimeOffset.UtcNow;` |
+| 206 | `src/Allegiance.Server/Server.PlayLog.cs:80` | - | diagnostic | `var end = DateTimeOffset.UtcNow;` |
+| 207 | `src/Allegiance.Server/Server.PlayLog.cs:94` | - | diagnostic | `_playLog.TryWrite(new PlayMatchEntry(match.Id, match.Start, DateTimeOffset.UtcNow, match.Civs,` |
+| 208 | `src/Allegiance.Server/Server.TeamCiv.cs:80` | mission / 39 | taped | `civ = legal[Rng.Next(_rand, TapeSites.RandomCivPick, legal.Length)];` |
+| 209 | `src/Allegiance.Server/Server.Timescale.cs:263` | timescale / 30 | taped | `long nowMs = Allegiance.Core.Determinism.TapeClock.SampleLong(ClockTape,` |
+| 210 | `src/Allegiance.Server/Server.Timescale.cs:265` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.TimescaleClock, _tidiWall.ElapsedMilliseconds);` |
+| 211 | `src/Allegiance.Server/Server.UpdateCadence.cs:28` | cadence / 29 | taped | `?? Allegiance.Core.Determinism.TapeClock.MonotonicSeconds(ClockTape,` |
+| 212 | `src/Allegiance.Server/Server.UpdateCadence.cs:29` | - | diagnostic | `Allegiance.Core.Determinism.TapeSites.CadenceClock);` |
+| 213 | `src/Allegiance.Server/Server.cs:266` | - | diagnostic | `private long _egressWindowStarted = System.Diagnostics.Stopwatch.GetTimestamp();` |
+| 214 | `src/Allegiance.Server/Server.cs:1442` | mission / 40 | taped | `new((float)(Rng.NextDouble(_rand, TapeSites.RelaunchJitter) * 2.0 - 1.0) * amplitude,` |
+| 215 | `src/Allegiance.Server/Server.cs:1443` | mission / 40 | taped | `(float)(Rng.NextDouble(_rand, TapeSites.RelaunchJitter) * 2.0 - 1.0) * amplitude,` |
+| 216 | `src/Allegiance.Server/Server.cs:1444` | mission / 40 | taped | `(float)(Rng.NextDouble(_rand, TapeSites.RelaunchJitter) * 2.0 - 1.0) * amplitude);` |
+| 217 | `src/Allegiance.Server/Server.cs:1593` | mission / 41 | taped | `float sinPitch = (float)(Rng.NextDouble(_rand, TapeSites.EjectDirection) * 2.0 - 1.0);` |
+| 218 | `src/Allegiance.Server/Server.cs:1595` | mission / 41 | taped | `float yaw = (float)(Rng.NextDouble(_rand, TapeSites.EjectDirection) * 2.0 * Math.PI);` |
+| 219 | `src/Allegiance.Server/ServerHost.cs:254` | - | diagnostic | `long now = DateTime.UtcNow.Ticks;` |
+| 220 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:83` | - | diagnostic | `if (address is null \|\| !_physical.TryAttempt(address, Environment.TickCount64)) { connection.Abort(); return; }` |
+| 221 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:88` | - | diagnostic | `var admission = new UpgradeAdmission(lease, registration, Environment.TickCount64);` |
+| 222 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:127` | - | diagnostic | `if (!_running \|\| address is null \|\| !_sources.TryAttempt(address, Environment.TickCount64))` |
+| 223 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:140` | - | diagnostic | `if (upgrade is not null && Environment.TickCount64 - upgrade.Accepted >= _settings.HandshakeTimeoutSeconds * 1000)` |
+| 224 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:149` | - | diagnostic | `context.Features.Get<UpgradeAdmission>()?.Accepted ?? Environment.TickCount64);` |
+| 225 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:204` | - | diagnostic | `_settings.MessageTimeoutSeconds - (Environment.TickCount64 - start) / 1000d);` |
+| 226 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:216` | - | diagnostic | `long now = Environment.TickCount64;` |
+| 227 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:283` | - | diagnostic | `long now = Environment.TickCount64;` |
+| 228 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:318` | - | diagnostic | `expired = !p.Authenticated && Environment.TickCount64 - p.Accepted >= _settings.AuthenticationTimeoutSeconds * 1000;` |
+| 229 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:331` | - | diagnostic | `expired = !p.Authenticated && Environment.TickCount64 - p.Accepted >= _settings.AuthenticationTimeoutSeconds * 1000;` |
+| 230 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:360` | - | diagnostic | `reason = p.Queue.Enqueue(data, key, guaranteed, Environment.TickCount64);` |
+| 231 | `src/Allegiance.Server/Transport/WebSocketServerTransport.cs:382` | - | diagnostic | `var q = p.Queue.Sample(Environment.TickCount64); peers++;` |
+| 232 | `src/Allegiance.Server/TrapHack.cs:86` | - | diagnostic | `_nowMs = nowMs ?? (() => Environment.TickCount64);` |
 
 ## Cost and wiring
 

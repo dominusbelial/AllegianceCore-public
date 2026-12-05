@@ -246,6 +246,25 @@ public sealed class RSH03TapeTests
         // Ordinals are contiguous per stream: no draw was added, skipped or reordered.
         foreach (var group in tape.Draws.GroupBy(d => d.Stream))
             Assert.Equal(group.Select(d => d.Ordinal), Enumerable.Range(0, group.Count()).Select(i => (long)i));
+        // RS-H04 item 0 — the full short scenario records ZERO catch-all draws: every
+        // draw it makes names its caller through the seam.
+        Assert.DoesNotContain(tape.Draws, d => d.Site == TapeSites.Unrouted);
+    }
+
+    /// <summary>RS-H04 item 0 — the whole RS-H03 scenario (seed, warp exits, weapon
+    /// dispersion, treasure spawn, a map generation, clock samples) leaves no draw on
+    /// the <see cref="TapeSites.Unrouted"/> catch-all: every receiver it draws from is
+    /// routed through <see cref="Rng"/> with a named site.</summary>
+    [SkippableFact]
+    public void Full_short_scenario_records_zero_unrouted_draws()
+    {
+        Require.Artwork();
+        var (tapeBytes, _) = Run();
+        var tape = JournalFile.Parse(tapeBytes);
+        Assert.NotEmpty(tape.Draws);
+        Assert.DoesNotContain(tape.Draws, d => d.Site == TapeSites.Unrouted);
+        // Every draw names a real site code (0 is not a site: ids start at 1).
+        Assert.All(tape.Draws, d => Assert.NotEqual(0, (int)d.Site));
     }
 
     // ── 2. playback reproduces the same sim outputs ─────────────────────────

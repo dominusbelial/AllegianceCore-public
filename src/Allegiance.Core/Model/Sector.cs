@@ -1,9 +1,16 @@
 namespace Allegiance.Core.Model;
 
 using Allegiance.Core.Collision;
+using Allegiance.Core.Determinism;
 using Allegiance.Core.Profiling;
 using Allegiance.Core.Sim;
 using CompactQuant = Allegiance.Core.Wire.CompactQuant;
+
+/// <summary>RS-H04 — the counts of a sector's drain-deferred work queues, in the fixed
+/// order the canonical state hash writes them (see <see cref="StateCanon"/>).</summary>
+internal readonly record struct PendingWorkCounts(
+    int RipcordAborts, int RipcordTeleports, int Rescues, int StationRescues,
+    int CarrierLandings, int TreasurePickups, int BuildingEffectStops, int BuildingEffectStarts);
 
 /// <summary>
 /// A <b>sector</b> of a static <see cref="Mission"/>: one <see cref="DataClusterIGC"/>
@@ -254,6 +261,17 @@ public sealed partial class Sector : IClusterIgc
     // (Server.PerformRescue) and sends PLAYER_RESCUED(16) — the Core side never
     // sends wire.
     private readonly List<(Ship Rescuee, Ship Rescuer)> _pendingRescues = [];
+
+    /// <summary>
+    /// RS-H04 — the drain-deferred ("scheduled") work this sector holds at the moment
+    /// the hash reads it: one count per deferred queue, in a fixed order. Read by the
+    /// canonical state hash's mission family (<see cref="StateCanon"/>); it never
+    /// drains or mutates a queue.
+    /// </summary>
+    internal PendingWorkCounts PendingWork => new(
+        _pendingRipcordAborts.Count, _pendingRipcordTeleports.Count, _pendingRescues.Count,
+        _pendingStationRescues.Count, _pendingCarrierLandings.Count, _pendingTreasurePickups.Count,
+        _pendingBuildingEffectInterruptions.Count, _pendingBuildingEffectCreations.Count);
 
     // P790 — the one-rescue-per-ship-per-sector-tick latch shared by the two
     // rescue producers above. Cleared at the top of <see cref="Update"/> (the
@@ -1071,6 +1089,12 @@ public sealed partial class Sector : IClusterIgc
             }
         }
 
+        // RS-H04 — phase boundary "model": every model ran its Update (movement, AI,
+        // equipment); the collision/economy passes below have not (clusterIGC.cpp:243
+        // models loop, :255 collision gate). One null test when no recorder is on.
+        if (Mission is { PhaseObserver: { } modelObserver })
+            modelObserver.Phase(HashStages.Model, Mission, this);
+
         if (DefersMovement) ResolveStationRegen((float)dt); // native ordinary station Update precedes contacts
 
         if (Mission?.NativeCollisionQueueEnabled == true)
@@ -1250,6 +1274,12 @@ public sealed partial class Sector : IClusterIgc
             using (TickProfiler.Enter("sim.visibility"))
                 ResolveCrossSideVisibility();
         }
+
+        // RS-H04 — phase boundary "resolution": the cluster Update has applied its
+        // movement, collision/mine, economy, rescue, docking and visibility passes
+        // (clusterIGC.cpp:255-357). One null test when no recorder is on.
+        if (Mission is { PhaseObserver: { } resolutionObserver })
+            resolutionObserver.Phase(HashStages.Resolution, Mission, this);
     }
 
     /// <summary>

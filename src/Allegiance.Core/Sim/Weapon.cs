@@ -69,6 +69,9 @@ public sealed class Weapon
     private bool _firingBurst;             // m_fFiringBurst
     private Ship? _gunner;                 // m_pshipGunner (weaponIGC.h:260)
 
+    /// <summary>RS-H04 — the fire clock, read by the canonical state hash.</summary>
+    internal double NextFire => _nextFire;
+
     /// <summary>Construct a weapon. Mounted loadout weapons follow their part's
     /// readiness; bare spawn weapons start armed.</summary>
     /// <param name="ship">The ship the weapon is mounted on (must be placed in a sector — it must have a <see cref="Mission"/> and <see cref="Ship.Sector"/>).</param>

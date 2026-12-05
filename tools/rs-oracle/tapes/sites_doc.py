@@ -3,7 +3,7 @@ import os
 
 
 def write_markdown(out_dir, order, classify, counts, commands):
-    a, b, c, duplicates = counts
+    a, b, c, d, duplicates = counts
     lines = []
     w = lines.append
     w("# RS-H03 — time and random sample inventory (`sites.csv` is the data)")
@@ -20,7 +20,10 @@ def write_markdown(out_dir, order, classify, counts, commands):
     w("## How the list is derived (the counts must match)")
     w("")
     w("Three greps from the repository root, deduplicated by `file:line`; comment-only")
-    w("lines are dropped. The union is exactly the row set of `sites.csv`.")
+    w("lines are dropped. The union is exactly the row set of `sites.csv`. Command D is")
+    w("the plain-receiver check: it must be **empty**, because a draw through the plain")
+    w("`System.Random` API on a receiver the recorder wraps (`_rand`, a `Random stream`)")
+    w("would be recorded at the `Unrouted` catch-all instead of a named site.")
     w("")
     w("```sh")
     for command in commands:
@@ -32,13 +35,14 @@ def write_markdown(out_dir, order, classify, counts, commands):
     w(f"| A (source patterns) | {a} | RNG construction, ambient `Random.Shared`, UTC/monotonic reads, GUIDs, CSPRNGs |")
     w(f"| B (draw calls on taped generators) | {b} | `Next`/`NextDouble`/`NextSingle`/`NextBytes` in sim, treasure, weapon, station, collision, mapgen, server streams |")
     w(f"| C (seam emissions) | {c} | every `TapeClock`/`Rng`/`TapeSites` call outside the seam itself |")
+    w(f"| D (plain draws on a taped receiver) | {d} | must be **0**: a `_rand`/`stream` `System.Random` draw left unrouted |")
     taped = sum(1 for p, n, t in order if classify(p, n, t)["disposition"] == "taped")
     security = sum(1 for p, n, t in order if classify(p, n, t)["disposition"] == "security")
     files = len({p for p, _, _ in order})
     w(f"| duplicates removed (same `file:line` in two commands) | {duplicates} | |")
     w(f"| **Union** | **{len(order)}** | **over {files} files — {taped} taped, {len(order) - taped - security} diagnostic, {security} security** |")
     w("")
-    w(f"`sites.csv` has exactly this many rows (header excluded): {a} + {b} + {c} - {duplicates} = {len(order)}.")
+    w(f"`sites.csv` has exactly this many rows (header excluded): {a} + {b} + {c} + {d} - {duplicates} = {len(order)}.")
     w("Line numbers are the tree")
     w("after the RS-H03 changes; re-running `python3 tools/rs-oracle/tapes/gen_sites.py`")
     w("regenerates both files.")
@@ -61,7 +65,7 @@ def write_markdown(out_dir, order, classify, counts, commands):
     w("")
     w("| Stream | Logical stream | Generator and seeding | Site codes |")
     w("|---:|---|---|---|")
-    w("| 1 | mission | `Server._rand` = `new Random(benchmarkSeed)` else `new Random()`; each mission's `Random` (native process `rand()`) | 1–17 |")
+    w("| 1 | mission | `Server._rand` = `new Random(benchmarkSeed)` else `new Random()`; each mission's `Random` (native process `rand()`) | 1–17, 35–41 |")
     w("| 2 | warp | `ServerHost.WarpExitRandom` = `new Random(benchmarkSeed ^ 0x57415250)` (aleph exit, `FedSrv/fsship.cpp:96-132`) | 18 |")
     w("| 3 | map | the generated-map stream: `SeededMapRandom(pmp.Seed)` or `Random.Shared` (`Igc/mapmakerigc.cpp` `srand(iSeed)`) | 19–23 |")
     w("| 4 | civ | per-game `_civSeedStreams` and `MatchCivilizations.Resolve` (seed = `game.CivSeed` or an OS draw) | 24–26 |")
@@ -87,6 +91,7 @@ def write_markdown(out_dir, order, classify, counts, commands):
     w("| civ / goals / rotation | 24–27, 33–34 | entry/seed/selection draws | `FedSrv.CPP` mission setup |")
     w("| cookie | 28 | one GUID at mission creation | port-only (research epoch identity) |")
     w("| clocks | 29–32 | one sample per site; sim dt + scale per tick | `FedSrv/FedSrv.CPP` tick loop; P612/P618 |")
+    w("| server loot / respawn / relaunch | 35–41 | part/ammo/fuel 1-in-5, pedestal pick, random civ, jitter ×3, eject ×2 | `FedSrv.CPP:11686-11728,13906-13920,12965-12967`; `teamscreen.cpp:1065-1067`; `vector.cpp:37-49` |")
     w("")
     w("The map generator draws through the `IMapRandom` interface, so its records carry the")
     w("wrapper's method-level site (21 `Next()`, 22 `Next(min,max)`, 23 `NextDouble()`); the")

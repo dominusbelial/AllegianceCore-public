@@ -46,6 +46,14 @@ GREP_C = (
     "grep -rn --include=*.cs -E 'TapeClock\\.|TapeSites\\.|Rng\\.(Next|NextDouble|NextSingle|"
     "NextGuid|NextBytes)' src/Allegiance.Server src/Allegiance.Core | grep -v '/Determinism/'"
 )
+# D — the RS-H03 review's plain-receiver check (RS-H04 item 0): a draw issued
+# through the plain System.Random API on a receiver the recorder wraps (`_rand`,
+# a `Random stream` parameter). It must be EMPTY: every such draw routes through
+# `Rng.*` with a frozen site code, so recorder-on draws are named and ordered.
+GREP_D = (
+    "grep -rn --include=*.cs -E '(\\b_rand|\\bstream)\\.(Next|NextDouble|NextSingle|NextBytes|NextInt64)\\(' "
+    "src/Allegiance.Server src/Allegiance.Core | grep -v '/Determinism/'"
+)
 COMMENT = re.compile(r"^[^:]+:\d+: *(//|/\*|\*)")
 
 # ── curated dispositions for the sites that go through the seam ─────────────
@@ -80,8 +88,25 @@ TAPED = {
         ("goals", 5, 27, "Next(n)", "[0, entries-1]", "the match's goal stream", NATIVE_RAND),
     ("src/Allegiance.Server/MapRotationConfig.cs", "state = (Tape is { } rotationTape"):
         ("rotation", 9, 33, "new Random(seed)", "int seed", "showcase.mapRotation seed, else OS CSPRNG (:108)", NATIVE_RAND),
+    ("src/Allegiance.Server/MapRotationConfig.cs", "TapeSites.RotationSelectDraw"):
+        ("rotation", 9, 34, "Next(n)", "[0, entries-1]", "the rotation stream", NATIVE_RAND),
     ("src/Allegiance.Server/MapRotationConfig.cs", "Rng.Next(state.Stream"):
         ("rotation", 9, 33, "Next()", "int", "the rotation stream", NATIVE_RAND),
+    # RS-H04 item 0 — the RS-H03 review's plain `_rand` receivers, now routed.
+    ("src/Allegiance.Server/Server.Combat.cs", "TapeSites.LootPartRoll"):
+        ("mission", 1, 35, "Next(5)", "[0,5)", "the server's seeded mission stream (Server._rand)", "FedSrv.CPP:11686-11696 (randomInt(0,4)==0 per part)"),
+    ("src/Allegiance.Server/Server.Combat.cs", "TapeSites.LootAmmoRoll"):
+        ("mission", 1, 36, "Next(5)", "[0,5)", "the server's seeded mission stream (Server._rand)", "FedSrv.CPP:11699-11713 (ammo-pack 1-in-5)"),
+    ("src/Allegiance.Server/Server.Combat.cs", "TapeSites.LootFuelRoll"):
+        ("mission", 1, 37, "Next(5)", "[0,5)", "the server's seeded mission stream (Server._rand)", "FedSrv.CPP:11714-11728 (fuel-pack 1-in-5)"),
+    ("src/Allegiance.Server/Server.Combat.cs", "TapeSites.FlagPedestalPick"):
+        ("mission", 1, 38, "Next(candidates.Count)", "[0, candidates)", "the server's seeded mission stream (Server._rand)", "FedSrv.CPP:13906-13920 (eligible pedestal pick)"),
+    ("src/Allegiance.Server/Server.TeamCiv.cs", "TapeSites.RandomCivPick"):
+        ("mission", 1, 39, "Next(legal.Length)", "[0, legal civs)", "the server's seeded mission stream (Server._rand)", "teamscreen.cpp:1065-1067, :2683-2685 (randomInt(0, numCivs-1))"),
+    ("src/Allegiance.Server/Server.cs", "TapeSites.RelaunchJitter"):
+        ("mission", 1, 40, "NextDouble x3 (one per axis)", "[0,1) -> [-amplitude, amplitude]", "the server's seeded mission stream (Server._rand)", "FedSrv.CPP:12965-12967 (relaunch random(-0.5f,0.5f) per axis)"),
+    ("src/Allegiance.Server/Server.cs", "TapeSites.EjectDirection"):
+        ("mission", 1, 41, "NextDouble x2 (sinPitch, yaw)", "[0,1)", "the server's seeded mission stream (Server._rand)", "vector.cpp:37-49 (Vector::RandomDirection)"),
     ("src/Allegiance.Server/Server.UpdateCadence.cs", "TapeClock.MonotonicSeconds"):
         ("cadence", 6, 29, "monotonic seconds", "Stopwatch ticks / frequency", "OS monotonic clock", "FedSrv/FedSrv.CPP main loop cadence"),
     ("src/Allegiance.Server/Server.Timescale.cs", "TapeClock.SampleLong"):
@@ -230,7 +255,9 @@ SPECIFIC_DIAGNOSTIC = {
 
 
 def run_grep(command):
-    out = subprocess.run(command, shell=True, cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    # grep exits 1 when nothing matches: an empty command D is the expected,
+    # asserted state (no plain draw on a taped receiver), not an error.
+    out = subprocess.run(command, shell=True, cwd=ROOT, capture_output=True, text=True).stdout
     return [line for line in out.splitlines() if line and not COMMENT.match(line)]
 
 
@@ -272,10 +299,11 @@ def main():
     a = parse(run_grep(GREP_A))
     b = parse(run_grep(GREP_B))
     c = parse(run_grep(GREP_C))
+    d = parse(run_grep(GREP_D))
     seen = {}
     order = []
     duplicates = 0
-    for row in a + b + c:
+    for row in a + b + c + d:
         if "/Determinism/" in row[0]:
             continue          # the seam itself, not a site
         key = (row[0], row[1])
@@ -302,8 +330,10 @@ def main():
     security = sum(1 for i, (p, n, t) in enumerate(order, 1) if classify(p, n, t)["disposition"] == "security")
     diagnostic = len(order) - taped - security
     files = len({r[0] for r in order})
-    write_markdown(out_dir, order, classify, (len(a), len(b), len(c), duplicates), (GREP_A, GREP_B, GREP_C))
-    print(f"command A: {len(a)} rows; command B: {len(b)} rows; command C: {len(c)} rows; {duplicates} duplicate rows")
+    write_markdown(out_dir, order, classify, (len(a), len(b), len(c), len(d), duplicates),
+                   (GREP_A, GREP_B, GREP_C, GREP_D))
+    print(f"command A: {len(a)} rows; command B: {len(b)} rows; command C: {len(c)} rows; "
+          f"command D: {len(d)} rows (must be 0 — plain draws on a taped receiver); {duplicates} duplicate rows")
     print(f"sites.csv: {len(order)} rows over {files} files — {taped} taped, {diagnostic} diagnostic, {security} security")
     return 0
 

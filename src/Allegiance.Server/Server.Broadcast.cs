@@ -128,6 +128,10 @@ public sealed partial class Server
         });
         if (inboundTrace is not null)
             Step("inboundTrace", () => inboundTrace.EndTick(TickIndex, drainMs));
+        // RS-H04 — phase "drain": the canonical state of the world the drain left
+        // (admission/dispatch applied, no sim work yet) plus the ordered callback
+        // sequence this drain ran. One null test when the recorder is off.
+        HashAfterDrain();
         // P1023 (R1-F6 lead) — drop peers that greeted but never logged on within
         // transport.preLogonTimeoutSeconds. Right after the drain (so a peer's
         // PeerJoinedEvt and a logon in the same batch are already applied) and
@@ -153,6 +157,10 @@ public sealed partial class Server
             budgetTelemetry.SimNowMs = now * 1000.0;
             budgetTelemetry.RefreshSecond();
         }
+        // RS-H04 — the phase probe the mission and its sectors call at their real
+        // boundaries; null (no recorder) leaves every boundary a single null test.
+        if (_tickHashes is { } phaseProbe)
+            foreach (var m in _missions) m.PhaseObserver = phaseProbe;
         Step("update", () =>
         {
             // Iterate a SNAPSHOT, not _missions itself: a mission can end during
@@ -439,6 +447,9 @@ public sealed partial class Server
         // only a CHANGED ShipStatus is sent). Runs before broadcastShipStates,
         // after Mission.Update, so SeenBySide reflects this tick's sweep.
         Step("shipDetection", () => BroadcastAfterMissionUpdate(SweepShipDetection));
+        // RS-H04 — phase "visibility": after the post-update detection/visibility
+        // sweeps, so the SeenBySide latches and detection marks are final.
+        HashAfterVisibility();
         // Step 3: after the mission tick, broadcast every peer ship that moved.
         // Runs on the sim thread, so "only Mission.Update moves ships" holds —
         // this is purely an observation send of the authoritative state.
@@ -552,6 +563,9 @@ public sealed partial class Server
         // the shared Core LeadSolver). No native wire field was involved, so
         // nothing is kept "for compatibility".
         CompleteBroadcastSnapshot();
+        // RS-H04 — phase "encode": every shared record and per-viewer packet was built
+        // and the snapshot handed to the publisher.
+        HashAfterEncode();
         // Snapshot/encode workers now own detached data, and every mission,
         // sector and victory callback on this tick's stack has returned.
         DisposeRetiredMissions();

@@ -107,7 +107,11 @@ public sealed partial class Server
             // Same retirement path LOGOFF/H-14 uses: the refusal already queued its
             // reply, so close only once it has reached the transport.
             var transport = _host.Transport;
-            if (transport is not null) AfterQueuedSends(() => transport.ClosePeerAfterFlush(peer));
+            if (transport is not null)
+            {
+                _tickHashes?.PeerClosing(peer.Value);   // RS-H04 — close order in the offer digest
+                AfterQueuedSends(() => transport.ClosePeerAfterFlush(peer));
+            }
         }
 
         if (outcome.LockedOut && ticket.Emit)
