@@ -34,6 +34,8 @@
     <Compile Include="../../tools/p999-civ-strategy/CivStrategyScorer.cs" Link="P999/CivStrategyScorer.cs" />
     <Compile Include="../../tools/p895-transport-proof/ImpairedUdpProxy.cs" Link="Transport/ImpairedUdpProxy.cs" />
     <Compile Include="../../tools/p895-transport-proof/PoseTiming.cs" Link="Transport/PoseTiming.cs" />
+    <!-- RS-H02: the journal replay engine, so the tests and the CLI run the same code. -->
+    <Compile Include="../../tools/rs-oracle/journal-replay/Replay.cs" Link="Oracle/JournalReplay.cs" />
     <Compile Include="../_shared/JsonDefaultsGuard.cs" Link="_shared/JsonDefaultsGuard.cs" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <Compile Include="../_shared/EconomyLoadoutTestSetup.cs" Link="_shared/EconomyLoadoutTestSetup.cs" />

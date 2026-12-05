@@ -157,6 +157,11 @@ services:
       ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL: "${ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL:-}"
       # P813d — the reliable one-shot park lane (docs/reports/P813D_RELIABLE_TIER_AUDIT.md).
       ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT: "${ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT:-0}"
+      # RS-H02 — opt-in tick-input journal (default off). Value "1"/"true" writes
+      # inbound-journal.alj in the container working directory, any other value is
+      # the tape path; the tape is diagnostic only (no wire/admission change) and is
+      # replayed by tools/rs-oracle/journal-replay.csproj. Mount a volume to keep it.
+      ALLEGIANCE_INBOUND_JOURNAL: "${ALLEGIANCE_INBOUND_JOURNAL:-}"
     restart: unless-stopped
 
 volumes:

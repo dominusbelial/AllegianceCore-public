@@ -15,6 +15,9 @@
          native exit formula), exactly as tests do; mirrors the Server project's
          Properties/AssemblyInfo.cs convention. -->
     <InternalsVisibleTo Include="Allegiance.Server" />
+    <!-- RS-H02: the journal replay driver feeds owned/borrowed bodies through the
+         internal ITransportSite.OnReceiveOwned seam, exactly as the transport does. -->
+    <InternalsVisibleTo Include="journal-replay" />
   </ItemGroup>
 
 </Project>

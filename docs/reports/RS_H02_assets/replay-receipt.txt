@@ -1,0 +1,25 @@
+# journal-replay CLI (Release build)
+Fri Dec  4 22:02:02 -05 2026
+
+$ journal-replay record tape-true.alj --decouple true
+recorded 2654 bytes, 47 records, 20 arrivals, 9 segments, decouple=True -> .scratch/rs-h02/tape-true.alj
+self-check replay OK
+
+$ journal-replay dump tape-true.alj
+tape v1 oracle=1.0.0+a7fc1468439b4cb03ec1a2e692310c7b55d0f496 decouple=True digest=BD975567B5CA931D34EA751F1D0871E1FBAFF5EC205679EE4D0E7A515C8AF15E
+records=47 arrivals=20 refused=0 extensions=0 truncated=False
+  tick     1 snapshot=   15 budget=4 share=2 selected=    4 lanes=  3 deferred=   11 empty=0
+  tick     2 snapshot=    2 budget=4 share=2 selected=    4 lanes=  3 deferred=    9 empty=0
+...
+self-check replay OK
+  tick     1 snapshot=   15 budget=4 share=2 selected=    4 lanes=  3 deferred=   11 empty=0
+  tick     6 snapshot=    0 budget=4 share=2 selected=    0 lanes=  0 deferred=    0 empty=1
+  tick     9 snapshot=    0 budget=4 share=2 selected=    0 lanes=  0 deferred=    0 empty=1
+segments=9 arrivals=20 selected=20 carry=26 charges=14 refused=0 emptyDrains=3 oraclesMatch=True
+replay OK: selected stream, charges and carry-over match the tape
+self-check replay OK
+  tick     1 snapshot=   15 budget=4 share=2 selected=    4 lanes=  3 deferred=   11 empty=0
+  tick     6 snapshot=    0 budget=4 share=2 selected=    0 lanes=  0 deferred=    0 empty=1
+  tick     9 snapshot=    0 budget=4 share=2 selected=    0 lanes=  0 deferred=    0 empty=1
+segments=9 arrivals=20 selected=20 carry=26 charges=14 refused=0 emptyDrains=3 oraclesMatch=True
+replay OK: selected stream, charges and carry-over match the tape

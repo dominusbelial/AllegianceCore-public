@@ -65,6 +65,16 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
     private readonly ConcurrentQueue<ITransportEvent> _events = new();
     internal bool ReceiveDecouple { get; init; }
     internal InboundTrace? InboundTrace { get; init; }
+    /// <summary>RS-H02 — the opt-in tick-input journal. Null (the default) costs
+    /// one null test per event and nothing else: no allocation, no lock, no
+    /// virtual dispatch. See <see cref="InboundJournal"/> and
+    /// <c>tools/rs-oracle/journal/README.md</c>.</summary>
+    private readonly InboundJournal? _journal;
+    internal InboundJournal? Journal { get => _journal; init => _journal = value; }
+    /// <summary>RS-H02 — describes a peer's transport and source address for the
+    /// journal's peer map. Invoked once per join, only while a journal is
+    /// attached; null leaves the record's transport <c>unknown</c>.</summary>
+    internal Func<ConnectionId, PeerOrigin>? PeerOriginProbe { get; init; }
     private uint _lastSelectedPeer;
     // Only receive workers take this tiny publication lock; Drain just reads
     // the completed sequence. It never waits for decoding or a worker lock.
@@ -192,6 +202,35 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
     /// <summary>P646 — number of peers currently holding a buffered-byte
     /// accounting entry (test seam; asserts churn leaves 0).</summary>
     internal int BufferedPeerCount => _bufferedPerPeer.Count;
+
+    /// <summary>RS-H02 — the canonical admission settings the journal header's
+    /// config digest covers: format version, decoder mode, the per-peer queue
+    /// bounds and the per-event charge. The per-tick drain budget and fair share
+    /// are NOT here — they ride in every tick-begin record, so a replay reproduces
+    /// them from the tape. The replay hashes the same string from its own host and
+    /// reports a mismatch before comparing any record.</summary>
+    internal static string JournalConfig(bool decouple) =>
+        $"format={InboundJournal.FormatVersion};decouple={(decouple ? 1 : 0)};" +
+        $"maxBuffered={MaxBufferedBytesPerPeer};perEvent={PerEventOverheadBytes};" +
+        $"maxQueued={MaxQueuedEventsPerPeer}";
+
+    /// <summary>RS-H02 replay seam — the bytes currently reserved for one peer
+    /// (payload + per-event overhead). Read-only; never touched by production.</summary>
+    internal long BufferedBytesForPeer(ConnectionId id)
+        => _bufferedPerPeer.TryGetValue(id.Value, out long bytes) ? bytes : 0;
+
+    /// <summary>RS-H02 replay seam — the carried-over lanes in rotation order:
+    /// one (peer, event) row per event still waiting in a lane, peer groups (and
+    /// events inside a group) in the order the next drain would service them.
+    /// Allocates; used only by the journal replay driver and its tests.</summary>
+    internal (uint Peer, ITransportEvent Event)[] PendingLaneSnapshot()
+    {
+        var rows = new List<(uint, ITransportEvent)>();
+        foreach (uint key in _pendingOrder)
+            if (_pendingLanes.TryGetValue(key, out var lane))
+                foreach (var evt in lane) rows.Add((key, evt));
+        return [.. rows];
+    }
 
     // P645 — per-peer PING reply throttle. The native client sends at most one
     // PING per ~6 s (clintlib.cpp CheckServerLag, maxLagCheck=6.0f), so a 1 s
@@ -2241,10 +2280,23 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
     // ── ITransportSite ──────────────────────────────────────────────────────
     // Transport callbacks publish lifecycle events and reserved receives.
     // With decoupling enabled, schema decoding stays on the peer's reader.
+    // RS-H02 — lifecycle publication. With no journal attached this is the
+    // original single Enqueue; with one attached the journal assigns the event
+    // ordinal inside its gate across the Enqueue, so the recorded order is the
+    // queue order even with several transport threads.
+    private void EnqueueLifecycle(ITransportEvent evt, uint peer, byte kind, in PeerOrigin origin = default)
+    {
+        var journal = _journal;
+        if (journal is null) _events.Enqueue(evt);
+        else journal.EnqueueLifecycle(_events, evt, peer, kind, origin);
+    }
     void ITransportSite.OnPeerJoined(ConnectionId id, string name)
     {
         if (ReceiveDecouple) _receivePublications[id.Value] = new ReceivePublication();
-        _events.Enqueue(new PeerJoinedEvt(id, name));
+        var evt = new PeerJoinedEvt(id, name);
+        if (_journal is null) _events.Enqueue(evt);
+        else EnqueueLifecycle(evt, id.Value, InboundJournal.EvtJoin,
+            PeerOriginProbe?.Invoke(id) ?? PeerOrigin.Unknown);
     }
     void ITransportSite.OnPeerLeft(ConnectionId id)
     {
@@ -2274,12 +2326,13 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
             lock (publication)
             {
                 publication.Closed = true;
-                _events.Enqueue(new PeerLeftEvt(id));
+                EnqueueLifecycle(new PeerLeftEvt(id), id.Value, InboundJournal.EvtLeave);
             }
         }
-        else _events.Enqueue(new PeerLeftEvt(id));
+        else EnqueueLifecycle(new PeerLeftEvt(id), id.Value, InboundJournal.EvtLeave);
     }
-    void ITransportSite.OnSessionLost() => _events.Enqueue(new SessionLostEvt());
+    void ITransportSite.OnSessionLost()
+        => EnqueueLifecycle(new SessionLostEvt(), uint.MaxValue, InboundJournal.EvtSessionLost);
     void ITransportSite.OnReceive(ConnectionId from, ReadOnlySpan<byte> data) => Receive(from, data, null);
     void ITransportSite.OnReceiveOwned(ConnectionId from, byte[] body) => Receive(from, body, body);
 
@@ -2339,6 +2392,7 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
         if (reserved > MaxBufferedBytesPerPeer)
         {
             ReleaseBytes(from.Value, charge);
+            _journal?.PacketRefused(from, data, ownedBody is not null, charge, InboundJournal.ReserveRefusedBytes);
             LogInboundDrop(from, $"inbound buffered > {MaxBufferedBytesPerPeer} B (payload + {PerEventOverheadBytes} B/event)");
             return null;
         }
@@ -2347,6 +2401,7 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
         {
             ReleaseQueuedEvent(from.Value);
             ReleaseBytes(from.Value, charge);
+            _journal?.PacketRefused(from, data, ownedBody is not null, charge, InboundJournal.ReserveRefusedEvents);
             LogInboundDrop(from, $"has > {MaxQueuedEventsPerPeer} un-handled events queued");
             return null;
         }
@@ -2354,7 +2409,9 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
         // incomplete head defers its whole peer lane (including leave), while
         // ready peers keep their fair share. Reservation covers all stages.
         var received = new ReceivedEvt(from, ownedBody ?? data.ToArray(), pending);
-        _events.Enqueue(received);
+        var journal = _journal;
+        if (journal is null) _events.Enqueue(received);
+        else journal.EnqueuePacket(_events, received, data, ownedBody is not null, charge);
         return received;
     }
 
@@ -2402,7 +2459,10 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
         // per-peer byte reservation bounds how many un-handled receives a
         // flooding peer can have in flight (see _pendingLanes comment).
         long pulled = 0;
-        int snapshot = _events.Count;
+        var journal = _journal;   // RS-H02 — one readonly read per drain; null when off
+        int snapshot = journal is null
+            ? _events.Count
+            : journal.TickBegin(_events, readyThrough, budget, fairShare);
         long pullCap = snapshot; // arrivals after this tick snapshot wait for the next boundary
         while (pulled < pullCap && _events.TryDequeue(out var evt))
         {
@@ -2474,6 +2534,10 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
 
         selected.Sort(static (a, b) => a.Key != b.Key
             ? a.Key.CompareTo(b.Key) : a.Sequence.CompareTo(b.Sequence));
+        // RS-H02 — record the frozen selection order and every carried lane
+        // BEFORE any handler runs, so handler side effects (or a nested drain)
+        // cannot reorder the recorded stream.
+        journal?.DrainSelected(selected, _pendingLanes, _pendingOrder);
         handled.Clear();
         if (handled.Capacity > MaxPeerScratchCapacity) handled.TrimExcess();
         // A callback may itself drain. Give it a distinct batch while this one is live.
@@ -2501,6 +2565,8 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
 
         Interlocked.Add(ref _eventsDrained, processed);
         Interlocked.Add(ref _eventsDeferred, deferred);
+        journal?.TickEnd(processed, deferred,
+            Interlocked.Read(ref _eventsDrained), Interlocked.Read(ref _eventsDeferred));
         return processed;
     }
 

@@ -1,0 +1,90 @@
+{
+ "host": "Debian container (8 logical CPUs), Linux, .NET 10.0.15, server GC, DOTNET_PROCESSOR_COUNT=8",
+ "shape": "64 peers, one owned 20-byte frame per peer per tick, budget 8192 / share 256, 40-tick warm-up (base/off) or none (on arm), 200 measured ticks, Release",
+ "arms": {
+  "base": [
+   {
+    "run": 1,
+    "admission_bytes_per_packet": 48.01,
+    "drain_bytes_per_tick": 64.32,
+    "drain_ms_per_tick": 0.03501500000000001,
+    "total_ms": 17.4756,
+    "admission_bytes": 614528,
+    "drain_bytes": 12864
+   },
+   {
+    "run": 2,
+    "admission_bytes_per_packet": 48.01,
+    "drain_bytes_per_tick": 64.32,
+    "drain_ms_per_tick": 0.0349675,
+    "total_ms": 17.4765,
+    "admission_bytes": 614528,
+    "drain_bytes": 12864
+   },
+   {
+    "run": 3,
+    "admission_bytes_per_packet": 48.01,
+    "drain_bytes_per_tick": 64.32,
+    "drain_ms_per_tick": 0.035725500000000014,
+    "total_ms": 17.6927,
+    "admission_bytes": 614528,
+    "drain_bytes": 12864
+   }
+  ],
+  "off": [
+   {
+    "run": 1,
+    "admission_bytes_per_packet": 48.01,
+    "drain_bytes_per_tick": 64.32,
+    "drain_ms_per_tick": 0.03503349999999996,
+    "total_ms": 16.9275,
+    "admission_bytes": 614528,
+    "drain_bytes": 12864
+   },
+   {
+    "run": 2,
+    "admission_bytes_per_packet": 48.01,
+    "drain_bytes_per_tick": 64.32,
+    "drain_ms_per_tick": 0.03483800000000001,
+    "total_ms": 16.9854,
+    "admission_bytes": 614528,
+    "drain_bytes": 12864
+   },
+   {
+    "run": 3,
+    "admission_bytes_per_packet": 48.01,
+    "drain_bytes_per_tick": 64.32,
+    "drain_ms_per_tick": 0.0349705,
+    "total_ms": 16.8505,
+    "admission_bytes": 614528,
+    "drain_bytes": 12864
+   }
+  ],
+  "on": [
+   {
+    "run": 1,
+    "tape_bytes_per_tick": 4530.945,
+    "records": 13467,
+    "allocated_bytes_per_tick": 3187.04,
+    "drain_ms_per_tick": 0.0416335,
+    "same_process_off_admission_bytes_per_packet": 48.81625
+   },
+   {
+    "run": 2,
+    "tape_bytes_per_tick": 4530.945,
+    "records": 13467,
+    "allocated_bytes_per_tick": 3187.04,
+    "drain_ms_per_tick": 0.041680999999999975,
+    "same_process_off_admission_bytes_per_packet": 48.81625
+   },
+   {
+    "run": 3,
+    "tape_bytes_per_tick": 4530.945,
+    "records": 13467,
+    "allocated_bytes_per_tick": 3187.04,
+    "drain_ms_per_tick": 0.041147500000000024,
+    "same_process_off_admission_bytes_per_packet": 48.81625
+   }
+  ]
+ }
+}

@@ -1136,6 +1136,25 @@ public sealed class ReceiveConfig
 }
 
 /// <summary>
+/// RS-H02 — opt-in tick-input journal, default off. When enabled, the host writes
+/// a deterministic record of every admitted arrival (owned/borrowed bytes with its
+/// arrival order and reservation outcome), each drain boundary (predecode-ready
+/// cutoff, budget, fair share, queue snapshot), the selected order, the carry-over
+/// to the next tick and an end-of-drain marker to a binary tape. Nothing on the
+/// wire or in admission changes; a replay of the tape reproduces the selected
+/// stream byte for byte (`tools/rs-oracle/journal/README.md`).
+/// <c>ALLEGIANCE_INBOUND_JOURNAL</c> overrides this at boot: <c>1</c>/<c>true</c>
+/// writes <c>inbound-journal.alj</c> in the working directory, <c>0</c>/<c>false</c>/
+/// <c>off</c> disables, any other value is the tape path.
+/// </summary>
+public sealed class JournalConfig
+{
+    public bool Enabled { get; set; }
+    /// <summary>Tape path; null uses <c>inbound-journal.alj</c> in the working directory.</summary>
+    public string? Path { get; set; }
+}
+
+/// <summary>
 /// Top-level server configuration. Shape is decided (see task): a JSON file at
 /// <c>--config</c> (default <c>server.json</c>), with scalar fields overridable
 /// on the command line (<c>--port</c>, <c>--artpath</c>, <c>--staticcore</c>,
@@ -1280,6 +1299,8 @@ public sealed class ServerConfig
     /// <summary>P629 simulation rules, including the stress-test crowding override.</summary>
     public SimConfig Sim { get; set; } = new();
     public ReceiveConfig? Receive { get; set; }
+    /// <summary>RS-H02 — opt-in tick-input journal (default off; see <see cref="JournalConfig"/>).</summary>
+    public JournalConfig? Journal { get; set; }
     /// <summary>Root of the artwork tree (contains the core and map files).
     /// Resolved by <see cref="ExternalPaths"/>: <c>$ALLEGIANCE_ARTWORK_PATH</c>,
     /// else the gitignored <c>local.env</c>, else empty (validation in

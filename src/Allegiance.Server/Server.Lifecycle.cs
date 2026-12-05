@@ -865,10 +865,33 @@ public sealed partial class Server
         string? receiveEnv = Environment.GetEnvironmentVariable("ALLEGIANCE_RECEIVE_DECOUPLE");
         if (!string.IsNullOrWhiteSpace(receiveEnv))
             decouple = receiveEnv == "1" || receiveEnv.Equals("true", StringComparison.OrdinalIgnoreCase);
+        // RS-H02 — opt-in tick-input journal (default off). Config property plus
+        // ALLEGIANCE_INBOUND_JOURNAL; a tape that cannot be opened leaves the
+        // server running with the recorder off rather than failing the boot.
+        InboundJournal? journal = null;
+        var (journalOn, journalPath) = InboundJournal.ResolveSwitch(
+            _config.Journal, Environment.GetEnvironmentVariable("ALLEGIANCE_INBOUND_JOURNAL"));
+        if (journalOn)
+        {
+            try
+            {
+                var sink = new FileStream(journalPath, FileMode.Create, FileAccess.Write, FileShare.Read,
+                    1 << 16, FileOptions.SequentialScan);
+                journal = new InboundJournal(sink, InboundJournal.BuildVersion,
+                    InboundJournal.Digest(ServerHost.JournalConfig(decouple)), decouple);
+                Console.WriteLine($"[boot] inbound journal = on -> '{journalPath}' " +
+                    $"(RS-H02; config {Convert.ToHexString(journal.ConfigDigest.AsSpan(0, 8))})");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Console.WriteLine($"[boot] inbound journal disabled: cannot open '{journalPath}' ({e.GetType().Name}: {e.Message})");
+            }
+        }
         _host = new ServerHost
         {
             ReceiveDecouple = decouple,
             InboundTrace = _config.Receive?.Measure == true ? new InboundTrace() : null,
+            Journal = journal,
         };
         // P777 — the warp-exit RNG (ServerHost.WarpExitRandom, native's
         // random(2,5)/±error draws, fsship.cpp:96-132). Seeded separately from
@@ -2190,6 +2213,7 @@ public sealed partial class Server
         foreach (var peer in expired)
         {
             _preLogonSinceMs.Remove(peer);
+            _host.Journal?.AdmissionTimeout(peer, _preLogonTimeoutSeconds);
             Console.WriteLine($"[conn] peer {peer} greeted but never logged on within {_preLogonTimeoutSeconds}s — dropping (P1023 pre-logon deadline; native keeps it: FedSrv.CPP:4536-4544)");
             _host.Transport?.ClosePeer(peer, DisconnectReason.PreLogonTimeout);
         }
@@ -2790,6 +2814,7 @@ public sealed partial class Server
         _broadcastPublisher?.Dispose();
         _broadcastPublisher = null;
         _host?.Transport?.Shutdown();
+        _host?.Journal?.Dispose();   // RS-H02 — final flush + close of the tick-input tape
         ShutdownPlayLog();
         if (_missions is not null) foreach (var mission in _missions) mission.Dispose();
         _missions?.Clear();

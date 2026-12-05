@@ -1,0 +1,27 @@
+# fast-tier triage (RS-H02) — 3x isolation
+
+# sweep 1: 17568 tests, 590.4s -> 3 failures (P1091 x2 known host rasterisation, WarpTransit load flake) + 4 timing offenders
+# sweep 2 (final): 17569 tests, 584.4s -> same 3 failures + 3 timing offenders (P999 inside the limit)
+# P1091 signature from both sweeps: Classic C100F69A43C7A4E8 / Modern 1093B39B5B9BA161 (expected DEAF3D5912741439 / 28FB84F3BD41A188)
+
+=== run 1
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 6 s - Allegiance.Core.Tests.dll (net10.0)
+=== run 2
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 6 s - Allegiance.Core.Tests.dll (net10.0)
+=== run 3
+Passed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 6 s - Allegiance.Core.Tests.dll (net10.0)
+=== run 1
+Failed!  - Failed:     2, Passed:    19, Skipped:     0, Total:    21, Duration: 5 s - Allegiance.ClientCore.MonoGame.Tests.dll (net10.0)
+=== run 2
+Failed!  - Failed:     2, Passed:    19, Skipped:     0, Total:    21, Duration: 5 s - Allegiance.ClientCore.MonoGame.Tests.dll (net10.0)
+=== run 3
+Failed!  - Failed:     2, Passed:    19, Skipped:     0, Total:    21, Duration: 5 s - Allegiance.ClientCore.MonoGame.Tests.dll (net10.0)
+=== timing run 1
+Passed!  - Failed:     0, Passed:    28, Skipped:     0, Total:    28, Duration: 17 s - Allegiance.ClientCore.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 45 s - Allegiance.Core.Tests.dll (net10.0)
+=== timing run 2
+Passed!  - Failed:     0, Passed:    28, Skipped:     0, Total:    28, Duration: 17 s - Allegiance.ClientCore.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 44 s - Allegiance.Core.Tests.dll (net10.0)
+=== timing run 3
+Passed!  - Failed:     0, Passed:    28, Skipped:     0, Total:    28, Duration: 17 s - Allegiance.ClientCore.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:    15, Skipped:     0, Total:    15, Duration: 45 s - Allegiance.Core.Tests.dll (net10.0)

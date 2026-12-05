@@ -11727,3 +11727,18 @@ parallel tests redirecting process-global `Console.Out`; that cause is an infere
 not a fix. Keep the broad failure visible. Other failures and calibrated timing offenders from this sweep,
 including the already ledgered two P1091 default-layout hashes, are recorded in the
 [P1125 report](reports/BROWSER_HUD_C2_P1125.md) with all three isolated outcomes.
+
+## RS-H02 review sweep, 2026-12-05
+
+Fast tier on the RS-H02 tree (hermes lane, 16 CPUs, 17,569 tests, 618 s): 8 failures, none in code RS-H02 touches
+(the recorder is default off; its hooks are a null test).
+
+| Test | Sweep | Isolation 3× |
+|---|---|---|
+| `DroneSpawnLoadoutTests.Spawned_wingman_defends_a_charge_and_damages_a_threat_without_manual_arming` | fail (29.8 s) | pass / pass / pass |
+| `KillBonusLiveTests.Real_end_to_end_projectile_kill_increases_kill_bonus` | fail | pass / pass / pass |
+| `NpcWingmanAttackLiveTests.Wingman_with_no_enemy_in_sector_stands_by` | fail | pass / pass / pass |
+| `NpcWingmanLeadLiveTests.Wingman_fire_gate_leads_a_laterally_moving_enemy` | fail | pass / pass / pass |
+| `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | fail | pass / pass / pass |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920 default Classic + Modern | ledgered software-GL hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail ×3 (ledgered) |
+| `P1068GuestIdentityTests.Browser_script_uses_crypto_and_handles_present_absent_and_blocked_storage` | needs `node`, absent on the lane host | infrastructure |

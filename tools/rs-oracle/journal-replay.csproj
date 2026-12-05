@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>journal-replay</AssemblyName>
+    <RootNamespace>RsOracle.Journal</RootNamespace>
+    <!-- The replay runs a real ServerHost on synthetic tapes; server GC keeps its
+         allocation behaviour comparable to the server process. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Allegiance.Server/Allegiance.Server.csproj" />
+  </ItemGroup>
+</Project>

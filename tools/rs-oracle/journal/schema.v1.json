@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://allegiancecore/rs-oracle/journal/schema.v1.json",
+  "title": "RS-H02 tick-input journal, format version 1",
+  "description": "Binary record stream written by src/Allegiance.Server/InboundJournal.cs and read by tools/rs-oracle/journal-replay. All integers little-endian. Records are u32 payloadBytes, u16 kind, payload; payloadBytes excludes the length and kind fields. Spec prose: README.md. Bump format_version and add schema.v2.json for any layout change; readers refuse an unknown version.",
+  "format_version": 1,
+  "magic": "ALJ1",
+  "endianness": "little",
+  "strings": { "length_prefix": "u16", "encoding": "utf-8", "terminator": "none", "note": "peer names are capped at 4 KiB by the transport greet" },
+  "header": {
+    "fields": [
+      { "name": "magic", "type": "bytes4", "value": "ALJ1", "source": "InboundJournal.cs Magic" },
+      { "name": "format_version", "type": "u16", "value": 1, "source": "InboundJournal.cs FormatVersion" },
+      { "name": "flags", "type": "u16", "bits": { "0": "decouple (ServerHost.ReceiveDecouple)" }, "source": "ServerHost.cs ReceiveDecouple" },
+      { "name": "oracle_sha_len", "type": "u8" },
+      { "name": "oracle_sha", "type": "bytes", "length_from": "oracle_sha_len", "semantic": "build informational version <version>+<commit>", "source": "InboundJournal.BuildVersion" },
+      { "name": "config_digest_len", "type": "u32", "value": 32 },
+      { "name": "config_digest", "type": "bytes32", "semantic": "sha256(canonical admission settings: format, decoder mode, per-peer byte cap, per-event charge, per-peer queued-event cap; drain budget/fair share are per tick in TickBegin)", "source": "ServerHost.JournalConfig(decouple) -> InboundJournal.Digest" }
+    ]
+  },
+  "record": {
+    "framing": [
+      { "name": "payload_bytes", "type": "u32" },
+      { "name": "kind", "type": "u16" }
+    ],
+    "kinds": {
+      "0x0001": {
+        "name": "PeerJoin",
+        "fields": [
+          { "name": "tick", "type": "u64", "semantic": "drain segment" },
+          { "name": "peer", "type": "u32" },
+          { "name": "ordinal", "type": "u64", "semantic": "queue order" },
+          { "name": "transport", "type": "u8", "enum": { "0": "unknown", "1": "tcp", "2": "udp", "3": "ws" } },
+          { "name": "source", "type": "string" },
+          { "name": "name", "type": "string" }
+        ]
+      },
+      "0x0002": {
+        "name": "PeerLeave",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "peer", "type": "u32" },
+          { "name": "ordinal", "type": "u64" }
+        ]
+      },
+      "0x0003": {
+        "name": "SessionLost",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "ordinal", "type": "u64" }
+        ]
+      },
+      "0x0004": {
+        "name": "Packet",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "peer", "type": "u32" },
+          { "name": "ordinal", "type": "u64", "sentinel": { "0xFFFFFFFFFFFFFFFF": "refused; never queued" } },
+          { "name": "reservation", "type": "u8", "enum": { "0": "queued", "1": "refused_bytes", "2": "refused_events" } },
+          { "name": "charge", "type": "u32", "semantic": "body_len + PerEventOverheadBytes" },
+          { "name": "body_kind", "type": "u8", "enum": { "0": "owned", "1": "borrowed" } },
+          { "name": "body_len", "type": "u32" },
+          { "name": "body", "type": "bytes", "length_from": "body_len", "semantic": "complete framed packet incl. CRC" }
+        ],
+        "disposition": { "accepted": "reservation 0 and ordinal in Drain.selected", "deferred": "reservation 0 and ordinal in Drain.carry", "refused": "reservation 1 or 2" }
+      },
+      "0x0030": {
+        "name": "TickBegin",
+        "fields": [
+          { "name": "tick", "type": "u64", "semantic": "drain segment, 1-based; 0 = before the first drain" },
+          { "name": "ready_through", "type": "i64", "semantic": "predecode-ready cutoff" },
+          { "name": "budget", "type": "u64" },
+          { "name": "fair_share", "type": "u32" },
+          { "name": "snapshot", "type": "u32", "semantic": "queue length at the boundary; queued events the replay injects for this segment" }
+        ]
+      },
+      "0x0031": {
+        "name": "Drain",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "selected_count", "type": "u32" },
+          { "name": "selected", "type": "entries", "count_from": "selected_count" },
+          { "name": "lane_count", "type": "u32" },
+          { "name": "lanes", "type": "lanes", "count_from": "lane_count" }
+        ],
+        "entry": [
+          { "name": "kind", "type": "u8", "enum": { "0": "receive", "1": "join", "2": "leave", "3": "session_lost" } },
+          { "name": "peer", "type": "u32" },
+          { "name": "ordinal", "type": "u64", "semantic": "packet record ordinal for receives; 0 otherwise" }
+        ],
+        "lane": [
+          { "name": "peer", "type": "u32" },
+          { "name": "count", "type": "u32" },
+          { "name": "entries", "type": "entries", "count_from": "count" }
+        ],
+        "order": "written after the (peer, sequence) sort and before any handler runs; selected is the exact service order, lanes are in rotation order with per-peer FIFO inside"
+      },
+      "0x0032": {
+        "name": "TickEnd",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "selected", "type": "u32" },
+          { "name": "deferred", "type": "u32" },
+          { "name": "drained_total", "type": "u64" },
+          { "name": "deferred_total", "type": "u64" },
+          { "name": "empty", "type": "u8", "semantic": "1 = nothing selected and nothing carried (empty final drain marker)" }
+        ]
+      },
+      "0x0040": {
+        "name": "AdmissionParam",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "name", "type": "string" },
+          { "name": "from", "type": "i64" },
+          { "name": "to", "type": "i64" }
+        ],
+        "producers": "none in RS-H02 (reserved: RS-H65 admin, harness mid-run changes)"
+      },
+      "0x0041": {
+        "name": "AdmissionTimeout",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "peer", "type": "u32" },
+          { "name": "deadline_seconds", "type": "u64" }
+        ]
+      },
+      "0x00ff": {
+        "name": "Stop",
+        "fields": [
+          { "name": "bytes_flushed", "type": "u64" }
+        ],
+        "semantic": "byte budget reached; nothing follows"
+      },
+      "0x0100": {
+        "name": "TimeSample",
+        "owner": "RS-H03",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "monotonic_ns", "type": "i64" },
+          { "name": "utc_ticks", "type": "i64" },
+          { "name": "sim_seconds", "type": "f64_bits" },
+          { "name": "dt_seconds", "type": "f64_bits" },
+          { "name": "time_scale", "type": "f64_bits" }
+        ]
+      },
+      "0x0101": {
+        "name": "RngDraw",
+        "owner": "RS-H03",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "stream", "type": "u16" },
+          { "name": "ordinal", "type": "u64" },
+          { "name": "operation", "type": "u32" },
+          { "name": "arguments", "type": "u64" },
+          { "name": "result_bits", "type": "u64" }
+        ]
+      },
+      "0x0200": {
+        "name": "StateHash",
+        "owner": "RS-H04",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "stage", "type": "u8" },
+          { "name": "hash", "type": "u64x4" }
+        ]
+      },
+      "0x0201": {
+        "name": "OfferHash",
+        "owner": "RS-H04",
+        "fields": [
+          { "name": "tick", "type": "u64" },
+          { "name": "stage", "type": "u8" },
+          { "name": "peer", "type": "u32" },
+          { "name": "hash", "type": "u64x4" }
+        ]
+      }
+    }
+  }
+}

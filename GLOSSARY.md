@@ -35,6 +35,15 @@ list in **reverse**.
   rows: `docs/plans/rust-server/ledger/changes.csv`); drift is detected by `tools/rs-oracle/classify_changes.py`
   (generators `tools/rs-oracle/build_manifest.py` and `tools/rs-oracle/build_crosswalk.py`, tests under
   `tools/rs-oracle/tests`).
+- **Tick-input journal (RS-H02)** — the opt-in, default-off recorder of what the C# host admitted and selected each
+  drain, and the replay that proves a second C# process reproduces the selected stream byte for byte (plan §4 "Tick
+  journal"). Writer: `src/Allegiance.Server/InboundJournal.cs` attached to `ServerHost.Journal` (one null test per
+  event when off); switch `journal.enabled` / `journal.path` in `src/Allegiance.Server/ServerConfig.cs` or
+  `ALLEGIANCE_INBOUND_JOURNAL`. Format (binary, length-delimited, little-endian, versioned) and field-level C#/native
+  provenance: `tools/rs-oracle/journal/README.md` + `schema.v1.json`; reader/replay/CLI (`verify`, `dump`, `record`,
+  `bench`): `tools/rs-oracle/journal-replay.csproj` (`tools/rs-oracle/journal-replay/`). Typed extension records for
+  RS-H03 (time/RNG) and RS-H04 (state/offer hashes) are already in the schema. Tests:
+  `tests/Allegiance.Core.Tests/Transport/RSH02JournalTests.cs`. Report: `docs/reports/RS_H02_INPUT_JOURNAL.md`.
 - **`src/Allegiance.Lobby`** — the server-directory web app.
 - **`src/Allegiance.ClientCore`** — headless client world-state (session,
   flight prediction, replay).
