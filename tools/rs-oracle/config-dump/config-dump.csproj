@@ -5,7 +5,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.csharp" />
+    <Compile Include="Program.cs" />
     <None Include="../config/manifest.v1.json" Link="manifest.v1.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../config/bindings.json" Link="bindings.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../../../src/Allegiance.Server/Allegiance.Server.csproj" />

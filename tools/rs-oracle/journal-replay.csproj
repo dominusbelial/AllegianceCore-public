@@ -8,10 +8,12 @@
     <ServerGarbageCollection>true</ServerGarbageCollection>
   </PropertyGroup>
   <ItemGroup>
-    <!-- RS-H04: this project lives at tools/rs-oracle/ and the SDK glob would otherwise
-         pull in the sibling proof runner's sources and generated files. -->
-    <Compile Remove="state-hash-runner/**" />
-    <None Remove="state-hash-runner/**" />
+    <!-- This project sits at tools/rs-oracle/ (tools/build-tools.sh discovers
+         tools/*/*.csproj), so compile only its own folder: sibling oracle tools
+         (state-hash-runner, config-dump, …) keep their own projects and obj/. -->
+    <Compile Remove="**/*.cs" />
+    <Compile Include="journal-replay/**/*.cs" Exclude="journal-replay/obj/**;journal-replay/bin/**" />
+    <None Remove="**" />
     <ProjectReference Include="../../src/Allegiance.Server/Allegiance.Server.csproj" />
   </ItemGroup>
 </Project>
