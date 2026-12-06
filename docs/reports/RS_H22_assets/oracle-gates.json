@@ -1,0 +1,65 @@
+[
+  {
+    "gate": "igc-mounted-1",
+    "command": "python3 tools/rs-igc-oracle/check.py --no-build",
+    "startUtc": "2026-12-06T03:10:18Z",
+    "endUtc": "2026-12-06T03:10:57Z",
+    "exitCode": 0,
+    "tests": 10,
+    "skipped": 0
+  },
+  {
+    "gate": "igc-mounted-2",
+    "command": "python3 tools/rs-igc-oracle/check.py --no-build",
+    "startUtc": "2026-12-06T03:10:57Z",
+    "endUtc": "2026-12-06T03:11:42Z",
+    "exitCode": 0,
+    "tests": 10,
+    "skipped": 0
+  },
+  {
+    "gate": "igc-mounted-3",
+    "command": "python3 tools/rs-igc-oracle/check.py --no-build",
+    "startUtc": "2026-12-06T03:11:42Z",
+    "endUtc": "2026-12-06T03:12:07Z",
+    "exitCode": 0,
+    "tests": 10,
+    "skipped": 0
+  },
+  {
+    "gate": "igc-missing",
+    "command": "python3 tools/rs-igc-oracle/check.py --no-build",
+    "startUtc": "2026-12-06T03:12:07Z",
+    "endUtc": "2026-12-06T03:12:12Z",
+    "exitCode": 0,
+    "tests": 10,
+    "skipped": 4
+  },
+  {
+    "gate": "bundle",
+    "command": "python3 tools/rs-oracle/bundles/check.py --no-build --private",
+    "startUtc": "2026-12-06T03:12:12Z",
+    "endUtc": "2026-12-06T03:12:14Z",
+    "exitCode": 0,
+    "tests": null,
+    "skipped": 0
+  },
+  {
+    "gate": "cvh-mounted",
+    "command": "python3 tools/rs-cvh-oracle/check.py --no-build",
+    "startUtc": "2026-12-06T03:12:14Z",
+    "endUtc": "2026-12-06T03:12:18Z",
+    "exitCode": 0,
+    "tests": 4,
+    "skipped": 0
+  },
+  {
+    "gate": "cvh-missing",
+    "command": "python3 tools/rs-cvh-oracle/check.py --no-build",
+    "startUtc": "2026-12-06T03:12:18Z",
+    "endUtc": "2026-12-06T03:12:18Z",
+    "exitCode": 0,
+    "tests": 4,
+    "skipped": 2
+  }
+]

@@ -98,8 +98,19 @@ list in **reverse**.
   by `tools/rs-igc-oracle/H21.cs`, with independent fixtures and tests in
   `tests/Allegiance.Server.Rust.Tests/file_map.rs`; drift/private checks and performance
   recipes remain in `tools/rs-igc-oracle/README.md`. Receipt and per-map digests:
-  `docs/reports/RS_H21_FILE_MAPS.md`. Generated maps/population stop at H22/H23 boundaries;
+  `docs/reports/RS_H21_FILE_MAPS.md`. Generated topology is provided by H22; population stops at the H23 boundary;
   no sim tick, client, listener or running backend is added.
+- **Rust generated topologies and seeded RNG (RS-H22)** — all fifteen native map families,
+  ordered sectors/side IDs/warp pairs and C# decoration draws in
+  `src/Allegiance.Server.Rust/src/data/topology.rs` and `src/Allegiance.Server.Rust/src/data/topology/links.rs`.
+  Allocation-free explicit-seed .NET compatibility (also reused by H21 civ draws):
+  `src/Allegiance.Server.Rust/src/data/net_random.rs`. Raw-bit graph/transcript dumps:
+  `src/Allegiance.Server.Rust/src/data/topology/dump.rs`; offline tool:
+  `src/Allegiance.Server.Rust/examples/topology.rs`. Independent C# oracle and performance recipe:
+  `tools/rs-igc-oracle/H22.cs`, `tools/rs-igc-oracle/topology_bench.py`; tests:
+  `tests/Allegiance.Server.Rust.Tests/net_random.rs`, `tests/Allegiance.Server.Rust.Tests/topology.rs`.
+  Receipt: `docs/reports/RS_H22_GENERATED_TOPOLOGIES.md`. The caller retains its RNG at the
+  pre-population boundary for H23; no generated population, home placement or running backend.
 - **Wire and decoded-table fixture bundle (RS-H06)** — the versioned public corpus in
   `tools/rs-oracle/bundles/v1/` carries source-extracted independent Wire goldens,
   production examples for all codecs, numeric-only captured bytes, CRC/boundary/error

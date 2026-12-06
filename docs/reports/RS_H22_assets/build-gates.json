@@ -1,0 +1,34 @@
+{
+  "schema": "rs-h22-build-gates/1",
+  "startUtc": "2026-12-06T03:00:38Z",
+  "endUtc": "2026-12-06T03:10:10Z",
+  "solution": {
+    "command": "dotnet build AllegianceCore.slnx -p:NuGetAudit=false",
+    "warnings": 0,
+    "errors": 0
+  },
+  "tools": {
+    "command": "tools/build-tools.sh",
+    "projects": 169,
+    "warnings": 0,
+    "errors": 0
+  },
+  "nugetAudit": false,
+  "cachePolicy": "writable scratch package/HTTP caches with read-only existing fallback",
+  "cargoDeny": {
+    "status": "unavailable",
+    "reason": "cargo: no such command deny"
+  },
+  "fastTier": {
+    "status": "not required",
+    "reason": "brief conditional: no C# production change or seam"
+  },
+  "sourceSha256": {
+    "src/Allegiance.Core/MapGen/MissionMapGenerator.cs": "24a4f438d54307771f671da90823df9934d4e30e3f4c9eea447a3af408ccb852",
+    "src/Allegiance.Core/MapGen/MapGenType.cs": "b5ac5725ff91f2ac5226243a9113abbda34eee1e0f2fd8d5849545b7d0513f0d",
+    "src/Allegiance.Core/MapGen/MapGenParams.cs": "344b512cb5a28bcdc7482459f61deee56cf8fcd507096ef01233256842d2b340",
+    "src/Allegiance.Core/MapGen/MapRandom.cs": "ed9662ed0a0e6d4d31951ccbadd389ba17a80b5200b7d6b02f0a0162f20b8e10",
+    "src/Allegiance.Core/MapGen/MapGenContext.cs": "aedd2d381c8d9813be91b8a7970311e23aae33738046d82098fe620294c7c50e"
+  },
+  "recordedUtc": "2026-12-06T03:10:57Z"
+}

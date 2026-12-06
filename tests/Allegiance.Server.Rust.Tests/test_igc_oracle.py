@@ -22,12 +22,33 @@ _LOCK = None
 BOOT_RECEIPT = None
 
 
-def locked_dotnet(*args):
+def locked_dotnet(*args, stdout=subprocess.PIPE):
     if _LOCK is not None:
-        return subprocess.run(['dotnet', *map(str, args)], cwd=ROOT, check=True, capture_output=True)
+        return subprocess.run(['dotnet', *map(str, args)], cwd=ROOT, check=True, stdout=stdout, stderr=subprocess.PIPE)
     with open('/tmp/allegiance-test-tiers.lock', 'a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return subprocess.run(['dotnet', *map(str, args)], cwd=ROOT, check=True, capture_output=True)
+        return subprocess.run(['dotnet', *map(str, args)], cwd=ROOT, check=True, stdout=stdout, stderr=subprocess.PIPE)
+
+
+def first_difference(a, b, path='topology'):
+    if isinstance(a, dict) and isinstance(b, dict):
+        for key in sorted(a.keys() | b.keys()):
+            here = f'{path}.{key}'
+            if key not in a or key not in b:
+                return here + ': property missing'
+            diff = first_difference(a[key], b[key], here)
+            if diff:
+                return diff
+    elif isinstance(a, list) and isinstance(b, list):
+        for i, (x, y) in enumerate(zip(a, b)):
+            diff = first_difference(x, y, f'{path}[{i}]')
+            if diff:
+                return diff
+        if len(a) != len(b):
+            return f'{path}[{min(len(a), len(b))}]: missing/extra row'
+    elif a != b:
+        return f'{path}: expected {a}, got {b}'
+    return None
 
 
 class OracleTests(unittest.TestCase):
@@ -68,6 +89,39 @@ class OracleTests(unittest.TestCase):
                                      str(directory/case['mapFile']), str(directory/case['optionsFile'])],
                                     cwd=ROOT, check=True, capture_output=True)
             self.assertTrue(result.stdout == (directory/case['expectedFile']).read_bytes(), name + ': boot bytes differ')
+
+    def test_public_topology_oracle_drift(self):
+        with tempfile.TemporaryDirectory(prefix='rs-h22-public-') as temp:
+            locked_dotnet(ORACLE, 'export-h22', temp)
+            expected = FIXTURES.parent/'topology'
+            actual = Path(temp)
+            self.assertEqual({p.name for p in expected.iterdir()}, {p.name for p in actual.iterdir()})
+            for path in expected.iterdir():
+                self.assertTrue(path.read_bytes() == (actual/path.name).read_bytes(), path.name + ': C# topology/RNG fixture drift')
+
+    def test_public_topology_raw_bytes(self):
+        # Complete ordered graph AND transcript, for every case. Spool large
+        # raw streams outside the repo instead of retaining megabytes of rows.
+        manifest = FIXTURES.parent/'topology/cases.json'
+        cases = json.loads(manifest.read_text())
+        with tempfile.TemporaryFile() as expected, tempfile.TemporaryFile() as actual:
+            locked_dotnet(ORACLE, 'topology-stream', manifest, stdout=expected)
+            subprocess.run([str(RUST.with_name('topology')), 'topology-stream', str(manifest)],
+                           cwd=ROOT, check=True, stdout=actual, stderr=subprocess.PIPE)
+            expected.seek(0)
+            actual.seek(0)
+            for case in cases:
+                prefix_a, prefix_b = expected.read(4), actual.read(4)
+                self.assertEqual(len(prefix_a), 4, case['name'] + ': oracle frame missing')
+                self.assertEqual(len(prefix_b), 4, case['name'] + ': Rust frame missing')
+                a = expected.read(int.from_bytes(prefix_a, 'little'))
+                b = actual.read(int.from_bytes(prefix_b, 'little'))
+                if a != b:
+                    self.fail(case['name'] + ': ' + str(first_difference(json.loads(a), json.loads(b))))
+                self.assertEqual(hashlib.sha256(a).hexdigest(), case['sha256'], case['name'])
+            self.assertEqual(expected.read(), b'')
+            self.assertEqual(actual.read(), b'')
+        print(f'public H22: {len(cases)} full graph/transcript canonical byte streams match')
 
     def test_private_file_map_boots(self):
         directory = os.environ.get('ALLEGIANCE_ARTWORK_PATH')
@@ -207,7 +261,7 @@ def main():
     if not args.no_build:
         for project in ('tools/rs-igc-oracle/rs-igc-oracle.csproj', 'tools/rs-oracle/bundle-export/bundle-export.csproj'):
             subprocess.run(['dotnet','build',project,'-v:q'], cwd=ROOT, check=True)
-        subprocess.run(['cargo','build','--locked','--example','igc_tables','--example','file_map'], cwd=ROOT/'src/Allegiance.Server.Rust', check=True)
+        subprocess.run(['cargo','build','--locked','--example','igc_tables','--example','file_map','--example','topology'], cwd=ROOT/'src/Allegiance.Server.Rust', check=True)
     # One lease for the complete checker avoids reacquiring between its oracle
     # calls on a shared workstation. Imported unittest cases still lock per call.
     with open('/tmp/allegiance-test-tiers.lock', 'a') as lock:

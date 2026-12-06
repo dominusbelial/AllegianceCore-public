@@ -841,10 +841,14 @@ fn civilizations(core: &StaticCore, o: &BootOptions) -> Result<Vec<i16>> {
     }
     let mut remaining = pool.clone();
     let mut count = remaining.len();
-    let mut random = SeededRandom::new(o.civ_seed);
+    let mut random = super::net_random::NetRandom::new(o.civ_seed);
     for id in &mut result {
         if *id == -1 {
-            let index = if count == 1 { 0 } else { random.next(count) };
+            let index = if count == 1 {
+                0
+            } else {
+                random.next_max(count as i32).expect("legal civ pool size") as usize
+            };
             *id = remaining[index];
             count -= 1;
             remaining[index] = remaining[count];
@@ -864,69 +868,4 @@ fn civilizations(core: &StaticCore, o: &BootOptions) -> Result<Vec<i16>> {
         result.rotate_left(((o.match_number - 1) as usize) % n);
     }
     Ok(result.into_iter().map(|id| id as i16).collect())
-}
-// .NET seeded Random compatibility used only by C# MatchCivilizations.Resolve.
-// Boot takes an explicit civ seed; time/RNG tape integration belongs to RS-H08+.
-struct SeededRandom {
-    seed: [i32; 56],
-    next: usize,
-    nextp: usize,
-}
-impl SeededRandom {
-    fn new(seed: i32) -> Self {
-        let mut s = [0; 56];
-        let subtraction = if seed == i32::MIN {
-            i32::MAX
-        } else {
-            seed.abs()
-        };
-        let mut mj = 161803398 - subtraction;
-        s[55] = mj;
-        let mut mk = 1;
-        let mut ii = 0;
-        for _ in 1..55 {
-            ii += 21;
-            if ii >= 55 {
-                ii -= 55;
-            }
-            s[ii] = mk;
-            mk = mj - mk;
-            if mk < 0 {
-                mk += i32::MAX;
-            }
-            mj = s[ii];
-        }
-        for _ in 0..4 {
-            for i in 1..56 {
-                s[i] = s[i].wrapping_sub(s[1 + (i + 30) % 55]);
-                if s[i] < 0 {
-                    s[i] = s[i].wrapping_add(i32::MAX);
-                }
-            }
-        }
-        Self {
-            seed: s,
-            next: 0,
-            nextp: 21,
-        }
-    }
-    fn next(&mut self, max: usize) -> usize {
-        self.next += 1;
-        if self.next >= 56 {
-            self.next = 1;
-        }
-        self.nextp += 1;
-        if self.nextp >= 56 {
-            self.nextp = 1;
-        }
-        let mut ret = self.seed[self.next].wrapping_sub(self.seed[self.nextp]);
-        if ret == i32::MAX {
-            ret -= 1;
-        }
-        if ret < 0 {
-            ret = ret.wrapping_add(i32::MAX);
-        }
-        self.seed[self.next] = ret;
-        ((f64::from(ret) * (1.0 / f64::from(i32::MAX))) * max as f64) as usize
-    }
 }

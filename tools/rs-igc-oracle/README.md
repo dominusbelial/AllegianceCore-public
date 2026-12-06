@@ -213,3 +213,61 @@ These are startup scope observations, not a whole-server speedup claim. Rust
 allocation calls/requested bytes subtract a zero-measured-loop baseline;
 C# uses per-thread managed bytes. Neither measures live/peak memory or RSS.
 The harness holds the shared test lock for the entire measurement.
+
+## RS-H22 generated topology and explicit-seed RNG
+
+`H22.cs` extends this executable with the unchanged production topology phase:
+private `MapGenContext`/generator construction, `GenerateLayout`, then
+`PlaceWarps`. It stops before `PopulateClusters`. Invalid parameter cases
+call public `Generate` for the exact ordered validation/refusal. Synthetic
+constants supply universe radius; no private artwork is needed for H22.
+No C# production seam, server boot, listener or tick is introduced.
+
+The 794 public cases cover all 15 families, eight edge/ordinary seeds,
+2/3/4 sides and both size branches, plus 5/6-side links, noncanonical map sizes,
+radius controls and validation order. Full raw dumps and per-draw operations,
+bounds and value bits are byte-equal in `check.py`; large intermediate streams
+are temporary, length-framed canonical JSON bytes (u32 little-endian length).
+The compact `fixtures/topology/cases.json` retains graph/draw/envelope SHA-256
+for offline Rust tests. `single-ring.json` retains a short full-byte example.
+`random.json` retains independent C# prefixes, full 100,000-draw hashes and
+next-sample state for eight seeds × four methods and a mixed sequence.
+It covers small/equal/zero bounds and the large-range sign-sample path.
+
+```sh
+cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test net_random --test topology
+cargo build --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --example topology
+# TYPE TEAMS MAPSIZE SEED CIVCOUNT RADIUS_BITS (3000f = 453b8000):
+cargo run --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --example topology -- \
+  topology 0 2 0 42 2 453b8000
+flock /tmp/allegiance-test-tiers.lock dotnet tools/rs-igc-oracle/bin/Debug/net10.0/rs-igc-oracle.dll \
+  topology 0 2 0 42 2 453b8000
+# Regeneration, into a fresh empty directory (expected bytes come only from C#):
+flock /tmp/allegiance-test-tiers.lock dotnet tools/rs-igc-oracle/bin/Debug/net10.0/rs-igc-oracle.dll \
+  export-h22 /tmp/rs-h22-review
+python3 tools/rs-igc-oracle/check.py
+```
+
+The Rust generator borrows a caller-owned `MapRandom`, so H23 can continue
+at the exact population-boundary ordinal. No global RNG or ambient-entropy
+policy is added. `NetRandom` is a reusable inline state, now shared with H21's
+civilization draws. Seed selection preserves rotation > configured > mission
+stream > host-supplied ambient seed, and evaluates only the selected source.
+Generated runtime boot remains deferred until the population consumer lands.
+
+To measure all fifteen families (4 sides, except EastWest's required 2;
+MapSize=1, seed=42, radius=3000), build Release tools first, then run:
+
+```sh
+cargo build --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --release --example topology
+dotnet build tools/rs-igc-oracle/rs-igc-oracle.csproj -c Release
+python3 tools/rs-igc-oracle/topology_bench.py --output /tmp/rs-h22-performance.json
+```
+
+Seven fresh-process timing samples use 100 warmups and 10,000 measured
+layout/placement generations. RNG initialization and graph construction are
+included; IO, core decode, JSON, recording and population are excluded.
+C# also includes the reflection/tuple-boxing harness overhead. Allocation
+requests/bytes use the existing Linux/glibc preload meter with a zero-loop
+baseline; C# managed bytes use `GC.GetAllocatedBytesForCurrentThread`.
+No allocator or steady-tick performance claim is made.

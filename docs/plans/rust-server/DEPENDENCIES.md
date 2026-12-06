@@ -137,3 +137,14 @@ safe Rust. `cargo deny 0.19.0 --locked check` reports advisories, bans, licenses
 and sources OK; the existing SPDX generator verifies package checksums/features
 and retains every registry license notice. Exact per-package features, build
 scripts and unsafe source-file inventory accompany the H19 report.
+
+
+## RS-H22 explicit-seed compatibility source
+
+`src/Allegiance.Server.Rust/src/data/net_random.rs` is a safe Rust translation
+of .NET's explicit-seed subtractive generator, not a registry dependency or a
+runtime link to CoreCLR. Source: `dotnet/runtime` tag `v10.0.0`,
+`System/Random.CompatImpl.cs:17-51,256-400`. Its MIT notice is retained in
+`src/Allegiance.Server.Rust/THIRD_PARTY_NOTICES.md`. No crate, feature,
+Cargo.lock entry, build script, unsafe adapter or allocator policy changes.
+H21 civilization resolution and H22 topology generation share this one type.

@@ -1,0 +1,58 @@
+[
+  {
+    "gate": "fmt",
+    "startUtc": "2026-12-06T03:06:02Z",
+    "endUtc": "2026-12-06T03:06:02Z",
+    "exitCode": 0,
+    "passed": 0
+  },
+  {
+    "gate": "clippy",
+    "startUtc": "2026-12-06T03:06:02Z",
+    "endUtc": "2026-12-06T03:06:03Z",
+    "exitCode": 0,
+    "passed": 0
+  },
+  {
+    "gate": "new-tests-1",
+    "startUtc": "2026-12-06T03:06:03Z",
+    "endUtc": "2026-12-06T03:06:11Z",
+    "exitCode": 0,
+    "passed": 6
+  },
+  {
+    "gate": "new-tests-2",
+    "startUtc": "2026-12-06T03:06:11Z",
+    "endUtc": "2026-12-06T03:06:18Z",
+    "exitCode": 0,
+    "passed": 6
+  },
+  {
+    "gate": "new-tests-3",
+    "startUtc": "2026-12-06T03:06:18Z",
+    "endUtc": "2026-12-06T03:06:27Z",
+    "exitCode": 0,
+    "passed": 6
+  },
+  {
+    "gate": "workspace-1",
+    "startUtc": "2026-12-06T03:06:27Z",
+    "endUtc": "2026-12-06T03:06:37Z",
+    "exitCode": 0,
+    "passed": 52
+  },
+  {
+    "gate": "workspace-2",
+    "startUtc": "2026-12-06T03:06:37Z",
+    "endUtc": "2026-12-06T03:06:47Z",
+    "exitCode": 0,
+    "passed": 52
+  },
+  {
+    "gate": "workspace-3",
+    "startUtc": "2026-12-06T03:06:47Z",
+    "endUtc": "2026-12-06T03:06:57Z",
+    "exitCode": 0,
+    "passed": 52
+  }
+]

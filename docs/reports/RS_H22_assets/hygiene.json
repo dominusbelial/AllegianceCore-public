@@ -1,0 +1,16 @@
+{
+  "schema": "rs-h22-hygiene/1",
+  "recordedUtc": "2026-12-06T03:14:59Z",
+  "headUnchanged": true,
+  "indexUnchanged": true,
+  "cargoLockUnchanged": true,
+  "candidateFiles": 30,
+  "wholeCandidateBytes": 946961,
+  "evidenceBytes": 420436,
+  "evidenceLimitBytes": 2000000,
+  "protectedPathChanges": [],
+  "contentHits": [],
+  "trailingWhitespace": [],
+  "newMediaOrBinaryAssets": [],
+  "briefExcluded": "RS-H22_BRIEF.md (user-supplied, untouched and untracked)"
+}

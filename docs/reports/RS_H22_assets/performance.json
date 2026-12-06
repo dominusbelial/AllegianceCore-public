@@ -1,0 +1,620 @@
+{
+  "schema": "rs-h22-topology-performance/1",
+  "startedUtc": "2026-12-06T03:10:56Z",
+  "host": {
+    "machine": "x86_64",
+    "platform": "Linux-7.0.14-31-pve-x86_64-with-glibc2.41",
+    "libc": [
+      "glibc",
+      "2.41"
+    ],
+    "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+    "affinityCpus": 16
+  },
+  "toolchains": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "dotnet": "10.0.404",
+    "dotnetRuntimes": [
+      "Microsoft.AspNetCore.App 10.0.15",
+      "Microsoft.NETCore.App 10.0.15"
+    ]
+  },
+  "binaries": {
+    "src/Allegiance.Server.Rust/target/release/examples/topology": "41f3dcdcd60767379a0df7ac5dd9a790a9ba3df048dd3b17b878d50bbf17c9ea",
+    "tools/rs-igc-oracle/bin/Release/net10.0/rs-igc-oracle.dll": "9ae0e7eb230a51b827411a6ce359f58964a104e12a56907cd6eef3254b205883"
+  },
+  "warmups": 100,
+  "iterations": 10000,
+  "samples": 7,
+  "scope": "GenerateLayout + PlaceWarps; RNG initialization included; no population, IO, core decode, JSON or recording; C# reflection/tuple boxing included",
+  "rows": [
+    {
+      "family": "SingleRing",
+      "type": 0,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        1248.1574,
+        1247.8899,
+        1325.0435,
+        1267.12,
+        1259.1901,
+        1254.5394,
+        1306.4066
+      ],
+      "csharpNs": [
+        4246.69,
+        4344.69,
+        4251.95,
+        4112.1,
+        4148.17,
+        4326.68,
+        4163.43
+      ],
+      "rustMedianNs": 1259.1901,
+      "csharpMedianNs": 4246.69,
+      "csharpManagedBytes": [
+        20480,
+        20480,
+        20480,
+        20480,
+        20480,
+        20480,
+        20480
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 7608.0004
+    },
+    {
+      "family": "DoubleRing",
+      "type": 1,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        1917.6412,
+        1930.6395,
+        1953.795,
+        1916.8678,
+        1907.5734,
+        1901.2916,
+        2036.493
+      ],
+      "csharpNs": [
+        5998.26,
+        5720.11,
+        5940.37,
+        5737.45,
+        5850.31,
+        5748.9,
+        5716.46
+      ],
+      "rustMedianNs": 1917.6412,
+      "csharpMedianNs": 5748.9,
+      "csharpManagedBytes": [
+        31544,
+        31544,
+        31544,
+        31544,
+        31544,
+        31544,
+        31544
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 7608.0004
+    },
+    {
+      "family": "PinWheel",
+      "type": 2,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        999.6306,
+        912.2198,
+        914.5311,
+        980.113,
+        913.5653,
+        912.7197,
+        905.5313
+      ],
+      "csharpNs": [
+        3063.1,
+        3119.61,
+        3116.35,
+        3150.63,
+        3141.7,
+        3097.12,
+        3088.5
+      ],
+      "rustMedianNs": 913.5653,
+      "csharpMedianNs": 3116.35,
+      "csharpManagedBytes": [
+        16904,
+        16904,
+        16904,
+        16904,
+        16904,
+        16904,
+        16904
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 5072.0004
+    },
+    {
+      "family": "DiamondRing",
+      "type": 3,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        1948.3488,
+        1952.9484,
+        1963.6495,
+        1989.6082,
+        2020.5401,
+        1941.4599,
+        1974.9947
+      ],
+      "csharpNs": [
+        6118.88,
+        6100.38,
+        6130.27,
+        6018.53,
+        6209.92,
+        6463.24,
+        6371.04
+      ],
+      "rustMedianNs": 1963.6495,
+      "csharpMedianNs": 6130.27,
+      "csharpManagedBytes": [
+        31192,
+        31192,
+        31192,
+        31192,
+        31192,
+        31192,
+        31192
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 10144.0004
+    },
+    {
+      "family": "SnowFlake",
+      "type": 4,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        2818.9705,
+        2863.1083,
+        2837.2688,
+        2810.7271,
+        2833.7523,
+        2853.1706,
+        2872.7584
+      ],
+      "csharpNs": [
+        8696.97,
+        8768.52,
+        8693.34,
+        8594.01,
+        8527.95,
+        8567.35,
+        8480.19
+      ],
+      "rustMedianNs": 2837.2688,
+      "csharpMedianNs": 8594.01,
+      "csharpManagedBytes": [
+        51080,
+        51080,
+        51080,
+        51080,
+        51080,
+        51080,
+        51080
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 12680.0004
+    },
+    {
+      "family": "SplitBase",
+      "type": 5,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        1844.5081,
+        1844.0943,
+        1853.4349,
+        1855.5869,
+        1830.8024,
+        1925.7124,
+        1857.6418
+      ],
+      "csharpNs": [
+        5785.82,
+        5893.46,
+        6037.11,
+        5849.18,
+        5822.8,
+        5763.65,
+        5871
+      ],
+      "rustMedianNs": 1853.4349,
+      "csharpMedianNs": 5849.18,
+      "csharpManagedBytes": [
+        30456,
+        30456,
+        30456,
+        30456,
+        30456,
+        30456,
+        30456
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 10144.0004
+    },
+    {
+      "family": "Brawl",
+      "type": 6,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        222.3818,
+        216.2012,
+        213.7296,
+        214.5712,
+        199.4278,
+        235.2369,
+        198.5201
+      ],
+      "csharpNs": [
+        953.41,
+        921.28,
+        897.38,
+        907.88,
+        907.72,
+        886.26,
+        887.54
+      ],
+      "rustMedianNs": 214.5712,
+      "csharpMedianNs": 907.72,
+      "csharpManagedBytes": [
+        5584,
+        5584,
+        5584,
+        5584,
+        5584,
+        5584,
+        5584
+      ],
+      "rustAllocationCalls": 2.0,
+      "rustRequestedBytes": 94.0004
+    },
+    {
+      "family": "BigRing",
+      "type": 7,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        1850.6657,
+        1845.2184,
+        1845.4418,
+        1828.7887,
+        1828.2437,
+        1851.3329,
+        1890.7729
+      ],
+      "csharpNs": [
+        5770.14,
+        5632.91,
+        5676.37,
+        5699.57,
+        5729.28,
+        5679.99,
+        5680.36
+      ],
+      "rustMedianNs": 1845.4418,
+      "csharpMedianNs": 5680.36,
+      "csharpManagedBytes": [
+        30008,
+        30008,
+        30008,
+        30008,
+        30008,
+        30008,
+        30008
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 10144.0004
+    },
+    {
+      "family": "HiLo",
+      "type": 8,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        2210.43,
+        2310.9834,
+        2201.5654,
+        2223.76,
+        2362.6432,
+        2184.1427,
+        2170.0163
+      ],
+      "csharpNs": [
+        7013.26,
+        6900.97,
+        6852.27,
+        6803.57,
+        6832.47,
+        6839.43,
+        6841.87
+      ],
+      "rustMedianNs": 2210.43,
+      "csharpMedianNs": 6841.87,
+      "csharpManagedBytes": [
+        35848,
+        35848,
+        35848,
+        35848,
+        35848,
+        35848,
+        35848
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 13314.0004
+    },
+    {
+      "family": "HiHigher",
+      "type": 9,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        3179.2638,
+        3191.6801,
+        3246.4317,
+        3206.4177,
+        3343.9475,
+        3266.1036,
+        3202.6337
+      ],
+      "csharpNs": [
+        9595.8,
+        9664.1,
+        9623,
+        9589.7,
+        9540.52,
+        9676.42,
+        9590.7
+      ],
+      "rustMedianNs": 3206.4177,
+      "csharpMedianNs": 9595.8,
+      "csharpManagedBytes": [
+        52960,
+        52960,
+        52960,
+        52960,
+        52960,
+        52960,
+        52960
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 18386.0004
+    },
+    {
+      "family": "Star",
+      "type": 10,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        3183.4296,
+        3190.8516,
+        3264.4715,
+        3201.8202,
+        3242.0365,
+        3226.7639,
+        3151.2123
+      ],
+      "csharpNs": [
+        9775.16,
+        9851.04,
+        9729.72,
+        9703.71,
+        9784.84,
+        9690.41,
+        9805.96
+      ],
+      "rustMedianNs": 3201.8202,
+      "csharpMedianNs": 9775.16,
+      "csharpManagedBytes": [
+        53032,
+        53032,
+        53032,
+        53032,
+        53032,
+        53032,
+        53032
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 17752.0004
+    },
+    {
+      "family": "InsideOut",
+      "type": 11,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        2865.116,
+        2941.1115,
+        2855.1033,
+        2858.9645,
+        2852.5975,
+        2908.6246,
+        2860.1337
+      ],
+      "csharpNs": [
+        8639.55,
+        8673.78,
+        8540.88,
+        8643.46,
+        8665.15,
+        8700.55,
+        8654.04
+      ],
+      "rustMedianNs": 2860.1337,
+      "csharpMedianNs": 8654.04,
+      "csharpManagedBytes": [
+        50432,
+        50432,
+        50432,
+        50432,
+        50432,
+        50432,
+        50432
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 15850.0004
+    },
+    {
+      "family": "Grid",
+      "type": 12,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        3030.8777,
+        3044.7347,
+        3150.7043,
+        3079.2955,
+        3118.8727,
+        3050.1268,
+        3007.7103
+      ],
+      "csharpNs": [
+        8847.98,
+        8948.46,
+        8967.34,
+        9006.63,
+        8878.01,
+        8935.39,
+        8867.74
+      ],
+      "rustMedianNs": 3050.1268,
+      "csharpMedianNs": 8935.39,
+      "csharpManagedBytes": [
+        52200,
+        52200,
+        52200,
+        52200,
+        52200,
+        52200,
+        52200
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 15216.0004
+    },
+    {
+      "family": "EastWest",
+      "type": 13,
+      "teams": 2,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        3353.4233,
+        3316.5141,
+        3349.0391,
+        3383.0348,
+        3363.6705,
+        3358.2564,
+        3337.8901
+      ],
+      "csharpNs": [
+        9726.38,
+        9883.29,
+        9706.07,
+        9832.49,
+        9826.29,
+        10011.48,
+        9884.2
+      ],
+      "rustMedianNs": 3353.4233,
+      "csharpMedianNs": 9832.49,
+      "csharpManagedBytes": [
+        55128,
+        55128,
+        55128,
+        55128,
+        55128,
+        55128,
+        55128
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 16484.0004
+    },
+    {
+      "family": "LargeSplit",
+      "type": 14,
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "radiusBits": "453b8000",
+      "rustNs": [
+        3005.3459,
+        3028.0614,
+        2998.4049,
+        3028.8991,
+        3050.0867,
+        3113.0728,
+        3069.6815
+      ],
+      "csharpNs": [
+        9308.82,
+        9188.63,
+        9204.38,
+        9230.35,
+        9736.52,
+        9387.03,
+        9502.48
+      ],
+      "rustMedianNs": 3028.8991,
+      "csharpMedianNs": 9308.82,
+      "csharpManagedBytes": [
+        51040,
+        51040,
+        51040,
+        51040,
+        51040,
+        51040,
+        51040
+      ],
+      "rustAllocationCalls": 3.0,
+      "rustRequestedBytes": 18386.0004
+    }
+  ],
+  "releaseEqualityCases": 794,
+  "measurementStartedUtc": "2026-12-06T03:10:59Z",
+  "endedUtc": "2026-12-06T03:11:17Z"
+}

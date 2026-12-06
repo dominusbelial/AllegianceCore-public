@@ -66,3 +66,11 @@ path = "../../tests/Allegiance.Server.Rust.Tests/catalog_tables.rs"
 [[test]]
 name = "file_map"
 path = "../../tests/Allegiance.Server.Rust.Tests/file_map.rs"
+
+[[test]]
+name = "topology"
+path = "../../tests/Allegiance.Server.Rust.Tests/topology.rs"
+
+[[test]]
+name = "net_random"
+path = "../../tests/Allegiance.Server.Rust.Tests/net_random.rs"

@@ -1,0 +1,792 @@
+{
+  "Draws": [
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "Next",
+      "Value": 1434747710
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4594244740742124160
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4593690293263409655
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 511
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 334
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 72,
+      "Operation": "NextRange",
+      "Value": 18
+    },
+    {
+      "Arg0": 1,
+      "Arg1": 9,
+      "Operation": "NextRange",
+      "Value": 6
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 25,
+      "Operation": "NextRange",
+      "Value": 12
+    },
+    {
+      "Arg0": 50,
+      "Arg1": 101,
+      "Operation": "NextRange",
+      "Value": 58
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "Next",
+      "Value": 1634773126
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4597619960238050813
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4598307110124580840
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 503
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 410
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 71,
+      "Operation": "NextRange",
+      "Value": 27
+    },
+    {
+      "Arg0": 1,
+      "Arg1": 9,
+      "Operation": "NextRange",
+      "Value": 3
+    },
+    {
+      "Arg0": 50,
+      "Arg1": 101,
+      "Operation": "NextRange",
+      "Value": 76
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "Next",
+      "Value": 75846583
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4605508317110082260
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4603374146618192075
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 449
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 326
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 70,
+      "Operation": "NextRange",
+      "Value": 6
+    },
+    {
+      "Arg0": 1,
+      "Arg1": 9,
+      "Operation": "NextRange",
+      "Value": 6
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 25,
+      "Operation": "NextRange",
+      "Value": 20
+    },
+    {
+      "Arg0": 50,
+      "Arg1": 101,
+      "Operation": "NextRange",
+      "Value": 77
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "Next",
+      "Value": 94805257
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4604580730636174223
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4594491680960664495
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 704
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 596
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 69,
+      "Operation": "NextRange",
+      "Value": 35
+    },
+    {
+      "Arg0": 1,
+      "Arg1": 9,
+      "Operation": "NextRange",
+      "Value": 2
+    },
+    {
+      "Arg0": 50,
+      "Arg1": 101,
+      "Operation": "NextRange",
+      "Value": 52
+    }
+  ],
+  "Error": null,
+  "Outcome": {
+    "Clusters": [
+      {
+        "Data": {
+          "Active": true,
+          "ClusterId": 0,
+          "Debris": 511,
+          "HomeSector": true,
+          "LightColor": 4294967295,
+          "LightDirection": [
+            {
+              "f32": "3efb1a81"
+            },
+            {
+              "f32": "3efcbe8c"
+            },
+            {
+              "f32": "bf37db00"
+            }
+          ],
+          "Name": "Gala",
+          "PlanetLongitude": 0,
+          "PlanetName": "nebplnt09bmp",
+          "PlanetRadius": 58,
+          "PlanetSinLatitude": 0,
+          "PosterName": "globe6",
+          "ScreenX": {
+            "f32": "3f4ccccd"
+          },
+          "ScreenY": {
+            "f32": "00000000"
+          },
+          "StarSeed": 1434747710,
+          "Stars": 334
+        },
+        "SideId": 0
+      },
+      {
+        "Data": {
+          "Active": true,
+          "ClusterId": 1,
+          "Debris": 503,
+          "HomeSector": false,
+          "LightColor": 4294967295,
+          "LightDirection": [
+            {
+              "f32": "bd1fa0fe"
+            },
+            {
+              "f32": "3f58b9de"
+            },
+            {
+              "f32": "bf07e406"
+            }
+          ],
+          "Name": "Kik",
+          "PlanetLongitude": 0,
+          "PlanetName": "",
+          "PlanetRadius": 76,
+          "PlanetSinLatitude": 0,
+          "PosterName": "globe3",
+          "ScreenX": {
+            "f32": "b29630f2"
+          },
+          "ScreenY": {
+            "f32": "3ecccccd"
+          },
+          "StarSeed": 1634773126,
+          "Stars": 410
+        },
+        "SideId": -1
+      },
+      {
+        "Data": {
+          "Active": true,
+          "ClusterId": 2,
+          "Debris": 449,
+          "HomeSector": true,
+          "LightColor": 4294967295,
+          "LightDirection": [
+            {
+              "f32": "bf303170"
+            },
+            {
+              "f32": "beb9b86c"
+            },
+            {
+              "f32": "3f20d69d"
+            }
+          ],
+          "Name": "Bragi",
+          "PlanetLongitude": 0,
+          "PlanetName": "nebplnt29bmp",
+          "PlanetRadius": 77,
+          "PlanetSinLatitude": 0,
+          "PosterName": "globe6",
+          "ScreenX": {
+            "f32": "bf4ccccd"
+          },
+          "ScreenY": {
+            "f32": "b39630f2"
+          },
+          "StarSeed": 75846583,
+          "Stars": 326
+        },
+        "SideId": 1
+      },
+      {
+        "Data": {
+          "Active": true,
+          "ClusterId": 3,
+          "Debris": 704,
+          "HomeSector": false,
+          "LightColor": 4294967295,
+          "LightDirection": [
+            {
+              "f32": "3f0b0612"
+            },
+            {
+              "f32": "3f39cbf0"
+            },
+            {
+              "f32": "3ed838e9"
+            }
+          ],
+          "Name": "Louhi",
+          "PlanetLongitude": 0,
+          "PlanetName": "",
+          "PlanetRadius": 52,
+          "PlanetSinLatitude": 0,
+          "PosterName": "globe2",
+          "ScreenX": {
+            "f32": "31a3e4f2"
+          },
+          "ScreenY": {
+            "f32": "becccccd"
+          },
+          "StarSeed": 94805257,
+          "Stars": 596
+        },
+        "SideId": -1
+      }
+    ],
+    "NeutralClustersPerTeam": 1,
+    "OtherClusters": 0,
+    "TeamClustersPerTeam": 1,
+    "Warps": [
+      {
+        "Data": {
+          "ClusterId": 0,
+          "DestinationId": 1,
+          "Forward": [
+            {
+              "f32": "bf800000"
+            },
+            {
+              "f32": "80000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "IconName": "neutralaleph",
+          "MassLimit": {
+            "f32": "bf800000"
+          },
+          "Name": "Kik",
+          "Position": [
+            {
+              "f32": "44e10001"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Radius": 100,
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Signature": {
+            "f32": "3f800000"
+          },
+          "TextureName": "plnt19",
+          "WarpId": 0
+        },
+        "DestinationSectorId": 1
+      },
+      {
+        "Data": {
+          "ClusterId": 1,
+          "DestinationId": 0,
+          "Forward": [
+            {
+              "f32": "bf800000"
+            },
+            {
+              "f32": "80000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "IconName": "homealeph",
+          "MassLimit": {
+            "f32": "bf800000"
+          },
+          "Name": "Gala",
+          "Position": [
+            {
+              "f32": "44e10001"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Radius": 100,
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Signature": {
+            "f32": "3f2b851f"
+          },
+          "TextureName": "plnt42",
+          "WarpId": 1
+        },
+        "DestinationSectorId": 0
+      },
+      {
+        "Data": {
+          "ClusterId": 1,
+          "DestinationId": 3,
+          "Forward": [
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "33bbbd2e"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "IconName": "homealeph",
+          "MassLimit": {
+            "f32": "bf800000"
+          },
+          "Name": "Bragi",
+          "Position": [
+            {
+              "f32": "c4e10001"
+            },
+            {
+              "f32": "b9250146"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Radius": 100,
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Signature": {
+            "f32": "3f2b851f"
+          },
+          "TextureName": "plnt42",
+          "WarpId": 2
+        },
+        "DestinationSectorId": 2
+      },
+      {
+        "Data": {
+          "ClusterId": 2,
+          "DestinationId": 2,
+          "Forward": [
+            {
+              "f32": "bf800000"
+            },
+            {
+              "f32": "80000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "IconName": "neutralaleph",
+          "MassLimit": {
+            "f32": "bf800000"
+          },
+          "Name": "Kik",
+          "Position": [
+            {
+              "f32": "44e10001"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Radius": 100,
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Signature": {
+            "f32": "3f800000"
+          },
+          "TextureName": "plnt19",
+          "WarpId": 3
+        },
+        "DestinationSectorId": 1
+      },
+      {
+        "Data": {
+          "ClusterId": 2,
+          "DestinationId": 5,
+          "Forward": [
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "33bbbd2e"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "IconName": "neutralaleph",
+          "MassLimit": {
+            "f32": "bf800000"
+          },
+          "Name": "Louhi",
+          "Position": [
+            {
+              "f32": "c4e10001"
+            },
+            {
+              "f32": "b9250146"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Radius": 100,
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Signature": {
+            "f32": "3f800000"
+          },
+          "TextureName": "plnt19",
+          "WarpId": 4
+        },
+        "DestinationSectorId": 3
+      },
+      {
+        "Data": {
+          "ClusterId": 3,
+          "DestinationId": 4,
+          "Forward": [
+            {
+              "f32": "bf800000"
+            },
+            {
+              "f32": "80000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "IconName": "homealeph",
+          "MassLimit": {
+            "f32": "bf800000"
+          },
+          "Name": "Bragi",
+          "Position": [
+            {
+              "f32": "44e10001"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Radius": 100,
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Signature": {
+            "f32": "3f2b851f"
+          },
+          "TextureName": "plnt42",
+          "WarpId": 5
+        },
+        "DestinationSectorId": 2
+      },
+      {
+        "Data": {
+          "ClusterId": 3,
+          "DestinationId": 7,
+          "Forward": [
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "33bbbd2e"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "IconName": "homealeph",
+          "MassLimit": {
+            "f32": "bf800000"
+          },
+          "Name": "Gala",
+          "Position": [
+            {
+              "f32": "c4e10001"
+            },
+            {
+              "f32": "b9250146"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Radius": 100,
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Signature": {
+            "f32": "3f2b851f"
+          },
+          "TextureName": "plnt42",
+          "WarpId": 6
+        },
+        "DestinationSectorId": 0
+      },
+      {
+        "Data": {
+          "ClusterId": 0,
+          "DestinationId": 6,
+          "Forward": [
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "33bbbd2e"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "IconName": "neutralaleph",
+          "MassLimit": {
+            "f32": "bf800000"
+          },
+          "Name": "Louhi",
+          "Position": [
+            {
+              "f32": "c4e10001"
+            },
+            {
+              "f32": "b9250146"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Radius": 100,
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "3f800000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Signature": {
+            "f32": "3f800000"
+          },
+          "TextureName": "plnt19",
+          "WarpId": 7
+        },
+        "DestinationSectorId": 3
+      }
+    ]
+  },
+  "Schema": "rs-decoded-tables/1",
+  "TopologyVersion": "rs-generated-topology/1"
+}
