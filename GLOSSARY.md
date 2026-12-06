@@ -173,6 +173,18 @@ list in **reverse**.
   gate: `tools/rs-oracle/runner/V1.md`. Tests:
   `tests/Allegiance.Core.Tests/Determinism/RSH05ReplayTests.cs`. Report:
   `docs/reports/RS_H05_REPLAY_DRIVER.md`.
+- **Config-boot differential replay (RS-H05b)** — the V1 rows are recorded from a **real server boot**, not
+  a synthetic world: `tools/rs-oracle/runner/ConfigBoot.cs` loads the fixed `server.json` (configs under
+  `tools/rs-oracle/runner/v1/`), imposes the seed, connects in-repo `Allegiance.Bot` clients on the real TCP
+  transport, and writes the tape plus a sidecar (`<tape>.json`: config SHA-256, seed, ticks, build) that a
+  replay must match or refuses (exit 3, `CONFIG-MISMATCH`). The replay boots the same config with
+  `Server.TestReplayNoListener` (no socket, `TcpTransport.BeginHostWithoutListener`) and injects only the taped
+  arrivals/externals; every mission-stream draw comes from the config + seed (`SimulationRandom = new
+  Random(seed)`, `Server.Lifecycle.cs:78,928,1515,1642`). Situations: tie drains, cross-sector transfers, queue
+  refusal/carry, rotation. Recorder seams: `src/Allegiance.Server/Server.Replay.cs`. Hand-off:
+  `tools/rs-oracle/runner/V1.md`. Tests:
+  `tests/Allegiance.Core.Tests/Determinism/RSH05bConfigBootTests.cs`. Report:
+  `docs/reports/RS_H05B_CONFIG_BOOT_REPLAY.md`.
 - **`src/Allegiance.Lobby`** — the server-directory web app.
 - **`src/Allegiance.ClientCore`** — headless client world-state (session,
   flight prediction, replay).

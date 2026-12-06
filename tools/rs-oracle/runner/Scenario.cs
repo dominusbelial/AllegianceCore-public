@@ -17,11 +17,28 @@ namespace RsOracle.Runner;
 
 public enum SideMode { Record, Replay }
 
+/// <summary>RS-H05b — which world a differential child builds. <c>Synthetic</c> is
+/// RS-H05's unit fixture (manifest + <c>PlaceCrowd</c>); <c>Config</c> boots the real
+/// <c>server.json</c> and builds the world only from that config, the seed and the
+/// taped inputs.</summary>
+public enum WorldMode { Synthetic, Config }
+
 /// <summary>RS-H05 — everything a differential child is started with.</summary>
 public sealed record ScenarioOptions
 {
     public required Manifest Manifest { get; init; }
     public required SideMode Mode { get; init; }
+    /// <summary>RS-H05b — synthetic (default) or real-config boot.</summary>
+    public WorldMode World { get; init; } = WorldMode.Synthetic;
+    /// <summary>RS-H05b — the real <c>server.json</c> a config-boot child boots.</summary>
+    public string ConfigPath { get; init; } = "";
+    /// <summary>RS-H05b — the seed imposed on the config (imposed, then hashed into the
+    /// world digest; the tape sidecar records the exact value).</summary>
+    public int Seed { get; init; }
+    /// <summary>RS-H05b — the record-side situation script (record only).</summary>
+    public ConfigScript Script { get; init; } = ConfigScript.None;
+    /// <summary>RS-H05b — how many real bot peers the recording connects.</summary>
+    public int Bots { get; init; } = 3;
     /// <summary>Input tape for replay; output tape for record.</summary>
     public string TapePath { get; init; } = "";
     /// <summary>The side's own journal (the per-tick digests are read from it).</summary>
@@ -39,6 +56,12 @@ public sealed record ScenarioOptions
     /// <summary>Selected-event-only replay: apply the recorded selection directly and
     /// skip the scheduler (isolates sim divergence from admission).</summary>
     public bool SelectedOnly { get; init; }
+
+    /// <summary>RS-H05b — the digest every tick line and the READY banner carry: the
+    /// manifest for the synthetic world, the config bytes + seed for a config-boot one.</summary>
+    public string WorldDigest => World == WorldMode.Config
+        ? ConfigBoot.DigestOf(ConfigPath, Seed)
+        : Manifest.Digest;
 }
 
 /// <summary>
@@ -53,22 +76,31 @@ public sealed record ScenarioOptions
 public sealed class DifferentialSession : IDisposable
 {
     private readonly ScenarioOptions _options;
-    private readonly Srv _server;
+    private Srv _server = null!;
     private readonly Mission _mission;
     private readonly Sector _sector;
     private readonly List<Ship> _ships = [];
     private readonly List<(ConnectionId Conn, Ship Ship, Sector Sector)> _peers = [];
+    // RS-H05b — a config-boot recording has real transport threads, and the journal's
+    // record tap fires on whichever thread wrote the record (arrivals are recorded at
+    // enqueue time). The tape must therefore be appended and snapshotted under a gate:
+    // the sim thread builds a tick line WHILE receive workers append the next segment.
     private readonly List<byte> _tap = [];
+    private readonly object _tapGate = new();
     private readonly RunnerPlayback? _playback;
     private readonly RunnerClock? _clockPlayback;
     private readonly List<ReceivedEvt> _pending = [];
-    private readonly LobbyHeartbeat _heartbeat;
+    private LobbyHeartbeat? _heartbeat;
     private readonly FakeClock _clock = new();
     private readonly JournalFile? _input;
     private readonly Dictionary<ulong, List<Arrival>> _arrivalsBySegment = new();
     private readonly Dictionary<ulong, List<LateReadyRecord>> _lateBySegment = new();
     private readonly Dictionary<ulong, List<ConsoleRecord>> _consoleBySegment = new();
     private readonly Dictionary<ulong, List<TimerRecord>> _timerBySegment = new();
+    private readonly Dictionary<ulong, List<WriterProgressRecord>> _writerBySegment = new();
+    private readonly Dictionary<ulong, List<BarrierRecord>> _barrierBySegment = new();
+    private readonly Dictionary<ulong, List<CancelRecord>> _cancelBySegment = new();
+    private BotPopulation? _bots;
     private long _allocated;
 
     public DifferentialSession(ScenarioOptions options)
@@ -93,36 +125,33 @@ public sealed class DifferentialSession : IDisposable
             // fresh processes disagreed on was a throttled PING echo). Native clients
             // ping every ~6 s, so this changes nothing for a real client.
             ServerHost.MinPingReplyIntervalMs = 0;
-            _server = new Srv { SpawnInitialMinersAtBoot = false, SimulationRandom = new Random(options.Manifest.Seed) };
-            // A 10k-tick V1 tape exceeds the production 64 MiB budget; give the
-            // long differential run headroom (24 KB/tick, doubled).
-            _server.TestJournalMaxBytes = Math.Max(64L * 1024 * 1024, (long)options.Manifest.Ticks * 24 * 1024);
-            if (_clockPlayback is not null) _server.TestClockPlayback = _clockPlayback;
-            _server.Boot(Config(options.Manifest));
-            if (_playback is not null) _server.TestInstallTickPlayback(_playback, TapeStreams.Mission);
-            if (options.SelectedOnly) _server.TestSkipDrain = true;
+            if (options.World == WorldMode.Config)
+                BootConfig();
+            else
+                BootSynthetic();
             _mission = _server.TestMission ?? throw new InvalidOperationException("no mission booted");
-            _sector = _server.TestSectors[0];
-            _sector.CollisionHulls = new CollisionHullCache(name =>
+            _sector = _server.TestSectors.Count > 0
+                ? _server.TestSectors[0]
+                : throw new InvalidOperationException("no sector booted");
+            if (options.World == WorldMode.Synthetic)
             {
-                string path = Path.Combine(Config(options.Manifest).ArtPath, name + ".cvh");
-                return File.Exists(path) ? CvhReader.Parse(File.ReadAllText(path)) : null;
-            });
-            PlaceCrowd();
-            SeedPeers();
-            _mission.Stage = MissionStage.Started;
+                _sector.CollisionHulls = new CollisionHullCache(name =>
+                {
+                    string path = Path.Combine(Config(options.Manifest).ArtPath, name + ".cvh");
+                    return File.Exists(path) ? CvhReader.Parse(File.ReadAllText(path)) : null;
+                });
+                PlaceCrowd();
+                SeedPeers();
+                _mission.Stage = MissionStage.Started;
+            }
 
             var journal = _server.TestJournal ?? throw new InvalidOperationException("the differential host needs the journal attached");
             journal.TestRecordTap = Tap;
             if (options.PerturbOffer is { } perturbation)
                 _server.TestOfferPerturbation = ((uint)perturbation.Tick, perturbation.Peer, perturbation.Offset);
 
-            var handler = _input is null
-                ? (HttpMessageHandler)new RecordingDirectoryHandler(journal, RecordReplyScript)
-                : new TapeDirectoryHandler(_input.Http, journal);
-            var http = new HttpClient(handler) { BaseAddress = new Uri("http://directory.invalid/") };
-            _heartbeat = new LobbyHeartbeat(http, LobbyConfig(), () => _server.LivePlayerCount,
-                "RS-H05 replay", "PCore001.igc", "1.0.0", 0, _clock, startTimer: false);
+            if (options.World == WorldMode.Synthetic)
+                BindHeartbeat(journal);
 
             if (_input is not null)
             {
@@ -134,12 +163,70 @@ public sealed class DifferentialSession : IDisposable
                     Segment(_consoleBySegment, console.Tick).Add(console);
                 foreach (var timer in _input.Timers)
                     Segment(_timerBySegment, timer.Tick).Add(timer);
+                foreach (var progress in _input.WriterProgress)
+                    Segment(_writerBySegment, progress.Tick).Add(progress);
+                foreach (var barrier in _input.Barriers)
+                    Segment(_barrierBySegment, barrier.Tick).Add(barrier);
+                foreach (var cancel in _input.Cancellations)
+                    Segment(_cancelBySegment, cancel.Tick).Add(cancel);
             }
+
+            if (options.World == WorldMode.Config && options.Mode == SideMode.Record)
+                _bots = new BotPopulation(_server, options.Script, options.Bots);
         }
         finally
         {
             Environment.SetEnvironmentVariable("ALLEGIANCE_INBOUND_JOURNAL", previous);
         }
+    }
+
+    /// <summary>RS-H05 — the synthetic unit fixture: a fixed manifest world with the
+    /// harness-placed crowd, the seeded tick draws and the scripted externals.</summary>
+    private void BootSynthetic()
+    {
+        _server = new Srv { SpawnInitialMinersAtBoot = false, SimulationRandom = new Random(_options.Manifest.Seed) };
+        // A 10k-tick V1 tape exceeds the production 64 MiB budget; give the
+        // long differential run headroom (24 KB/tick, doubled).
+        _server.TestJournalMaxBytes = Math.Max(64L * 1024 * 1024, (long)_options.Manifest.Ticks * 24 * 1024);
+        if (_clockPlayback is not null) _server.TestClockPlayback = _clockPlayback;
+        _server.Boot(Config(_options.Manifest));
+        if (_playback is not null) _server.TestInstallTickPlayback(_playback, TapeStreams.Mission);
+        if (_options.SelectedOnly) _server.TestSkipDrain = true;
+    }
+
+    /// <summary>
+    /// RS-H05b — the real boot: the production <c>Server.Boot(config)</c> path (config
+    /// load, artwork/core/map/CVH, sides, initial miners, rotation catalog), with the
+    /// world's only other inputs being the seed and the tape. A replay host never binds
+    /// a listener: every event arrives from the tape through the host seam.
+    /// </summary>
+    private void BootConfig()
+    {
+        // A config-boot world serves its draws from the seeded generator, not from tape
+        // playback, so a --skip-draw could never fire: refuse it instead of passing silently.
+        if (_options.SkipDraw is not null)
+            throw new ArgumentException("--skip-draw needs tape draw playback, which a config-boot replay does not install; use --flip-pose or --perturb-offer");
+        var config = ConfigBoot.Load(_options.ConfigPath, _options.Seed);
+        // Every mission-stream draw (mission, warp-exit and the mission's own treasure/
+        // weapon stream) comes from this one seeded generator on both sides, so the
+        // world's draws are a function of the config + seed alone: Server.Lifecycle.cs:78
+        // (_rand), :928 (WarpExitRandom) and Mission.Assemble's Random all take it.
+        _server = new Srv { SimulationRandom = new Random(_options.Seed) };
+        _server.TestJournalMaxBytes = Math.Max(64L * 1024 * 1024, (long)_options.Manifest.Ticks * 24 * 1024);
+        if (_clockPlayback is not null) _server.TestClockPlayback = _clockPlayback;
+        if (_options.Mode == SideMode.Replay) _server.TestReplayNoListener = true;
+        _server.Boot(config);
+        if (_options.SelectedOnly) _server.TestSkipDrain = true;
+    }
+
+    private void BindHeartbeat(InboundJournal journal)
+    {
+        var handler = _input is null
+            ? (HttpMessageHandler)new RecordingDirectoryHandler(journal, RecordReplyScript)
+            : new TapeDirectoryHandler(_input.Http, journal);
+        var http = new HttpClient(handler) { BaseAddress = new Uri("http://directory.invalid/") };
+        _heartbeat = new LobbyHeartbeat(http, LobbyConfig(), () => _server.LivePlayerCount,
+            "RS-H05 replay", "PCore001.igc", "1.0.0", 0, _clock, startTimer: false);
     }
 
     /// <summary>The current drain segment (the tick about to run minus one).</summary>
@@ -198,8 +285,12 @@ public sealed class DifferentialSession : IDisposable
         Span<byte> framing = stackalloc byte[6];
         BinaryPrimitives.WriteUInt32LittleEndian(framing, (uint)payload.Length);
         BinaryPrimitives.WriteUInt16LittleEndian(framing[4..], kind);
-        _tap.AddRange(framing);
-        _tap.AddRange(payload.ToArray());
+        byte[] copy = payload.ToArray();
+        lock (_tapGate)
+        {
+            _tap.AddRange(framing);
+            _tap.AddRange(copy);
+        }
         _allocated += payload.Length + 6;
     }
 
@@ -239,11 +330,17 @@ public sealed class DifferentialSession : IDisposable
     public TickLine Step()
     {
         long tick = Tick + 1;
-        _tap.Clear();
+        lock (_tapGate) _tap.Clear();
         _pending.Clear();
         if (_playback is not null) _playback.CurrentTick = tick;
         if (_clockPlayback is not null) _clockPlayback.CurrentTick = tick;
         _clock.Now = _clock.Now.AddSeconds(1);
+
+        if (_options.World == WorldMode.Config)
+        {
+            ConfigStep(tick);
+            return BuildTickLine(tick);
+        }
 
         if (_options.SkipDraw is { } skip && skip.Tick == tick && _playback is not null)
         {
@@ -287,6 +384,93 @@ public sealed class DifferentialSession : IDisposable
 
     private long _cumulativeBytes;
 
+    /// <summary>
+    /// RS-H05b — one config-boot tick. The record side drives real bot clients (their
+    /// frames are the taped inputs); the replay side injects exactly the recorded
+    /// arrivals and externals through the same transport/host seams and nothing else.
+    /// </summary>
+    private void ConfigStep(long tick)
+    {
+        if (_options.Mode == SideMode.Record)
+        {
+            _bots?.BeforeTick(tick);
+            Thread.Sleep(1);   // real peers on real sockets: give the I/O a tick of wall time
+        }
+        else
+            ApplyConfigReplay(tick);
+        if (tick == _options.FlipPoseTick) FlipConfigPose(tick);
+        _server.TickSim();
+        Tick = tick;
+        foreach (var evt in _pending) _server.TestCompletePendingReceive(evt);
+        _bots?.AfterTick(tick);
+        _server.TestFlushOfferBytes();
+    }
+
+    /// <summary>The controlled pose mismatch in a config-boot world: flip the lowest
+    /// mantissa bit of X on the lowest-id ship that is in a sector (the synthetic world
+    /// flips its own placed ship instead). With no such ship the control could never
+    /// fire, so it fails loudly instead of letting the negative control pass silently.
+    /// </summary>
+    private void FlipConfigPose(long tick)
+    {
+        Ship? target = null;
+        foreach (var row in _server.Ships)
+            if (row.Ship.Sector is not null && (target is null || row.Ship.Id < target.Id))
+                target = row.Ship;
+        if (target is null)
+            throw new ArgumentException($"--flip-pose {tick}: no ship is in a sector at that tick, so the control cannot fire");
+        var current = target.Position;
+        int bits = BitConverter.SingleToInt32Bits(current.X);
+        target.Position = new Vector3(BitConverter.Int32BitsToSingle(bits ^ 1), current.Y, current.Z);
+    }
+
+    /// <summary>The config-boot replay input: the recorded arrival order and the
+    /// recorded externals, replayed at the segment they were written in.</summary>
+    private void ApplyConfigReplay(long tick)
+    {
+        ulong segment = (ulong)(tick - 1);
+        if (_input!.Http.Count > 0)
+            throw new InvalidOperationException(
+                "the tape carries lobby HTTP exchanges: a config-boot replay needs the same lobby " +
+                "client, which the fixed V1 configs do not configure");
+        if (_consoleBySegment.TryGetValue(segment, out var consoles))
+            foreach (var console in consoles) _server.RequestConsoleCommand(console.Line);
+        if (_writerBySegment.TryGetValue(segment, out var writers))
+            foreach (var w in writers) _server.TestWriteWriterProgress(w.Packets, w.Bytes, w.Cumulative, w.Flushed);
+        if (_barrierBySegment.TryGetValue(segment, out var barriers))
+            foreach (var b in barriers) _server.TestWriteCompletionBarrier(b.Marker);
+        if (_timerBySegment.TryGetValue(segment, out var timers))
+            foreach (var t in timers) _server.TestWriteTimerFire(t.Timer, t.Bits);
+        if (_cancelBySegment.TryGetValue(segment, out var cancels))
+            foreach (var c in cancels) _server.TestWriteCancellation(c.Source, c.Reason);
+
+        var latePeers = _lateBySegment.TryGetValue((ulong)tick, out var late)
+            ? late.Select(l => l.Peer).ToHashSet()
+            : [];
+        if (_arrivalsBySegment.TryGetValue(segment, out var arrivals))
+        {
+            var lastPerPeer = arrivals.Where(a => a.Kind == 0).GroupBy(a => a.Peer)
+                .ToDictionary(g => g.Key, g => g.Last());
+            foreach (var arrival in arrivals)
+            {
+                switch (arrival.Kind)
+                {
+                    case 1: Host.OnPeerJoined(new ConnectionId(arrival.Peer), arrival.Name); break;
+                    case 2: Host.OnPeerLeft(new ConnectionId(arrival.Peer)); break;
+                    case 3: Host.OnSessionLost(); break;
+                    default:
+                        if (latePeers.Contains(arrival.Peer) && ReferenceEquals(arrival, lastPerPeer[arrival.Peer]))
+                            _pending.Add(_server.TestQueuePendingReceive(new ConnectionId(arrival.Peer), arrival.Body!));
+                        else if (arrival.BodyKind == 0) Host.OnReceiveOwned(new ConnectionId(arrival.Peer), arrival.Body!);
+                        else Host.OnReceive(new ConnectionId(arrival.Peer), arrival.Body);
+                        break;
+                }
+            }
+        }
+    }
+
+    public BotPopulation? Bots => _bots;
+
     private void ApplyRecordScript(long tick)
     {
         if (tick == 5) _server.RequestConsoleCommand("status");
@@ -310,14 +494,14 @@ public sealed class DifferentialSession : IDisposable
         }
 
         _server.TestWriteTimerFire(1, _clock.Now.UtcTicks);
-        _heartbeat.PumpAsync(periodic: true).GetAwaiter().GetResult();
+        _heartbeat?.PumpAsync(periodic: true).GetAwaiter().GetResult();
     }
 
     private void ApplyReplayScript(long tick)
     {
         ulong segment = (ulong)(tick - 1);
         _server.TestWriteTimerFire(1, _clock.Now.UtcTicks);
-        _heartbeat.PumpAsync(periodic: true).GetAwaiter().GetResult();
+        _heartbeat?.PumpAsync(periodic: true).GetAwaiter().GetResult();
 
         if (_consoleBySegment.TryGetValue(segment, out var consoles))
             foreach (var console in consoles) _server.RequestConsoleCommand(console.Line);
@@ -377,13 +561,14 @@ public sealed class DifferentialSession : IDisposable
 
     private TickLine BuildTickLine(long tick)
     {
-        var bytes = new byte[13 + _tap.Count];
+        byte[] tap = TapSnapshot();
+        var bytes = new byte[13 + tap.Length];
         "ALJ1"u8.CopyTo(bytes);
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(4), 3);   // version 3
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(6), 0);   // flags
         bytes[8] = 0;                                                   // oracle sha length
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(9), 0);   // config digest length
-        _tap.CopyTo(bytes, 13);
+        tap.CopyTo(bytes, 13);
         var step = JournalFile.Parse(bytes);
 
         var segment = step.Segments.Count > 0 ? step.Segments[^1] : null;
@@ -493,11 +678,18 @@ public sealed class DifferentialSession : IDisposable
         }
 
         return new TickLine((ulong)tick, "", admission, carry, charges, counts, selected, state, offers, callbacks,
-            rng, time, Sha(ext.ToString()), _heartbeat.TestStateSnapshot, extDetail);
+            rng, time, Sha(ext.ToString()), _heartbeat?.TestStateSnapshot ?? "", extDetail);
     }
 
     private static string DrawCanon(RngDrawRecord draw) =>
         $"{draw.Stream}:{draw.Site}:{draw.Ordinal}:{draw.Operation}:{draw.ArgumentA}:{draw.ArgumentB}:{draw.ResultBits}";
+
+    /// <summary>The records written since the last <see cref="Step"/> began, as an
+    /// immutable snapshot (the tap is appended from receive threads too).</summary>
+    private byte[] TapSnapshot()
+    {
+        lock (_tapGate) return _tap.ToArray();
+    }
 
     private static string Sha8(byte[] body) => Convert.ToHexString(SHA256.HashData(body), 0, 8);
 
@@ -515,10 +707,11 @@ public sealed class DifferentialSession : IDisposable
 
     private string LastStateDigest(byte stage)
     {
-        var bytes = new byte[13 + _tap.Count];
+        byte[] tap = TapSnapshot();
+        var bytes = new byte[13 + tap.Length];
         "ALJ1"u8.CopyTo(bytes);
         BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(4), 3);
-        _tap.CopyTo(bytes, 13);
+        tap.CopyTo(bytes, 13);
         var step = JournalFile.Parse(bytes);
         var record = step.StateHashes.LastOrDefault(r => r.Stage == stage);
         return record?.Digest ?? "";
@@ -534,7 +727,8 @@ public sealed class DifferentialSession : IDisposable
 
     public void Dispose()
     {
-        _heartbeat.Dispose();
+        _bots?.Dispose();
+        _heartbeat?.Dispose();
         _server.Dispose();
     }
 }

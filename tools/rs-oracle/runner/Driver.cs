@@ -104,7 +104,11 @@ public sealed record DriveOptions(
     int CheckpointEvery = 10,
     bool DrillDown = true,
     bool Bisect = true,
-    bool SelectedOnly = false)
+    bool SelectedOnly = false,
+    WorldMode World = WorldMode.Synthetic,
+    string ConfigPath = "",
+    int Seed = 0,
+    string SidecarPath = "")
 {
     public int Ticks => Manifest.Ticks;
 }
@@ -134,7 +138,8 @@ public static class Driver
         };
         Directory.CreateDirectory(options.WorkDirectory);
         string manifestPath = Path.Combine(options.WorkDirectory, "manifest.json");
-        File.WriteAllText(manifestPath, options.Manifest.ToJson());
+        if (options.World == WorldMode.Synthetic)
+            File.WriteAllText(manifestPath, options.Manifest.ToJson());
         string checkpointPath = Path.Combine(options.WorkDirectory, "checkpoints.txt");
         if (File.Exists(checkpointPath)) File.Delete(checkpointPath);
 
@@ -216,8 +221,14 @@ public static class Driver
         int flipPose, (int Tick, uint Peer, int Offset)? perturb, (ushort Stream, long Ordinal, int Tick)? skip)
     {
         var sb = new StringBuilder();
-        sb.Append("host --manifest ").Append(manifestPath)
-          .Append(" --mode replay --tape ").Append(options.TapePath)
+        sb.Append("host ");
+        if (options.World == WorldMode.Config)
+            sb.Append("--config ").Append(options.ConfigPath)
+              .Append(" --seed ").Append(options.Seed)
+              .Append(" --ticks ").Append(options.Ticks);
+        else
+            sb.Append("--manifest ").Append(manifestPath);
+        sb.Append(" --mode replay --tape ").Append(options.TapePath)
           .Append(" --side-tape ").Append(Path.Combine(options.WorkDirectory, name + ".alj"))
           .Append(" --name ").Append(name)
           .Append(" --offer-bytes ").Append(Path.Combine(options.WorkDirectory, name + ".offers"))

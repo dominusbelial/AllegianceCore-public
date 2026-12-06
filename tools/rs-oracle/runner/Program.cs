@@ -3,7 +3,9 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Allegiance.Core.Determinism;
+using Allegiance.Server;
 using RsOracle.Diff;
+using RsOracle.Journal;
 
 namespace RsOracle.Runner;
 
@@ -42,6 +44,11 @@ internal static class Program
                 _ => Unknown(args[0]),
             };
         }
+        catch (ConfigMismatchException e)
+        {
+            Console.Error.WriteLine("CONFIG-MISMATCH " + e.Message);
+            return 3;
+        }
         catch (TapeDivergenceException e)
         {
             Console.WriteLine("ERROR " + RngErrorJson(e, 0));
@@ -74,10 +81,49 @@ internal static class Program
         return map;
     }
 
+    /// <summary>RS-H05b — config-boot mode is selected by <c>--config</c>; the seed is
+    /// imposed on that config and hashed into every tick line's world digest.</summary>
+    private static bool IsConfig(Dictionary<string, string?> map) =>
+        map.TryGetValue("config", out var path) && path is not null;
+
+    private static int SeedOf(Dictionary<string, string?> map) =>
+        map.TryGetValue("seed", out var value) && value is not null
+            ? int.Parse(value, CultureInfo.InvariantCulture)
+            : 0;
+
+    private static ConfigScript ScriptOf(Dictionary<string, string?> map) =>
+        map.TryGetValue("script", out var value) && value is not null
+            ? value switch
+            {
+                "tie" => ConfigScript.TieCollisions,
+                "warp" => ConfigScript.CrossSector,
+                "budget" => ConfigScript.Backpressure,
+                "rotation" => ConfigScript.Rotation,
+                "none" => ConfigScript.None,
+                _ => throw new ArgumentException($"--script '{value}' is not tie|warp|budget|rotation"),
+            }
+            : ConfigScript.None;
+
+    private static string SidecarFor(string tape) =>
+        tape.Length == 0 ? "" : Path.ChangeExtension(tape, ".json");
+
     private static Manifest ManifestOf(Dictionary<string, string?> map)
     {
-        string path = map["manifest"] ?? throw new ArgumentException("--manifest is required");
-        return Manifest.Parse(File.ReadAllText(path));
+        if (map.TryGetValue("manifest", out var path) && path is not null)
+        {
+            var manifest = Manifest.Parse(File.ReadAllText(path));
+            return map.TryGetValue("ticks", out var ticks) && ticks is not null
+                ? manifest with { Ticks = int.Parse(ticks, CultureInfo.InvariantCulture) }
+                : manifest;
+        }
+        if (IsConfig(map))
+        {
+            int ticks = map.TryGetValue("ticks", out var t) && t is not null
+                ? int.Parse(t, CultureInfo.InvariantCulture)
+                : 1000;
+            return new Manifest(SeedOf(map), 0, 0, ticks, "", 0);
+        }
+        throw new ArgumentException("--manifest is required (or --config for a config-boot run)");
     }
 
     private static ScenarioOptions OptionsOf(Dictionary<string, string?> map, SideMode mode)
@@ -95,6 +141,11 @@ internal static class Program
         {
             Manifest = manifest,
             Mode = mode,
+            World = IsConfig(map) ? WorldMode.Config : WorldMode.Synthetic,
+            ConfigPath = map.TryGetValue("config", out var cfg) && cfg is not null ? cfg : "",
+            Seed = SeedOf(map),
+            Script = ScriptOf(map),
+            Bots = map.TryGetValue("bots", out var bn) && bn is not null ? int.Parse(bn, CultureInfo.InvariantCulture) : 3,
             TapePath = tape,
             SideTapePath = sideTape,
             SkipDraw = skip,
@@ -123,7 +174,8 @@ internal static class Program
             int.Parse(parts[2], CultureInfo.InvariantCulture));
     }
 
-    /// <summary>One-shot record run: writes the tape and reports the tick count.</summary>
+    /// <summary>One-shot record run: writes the tape (and, in config-boot mode, the
+    /// sidecar that pins the config bytes, seed and build) and reports the tick count.</summary>
     private static int Record(Dictionary<string, string?> map)
     {
         var options = OptionsOf(map, SideMode.Record);
@@ -131,6 +183,21 @@ internal static class Program
             ? int.Parse(t, CultureInfo.InvariantCulture) : options.Manifest.Ticks;
         using var session = new DifferentialSession(options);
         for (int i = 0; i < ticks; i++) session.Step();
+        if (options.World == WorldMode.Config)
+        {
+            var sidecar = new ConfigSidecar(ConfigSidecar.CurrentFormat,
+                ConfigBoot.Sha256Hex(File.ReadAllBytes(options.ConfigPath)), options.Seed, ticks,
+                InboundJournal.BuildVersion, options.Script.ToString());
+            sidecar.Write(SidecarFor(options.SideTapePath));
+            int transfers = (int)session.Bots!.SectorTransfers;
+            int rotations = session.Bots.Rotations;
+            int armedAt = (int)session.Bots.ArmedAtTick;
+            session.Dispose();   // flush the tape before it is measured
+            var counters = ConfigCounters.FromTape(options.SideTapePath, transfers, rotations);
+            Console.WriteLine($"[rs-h05b] bots armed at tick {armedAt}");
+            Console.WriteLine($"RECORDED {ticks} {counters.Bytes} {counters.ToJson()}");
+            return 0;
+        }
         Console.WriteLine($"RECORDED {ticks} {new FileInfo(options.SideTapePath).Length}");
         return 0;
     }
@@ -139,12 +206,15 @@ internal static class Program
     private static int Host(Dictionary<string, string?> map)
     {
         var options = OptionsOf(map, SideMode.Replay);
+        if (options.World == WorldMode.Config)
+            ConfigBoot.Verify(options.ConfigPath, options.Seed, SidecarFor(options.TapePath),
+                JournalFile.ReadFile(options.TapePath));
         string name = map.TryGetValue("name", out var n) && n is not null ? n : "side";
         // The line protocol owns stdout; the server's boot/tick logging goes to stderr.
         var protocol = new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true };
         Console.SetOut(Console.Error);
         using var session = new DifferentialSession(options);
-        protocol.WriteLine("READY " + options.Manifest.Digest);
+        protocol.WriteLine("READY " + options.WorldDigest);
         while (true)
         {
             string? line = Console.In.ReadLine();
@@ -157,7 +227,7 @@ internal static class Program
                     try
                     {
                         var tickLine = session.Step();
-                        protocol.WriteLine("TICK " + TickLineJson.Write(tickLine.WithManifest(options.Manifest.Digest)));
+                        protocol.WriteLine("TICK " + TickLineJson.Write(tickLine.WithManifest(options.WorldDigest)));
                     }
                     catch (TapeDivergenceException e)
                     {
@@ -196,8 +266,14 @@ internal static class Program
     /// <summary>The differential run (or the prefix reduction that wraps it).</summary>
     private static int Drive(Dictionary<string, string?> map, bool reduce)
     {
-        var manifest = ManifestOf(map);
         string tape = map["tape"] ?? throw new ArgumentException("--tape is required");
+        // RS-H05b — a config tape's tick budget is the one it was recorded with: take it
+        // from the sidecar unless the caller overrides it, so a smoke cannot run past the
+        // tape and call the tape's end a divergence.
+        if (IsConfig(map) && !(map.TryGetValue("ticks", out var ticksValue) && ticksValue is not null)
+            && File.Exists(SidecarFor(tape)))
+            map["ticks"] = ConfigSidecar.Read(SidecarFor(tape)).Ticks.ToString(CultureInfo.InvariantCulture);
+        var manifest = ManifestOf(map);
         string work = map["workdir"] ?? Path.Combine(Path.GetTempPath(), "rs-h05-drive-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
         var options = new DriveOptions(
@@ -209,7 +285,15 @@ internal static class Program
             RightSkipDraw: map.TryGetValue("skip-draw", out var s) && s is not null ? ParseSkip(s) : null,
             CheckpointEvery: map.TryGetValue("checkpoint-every", out var ce) && ce is not null ? int.Parse(ce, CultureInfo.InvariantCulture) : 10,
             DrillDown: true, Bisect: true,
-            SelectedOnly: map.ContainsKey("selected-only"));
+            SelectedOnly: map.ContainsKey("selected-only"),
+            World: IsConfig(map) ? WorldMode.Config : WorldMode.Synthetic,
+            ConfigPath: map.TryGetValue("config", out var cfg) && cfg is not null ? Path.GetFullPath(cfg) : "",
+            Seed: SeedOf(map),
+            SidecarPath: Path.GetFullPath(SidecarFor(tape)));
+
+        if (options.World == WorldMode.Config)
+            ConfigBoot.Verify(options.ConfigPath, options.Seed, options.SidecarPath,
+                JournalFile.ReadFile(options.TapePath));
 
         var result = Driver.Run(options);
         if (!reduce)

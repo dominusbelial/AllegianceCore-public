@@ -1058,10 +1058,28 @@ public sealed partial class Server
             _webSocketTransport = mux!.Add(site => WebSocketTransportFactory.Create(site, _config.WebSocket, egress, reliable, Counters),
                 _config.WebSocket.Port, System.Net.IPAddress.Parse(_config.WebSocket.BindAddress));
         }
-        _host.Transport.Host((ushort)_config.Port, _config.BindAddress is { } address ? System.Net.IPAddress.Parse(address) : null);
+        // RS-H05b — a config-boot replay applies every event from the tape through the
+        // host seam, so it must not accept a connection. Mark the transport as the
+        // server half WITHOUT binding a socket (a stray client would be an untaped
+        // input). Default false: the production boot always listens.
+        if (TestReplayNoListener && _host.Transport is TcpTransport replayTransport)
+        {
+            replayTransport.BeginHostWithoutListener();
+            Console.WriteLine("[boot] replay host: listener skipped (RS-H05b test seam; every event comes from the tape)");
+        }
+        else
+        {
+            _host.Transport.Host((ushort)_config.Port, _config.BindAddress is { } address ? System.Net.IPAddress.Parse(address) : null);
+        }
         if (_webSocketTransport is { } ws) Console.WriteLine($"[boot] WebSocket transport listening on {ws.BoundPort}{_config.WebSocket.Path} ({WebSocketConfig.Subprotocol}; TLS proxy or explicit loopback development)");
         if (_host.Transport is IUdpListenerInfo { UdpPort: > 0 } udpListener) Console.WriteLine($"[boot] UDP transport listening on {udpListener.UdpPort} (TCP remains available)");
-        Console.WriteLine($"[boot] transport listening on 0.0.0.0:{_host.BoundPort} (all interfaces)");
+        if (!TestReplayNoListener)
+            Console.WriteLine($"[boot] transport listening on 0.0.0.0:{_host.BoundPort} (all interfaces)");
+        if (TestReplayNoListener)
+        {
+            // No socket, so no discovery responder either (it would advertise a dead port).
+            return;
+        }
 
         StartDiscoveryResponder();
     }

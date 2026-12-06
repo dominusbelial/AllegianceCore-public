@@ -24,5 +24,8 @@
   <ItemGroup>
     <ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" />
     <ProjectReference Include="../../../src/Allegiance.Server/Allegiance.Server.csproj" />
+    <!-- RS-H05b — the in-repo headless client (Allegiance.Bot) the config-boot
+         recording uses as its real peers over the real transport. Core-only. -->
+    <ProjectReference Include="../../../src/Allegiance.Bot/Allegiance.Bot.csproj" />
   </ItemGroup>
 </Project>

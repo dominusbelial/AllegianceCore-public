@@ -473,6 +473,23 @@ public sealed class TcpTransport : IServerTransport, ISendPoolDiagnostics
         Spawn(() => ReceiveLoopStart(listener), "accept");
     }
 
+    /// <summary>
+    /// RS-H05b — the config-boot replay host: mark this transport as the server half
+    /// (so <see cref="Send"/> to an unknown peer is the production silent drop, not the
+    /// client's "not connected" throw) WITHOUT binding a listening socket. The replay
+    /// applies every event through the host seam, so it must never accept a real
+    /// connection: a stray client would be an untaped input. Only the differential
+    /// harness calls this (opt-in, default off); the production boot always uses
+    /// <see cref="Host(ushort, IPAddress?)"/>.
+    /// </summary>
+    internal void BeginHostWithoutListener()
+    {
+        if (_running) throw new InvalidOperationException("transport already running");
+        _isHost = true;
+        IsConnected = true;
+        _running = true;
+    }
+
     private CancellationTokenSource? _clientConnectCancellation;
     internal Func<TcpClient, string, ushort, CancellationToken, ValueTask>? ConnectClientForTesting { get; set; }
 

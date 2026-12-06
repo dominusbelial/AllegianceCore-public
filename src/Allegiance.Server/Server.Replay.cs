@@ -12,6 +12,13 @@ namespace Allegiance.Server;
 /// </summary>
 public sealed partial class Server
 {
+    /// <summary>RS-H05b — the config-boot replay host boots the real server config but
+    /// must not accept a connection: every event comes from the tape, so a real peer
+    /// would be an untaped input. True only in the differential replay harness (default
+    /// false); the transport is marked as the server half without binding a socket.
+    /// </summary>
+    internal bool TestReplayNoListener { get; set; }
+
     /// <summary>RS-H05 — install an RS-H03 playback clock before <see cref="Boot"/>
     /// (the differential child replays the recorded time samples instead of reading
     /// the OS clock). Null = the production <c>RecordingClock</c> when the journal is
