@@ -1,0 +1,29 @@
+{
+  "settings": {
+    "maxConnections": 1,
+    "maxPerIp": 1,
+    "maxPending": 1,
+    "maxFrame": 65536,
+    "greetMs": 2000,
+    "frameMs": 1000,
+    "idleMs": 20000
+  },
+  "actions": [
+    {
+      "op": "connect",
+      "connection": 1
+    },
+    {
+      "op": "connect",
+      "connection": 2
+    },
+    {
+      "op": "eof",
+      "connection": 1
+    },
+    {
+      "op": "shutdown",
+      "connection": 1
+    }
+  ]
+}

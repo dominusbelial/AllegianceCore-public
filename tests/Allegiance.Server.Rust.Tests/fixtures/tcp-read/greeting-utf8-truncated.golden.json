@@ -1,0 +1,54 @@
+[
+  {
+    "bytes": "",
+    "connection": 1,
+    "established": 0,
+    "id": 0,
+    "nameUtf8": "",
+    "outcome": "accepted",
+    "pending": 1,
+    "phase": "greeting",
+    "reason": "",
+    "source": 1,
+    "step": 0
+  },
+  {
+    "bytes": "0103000000f09f9a",
+    "connection": 1,
+    "established": 1,
+    "id": 1,
+    "nameUtf8": "efbfbd",
+    "outcome": "joined",
+    "pending": 0,
+    "phase": "data",
+    "reason": "",
+    "source": 1,
+    "step": 1
+  },
+  {
+    "bytes": "ffffffff",
+    "connection": 1,
+    "established": 1,
+    "id": 1,
+    "nameUtf8": "",
+    "outcome": "packet",
+    "pending": 0,
+    "phase": "data",
+    "reason": "",
+    "source": 1,
+    "step": 2
+  },
+  {
+    "bytes": "",
+    "connection": 1,
+    "established": 0,
+    "id": 1,
+    "nameUtf8": "",
+    "outcome": "shutdown",
+    "pending": 0,
+    "phase": "closed",
+    "reason": "Shutdown",
+    "source": 0,
+    "step": 3
+  }
+]

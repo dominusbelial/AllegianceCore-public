@@ -1,0 +1,56 @@
+{
+  "settings": {
+    "maxConnections": 8,
+    "maxPerIp": 8,
+    "maxPending": 8,
+    "maxFrame": 65536,
+    "greetMs": 2000,
+    "frameMs": 200,
+    "idleMs": 20000
+  },
+  "actions": [
+    {
+      "op": "connect",
+      "connection": 1
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "connect",
+      "connection": 2
+    },
+    {
+      "op": "send",
+      "connection": 2,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "send",
+      "connection": 2,
+      "hex": "02",
+      "until": "pending"
+    },
+    {
+      "op": "observe",
+      "connection": 2,
+      "delayMs": 600
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "0204000000ffffffff",
+      "until": "packet"
+    },
+    {
+      "op": "shutdown",
+      "connection": 1
+    }
+  ]
+}

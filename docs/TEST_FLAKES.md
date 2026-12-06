@@ -11835,3 +11835,29 @@ passed; these are the observed seconds in this run:
 | `P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)` | 33.108 |
 
 Recorded at 2026-12-06T15:26:35Z (UTC from `date`). Details: `docs/reports/RS_H24_TICK_OWNER_ARENA.md`.
+
+
+## RS-H25 TCP admission/read Fast receipt, 2026-12-06
+
+One Fast run on `3d4306186` plus the uncommitted H25 Rust transport/tooling:
+**17,696 project test executions; 17,685 passed, 7 skipped, 4 assertion failures**,
+605.6 s for the tier. Infrastructure and coverage checks passed.
+The calibrated limit was 12.405 s; three passing executions
+exceeded it. The overall Fast gate remains red. C# production, client code,
+quarantine, filters, assertions and duration limits are unchanged.
+
+| Existing signature | H25 observation | Fresh method-only isolation |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct`, 1920/default Classic and Modern | Both ledgered software-GL hash cases failed | Existing persistent renderer characterization above applies |
+| `FullSessionKillIntegrationTests.FullSession_ThreePeers_TeammateComposition_Then_RealCrossSideKill` | Side expected `1`, observed `-2`; same signature as its earlier entry | **pass / pass / pass**, with artwork and shared lock |
+| `P780PodRescueProbeLiveTests.Rescue_probe_deployed_via_FIRE_EXPENDABLE_rescues_a_pod` | `pod was never rescued`; same rescue-receipt family already recorded | **pass / pass / pass**, with artwork and shared lock |
+
+All timing-only offenders have existing family entries; their assertions passed:
+
+| Case | Seconds |
+| --- | ---: |
+| `SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)` | 19.691 |
+| `P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)` | 13.666 |
+| `P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats` | 18.391 |
+
+Recorded at 2026-12-06T16:44:07Z (UTC from `date`). Details: [RS-H25 report](reports/RS_H25_TCP_ADMISSION.md).

@@ -165,6 +165,14 @@ list in **reverse**.
   `docs/reports/RS_H24_TICK_OWNER_ARENA.md`. No simulation content, connected-player migration,
   journal integration or runtime backend is enabled. The change classifier accepts `--to WORKTREE`
   to classify uncommitted work as `PENDING` without touching the Git index.
+- **Rust TCP admission and read path (RS-H25)** — test/oracle-only nonblocking listener,
+  exact-IP pending/live caps, UTF-8 greeting, strict idle/first-byte/frame deadlines and
+  reusable checked body scratch in `src/Allegiance.Server.Rust/src/transport/tcp_read.rs`.
+  Borrowed packet callbacks feed H08 `Frame`; H26 owns retained ingress bytes and H27 egress.
+  Independent production C# loopback timeline, unchanged Bot logon and mutation checks:
+  `tools/rs-tcp-oracle/README.md`; Rust tests `tests/Allegiance.Server.Rust.Tests/tcp_read.rs`;
+  proof/benchmark endpoint `src/Allegiance.Server.Rust/examples/tcp_read.rs`.
+  Receipt: `docs/reports/RS_H25_TCP_ADMISSION.md`. No production listener/backend or IO runtime is enabled.
 - **Wire and decoded-table fixture bundle (RS-H06)** — the versioned public corpus in
   `tools/rs-oracle/bundles/v1/` carries source-extracted independent Wire goldens,
   production examples for all codecs, numeric-only captured bytes, CRC/boundary/error

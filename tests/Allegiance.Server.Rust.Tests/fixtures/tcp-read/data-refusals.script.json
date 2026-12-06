@@ -1,0 +1,237 @@
+{
+  "settings": {
+    "maxConnections": 8,
+    "maxPerIp": 8,
+    "maxPending": 8,
+    "maxFrame": 64,
+    "greetMs": 2000,
+    "frameMs": 1000,
+    "idleMs": 20000
+  },
+  "actions": [
+    {
+      "op": "connect",
+      "connection": 1
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "connect",
+      "connection": 2
+    },
+    {
+      "op": "send",
+      "connection": 2,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "send",
+      "connection": 2,
+      "hex": "0200000000",
+      "until": "closed"
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "0204000000ffffffff",
+      "until": "packet"
+    },
+    {
+      "op": "connect",
+      "connection": 3
+    },
+    {
+      "op": "send",
+      "connection": 3,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "send",
+      "connection": 3,
+      "hex": "020100000000",
+      "until": "closed"
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "0204000000ffffffff",
+      "until": "packet"
+    },
+    {
+      "op": "connect",
+      "connection": 4
+    },
+    {
+      "op": "send",
+      "connection": 4,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "send",
+      "connection": 4,
+      "hex": "02020000000000",
+      "until": "closed"
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "0204000000ffffffff",
+      "until": "packet"
+    },
+    {
+      "op": "connect",
+      "connection": 5
+    },
+    {
+      "op": "send",
+      "connection": 5,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "send",
+      "connection": 5,
+      "hex": "0203000000000000",
+      "until": "closed"
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "0204000000ffffffff",
+      "until": "packet"
+    },
+    {
+      "op": "connect",
+      "connection": 6
+    },
+    {
+      "op": "send",
+      "connection": 6,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "send",
+      "connection": 6,
+      "hex": "010400000031323334",
+      "until": "closed"
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "0204000000ffffffff",
+      "until": "packet"
+    },
+    {
+      "op": "connect",
+      "connection": 7
+    },
+    {
+      "op": "send",
+      "connection": 7,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "send",
+      "connection": 7,
+      "hex": "0241000000",
+      "until": "closed"
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "0204000000ffffffff",
+      "until": "packet"
+    },
+    {
+      "op": "connect",
+      "connection": 8
+    },
+    {
+      "op": "send",
+      "connection": 8,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "send",
+      "connection": 8,
+      "hex": "02ffffffff",
+      "until": "closed"
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "0204000000ffffffff",
+      "until": "packet"
+    },
+    {
+      "op": "connect",
+      "connection": 9
+    },
+    {
+      "op": "send",
+      "connection": 9,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "send",
+      "connection": 9,
+      "hex": "0204",
+      "until": "pending"
+    },
+    {
+      "op": "eof",
+      "connection": 9
+    },
+    {
+      "op": "connect",
+      "connection": 10
+    },
+    {
+      "op": "send",
+      "connection": 10,
+      "hex": "010500000070696c6f74",
+      "until": "joined",
+      "pending": 0
+    },
+    {
+      "op": "send",
+      "connection": 10,
+      "hex": "0204000000313233",
+      "until": "pending"
+    },
+    {
+      "op": "eof",
+      "connection": 10
+    },
+    {
+      "op": "send",
+      "connection": 1,
+      "hex": "024000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "until": "packet"
+    },
+    {
+      "op": "shutdown",
+      "connection": 1
+    }
+  ]
+}

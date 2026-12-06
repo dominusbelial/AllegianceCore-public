@@ -1,0 +1,369 @@
+{
+  "base": "3d4306186",
+  "fast": {
+    "calibration": {
+      "factor": 1.2405039787798409,
+      "fastLimitSeconds": 12.405039787798408,
+      "nominalMs": 3.77,
+      "referenceMs": 4.6767
+    },
+    "check": "fast",
+    "count": 17696,
+    "coverage": "pass",
+    "endUtc": "2026-12-06T16:39:25Z",
+    "errors": [
+      "Allegiance.ClientCore.MonoGame.Tests: main failed",
+      "Allegiance.ClientCore.Tests: main failed",
+      "Allegiance.Core.Tests: main failed",
+      "3 Fast test executions exceeded the calibrated 10 second limit"
+    ],
+    "exitCode": 1,
+    "infrastructure": "pass",
+    "isolation": [
+      {
+        "endUtc": "2026-12-06T16:42:44Z",
+        "exitCode": 0,
+        "method": "Allegiance.ClientCore.Tests.FullSessionKillIntegrationTests.FullSession_ThreePeers_TeammateComposition_Then_RealCrossSideKill",
+        "outcomes": {
+          "Passed": 1
+        },
+        "project": "Allegiance.ClientCore.Tests",
+        "run": 1,
+        "startUtc": "2026-12-06T16:42:41Z"
+      },
+      {
+        "endUtc": "2026-12-06T16:42:46Z",
+        "exitCode": 0,
+        "method": "Allegiance.ClientCore.Tests.FullSessionKillIntegrationTests.FullSession_ThreePeers_TeammateComposition_Then_RealCrossSideKill",
+        "outcomes": {
+          "Passed": 1
+        },
+        "project": "Allegiance.ClientCore.Tests",
+        "run": 2,
+        "startUtc": "2026-12-06T16:42:44Z"
+      },
+      {
+        "endUtc": "2026-12-06T16:42:48Z",
+        "exitCode": 0,
+        "method": "Allegiance.ClientCore.Tests.FullSessionKillIntegrationTests.FullSession_ThreePeers_TeammateComposition_Then_RealCrossSideKill",
+        "outcomes": {
+          "Passed": 1
+        },
+        "project": "Allegiance.ClientCore.Tests",
+        "run": 3,
+        "startUtc": "2026-12-06T16:42:46Z"
+      },
+      {
+        "endUtc": "2026-12-06T16:42:49Z",
+        "exitCode": 0,
+        "method": "Allegiance.Core.Tests.P780PodRescueProbeLiveTests.Rescue_probe_deployed_via_FIRE_EXPENDABLE_rescues_a_pod",
+        "outcomes": {
+          "Passed": 1
+        },
+        "project": "Allegiance.Core.Tests",
+        "run": 1,
+        "startUtc": "2026-12-06T16:42:48Z"
+      },
+      {
+        "endUtc": "2026-12-06T16:42:51Z",
+        "exitCode": 0,
+        "method": "Allegiance.Core.Tests.P780PodRescueProbeLiveTests.Rescue_probe_deployed_via_FIRE_EXPENDABLE_rescues_a_pod",
+        "outcomes": {
+          "Passed": 1
+        },
+        "project": "Allegiance.Core.Tests",
+        "run": 2,
+        "startUtc": "2026-12-06T16:42:49Z"
+      },
+      {
+        "endUtc": "2026-12-06T16:42:53Z",
+        "exitCode": 0,
+        "method": "Allegiance.Core.Tests.P780PodRescueProbeLiveTests.Rescue_probe_deployed_via_FIRE_EXPENDABLE_rescues_a_pod",
+        "outcomes": {
+          "Passed": 1
+        },
+        "project": "Allegiance.Core.Tests",
+        "run": 3,
+        "startUtc": "2026-12-06T16:42:51Z"
+      }
+    ],
+    "outcomes": {
+      "Failed": 4,
+      "NotExecuted": 7,
+      "Passed": 17685
+    },
+    "startUtc": "2026-12-06T16:29:15Z",
+    "tierSeconds": 605.6474545149831,
+    "timingOffenders": [
+      {
+        "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "outcome": "Passed",
+        "seconds": 19.6912942
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "outcome": "Passed",
+        "seconds": 13.666308
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "seconds": 18.3906975
+      }
+    ]
+  },
+  "finishedUtc": "2026-12-06T16:48:28Z",
+  "frozenOracle": "85ec8623",
+  "managed": [
+    {
+      "check": "solution",
+      "endUtc": "2026-12-06T16:20:39Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:19:35Z"
+    },
+    {
+      "check": "tools",
+      "endUtc": "2026-12-06T16:28:56Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:20:39Z"
+    }
+  ],
+  "mountedPrivateOracles": [
+    {
+      "check": "private-bundle",
+      "endUtc": "2026-12-06T16:39:37Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:34:41Z"
+    },
+    {
+      "check": "private-igc",
+      "endUtc": "2026-12-06T16:42:41Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:39:37Z"
+    },
+    {
+      "check": "private-cvh",
+      "endUtc": "2026-12-06T16:42:56Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:42:41Z"
+    }
+  ],
+  "oracles": [
+    {
+      "check": "bundle",
+      "endUtc": "2026-12-06T16:39:27Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:29:16Z"
+    },
+    {
+      "check": "igc",
+      "endUtc": "2026-12-06T16:40:35Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:39:27Z"
+    },
+    {
+      "check": "cvh",
+      "endUtc": "2026-12-06T16:42:41Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:40:35Z"
+    },
+    {
+      "check": "schema",
+      "endUtc": "2026-12-06T16:42:56Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:42:41Z"
+    },
+    {
+      "check": "h24",
+      "endUtc": "2026-12-06T16:44:41Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:42:56Z"
+    },
+    {
+      "check": "h25",
+      "endUtc": "2026-12-06T16:44:52Z",
+      "exitCode": 0,
+      "startUtc": "2026-12-06T16:44:41Z"
+    }
+  ],
+  "performance": {
+    "allocationControl": {
+      "expectedMinimumBytes": 4096,
+      "requestedBytes": 4096,
+      "requests": 1
+    },
+    "receipt": "docs/reports/RS_H25_TCP_PERFORMANCE.json",
+    "rustMeasuredAllocationRequests": 0,
+    "rustMeasuredFrameOperations": 1380000,
+    "samplesPerConnectionCount": 5
+  },
+  "rust": {
+    "cargoDeny": "unavailable; no crate/feature/lockfile change",
+    "checks": [
+      {
+        "check": "fmt",
+        "endUtc": "2026-12-06T16:25:36Z",
+        "exitCode": 0,
+        "startUtc": "2026-12-06T16:25:36Z"
+      },
+      {
+        "check": "clippy",
+        "endUtc": "2026-12-06T16:25:38Z",
+        "exitCode": 0,
+        "startUtc": "2026-12-06T16:25:36Z"
+      },
+      {
+        "check": "tcp-alone-1",
+        "endUtc": "2026-12-06T16:25:42Z",
+        "exitCode": 0,
+        "startUtc": "2026-12-06T16:25:38Z"
+      },
+      {
+        "check": "tcp-alone-2",
+        "endUtc": "2026-12-06T16:25:47Z",
+        "exitCode": 0,
+        "startUtc": "2026-12-06T16:25:42Z"
+      },
+      {
+        "check": "tcp-alone-3",
+        "endUtc": "2026-12-06T16:25:51Z",
+        "exitCode": 0,
+        "startUtc": "2026-12-06T16:25:47Z"
+      },
+      {
+        "check": "workspace-1",
+        "endUtc": "2026-12-06T16:27:28Z",
+        "exitCode": 0,
+        "startUtc": "2026-12-06T16:25:51Z"
+      },
+      {
+        "check": "workspace-2",
+        "endUtc": "2026-12-06T16:29:04Z",
+        "exitCode": 0,
+        "startUtc": "2026-12-06T16:27:28Z"
+      },
+      {
+        "check": "workspace-3",
+        "endUtc": "2026-12-06T16:30:55Z",
+        "exitCode": 0,
+        "startUtc": "2026-12-06T16:29:04Z"
+      },
+      {
+        "check": "deny",
+        "endUtc": "2026-12-06T16:30:55Z",
+        "exitCode": 101,
+        "startUtc": "2026-12-06T16:30:55Z"
+      }
+    ],
+    "isolatedRepeats": 3,
+    "newTestsPerIsolatedRun": 11,
+    "workspaceCounts": [
+      {
+        "failed": 0,
+        "ignored": 2,
+        "passed": 102
+      },
+      {
+        "failed": 0,
+        "ignored": 2,
+        "passed": 102
+      },
+      {
+        "failed": 0,
+        "ignored": 2,
+        "passed": 102
+      }
+    ]
+  },
+  "schema": "rs-h25-tcp-validation/1",
+  "startedUtc": "2026-12-06T16:03:09Z",
+  "tcp": {
+    "events": 174,
+    "negativeControls": [
+      {
+        "actual": {
+          "bytes": "",
+          "connection": 2,
+          "established": 0,
+          "id": 0,
+          "nameUtf8": "",
+          "outcome": "accepted",
+          "pending": 2,
+          "phase": "greeting",
+          "reason": "",
+          "source": 2,
+          "step": 1
+        },
+        "changedSetting": "maxPending",
+        "control": "pending-cap",
+        "event": 1,
+        "expected": {
+          "bytes": "",
+          "connection": 2,
+          "established": 0,
+          "id": 0,
+          "nameUtf8": "",
+          "outcome": "refused-pending",
+          "pending": 1,
+          "phase": "closed",
+          "reason": "",
+          "source": 1,
+          "step": 1
+        },
+        "field": "timeline[1].outcome"
+      },
+      {
+        "actual": {
+          "bytes": "",
+          "connection": 2,
+          "established": 2,
+          "id": 2,
+          "nameUtf8": "",
+          "outcome": "pending",
+          "pending": 0,
+          "phase": "data",
+          "reason": "",
+          "source": 2,
+          "step": 5
+        },
+        "changedSetting": "frameMs",
+        "control": "frame-deadline",
+        "event": 5,
+        "expected": {
+          "bytes": "",
+          "connection": 2,
+          "established": 1,
+          "id": 2,
+          "nameUtf8": "",
+          "outcome": "closed",
+          "pending": 0,
+          "phase": "closed",
+          "reason": "ReadErrorOrEof",
+          "source": 1,
+          "step": 5
+        },
+        "field": "timeline[5].established"
+      }
+    ],
+    "scripts": 20,
+    "unchangedClient": {
+      "greetingUtf8": "72732d6832352d70696c6f74",
+      "packetBytes": 1160,
+      "packetSha256": "194bc89be3f4c984a9f9f129e8161987160ac5342e9caaf6400f0713f27d85c4"
+    }
+  },
+  "worktree": {
+    "commitsCreated": false,
+    "contentAudit": "Guard-pattern and protected-path scan clean; original brief excluded; evidence below 2 MB",
+    "head": "3d4306186",
+    "newDependencies": false,
+    "protectedSourceChanges": false,
+    "publicEvidenceLimitBytes": 2000000,
+    "pushes": false,
+    "stagedChanges": false,
+    "stashes": false
+  }
+}

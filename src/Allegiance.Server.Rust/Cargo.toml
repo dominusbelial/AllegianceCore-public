@@ -98,3 +98,7 @@ path = "../../tests/Allegiance.Server.Rust.Tests/wire_compact.rs"
 [[test]]
 name = "compact_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/compact_alloc.rs"
+
+[[test]]
+name = "tcp_read"
+path = "../../tests/Allegiance.Server.Rust.Tests/tcp_read.rs"
