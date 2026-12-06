@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- tools/build-tools.sh discovers tools/*/*.csproj (one directory deep), so
+       this wrapper exposes tools/rs-oracle/schema/schema-oracle.csproj to it. -->
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>schema-oracle-build</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="schema/schema-oracle.csproj" />
+  </ItemGroup>
+</Project>

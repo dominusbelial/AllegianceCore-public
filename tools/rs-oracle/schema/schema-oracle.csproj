@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- RS-H08 independent schema/framing oracle. Extends nothing at runtime: it
+       calls the shipped C# wire codecs and the C# packet framing directly and
+       writes literal bytes plus decode outcomes for the Rust side. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>schema-oracle</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" />
+  </ItemGroup>
+</Project>

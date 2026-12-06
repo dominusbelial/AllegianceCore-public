@@ -78,3 +78,11 @@ path = "../../tests/Allegiance.Server.Rust.Tests/net_random.rs"
 [[test]]
 name = "population"
 path = "../../tests/Allegiance.Server.Rust.Tests/population.rs"
+
+[[test]]
+name = "wire_schema"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_schema.rs"
+
+[[test]]
+name = "wire_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_alloc.rs"

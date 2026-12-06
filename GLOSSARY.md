@@ -45,6 +45,19 @@ list in **reverse**.
   `tools/rs-journal/` (usage: `tools/rs-journal/README.md`), with integration tests and sanitized
   synthetic fixtures under `tests/Allegiance.Server.Rust.Tests/`. Receipt:
   `docs/reports/RS_H07_WORKSPACE_CI.md`. No game logic or deployable Rust backend yet.
+- **Rust packet framing and schema engine (RS-H08)** — packet framing and the FedMsg CRC in
+  `src/Allegiance.Server.Rust/src/wire/frame.rs` (header `cbmsg`/`fmid`, multi-message walk, the
+  256-message cap, the C# zero-id mapping, and every C# `FedCrcException` class/message), the
+  declarative checked-field engine `schema!` in `src/Allegiance.Server.Rust/src/wire/schema.rs`
+  (explicit offsets, declared padding, fixed arrays, `IB`/`CB` var tails, allocation-free decode
+  and encode) and the three proofs (PING 35, SIDE_ATTRIBUTE_CHANGE 76, SET_BRIEFING_TEXT 9) in
+  `src/Allegiance.Server.Rust/src/wire/messages.rs`. Independent C# corpus, drift check and
+  benchmark recipe: `tools/rs-oracle/schema/README.md`; byte/outcome/negative-control tests
+  `tests/Allegiance.Server.Rust.Tests/wire_schema.rs`; allocation proof
+  `tests/Allegiance.Server.Rust.Tests/wire_alloc.rs`; offline benchmark
+  `src/Allegiance.Server.Rust/examples/wire_bench.rs`; 157-row accounting sheet
+  `docs/plans/rust-server/ledger/wire-accounting.csv`. Receipt:
+  `docs/reports/RS_H08_PACKET_SCHEMA.md`. Per-ID schemas remain RS-H10+.
 - **Rust config compatibility (RS-H17)** — the real C# config-only oracle in
   `tools/rs-oracle/config-dump/` exports DTO defaults and canonical resolved settings;
   `tools/rs-oracle/config/` holds the versioned schema, 353-row runtime supported/refused
