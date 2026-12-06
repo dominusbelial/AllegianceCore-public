@@ -79,3 +79,61 @@ The generator itself needs only Python's standard library (no installer or
 mutable remote generator version). Re-run it for each distributable. Cargo.lock
 pins the registry archive hashes; Cargo verifies the downloaded sources. These
 are configuration-only dependencies; no async runtime or networking stack is added.
+
+## RS-H19 ordered JSON visitor review
+
+Research-plan JSON uses an ordered visitor so an invalid first occurrence of a
+property cannot be hidden by a later duplicate. The existing `serde_json::Value`
+map alone loses that information. Directly name **serde_core =1.0.229**, defaults
+disabled, `std` only, to implement its Deserialize/Visitor traits. This is the
+same compiled crate/version/features/checksum already reviewed above. No new
+registry package, feature, build script, unsafe source or license enters the
+compiled closure from this direct serde addition; no serde derive feature is enabled. The server retains
+`forbid(unsafe_code)`. `cargo tree` and the existing SPDX generator verify this
+unchanged registry closure. A separate handwritten JSON tokenizer or second JSON
+stack would duplicate the existing parser's string/number validation.
+
+## RS-H19 invariant catalog collation review
+
+The measured C# `.Order()` / `OrderBy(Name)` contract is invariant-culture
+collation on this lane, including case, accents and punctuation. Ordinal Rust
+sorting fails the independent `B.json` / `a.json` fixture. std and serde have no
+Unicode collation; an ASCII fold would silently choose different plans, and a
+handwritten Unicode ordering table would duplicate ICU. Use the Unicode
+Consortium's pure-Rust **icu_collator =2.4.1**, defaults disabled,
+`compiled_data` only. Only cold catalog sorting uses it; no tick path does.
+The production core/table loaders have no collation dependency in their loops.
+
+The exact locked closure, selected features, source review, license notices and
+advisory disposition are recorded in the RS-H19 report and its SPDX receipt.
+No native ICU linkage, filesystem locale data, network lookup or runtime locale
+configuration is introduced. Data and algorithms are pinned with the crate
+archives; root/invariant collation is explicit, avoiding the machine's locale.
+
+The H19 serde_json feature addition enables **raw_value** on the shared
+`serde_json` dependency entry (folded in at merge review, replacing an always-true
+target-dependency workaround), retaining numeric tokens
+until their typed property is parsed. The C# oracle accepts `1e400` as a double
+infinity and rejects it later as an invalid wait; coercing to `Value` first
+would refuse during JSON parsing. Integral fields also reject lexical `1.0`.
+Rust's standard typed numeric parse preserves exact double rounding and signed
+zero. No arbitrary_precision, float_roundtrip or second number parser is used.
+This feature adds no crate or unsafe source; the same reviewed serde_json raw
+value implementation validates syntax and captures tokens.
+
+The expanded target-filtered metadata inventory contains 43 locked packages
+(41 registry packages plus the two workspace packages). ICU4X 2.4.x and its
+support crates use Unicode-3.0; remaining packages select MIT/Apache-2.0, with
+unicode-ident additionally Unicode-3.0 and synstructure MIT. No allowlist or
+advisory exception changed. ICU data build scripts only select baked/custom
+build data from a build-time environment probe; default pinned baked data was
+used. The proc-macro2/quote/serde/zmij scripts only perform compiler probes and
+emit compatibility cfg. They do not download or compile native code.
+ICU derives use displaydoc/syn/quote and yoke/zerovec derives; serde's derive
+feature is not enabled by the server. Source review includes generated unsafe
+representational code in ICU's validated zero-copy containers, Unicode scalar
+construction, stable-deref and smallvec buffer internals. Server code remains
+safe Rust. `cargo deny 0.19.0 --locked check` reports advisories, bans, licenses
+and sources OK; the existing SPDX generator verifies package checksums/features
+and retains every registry license notice. Exact per-package features, build
+scripts and unsafe source-file inventory accompany the H19 report.

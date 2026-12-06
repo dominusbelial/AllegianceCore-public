@@ -1,0 +1,68 @@
+[
+  {
+    "privateCorpus": true,
+    "repeat": 1,
+    "start": "2026-12-05T21:06:41Z",
+    "end": "2026-12-05T21:06:49Z",
+    "seconds": 7.749,
+    "exitCode": 0,
+    "tests": 5,
+    "skipped": 0,
+    "explicitMissingCorpus": false
+  },
+  {
+    "privateCorpus": true,
+    "repeat": 2,
+    "start": "2026-12-05T21:06:49Z",
+    "end": "2026-12-05T21:06:57Z",
+    "seconds": 7.368,
+    "exitCode": 0,
+    "tests": 5,
+    "skipped": 0,
+    "explicitMissingCorpus": false
+  },
+  {
+    "privateCorpus": true,
+    "repeat": 3,
+    "start": "2026-12-05T21:06:57Z",
+    "end": "2026-12-05T21:07:04Z",
+    "seconds": 7.309,
+    "exitCode": 0,
+    "tests": 5,
+    "skipped": 0,
+    "explicitMissingCorpus": false
+  },
+  {
+    "privateCorpus": false,
+    "repeat": 1,
+    "start": "2026-12-05T21:07:04Z",
+    "end": "2026-12-05T21:07:04Z",
+    "seconds": 0.288,
+    "exitCode": 0,
+    "tests": 5,
+    "skipped": 3,
+    "explicitMissingCorpus": true
+  },
+  {
+    "privateCorpus": false,
+    "repeat": 2,
+    "start": "2026-12-05T21:07:04Z",
+    "end": "2026-12-05T21:07:04Z",
+    "seconds": 0.284,
+    "exitCode": 0,
+    "tests": 5,
+    "skipped": 3,
+    "explicitMissingCorpus": true
+  },
+  {
+    "privateCorpus": false,
+    "repeat": 3,
+    "start": "2026-12-05T21:07:04Z",
+    "end": "2026-12-05T21:07:05Z",
+    "seconds": 0.283,
+    "exitCode": 0,
+    "tests": 5,
+    "skipped": 3,
+    "explicitMissingCorpus": true
+  }
+]

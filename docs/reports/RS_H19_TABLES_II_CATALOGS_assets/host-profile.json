@@ -1,0 +1,65 @@
+{
+  "schema": "rs-h19-host-profile/1",
+  "cpuModel": "AMD Ryzen 9 9955HX 16-Core Processor",
+  "affinityCpuCount": 16,
+  "affinityCpus": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+  ],
+  "architecture": "x86_64",
+  "system": "Linux",
+  "libc": [
+    "glibc",
+    "2.41"
+  ],
+  "rustc": [
+    "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binary: rustc",
+    "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "commit-date: 2026-04-14",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.95.0",
+    "LLVM version: 22.1.2"
+  ],
+  "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+  "dotnetSdk": "10.0.404",
+  "dotnetRuntimes": [
+    "Microsoft.AspNetCore.App 10.0.15",
+    "Microsoft.NETCore.App 10.0.15"
+  ],
+  "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+  "profile": {
+    "rust": "portable Release, opt-level 3, thin LTO, codegen-units 1, no incremental",
+    "csharp": "Release, DOTNET_TieredCompilation=0",
+    "warmupLoads": 100,
+    "freshProcessTimingSamples": 7,
+    "allocationMeter": "external Linux/glibc H18 preload; zero-load process subtracted",
+    "catalogIo": "included only in --catalogs; warm filesystem caches"
+  },
+  "sha256": {
+    "src/Allegiance.Server.Rust/target/release/examples/igc_tables": "44f374c32c16afbfa3f5b400206faef219452e9749654ac6e23bb36cedaf5f4d",
+    "src/Allegiance.Server.Rust/Cargo.lock": "2c682438e5e10df22fbb06429537ff6e178fdebf7052dc2b879b012613e7cefc",
+    "tools/rs-igc-oracle/bin/Release/net10.0/rs-igc-oracle.dll": "61b3281115144ced05583d3bbc32dcf43f67b21e7f76c59e4afe10e20550f890"
+  },
+  "publicPlanCount": 4,
+  "publicPlanStepCounts": [
+    157,
+    157,
+    181,
+    181
+  ]
+}

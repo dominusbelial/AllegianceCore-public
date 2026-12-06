@@ -77,6 +77,17 @@ list in **reverse**.
   digest checker and allocation recipe: `tools/rs-cvh-oracle/README.md`; equality/refusal tests:
   `tests/Allegiance.Server.Rust.Tests/cvh_geometry.rs`. Receipt and V2 digest list:
   `docs/reports/RS_H20_HULL_GEOMETRY.md`. No collision simulation or runtime backend is enabled.
+- **Rust static tables II and catalogs (RS-H19)** — complete fourteen-table cores and ordered
+  map records in `src/Allegiance.Server.Rust/src/data/catalog.rs`, with remaining native
+  field layouts in `src/Allegiance.Server.Rust/src/data/records.rs`; reuses H18 dense
+  tables, raw float/ASCII/mask fields and canonical bytes. Maps/ranks parsing and selection:
+  `src/Allegiance.Server.Rust/src/data/catalog_files.rs`; strict authored research plans,
+  prerequisite validation and fallback generation: `src/Allegiance.Server.Rust/src/data/research.rs`.
+  Explicit named cache leases and version probes: `src/Allegiance.Server.Rust/src/data/core_cache.rs`.
+  Independent equality/refusal and ownership tests:
+  `tests/Allegiance.Server.Rust.Tests/catalog_tables.rs`; the existing
+  `tools/rs-igc-oracle/` checker and benchmark also cover all H19 tables/catalogs.
+  Receipt: `docs/reports/RS_H19_TABLES_II_CATALOGS.md`; no map bootstrap or runtime backend.
 - **Wire and decoded-table fixture bundle (RS-H06)** — the versioned public corpus in
   `tools/rs-oracle/bundles/v1/` carries source-extracted independent Wire goldens,
   production examples for all codecs, numeric-only captured bytes, CRC/boundary/error

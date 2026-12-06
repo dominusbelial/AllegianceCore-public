@@ -6,3 +6,8 @@ pub mod core_parts;
 pub mod igc;
 
 pub mod cvh;
+pub mod catalog;
+pub mod catalog_files;
+pub mod core_cache;
+pub mod records;
+pub mod research;

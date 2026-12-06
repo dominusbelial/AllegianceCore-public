@@ -27,7 +27,9 @@ name = "journal_framing"
 path = "../../tests/Allegiance.Server.Rust.Tests/journal_framing.rs"
 
 [dependencies]
-serde_json = { version = "=1.0.154", default-features = false, features = ["std"] }
+icu_collator = { version = "=2.4.1", default-features = false, features = ["compiled_data"] }
+serde_core = { version = "=1.0.229", default-features = false, features = ["std"] }
+serde_json = { version = "=1.0.154", default-features = false, features = ["std", "raw_value"] }
 
 [dev-dependencies]
 rs-journal = { version = "=0.1.0", path = "../../tools/rs-journal" }
@@ -56,3 +58,7 @@ panic = "unwind"
 [[test]]
 name = "cvh_geometry"
 path = "../../tests/Allegiance.Server.Rust.Tests/cvh_geometry.rs"
+
+[[test]]
+name = "catalog_tables"
+path = "../../tests/Allegiance.Server.Rust.Tests/catalog_tables.rs"

@@ -1,0 +1,130 @@
+{
+  "allegiance-server@0.1.0": [],
+  "displaydoc@0.2.7": [],
+  "icu_collator@2.4.1": [
+    "compiled_data"
+  ],
+  "icu_collator_data@2.4.0": [],
+  "icu_collections@2.4.0": [],
+  "icu_locale_core@2.4.0": [
+    "alloc",
+    "zerovec"
+  ],
+  "icu_locale_fallback@2.4.0": [
+    "compiled_data"
+  ],
+  "icu_locale_fallback_data@2.4.0": [],
+  "icu_normalizer@2.4.0": [
+    "compiled_data",
+    "utf16_iter",
+    "utf8_iter"
+  ],
+  "icu_normalizer_data@2.4.0": [],
+  "icu_properties@2.4.0": [
+    "compiled_data"
+  ],
+  "icu_properties_data@2.4.0": [],
+  "icu_provider@2.4.0": [
+    "alloc",
+    "baked"
+  ],
+  "itoa@1.0.19": [],
+  "litemap@0.8.3": [
+    "alloc"
+  ],
+  "memchr@2.8.3": [
+    "alloc",
+    "std"
+  ],
+  "potential_utf@0.1.6": [
+    "alloc",
+    "writeable",
+    "zerovec"
+  ],
+  "proc-macro2@1.0.107": [
+    "default",
+    "proc-macro"
+  ],
+  "quote@1.0.47": [
+    "default",
+    "proc-macro"
+  ],
+  "rs-journal@0.1.0": [],
+  "serde@1.0.229": [
+    "alloc",
+    "derive",
+    "serde_derive"
+  ],
+  "serde_core@1.0.229": [
+    "alloc",
+    "result",
+    "std"
+  ],
+  "serde_derive@1.0.229": [
+    "default"
+  ],
+  "serde_json@1.0.154": [
+    "raw_value",
+    "std"
+  ],
+  "smallvec@1.16.6": [
+    "const_generics",
+    "const_new",
+    "union"
+  ],
+  "stable_deref_trait@1.2.1": [
+    "alloc"
+  ],
+  "syn@3.0.10": [
+    "clone-impls",
+    "default",
+    "derive",
+    "extra-traits",
+    "fold",
+    "parsing",
+    "printing",
+    "proc-macro",
+    "visit"
+  ],
+  "synstructure@0.14.0": [
+    "default",
+    "proc-macro"
+  ],
+  "tinystr@0.8.5": [
+    "alloc",
+    "zerovec"
+  ],
+  "unicode-ident@1.0.27": [],
+  "utf16_iter@1.1.0": [],
+  "utf8_iter@1.1.0": [],
+  "utf_types@1.0.0": [],
+  "write16@1.0.0": [
+    "alloc"
+  ],
+  "writeable@0.6.4": [
+    "alloc"
+  ],
+  "yoke-derive@0.8.4": [],
+  "yoke@0.8.4": [
+    "alloc",
+    "derive",
+    "zerofrom"
+  ],
+  "zerofrom-derive@0.1.8": [],
+  "zerofrom@0.1.8": [
+    "alloc",
+    "derive"
+  ],
+  "zerotrie@0.2.5": [
+    "alloc",
+    "yoke",
+    "zerofrom"
+  ],
+  "zerovec-derive@0.11.7": [],
+  "zerovec@0.11.9": [
+    "alloc",
+    "derive",
+    "yoke"
+  ],
+  "zmij@1.0.23": []
+}

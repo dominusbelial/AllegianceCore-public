@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "core": "Synthetic",
+  "coreVersion": 123,
+  "civId": 0,
+  "name": "test",
+  "steps": [
+    {
+      "action": "develop",
+      "id": 2,
+      "name": "Research",
+      "asteroidClass": null,
+      "waitSeconds": 0,
+      "requiredTechs": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "expectedUnlocks": [
+        {
+          "kind": "hull",
+          "id": 999,
+          "name": "missing",
+          "role": ""
+        }
+      ]
+    }
+  ]
+}

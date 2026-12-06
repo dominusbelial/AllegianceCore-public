@@ -112,11 +112,11 @@ impl HullCapabilities {
 }
 
 // Field reads are private and only run after public Decode size validation.
-trait Field: Sized {
+pub(crate) trait Field: Sized {
     const WIDTH: usize;
     fn read(b: &[u8], o: usize) -> Self;
 }
-fn read<T: Field>(b: &[u8], o: usize) -> T {
+pub(crate) fn read<T: Field>(b: &[u8], o: usize) -> T {
     T::read(b, o)
 }
 macro_rules! scalar {
@@ -154,7 +154,9 @@ macro_rules! record {
         }
     };
 }
-fn exact(name: &str, expected: usize, actual: usize) -> Result<(), Error> {
+pub(crate) use record;
+
+pub(crate) fn exact(name: &str, expected: usize, actual: usize) -> Result<(), Error> {
     if actual != expected {
         return Err(Error::InvalidData(format!(
             "{name} expects {expected} bytes, got {actual}"
@@ -455,7 +457,7 @@ impl<T> Default for Table<T> {
     }
 }
 impl<T> Table<T> {
-    fn with_capacity(count: usize) -> Self {
+    pub(crate) fn with_capacity(count: usize) -> Self {
         Self {
             rows: Vec::with_capacity(count),
             indices: HashMap::with_capacity(count),
@@ -470,7 +472,7 @@ impl<T> Table<T> {
     pub fn index(&self, id: i16) -> Option<usize> {
         self.indices.get(&id).copied()
     }
-    fn push(&mut self, id: i16, value: T, kind: &str) -> Result<(), Error> {
+    pub(crate) fn push(&mut self, id: i16, value: T, kind: &str) -> Result<(), Error> {
         use std::collections::hash_map::Entry;
         match self.indices.entry(id) {
             Entry::Occupied(_) => Err(Error::InvalidData(format!(

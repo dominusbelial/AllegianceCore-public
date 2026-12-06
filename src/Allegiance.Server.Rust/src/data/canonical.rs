@@ -21,6 +21,11 @@ impl<T: Canonical, const N: usize> Canonical for [T; N] {
         Value::Array(self.iter().map(Canonical::canonical).collect())
     }
 }
+impl<T: Canonical> Canonical for [T] {
+    fn canonical(&self) -> Value {
+        Value::Array(self.iter().map(Canonical::canonical).collect())
+    }
+}
 impl<T: Canonical> Canonical for Vec<T> {
     fn canonical(&self) -> Value {
         Value::Array(self.iter().map(Canonical::canonical).collect())
