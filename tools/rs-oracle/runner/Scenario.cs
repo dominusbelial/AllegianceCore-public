@@ -62,6 +62,11 @@ public sealed record ScenarioOptions
     /// decoder. Inert elsewhere.</summary>
     public bool CaptureSendFrames { get; init; }
 
+    /// <summary>RS-H14 — the fmid range <c>CaptureSendFrames</c> keeps
+    /// (inclusive); defaults to RS-H12's 36..69, and RS-H14's record runs pass
+    /// 113..166. Additive: the seam and the sidecar shape are unchanged.</summary>
+    public (int Lo, int Hi) CaptureSendFrameRange { get; init; } = (36, 69);
+
     /// <summary>RS-H05b — the digest every tick line and the READY banner carry: the
     /// manifest for the synthetic world, the config bytes + seed for a config-boot one.</summary>
     public string WorldDigest => World == WorldMode.Config
@@ -318,12 +323,14 @@ public sealed class DifferentialSession : IDisposable
     }
 
     /// <summary>RS-H12 — the P603 outbound seam's callback: keep only the framed
-    /// packets whose messages carry an fmid in 36..112 (the RS-H12 + RS-H13 wire
-    /// ranges); the rest of the outbound stream belongs to other sessions. The
-    /// packet is the exact <c>FedPacket.Pack</c> output (messages + trailing CRC)
-    /// the transport would send.</summary>
+    /// packets whose messages carry an fmid in <c>CaptureSendFrameRange</c> (this
+    /// session's wire range; RS-H12 defaults 36..69, RS-H14 passes 113..166);
+    /// the rest of the outbound stream belongs to other sessions. The packet is the
+    /// exact <c>FedPacket.Pack</c> output (messages + trailing CRC) the transport
+    /// would send.</summary>
     private void CaptureSendFrame(ConnectionId peer, byte[] packet)
     {
+        var (lo, hi) = _options.CaptureSendFrameRange;
         bool wanted = false;
         int at = 0;
         int limit = packet.Length - FedPacket.CrcWidth;
@@ -332,7 +339,7 @@ public sealed class DifferentialSession : IDisposable
             ushort cbmsg = BinaryPrimitives.ReadUInt16LittleEndian(packet.AsSpan(at));
             ushort fmid = BinaryPrimitives.ReadUInt16LittleEndian(packet.AsSpan(at + 2));
             if (cbmsg == 0 || at + cbmsg > limit) break;
-            if (fmid is >= 36 and <= 112) wanted = true;
+            if (fmid >= lo && fmid <= hi) wanted = true;
             at += cbmsg;
         }
         if (!wanted) return;

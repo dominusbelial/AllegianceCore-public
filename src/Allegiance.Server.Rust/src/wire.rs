@@ -17,7 +17,10 @@
 //! subtypes (`OT_ship`/`OT_station`/`OT_mine`/`OT_probe`/`OT_asteroid`/`OT_warp`/
 //! `OT_buildingEffect`/`OT_cluster`) with the C# clients' `objecttype` dispatch.
 //! [`messages_001_035`] is the RS-H10 sheet (ids 1–35 except 26) and
-//! [`messages_036_069`] the RS-H12 sheet (ids 36–69). Later sessions add the
+//! [`messages_036_069`] the RS-H12 sheet (ids 36–69), [`messages_070_112`]
+//! the RS-H13 sheet (ids 70–112). [`messages_113_166`]
+//! is the RS-H14 sheet (ids 113–166, incl. the MISSIONPARAMS typed view of
+//! the MISSIONDEF embedded block). Later sessions add the
 //! remaining per-ID declarations.
 
 pub mod compact;
@@ -27,4 +30,5 @@ pub mod messages;
 pub mod messages_001_035;
 pub mod messages_036_069;
 pub mod messages_070_112;
+pub mod messages_113_166;
 pub mod schema;

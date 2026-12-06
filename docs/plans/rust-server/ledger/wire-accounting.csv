@@ -88,27 +88,27 @@ id,message,baseline_status,owning_rs_h,rs_h08_status,rs_h08_evidence
 110,MISSILE_SPOOFED,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs MISSILE_SPOOFED; corpus ids70_112 rows 110-missile-spoofed-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 111,END_SPOOFING,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs END_SPOOFING; corpus ids70_112 rows 111-end-spoofing-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 112,AUTODONATE,input,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs AUTODONATE; corpus ids70_112 rows 112-autodonate-typical/-truncated/-wrong-fmid/-wrong-cbmsg
-113,MISSIONPARAMS,input,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-114,PAYDAY,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-115,SET_MONEY,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-116,AUTODONATE,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-117,MUTE,inactive,RS-H14,frame-only,"src/Allegiance.Server.Rust/src/wire/frame.rs (opaque message; framing and CRC only, no per-ID schema in RS-H08)"
-121,SET_TEAM_LEADER,both,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-122,SET_TEAM_INVESTOR,inactive,RS-H14,frame-only,"src/Allegiance.Server.Rust/src/wire/frame.rs (opaque message; framing and CRC only, no per-ID schema in RS-H08)"
-123,SET_MISSION_OWNER,both,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-124,QUIT_MISSION,both,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-125,JOIN_SIDE,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-126,QUIT_SIDE,both,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-128,ENTER_GAME,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-129,RELOAD,both,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-131,THREAT,inactive,RS-H14,frame-only,"src/Allegiance.Server.Rust/src/wire/frame.rs (opaque message; framing and CRC only, no per-ID schema in RS-H08)"
-155,GAME_STATE,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-156,GAIN_FLAG,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-157,START_GAME,input,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-162,ACQUIRE_TREASURE,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-163,TREASURE_ACK,input,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-164,ADD_PART,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-166,ENTER_LIFEPOD,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+113,MISSIONPARAMS,input,RS-H14,schema-proved,RS-H14 declaration MISSIONPARAMS in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 113-missionparams-typical/-max-strings/-flipped-bitfield/-truncated/-wrong-fmid/-wrong-cbmsg plus the MISSIONDEF(38) embedded-block round trip (wire_ids_113_166::missiondef_embedded_block_decodes_through_missionparams)
+114,PAYDAY,output,RS-H14,schema-proved,RS-H14 declaration PAYDAY in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 114-payday-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+115,SET_MONEY,output,RS-H14,schema-proved,RS-H14 declaration SET_MONEY in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 115-set-money-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+116,AUTODONATE,output,RS-H14,schema-proved,RS-H14 declaration AUTODONATE in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 116-autodonate-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+117,MUTE,inactive,RS-H14,frame-only,"RS-H14 declared shape: Mute (8 B: ship_id, b_mute, 1 tail pad) in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs — the P129-verified Messages.h:762-765 declaration; dead in native (zero senders/receivers outside the declaration) and no C# codec, so the row stays frame-only/inactive like RS-H10's POSTER (27) and RS-H12's URLROOT (36)"
+121,SET_TEAM_LEADER,both,RS-H14,schema-proved,RS-H14 declaration SET_TEAM_LEADER in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 121-set-team-leader-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+122,SET_TEAM_INVESTOR,inactive,RS-H14,frame-only,"RS-H14 declared shape: SetTeamInvestor (4 B header framing) in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs — declaration-only in native (Messages.h:774; NotSupportedFedMsgs, p868 fedmsg::122) and no C# codec; the native tree is not vendored in this repository, so the field layout is not recoverable from the in-repo sources — minimal header framing shape only, row stays frame-only/inactive"
+123,SET_MISSION_OWNER,both,RS-H14,schema-proved,RS-H14 declaration SET_MISSION_OWNER in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 123-set-mission-owner-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+124,QUIT_MISSION,both,RS-H14,schema-proved,RS-H14 declaration QUIT_MISSION in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 124-quit-mission-typical/-absent (cb = 0 re-encodes as cb = 1)/-max/-bad-var/-truncated/-wrong-fmid/-wrong-cbmsg
+125,JOIN_SIDE,output,RS-H14,schema-proved,RS-H14 declaration JOIN_SIDE in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 125-join-side-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+126,QUIT_SIDE,both,RS-H14,schema-proved,RS-H14 declaration QUIT_SIDE in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 126-quit-side-typical/-absent/-bad-var/-truncated/-wrong-fmid/-wrong-cbmsg
+128,ENTER_GAME,output,RS-H14,schema-proved,RS-H14 declaration ENTER_GAME in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 128-enter-game-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+129,RELOAD,both,RS-H14,schema-proved,RS-H14 declaration RELOAD in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 129-reload-typical (five entries)/-empty (cb = 0)/-max (16381 records)/-bad-stride/-bad-var/-truncated/-wrong-fmid/-wrong-cbmsg
+131,THREAT,inactive,RS-H14,frame-only,"RS-H14 declared shape: Threat (4 B header framing) in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs — declaration-only in native (Messages.h:848; NotSupportedFedMsgs, p868 fedmsg::131) and no C# codec; as SET_TEAM_INVESTOR (122) — minimal header framing shape only, row stays frame-only/inactive"
+155,GAME_STATE,output,RS-H14,schema-proved,RS-H14 declaration GAME_STATE in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 155-game-state-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+156,GAIN_FLAG,output,RS-H14,schema-proved,RS-H14 declaration GAIN_FLAG in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 156-gain-flag-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+157,START_GAME,input,RS-H14,schema-proved,RS-H14 declaration START_GAME in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 157-start-game-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+162,ACQUIRE_TREASURE,output,RS-H14,schema-proved,RS-H14 declaration ACQUIRE_TREASURE in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 162-acquire-treasure-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+163,TREASURE_ACK,input,RS-H14,schema-proved,RS-H14 declaration TREASURE_ACK in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 163-treasure-ack-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+164,ADD_PART,output,RS-H14,schema-proved,RS-H14 declaration ADD_PART in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 164-add-part-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+166,ENTER_LIFEPOD,output,RS-H14,schema-proved,RS-H14 declaration ENTER_LIFEPOD in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 166-enter-lifepod-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 175,LIGHT_SHIPS_UPDATE,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 176,HEAVY_SHIPS_UPDATE,output,RS-H15,schema-proved,"src/Allegiance.Server.Rust/src/wire/compact.rs HeavyShipsUpdate with HeavyShipUpdateRecord (39 B) and TurretUpdateRecord (16 B); corpus compact.messages rows heavy-non-origin-viewer and heavy-empty plus the 74 compact.record boundary rows (bytes, decoded raw float bits, decode-encode round-trip)"
 177,VIEW_CLUSTER,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)

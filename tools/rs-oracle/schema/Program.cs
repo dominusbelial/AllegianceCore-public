@@ -210,6 +210,8 @@ public static class Program
         var ids36_69 = Ids36To69.Build();
         // ── RS-H13: the per-ID sheet for wire ids 70–112 ───────────────────
         var ids70_112 = Ids70To112.Build();
+        // ── RS-H14: the per-ID sheet for wire ids 113–166 ────────────────────
+        var ids113_166 = Ids113To166.Build();
 
         var oracle = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools/rs-oracle/manifest/manifest.json")));
         var sources = new[]
@@ -337,6 +339,26 @@ public static class Program
             "src/Allegiance.Core/Wire/ZtsBlob.cs",
             "src/Allegiance.Core/Data/DataBuoyIGC.cs",
             "src/Allegiance.Core/Wire/SingleShipUpdate.cs",
+            // RS-H14 — the ids 113–166 codecs.
+            "src/Allegiance.Core/Wire/Payday.cs",
+            "src/Allegiance.Core/Wire/SetMoney.cs",
+            "src/Allegiance.Core/Wire/AutoDonateUpdate.cs",
+            "src/Allegiance.Core/Wire/SetTeamLeader.cs",
+            "src/Allegiance.Core/Wire/SetMissionOwner.cs",
+            "src/Allegiance.Core/Wire/QuitMission.cs",
+            "src/Allegiance.Core/Wire/QuitSide.cs",
+            "src/Allegiance.Core/Wire/QuitSideReason.cs",
+            "src/Allegiance.Core/Wire/JoinSide.cs",
+            "src/Allegiance.Core/Wire/EnterGame.cs",
+            "src/Allegiance.Core/Wire/Reload.cs",
+            "src/Allegiance.Core/Wire/GameState.cs",
+            "src/Allegiance.Core/Wire/GainFlag.cs",
+            "src/Allegiance.Core/Wire/StartGame.cs",
+            "src/Allegiance.Core/Wire/AcquireTreasure.cs",
+            "src/Allegiance.Core/Wire/TreasureAck.cs",
+            "src/Allegiance.Core/Wire/AddPart.cs",
+            "src/Allegiance.Core/Wire/EnterLifepod.cs",
+            "src/Allegiance.Core/Wire/NotSupportedFedMsgs.cs",
         };
 
         var document = new Dictionary<string, object?>
@@ -360,6 +382,7 @@ public static class Program
             ["export26"] = export26,
             ["ids36_69"] = ids36_69,
             ["ids70_112"] = ids70_112,
+            ["ids113_166"] = ids113_166,
         };
 
         Write(Path.Combine(output, "schema-corpus.json"), document);
@@ -501,6 +524,7 @@ public static class Program
         Export26.Bench(iterations, rows);
         Ids36To69.Bench(iterations, rows);
         Ids70To112.Bench(iterations, rows, new ushort[] { 90, 78, 95, 89, 93 });
+        Ids113To166.Bench(iterations, rows);
         Console.WriteLine(JsonSerializer.Serialize(new { iterations, rows }, Json));
         return 0;
     }

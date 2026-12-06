@@ -63,7 +63,8 @@ Tests, oracle, benchmark, tooling, docs:
   (section wiring + 34 more hashed C# inputs), `schema-oracle.csproj` (one `Compile`),
   `extract_server_frames.py` (`--lo`/`--hi`/`--also`, merged-tape provenance), `corpus/` regenerated.
 - `tools/rs-oracle/runner/Scenario.cs` — the `--capture-s2c` filter widened from 36..69 to 36..112
-  on the existing P603 seam (no production seam added; the runner already holds the
+  on the existing P603 seam (merge note: on master this became RS-H14's `--s2c-range LO-HI`
+  parameter; record with `--s2c-range 70-112` for the same extracted frames) (no production seam added; the runner already holds the
   `Allegiance.Server` `InternalsVisibleTo`).
 - `docs/plans/rust-server/ledger/{wire-accounting.csv,changes.csv}`, `GLOSSARY.md`, this report.
 
@@ -145,15 +146,15 @@ configs:
 $ cd tools/rs-oracle/runner
 $ ALLEGIANCE_ARTWORK_PATH=/srv/corpus/Artwork dotnet exec bin/Debug/net10.0/rs-oracle-runner.dll \
       record --config v1/rotation.json --seed 74004 --script rotation \
-      --tape ../../../.scratch/tapes/rotation-rsh13.alj --ticks 2000 --capture-s2c
+      --tape ../../../.scratch/tapes/rotation-rsh13.alj --ticks 2000 --capture-s2c --s2c-range 70-112
 [shutdown] clean: 2000 ticks, 0 overruns
 [rs-h05b] bots armed at tick 6
 RECORDED 2000 9526937 {"ticks":2000,"tapeBytes":9526937,"arrivals":51,"joins":3,"leaves":3,
  "drainedReceives":45,"tieDrains":4,"tieFramePairs":8,"refusedFrames":0,"carriedSegments":0,
  "maxDeferred":0,"sectorTransfers":0,"rotations":1}
-$ ... record --config v1/tie.json --seed 74004 --script tie --ticks 2000 --capture-s2c
+$ ... record --config v1/tie.json --seed 74004 --script tie --ticks 2000 --capture-s2c --s2c-range 70-112
 RECORDED 2000 12146001 {...,"arrivals":5997,"tieDrains":1997,"tieFramePairs":5993,...,"rotations":0}
-$ ... record --config v1/warp.json --seed 74004 --script warp --ticks 2000 --capture-s2c
+$ ... record --config v1/warp.json --seed 74004 --script warp --ticks 2000 --capture-s2c --s2c-range 70-112
 RECORDED 2000 12441654 {...,"arrivals":8083,"tieFramePairs":12456,"sectorTransfers":49,...}
 ```
 
@@ -162,7 +163,7 @@ The commands' `.scratch/` paths were their run-time locations; the tapes are cop
 
 `extract_server_frames.py` walks the tapes' inbound packet records (client→server) and each run's
 `--capture-s2c` sidecar (server→client, through the **existing** P603 `_testSendCapture` seam —
-`Server.cs:364`, kept only when a message carries an fmid in 36..112; no production code changed):
+`Server.cs:364`, kept only when a message carries an fmid in the `--s2c-range`; no production code changed):
 
 ```
 $ python3 tools/rs-oracle/schema/extract_server_frames.py .scratch/tapes/rotation-rsh13.alj \

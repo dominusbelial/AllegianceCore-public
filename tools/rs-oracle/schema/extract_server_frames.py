@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Extract the RS-H12 real-traffic frames (ids 36-69, both directions).
 
+RS-H13/RS-H14: `--lo`/`--hi` select another fmid range (default 36-69, RS-H12
+unchanged), `--schema` (alias `--fixture-schema`) tags the fixture, `--also`
+merges extra tapes; record the matching outbound packets with the runner's
+`--capture-s2c --s2c-range LO-HI`.
+
 Inputs:
   * a v3 `.alj` tape from the RS-H05b recorder
     (`tools/rs-oracle/runner record`, journal switch `ALLEGIANCE_INBOUND_JOURNAL`)
@@ -138,6 +143,7 @@ def main(tape: str, out: str, config: str = "tools/rs-oracle/runner/v1/rotation.
         "schema": schema,
         "source": "rs-h05b-config-boot-record (inbound journal + P603 _testSendCapture)",
         "recorder": "tools/rs-oracle/runner record --capture-s2c (ALLEGIANCE_INBOUND_JOURNAL)",
+        "range": [lo, hi],
         "config": config,
         "seed": seed,
         "script": script,
@@ -167,7 +173,8 @@ if __name__ == "__main__":
     parser.add_argument("--script", default="rotation")
     parser.add_argument("--lo", type=int, default=LO, help="lowest fmid to keep (inclusive)")
     parser.add_argument("--hi", type=int, default=HI, help="highest fmid to keep (inclusive)")
-    parser.add_argument("--schema", default="rs-h12-server-frames/1", help="fixture schema tag")
+    parser.add_argument("--schema", "--fixture-schema", dest="schema", default="rs-h12-server-frames/1",
+                        help="fixture schema tag")
     parser.add_argument("--also", action="append", default=None,
                         help="an extra tape whose frames are merged (repeatable)")
     args = parser.parse_args()

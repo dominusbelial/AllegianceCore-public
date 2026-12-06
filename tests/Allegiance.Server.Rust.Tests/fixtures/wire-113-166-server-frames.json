@@ -1,0 +1,155 @@
+{
+ "schema": "rs-h14-server-frames/1",
+ "source": "rs-h05b-config-boot-record (inbound journal + P603 _testSendCapture)",
+ "recorder": "tools/rs-oracle/runner record --capture-s2c (ALLEGIANCE_INBOUND_JOURNAL)",
+ "range": [
+  113,
+  166
+ ],
+ "config": "tools/rs-oracle/runner/v1/rotation.json",
+ "seed": 74004,
+ "script": "rotation",
+ "ticks": 1996,
+ "packets": 45,
+ "s2c_packets": 34,
+ "peers": [
+  1,
+  2,
+  3
+ ],
+ "tape": {
+  "format_version": 3,
+  "oracle_sha": "1.0.0+19ffd4a300ce88a2f1444f043202384917db5348",
+  "config_digest": "983c06dc639d334ab8ef4f7d1e27952b394a73bbd733325e25ae73de28d588b2",
+  "bytes": 9526784,
+  "sha256": "b6816bcfd048a3078a90b3df216914d112181223da043d3bb6f6ee40090e1ac1"
+ },
+ "frames": [
+  {
+   "direction": "s2c",
+   "fmid": 114,
+   "peer": 2,
+   "length": 8,
+   "hex": "08007200803e0000"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 114,
+   "peer": 1,
+   "length": 8,
+   "hex": "08007200f0230000"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 115,
+   "peer": 1,
+   "length": 12,
+   "hex": "0c00730000000000a21f0000"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 115,
+   "peer": 2,
+   "length": 12,
+   "hex": "0c00730000000000a31f0000"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 115,
+   "peer": 3,
+   "length": 12,
+   "hex": "0c00730000000000a41f0000"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 115,
+   "peer": 1,
+   "length": 12,
+   "hex": "0c00730000000000a71f0000"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 115,
+   "peer": 2,
+   "length": 12,
+   "hex": "0c00730000000000a81f0000"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 115,
+   "peer": 3,
+   "length": 12,
+   "hex": "0c00730000000000a91f0000"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 121,
+   "peer": 1,
+   "length": 8,
+   "hex": "080079000000a21f"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 121,
+   "peer": 1,
+   "length": 8,
+   "hex": "080079000000a71f"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 121,
+   "peer": 1,
+   "length": 8,
+   "hex": "080079000100a31f"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 121,
+   "peer": 1,
+   "length": 8,
+   "hex": "080079000100a81f"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 123,
+   "peer": 1,
+   "length": 8,
+   "hex": "08007b000000a21f"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 123,
+   "peer": 1,
+   "length": 8,
+   "hex": "08007b000000a71f"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 125,
+   "peer": 1,
+   "length": 8,
+   "hex": "08007d000000a41f"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 125,
+   "peer": 1,
+   "length": 8,
+   "hex": "08007d000100a31f"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 128,
+   "peer": 1,
+   "length": 4,
+   "hex": "04008000"
+  },
+  {
+   "direction": "s2c",
+   "fmid": 155,
+   "peer": 1,
+   "length": 28,
+   "hex": "1c009b00000000000000000000000000000000000000000000000000"
+  }
+ ]
+}

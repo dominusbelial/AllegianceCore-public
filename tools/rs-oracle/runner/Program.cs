@@ -158,8 +158,22 @@ internal static class Program
             SelectedOnly = map.ContainsKey("selected-only"),
             // RS-H12 — the config-boot record can keep the outbound 36..69 frames.
             CaptureSendFrames = map.ContainsKey("capture-s2c"),
+            // RS-H14 — the range the capture keeps (additive; default 36..69).
+            CaptureSendFrameRange = ParseS2cRange(map.TryGetValue("s2c-range", out var sr) ? sr : null),
             ThroughTick = map.TryGetValue("through", out var th) && th is not null ? int.Parse(th, CultureInfo.InvariantCulture) : -1,
         };
+    }
+
+    private static (int Lo, int Hi) ParseS2cRange(string? value)
+    {
+        // RS-H14 — "LO-HI" (inclusive); absent keeps RS-H12's 36..69.
+        if (value is null) return (36, 69);
+        var parts = value.Split('-', 2);
+        if (parts.Length != 2) throw new ArgumentException($"--s2c-range wants LO-HI, got '{value}'");
+        int lo = int.Parse(parts[0], CultureInfo.InvariantCulture);
+        int hi = int.Parse(parts[1], CultureInfo.InvariantCulture);
+        if (lo > hi) throw new ArgumentException($"--s2c-range LO > HI: '{value}'");
+        return (lo, hi);
     }
 
     private static (ushort Stream, long Ordinal, int Tick)? ParseSkip(string value)
@@ -207,6 +221,10 @@ internal static class Program
                     .ToArray();
                 File.WriteAllText(options.SideTapePath + ".s2c.json",
                     "{\"schema\":\"rs-h12-s2c/1\",\"ticks\":" + ticks +
+                    // RS-H14 — the kept fmid range, recorded so a replay knows which
+                    // ids the sidecar covers (the shape is unchanged; additive key).
+                    ",\"range\":\"" + options.CaptureSendFrameRange.Lo + "-" +
+                    options.CaptureSendFrameRange.Hi + "\"" +
                     ",\"script\":\"" + options.Script + "\",\"packets\":[" +
                     string.Join(",", packets) + "]} \n");
             }

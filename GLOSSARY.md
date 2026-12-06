@@ -153,6 +153,29 @@ list in **reverse**.
   `tests/Allegiance.Server.Rust.Tests/wire_alloc_70_112.rs`, timing
   `src/Allegiance.Server.Rust/examples/ids_70_112_bench.rs`. Receipt:
   `docs/reports/RS_H13_WIRE_IDS_70_112.md`; the rows are closed in
+- **Rust wire ids 113–166 (RS-H14)** — every message of ids 113–166, both directions where C# has
+  both, as `schema!`/`schema_record!` declarations in
+  `src/Allegiance.Server.Rust/src/wire/messages_113_166.rs`: the 256-byte `MISSIONPARAMS` (113 —
+  every `MissionParams` bitfield, sentinel/money value and per-side array, with `decode_params`
+  decoding the bare 252-byte block MISSIONDEF embeds at its offset 4, closing the RS-H12
+  deferral), the economy messages (`PAYDAY`/`SET_MONEY`/`AUTODONATE`), the leadership pair
+  (`SET_TEAM_LEADER`/`SET_MISSION_OWNER`) and `JOIN_SIDE`, the quit pair (`QUIT_MISSION`/`QUIT_SIDE`
+  with their CB_ZTS tails), the header-only `ENTER_GAME`/`START_GAME`, `RELOAD` (the maximal
+  `ReloadData` arrays with the C# stride/span refusals), `GAME_STATE`/`GAIN_FLAG`, the treasure
+  round trip (`ACQUIRE_TREASURE`/`TREASURE_ACK`/`ADD_PART`) and `ENTER_LIFEPOD`; `MUTE` (117),
+  `SET_TEAM_INVESTOR` (122) and `THREAT` (131) are the shape-only inactive rows (dead in native,
+  no C# codec; 122/131 carry the minimal header framing because the native tree is not vendored
+  here). Per-ID oracle sheet: `tools/rs-oracle/schema/corpus/schema-corpus.json` §`ids113_166`
+  (`tools/rs-oracle/schema/Ids113To166.cs`); real-traffic replay fixture
+  `tests/Allegiance.Server.Rust.Tests/fixtures/wire-113-166-server-frames.json` (RS-H05b rotation
+  recording, outbound frames through the P603 `_testSendCapture` seam via
+  `tools/rs-oracle/runner record --capture-s2c --s2c-range 113-166`, extracted with
+  `tools/rs-oracle/schema/extract_server_frames.py --lo 113 --hi 166`; the inbound tape carries no
+  113–166 fmid, so the client→server direction is proven by the sheet alone); equality
+  `tests/Allegiance.Server.Rust.Tests/wire_ids_113_166.rs`, allocation proof
+  `tests/Allegiance.Server.Rust.Tests/wire_alloc_113_166.rs`, timing
+  `src/Allegiance.Server.Rust/examples/ids_113_166_bench.rs`. Receipt:
+  `docs/reports/RS_H14_WIRE_IDS_113_166.md`; the rows are closed in
   `docs/plans/rust-server/ledger/wire-accounting.csv`.
 - **Rust config compatibility (RS-H17)** — the real C# config-only oracle in
   `tools/rs-oracle/config-dump/` exports DTO defaults and canonical resolved settings;
