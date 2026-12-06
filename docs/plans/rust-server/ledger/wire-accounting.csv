@@ -56,38 +56,38 @@ id,message,baseline_status,owning_rs_h,rs_h08_status,rs_h08_evidence
 65,BUCKET_STATUS,output,RS-H12,schema-proved,RS-H12 declaration BUCKET_STATUS in src/Allegiance.Server.Rust/src/wire/messages_036_069.rs; corpus ids36_69 rows 65-bucket-status-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 67,PLAYER_DONATE,input,RS-H12,schema-proved,RS-H12 declaration PLAYER_DONATE in src/Allegiance.Server.Rust/src/wire/messages_036_069.rs; corpus ids36_69 rows 67-player-donate-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 68,SIDE_INACTIVE,both,RS-H12,schema-proved,RS-H12 declaration SIDE_INACTIVE in src/Allegiance.Server.Rust/src/wire/messages_036_069.rs; corpus ids36_69 rows 68-side-inactive-typical/-truncated/-wrong-fmid/-wrong-cbmsg
-70,FIRE_MISSILE,both,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-75,SIDE_TECH_CHANGE,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+70,FIRE_MISSILE,both,RS-H13,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages_070_112.rs FIRE_MISSILE; corpus ids70_112 rows 70-fire-missile-typical/-truncated/-wrong-fmid/-wrong-cbmsg, -bad-stride, -empty, -max"
+75,SIDE_TECH_CHANGE,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs SIDE_TECH_CHANGE; corpus ids70_112 rows 75-side-tech-change-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 76,SIDE_ATTRIBUTE_CHANGE,output,RS-H13,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages.rs SideAttributeChange; corpus decode row side-attribute-valid, side-attribute-truncated"
-77,EJECT,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+77,EJECT,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs EJECT; corpus ids70_112 rows 77-eject-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 78,SINGLE_SHIP_UPDATE,output,RS-H13,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages.rs SingleShipUpdate (47-byte ServerSingleShipUpdate with the compact field kinds + trailing bIsRipcording); corpus compact.messages rows single-ship-ripcord and single-ship-plain (bytes, decoded raw float bits, decode-encode round-trip)"
-80,SUICIDE,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-82,FIRE_EXPENDABLE,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-83,MISSILE_DESTROYED,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-84,MINE_DESTROYED,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-85,PROBE_DESTROYED,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-86,ASTEROID_DESTROYED,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-87,FIRE_EXPENDABLE,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-89,TREASURE_SETS,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-90,SHIP_STATUS,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-92,PROBES_UPDATE,output,RS-H13,pending H10+,BytePercentage (div-240) primitive proven by RS-H09 (corpus compact.record); PROBES_UPDATE's own layout is still owed (wire.csv owning_rs_h)
-93,ORDER_CHANGE,both,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-94,LEAVE_SHIP,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-95,JOINED_MISSION,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-96,LOADOUT_CHANGE,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-99,ACTIVE_TURRET_UPDATE,input,RS-H13,pending H10+,compact controls/orientation primitives proven by RS-H09 (corpus compact.record); ClientActiveTurretUpdate's own declaration is still owed (wire.csv owning_rs_h)
-100,INACTIVE_TURRET_UPDATE,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-102,TELEPORT_ACK,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-103,BOARD_SHIP,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-104,VIEW_CLUSTER,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-105,KILL_SHIP,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-106,SET_WINGID,both,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+80,SUICIDE,input,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs SUICIDE; corpus ids70_112 rows 80-suicide-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+82,FIRE_EXPENDABLE,input,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs FIRE_EXPENDABLE; corpus ids70_112 rows 82-fire-expendable-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+83,MISSILE_DESTROYED,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs MISSILE_DESTROYED; corpus ids70_112 rows 83-missile-destroyed-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+84,MINE_DESTROYED,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs MINE_DESTROYED; corpus ids70_112 rows 84-mine-destroyed-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+85,PROBE_DESTROYED,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs PROBE_DESTROYED; corpus ids70_112 rows 85-probe-destroyed-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+86,ASTEROID_DESTROYED,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs ASTEROID_DESTROYED; corpus ids70_112 rows 86-asteroid-destroyed-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+87,FIRE_EXPENDABLE,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs FIRE_EXPENDABLE; corpus ids70_112 rows 87-fire-expendable-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+89,TREASURE_SETS,output,RS-H13,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages_070_112.rs TREASURE_SETS; corpus ids70_112 rows 89-treasure-sets-typical/-truncated/-wrong-fmid/-wrong-cbmsg, -empty, -max, -bad-count"
+90,SHIP_STATUS,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs SHIP_STATUS; corpus ids70_112 rows 90-ship-status-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+92,PROBES_UPDATE,output,RS-H13,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages_070_112.rs PROBES_UPDATE; corpus ids70_112 rows 92-probes-update-typical/-truncated/-wrong-fmid/-wrong-cbmsg, -empty, -max, -bad-stride"
+93,ORDER_CHANGE,both,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs ORDER_CHANGE; corpus ids70_112 rows 93-order-change-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+94,LEAVE_SHIP,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs LEAVE_SHIP; corpus ids70_112 rows 94-leave-ship-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+95,JOINED_MISSION,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs JOINED_MISSION; corpus ids70_112 rows 95-joined-mission-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+96,LOADOUT_CHANGE,output,RS-H13,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages_070_112.rs LOADOUT_CHANGE; corpus ids70_112 rows 96-loadout-change-typical/-truncated/-wrong-fmid/-wrong-cbmsg, -empty, -max, -bad-stride"
+99,ACTIVE_TURRET_UPDATE,input,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs ACTIVE_TURRET_UPDATE; corpus ids70_112 rows 99-active-turret-update-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+100,INACTIVE_TURRET_UPDATE,input,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs INACTIVE_TURRET_UPDATE; corpus ids70_112 rows 100-inactive-turret-update-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+102,TELEPORT_ACK,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs TELEPORT_ACK; corpus ids70_112 rows 102-teleport-ack-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+103,BOARD_SHIP,input,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs BOARD_SHIP; corpus ids70_112 rows 103-board-ship-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+104,VIEW_CLUSTER,input,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs VIEW_CLUSTER; corpus ids70_112 rows 104-view-cluster-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+105,KILL_SHIP,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs KILL_SHIP; corpus ids70_112 rows 105-kill-ship-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+106,SET_WINGID,both,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs SET_WINGID; corpus ids70_112 rows 106-set-wingid-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 107,ICQ_CHAT_ACK,inactive,RS-H13,frame-only,"src/Allegiance.Server.Rust/src/wire/frame.rs (opaque message; framing and CRC only, no per-ID schema in RS-H08)"
-108,CHATBUOY,both,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-109,CREATE_CHAFF,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-110,MISSILE_SPOOFED,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-111,END_SPOOFING,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-112,AUTODONATE,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+108,CHATBUOY,both,RS-H13,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages_070_112.rs CHATBUOY; corpus ids70_112 rows 108-chatbuoy-typical/-truncated/-wrong-fmid/-wrong-cbmsg, -absent, -max"
+109,CREATE_CHAFF,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs CREATE_CHAFF; corpus ids70_112 rows 109-create-chaff-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+110,MISSILE_SPOOFED,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs MISSILE_SPOOFED; corpus ids70_112 rows 110-missile-spoofed-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+111,END_SPOOFING,output,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs END_SPOOFING; corpus ids70_112 rows 111-end-spoofing-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+112,AUTODONATE,input,RS-H13,schema-proved,src/Allegiance.Server.Rust/src/wire/messages_070_112.rs AUTODONATE; corpus ids70_112 rows 112-autodonate-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 113,MISSIONPARAMS,input,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 114,PAYDAY,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 115,SET_MONEY,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)

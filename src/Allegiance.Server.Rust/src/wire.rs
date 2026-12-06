@@ -26,4 +26,5 @@ pub mod frame;
 pub mod messages;
 pub mod messages_001_035;
 pub mod messages_036_069;
+pub mod messages_070_112;
 pub mod schema;

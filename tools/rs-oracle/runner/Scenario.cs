@@ -318,10 +318,10 @@ public sealed class DifferentialSession : IDisposable
     }
 
     /// <summary>RS-H12 — the P603 outbound seam's callback: keep only the framed
-    /// packets whose messages carry an fmid in 36..69 (this session's wire range);
-    /// the rest of the outbound stream belongs to other sessions. The packet is the
-    /// exact <c>FedPacket.Pack</c> output (messages + trailing CRC) the transport
-    /// would send.</summary>
+    /// packets whose messages carry an fmid in 36..112 (the RS-H12 + RS-H13 wire
+    /// ranges); the rest of the outbound stream belongs to other sessions. The
+    /// packet is the exact <c>FedPacket.Pack</c> output (messages + trailing CRC)
+    /// the transport would send.</summary>
     private void CaptureSendFrame(ConnectionId peer, byte[] packet)
     {
         bool wanted = false;
@@ -332,7 +332,7 @@ public sealed class DifferentialSession : IDisposable
             ushort cbmsg = BinaryPrimitives.ReadUInt16LittleEndian(packet.AsSpan(at));
             ushort fmid = BinaryPrimitives.ReadUInt16LittleEndian(packet.AsSpan(at + 2));
             if (cbmsg == 0 || at + cbmsg > limit) break;
-            if (fmid is >= 36 and <= 69) wanted = true;
+            if (fmid is >= 36 and <= 112) wanted = true;
             at += cbmsg;
         }
         if (!wanted) return;

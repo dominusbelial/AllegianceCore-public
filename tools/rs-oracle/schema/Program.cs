@@ -208,6 +208,8 @@ public static class Program
         var export26 = Export26.Build();
         // ── RS-H12: the per-ID sheet for wire ids 36–69 ────────────────────
         var ids36_69 = Ids36To69.Build();
+        // ── RS-H13: the per-ID sheet for wire ids 70–112 ───────────────────
+        var ids70_112 = Ids70To112.Build();
 
         var oracle = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools/rs-oracle/manifest/manifest.json")));
         var sources = new[]
@@ -301,6 +303,40 @@ public static class Program
             "src/Allegiance.Core/Wire/BucketStatus.cs",
             "src/Allegiance.Core/Wire/PlayerDonate.cs",
             "src/Allegiance.Core/Wire/SideInactive.cs",
+            "src/Allegiance.Core/Wire/FireMissile.cs",
+            "src/Allegiance.Core/Wire/MissileLaunchData.cs",
+            "src/Allegiance.Core/Wire/SideTechChange.cs",
+            "src/Allegiance.Core/Wire/Eject.cs",
+            "src/Allegiance.Core/Wire/Suicide.cs",
+            "src/Allegiance.Core/Wire/FireExpendableRequest.cs",
+            "src/Allegiance.Core/Wire/MissileDestroyed.cs",
+            "src/Allegiance.Core/Wire/MineDestroyed.cs",
+            "src/Allegiance.Core/Wire/ProbeDestroyed.cs",
+            "src/Allegiance.Core/Wire/AsteroidDestroyed.cs",
+            "src/Allegiance.Core/Wire/FireExpendable.cs",
+            "src/Allegiance.Core/Wire/TreasureSets.cs",
+            "src/Allegiance.Core/Wire/ShipStatus.cs",
+            "src/Allegiance.Core/Wire/ProbesUpdate.cs",
+            "src/Allegiance.Core/Wire/OrderChange.cs",
+            "src/Allegiance.Core/Wire/LeaveShip.cs",
+            "src/Allegiance.Core/Wire/JoinedMission.cs",
+            "src/Allegiance.Core/Wire/LoadoutChange.cs",
+            "src/Allegiance.Core/Wire/ActiveTurretUpdate.cs",
+            "src/Allegiance.Core/Wire/InactiveTurretUpdate.cs",
+            "src/Allegiance.Core/Wire/TeleportAck.cs",
+            "src/Allegiance.Core/Wire/BoardShip.cs",
+            "src/Allegiance.Core/Wire/ViewClusterRequest.cs",
+            "src/Allegiance.Core/Wire/KillShip.cs",
+            "src/Allegiance.Core/Wire/SetWingId.cs",
+            "src/Allegiance.Core/Wire/ChatBuoy.cs",
+            "src/Allegiance.Core/Wire/CreateChaff.cs",
+            "src/Allegiance.Core/Wire/MissileSpoofed.cs",
+            "src/Allegiance.Core/Wire/EndSpoofing.cs",
+            "src/Allegiance.Core/Wire/AutoDonate.cs",
+            "src/Allegiance.Core/Wire/PassengerData.cs",
+            "src/Allegiance.Core/Wire/ZtsBlob.cs",
+            "src/Allegiance.Core/Data/DataBuoyIGC.cs",
+            "src/Allegiance.Core/Wire/SingleShipUpdate.cs",
         };
 
         var document = new Dictionary<string, object?>
@@ -323,6 +359,7 @@ public static class Program
             ["ids1_35"] = ids1_35,
             ["export26"] = export26,
             ["ids36_69"] = ids36_69,
+            ["ids70_112"] = ids70_112,
         };
 
         Write(Path.Combine(output, "schema-corpus.json"), document);
@@ -463,6 +500,7 @@ public static class Program
         Ids1To35.Bench(iterations, rows);
         Export26.Bench(iterations, rows);
         Ids36To69.Bench(iterations, rows);
+        Ids70To112.Bench(iterations, rows, new ushort[] { 90, 78, 95, 89, 93 });
         Console.WriteLine(JsonSerializer.Serialize(new { iterations, rows }, Json));
         return 0;
     }

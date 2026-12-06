@@ -75,17 +75,15 @@ def split_messages(body: bytes):
 
 
 def main(tape: str, out: str, config: str = "tools/rs-oracle/runner/v1/rotation.json",
-         seed: int = 74004, script: str = "rotation") -> int:
-    blob = Path(tape).read_bytes()
-    header, at = read_header(blob)
-    sidecar = json.loads(Path(tape + ".s2c.json").read_text())
-    assert sidecar["schema"] == "rs-h12-s2c/1", "unexpected s2c sidecar"
-
+         seed: int = 74004, script: str = "rotation", lo: int = LO, hi: int = HI,
+         schema: str = "rs-h12-server-frames/1", also: list[str] | None = None) -> int:
     frames = []
     seen = set()
     packet_count = 0
+    s2c_count = 0
     peers = {}
     ticks = 0
+    tapes_meta = []
 
     def add(direction: str, peer: int, fmid: int, message: bytes) -> None:
         key = (direction, fmid, message.hex())
@@ -100,30 +98,44 @@ def main(tape: str, out: str, config: str = "tools/rs-oracle/runner/v1/rotation.
             "hex": message.hex(),
         })
 
-    # ── client->server: the tape's inbound packet records ──────────────────
-    for kind, payload in records(blob, at):
-        if kind != REC_PACKET:
-            continue
-        packet_count += 1
-        tick, peer, _ordinal, _reservation, _charge, _body_kind, body_len = struct.unpack_from(
-            "<QIQBIBI", payload)
-        body = payload[30:30 + body_len]
-        assert len(body) == body_len, "short packet body"
-        ticks = max(ticks, tick)
-        for fmid, message in split_messages(body):
-            if LO <= fmid <= HI:
-                add("c2s", peer, fmid, message)
+    for tape_path in [tape] + list(also or []):
+        blob = Path(tape_path).read_bytes()
+        header, at = read_header(blob)
+        sidecar = json.loads(Path(tape_path + ".s2c.json").read_text())
+        assert sidecar["schema"] == "rs-h12-s2c/1", "unexpected s2c sidecar"
+        tapes_meta.append({
+            "format_version": header["format_version"],
+            "oracle_sha": header["oracle_sha"],
+            "config_digest": header["config_digest"],
+            "bytes": len(blob),
+            "sha256": hashlib.sha256(blob).hexdigest(),
+        })
 
-    # ── server->client: the P603 send-capture sidecar ──────────────────────
-    for packet in sidecar["packets"]:
-        peers.setdefault(packet["peer"], packet["peer"])
-        body = bytes.fromhex(packet["hex"])
-        for fmid, message in split_messages(body):
-            if LO <= fmid <= HI:
-                add("s2c", packet["peer"], fmid, message)
+        # ── client->server: the tape's inbound packet records ──────────────
+        for kind, payload in records(blob, at):
+            if kind != REC_PACKET:
+                continue
+            packet_count += 1
+            tick, peer, _ordinal, _reservation, _charge, _body_kind, body_len = struct.unpack_from(
+                "<QIQBIBI", payload)
+            body = payload[30:30 + body_len]
+            assert len(body) == body_len, "short packet body"
+            ticks = max(ticks, tick)
+            for fmid, message in split_messages(body):
+                if lo <= fmid <= hi:
+                    add("c2s", peer, fmid, message)
+
+        # ── server->client: the P603 send-capture sidecar ──────────────────
+        s2c_count += len(sidecar["packets"])
+        for packet in sidecar["packets"]:
+            peers.setdefault(packet["peer"], packet["peer"])
+            body = bytes.fromhex(packet["hex"])
+            for fmid, message in split_messages(body):
+                if lo <= fmid <= hi:
+                    add("s2c", packet["peer"], fmid, message)
 
     fixture = {
-        "schema": "rs-h12-server-frames/1",
+        "schema": schema,
         "source": "rs-h05b-config-boot-record (inbound journal + P603 _testSendCapture)",
         "recorder": "tools/rs-oracle/runner record --capture-s2c (ALLEGIANCE_INBOUND_JOURNAL)",
         "config": config,
@@ -131,17 +143,13 @@ def main(tape: str, out: str, config: str = "tools/rs-oracle/runner/v1/rotation.
         "script": script,
         "ticks": ticks,
         "packets": packet_count,
-        "s2c_packets": len(sidecar["packets"]),
+        "s2c_packets": s2c_count,
         "peers": sorted(peers),
-        "tape": {
-            "format_version": header["format_version"],
-            "oracle_sha": header["oracle_sha"],
-            "config_digest": header["config_digest"],
-            "bytes": len(blob),
-            "sha256": hashlib.sha256(blob).hexdigest(),
-        },
+        "tape": tapes_meta[0],
         "frames": sorted(frames, key=lambda f: (f["direction"], f["fmid"], f["hex"])),
     }
+    if also:
+        fixture["tapes"] = tapes_meta
     Path(out).write_text(json.dumps(fixture, indent=1) + "\n")
     ids = sorted({(f["direction"], f["fmid"]) for f in frames})
     print(f"{len(frames)} distinct frames: {ids}")
@@ -157,5 +165,11 @@ if __name__ == "__main__":
     parser.add_argument("--config", default="tools/rs-oracle/runner/v1/rotation.json")
     parser.add_argument("--seed", type=int, default=74004)
     parser.add_argument("--script", default="rotation")
+    parser.add_argument("--lo", type=int, default=LO, help="lowest fmid to keep (inclusive)")
+    parser.add_argument("--hi", type=int, default=HI, help="highest fmid to keep (inclusive)")
+    parser.add_argument("--schema", default="rs-h12-server-frames/1", help="fixture schema tag")
+    parser.add_argument("--also", action="append", default=None,
+                        help="an extra tape whose frames are merged (repeatable)")
     args = parser.parse_args()
-    sys.exit(main(args.tape, args.out, args.config, args.seed, args.script))
+    sys.exit(main(args.tape, args.out, args.config, args.seed, args.script,
+                  args.lo, args.hi, args.schema, args.also))

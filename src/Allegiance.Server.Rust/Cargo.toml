@@ -113,6 +113,14 @@ name = "wire_alloc_36_69"
 path = "../../tests/Allegiance.Server.Rust.Tests/wire_alloc_36_69.rs"
 
 [[test]]
+name = "wire_ids_70_112"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_ids_70_112.rs"
+
+[[test]]
+name = "wire_alloc_70_112"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_alloc_70_112.rs"
+
+[[test]]
 name = "compact_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/compact_alloc.rs"
 

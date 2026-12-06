@@ -130,6 +130,30 @@ list in **reverse**.
   `src/Allegiance.Server.Rust/examples/ids_36_69_bench.rs`. Receipt:
   `docs/reports/RS_H12_WIRE_IDS_36_69.md`; the rows are closed in
   `docs/plans/rust-server/ledger/wire-accounting.csv`.
+- **Rust wire ids 70–112 (RS-H13)** — every message of ids 70–112, both directions where C# has
+  both, as `schema!`/`schema_record!` declarations in
+  `src/Allegiance.Server.Rust/src/wire/messages_070_112.rs`: variable/fixed armament
+  (`FIRE_MISSILE` 70 with its 40-byte `MissileLaunchData[]` array, `FIRE_EXPENDABLE` 82/87,
+  `TREASURE_SETS` 89 with its 32-byte `TreasureSet` records, `LOADOUT_CHANGE` 96 with the
+  `ExpandedPartData`/`PassengerData` tails, `CREATE_CHAFF` 109), the warning/position/control records
+  (`EJECT` 77, `SINGLE_SHIP_UPDATE` 78, `MISSILE_DESTROYED` 83, `SHIP_STATUS` 90 with its packed
+  `ShipState` bitfield, `PROBES_UPDATE` 92 with the pack(1) 3-byte `ProbeState` stride, `ORDER_CHANGE`
+  93, `ACTIVE_TURRET_UPDATE` 99 with the 16-byte `ClientActiveTurretUpdate`, `VIEW_CLUSTER` 104,
+  `KILL_SHIP` 105), the join/economy/chat families (`SIDE_TECH_CHANGE` 75, `SIDE_ATTRIBUTE_CHANGE`
+  76 (RS-H08), `JOINED_MISSION` 95, `TELEPORT_ACK` 102, `AUTODONATE` 112, `CHATBUOY` 108 with its
+  `ChatData`+`DataBuoyIGC` block and absent-kept-absent `CB_ZTS` item); `ICQ_CHAT_ACK` (107) is the
+  shape-only inactive row (dead in native, no C# codec). Per-ID oracle sheet:
+  `tools/rs-oracle/schema/corpus/schema-corpus.json` §`ids70_112` (`tools/rs-oracle/schema/Ids70To112.cs`);
+  real-traffic replay fixture
+  `tests/Allegiance.Server.Rust.Tests/fixtures/wire-70-112-server-frames.json` (RS-H05b rotation +
+  tie recordings: inbound journal + the P603 `_testSendCapture` seam via
+  `tools/rs-oracle/runner record --capture-s2c`, extracted with
+  `tools/rs-oracle/schema/extract_server_frames.py`); equality
+  `tests/Allegiance.Server.Rust.Tests/wire_ids_70_112.rs`, allocation proof
+  `tests/Allegiance.Server.Rust.Tests/wire_alloc_70_112.rs`, timing
+  `src/Allegiance.Server.Rust/examples/ids_70_112_bench.rs`. Receipt:
+  `docs/reports/RS_H13_WIRE_IDS_70_112.md`; the rows are closed in
+  `docs/plans/rust-server/ledger/wire-accounting.csv`.
 - **Rust config compatibility (RS-H17)** — the real C# config-only oracle in
   `tools/rs-oracle/config-dump/` exports DTO defaults and canonical resolved settings;
   `tools/rs-oracle/config/` holds the versioned schema, 353-row runtime supported/refused
