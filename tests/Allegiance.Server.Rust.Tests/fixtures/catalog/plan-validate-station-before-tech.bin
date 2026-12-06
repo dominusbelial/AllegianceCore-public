@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "core": "Synthetic",
+  "coreVersion": 123,
+  "civId": 0,
+  "name": "test",
+  "steps": [
+    {
+      "action": "station",
+      "id": 2,
+      "name": "Expansion",
+      "asteroidClass": 8,
+      "waitSeconds": 0,
+      "requiredTechs": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+      "expectedUnlocks": []
+    }
+  ]
+}

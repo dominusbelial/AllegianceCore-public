@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "core": "Synthetic",
+  "coreVersion": 123,
+  "civId": 0,
+  "name": "test",
+  "steps": null
+}

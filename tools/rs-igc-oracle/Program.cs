@@ -10,6 +10,13 @@ using Allegiance.Core.Model;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+if (args is ["catalogs",var art,var plans,var coreName,var corePath])
+{
+    var value = H19.CatalogDump(art,plans,coreName,corePath);
+    Console.WriteLine(JsonSerializer.Serialize(Canon(value),new JsonSerializerOptions {WriteIndented=true}));
+    return;
+}
+if (args.Length>=3 && args[0]=="bench-full") { H19.Benchmark(args); return; }
 if (args is ["bench", var path, var count])
 {
     byte[] raw = File.ReadAllBytes(path);
@@ -24,7 +31,8 @@ if (args is ["bench", var path, var count])
     Console.WriteLine(JsonSerializer.Serialize(new { operation = "StaticCore.Load (preparsed)", iterations = n, nsPerLoad = ns, allocatedBytesPerLoad = allocated }));
     return;
 }
-if (args is not ["export", var output]) throw new ArgumentException("usage: rs-igc-oracle export OUTPUT | bench FILE ITERATIONS");
+if (args.Length != 2 || args[0] is not ("export" or "export-h19")) throw new ArgumentException("usage: rs-igc-oracle export|export-h19 OUTPUT | bench FILE ITERATIONS");
+string output = args[1];
 Directory.CreateDirectory(output);
 if (Directory.EnumerateFileSystemEntries(output).Any()) throw new ArgumentException("output must be empty");
 var cases = new List<object>();
@@ -58,6 +66,7 @@ object Frame(byte[] raw, bool encrypted = false)
     return new { wrapper = f.Wrapper.ToString(), version = f.Version, bodyLength = f.BodyLength, bytesConsumed = f.BytesConsumed, isExact = f.IsExact,
         records = f.Records.Select(r => new { kind = (short)r.Type, payloadOffset = r.PayloadOffset, hex = Convert.ToHexStringLower(f.Body.Span.Slice(r.PayloadOffset, r.Size)) }).ToArray() };
 }
+if (args[0] == "export-h19") { H19.Export(output, Pattern, Container, Canon); return; }
 // Random-looking authored bytes test every offset, signed width, float and mask.
 // The ASCII control set covers the default System.Text.Json escaping contract.
 var constants = Pattern(1760);
@@ -161,6 +170,7 @@ static object Project(StaticCore c) => new SortedDictionary<string,object> {
 static JsonNode? Canon(object? value)
 {
     if (value is null) return null;
+    if (value is double d) return new JsonObject { ["f64"] = BitConverter.DoubleToUInt64Bits(d).ToString("x16") };
     if (value is float f) return new JsonObject { ["f32"] = BitConverter.SingleToUInt32Bits(f).ToString("x8") };
     if (value is string s) return JsonValue.Create(s);
     if (value is bool b) return JsonValue.Create(b);

@@ -1,0 +1,159 @@
+{
+  "schema": "rs-h19-load-bench/1",
+  "fullTables": true,
+  "catalogIo": false,
+  "warmupLoads": 100,
+  "samplesPerRecipe": 7,
+  "samples": [
+    {
+      "input": "synthetic",
+      "language": "Rust",
+      "parse": false,
+      "iterations": 10000,
+      "samplesNs": [
+        863.0293,
+        810.8938,
+        808.3951,
+        827.1402,
+        836.9185,
+        808.9481,
+        936.9537
+      ],
+      "medianNs": 827.1402,
+      "minNs": 808.3951,
+      "maxNs": 936.9537,
+      "allocationBaseline": [
+        2617,
+        592563
+      ],
+      "allocationMeasured": [
+        262617,
+        58792567
+      ],
+      "allocationCallsPerLoad": 26.0,
+      "requestedBytesPerLoad": 5820.0004
+    },
+    {
+      "input": "synthetic",
+      "language": "Rust",
+      "parse": true,
+      "iterations": 10000,
+      "samplesNs": [
+        863.5393,
+        903.7235,
+        838.5365,
+        911.6504,
+        846.5425,
+        917.6857,
+        847.6987
+      ],
+      "medianNs": 863.5393,
+      "minNs": 838.5365,
+      "maxNs": 917.6857,
+      "allocationBaseline": [
+        2618,
+        592594
+      ],
+      "allocationMeasured": [
+        262618,
+        58792598
+      ],
+      "allocationCallsPerLoad": 26.0,
+      "requestedBytesPerLoad": 5820.0004
+    },
+    {
+      "input": "synthetic",
+      "language": "C#",
+      "parse": false,
+      "iterations": 10000,
+      "samplesNs": [
+        2963.16,
+        2900.34,
+        3005.35,
+        2940.01,
+        2902.69,
+        2905.26,
+        3160.04
+      ],
+      "medianNs": 2940.01,
+      "minNs": 2900.34,
+      "maxNs": 3160.04,
+      "allocatedBytesPerLoad": 18320
+    },
+    {
+      "input": "private-core",
+      "language": "Rust",
+      "parse": false,
+      "iterations": 1000,
+      "samplesNs": [
+        65535.356,
+        65384.924,
+        63364.202,
+        64968.966,
+        67165.988,
+        64087.476,
+        64310.804
+      ],
+      "medianNs": 64968.966,
+      "minNs": 63364.202,
+      "maxNs": 67165.988,
+      "allocationBaseline": [
+        30617,
+        68986079
+      ],
+      "allocationMeasured": [
+        336617,
+        752326082
+      ],
+      "allocationCallsPerLoad": 306.0,
+      "requestedBytesPerLoad": 683340.003
+    },
+    {
+      "input": "private-core",
+      "language": "Rust",
+      "parse": true,
+      "iterations": 1000,
+      "samplesNs": [
+        66008.662,
+        67646.748,
+        66133.997,
+        70310.935,
+        70636.423,
+        67528.727,
+        67510.573
+      ],
+      "medianNs": 67528.727,
+      "minNs": 66008.662,
+      "maxNs": 70636.423,
+      "allocationBaseline": [
+        30618,
+        68986110
+      ],
+      "allocationMeasured": [
+        336618,
+        752326113
+      ],
+      "allocationCallsPerLoad": 306.0,
+      "requestedBytesPerLoad": 683340.003
+    },
+    {
+      "input": "private-core",
+      "language": "C#",
+      "parse": false,
+      "iterations": 1000,
+      "samplesNs": [
+        684341.9,
+        687509.3,
+        678703.2,
+        678053.9,
+        679993.4,
+        684560.5,
+        680550.9
+      ],
+      "medianNs": 680550.9,
+      "minNs": 678053.9,
+      "maxNs": 687509.3,
+      "allocatedBytesPerLoad": 2389256
+    }
+  ]
+}

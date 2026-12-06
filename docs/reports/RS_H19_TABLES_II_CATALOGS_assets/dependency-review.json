@@ -1,0 +1,584 @@
+[
+  {
+    "name": "displaydoc",
+    "version": "0.2.7",
+    "license": "MIT OR Apache-2.0",
+    "features": [],
+    "buildScripts": [],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "icu_collator",
+    "version": "2.4.1",
+    "license": "Unicode-3.0",
+    "features": [
+      "compiled_data"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/elements.rs",
+      "src/options.rs",
+      "src/comparison.rs",
+      "src/provider.rs"
+    ]
+  },
+  {
+    "name": "icu_collator_data",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "features": [],
+    "buildScripts": [
+      "build.rs"
+    ],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "icu_collections",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "features": [],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/codepointinvlist/cpinvlist.rs",
+      "src/codepointtrie/cptrie.rs"
+    ]
+  },
+  {
+    "name": "icu_locale_core",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "features": [
+      "alloc",
+      "zerovec"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/helpers.rs",
+      "src/parser/mod.rs",
+      "src/extensions/other/mod.rs"
+    ]
+  },
+  {
+    "name": "icu_locale_fallback",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "features": [
+      "compiled_data"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/lib.rs"
+    ]
+  },
+  {
+    "name": "icu_locale_fallback_data",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "features": [],
+    "buildScripts": [
+      "build.rs"
+    ],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "icu_normalizer",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "features": [
+      "compiled_data",
+      "utf16_iter",
+      "utf8_iter"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/properties.rs",
+      "src/lib.rs"
+    ]
+  },
+  {
+    "name": "icu_normalizer_data",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "features": [],
+    "buildScripts": [
+      "build.rs"
+    ],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "icu_properties",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "features": [
+      "compiled_data"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "icu_properties_data",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "features": [],
+    "buildScripts": [
+      "build.rs"
+    ],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "icu_provider",
+    "version": "2.4.0",
+    "license": "Unicode-3.0",
+    "features": [
+      "alloc",
+      "baked"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/marker.rs",
+      "src/request.rs",
+      "src/response.rs",
+      "src/baked/zerotrie.rs"
+    ]
+  },
+  {
+    "name": "itoa",
+    "version": "1.0.19",
+    "license": "MIT OR Apache-2.0",
+    "features": [],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/lib.rs"
+    ]
+  },
+  {
+    "name": "litemap",
+    "version": "0.8.3",
+    "license": "Unicode-3.0",
+    "features": [
+      "alloc"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "memchr",
+    "version": "2.8.3",
+    "license": "Unlicense OR MIT",
+    "features": [
+      "alloc",
+      "std"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/memchr.rs",
+      "src/vector.rs",
+      "src/ext.rs",
+      "src/memmem/searcher.rs",
+      "src/arch/aarch64/memchr.rs",
+      "src/arch/all/rabinkarp.rs",
+      "src/arch/all/memchr.rs",
+      "src/arch/all/mod.rs",
+      "src/arch/x86_64/memchr.rs",
+      "src/arch/generic/memchr.rs",
+      "src/arch/generic/packedpair.rs",
+      "src/arch/wasm32/memchr.rs",
+      "src/arch/wasm32/simd128/memchr.rs",
+      "src/arch/wasm32/simd128/packedpair.rs",
+      "src/arch/x86_64/avx2/memchr.rs",
+      "src/arch/x86_64/avx2/packedpair.rs",
+      "src/arch/x86_64/sse2/memchr.rs",
+      "src/arch/x86_64/sse2/packedpair.rs",
+      "src/arch/aarch64/neon/memchr.rs",
+      "src/arch/aarch64/neon/packedpair.rs"
+    ]
+  },
+  {
+    "name": "potential_utf",
+    "version": "0.1.6",
+    "license": "Unicode-3.0",
+    "features": [
+      "alloc",
+      "writeable",
+      "zerovec"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/uchar.rs",
+      "src/ustr.rs",
+      "src/writeable.rs"
+    ]
+  },
+  {
+    "name": "proc-macro2",
+    "version": "1.0.107",
+    "license": "MIT OR Apache-2.0",
+    "features": [
+      "default",
+      "proc-macro"
+    ],
+    "buildScripts": [
+      "build.rs"
+    ],
+    "unsafeSourceFiles": [
+      "src/fallback.rs",
+      "src/wrapper.rs",
+      "src/lib.rs"
+    ]
+  },
+  {
+    "name": "quote",
+    "version": "1.0.47",
+    "license": "MIT OR Apache-2.0",
+    "features": [
+      "default",
+      "proc-macro"
+    ],
+    "buildScripts": [
+      "build.rs"
+    ],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "serde",
+    "version": "1.0.229",
+    "license": "MIT OR Apache-2.0",
+    "features": [
+      "alloc",
+      "derive",
+      "serde_derive"
+    ],
+    "buildScripts": [
+      "build.rs"
+    ],
+    "unsafeSourceFiles": [
+      "src/core/format.rs",
+      "src/core/ser/impls.rs"
+    ]
+  },
+  {
+    "name": "serde_core",
+    "version": "1.0.229",
+    "license": "MIT OR Apache-2.0",
+    "features": [
+      "alloc",
+      "result",
+      "std"
+    ],
+    "buildScripts": [
+      "build.rs"
+    ],
+    "unsafeSourceFiles": [
+      "src/format.rs",
+      "src/ser/impls.rs"
+    ]
+  },
+  {
+    "name": "serde_derive",
+    "version": "1.0.229",
+    "license": "MIT OR Apache-2.0",
+    "features": [
+      "default"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "serde_json",
+    "version": "1.0.154",
+    "license": "MIT OR Apache-2.0",
+    "features": [
+      "raw_value",
+      "std"
+    ],
+    "buildScripts": [
+      "build.rs"
+    ],
+    "unsafeSourceFiles": [
+      "src/ser.rs",
+      "src/raw.rs",
+      "src/read.rs",
+      "src/value/mod.rs"
+    ]
+  },
+  {
+    "name": "smallvec",
+    "version": "1.16.6",
+    "license": "MIT OR Apache-2.0",
+    "features": [
+      "const_generics",
+      "const_new",
+      "union"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/tests.rs",
+      "src/lib.rs"
+    ]
+  },
+  {
+    "name": "stable_deref_trait",
+    "version": "1.2.1",
+    "license": "MIT OR Apache-2.0",
+    "features": [
+      "alloc"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/lib.rs"
+    ]
+  },
+  {
+    "name": "syn",
+    "version": "3.0.10",
+    "license": "MIT OR Apache-2.0",
+    "features": [
+      "clone-impls",
+      "default",
+      "derive",
+      "extra-traits",
+      "fold",
+      "parsing",
+      "printing",
+      "proc-macro",
+      "visit"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/buffer.rs",
+      "src/item.rs",
+      "src/token.rs",
+      "src/discouraged.rs",
+      "src/thread.rs",
+      "src/expr.rs",
+      "src/parse.rs"
+    ]
+  },
+  {
+    "name": "synstructure",
+    "version": "0.14.0",
+    "license": "MIT",
+    "features": [
+      "default",
+      "proc-macro"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/lib.rs"
+    ]
+  },
+  {
+    "name": "tinystr",
+    "version": "0.8.5",
+    "license": "Unicode-3.0",
+    "features": [
+      "alloc",
+      "zerovec"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/serde.rs",
+      "src/ascii.rs",
+      "src/asciibyte.rs",
+      "src/int_ops.rs",
+      "src/ule.rs"
+    ]
+  },
+  {
+    "name": "unicode-ident",
+    "version": "1.0.27",
+    "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+    "features": [],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/lib.rs"
+    ]
+  },
+  {
+    "name": "utf16_iter",
+    "version": "1.1.0",
+    "license": "Apache-2.0 OR MIT",
+    "features": [],
+    "buildScripts": [],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "utf8_iter",
+    "version": "1.1.0",
+    "license": "Apache-2.0 OR MIT",
+    "features": [],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/str.rs"
+    ]
+  },
+  {
+    "name": "utf_types",
+    "version": "1.0.0",
+    "license": "Apache-2.0 OR MIT",
+    "features": [],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/utf8.rs",
+      "src/utf16.rs"
+    ]
+  },
+  {
+    "name": "write16",
+    "version": "1.0.0",
+    "license": "Apache-2.0 OR MIT",
+    "features": [
+      "alloc"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "writeable",
+    "version": "0.6.4",
+    "license": "Unicode-3.0",
+    "features": [
+      "alloc"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/impls.rs",
+      "src/to_string_or_borrow.rs"
+    ]
+  },
+  {
+    "name": "yoke",
+    "version": "0.8.4",
+    "license": "Unicode-3.0",
+    "features": [
+      "alloc",
+      "derive",
+      "zerofrom"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/utils.rs",
+      "src/macro_impls.rs",
+      "src/kinda_sorta_dangling.rs",
+      "src/yoke.rs",
+      "src/yokeable.rs",
+      "src/either.rs",
+      "src/cartable_ptr.rs"
+    ]
+  },
+  {
+    "name": "yoke-derive",
+    "version": "0.8.4",
+    "license": "Unicode-3.0",
+    "features": [],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/lib.rs"
+    ]
+  },
+  {
+    "name": "zerofrom",
+    "version": "0.1.8",
+    "license": "Unicode-3.0",
+    "features": [
+      "alloc",
+      "derive"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "zerofrom-derive",
+    "version": "0.1.8",
+    "license": "Unicode-3.0",
+    "features": [],
+    "buildScripts": [],
+    "unsafeSourceFiles": []
+  },
+  {
+    "name": "zerotrie",
+    "version": "0.2.5",
+    "license": "Unicode-3.0",
+    "features": [
+      "alloc",
+      "yoke",
+      "zerofrom"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/zerotrie.rs",
+      "src/lib.rs",
+      "src/byte_phf/mod.rs"
+    ]
+  },
+  {
+    "name": "zerovec",
+    "version": "0.11.9",
+    "license": "Unicode-3.0",
+    "features": [
+      "alloc",
+      "derive",
+      "yoke"
+    ],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/yoke_impls.rs",
+      "src/cow.rs",
+      "benches/zerovec_iai.rs",
+      "benches/zeromap.rs",
+      "src/map/borrowed.rs",
+      "src/map/map.rs",
+      "src/map/databake.rs",
+      "src/varzerovec/vec.rs",
+      "src/varzerovec/slice.rs",
+      "src/varzerovec/databake.rs",
+      "src/varzerovec/components.rs",
+      "src/varzerovec/lengthless.rs",
+      "src/varzerovec/owned.rs",
+      "src/ule/tuplevar.rs",
+      "src/ule/custom.rs",
+      "src/ule/slices.rs",
+      "src/ule/chars.rs",
+      "src/ule/niche.rs",
+      "src/ule/plain.rs",
+      "src/ule/multi.rs",
+      "src/ule/encode.rs",
+      "src/ule/vartuple.rs",
+      "src/ule/tuple.rs",
+      "src/ule/mod.rs",
+      "src/ule/option.rs",
+      "src/map2d/borrowed.rs",
+      "src/map2d/map.rs",
+      "src/map2d/databake.rs",
+      "src/zerovec/slice.rs",
+      "src/zerovec/databake.rs",
+      "src/zerovec/mod.rs"
+    ]
+  },
+  {
+    "name": "zerovec-derive",
+    "version": "0.11.7",
+    "license": "Unicode-3.0",
+    "features": [],
+    "buildScripts": [],
+    "unsafeSourceFiles": [
+      "src/make_varule.rs",
+      "src/varule.rs",
+      "src/make_ule.rs",
+      "src/ule.rs"
+    ]
+  },
+  {
+    "name": "zmij",
+    "version": "1.0.23",
+    "license": "MIT",
+    "features": [],
+    "buildScripts": [
+      "build.rs"
+    ],
+    "unsafeSourceFiles": [
+      "src/stdarch_x86.rs",
+      "src/lib.rs"
+    ]
+  }
+]

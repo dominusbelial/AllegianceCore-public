@@ -2,7 +2,11 @@
 //! Remaining catalogs and geometry belong to RS-H19/20.
 
 pub mod canonical;
+pub mod catalog;
+pub mod catalog_files;
+pub mod core_cache;
 pub mod core_parts;
-pub mod igc;
-
 pub mod cvh;
+pub mod igc;
+pub mod records;
+pub mod research;

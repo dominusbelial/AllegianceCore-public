@@ -1,0 +1,12 @@
+10
+2,Arena,arena
+#comment
+
+not,a,map
+6,Six,arena6
+2,Comma,name,tail
+2,Long,../bad
+2,Back,a\b
+2,Case,a.IGC
+-3,,
+ignored

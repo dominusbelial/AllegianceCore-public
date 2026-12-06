@@ -1,0 +1,29 @@
+{
+  "solution": {
+    "exitCode": 0,
+    "warnings": 0,
+    "errors": 0,
+    "nuGetAudit": false
+  },
+  "tools": {
+    "projects": 168,
+    "failures": 0,
+    "nonzeroWarningSummaries": []
+  },
+  "buildStart": "2026-12-05T20:55:39+00:00",
+  "buildEnd": "2026-12-05T21:05:21+00:00",
+  "rustFmt": "pass",
+  "rustClippy": "pass",
+  "cargoDeny": "advisories ok, bans ok, licenses ok, sources ok",
+  "bundleOracle": {
+    "payloadFiles": 19,
+    "privateHashes": "verified",
+    "result": "pass"
+  },
+  "glossary": "pass; 1427 distinct paths",
+  "parity": "13 H19 test-only rows; repository matrices validated",
+  "fastTier": "not required by brief; no C# production seam or behavior change; not run",
+  "runtimeEnvironmentChanges": false,
+  "sharedFeatureEntry": "appended cfg(all()) serde_json raw_value; frozen shared dependency line unchanged; feature graph identical",
+  "finalHygieneClock": "2026-12-05T21:25:22Z"
+}

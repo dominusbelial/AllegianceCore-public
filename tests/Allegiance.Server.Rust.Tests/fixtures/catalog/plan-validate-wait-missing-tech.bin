@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "core": "Synthetic",
+  "coreVersion": 123,
+  "civId": 0,
+  "name": "test",
+  "steps": [
+    {
+      "action": "wait",
+      "id": 0,
+      "name": "",
+      "asteroidClass": null,
+      "waitSeconds": 0,
+      "requiredTechs": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=",
+      "expectedUnlocks": []
+    }
+  ]
+}

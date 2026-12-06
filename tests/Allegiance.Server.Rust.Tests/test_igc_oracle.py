@@ -40,6 +40,61 @@ class OracleTests(unittest.TestCase):
             for name in sorted(expected):
                 self.assertEqual((FIXTURES/name).read_bytes(), (generated/name).read_bytes(), name)
 
+    def test_public_catalog_oracle_drift(self):
+        with tempfile.TemporaryDirectory(prefix='rs-h19-') as temp:
+            locked_dotnet(ORACLE, 'export-h19', temp)
+            expected_dir = FIXTURES.parent / 'catalog'
+            generated = Path(temp)
+            expected = {p.name for p in expected_dir.iterdir() if p.is_file()}
+            self.assertEqual(expected, {p.name for p in generated.iterdir() if p.is_file()})
+            for name in sorted(expected):
+                self.assertEqual((expected_dir/name).read_bytes(), (generated/name).read_bytes(), name)
+
+    def test_private_all_catalog_tables(self):
+        directory = os.environ.get('ALLEGIANCE_ARTWORK_PATH')
+        if not directory or not (Path(directory)/'PCore001.igc').is_file():
+            self.skipTest('private corpus missing')
+        with tempfile.TemporaryDirectory(prefix='rs-h19-private-') as temp:
+            output = Path(temp)/'public'
+            locked_dotnet(BUNDLE, ROOT, output, '--private')
+            receipt = json.loads(Path(str(output)+'-private-tables.json').read_text())
+            if receipt['status'] == 'skipped':
+                self.skipTest(receipt['reason'])
+            self.assertEqual(receipt['status'], 'generated')
+            inputs = 0
+            tables = 0
+            for expected in receipt['inputs']:
+                name = expected['locator'].split('/', 1)[1]
+                path = Path(directory)/name
+                # H06 map locators name the actual basename (including suffix).
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), expected['inputSha256'])
+                run = subprocess.run([str(RUST), 'dump-full', str(path)], cwd=ROOT, check=True, capture_output=True)
+                actual = json.loads(run.stdout)['inputs'][0]
+                for key in ('inputSha256','recordCount','wrapper','version'):
+                    self.assertEqual(actual[key], expected[key], f'private {key}')
+                self.assertEqual({t['name'] for t in actual['tables']}, {t['name'] for t in expected['tables']})
+                for table in actual['tables']:
+                    oracle = next(t for t in expected['tables'] if t['name']==table['name'])
+                    for key in ('rowCount','ids','sha256'):
+                        self.assertEqual(table[key], oracle[key], f"private {table['name']}.{key}")
+                    tables += 1
+                inputs += 1
+            self.assertGreater(inputs, 1, 'core and authored map inputs required')
+            print(f'private H19: all table counts/ordered IDs/canonical hashes match RS-H06; inputs={inputs}, tables={tables}')
+
+    def test_private_catalog_files_and_bundled_plans(self):
+        directory = os.environ.get('ALLEGIANCE_ARTWORK_PATH')
+        if not directory or not (Path(directory)/'PCore001.igc').is_file():
+            self.skipTest('private corpus missing')
+        plans = ROOT/'data/showcase-plans'
+        args = ['catalogs',directory,plans,'PCore001',Path(directory)/'PCore001.igc']
+        expected = locked_dotnet(ORACLE, *args).stdout
+        run = subprocess.run([str(RUST),*map(str,args)], cwd=ROOT, check=True, capture_output=True)
+        # Raw C# UTF-8 bytes, including default escaping, sorted fields and LF.
+        self.assertTrue(run.stdout == expected, 'private catalog files and bundled plans differ (contents suppressed)')
+        values = json.loads(run.stdout)
+        print('private H19 catalog files/plans: exact C# bytes match; counts=' + ','.join(f'{k}:{len(v)}' for k,v in values.items()))
+
     def test_private_tables(self):
         directory = os.environ.get('ALLEGIANCE_ARTWORK_PATH')
         if not directory or not (Path(directory)/'PCore001.igc').is_file():

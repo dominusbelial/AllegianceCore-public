@@ -8,10 +8,13 @@ pub enum Error {
     InvalidData(String),
     /// C# unchecked record-offset addition can overflow before Slice refuses it.
     ArgumentOutOfRange,
+    /// System.ArgumentException from minimum-size runtime record decoders.
+    Argument(String),
 }
 impl Error {
     pub fn class(&self) -> &'static str {
         match self {
+            Self::Argument(_) => "System.ArgumentException",
             Self::InvalidData(_) => "System.IO.InvalidDataException",
             Self::ArgumentOutOfRange => "System.ArgumentOutOfRangeException",
         }
@@ -20,6 +23,7 @@ impl Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Argument(message) => f.write_str(message),
             Self::InvalidData(message) => f.write_str(message),
             Self::ArgumentOutOfRange => {
                 f.write_str("Specified argument was out of the range of valid values.")
