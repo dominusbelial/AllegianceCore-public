@@ -1,0 +1,44 @@
+[
+  {
+    "name": "dotnet-solution",
+    "startedUtc": "2026-12-06T13:29:03Z",
+    "endedUtc": "2026-12-06T13:29:08Z",
+    "elapsedSeconds": 4.342,
+    "exitCode": 0,
+    "command": [
+      "dotnet",
+      "build",
+      "AllegianceCore.slnx",
+      "-p:NuGetAudit=false",
+      "-p:RestoreFallbackFolders=$HOME/.nuget/packages",
+      "-v:q"
+    ]
+  },
+  {
+    "name": "build-tools",
+    "startedUtc": "2026-12-06T13:29:08Z",
+    "endedUtc": "2026-12-06T13:34:46Z",
+    "elapsedSeconds": 338.234,
+    "exitCode": 0,
+    "command": [
+      "tools/build-tools.sh"
+    ]
+  },
+  {
+    "name": "oracle-release",
+    "startedUtc": "2026-12-06T13:34:46Z",
+    "endedUtc": "2026-12-06T13:34:47Z",
+    "elapsedSeconds": 1.248,
+    "exitCode": 0,
+    "command": [
+      "dotnet",
+      "build",
+      "tools/rs-igc-oracle/rs-igc-oracle.csproj",
+      "-c",
+      "Release",
+      "-p:NuGetAudit=false",
+      "-p:RestoreFallbackFolders=$HOME/.nuget/packages",
+      "-v:q"
+    ]
+  }
+]

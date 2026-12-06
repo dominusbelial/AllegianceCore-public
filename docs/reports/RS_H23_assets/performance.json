@@ -1,0 +1,6247 @@
+{
+  "schema": "rs-h23-population-performance/1",
+  "startedUtc": "2026-12-06T13:45:32Z",
+  "host": {
+    "machine": "x86_64",
+    "libc": [
+      "glibc",
+      "2.41"
+    ],
+    "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+    "affinityCpus": 16
+  },
+  "binaries": {
+    "src/Allegiance.Server.Rust/target/release/examples/population": "8c0f944f971ca4c60883445c8f46b4c9e0c33241a904a1c50c95238344f84fcb",
+    "tools/rs-igc-oracle/bin/Release/net10.0/rs-igc-oracle.dll": "6f88cc4aee74cefba47080137f7518f9ed853e65b29a7b1d32433dc86d400c28"
+  },
+  "toolchains": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "dotnet": "10.0.404"
+  },
+  "samples": 7,
+  "iterations": 200,
+  "warmups": 100,
+  "scope": "static generated population + runtime population; topology and mission assembly excluded; no debug/unlock/miners/IO/JSON/recording; C# reflection included in static region",
+  "allocationMeasure": "Rust external glibc requests/bytes inside safe IO markers; C# GC.GetAllocatedBytesForCurrentThread inside the same phase boundaries",
+  "families": [
+    {
+      "family": "SingleRing",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 30475.005,
+          "runtimeNs": 4787.325,
+          "staticNs": 25687.68
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 30877.555,
+          "runtimeNs": 4853.57,
+          "staticNs": 26023.985
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 33619.405,
+          "runtimeNs": 5577.225,
+          "staticNs": 28042.18
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 30821.855,
+          "runtimeNs": 4886.33,
+          "staticNs": 25935.525
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 30460.725,
+          "runtimeNs": 4825.78,
+          "staticNs": 25634.945
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 30983.44,
+          "runtimeNs": 4959.685,
+          "staticNs": 26023.755
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 32931.715,
+          "runtimeNs": 5478.705,
+          "staticNs": 27453.01
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 619576.67,
+          "runtimeNs": 120856.455,
+          "nsPerPopulation": 740433.125,
+          "staticManagedBytes": 588072,
+          "runtimeManagedBytes": 243224,
+          "managedBytesPerPopulation": 831296
+        },
+        {
+          "iterations": 200,
+          "staticNs": 621681.96,
+          "runtimeNs": 122127.87,
+          "nsPerPopulation": 743809.83,
+          "staticManagedBytes": 588072,
+          "runtimeManagedBytes": 243224,
+          "managedBytesPerPopulation": 831296
+        },
+        {
+          "iterations": 200,
+          "staticNs": 617889.985,
+          "runtimeNs": 120274.17,
+          "nsPerPopulation": 738164.155,
+          "staticManagedBytes": 588072,
+          "runtimeManagedBytes": 243224,
+          "managedBytesPerPopulation": 831296
+        },
+        {
+          "iterations": 200,
+          "staticNs": 621281.365,
+          "runtimeNs": 119453.295,
+          "nsPerPopulation": 740734.66,
+          "staticManagedBytes": 588072,
+          "runtimeManagedBytes": 243224,
+          "managedBytesPerPopulation": 831296
+        },
+        {
+          "iterations": 200,
+          "staticNs": 617687.15,
+          "runtimeNs": 122765.235,
+          "nsPerPopulation": 740452.385,
+          "staticManagedBytes": 588072,
+          "runtimeManagedBytes": 243224,
+          "managedBytesPerPopulation": 831296
+        },
+        {
+          "iterations": 200,
+          "staticNs": 620763.545,
+          "runtimeNs": 120284.785,
+          "nsPerPopulation": 741048.33,
+          "staticManagedBytes": 588072,
+          "runtimeManagedBytes": 243224,
+          "managedBytesPerPopulation": 831296
+        },
+        {
+          "iterations": 200,
+          "staticNs": 619004.89,
+          "runtimeNs": 120399.615,
+          "nsPerPopulation": 739404.505,
+          "staticManagedBytes": 588072,
+          "runtimeManagedBytes": 243224,
+          "managedBytesPerPopulation": 831296
+        }
+      ],
+      "rustMedianNs": 30877.555,
+      "csharpMedianNs": 740452.385,
+      "rustAllocationCalls": 70.0,
+      "rustRequestedBytes": 65048.0,
+      "csharpManagedBytes": 831296
+    },
+    {
+      "family": "DoubleRing",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 32982.145,
+          "runtimeNs": 5103.35,
+          "staticNs": 27878.795
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 32439.62,
+          "runtimeNs": 5042.18,
+          "staticNs": 27397.44
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 32706.45,
+          "runtimeNs": 5137.525,
+          "staticNs": 27568.925
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 32877.37,
+          "runtimeNs": 5107.395,
+          "staticNs": 27769.975
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 32804.96,
+          "runtimeNs": 5124.305,
+          "staticNs": 27680.655
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 32834.195,
+          "runtimeNs": 5218.005,
+          "staticNs": 27616.19
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 32869.5,
+          "runtimeNs": 5161.425,
+          "staticNs": 27708.075
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 716145.74,
+          "runtimeNs": 125483.615,
+          "nsPerPopulation": 841629.355,
+          "staticManagedBytes": 599568,
+          "runtimeManagedBytes": 247472,
+          "managedBytesPerPopulation": 847040
+        },
+        {
+          "iterations": 200,
+          "staticNs": 715620.295,
+          "runtimeNs": 126103.23,
+          "nsPerPopulation": 841723.525,
+          "staticManagedBytes": 599568,
+          "runtimeManagedBytes": 247472,
+          "managedBytesPerPopulation": 847040
+        },
+        {
+          "iterations": 200,
+          "staticNs": 716217.54,
+          "runtimeNs": 124811.66,
+          "nsPerPopulation": 841029.2000000001,
+          "staticManagedBytes": 599568,
+          "runtimeManagedBytes": 247472,
+          "managedBytesPerPopulation": 847040
+        },
+        {
+          "iterations": 200,
+          "staticNs": 717347.8200000001,
+          "runtimeNs": 125786.285,
+          "nsPerPopulation": 843134.105,
+          "staticManagedBytes": 599568,
+          "runtimeManagedBytes": 247472,
+          "managedBytesPerPopulation": 847040
+        },
+        {
+          "iterations": 200,
+          "staticNs": 714239.11,
+          "runtimeNs": 125666.84,
+          "nsPerPopulation": 839905.9500000001,
+          "staticManagedBytes": 599568,
+          "runtimeManagedBytes": 247472,
+          "managedBytesPerPopulation": 847040
+        },
+        {
+          "iterations": 200,
+          "staticNs": 716933.9,
+          "runtimeNs": 126191.88500000001,
+          "nsPerPopulation": 843125.785,
+          "staticManagedBytes": 599568,
+          "runtimeManagedBytes": 247472,
+          "managedBytesPerPopulation": 847040
+        },
+        {
+          "iterations": 200,
+          "staticNs": 717360.135,
+          "runtimeNs": 124171.355,
+          "nsPerPopulation": 841531.49,
+          "staticManagedBytes": 599568,
+          "runtimeManagedBytes": 247472,
+          "managedBytesPerPopulation": 847040
+        }
+      ],
+      "rustMedianNs": 32834.195,
+      "csharpMedianNs": 841629.355,
+      "rustAllocationCalls": 70.0,
+      "rustRequestedBytes": 65944.0,
+      "csharpManagedBytes": 847040
+    },
+    {
+      "family": "PinWheel",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 20033.055,
+          "runtimeNs": 3167.345,
+          "staticNs": 16865.71
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 19981.46,
+          "runtimeNs": 3177.015,
+          "staticNs": 16804.445
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 19936.1,
+          "runtimeNs": 3165.695,
+          "staticNs": 16770.405
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 20020.115,
+          "runtimeNs": 3156.495,
+          "staticNs": 16863.62
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 19944.375,
+          "runtimeNs": 3142.83,
+          "staticNs": 16801.545
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 20357.705,
+          "runtimeNs": 3250.41,
+          "staticNs": 17107.295
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 19956.98,
+          "runtimeNs": 3133.115,
+          "staticNs": 16823.865
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 301422.945,
+          "runtimeNs": 69292.52,
+          "nsPerPopulation": 370715.465,
+          "staticManagedBytes": 396768,
+          "runtimeManagedBytes": 143480,
+          "managedBytesPerPopulation": 540248
+        },
+        {
+          "iterations": 200,
+          "staticNs": 302162.175,
+          "runtimeNs": 69600.05,
+          "nsPerPopulation": 371762.22500000003,
+          "staticManagedBytes": 396768,
+          "runtimeManagedBytes": 143480,
+          "managedBytesPerPopulation": 540248
+        },
+        {
+          "iterations": 200,
+          "staticNs": 303841.23,
+          "runtimeNs": 68618.05500000001,
+          "nsPerPopulation": 372459.28500000003,
+          "staticManagedBytes": 396768,
+          "runtimeManagedBytes": 143480,
+          "managedBytesPerPopulation": 540248
+        },
+        {
+          "iterations": 200,
+          "staticNs": 302747.99,
+          "runtimeNs": 68618.61,
+          "nsPerPopulation": 371366.60000000003,
+          "staticManagedBytes": 396768,
+          "runtimeManagedBytes": 143480,
+          "managedBytesPerPopulation": 540248
+        },
+        {
+          "iterations": 200,
+          "staticNs": 314115.25,
+          "runtimeNs": 68528.26,
+          "nsPerPopulation": 382643.51,
+          "staticManagedBytes": 396768,
+          "runtimeManagedBytes": 143480,
+          "managedBytesPerPopulation": 540248
+        },
+        {
+          "iterations": 200,
+          "staticNs": 303021.875,
+          "runtimeNs": 69523.615,
+          "nsPerPopulation": 372545.49,
+          "staticManagedBytes": 396768,
+          "runtimeManagedBytes": 143480,
+          "managedBytesPerPopulation": 540248
+        },
+        {
+          "iterations": 200,
+          "staticNs": 300756.605,
+          "runtimeNs": 68558.48,
+          "nsPerPopulation": 369315.085,
+          "staticManagedBytes": 396768,
+          "runtimeManagedBytes": 143480,
+          "managedBytesPerPopulation": 540248
+        }
+      ],
+      "rustMedianNs": 19981.46,
+      "csharpMedianNs": 371762.22500000003,
+      "rustAllocationCalls": 49.0,
+      "rustRequestedBytes": 43192.0,
+      "csharpManagedBytes": 540248
+    },
+    {
+      "family": "DiamondRing",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 41748.075,
+          "runtimeNs": 6830.6,
+          "staticNs": 34917.475
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 41578.17,
+          "runtimeNs": 6977.705,
+          "staticNs": 34600.465
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 41572.865,
+          "runtimeNs": 7063.415,
+          "staticNs": 34509.45
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 45139.84,
+          "runtimeNs": 7512.71,
+          "staticNs": 37627.13
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 41325.915,
+          "runtimeNs": 6857.135,
+          "staticNs": 34468.78
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 43090.33,
+          "runtimeNs": 7328.38,
+          "staticNs": 35761.95
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 41206.85,
+          "runtimeNs": 6797.57,
+          "staticNs": 34409.28
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 1033301.48,
+          "runtimeNs": 179108.065,
+          "nsPerPopulation": 1212409.545,
+          "staticManagedBytes": 797424,
+          "runtimeManagedBytes": 317728,
+          "managedBytesPerPopulation": 1115152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1030035.53,
+          "runtimeNs": 181772.85,
+          "nsPerPopulation": 1211808.3800000001,
+          "staticManagedBytes": 797424,
+          "runtimeManagedBytes": 317728,
+          "managedBytesPerPopulation": 1115152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1041071.535,
+          "runtimeNs": 180119.96,
+          "nsPerPopulation": 1221191.495,
+          "staticManagedBytes": 797424,
+          "runtimeManagedBytes": 317728,
+          "managedBytesPerPopulation": 1115152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1029655.495,
+          "runtimeNs": 177228.81,
+          "nsPerPopulation": 1206884.305,
+          "staticManagedBytes": 797424,
+          "runtimeManagedBytes": 317728,
+          "managedBytesPerPopulation": 1115152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1036640.15,
+          "runtimeNs": 179020.935,
+          "nsPerPopulation": 1215661.085,
+          "staticManagedBytes": 797424,
+          "runtimeManagedBytes": 317728,
+          "managedBytesPerPopulation": 1115152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1031703.355,
+          "runtimeNs": 180225.255,
+          "nsPerPopulation": 1211928.61,
+          "staticManagedBytes": 797424,
+          "runtimeManagedBytes": 317728,
+          "managedBytesPerPopulation": 1115152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1032660.9500000001,
+          "runtimeNs": 180497.52,
+          "nsPerPopulation": 1213158.47,
+          "staticManagedBytes": 797424,
+          "runtimeManagedBytes": 317728,
+          "managedBytesPerPopulation": 1115152
+        }
+      ],
+      "rustMedianNs": 41578.17,
+      "csharpMedianNs": 1212409.545,
+      "rustAllocationCalls": 83.0,
+      "rustRequestedBytes": 86136.0,
+      "csharpManagedBytes": 1115152
+    },
+    {
+      "family": "SnowFlake",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 50942.94,
+          "runtimeNs": 8688.66,
+          "staticNs": 42254.28
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 51811.515,
+          "runtimeNs": 8893.205,
+          "staticNs": 42918.31
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 51873.565,
+          "runtimeNs": 8794.49,
+          "staticNs": 43079.075
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 51166.415,
+          "runtimeNs": 8832.545,
+          "staticNs": 42333.87
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 53050.635,
+          "runtimeNs": 9165.135,
+          "staticNs": 43885.5
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 51610.275,
+          "runtimeNs": 8708.705,
+          "staticNs": 42901.57
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 53233.45,
+          "runtimeNs": 9339.115,
+          "staticNs": 43894.335
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 1583746.575,
+          "runtimeNs": 237588.355,
+          "nsPerPopulation": 1821334.93,
+          "staticManagedBytes": 957888,
+          "runtimeManagedBytes": 409544,
+          "managedBytesPerPopulation": 1367432
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2022219.46,
+          "runtimeNs": 241126.19,
+          "nsPerPopulation": 2263345.65,
+          "staticManagedBytes": 957888,
+          "runtimeManagedBytes": 409544,
+          "managedBytesPerPopulation": 1367432
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1580358.815,
+          "runtimeNs": 238565.61000000002,
+          "nsPerPopulation": 1818924.425,
+          "staticManagedBytes": 957888,
+          "runtimeManagedBytes": 409544,
+          "managedBytesPerPopulation": 1367432
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1582631.995,
+          "runtimeNs": 242407.935,
+          "nsPerPopulation": 1825039.93,
+          "staticManagedBytes": 957888,
+          "runtimeManagedBytes": 409544,
+          "managedBytesPerPopulation": 1367432
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1588915.17,
+          "runtimeNs": 239103.63,
+          "nsPerPopulation": 1828018.8,
+          "staticManagedBytes": 957888,
+          "runtimeManagedBytes": 409544,
+          "managedBytesPerPopulation": 1367432
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1579949.19,
+          "runtimeNs": 238413.58000000002,
+          "nsPerPopulation": 1818362.77,
+          "staticManagedBytes": 957888,
+          "runtimeManagedBytes": 409544,
+          "managedBytesPerPopulation": 1367432
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1579400.44,
+          "runtimeNs": 238433.595,
+          "nsPerPopulation": 1817834.0350000001,
+          "staticManagedBytes": 957888,
+          "runtimeManagedBytes": 409544,
+          "managedBytesPerPopulation": 1367432
+        }
+      ],
+      "rustMedianNs": 51811.515,
+      "csharpMedianNs": 1821334.93,
+      "rustAllocationCalls": 96.0,
+      "rustRequestedBytes": 105944.0,
+      "csharpManagedBytes": 1367432
+    },
+    {
+      "family": "SplitBase",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 41824.3,
+          "runtimeNs": 7107.345,
+          "staticNs": 34716.955
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 41289.39,
+          "runtimeNs": 7193.915,
+          "staticNs": 34095.475
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 41257.035,
+          "runtimeNs": 7326.7,
+          "staticNs": 33930.335
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 40781.665,
+          "runtimeNs": 7154.195,
+          "staticNs": 33627.47
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 44211.915,
+          "runtimeNs": 7962.07,
+          "staticNs": 36249.845
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 40667.56,
+          "runtimeNs": 7102.145,
+          "staticNs": 33565.415
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 41509.25,
+          "runtimeNs": 7244.33,
+          "staticNs": 34264.92
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 1015582.25,
+          "runtimeNs": 165432.565,
+          "nsPerPopulation": 1181014.815,
+          "staticManagedBytes": 793384,
+          "runtimeManagedBytes": 317808,
+          "managedBytesPerPopulation": 1111192
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1019134.215,
+          "runtimeNs": 165118.82,
+          "nsPerPopulation": 1184253.035,
+          "staticManagedBytes": 793384,
+          "runtimeManagedBytes": 317808,
+          "managedBytesPerPopulation": 1111192
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1012911.875,
+          "runtimeNs": 169503.38,
+          "nsPerPopulation": 1182415.2550000001,
+          "staticManagedBytes": 793384,
+          "runtimeManagedBytes": 317808,
+          "managedBytesPerPopulation": 1111192
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1014591.4500000001,
+          "runtimeNs": 166161.95,
+          "nsPerPopulation": 1180753.4000000001,
+          "staticManagedBytes": 793384,
+          "runtimeManagedBytes": 317808,
+          "managedBytesPerPopulation": 1111192
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1016344.5750000001,
+          "runtimeNs": 164824.1,
+          "nsPerPopulation": 1181168.675,
+          "staticManagedBytes": 793384,
+          "runtimeManagedBytes": 317808,
+          "managedBytesPerPopulation": 1111192
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1013069.2100000001,
+          "runtimeNs": 165527.95,
+          "nsPerPopulation": 1178597.16,
+          "staticManagedBytes": 793384,
+          "runtimeManagedBytes": 317808,
+          "managedBytesPerPopulation": 1111192
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1020192.615,
+          "runtimeNs": 166297.30000000002,
+          "nsPerPopulation": 1186489.915,
+          "staticManagedBytes": 793384,
+          "runtimeManagedBytes": 317808,
+          "managedBytesPerPopulation": 1111192
+        }
+      ],
+      "rustMedianNs": 41289.39,
+      "csharpMedianNs": 1181168.675,
+      "rustAllocationCalls": 83.0,
+      "rustRequestedBytes": 86008.0,
+      "csharpManagedBytes": 1111192
+    },
+    {
+      "family": "Brawl",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 3976.42,
+          "runtimeNs": 1166.165,
+          "staticNs": 2810.255
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 3963.535,
+          "runtimeNs": 1154.01,
+          "staticNs": 2809.525
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 3959.065,
+          "runtimeNs": 1157.785,
+          "staticNs": 2801.28
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 3975.845,
+          "runtimeNs": 1153.395,
+          "staticNs": 2822.45
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 3967.69,
+          "runtimeNs": 1157.265,
+          "staticNs": 2810.425
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 3970.615,
+          "runtimeNs": 1167.45,
+          "staticNs": 2803.165
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 3981.27,
+          "runtimeNs": 1176.75,
+          "staticNs": 2804.52
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 27297.55,
+          "runtimeNs": 30568.37,
+          "nsPerPopulation": 57865.92,
+          "staticManagedBytes": 62432,
+          "runtimeManagedBytes": 78328,
+          "managedBytesPerPopulation": 140760
+        },
+        {
+          "iterations": 200,
+          "staticNs": 28073.675,
+          "runtimeNs": 31275.63,
+          "nsPerPopulation": 59349.305,
+          "staticManagedBytes": 62432,
+          "runtimeManagedBytes": 78328,
+          "managedBytesPerPopulation": 140760
+        },
+        {
+          "iterations": 200,
+          "staticNs": 27952.355,
+          "runtimeNs": 29949.315000000002,
+          "nsPerPopulation": 57901.67,
+          "staticManagedBytes": 62432,
+          "runtimeManagedBytes": 78328,
+          "managedBytesPerPopulation": 140760
+        },
+        {
+          "iterations": 200,
+          "staticNs": 27421.515,
+          "runtimeNs": 29885.915,
+          "nsPerPopulation": 57307.43,
+          "staticManagedBytes": 62432,
+          "runtimeManagedBytes": 78328,
+          "managedBytesPerPopulation": 140760
+        },
+        {
+          "iterations": 200,
+          "staticNs": 27639.475000000002,
+          "runtimeNs": 29815.875,
+          "nsPerPopulation": 57455.35,
+          "staticManagedBytes": 62432,
+          "runtimeManagedBytes": 78328,
+          "managedBytesPerPopulation": 140760
+        },
+        {
+          "iterations": 200,
+          "staticNs": 26522.29,
+          "runtimeNs": 29562.505,
+          "nsPerPopulation": 56084.795,
+          "staticManagedBytes": 62432,
+          "runtimeManagedBytes": 78328,
+          "managedBytesPerPopulation": 140760
+        },
+        {
+          "iterations": 200,
+          "staticNs": 22650.100000000002,
+          "runtimeNs": 33585.18,
+          "nsPerPopulation": 56235.28,
+          "staticManagedBytes": 62432,
+          "runtimeManagedBytes": 78328,
+          "managedBytesPerPopulation": 140760
+        }
+      ],
+      "rustMedianNs": 3970.615,
+      "csharpMedianNs": 57455.35,
+      "rustAllocationCalls": 21.0,
+      "rustRequestedBytes": 10840.0,
+      "csharpManagedBytes": 140760
+    },
+    {
+      "family": "BigRing",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 40561.345,
+          "runtimeNs": 7379.665,
+          "staticNs": 33181.68
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 40989.275,
+          "runtimeNs": 7367.735,
+          "staticNs": 33621.54
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 41024.765,
+          "runtimeNs": 7315.945,
+          "staticNs": 33708.82
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 40549.98,
+          "runtimeNs": 7328.66,
+          "staticNs": 33221.32
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 40315.48,
+          "runtimeNs": 7213.29,
+          "staticNs": 33102.19
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 43349.95,
+          "runtimeNs": 7868.905,
+          "staticNs": 35481.045
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 40709.92,
+          "runtimeNs": 7187.465,
+          "staticNs": 33522.455
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 1009827.6,
+          "runtimeNs": 166906.92500000002,
+          "nsPerPopulation": 1176734.5250000001,
+          "staticManagedBytes": 793104,
+          "runtimeManagedBytes": 318048,
+          "managedBytesPerPopulation": 1111152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1003200.545,
+          "runtimeNs": 166845.05000000002,
+          "nsPerPopulation": 1170045.595,
+          "staticManagedBytes": 793104,
+          "runtimeManagedBytes": 318048,
+          "managedBytesPerPopulation": 1111152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1014707.8200000001,
+          "runtimeNs": 168076.89,
+          "nsPerPopulation": 1182784.71,
+          "staticManagedBytes": 793104,
+          "runtimeManagedBytes": 318048,
+          "managedBytesPerPopulation": 1111152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1005399.025,
+          "runtimeNs": 169868.09,
+          "nsPerPopulation": 1175267.115,
+          "staticManagedBytes": 793104,
+          "runtimeManagedBytes": 318048,
+          "managedBytesPerPopulation": 1111152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1007657.925,
+          "runtimeNs": 168936.935,
+          "nsPerPopulation": 1176594.86,
+          "staticManagedBytes": 793104,
+          "runtimeManagedBytes": 318048,
+          "managedBytesPerPopulation": 1111152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1007758.56,
+          "runtimeNs": 166110.91,
+          "nsPerPopulation": 1173869.47,
+          "staticManagedBytes": 793104,
+          "runtimeManagedBytes": 318048,
+          "managedBytesPerPopulation": 1111152
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1005661.42,
+          "runtimeNs": 168595.17500000002,
+          "nsPerPopulation": 1174256.595,
+          "staticManagedBytes": 793104,
+          "runtimeManagedBytes": 318048,
+          "managedBytesPerPopulation": 1111152
+        }
+      ],
+      "rustMedianNs": 40709.92,
+      "csharpMedianNs": 1175267.115,
+      "rustAllocationCalls": 83.0,
+      "rustRequestedBytes": 86008.0,
+      "csharpManagedBytes": 1111152
+    },
+    {
+      "family": "HiLo",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 54482.89,
+          "runtimeNs": 10154.61,
+          "staticNs": 44328.28
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 57204.22,
+          "runtimeNs": 10795.495,
+          "staticNs": 46408.725
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 55946.855,
+          "runtimeNs": 10504.04,
+          "staticNs": 45442.815
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 53271.515,
+          "runtimeNs": 10019.78,
+          "staticNs": 43251.735
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 53722.73,
+          "runtimeNs": 10055.55,
+          "staticNs": 43667.18
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 53580.635,
+          "runtimeNs": 10084.335,
+          "staticNs": 43496.3
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 53682.735,
+          "runtimeNs": 10192.97,
+          "staticNs": 43489.765
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 1552805.035,
+          "runtimeNs": 249159.82,
+          "nsPerPopulation": 1801964.855,
+          "staticManagedBytes": 986136,
+          "runtimeManagedBytes": 427312,
+          "managedBytesPerPopulation": 1413448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1548779.415,
+          "runtimeNs": 250108.035,
+          "nsPerPopulation": 1798887.45,
+          "staticManagedBytes": 986136,
+          "runtimeManagedBytes": 427312,
+          "managedBytesPerPopulation": 1413448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1546936.43,
+          "runtimeNs": 248507.67,
+          "nsPerPopulation": 1795444.1,
+          "staticManagedBytes": 986136,
+          "runtimeManagedBytes": 427312,
+          "managedBytesPerPopulation": 1413448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1545477.07,
+          "runtimeNs": 248956.29,
+          "nsPerPopulation": 1794433.36,
+          "staticManagedBytes": 986136,
+          "runtimeManagedBytes": 427312,
+          "managedBytesPerPopulation": 1413448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1546707.485,
+          "runtimeNs": 247319.48,
+          "nsPerPopulation": 1794026.965,
+          "staticManagedBytes": 986136,
+          "runtimeManagedBytes": 427312,
+          "managedBytesPerPopulation": 1413448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1545050.87,
+          "runtimeNs": 250903.595,
+          "nsPerPopulation": 1795954.465,
+          "staticManagedBytes": 986136,
+          "runtimeManagedBytes": 427312,
+          "managedBytesPerPopulation": 1413448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 1546193.545,
+          "runtimeNs": 249770.71,
+          "nsPerPopulation": 1795964.2550000001,
+          "staticManagedBytes": 986136,
+          "runtimeManagedBytes": 427312,
+          "managedBytesPerPopulation": 1413448
+        }
+      ],
+      "rustMedianNs": 53722.73,
+      "csharpMedianNs": 1795954.465,
+      "rustAllocationCalls": 99.0,
+      "rustRequestedBytes": 108336.0,
+      "csharpManagedBytes": 1413448
+    },
+    {
+      "family": "HiHigher",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 72561.325,
+          "runtimeNs": 14519.125,
+          "staticNs": 58042.2
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 73710.35,
+          "runtimeNs": 14527.015,
+          "staticNs": 59183.335
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 73959.84,
+          "runtimeNs": 14656.38,
+          "staticNs": 59303.46
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 72860.235,
+          "runtimeNs": 14772.94,
+          "staticNs": 58087.295
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 72443.23,
+          "runtimeNs": 14625.95,
+          "staticNs": 57817.28
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 79563.16,
+          "runtimeNs": 16284.745,
+          "staticNs": 63278.415
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 73893.23,
+          "runtimeNs": 14549.82,
+          "staticNs": 59343.41
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 2867560.875,
+          "runtimeNs": 476352.275,
+          "nsPerPopulation": 3343913.15,
+          "staticManagedBytes": 1391848,
+          "runtimeManagedBytes": 597024,
+          "managedBytesPerPopulation": 1988872
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2876454.755,
+          "runtimeNs": 478178.66000000003,
+          "nsPerPopulation": 3354633.415,
+          "staticManagedBytes": 1391848,
+          "runtimeManagedBytes": 597024,
+          "managedBytesPerPopulation": 1988872
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2871584.755,
+          "runtimeNs": 481250.61,
+          "nsPerPopulation": 3352835.365,
+          "staticManagedBytes": 1391848,
+          "runtimeManagedBytes": 597024,
+          "managedBytesPerPopulation": 1988872
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2865554.2600000002,
+          "runtimeNs": 478012.355,
+          "nsPerPopulation": 3343566.615,
+          "staticManagedBytes": 1391848,
+          "runtimeManagedBytes": 597024,
+          "managedBytesPerPopulation": 1988872
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2865046.16,
+          "runtimeNs": 474974.41000000003,
+          "nsPerPopulation": 3340020.5700000003,
+          "staticManagedBytes": 1391848,
+          "runtimeManagedBytes": 597024,
+          "managedBytesPerPopulation": 1988872
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2864831.75,
+          "runtimeNs": 479174.025,
+          "nsPerPopulation": 3344005.775,
+          "staticManagedBytes": 1391848,
+          "runtimeManagedBytes": 597024,
+          "managedBytesPerPopulation": 1988872
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2884857.725,
+          "runtimeNs": 481649.61,
+          "nsPerPopulation": 3366507.335,
+          "staticManagedBytes": 1391848,
+          "runtimeManagedBytes": 597024,
+          "managedBytesPerPopulation": 1988872
+        }
+      ],
+      "rustMedianNs": 73710.35,
+      "csharpMedianNs": 3344005.775,
+      "rustAllocationCalls": 121.0,
+      "rustRequestedBytes": 149808.0,
+      "csharpManagedBytes": 1988872
+    },
+    {
+      "family": "Star",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 69480.305,
+          "runtimeNs": 14152.48,
+          "staticNs": 55327.825
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 70239.685,
+          "runtimeNs": 14528.42,
+          "staticNs": 55711.265
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 71552.815,
+          "runtimeNs": 14578.725,
+          "staticNs": 56974.09
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 70294.6,
+          "runtimeNs": 14419.495,
+          "staticNs": 55875.105
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 69842.71,
+          "runtimeNs": 14232.79,
+          "staticNs": 55609.92
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 71137.125,
+          "runtimeNs": 14531.515,
+          "staticNs": 56605.61
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 70089.06,
+          "runtimeNs": 14311.84,
+          "staticNs": 55777.22
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 2706200.92,
+          "runtimeNs": 360332.99,
+          "nsPerPopulation": 3066533.91,
+          "staticManagedBytes": 1352336,
+          "runtimeManagedBytes": 583264,
+          "managedBytesPerPopulation": 1935600
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2707175.57,
+          "runtimeNs": 356812.78500000003,
+          "nsPerPopulation": 3063988.355,
+          "staticManagedBytes": 1352336,
+          "runtimeManagedBytes": 583264,
+          "managedBytesPerPopulation": 1935600
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2711301.43,
+          "runtimeNs": 357584.13,
+          "nsPerPopulation": 3068885.56,
+          "staticManagedBytes": 1352336,
+          "runtimeManagedBytes": 583264,
+          "managedBytesPerPopulation": 1935600
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2705094.915,
+          "runtimeNs": 356462.68,
+          "nsPerPopulation": 3061557.595,
+          "staticManagedBytes": 1352336,
+          "runtimeManagedBytes": 583264,
+          "managedBytesPerPopulation": 1935600
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2701497.84,
+          "runtimeNs": 358156.085,
+          "nsPerPopulation": 3059653.9250000003,
+          "staticManagedBytes": 1352336,
+          "runtimeManagedBytes": 583264,
+          "managedBytesPerPopulation": 1935600
+        },
+        {
+          "iterations": 200,
+          "staticNs": 3370604.5700000003,
+          "runtimeNs": 359210.31,
+          "nsPerPopulation": 3729814.88,
+          "staticManagedBytes": 1352336,
+          "runtimeManagedBytes": 583264,
+          "managedBytesPerPopulation": 1935600
+        },
+        {
+          "iterations": 200,
+          "staticNs": 3378549.545,
+          "runtimeNs": 359999.005,
+          "nsPerPopulation": 3738548.5500000003,
+          "staticManagedBytes": 1352336,
+          "runtimeManagedBytes": 583264,
+          "managedBytesPerPopulation": 1935600
+        }
+      ],
+      "rustMedianNs": 70239.685,
+      "csharpMedianNs": 3066533.91,
+      "rustAllocationCalls": 121.0,
+      "rustRequestedBytes": 146712.0,
+      "csharpManagedBytes": 1935600
+    },
+    {
+      "family": "InsideOut",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 61965.95,
+          "runtimeNs": 12261.335,
+          "staticNs": 49704.615
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 61847.12,
+          "runtimeNs": 12170.185,
+          "staticNs": 49676.935
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 61937.26,
+          "runtimeNs": 12112.8,
+          "staticNs": 49824.46
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 61615.36,
+          "runtimeNs": 12257.5,
+          "staticNs": 49357.86
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 61994.875,
+          "runtimeNs": 12203.805,
+          "staticNs": 49791.07
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 63539.765,
+          "runtimeNs": 12549.82,
+          "staticNs": 50989.945
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 61912.07,
+          "runtimeNs": 12254.03,
+          "staticNs": 49658.04
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 2016209.7650000001,
+          "runtimeNs": 300638.34,
+          "nsPerPopulation": 2316848.105,
+          "staticManagedBytes": 1102056,
+          "runtimeManagedBytes": 492392,
+          "managedBytesPerPopulation": 1594448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2015647.97,
+          "runtimeNs": 304288.555,
+          "nsPerPopulation": 2319936.525,
+          "staticManagedBytes": 1102056,
+          "runtimeManagedBytes": 492392,
+          "managedBytesPerPopulation": 1594448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2019245.655,
+          "runtimeNs": 302190.575,
+          "nsPerPopulation": 2321436.23,
+          "staticManagedBytes": 1102056,
+          "runtimeManagedBytes": 492392,
+          "managedBytesPerPopulation": 1594448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2022558.25,
+          "runtimeNs": 302601.75,
+          "nsPerPopulation": 2325160,
+          "staticManagedBytes": 1102056,
+          "runtimeManagedBytes": 492392,
+          "managedBytesPerPopulation": 1594448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2032910.085,
+          "runtimeNs": 302559.79,
+          "nsPerPopulation": 2335469.875,
+          "staticManagedBytes": 1102056,
+          "runtimeManagedBytes": 492392,
+          "managedBytesPerPopulation": 1594448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2027739.6,
+          "runtimeNs": 301771.905,
+          "nsPerPopulation": 2329511.505,
+          "staticManagedBytes": 1102056,
+          "runtimeManagedBytes": 492392,
+          "managedBytesPerPopulation": 1594448
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2017767.23,
+          "runtimeNs": 304844.075,
+          "nsPerPopulation": 2322611.305,
+          "staticManagedBytes": 1102056,
+          "runtimeManagedBytes": 492392,
+          "managedBytesPerPopulation": 1594448
+        }
+      ],
+      "rustMedianNs": 61937.26,
+      "csharpMedianNs": 2322611.305,
+      "rustAllocationCalls": 103.0,
+      "rustRequestedBytes": 116624.0,
+      "csharpManagedBytes": 1594448
+    },
+    {
+      "family": "Grid",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 62215.425,
+          "runtimeNs": 11013.55,
+          "staticNs": 51201.875
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 60863.055,
+          "runtimeNs": 10967.235,
+          "staticNs": 49895.82
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 65290.49,
+          "runtimeNs": 11695.845,
+          "staticNs": 53594.645
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 61493.255,
+          "runtimeNs": 11276.23,
+          "staticNs": 50217.025
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 61120.825,
+          "runtimeNs": 11029.88,
+          "staticNs": 50090.945
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 61012.705,
+          "runtimeNs": 11041.235,
+          "staticNs": 49971.47
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 61149.425,
+          "runtimeNs": 10984.04,
+          "staticNs": 50165.385
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 2091560.445,
+          "runtimeNs": 302029.795,
+          "nsPerPopulation": 2393590.24,
+          "staticManagedBytes": 1109456,
+          "runtimeManagedBytes": 491680,
+          "managedBytesPerPopulation": 1601136
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2070052.01,
+          "runtimeNs": 301947.135,
+          "nsPerPopulation": 2371999.145,
+          "staticManagedBytes": 1109456,
+          "runtimeManagedBytes": 491680,
+          "managedBytesPerPopulation": 1601136
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2074434,
+          "runtimeNs": 303162.81,
+          "nsPerPopulation": 2377596.81,
+          "staticManagedBytes": 1109456,
+          "runtimeManagedBytes": 491680,
+          "managedBytesPerPopulation": 1601136
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2074987.235,
+          "runtimeNs": 305306.305,
+          "nsPerPopulation": 2380293.54,
+          "staticManagedBytes": 1109456,
+          "runtimeManagedBytes": 491680,
+          "managedBytesPerPopulation": 1601136
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2068415.945,
+          "runtimeNs": 301607.205,
+          "nsPerPopulation": 2370023.15,
+          "staticManagedBytes": 1109456,
+          "runtimeManagedBytes": 491680,
+          "managedBytesPerPopulation": 1601136
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2080540.885,
+          "runtimeNs": 305395.765,
+          "nsPerPopulation": 2385936.65,
+          "staticManagedBytes": 1109456,
+          "runtimeManagedBytes": 491680,
+          "managedBytesPerPopulation": 1601136
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2073108.86,
+          "runtimeNs": 300981.055,
+          "nsPerPopulation": 2374089.915,
+          "staticManagedBytes": 1109456,
+          "runtimeManagedBytes": 491680,
+          "managedBytesPerPopulation": 1601136
+        }
+      ],
+      "rustMedianNs": 61149.425,
+      "csharpMedianNs": 2377596.81,
+      "rustAllocationCalls": 108.0,
+      "rustRequestedBytes": 119224.0,
+      "csharpManagedBytes": 1601136
+    },
+    {
+      "family": "EastWest",
+      "teams": 2,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 63108.84,
+          "runtimeNs": 12053.615,
+          "staticNs": 51055.225
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 66414.59,
+          "runtimeNs": 12524.8,
+          "staticNs": 53889.79
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 66694.955,
+          "runtimeNs": 12634.765,
+          "staticNs": 54060.19
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 64335.245,
+          "runtimeNs": 12075.11,
+          "staticNs": 52260.135
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 64441.515,
+          "runtimeNs": 12045.52,
+          "staticNs": 52395.995
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 64410.085,
+          "runtimeNs": 12003.49,
+          "staticNs": 52406.595
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 64775.685,
+          "runtimeNs": 12226.25,
+          "staticNs": 52549.435
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 2122087.035,
+          "runtimeNs": 305808.10000000003,
+          "nsPerPopulation": 2427895.1350000002,
+          "staticManagedBytes": 1110848,
+          "runtimeManagedBytes": 445656,
+          "managedBytesPerPopulation": 1556504
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2132131.97,
+          "runtimeNs": 309614.545,
+          "nsPerPopulation": 2441746.515,
+          "staticManagedBytes": 1110848,
+          "runtimeManagedBytes": 445656,
+          "managedBytesPerPopulation": 1556504
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2554094.475,
+          "runtimeNs": 309086.59500000003,
+          "nsPerPopulation": 2863181.07,
+          "staticManagedBytes": 1110848,
+          "runtimeManagedBytes": 445656,
+          "managedBytesPerPopulation": 1556504
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2127425.3850000002,
+          "runtimeNs": 308221.23,
+          "nsPerPopulation": 2435646.615,
+          "staticManagedBytes": 1110848,
+          "runtimeManagedBytes": 445656,
+          "managedBytesPerPopulation": 1556504
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2124129.785,
+          "runtimeNs": 310651.89,
+          "nsPerPopulation": 2434781.6750000003,
+          "staticManagedBytes": 1110848,
+          "runtimeManagedBytes": 445656,
+          "managedBytesPerPopulation": 1556504
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2131131.015,
+          "runtimeNs": 308274.22500000003,
+          "nsPerPopulation": 2439405.24,
+          "staticManagedBytes": 1110848,
+          "runtimeManagedBytes": 445656,
+          "managedBytesPerPopulation": 1556504
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2132872.5100000002,
+          "runtimeNs": 302983.655,
+          "nsPerPopulation": 2435856.165,
+          "staticManagedBytes": 1110848,
+          "runtimeManagedBytes": 445656,
+          "managedBytesPerPopulation": 1556504
+        }
+      ],
+      "rustMedianNs": 64441.515,
+      "csharpMedianNs": 2435856.165,
+      "rustAllocationCalls": 104.0,
+      "rustRequestedBytes": 113252.0,
+      "csharpManagedBytes": 1556504
+    },
+    {
+      "family": "LargeSplit",
+      "teams": 4,
+      "mapSize": 1,
+      "seed": 42,
+      "rustSamples": [
+        {
+          "iterations": 200,
+          "nsPerPopulation": 70459.03,
+          "runtimeNs": 14451.49,
+          "staticNs": 56007.54
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 70352.36,
+          "runtimeNs": 14527.025,
+          "staticNs": 55825.335
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 70830.035,
+          "runtimeNs": 14634.8,
+          "staticNs": 56195.235
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 74640.31,
+          "runtimeNs": 15068.075,
+          "staticNs": 59572.235
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 70222.665,
+          "runtimeNs": 14591.435,
+          "staticNs": 55631.23
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 70821.465,
+          "runtimeNs": 14804.865,
+          "staticNs": 56016.6
+        },
+        {
+          "iterations": 200,
+          "nsPerPopulation": 71581.15,
+          "runtimeNs": 14492.025,
+          "staticNs": 57089.125
+        }
+      ],
+      "csharpSamples": [
+        {
+          "iterations": 200,
+          "staticNs": 2820911.83,
+          "runtimeNs": 423734.085,
+          "nsPerPopulation": 3244645.915,
+          "staticManagedBytes": 1383592,
+          "runtimeManagedBytes": 607640,
+          "managedBytesPerPopulation": 1991232
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2814454.695,
+          "runtimeNs": 425414.28,
+          "nsPerPopulation": 3239868.975,
+          "staticManagedBytes": 1383592,
+          "runtimeManagedBytes": 607640,
+          "managedBytesPerPopulation": 1991232
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2854943.865,
+          "runtimeNs": 432332.34500000003,
+          "nsPerPopulation": 3287276.21,
+          "staticManagedBytes": 1383592,
+          "runtimeManagedBytes": 607640,
+          "managedBytesPerPopulation": 1991232
+        },
+        {
+          "iterations": 200,
+          "staticNs": 3429935.495,
+          "runtimeNs": 428706.46,
+          "nsPerPopulation": 3858641.955,
+          "staticManagedBytes": 1383592,
+          "runtimeManagedBytes": 607640,
+          "managedBytesPerPopulation": 1991232
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2811976.295,
+          "runtimeNs": 424866.05,
+          "nsPerPopulation": 3236842.345,
+          "staticManagedBytes": 1383592,
+          "runtimeManagedBytes": 607640,
+          "managedBytesPerPopulation": 1991232
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2805228.02,
+          "runtimeNs": 422380.78500000003,
+          "nsPerPopulation": 3227608.805,
+          "staticManagedBytes": 1383592,
+          "runtimeManagedBytes": 607640,
+          "managedBytesPerPopulation": 1991232
+        },
+        {
+          "iterations": 200,
+          "staticNs": 2798717.2,
+          "runtimeNs": 423582.16000000003,
+          "nsPerPopulation": 3222299.36,
+          "staticManagedBytes": 1383592,
+          "runtimeManagedBytes": 607640,
+          "managedBytesPerPopulation": 1991232
+        }
+      ],
+      "rustMedianNs": 70821.465,
+      "csharpMedianNs": 3239868.975,
+      "rustAllocationCalls": 124.0,
+      "rustRequestedBytes": 149744.0,
+      "csharpManagedBytes": 1991232
+    }
+  ],
+  "private": {
+    "status": "checked",
+    "rows": [
+      {
+        "file": "XXV_simple",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128209.46,
+            "runtimeNs": 128209.46,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128123.575,
+            "runtimeNs": 128123.575,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128304.955,
+            "runtimeNs": 128304.955,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128251.47,
+            "runtimeNs": 128251.47,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128941.495,
+            "runtimeNs": 128941.495,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128021.23,
+            "runtimeNs": 128021.23,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 133231.845,
+            "runtimeNs": 133231.845,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1443164.2650000001,
+            "nsPerPopulation": 1443164.2650000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1444702.2,
+            "nsPerPopulation": 1444702.2,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1446129.705,
+            "nsPerPopulation": 1446129.705,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1437431.815,
+            "nsPerPopulation": 1437431.815,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1456041.225,
+            "nsPerPopulation": 1456041.225,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1440228.48,
+            "nsPerPopulation": 1440228.48,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1443737.17,
+            "nsPerPopulation": 1443737.17,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          }
+        ],
+        "rustMedianNs": 128251.47,
+        "csharpMedianNs": 1443737.17,
+        "rustAllocationCalls": 162.0,
+        "rustRequestedBytes": 351816.0,
+        "csharpManagedBytes": 1684104
+      },
+      {
+        "file": "xxv_special",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128410.84,
+            "runtimeNs": 128410.84,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 130242.25,
+            "runtimeNs": 130242.25,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 127652.72,
+            "runtimeNs": 127652.72,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 127557.59,
+            "runtimeNs": 127557.59,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 127918.88,
+            "runtimeNs": 127918.88,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128534.985,
+            "runtimeNs": 128534.985,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 127989.475,
+            "runtimeNs": 127989.475,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1441632.95,
+            "nsPerPopulation": 1441632.95,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1458795.56,
+            "nsPerPopulation": 1458795.56,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1465882.81,
+            "nsPerPopulation": 1465882.81,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1442596.635,
+            "nsPerPopulation": 1442596.635,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1438280.21,
+            "nsPerPopulation": 1438280.21,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1457875.795,
+            "nsPerPopulation": 1457875.795,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1444679.305,
+            "nsPerPopulation": 1444679.305,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1684104,
+            "managedBytesPerPopulation": 1684104
+          }
+        ],
+        "rustMedianNs": 127989.475,
+        "csharpMedianNs": 1444679.305,
+        "rustAllocationCalls": 162.0,
+        "rustRequestedBytes": 351816.0,
+        "csharpManagedBytes": 1684104
+      },
+      {
+        "file": "m2waspnova",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128921.35,
+            "runtimeNs": 128921.35,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129086.43,
+            "runtimeNs": 129086.43,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128956.62,
+            "runtimeNs": 128956.62,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129523.775,
+            "runtimeNs": 129523.775,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129068.18,
+            "runtimeNs": 129068.18,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129056.505,
+            "runtimeNs": 129056.505,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128841.25,
+            "runtimeNs": 128841.25,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1450842.095,
+            "nsPerPopulation": 1450842.095,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1673728,
+            "managedBytesPerPopulation": 1673728
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1456207.31,
+            "nsPerPopulation": 1456207.31,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1673728,
+            "managedBytesPerPopulation": 1673728
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1455972.5150000001,
+            "nsPerPopulation": 1455972.5150000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1673728,
+            "managedBytesPerPopulation": 1673728
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1453757.285,
+            "nsPerPopulation": 1453757.285,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1673728,
+            "managedBytesPerPopulation": 1673728
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1455077.25,
+            "nsPerPopulation": 1455077.25,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1673728,
+            "managedBytesPerPopulation": 1673728
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1453445.58,
+            "nsPerPopulation": 1453445.58,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1673728,
+            "managedBytesPerPopulation": 1673728
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1452046.77,
+            "nsPerPopulation": 1452046.77,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1673728,
+            "managedBytesPerPopulation": 1673728
+          }
+        ],
+        "rustMedianNs": 129056.505,
+        "csharpMedianNs": 1453757.285,
+        "rustAllocationCalls": 159.0,
+        "rustRequestedBytes": 351180.0,
+        "csharpManagedBytes": 1673728
+      },
+      {
+        "file": "m2sideways",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125168.16,
+            "runtimeNs": 125168.16,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 124511.96,
+            "runtimeNs": 124511.96,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 124676.07,
+            "runtimeNs": 124676.07,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125430.92,
+            "runtimeNs": 125430.92,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125884.25,
+            "runtimeNs": 125884.25,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 124840.385,
+            "runtimeNs": 124840.385,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125956.375,
+            "runtimeNs": 125956.375,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1290798.03,
+            "nsPerPopulation": 1290798.03,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1537048,
+            "managedBytesPerPopulation": 1537048
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1282915.08,
+            "nsPerPopulation": 1282915.08,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1537048,
+            "managedBytesPerPopulation": 1537048
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1286687.9000000001,
+            "nsPerPopulation": 1286687.9000000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1537048,
+            "managedBytesPerPopulation": 1537048
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1286629.18,
+            "nsPerPopulation": 1286629.18,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1537048,
+            "managedBytesPerPopulation": 1537048
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1294935.815,
+            "nsPerPopulation": 1294935.815,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1537048,
+            "managedBytesPerPopulation": 1537048
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1289160.29,
+            "nsPerPopulation": 1289160.29,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1537048,
+            "managedBytesPerPopulation": 1537048
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1281454.935,
+            "nsPerPopulation": 1281454.935,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1537048,
+            "managedBytesPerPopulation": 1537048
+          }
+        ],
+        "rustMedianNs": 125168.16,
+        "csharpMedianNs": 1286687.9000000001,
+        "rustAllocationCalls": 143.0,
+        "rustRequestedBytes": 347404.0,
+        "csharpManagedBytes": 1537048
+      },
+      {
+        "file": "m2slither",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 142318.41,
+            "runtimeNs": 142318.41,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 142770.32,
+            "runtimeNs": 142770.32,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 142578.475,
+            "runtimeNs": 142578.475,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 141450.68,
+            "runtimeNs": 141450.68,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 145647.765,
+            "runtimeNs": 145647.765,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 141231.77,
+            "runtimeNs": 141231.77,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 140892.855,
+            "runtimeNs": 140892.855,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1636748.1,
+            "nsPerPopulation": 1636748.1,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1823408,
+            "managedBytesPerPopulation": 1823408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1634795.5050000001,
+            "nsPerPopulation": 1634795.5050000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1823408,
+            "managedBytesPerPopulation": 1823408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1634266.795,
+            "nsPerPopulation": 1634266.795,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1823408,
+            "managedBytesPerPopulation": 1823408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1639892.42,
+            "nsPerPopulation": 1639892.42,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1823408,
+            "managedBytesPerPopulation": 1823408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1653030.84,
+            "nsPerPopulation": 1653030.84,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1823408,
+            "managedBytesPerPopulation": 1823408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1633319.3,
+            "nsPerPopulation": 1633319.3,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1823408,
+            "managedBytesPerPopulation": 1823408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1641270.965,
+            "nsPerPopulation": 1641270.965,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1823408,
+            "managedBytesPerPopulation": 1823408
+          }
+        ],
+        "rustMedianNs": 142318.41,
+        "csharpMedianNs": 1636748.1,
+        "rustAllocationCalls": 173.0,
+        "rustRequestedBytes": 354936.0,
+        "csharpManagedBytes": 1823408
+      },
+      {
+        "file": "m2scatter",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125691.05,
+            "runtimeNs": 125691.05,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125932.41,
+            "runtimeNs": 125932.41,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 126004.01,
+            "runtimeNs": 126004.01,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 126105.215,
+            "runtimeNs": 126105.215,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 126146.19,
+            "runtimeNs": 126146.19,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 126428.285,
+            "runtimeNs": 126428.285,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 127485.005,
+            "runtimeNs": 127485.005,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1344551.51,
+            "nsPerPopulation": 1344551.51,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1583704,
+            "managedBytesPerPopulation": 1583704
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1318306.52,
+            "nsPerPopulation": 1318306.52,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1583704,
+            "managedBytesPerPopulation": 1583704
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1319840.07,
+            "nsPerPopulation": 1319840.07,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1583704,
+            "managedBytesPerPopulation": 1583704
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1310089.685,
+            "nsPerPopulation": 1310089.685,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1583704,
+            "managedBytesPerPopulation": 1583704
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1311375.91,
+            "nsPerPopulation": 1311375.91,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1583704,
+            "managedBytesPerPopulation": 1583704
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1319622.075,
+            "nsPerPopulation": 1319622.075,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1583704,
+            "managedBytesPerPopulation": 1583704
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1325276.46,
+            "nsPerPopulation": 1325276.46,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1583704,
+            "managedBytesPerPopulation": 1583704
+          }
+        ],
+        "rustMedianNs": 126105.215,
+        "csharpMedianNs": 1319622.075,
+        "rustAllocationCalls": 149.0,
+        "rustRequestedBytes": 353296.0,
+        "csharpManagedBytes": 1583704
+      },
+      {
+        "file": "m2xspiderw",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 127931.17,
+            "runtimeNs": 127931.17,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128877.0,
+            "runtimeNs": 128877.0,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129757.115,
+            "runtimeNs": 129757.115,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128241.78,
+            "runtimeNs": 128241.78,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128861.185,
+            "runtimeNs": 128861.185,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129003.11,
+            "runtimeNs": 129003.11,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128877.15,
+            "runtimeNs": 128877.15,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1856953.99,
+            "nsPerPopulation": 1856953.99,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1595544,
+            "managedBytesPerPopulation": 1595544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1856890.51,
+            "nsPerPopulation": 1856890.51,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1595544,
+            "managedBytesPerPopulation": 1595544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1842677.175,
+            "nsPerPopulation": 1842677.175,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1595544,
+            "managedBytesPerPopulation": 1595544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1851392.445,
+            "nsPerPopulation": 1851392.445,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1595544,
+            "managedBytesPerPopulation": 1595544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 2172878.845,
+            "nsPerPopulation": 2172878.845,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1595544,
+            "managedBytesPerPopulation": 1595544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1845000.7750000001,
+            "nsPerPopulation": 1845000.7750000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1595544,
+            "managedBytesPerPopulation": 1595544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1845862.74,
+            "nsPerPopulation": 1845862.74,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1595544,
+            "managedBytesPerPopulation": 1595544
+          }
+        ],
+        "rustMedianNs": 128877.0,
+        "csharpMedianNs": 1851392.445,
+        "rustAllocationCalls": 138.0,
+        "rustRequestedBytes": 334000.0,
+        "csharpManagedBytes": 1595544
+      },
+      {
+        "file": "m2xibdestroy",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 148449.46,
+            "runtimeNs": 148449.46,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 152784.07,
+            "runtimeNs": 152784.07,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 147763.83,
+            "runtimeNs": 147763.83,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 148337.605,
+            "runtimeNs": 148337.605,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 148541.83,
+            "runtimeNs": 148541.83,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 162253.665,
+            "runtimeNs": 162253.665,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 150231.5,
+            "runtimeNs": 150231.5,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1674480.815,
+            "nsPerPopulation": 1674480.815,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1831408,
+            "managedBytesPerPopulation": 1831408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1655916.325,
+            "nsPerPopulation": 1655916.325,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1831408,
+            "managedBytesPerPopulation": 1831408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1658717.97,
+            "nsPerPopulation": 1658717.97,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1831408,
+            "managedBytesPerPopulation": 1831408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1658928.4000000001,
+            "nsPerPopulation": 1658928.4000000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1831408,
+            "managedBytesPerPopulation": 1831408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1653019.415,
+            "nsPerPopulation": 1653019.415,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1831408,
+            "managedBytesPerPopulation": 1831408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1655771.18,
+            "nsPerPopulation": 1655771.18,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1831408,
+            "managedBytesPerPopulation": 1831408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1676286.01,
+            "nsPerPopulation": 1676286.01,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1831408,
+            "managedBytesPerPopulation": 1831408
+          }
+        ],
+        "rustMedianNs": 148541.83,
+        "csharpMedianNs": 1658717.97,
+        "rustAllocationCalls": 171.0,
+        "rustRequestedBytes": 356212.0,
+        "csharpManagedBytes": 1831408
+      },
+      {
+        "file": "m2xibcrush",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 145021.875,
+            "runtimeNs": 145021.875,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 139903.09,
+            "runtimeNs": 139903.09,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 140112.79,
+            "runtimeNs": 140112.79,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 146706.585,
+            "runtimeNs": 146706.585,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 147291.16,
+            "runtimeNs": 147291.16,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 140951.525,
+            "runtimeNs": 140951.525,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 140259.69,
+            "runtimeNs": 140259.69,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1485865.495,
+            "nsPerPopulation": 1485865.495,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1723664,
+            "managedBytesPerPopulation": 1723664
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1487227.74,
+            "nsPerPopulation": 1487227.74,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1723664,
+            "managedBytesPerPopulation": 1723664
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1481878.655,
+            "nsPerPopulation": 1481878.655,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1723664,
+            "managedBytesPerPopulation": 1723664
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1488253.21,
+            "nsPerPopulation": 1488253.21,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1723664,
+            "managedBytesPerPopulation": 1723664
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1486785.485,
+            "nsPerPopulation": 1486785.485,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1723664,
+            "managedBytesPerPopulation": 1723664
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1487704.07,
+            "nsPerPopulation": 1487704.07,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1723664,
+            "managedBytesPerPopulation": 1723664
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1507788.5150000001,
+            "nsPerPopulation": 1507788.5150000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1723664,
+            "managedBytesPerPopulation": 1723664
+          }
+        ],
+        "rustMedianNs": 140951.525,
+        "csharpMedianNs": 1487227.74,
+        "rustAllocationCalls": 159.0,
+        "rustRequestedBytes": 353988.0,
+        "csharpManagedBytes": 1723664
+      },
+      {
+        "file": "m2x3agate",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 119404.935,
+            "runtimeNs": 119404.935,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 119150.13,
+            "runtimeNs": 119150.13,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 120749.61,
+            "runtimeNs": 120749.61,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 119259.905,
+            "runtimeNs": 119259.905,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 119606.73,
+            "runtimeNs": 119606.73,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 119575.04,
+            "runtimeNs": 119575.04,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 120924.86,
+            "runtimeNs": 120924.86,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1267559.54,
+            "nsPerPopulation": 1267559.54,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1567552,
+            "managedBytesPerPopulation": 1567552
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1275193.445,
+            "nsPerPopulation": 1275193.445,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1567552,
+            "managedBytesPerPopulation": 1567552
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1271978.6300000001,
+            "nsPerPopulation": 1271978.6300000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1567552,
+            "managedBytesPerPopulation": 1567552
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1260702.715,
+            "nsPerPopulation": 1260702.715,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1567552,
+            "managedBytesPerPopulation": 1567552
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1269666.96,
+            "nsPerPopulation": 1269666.96,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1567552,
+            "managedBytesPerPopulation": 1567552
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1284989.175,
+            "nsPerPopulation": 1284989.175,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1567552,
+            "managedBytesPerPopulation": 1567552
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1274846.61,
+            "nsPerPopulation": 1274846.61,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1567552,
+            "managedBytesPerPopulation": 1567552
+          }
+        ],
+        "rustMedianNs": 119575.04,
+        "csharpMedianNs": 1271978.6300000001,
+        "rustAllocationCalls": 152.0,
+        "rustRequestedBytes": 349276.0,
+        "csharpManagedBytes": 1567552
+      },
+      {
+        "file": "m2x3amber",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 134767.255,
+            "runtimeNs": 134767.255,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 135480.355,
+            "runtimeNs": 135480.355,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 135210.075,
+            "runtimeNs": 135210.075,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 135606.4,
+            "runtimeNs": 135606.4,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 135562.635,
+            "runtimeNs": 135562.635,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 147186.1,
+            "runtimeNs": 147186.1,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 135388.11,
+            "runtimeNs": 135388.11,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1483546.11,
+            "nsPerPopulation": 1483546.11,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1699880,
+            "managedBytesPerPopulation": 1699880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1484696.0250000001,
+            "nsPerPopulation": 1484696.0250000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1699880,
+            "managedBytesPerPopulation": 1699880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1483818.76,
+            "nsPerPopulation": 1483818.76,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1699880,
+            "managedBytesPerPopulation": 1699880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1484382.37,
+            "nsPerPopulation": 1484382.37,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1699880,
+            "managedBytesPerPopulation": 1699880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1484338.67,
+            "nsPerPopulation": 1484338.67,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1699880,
+            "managedBytesPerPopulation": 1699880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1490870.46,
+            "nsPerPopulation": 1490870.46,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1699880,
+            "managedBytesPerPopulation": 1699880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1486570.605,
+            "nsPerPopulation": 1486570.605,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1699880,
+            "managedBytesPerPopulation": 1699880
+          }
+        ],
+        "rustMedianNs": 135480.355,
+        "csharpMedianNs": 1484382.37,
+        "rustAllocationCalls": 158.0,
+        "rustRequestedBytes": 356220.0,
+        "csharpManagedBytes": 1699880
+      },
+      {
+        "file": "m2x3ammolite",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 126941.46,
+            "runtimeNs": 126941.46,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125770.365,
+            "runtimeNs": 125770.365,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 126012.845,
+            "runtimeNs": 126012.845,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125914.075,
+            "runtimeNs": 125914.075,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 126078.4,
+            "runtimeNs": 126078.4,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 126189.69,
+            "runtimeNs": 126189.69,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125715.67,
+            "runtimeNs": 125715.67,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1293669.3900000001,
+            "nsPerPopulation": 1293669.3900000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1591544,
+            "managedBytesPerPopulation": 1591544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1296698.665,
+            "nsPerPopulation": 1296698.665,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1591544,
+            "managedBytesPerPopulation": 1591544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1293978.46,
+            "nsPerPopulation": 1293978.46,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1591544,
+            "managedBytesPerPopulation": 1591544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1294555.55,
+            "nsPerPopulation": 1294555.55,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1591544,
+            "managedBytesPerPopulation": 1591544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1291828.87,
+            "nsPerPopulation": 1291828.87,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1591544,
+            "managedBytesPerPopulation": 1591544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1290412.725,
+            "nsPerPopulation": 1290412.725,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1591544,
+            "managedBytesPerPopulation": 1591544
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1292773.8800000001,
+            "nsPerPopulation": 1292773.8800000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1591544,
+            "managedBytesPerPopulation": 1591544
+          }
+        ],
+        "rustMedianNs": 126012.845,
+        "csharpMedianNs": 1293669.3900000001,
+        "rustAllocationCalls": 152.0,
+        "rustRequestedBytes": 349276.0,
+        "csharpManagedBytes": 1591544
+      },
+      {
+        "file": "m2xibblender",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 145558.52,
+            "runtimeNs": 145558.52,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 146693.355,
+            "runtimeNs": 146693.355,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 144841.1,
+            "runtimeNs": 144841.1,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 145538.865,
+            "runtimeNs": 145538.865,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 144631.735,
+            "runtimeNs": 144631.735,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 145099.265,
+            "runtimeNs": 145099.265,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 146911.53,
+            "runtimeNs": 146911.53,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1542357.6,
+            "nsPerPopulation": 1542357.6,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1735288,
+            "managedBytesPerPopulation": 1735288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1532179.885,
+            "nsPerPopulation": 1532179.885,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1735288,
+            "managedBytesPerPopulation": 1735288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1554820.71,
+            "nsPerPopulation": 1554820.71,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1735288,
+            "managedBytesPerPopulation": 1735288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1542474.325,
+            "nsPerPopulation": 1542474.325,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1735288,
+            "managedBytesPerPopulation": 1735288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1544074.96,
+            "nsPerPopulation": 1544074.96,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1735288,
+            "managedBytesPerPopulation": 1735288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1539564.7,
+            "nsPerPopulation": 1539564.7,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1735288,
+            "managedBytesPerPopulation": 1735288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1703860.78,
+            "nsPerPopulation": 1703860.78,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1735288,
+            "managedBytesPerPopulation": 1735288
+          }
+        ],
+        "rustMedianNs": 145538.865,
+        "csharpMedianNs": 1542474.325,
+        "rustAllocationCalls": 156.0,
+        "rustRequestedBytes": 354412.0,
+        "csharpManagedBytes": 1735288
+      },
+      {
+        "file": "m2x3brass",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 155341.73,
+            "runtimeNs": 155341.73,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 155261.735,
+            "runtimeNs": 155261.735,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 154856.575,
+            "runtimeNs": 154856.575,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 155678.42,
+            "runtimeNs": 155678.42,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 155471.125,
+            "runtimeNs": 155471.125,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 154892.25,
+            "runtimeNs": 154892.25,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 154762.405,
+            "runtimeNs": 154762.405,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1702016.965,
+            "nsPerPopulation": 1702016.965,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843408,
+            "managedBytesPerPopulation": 1843408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1710962.475,
+            "nsPerPopulation": 1710962.475,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843408,
+            "managedBytesPerPopulation": 1843408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1701639.955,
+            "nsPerPopulation": 1701639.955,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843408,
+            "managedBytesPerPopulation": 1843408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1701000.94,
+            "nsPerPopulation": 1701000.94,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843408,
+            "managedBytesPerPopulation": 1843408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1714566.72,
+            "nsPerPopulation": 1714566.72,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843408,
+            "managedBytesPerPopulation": 1843408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1726071.3800000001,
+            "nsPerPopulation": 1726071.3800000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843408,
+            "managedBytesPerPopulation": 1843408
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1697220.695,
+            "nsPerPopulation": 1697220.695,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843408,
+            "managedBytesPerPopulation": 1843408
+          }
+        ],
+        "rustMedianNs": 155261.735,
+        "csharpMedianNs": 1702016.965,
+        "rustAllocationCalls": 170.0,
+        "rustRequestedBytes": 361696.0,
+        "csharpManagedBytes": 1843408
+      },
+      {
+        "file": "m2x3bronze",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 84271.215,
+            "runtimeNs": 84271.215,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 84968.46,
+            "runtimeNs": 84968.46,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 83540.22,
+            "runtimeNs": 83540.22,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 83731.95,
+            "runtimeNs": 83731.95,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 83750.77,
+            "runtimeNs": 83750.77,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 83920.255,
+            "runtimeNs": 83920.255,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 85116.285,
+            "runtimeNs": 85116.285,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 711670.29,
+            "nsPerPopulation": 711670.29,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1025816,
+            "managedBytesPerPopulation": 1025816
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 707469.9,
+            "nsPerPopulation": 707469.9,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1025816,
+            "managedBytesPerPopulation": 1025816
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 824744.52,
+            "nsPerPopulation": 824744.52,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1025816,
+            "managedBytesPerPopulation": 1025816
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 774584.355,
+            "nsPerPopulation": 774584.355,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1025816,
+            "managedBytesPerPopulation": 1025816
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 797786.49,
+            "nsPerPopulation": 797786.49,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1025816,
+            "managedBytesPerPopulation": 1025816
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 721676.795,
+            "nsPerPopulation": 721676.795,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1025816,
+            "managedBytesPerPopulation": 1025816
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 706102.3250000001,
+            "nsPerPopulation": 706102.3250000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1025816,
+            "managedBytesPerPopulation": 1025816
+          }
+        ],
+        "rustMedianNs": 83920.255,
+        "csharpMedianNs": 721676.795,
+        "rustAllocationCalls": 111.0,
+        "rustRequestedBytes": 186908.0,
+        "csharpManagedBytes": 1025816
+      },
+      {
+        "file": "m2x3const",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 156128.44,
+            "runtimeNs": 156128.44,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 158168.645,
+            "runtimeNs": 158168.645,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 157441.82,
+            "runtimeNs": 157441.82,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 155678.83,
+            "runtimeNs": 155678.83,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 155895.68,
+            "runtimeNs": 155895.68,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 165255.2,
+            "runtimeNs": 165255.2,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 156350.445,
+            "runtimeNs": 156350.445,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1697839.18,
+            "nsPerPopulation": 1697839.18,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1862160,
+            "managedBytesPerPopulation": 1862160
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1690567.995,
+            "nsPerPopulation": 1690567.995,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1862160,
+            "managedBytesPerPopulation": 1862160
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1702638.4100000001,
+            "nsPerPopulation": 1702638.4100000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1862160,
+            "managedBytesPerPopulation": 1862160
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1696861.46,
+            "nsPerPopulation": 1696861.46,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1862160,
+            "managedBytesPerPopulation": 1862160
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1713391.22,
+            "nsPerPopulation": 1713391.22,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1862160,
+            "managedBytesPerPopulation": 1862160
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1715558.935,
+            "nsPerPopulation": 1715558.935,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1862160,
+            "managedBytesPerPopulation": 1862160
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1698907.325,
+            "nsPerPopulation": 1698907.325,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1862160,
+            "managedBytesPerPopulation": 1862160
+          }
+        ],
+        "rustMedianNs": 156350.445,
+        "csharpMedianNs": 1698907.325,
+        "rustAllocationCalls": 172.0,
+        "rustRequestedBytes": 358572.0,
+        "csharpManagedBytes": 1862160
+      },
+      {
+        "file": "m2x3glass",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 148275.325,
+            "runtimeNs": 148275.325,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 153847.98,
+            "runtimeNs": 153847.98,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149702.11,
+            "runtimeNs": 149702.11,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 150524.6,
+            "runtimeNs": 150524.6,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 148387.45,
+            "runtimeNs": 148387.45,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149663.38,
+            "runtimeNs": 149663.38,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 148311.065,
+            "runtimeNs": 148311.065,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1681983.945,
+            "nsPerPopulation": 1681983.945,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843368,
+            "managedBytesPerPopulation": 1843368
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1689587.18,
+            "nsPerPopulation": 1689587.18,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843368,
+            "managedBytesPerPopulation": 1843368
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1692449.44,
+            "nsPerPopulation": 1692449.44,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843368,
+            "managedBytesPerPopulation": 1843368
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1683434.625,
+            "nsPerPopulation": 1683434.625,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843368,
+            "managedBytesPerPopulation": 1843368
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1698414.51,
+            "nsPerPopulation": 1698414.51,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843368,
+            "managedBytesPerPopulation": 1843368
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1679805.48,
+            "nsPerPopulation": 1679805.48,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843368,
+            "managedBytesPerPopulation": 1843368
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1685072.375,
+            "nsPerPopulation": 1685072.375,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1843368,
+            "managedBytesPerPopulation": 1843368
+          }
+        ],
+        "rustMedianNs": 149663.38,
+        "csharpMedianNs": 1685072.375,
+        "rustAllocationCalls": 166.0,
+        "rustRequestedBytes": 354728.0,
+        "csharpManagedBytes": 1843368
+      },
+      {
+        "file": "m2xibgran",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128539.145,
+            "runtimeNs": 128539.145,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129318.82,
+            "runtimeNs": 129318.82,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 134428.06,
+            "runtimeNs": 134428.06,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128940.355,
+            "runtimeNs": 128940.355,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128437.19,
+            "runtimeNs": 128437.19,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128790.685,
+            "runtimeNs": 128790.685,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 130309.98,
+            "runtimeNs": 130309.98,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1333084.475,
+            "nsPerPopulation": 1333084.475,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1580880,
+            "managedBytesPerPopulation": 1580880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1515646.45,
+            "nsPerPopulation": 1515646.45,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1580880,
+            "managedBytesPerPopulation": 1580880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1475857.52,
+            "nsPerPopulation": 1475857.52,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1580880,
+            "managedBytesPerPopulation": 1580880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1336259.865,
+            "nsPerPopulation": 1336259.865,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1580880,
+            "managedBytesPerPopulation": 1580880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1335432.99,
+            "nsPerPopulation": 1335432.99,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1580880,
+            "managedBytesPerPopulation": 1580880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1341069.095,
+            "nsPerPopulation": 1341069.095,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1580880,
+            "managedBytesPerPopulation": 1580880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1350309.985,
+            "nsPerPopulation": 1350309.985,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1580880,
+            "managedBytesPerPopulation": 1580880
+          }
+        ],
+        "rustMedianNs": 128940.355,
+        "csharpMedianNs": 1341069.095,
+        "rustAllocationCalls": 144.0,
+        "rustRequestedBytes": 352392.0,
+        "csharpManagedBytes": 1580880
+      },
+      {
+        "file": "m2xibiron",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149432.925,
+            "runtimeNs": 149432.925,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 150444.435,
+            "runtimeNs": 150444.435,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 165913.775,
+            "runtimeNs": 165913.775,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149345.235,
+            "runtimeNs": 149345.235,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 157509.015,
+            "runtimeNs": 157509.015,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149516.355,
+            "runtimeNs": 149516.355,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 162776.3,
+            "runtimeNs": 162776.3,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1731684.28,
+            "nsPerPopulation": 1731684.28,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1860032,
+            "managedBytesPerPopulation": 1860032
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1716053.4100000001,
+            "nsPerPopulation": 1716053.4100000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1860032,
+            "managedBytesPerPopulation": 1860032
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1725388.4100000001,
+            "nsPerPopulation": 1725388.4100000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1860032,
+            "managedBytesPerPopulation": 1860032
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1730793.305,
+            "nsPerPopulation": 1730793.305,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1860032,
+            "managedBytesPerPopulation": 1860032
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1912868.435,
+            "nsPerPopulation": 1912868.435,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1860032,
+            "managedBytesPerPopulation": 1860032
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1718986.42,
+            "nsPerPopulation": 1718986.42,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1860032,
+            "managedBytesPerPopulation": 1860032
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1717330.75,
+            "nsPerPopulation": 1717330.75,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1860032,
+            "managedBytesPerPopulation": 1860032
+          }
+        ],
+        "rustMedianNs": 150444.435,
+        "csharpMedianNs": 1725388.4100000001,
+        "rustAllocationCalls": 171.0,
+        "rustRequestedBytes": 360288.0,
+        "csharpManagedBytes": 1860032
+      },
+      {
+        "file": "m2xiblead",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 148830.74,
+            "runtimeNs": 148830.74,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149006.955,
+            "runtimeNs": 149006.955,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 158179.865,
+            "runtimeNs": 158179.865,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 147903.88,
+            "runtimeNs": 147903.88,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 148928.695,
+            "runtimeNs": 148928.695,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 152226.61,
+            "runtimeNs": 152226.61,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149445.94,
+            "runtimeNs": 149445.94,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1684227.315,
+            "nsPerPopulation": 1684227.315,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1834384,
+            "managedBytesPerPopulation": 1834384
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1908439.555,
+            "nsPerPopulation": 1908439.555,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1834384,
+            "managedBytesPerPopulation": 1834384
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1685403.72,
+            "nsPerPopulation": 1685403.72,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1834384,
+            "managedBytesPerPopulation": 1834384
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1679018.7,
+            "nsPerPopulation": 1679018.7,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1834384,
+            "managedBytesPerPopulation": 1834384
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1692619.03,
+            "nsPerPopulation": 1692619.03,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1834384,
+            "managedBytesPerPopulation": 1834384
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1968727.3900000001,
+            "nsPerPopulation": 1968727.3900000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1834384,
+            "managedBytesPerPopulation": 1834384
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1923984.18,
+            "nsPerPopulation": 1923984.18,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1834384,
+            "managedBytesPerPopulation": 1834384
+          }
+        ],
+        "rustMedianNs": 149006.955,
+        "csharpMedianNs": 1692619.03,
+        "rustAllocationCalls": 168.0,
+        "rustRequestedBytes": 357732.0,
+        "csharpManagedBytes": 1834384
+      },
+      {
+        "file": "m2xiblimited",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 123919.64,
+            "runtimeNs": 123919.64,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 124236.11,
+            "runtimeNs": 124236.11,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 124298.36,
+            "runtimeNs": 124298.36,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 123953.35,
+            "runtimeNs": 123953.35,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 123656.015,
+            "runtimeNs": 123656.015,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 126517.38,
+            "runtimeNs": 126517.38,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 123980.79,
+            "runtimeNs": 123980.79,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1304655.8900000001,
+            "nsPerPopulation": 1304655.8900000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1585992,
+            "managedBytesPerPopulation": 1585992
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1306599.98,
+            "nsPerPopulation": 1306599.98,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1585992,
+            "managedBytesPerPopulation": 1585992
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1322463.535,
+            "nsPerPopulation": 1322463.535,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1585992,
+            "managedBytesPerPopulation": 1585992
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1306005.565,
+            "nsPerPopulation": 1306005.565,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1585992,
+            "managedBytesPerPopulation": 1585992
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1309498.72,
+            "nsPerPopulation": 1309498.72,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1585992,
+            "managedBytesPerPopulation": 1585992
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1304977.5150000001,
+            "nsPerPopulation": 1304977.5150000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1585992,
+            "managedBytesPerPopulation": 1585992
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1308241.735,
+            "nsPerPopulation": 1308241.735,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1585992,
+            "managedBytesPerPopulation": 1585992
+          }
+        ],
+        "rustMedianNs": 123980.79,
+        "csharpMedianNs": 1306599.98,
+        "rustAllocationCalls": 154.0,
+        "rustRequestedBytes": 354132.0,
+        "csharpManagedBytes": 1585992
+      },
+      {
+        "file": "m2x3marble",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 105491.255,
+            "runtimeNs": 105491.255,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 110365.05,
+            "runtimeNs": 110365.05,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 106603.4,
+            "runtimeNs": 106603.4,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 105444.315,
+            "runtimeNs": 105444.315,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 105485.25,
+            "runtimeNs": 105485.25,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 105292.15,
+            "runtimeNs": 105292.15,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 106268.315,
+            "runtimeNs": 106268.315,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1002330.225,
+            "nsPerPopulation": 1002330.225,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1288952,
+            "managedBytesPerPopulation": 1288952
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 987984.015,
+            "nsPerPopulation": 987984.015,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1288952,
+            "managedBytesPerPopulation": 1288952
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 984911.4,
+            "nsPerPopulation": 984911.4,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1288952,
+            "managedBytesPerPopulation": 1288952
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 988136.175,
+            "nsPerPopulation": 988136.175,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1288952,
+            "managedBytesPerPopulation": 1288952
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 986750.025,
+            "nsPerPopulation": 986750.025,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1288952,
+            "managedBytesPerPopulation": 1288952
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 980825.91,
+            "nsPerPopulation": 980825.91,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1288952,
+            "managedBytesPerPopulation": 1288952
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 995650.675,
+            "nsPerPopulation": 995650.675,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1288952,
+            "managedBytesPerPopulation": 1288952
+          }
+        ],
+        "rustMedianNs": 105491.255,
+        "csharpMedianNs": 987984.015,
+        "rustAllocationCalls": 128.0,
+        "rustRequestedBytes": 193468.0,
+        "csharpManagedBytes": 1288952
+      },
+      {
+        "file": "m2x3nexus",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 120395.535,
+            "runtimeNs": 120395.535,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 122432.385,
+            "runtimeNs": 122432.385,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 121564.77,
+            "runtimeNs": 121564.77,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 123436.055,
+            "runtimeNs": 123436.055,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 121303.995,
+            "runtimeNs": 121303.995,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 122858.955,
+            "runtimeNs": 122858.955,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 120563.52,
+            "runtimeNs": 120563.52,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1179740.655,
+            "nsPerPopulation": 1179740.655,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1488576,
+            "managedBytesPerPopulation": 1488576
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1172602.5150000001,
+            "nsPerPopulation": 1172602.5150000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1488576,
+            "managedBytesPerPopulation": 1488576
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1186508.645,
+            "nsPerPopulation": 1186508.645,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1488576,
+            "managedBytesPerPopulation": 1488576
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1177031.58,
+            "nsPerPopulation": 1177031.58,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1488576,
+            "managedBytesPerPopulation": 1488576
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1173605.0150000001,
+            "nsPerPopulation": 1173605.0150000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1488576,
+            "managedBytesPerPopulation": 1488576
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1182795.42,
+            "nsPerPopulation": 1182795.42,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1488576,
+            "managedBytesPerPopulation": 1488576
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1339346.83,
+            "nsPerPopulation": 1339346.83,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1488576,
+            "managedBytesPerPopulation": 1488576
+          }
+        ],
+        "rustMedianNs": 121564.77,
+        "csharpMedianNs": 1179740.655,
+        "rustAllocationCalls": 143.0,
+        "rustRequestedBytes": 351388.0,
+        "csharpManagedBytes": 1488576
+      },
+      {
+        "file": "m2x3peridot",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 133372.715,
+            "runtimeNs": 133372.715,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 133481.07,
+            "runtimeNs": 133481.07,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 133203.44,
+            "runtimeNs": 133203.44,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 133222.53,
+            "runtimeNs": 133222.53,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 133775.6,
+            "runtimeNs": 133775.6,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 133181.54,
+            "runtimeNs": 133181.54,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 133116.99,
+            "runtimeNs": 133116.99,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1388167.125,
+            "nsPerPopulation": 1388167.125,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1620880,
+            "managedBytesPerPopulation": 1620880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1361613.075,
+            "nsPerPopulation": 1361613.075,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1620880,
+            "managedBytesPerPopulation": 1620880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1360921.03,
+            "nsPerPopulation": 1360921.03,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1620880,
+            "managedBytesPerPopulation": 1620880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1388985.825,
+            "nsPerPopulation": 1388985.825,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1620880,
+            "managedBytesPerPopulation": 1620880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1369071.035,
+            "nsPerPopulation": 1369071.035,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1620880,
+            "managedBytesPerPopulation": 1620880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1368786.195,
+            "nsPerPopulation": 1368786.195,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1620880,
+            "managedBytesPerPopulation": 1620880
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1512300.59,
+            "nsPerPopulation": 1512300.59,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1620880,
+            "managedBytesPerPopulation": 1620880
+          }
+        ],
+        "rustMedianNs": 133222.53,
+        "csharpMedianNs": 1369071.035,
+        "rustAllocationCalls": 150.0,
+        "rustRequestedBytes": 352708.0,
+        "csharpManagedBytes": 1620880
+      },
+      {
+        "file": "m2x3pewter",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 85821.985,
+            "runtimeNs": 85821.985,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 85726.535,
+            "runtimeNs": 85726.535,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 85869.34,
+            "runtimeNs": 85869.34,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 86446.195,
+            "runtimeNs": 86446.195,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 88275.12,
+            "runtimeNs": 88275.12,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 87122.5,
+            "runtimeNs": 87122.5,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 87473.58,
+            "runtimeNs": 87473.58,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 718919.8200000001,
+            "nsPerPopulation": 718919.8200000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1034288,
+            "managedBytesPerPopulation": 1034288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 721492.74,
+            "nsPerPopulation": 721492.74,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1034288,
+            "managedBytesPerPopulation": 1034288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 734564.14,
+            "nsPerPopulation": 734564.14,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1034288,
+            "managedBytesPerPopulation": 1034288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 726960.27,
+            "nsPerPopulation": 726960.27,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1034288,
+            "managedBytesPerPopulation": 1034288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 720060.13,
+            "nsPerPopulation": 720060.13,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1034288,
+            "managedBytesPerPopulation": 1034288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 721490.6900000001,
+            "nsPerPopulation": 721490.6900000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1034288,
+            "managedBytesPerPopulation": 1034288
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 722783.34,
+            "nsPerPopulation": 722783.34,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1034288,
+            "managedBytesPerPopulation": 1034288
+          }
+        ],
+        "rustMedianNs": 86446.195,
+        "csharpMedianNs": 721492.74,
+        "rustAllocationCalls": 111.0,
+        "rustRequestedBytes": 189272.0,
+        "csharpManagedBytes": 1034288
+      },
+      {
+        "file": "m2xibpolishe",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 130877.175,
+            "runtimeNs": 130877.175,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 131093.175,
+            "runtimeNs": 131093.175,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 130456.64,
+            "runtimeNs": 130456.64,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 131158.535,
+            "runtimeNs": 131158.535,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 134945.68,
+            "runtimeNs": 134945.68,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 130616.74,
+            "runtimeNs": 130616.74,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 131228.5,
+            "runtimeNs": 131228.5,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1360341.965,
+            "nsPerPopulation": 1360341.965,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1599712,
+            "managedBytesPerPopulation": 1599712
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1355017.225,
+            "nsPerPopulation": 1355017.225,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1599712,
+            "managedBytesPerPopulation": 1599712
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1360783.1300000001,
+            "nsPerPopulation": 1360783.1300000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1599712,
+            "managedBytesPerPopulation": 1599712
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1369951.395,
+            "nsPerPopulation": 1369951.395,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1599712,
+            "managedBytesPerPopulation": 1599712
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1358667.83,
+            "nsPerPopulation": 1358667.83,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1599712,
+            "managedBytesPerPopulation": 1599712
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1358418.37,
+            "nsPerPopulation": 1358418.37,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1599712,
+            "managedBytesPerPopulation": 1599712
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1353936.135,
+            "nsPerPopulation": 1353936.135,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1599712,
+            "managedBytesPerPopulation": 1599712
+          }
+        ],
+        "rustMedianNs": 131093.175,
+        "csharpMedianNs": 1358667.83,
+        "rustAllocationCalls": 148.0,
+        "rustRequestedBytes": 354432.0,
+        "csharpManagedBytes": 1599712
+      },
+      {
+        "file": "m2x3pyritel",
+        "status": "missing map: matching equality refusal"
+      },
+      {
+        "file": "m2x3pyrite",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 123319.23,
+            "runtimeNs": 123319.23,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 128494.675,
+            "runtimeNs": 128494.675,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 123994.625,
+            "runtimeNs": 123994.625,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 123525.03,
+            "runtimeNs": 123525.03,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 124827.26,
+            "runtimeNs": 124827.26,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 123531.495,
+            "runtimeNs": 123531.495,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 123737.9,
+            "runtimeNs": 123737.9,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1300574.83,
+            "nsPerPopulation": 1300574.83,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1582560,
+            "managedBytesPerPopulation": 1582560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1297176.155,
+            "nsPerPopulation": 1297176.155,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1582560,
+            "managedBytesPerPopulation": 1582560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1301856.405,
+            "nsPerPopulation": 1301856.405,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1582560,
+            "managedBytesPerPopulation": 1582560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1310825.735,
+            "nsPerPopulation": 1310825.735,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1582560,
+            "managedBytesPerPopulation": 1582560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1317769.6,
+            "nsPerPopulation": 1317769.6,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1582560,
+            "managedBytesPerPopulation": 1582560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1303432.19,
+            "nsPerPopulation": 1303432.19,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1582560,
+            "managedBytesPerPopulation": 1582560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1299217.42,
+            "nsPerPopulation": 1299217.42,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1582560,
+            "managedBytesPerPopulation": 1582560
+          }
+        ],
+        "rustMedianNs": 123737.9,
+        "csharpMedianNs": 1301856.405,
+        "rustAllocationCalls": 149.0,
+        "rustRequestedBytes": 349460.0,
+        "csharpManagedBytes": 1582560
+      },
+      {
+        "file": "m2x3pyritep",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129839.525,
+            "runtimeNs": 129839.525,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 130926.435,
+            "runtimeNs": 130926.435,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 130154.09,
+            "runtimeNs": 130154.09,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129898.89,
+            "runtimeNs": 129898.89,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 130052.85,
+            "runtimeNs": 130052.85,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129549.76,
+            "runtimeNs": 129549.76,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129637.09,
+            "runtimeNs": 129637.09,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1348377.74,
+            "nsPerPopulation": 1348377.74,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1592560,
+            "managedBytesPerPopulation": 1592560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1344972.35,
+            "nsPerPopulation": 1344972.35,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1592560,
+            "managedBytesPerPopulation": 1592560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1347605.28,
+            "nsPerPopulation": 1347605.28,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1592560,
+            "managedBytesPerPopulation": 1592560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1348046.5050000001,
+            "nsPerPopulation": 1348046.5050000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1592560,
+            "managedBytesPerPopulation": 1592560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1343970.375,
+            "nsPerPopulation": 1343970.375,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1592560,
+            "managedBytesPerPopulation": 1592560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1360087.625,
+            "nsPerPopulation": 1360087.625,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1592560,
+            "managedBytesPerPopulation": 1592560
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1340478.715,
+            "nsPerPopulation": 1340478.715,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1592560,
+            "managedBytesPerPopulation": 1592560
+          }
+        ],
+        "rustMedianNs": 129898.89,
+        "csharpMedianNs": 1347605.28,
+        "rustAllocationCalls": 148.0,
+        "rustRequestedBytes": 352580.0,
+        "csharpManagedBytes": 1592560
+      },
+      {
+        "file": "m2x3schist",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 115179.69,
+            "runtimeNs": 115179.69,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 115224.585,
+            "runtimeNs": 115224.585,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 115659.2,
+            "runtimeNs": 115659.2,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 115757.32,
+            "runtimeNs": 115757.32,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 115462.37,
+            "runtimeNs": 115462.37,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 114630.51,
+            "runtimeNs": 114630.51,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 119140.82,
+            "runtimeNs": 119140.82,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1133496.735,
+            "nsPerPopulation": 1133496.735,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1466096,
+            "managedBytesPerPopulation": 1466096
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1135742.685,
+            "nsPerPopulation": 1135742.685,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1466096,
+            "managedBytesPerPopulation": 1466096
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1137173.215,
+            "nsPerPopulation": 1137173.215,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1466096,
+            "managedBytesPerPopulation": 1466096
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1136691.36,
+            "nsPerPopulation": 1136691.36,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1466096,
+            "managedBytesPerPopulation": 1466096
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1149988.12,
+            "nsPerPopulation": 1149988.12,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1466096,
+            "managedBytesPerPopulation": 1466096
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1131093.585,
+            "nsPerPopulation": 1131093.585,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1466096,
+            "managedBytesPerPopulation": 1466096
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1135441.815,
+            "nsPerPopulation": 1135441.815,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1466096,
+            "managedBytesPerPopulation": 1466096
+          }
+        ],
+        "rustMedianNs": 115462.37,
+        "csharpMedianNs": 1135742.685,
+        "rustAllocationCalls": 143.0,
+        "rustRequestedBytes": 350052.0,
+        "csharpManagedBytes": 1466096
+      },
+      {
+        "file": "m2x3serp",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125066.16,
+            "runtimeNs": 125066.16,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 130222.56,
+            "runtimeNs": 130222.56,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 124770.06,
+            "runtimeNs": 124770.06,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 124958.36,
+            "runtimeNs": 124958.36,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125496.115,
+            "runtimeNs": 125496.115,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 126026.245,
+            "runtimeNs": 126026.245,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 125320.915,
+            "runtimeNs": 125320.915,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1315915.145,
+            "nsPerPopulation": 1315915.145,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1589536,
+            "managedBytesPerPopulation": 1589536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1311358.95,
+            "nsPerPopulation": 1311358.95,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1589536,
+            "managedBytesPerPopulation": 1589536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1313656.785,
+            "nsPerPopulation": 1313656.785,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1589536,
+            "managedBytesPerPopulation": 1589536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1309871.82,
+            "nsPerPopulation": 1309871.82,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1589536,
+            "managedBytesPerPopulation": 1589536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1332804.215,
+            "nsPerPopulation": 1332804.215,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1589536,
+            "managedBytesPerPopulation": 1589536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1323072.62,
+            "nsPerPopulation": 1323072.62,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1589536,
+            "managedBytesPerPopulation": 1589536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1311294.62,
+            "nsPerPopulation": 1311294.62,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1589536,
+            "managedBytesPerPopulation": 1589536
+          }
+        ],
+        "rustMedianNs": 125320.915,
+        "csharpMedianNs": 1313656.785,
+        "rustAllocationCalls": 151.0,
+        "rustRequestedBytes": 352020.0,
+        "csharpManagedBytes": 1589536
+      },
+      {
+        "file": "m2split",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149477.87,
+            "runtimeNs": 149477.87,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149908.125,
+            "runtimeNs": 149908.125,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 155769.465,
+            "runtimeNs": 155769.465,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 157763.445,
+            "runtimeNs": 157763.445,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149507.355,
+            "runtimeNs": 149507.355,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149313.115,
+            "runtimeNs": 149313.115,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 151073.895,
+            "runtimeNs": 151073.895,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1711200.8800000001,
+            "nsPerPopulation": 1711200.8800000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1830536,
+            "managedBytesPerPopulation": 1830536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1711469.295,
+            "nsPerPopulation": 1711469.295,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1830536,
+            "managedBytesPerPopulation": 1830536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1697194.055,
+            "nsPerPopulation": 1697194.055,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1830536,
+            "managedBytesPerPopulation": 1830536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1696549.45,
+            "nsPerPopulation": 1696549.45,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1830536,
+            "managedBytesPerPopulation": 1830536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1717868.0150000001,
+            "nsPerPopulation": 1717868.0150000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1830536,
+            "managedBytesPerPopulation": 1830536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1716922.99,
+            "nsPerPopulation": 1716922.99,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1830536,
+            "managedBytesPerPopulation": 1830536
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1954747.7850000001,
+            "nsPerPopulation": 1954747.7850000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1830536,
+            "managedBytesPerPopulation": 1830536
+          }
+        ],
+        "rustMedianNs": 149908.125,
+        "csharpMedianNs": 1711469.295,
+        "rustAllocationCalls": 167.0,
+        "rustRequestedBytes": 360032.0,
+        "csharpManagedBytes": 1830536
+      },
+      {
+        "file": "m2xibsilver",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 150189.45,
+            "runtimeNs": 150189.45,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149726.74,
+            "runtimeNs": 149726.74,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 156803.13,
+            "runtimeNs": 156803.13,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 150486.91,
+            "runtimeNs": 150486.91,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 152697.805,
+            "runtimeNs": 152697.805,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149915.05,
+            "runtimeNs": 149915.05,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 156844.585,
+            "runtimeNs": 156844.585,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1713900.485,
+            "nsPerPopulation": 1713900.485,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1839280,
+            "managedBytesPerPopulation": 1839280
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1707900.04,
+            "nsPerPopulation": 1707900.04,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1839280,
+            "managedBytesPerPopulation": 1839280
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1706743.155,
+            "nsPerPopulation": 1706743.155,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1839280,
+            "managedBytesPerPopulation": 1839280
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1713159.08,
+            "nsPerPopulation": 1713159.08,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1839280,
+            "managedBytesPerPopulation": 1839280
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1723175.95,
+            "nsPerPopulation": 1723175.95,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1839280,
+            "managedBytesPerPopulation": 1839280
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1718347.1500000001,
+            "nsPerPopulation": 1718347.1500000001,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1839280,
+            "managedBytesPerPopulation": 1839280
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1705397.455,
+            "nsPerPopulation": 1705397.455,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1839280,
+            "managedBytesPerPopulation": 1839280
+          }
+        ],
+        "rustMedianNs": 150486.91,
+        "csharpMedianNs": 1713159.08,
+        "rustAllocationCalls": 168.0,
+        "rustRequestedBytes": 359204.0,
+        "csharpManagedBytes": 1839280
+      },
+      {
+        "file": "m2x3starfl",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 114642.045,
+            "runtimeNs": 114642.045,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 113092.195,
+            "runtimeNs": 113092.195,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 113228.07,
+            "runtimeNs": 113228.07,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 114605.415,
+            "runtimeNs": 114605.415,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 116616.35,
+            "runtimeNs": 116616.35,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 118090.56,
+            "runtimeNs": 118090.56,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 115249.195,
+            "runtimeNs": 115249.195,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1132967.445,
+            "nsPerPopulation": 1132967.445,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1461344,
+            "managedBytesPerPopulation": 1461344
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1131225.585,
+            "nsPerPopulation": 1131225.585,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1461344,
+            "managedBytesPerPopulation": 1461344
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1133265.82,
+            "nsPerPopulation": 1133265.82,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1461344,
+            "managedBytesPerPopulation": 1461344
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1137201.2,
+            "nsPerPopulation": 1137201.2,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1461344,
+            "managedBytesPerPopulation": 1461344
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1135041.845,
+            "nsPerPopulation": 1135041.845,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1461344,
+            "managedBytesPerPopulation": 1461344
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1132490.37,
+            "nsPerPopulation": 1132490.37,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1461344,
+            "managedBytesPerPopulation": 1461344
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1136046.56,
+            "nsPerPopulation": 1136046.56,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1461344,
+            "managedBytesPerPopulation": 1461344
+          }
+        ],
+        "rustMedianNs": 114642.045,
+        "csharpMedianNs": 1133265.82,
+        "rustAllocationCalls": 143.0,
+        "rustRequestedBytes": 351012.0,
+        "csharpManagedBytes": 1461344
+      },
+      {
+        "file": "m2xibtopaz",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149945.17,
+            "runtimeNs": 149945.17,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 150442.08,
+            "runtimeNs": 150442.08,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 150966.58,
+            "runtimeNs": 150966.58,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149054.425,
+            "runtimeNs": 149054.425,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 151510.49,
+            "runtimeNs": 151510.49,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 149755.89,
+            "runtimeNs": 149755.89,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 150635.13,
+            "runtimeNs": 150635.13,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1709861.35,
+            "nsPerPopulation": 1709861.35,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1842400,
+            "managedBytesPerPopulation": 1842400
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1696812.555,
+            "nsPerPopulation": 1696812.555,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1842400,
+            "managedBytesPerPopulation": 1842400
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1698056.185,
+            "nsPerPopulation": 1698056.185,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1842400,
+            "managedBytesPerPopulation": 1842400
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1707230.44,
+            "nsPerPopulation": 1707230.44,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1842400,
+            "managedBytesPerPopulation": 1842400
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1721732.94,
+            "nsPerPopulation": 1721732.94,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1842400,
+            "managedBytesPerPopulation": 1842400
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1703009.97,
+            "nsPerPopulation": 1703009.97,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1842400,
+            "managedBytesPerPopulation": 1842400
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1711732.96,
+            "nsPerPopulation": 1711732.96,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1842400,
+            "managedBytesPerPopulation": 1842400
+          }
+        ],
+        "rustMedianNs": 150442.08,
+        "csharpMedianNs": 1707230.44,
+        "rustAllocationCalls": 169.0,
+        "rustRequestedBytes": 360672.0,
+        "csharpManagedBytes": 1842400
+      },
+      {
+        "file": "m2x3veil",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129306.1,
+            "runtimeNs": 129306.1,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 133008.725,
+            "runtimeNs": 133008.725,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 130003.58,
+            "runtimeNs": 130003.58,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 137258.315,
+            "runtimeNs": 137258.315,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129627.115,
+            "runtimeNs": 129627.115,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129430.24,
+            "runtimeNs": 129430.24,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 129821.32,
+            "runtimeNs": 129821.32,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1349109.56,
+            "nsPerPopulation": 1349109.56,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1603584,
+            "managedBytesPerPopulation": 1603584
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1354739.045,
+            "nsPerPopulation": 1354739.045,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1603584,
+            "managedBytesPerPopulation": 1603584
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1336992.625,
+            "nsPerPopulation": 1336992.625,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1603584,
+            "managedBytesPerPopulation": 1603584
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1338199.54,
+            "nsPerPopulation": 1338199.54,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1603584,
+            "managedBytesPerPopulation": 1603584
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1345043.895,
+            "nsPerPopulation": 1345043.895,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1603584,
+            "managedBytesPerPopulation": 1603584
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1335076.425,
+            "nsPerPopulation": 1335076.425,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1603584,
+            "managedBytesPerPopulation": 1603584
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1339083.345,
+            "nsPerPopulation": 1339083.345,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1603584,
+            "managedBytesPerPopulation": 1603584
+          }
+        ],
+        "rustMedianNs": 129821.32,
+        "csharpMedianNs": 1339083.345,
+        "rustAllocationCalls": 149.0,
+        "rustRequestedBytes": 350796.0,
+        "csharpManagedBytes": 1603584
+      },
+      {
+        "file": "m2xhighway",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 163267.51,
+            "runtimeNs": 163267.51,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 162419.425,
+            "runtimeNs": 162419.425,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 174522.715,
+            "runtimeNs": 174522.715,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 164600.535,
+            "runtimeNs": 164600.535,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 164756.78,
+            "runtimeNs": 164756.78,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 161690.445,
+            "runtimeNs": 161690.445,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 162432.86,
+            "runtimeNs": 162432.86,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1932046.835,
+            "nsPerPopulation": 1932046.835,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1976256,
+            "managedBytesPerPopulation": 1976256
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1957406.46,
+            "nsPerPopulation": 1957406.46,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1976256,
+            "managedBytesPerPopulation": 1976256
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1938921.865,
+            "nsPerPopulation": 1938921.865,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1976256,
+            "managedBytesPerPopulation": 1976256
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1930455.665,
+            "nsPerPopulation": 1930455.665,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1976256,
+            "managedBytesPerPopulation": 1976256
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1936228.96,
+            "nsPerPopulation": 1936228.96,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1976256,
+            "managedBytesPerPopulation": 1976256
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1957606.17,
+            "nsPerPopulation": 1957606.17,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1976256,
+            "managedBytesPerPopulation": 1976256
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 1931407.98,
+            "nsPerPopulation": 1931407.98,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 1976256,
+            "managedBytesPerPopulation": 1976256
+          }
+        ],
+        "rustMedianNs": 163267.51,
+        "csharpMedianNs": 1936228.96,
+        "rustAllocationCalls": 216.0,
+        "rustRequestedBytes": 358600.0,
+        "csharpManagedBytes": 1976256
+      },
+      {
+        "file": "m2v2lead",
+        "status": "missing map: matching equality refusal"
+      },
+      {
+        "file": "m2xbrawlv2",
+        "teams": 2,
+        "status": "measured",
+        "rustSamples": [
+          {
+            "iterations": 200,
+            "nsPerPopulation": 1154.86,
+            "runtimeNs": 1154.86,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 1141.03,
+            "runtimeNs": 1141.03,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 1176.225,
+            "runtimeNs": 1176.225,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 1173.835,
+            "runtimeNs": 1173.835,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 1199.965,
+            "runtimeNs": 1199.965,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 1145.63,
+            "runtimeNs": 1145.63,
+            "staticNs": 0.0
+          },
+          {
+            "iterations": 200,
+            "nsPerPopulation": 1171.745,
+            "runtimeNs": 1171.745,
+            "staticNs": 0.0
+          }
+        ],
+        "csharpSamples": [
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 26336.9,
+            "nsPerPopulation": 26336.9,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 52896,
+            "managedBytesPerPopulation": 52896
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 25302.260000000002,
+            "nsPerPopulation": 25302.260000000002,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 52896,
+            "managedBytesPerPopulation": 52896
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 25537.74,
+            "nsPerPopulation": 25537.74,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 52896,
+            "managedBytesPerPopulation": 52896
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 26369.12,
+            "nsPerPopulation": 26369.12,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 52896,
+            "managedBytesPerPopulation": 52896
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 26351.75,
+            "nsPerPopulation": 26351.75,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 52896,
+            "managedBytesPerPopulation": 52896
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 26594.065000000002,
+            "nsPerPopulation": 26594.065000000002,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 52896,
+            "managedBytesPerPopulation": 52896
+          },
+          {
+            "iterations": 200,
+            "staticNs": 0,
+            "runtimeNs": 25669.88,
+            "nsPerPopulation": 25669.88,
+            "staticManagedBytes": 0,
+            "runtimeManagedBytes": 52896,
+            "managedBytesPerPopulation": 52896
+          }
+        ],
+        "rustMedianNs": 1171.745,
+        "csharpMedianNs": 26336.9,
+        "rustAllocationCalls": 8.0,
+        "rustRequestedBytes": 3684.0,
+        "csharpManagedBytes": 52896
+      }
+    ]
+  },
+  "releaseEqualityCases": 1144,
+  "measurementStartedUtc": "2026-12-06T13:45:46Z",
+  "endedUtc": "2026-12-06T13:51:02Z"
+}

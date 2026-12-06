@@ -44,11 +44,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         };
         let count: usize = args.get(4).ok_or("missing count")?.parse()?;
         for _ in 0..100 {
-            black_box(file_map::boot(&core, &map, &options)?);
+            black_box(file_map::assemble_bootstrap(&core, &map, &options)?);
         }
         let start = Instant::now();
         for _ in 0..count {
-            black_box(file_map::boot(&core, &map, &options)?);
+            black_box(file_map::assemble_bootstrap(&core, &map, &options)?);
         }
         println!(
             "{}",

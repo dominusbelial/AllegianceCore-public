@@ -1,0 +1,100 @@
+[
+  {
+    "name": "bundle-build",
+    "startedUtc": "2026-12-06T13:37:29Z",
+    "endedUtc": "2026-12-06T13:37:30Z",
+    "elapsedSeconds": 1.16,
+    "exitCode": 0,
+    "privateCorpus": true,
+    "command": [
+      "dotnet",
+      "build",
+      "tools/rs-oracle/bundle-export/bundle-export.csproj",
+      "-p:NuGetAudit=false",
+      "-p:RestoreFallbackFolders=$HOME/.nuget/packages",
+      "-v:q"
+    ]
+  },
+  {
+    "name": "igc-mounted",
+    "startedUtc": "2026-12-06T13:37:30Z",
+    "endedUtc": "2026-12-06T13:39:32Z",
+    "elapsedSeconds": 122.243,
+    "exitCode": 0,
+    "privateCorpus": true,
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check.py",
+      "--no-build",
+      "--population-receipt",
+      ".scratch/h23/private-population-final.json"
+    ]
+  },
+  {
+    "name": "igc-missing",
+    "startedUtc": "2026-12-06T13:39:32Z",
+    "endedUtc": "2026-12-06T13:40:30Z",
+    "elapsedSeconds": 57.92,
+    "exitCode": 0,
+    "privateCorpus": false,
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check.py",
+      "--no-build"
+    ]
+  },
+  {
+    "name": "cvh-mounted",
+    "startedUtc": "2026-12-06T13:40:30Z",
+    "endedUtc": "2026-12-06T13:40:33Z",
+    "elapsedSeconds": 3.086,
+    "exitCode": 0,
+    "privateCorpus": true,
+    "command": [
+      "python3",
+      "tools/rs-cvh-oracle/check.py",
+      "--no-build"
+    ]
+  },
+  {
+    "name": "cvh-missing",
+    "startedUtc": "2026-12-06T13:40:33Z",
+    "endedUtc": "2026-12-06T13:40:33Z",
+    "elapsedSeconds": 0.209,
+    "exitCode": 0,
+    "privateCorpus": false,
+    "command": [
+      "python3",
+      "tools/rs-cvh-oracle/check.py",
+      "--no-build"
+    ]
+  },
+  {
+    "name": "bundle-mounted",
+    "startedUtc": "2026-12-06T13:40:33Z",
+    "endedUtc": "2026-12-06T13:40:36Z",
+    "elapsedSeconds": 2.732,
+    "exitCode": 0,
+    "privateCorpus": true,
+    "command": [
+      "python3",
+      "tools/rs-oracle/bundles/check.py",
+      "--no-build",
+      "--private"
+    ]
+  },
+  {
+    "name": "bundle-missing",
+    "startedUtc": "2026-12-06T13:40:36Z",
+    "endedUtc": "2026-12-06T13:40:39Z",
+    "elapsedSeconds": 2.603,
+    "exitCode": 0,
+    "privateCorpus": false,
+    "command": [
+      "python3",
+      "tools/rs-oracle/bundles/check.py",
+      "--no-build",
+      "--private"
+    ]
+  }
+]

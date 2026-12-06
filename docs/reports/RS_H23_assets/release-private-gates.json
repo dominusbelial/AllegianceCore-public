@@ -1,0 +1,15 @@
+[
+  {
+    "name": "release-private-population",
+    "startedUtc": "2026-12-06T13:51:02Z",
+    "endedUtc": "2026-12-06T13:51:37Z",
+    "elapsedSeconds": 34.796,
+    "exitCode": 0,
+    "buildVariant": "Release",
+    "catalogEntries": 39,
+    "catalogModes": 2,
+    "generatedCases": 45,
+    "debugReleaseDigestsEqual": true,
+    "privateDecodedRowsRetained": false
+  }
+]

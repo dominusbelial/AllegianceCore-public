@@ -164,10 +164,11 @@ explicit resolved `civSeed`, and `spawnCount`. Defaults are in `H21.Options`.
 Library callers use `BootOptions::from_resolved` with H17's already resolved
 config and the host's selected rotation entry/seed. This is a projection, not
 another server configuration parser. It does not enable H17-refused runtime
-settings or choose/schedule rotations. A generated selection produces typed
-`BootOutcome::GeneratedDeferred` before reading map bytes. `fromMapGen` is an
-independent debug-policy fixture seam for an already supplied graph; it never
-calls a generator.
+settings or choose/schedule rotations. RS-H23 replaces the generated deferral
+with `BootOutcome::Generated`, containing the complete populated world and
+ignoring authored map bytes. `file_map::boot` now completes either source;
+`assemble_bootstrap` explicitly retains the H21 snapshot boundary. `fromMapGen`
+is an independent debug-policy fixture seam for an already supplied graph.
 
 The canonical envelope uses `Schema=rs-decoded-tables/1` and
 `BootVersion=rs-file-map-boot/1`. It retains full decoded sector, warp, rock and
@@ -178,11 +179,11 @@ spawner holds its connected-peer count at zero; the debug preview advances
 its actual monotonic closure ordinal. Neither preview inserts Rust ships.
 The C# file loader refuses runtime treasure and buoy records, so these tables
 are empty, with explicit refusal fixtures rather than invented imports.
-Generated rocks/treasures/goal objects and preset resource authoring remain
-RS-H23. No full populated mission or simulation/loadout implementation is
-claimed. Existing authored populations are preserved; no random population
-is silently filled. The H23 consumer can use the retained immutable map/core
-and ordered sectors.
+The version-1 authored H21 dump intentionally remains a pre-population
+snapshot for regression comparison. Its three generated selections now reach
+the actual H23 population refusal in the zero-radius H21 synthetic core (one
+deduplicated expected fixture changes). Full generated and authored boots use
+the H23 envelope below. No simulation/loadout implementation is claimed.
 
 With `ALLEGIANCE_ARTWORK_PATH`, the checker obtains the actual catalog and
 legal civ IDs from C#, checks the frozen H01 input hashes, and compares every
@@ -271,3 +272,79 @@ C# also includes the reflection/tuple-boxing harness overhead. Allocation
 requests/bytes use the existing Linux/glibc preload meter with a zero-loop
 baseline; C# managed bytes use `GC.GetAllocatedBytesForCurrentThread`.
 No allocator or steady-tick performance claim is made.
+
+
+## RS-H23 complete population
+
+`H23.cs` extends this same executable and reuses the H21 projection. It invokes
+the unchanged public production generator with the existing map-tape seam,
+then `Mission.PopulateGoalObjects` / `PopulateFileMap` / `PopulateTreasures`.
+The mission RNG is an independent seeded `Random` subclass delegating to a
+real `System.Random`; recording never supplies expected outcomes. The public
+fixture core extends H21's authored numeric core with valid radius/lens/He3,
+a final pedestal and weighted synthetic treasure sets. No private bytes enter
+public fixtures. Core variants cover malformed-but-decodable amounts and
+geometry. Map variants cover wrapped reserved IDs and static-only stations.
+
+```sh
+cargo build --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --examples
+cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test population
+cargo run --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --example population -- \
+  population CORE MAP OPTIONS
+flock /tmp/allegiance-test-tiers.lock dotnet tools/rs-igc-oracle/bin/Debug/net10.0/rs-igc-oracle.dll \
+  population CORE MAP OPTIONS
+python3 tools/rs-igc-oracle/check.py --no-build --population-receipt /tmp/population-digests.json
+```
+
+The existing offline `game` envelope gains `missionSeed` and `rotationSeed`;
+`game.mapGen.seed` supplies the configured map seed. Rotation > configured >
+mission `Next()` matches the host (file maps have no configured map-gen seed).
+Both generators are explicit, reproducible streams; no process-global entropy
+is added. `population::populate_generated` consumes H22's existing topology
+and its retained RNG directly. `population::boot_with` accepts caller-owned
+map and mission RNGs; `population::boot` and `file_map::boot` are convenience
+complete boots from the resolved options. Debug, unlock and initial miners
+run after population. Initial boot time is zero in this offline contract.
+
+`BootVersion=rs-populated-boot/1` retains the H21 fields and adds ordered
+runtime treasures, per-sector treasure/pickable memberships, initial ranking
+counts, next object/station counters and separate `MapDraws`/`MissionDraws`.
+Every float uses the existing raw-bit contract. Global rock registration
+preserves imports first and then filled rocks; sector order is independent.
+The 1,144-case fixture manifest covers eight edge seeds, all fifteen families,
+2/3 sides, both map sizes and home swaps (including genuine refusals), plus
+all research paths, zero specials/counts, weighted and missing treasure sets,
+part amounts, seed precedence, malformed amounts/geometry, Enum.TryParse type grammar and 2/3-side authored
+ordinary/debug boots. Rust validates independent whole/component hashes; the
+Python checker compares every complete C#/Rust byte stream in temporary
+length-framed files. The negative controls name a flipped ore bit and a
+skipped draw at the actual H22/H23 boundary.
+
+The private core also drives all families at 2/3 sides and two-side home
+swaps, proving distinct civilization initial-station types in 45 additional
+complete streams (42 boots and three matching topology refusals).
+The mounted maps.txt set is checked in ordinary/debug modes after validating
+its frozen input hashes. Private decoded rows stay in memory; the optional
+receipt contains metadata and digests only. Missing artwork is an explicit
+**private corpus missing** unittest skip. Checker scripts take their own
+`/tmp/allegiance-test-tiers.lock`; never wrap them in `flock`.
+
+```sh
+cargo build --manifest-path src/Allegiance.Server.Rust/Cargo.toml --release --locked --examples
+dotnet build tools/rs-igc-oracle/rs-igc-oracle.csproj -c Release -p:NuGetAudit=false
+python3 tools/rs-igc-oracle/population_bench.py --output /tmp/population-performance.json
+```
+
+Population-only timing has two regions: generated `PopulateClusters` (or Rust
+`populate_generated`) after layout/warp placement, then runtime goal/treasure
+population and authored rock fill after mission assembly. No IO, JSON, tape
+recording, debug, unlock or initial miners are timed. C# static-region
+reflection is included. Rust teardown is outside the creation timers; C#
+timings include any GC triggered inside those calls. Each process warms
+100 iterations; seven fresh
+process samples measure 200 iterations by default. The existing glibc shim
+recognizes safe stderr write markers from the Rust example, counts allocation
+requests only inside those regions, and resets after warmup. No unsafe Rust,
+allocator switch or crate is introduced. C# counts managed requested bytes
+inside the same regions. Full cold-boot timing remains available through
+`population-bench`. These are startup observations, not a server/tick claim.

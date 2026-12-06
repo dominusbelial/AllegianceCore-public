@@ -12,7 +12,7 @@ using Allegiance.Server;
 
 internal static class H21
 {
-    internal sealed class Options
+    internal class Options
     {
         public GameConfig Game { get; set; } = new() { Name = "fixture", Teams = 2, CivIds = [0, 0], SideNames = ["Gold", "Blue"] };
         public bool DebugMode { get; set; }
@@ -29,33 +29,43 @@ internal static class H21
     }
     internal static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
     private const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
-    private static object? Call(object? target, Type type, string method, params object?[] arguments)
+    internal static object? Call(object? target, Type type, string method, params object?[] arguments)
     {
         try { return type.GetMethod(method, target is null ? BindingFlags.NonPublic | BindingFlags.Static : Private)!.Invoke(target, arguments); }
         catch (TargetInvocationException ex) when (ex.InnerException is not null) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerException).Throw(); throw; }
     }
-    private static object? Call(Server server, string method, params object?[] args) => Call(server, typeof(Server), method, args);
-    private static Type Internal(string name) => typeof(Server).Assembly.GetType("Allegiance.Server." + name)!;
+    internal static object? Call(Server server, string method, params object?[] args) => Call(server, typeof(Server), method, args);
+    internal static Type Internal(string name) => typeof(Server).Assembly.GetType("Allegiance.Server." + name)!;
     internal static Options Read(string path) => JsonSerializer.Deserialize<Options>(File.ReadAllText(path), Json)!;
-    private sealed record Built(Mission? Mission, Server? Server, List<string> Decisions, bool Swapped);
-    private static Built Build(StaticCore core, MissionMap map, Options options)
+    internal sealed record Built(Mission? Mission, Server? Server, List<string> Decisions, bool Swapped);
+    internal static Built Build(StaticCore core, MissionMap map, Options options, H23.Context? population = null)
     {
+        if (options.Generated && population is null) population = new H23.Context(H23.FromOptions(options), false);
         var g = options.Game;
         bool swapped = (bool)Call(null, Internal("HomeAssignments"), "Swapped", g, options.MatchNumber, options.DebugMode)!;
         int[] civs = (int[])Call(null, Internal("MatchCivilizations"), "Resolve", g, core, options.CivSeed, null)!;
         civs = (int[])Call(null, Internal("MatchCivilizations"), "Rotate", g, civs, options.MatchNumber)!;
-        if (options.Generated) return new(null, null, [], swapped);
+        if (population is not null && options.Generated) {
+            var p = (Allegiance.Core.MapGen.MapGenParams)Call(null, typeof(Server), "ToCoreParams", g.MapGen ?? new MapGenConfig { Type = "SingleRing" }, g.Teams, swapped ? civs.Reverse().ToArray() : civs, g.Goals, population.Seed, new ResearchSettings { AllowExpansionPath = g.AllowExpansionPath, AllowTacticalPath = g.AllowTacticalPath, AllowSupremacyPath = g.AllowSupremacyPath }, population)!;
+            map = Allegiance.Core.MapGen.MissionMapGenerator.Generate(p, core, 0, population);
+        }
         if (g.SideNames.Length < g.Teams) throw new InvalidDataException($"game '{g.Name}': {g.Teams} teams but {g.SideNames.Length} side names");
         map = (MissionMap)Call(null, Internal("HomeAssignments"), "Apply", map, swapped)!;
         var research = new ResearchSettings { AllowDevelopments = g.AllowDevelopments, AllowShipyardPath = g.AllowShipyardPath,
             AllowExpansionPath = g.AllowExpansionPath, AllowTacticalPath = g.AllowTacticalPath, AllowSupremacyPath = g.AllowSupremacyPath, InitialMinersPerTeam = g.InitialMinersPerTeam };
         var overrides = (TechBitOverrides)Call(g, typeof(GameConfig), "ResolveTechBitOverrides")!;
-        var mission = Mission.Assemble(core, map, Enumerable.Range(0, g.Teams).Select(i => new SideSpec((short)i, g.SideNames[i], (short)civs[i])).ToArray(), new NullIgcSite(), research: research, techOverrides: overrides, random: new Random(options.CivSeed));
-        if (options.ReplaceStations) mission.ReplaceUnavailableStationTypes();
+        var mission = Mission.Assemble(core, map, Enumerable.Range(0, g.Teams).Select(i => new SideSpec((short)i, g.SideNames[i], (short)civs[i])).ToArray(), new NullIgcSite(), research: research, goals: population is null ? null : g.Goals, techOverrides: overrides, random: population?.MissionRandom ?? new Random(options.CivSeed));
+        if (population is null) { if (options.ReplaceStations) mission.ReplaceUnavailableStationTypes(); }
+        else {
+            g.Treasure.Validate(); mission.TreasureParameters = g.Treasure;
+            if (options.Generated || options.FromMapGen) mission.PopulateGoalObjects(0);
+            else mission.PopulateFileMap(0, Allegiance.Core.MapGen.MapGenParams.FileMapDefaults(g.Teams, population.Seed), population);
+            if (g.MapGen is { } mg) mission.PopulateTreasures(0, mg.PlayerSectorTreasures ?? 0, mg.NeutralSectorTreasures ?? 0, !mission.Goals.IsArtifactsGame && (mg.ArtifactsGame ?? false));
+        }
         var server = new Server();
         typeof(Server).GetField("_config", Private)!.SetValue(server, new ServerConfig { LiveSettings = new() { DebugMode = options.DebugMode, TestUnlock = options.TestUnlock ?? new() } });
         typeof(Server).GetField("_missions", Private)!.SetValue(server, new List<Mission> { mission });
-        if (options.FromMapGen)
+        if (options.FromMapGen || population is not null && options.Generated)
         {
             var set = (HashSet<Mission>)typeof(Server).GetField("_mapGenMissions", Private)!.GetValue(server)!;
             set.Add(mission);
@@ -64,7 +74,7 @@ internal static class H21
         try
         {
             Console.SetOut(log);
-            if (options.DebugMode) Call(server, "ApplyDebugTestTopology", mission, options.FromMapGen);
+            if (options.DebugMode) Call(server, "ApplyDebugTestTopology", mission, options.FromMapGen || population is not null && options.Generated);
             Call(server, "ApplyTestUnlock", mission);
             if (options.InitialPopulation) Call(server, "SpawnInitialMiners", mission);
         }
@@ -76,6 +86,7 @@ internal static class H21
         Station s => new { Kind = (short)1, Id = s.StationId },
         Asteroid a => new { Kind = (short)5, Id = a.Data.AsteroidId },
         ResolvedWarp w => new { Kind = (short)7, Id = w.Warp.WarpId },
+        Treasure t => new { Kind = (short)8, Id = t.Id },
         _ => throw new InvalidOperationException("unexpected authored pickable"),
     };
     private static object Spawn(Ship ship, Sector sector) => new {
@@ -83,9 +94,9 @@ internal static class H21
         Position = new[] { ship.Position.X, ship.Position.Y, ship.Position.Z }, SectorId = sector.Id,
         ship.StationId, ship.Autopilot, ship.Name,
     };
-    private static object Project(Built built, Options options)
+    internal static object Project(Built built, Options options)
     {
-        if (built.Mission is not { } m) return new { Kind = "generated map: deferred", Consumer = "RS-H22", built.Swapped };
+        var m = built.Mission!;
         var server = built.Server!;
         var sides = m.Sides.Select(side => {
             var home = (Sector?)Call(null, typeof(Server), "HomeSectorForSide", m, side.Id);
@@ -128,8 +139,9 @@ internal static class H21
             Treasures = Array.Empty<object>(), Buoys = Array.Empty<object>(), Sides = sides, InitialSpawns = initial, SpawnPoints = spawns,
         };
     }
-    internal static object Outcome(StaticCore core, MissionMap map, Options options)
+    internal static object Outcome(StaticCore core, MissionMap map, Options options, Func<object?,JsonNode?> canon)
     {
+        if (options.Generated) return H23.Outcome(core,map,H23.FromOptions(options),canon);
         try { return new { Schema = "rs-decoded-tables/1", BootVersion = "rs-file-map-boot/1", Outcome = Project(Build(core, map, options), options), Error = (object?)null }; }
         catch (Exception e) { return new { Schema = "rs-decoded-tables/1", BootVersion = "rs-file-map-boot/1", Outcome = (object?)null, Error = (object)new { Class = e.GetType().FullName, e.Message } }; }
     }
@@ -153,7 +165,7 @@ internal static class H21
                 var opts = Read(args[3]); var c = StaticCore.Load(IgcReader.ParseFile(args[1]));
                 if (!opts.Generated && !File.Exists(args[2])) throw new InvalidDataException($"map '{args[2]}' not found under artPath");
                 var m = opts.Generated ? MissionMap.FromLists([], [], [], []) : MissionMap.Load(IgcReader.ParseFile(args[2]));
-                value = Outcome(c, m, opts);
+                value = Outcome(c, m, opts, canon);
             } catch (Exception e) { value = new { Schema = "rs-decoded-tables/1", BootVersion = "rs-file-map-boot/1", Outcome = (object?)null, Error = (object)new { Class = e.GetType().FullName, e.Message } }; }
             Console.WriteLine(JsonSerializer.Serialize(canon(value), new JsonSerializerOptions { WriteIndented = true }));
             return;
@@ -171,7 +183,7 @@ internal static class H21
             Console.WriteLine(JsonSerializer.Serialize(new { iterations = count, nsPerBoot = ns, allocatedBytesPerBoot = (GC.GetAllocatedBytesForCurrentThread() - allocated) / Math.Max(1, count) }));
             return;
         }
-        Console.WriteLine(JsonSerializer.Serialize(canon(Outcome(core, map, options)), new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine(JsonSerializer.Serialize(canon(Outcome(core, map, options, canon)), new JsonSerializerOptions { WriteIndented = true }));
     }
     private static void Export(string output, Func<object?, JsonNode?> canon)
     {
@@ -211,7 +223,7 @@ internal static class H21
             string coreFile = Input(name + "-core.bin", c), mapFile = Input(name + "-map.bin", m);
             string optionsFile = Input(name + "-options.json", Encoding.UTF8.GetBytes(JsonSerializer.Serialize(o, Json) + "\n"));
             object value;
-            try { value = Outcome(StaticCore.Load(IgcReader.Parse(c)), o.Generated ? MissionMap.FromLists([], [], [], []) : MissionMap.Load(IgcReader.Parse(m)), o); }
+            try { value = Outcome(StaticCore.Load(IgcReader.Parse(c)), o.Generated ? MissionMap.FromLists([], [], [], []) : MissionMap.Load(IgcReader.Parse(m)), o, canon); }
             catch (Exception e) { value = new { Schema = "rs-decoded-tables/1", BootVersion = "rs-file-map-boot/1", Outcome = (object?)null, Error = (object)new { Class = e.GetType().FullName, e.Message } }; }
             string expectedFile = Input(name + ".json", Encoding.UTF8.GetBytes(JsonSerializer.Serialize(canon(value), new JsonSerializerOptions { WriteIndented = true }) + "\n"));
             cases.Add(new { name, coreFile, mapFile, optionsFile, expectedFile });

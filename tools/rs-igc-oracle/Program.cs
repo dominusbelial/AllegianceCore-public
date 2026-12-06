@@ -10,6 +10,8 @@ using Allegiance.Core.Model;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+if (args.Length > 0 && args[0] is "population" or "population-stream" or "population-bench" or "population-phase-bench" or "export-h23") { H23.Run(args, Canon); return; }
+
 if (args.Length > 0 && args[0] is "topology" or "topology-stream" or "topology-bench" or "export-h22") { H22.Run(args, Canon); return; }
 if (args.Length > 0 && args[0] is "boot" or "boot-bench" or "boot-catalog" or "boot-civs" or "export-h21") { H21.Run(args, Canon); return; }
 if (args is ["catalogs",var art,var plans,var coreName,var corePath])
@@ -171,6 +173,7 @@ static object Project(StaticCore c) => new SortedDictionary<string,object> {
 // only Core, avoiding any server/client behavior or test harness modification.
 static JsonNode? Canon(object? value)
 {
+    if (value is JsonNode node) return node.DeepClone();
     if (value is null) return null;
     if (value is double d) return new JsonObject { ["f64"] = BitConverter.DoubleToUInt64Bits(d).ToString("x16") };
     if (value is float f) return new JsonObject { ["f32"] = BitConverter.SingleToUInt32Bits(f).ToString("x8") };

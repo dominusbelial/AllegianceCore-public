@@ -12,6 +12,7 @@ pub struct TechOverride {
 }
 #[derive(Debug, Clone)]
 pub struct BootOptions {
+    pub population: crate::data::population::Params,
     pub name: String,
     pub teams: i32,
     pub civ_ids: Vec<i32>,
@@ -25,7 +26,7 @@ pub struct BootOptions {
     pub test_unlock_all_tech: bool,
     pub generated: bool,
     /// A supplied generated graph can exercise topology policy independently;
-    /// actual MapGen entry points return GeneratedDeferred (RS-H22).
+    /// full generated selection uses the shared H23 population boot.
     pub from_map_gen: bool,
     pub match_number: i32,
     pub civ_seed: i32,
@@ -36,6 +37,7 @@ pub struct BootOptions {
 impl Default for BootOptions {
     fn default() -> Self {
         Self {
+            population: crate::data::population::Params::default(),
             name: "fixture".into(),
             teams: 2,
             civ_ids: vec![0, 0],
@@ -112,6 +114,8 @@ impl BootOptions {
             .map_err(|_| BootError::invalid("spawnCount must be nonnegative"))?;
         o.initial_population = flag(v, "initialPopulation", true);
         o.replace_stations = flag(v, "replaceStations", true);
+        o.population =
+            crate::data::population::Params::from_value(v, o.generated || o.from_map_gen)?;
         if o.match_number < 1 {
             return Err(BootError::invalid("matchNumber must be positive"));
         }
@@ -127,15 +131,19 @@ impl BootOptions {
         civ_seed: i32,
         selected_map: Option<&Value>,
     ) -> Result<Self> {
-        let game = config.values["games"]
+        let mut game = config.values["games"]
             .get(game_index)
-            .ok_or_else(|| BootError::invalid("game index is outside resolved config"))?;
+            .ok_or_else(|| BootError::invalid("game index is outside resolved config"))?
+            .clone();
+        if let Some(entry) = selected_map {
+            game["mapGen"] = entry["mapGen"].clone();
+        }
         let generated = selected_map.map_or(!game["mapGen"].is_null(), |entry| {
             !entry["mapGen"].is_null()
         });
         Self::from_value(
             &json!({"game":game,"debugMode":config.values["liveSettings"]["debugMode"].as_bool().unwrap_or(false),
-            "generated":generated,"matchNumber":match_number,"civSeed":civ_seed,"testUnlock":config.values["liveSettings"]["testUnlock"]}),
+            "rotationSeed":selected_map.and_then(|v|v.get("seed")),"generated":generated,"matchNumber":match_number,"civSeed":civ_seed,"testUnlock":config.values["liveSettings"]["testUnlock"]}),
         )
     }
 }

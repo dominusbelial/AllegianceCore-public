@@ -1,0 +1,56 @@
+[
+  {
+    "name": "h23-oracles-alone-1",
+    "startedUtc": "2026-12-06T13:40:39Z",
+    "endedUtc": "2026-12-06T13:42:16Z",
+    "elapsedSeconds": 97.666,
+    "exitCode": 0,
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check.py",
+      "--no-build",
+      "--population-receipt",
+      ".scratch/h23/private-repeat-1.json",
+      "OracleTests.test_public_population_oracle_drift",
+      "OracleTests.test_public_population_raw_bytes",
+      "OracleTests.test_private_population_boots",
+      "OracleTests.test_private_generated_population"
+    ]
+  },
+  {
+    "name": "h23-oracles-alone-2",
+    "startedUtc": "2026-12-06T13:42:16Z",
+    "endedUtc": "2026-12-06T13:43:54Z",
+    "elapsedSeconds": 97.627,
+    "exitCode": 0,
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check.py",
+      "--no-build",
+      "--population-receipt",
+      ".scratch/h23/private-repeat-2.json",
+      "OracleTests.test_public_population_oracle_drift",
+      "OracleTests.test_public_population_raw_bytes",
+      "OracleTests.test_private_population_boots",
+      "OracleTests.test_private_generated_population"
+    ]
+  },
+  {
+    "name": "h23-oracles-alone-3",
+    "startedUtc": "2026-12-06T13:43:54Z",
+    "endedUtc": "2026-12-06T13:45:31Z",
+    "elapsedSeconds": 97.595,
+    "exitCode": 0,
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check.py",
+      "--no-build",
+      "--population-receipt",
+      ".scratch/h23/private-repeat-3.json",
+      "OracleTests.test_public_population_oracle_drift",
+      "OracleTests.test_public_population_raw_bytes",
+      "OracleTests.test_private_population_boots",
+      "OracleTests.test_private_generated_population"
+    ]
+  }
+]

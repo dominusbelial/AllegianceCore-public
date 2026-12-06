@@ -218,7 +218,7 @@ pub enum Expendable<'a> {
 /// Map lists deliberately permit duplicate IDs; cross-type import order is
 /// retained for H21. Runtime treasure/buoy Decode APIs exist in records.rs,
 /// but MissionMap.Load refuses them, exactly like the C# file loader.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct MissionMap {
     pub clusters: Vec<Cluster>,
     pub warps: Vec<Warp>,

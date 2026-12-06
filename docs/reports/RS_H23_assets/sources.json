@@ -1,0 +1,61 @@
+{
+  "schema": "rs-h23-oracle-sources/1",
+  "capturedUtc": "2026-12-06T13:53:14Z",
+  "base": "ffada0738de579a5d2e1d10d8c2bf7e0aef9aa65",
+  "frozenOracle": "85ec8623",
+  "sources": {
+    "src/Allegiance.Core/MapGen/MissionMapGenerator.cs": "24a4f438d54307771f671da90823df9934d4e30e3f4c9eea447a3af408ccb852",
+    "src/Allegiance.Core/MapGen/MapGenContext.cs": "aedd2d381c8d9813be91b8a7970311e23aae33738046d82098fe620294c7c50e",
+    "src/Allegiance.Core/MapGen/MapRandom.cs": "ed9662ed0a0e6d4d31951ccbadd389ba17a80b5200b7d6b02f0a0162f20b8e10",
+    "src/Allegiance.Core/MapGen/MapGenParams.cs": "344b512cb5a28bcdc7482459f61deee56cf8fcd507096ef01233256842d2b340",
+    "src/Allegiance.Core/Data/NativeAsteroidTypes.cs": "3606e4ea9aead01fe0069aa24cbca31fa67c79fc8c2c9033d157f27b2def4aca",
+    "src/Allegiance.Core/Model/Mission.GoalObjects.cs": "98cea01c96f5c56f654ebb0b92fbd87c17e71e397289266d9dc1d25306c9fa48",
+    "src/Allegiance.Core/Model/Mission.FileMap.cs": "a74348b39549549999f0330203a8741114d9531a7f10489ff132539cd7a8349a",
+    "src/Allegiance.Core/Model/Mission.Treasure.cs": "4bc12381a863ce8a7a7b99f52ffaf01540fec4bc4d92f4c40ba8da08e03d5dc9",
+    "src/Allegiance.Core/Model/Mission.cs": "455bec0fdde08cf7e5f3dfa4aac8bf89ea87368754c80eb3e77da84418abb283",
+    "src/Allegiance.Server/Server.Lifecycle.cs": "fb54385b83aeab0651fd0f15468c807258d293c07befce2481ee49fa6d424aca"
+  },
+  "publicOutcomes": 1144,
+  "accepted": 838,
+  "refused": 306,
+  "inputFiles": {
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/nan-lens-core.bin": "2ee6cf678275d0e7246173f2105dcb6ad54c48bb08d09042ee4c7646b0e35c6e",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/authored-nan-station-radius-map.bin": "75919b3435973f9b7c64c6904c7a369e8e6ce9eff4c105d1b090f7789b5a7fb5",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/negative-launcher-amount-core.bin": "72812040fba634775464f6dc5a2cdd3a997d595026a63c114daf7d233eaaef42",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/authored-static-missing-type-map.bin": "00d69c0df82ea645e4e43d3cce272860090648f0509d4384a4915d026b20ab4f",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/authored-wrap-ids-map.bin": "7244d10d59c19c91d33c007d100289beb192776fdb3a37bf6ccc06a3887570e8",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/negative-pack-equal-bounds-core.bin": "55bc2b712c356fef7bb9528d06f09ef4a2909ed544d2b857931eb69a081b0e09",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/map.bin": "75919b3435973f9b7c64c6904c7a369e8e6ce9eff4c105d1b090f7789b5a7fb5",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/authored-nan-station-radius-core.bin": "e72c8635c0c3f02af5f612edf80b838cefeb5cac0825dc6ca9095832408dca3b",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/zero-launcher-amount-core.bin": "af2ee51d29c737cad45d9d6565c81383b375409af7a5eb7f6c78968db2ddd8ba",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/nan-radius-core.bin": "21402aa01189eefad35d686dfeb0c021e845db79286a528d4c0ad5e3f52ed33d",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/negative-radius-core.bin": "c36a2666d279da55bfe692f7a3b63e7c6a8c2af5acb9894abd27fa6e52c98f3e",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/core.bin": "3fc37d48f73f1886eb905d51d0cbb6f10e04231a3d6e1a836eb6fee2b59bdcff",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/missing-pedestal-core.bin": "1d25abc8a993a29881f492bd2588be326ab0967966d811fa7938225d52aa1f17",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/negative-pack-amount-core.bin": "2882a9c881b43d830963066610ca8704e8a0db384ec31a3bf65dd03611f687f9",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/zero-radius-core.bin": "4e1250ecd27c0759b906596063ab1229288e339c7ce281a42f870aa8a5975628",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/population/negative-zero-lens-core.bin": "8e5a6640eab13f471bd825be678f3eb811d49ed6f23491b4149131636490087b"
+  },
+  "toolchains": {
+    "rustcVerbose": [
+      "rustc 1.95.0 (59807616e 2026-04-14)",
+      "binary: rustc",
+      "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+      "commit-date: 2026-04-14",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.95.0",
+      "LLVM version: 22.1.2"
+    ],
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "rustTargetFeatures": [
+      "target_feature=\"fxsr\"",
+      "target_feature=\"sse\"",
+      "target_feature=\"sse2\""
+    ],
+    "dotnetRuntimes": [
+      "Microsoft.AspNetCore.App 10.0.15",
+      "Microsoft.NETCore.App 10.0.15"
+    ]
+  },
+  "cargoLockSha256": "2c682438e5e10df22fbb06429537ff6e178fdebf7052dc2b879b012613e7cefc"
+}

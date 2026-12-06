@@ -1,10 +1,248 @@
 {
-  "BootVersion": "rs-file-map-boot/1",
-  "Error": null,
-  "Outcome": {
-    "Consumer": "RS-H22",
-    "Kind": "generated map: deferred",
-    "Swapped": false
+  "BootVersion": "rs-populated-boot/1",
+  "Error": {
+    "Class": "System.IO.InvalidDataException",
+    "Message": "asteroid placement requires a finite positive universe radius and finite lens"
   },
-  "Schema": "rs-decoded-tables/1"
+  "MapDraws": [
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "Next",
+      "Value": 1544999596
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4604327257571047038
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4601257230517790245
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 687
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 285
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 72,
+      "Operation": "NextRange",
+      "Value": 68
+    },
+    {
+      "Arg0": 1,
+      "Arg1": 9,
+      "Operation": "NextRange",
+      "Value": 6
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 25,
+      "Operation": "NextRange",
+      "Value": 7
+    },
+    {
+      "Arg0": 50,
+      "Arg1": 101,
+      "Operation": "NextRange",
+      "Value": 77
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "Next",
+      "Value": 2033125057
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4585610607195502874
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4603672042345533098
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 478
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 419
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 71,
+      "Operation": "NextRange",
+      "Value": 44
+    },
+    {
+      "Arg0": 1,
+      "Arg1": 9,
+      "Operation": "NextRange",
+      "Value": 4
+    },
+    {
+      "Arg0": 50,
+      "Arg1": 101,
+      "Operation": "NextRange",
+      "Value": 75
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "Next",
+      "Value": 1444755280
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4603186724592655328
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4606077023246886220
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 541
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 524
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 70,
+      "Operation": "NextRange",
+      "Value": 25
+    },
+    {
+      "Arg0": 1,
+      "Arg1": 9,
+      "Operation": "NextRange",
+      "Value": 8
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 25,
+      "Operation": "NextRange",
+      "Value": 14
+    },
+    {
+      "Arg0": 50,
+      "Arg1": 101,
+      "Operation": "NextRange",
+      "Value": 91
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "Next",
+      "Value": 1506113081
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4603425057306660198
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4604696586464679500
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 368
+    },
+    {
+      "Arg0": 250,
+      "Arg1": 751,
+      "Operation": "NextRange",
+      "Value": 618
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 69,
+      "Operation": "NextRange",
+      "Value": 45
+    },
+    {
+      "Arg0": 1,
+      "Arg1": 9,
+      "Operation": "NextRange",
+      "Value": 7
+    },
+    {
+      "Arg0": 50,
+      "Arg1": 101,
+      "Operation": "NextRange",
+      "Value": 77
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 2,
+      "Operation": "NextRange",
+      "Value": 0
+    },
+    {
+      "Arg0": 100,
+      "Arg1": 201,
+      "Operation": "NextRange",
+      "Value": 166
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4602717315943908870
+    },
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "NextDouble",
+      "Value": 4606859978160846204
+    }
+  ],
+  "MissionDraws": [
+    {
+      "Arg0": 0,
+      "Arg1": 0,
+      "Operation": "Next",
+      "Value": 2114319875
+    }
+  ],
+  "Outcome": null,
+  "Schema": "rs-decoded-tables/1",
+  "Seed": 2114319875
 }

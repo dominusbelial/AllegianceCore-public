@@ -98,7 +98,7 @@ list in **reverse**.
   by `tools/rs-igc-oracle/H21.cs`, with independent fixtures and tests in
   `tests/Allegiance.Server.Rust.Tests/file_map.rs`; drift/private checks and performance
   recipes remain in `tools/rs-igc-oracle/README.md`. Receipt and per-map digests:
-  `docs/reports/RS_H21_FILE_MAPS.md`. Generated topology is provided by H22; population stops at the H23 boundary;
+  `docs/reports/RS_H21_FILE_MAPS.md`. Generated topology is provided by H22; population is completed by H23;
   no sim tick, client, listener or running backend is added.
 - **Rust generated topologies and seeded RNG (RS-H22)** — all fifteen native map families,
   ordered sectors/side IDs/warp pairs and C# decoration draws in
@@ -110,7 +110,19 @@ list in **reverse**.
   `tools/rs-igc-oracle/H22.cs`, `tools/rs-igc-oracle/topology_bench.py`; tests:
   `tests/Allegiance.Server.Rust.Tests/net_random.rs`, `tests/Allegiance.Server.Rust.Tests/topology.rs`.
   Receipt: `docs/reports/RS_H22_GENERATED_TOPOLOGIES.md`. The caller retains its RNG at the
-  pre-population boundary for H23; no generated population, home placement or running backend.
+  pre-population boundary consumed by H23; no running backend.
+- **Rust complete map population (RS-H23)** — generated starbases/garrisons and native resource/generic
+  rocks in `src/Allegiance.Server.Rust/src/data/population.rs`, continuing H22's retained RNG;
+  shared authored empty-sector fill, goals, artifacts and weighted treasures in
+  `src/Allegiance.Server.Rust/src/data/population/treasures.rs`. Resolved config projection:
+  `src/Allegiance.Server.Rust/src/data/population/options.rs`; complete boot/raw rows and separate
+  map/mission draw streams: `src/Allegiance.Server.Rust/src/data/population/dump.rs`.
+  `src/Allegiance.Server.Rust/src/data/file_map.rs` now returns populated authored or generated
+  worlds; its explicit bootstrap snapshot preserves the historical H21 fixture boundary.
+  Independent oracle/phase benchmark: `tools/rs-igc-oracle/H23.cs`,
+  `tools/rs-igc-oracle/H23Benchmark.cs`, `tools/rs-igc-oracle/population_bench.py`; equality and
+  negative controls: `tests/Allegiance.Server.Rust.Tests/population.rs`. Receipt and private
+  digests: `docs/reports/RS_H23_MAP_POPULATION.md`. No sim tick or runtime backend is enabled.
 - **Wire and decoded-table fixture bundle (RS-H06)** — the versioned public corpus in
   `tools/rs-oracle/bundles/v1/` carries source-extracted independent Wire goldens,
   production examples for all codecs, numeric-only captured bytes, CRC/boundary/error

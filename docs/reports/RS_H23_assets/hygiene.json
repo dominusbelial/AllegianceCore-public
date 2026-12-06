@@ -1,0 +1,25 @@
+{
+  "schema": "rs-h23-hygiene/1",
+  "checkedUtc": "2026-12-06T13:53:14Z",
+  "head": "ffada0738de579a5d2e1d10d8c2bf7e0aef9aa65",
+  "changedFiles": 52,
+  "indexUnchanged": true,
+  "cargoLockUnchanged": true,
+  "protectedPathsUntouched": true,
+  "newMedia": [],
+  "contentScan": {
+    "secrets": 0,
+    "personalEmail": 0,
+    "absoluteHome": 0,
+    "privateIp": 0
+  },
+  "privateDecodedRowsRetained": false,
+  "publicBinaryOrigin": "independent C# authored synthetic fixture generator",
+  "ledgerOwner": "RS-H23",
+  "pendingLedgerRows": 11,
+  "nativeParityRows": 27,
+  "publishGuard": "[publish-guard] no new commits",
+  "userBriefUntouchedAndUntracked": true,
+  "evidenceBytes": 1600811,
+  "evidenceFileCount": 28
+}

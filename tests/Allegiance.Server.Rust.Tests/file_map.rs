@@ -92,7 +92,7 @@ fn duplicate_warp_uses_last_owner_and_partner_precedes_direct_sector() {
         let (c, m, o) = fixture(name);
         let core = StaticCore::load(&File::parse(&c, false).unwrap()).unwrap();
         let map = MissionMap::load(&File::parse(&m, false).unwrap()).unwrap();
-        let BootOutcome::File(w) = file_map::boot(&core, &map, &o).unwrap() else {
+        let BootOutcome::File(w) = file_map::assemble_bootstrap(&core, &map, &o).unwrap() else {
             panic!("file")
         };
         let expected = if name == "duplicate-warp" { 1060 } else { 1053 };
@@ -112,7 +112,7 @@ fn debug_removes_only_outbound_warps_and_keeps_dangling_snapshot() {
     let (c, m, o) = fixture("arena-3-True");
     let core = StaticCore::load(&File::parse(&c, false).unwrap()).unwrap();
     let map = MissionMap::load(&File::parse(&m, false).unwrap()).unwrap();
-    let BootOutcome::File(w) = file_map::boot(&core, &map, &o).unwrap() else {
+    let BootOutcome::File(w) = file_map::assemble_bootstrap(&core, &map, &o).unwrap() else {
         panic!("file")
     };
     assert_eq!(
@@ -138,7 +138,7 @@ fn debug_removes_only_outbound_warps_and_keeps_dangling_snapshot() {
         "debug injection must not mutate cached map"
     );
     assert_eq!(map.warps.len(), 12);
-    let again = file_map::boot(&core, &map, &o)
+    let again = file_map::assemble_bootstrap(&core, &map, &o)
         .unwrap()
         .canonical()
         .unwrap();
@@ -153,14 +153,15 @@ fn home_swap_drops_cross_type_import_order_and_keeps_geometry() {
     let (c, m, o) = fixture("homes-on-1");
     let core = StaticCore::load(&File::parse(&c, false).unwrap()).unwrap();
     let map = MissionMap::load(&File::parse(&m, false).unwrap()).unwrap();
-    let BootOutcome::File(swapped) = file_map::boot(&core, &map, &o).unwrap() else {
+    let BootOutcome::File(swapped) = file_map::assemble_bootstrap(&core, &map, &o).unwrap() else {
         panic!("file")
     };
     assert_eq!(swapped.sectors[1].pickables[0], Pickable::Rock(0));
     assert_eq!(swapped.stations[0].data.position, map.stations[0].position);
     let mut ordinary_options = o.clone();
     ordinary_options.home_swap = "off".into();
-    let BootOutcome::File(ordinary) = file_map::boot(&core, &map, &ordinary_options).unwrap()
+    let BootOutcome::File(ordinary) =
+        file_map::assemble_bootstrap(&core, &map, &ordinary_options).unwrap()
     else {
         panic!("file")
     };
@@ -174,13 +175,16 @@ fn home_swap_drops_cross_type_import_order_and_keeps_geometry() {
 fn generated_selection_is_typed_and_never_parses_map() {
     let (c, _, o) = fixture("generated-invalid-map");
     let core = StaticCore::load(&File::parse(&c, false).unwrap()).unwrap();
-    assert!(matches!(
-        file_map::boot(&core, &MissionMap::default(), &o).unwrap(),
-        BootOutcome::GeneratedDeferred { swapped: false }
-    ));
+    // H21's synthetic core has a zero universe radius; H23 now reaches the
+    // genuine population refusal instead of returning a deferred descriptor.
+    let error = file_map::boot(&core, &MissionMap::default(), &o).unwrap_err();
     assert_eq!(
-        file_map::dump::from_bytes(&c, &[255], &o)["Outcome"]["Kind"],
-        "generated map: deferred"
+        error.message,
+        "asteroid placement requires a finite positive universe radius and finite lens"
+    );
+    assert_eq!(
+        file_map::dump::from_bytes(&c, &[255], &o)["Error"]["Message"],
+        error.message
     );
 }
 #[test]

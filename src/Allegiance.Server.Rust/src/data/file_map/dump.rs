@@ -10,15 +10,21 @@ fn spawn(w: &BootWorld<'_>, s: &Spawn) -> Value {
 impl BootOutcome<'_> {
     pub fn canonical(&self) -> Result<Value> {
         match self {
-            Self::GeneratedDeferred { swapped } => {
-                Ok(json!({"Kind":"generated map: deferred","Consumer":"RS-H22","Swapped":swapped}))
-            }
+            Self::Generated(w) => crate::data::population::dump::world(w),
             Self::File(w) => w.canonical(),
         }
     }
 }
 impl BootWorld<'_> {
     pub fn canonical(&self) -> Result<Value> {
+        if self.population.is_some() {
+            return crate::data::population::dump::world(self);
+        }
+        self.bootstrap_snapshot()
+    }
+    /// Immutable H21 fixture projection, before H23 population. The complete
+    /// canonical entry point above never reports a population deferral.
+    pub(crate) fn bootstrap_snapshot(&self) -> Result<Value> {
         let sides:Vec<_>=self.sides.iter().map(|s|{
             json!({"Id":s.id,"Name":s.name,"CivilizationId":s.civilization.civilization_id,"Lifepod":s.civilization.lifepod,
                 "InitialStationTypeId":s.civilization.initial_station_type_id,"InitialTechs":s.initial_techs.canonical(),"DevelopmentTechs":s.development_techs.canonical(),
@@ -28,7 +34,7 @@ impl BootWorld<'_> {
                 "JoinSectorId":self.join_sector(s.id).map(|i|self.sectors[i].data.cluster_id)})
         }).collect();
         let sectors:Vec<_>=self.sectors.iter().map(|s|{
-            let pickables:Vec<_>=s.pickables.iter().map(|p|{let (kind,id)=match p{Pickable::Station(i)=>(1,self.stations[*i].data.station_id),Pickable::Rock(i)=>(5,self.map.asteroids[*i].asteroid_id),Pickable::Warp(i)=>(7,self.warps[*i].data.warp_id)};json!({"Kind":kind,"Id":id})}).collect();
+            let pickables:Vec<_>=s.pickables.iter().map(|p|{let (kind,id)=match p{Pickable::Station(i)=>(1,self.stations[*i].data.station_id),Pickable::Rock(i)=>(5,self.map.asteroids[*i].asteroid_id),Pickable::Warp(i)=>(7,self.warps[*i].data.warp_id),Pickable::Treasure(i)=>(8,self.population.as_ref().expect("populated").treasures[*i].data.object_id)};json!({"Kind":kind,"Id":id})}).collect();
             json!({"Data":s.data.canonical(),"Warps":s.warps.iter().map(|&i|self.warps[i].data.warp_id).collect::<Vec<_>>(),
                 "Rocks":s.rocks.iter().map(|&i|self.map.asteroids[i].asteroid_id).collect::<Vec<_>>(),
                 "Stations":s.stations.iter().map(|&i|self.stations[i].data.station_id).collect::<Vec<_>>(),
@@ -76,11 +82,17 @@ pub fn result(value: Result<Value>) -> Value {
     }
 }
 pub fn outcome(core: &StaticCore, map: &MissionMap, options: &BootOptions) -> Value {
-    result(boot(core, map, options).and_then(|v| v.canonical()))
+    if options.generated {
+        return crate::data::population::dump::outcome(core, map, options, false);
+    }
+    result(assemble_bootstrap(core, map, options).and_then(|v| v.canonical()))
 }
 /// One framing/catalog implementation for both tools and tests. A generated
 /// selection returns before parsing map bytes, including an absent map.
 pub fn from_bytes(core: &[u8], map: &[u8], options: &BootOptions) -> Value {
+    if options.generated {
+        return crate::data::population::dump::from_bytes(core, map, options);
+    }
     result((|| {
         let core = StaticCore::load(&crate::data::igc::File::parse(core, false)?)?;
         let map = if options.generated {
@@ -88,7 +100,7 @@ pub fn from_bytes(core: &[u8], map: &[u8], options: &BootOptions) -> Value {
         } else {
             MissionMap::load(&crate::data::igc::File::parse(map, false)?)?
         };
-        boot(&core, &map, options)?.canonical()
+        assemble_bootstrap(&core, &map, options)?.canonical()
     })())
 }
 pub fn bytes(core: &[u8], map: &[u8], options: &BootOptions) -> Vec<u8> {

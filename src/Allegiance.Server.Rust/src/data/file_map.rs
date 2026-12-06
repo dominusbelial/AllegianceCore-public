@@ -13,6 +13,7 @@ use super::{
     records::{Civilization, Cluster, Station, StationCapabilities, Warp},
 };
 use std::{
+    borrow::Cow,
     collections::{HashMap, VecDeque},
     fmt,
 };
@@ -26,7 +27,7 @@ pub struct BootError {
     pub message: String,
 }
 impl BootError {
-    fn invalid(message: impl Into<String>) -> Self {
+    pub(crate) fn invalid(message: impl Into<String>) -> Self {
         Self {
             class: "System.IO.InvalidDataException",
             message: message.into(),
@@ -38,7 +39,7 @@ impl BootError {
             message: message.into(),
         }
     }
-    fn missing(id: i16) -> Self {
+    pub(crate) fn missing(id: i16) -> Self {
         Self {
             class: "System.Collections.Generic.KeyNotFoundException",
             message: format!("The given key '{id}' was not present in the dictionary."),
@@ -65,10 +66,11 @@ pub enum Pickable {
     Station(usize),
     Rock(usize),
     Warp(usize),
+    Treasure(usize),
 }
 #[derive(Debug)]
-pub struct Sector<'a> {
-    pub data: &'a Cluster,
+pub struct Sector {
+    pub data: Cluster,
     pub warps: Vec<usize>,
     pub rocks: Vec<usize>,
     pub stations: Vec<usize>,
@@ -76,8 +78,8 @@ pub struct Sector<'a> {
     pub pickables: Vec<Pickable>,
 }
 #[derive(Debug)]
-pub struct ResolvedWarp<'a> {
-    pub data: &'a Warp,
+pub struct ResolvedWarp {
+    pub data: Warp,
     pub destination: Option<usize>,
     pub active: bool,
 }
@@ -107,23 +109,21 @@ pub struct Spawn {
     pub autopilot: bool,
     pub name: String,
 }
-// This returned stack value is consumed immediately. Boxing adds an
-// allocation to every ordinary boot solely to shrink the deferred variant.
-#[allow(clippy::large_enum_variant)]
 #[derive(Debug)]
 pub enum BootOutcome<'a> {
     File(BootWorld<'a>),
-    GeneratedDeferred { swapped: bool },
+    Generated(BootWorld<'a>),
 }
 #[derive(Debug)]
 pub struct BootWorld<'a> {
     pub core: &'a StaticCore,
-    pub map: &'a MissionMap,
-    pub sectors: Vec<Sector<'a>>,
-    pub warps: Vec<ResolvedWarp<'a>>,
+    pub map: Cow<'a, MissionMap>,
+    pub sectors: Vec<Sector>,
+    pub warps: Vec<ResolvedWarp>,
     pub stations: Vec<BootStation>,
     pub sides: Vec<BootSide<'a>>,
     pub initial_spawns: Vec<Spawn>,
+    pub population: Option<crate::data::population::Population>,
     pub decisions: Vec<String>,
     pub swapped: bool,
     pub debug_arena: bool,
@@ -147,16 +147,44 @@ fn float(x: f32) -> F32 {
     F32(x.to_bits())
 }
 
+/// Complete H23 boot for either source. The H21 snapshot-only assembly API
+/// below remains available to independent historical fixture consumers.
 pub fn boot<'a>(
     core: &'a StaticCore,
     map: &'a MissionMap,
     options: &'a BootOptions,
 ) -> Result<BootOutcome<'a>> {
+    let world = crate::data::population::boot(core, map, options)?;
+    Ok(if options.generated {
+        BootOutcome::Generated(world)
+    } else {
+        BootOutcome::File(world)
+    })
+}
+
+/// H21 pre-population fixture boundary. Use `boot` for a complete world.
+pub fn assemble_bootstrap<'a>(
+    core: &'a StaticCore,
+    map: &'a MissionMap,
+    options: &'a BootOptions,
+) -> Result<BootOutcome<'a>> {
+    if options.generated {
+        return crate::data::population::boot(core, map, options).map(BootOutcome::Generated);
+    }
     let swapped = home_swap(options)?;
     let civs = civilizations(core, options)?;
-    if options.generated {
-        return Ok(BootOutcome::GeneratedDeferred { swapped });
-    }
+    assemble(core, Cow::Borrowed(map), options, civs, swapped, true).map(BootOutcome::File)
+}
+
+/// Shared assembly phase; H23 runs population before debug/unlock/miners.
+pub(crate) fn assemble<'a>(
+    core: &'a StaticCore,
+    map: Cow<'a, MissionMap>,
+    options: &'a BootOptions,
+    civs: Vec<i16>,
+    swapped: bool,
+    finish: bool,
+) -> Result<BootWorld<'a>> {
     if options.side_names.len() < options.teams as usize {
         return Err(BootError::invalid(format!(
             "game '{}': {} teams but {} side names",
@@ -240,7 +268,7 @@ pub fn boot<'a>(
     for (c, [warps, rocks, stations, runtime]) in map.clusters.iter().zip(counts) {
         let debug_extra = usize::from(options.debug_mode && matches!(c.cluster_id, 1053 | 1060));
         sectors.push(Sector {
-            data: c,
+            data: c.clone(),
             warps: Vec::with_capacity(warps),
             rocks: Vec::with_capacity(rocks),
             stations: Vec::with_capacity(stations + debug_extra),
@@ -270,7 +298,7 @@ pub fn boot<'a>(
             .or_else(|| sector_index.get(&w.destination_id))
             .copied();
         warps.push(ResolvedWarp {
-            data: w,
+            data: w.clone(),
             destination,
             active: true,
         });
@@ -317,6 +345,7 @@ pub fn boot<'a>(
                     Pickable::Station(i) => (ObjectType::STATION, stations[*i].data.station_id),
                     Pickable::Rock(i) => (ObjectType::ASTEROID, map.asteroids[*i].asteroid_id),
                     Pickable::Warp(i) => (ObjectType::WARP, warps[*i].data.warp_id),
+                    Pickable::Treasure(_) => unreachable!("assembly precedes population"),
                 };
                 order
                     .get_mut(&(kind.0, sector.data.cluster_id, id))
@@ -337,24 +366,32 @@ pub fn boot<'a>(
         stations,
         sides: side_list,
         initial_spawns: Vec::new(),
+        population: None,
         decisions: Vec::new(),
         swapped,
         debug_arena: false,
         options,
     };
-    if options.replace_stations {
+    if options.replace_stations && finish {
         world.replace_unavailable_stations();
     }
-    if options.debug_mode {
-        world.apply_debug_topology()?;
+    if finish {
+        world.finish_boot()?;
     }
-    world.apply_test_unlock();
-    if options.initial_population {
-        world.spawn_initial_miners()?;
-    }
-    Ok(BootOutcome::File(world))
+    Ok(world)
 }
 impl BootWorld<'_> {
+    pub(crate) fn finish_boot(&mut self) -> Result<()> {
+        if self.options.debug_mode {
+            self.apply_debug_topology()?;
+        }
+        self.apply_test_unlock();
+        if self.options.initial_population {
+            self.spawn_initial_miners()?;
+        }
+        Ok(())
+    }
+
     pub fn building_techs(&self, side: i16) -> TechMask {
         let mut t = TechMask([0; 50]);
         for sector in &self.sectors {
@@ -408,7 +445,7 @@ impl BootWorld<'_> {
     pub fn home_station(&self, side: i16) -> Option<usize> {
         // Deliberately tests synthetic ID, not SideId. For a third side C#
         // ResolveSideHomeStation selects Plato too (unlike the join helper).
-        if self.options.debug_mode && !self.options.from_map_gen {
+        if self.options.debug_mode && !(self.options.from_map_gen || self.options.generated) {
             let id = if side == 0 { 24465 } else { 24466 };
             if let Some(i) = self
                 .sectors
@@ -429,7 +466,7 @@ impl BootWorld<'_> {
         })
     }
     pub fn join_sector(&self, side: i16) -> Option<usize> {
-        if !self.options.from_map_gen
+        if !(self.options.from_map_gen || self.options.generated)
             && let Some(si) = self.sectors.iter().position(|s| {
                 s.stations.iter().any(|&i| {
                     let st = &self.stations[i].data;
@@ -442,7 +479,7 @@ impl BootWorld<'_> {
         self.home_sector(side)
             .or_else(|| (!self.sectors.is_empty()).then_some(0))
     }
-    fn replace_unavailable_stations(&mut self) {
+    pub(crate) fn replace_unavailable_stations(&mut self) {
         for si in 0..self.sectors.len() {
             let old = self.sectors[si].runtime_stations.clone();
             for &i in old.iter().rev() {
@@ -481,7 +518,7 @@ impl BootWorld<'_> {
         }
     }
     pub fn apply_debug_topology(&mut self) -> Result<()> {
-        if self.options.from_map_gen {
+        if self.options.from_map_gen || self.options.generated {
             self.decisions.push(GENERATED_DEBUG.into());
             self.debug_arena = true;
             return Ok(());
@@ -608,7 +645,7 @@ impl BootWorld<'_> {
             return Ok(());
         }
         for side in &self.sides {
-            if self.options.debug_mode && !self.options.from_map_gen {
+            if self.options.debug_mode && !(self.options.from_map_gen || self.options.generated) {
                 let id = if side.id == 0 { 24465 } else { 24466 };
                 if !self
                     .sectors
@@ -693,7 +730,7 @@ impl BootWorld<'_> {
                 (n % self.sides.len()) as i16
             };
             let (hull, sector, position) = if self.debug_arena {
-                let sector = if self.options.from_map_gen {
+                let sector = if self.options.from_map_gen || self.options.generated {
                     self.home_sector(side_id).ok_or_else(|| {
                         BootError::operation(format!(
                             "P402 generated arena: no home sector for side {side_id}"
@@ -779,7 +816,7 @@ impl BootWorld<'_> {
 pub const GENERATED_DEBUG: &str = "[boot] DEBUG MODE ACTIVE — generated (MapGen) arena: no synthetic stations, no warp removal; hull-mix ShipSpawner wired via generic HomeSectorForSide resolution";
 pub const SKIPPED_DEBUG: &str = "[boot] DEBUG MODE ACTIVE but this map is neither m2xspiderw (Omega/Plato/Alderan) nor a generated (MapGen) map — skipping the P379 debug test topology; debug tunables (e.g. lifepod endurance) still apply";
 pub const AUTHORED_DEBUG: &str = "[boot] DEBUG MODE ACTIVE — side 0 home Omega(1053)/side 1 home Plato(1060), single warp each to Alderan(1052), Alderan sealed to just those 2 warps, Scout+Fighter mix";
-fn home_swap(o: &BootOptions) -> Result<bool> {
+pub(crate) fn home_swap(o: &BootOptions) -> Result<bool> {
     if !matches!(o.home_swap.as_str(), "off" | "on" | "alternate") {
         return Err(BootError::invalid("homeSwap must be off, on or alternate"));
     }
@@ -793,7 +830,7 @@ fn home_swap(o: &BootOptions) -> Result<bool> {
     }
     Ok(o.home_swap == "on" || (o.home_swap == "alternate" && o.match_number % 2 == 0))
 }
-fn civilizations(core: &StaticCore, o: &BootOptions) -> Result<Vec<i16>> {
+pub(crate) fn civilizations(core: &StaticCore, o: &BootOptions) -> Result<Vec<i16>> {
     if o.teams < 1 || o.teams > i16::MAX as i32 {
         return Err(BootError::invalid(format!(
             "game '{}': teams must be between 1 and 32767",
