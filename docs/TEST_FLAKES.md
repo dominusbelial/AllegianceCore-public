@@ -11891,3 +11891,39 @@ All five duration-only cases passed their assertions and have prior family entri
 | `Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)` | 14.129 |
 
 Recorded **2026-12-06T19:14:10Z** (UTC from `date`). [Report](reports/RS_H26_ORDERED_INGRESS.md); command clocks, outcomes and exact isolated dispositions are in [the validation receipt](reports/RS_H26_INGRESS_VALIDATION.json).
+
+
+## RS-H27 TCP output/mux Fast receipt, 2026-12-06
+
+One Fast run on `19ffd4a30` plus uncommitted RS-H27 Rust/output proof changes:
+**17,696 executions; 17,685 passed, 7 skipped, 4 initial assertion failures**,
+618.3 s. Coverage and all nine infrastructure checks pass. Seven
+assertion-passing cases exceed the calibrated **11.817 s** limit.
+Fast remains red. No C# production/client/test source, assertion, filter,
+quarantine, tier or duration limit changed. All failure/timing families below
+have prior entries; this is an observation and isolation receipt, not a resolved
+flake or root-cause claim.
+
+| Existing failure | Sweep observation | Isolation/retry |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct`, 1920/default Classic | Software-GL hash `C100F69A43C7A4E8` vs expected `DEAF3D5912741439` | Prior persistent renderer characterization applies |
+| Same method, 1920/default Modern | Hash `1093B39B5B9BA161` vs expected `28FB84F3BD41A188` | Prior persistent renderer characterization applies |
+| `LiveCombatScoringTests.Real_two_peer_kill_updates_both_player_scores` | No KILL_SHIP observed by the real Bot within budget | **pass / pass / pass**, fresh method-only processes with artwork and shared lock; 0.447 / 0.474 / 0.464 s |
+| `AddPartTests.Part_pickup_decline_recreates_treasure_at_current_position` (existing quarantine) | Assert.Single saw two treasure spawns: cash plus declined part | Runner's existing automatic method retry **passes**; original quarantine failure stays in initial counts |
+
+All seven timing-only cases pass assertions:
+
+| Case | Seconds |
+| --- | ---: |
+| `Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)` | 14.914 |
+| `Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)` | 19.220 |
+| `Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats` | 18.760 |
+| `Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)` | 12.204 |
+| `Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names` | 14.835 |
+| `Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)` | 12.254 |
+| `Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)` | 19.578 |
+
+Recorded **2026-12-06T21:26:49Z** (UTC from `date`). [Report](reports/RS_H27_TCP_OUTPUT_MUX.md);
+[validation receipt](reports/RS_H27_OUTPUT_VALIDATION.json). Exactly one Fast
+sweep was run. The automatic quarantine retry and three scoring isolations do
+not turn the full gate green.

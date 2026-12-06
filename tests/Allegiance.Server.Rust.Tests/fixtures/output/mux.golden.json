@@ -1,0 +1,207 @@
+[
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 1,
+    "events": [
+      {
+        "event": "join",
+        "outer": 1
+      }
+    ],
+    "op": "join",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 0
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 2,
+    "events": [
+      {
+        "event": "join",
+        "outer": 2
+      }
+    ],
+    "op": "join",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 1
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 3,
+    "events": [
+      {
+        "event": "join",
+        "outer": 3
+      }
+    ],
+    "op": "join",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 2
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 4,
+    "events": [
+      {
+        "event": "join",
+        "outer": 4
+      }
+    ],
+    "op": "join",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 3
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 5,
+    "events": [],
+    "op": "join",
+    "peers": [],
+    "result": "DuplicateInner",
+    "routes": [],
+    "step": 4
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 5,
+    "events": [],
+    "op": "fanout",
+    "peers": [],
+    "result": null,
+    "routes": [
+      {
+        "guaranteed": true,
+        "hex": "01020304",
+        "inner": 4294967295,
+        "key": -2147483648,
+        "listener": 0
+      },
+      {
+        "guaranteed": true,
+        "hex": "01020304",
+        "inner": 4294967295,
+        "key": -2147483648,
+        "listener": 1
+      },
+      {
+        "guaranteed": true,
+        "hex": "01020304",
+        "inner": 0,
+        "key": -2147483648,
+        "listener": 0
+      },
+      {
+        "guaranteed": true,
+        "hex": "01020304",
+        "inner": 2147483648,
+        "key": -2147483648,
+        "listener": 0
+      }
+    ],
+    "step": 5
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 5,
+    "events": [
+      {
+        "event": "receive",
+        "hex": "05060708",
+        "outer": 2
+      }
+    ],
+    "op": "receive",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 6
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 5,
+    "events": [
+      {
+        "event": "leave",
+        "outer": 1
+      }
+    ],
+    "op": "leave",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 7
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 5,
+    "events": [],
+    "op": "enqueue",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 8
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 6,
+    "events": [
+      {
+        "event": "join",
+        "outer": 6
+      }
+    ],
+    "op": "join",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 9
+  },
+  {
+    "calls": [],
+    "connection": 6,
+    "cursor": 6,
+    "events": [],
+    "op": "enqueue",
+    "peers": [],
+    "result": null,
+    "routes": [
+      {
+        "guaranteed": false,
+        "hex": "090a0b0c",
+        "inner": 4294967295,
+        "key": 0,
+        "listener": 0
+      }
+    ],
+    "step": 10
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 6,
+    "events": [],
+    "op": "receive",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 11
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "actions": [
+    {
+      "guaranteed": true,
+      "hex": "01010101",
+      "key": 0,
+      "op": "enqueue"
+    },
+    {
+      "bytes": 1,
+      "op": "drain",
+      "outcome": "sent"
+    },
+    {
+      "op": "flush"
+    },
+    {
+      "op": "expire"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    }
+  ],
+  "batch": false,
+  "mode": "pool"
+}

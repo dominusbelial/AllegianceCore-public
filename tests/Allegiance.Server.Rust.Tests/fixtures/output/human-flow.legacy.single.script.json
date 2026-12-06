@@ -1,0 +1,35 @@
+{
+  "actions": [
+    {
+      "op": "human",
+      "value": true
+    },
+    {
+      "guaranteed": true,
+      "hex": "01010101",
+      "key": 0,
+      "op": "enqueue"
+    },
+    {
+      "op": "stale"
+    },
+    {
+      "guaranteed": true,
+      "hex": "02020202",
+      "key": 0,
+      "op": "enqueue"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    }
+  ],
+  "batch": false,
+  "mode": "legacy"
+}

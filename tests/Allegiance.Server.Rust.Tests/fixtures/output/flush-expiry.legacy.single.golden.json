@@ -1,0 +1,169 @@
+[
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 1,
+    "events": [],
+    "op": "enqueue",
+    "peers": [
+      {
+        "closing": false,
+        "connection": 1,
+        "enqueuedBytes": 9,
+        "highBytes": 9,
+        "highEntries": 1,
+        "inflightBytes": 0,
+        "offset": 0,
+        "ordered": [
+          {
+            "guaranteed": true,
+            "hex": "020400000001010101",
+            "key": 0
+          }
+        ],
+        "outstandingBytes": 9,
+        "park": [],
+        "queuedBytes": 9,
+        "reason": null,
+        "stream": [],
+        "superseded": 0,
+        "writtenBytes": 0
+      }
+    ],
+    "result": null,
+    "routes": [
+      {
+        "guaranteed": true,
+        "hex": "01010101",
+        "inner": 1,
+        "key": 0,
+        "listener": 0
+      }
+    ],
+    "step": 0
+  },
+  {
+    "calls": [
+      {
+        "offered": "020400000001010101",
+        "segments": [
+          9
+        ],
+        "written": "02"
+      }
+    ],
+    "connection": 1,
+    "cursor": 1,
+    "events": [],
+    "op": "drain",
+    "peers": [
+      {
+        "closing": false,
+        "connection": 1,
+        "enqueuedBytes": 9,
+        "highBytes": 9,
+        "highEntries": 1,
+        "inflightBytes": 8,
+        "offset": 1,
+        "ordered": [],
+        "outstandingBytes": 8,
+        "park": [],
+        "queuedBytes": 0,
+        "reason": null,
+        "stream": [],
+        "superseded": 0,
+        "writtenBytes": 1
+      }
+    ],
+    "result": "Wrote",
+    "routes": [],
+    "step": 1
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 1,
+    "events": [],
+    "op": "flush",
+    "peers": [
+      {
+        "closing": true,
+        "connection": 1,
+        "enqueuedBytes": 9,
+        "highBytes": 9,
+        "highEntries": 1,
+        "inflightBytes": 8,
+        "offset": 1,
+        "ordered": [],
+        "outstandingBytes": 8,
+        "park": [],
+        "queuedBytes": 0,
+        "reason": null,
+        "stream": [],
+        "superseded": 0,
+        "writtenBytes": 1
+      }
+    ],
+    "result": null,
+    "routes": [],
+    "step": 2
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 1,
+    "events": [],
+    "op": "expire",
+    "peers": [
+      {
+        "closing": true,
+        "connection": 1,
+        "enqueuedBytes": 9,
+        "highBytes": 9,
+        "highEntries": 1,
+        "inflightBytes": 8,
+        "offset": 1,
+        "ordered": [],
+        "outstandingBytes": 8,
+        "park": [],
+        "queuedBytes": 0,
+        "reason": "Shutdown",
+        "stream": [],
+        "superseded": 0,
+        "writtenBytes": 1
+      }
+    ],
+    "result": null,
+    "routes": [],
+    "step": 3
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 1,
+    "events": [],
+    "op": "drain",
+    "peers": [
+      {
+        "closing": true,
+        "connection": 1,
+        "enqueuedBytes": 9,
+        "highBytes": 9,
+        "highEntries": 1,
+        "inflightBytes": 8,
+        "offset": 1,
+        "ordered": [],
+        "outstandingBytes": 8,
+        "park": [],
+        "queuedBytes": 0,
+        "reason": "Shutdown",
+        "stream": [],
+        "superseded": 0,
+        "writtenBytes": 1
+      }
+    ],
+    "result": "Dead",
+    "routes": [],
+    "step": 4
+  }
+]

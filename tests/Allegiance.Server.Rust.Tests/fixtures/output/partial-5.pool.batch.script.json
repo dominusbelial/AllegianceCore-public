@@ -1,0 +1,60 @@
+{
+  "actions": [
+    {
+      "guaranteed": false,
+      "hex": "01010101",
+      "key": 7,
+      "op": "enqueue"
+    },
+    {
+      "bytes": 5,
+      "op": "drain",
+      "outcome": "sent"
+    },
+    {
+      "guaranteed": false,
+      "hex": "02020202",
+      "key": 7,
+      "op": "enqueue"
+    },
+    {
+      "guaranteed": true,
+      "hex": "03030303",
+      "key": 7,
+      "op": "enqueue"
+    },
+    {
+      "guaranteed": true,
+      "hex": "04040404",
+      "key": 0,
+      "op": "enqueue"
+    },
+    {
+      "bytes": 0,
+      "op": "drain",
+      "outcome": "blocked"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    }
+  ],
+  "batch": true,
+  "mode": "pool"
+}

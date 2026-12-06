@@ -127,3 +127,11 @@ path = "../../tests/Allegiance.Server.Rust.Tests/ingress.rs"
 [[test]]
 name = "ingress_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/ingress_alloc.rs"
+
+[[test]]
+name = "writer"
+path = "../../tests/Allegiance.Server.Rust.Tests/writer.rs"
+
+[[test]]
+name = "writer_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs"

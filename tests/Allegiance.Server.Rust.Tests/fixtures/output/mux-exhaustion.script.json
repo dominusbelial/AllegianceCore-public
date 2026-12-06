@@ -1,0 +1,29 @@
+{
+  "actions": [
+    {
+      "inner": 0,
+      "listener": 0,
+      "op": "join"
+    },
+    {
+      "inner": 4294967295,
+      "listener": 1,
+      "op": "join"
+    },
+    {
+      "inner": 0,
+      "listener": 0,
+      "op": "leave"
+    },
+    {
+      "inner": 1,
+      "listener": 0,
+      "op": "join"
+    }
+  ],
+  "batch": false,
+  "connections": 0,
+  "cursor": 4294967294,
+  "listeners": 2,
+  "mode": "pool"
+}

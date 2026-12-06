@@ -1,0 +1,920 @@
+{
+  "base": "19ffd4a3",
+  "commands": [
+    {
+      "command": [
+        "dotnet",
+        "build",
+        "AllegianceCore.slnx",
+        "-p:NuGetAudit=false",
+        "-v:q"
+      ],
+      "endUtc": "2026-12-06T21:02:11Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/solution-build.log",
+      "name": "solution-build",
+      "outputTail": [
+        "",
+        "Build succeeded.",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "",
+        "Time Elapsed 00:00:58.87"
+      ],
+      "startUtc": "2026-12-06T21:01:12Z"
+    },
+    {
+      "command": [
+        "tools/build-tools.sh"
+      ],
+      "endUtc": "2026-12-06T21:12:19Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/tools-build.log",
+      "name": "tools-build",
+      "outputTail": [
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "",
+        "Time Elapsed 00:00:02.88",
+        "Building tools/weapon-status-proof/weapon-status-proof.csproj",
+        "",
+        "Build succeeded.",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "",
+        "Time Elapsed 00:00:04.12",
+        "build-tools: all 173 tool projects built"
+      ],
+      "startUtc": "2026-12-06T21:03:41Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--check"
+      ],
+      "endUtc": "2026-12-06T21:12:41Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/rust-fmt-final.log",
+      "name": "rust-fmt-final",
+      "outputTail": [],
+      "startUtc": "2026-12-06T21:12:40Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "clippy",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "endUtc": "2026-12-06T21:12:41Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/rust-clippy-final.log",
+      "name": "rust-clippy-final",
+      "outputTail": [
+        "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s"
+      ],
+      "startUtc": "2026-12-06T21:12:41Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--locked",
+        "--test",
+        "writer",
+        "--test",
+        "writer_alloc"
+      ],
+      "endUtc": "2026-12-06T21:12:45Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/rust-new-final-1.log",
+      "name": "rust-new-final-1",
+      "outputTail": [
+        "test every_saved_step_matches_independent_csharp_goldens ... ok",
+        "test actual_nonblocking_backpressure_resumes_and_neighbor_writes ... ok",
+        "",
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s",
+        "",
+        "     Running ../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/writer_alloc-dd6f63c7a14ac880)",
+        "",
+        "running 1 test",
+        "test warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok",
+        "",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.21s",
+        ""
+      ],
+      "startUtc": "2026-12-06T21:12:41Z",
+      "testTotals": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 13
+      }
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--locked",
+        "--test",
+        "writer",
+        "--test",
+        "writer_alloc"
+      ],
+      "endUtc": "2026-12-06T21:12:50Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/rust-new-final-2.log",
+      "name": "rust-new-final-2",
+      "outputTail": [
+        "test every_saved_step_matches_independent_csharp_goldens ... ok",
+        "test actual_nonblocking_backpressure_resumes_and_neighbor_writes ... ok",
+        "",
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s",
+        "",
+        "     Running ../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/writer_alloc-dd6f63c7a14ac880)",
+        "",
+        "running 1 test",
+        "test warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok",
+        "",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.25s",
+        ""
+      ],
+      "startUtc": "2026-12-06T21:12:45Z",
+      "testTotals": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 13
+      }
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--locked",
+        "--test",
+        "writer",
+        "--test",
+        "writer_alloc"
+      ],
+      "endUtc": "2026-12-06T21:12:54Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/rust-new-final-3.log",
+      "name": "rust-new-final-3",
+      "outputTail": [
+        "test every_saved_step_matches_independent_csharp_goldens ... ok",
+        "test actual_nonblocking_backpressure_resumes_and_neighbor_writes ... ok",
+        "",
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s",
+        "",
+        "     Running ../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/writer_alloc-dd6f63c7a14ac880)",
+        "",
+        "running 1 test",
+        "test warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok",
+        "",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.30s",
+        ""
+      ],
+      "startUtc": "2026-12-06T21:12:50Z",
+      "testTotals": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 13
+      }
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--locked"
+      ],
+      "endUtc": "2026-12-06T21:14:34Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/rust-workspace-final-1.log",
+      "name": "rust-workspace-final-1",
+      "outputTail": [
+        "test src/wire/schema.rs - wire::schema::schema (line 423) ... ignored",
+        "test src/wire/schema.rs - wire::schema::schema_record (line 886) ... ignored",
+        "",
+        "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "",
+        "all doctests ran in 0.06s; merged doctests compilation took 0.06s",
+        "   Doc-tests rs_journal",
+        "",
+        "running 0 tests",
+        "",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        ""
+      ],
+      "startUtc": "2026-12-06T21:12:55Z",
+      "testTotals": {
+        "failed": 0,
+        "ignored": 2,
+        "passed": 143
+      }
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--locked"
+      ],
+      "endUtc": "2026-12-06T21:16:31Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/rust-workspace-final-2.log",
+      "name": "rust-workspace-final-2",
+      "outputTail": [
+        "test src/wire/schema.rs - wire::schema::schema (line 423) ... ignored",
+        "test src/wire/schema.rs - wire::schema::schema_record (line 886) ... ignored",
+        "",
+        "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "",
+        "all doctests ran in 0.12s; merged doctests compilation took 0.12s",
+        "   Doc-tests rs_journal",
+        "",
+        "running 0 tests",
+        "",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        ""
+      ],
+      "startUtc": "2026-12-06T21:14:34Z",
+      "testTotals": {
+        "failed": 0,
+        "ignored": 2,
+        "passed": 143
+      }
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--locked"
+      ],
+      "endUtc": "2026-12-06T21:18:10Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/rust-workspace-final-3.log",
+      "name": "rust-workspace-final-3",
+      "outputTail": [
+        "test src/wire/schema.rs - wire::schema::schema (line 423) ... ignored",
+        "test src/wire/schema.rs - wire::schema::schema_record (line 886) ... ignored",
+        "",
+        "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "",
+        "all doctests ran in 0.06s; merged doctests compilation took 0.06s",
+        "   Doc-tests rs_journal",
+        "",
+        "running 0 tests",
+        "",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        ""
+      ],
+      "startUtc": "2026-12-06T21:16:31Z",
+      "testTotals": {
+        "failed": 0,
+        "ignored": 2,
+        "passed": 143
+      }
+    },
+    {
+      "command": [
+        "cargo",
+        "deny",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--locked",
+        "check"
+      ],
+      "disposition": "unavailable: cargo-deny is not installed; no dependency or feature changes",
+      "endUtc": "2026-12-06T21:18:10Z",
+      "exitCode": 101,
+      "log": ".scratch/rs-h27/rust-deny-final.log",
+      "name": "rust-deny-final",
+      "outputTail": [
+        "error: no such command: `deny`",
+        "",
+        "help: a command with a similar name exists: `bench`",
+        "",
+        "help: view all installed commands with `cargo --list`",
+        "help: find a package to install `deny` with `cargo search cargo-deny`"
+      ],
+      "startUtc": "2026-12-06T21:18:10Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-oracle/bundles/check.py",
+        "--private"
+      ],
+      "endUtc": "2026-12-06T21:06:47Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/bundle-oracle.log",
+      "name": "bundle-oracle",
+      "outputTail": [
+        "",
+        "Build succeeded.",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "",
+        "Time Elapsed 00:00:03.07",
+        "Waiting for shared .NET test lock",
+        "bundle: 908 source vectors, 19 payload files; SHA-256 receipts written",
+        "private corpus: generated hash-verified decoded tables generated",
+        "bundle oracle: 19 hashed payload files match; manifest and SHA256SUMS match"
+      ],
+      "startUtc": "2026-12-06T21:06:40Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-igc-oracle/check.py"
+      ],
+      "endUtc": "2026-12-06T21:09:33Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/igc-oracle.log",
+      "name": "igc-oracle",
+      "outputTail": [
+        "H23 input m2x3serp.igc sha256=53ab1e09095e63208c5bed6eef9ca856a8f60430386cd6bad77a8da7ed09d927",
+        "H23 input m2split.igc sha256=45f172c6a9965567b8c6829f50f82bd7ac5149dc62f19e957b61fcc4743df5c1",
+        "H23 input m2xibsilver.igc sha256=464977f374fec6eb2543aee4eab3cd8795fdbc45c47db260d3f62b5a1142423d",
+        "H23 input m2x3starfl.igc sha256=eafbc485ced702eadd0a12b511a042da4ecf01350f2b9276044a04b3a30522ad",
+        "H23 input m2xibtopaz.igc sha256=de90dc574a1b25acdf524ad2dfa46854079d9a8011a065333b61be7d7daf8e3a",
+        "H23 input m2x3veil.igc sha256=8396cfab2bae9731cc0b840b1c360829ce93c9bcf82f9ab625f4fcbca2f688ce",
+        "H23 input m2xhighway.igc sha256=94d75216cb7e8e2c083efa359b8ae16986a59115cafa6c18abf4ee37742457ce",
+        "H23 input m2xbrawlv2.igc sha256=f310c51da3108f90254acdcae751dbec281067d9ba7331e6c9db52e04c368afa",
+        "private H23: 39 maps.txt entries, complete boot/transcripts match ordinary/debug",
+        "private core: four table counts/ordered IDs/canonical hashes match RS-H06; counts=Constants:1,HullTypes:447,Launchers:123,PartTypes:117",
+        "public H23: 1144 complete boot and map/mission draw streams match",
+        "public H22: 794 full graph/transcript canonical byte streams match"
+      ],
+      "startUtc": "2026-12-06T21:06:47Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-cvh-oracle/check.py"
+      ],
+      "endUtc": "2026-12-06T21:10:06Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/cvh-oracle.log",
+      "name": "cvh-oracle",
+      "outputTail": [
+        "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s",
+        "test_private_corpus_digests (__main__.OracleTests.test_private_corpus_digests) ... ok",
+        "test_private_server_type_geometry (__main__.OracleTests.test_private_server_type_geometry) ... ok",
+        "test_public_fixture_drift (__main__.OracleTests.test_public_fixture_drift) ... ok",
+        "test_rust_public_bytes (__main__.OracleTests.test_rust_public_bytes) ... ok",
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 4 tests in 3.735s",
+        "",
+        "OK",
+        "private CVH: 627 per-file input/decode digests match C#",
+        "private server geometry: 447 hulls, 143 stations match C#"
+      ],
+      "startUtc": "2026-12-06T21:09:33Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-igc-oracle/check_h24.py"
+      ],
+      "endUtc": "2026-12-06T21:13:10Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/h24-oracle.log",
+      "name": "h24-oracle",
+      "outputTail": [
+        "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s",
+        "Waiting for shared .NET test lock",
+        "H24: 9 scripts regenerated; every canonical C#/Rust byte matches"
+      ],
+      "startUtc": "2026-12-06T21:10:06Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-oracle/schema/check.py",
+        "--dotnet",
+        ".scratch/rs-h27/locked-dotnet"
+      ],
+      "endUtc": "2026-12-06T21:14:30Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/schema-oracle.log",
+      "name": "schema-oracle",
+      "outputTail": [
+        "",
+        "Build succeeded.",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "",
+        "Time Elapsed 00:00:00.57",
+        "schema corpus: 3 messages, 14 decode rows, 11 packet rows, 103 EXPORT(26) rows, 74 compact record rows, 4 compact message rows, 9 compact refusal rows; SHA-256 receipt written",
+        "schema corpus clean: 4 file(s) match the shipped C# oracle"
+      ],
+      "startUtc": "2026-12-06T21:13:10Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-tcp-oracle/check.py"
+      ],
+      "endUtc": "2026-12-06T21:14:42Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/h25-oracle.log",
+      "name": "h25-oracle",
+      "outputTail": [
+        "greeting-utf8-truncated.script: 4 action barriers match",
+        "greeting-utf8.script: 4 action barriers match",
+        "idle-deadline.script: 4 action barriers match",
+        "idle-then-frame.script: 7 action barriers match",
+        "pending-cap.script: 12 action barriers match",
+        "per-ip-cap.script: 11 action barriers match",
+        "shutdown-pending.script: 2 action barriers match",
+        "total-cap.script: 11 action barriers match",
+        "unchanged Bot: greeting and 1160-byte LOGONREQ packet match",
+        "negative control pending-cap: timeline[1].outcome",
+        "negative control frame-deadline: timeline[5].established",
+        "H25 independent loopback oracle clean"
+      ],
+      "startUtc": "2026-12-06T21:14:30Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-ingress-oracle/check.py"
+      ],
+      "endUtc": "2026-12-06T21:14:56Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/h26-oracle.log",
+      "name": "h26-oracle",
+      "outputTail": [
+        "pending-seam-unjoined.on.script.json: 2 drains byte-equal",
+        "reentry-cutoff.off.script.json: 2 drains byte-equal",
+        "reentry-cutoff.on.script.json: 2 drains byte-equal",
+        "tiny-and-decode-errors.off.script.json: 2 drains byte-equal",
+        "tiny-and-decode-errors.on.script.json: 2 drains byte-equal",
+        "zero-and-negative-budgets.off.script.json: 5 drains byte-equal",
+        "zero-and-negative-budgets.on.script.json: 5 drains byte-equal",
+        "unchanged Bot predecode=False: LOGONREQ at drain 1 / position 1",
+        "unchanged Bot predecode=True: LOGONREQ at drain 1 / position 1",
+        "negative control swapped-fair-share-rotation: drain 2, peer 2, deliveries[1].peer",
+        "negative control wrong-rollback-charge: drain 1, peer 1, charges[0].bytes",
+        "H26 independent ordered ingress oracle clean"
+      ],
+      "startUtc": "2026-12-06T21:14:42Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-output-oracle/check.py"
+      ],
+      "endUtc": "2026-12-06T21:15:17Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/output-oracle-final.log",
+      "name": "output-oracle-final",
+      "outputTail": [
+        "Waiting for shared .NET test lock",
+        "102 scripts / 772 step dumps byte-equal in both modes, batch off/on",
+        "100 real loopback scripts with one-byte throttled readers byte-equal",
+        "negative control swapped-lane-order: step 5, connection 1, field row.calls[0].offered",
+        "negative control wrong-partial-offset: step 1, connection 1, field row.peers[0].inflightBytes",
+        "unchanged Bot pool batch=False: 92 outbound bytes / 3 frames equal to C#",
+        "unchanged Bot pool batch=True: 92 outbound bytes / 3 frames equal to C#",
+        "unchanged Bot legacy batch=False: 92 outbound bytes / 3 frames equal to C#",
+        "unchanged Bot legacy batch=True: 92 outbound bytes / 3 frames equal to C#",
+        "H27 independent TCP output/mux oracle clean"
+      ],
+      "startUtc": "2026-12-06T21:14:56Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-output-oracle/bench.py",
+        "--output",
+        "docs/reports/RS_H27_OUTPUT_PERFORMANCE.json"
+      ],
+      "endUtc": "2026-12-06T21:14:30Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/performance-final.log",
+      "name": "performance-final",
+      "outputTail": [
+        "Waiting for shared .NET test lock",
+        "1 connections pool batch=False: Rust 104.89 ns/frame, C# 227.44; real calls/batch 8; Rust allocations 0",
+        "1 connections pool batch=True: Rust 81.41 ns/frame, C# 270.62; real calls/batch 1; Rust allocations 0",
+        "1 connections legacy batch=False: Rust 104.54 ns/frame, C# 224.58; real calls/batch 8; Rust allocations 0",
+        "1 connections legacy batch=True: Rust 104.77 ns/frame, C# 226.29; real calls/batch 8; Rust allocations 0",
+        "256 connections pool batch=False: Rust 79.10 ns/frame, C# 249.67; real calls/batch 8; Rust allocations 0",
+        "256 connections pool batch=True: Rust 55.28 ns/frame, C# 310.95; real calls/batch 1; Rust allocations 0",
+        "256 connections legacy batch=False: Rust 78.83 ns/frame, C# 248.35; real calls/batch 8; Rust allocations 0",
+        "256 connections legacy batch=True: Rust 78.03 ns/frame, C# 246.34; real calls/batch 8; Rust allocations 0"
+      ],
+      "startUtc": "2026-12-06T21:13:35Z"
+    },
+    {
+      "command": [
+        "tools/run-tests.sh",
+        "--tier",
+        "fast"
+      ],
+      "endUtc": "2026-12-06T21:25:43Z",
+      "exitCode": 1,
+      "log": ".scratch/rs-h27/fast-tier.log",
+      "name": "fast-tier",
+      "outputTail": [
+        "  ERROR: Allegiance.Core.Tests: main failed",
+        "  ERROR: 7 Fast test executions exceeded the calibrated 10 second limit",
+        "  SLOW FAST: 14.914s Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "  SLOW FAST: 19.220s Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "  SLOW FAST: 18.760s Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "  SLOW FAST: 12.204s Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)",
+        "  SLOW FAST: 14.835s Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+        "  SLOW FAST: 12.254s Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+        "  SLOW FAST: 19.578s Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+        "  QUARANTINE FLAKE: Allegiance.Core.Tests.AddPartTests.Part_pickup_decline_recreates_treasure_at_current_position",
+        "",
+        "FAIL: [repo]/TestResults/tiers-20261206T211517.382602Z/summary.json"
+      ],
+      "startUtc": "2026-12-06T21:15:17Z"
+    },
+    {
+      "command": [
+        ".scratch/rs-h27/locked-dotnet",
+        "test",
+        "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+        "--no-build",
+        "--filter",
+        "FullyQualifiedName=Allegiance.Core.Tests.LiveCombatScoringTests.Real_two_peer_kill_updates_both_player_scores",
+        "--logger",
+        "console;verbosity=normal"
+      ],
+      "endUtc": "2026-12-06T21:25:45Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/isolate-scoring-1.log",
+      "name": "isolate-scoring-1",
+      "outputTail": [
+        "P215-LIVE: real kill: shooter 8098 Kills=1 CR=0.0125; victim 8099 Deaths=1 CR=0 (after 22 ticks)",
+        "[conn-drop] peer 2 left reason=ReadErrorOrEof",
+        "[conn-drop] peer 1 left reason=ReadErrorOrEof",
+        "[shutdown] clean: 32 ticks, 0 overruns",
+        "[xUnit.net 00:00:01.03]   Finished:    Allegiance.Core.Tests",
+        "  Passed Allegiance.Core.Tests.LiveCombatScoringTests.Real_two_peer_kill_updates_both_player_scores [447 ms]",
+        "",
+        "Test Run Successful.",
+        "Total tests: 1",
+        "     Passed: 1",
+        " Total time: 1.2959 Seconds",
+        "VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      ],
+      "startUtc": "2026-12-06T21:19:56Z"
+    },
+    {
+      "command": [
+        ".scratch/rs-h27/locked-dotnet",
+        "test",
+        "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+        "--no-build",
+        "--filter",
+        "FullyQualifiedName=Allegiance.Core.Tests.LiveCombatScoringTests.Real_two_peer_kill_updates_both_player_scores",
+        "--logger",
+        "console;verbosity=normal"
+      ],
+      "endUtc": "2026-12-06T21:25:46Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/isolate-scoring-2.log",
+      "name": "isolate-scoring-2",
+      "outputTail": [
+        "P215-LIVE: real kill: shooter 8098 Kills=1 CR=0.0125; victim 8099 Deaths=1 CR=0 (after 24 ticks)",
+        "[conn-drop] peer 1 left reason=ReadErrorOrEof",
+        "[conn-drop] peer 2 left reason=ReadErrorOrEof",
+        "[shutdown] clean: 49 ticks, 0 overruns",
+        "[xUnit.net 00:00:01.06]   Finished:    Allegiance.Core.Tests",
+        "  Passed Allegiance.Core.Tests.LiveCombatScoringTests.Real_two_peer_kill_updates_both_player_scores [474 ms]",
+        "",
+        "Test Run Successful.",
+        "Total tests: 1",
+        "     Passed: 1",
+        " Total time: 1.3478 Seconds",
+        "VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      ],
+      "startUtc": "2026-12-06T21:25:45Z"
+    },
+    {
+      "command": [
+        ".scratch/rs-h27/locked-dotnet",
+        "test",
+        "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+        "--no-build",
+        "--filter",
+        "FullyQualifiedName=Allegiance.Core.Tests.LiveCombatScoringTests.Real_two_peer_kill_updates_both_player_scores",
+        "--logger",
+        "console;verbosity=normal"
+      ],
+      "endUtc": "2026-12-06T21:25:48Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/isolate-scoring-3.log",
+      "name": "isolate-scoring-3",
+      "outputTail": [
+        "P215-LIVE: real kill: shooter 8098 Kills=1 CR=0.0125; victim 8099 Deaths=1 CR=0 (after 23 ticks)",
+        "[conn-drop] peer 2 left reason=ReadErrorOrEof",
+        "[conn-drop] peer 1 left reason=ReadErrorOrEof",
+        "[shutdown] clean: 42 ticks, 0 overruns",
+        "[xUnit.net 00:00:01.05]   Finished:    Allegiance.Core.Tests",
+        "  Passed Allegiance.Core.Tests.LiveCombatScoringTests.Real_two_peer_kill_updates_both_player_scores [464 ms]",
+        "",
+        "Test Run Successful.",
+        "Total tests: 1",
+        "     Passed: 1",
+        " Total time: 1.3361 Seconds",
+        "VSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project."
+      ],
+      "startUtc": "2026-12-06T21:25:46Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/check-glossary-links.py"
+      ],
+      "endUtc": "2026-12-06T21:27:26Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/glossary-final.log",
+      "name": "glossary-final",
+      "outputTail": [
+        "GLOSSARY.md link check OK (1527 distinct paths checked)."
+      ],
+      "startUtc": "2026-12-06T21:27:26Z"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/parity-scorecard.py",
+        "docs/parity/rs-h27-tcp-output-mux.csv"
+      ],
+      "endUtc": "2026-12-06T21:27:27Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/parity-final.log",
+      "name": "parity-final",
+      "outputTail": [
+        "rs-h27-tcp-output-mux.csv: validated 12 rows",
+        "area | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight",
+        "server | 0.00% (0/12) | 0.00% (0/12) | visual 0 | replaced 0",
+        "TOTAL | 0.00% (0/12) | 0.00% (0/12) | visual 0 | replaced 0",
+        "Reachability (config-only and test-only stay in the denominator; earn no headline credit):",
+        "config-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0",
+        "offline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0",
+        "production: 0 rows; 0 eligible; 0 implemented; implemented weight 0",
+        "test-only: 12 rows; 12 eligible; 12 implemented; implemented weight 12"
+      ],
+      "startUtc": "2026-12-06T21:27:27Z"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "endUtc": "2026-12-06T21:27:27Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h27/whitespace-final.log",
+      "name": "whitespace-final",
+      "outputTail": [],
+      "startUtc": "2026-12-06T21:27:27Z"
+    }
+  ],
+  "endUtc": "2026-12-06T21:27:47Z",
+  "fast": {
+    "calibration": {
+      "factor": 1.1816976127320955,
+      "fastLimitSeconds": 11.816976127320956,
+      "nominalMs": 3.77,
+      "referenceMs": 4.455
+    },
+    "errors": [
+      "Allegiance.ClientCore.MonoGame.Tests: main failed",
+      "Allegiance.Core.Tests: main failed",
+      "7 Fast test executions exceeded the calibrated 10 second limit"
+    ],
+    "infrastructure": {
+      "count": 9,
+      "exitCode": 0,
+      "seconds": 0.03801846603164449,
+      "tier": "Fast",
+      "timingGuardPassed": true
+    },
+    "projects": {
+      "Allegiance.ClientCore.Browser.Tests": {
+        "count": 52,
+        "outcomes": {
+          "Passed": 52
+        }
+      },
+      "Allegiance.ClientCore.Game.Browser.Tests": {
+        "count": 546,
+        "outcomes": {
+          "Passed": 546
+        }
+      },
+      "Allegiance.ClientCore.MonoGame.Tests": {
+        "count": 7123,
+        "outcomes": {
+          "Failed": 2,
+          "NotExecuted": 4,
+          "Passed": 7117
+        }
+      },
+      "Allegiance.ClientCore.Tests": {
+        "count": 2649,
+        "outcomes": {
+          "Passed": 2649
+        }
+      },
+      "Allegiance.Core.Tests": {
+        "count": 6944,
+        "outcomes": {
+          "Failed": 2,
+          "NotExecuted": 3,
+          "Passed": 6939
+        }
+      },
+      "Allegiance.Lobby.Tests": {
+        "count": 327,
+        "outcomes": {
+          "Passed": 327
+        }
+      },
+      "Allegiance.Update.Tests": {
+        "count": 55,
+        "outcomes": {
+          "Passed": 55
+        }
+      }
+    },
+    "quarantineFlakes": [
+      "Allegiance.Core.Tests.AddPartTests.Part_pickup_decline_recreates_treasure_at_current_position"
+    ],
+    "seconds": 618.2528632730246,
+    "tier": "fast",
+    "timingOffenders": [
+      {
+        "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "outcome": "Passed",
+        "seconds": 14.9137477
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "outcome": "Passed",
+        "seconds": 19.220064
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "seconds": 18.7603053
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)",
+        "outcome": "Passed",
+        "seconds": 12.2037406
+      },
+      {
+        "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+        "name": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+        "outcome": "Passed",
+        "seconds": 14.8347833
+      },
+      {
+        "method": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes",
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+        "outcome": "Passed",
+        "seconds": 12.2535025
+      },
+      {
+        "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+        "outcome": "Passed",
+        "seconds": 19.5779146
+      }
+    ]
+  },
+  "head": "19ffd4a300ce88a2f1444f043202384917db5348",
+  "hygiene": {
+    "allLedgerCommits": "PENDING",
+    "classifier": "no watched path changed (236 files outside watched set)",
+    "clockUtc": "2026-12-06T21:27:27Z",
+    "evidenceBytes": 840975,
+    "findings": [],
+    "head": "19ffd4a30",
+    "ledgerRows": 9,
+    "maxEvidenceBytes": 2000000,
+    "owner": "RS-H27",
+    "protectedPathsChanged": false,
+    "scannedFiles": 235,
+    "sourceHashesCurrent": true,
+    "stagedChanges": false
+  },
+  "oracleSha": "85ec8623",
+  "outputProof": {
+    "bot": [
+      {
+        "ack": {
+          "cookie": 123,
+          "name": "rs-h27-pilot",
+          "ship": 27,
+          "validated": true
+        },
+        "batch": false,
+        "bytes": 92,
+        "frames": 3,
+        "mode": "pool",
+        "sha256": "9803c509f3cb9d6ec1628afa57e8894b5c349a4f797afc150df5b41307e5f2b5"
+      },
+      {
+        "ack": {
+          "cookie": 123,
+          "name": "rs-h27-pilot",
+          "ship": 27,
+          "validated": true
+        },
+        "batch": true,
+        "bytes": 92,
+        "frames": 3,
+        "mode": "pool",
+        "sha256": "9803c509f3cb9d6ec1628afa57e8894b5c349a4f797afc150df5b41307e5f2b5"
+      },
+      {
+        "ack": {
+          "cookie": 123,
+          "name": "rs-h27-pilot",
+          "ship": 27,
+          "validated": true
+        },
+        "batch": false,
+        "bytes": 92,
+        "frames": 3,
+        "mode": "legacy",
+        "sha256": "9803c509f3cb9d6ec1628afa57e8894b5c349a4f797afc150df5b41307e5f2b5"
+      },
+      {
+        "ack": {
+          "cookie": 123,
+          "name": "rs-h27-pilot",
+          "ship": 27,
+          "validated": true
+        },
+        "batch": true,
+        "bytes": 92,
+        "frames": 3,
+        "mode": "legacy",
+        "sha256": "9803c509f3cb9d6ec1628afa57e8894b5c349a4f797afc150df5b41307e5f2b5"
+      }
+    ],
+    "negativeControls": [
+      {
+        "connection": 1,
+        "control": "swapped-lane-order",
+        "field": "row.calls[0].offered",
+        "sourceMutationSha256": "adf09205d9dda9868f6e140c2e1dc6a452ca7aad20419968bcfaddd4cf11a3da",
+        "step": 5
+      },
+      {
+        "connection": 1,
+        "control": "wrong-partial-offset",
+        "field": "row.peers[0].inflightBytes",
+        "sourceMutationSha256": "9a542893f1d9a99b22b4c6baf7462b4758a7833c038c62439c59335ca1668ce3",
+        "step": 1
+      }
+    ],
+    "oracleSha": "85ec8623",
+    "realSocketScripts": 100,
+    "schema": "rs-h27-output/1",
+    "scripts": 102
+  },
+  "pending": [],
+  "schema": "rs-h27-output-validation/1",
+  "scope": "No C# production/client/wire-lane/replay source or dependency changes; std-only test/library slice; no runtime backend",
+  "stagedChanges": false,
+  "startUtc": "2026-12-06T20:48:26Z"
+}

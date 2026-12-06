@@ -1,0 +1,40 @@
+{
+  "actions": [
+    {
+      "guaranteed": false,
+      "hex": "01010101",
+      "key": 1,
+      "op": "enqueue"
+    },
+    {
+      "guaranteed": false,
+      "hex": "02020202",
+      "key": 0,
+      "op": "enqueue"
+    },
+    {
+      "guaranteed": true,
+      "hex": "03030303",
+      "key": 0,
+      "op": "enqueue"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    }
+  ],
+  "batch": false,
+  "mode": "legacy",
+  "park": true
+}

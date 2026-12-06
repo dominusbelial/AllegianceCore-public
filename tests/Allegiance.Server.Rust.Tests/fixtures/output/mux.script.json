@@ -1,0 +1,79 @@
+{
+  "actions": [
+    {
+      "inner": 4294967295,
+      "listener": 0,
+      "op": "join"
+    },
+    {
+      "inner": 4294967295,
+      "listener": 1,
+      "op": "join"
+    },
+    {
+      "inner": 0,
+      "listener": 0,
+      "op": "join"
+    },
+    {
+      "inner": 2147483648,
+      "listener": 0,
+      "op": "join"
+    },
+    {
+      "inner": 4294967295,
+      "listener": 0,
+      "op": "join"
+    },
+    {
+      "guaranteed": true,
+      "hex": "01020304",
+      "key": -2147483648,
+      "op": "fanout",
+      "targets": [
+        1,
+        2,
+        3,
+        4,
+        99
+      ]
+    },
+    {
+      "hex": "05060708",
+      "inner": 4294967295,
+      "listener": 1,
+      "op": "receive"
+    },
+    {
+      "inner": 4294967295,
+      "listener": 0,
+      "op": "leave"
+    },
+    {
+      "connection": 1,
+      "hex": "05060708",
+      "op": "enqueue"
+    },
+    {
+      "inner": 4294967295,
+      "listener": 0,
+      "op": "join"
+    },
+    {
+      "connection": 6,
+      "hex": "090a0b0c",
+      "op": "enqueue"
+    },
+    {
+      "hex": "0000",
+      "inner": 111,
+      "listener": 0,
+      "op": "receive"
+    }
+  ],
+  "batch": false,
+  "connections": 0,
+  "cursor": 0,
+  "listeners": 2,
+  "mode": "pool"
+}

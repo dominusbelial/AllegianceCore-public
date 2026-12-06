@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Allegiance.Core/Allegiance.Core.csproj" />
+    <ProjectReference Include="../../src/Allegiance.Bot/Allegiance.Bot.csproj" />
+  </ItemGroup>
+</Project>

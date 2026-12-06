@@ -228,6 +228,16 @@ list in **reverse**.
   `tools/rs-tcp-oracle/README.md`; Rust tests `tests/Allegiance.Server.Rust.Tests/tcp_read.rs`;
   proof/benchmark endpoint `src/Allegiance.Server.Rust/examples/tcp_read.rs`.
   Receipt: `docs/reports/RS_H25_TCP_ADMISSION.md`. No production listener/backend or IO runtime is enabled.
+- **Rust TCP output and transport mux (RS-H27)** — cloneable IO-free producers, shared immutable
+  frame slabs, ordered/keyed/park lanes, pooled and legacy socket completion, gather batches,
+  partial offsets, queue high-water counts and bounded close-after-flush in
+  `src/Allegiance.Server.Rust/src/net/writer.rs`; full-width listener routing and never-reused
+  outer IDs in `src/Allegiance.Server.Rust/src/net/mux.rs`. Independent production C# scripts,
+  real loopbacks, unchanged Bot receive proof and compiled mutants:
+  `tools/rs-output-oracle/README.md`; Rust behavior/retention and allocation tests:
+  `tests/Allegiance.Server.Rust.Tests/writer.rs`, `tests/Allegiance.Server.Rust.Tests/writer_alloc.rs`.
+  Receipt: `docs/reports/RS_H27_TCP_OUTPUT_MUX.md`. No production listener, IO runtime,
+  game handlers, journal integration or backend is enabled.
 - **Rust ordered ingress (RS-H26)** — per-peer byte/event reservations, owned/borrowed pooled bodies,
   worker predecode publication, frozen arrival/readiness cutoffs, rotating fair selection and peer/FIFO
   delivery in `src/Allegiance.Server.Rust/src/net/ingress.rs`. Cloneable IO producers feed one tick owner;

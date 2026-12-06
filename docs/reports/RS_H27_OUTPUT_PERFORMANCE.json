@@ -1,0 +1,1471 @@
+{
+  "allocationControl": {
+    "bytes": 4096,
+    "requests": 1
+  },
+  "binaries": {
+    "src/Allegiance.Server.Rust/target/release/examples/output": "6045764bec65852926b9594356d905e45c333e9947243e35118ddfcd356bb9ff",
+    "tools/rs-output-oracle/bin/Release/net10.0/Allegiance.Core.dll": "4f79db7c2832716ccb8ad72b488ed821365f9a55ac18d5f3d67c5d5adde7aeab",
+    "tools/rs-output-oracle/bin/Release/net10.0/rs-output-oracle.dll": "c3bae790215cccfb11c087d09f406c99c1ea751e2bf05f203aa01add7722d3bf"
+  },
+  "endUtc": "2026-12-06T21:14:30Z",
+  "host": {
+    "affinityCpus": 16,
+    "architecture": "x86_64",
+    "kernel": "7.0.14-31-pve",
+    "libc": [
+      "glibc",
+      "2.41"
+    ]
+  },
+  "rows": [
+    {
+      "batch": false,
+      "connections": 1,
+      "iterations": 100000,
+      "mode": "pool",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 228.3186325,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 105.9971525,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 227.32172625,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 105.2466475,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 229.36294,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 104.89278375,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 227.4373175,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 104.3456575,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 225.7384575,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 103.70228875,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianNsPerFrame": 227.4373175,
+          "realCallsPerEightFrameBatch": 8
+        },
+        "rust": {
+          "medianNsPerFrame": 104.89278375,
+          "realCallsPerEightFrameBatch": 8.0
+        }
+      }
+    },
+    {
+      "batch": true,
+      "connections": 1,
+      "iterations": 100000,
+      "mode": "pool",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 4800000,
+            "batch": true,
+            "bytesPerFrame": 6,
+            "callsPerEightFrameBatch": 1,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 271.01881125,
+            "realCallsPerEightFrameBatch": 1,
+            "realSocketCalls": 1,
+            "realSocketFrames": 8,
+            "sinkCalls": 100000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 1.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 81.41342125,
+            "realCallsPerEightFrameBatch": 1.0,
+            "realSocketCalls": 1,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 100000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 4800000,
+            "batch": true,
+            "bytesPerFrame": 6,
+            "callsPerEightFrameBatch": 1,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 276.78368,
+            "realCallsPerEightFrameBatch": 1,
+            "realSocketCalls": 1,
+            "realSocketFrames": 8,
+            "sinkCalls": 100000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 1.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 81.43457375,
+            "realCallsPerEightFrameBatch": 1.0,
+            "realSocketCalls": 1,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 100000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 4800000,
+            "batch": true,
+            "bytesPerFrame": 6,
+            "callsPerEightFrameBatch": 1,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 266.51495625,
+            "realCallsPerEightFrameBatch": 1,
+            "realSocketCalls": 1,
+            "realSocketFrames": 8,
+            "sinkCalls": 100000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 1.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 83.2533075,
+            "realCallsPerEightFrameBatch": 1.0,
+            "realSocketCalls": 1,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 100000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 4800000,
+            "batch": true,
+            "bytesPerFrame": 6,
+            "callsPerEightFrameBatch": 1,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 270.34940625,
+            "realCallsPerEightFrameBatch": 1,
+            "realSocketCalls": 1,
+            "realSocketFrames": 8,
+            "sinkCalls": 100000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 1.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 79.30275125,
+            "realCallsPerEightFrameBatch": 1.0,
+            "realSocketCalls": 1,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 100000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 4800000,
+            "batch": true,
+            "bytesPerFrame": 6,
+            "callsPerEightFrameBatch": 1,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 270.61732,
+            "realCallsPerEightFrameBatch": 1,
+            "realSocketCalls": 1,
+            "realSocketFrames": 8,
+            "sinkCalls": 100000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 1.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "pool",
+            "nsPerFrame": 80.4309175,
+            "realCallsPerEightFrameBatch": 1.0,
+            "realSocketCalls": 1,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 100000,
+            "writtenBytes": 20000000
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianNsPerFrame": 270.61732,
+          "realCallsPerEightFrameBatch": 1
+        },
+        "rust": {
+          "medianNsPerFrame": 81.41342125,
+          "realCallsPerEightFrameBatch": 1.0
+        }
+      }
+    },
+    {
+      "batch": false,
+      "connections": 1,
+      "iterations": 100000,
+      "mode": "legacy",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 224.57613,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 104.801725,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 224.3248325,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 109.0293125,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 223.54882875,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 103.73374875,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 228.463805,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 104.491155,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 225.09318625,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 104.53526375,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianNsPerFrame": 224.57613,
+          "realCallsPerEightFrameBatch": 8
+        },
+        "rust": {
+          "medianNsPerFrame": 104.53526375,
+          "realCallsPerEightFrameBatch": 8.0
+        }
+      }
+    },
+    {
+      "batch": true,
+      "connections": 1,
+      "iterations": 100000,
+      "mode": "legacy",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": true,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 227.238445,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 105.00562,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": true,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 224.89971125,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 104.50580875,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": true,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 228.6724575,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 103.345345,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": true,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 222.0161925,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 104.76587,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": true,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 226.28785,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 1,
+            "iterations": 100000,
+            "mode": "legacy",
+            "nsPerFrame": 106.115175,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 8,
+            "realSocketFrames": 8,
+            "requestedBytes": 0,
+            "sinkCalls": 800000,
+            "writtenBytes": 20000000
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianNsPerFrame": 226.28785,
+          "realCallsPerEightFrameBatch": 8
+        },
+        "rust": {
+          "medianNsPerFrame": 104.76587,
+          "realCallsPerEightFrameBatch": 8.0
+        }
+      }
+    },
+    {
+      "batch": false,
+      "connections": 256,
+      "iterations": 1000,
+      "mode": "pool",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 249.6662744140625,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 79.3842060546875,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 252.38586962890625,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 79.09662060546874,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 250.90646533203125,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 79.10349853515625,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 249.42448828125,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 79.4943291015625,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 249.37198779296875,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 79.0606552734375,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianNsPerFrame": 249.6662744140625,
+          "realCallsPerEightFrameBatch": 8
+        },
+        "rust": {
+          "medianNsPerFrame": 79.10349853515625,
+          "realCallsPerEightFrameBatch": 8.0
+        }
+      }
+    },
+    {
+      "batch": true,
+      "connections": 256,
+      "iterations": 1000,
+      "mode": "pool",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 12288000,
+            "batch": true,
+            "bytesPerFrame": 6,
+            "callsPerEightFrameBatch": 1,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 308.198013671875,
+            "realCallsPerEightFrameBatch": 1,
+            "realSocketCalls": 256,
+            "realSocketFrames": 2048,
+            "sinkCalls": 256000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 1.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 55.25223681640625,
+            "realCallsPerEightFrameBatch": 1.0,
+            "realSocketCalls": 256,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 256000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 12288000,
+            "batch": true,
+            "bytesPerFrame": 6,
+            "callsPerEightFrameBatch": 1,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 307.83919189453127,
+            "realCallsPerEightFrameBatch": 1,
+            "realSocketCalls": 256,
+            "realSocketFrames": 2048,
+            "sinkCalls": 256000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 1.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 55.0773388671875,
+            "realCallsPerEightFrameBatch": 1.0,
+            "realSocketCalls": 256,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 256000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 12288000,
+            "batch": true,
+            "bytesPerFrame": 6,
+            "callsPerEightFrameBatch": 1,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 316.05397021484373,
+            "realCallsPerEightFrameBatch": 1,
+            "realSocketCalls": 256,
+            "realSocketFrames": 2048,
+            "sinkCalls": 256000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 1.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 55.9937392578125,
+            "realCallsPerEightFrameBatch": 1.0,
+            "realSocketCalls": 256,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 256000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 12288000,
+            "batch": true,
+            "bytesPerFrame": 6,
+            "callsPerEightFrameBatch": 1,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 310.9495483398438,
+            "realCallsPerEightFrameBatch": 1,
+            "realSocketCalls": 256,
+            "realSocketFrames": 2048,
+            "sinkCalls": 256000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 1.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 55.591466796875,
+            "realCallsPerEightFrameBatch": 1.0,
+            "realSocketCalls": 256,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 256000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 12288000,
+            "batch": true,
+            "bytesPerFrame": 6,
+            "callsPerEightFrameBatch": 1,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 311.0248994140625,
+            "realCallsPerEightFrameBatch": 1,
+            "realSocketCalls": 256,
+            "realSocketFrames": 2048,
+            "sinkCalls": 256000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 1.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "pool",
+            "nsPerFrame": 55.278560546875,
+            "realCallsPerEightFrameBatch": 1.0,
+            "realSocketCalls": 256,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 256000,
+            "writtenBytes": 51200000
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianNsPerFrame": 310.9495483398438,
+          "realCallsPerEightFrameBatch": 1
+        },
+        "rust": {
+          "medianNsPerFrame": 55.278560546875,
+          "realCallsPerEightFrameBatch": 1.0
+        }
+      }
+    },
+    {
+      "batch": false,
+      "connections": 256,
+      "iterations": 1000,
+      "mode": "legacy",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 248.35097216796876,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 78.9321767578125,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 248.4036689453125,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 78.35908056640625,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 252.9742626953125,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 79.22974609375,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 236.364568359375,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 78.83083447265625,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": false,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 233.1505947265625,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": false,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 73.8465546875,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianNsPerFrame": 248.35097216796876,
+          "realCallsPerEightFrameBatch": 8
+        },
+        "rust": {
+          "medianNsPerFrame": 78.83083447265625,
+          "realCallsPerEightFrameBatch": 8.0
+        }
+      }
+    },
+    {
+      "batch": true,
+      "connections": 256,
+      "iterations": 1000,
+      "mode": "legacy",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": true,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 231.261736328125,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 73.90230859375,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": true,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 246.34359130859374,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 77.62022998046875,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": true,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 245.92476904296876,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 78.22921875,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": true,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 247.40172216796876,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 78.02969384765625,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "batch": true,
+            "bytesPerFrame": 0,
+            "callsPerEightFrameBatch": 8,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 252.83025732421876,
+            "realCallsPerEightFrameBatch": 8,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "batch": true,
+            "callsPerEightFrameBatch": 8.0,
+            "connections": 256,
+            "iterations": 1000,
+            "mode": "legacy",
+            "nsPerFrame": 78.13638330078125,
+            "realCallsPerEightFrameBatch": 8.0,
+            "realSocketCalls": 2048,
+            "realSocketFrames": 2048,
+            "requestedBytes": 0,
+            "sinkCalls": 2048000,
+            "writtenBytes": 51200000
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianNsPerFrame": 246.34359130859374,
+          "realCallsPerEightFrameBatch": 8
+        },
+        "rust": {
+          "medianNsPerFrame": 78.02969384765625,
+          "realCallsPerEightFrameBatch": 8.0
+        }
+      }
+    }
+  ],
+  "schema": "rs-h27-output-performance/1",
+  "settings": {
+    "allocations": "Rust Linux/glibc requested bytes/requests in marker-bracketed measured region; C# current-thread managed bytes; startup/socket probes outside",
+    "csharp": "Release, DOTNET_TieredCompilation=0; bound production enqueue/drain delegates; actual mux lookup per target",
+    "rust": "Pinned Release thin LTO, system allocator",
+    "scope": "Eight ordered 20-byte bodies per connection per logical batch; framing, fan-out, queue and known-byte fake-send completion; 1000 warm ticks; excludes IO, JSON, reflection and admission; Rust shares framed slabs; C# copies into per-peer pools",
+    "socketProbe": "Separate untimed real TCP pass with actual socket writers; reader synchronizes each successful write; counts socket API calls, not kernel tracing; 8 frames per peer, no artificial acceptance limit"
+  },
+  "sources": {
+    "src/Allegiance.Server.Rust/examples/output.rs": "74aa8c2d974abab1d244113868275effee954f1f484578435fae4a8bfbb5de59",
+    "src/Allegiance.Server.Rust/src/net/mux.rs": "23c1227dfae108803272c7dd16686cb782da43813a8223b9b0b5ce0bb7091f12",
+    "src/Allegiance.Server.Rust/src/net/writer.rs": "eb13954bc3c4fdb9bc331b8f78256d8579ec996e0d26dc2bfe3338c3833fbb85",
+    "tests/Allegiance.Server.Rust.Tests/support/output_bench.rs": "44ff3f9c334239e39c8242d2ab59ee58b1a0360083b7f835ca54ca02f0bfb2c8",
+    "tools/rs-igc-oracle/allocations.c": "940c4d02e937ede665696c2efba073b93324004e209775cfce58e035c7f14ab1",
+    "tools/rs-output-oracle/Benchmark.cs": "7f79e25196f29ac045eb28098911e6d530bf7cb29704182258534fa48f131f31",
+    "tools/rs-output-oracle/Program.cs": "70b562f0b324acffa79062daf300ff5e75577bfa20e5567afeec3cd3001e3061",
+    "tools/rs-output-oracle/bench.py": "0bd99ff379e0599d8c45ef27868be219462ff686ff50e93fb2e2fb8089269373"
+  },
+  "startUtc": "2026-12-06T21:13:35Z",
+  "toolchains": {
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "dotnet": "10.0.404",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  }
+}

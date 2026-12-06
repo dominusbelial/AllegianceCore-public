@@ -1,0 +1,33 @@
+{
+  "actions": [
+    {
+      "guaranteed": true,
+      "hex": "01010101",
+      "key": 0,
+      "op": "enqueue"
+    },
+    {
+      "guaranteed": true,
+      "hex": "02020202",
+      "key": 0,
+      "op": "enqueue"
+    },
+    {
+      "op": "overflow"
+    },
+    {
+      "guaranteed": true,
+      "hex": "03030303",
+      "key": 0,
+      "op": "enqueue"
+    },
+    {
+      "bytes": 1000000,
+      "op": "drain",
+      "outcome": "sent"
+    }
+  ],
+  "batch": false,
+  "capacity": 15,
+  "mode": "pool"
+}

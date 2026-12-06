@@ -1,0 +1,97 @@
+[
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 1,
+    "events": [],
+    "op": "flush",
+    "peers": [
+      {
+        "closing": true,
+        "connection": 1,
+        "enqueuedBytes": 0,
+        "highBytes": 0,
+        "highEntries": 0,
+        "inflightBytes": 0,
+        "offset": 0,
+        "ordered": [],
+        "outstandingBytes": 0,
+        "park": [],
+        "queuedBytes": 0,
+        "reason": "Shutdown",
+        "stream": [],
+        "superseded": 0,
+        "writtenBytes": 0
+      }
+    ],
+    "result": null,
+    "routes": [],
+    "step": 0
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 1,
+    "events": [],
+    "op": "enqueue",
+    "peers": [
+      {
+        "closing": true,
+        "connection": 1,
+        "enqueuedBytes": 0,
+        "highBytes": 0,
+        "highEntries": 0,
+        "inflightBytes": 0,
+        "offset": 0,
+        "ordered": [],
+        "outstandingBytes": 0,
+        "park": [],
+        "queuedBytes": 0,
+        "reason": "Shutdown",
+        "stream": [],
+        "superseded": 0,
+        "writtenBytes": 0
+      }
+    ],
+    "result": null,
+    "routes": [
+      {
+        "guaranteed": true,
+        "hex": "01010101",
+        "inner": 1,
+        "key": 0,
+        "listener": 0
+      }
+    ],
+    "step": 1
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 1,
+    "events": [],
+    "op": "drain",
+    "peers": [
+      {
+        "closing": true,
+        "connection": 1,
+        "enqueuedBytes": 0,
+        "highBytes": 0,
+        "highEntries": 0,
+        "inflightBytes": 0,
+        "offset": 0,
+        "ordered": [],
+        "outstandingBytes": 0,
+        "park": [],
+        "queuedBytes": 0,
+        "reason": "Shutdown",
+        "stream": [],
+        "superseded": 0,
+        "writtenBytes": 0
+      }
+    ],
+    "result": "Dead",
+    "routes": [],
+    "step": 2
+  }
+]

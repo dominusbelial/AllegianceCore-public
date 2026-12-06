@@ -1,0 +1,68 @@
+[
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 4294967295,
+    "events": [
+      {
+        "event": "join",
+        "outer": 4294967295
+      }
+    ],
+    "op": "join",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 0
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 4294967295,
+    "events": [],
+    "op": "join",
+    "peers": [],
+    "result": null,
+    "routes": [
+      {
+        "close": "ProtocolError",
+        "inner": 4294967295,
+        "listener": 1
+      }
+    ],
+    "step": 1
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 4294967295,
+    "events": [
+      {
+        "event": "leave",
+        "outer": 4294967295
+      }
+    ],
+    "op": "leave",
+    "peers": [],
+    "result": null,
+    "routes": [],
+    "step": 2
+  },
+  {
+    "calls": [],
+    "connection": 1,
+    "cursor": 4294967295,
+    "events": [],
+    "op": "join",
+    "peers": [],
+    "result": null,
+    "routes": [
+      {
+        "close": "ProtocolError",
+        "inner": 1,
+        "listener": 0
+      }
+    ],
+    "step": 3
+  }
+]
