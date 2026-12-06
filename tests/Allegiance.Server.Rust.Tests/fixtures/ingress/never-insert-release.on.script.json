@@ -1,0 +1,27 @@
+{
+  "schema": "rs-h26-ingress-actions/1",
+  "settings": {
+    "predecode": true
+  },
+  "actions": [
+    {
+      "op": "join",
+      "peer": 1
+    },
+    {
+      "op": "packet",
+      "peer": 1,
+      "hex": "10002300010000000000000000000000589bc3df"
+    },
+    {
+      "op": "remove",
+      "peer": 1
+    },
+    {
+      "op": "drain"
+    },
+    {
+      "op": "drain"
+    }
+  ]
+}

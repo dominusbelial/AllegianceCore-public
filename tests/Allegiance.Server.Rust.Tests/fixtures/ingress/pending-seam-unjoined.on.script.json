@@ -1,0 +1,29 @@
+{
+  "schema": "rs-h26-ingress-actions/1",
+  "settings": {
+    "predecode": true
+  },
+  "actions": [
+    {
+      "op": "packet",
+      "peer": 9,
+      "hex": "10002300010000000000000000000000589bc3df",
+      "pending": true,
+      "token": "unjoined"
+    },
+    {
+      "op": "leave",
+      "peer": 9
+    },
+    {
+      "op": "drain"
+    },
+    {
+      "op": "ready",
+      "token": "unjoined"
+    },
+    {
+      "op": "drain"
+    }
+  ]
+}

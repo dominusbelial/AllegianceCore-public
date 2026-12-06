@@ -11861,3 +11861,33 @@ All timing-only offenders have existing family entries; their assertions passed:
 | `P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats` | 18.391 |
 
 Recorded at 2026-12-06T16:44:07Z (UTC from `date`). Details: [RS-H25 report](reports/RS_H25_TCP_ADMISSION.md).
+
+
+## RS-H26 ordered ingress Fast receipt, 2026-12-06
+
+One Fast run on `9f6134f9` plus uncommitted RS-H26 Rust ingress/proof changes:
+**17,696 executions; 17,685 passed, 7 skipped, 4 assertion failures**,
+659.1 s. Coverage and all nine infrastructure checks pass. The calibrated
+limit is 12.027 s; five assertion-passing executions exceed it.
+Fast remains red. No C# production/client/test source, assertion, filter, tier,
+quarantine or timing limit changed. These are prior failure families, not a
+root-cause claim about them.
+
+| Existing failure | Sweep observation | Fresh method-only isolation with artwork and shared lock |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct`, 1920/default Classic | Existing software-GL hash `C100F69A43C7A4E8` vs expected `DEAF3D5912741439` | Prior persistent renderer characterization applies |
+| Same method, 1920/default Modern | Existing hash `1093B39B5B9BA161` vs expected `28FB84F3BD41A188` | Prior persistent renderer characterization applies |
+| `NpcWingmanAttackLiveTests.Wingman_with_no_enemy_in_sector_stands_by` | Standby travelled **146.514 m**, same ledgered standby-displacement family | **pass / pass / pass**, 2.505 / 2.361 / 2.294 s |
+| `MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission` | Terminal travel **1663.7029 m** vs **1848.558 m**, same ledgered earlier-destruction family | **fail / pass / pass**, 0.525 / 0.643 / 0.606 s; failed travel **1155.3489 m**, also matching the earlier ledgered 1155.35 m signature. This failure remains reproducible alone. |
+
+All five duration-only cases passed their assertions and have prior family entries:
+
+| Case | Seconds |
+| --- | ---: |
+| `Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats` | 19.308 |
+| `Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)` | 15.588 |
+| `Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)` | 16.919 |
+| `Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)` | 13.991 |
+| `Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)` | 14.129 |
+
+Recorded **2026-12-06T19:14:10Z** (UTC from `date`). [Report](reports/RS_H26_ORDERED_INGRESS.md); command clocks, outcomes and exact isolated dispositions are in [the validation receipt](reports/RS_H26_INGRESS_VALIDATION.json).

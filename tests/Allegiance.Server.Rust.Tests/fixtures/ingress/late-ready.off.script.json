@@ -1,0 +1,50 @@
+{
+  "schema": "rs-h26-ingress-actions/1",
+  "settings": {
+    "predecode": false
+  },
+  "actions": [
+    {
+      "op": "join",
+      "peer": 1
+    },
+    {
+      "op": "packet",
+      "peer": 1,
+      "hex": "10002300010000000000000000000000589bc3df",
+      "pending": true,
+      "token": "slow"
+    },
+    {
+      "op": "leave",
+      "peer": 1
+    },
+    {
+      "op": "join",
+      "peer": 2
+    },
+    {
+      "op": "packet",
+      "peer": 2,
+      "hex": "10002300010000000000000000000000589bc3df"
+    },
+    {
+      "op": "drain"
+    },
+    {
+      "op": "ready",
+      "token": "slow"
+    },
+    {
+      "op": "drain"
+    },
+    {
+      "op": "packet",
+      "peer": 1,
+      "hex": "10002300010000000000000000000000589bc3df"
+    },
+    {
+      "op": "drain"
+    }
+  ]
+}

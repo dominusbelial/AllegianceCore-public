@@ -189,6 +189,17 @@ list in **reverse**.
   `tools/rs-tcp-oracle/README.md`; Rust tests `tests/Allegiance.Server.Rust.Tests/tcp_read.rs`;
   proof/benchmark endpoint `src/Allegiance.Server.Rust/examples/tcp_read.rs`.
   Receipt: `docs/reports/RS_H25_TCP_ADMISSION.md`. No production listener/backend or IO runtime is enabled.
+- **Rust ordered ingress (RS-H26)** — per-peer byte/event reservations, owned/borrowed pooled bodies,
+  worker predecode publication, frozen arrival/readiness cutoffs, rotating fair selection and peer/FIFO
+  delivery in `src/Allegiance.Server.Rust/src/net/ingress.rs`. Cloneable IO producers feed one tick owner;
+  nested drains own independent batches and isolate handler failures. Independent production C# action
+  tapes and unchanged Bot/H25 loopback: `tools/rs-ingress-oracle/README.md`; equality/concurrency/retention
+  tests `tests/Allegiance.Server.Rust.Tests/ingress.rs`, allocation proof
+  `tests/Allegiance.Server.Rust.Tests/ingress_alloc.rs`; proof endpoint and Release benchmark
+  `src/Allegiance.Server.Rust/examples/ingress.rs`. Receipt:
+  `docs/reports/RS_H26_ORDERED_INGRESS.md`. Native message ownership/serialization is
+  `_Utility/Messages.cpp:278-329,916-935,1012-1022`; budgets/fairness are C# port policies.
+  Handler-specific semantics remain H34+; no production backend or Rust journal integration.
 - **Wire and decoded-table fixture bundle (RS-H06)** — the versioned public corpus in
   `tools/rs-oracle/bundles/v1/` carries source-extracted independent Wire goldens,
   production examples for all codecs, numeric-only captured bytes, CRC/boundary/error

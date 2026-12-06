@@ -1,0 +1,59 @@
+{
+  "schema": "rs-h26-ingress-actions/1",
+  "settings": {
+    "predecode": true
+  },
+  "actions": [
+    {
+      "op": "join",
+      "peer": 1
+    },
+    {
+      "op": "packet",
+      "peer": 1,
+      "hex": "10002300010000000000000000000000589bc3df"
+    },
+    {
+      "op": "packet",
+      "peer": 1,
+      "hex": "10002300020000000000000000000000a8495da8"
+    },
+    {
+      "op": "join",
+      "peer": 2
+    },
+    {
+      "op": "packet",
+      "peer": 2,
+      "hex": "10002300010000000000000000000000589bc3df"
+    },
+    {
+      "op": "drain",
+      "hook": {
+        "peer": 1,
+        "kind": "packet",
+        "actions": [
+          {
+            "op": "packet",
+            "peer": 1,
+            "hex": "10002300030000000000000000000000c705f833"
+          },
+          {
+            "op": "join",
+            "peer": 5
+          },
+          {
+            "op": "packet",
+            "peer": 5,
+            "hex": "10002300010000000000000000000000589bc3df"
+          }
+        ],
+        "nested": false,
+        "fail": false
+      }
+    },
+    {
+      "op": "drain"
+    }
+  ]
+}

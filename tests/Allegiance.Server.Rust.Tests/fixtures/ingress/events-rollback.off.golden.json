@@ -1,0 +1,246 @@
+[
+  {
+    "admission": "lifecycle",
+    "arrivals": 1,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 0,
+        "events": 0,
+        "peer": 1,
+        "remainingBytes": 1000,
+        "remainingEvents": 2
+      }
+    ],
+    "op": "join",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 0
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 2,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 100,
+        "events": 1,
+        "peer": 1,
+        "remainingBytes": 900,
+        "remainingEvents": 1
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 1
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 3,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 196,
+        "events": 2,
+        "peer": 1,
+        "remainingBytes": 804,
+        "remainingEvents": 0
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 2
+    }
+  },
+  {
+    "admission": "events",
+    "arrivals": 3,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 196,
+        "events": 2,
+        "peer": 1,
+        "remainingBytes": 804,
+        "remainingEvents": 0
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 2
+    }
+  },
+  {
+    "admission": "events",
+    "arrivals": 3,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 196,
+        "events": 2,
+        "peer": 1,
+        "remainingBytes": 804,
+        "remainingEvents": 0
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 2
+    }
+  },
+  {
+    "arrivals": 0,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 0,
+        "events": 0,
+        "peer": 1,
+        "remainingBytes": 1000,
+        "remainingEvents": 2
+      }
+    ],
+    "deliveries": [
+      {
+        "chargedBytesAtHandler": 196,
+        "chargedEventsAtHandler": 2,
+        "depth": 0,
+        "kind": "join",
+        "name": "P1",
+        "peer": 1
+      },
+      {
+        "bytes": 4,
+        "chargedBytesAtHandler": 96,
+        "chargedEventsAtHandler": 1,
+        "decode": {
+          "class": null,
+          "error": null,
+          "messages": []
+        },
+        "depth": 0,
+        "hex": "ffffffff",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": false,
+        "ready": true
+      },
+      {
+        "bytes": 0,
+        "chargedBytesAtHandler": 0,
+        "chargedEventsAtHandler": 0,
+        "decode": {
+          "class": "Allegiance.Core.Wire.FedCrcException",
+          "error": "packet shorter than the CRC slot",
+          "messages": []
+        },
+        "depth": 0,
+        "hex": "",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": false,
+        "ready": true
+      }
+    ],
+    "failures": 0,
+    "op": "drain",
+    "peerBudget": [
+      {
+        "events": 3,
+        "peer": 1,
+        "remaining": 253
+      }
+    ],
+    "processed": 3,
+    "remainingBudget": 8189,
+    "totals": {
+      "deferred": 0,
+      "drained": 3,
+      "packets": 2
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 1,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 96,
+        "events": 1,
+        "peer": 1,
+        "remainingBytes": 904,
+        "remainingEvents": 1
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 3,
+      "packets": 3
+    }
+  },
+  {
+    "arrivals": 0,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 0,
+        "events": 0,
+        "peer": 1,
+        "remainingBytes": 1000,
+        "remainingEvents": 2
+      }
+    ],
+    "deliveries": [
+      {
+        "bytes": 0,
+        "chargedBytesAtHandler": 0,
+        "chargedEventsAtHandler": 0,
+        "decode": {
+          "class": "Allegiance.Core.Wire.FedCrcException",
+          "error": "packet shorter than the CRC slot",
+          "messages": []
+        },
+        "depth": 0,
+        "hex": "",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": false,
+        "ready": true
+      }
+    ],
+    "failures": 0,
+    "op": "drain",
+    "peerBudget": [
+      {
+        "events": 1,
+        "peer": 1,
+        "remaining": 255
+      }
+    ],
+    "processed": 1,
+    "remainingBudget": 8191,
+    "totals": {
+      "deferred": 0,
+      "drained": 4,
+      "packets": 3
+    }
+  }
+]

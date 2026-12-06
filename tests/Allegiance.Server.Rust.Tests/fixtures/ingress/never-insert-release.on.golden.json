@@ -1,0 +1,151 @@
+[
+  {
+    "admission": "lifecycle",
+    "arrivals": 1,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 0,
+        "events": 0,
+        "peer": 1,
+        "remainingBytes": 4194304,
+        "remainingEvents": 2048
+      }
+    ],
+    "op": "join",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 0
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 2,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 116,
+        "events": 1,
+        "peer": 1,
+        "remainingBytes": 4194188,
+        "remainingEvents": 2047
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 1
+    }
+  },
+  {
+    "admission": "lifecycle",
+    "arrivals": 2,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 0,
+        "events": 0,
+        "peer": 1,
+        "remainingBytes": 4194304,
+        "remainingEvents": 2048
+      }
+    ],
+    "op": "remove",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 1
+    }
+  },
+  {
+    "arrivals": 0,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 0,
+        "events": 0,
+        "peer": 1,
+        "remainingBytes": 4194304,
+        "remainingEvents": 2048
+      }
+    ],
+    "deliveries": [
+      {
+        "chargedBytesAtHandler": 0,
+        "chargedEventsAtHandler": 0,
+        "depth": 0,
+        "kind": "join",
+        "name": "P1",
+        "peer": 1
+      },
+      {
+        "bytes": 20,
+        "chargedBytesAtHandler": 0,
+        "chargedEventsAtHandler": 0,
+        "decode": {
+          "class": null,
+          "error": null,
+          "messages": [
+            {
+              "badHeader": false,
+              "class": null,
+              "error": null,
+              "id": 35
+            }
+          ]
+        },
+        "depth": 0,
+        "hex": "10002300010000000000000000000000589bc3df",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": true,
+        "ready": true
+      }
+    ],
+    "failures": 0,
+    "op": "drain",
+    "peerBudget": [
+      {
+        "events": 2,
+        "peer": 1,
+        "remaining": 254
+      }
+    ],
+    "processed": 2,
+    "remainingBudget": 8190,
+    "totals": {
+      "deferred": 0,
+      "drained": 2,
+      "packets": 1
+    }
+  },
+  {
+    "arrivals": 0,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 0,
+        "events": 0,
+        "peer": 1,
+        "remainingBytes": 4194304,
+        "remainingEvents": 2048
+      }
+    ],
+    "deliveries": [],
+    "failures": 0,
+    "op": "drain",
+    "peerBudget": [],
+    "processed": 0,
+    "remainingBudget": 8192,
+    "totals": {
+      "deferred": 0,
+      "drained": 2,
+      "packets": 1
+    }
+  }
+]

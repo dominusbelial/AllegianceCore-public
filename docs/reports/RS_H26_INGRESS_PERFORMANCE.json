@@ -1,0 +1,513 @@
+{
+  "allocationControl": {
+    "requestedBytes": 4096,
+    "requests": 1
+  },
+  "allocationMeasure": "Rust Linux/glibc requests and requested bytes via existing external preload meter; C# GC.GetAllocatedBytesForCurrentThread; warmup and observers outside brackets",
+  "binaries": {
+    "src/Allegiance.Server.Rust/target/release/examples/ingress": "0ee483fc912b45e7e53931dffb42bc122cc723880616f97d3a138f57f5d37c05",
+    "tools/rs-ingress-oracle/bin/Release/net10.0/Allegiance.Core.dll": "95d1737fcf689df0b4a0250c209b132020f683f7113675788006eb23803f5304",
+    "tools/rs-ingress-oracle/bin/Release/net10.0/Allegiance.Server.dll": "eef92b0c6f84a2b446a38d824a5fc95dd092341b0a8e177d210deecd3bfda7fa",
+    "tools/rs-ingress-oracle/bin/Release/net10.0/rs-ingress-oracle.dll": "15b7dd1b4d1ee1f3040a42907bd46af33028e3e115d24e054458c5efe2dc8eae"
+  },
+  "endUtc": "2026-12-06T18:58:16Z",
+  "host": {
+    "affinityCpus": 16,
+    "architecture": "x86_64",
+    "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+    "kernel": "7.0.14-31-pve",
+    "libc": [
+      "glibc",
+      "2.41"
+    ]
+  },
+  "rows": [
+    {
+      "iterations": 100000,
+      "peers": 1,
+      "predecode": false,
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 16000000,
+            "bytesPerEvent": 160,
+            "iterations": 100000,
+            "nsPerEvent": 193.844,
+            "peers": 1,
+            "predecode": false,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 100000,
+            "nsPerEvent": 106.86467,
+            "peers": 1,
+            "predecode": false,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 16000000,
+            "bytesPerEvent": 160,
+            "iterations": 100000,
+            "nsPerEvent": 173.362,
+            "peers": 1,
+            "predecode": false,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 100000,
+            "nsPerEvent": 107.42102,
+            "peers": 1,
+            "predecode": false,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 16000000,
+            "bytesPerEvent": 160,
+            "iterations": 100000,
+            "nsPerEvent": 178.395,
+            "peers": 1,
+            "predecode": false,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 100000,
+            "nsPerEvent": 110.44219,
+            "peers": 1,
+            "predecode": false,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 16000000,
+            "bytesPerEvent": 160,
+            "iterations": 100000,
+            "nsPerEvent": 177.956,
+            "peers": 1,
+            "predecode": false,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 100000,
+            "nsPerEvent": 114.1334,
+            "peers": 1,
+            "predecode": false,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 16000000,
+            "bytesPerEvent": 160,
+            "iterations": 100000,
+            "nsPerEvent": 174.371,
+            "peers": 1,
+            "predecode": false,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 100000,
+            "nsPerEvent": 106.46442,
+            "peers": 1,
+            "predecode": false,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianBytesPerEvent": 160,
+          "medianNsPerEvent": 177.956
+        },
+        "rust": {
+          "allocationRequests": 0,
+          "medianNsPerEvent": 107.42102
+        }
+      }
+    },
+    {
+      "iterations": 2000,
+      "peers": 256,
+      "predecode": false,
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 49280000,
+            "bytesPerEvent": 96.25,
+            "iterations": 2000,
+            "nsPerEvent": 149.579296875,
+            "peers": 256,
+            "predecode": false,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 2000,
+            "nsPerEvent": 96.807345703125,
+            "peers": 256,
+            "predecode": false,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 49280000,
+            "bytesPerEvent": 96.25,
+            "iterations": 2000,
+            "nsPerEvent": 150.484765625,
+            "peers": 256,
+            "predecode": false,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 2000,
+            "nsPerEvent": 107.172474609375,
+            "peers": 256,
+            "predecode": false,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 49280000,
+            "bytesPerEvent": 96.25,
+            "iterations": 2000,
+            "nsPerEvent": 148.17578125,
+            "peers": 256,
+            "predecode": false,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 2000,
+            "nsPerEvent": 99.752083984375,
+            "peers": 256,
+            "predecode": false,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 49280000,
+            "bytesPerEvent": 96.25,
+            "iterations": 2000,
+            "nsPerEvent": 146.4298828125,
+            "peers": 256,
+            "predecode": false,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 2000,
+            "nsPerEvent": 97.844896484375,
+            "peers": 256,
+            "predecode": false,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 49280000,
+            "bytesPerEvent": 96.25,
+            "iterations": 2000,
+            "nsPerEvent": 150.8412109375,
+            "peers": 256,
+            "predecode": false,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 2000,
+            "nsPerEvent": 97.683224609375,
+            "peers": 256,
+            "predecode": false,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianBytesPerEvent": 96.25,
+          "medianNsPerEvent": 149.579296875
+        },
+        "rust": {
+          "allocationRequests": 0,
+          "medianNsPerEvent": 97.844896484375
+        }
+      }
+    },
+    {
+      "iterations": 100000,
+      "peers": 1,
+      "predecode": true,
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 46400000,
+            "bytesPerEvent": 464,
+            "iterations": 100000,
+            "nsPerEvent": 306.839,
+            "peers": 1,
+            "predecode": true,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 100000,
+            "nsPerEvent": 146.1515,
+            "peers": 1,
+            "predecode": true,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 46400000,
+            "bytesPerEvent": 464,
+            "iterations": 100000,
+            "nsPerEvent": 305.975,
+            "peers": 1,
+            "predecode": true,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 100000,
+            "nsPerEvent": 148.99744,
+            "peers": 1,
+            "predecode": true,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 46400000,
+            "bytesPerEvent": 464,
+            "iterations": 100000,
+            "nsPerEvent": 321.477,
+            "peers": 1,
+            "predecode": true,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 100000,
+            "nsPerEvent": 145.57563,
+            "peers": 1,
+            "predecode": true,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 46400000,
+            "bytesPerEvent": 464,
+            "iterations": 100000,
+            "nsPerEvent": 306.498,
+            "peers": 1,
+            "predecode": true,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 100000,
+            "nsPerEvent": 164.19161000000003,
+            "peers": 1,
+            "predecode": true,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 46400000,
+            "bytesPerEvent": 464,
+            "iterations": 100000,
+            "nsPerEvent": 316.314,
+            "peers": 1,
+            "predecode": true,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 100000,
+            "nsPerEvent": 145.89172,
+            "peers": 1,
+            "predecode": true,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianBytesPerEvent": 464,
+          "medianNsPerEvent": 306.839
+        },
+        "rust": {
+          "allocationRequests": 0,
+          "medianNsPerEvent": 146.1515
+        }
+      }
+    },
+    {
+      "iterations": 2000,
+      "peers": 256,
+      "predecode": true,
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 204928000,
+            "bytesPerEvent": 400.25,
+            "iterations": 2000,
+            "nsPerEvent": 270.3939453125,
+            "peers": 256,
+            "predecode": true,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 2000,
+            "nsPerEvent": 135.390904296875,
+            "peers": 256,
+            "predecode": true,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 204928000,
+            "bytesPerEvent": 400.25,
+            "iterations": 2000,
+            "nsPerEvent": 270.2095703125,
+            "peers": 256,
+            "predecode": true,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 2000,
+            "nsPerEvent": 133.49974609375,
+            "peers": 256,
+            "predecode": true,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 204928000,
+            "bytesPerEvent": 400.25,
+            "iterations": 2000,
+            "nsPerEvent": 265.251171875,
+            "peers": 256,
+            "predecode": true,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 2000,
+            "nsPerEvent": 136.22091796875,
+            "peers": 256,
+            "predecode": true,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 204928000,
+            "bytesPerEvent": 400.25,
+            "iterations": 2000,
+            "nsPerEvent": 265.268359375,
+            "peers": 256,
+            "predecode": true,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 2000,
+            "nsPerEvent": 137.273478515625,
+            "peers": 256,
+            "predecode": true,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 204928000,
+            "bytesPerEvent": 400.25,
+            "iterations": 2000,
+            "nsPerEvent": 265.9685546875,
+            "peers": 256,
+            "predecode": true,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "iterations": 2000,
+            "nsPerEvent": 135.73119140625,
+            "peers": 256,
+            "predecode": true,
+            "requestedBytes": 0,
+            "scope": "borrowed admission+optional predecode+drain; warmed; no handlers/journal/IO"
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "medianBytesPerEvent": 400.25,
+          "medianNsPerEvent": 265.9685546875
+        },
+        "rust": {
+          "allocationRequests": 0,
+          "medianNsPerEvent": 135.73119140625
+        }
+      }
+    }
+  ],
+  "schema": "rs-h26-ingress-performance/1",
+  "scope": "one borrowed 20-byte PING per peer per tick; admission+optional state-independent predecode+drain; 1000 warm ticks; no IO, handlers, journal, joins or JSON inside timing",
+  "settings": {
+    "csharp": "Release, DOTNET_TieredCompilation=0; unchanged production ServerHost; compiled delegate bound once; no reflection during timing",
+    "rust": "pinned 1.95.0 release; opt-level 3, thin LTO, codegen-units 1, system allocator; safe std publication mutex"
+  },
+  "sources": {
+    "src/Allegiance.Server.Rust/examples/ingress.rs": "a7fdd965fe5edd67871dc302e380b4536f696712dcbe6976d155ef0c2f9a367c",
+    "src/Allegiance.Server.Rust/src/net/ingress.rs": "db56bba67fae385df0bd9ebe13552b2e72b924902a723b73c98ecae80e00792f",
+    "tools/rs-igc-oracle/allocations.c": "940c4d02e937ede665696c2efba073b93324004e209775cfce58e035c7f14ab1",
+    "tools/rs-ingress-oracle/Benchmark.cs": "c555ddc5d0fae7cd27fa7e56c57294c66048f8de73615fca8ba700ec6a1e3c35",
+    "tools/rs-ingress-oracle/bench.py": "3827da2e1177205a41591aa35f7de92a24514743d2bcba8158d1cc251252a4d3"
+  },
+  "startUtc": "2026-12-06T18:56:50Z",
+  "toolchains": {
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "dotnet": "10.0.404",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  }
+}

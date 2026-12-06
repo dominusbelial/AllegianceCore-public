@@ -1,0 +1,440 @@
+[
+  {
+    "admission": "lifecycle",
+    "arrivals": 1,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 0,
+        "events": 0,
+        "peer": 1,
+        "remainingBytes": 4194304,
+        "remainingEvents": 2048
+      }
+    ],
+    "op": "join",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 0
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 2,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 96,
+        "events": 1,
+        "peer": 1,
+        "remainingBytes": 4194208,
+        "remainingEvents": 2047
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 1
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 3,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 193,
+        "events": 2,
+        "peer": 1,
+        "remainingBytes": 4194111,
+        "remainingEvents": 2046
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 2
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 4,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 291,
+        "events": 3,
+        "peer": 1,
+        "remainingBytes": 4194013,
+        "remainingEvents": 2045
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 3
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 5,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 390,
+        "events": 4,
+        "peer": 1,
+        "remainingBytes": 4193914,
+        "remainingEvents": 2044
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 4
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 6,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 490,
+        "events": 5,
+        "peer": 1,
+        "remainingBytes": 4193814,
+        "remainingEvents": 2043
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 5
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 7,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 594,
+        "events": 6,
+        "peer": 1,
+        "remainingBytes": 4193710,
+        "remainingEvents": 2042
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 6
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 8,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 698,
+        "events": 7,
+        "peer": 1,
+        "remainingBytes": 4193606,
+        "remainingEvents": 2041
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 7
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 9,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 802,
+        "events": 8,
+        "peer": 1,
+        "remainingBytes": 4193502,
+        "remainingEvents": 2040
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 8
+    }
+  },
+  {
+    "admission": "accepted",
+    "arrivals": 10,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 918,
+        "events": 9,
+        "peer": 1,
+        "remainingBytes": 4193386,
+        "remainingEvents": 2039
+      }
+    ],
+    "op": "packet",
+    "peer": 1,
+    "totals": {
+      "deferred": 0,
+      "drained": 0,
+      "packets": 9
+    }
+  },
+  {
+    "arrivals": 0,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 0,
+        "events": 0,
+        "peer": 1,
+        "remainingBytes": 4194304,
+        "remainingEvents": 2048
+      }
+    ],
+    "deliveries": [
+      {
+        "chargedBytesAtHandler": 918,
+        "chargedEventsAtHandler": 9,
+        "depth": 0,
+        "kind": "join",
+        "name": "P1",
+        "peer": 1
+      },
+      {
+        "bytes": 0,
+        "chargedBytesAtHandler": 822,
+        "chargedEventsAtHandler": 8,
+        "decode": {
+          "class": "Allegiance.Core.Wire.FedCrcException",
+          "error": "packet shorter than the CRC slot",
+          "messages": []
+        },
+        "depth": 0,
+        "hex": "",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": true,
+        "ready": true
+      },
+      {
+        "bytes": 1,
+        "chargedBytesAtHandler": 725,
+        "chargedEventsAtHandler": 7,
+        "decode": {
+          "class": "Allegiance.Core.Wire.FedCrcException",
+          "error": "packet shorter than the CRC slot",
+          "messages": []
+        },
+        "depth": 0,
+        "hex": "00",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": true,
+        "ready": true
+      },
+      {
+        "bytes": 2,
+        "chargedBytesAtHandler": 627,
+        "chargedEventsAtHandler": 6,
+        "decode": {
+          "class": "Allegiance.Core.Wire.FedCrcException",
+          "error": "packet shorter than the CRC slot",
+          "messages": []
+        },
+        "depth": 0,
+        "hex": "0000",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": true,
+        "ready": true
+      },
+      {
+        "bytes": 3,
+        "chargedBytesAtHandler": 528,
+        "chargedEventsAtHandler": 5,
+        "decode": {
+          "class": "Allegiance.Core.Wire.FedCrcException",
+          "error": "packet shorter than the CRC slot",
+          "messages": []
+        },
+        "depth": 0,
+        "hex": "000000",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": true,
+        "ready": true
+      },
+      {
+        "bytes": 4,
+        "chargedBytesAtHandler": 428,
+        "chargedEventsAtHandler": 4,
+        "decode": {
+          "class": null,
+          "error": null,
+          "messages": []
+        },
+        "depth": 0,
+        "hex": "ffffffff",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": true,
+        "ready": true
+      },
+      {
+        "bytes": 8,
+        "chargedBytesAtHandler": 324,
+        "chargedEventsAtHandler": 3,
+        "decode": {
+          "class": null,
+          "error": null,
+          "messages": [
+            {
+              "badHeader": false,
+              "class": null,
+              "error": null,
+              "id": 32767
+            }
+          ]
+        },
+        "depth": 0,
+        "hex": "0400ff7f6b264702",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": true,
+        "ready": true
+      },
+      {
+        "bytes": 8,
+        "chargedBytesAtHandler": 220,
+        "chargedEventsAtHandler": 2,
+        "decode": {
+          "class": "Allegiance.Core.Wire.FedCrcException",
+          "error": "partial message header in packet",
+          "messages": []
+        },
+        "depth": 0,
+        "hex": "02000200ea8a8446",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": true,
+        "ready": true
+      },
+      {
+        "bytes": 8,
+        "chargedBytesAtHandler": 116,
+        "chargedEventsAtHandler": 1,
+        "decode": {
+          "class": null,
+          "error": null,
+          "messages": [
+            {
+              "badHeader": false,
+              "class": "System.ArgumentException",
+              "error": "PING needs >= 16 bytes, got 4",
+              "id": 35
+            }
+          ]
+        },
+        "depth": 0,
+        "hex": "04002300d5c070ef",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": true,
+        "ready": true
+      },
+      {
+        "bytes": 20,
+        "chargedBytesAtHandler": 0,
+        "chargedEventsAtHandler": 0,
+        "decode": {
+          "class": null,
+          "error": null,
+          "messages": [
+            {
+              "badHeader": false,
+              "class": null,
+              "error": null,
+              "id": 35
+            }
+          ]
+        },
+        "depth": 0,
+        "hex": "10002300010000000000000000000000589bc3df",
+        "kind": "packet",
+        "peer": 1,
+        "prepared": true,
+        "ready": true
+      }
+    ],
+    "failures": 0,
+    "op": "drain",
+    "peerBudget": [
+      {
+        "events": 10,
+        "peer": 1,
+        "remaining": 246
+      }
+    ],
+    "processed": 10,
+    "remainingBudget": 8182,
+    "totals": {
+      "deferred": 0,
+      "drained": 10,
+      "packets": 9
+    }
+  },
+  {
+    "arrivals": 0,
+    "carried": [],
+    "charges": [
+      {
+        "bytes": 0,
+        "events": 0,
+        "peer": 1,
+        "remainingBytes": 4194304,
+        "remainingEvents": 2048
+      }
+    ],
+    "deliveries": [],
+    "failures": 0,
+    "op": "drain",
+    "peerBudget": [],
+    "processed": 0,
+    "remainingBudget": 8192,
+    "totals": {
+      "deferred": 0,
+      "drained": 10,
+      "packets": 9
+    }
+  }
+]

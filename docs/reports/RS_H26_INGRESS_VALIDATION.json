@@ -1,0 +1,800 @@
+{
+  "cargoDeny": "unavailable: cargo-deny is not installed; no crate/feature/lockfile change",
+  "commands": [
+    {
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:42:21Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/fmt.log",
+      "name": "fmt",
+      "startUtc": "2026-12-06T18:42:21Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:42:22Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/clippy.log",
+      "name": "clippy",
+      "startUtc": "2026-12-06T18:42:21Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:42:23Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/ingress-isolated-1.log",
+      "name": "ingress-isolated-1",
+      "startUtc": "2026-12-06T18:42:22Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:42:23Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/ingress-isolated-2.log",
+      "name": "ingress-isolated-2",
+      "startUtc": "2026-12-06T18:42:23Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:42:23Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/ingress-isolated-3.log",
+      "name": "ingress-isolated-3",
+      "startUtc": "2026-12-06T18:42:23Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress_alloc"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:42:24Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/ingress_alloc-isolated-1.log",
+      "name": "ingress_alloc-isolated-1",
+      "startUtc": "2026-12-06T18:42:23Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress_alloc"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:42:25Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/ingress_alloc-isolated-2.log",
+      "name": "ingress_alloc-isolated-2",
+      "startUtc": "2026-12-06T18:42:24Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress_alloc"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:42:26Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/ingress_alloc-isolated-3.log",
+      "name": "ingress_alloc-isolated-3",
+      "startUtc": "2026-12-06T18:42:25Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:43:51Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/rust-workspace-1.log",
+      "name": "rust-workspace-1",
+      "startUtc": "2026-12-06T18:42:26Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:45:13Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/rust-workspace-2.log",
+      "name": "rust-workspace-2",
+      "startUtc": "2026-12-06T18:43:51Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:46:37Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/rust-workspace-3.log",
+      "name": "rust-workspace-3",
+      "startUtc": "2026-12-06T18:45:13Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "cargo",
+        "deny",
+        "--locked",
+        "check"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:46:37Z",
+      "exitCode": 101,
+      "log": ".scratch/rs-h26/cargo-deny.log",
+      "name": "cargo-deny",
+      "startUtc": "2026-12-06T18:46:37Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--examples"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:46:37Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/rust-examples.log",
+      "name": "rust-examples",
+      "startUtc": "2026-12-06T18:46:37Z",
+      "supersededBy": "final retention-fix Rust checks"
+    },
+    {
+      "command": [
+        "flock",
+        "/tmp/allegiance-test-tiers.lock",
+        "dotnet",
+        "build",
+        "AllegianceCore.slnx",
+        "-p:NuGetAudit=false",
+        "-v:q"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T18:47:25Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/solution-build.log",
+      "name": "solution-build",
+      "startUtc": "2026-12-06T18:46:37Z"
+    },
+    {
+      "command": [
+        "flock",
+        "/tmp/allegiance-test-tiers.lock",
+        "bash",
+        "tools/build-tools.sh"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T18:55:31Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/tools-build.log",
+      "name": "tools-build",
+      "startUtc": "2026-12-06T18:47:25Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-oracle/bundles/check.py",
+        "--no-build",
+        "--private"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T18:55:44Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/bundle-oracle.log",
+      "name": "bundle-oracle",
+      "startUtc": "2026-12-06T18:55:31Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-igc-oracle/check.py"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T18:57:58Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/igc-oracle.log",
+      "name": "igc-oracle",
+      "startUtc": "2026-12-06T18:55:44Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-cvh-oracle/check.py",
+        "--no-build"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T18:58:20Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/cvh-oracle.log",
+      "name": "cvh-oracle",
+      "startUtc": "2026-12-06T18:57:58Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-igc-oracle/check_h24.py",
+        "--no-build"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:00:01Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/h24-oracle.log",
+      "name": "h24-oracle",
+      "startUtc": "2026-12-06T18:58:20Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-oracle/schema/check.py",
+        "--dotnet",
+        ".scratch/rs-h26/locked-dotnet"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:00:02Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/schema-oracle.log",
+      "name": "schema-oracle",
+      "startUtc": "2026-12-06T19:00:01Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-tcp-oracle/check.py",
+        "--no-build"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:00:14Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/h25-oracle.log",
+      "name": "h25-oracle",
+      "startUtc": "2026-12-06T19:00:02Z"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/rs-ingress-oracle/check.py",
+        "--no-build"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:00:22Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/h26-oracle.log",
+      "name": "h26-oracle",
+      "startUtc": "2026-12-06T19:00:14Z"
+    },
+    {
+      "command": [
+        "bash",
+        "tools/run-tests.sh",
+        "--tier",
+        "fast",
+        "--no-build",
+        "--results-dir",
+        ".scratch/rs-h26/fast-results"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:11:25Z",
+      "exitCode": 1,
+      "log": ".scratch/rs-h26/fast-tier.log",
+      "name": "fast-tier",
+      "startUtc": "2026-12-06T19:00:22Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "fmt",
+        "--check"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:51:32Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-fmt.log",
+      "name": "final-fmt",
+      "startUtc": "2026-12-06T18:51:32Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:51:33Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-clippy.log",
+      "name": "final-clippy",
+      "startUtc": "2026-12-06T18:51:32Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:51:33Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-ingress-1.log",
+      "name": "final-ingress-1",
+      "startUtc": "2026-12-06T18:51:33Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:51:33Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-ingress-2.log",
+      "name": "final-ingress-2",
+      "startUtc": "2026-12-06T18:51:33Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:51:34Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-ingress-3.log",
+      "name": "final-ingress-3",
+      "startUtc": "2026-12-06T18:51:33Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress_alloc"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:51:35Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-ingress_alloc-1.log",
+      "name": "final-ingress_alloc-1",
+      "startUtc": "2026-12-06T18:51:34Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress_alloc"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:51:36Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-ingress_alloc-2.log",
+      "name": "final-ingress_alloc-2",
+      "startUtc": "2026-12-06T18:51:35Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "ingress_alloc"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:51:37Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-ingress_alloc-3.log",
+      "name": "final-ingress_alloc-3",
+      "startUtc": "2026-12-06T18:51:36Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:53:22Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-rust-workspace-1.log",
+      "name": "final-rust-workspace-1",
+      "startUtc": "2026-12-06T18:51:37Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:55:03Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-rust-workspace-2.log",
+      "name": "final-rust-workspace-2",
+      "startUtc": "2026-12-06T18:53:22Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:56:38Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-rust-workspace-3.log",
+      "name": "final-rust-workspace-3",
+      "startUtc": "2026-12-06T18:55:03Z"
+    },
+    {
+      "command": [
+        "cargo",
+        "build",
+        "--locked",
+        "--examples"
+      ],
+      "cwd": "src/Allegiance.Server.Rust",
+      "endUtc": "2026-12-06T18:56:38Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/final-rust-examples.log",
+      "name": "final-rust-examples",
+      "startUtc": "2026-12-06T18:56:38Z"
+    },
+    {
+      "command": [
+        "flock",
+        "/tmp/allegiance-test-tiers.lock",
+        "dotnet",
+        "test",
+        "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+        "--no-build",
+        "--filter",
+        "FullyQualifiedName=Allegiance.Core.Tests.NpcWingmanAttackLiveTests.Wingman_with_no_enemy_in_sector_stands_by",
+        "--logger",
+        "trx;LogFileName=wingman-standby-isolation-1.trx",
+        "--results-directory",
+        ".scratch/rs-h26/isolation-results"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:11:50Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/wingman-standby-isolation-1.log",
+      "name": "wingman-standby-isolation-1",
+      "startUtc": "2026-12-06T19:11:46Z"
+    },
+    {
+      "command": [
+        "flock",
+        "/tmp/allegiance-test-tiers.lock",
+        "dotnet",
+        "test",
+        "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+        "--no-build",
+        "--filter",
+        "FullyQualifiedName=Allegiance.Core.Tests.NpcWingmanAttackLiveTests.Wingman_with_no_enemy_in_sector_stands_by",
+        "--logger",
+        "trx;LogFileName=wingman-standby-isolation-2.trx",
+        "--results-directory",
+        ".scratch/rs-h26/isolation-results"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:11:53Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/wingman-standby-isolation-2.log",
+      "name": "wingman-standby-isolation-2",
+      "startUtc": "2026-12-06T19:11:50Z"
+    },
+    {
+      "command": [
+        "flock",
+        "/tmp/allegiance-test-tiers.lock",
+        "dotnet",
+        "test",
+        "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+        "--no-build",
+        "--filter",
+        "FullyQualifiedName=Allegiance.Core.Tests.NpcWingmanAttackLiveTests.Wingman_with_no_enemy_in_sector_stands_by",
+        "--logger",
+        "trx;LogFileName=wingman-standby-isolation-3.trx",
+        "--results-directory",
+        ".scratch/rs-h26/isolation-results"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:11:57Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/wingman-standby-isolation-3.log",
+      "name": "wingman-standby-isolation-3",
+      "startUtc": "2026-12-06T19:11:53Z"
+    },
+    {
+      "command": [
+        "flock",
+        "/tmp/allegiance-test-tiers.lock",
+        "dotnet",
+        "test",
+        "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+        "--no-build",
+        "--filter",
+        "FullyQualifiedName=Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission",
+        "--logger",
+        "trx;LogFileName=missile-position-isolation-1.trx",
+        "--results-directory",
+        ".scratch/rs-h26/isolation-results"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:11:59Z",
+      "exitCode": 1,
+      "log": ".scratch/rs-h26/missile-position-isolation-1.log",
+      "name": "missile-position-isolation-1",
+      "startUtc": "2026-12-06T19:11:57Z"
+    },
+    {
+      "command": [
+        "flock",
+        "/tmp/allegiance-test-tiers.lock",
+        "dotnet",
+        "test",
+        "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+        "--no-build",
+        "--filter",
+        "FullyQualifiedName=Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission",
+        "--logger",
+        "trx;LogFileName=missile-position-isolation-2.trx",
+        "--results-directory",
+        ".scratch/rs-h26/isolation-results"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:12:01Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/missile-position-isolation-2.log",
+      "name": "missile-position-isolation-2",
+      "startUtc": "2026-12-06T19:11:59Z"
+    },
+    {
+      "command": [
+        "flock",
+        "/tmp/allegiance-test-tiers.lock",
+        "dotnet",
+        "test",
+        "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+        "--no-build",
+        "--filter",
+        "FullyQualifiedName=Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission",
+        "--logger",
+        "trx;LogFileName=missile-position-isolation-3.trx",
+        "--results-directory",
+        ".scratch/rs-h26/isolation-results"
+      ],
+      "cwd": ".",
+      "endUtc": "2026-12-06T19:12:03Z",
+      "exitCode": 0,
+      "log": ".scratch/rs-h26/missile-position-isolation-3.log",
+      "name": "missile-position-isolation-3",
+      "startUtc": "2026-12-06T19:12:01Z"
+    }
+  ],
+  "endUtc": "2026-12-06T19:14:49Z",
+  "fast": {
+    "assertionFailures": [
+      {
+        "case": "1920/default Classic",
+        "expectedHashPrefix": "DEAF3D5912741439",
+        "method": "P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+        "observedHashPrefix": "C100F69A43C7A4E8"
+      },
+      {
+        "case": "1920/default Modern",
+        "expectedHashPrefix": "28FB84F3BD41A188",
+        "method": "P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+        "observedHashPrefix": "1093B39B5B9BA161"
+      },
+      {
+        "method": "NpcWingmanAttackLiveTests.Wingman_with_no_enemy_in_sector_stands_by",
+        "observation": "Standby wingman travelled 146.514 m; fresh isolation passes 3/3"
+      },
+      {
+        "method": "MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission",
+        "observation": "Sweep travel 1663.7029 m vs 1848.558 m; isolation fail/pass/pass, failed travel 1155.3489 m vs 1848.558 m"
+      }
+    ],
+    "counts": {
+      "Failed": 4,
+      "NotExecuted": 7,
+      "Passed": 17685
+    },
+    "coveragePassed": true,
+    "infrastructure": {
+      "count": 9,
+      "exitCode": 0,
+      "seconds": 0.038555518025532365,
+      "tier": "Fast",
+      "timingGuardPassed": true
+    },
+    "isolation": [
+      {
+        "duration": "00:00:00.5253181",
+        "method": "Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission",
+        "outcome": "Failed",
+        "run": "missile-position-isolation-1"
+      },
+      {
+        "duration": "00:00:00.6430869",
+        "method": "Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission",
+        "outcome": "Passed",
+        "run": "missile-position-isolation-2"
+      },
+      {
+        "duration": "00:00:00.6059916",
+        "method": "Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission",
+        "outcome": "Passed",
+        "run": "missile-position-isolation-3"
+      },
+      {
+        "duration": "00:00:02.5048509",
+        "method": "Allegiance.Core.Tests.NpcWingmanAttackLiveTests.Wingman_with_no_enemy_in_sector_stands_by",
+        "outcome": "Passed",
+        "run": "wingman-standby-isolation-1"
+      },
+      {
+        "duration": "00:00:02.3610083",
+        "method": "Allegiance.Core.Tests.NpcWingmanAttackLiveTests.Wingman_with_no_enemy_in_sector_stands_by",
+        "outcome": "Passed",
+        "run": "wingman-standby-isolation-2"
+      },
+      {
+        "duration": "00:00:02.2937713",
+        "method": "Allegiance.Core.Tests.NpcWingmanAttackLiveTests.Wingman_with_no_enemy_in_sector_stands_by",
+        "outcome": "Passed",
+        "run": "wingman-standby-isolation-3"
+      }
+    ],
+    "limitSeconds": 12.026525198938991,
+    "note": "Existing failure signatures; missile short-travel failure reproduces in 1/3 fresh isolated processes; full gate remains red.",
+    "overallPassed": false,
+    "seconds": 659.1128772710217,
+    "timingOffenders": [
+      {
+        "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "seconds": 19.3078218
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "outcome": "Passed",
+        "seconds": 15.5876575
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "outcome": "Passed",
+        "seconds": 16.9186001
+      },
+      {
+        "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+        "outcome": "Passed",
+        "seconds": 13.9914732
+      },
+      {
+        "method": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes",
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+        "outcome": "Passed",
+        "seconds": 14.1290359
+      }
+    ]
+  },
+  "finalIngressSourceSha256": "db56bba67fae385df0bd9ebe13552b2e72b924902a723b73c98ecae80e00792f",
+  "finalRust": {
+    "existingIgnoredDoctestsPerRun": 2,
+    "isolatedRunsPerBinary": 3,
+    "newAllocationTests": 1,
+    "newIngressTests": 10,
+    "workspaceFailedPerRun": 0,
+    "workspacePassedPerRun": 117,
+    "workspaceRuns": 3
+  },
+  "hygiene": {
+    "evidenceBytes": 1733558,
+    "evidenceBytesScope": "new Markdown/JSON evidence before final receipt metadata; below 2 MB",
+    "head": "9f6134f995a5232b4288b6b3e3bf374dc32508bb",
+    "issues": [],
+    "modifiedFiles": 5,
+    "newFiles": 72,
+    "newMedia": [],
+    "prohibitedLaneEdits": [],
+    "stagedFiles": []
+  },
+  "nugetAudit": false,
+  "schema": "rs-h26-validation/1",
+  "scope": "working tree; no commits/pushes; shared lock for .NET runs",
+  "worktreeAudit": {
+    "command": "python3 tools/rs-oracle/classify_changes.py --from 9f6134f9 --to WORKTREE --audit-clean",
+    "commit": "PENDING",
+    "owner": "RS-H26",
+    "ownerRows": 10,
+    "result": "no watched path changed (78 file(s) outside the watched set)"
+  }
+}

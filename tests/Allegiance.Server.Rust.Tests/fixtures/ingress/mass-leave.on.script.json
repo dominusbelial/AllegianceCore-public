@@ -1,0 +1,19 @@
+{
+  "schema": "rs-h26-ingress-actions/1",
+  "settings": {
+    "predecode": true
+  },
+  "actions": [
+    {
+      "op": "mass",
+      "count": 513,
+      "hex": "10002300010000000000000000000000589bc3df"
+    },
+    {
+      "op": "drain"
+    },
+    {
+      "op": "drain"
+    }
+  ]
+}
