@@ -1,0 +1,56 @@
+{
+  "schema": "rs-h21-verification/1",
+  "clock": "2026-12-05T21:34:20-05:00",
+  "base": "3cb4ded7283b60114548e068390ff4bf7da39d7a",
+  "oracleContract": "85ec8623",
+  "solutionBuild": {
+    "exitCode": 0,
+    "warnings": 0,
+    "errors": 0,
+    "nugetAudit": false,
+    "elapsedSeconds": 56.61
+  },
+  "toolsBuild": {
+    "exitCode": 0,
+    "projects": 169,
+    "nugetAudit": false
+  },
+  "cargoDeny": {
+    "version": "0.19.0",
+    "exitCode": 0,
+    "advisories": "ok",
+    "bans": "ok",
+    "licenses": "ok",
+    "sources": "ok"
+  },
+  "publicBootCases": {
+    "total": 69,
+    "accepted": 46,
+    "refused": 23,
+    "source": "independent unchanged production C# methods"
+  },
+  "privateCatalog": {
+    "entries": 39,
+    "presentByteEqualOrdinaryAndDebug": 37,
+    "missingMatchingRefusals": 2,
+    "repeatReceiptsIdentical": true
+  },
+  "fastTier": {
+    "required": false,
+    "run": false,
+    "reason": "No C# production change or seam; explicit RS-H21 brief condition"
+  },
+  "protectedPathsModified": false,
+  "dependencySetChanged": false,
+  "glossaryLinks": "passed",
+  "parityRows": 15,
+  "parityValidation": "passed",
+  "whitespace": "passed",
+  "publishGuard": "no new commits; separate worktree scan covers actual additions",
+  "ledger": {
+    "owner": "RS-H21",
+    "rows": 9,
+    "commit": "PENDING",
+    "verifier": "Claude review outstanding"
+  }
+}

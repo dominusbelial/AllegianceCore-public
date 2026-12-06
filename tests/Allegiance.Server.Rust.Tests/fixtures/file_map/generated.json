@@ -1,0 +1,10 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": null,
+  "Outcome": {
+    "Consumer": "RS-H22",
+    "Kind": "generated map: deferred",
+    "Swapped": false
+  },
+  "Schema": "rs-decoded-tables/1"
+}

@@ -10,6 +10,7 @@ using Allegiance.Core.Model;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+if (args.Length > 0 && args[0] is "boot" or "boot-bench" or "boot-catalog" or "boot-civs" or "export-h21") { H21.Run(args, Canon); return; }
 if (args is ["catalogs",var art,var plans,var coreName,var corePath])
 {
     var value = H19.CatalogDump(art,plans,coreName,corePath);

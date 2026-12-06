@@ -1,0 +1,92 @@
+[
+  {
+    "gate": "igc-True-1",
+    "start": "2026-12-05T21:20:09-05:00",
+    "end": "2026-12-05T21:20:34-05:00",
+    "seconds": 25.742,
+    "exitCode": 0,
+    "tests": 8,
+    "skipped": 0,
+    "explicitMissingCorpus": false
+  },
+  {
+    "gate": "igc-True-2",
+    "start": "2026-12-05T21:20:34-05:00",
+    "end": "2026-12-05T21:21:00-05:00",
+    "seconds": 25.987,
+    "exitCode": 0,
+    "tests": 8,
+    "skipped": 0,
+    "explicitMissingCorpus": false
+  },
+  {
+    "gate": "igc-True-3",
+    "start": "2026-12-05T21:21:00-05:00",
+    "end": "2026-12-05T21:21:26-05:00",
+    "seconds": 25.804,
+    "exitCode": 0,
+    "tests": 8,
+    "skipped": 0,
+    "explicitMissingCorpus": false
+  },
+  {
+    "gate": "igc-False-1",
+    "start": "2026-12-05T21:21:26-05:00",
+    "end": "2026-12-05T21:21:27-05:00",
+    "seconds": 0.78,
+    "exitCode": 0,
+    "tests": 8,
+    "skipped": 4,
+    "explicitMissingCorpus": true
+  },
+  {
+    "gate": "igc-False-2",
+    "start": "2026-12-05T21:21:27-05:00",
+    "end": "2026-12-05T21:21:28-05:00",
+    "seconds": 0.705,
+    "exitCode": 0,
+    "tests": 8,
+    "skipped": 4,
+    "explicitMissingCorpus": true
+  },
+  {
+    "gate": "igc-False-3",
+    "start": "2026-12-05T21:21:28-05:00",
+    "end": "2026-12-05T21:21:28-05:00",
+    "seconds": 0.77,
+    "exitCode": 0,
+    "tests": 8,
+    "skipped": 4,
+    "explicitMissingCorpus": true
+  },
+  {
+    "gate": "cvh-True",
+    "start": "2026-12-05T21:21:28-05:00",
+    "end": "2026-12-05T21:21:32-05:00",
+    "seconds": 3.838,
+    "exitCode": 0,
+    "tests": 4,
+    "skipped": 0,
+    "explicitMissingCorpus": false
+  },
+  {
+    "gate": "cvh-False",
+    "start": "2026-12-05T21:21:32-05:00",
+    "end": "2026-12-05T21:21:32-05:00",
+    "seconds": 0.271,
+    "exitCode": 0,
+    "tests": 4,
+    "skipped": 2,
+    "explicitMissingCorpus": true
+  },
+  {
+    "gate": "bundle",
+    "start": "2026-12-05T21:21:32-05:00",
+    "end": "2026-12-05T21:21:36-05:00",
+    "seconds": 3.179,
+    "exitCode": 0,
+    "tests": null,
+    "skipped": 0,
+    "explicitMissingCorpus": false
+  }
+]

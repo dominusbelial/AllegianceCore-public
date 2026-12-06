@@ -1,0 +1,13 @@
+{
+  "schema": "rs-h21-hygiene/1",
+  "headUnchanged": true,
+  "indexUnchanged": true,
+  "candidateFiles": 154,
+  "wholeCandidateBytes": 1991592,
+  "evidenceBytes": 48243,
+  "protectedPathChanges": [],
+  "contentHits": [],
+  "trailingWhitespace": [],
+  "newMedia": [],
+  "briefExcluded": "RS-H21_BRIEF.md (user-supplied, untouched and untracked)"
+}

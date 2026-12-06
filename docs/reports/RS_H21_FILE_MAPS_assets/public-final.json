@@ -1,0 +1,23 @@
+[
+  {
+    "gate": "public-boot-final-1",
+    "start": "2026-12-05T21:26:53-05:00",
+    "end": "2026-12-05T21:26:54-05:00",
+    "exitCode": 0,
+    "tests": 2
+  },
+  {
+    "gate": "public-boot-final-2",
+    "start": "2026-12-05T21:26:54-05:00",
+    "end": "2026-12-05T21:26:54-05:00",
+    "exitCode": 0,
+    "tests": 2
+  },
+  {
+    "gate": "public-boot-final-3",
+    "start": "2026-12-05T21:26:54-05:00",
+    "end": "2026-12-05T21:26:54-05:00",
+    "exitCode": 0,
+    "tests": 2
+  }
+]

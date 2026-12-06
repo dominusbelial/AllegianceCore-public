@@ -88,6 +88,18 @@ list in **reverse**.
   `tests/Allegiance.Server.Rust.Tests/catalog_tables.rs`; the existing
   `tools/rs-igc-oracle/` checker and benchmark also cover all H19 tables/catalogs.
   Receipt: `docs/reports/RS_H19_TABLES_II_CATALOGS.md`; no map bootstrap or runtime backend.
+- **Rust authored-map bootstrap (RS-H21)** — borrowed decoded map/core data, ordered boot
+  lists, warp destinations, exact refusals, home/civ/tech resolution, station compatibility,
+  debug topology and docked initial-miner descriptors in
+  `src/Allegiance.Server.Rust/src/data/file_map.rs`. H17 config projection:
+  `src/Allegiance.Server.Rust/src/data/file_map/options.rs`; canonical boot tables:
+  `src/Allegiance.Server.Rust/src/data/file_map/dump.rs`; offline dump/benchmark:
+  `src/Allegiance.Server.Rust/examples/file_map.rs`. The existing C# IGC oracle is extended
+  by `tools/rs-igc-oracle/H21.cs`, with independent fixtures and tests in
+  `tests/Allegiance.Server.Rust.Tests/file_map.rs`; drift/private checks and performance
+  recipes remain in `tools/rs-igc-oracle/README.md`. Receipt and per-map digests:
+  `docs/reports/RS_H21_FILE_MAPS.md`. Generated maps/population stop at H22/H23 boundaries;
+  no sim tick, client, listener or running backend is added.
 - **Wire and decoded-table fixture bundle (RS-H06)** — the versioned public corpus in
   `tools/rs-oracle/bundles/v1/` carries source-extracted independent Wire goldens,
   production examples for all codecs, numeric-only captured bytes, CRC/boundary/error

@@ -1,0 +1,485 @@
+[
+  {
+    "name": "frozen-2-False",
+    "coreFile": "frozen-2-False-core.bin",
+    "mapFile": "frozen-2-False-map.bin",
+    "optionsFile": "frozen-2-False-options.json",
+    "expectedFile": "frozen-2-False.json"
+  },
+  {
+    "name": "arena-2-False",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "arena-2-False.json"
+  },
+  {
+    "name": "frozen-2-True",
+    "coreFile": "frozen-2-False-core.bin",
+    "mapFile": "frozen-2-False-map.bin",
+    "optionsFile": "frozen-2-True-options.json",
+    "expectedFile": "frozen-2-True.json"
+  },
+  {
+    "name": "arena-2-True",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "arena-2-True-options.json",
+    "expectedFile": "arena-2-True.json"
+  },
+  {
+    "name": "frozen-3-False",
+    "coreFile": "frozen-2-False-core.bin",
+    "mapFile": "frozen-2-False-map.bin",
+    "optionsFile": "frozen-3-False-options.json",
+    "expectedFile": "frozen-3-False.json"
+  },
+  {
+    "name": "arena-3-False",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "arena-3-False-options.json",
+    "expectedFile": "arena-3-False.json"
+  },
+  {
+    "name": "frozen-3-True",
+    "coreFile": "frozen-2-False-core.bin",
+    "mapFile": "frozen-2-False-map.bin",
+    "optionsFile": "frozen-3-True-options.json",
+    "expectedFile": "frozen-3-True.json"
+  },
+  {
+    "name": "arena-3-True",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "arena-3-True-options.json",
+    "expectedFile": "arena-3-True.json"
+  },
+  {
+    "name": "homes-on-1",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "homes-on-1-options.json",
+    "expectedFile": "homes-on-1.json"
+  },
+  {
+    "name": "homes-on-2",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "homes-on-2-options.json",
+    "expectedFile": "homes-on-1.json"
+  },
+  {
+    "name": "homes-alternate-1",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "homes-alternate-1-options.json",
+    "expectedFile": "arena-2-False.json"
+  },
+  {
+    "name": "homes-alternate-2",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "homes-alternate-2-options.json",
+    "expectedFile": "homes-on-1.json"
+  },
+  {
+    "name": "homes-off-1",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "arena-2-False.json"
+  },
+  {
+    "name": "homes-off-2",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "homes-off-2-options.json",
+    "expectedFile": "arena-2-False.json"
+  },
+  {
+    "name": "homes-bad-1",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "homes-bad-1-options.json",
+    "expectedFile": "homes-bad-1.json"
+  },
+  {
+    "name": "homes-bad-2",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "homes-bad-2-options.json",
+    "expectedFile": "homes-bad-1.json"
+  },
+  {
+    "name": "random-0",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "random-0-options.json",
+    "expectedFile": "random-0.json"
+  },
+  {
+    "name": "random-1",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "random-1-options.json",
+    "expectedFile": "random-1.json"
+  },
+  {
+    "name": "random-42",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "random-42-options.json",
+    "expectedFile": "random-42.json"
+  },
+  {
+    "name": "random--1",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "random--1-options.json",
+    "expectedFile": "random-1.json"
+  },
+  {
+    "name": "random--2147483648",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "random--2147483648-options.json",
+    "expectedFile": "random-0.json"
+  },
+  {
+    "name": "random-2147483647",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "random-2147483647-options.json",
+    "expectedFile": "random-0.json"
+  },
+  {
+    "name": "no-dev",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "no-dev-options.json",
+    "expectedFile": "no-dev.json"
+  },
+  {
+    "name": "paths-off",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "paths-off-options.json",
+    "expectedFile": "paths-off.json"
+  },
+  {
+    "name": "overrides",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "overrides-options.json",
+    "expectedFile": "overrides.json"
+  },
+  {
+    "name": "debug-swap",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "debug-swap-options.json",
+    "expectedFile": "debug-swap.json"
+  },
+  {
+    "name": "three-swap",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "three-swap-options.json",
+    "expectedFile": "three-swap.json"
+  },
+  {
+    "name": "unknown-civ",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "unknown-civ-options.json",
+    "expectedFile": "unknown-civ.json"
+  },
+  {
+    "name": "empty-civ-pool",
+    "coreFile": "frozen-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "empty-civ-pool-options.json",
+    "expectedFile": "empty-civ-pool.json"
+  },
+  {
+    "name": "short-names",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "short-names-options.json",
+    "expectedFile": "short-names.json"
+  },
+  {
+    "name": "bad-miners",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "bad-miners-options.json",
+    "expectedFile": "bad-miners.json"
+  },
+  {
+    "name": "no-miners",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "no-miners-options.json",
+    "expectedFile": "no-miners.json"
+  },
+  {
+    "name": "no-spawns",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "no-spawns-options.json",
+    "expectedFile": "no-spawns.json"
+  },
+  {
+    "name": "generated",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "generated-options.json",
+    "expectedFile": "generated.json"
+  },
+  {
+    "name": "generated-debug",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "generated-debug-options.json",
+    "expectedFile": "generated.json"
+  },
+  {
+    "name": "generated-arena",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "generated-arena-options.json",
+    "expectedFile": "generated-arena.json"
+  },
+  {
+    "name": "rotate",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "rotate-options.json",
+    "expectedFile": "rotate.json"
+  },
+  {
+    "name": "duplicate-cluster",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "duplicate-cluster-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "duplicate-cluster.json"
+  },
+  {
+    "name": "duplicate-warp",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "duplicate-warp-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "duplicate-warp.json"
+  },
+  {
+    "name": "duplicate-station",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "duplicate-station-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "duplicate-station.json"
+  },
+  {
+    "name": "duplicate-rock",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "duplicate-rock-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "duplicate-rock.json"
+  },
+  {
+    "name": "missing-station-sector",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "missing-station-sector-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "missing-station-sector.json"
+  },
+  {
+    "name": "missing-rock-sector",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "missing-rock-sector-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "missing-rock-sector.json"
+  },
+  {
+    "name": "missing-warp-sector",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "missing-warp-sector-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "missing-warp-sector.json"
+  },
+  {
+    "name": "missing-type",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "missing-type-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "missing-type.json"
+  },
+  {
+    "name": "debug-missing-type",
+    "coreFile": "debug-missing-type-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "arena-2-True-options.json",
+    "expectedFile": "debug-missing-type.json"
+  },
+  {
+    "name": "debug-missing-warp",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "debug-missing-warp-map.bin",
+    "optionsFile": "arena-2-True-options.json",
+    "expectedFile": "debug-missing-warp.json"
+  },
+  {
+    "name": "debug-name-case",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "debug-name-case-map.bin",
+    "optionsFile": "arena-2-True-options.json",
+    "expectedFile": "debug-name-case.json"
+  },
+  {
+    "name": "no-stations",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "no-stations-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "no-stations.json"
+  },
+  {
+    "name": "empty-map",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "empty-map-map.bin",
+    "optionsFile": "no-spawns-options.json",
+    "expectedFile": "empty-map.json"
+  },
+  {
+    "name": "treasure-refused",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "treasure-refused-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "treasure-refused.json"
+  },
+  {
+    "name": "buoy-refused",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "buoy-refused-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "buoy-refused.json"
+  },
+  {
+    "name": "wrong-wrapper",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "wrong-wrapper-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "wrong-wrapper.json"
+  },
+  {
+    "name": "random-refill",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "random-refill-options.json",
+    "expectedFile": "random-refill.json"
+  },
+  {
+    "name": "random-fixed",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "random-fixed-options.json",
+    "expectedFile": "random-fixed.json"
+  },
+  {
+    "name": "missing-type-static",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "missing-type-static-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "missing-type-static.json"
+  },
+  {
+    "name": "missing-miner-hull",
+    "coreFile": "missing-miner-hull-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "missing-miner-hull.json"
+  },
+  {
+    "name": "no-hulls",
+    "coreFile": "no-hulls-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "no-hulls.json"
+  },
+  {
+    "name": "no-buyable-miner",
+    "coreFile": "no-buyable-miner-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "no-buyable-miner.json"
+  },
+  {
+    "name": "debug-no-scout",
+    "coreFile": "debug-no-scout-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "arena-2-True-options.json",
+    "expectedFile": "debug-no-scout.json"
+  },
+  {
+    "name": "override-bad-side",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "override-bad-side-options.json",
+    "expectedFile": "override-bad-side.json"
+  },
+  {
+    "name": "override-bad-bit",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "override-bad-bit-options.json",
+    "expectedFile": "override-bad-bit.json"
+  },
+  {
+    "name": "direct-sector-vs-partner",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "direct-sector-vs-partner-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "direct-sector-vs-partner.json"
+  },
+  {
+    "name": "duplicate-station-retype",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "duplicate-station-retype-map.bin",
+    "optionsFile": "arena-2-False-options.json",
+    "expectedFile": "duplicate-station-retype.json"
+  },
+  {
+    "name": "debug-false-names",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "debug-false-names-map.bin",
+    "optionsFile": "arena-2-True-options.json",
+    "expectedFile": "debug-false-names.json"
+  },
+  {
+    "name": "generated-invalid-map",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "generated-invalid-map-map.bin",
+    "optionsFile": "generated-options.json",
+    "expectedFile": "generated.json"
+  },
+  {
+    "name": "unlock-all",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "unlock-all-options.json",
+    "expectedFile": "unlock-all.json"
+  },
+  {
+    "name": "unlock-money-only",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "unlock-money-only-options.json",
+    "expectedFile": "unlock-money-only.json"
+  },
+  {
+    "name": "unlock-disabled",
+    "coreFile": "arena-2-False-core.bin",
+    "mapFile": "arena-2-False-map.bin",
+    "optionsFile": "unlock-disabled-options.json",
+    "expectedFile": "arena-2-False.json"
+  }
+]

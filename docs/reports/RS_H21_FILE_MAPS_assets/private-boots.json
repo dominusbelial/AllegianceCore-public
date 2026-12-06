@@ -1,0 +1,318 @@
+{
+  "schema": "rs-h21-private-boots/1",
+  "status": "checked",
+  "files": [
+    {
+      "file": "XXV_simple",
+      "teams": 2,
+      "inputSha256": "84c06bc649682f8fd4a96aa7efa6ba49bcd408b75442e352a49c2922802c7b71",
+      "status": "booted",
+      "ordinarySha256": "92b85d43fa78172b5570efc33c6c2daea2df8c2d2aa502ba0e324573001aa3b2",
+      "debugSha256": "85d40c869f807f00f2508fc86b1744be254906574bfc5ac6d9afd44763929abe"
+    },
+    {
+      "file": "xxv_special",
+      "teams": 2,
+      "inputSha256": "e7640e99f13c5c76c2a251b9b01d733e002edfcba93ac20cb4fe681fd77abc7a",
+      "status": "booted",
+      "ordinarySha256": "9b5a319b1b0260163e7a794923822563916ffaa33b7a71a3498f4167464cf9d1",
+      "debugSha256": "9d64773ea55e044f17ad55df8e34f51948c0aedf9dcf366182a4cecdf5427b1b"
+    },
+    {
+      "file": "m2waspnova",
+      "teams": 2,
+      "inputSha256": "e347e6211ae61de20143426b0a40b39a3cb59dd20b73ec9b3828f0589ecb278c",
+      "status": "booted",
+      "ordinarySha256": "6e1eccdc419b213a728faa816a6729788d56e5201e5ebd8036293f9842fbe0a1",
+      "debugSha256": "9263592ead7899ec723b47a789b1ee7156993ae2b654a861149ed2600777ecca"
+    },
+    {
+      "file": "m2sideways",
+      "teams": 2,
+      "inputSha256": "0422f9a05c41d2cd803cb00cb9375457e638f1a9d13d1d557c78701cd94175ee",
+      "status": "booted",
+      "ordinarySha256": "29573932e7a4012362a0b920ce73b1de14822e46adbb0a75d90c5fe802ddb03a",
+      "debugSha256": "9a76034494da569b2bb7e1b92ee1f8c0d25de2fc17b3edc21db15d998351657d"
+    },
+    {
+      "file": "m2slither",
+      "teams": 2,
+      "inputSha256": "81e26378c1a72c16f23ceec148b71318d1211007aa498ff2f52a991c5e54d96d",
+      "status": "booted",
+      "ordinarySha256": "7b1a1c0e988fd8b1e5101d502f8c01307cfc93071d6ff6408aff773783deec3e",
+      "debugSha256": "c175d331f4f3d03267161f6eef6903a55cc579b1727d3e44191481720c94ddcc"
+    },
+    {
+      "file": "m2scatter",
+      "teams": 2,
+      "inputSha256": "4a3b0ba9946b6a9aeeef7cdc3149a701fd2ae6364dcc754cb11ba242608b6ab3",
+      "status": "booted",
+      "ordinarySha256": "17595715b372a3744bb221625f3574f54974dc57ccd63075bd11aa94d493f317",
+      "debugSha256": "f73f3d7ae9658a15a7d65d5d96a9c7c4545d1f855efbb9a1dc890943f573d463"
+    },
+    {
+      "file": "m2xspiderw",
+      "teams": 2,
+      "inputSha256": "2e0011f7f23e3a05d6e2e323c80aba8b2eacfaee92aa64c796f631dda740111c",
+      "status": "booted",
+      "ordinarySha256": "1babc95832eeb232e02409bfc8adca34373eccd2833777e4826756348fa76898",
+      "debugSha256": "7b5b7a82d463998274ee74a74efd588d429f5a0683bd4a664494aeae155d9031"
+    },
+    {
+      "file": "m2xibdestroy",
+      "teams": 2,
+      "inputSha256": "83ced98818f77e7836531479ca6eecda6a1e296eca39beb1fbbfa9d2a4cd9a92",
+      "status": "booted",
+      "ordinarySha256": "6bdf68828e4958ff7641b29d5977e315a8cd2340e2569df0beb5b0660cb5d1e0",
+      "debugSha256": "91c2799a19a7d57e6ec8d6c6cd467a1bdc182aa1783ccf5f573e57615728c523"
+    },
+    {
+      "file": "m2xibcrush",
+      "teams": 2,
+      "inputSha256": "3be18071519183b2c6edda1b760510ed2ad65416088d15093731b6a3a17a523b",
+      "status": "booted",
+      "ordinarySha256": "03e1b8dbed00472111d5033f0d03a61b554e544d79fd30455c421fb4ce256417",
+      "debugSha256": "fe83ce579d6b8fe1420d7291046aa994ef76a862c64b78c0c11fbde5d84cab79"
+    },
+    {
+      "file": "m2x3agate",
+      "teams": 2,
+      "inputSha256": "0efae2573d85b25c5fc3bc53f50290af725f41e924e162ffad862c4bb8b5ab44",
+      "status": "booted",
+      "ordinarySha256": "f6c0c020e077cfdd6edf4e9f180a22f9d805a7fd1003e646238a7a597273ef49",
+      "debugSha256": "63a9bfba9edc1f58ca7d90a127237754aaa0e8e7adc521e050c123f86b4d2f44"
+    },
+    {
+      "file": "m2x3amber",
+      "teams": 2,
+      "inputSha256": "41a624d65a228226aeff223f07ba51b400bc194815f779b8379a70987284fb9f",
+      "status": "booted",
+      "ordinarySha256": "4cf9032ae1f1a4383d033cf062d3335cf759a6f97e717c1e3059c1b600e2d0fb",
+      "debugSha256": "e266e54e74f02629e57807dcf6aa7d4d3d16eb36efb82b384c6d9c46766fc180"
+    },
+    {
+      "file": "m2x3ammolite",
+      "teams": 2,
+      "inputSha256": "43433e3772bcf529da7cd15e557c799b164ed52823f1f6214bcb80ad9c420389",
+      "status": "booted",
+      "ordinarySha256": "65d462241eaf529803814523d2970cdedc13131df7c9b627cfea8349c3e19d2e",
+      "debugSha256": "c6e043f0b540ad137fc765489f925a4f1b1ba6c85f685190adc92ed8f5069f7c"
+    },
+    {
+      "file": "m2xibblender",
+      "teams": 2,
+      "inputSha256": "37d2d680ee00816f6b68fde0a2442baf8d8d862cb803d0b5143b240b22fd2b67",
+      "status": "booted",
+      "ordinarySha256": "7acd075416a6a9367bf8422c63250a875484482fd9ad9305dd32f2ea78f1ae63",
+      "debugSha256": "f2c1a59b986878ab89116f718cb863b4ed331cb545ae1e410fd5943dcd4e1f1e"
+    },
+    {
+      "file": "m2x3brass",
+      "teams": 2,
+      "inputSha256": "cb5f93807e60935c36b2b3fb7c500dc51983aa3415e2bfd0745e6dcf005fc98e",
+      "status": "booted",
+      "ordinarySha256": "db84d0006a9e44ccbc49494e4ec2681f8f889eeae03c0db43dc5667ba6499f54",
+      "debugSha256": "87a28cd42d78de21737372ef986177542a979b1a20f226a5df28aff3209cf6e5"
+    },
+    {
+      "file": "m2x3bronze",
+      "teams": 2,
+      "inputSha256": "70282b6ab91adeda6cac3a982625854155418148af4b2c3d02545eeaf27a785f",
+      "status": "booted",
+      "ordinarySha256": "f114e4d33ba187c1e65e41b2b14ef2aa3209ff33c1ebc414c6727ac4bbe741ee",
+      "debugSha256": "c5b2cbd1c50add1e68506fffba6705cee9b59e1e2b5c7b99ae6c627b7a045ea4"
+    },
+    {
+      "file": "m2x3const",
+      "teams": 2,
+      "inputSha256": "57935c1cb8778519c9bd06ffd54984066ee46a9f331118004e9cc6991710c231",
+      "status": "booted",
+      "ordinarySha256": "545a07385a8fc8036d85bc63b3a24c9acd4efcd5090943d665498da14c3de11f",
+      "debugSha256": "298dd5a11fdd9fe3f671ee49b6848e17ee800ce6ed59b0e660f60e13cfc6ee3c"
+    },
+    {
+      "file": "m2x3glass",
+      "teams": 2,
+      "inputSha256": "8441e8ee65883009e2dcf3c3f0c2dad0162eac2745bf45163c9b8897e788beb4",
+      "status": "booted",
+      "ordinarySha256": "31454843df1fb4d36be25b6a32940c21c0d0be9e32f2c6233a066a8d59e8bc7f",
+      "debugSha256": "09205e46b67fbd937b02f7ac60a71c3a38139881e06ae759013310742f30b7a2"
+    },
+    {
+      "file": "m2xibgran",
+      "teams": 2,
+      "inputSha256": "f503721b4bb300aef29c43c2040e35673cc9b3304adff3febcd72ea698437d32",
+      "status": "booted",
+      "ordinarySha256": "dcc0e491e8c1c783da848df0e473a7803001d18051a6fb65d7b5544d7ddbd2c0",
+      "debugSha256": "157868a43cfb0d988263a9860c1486a9715ae69374102b8935d5742561286cff"
+    },
+    {
+      "file": "m2xibiron",
+      "teams": 2,
+      "inputSha256": "330a21ad2b8e5e3cbc9e1aefd54388571a8c151474df17955afc18726be60100",
+      "status": "booted",
+      "ordinarySha256": "4dfef2b367dedb493acb03e4331063f2e8afff13fb08024aff008f5d9d9b0447",
+      "debugSha256": "95908fdfc195fc466dfbe7d72ce30ef5a7dc59c205ab540e2d03d2c573248919"
+    },
+    {
+      "file": "m2xiblead",
+      "teams": 2,
+      "inputSha256": "ccb1ab6022e6a774871ff2b0801bf34658034d5c0d7c102d444e26566ef1e4e2",
+      "status": "booted",
+      "ordinarySha256": "633f7ebe78a4076744b4385a780376462137a98ad355519d6870b29cbc1450c7",
+      "debugSha256": "f0cc45378c12e1672bd413d957c89a5f629cad36048ebf9857ba6c2f66d5e3b6"
+    },
+    {
+      "file": "m2xiblimited",
+      "teams": 2,
+      "inputSha256": "1cec4378d95603ef6d388cf641361f7b48c225c805665ec6a418abb39a0e22ea",
+      "status": "booted",
+      "ordinarySha256": "adff3854d084f351cfe8967ac3b821acb2fceefa0a56760f5e16fd45c8b81674",
+      "debugSha256": "053fb6b59d0c820012edcdf869b3b6a0d63e7331cdd2fc4f2790c870dc44b5c3"
+    },
+    {
+      "file": "m2x3marble",
+      "teams": 2,
+      "inputSha256": "4ec6f8c971e14fde8e6bc828c15f85f5a82e73d2bc173cdf523812b3bdde0560",
+      "status": "booted",
+      "ordinarySha256": "07ccda3a59a1c464e4d917405545d70404dbfd65ded8bd2c598c349e707558b6",
+      "debugSha256": "7434478970b368fe5e091f1df8e7000c2ac50a5c14e9cbaf339b45aae7bcc64e"
+    },
+    {
+      "file": "m2x3nexus",
+      "teams": 2,
+      "inputSha256": "3c63533d6a3be7e716911a5dbe1e098acd14c97d82666c6f21dd7d0e012c60e6",
+      "status": "booted",
+      "ordinarySha256": "7d7fb2f883e66b45c0582c58467d2cb4342ae6560d3ef7e5d0278e27b52f75c5",
+      "debugSha256": "b4d7d986f9360be9bde26656bdddfe6dc464af18267e911e352367d4b7777a24"
+    },
+    {
+      "file": "m2x3peridot",
+      "teams": 2,
+      "inputSha256": "f975cfd29066c9b34b7631fc8a63b7b10f2efc3f709c145dfb081252f547f8b9",
+      "status": "booted",
+      "ordinarySha256": "aac46153d9f210fb59a5fe1ed9a5f12f4f107b0a8ba400190833c077fe7beb08",
+      "debugSha256": "b0c6065be3ece45a2f699427f6682f6471b4e171adbe782f29277ea908e5e4b5"
+    },
+    {
+      "file": "m2x3pewter",
+      "teams": 2,
+      "inputSha256": "9f5ad433759d94a34f64d9ef30c6ebe69e9ac82c894cbfd30153f5e52716af9b",
+      "status": "booted",
+      "ordinarySha256": "7610408e1dfe656d9ce341dc5eaf02265a8f9be07429cec2c1f9f0ef20e3a3e3",
+      "debugSha256": "696f6a842045ba3a8b71cc7940df25aec86c4be216edc7976e12557867c1f596"
+    },
+    {
+      "file": "m2xibpolishe",
+      "teams": 2,
+      "inputSha256": "a4ffa4f2e0fc0cb0acb4621a0a89a5bfcfd13d6715939f595b7bf5dd8fa99305",
+      "status": "booted",
+      "ordinarySha256": "d8c6c7fcb22c732217857742225982bfb03ed61523f3197b4e961dd74fa0536c",
+      "debugSha256": "2989016bce5dd66d7474a4814f443271ad9a39207bba3e8ff57d1bec5c23fd42"
+    },
+    {
+      "file": "m2x3pyritel",
+      "teams": 2,
+      "inputSha256": "",
+      "status": "missing map: matching refusal",
+      "ordinarySha256": "4fa6a4323bb5ba3f8bd109ece231fcda9295703aee4f290f51d3bc318df92f92",
+      "debugSha256": "4fa6a4323bb5ba3f8bd109ece231fcda9295703aee4f290f51d3bc318df92f92"
+    },
+    {
+      "file": "m2x3pyrite",
+      "teams": 2,
+      "inputSha256": "90ada4f4132afa55b66ed481c95330aeeef35120eb8e9c855123a0265e672f02",
+      "status": "booted",
+      "ordinarySha256": "4ab32780745d755ff5d582390c64f7b39953d197b9813ae6d25b550671a2aa16",
+      "debugSha256": "a661eec243e19e150e25498c65aaa456c4f411f48fc560f4e95c15ab665024b4"
+    },
+    {
+      "file": "m2x3pyritep",
+      "teams": 2,
+      "inputSha256": "7cd1cb0497d1c960f003d7b3b805ac5506401a713d0cce04d754df855f7d241d",
+      "status": "booted",
+      "ordinarySha256": "09b75073510aea6e61473237dc9e84468a6dafa3e6378fee828a624e83424900",
+      "debugSha256": "4e7a952c98a20fd8a361d2f09df6d606c75563390009dbb811f1bafb6fb92051"
+    },
+    {
+      "file": "m2x3schist",
+      "teams": 2,
+      "inputSha256": "0dd8abbc8dc2c767270cd1fda9a1155944042375b886b400604d38a079e91218",
+      "status": "booted",
+      "ordinarySha256": "375f396bae1e6ccd3d1a8f4f58e28ea65cf7314fb1aa0912251a5874f77f6835",
+      "debugSha256": "8b7401b587169204424717d815bfda34f7bec2d735d9ca18dd7f7b24f5081446"
+    },
+    {
+      "file": "m2x3serp",
+      "teams": 2,
+      "inputSha256": "53ab1e09095e63208c5bed6eef9ca856a8f60430386cd6bad77a8da7ed09d927",
+      "status": "booted",
+      "ordinarySha256": "cac21ff6cb8653bbd8beb386d7078bbd0a20f956091ad23f73d7112a3029ad5e",
+      "debugSha256": "c40fbbcf2a8e2bb479ad3fd19be6a2f3e27d0b61d77843e5d71a204355b250f9"
+    },
+    {
+      "file": "m2split",
+      "teams": 2,
+      "inputSha256": "45f172c6a9965567b8c6829f50f82bd7ac5149dc62f19e957b61fcc4743df5c1",
+      "status": "booted",
+      "ordinarySha256": "e6ecab6005d0a406493896ecf7f4a2d19e2e9bb8ffb2222562133f42a463f273",
+      "debugSha256": "943bc1ed79b1cd844ae7b8a646a83dd7d4f9332de3550181f3a5d46343945289"
+    },
+    {
+      "file": "m2xibsilver",
+      "teams": 2,
+      "inputSha256": "464977f374fec6eb2543aee4eab3cd8795fdbc45c47db260d3f62b5a1142423d",
+      "status": "booted",
+      "ordinarySha256": "e9d614381d51fcd788f6ec8d208048154430fa8563fd2f7a52d840ed9429e10e",
+      "debugSha256": "cbe7ab98ee68feffea505bb4ed8a505ff1faffb093766489ed0af6b3507c24e6"
+    },
+    {
+      "file": "m2x3starfl",
+      "teams": 2,
+      "inputSha256": "eafbc485ced702eadd0a12b511a042da4ecf01350f2b9276044a04b3a30522ad",
+      "status": "booted",
+      "ordinarySha256": "13850bcc2d6b4faab415128004f0e488f35f27481a88ce7ef52e31d32201417b",
+      "debugSha256": "7dc2e7d807a50d763c4f32d10fe2c4bdd9e949b40edd2eec155e56bb2893d754"
+    },
+    {
+      "file": "m2xibtopaz",
+      "teams": 2,
+      "inputSha256": "de90dc574a1b25acdf524ad2dfa46854079d9a8011a065333b61be7d7daf8e3a",
+      "status": "booted",
+      "ordinarySha256": "99b381c030934d09641f9baa5c451168c239ccc2ed828a483b902a3bafa2b60e",
+      "debugSha256": "60bc0495e24ea1524909ca8723c6896319c8b8f17b5cc521194ea48e717d1b57"
+    },
+    {
+      "file": "m2x3veil",
+      "teams": 2,
+      "inputSha256": "8396cfab2bae9731cc0b840b1c360829ce93c9bcf82f9ab625f4fcbca2f688ce",
+      "status": "booted",
+      "ordinarySha256": "c93e0a635ee07d40e12760b4eebddf1f89db65933c511f15547fb62ebe175383",
+      "debugSha256": "a1b75364a9b966d4b924995d3de85905dc9fbcc12ea94c3fb9705d8b6fcb7938"
+    },
+    {
+      "file": "m2xhighway",
+      "teams": 2,
+      "inputSha256": "94d75216cb7e8e2c083efa359b8ae16986a59115cafa6c18abf4ee37742457ce",
+      "status": "booted",
+      "ordinarySha256": "448bb23e3787be24805b975dd2c943bdc3f846bb13ba0aade3ac3cb0f2198d46",
+      "debugSha256": "b6cb3453f2c38d76306a9206fc7853b16417a9b1af39dfb785072d01aa650e97"
+    },
+    {
+      "file": "m2v2lead",
+      "teams": 4,
+      "inputSha256": "",
+      "status": "missing map: matching refusal",
+      "ordinarySha256": "d32215c1fb985e258750b94430c57e9308fe433ec75a58f8d327b8c943166473",
+      "debugSha256": "d32215c1fb985e258750b94430c57e9308fe433ec75a58f8d327b8c943166473"
+    },
+    {
+      "file": "m2xbrawlv2",
+      "teams": 2,
+      "inputSha256": "f310c51da3108f90254acdcae751dbec281067d9ba7331e6c9db52e04c368afa",
+      "status": "booted",
+      "ordinarySha256": "0a6871f6a3ce66cd4adf1347c8a5ba230d69a89a08692b7dd4e481f3e3b10115",
+      "debugSha256": "d61c38838adb53a1993c4cd7f52daa04f9ca6bf7494b659730aafbd04996b7db"
+    }
+  ]
+}

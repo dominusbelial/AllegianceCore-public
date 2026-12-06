@@ -1,0 +1,9 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": {
+    "Class": "System.Collections.Generic.KeyNotFoundException",
+    "Message": "The given key \u0027999\u0027 was not present in the dictionary."
+  },
+  "Outcome": null,
+  "Schema": "rs-decoded-tables/1"
+}
