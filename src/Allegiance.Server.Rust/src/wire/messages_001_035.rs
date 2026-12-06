@@ -1672,6 +1672,10 @@ schema_record! {
             i16 n_ejections @ 46,
             i16 n_kills @ 48,
         }
+        pads {
+            1 @ 39,
+            2 @ 50,
+        }
     }
 }
 

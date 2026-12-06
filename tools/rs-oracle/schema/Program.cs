@@ -204,6 +204,9 @@ public static class Program
         // ── RS-H10: the per-ID sheet for wire ids 1–35 (except 26) ─────────
         var ids1_35 = Ids1To35.Build();
 
+        // ── RS-H11: the EXPORT (26) envelope and its eight object subtypes ─
+        var export26 = Export26.Build();
+
         var oracle = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools/rs-oracle/manifest/manifest.json")));
         var sources = new[]
         {
@@ -252,6 +255,22 @@ public static class Program
             "src/Allegiance.Core/Wire/SwapPart.cs",
             "src/Allegiance.Core/Data/DataTreasureIGC.cs",
             "src/Allegiance.Core/Data/DataTreasureSetIGC.cs",
+            "src/Allegiance.Core/Wire/ExportShip.cs",
+            "src/Allegiance.Core/Wire/ExportStation.cs",
+            "src/Allegiance.Core/Wire/ExportMine.cs",
+            "src/Allegiance.Core/Wire/ExportProbe.cs",
+            "src/Allegiance.Core/Wire/ExportAsteroid.cs",
+            "src/Allegiance.Core/Wire/ExportWarp.cs",
+            "src/Allegiance.Core/Wire/ExportBuildingEffect.cs",
+            "src/Allegiance.Core/Wire/ExportCluster.cs",
+            "src/Allegiance.Core/Wire/PartData.cs",
+            "src/Allegiance.Core/Wire/DataMineExport.cs",
+            "src/Allegiance.Core/Wire/DataProbeExport.cs",
+            "src/Allegiance.Core/Wire/DataBuildingEffectExport.cs",
+            "src/Allegiance.Core/Data/DataStationIGC.cs",
+            "src/Allegiance.Core/Data/DataAsteroidIGC.cs",
+            "src/Allegiance.Core/Data/DataWarpIGC.cs",
+            "src/Allegiance.Core/Data/DataClusterIGC.cs",
         };
 
         var document = new Dictionary<string, object?>
@@ -272,6 +291,7 @@ public static class Program
             ["catalog"] = catalog,
             ["compact"] = compact,
             ["ids1_35"] = ids1_35,
+            ["export26"] = export26,
         };
 
         Write(Path.Combine(output, "schema-corpus.json"), document);
@@ -281,7 +301,8 @@ public static class Program
         File.WriteAllText(Path.Combine(output, "SHA256SUMS"), $"{corpus}  schema-corpus.json\n");
         File.WriteAllText(Path.Combine(output, "compact-scalars.sha256"), $"{scalars}  compact-scalars.csv\n");
         var compactRows = (Dictionary<string, object?>)((Dictionary<string, object?>)compact)["record"]!;
-        Console.WriteLine($"schema corpus: {messageTable.Length} messages, {decodeRows.Length} decode rows, {packetRows.Length} packet rows, {((object?[])compactRows["rows"]!).Length} compact record rows, {((object?[])((Dictionary<string, object?>)compact)["messages"]!).Length} compact message rows, {((object?[])((Dictionary<string, object?>)compact)["refusals"]!).Length} compact refusal rows; SHA-256 receipt written");
+        var exportRows = (List<object?>)((Dictionary<string, object?>)export26)["decode"]!;
+        Console.WriteLine($"schema corpus: {messageTable.Length} messages, {decodeRows.Length} decode rows, {packetRows.Length} packet rows, {exportRows.Count} EXPORT(26) rows, {((object?[])compactRows["rows"]!).Length} compact record rows, {((object?[])((Dictionary<string, object?>)compact)["messages"]!).Length} compact message rows, {((object?[])((Dictionary<string, object?>)compact)["refusals"]!).Length} compact refusal rows; SHA-256 receipt written");
         return 0;
     }
 
@@ -409,6 +430,7 @@ public static class Program
         Measure("SET_BRIEFING_TEXT", iterations, () => briefing.Encode(), () => SetBriefingText.Decode(briefingBytes), rows);
         CompactBench(iterations, rows);
         Ids1To35.Bench(iterations, rows);
+        Export26.Bench(iterations, rows);
         Console.WriteLine(JsonSerializer.Serialize(new { iterations, rows }, Json));
         return 0;
     }

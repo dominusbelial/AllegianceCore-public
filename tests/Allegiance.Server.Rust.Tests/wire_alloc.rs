@@ -6,6 +6,7 @@
 //! holds a single test so no sibling test can allocate while it measures.
 
 use allegiance_server::wire::{
+    export,
     frame::{self, Frame},
     messages::{Ping, SetBriefingText, SideAttributeChange},
     messages_001_035::{
@@ -103,6 +104,20 @@ fn decode_encode_pack_and_unpack_allocate_nothing() {
     let treasure_bytes = row(28);
     let mut family_out = vec![0u8; 70_000];
 
+    // RS-H11: one literal EXPORT message per object subtype (the eight subtypes
+    // of the sheet), decoded through the consumers' dispatch and re-encoded.
+    let export_rows: Vec<Vec<u8>> = corpus["export26"]["decode"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|row| {
+            row["case"].as_str().unwrap().ends_with("-typical") && row["dispatch"] == false
+        })
+        .map(|row| unhex(row["hex"].as_str().unwrap()))
+        .collect();
+    assert_eq!(export_rows.len(), 8, "one typical row per EXPORT subtype");
+    let mut export_out = vec![0u8; 4_000];
+
     let baseline = ALLOCATIONS.load(Ordering::Relaxed);
     for _ in 0..1_000 {
         let ping = Ping::decode(black_box(&ping_bytes)).unwrap();
@@ -123,6 +138,12 @@ fn decode_encode_pack_and_unpack_allocate_nothing() {
         let update = ShipUpdate::decode(black_box(&update_bytes)).unwrap();
         black_box(update.encode(&mut family_out).unwrap());
         black_box(update.state_m);
+        for bytes in &export_rows {
+            let message = export::decode(black_box(bytes)).unwrap();
+            black_box(message.object_type());
+            black_box(message.subtype_name());
+            black_box(message.encode(&mut export_out).unwrap());
+        }
         let treasure = TreasureSpawn::decode(black_box(&treasure_bytes)).unwrap();
         black_box(treasure.encode(&mut family_out).unwrap());
         let frame = Frame::unpack(black_box(&packet)).unwrap();

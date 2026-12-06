@@ -91,6 +91,24 @@ list in **reverse**.
   `src/Allegiance.Server.Rust/examples/ids_bench.rs`. Receipt:
   `docs/reports/RS_H10_WIRE_IDS_1_35.md`; the rows are closed in
   `docs/plans/rust-server/ledger/wire-accounting.csv`.
+- **Rust EXPORT (wire id 26) (RS-H11)** — `FM_S_EXPORT` and its eight object subtypes in
+  `src/Allegiance.Server.Rust/src/wire/export.rs`: the `schema!` envelope (`cbmsg`, `fmid = 26`,
+  the `exportData` var item, the 4-byte `objecttype`) and the `schema_record!` payload structs of
+  `OT_ship` (52-byte `DataShipIgc` + `PartData[]`), `OT_station`, `OT_mine`, `OT_probe`,
+  `OT_asteroid`, `OT_warp`, `OT_buildingEffect` and `OT_cluster`, discriminated exactly as the C#
+  clients discriminate them (offset-8 `objecttype`, then the codec's payload-shape checks;
+  unknown types and messages under 12 bytes are skipped, not refused). Byte-exact C# writers are
+  reproduced (zero-padded fixed names, `DataClusterIGC.activeF` forced false, `DataShipIGC`'s
+  constant body fields). Per-subtype oracle sheet:
+  `tools/rs-oracle/schema/corpus/schema-corpus.json` §`export26` (typical/minimal/maximal,
+  refusals, dispatch outcomes); real server-outbound fixtures
+  `tests/Allegiance.Server.Rust.Tests/fixtures/wire-26-export-frames.json` produced by
+  `tools/rs-oracle/runner capture` on `tools/rs-oracle/runner/v1/exports.json`; equality
+  `tests/Allegiance.Server.Rust.Tests/wire_export_26.rs`, allocation proof
+  `tests/Allegiance.Server.Rust.Tests/wire_alloc.rs`, timing
+  `src/Allegiance.Server.Rust/examples/export_bench.rs`. Receipt:
+  `docs/reports/RS_H11_EXPORT_26.md`; the row is closed in
+  `docs/plans/rust-server/ledger/wire-accounting.csv`.
 - **Rust config compatibility (RS-H17)** — the real C# config-only oracle in
   `tools/rs-oracle/config-dump/` exports DTO defaults and canonical resolved settings;
   `tools/rs-oracle/config/` holds the versioned schema, 353-row runtime supported/refused

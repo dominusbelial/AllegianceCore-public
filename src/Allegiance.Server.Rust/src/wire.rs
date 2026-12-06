@@ -13,9 +13,14 @@
 //! kinds (RS-H09) — percentages, controls, turn rates, compact velocity,
 //! orientation, viewer-relative time/position deltas and ship fractions — the
 //! embedded records they compose and `FM_S_HEAVY_SHIPS_UPDATE` (176).
+//! [`export`] is `FM_S_EXPORT` (26, RS-H11): the envelope and its eight object
+//! subtypes (`OT_ship`/`OT_station`/`OT_mine`/`OT_probe`/`OT_asteroid`/`OT_warp`/
+//! `OT_buildingEffect`/`OT_cluster`) with the C# clients' `objecttype` dispatch.
+//! [`messages_001_035`] holds wire ids 1–35 except 26 (RS-H10).
 //! Later sessions add the remaining per-ID declarations.
 
 pub mod compact;
+pub mod export;
 pub mod frame;
 pub mod messages;
 pub mod messages_001_035;

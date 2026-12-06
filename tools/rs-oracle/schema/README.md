@@ -64,6 +64,20 @@ changed codec fails the test until the corpus is regenerated.
   length/SHA-256 and the round-trip flag; refused rows the shipped exception class and message.
   `extract_client_frames.py` turns a recorded RS-H05b inbound journal into the
   `wire-1-35-client-frames.json` replay fixture (real client LOGONREQ/CHATMESSAGE/SHIP_UPDATE/PING).
+- **export26** (RS-H11) — the `FM_S_EXPORT` (26) sheet: `catalog` (the eight object subtypes with
+  `objecttype`, payload width, minimum message length, C# codec and native struct), `messages` (each
+  subtype's typical literal encoder bytes and SHA-256) and `decode` (103 rows). Per subtype a
+  `typical`, a `minimal` and a `maximal` object (longest names, 255 ship parts), the `truncated`,
+  `wrong-fmid`, `wrong-cbmsg`, `bad-var-ib`, `bad-var-cb`, `bad-payload-length`, `codec-objecttype`
+  (the codec called directly with a foreign `objecttype`) and `dispatch-objecttype` (the consumers'
+  branch on offset 8 picking the other subtype's codec) rows, one `flipped-<field>` bit control per
+  subtype, the ship body checks (`partsOffset`, `nParts` vs the tail, `pilotType`, a payload length
+  that matches no subtype) and the two shapes the C# consumers skip without refusing (`ignored`):
+  an unknown `objecttype` and a message shorter than 12 bytes. Accepted rows carry the decode values,
+  re-encoded length/SHA-256 and the round-trip flag; refused rows the shipped exception class and
+  message. The positive fixtures (`wire-26-export-frames.json`) come from
+  `tools/rs-oracle/runner capture` (production `Server.Boot` + the server's own capture sink):
+  `tools/rs-oracle/runner/v1/exports.json`.
 
 ## Benchmark
 
@@ -72,7 +86,8 @@ dotnet build tools/rs-oracle/schema/schema-oracle.csproj -c Release
 dotnet exec tools/rs-oracle/schema/bin/Release/net10.0/schema-oracle.dll --bench 200000
 ```
 
-Prints ns and GC bytes per encode/decode for the three messages, the RS-H09 compact rows and the
-five most frequent ids 1–35 messages (PING, SHIP_UPDATE, SET_CLUSTER, CHATMESSAGE, PLAYERINFO).
+Prints ns and GC bytes per encode/decode for the three messages, the RS-H09 compact rows, the
+five most frequent ids 1–35 messages (PING, SHIP_UPDATE, SET_CLUSTER, CHATMESSAGE, PLAYERINFO) and
+the RS-H11 EXPORT subtypes (OT_ship, OT_station).
 The C# encoders allocate their result (as the production paths do); the Rust side encodes into a
 caller buffer and borrows on decode, so its allocation count is zero.

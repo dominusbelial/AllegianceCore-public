@@ -19,6 +19,7 @@ namespace RsOracle.Runner;
 ///   drive   --manifest m.json --tape in.alj --workdir W [--checkpoint-every N]
 ///           [--flip-pose T] [--perturb-offer ...] [--skip-draw ...]
 ///   reduce  --manifest m.json --tape in.alj --workdir W --flip-pose T ...
+///   capture --config PATH --capture PATH --out FIXTURE --seed N --oracle-sha HEX
 ///
 /// The child protocol is stdin/stdout, one command and one reply line:
 ///   READY &lt;manifest digest&gt; on start
@@ -41,6 +42,7 @@ internal static class Program
                 "host" => Host(map),
                 "drive" => Drive(map, reduce: false),
                 "reduce" => Drive(map, reduce: true),
+                "capture" => ExportCapture.Run(map),
                 _ => Unknown(args[0]),
             };
         }

@@ -1,0 +1,73 @@
+{
+  "schema": "rs-export-26-frames/1",
+  "provenance": {
+    "server": "production Server.Boot(config) on v1/exports.json",
+    "capture": "the server\u0027s own capture sink (CaptureStream \u0027S\u0027 frames, ServerConfig.CapturePath)",
+    "configPath": "tools/rs-oracle/runner/v1/exports.json",
+    "configSha256": "431efc93f8e695900181253f2c5588b7fc9d068aa12e919eae5787100b0c1572",
+    "captureSha256": "e8bf032def6eee0b664b231b60703b6a4178879bd0dcf121b1dc3dda16e342da",
+    "oracleSha": "85ec8623c1cb4c50a5293a970bb340ddee1530ec",
+    "seed": 74002,
+    "peers": 3,
+    "sentPackets": 2133,
+    "note": "raw capture stays outside the repo (allegiance-evidence); this file carries the hashes and the EXPORT frames only"
+  },
+  "frames": [
+    {
+      "subtype": "OT_ship",
+      "objectType": 0,
+      "length": 64,
+      "hex": "40001a000c003400000000000000000034000d00ffff72732d6831312d3000000000000000000000000000000000000000000a000000ffff0000000000000000",
+      "sentPacket": 19
+    },
+    {
+      "subtype": "OT_station",
+      "objectType": 1,
+      "length": 100,
+      "hex": "64001a000c00580001000000000000000000000000000000000000000000803f0000000000000000000000000000803f000000000000000000000000000000001d0400001b041a00f0f04761727269736f6e000000000000000000000000000000000000",
+      "sentPacket": 376
+    },
+    {
+      "subtype": "OT_buildingEffect",
+      "objectType": 11,
+      "length": 68,
+      "hex": "44001a000c0038000b0000009e07000000007042004097430000afc30000c3c3295cd6c300402f440000554400402d441d04dd1ec9c8483ee1e0e03d9392123f0000803f",
+      "sentPacket": 1768
+    },
+    {
+      "subtype": "OT_cluster",
+      "objectType": 13,
+      "length": 104,
+      "hex": "68001a000c005c000d000000730100003acd133f3acd13bf3acd133fffffff7500000000cdcc4c3f1b04200300004172726f6b6f74680000000000000000000000000000000000676c6f626531000000000000006e6562706c6e743031626d70000a4b6400000000",
+      "sentPacket": 344
+    },
+    {
+      "subtype": "OT_mine",
+      "objectType": 3,
+      "length": 44,
+      "hex": "2c001a000c002000030000000057223f760d9a43e913de4227000000871501001d040100a21f0000f0010000",
+      "sentPacket": 1761
+    },
+    {
+      "subtype": "OT_probe",
+      "objectType": 4,
+      "length": 48,
+      "hex": "30001a000c002400040000000057223f760d9a43e913de422700000088150100020000001d04a21fffffffff01000000",
+      "sentPacket": 1766
+    },
+    {
+      "subtype": "OT_asteroid",
+      "objectType": 5,
+      "length": 156,
+      "hex": "9c001a000c009000050000005c8fe23fb0f4b2440b7c994450b86343000000007948673fd27ddbbe9dd3473ca579db3e1244673f9dd3473ca579db3e1244673f9569e73d00007a4200007a42010032000050c346b1006267726e6435350000000000000000000000000000000000000068656c69756d726f636b0000000000001d0448653130383400000000000000000000000000000000000000ff",
+      "sentPacket": 353
+    },
+    {
+      "subtype": "OT_warp",
+      "objectType": 7,
+      "length": 120,
+      "hex": "78001a000c006c00070000001b041c046400706c6e74343200000000000000616c65706800000000000000004861756d6561000000000000000000000000000000000000000000000000a043721ca1c580a8c944073c7ebd0000803fc636a0be073c7ebd0000803fc636a0becdcc4c3e0000803f1b040000",
+      "sentPacket": 345
+    }
+  ]
+}

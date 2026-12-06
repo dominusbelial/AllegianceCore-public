@@ -879,7 +879,9 @@ macro_rules! schema {
 /// Declare one checked fixed-width **record** with no message header — the
 /// embedded payload shape (`ServerHeavyShipUpdate` 39 B, `ServerActiveTurretUpdate`
 /// 16 B) that `schema!` cannot express because these records carry no
-/// `cbmsg`/`fmid` pair.
+/// `cbmsg`/`fmid` pair. An optional `pads { n @ off, ... }` block declares
+/// C++ struct alignment padding, which `layout_covers` then proves and
+/// `encode` zero-fills (the C# writers do the same).
 ///
 /// ```ignore
 /// schema_record! {
@@ -899,6 +901,75 @@ macro_rules! schema {
 /// got <n>`); encode refusals are port-only, like `schema!`'s.
 #[macro_export]
 macro_rules! schema_record {
+    // ── record with declared alignment padding (RS-H11 payload structs) ────
+    (
+        $(#[$meta:meta])*
+        pub record $name:ident as $wire:literal {
+            size = $size:literal;
+            fields { $( $kind:ident $( ( $n:literal ) )? $f:ident @ $off:literal , )* }
+            pads { $( $pn:literal @ $poff:literal , )* }
+        }
+    ) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct $name {
+            $( pub $f: $crate::schema!(@ty $kind $( ( $n ) )?), )*
+        }
+
+        impl $name {
+            /// C# type name, used in refusal messages (`DecodeBody`).
+            pub const NAME: &'static str = $wire;
+            /// Wire width, bytes.
+            pub const SIZE: usize = $size;
+
+            pub const FIELDS: &'static [$crate::wire::schema::FieldDesc] = &[
+                $( $crate::wire::schema::FieldDesc {
+                    name: stringify!($f), offset: $off,
+                    width: $crate::schema!(@width $kind $( ( $n ) )?),
+                    kind: $crate::schema!(@kind $kind),
+                }, )*
+                $( $crate::wire::schema::FieldDesc {
+                    name: "pad", offset: $poff, width: $pn,
+                    kind: $crate::wire::schema::Kind::Pad,
+                }, )*
+            ];
+
+            /// Checked read of exactly `SIZE` bytes; no allocation.
+            pub fn decode(buf: &[u8]) -> Result<Self, $crate::wire::schema::SchemaError> {
+                if buf.len() < Self::SIZE {
+                    return Err($crate::wire::schema::SchemaError::Argument(format!(
+                        "{} needs {} bytes, got {}",
+                        Self::NAME, Self::SIZE, buf.len()
+                    )));
+                }
+                Ok(Self::read(buf))
+            }
+
+            /// Read `SIZE` bytes without the length check: the caller has
+            /// already validated the span (e.g. a blob whose length was checked
+            /// to be a whole multiple of `SIZE`).
+            pub fn read(buf: &[u8]) -> Self {
+                Self {
+                    $( $f: $crate::schema!(@dec $kind $( ( $n ) )?, buf, $off), )*
+                }
+            }
+
+            /// Write the record at `out[0]`; returns `SIZE`. Declared pads are
+            /// zero on the wire (the C# writers zero-fill them).
+            pub fn encode(&self, out: &mut [u8]) -> Result<usize, $crate::wire::schema::SchemaError> {
+                if out.len() < Self::SIZE {
+                    return Err($crate::wire::schema::SchemaError::BufferTooSmall {
+                        need: Self::SIZE, have: out.len(),
+                    });
+                }
+                out[..Self::SIZE].fill(0);
+                $( $crate::schema!(@enc $kind $( ( $n ) )?, self.$f, out, $off); )*
+                Ok(Self::SIZE)
+            }
+        }
+    };
+
+    // ── record with no padding ────────────────────────────────────────────
     (
         $(#[$meta:meta])*
         pub record $name:ident as $wire:literal {
