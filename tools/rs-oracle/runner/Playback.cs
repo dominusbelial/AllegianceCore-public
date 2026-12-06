@@ -50,9 +50,16 @@ public sealed class RunnerPlayback : IDrawSource
                 $"RngDraw missing at stream {stream}: the tape has {Count(stream)} draws, the caller asked for one more",
                 stream, 0, Cursor(stream), "end of stream", "one more draw");
         int index = Cursor(stream);
+        // A skip whose ordinal was already served can never fire; failing here keeps a
+        // negative control from passing silently (the ordinal is absolute on the tape).
+        if (SkipStream == stream && list[index].Ordinal > SkipOrdinal)
+            throw new ArgumentException(
+                $"--skip-draw ordinal {SkipOrdinal} on stream {stream} was already served before its tick " +
+                $"(next recorded ordinal is {list[index].Ordinal}); the ordinal is absolute on the tape");
         if (SkipStream == stream && list[index].Ordinal == SkipOrdinal)
         {
             index++;   // the injected skip: this draw never reaches the caller
+            SkipStream = null;   // one-shot
             if (index >= list.Count)
                 throw new TapeDivergenceException(
                     $"RngDraw missing at stream {stream}: the skipped ordinal {SkipOrdinal} was the last recorded draw",
