@@ -65,8 +65,8 @@ fn typical(id: u16) -> Vec<u8> {
     if matches!(id, 117 | 122 | 131) {
         let (fmid, extra): (u16, &[u8]) = match id {
             117 => (117, &[1u8, 0, 1, 0]), // MUTE: ship id 1, bMute true, pad
-            122 => (122, &[]),             // SET_TEAM_INVESTOR: header shape only
-            _ => (131, &[]),               // THREAT: header shape only
+            122 => (122, &[1u8, 0, 2, 0]), // SET_TEAM_INVESTOR: side 1, ship 2
+            _ => (131, &[]),               // THREAT: header shape only (commented out in native)
         };
         let mut frame = vec![0u8; 4 + extra.len()];
         frame[0..2].copy_from_slice(&((4 + extra.len()) as u16).to_le_bytes());

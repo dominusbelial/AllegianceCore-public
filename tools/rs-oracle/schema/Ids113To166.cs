@@ -536,9 +536,9 @@ internal static class Ids113To166
                 ["direction"] = "neither",
                 ["inactive"] = true,
                 ["codec"] = null,
-                ["fixedSize"] = 4,
-                ["native"] = "src/Inc/Messages.h:774",
-                ["note"] = "historical declaration only: declaration-only in native, no C# codec; the native tree is not vendored in this repository, so the field layout is not recoverable from the in-repo sources — the Rust declaration carries the minimal header framing shape only",
+                ["fixedSize"] = 8,
+                ["native"] = "src/Inc/Messages.h:774-779",
+                ["note"] = "historical declaration only: declaration-only in native, no C# codec; the native declaration is SideID sideID + ShipID shipID (the SET_TEAM_LEADER shape), held by the Rust declaration",
             },
             new Dictionary<string, object?>
             {
@@ -548,8 +548,8 @@ internal static class Ids113To166
                 ["inactive"] = true,
                 ["codec"] = null,
                 ["fixedSize"] = 4,
-                ["native"] = "src/Inc/Messages.h:848",
-                ["note"] = "historical declaration only: declaration-only in native, no C# codec; as SET_TEAM_INVESTOR (122) — the minimal header framing shape only",
+                ["native"] = "src/Inc/Messages.h:847-852",
+                ["note"] = "historical declaration only: commented out in native (never compiled, no wire layout), no C# codec — the minimal header framing shape only",
             },
         };
 

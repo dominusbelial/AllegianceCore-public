@@ -164,8 +164,8 @@ list in **reverse**.
   `ReloadData` arrays with the C# stride/span refusals), `GAME_STATE`/`GAIN_FLAG`, the treasure
   round trip (`ACQUIRE_TREASURE`/`TREASURE_ACK`/`ADD_PART`) and `ENTER_LIFEPOD`; `MUTE` (117),
   `SET_TEAM_INVESTOR` (122) and `THREAT` (131) are the shape-only inactive rows (dead in native,
-  no C# codec; 122/131 carry the minimal header framing because the native tree is not vendored
-  here). Per-ID oracle sheet: `tools/rs-oracle/schema/corpus/schema-corpus.json` §`ids113_166`
+  no C# codec; 122 carries its native `sideID`/`shipID` shape, 131 only header framing because
+  native comments it out). Per-ID oracle sheet: `tools/rs-oracle/schema/corpus/schema-corpus.json` §`ids113_166`
   (`tools/rs-oracle/schema/Ids113To166.cs`); real-traffic replay fixture
   `tests/Allegiance.Server.Rust.Tests/fixtures/wire-113-166-server-frames.json` (RS-H05b rotation
   recording, outbound frames through the P603 `_testSendCapture` seam via

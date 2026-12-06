@@ -596,7 +596,7 @@ fn sheet_catalog_and_declarations_agree() {
     }
     let shape = sheet["shape"].as_array().expect("shape");
     assert_eq!(shape.len(), 3);
-    for (index, (id, size)) in [(117u64, 8u64), (122, 4), (131, 4)].into_iter().enumerate() {
+    for (index, (id, size)) in [(117u64, 8u64), (122, 8), (131, 4)].into_iter().enumerate() {
         assert_eq!(shape[index]["id"].as_u64().unwrap(), id);
         assert_eq!(shape[index]["fixedSize"].as_u64().unwrap(), size);
         assert!(shape[index]["codec"].is_null());

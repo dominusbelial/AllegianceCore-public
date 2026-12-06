@@ -11,14 +11,14 @@
 //! | 116 | AUTODONATE | [`AutoDonateUpdate`] | 12 B (two ship ids + money) | `AutoDonateUpdate.cs:36` | `Messages.h:756-759` |
 //! | 117 | MUTE | [`Mute`] | 8 B (`shipID` + `bMute`), **inactive** (no C# codec — historical shape only) | — (no codec) | `Messages.h:762-765` |
 //! | 121 | SET_TEAM_LEADER | [`SetTeamLeader`] | 8 B (side id, ship id) | `SetTeamLeader.cs:21` | `Messages.h:767-772` |
-//! | 122 | SET_TEAM_INVESTOR | [`SetTeamInvestor`] | 4 B framing, **inactive** (field layout unrecoverable from the in-repo sources) | — (no codec) | `Messages.h:774` |
+//! | 122 | SET_TEAM_INVESTOR | [`SetTeamInvestor`] | 8 B (side id, ship id), **inactive** (no C# codec — historical shape only) | — (no codec) | `Messages.h:774-779` |
 //! | 123 | SET_MISSION_OWNER | [`SetMissionOwner`] | 8 B (side id, ship id) | `SetMissionOwner.cs:20` | `Messages.h:781-785` |
 //! | 124 | QUIT_MISSION | [`QuitMission`] | 16 B + CB_ZTS blob (var item, ship id, 2 pad, reason enum) | `QuitMission.cs:24` | `Messages.h:812-818` |
 //! | 125 | JOIN_SIDE | [`JoinSide`] | 8 B (side id, ship id) | `JoinSide.cs:19` | `Messages.h:820-823` |
 //! | 126 | QUIT_SIDE | [`QuitSide`] | 16 B + CB_ZTS blob (the [`QuitMission`] shape) | `QuitSide.cs:23` | `Messages.h:825-829` |
 //! | 128 | ENTER_GAME | [`EnterGame`] | 4 B, header only | `EnterGame.cs:27` | `Messages.h:831-835` |
 //! | 129 | RELOAD | [`Reload`] | 10 B + `ReloadData`[n] records (4 B each, negative cargo mounts) | `Reload.cs:82` | `Messages.h:843-846` |
-//! | 131 | THREAT | [`Threat`] | 4 B framing, **inactive** (field layout unrecoverable from the in-repo sources) | — (no codec) | `Messages.h:848` |
+//! | 131 | THREAT | [`Threat`] | 4 B framing, **inactive** (commented out in native — never compiled) | — (no codec) | `Messages.h:847-852` |
 //! | 155 | GAME_STATE | [`GameState`] | 28 B = four `c_cSidesMax`(6) byte arrays | `GameState.cs:46` | `Messages.h:854-860` |
 //! | 156 | GAIN_FLAG | [`GainFlag`] | 12 B (two shorts, bool, pad, part id) | `GainFlag.cs:47` | `Messages.h:861-866` |
 //! | 157 | START_GAME | [`StartGame`] | 4 B, header only | `StartGame.cs:22` | `Messages.h:868-869` |
@@ -43,12 +43,12 @@
 //!
 //! Inactive rows: 117 MUTE keeps the native shape verified by
 //! `docs/LOBBY_SOCIAL_NA_FINDINGS_P129.md` (`Messages.h:762-765`: `shipID`,
-//! `bMute`); 122 SET_TEAM_INVESTOR and 131 THREAT are **declaration-only** in
-//! native (zero references outside the bare `Messages.h` declaration —
-//! `NotSupportedFedMsgs.cs`, `docs/parity/p868-na-audit.csv` fedmsg::122/131),
-//! and the native tree is not vendored in this repository, so their field
-//! layout is not recoverable from the in-repo sources: they carry the minimal
-//! header framing shape only, marked inactive, exactly like RS-H12's URLROOT
+//! `bMute`); 122 SET_TEAM_INVESTOR is **declaration-only** in native (zero
+//! references outside its `Messages.h:774-779` declaration —
+//! `NotSupportedFedMsgs.cs`, `docs/parity/p868-na-audit.csv` fedmsg::122) and
+//! carries that declaration's `sideID`/`shipID` shape; 131 THREAT is commented
+//! out in native (`Messages.h:847-852`, never compiled) and carries the minimal
+//! header framing only. All three are marked inactive like RS-H12's URLROOT
 //! (36) — the accounting rows stay `frame-only`.
 
 use crate::schema;
@@ -119,7 +119,7 @@ pub const CATALOG: &[CatalogEntry] = &[
         inactive: true,
         fixed_size: SetTeamInvestor::FIXED_SIZE,
         csharp: "(no codec — historical declaration only)",
-        native: "src/Inc/Messages.h:774",
+        native: "src/Inc/Messages.h:774-779",
     },
     CatalogEntry {
         id: 123,
@@ -819,18 +819,19 @@ schema! {
 }
 
 schema! {
-    /// `FM_CS_SET_TEAM_INVESTOR` (122, `Messages.h:774`): **inactive** —
-    /// declaration-only in native (zero references outside the bare
-    /// `Messages.h` declaration — `NotSupportedFedMsgs.cs`,
-    /// `docs/parity/p868-na-audit.csv` fedmsg::122) and C# has no codec. The
-    /// native tree is not vendored in this repository, so the field layout is
-    /// not recoverable from the in-repo sources: this carries the minimal
-    /// header framing shape only (no fields claimed), marked inactive, exactly
-    /// like RS-H12's URLROOT (36). The accounting row stays `frame-only`.
+    /// `FM_CS_SET_TEAM_INVESTOR` (122, `Messages.h:774-779`): **inactive** —
+    /// declaration-only in native (zero references outside the `Messages.h`
+    /// declaration — `NotSupportedFedMsgs.cs`, `docs/parity/p868-na-audit.csv`
+    /// fedmsg::122) and C# has no codec. The native declaration carries
+    /// `SideID sideID; ShipID shipID;` — the [`SetTeamLeader`] shape, 8 B. The
+    /// accounting row stays `frame-only`.
     pub message SetTeamInvestor as "SET_TEAM_INVESTOR" {
         fmid = 122;
-        size = 4;
-        fields {}
+        size = 8;
+        fields {
+            i16 side_id @ 4,
+            i16 ship_id @ 6,
+        }
         pads {}
     }
 }
@@ -1010,12 +1011,10 @@ schema! {
 }
 
 schema! {
-    /// `FM_S_THREAT` (131, `Messages.h:848`): **inactive** — declaration-only
-    /// in native (zero references outside the bare `Messages.h` declaration —
-    /// `NotSupportedFedMsgs.cs`, `docs/parity/p868-na-audit.csv` fedmsg::131)
-    /// and C# has no codec. As [`SetTeamInvestor`]: the native tree is not
-    /// vendored here, so the field layout is not recoverable from the in-repo
-    /// sources; this carries the minimal header framing shape only, marked
+    /// `FM_S_THREAT` (131, `Messages.h:847-852`): **inactive** — the native
+    /// declaration (`SectorID sectorID; ClusterWarning warning;`) sits inside a
+    /// `/* … */` comment, so it was never compiled and no wire layout exists; C#
+    /// has no codec. This carries the minimal header framing shape only, marked
     /// inactive. The accounting row stays `frame-only`.
     pub message Threat as "THREAT" {
         fmid = 131;

@@ -22,7 +22,9 @@ StartGame,AcquireTreasure,TreasureAck,AddPart,EnterLifepod,PartData,ZtsBlob,FedM
 FedMessageDumper,NotSupportedFedMsgs,MissionDef}.cs`; `docs/plans/rust-server/ledger/wire.csv`
 (the RS-H14 rows); `docs/LOBBY_SOCIAL_NA_FINDINGS_P129.md` and `docs/parity/p868-na-audit.csv`
 (the inactive rows); native `Messages.h` line citations as quoted by those C# files (the native
-tree is not vendored in this repository — see §1 for the 122/131 consequence).
+tree is not vendored in this repository — see §1 for the 122/131 consequence; **merge review
+  correction:** the native tree is mounted read-only at `/srv/corpus/Allegiance` on every lane, and
+  it does carry 122's layout — see the §1 row).
 
 ## Brief items
 
@@ -93,14 +95,14 @@ codecs and are declared; 3 are inactive shape-only rows:
 | 116 | AUTODONATE | `AutoDonateUpdate` | 12 B; envelope name `AUTODONATE(S)` (both C# refusal texts carry the marker) |
 | 117 | MUTE | `Mute` | **inactive**: 8 B (`ship_id`, `b_mute`, 1 tail pad) — the P129-verified `Messages.h:762-765` declaration (`docs/LOBBY_SOCIAL_NA_FINDINGS_P129.md`); dead in native, no C# codec |
 | 121 | SET_TEAM_LEADER | `SetTeamLeader` | 8 B (side id, ship id) |
-| 122 | SET_TEAM_INVESTOR | `SetTeamInvestor` | **inactive**: 4 B header framing. Declaration-only in native (`Messages.h:774`; `NotSupportedFedMsgs.cs`; p868 fedmsg::122) and the native tree is not vendored in this repository, so the field layout is **not recoverable from the in-repo sources** — the minimal header shape is declared and marked inactive rather than inventing fields; the accounting row stays `frame-only` |
+| 122 | SET_TEAM_INVESTOR | `SetTeamInvestor` | **inactive**: 8 B (side id, ship id). Declaration-only in native (`Messages.h:774-779`: `SideID sideID; ShipID shipID;`; `NotSupportedFedMsgs.cs`; p868 fedmsg::122); the accounting row stays `frame-only`. *Merge review correction: the lane declared a 4 B header-only shape believing the native tree unavailable; Claude set the native layout at merge.* |
 | 123 | SET_MISSION_OWNER | `SetMissionOwner` | 8 B (side id, ship id) |
 | 124 | QUIT_MISSION | `QuitMission` | 16 B + CB_ZTS blob (`zts` kind: the C# encoder *always* writes the blob, so an absent item (`cb = 0`) re-encodes as `cb = 1` — the engine reproduces exactly that) |
 | 125 | JOIN_SIDE | `JoinSide` | 8 B (side id, ship id) |
 | 126 | QUIT_SIDE | `QuitSide` | 16 B + CB_ZTS blob (the `QuitMission` shape) |
 | 128 | ENTER_GAME | `EnterGame` | 4 B, header only |
 | 129 | RELOAD | `Reload` + `ReloadBody` + `ReloadDataEntry` | **hand-written** refusals in C# order: stride first (`RELOAD cbReloads={cb} is not a whole number of ReloadData(4-byte) entries`), then span (`RELOAD entries [ib={ib}, cb={cb}] exceed buffer {n}`); the 4-byte `ReloadData` record (amount short, signed-char mount, align pad) is a `schema_record!`; the codec accepts any whole entry count — the handler's `[1, 5]` gate (`FedSrv.CPP:6523`) is not the layout's |
-| 131 | THREAT | `Threat` | **inactive**: 4 B header framing, as 122 (`Messages.h:848`; p868 fedmsg::131) |
+| 131 | THREAT | `Threat` | **inactive**: 4 B header framing — the native declaration is commented out (`Messages.h:847-852`, never compiled; p868 fedmsg::131) |
 | 155 | GAME_STATE | `GameState` | 28 B (four `c_cSidesMax`(6) byte arrays) |
 | 156 | GAIN_FLAG | `GainFlag` | 12 B (two shorts, bool, pad, part id; `NA = -1` constant) |
 | 157 | START_GAME | `StartGame` | 4 B, header only |
@@ -417,9 +419,9 @@ config paths and digests. The 9.5 MB tape and its stderr log stay outside the re
   byte-identical to the carried region — proved on the shipped RS-H12 MISSIONDEF sample
   (§1). A future row with an unmodelled bitfield bit would need the declaration to match
   byte-for-byte; all 36 bits are modelled here, so none can be unmodelled.
-- 122 SET_TEAM_INVESTOR and 131 THREAT keep the minimal header framing because the native tree is
-  not vendored in this repository; if a future session vendors `Messages.h`, their rows can be
-  upgraded to full shapes without touching any proved row.
+- 122 SET_TEAM_INVESTOR carries its native 8-byte shape (set at merge review from
+  `/srv/corpus/Allegiance/src/Inc/Messages.h:774-779`); 131 THREAT keeps the minimal header
+  framing because its native declaration is commented out (`Messages.h:847-852`).
 - The runner's `--s2c-range` is additive: without the flag the capture keeps RS-H12's 36..69
   range and the sidecar shape is unchanged (the new `range` key is additive metadata).
 - QUIT_MISSION/QUIT_SIDE's absent-item re-encode (`cb = 0` → `cb = 1`) is the `ZtsBlob.BlobSize`
