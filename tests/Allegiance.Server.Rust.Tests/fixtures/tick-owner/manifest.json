@@ -1,0 +1,108 @@
+{
+  "Cases": [
+    {
+      "Golden": "callback-batches.golden.json",
+      "GoldenSha256": "03c0a7e7c39808e0005d9b42f6821eedb084bbd4b9ca6ced13058bb53ecadb1d",
+      "Script": "callback-batches.script.json",
+      "ScriptSha256": "c38983d40962481938c630241c1d292d9055ded7a9b18d2b2a6866e8651f6dcc"
+    },
+    {
+      "Golden": "exhaustion.golden.json",
+      "GoldenSha256": "e9cab71474a39ff502690e474d7d6961ff3c8bb1f9161ca58c187846d677f05f",
+      "Script": "exhaustion.script.json",
+      "ScriptSha256": "060512ca7173f79b93378fd20272d7ce250354cda032bc7b2289a365c63fa7ce"
+    },
+    {
+      "Golden": "lifecycle.golden.json",
+      "GoldenSha256": "5d1a0a051e40f561217bbb89806671dbaf3081e9d7c4c76c1eee5523512bcad9",
+      "Script": "lifecycle.script.json",
+      "ScriptSha256": "f0a33416d0a4007dd25a792dbe5fc582c14bcb352824c3ce848779662875d017"
+    },
+    {
+      "Golden": "phases.golden.json",
+      "GoldenSha256": "cb9d6c6f7cb5be562fcdb1e73f1693efa50529adb2232193f4ac1e98969f7cd1",
+      "Script": "phases.script.json",
+      "ScriptSha256": "7958f6e905a7a65a5f5f93dfaebf1374fcd31d16b0d04d7dbbf7fc9cecb5053b"
+    },
+    {
+      "Golden": "shutdown-in-work.golden.json",
+      "GoldenSha256": "af3142f154e4b490ce1a8d76065ff3eee2a6cb78bb9eca94b790bc22c87d32c5",
+      "Script": "shutdown-in-work.script.json",
+      "ScriptSha256": "4941dac7eb569b9eed125dc77d7bfd648333d2c09aa7169559cbc3f7859b760c"
+    },
+    {
+      "Golden": "shutdown-pending-retirement.golden.json",
+      "GoldenSha256": "036c9a1b952104bcf10ea987be9aef6107c4b45442dbd363443f590ea997e27d",
+      "Script": "shutdown-pending-retirement.script.json",
+      "ScriptSha256": "83a83d59d73b68eb3a5bbb86ab9f655dbb906fd56c17b563abfd9a17273d4f7f"
+    },
+    {
+      "Golden": "slow-clock.golden.json",
+      "GoldenSha256": "d38eba58ea4d1f03757ddf2ece9b32fe509478f2842dad2e75558a24436ef8f8",
+      "Script": "slow-clock.script.json",
+      "ScriptSha256": "d1b935c0100c89a24551cf18d2ffec9d6cc08a15330ec648bebea38f566a6f21"
+    },
+    {
+      "Golden": "visibility.golden.json",
+      "GoldenSha256": "732fef06cfcf337638dc2365f3764cc2e1a1c614bdc6f6cfdf3581f1b515b588",
+      "Script": "visibility.script.json",
+      "ScriptSha256": "f818a2a195227517441f729b424813f727141872d98c7b5381aa4aa824a59fb3"
+    },
+    {
+      "Golden": "wrap.golden.json",
+      "GoldenSha256": "2a8bbf0c10b2bfb7f7bddd9dbce2325dcfd95ca4ff335f973711dd34d9a2d47d",
+      "Script": "wrap.script.json",
+      "ScriptSha256": "6e13ddc9f3b7c17996f720d805c4b6f3dac68399a9c39650083a8e35b0433b3c"
+    }
+  ],
+  "Inputs": [
+    {
+      "Path": "../population/core.bin",
+      "Sha256": "3fc37d48f73f1886eb905d51d0cbb6f10e04231a3d6e1a836eb6fee2b59bdcff"
+    },
+    {
+      "Path": "../population/map.bin",
+      "Sha256": "75919b3435973f9b7c64c6904c7a369e8e6ce9eff4c105d1b090f7789b5a7fb5"
+    }
+  ],
+  "OracleSha": "85ec8623c1cb4c50a5293a970bb340ddee1530ec",
+  "Schema": "rs-tick-owner-fixtures/1",
+  "Sources": [
+    {
+      "Path": "src/Allegiance.Core/Model/Mission.Registry.cs",
+      "Sha256": "79dbd5b95f1e755f01c5c05c205effdcc3b0cafa7ee6d034bb79ff95f3a148a0"
+    },
+    {
+      "Path": "src/Allegiance.Core/Model/Mission.Lifetime.cs",
+      "Sha256": "fc63b9639f82c2395929e50db1bacbfc8aabdc0a13cd328fdc77dc57ca50f190"
+    },
+    {
+      "Path": "src/Allegiance.Core/Model/Mission.cs",
+      "Sha256": "455bec0fdde08cf7e5f3dfa4aac8bf89ea87368754c80eb3e77da84418abb283"
+    },
+    {
+      "Path": "src/Allegiance.Core/Model/Sector.cs",
+      "Sha256": "a449b6ce2ff290b269eddb610f52bbea72bdc512937c09dd463c6b97a23bae95"
+    },
+    {
+      "Path": "src/Allegiance.Server/Server.Lifecycle.cs",
+      "Sha256": "fb54385b83aeab0651fd0f15468c807258d293c07befce2481ee49fa6d424aca"
+    },
+    {
+      "Path": "src/Allegiance.Server/Server.Broadcast.cs",
+      "Sha256": "f0f75a110bb480a7bd06e12743bc2573bd4b60abf9f699cc2612c0a788b4f6f0"
+    },
+    {
+      "Path": "src/Allegiance.Server/Server.Docking.cs",
+      "Sha256": "9cc17be3be81ee1f1d2bcc27be019e2463af196894288a68ea8ca200f76af4d6"
+    },
+    {
+      "Path": "src/Allegiance.Server/Server.Lobby.cs",
+      "Sha256": "700bbed17809af3aa880c90cc5901b65efbb7a9501136e7dd7a6fbc318ae3bf7"
+    },
+    {
+      "Path": "src/Allegiance.Server/ServerHost.cs",
+      "Sha256": "57d0045adac31514739194a4506e703fe1cc0811cede796f7ddd99264ccc39dc"
+    }
+  ]
+}

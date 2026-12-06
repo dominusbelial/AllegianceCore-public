@@ -86,3 +86,7 @@ path = "../../tests/Allegiance.Server.Rust.Tests/wire_schema.rs"
 [[test]]
 name = "wire_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/wire_alloc.rs"
+
+[[test]]
+name = "tick_owner"
+path = "../../tests/Allegiance.Server.Rust.Tests/tick_owner.rs"

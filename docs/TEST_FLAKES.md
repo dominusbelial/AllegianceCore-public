@@ -11800,3 +11800,38 @@ alone in code P1131 touched.
 | `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | pre-existing intermittent (RS-H03 entry: 5/20 on base) |
 | `P1091HudOverlapTests` 1920 default (Classic + Modern) | ledgered software-GL hashes |
 | `P1068GuestIdentityTests.Browser_script_uses_crypto_and_handles_present_absent_and_blocked_storage` | needs `node` (absent on the runner image) |
+
+## RS-H24 owner/arena Fast receipt, 2026-12-06
+
+One Fast run on `a1100f47` plus the uncommitted H24 Rust owner/tooling changes:
+**17,696 project test executions; 17,685 passed, 7 skipped, 4 assertion failures**,
+692.2 s for the Fast tier. Infrastructure checks passed. The calibrated limit
+was 12.547 s; 11 passing executions exceeded it. The overall Fast gate remains
+red. No C# production/client source, quarantine, assertion, filter or timing limit
+was changed.
+
+| Existing signature | H24 observation | Isolation |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct`, 1920/default Classic | ledgered software-GL prefix `C100F69A43C7A4E8` | Existing persistent renderer characterization above applies |
+| Same method, 1920/default Modern | ledgered software-GL prefix `1093B39B5B9BA161` | Existing persistent renderer characterization above applies |
+| `NpcWingmanLeadLiveTests.Wingman_fire_gate_leads_a_laterally_moving_enemy` | raw-aligned/not-lead-aligned refusal discriminant absent | **pass / pass / pass**, method-only fresh hosts |
+| `LivePositionRequestTests.Empty_side_request_auto_accepts` | expected auto-accept receipt absent; only `SetTeamLeader` | **pass / pass / pass**, method-only fresh hosts |
+
+The timing families have prior entries above. All assertions in these cases
+passed; these are the observed seconds in this run:
+
+| Case | Seconds |
+| --- | ---: |
+| `P832bProsperityTests.Observed_He3_grows_miners_first_and_losses_trigger_replacement` | 16.746 |
+| `SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)` | 28.315 |
+| `P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 25)` | 26.852 |
+| `P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)` | 15.990 |
+| `P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats` | 18.217 |
+| `SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)` | 18.105 |
+| `P704TechLoadoutTests.Dock_local_masks_are_never_combined_and_finale_uses_the_same_bomber_selection` | 21.259 |
+| `P942ResearchOrderingTests.Generated_research_never_waits_for_a_drone_or_utility_base_while_a_development_is_buyable(civ: 201)` | 15.622 |
+| `P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)` | 24.923 |
+| `P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names` | 20.728 |
+| `P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)` | 33.108 |
+
+Recorded at 2026-12-06T15:26:35Z (UTC from `date`). Details: `docs/reports/RS_H24_TICK_OWNER_ARENA.md`.

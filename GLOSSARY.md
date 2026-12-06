@@ -136,6 +136,18 @@ list in **reverse**.
   `tools/rs-igc-oracle/H23Benchmark.cs`, `tools/rs-igc-oracle/population_bench.py`; equality and
   negative controls: `tests/Allegiance.Server.Rust.Tests/population.rs`. Receipt and private
   digests: `docs/reports/RS_H23_MAP_POPULATION.md`. No sim tick or runtime backend is enabled.
+- **Rust fixed-time owner and arenas (RS-H24)** — contiguous generation handles and explicit
+  registration order in `src/Allegiance.Server.Rust/src/world/arena.rs`, C# short-ID wrap,
+  collision skip and exhaustion in `src/Allegiance.Server.Rust/src/world/ids.rs`, H23 boot
+  ownership and cookie/incarnation-scoped lookup in `src/Allegiance.Server.Rust/src/world.rs`.
+  `src/Allegiance.Server.Rust/src/tick.rs` owns the fixed clock, ordered phase/control callbacks,
+  publication reuse barriers, empty-world rotation and shutdown. Independent production C#
+  oracle and recipes: `tools/rs-igc-oracle/H24.cs`, `tools/rs-igc-oracle/check_h24.py`,
+  `tools/rs-igc-oracle/tick_owner_bench.py`; equality/epoch/negative controls:
+  `tests/Allegiance.Server.Rust.Tests/tick_owner.rs`. Receipt:
+  `docs/reports/RS_H24_TICK_OWNER_ARENA.md`. No simulation content, connected-player migration,
+  journal integration or runtime backend is enabled. The change classifier accepts `--to WORKTREE`
+  to classify uncommitted work as `PENDING` without touching the Git index.
 - **Wire and decoded-table fixture bundle (RS-H06)** — the versioned public corpus in
   `tools/rs-oracle/bundles/v1/` carries source-extracted independent Wire goldens,
   production examples for all codecs, numeric-only captured bytes, CRC/boundary/error

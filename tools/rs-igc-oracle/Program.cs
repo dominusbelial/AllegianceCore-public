@@ -10,6 +10,8 @@ using Allegiance.Core.Model;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
 CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+if (args.Length > 0 && args[0] is "owner" or "owner-bench" or "export-h24") { H24.Run(args); return; }
+
 if (args.Length > 0 && args[0] is "population" or "population-stream" or "population-bench" or "population-phase-bench" or "export-h23") { H23.Run(args, Canon); return; }
 
 if (args.Length > 0 && args[0] is "topology" or "topology-stream" or "topology-bench" or "export-h22") { H22.Run(args, Canon); return; }

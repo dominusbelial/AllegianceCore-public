@@ -15,6 +15,7 @@ the file only.
 Usage:
     classify_changes.py --from 85ec8623 --to f88420d6
     classify_changes.py --from 85ec8623 --to f88420d6 --audit-clean --append changes.csv
+    classify_changes.py --from a1100f47 --to WORKTREE --audit-clean
     classify_changes.py --check [--max-cycles 2] [--cycle-days 3.5]
 
 ``--check`` exits non-zero when outstanding ledger rows are older than N review
@@ -90,6 +91,18 @@ def changed_paths(repo: Path, commit: str) -> list[tuple[str, str]]:
     return result
 
 
+def worktree_paths(repo: Path, start: str) -> list[tuple[str, str]]:
+    """Read tracked and untracked WIP without staging or creating a commit."""
+    parts = git(repo, "diff", "--no-renames", "--name-status", "-z", start).split(b"\0")
+    paths = [(parts[i].decode(), parts[i + 1].decode())
+             for i in range(0, len(parts) - 1, 2)]
+    tracked = {path for _, path in paths}
+    paths.extend(("A", path.decode()) for path in
+                 git(repo, "ls-files", "--others", "--exclude-standard", "-z").split(b"\0")
+                 if path and path.decode() not in tracked)
+    return paths
+
+
 @dataclass(frozen=True)
 class Hunk:
     old_start: int
@@ -101,9 +114,10 @@ class Hunk:
 HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
-def hunks_for(repo: Path, commit: str, path: str) -> list[Hunk]:
-    out = git(repo, "diff-tree", "--root", "-r", "-p", "-U0", "--no-commit-id",
-              commit, "--", path).decode("utf-8", "replace")
+def hunks_for(repo: Path, commit: str, path: str, worktree_base: str | None = None) -> list[Hunk]:
+    args = ("diff", "-U0", worktree_base, "--", path) if worktree_base else (
+        "diff-tree", "--root", "-r", "-p", "-U0", "--no-commit-id", commit, "--", path)
+    out = git(repo, *args).decode("utf-8", "replace")
     result: list[Hunk] = []
     for line in out.split("\n"):
         match = HUNK_RE.match(line)
@@ -317,8 +331,10 @@ def classify(repo: Path, manifest_path: Path, ledger: Path, start: str, end: str
     index = load_index(ledger)
     scope = scope_owners(SEQUENCE)
     rows: list[dict[str, str]] = []
-    for commit in commits_between(repo, start, end):
-        changed = changed_paths(repo, commit)
+    worktree = end == "WORKTREE"
+    commits = ["PENDING"] if worktree else commits_between(repo, start, end)
+    for commit in commits:
+        changed = worktree_paths(repo, start) if worktree else changed_paths(repo, commit)
         touched = [(status, path) for status, path in changed if path in watched]
         outside = [path for _, path in changed if path not in watched]
         if audit_clean and not touched:
@@ -327,7 +343,7 @@ def classify(repo: Path, manifest_path: Path, ledger: Path, start: str, end: str
         for status, path in sorted(touched, key=lambda item: item[1]):
             sites = index.get(path, [])
             whole_file = status.startswith(("A", "D"))
-            hunks = [] if whole_file else hunks_for(repo, commit, path)
+            hunks = [] if whole_file else hunks_for(repo, commit, path, start if worktree else None)
             owner_default = scope_owner_for(path, scope)
             precise = exact_sites(hunks, sites, whole_file) if sites else []
             if precise:
@@ -437,7 +453,7 @@ def main(argv=None) -> int:
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--ledger", type=Path, default=LEDGER)
     parser.add_argument("--from", dest="start", help="last acknowledged oracle SHA")
-    parser.add_argument("--to", dest="end", help="target SHA (default: HEAD)")
+    parser.add_argument("--to", dest="end", help="target SHA, or WORKTREE for unstaged/staged/untracked WIP (commit=PENDING)")
     parser.add_argument("--audit-clean", action="store_true",
                         help="emit one impact=none row per commit that touches no watched path")
     parser.add_argument("--out", type=Path, default=None, help="write rows (default: stdout)")

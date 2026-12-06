@@ -348,3 +348,46 @@ requests only inside those regions, and resets after warmup. No unsafe Rust,
 allocator switch or crate is introduced. C# counts managed requested bytes
 inside the same regions. Full cold-boot timing remains available through
 `population-bench`. These are startup observations, not a server/tick claim.
+
+## RS-H24 fixed-time owner and arena
+
+`H24.cs` extends this oracle rather than creating a new app: the public H23
+synthetic core/map corpus already exercises authored and generated boots. It
+calls the unchanged production host assembly, allocators, tick work/cadence,
+rotation, shutdown and drain methods through existing public/reflection APIs.
+No C# production seam or listener is added. Input scripts and independently
+exported raw-bit canonical output are in
+`tests/Allegiance.Server.Rust.Tests/fixtures/tick-owner/`.
+
+```sh
+cargo build --locked --example tick_owner --manifest-path src/Allegiance.Server.Rust/Cargo.toml
+python3 tools/rs-igc-oracle/check_h24.py --no-build
+```
+
+The checker takes `/tmp/allegiance-test-tiers.lock` itself. Never wrap it in
+`flock`. It regenerates C# fixtures in a temporary directory and compares every
+byte against both Rust and saved goldens. The manifest hashes source, input
+scripts and goldens. `--write` explicitly refreshes public goldens only after
+C#/Rust equality succeeds. Full 16-bit ID exhaustion invokes the real C# scans
+and takes appreciably longer than ordinary scripts. Private files are neither
+required nor exported for H24; the ordinary `check.py` still verifies H18–H23.
+
+The standalone example takes a script path, or `SCRIPT bench MISSIONS COUNT`.
+Release performance observations, including an external zero-allocation proof:
+
+```sh
+cargo build --locked --release --example tick_owner --manifest-path src/Allegiance.Server.Rust/Cargo.toml
+dotnet build tools/rs-igc-oracle/rs-igc-oracle.csproj -c Release -p:NuGetAudit=false
+python3 tools/rs-igc-oracle/tick_owner_bench.py --output .scratch/rs-h24/performance.json
+```
+
+`CARGO_HOME` is the workspace's `.scratch/cargo-home`. Rust times `Owner.step`;
+C# times the production `Server.TickSim`. Boots, JSON, reflection and profiling
+are outside the timing/allocation region. The Rust owner leaves all simulation
+and packet work for later sessions; C# still runs its existing empty rule and
+broadcast methods. These are scope-labeled overhead observations, not a full
+server speedup or qualification result. The unchanged Linux/glibc preload meter
+uses its historical H23 begin/end markers to bracket only H24's measured steps.
+Rust `forbid(unsafe_code)` remains enabled. Connected-player reseating and the
+full multi-peer ingress scheduler remain H26+; H24 rotation requires no connected
+players. Internal generation saturation retires the slot permanently.

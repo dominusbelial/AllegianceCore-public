@@ -1,0 +1,222 @@
+{
+  "ups": 3,
+  "scale": 0.125,
+  "worlds": [
+    {
+      "core": "../population/core.bin",
+      "map": "../population/map.bin",
+      "options": {
+        "missionSeed": 42,
+        "generated": true,
+        "game": {
+          "goals": {
+            "conquestPercentage": 100,
+            "territoryPercentage": 100,
+            "flags": 10,
+            "artifacts": 0
+          },
+          "name": "population",
+          "teams": 2,
+          "civIds": [
+            0,
+            1
+          ],
+          "sideNames": [
+            "Gold",
+            "Blue"
+          ],
+          "mapGen": {
+            "type": "SingleRing",
+            "seed": 42,
+            "mapSize": 0,
+            "playerSectorMineableAsteroids": null,
+            "playerSectorSpecialAsteroids": null,
+            "playerSectorAsteroids": null,
+            "playerSectorTreasures": 1,
+            "neutralSectorMineableAsteroids": null,
+            "neutralSectorSpecialAsteroids": null,
+            "neutralSectorAsteroids": null,
+            "neutralSectorTreasures": 2,
+            "he3Density": null,
+            "flagsGame": null,
+            "artifactsGame": null
+          },
+          "initialMinersPerTeam": 0
+        },
+        "initialPopulation": false,
+        "spawnCount": 0
+      }
+    },
+    {
+      "core": "../population/core.bin",
+      "map": "../population/map.bin",
+      "options": {
+        "missionSeed": 42,
+        "rotationSeed": 42,
+        "game": {
+          "goals": {
+            "conquestPercentage": 100,
+            "territoryPercentage": 100,
+            "flags": 10,
+            "artifacts": 0
+          },
+          "name": "authored",
+          "teams": 2,
+          "civIds": [
+            0,
+            1
+          ],
+          "sideNames": [
+            "Gold",
+            "Blue"
+          ],
+          "initialMinersPerTeam": 0
+        },
+        "initialPopulation": false,
+        "spawnCount": 0
+      }
+    }
+  ],
+  "commands": [
+    {
+      "op": "step",
+      "cadence": true
+    },
+    {
+      "op": "join",
+      "world": 0,
+      "peer": 4294967295,
+      "name": "a",
+      "sector": true
+    },
+    {
+      "op": "join",
+      "world": 1,
+      "peer": 2147483648,
+      "name": "b"
+    },
+    {
+      "op": "join",
+      "world": 0,
+      "peer": 1,
+      "name": "c"
+    },
+    {
+      "op": "register",
+      "name": "a"
+    },
+    {
+      "op": "unregister",
+      "name": "a"
+    },
+    {
+      "op": "counter",
+      "value": 8096
+    },
+    {
+      "op": "allocate",
+      "kind": "ship"
+    },
+    {
+      "op": "leave",
+      "name": "a",
+      "peer": 4294967295
+    },
+    {
+      "op": "counter",
+      "value": 8096
+    },
+    {
+      "op": "join",
+      "world": 0,
+      "peer": 2,
+      "name": "reuse"
+    },
+    {
+      "op": "object-counter",
+      "world": 0,
+      "value": 8096
+    },
+    {
+      "op": "allocate",
+      "world": 0,
+      "kind": "object"
+    },
+    {
+      "op": "allocate",
+      "kind": "station"
+    },
+    {
+      "op": "allocate",
+      "kind": "buoy"
+    },
+    {
+      "op": "queue",
+      "tokens": [
+        10,
+        20,
+        30,
+        40
+      ]
+    },
+    {
+      "op": "step"
+    },
+    {
+      "op": "step",
+      "cadence": true
+    },
+    {
+      "op": "leave",
+      "name": "reuse",
+      "peer": 2
+    },
+    {
+      "op": "leave",
+      "name": "c",
+      "peer": 1
+    },
+    {
+      "op": "rotate",
+      "world": 0
+    },
+    {
+      "op": "step"
+    },
+    {
+      "op": "leave",
+      "name": "b",
+      "peer": 2147483648
+    },
+    {
+      "op": "rotate",
+      "world": 1
+    },
+    {
+      "op": "step"
+    },
+    {
+      "op": "pause",
+      "value": true
+    },
+    {
+      "op": "step"
+    },
+    {
+      "op": "pause",
+      "value": false
+    },
+    {
+      "op": "step"
+    },
+    {
+      "op": "shutdown"
+    },
+    {
+      "op": "shutdown"
+    },
+    {
+      "op": "step"
+    }
+  ]
+}

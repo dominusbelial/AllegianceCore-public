@@ -1,0 +1,118 @@
+{
+  "schema": "rs-h24-owner-performance/1",
+  "startedUtc": "2026-12-06T15:27:35Z",
+  "host": {
+    "machine": "x86_64",
+    "platform": "Linux-7.0.14-31-pve-x86_64-with-glibc2.41",
+    "libc": [
+      "glibc",
+      "2.41"
+    ],
+    "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+    "affinityCpus": 16
+  },
+  "toolchains": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "dotnetSdk": "10.0.404",
+    "dotnetRuntimes": [
+      "Microsoft.AspNetCore.App 10.0.15",
+      "Microsoft.NETCore.App 10.0.15"
+    ]
+  },
+  "settings": {
+    "rust": "Cargo release: opt-level=3, thin LTO, codegen-units=1, system allocator",
+    "csharp": "Release; DOTNET_TieredCompilation=0; oracle executable runtime settings"
+  },
+  "warmups": 1000,
+  "samples": 7,
+  "iterations": 100000,
+  "scope": "NotStarted H23 worlds; Rust Owner.step versus production C# Server.TickSim; no movement, IO, reflection, JSON, profiler or boot timed; Rust has owner phase hooks, C# additionally executes existing empty broadcast/rule host code",
+  "binaries": {
+    "src/Allegiance.Server.Rust/target/release/examples/tick_owner": "745f7693ba1c5531109480c3b478d2b4b6a3ec72c1724c2aa1e947d4fd4421b9",
+    "tools/rs-igc-oracle/bin/Release/net10.0/rs-igc-oracle.dll": "ee2ce861e8eb7515a4b49f774f61d69328d44fd7428cb9d76848d759349625dd",
+    "tools/rs-igc-oracle/bin/Release/net10.0/Allegiance.Server.dll": "2c1f205e7839b2c147a58079819ee3e0872e30accc99adaf9871c21ae0e34eea",
+    "tools/rs-igc-oracle/bin/Release/net10.0/Allegiance.Core.dll": "c56e89f2df11bcf82debf19ff288cc505e72b153f37c2ee46c24795af357c3d1"
+  },
+  "sources": {
+    "src/Allegiance.Server.Rust/src/tick.rs": "aa3da9b99a7d7f567764bccddc6fd2b053daba005b539edf46a390c611578ee3",
+    "src/Allegiance.Server.Rust/src/world.rs": "79bff89cc5fc04b78c3e025e61952d5111fd380773e83c7b73b0bba37f43f880",
+    "src/Allegiance.Server.Rust/src/world/arena.rs": "00b87d1cca2341f8e656c28fe5b0c766104d81da3b79a9259e9b4df4b2eb1060",
+    "src/Allegiance.Server.Rust/src/world/ids.rs": "653689ade5b4b9da86cbea9acd2ec020e6ce6a24cb4bf5e070d792001742cb97",
+    "tests/Allegiance.Server.Rust.Tests/support/tick_owner_scenario.rs": "c0ba933520026cad1addff24bbff747c1b3c6c17934367ea5006daa2d3f7c950",
+    "tools/rs-igc-oracle/H24.cs": "ad839a6920788ab6a5d1d4b23b69cdfaab8e624d2611749ab2ae50f4261cfecc"
+  },
+  "rows": [
+    {
+      "missions": 1,
+      "rustNsPerStep": [
+        52.45156,
+        54.85757,
+        56.13937,
+        51.60688,
+        62.48896,
+        49.92703,
+        57.8659
+      ],
+      "csharpNsPerStep": [
+        4799.666,
+        4162.296,
+        3572.938,
+        3858.111,
+        3433.311,
+        3454.419,
+        4034.162
+      ],
+      "rustMedianNs": 54.85757,
+      "csharpMedianNs": 3858.111,
+      "csharpManagedBytesPerStep": [
+        23536.58256,
+        23536.56432,
+        23536.56016,
+        23536.5632,
+        23536.56016,
+        23536.56024,
+        23536.57184
+      ],
+      "rustMeasuredAllocationCalls": 0,
+      "rustMeasuredRequestedBytes": 0,
+      "allocationMethod": "existing Linux/glibc preload meter; historical H23 begin/end IO markers bracket ONLY H24 measured steps"
+    },
+    {
+      "missions": 16,
+      "rustNsPerStep": [
+        191.65213,
+        173.88244,
+        180.71955,
+        184.31348,
+        193.63734,
+        173.94996,
+        177.26748
+      ],
+      "csharpNsPerStep": [
+        19545.718,
+        18802.821,
+        18920.747,
+        18692.455,
+        18612.669,
+        18989.726,
+        18722.336
+      ],
+      "rustMedianNs": 180.71955,
+      "csharpMedianNs": 18802.821,
+      "csharpManagedBytesPerStep": [
+        49728.64,
+        49728.64,
+        49728.64,
+        49728.64,
+        49728.64,
+        49728.64,
+        49728.64
+      ],
+      "rustMeasuredAllocationCalls": 0,
+      "rustMeasuredRequestedBytes": 0,
+      "allocationMethod": "existing Linux/glibc preload meter; historical H23 begin/end IO markers bracket ONLY H24 measured steps"
+    }
+  ],
+  "releaseEqualitySha256": "5d1a0a051e40f561217bbb89806671dbaf3081e9d7c4c76c1eee5523512bcad9",
+  "endedUtc": "2026-12-06T15:27:59Z"
+}

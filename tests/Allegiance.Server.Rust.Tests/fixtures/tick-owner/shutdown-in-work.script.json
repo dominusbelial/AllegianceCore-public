@@ -1,0 +1,101 @@
+{
+  "ups": 20,
+  "scale": 1,
+  "worlds": [
+    {
+      "core": "../population/core.bin",
+      "map": "../population/map.bin",
+      "options": {
+        "missionSeed": 42,
+        "generated": true,
+        "game": {
+          "goals": {
+            "conquestPercentage": 100,
+            "territoryPercentage": 100,
+            "flags": 10,
+            "artifacts": 0
+          },
+          "name": "population",
+          "teams": 2,
+          "civIds": [
+            0,
+            1
+          ],
+          "sideNames": [
+            "Gold",
+            "Blue"
+          ],
+          "mapGen": {
+            "type": "SingleRing",
+            "seed": 42,
+            "mapSize": 0,
+            "playerSectorMineableAsteroids": null,
+            "playerSectorSpecialAsteroids": null,
+            "playerSectorAsteroids": null,
+            "playerSectorTreasures": 1,
+            "neutralSectorMineableAsteroids": null,
+            "neutralSectorSpecialAsteroids": null,
+            "neutralSectorAsteroids": null,
+            "neutralSectorTreasures": 2,
+            "he3Density": null,
+            "flagsGame": null,
+            "artifactsGame": null
+          },
+          "initialMinersPerTeam": 0
+        },
+        "initialPopulation": false,
+        "spawnCount": 0
+      }
+    },
+    {
+      "core": "../population/core.bin",
+      "map": "../population/map.bin",
+      "options": {
+        "missionSeed": 42,
+        "rotationSeed": 42,
+        "game": {
+          "goals": {
+            "conquestPercentage": 100,
+            "territoryPercentage": 100,
+            "flags": 10,
+            "artifacts": 0
+          },
+          "name": "authored",
+          "teams": 2,
+          "civIds": [
+            0,
+            1
+          ],
+          "sideNames": [
+            "Gold",
+            "Blue"
+          ],
+          "initialMinersPerTeam": 0
+        },
+        "initialPopulation": false,
+        "spawnCount": 0
+      }
+    }
+  ],
+  "commands": [
+    {
+      "op": "queue",
+      "tokens": [
+        10,
+        20
+      ]
+    },
+    {
+      "op": "step"
+    },
+    {
+      "op": "shutdown-in-work"
+    },
+    {
+      "op": "step"
+    },
+    {
+      "op": "shutdown"
+    }
+  ]
+}
