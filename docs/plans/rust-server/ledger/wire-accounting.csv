@@ -5,7 +5,7 @@ id,message,baseline_status,owning_rs_h,rs_h08_status,rs_h08_evidence
 4,BUY_LOADOUT,input,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 5,BUY_LOADOUT_ACK,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 6,OBJECT_SPOTTED,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-7,SET_CLUSTER,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+7,SET_CLUSTER,output,RS-H10,pending H10+,"compact primitives proven by RS-H09 (the 39-byte heavy record and the 47-byte ServerSingleShipUpdate body, corpus compact.record); SET_CLUSTER's own header/var tail and identity contract are still owed (wire.csv owning_rs_h)"
 8,DEV_COMPLETED,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 9,SET_BRIEFING_TEXT,output,RS-H10,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages.rs SetBriefingText; corpus decode rows briefing-valid, briefing-absent-var, briefing-bad-offset, briefing-bad-length, briefing-max-size"
 10,PLAYERINFO,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
@@ -21,7 +21,7 @@ id,message,baseline_status,owning_rs_h,rs_h08_status,rs_h08_evidence
 20,SHIP_DELETE,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 21,RANDOMIZE_TEAMS,input,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 23,CHATMESSAGE,both,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-24,SHIP_UPDATE,input,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+24,SHIP_UPDATE,input,RS-H10,pending H10+,compact primitives proven by RS-H09 (corpus compact.record); SHIP_UPDATE's 33-byte ClientShipUpdate declaration is still owed (wire.csv owning_rs_h)
 26,EXPORT,output,RS-H11,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 27,POSTER,inactive,RS-H10,frame-only,"src/Allegiance.Server.Rust/src/wire/frame.rs (opaque message; framing and CRC only, no per-ID schema in RS-H08)"
 28,TREASURE,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
@@ -45,7 +45,7 @@ id,message,baseline_status,owning_rs_h,rs_h08_status,rs_h08_evidence
 48,DOCKED,input,RS-H12,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 51,CHANGE_TEAM_CIV,both,RS-H12,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 52,AUTO_ACCEPT,both,RS-H12,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-57,STATIONS_UPDATE,output,RS-H12,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+57,STATIONS_UPDATE,output,RS-H12,pending H10+,BytePercentage (div-240) primitives proven by RS-H09 (corpus compact.record); STATIONS_UPDATE's own layout is still owed (wire.csv owning_rs_h)
 58,STATION_CAPTURE,output,RS-H12,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 59,STATION_DESTROYED,output,RS-H12,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 60,MONEY_CHANGE,output,RS-H12,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
@@ -60,7 +60,7 @@ id,message,baseline_status,owning_rs_h,rs_h08_status,rs_h08_evidence
 75,SIDE_TECH_CHANGE,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 76,SIDE_ATTRIBUTE_CHANGE,output,RS-H13,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages.rs SideAttributeChange; corpus decode row side-attribute-valid, side-attribute-truncated"
 77,EJECT,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-78,SINGLE_SHIP_UPDATE,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+78,SINGLE_SHIP_UPDATE,output,RS-H13,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages.rs SingleShipUpdate (47-byte ServerSingleShipUpdate with the compact field kinds + trailing bIsRipcording); corpus compact.messages rows single-ship-ripcord and single-ship-plain (bytes, decoded raw float bits, decode-encode round-trip)"
 80,SUICIDE,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 82,FIRE_EXPENDABLE,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 83,MISSILE_DESTROYED,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
@@ -70,12 +70,12 @@ id,message,baseline_status,owning_rs_h,rs_h08_status,rs_h08_evidence
 87,FIRE_EXPENDABLE,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 89,TREASURE_SETS,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 90,SHIP_STATUS,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-92,PROBES_UPDATE,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+92,PROBES_UPDATE,output,RS-H13,pending H10+,BytePercentage (div-240) primitive proven by RS-H09 (corpus compact.record); PROBES_UPDATE's own layout is still owed (wire.csv owning_rs_h)
 93,ORDER_CHANGE,both,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 94,LEAVE_SHIP,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 95,JOINED_MISSION,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 96,LOADOUT_CHANGE,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-99,ACTIVE_TURRET_UPDATE,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+99,ACTIVE_TURRET_UPDATE,input,RS-H13,pending H10+,compact controls/orientation primitives proven by RS-H09 (corpus compact.record); ClientActiveTurretUpdate's own declaration is still owed (wire.csv owning_rs_h)
 100,INACTIVE_TURRET_UPDATE,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 102,TELEPORT_ACK,output,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 103,BOARD_SHIP,input,RS-H13,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
@@ -110,7 +110,7 @@ id,message,baseline_status,owning_rs_h,rs_h08_status,rs_h08_evidence
 164,ADD_PART,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 166,ENTER_LIFEPOD,output,RS-H14,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 175,LIGHT_SHIPS_UPDATE,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-176,HEAVY_SHIPS_UPDATE,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+176,HEAVY_SHIPS_UPDATE,output,RS-H15,schema-proved,"src/Allegiance.Server.Rust/src/wire/compact.rs HeavyShipsUpdate with HeavyShipUpdateRecord (39 B) and TurretUpdateRecord (16 B); corpus compact.messages rows heavy-non-origin-viewer and heavy-empty plus the 74 compact.record boundary rows (bytes, decoded raw float bits, decode-encode round-trip)"
 177,VIEW_CLUSTER,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 178,BOARD_NACK,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 179,ASTEROIDS_UPDATE,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)

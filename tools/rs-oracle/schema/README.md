@@ -6,9 +6,10 @@ behaviour changes — and writes literal bytes plus exact decode/unpack outcomes
 
 | Path | Contents |
 | --- | --- |
-| `schema-oracle.csproj` / `Program.cs` | The generator (console, net10.0, invariant culture). Calls `Ping`, `SideAttributeChange`, `SetBriefingText`, `FedPacket`, `FedMsgCrc`, `FedMessageCatalog`. |
-| `corpus/schema-corpus.json` | The frozen corpus: declared layouts, encode bytes, decode outcomes, packet bytes/outcomes, catalog names, C# source hashes. |
-| `corpus/SHA256SUMS` | SHA-256 of the corpus. |
+| `schema-oracle.csproj` / `Program.cs` | The generator (console, net10.0, invariant culture). Calls `Ping`, `SideAttributeChange`, `SetBriefingText`, `FedPacket`, `FedMsgCrc`, `FedMessageCatalog`; since RS-H09 also `HeavyShipUpdateEntry`, `HeavyShipsUpdate` and `SingleShipUpdate`. |
+| `corpus/schema-corpus.json` | The frozen corpus: declared layouts, encode bytes, decode outcomes, packet bytes/outcomes, catalog names, the RS-H09 `compact` section (primitive boundary rows + the two composite messages) and C# source hashes. |
+| `corpus/compact-scalars.csv` | RS-H09 scalar bit/byte table: one row per compact primitive (input range, bits, rounding rule, sentinel, C# and native citation). |
+| `corpus/SHA256SUMS` / `corpus/compact-scalars.sha256` | SHA-256 receipts of the JSON corpus and of the scalar table (kept separate so the RS-H08 receipt stays one line). |
 | `check.py` | Regenerates into a temp dir and fails on drift (`--write` to refresh intentionally). |
 
 **Why a new project instead of extending the RS-H06 bundle export.** The RS-H06
@@ -44,6 +45,15 @@ changed codec fails the test until the corpus is regenerated.
   short packet, CRC mismatch, 257-message count cap, partial header, `cbmsg`
   zero and `cbmsg` overrun; every accepted row records the decoded message bytes.
 - **catalog** — `FedMessageCatalog.Name` for ids 0, 9, 23, 35, 76.
+- **compact** (RS-H09) — `record` = 74 rows of the 39-byte `HeavyShipUpdateEntry`
+  (`compact.record`) covering each primitive's boundaries (rounding ties, sentinels,
+  NaN/±Inf/−0, clamping, maximum ranges) with the C# bytes, the primitive's slot and every
+  decoded accessor's raw float bits; `messages` = `HEAVY_SHIPS_UPDATE` (176) as a non-origin
+  viewer sees it (viewer-relative `CompactTime`/`CompactPosition`, two heavy records and a turret
+  relay record), the empty heavy message, and `SINGLE_SHIP_UPDATE` (78) with and without the
+  ripcord flag — bytes, decoded values and the decode→encode round-trip; `refusals` = 9 malformed
+  composite messages (short buffer, wrong id, wrong `cbmsg`, blob range and blob-multiple) with the
+  shipped `Decode` exception class and message.
 
 ## Benchmark
 

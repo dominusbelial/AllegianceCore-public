@@ -1,4 +1,4 @@
-//! The three RS-H08 schema proofs, one per wire shape, declared with
+//! The RS-H08 schema proofs, one per wire shape, declared with
 //! [`crate::schema!`]:
 //!
 //! | message | id | shape |
@@ -7,8 +7,10 @@
 //! | [`SideAttributeChange`] (SIDE_ATTRIBUTE_CHANGE) | 76 | 2-byte alignment pad + fixed `float[25]` array |
 //! | [`SetBriefingText`] (SET_BRIEFING_TEXT) | 9 | `IB`/`CB` variable-length `CB_ZTS` tail |
 //!
-//! Each declaration cites the C# codec it mirrors and the native message it
-//! comes from. The remaining per-ID declarations are RS-H10+.
+//! RS-H09 adds [`SingleShipUpdate`] (SINGLE_SHIP_UPDATE, 78) — the 47-byte
+//! `ServerSingleShipUpdate` with the compact field kinds of
+//! [`crate::wire::compact`] and the trailing `bool bIsRipcording` (its ripcord
+//! case). The remaining per-ID declarations are RS-H10+.
 
 use crate::schema;
 
@@ -74,6 +76,85 @@ impl SideAttributeChange {
     /// `GlobalAttributeSet` element count (`c_gaMax = 25`, `src/Igc/igc.h:915`),
     /// the declared `f32x(25)` array width.
     pub const GAS_COUNT: usize = 25;
+}
+
+schema! {
+    /// `FM_S_SINGLE_SHIP_UPDATE` (id 78, `src/Inc/Messages.h:583-588`), C#
+    /// `src/Allegiance.Core/Wire/SingleShipUpdate.cs:1-56`: the target
+    /// `ObjectType`/`ObjectID` pair, the 47-byte `ServerSingleShipUpdate`
+    /// (`Igc/igc.h:2444-2460`) and the trailing `bool bIsRipcording`.
+    ///
+    /// The 47 bytes are the *absolute* sibling of the heavy record: a 4-byte
+    /// `Time` and a raw 3-float position instead of the viewer-relative
+    /// `CompactTime`/`CompactPosition` deltas, with the same compact
+    /// orientation/velocity/turn-rates/fractions/power tail.
+    pub message SingleShipUpdate as "SINGLE_SHIP_UPDATE" {
+        fmid = 78;
+        size = 56;
+        fields {
+            i16 ot_target @ 4,
+            i16 oid_target @ 6,
+            i16 ship_id @ 8,
+            u16 state_m @ 10,
+            ctrl yaw @ 12,
+            ctrl pitch @ 13,
+            ctrl roll @ 14,
+            ctrl throttle @ 15,
+            u32 time @ 16,
+            f32x(3) position @ 20,
+            orient orientation @ 32,
+            vel velocity @ 40,
+            turn yaw_rate @ 45,
+            turn pitch_rate @ 46,
+            turn roll_rate @ 47,
+            fractions fractions @ 48,
+            percent power @ 54,
+            bool is_ripcording @ 55,
+        }
+        pads {}
+    }
+}
+
+impl SingleShipUpdate {
+    /// The four control axes decoded, yaw/pitch/roll/throttle.
+    pub fn controls(&self) -> [f32; 4] {
+        [
+            self.yaw.axis(),
+            self.pitch.axis(),
+            self.roll.axis(),
+            self.throttle.axis(),
+        ]
+    }
+
+    /// Orientation basis rows (right, up, backward), row-major.
+    pub fn basis(&self) -> [f32; 9] {
+        self.orientation.basis()
+    }
+
+    /// World velocity.
+    pub fn velocity(&self) -> [f32; 3] {
+        self.velocity.vector()
+    }
+
+    /// Three turn rates, radians/second.
+    pub fn turn_rates(&self) -> [f32; 3] {
+        [
+            self.yaw_rate.rate(),
+            self.pitch_rate.rate(),
+            self.roll_rate.rate(),
+        ]
+    }
+
+    /// The six fractions, hull/shield/ammo/fuel/energy/ore.
+    pub fn fractions(&self) -> [f32; 6] {
+        self.fractions.fractions()
+    }
+
+    /// The native ripcord/drone-rip state bit (`droneRipIGC = 0x1000`,
+    /// `Igc/igc.h:821`) carried inside the 16-bit compact `stateM`.
+    pub fn drone_rip(&self) -> bool {
+        self.state_m & 0x1000 != 0
+    }
 }
 
 #[cfg(test)]

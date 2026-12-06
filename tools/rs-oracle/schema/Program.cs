@@ -4,6 +4,8 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Allegiance.Core.Collision;
+using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
 
 namespace RsOracle.Schema;
@@ -195,6 +197,10 @@ public static class Program
             CatalogEntry(SetBriefingText.Fmid), CatalogEntry(ChatMessage.Fmid),
         };
 
+        // ── RS-H09: compact ship primitives, the 39-byte heavy record at its
+        //    boundaries and the two composite messages (176, 78) ────────────
+        var compact = CompactSection();
+
         var oracle = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools/rs-oracle/manifest/manifest.json")));
         var sources = new[]
         {
@@ -206,6 +212,11 @@ public static class Program
             "src/Allegiance.Core/Wire/SideAttributeChange.cs",
             "src/Allegiance.Core/Wire/SetBriefingText.cs",
             "src/Allegiance.Core/Wire/ZtsBlob.cs",
+            "src/Allegiance.Core/Wire/Compact/Quant.cs",
+            "src/Allegiance.Core/Wire/HeavyShipsUpdate.cs",
+            "src/Allegiance.Core/Wire/ShipWireSnapshot.cs",
+            "src/Allegiance.Core/Wire/ServerShipUpdate.cs",
+            "src/Allegiance.Core/Wire/SingleShipUpdate.cs",
         };
 
         var document = new Dictionary<string, object?>
@@ -224,12 +235,17 @@ public static class Program
             ["decode"] = decodeRows,
             ["packets"] = packetRows,
             ["catalog"] = catalog,
+            ["compact"] = compact,
         };
 
         Write(Path.Combine(output, "schema-corpus.json"), document);
+        File.WriteAllBytes(Path.Combine(output, "compact-scalars.csv"), CompactScalarsCsv());
         string corpus = Hash(File.ReadAllBytes(Path.Combine(output, "schema-corpus.json")));
+        string scalars = Hash(File.ReadAllBytes(Path.Combine(output, "compact-scalars.csv")));
         File.WriteAllText(Path.Combine(output, "SHA256SUMS"), $"{corpus}  schema-corpus.json\n");
-        Console.WriteLine($"schema corpus: {messageTable.Length} messages, {decodeRows.Length} decode rows, {packetRows.Length} packet rows; SHA-256 receipt written");
+        File.WriteAllText(Path.Combine(output, "compact-scalars.sha256"), $"{scalars}  compact-scalars.csv\n");
+        var compactRows = (Dictionary<string, object?>)((Dictionary<string, object?>)compact)["record"]!;
+        Console.WriteLine($"schema corpus: {messageTable.Length} messages, {decodeRows.Length} decode rows, {packetRows.Length} packet rows, {((object?[])compactRows["rows"]!).Length} compact record rows, {((object?[])((Dictionary<string, object?>)compact)["messages"]!).Length} compact message rows, {((object?[])((Dictionary<string, object?>)compact)["refusals"]!).Length} compact refusal rows; SHA-256 receipt written");
         return 0;
     }
 
@@ -355,8 +371,81 @@ public static class Program
         Measure("PING", iterations, () => ping.Encode(), () => Ping.Decode(pingBytes), rows);
         Measure("SIDE_ATTRIBUTE_CHANGE", iterations, () => side.Encode(), () => SideAttributeChange.Decode(sideBytes), rows);
         Measure("SET_BRIEFING_TEXT", iterations, () => briefing.Encode(), () => SetBriefingText.Decode(briefingBytes), rows);
+        CompactBench(iterations, rows);
         Console.WriteLine(JsonSerializer.Serialize(new { iterations, rows }, Json));
         return 0;
+    }
+
+    /// <summary>
+    /// RS-H09: the compact primitives through the shipped composite record. The
+    /// C# builders allocate their result (a fresh `byte[]` per record and per
+    /// message), exactly as the production paths do; decode allocates the
+    /// object graph. Rust encodes into a caller buffer and borrows on decode.
+    /// </summary>
+    private static void CompactBench(int iterations, List<object?> rows)
+    {
+        uint timeRef = 0x00100000u;
+        var posRef = new Vector3(1234.5f, -987.25f, 321.0f);
+        var controls = new ControlData(0.25f, -0.5f, 0.0f, 1.0f);
+        var position = new Vector3(1300.0f, -700.5f, 150.25f);
+        var orientation = OrientationOf(BasisOf("yaw45-pitch30"));
+        var velocity = new Vector3(10.0f, -20.0f, 3.5f);
+        var turnRates = new[] { 0.5f, -0.25f, 1.0f };
+
+        var entry = HeavyShipUpdateEntry.From(timeRef, posRef, 5, 0x0020, controls, timeRef + 10,
+            position, orientation, velocity, turnRates, 0.75f, 0.5f, 0.125f, 1.0f);
+        byte[] recordBytes = new byte[HeavyShipUpdateEntry.Width];
+        WireWriter recordWriter = new(recordBytes);
+        entry.EncodeBody(ref recordWriter);
+
+        var heavy = new HeavyShipsUpdate
+        {
+            TimeReference = timeRef,
+            PositionReference = posRef,
+            HeavyShipEntries = new[] { entry, HeavyShipUpdateEntry.From(timeRef, posRef, -7, 0x1000, controls,
+                timeRef - 30, new Vector3(-5000.0f, 20000.0f, 2000.0f), OrientationOf(BasisOf("roll45-yaw123")),
+                new Vector3(-100.0f, 0.0f, 25.0f), new[] { -1.0f, 0.5f, 0.0f }, 0.0f, 1.0f, 0.5f, 0.0f) },
+            ActiveTurretUpdates = new[]
+            {
+                ServerActiveTurretUpdate.From(9, timeRef, timeRef + 5,
+                    new ControlData(0.5f, -0.25f, 0.0f, 0.0f), OrientationOf(BasisOf("yaw90"))),
+            },
+            BpTargetHull = 200,
+            BpTargetShield = 255,
+            FractionsHull = 240,
+            FractionsShield = 120,
+            FractionsAmmo = 240,
+            FractionsFuel = 180,
+            FractionsEnergy = 60,
+            FractionsOre = 0,
+        };
+        byte[] heavyBytes = heavy.Encode();
+
+        var single = new SingleShipUpdate
+        {
+            OtTarget = 0,
+            OidTarget = 5,
+            Ship = ServerShipUpdate.FromValues(5, 0x1020, controls, timeRef, position,
+                OrientationOf(BasisOf("yaw270")), velocity, turnRates, 0.75f, 0.5f, 0.25f, 0.5f, 0.8f, 0.125f, 0.9f),
+            BIsRipcording = true,
+        };
+        byte[] singleBytes = single.Encode();
+
+        Measure("HEAVY record (39 B)", iterations, () =>
+        {
+            var fresh = HeavyShipUpdateEntry.From(timeRef, posRef, 5, 0x0020, controls, timeRef + 10,
+                position, orientation, velocity, turnRates, 0.75f, 0.5f, 0.125f, 1.0f);
+            byte[] bytes = new byte[HeavyShipUpdateEntry.Width];
+            WireWriter writer = new(bytes);
+            fresh.EncodeBody(ref writer);
+            return bytes;
+        }, () =>
+        {
+            WireReader reader = new(recordBytes);
+            return HeavyShipUpdateEntry.DecodeBody(ref reader);
+        }, rows);
+        Measure("176 (130 B)", iterations, () => heavy.Encode(), () => HeavyShipsUpdate.Decode(heavyBytes), rows);
+        Measure("78 (56 B)", iterations, () => single.Encode(), () => SingleShipUpdate.Decode(singleBytes), rows);
     }
 
     private static void Measure(string name, int iterations, Func<byte[]> encode, Func<object> decode,
@@ -389,5 +478,866 @@ public static class Program
             ["decodeNs"] = Math.Round(decodeNs, 1),
             ["decodeBytes"] = decodeBytes,
         });
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // RS-H09 — compact ship primitives
+    // ══════════════════════════════════════════════════════════════════════
+
+    private static ulong FBits(float value) => (ulong)BitConverter.SingleToUInt32Bits(value);
+
+    private static ulong[] Bits(float[] values) => values.Select(FBits).ToArray();
+
+    private static Vector3 Vec(float[] values) => new(values[0], values[1], values[2]);
+
+    private static float[] Components(Vector3 v) => new[] { v.X, v.Y, v.Z };
+
+    /// The nine basis rows of an `Orientation` (right, up, backward).
+    private static float[] BasisBits(Orientation o)
+    {
+        Vector3 r = o.GetRight(), u = o.GetUp(), b = o.GetBackward();
+        return new[]
+        {
+            r.X, r.Y, r.Z, u.X, u.Y, u.Z, b.X, b.Y, b.Z,
+        };
+    }
+
+    /// Build an orientation from nine raw basis floats without re-normalising
+    /// (`Orientation.SetBasis`), so the oracle's input is exactly the basis the
+    /// Rust test feeds back.
+    private static Orientation OrientationOf(float[] basis)
+    {
+        var o = new Orientation();
+        o.SetBasis(basis[0], basis[1], basis[2], basis[3], basis[4], basis[5], basis[6], basis[7], basis[8]);
+        return o;
+    }
+
+    /// A named orientation composed with the native `Yaw`/`Pitch`/`Roll` ops.
+    private static float[] BasisOf(string kind)
+    {
+        var o = new Orientation();
+        switch (kind)
+        {
+            case "identity": break;
+            case "yaw90": o.Yaw(MathF.PI / 2); break;
+            case "yaw180": o.Yaw(MathF.PI); break;
+            case "yaw270": o.Yaw(3 * MathF.PI / 2); break;
+            case "yaw45-pitch30": o.Yaw(MathF.PI / 4); o.Pitch(MathF.PI / 6); break;
+            case "roll45-yaw123": o.Yaw(123.456f * MathF.PI / 180f); o.Roll(MathF.PI / 4); break;
+            case "pitch-90": o.Pitch(-MathF.PI / 2); break;
+            case "zero": return new float[9];
+            case "nan": return Enumerable.Repeat(float.NaN, 9).ToArray();
+            default: throw new ArgumentException($"unknown orientation {kind}");
+        }
+        return BasisBits(o);
+    }
+
+    /// The input set of one 39-byte heavy record.
+    private sealed record RecordInputs(
+        uint TimeRef, float[] PosRef, short ShipId, int StateM, float[] Controls,
+        uint Time, float[] Position, float[] Basis, float[] Velocity, float[] TurnRates,
+        float Hull, float Shield, float Ore, float Power);
+
+    private static RecordInputs Baseline()
+    {
+        return new RecordInputs(
+            TimeRef: 0x00100000u,
+            PosRef: new[] { 1234.5f, -987.25f, 321.0f },
+            ShipId: 5,
+            StateM: 0x0020,
+            Controls: new[] { 0.25f, -0.5f, 0.0f, 1.0f },
+            Time: 0x0010000Au,
+            Position: new[] { 1300.0f, -700.5f, 150.25f },
+            Basis: BasisOf("yaw45-pitch30"),
+            Velocity: new[] { 10.0f, -20.0f, 3.5f },
+            TurnRates: new[] { 0.5f, -0.25f, 1.0f },
+            Hull: 0.75f,
+            Shield: 0.5f,
+            Ore: 0.125f,
+            Power: 1.0f);
+    }
+
+    private static Dictionary<string, object?> InputJson(RecordInputs i) => new()
+    {
+        ["time_ref"] = i.TimeRef,
+        ["pos_ref_bits"] = Bits(i.PosRef),
+        ["ship_id"] = i.ShipId,
+        ["state_m"] = i.StateM,
+        ["controls_bits"] = Bits(i.Controls),
+        ["time"] = i.Time,
+        ["position_bits"] = Bits(i.Position),
+        ["basis_bits"] = Bits(i.Basis),
+        ["velocity_bits"] = Bits(i.Velocity),
+        ["turn_rates_bits"] = Bits(i.TurnRates),
+        ["hull_bits"] = FBits(i.Hull),
+        ["shield_bits"] = FBits(i.Shield),
+        ["ore_bits"] = FBits(i.Ore),
+        ["power_bits"] = FBits(i.Power),
+    };
+
+    /// Encode the record with the shipped C# codec, then decode those bytes and
+    /// record every accessor's raw float bits.
+    private static Dictionary<string, object?> RecordRow(
+        string name, string primitive, RecordInputs i, int offset, int width)
+    {
+        var entry = HeavyShipUpdateEntry.From(
+            i.TimeRef, Vec(i.PosRef),
+            i.ShipId, i.StateM, new ControlData(i.Controls[0], i.Controls[1], i.Controls[2], i.Controls[3]),
+            i.Time, Vec(i.Position), OrientationOf(i.Basis), Vec(i.Velocity), i.TurnRates,
+            i.Hull, i.Shield, i.Ore, i.Power);
+        byte[] bytes = new byte[HeavyShipUpdateEntry.Width];
+        WireWriter writer = new(bytes);
+        entry.EncodeBody(ref writer);
+        WireReader reader = new(bytes);
+        var decoded = HeavyShipUpdateEntry.DecodeBody(ref reader);
+
+        return new Dictionary<string, object?>
+        {
+            ["case"] = name,
+            ["primitive"] = primitive,
+            ["offset"] = offset,
+            ["width"] = width,
+            ["input"] = InputJson(i),
+            ["hex"] = Hex(bytes),
+            ["slotHex"] = Hex(bytes.AsSpan(offset, width)),
+            ["decoded"] = new Dictionary<string, object?>
+            {
+                ["ship_id"] = decoded.ShipId,
+                ["state_m"] = decoded.StateM,
+                ["controls_bits"] = Bits(new[]
+                    { decoded.Controls.Yaw, decoded.Controls.Pitch, decoded.Controls.Roll, decoded.Controls.Throttle }),
+                ["time_offset"] = decoded.TimeOffset,
+                ["time"] = decoded.Time(i.TimeRef),
+                ["position_bits"] = Bits(Components(decoded.Position(Vec(i.PosRef)))),
+                ["basis_bits"] = Bits(BasisBits(decoded.Orientation)),
+                ["velocity_bits"] = Bits(Components(decoded.Velocity)),
+                ["turn_rates_bits"] = Bits(decoded.TurnRates),
+                ["fractions_bits"] = Bits(new[]
+                {
+                    decoded.HullFraction, decoded.ShieldFraction, decoded.AmmoFraction,
+                    decoded.FuelFraction, decoded.EnergyFraction, decoded.OreFraction,
+                }),
+                ["power_bits"] = FBits(decoded.Power),
+            },
+        };
+    }
+
+    /// One snapshot of a live ship, as `ShipWireSnapshot` captures it.
+    private sealed record Snapshot(
+        short Id, int State, float[] Controls, uint Time, float[] Position, string Basis,
+        float[] Velocity, float[] TurnRates, float Hull, float Shield, float Ore, float Power);
+
+    private static Dictionary<string, object?> SnapshotJson(Snapshot s) => new()
+    {
+        ["ship_id"] = s.Id,
+        ["state_m"] = s.State,
+        ["controls_bits"] = Bits(s.Controls),
+        ["time"] = s.Time,
+        ["position_bits"] = Bits(s.Position),
+        ["basis_bits"] = Bits(BasisOf(s.Basis)),
+        ["velocity_bits"] = Bits(s.Velocity),
+        ["turn_rates_bits"] = Bits(s.TurnRates),
+        ["hull_bits"] = FBits(s.Hull),
+        ["shield_bits"] = FBits(s.Shield),
+        ["ore_bits"] = FBits(s.Ore),
+        ["power_bits"] = FBits(s.Power),
+    };
+
+    private static Dictionary<string, object?> EntryJson(HeavyShipUpdateEntry e, uint timeRef, float[] posRef) => new()
+    {
+        ["ship_id"] = e.ShipId,
+        ["state_m"] = e.StateM,
+        ["controls_bits"] = Bits(new[] { e.Controls.Yaw, e.Controls.Pitch, e.Controls.Roll, e.Controls.Throttle }),
+        ["time_offset"] = e.TimeOffset,
+        ["time"] = e.Time(timeRef),
+        ["position_bits"] = Bits(Components(e.Position(Vec(posRef)))),
+        ["basis_bits"] = Bits(BasisBits(e.Orientation)),
+        ["velocity_bits"] = Bits(Components(e.Velocity)),
+        ["turn_rates_bits"] = Bits(e.TurnRates),
+        ["fractions_bits"] = Bits(new[]
+        {
+            e.HullFraction, e.ShieldFraction, e.AmmoFraction, e.FuelFraction, e.EnergyFraction, e.OreFraction,
+        }),
+        ["power_bits"] = FBits(e.Power),
+    };
+
+    private static Dictionary<string, object?> TurretJson(ServerActiveTurretUpdate t, uint timeRef) => new()
+    {
+        ["ship_id"] = t.ShipId,
+        ["time_offset"] = t.TimeOffset,
+        ["time"] = t.Time(timeRef),
+        ["controls_bits"] = Bits(new[] { t.Controls.Yaw, t.Controls.Pitch, t.Controls.Roll, t.Controls.Throttle }),
+        ["basis_bits"] = Bits(BasisBits(t.Orientation)),
+    };
+
+    private static Dictionary<string, object?> CompactSection()
+    {
+        var baseline = Baseline();
+        RecordInputs With(RecordInputs b, Func<RecordInputs, RecordInputs> change) => change(b);
+
+        var rows = new List<object?>
+        {
+            RecordRow("baseline", "baseline", baseline, 0, HeavyShipUpdateEntry.Width),
+        };
+
+        // ── BytePercentage (hull slot @32; power @38 shares the rule) ─────
+        void Percent(string name, float fraction, int offset)
+        {
+            rows.Add(RecordRow(name, "BytePercentage", Close(baseline, hull: fraction), offset, 1));
+        }
+        Percent("percent-zero", 0.0f, 32);
+        Percent("percent-half-tie", 0.5f, 32);          // 0.5*240+0.5 = 120.5 → 120 (truncation, not round-half-up)
+        Percent("percent-one", 1.0f, 32);
+        Percent("percent-above-one", 1.001f, 32);       // C# Math.Clamp(0,1) → 1.0 → 240
+        Percent("percent-negative", -0.5f, 32);
+        Percent("percent-negative-zero", -0.0f, 32);    // -0.0*240+0.5 = 0.5 → 0
+        Percent("percent-tiny", 1e-9f, 32);
+        Percent("percent-nan", float.NaN, 32);
+        Percent("percent-pos-inf", float.PositiveInfinity, 32);
+        Percent("percent-neg-inf", float.NegativeInfinity, 32);
+        Percent("percent-one-minus-ulp", BitConverter.Int32BitsToSingle(0x3F7FFFFF), 32); // 0.99999994*240+0.5 = 240.49998 → 240
+
+        // ── CompactControlData axis (yaw @4; the other axes share the rule) ─
+        void Control(string name, float axis)
+        {
+            rows.Add(RecordRow(name, "CompactControlData", Close(baseline, yaw: axis), 4, 1));
+        }
+        Control("control-zero", 0.0f);
+        Control("control-one", 1.0f);                    // 127
+        Control("control-minus-one", -1.0f);             // -127
+        Control("control-half", 0.5f);                   // floor(64.0) = 64
+        Control("control-overshoot", 2.0f);              // floor(254.5) = 254 → clamp 127
+        Control("control-undershoot", -2.0f);            // floor(-253.5) = -254 → clamp -128
+        Control("control-negative-zero", -0.0f);
+        Control("control-nan", float.NaN);               // (int)NaN → int.MinValue → clamp -128
+        Control("control-pos-inf", float.PositiveInfinity);
+        Control("control-neg-inf", float.NegativeInfinity);
+        Control("control-just-under-one", BitConverter.Int32BitsToSingle(0x3F7FFFFF));
+
+        // ── CompactTurnRates axis (yaw @29) ────────────────────────────────
+        void Turn(string name, float rate)
+        {
+            rows.Add(RecordRow(name, "CompactTurnRates", Close(baseline, yaw_rate: rate), 29, 1));
+        }
+        Turn("turn-zero", 0.0f);
+        Turn("turn-half-pi", 0.5f * MathF.PI);           // floor(63.5+0.5) = 64
+        Turn("turn-pi", MathF.PI);                       // floor(63.5+0.5) = 64? see oracle
+        Turn("turn-two-pi", 2.0f * MathF.PI);            // floor(127+0.5) = 127
+        Turn("turn-minus-two-pi", -2.0f * MathF.PI);     // floor(-127+0.5) = -126
+        Turn("turn-out-of-range", 10.0f);
+        Turn("turn-negative-out-of-range", -10.0f);
+        Turn("turn-nan", float.NaN);
+        Turn("turn-pos-inf", float.PositiveInfinity);
+        Turn("turn-neg-inf", float.NegativeInfinity);
+
+        // ── CompactVelocity (5 B @24) ──────────────────────────────────────
+        void Velocity(string name, float x, float y, float z)
+        {
+            rows.Add(RecordRow(name, "CompactVelocity", Close(baseline, velocity: new[] { x, y, z }), 24, 5));
+        }
+        Velocity("velocity-at-rest", 0.0f, 0.0f, 0.0f);
+        Velocity("velocity-below-one", 0.99f, 0.0f, 0.0f);          // speed < 1 → all-zero form
+        Velocity("velocity-unit-x", 1.0f, 0.0f, 0.0f);
+        Velocity("velocity-minus-unit-x", -1.0f, 0.0f, 0.0f);
+        Velocity("velocity-all-negative", -1.0f, -1.0f, -1.0f);
+        Velocity("velocity-45-degree", 10.0f, -10.0f, 0.0f);
+        Velocity("velocity-max-word", 5000.0f, 0.0f, 0.0f);         // 40000 fits the 16-bit word
+        Velocity("velocity-word-overflow", 9000.0f, 0.0f, 0.0f);    // 72000 → trunc16 = 6464
+        Velocity("velocity-nan", float.NaN, 0.0f, 0.0f);
+        Velocity("velocity-pos-inf", float.PositiveInfinity, 0.0f, 0.0f);
+        Velocity("velocity-negative-zero", -0.0f, 0.0f, 0.0f);
+
+        // ── CompactOrientation (8 B @16) ───────────────────────────────────
+        void Orient(string name, string basis)
+        {
+            rows.Add(RecordRow(name, "CompactOrientation", Close(baseline, basis: BasisOf(basis)), 16, 8));
+        }
+        Orient("orientation-identity", "identity");
+        Orient("orientation-yaw90", "yaw90");
+        Orient("orientation-yaw180", "yaw180");                 // trace = -1 → the second branch
+        Orient("orientation-yaw270", "yaw270");                 // quaternion a < 0 → whole-sign flip
+        Orient("orientation-pitch-90", "pitch-90");
+        Orient("orientation-roll45-yaw123", "roll45-yaw123");
+        Orient("orientation-zero-basis", "zero");               // degenerate → all-zero slot
+        Orient("orientation-nan-basis", "nan");
+
+        // ── CompactPosition (6 B @10, relative to the viewer) ──────────────
+        void Position(string name, float[] position)
+        {
+            rows.Add(RecordRow(name, "CompactPosition", Close(baseline, position: position), 10, 6));
+        }
+        Position("position-at-reference", new[] { 1234.5f, -987.25f, 321.0f });
+        Position("position-1000-units", new[] { 2234.5f, -1987.25f, 1321.0f });
+        Position("position-minus-1000-units", new[] { 234.5f, 12.75f, -679.0f });
+        Position("position-quarter-unit", new[] { 1234.75f, -987.25f, 321.0f });
+        Position("position-tie-half", new[] { 1234.5f + 1.7361111e-5f, -987.25f, 321.0f }); // sqrt(d)*120 = 0.5 → 1
+        Position("position-near-saturation", new[] { 74560.0f, -74560.0f, 321.0f });
+        Position("position-beyond-saturation", new[] { 74561.0f, -74561.0f, 1e9f });
+        Position("position-negative-zero-delta", new[] { 1234.5f, -987.25f, -1e9f });
+        Position("position-nan", new[] { float.NaN, -987.25f, 321.0f });
+        Position("position-pos-inf", new[] { float.PositiveInfinity, -987.25f, 321.0f });
+        Position("position-neg-inf", new[] { float.NegativeInfinity, -987.25f, 321.0f });
+
+        // ── CompactTime (2 B @8, relative to the viewer) ───────────────────
+        void Time(string name, uint time)
+        {
+            rows.Add(RecordRow(name, "CompactTime", Close(baseline, time: time), 8, 2));
+        }
+        Time("time-same", 0x00100000u);
+        Time("time-plus-100", 0x00100064u);
+        Time("time-minus-32767", 0x00100000u - 32767u);
+        Time("time-minus-32768", 0x00100000u - 32768u);        // truncates to -32768
+        Time("time-max-uint", 0xFFFFFFFFu);                    // (long)base - now wraps the low 16 bits
+        Time("time-plus-65536", 0x00110000u);
+
+        // ── CompactShipFractions (6 B @32) ─────────────────────────────────
+        void Fractions(string name, float hull, float shield, float ore)
+        {
+            rows.Add(RecordRow(name, "CompactShipFractions",
+                With(baseline, b => b with { Hull = hull, Shield = shield, Ore = ore }), 32, 6));
+        }
+        Fractions("fractions-full", 1.0f, 1.0f, 1.0f);
+        Fractions("fractions-empty", 0.0f, 0.0f, 0.0f);
+        Fractions("fractions-tie", 0.5f, 0.25f, 0.75f);
+        Fractions("fractions-out-of-range", 3.0f, -3.0f, 2.0f);
+        Fractions("fractions-nan", float.NaN, float.NaN, float.NaN);
+
+        var msgRows = CompactMessageRows();
+
+        return new Dictionary<string, object?>
+        {
+            ["record"] = new Dictionary<string, object?>
+            {
+                ["name"] = "HeavyShipUpdateEntry",
+                ["size"] = HeavyShipUpdateEntry.Width,
+                ["fields"] = new[]
+                {
+                    Field("ship_id", 0, 2, "I16"),
+                    Field("state_m", 2, 2, "U16"),
+                    Field("yaw", 4, 1, "ControlAxis"),
+                    Field("pitch", 5, 1, "ControlAxis"),
+                    Field("roll", 6, 1, "ControlAxis"),
+                    Field("throttle", 7, 1, "ControlAxis"),
+                    Field("time", 8, 2, "CompactTime"),
+                    Field("position", 10, 6, "CompactPosition"),
+                    Field("orientation", 16, 8, "CompactOrientation"),
+                    Field("velocity", 24, 5, "CompactVelocity"),
+                    Field("yaw_rate", 29, 1, "TurnRate"),
+                    Field("pitch_rate", 30, 1, "TurnRate"),
+                    Field("roll_rate", 31, 1, "TurnRate"),
+                    Field("fractions", 32, 6, "CompactFractions"),
+                    Field("power", 38, 1, "Percent"),
+                },
+                ["rows"] = rows.ToArray(),
+            },
+            ["messages"] = msgRows,
+            ["refusals"] = CompactRefusalRows(),
+        };
+
+        static RecordInputs Close(RecordInputs b, float? hull = null, float? yaw = null, float? yaw_rate = null,
+            float[]? velocity = null, float[]? position = null, uint? time = null, float[]? basis = null) =>
+            b with
+            {
+                Hull = hull ?? b.Hull,
+                Controls = yaw is null ? b.Controls : new[] { yaw.Value, b.Controls[1], b.Controls[2], b.Controls[3] },
+                TurnRates = yaw_rate is null ? b.TurnRates : new[] { yaw_rate.Value, b.TurnRates[1], b.TurnRates[2] },
+                Velocity = velocity ?? b.Velocity,
+                Position = position ?? b.Position,
+                Time = time ?? b.Time,
+                Basis = basis ?? b.Basis,
+            };
+    }
+
+    private static object?[] CompactMessageRows()
+    {
+        uint timeRef = 0x00100000u;
+        float[] posRef = { 1234.5f, -987.25f, 321.0f };
+
+        var viewerSnapshots = new[]
+        {
+            new Snapshot(5, 0x0020, new[] { 0.25f, -0.5f, 0.0f, 1.0f }, timeRef + 10,
+                new[] { 1300.0f, -700.5f, 150.25f }, "yaw45-pitch30",
+                new[] { 10.0f, -20.0f, 3.5f }, new[] { 0.5f, -0.25f, 1.0f },
+                0.75f, 0.5f, 0.125f, 1.0f),
+            new Snapshot(-7, 0x1000, new[] { -1.0f, 0.0f, 0.5f, -1.0f }, timeRef - 30,
+                new[] { -5000.0f, 20000.0f, 2000.0f }, "roll45-yaw123",
+                new[] { -100.0f, 0.0f, 25.0f }, new[] { -1.0f, 0.5f, 0.0f },
+                0.0f, 1.0f, 0.5f, 0.0f),
+        };
+
+        HeavyShipUpdateEntry Entry(Snapshot s) => HeavyShipUpdateEntry.From(
+            timeRef, Vec(posRef), s.Id, s.State, new ControlData(s.Controls[0], s.Controls[1], s.Controls[2], s.Controls[3]),
+            s.Time, Vec(s.Position), OrientationOf(BasisOf(s.Basis)), Vec(s.Velocity), s.TurnRates,
+            s.Hull, s.Shield, s.Ore, s.Power);
+
+        var turret = ServerActiveTurretUpdate.From(
+            9, timeRef, timeRef + 5, new ControlData(0.5f, -0.25f, 0.0f, 0.0f), OrientationOf(BasisOf("yaw90")));
+
+        var heavy = new HeavyShipsUpdate
+        {
+            TimeReference = timeRef,
+            PositionReference = Vec(posRef),
+            HeavyShipEntries = viewerSnapshots.Select(Entry).ToArray(),
+            ActiveTurretUpdates = new[] { turret },
+            BpTargetHull = 200,
+            BpTargetShield = 255,
+            FractionsHull = 240,
+            FractionsShield = 120,
+            FractionsAmmo = 240,
+            FractionsFuel = 180,
+            FractionsEnergy = 60,
+            FractionsOre = 0,
+        };
+        byte[] heavyBytes = heavy.Encode();
+        var heavyBack = HeavyShipsUpdate.Decode(heavyBytes);
+
+        var empty = new HeavyShipsUpdate
+        {
+            TimeReference = timeRef,
+            PositionReference = Vec(posRef),
+            HeavyShipEntries = Array.Empty<HeavyShipUpdateEntry>(),
+            ActiveTurretUpdates = Array.Empty<ServerActiveTurretUpdate>(),
+            BpTargetHull = 255,
+            BpTargetShield = 255,
+            FractionsHull = 240,
+            FractionsShield = 240,
+            FractionsAmmo = 240,
+            FractionsFuel = 240,
+            FractionsEnergy = 240,
+            FractionsOre = 240,
+        };
+        byte[] emptyBytes = empty.Encode();
+
+        // The ship block's *input* values, recorded verbatim so the Rust side
+        // feeds the same floats back (the decoded accessors would re-quantize).
+        Dictionary<string, object?> ShipInputJson(short id, int state, float fuel) => new()
+        {
+            ["ship_id"] = id,
+            ["state_m"] = state,
+            ["controls_bits"] = Bits(new[] { 0.25f, -0.5f, 0.0f, 1.0f }),
+            ["time"] = timeRef + 10,
+            ["position_bits"] = Bits(new[] { 1300.0f, -700.5f, 150.25f }),
+            ["basis_bits"] = Bits(BasisOf("yaw270")),
+            ["velocity_bits"] = Bits(new[] { 10.0f, -20.0f, 3.5f }),
+            ["turn_rates_bits"] = Bits(new[] { 0.5f, -0.25f, 1.0f }),
+            ["fractions_bits"] = Bits(new[] { 0.75f, 0.5f, 0.25f, fuel, 0.8f, 0.125f }),
+            ["power_bits"] = FBits(0.9f),
+        };
+
+        ServerShipUpdate Ship(short id, int state, float fuel) => ServerShipUpdate.FromValues(
+            id, state, new ControlData(0.25f, -0.5f, 0.0f, 1.0f), timeRef + 10,
+            new Vector3(1300.0f, -700.5f, 150.25f), OrientationOf(BasisOf("yaw270")),
+            new Vector3(10.0f, -20.0f, 3.5f), new[] { 0.5f, -0.25f, 1.0f },
+            0.75f, 0.5f, 0.25f, fuel, 0.8f, 0.125f, 0.9f);
+
+        var ripcord = new SingleShipUpdate
+        {
+            OtTarget = 0,
+            OidTarget = 5,
+            Ship = Ship(5, 0x1000 | 0x0020, fuel: 0.5f),
+            BIsRipcording = true,
+        };
+        byte[] ripcordBytes = ripcord.Encode();
+        var ripcordBack = SingleShipUpdate.Decode(ripcordBytes);
+
+        var plain = new SingleShipUpdate
+        {
+            OtTarget = 1,
+            OidTarget = -3,
+            Ship = Ship(-3, 0x0400, fuel: 1.0f),
+            BIsRipcording = false,
+        };
+        byte[] plainBytes = plain.Encode();
+        var plainBack = SingleShipUpdate.Decode(plainBytes);
+
+        Dictionary<string, object?> ShipJson(ServerShipUpdate s) => new()
+        {
+            ["ship_id"] = s.ShipId,
+            ["state_m"] = s.StateM,
+            ["controls_bits"] = Bits(new[] { s.Controls.Yaw, s.Controls.Pitch, s.Controls.Roll, s.Controls.Throttle }),
+            ["time"] = s.Time,
+            ["position_bits"] = Bits(Components(s.Position)),
+            ["basis_bits"] = Bits(BasisBits(s.Orientation)),
+            ["velocity_bits"] = Bits(Components(s.Velocity)),
+            ["turn_rates_bits"] = Bits(s.TurnRates),
+            ["fractions_bits"] = Bits(new[]
+            {
+                s.HullFraction, s.ShieldFraction, s.AmmoFraction, s.FuelFraction, s.EnergyFraction, s.OreFraction,
+            }),
+            ["power_bits"] = FBits(s.Power),
+        };
+
+        return new object?[]
+        {
+            new Dictionary<string, object?>
+            {
+                ["case"] = "heavy-non-origin-viewer",
+                ["name"] = "HEAVY_SHIPS_UPDATE",
+                ["fmid"] = HeavyShipsUpdate.Fmid,
+                ["fixedSize"] = HeavyShipsUpdate.FixedSize,
+                ["fields"] = HeavyFields(),
+                ["input"] = new Dictionary<string, object?>
+                {
+                    ["time_reference"] = timeRef,
+                    ["position_reference_bits"] = Bits(posRef),
+                    ["bp_target_hull"] = 200,
+                    ["bp_target_shield"] = 255,
+                    ["fractions_hex"] = "f078f0b43c00",
+                    ["entries"] = viewerSnapshots.Select(SnapshotJson).ToArray(),
+                    ["turrets"] = new object?[]
+                    {
+                        new Dictionary<string, object?>
+                        {
+                            ["ship_id"] = (short)9,
+                            ["time"] = timeRef + 5,
+                            ["controls_bits"] = Bits(new[] { 0.5f, -0.25f, 0.0f, 0.0f }),
+                            ["basis_bits"] = Bits(BasisOf("yaw90")),
+                        },
+                    },
+                },
+                ["hex"] = Hex(heavyBytes),
+                ["sha256"] = Hash(heavyBytes),
+                ["decoded"] = new Dictionary<string, object?>
+                {
+                    ["time_reference"] = heavyBack.TimeReference,
+                    ["position_reference_bits"] = Bits(Components(heavyBack.PositionReference)),
+                    ["bp_target_hull"] = heavyBack.BpTargetHull,
+                    ["bp_target_shield"] = heavyBack.BpTargetShield,
+                    ["fractions_raw"] = new[]
+                    {
+                        (int)heavyBack.FractionsHull, (int)heavyBack.FractionsShield,
+                        (int)heavyBack.FractionsAmmo, (int)heavyBack.FractionsFuel,
+                        (int)heavyBack.FractionsEnergy, (int)heavyBack.FractionsOre,
+                    },
+                    ["entries"] = heavyBack.HeavyShipEntries.Select(e => EntryJson(e, timeRef, posRef)).ToArray(),
+                    ["turrets"] = heavyBack.ActiveTurretUpdates.Select(t => TurretJson(t, timeRef)).ToArray(),
+                    ["reencodedHex"] = Hex(heavyBack.Encode()),
+                },
+            },
+            new Dictionary<string, object?>
+            {
+                ["case"] = "heavy-empty",
+                ["name"] = "HEAVY_SHIPS_UPDATE",
+                ["fmid"] = HeavyShipsUpdate.Fmid,
+                ["fixedSize"] = HeavyShipsUpdate.FixedSize,
+                ["fields"] = HeavyFields(),
+                ["input"] = new Dictionary<string, object?>
+                {
+                    ["time_reference"] = timeRef,
+                    ["position_reference_bits"] = Bits(posRef),
+                    ["bp_target_hull"] = 255,
+                    ["bp_target_shield"] = 255,
+                    ["fractions_hex"] = "f0f0f0f0f0f0",
+                    ["entries"] = Array.Empty<object?>(),
+                    ["turrets"] = Array.Empty<object?>(),
+                },
+                ["hex"] = Hex(emptyBytes),
+                ["sha256"] = Hash(emptyBytes),
+                ["decoded"] = new Dictionary<string, object?>
+                {
+                    ["time_reference"] = timeRef,
+                    ["position_reference_bits"] = Bits(posRef),
+                    ["bp_target_hull"] = 255,
+                    ["bp_target_shield"] = 255,
+                    ["fractions_raw"] = new[] { 240, 240, 240, 240, 240, 240 },
+                    ["entries"] = Array.Empty<object?>(),
+                    ["turrets"] = Array.Empty<object?>(),
+                    ["reencodedHex"] = Hex(HeavyShipsUpdate.Decode(emptyBytes).Encode()),
+                },
+            },
+            new Dictionary<string, object?>
+            {
+                ["case"] = "single-ship-ripcord",
+                ["name"] = "SINGLE_SHIP_UPDATE",
+                ["fmid"] = SingleShipUpdate.Fmid,
+                ["fixedSize"] = SingleShipUpdate.FixedSize,
+                ["fields"] = SingleFields(),
+                ["input"] = new Dictionary<string, object?>
+                {
+                    ["ot_target"] = ripcord.OtTarget,
+                    ["oid_target"] = ripcord.OidTarget,
+                    ["is_ripcording"] = ripcord.BIsRipcording,
+                    ["ship"] = ShipInputJson((short)5, 0x1000 | 0x0020, 0.5f),
+                },
+                ["hex"] = Hex(ripcordBytes),
+                ["sha256"] = Hash(ripcordBytes),
+                ["decoded"] = new Dictionary<string, object?>
+                {
+                    ["ot_target"] = ripcordBack.OtTarget,
+                    ["oid_target"] = ripcordBack.OidTarget,
+                    ["is_ripcording"] = ripcordBack.BIsRipcording,
+                    ["ship"] = ShipJson(ripcordBack.Ship),
+                    ["reencodedHex"] = Hex(ripcordBack.Encode()),
+                },
+            },
+            new Dictionary<string, object?>
+            {
+                ["case"] = "single-ship-plain",
+                ["name"] = "SINGLE_SHIP_UPDATE",
+                ["fmid"] = SingleShipUpdate.Fmid,
+                ["fixedSize"] = SingleShipUpdate.FixedSize,
+                ["fields"] = SingleFields(),
+                ["input"] = new Dictionary<string, object?>
+                {
+                    ["ot_target"] = plain.OtTarget,
+                    ["oid_target"] = plain.OidTarget,
+                    ["is_ripcording"] = plain.BIsRipcording,
+                    ["ship"] = ShipInputJson((short)-3, 0x0400, 1.0f),
+                },
+                ["hex"] = Hex(plainBytes),
+                ["sha256"] = Hash(plainBytes),
+                ["decoded"] = new Dictionary<string, object?>
+                {
+                    ["ot_target"] = plainBack.OtTarget,
+                    ["oid_target"] = plainBack.OidTarget,
+                    ["is_ripcording"] = plainBack.BIsRipcording,
+                    ["ship"] = ShipJson(plainBack.Ship),
+                    ["reencodedHex"] = Hex(plainBack.Encode()),
+                },
+            },
+        };
+
+        static object?[] HeavyFields() => new object?[]
+        {
+            Field("cbmsg", 0, 2, "CbMsg"),
+            Field("fmid", 2, 2, "Fmid"),
+            Field("active_turret_updates", 4, 4, "VarSlot"),
+            Field("heavy_ship_updates", 8, 4, "VarSlot"),
+            Field("time_reference", 12, 4, "U32"),
+            Field("position_reference", 16, 12, "F32Array"),
+            Field("bp_target_hull", 28, 1, "U8"),
+            Field("bp_target_shield", 29, 1, "U8"),
+            Field("fractions", 30, 6, "CompactFractions"),
+        };
+
+        static object?[] SingleFields() => new object?[]
+        {
+            Field("cbmsg", 0, 2, "CbMsg"),
+            Field("fmid", 2, 2, "Fmid"),
+            Field("ot_target", 4, 2, "I16"),
+            Field("oid_target", 6, 2, "I16"),
+            Field("ship_id", 8, 2, "I16"),
+            Field("state_m", 10, 2, "U16"),
+            Field("yaw", 12, 1, "ControlAxis"),
+            Field("pitch", 13, 1, "ControlAxis"),
+            Field("roll", 14, 1, "ControlAxis"),
+            Field("throttle", 15, 1, "ControlAxis"),
+            Field("time", 16, 4, "U32"),
+            Field("position", 20, 12, "F32Array"),
+            Field("orientation", 32, 8, "CompactOrientation"),
+            Field("velocity", 40, 5, "CompactVelocity"),
+            Field("yaw_rate", 45, 1, "TurnRate"),
+            Field("pitch_rate", 46, 1, "TurnRate"),
+            Field("roll_rate", 47, 1, "TurnRate"),
+            Field("fractions", 48, 6, "CompactFractions"),
+            Field("power", 54, 1, "Percent"),
+            Field("is_ripcording", 55, 1, "Bool"),
+        };
+    }
+
+    /// Malformed composite messages: the shipped `Decode` refusals, class and message.
+    private static object?[] CompactRefusalRows()
+    {
+        uint timeRef = 0x00100000u;
+        var posRef = new Vector3(1234.5f, -987.25f, 321.0f);
+        var heavy = new HeavyShipsUpdate
+        {
+            TimeReference = timeRef,
+            PositionReference = posRef,
+            HeavyShipEntries = new[]
+            {
+                HeavyShipUpdateEntry.From(timeRef, posRef, 5, 0x0020,
+                    new ControlData(0.25f, -0.5f, 0.0f, 1.0f), timeRef + 10,
+                    new Vector3(1300.0f, -700.5f, 150.25f), OrientationOf(BasisOf("yaw45-pitch30")),
+                    new Vector3(10.0f, -20.0f, 3.5f), new[] { 0.5f, -0.25f, 1.0f },
+                    0.75f, 0.5f, 0.125f, 1.0f),
+            },
+            ActiveTurretUpdates = new[]
+            {
+                ServerActiveTurretUpdate.From(9, timeRef, timeRef + 5,
+                    new ControlData(0.5f, -0.25f, 0.0f, 0.0f), OrientationOf(BasisOf("yaw90"))),
+            },
+            BpTargetHull = 200,
+            BpTargetShield = 255,
+            FractionsHull = 240,
+            FractionsShield = 120,
+            FractionsAmmo = 240,
+            FractionsFuel = 180,
+            FractionsEnergy = 60,
+            FractionsOre = 0,
+        };
+        byte[] heavyBytes = heavy.Encode();
+
+        // A buffer shorter than the fixed region reaches the C# length check.
+        byte[] heavyShort = new byte[35];
+        BinaryPrimitives.WriteUInt16LittleEndian(heavyShort.AsSpan(0), 35);
+        BinaryPrimitives.WriteUInt16LittleEndian(heavyShort.AsSpan(2), 176);
+
+        byte[] heavyWrongId = (byte[])heavyBytes.Clone();
+        BinaryPrimitives.WriteUInt16LittleEndian(heavyWrongId.AsSpan(2), 35);
+        byte[] heavyWrongCount = (byte[])heavyBytes.Clone();
+        BinaryPrimitives.WriteUInt16LittleEndian(heavyWrongCount.AsSpan(0), 92);
+
+        byte[] turretOutOfRange = new byte[36];
+        BinaryPrimitives.WriteUInt16LittleEndian(turretOutOfRange.AsSpan(0), 36);
+        BinaryPrimitives.WriteUInt16LittleEndian(turretOutOfRange.AsSpan(2), 176);
+        BinaryPrimitives.WriteUInt16LittleEndian(turretOutOfRange.AsSpan(4), 36);
+        BinaryPrimitives.WriteUInt16LittleEndian(turretOutOfRange.AsSpan(6), 16);
+
+        byte[] turretNotMultiple = new byte[51];
+        BinaryPrimitives.WriteUInt16LittleEndian(turretNotMultiple.AsSpan(0), 51);
+        BinaryPrimitives.WriteUInt16LittleEndian(turretNotMultiple.AsSpan(2), 176);
+        BinaryPrimitives.WriteUInt16LittleEndian(turretNotMultiple.AsSpan(4), 36);
+        BinaryPrimitives.WriteUInt16LittleEndian(turretNotMultiple.AsSpan(6), 15);
+
+        byte[] heavyNotMultiple = new byte[92];
+        BinaryPrimitives.WriteUInt16LittleEndian(heavyNotMultiple.AsSpan(0), 92);
+        BinaryPrimitives.WriteUInt16LittleEndian(heavyNotMultiple.AsSpan(2), 176);
+        BinaryPrimitives.WriteUInt16LittleEndian(heavyNotMultiple.AsSpan(8), 36);
+        BinaryPrimitives.WriteUInt16LittleEndian(heavyNotMultiple.AsSpan(10), 20);
+
+        byte[] singleBytes = new SingleShipUpdate
+        {
+            OtTarget = 0,
+            OidTarget = 5,
+            Ship = ServerShipUpdate.FromValues(5, 0x1020, new ControlData(0.25f, -0.5f, 0.0f, 1.0f), timeRef,
+                new Vector3(1300.0f, -700.5f, 150.25f), OrientationOf(BasisOf("yaw270")),
+                new Vector3(10.0f, -20.0f, 3.5f), new[] { 0.5f, -0.25f, 1.0f },
+                0.75f, 0.5f, 0.25f, 1.0f, 0.8f, 0.125f, 0.9f),
+            BIsRipcording = false,
+        }.Encode();
+        byte[] singleShort = singleBytes[..^1];
+        byte[] singleWrongId = (byte[])singleBytes.Clone();
+        BinaryPrimitives.WriteUInt16LittleEndian(singleWrongId.AsSpan(2), 176);
+        byte[] singleWrongCount = (byte[])singleBytes.Clone();
+        BinaryPrimitives.WriteUInt16LittleEndian(singleWrongCount.AsSpan(0), 55);
+
+        return new object?[]
+        {
+            Refusal("heavy-truncated", "HEAVY_SHIPS_UPDATE", heavyShort),
+            Refusal("heavy-wrong-fmid", "HEAVY_SHIPS_UPDATE", heavyWrongId),
+            Refusal("heavy-wrong-cbmsg", "HEAVY_SHIPS_UPDATE", heavyWrongCount),
+            Refusal("heavy-turret-blob-out-of-range", "HEAVY_SHIPS_UPDATE", turretOutOfRange),
+            Refusal("heavy-turret-blob-not-a-multiple", "HEAVY_SHIPS_UPDATE", turretNotMultiple),
+            Refusal("heavy-ship-blob-not-a-multiple", "HEAVY_SHIPS_UPDATE", heavyNotMultiple),
+            Refusal("single-truncated", "SINGLE_SHIP_UPDATE", singleShort),
+            Refusal("single-wrong-fmid", "SINGLE_SHIP_UPDATE", singleWrongId),
+            Refusal("single-wrong-cbmsg", "SINGLE_SHIP_UPDATE", singleWrongCount),
+        };
+    }
+
+    private static Dictionary<string, object?> Refusal(string name, string message, byte[] bytes)
+    {
+        var row = new Dictionary<string, object?>
+        {
+            ["case"] = name,
+            ["message"] = message,
+            ["hex"] = Hex(bytes),
+        };
+        try
+        {
+            if (message == "HEAVY_SHIPS_UPDATE") _ = HeavyShipsUpdate.Decode(bytes);
+            else _ = SingleShipUpdate.Decode(bytes);
+            row["outcome"] = "ok";
+        }
+        catch (Exception e)
+        {
+            row["outcome"] = e.GetType().FullName;
+            row["exceptionMessage"] = e.Message;
+        }
+        return row;
+    }
+
+    /// The scalar bit/byte table: one row per compact primitive.
+    private static byte[] CompactScalarsCsv()
+    {
+        string[][] rows =
+        {
+            new[]
+            {
+                "BytePercentage", "1", "8", "fraction 0..1 (store clamps the scaled value to 0..240)",
+                "trunc((double)f*240+0.5): 0.5 -> 120, i.e. truncation of an exact half (not round-half-up)",
+                "240 = 1.0 on the wire; 255 = no-target only for bpTargetHull/bpTargetShield",
+                "src/Allegiance.Core/Wire/Compact/Quant.cs:20-29", "_Utility/Utility.h:1307-1358",
+            },
+            new[]
+            {
+                "CompactControlData", "1", "8", "axis -1..1; quantized int clamped to -128..127",
+                "floor(v*127+0.5), then Clamp(-128,127); NaN -> (int)NaN = int.MinValue -> -128",
+                "-128 (0x80) = full negative deflection",
+                "src/Allegiance.Core/Wire/Compact/Quant.cs:34-41", "Igc/igc.h:2333-2346",
+            },
+            new[]
+            {
+                "CompactTurnRates", "1", "8", "rate -2pi..2pi rad/s; quantized int clamped to -128..127",
+                "floor(v*127/(2*pi)+0.5), then Clamp(-128,127)",
+                "-128 (0x80) = full negative rate",
+                "src/Allegiance.Core/Wire/Compact/Quant.cs:46-53", "Igc/igc.h:2314-2331",
+            },
+            new[]
+            {
+                "CompactVelocity", "5", "40",
+                "speed 0..8191.875 world units/s in 1/8 units (13 bits) + 3 sign bits + 3 div-240 component cosines",
+                "speed*8 truncated to 16 bits; components trunc((|v|/speed)*240+0.5)",
+                "speed word 0 = at rest (speed < 1.0 collapses the whole slot)",
+                "src/Allegiance.Core/Wire/Compact/Quant.cs:59-96", "Igc/igc.h:2275-2312",
+            },
+            new[]
+            {
+                "CompactOrientation", "8", "64",
+                "unit quaternion a in [0,1] (16 bits) + x/y/z in [-1,1] (16 bits each)",
+                "qa = trunc(a*65535+0.5); qx/y/z = trunc(q*32767); sign of the whole quaternion flipped to a >= 0",
+                "all-zero slot = identity orientation",
+                "src/Allegiance.Core/Wire/Compact/Quant.cs:98-205", "Igc/igc.h:2137-2175",
+            },
+            new[]
+            {
+                "CompactTime", "2", "16", "signed -32768..32767 clock units around the message timeReference (~+-5.5 min at 100 Hz)",
+                "(short)(timeBase - timeNow), truncated to the low 16 bits",
+                "none; 0 = update time equals the reference",
+                "src/Allegiance.Core/Wire/Compact/Quant.cs:108-122", "Igc/igc.h:2178-2196",
+            },
+            new[]
+            {
+                "CompactPosition", "6", "48",
+                "three signed-sqrt deltas, +-0x7fff = +-74560.9 units from the positionReference (~0.5 unit accuracy to 1000)",
+                "Delta = +-sqrt(|d|)*120 -/+ 0.5, truncated; saturates at +-0x7fff",
+                "delta 0 = at the reference (Displacement(0) = -0.0)",
+                "src/Allegiance.Core/Wire/Compact/Quant.cs:124-166", "Igc/igc.h:2198-2255",
+            },
+            new[]
+            {
+                "CompactShipFractions", "6", "48",
+                "six BytePercentage slots: hull, shield, ammo, fuel, energy, ore",
+                "div-240 per slot (same rule as BytePercentage)",
+                "240 = full in every slot",
+                "src/Allegiance.Core/Wire/HeavyShipsUpdate.cs:105-119", "Igc/igc.h:2352-2410",
+            },
+            new[]
+            {
+                "CompactState", "2", "16", "stateM button mask; only the low word crosses the wire (buttonsMask = 0x3FFC)",
+                "unsigned 16-bit mask, no quantization",
+                "droneRip = 0x1000 is the ripcord state bit",
+                "src/Allegiance.Core/Wire/ServerShipUpdate.cs:68-69", "Igc/igc.h:803-835,2266,2431",
+            },
+            new[]
+            {
+                "RipcordBool", "1", "8", "bool bIsRipcording",
+                "0 or 1 byte",
+                "none",
+                "src/Allegiance.Core/Wire/SingleShipUpdate.cs:24,37",
+                "src/Inc/Messages.h:583-588",
+            },
+        };
+        var builder = new StringBuilder();
+        builder.Append("primitive,wire_bytes,bits,input_range,rounding_rule,sentinel,csharp_cite,native_cite\n");
+        foreach (string[] row in rows)
+            builder.Append(string.Join(',', row.Select(Quote))).Append('\n');
+        return Encoding.UTF8.GetBytes(builder.ToString());
+
+        static string Quote(string value) =>
+            value.Contains(',') || value.Contains('"') || value.Contains('\n')
+                ? "\"" + value.Replace("\"", "\"\"") + "\""
+                : value;
     }
 }

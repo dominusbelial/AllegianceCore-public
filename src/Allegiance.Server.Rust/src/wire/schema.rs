@@ -60,6 +60,24 @@ pub enum Kind {
     Pad,
     /// One `IB`/`CB` var-item descriptor pair.
     VarSlot,
+    /// `BytePercentage` — div-240 fraction byte (`_Utility/Utility.h:1307-1358`).
+    Percent,
+    /// One `CompactControlData` axis, `char/127` (`Igc/igc.h:2333-2346`).
+    ControlAxis,
+    /// One `CompactTurnRates` axis, `char·2π/127` (`Igc/igc.h:2314-2331`).
+    TurnRate,
+    /// `CompactVelocity`, 5 bytes (`Igc/igc.h:2275-2312`).
+    CompactVelocity,
+    /// `CompactOrientation`, 8 bytes (`Igc/igc.h:2137-2175`).
+    CompactOrientation,
+    /// `CompactPosition`, 6 bytes relative to a viewer reference
+    /// (`Igc/igc.h:2198-2255`).
+    CompactPosition,
+    /// `CompactTime`, 2 bytes relative to a message time reference
+    /// (`Igc/igc.h:2178-2196`).
+    CompactTime,
+    /// `CompactShipFractions`, 6 `BytePercentage` bytes (`Igc/igc.h:2352-2410`).
+    CompactFractions,
 }
 
 impl Kind {
@@ -83,6 +101,14 @@ impl Kind {
             Self::F32Array => "F32Array",
             Self::Pad => "Pad",
             Self::VarSlot => "VarSlot",
+            Self::Percent => "Percent",
+            Self::ControlAxis => "ControlAxis",
+            Self::TurnRate => "TurnRate",
+            Self::CompactVelocity => "CompactVelocity",
+            Self::CompactOrientation => "CompactOrientation",
+            Self::CompactPosition => "CompactPosition",
+            Self::CompactTime => "CompactTime",
+            Self::CompactFractions => "CompactFractions",
         }
     }
 }
@@ -298,6 +324,50 @@ pub fn first_difference(expected: &[u8], actual: &[u8]) -> Option<(usize, u8, u8
     None
 }
 
+/// First differing **bit** of two buffers: `(byte_offset, bit, expected_bit, actual_bit)`
+/// where `bit` is 0 for the least-significant bit. Used by the RS-H09 negative
+/// controls so a one-bit flip is reported by field name, byte and bit rather
+/// than only by byte.
+pub fn first_bit_difference(expected: &[u8], actual: &[u8]) -> Option<(usize, u8, bool, bool)> {
+    let common = expected.len().min(actual.len());
+    for offset in 0..common {
+        let diff = expected[offset] ^ actual[offset];
+        if diff != 0 {
+            let bit = diff.trailing_zeros() as u8;
+            return Some((
+                offset,
+                bit,
+                expected[offset] & (1 << bit) != 0,
+                actual[offset] & (1 << bit) != 0,
+            ));
+        }
+    }
+    None
+}
+
+/// A named byte/bit difference: the declared field that owns the offset, the
+/// offset itself and the bit inside that byte.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BitDiff {
+    pub field: Option<&'static str>,
+    pub offset: usize,
+    pub bit: u8,
+}
+
+/// Locate the first differing bit and name its declared field.
+pub fn describe_difference(
+    fields: &[FieldDesc],
+    expected: &[u8],
+    actual: &[u8],
+) -> Option<BitDiff> {
+    let (offset, bit, _, _) = first_bit_difference(expected, actual)?;
+    Some(BitDiff {
+        field: field_name_at(fields, offset),
+        offset,
+        bit,
+    })
+}
+
 /// Declare one checked little-endian message.
 ///
 /// ```ignore
@@ -486,6 +556,14 @@ macro_rules! schema {
     (@ty f64) => { f64 };
     (@ty bytes ( $n:literal )) => { [u8; $n] };
     (@ty f32x ( $n:literal )) => { [f32; $n] };
+    (@ty percent) => { $crate::wire::compact::Percent };
+    (@ty ctrl) => { $crate::wire::compact::ControlAxis };
+    (@ty turn) => { $crate::wire::compact::TurnRate };
+    (@ty vel) => { $crate::wire::compact::Velocity };
+    (@ty orient) => { $crate::wire::compact::OrientationQ };
+    (@ty posdelta) => { $crate::wire::compact::PositionDelta };
+    (@ty time16) => { $crate::wire::compact::TimeDelta };
+    (@ty fractions) => { $crate::wire::compact::Fractions };
 
     (@width u8) => { 1 };
     (@width i8) => { 1 };
@@ -500,6 +578,14 @@ macro_rules! schema {
     (@width f64) => { 8 };
     (@width bytes ( $n:literal )) => { $n };
     (@width f32x ( $n:literal )) => { 4 * $n };
+    (@width percent) => { 1 };
+    (@width ctrl) => { 1 };
+    (@width turn) => { 1 };
+    (@width vel) => { 5 };
+    (@width orient) => { 8 };
+    (@width posdelta) => { 6 };
+    (@width time16) => { 2 };
+    (@width fractions) => { 6 };
 
     (@kind u8) => { $crate::wire::schema::Kind::U8 };
     (@kind i8) => { $crate::wire::schema::Kind::I8 };
@@ -514,6 +600,14 @@ macro_rules! schema {
     (@kind f64) => { $crate::wire::schema::Kind::F64 };
     (@kind bytes) => { $crate::wire::schema::Kind::Bytes };
     (@kind f32x) => { $crate::wire::schema::Kind::F32Array };
+    (@kind percent) => { $crate::wire::schema::Kind::Percent };
+    (@kind ctrl) => { $crate::wire::schema::Kind::ControlAxis };
+    (@kind turn) => { $crate::wire::schema::Kind::TurnRate };
+    (@kind vel) => { $crate::wire::schema::Kind::CompactVelocity };
+    (@kind orient) => { $crate::wire::schema::Kind::CompactOrientation };
+    (@kind posdelta) => { $crate::wire::schema::Kind::CompactPosition };
+    (@kind time16) => { $crate::wire::schema::Kind::CompactTime };
+    (@kind fractions) => { $crate::wire::schema::Kind::CompactFractions };
 
     (@dec u8, $buf:ident, $off:literal) => { $buf[$off] };
     (@dec i8, $buf:ident, $off:literal) => { $buf[$off] as i8 };
@@ -567,6 +661,30 @@ macro_rules! schema {
         }
         value
     }};
+    (@dec percent, $buf:ident, $off:literal) => {
+        $crate::wire::compact::Percent::read($buf, $off)
+    };
+    (@dec ctrl, $buf:ident, $off:literal) => {
+        $crate::wire::compact::ControlAxis::read($buf, $off)
+    };
+    (@dec turn, $buf:ident, $off:literal) => {
+        $crate::wire::compact::TurnRate::read($buf, $off)
+    };
+    (@dec vel, $buf:ident, $off:literal) => {
+        $crate::wire::compact::Velocity::read($buf, $off)
+    };
+    (@dec orient, $buf:ident, $off:literal) => {
+        $crate::wire::compact::OrientationQ::read($buf, $off)
+    };
+    (@dec posdelta, $buf:ident, $off:literal) => {
+        $crate::wire::compact::PositionDelta::read($buf, $off)
+    };
+    (@dec time16, $buf:ident, $off:literal) => {
+        $crate::wire::compact::TimeDelta::read($buf, $off)
+    };
+    (@dec fractions, $buf:ident, $off:literal) => {
+        $crate::wire::compact::Fractions::read($buf, $off)
+    };
 
     (@enc u8, $self_field:expr, $out:ident, $off:literal) => {
         $out[$off] = $self_field;
@@ -608,6 +726,115 @@ macro_rules! schema {
         for (index, value) in $self_field.iter().enumerate() {
             $out[$off + 4 * index..$off + 4 * index + 4]
                 .copy_from_slice(&value.to_bits().to_le_bytes());
+        }
+    };
+    (@enc percent, $self_field:expr, $out:ident, $off:literal) => {
+        ($self_field).write($out, $off);
+    };
+    (@enc ctrl, $self_field:expr, $out:ident, $off:literal) => {
+        ($self_field).write($out, $off);
+    };
+    (@enc turn, $self_field:expr, $out:ident, $off:literal) => {
+        ($self_field).write($out, $off);
+    };
+    (@enc vel, $self_field:expr, $out:ident, $off:literal) => {
+        ($self_field).write($out, $off);
+    };
+    (@enc orient, $self_field:expr, $out:ident, $off:literal) => {
+        ($self_field).write($out, $off);
+    };
+    (@enc posdelta, $self_field:expr, $out:ident, $off:literal) => {
+        ($self_field).write($out, $off);
+    };
+    (@enc time16, $self_field:expr, $out:ident, $off:literal) => {
+        ($self_field).write($out, $off);
+    };
+    (@enc fractions, $self_field:expr, $out:ident, $off:literal) => {
+        ($self_field).write($out, $off);
+    };
+}
+
+/// Declare one checked fixed-width **record** with no message header — the
+/// embedded payload shape (`ServerHeavyShipUpdate` 39 B, `ServerActiveTurretUpdate`
+/// 16 B) that `schema!` cannot express because these records carry no
+/// `cbmsg`/`fmid` pair.
+///
+/// ```ignore
+/// schema_record! {
+///     /// `ServerActiveTurretUpdate` (igc.h:2478-2485).
+///     pub record TurretUpdateRecord as "ServerActiveTurretUpdate" {
+///         size = 16;
+///         fields {
+///             i16 ship_id @ 0,
+///             time16 time @ 2,
+///             ...
+///         }
+///     }
+/// }
+/// ```
+///
+/// Decode refusals use the C# `DecodeBody` message (`<name> needs <size> bytes,
+/// got <n>`); encode refusals are port-only, like `schema!`'s.
+#[macro_export]
+macro_rules! schema_record {
+    (
+        $(#[$meta:meta])*
+        pub record $name:ident as $wire:literal {
+            size = $size:literal;
+            fields { $( $kind:ident $( ( $n:literal ) )? $f:ident @ $off:literal , )* }
+        }
+    ) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct $name {
+            $( pub $f: $crate::schema!(@ty $kind $( ( $n ) )?), )*
+        }
+
+        impl $name {
+            /// C# type name, used in refusal messages (`DecodeBody`).
+            pub const NAME: &'static str = $wire;
+            /// Wire width, bytes.
+            pub const SIZE: usize = $size;
+
+            pub const FIELDS: &'static [$crate::wire::schema::FieldDesc] = &[
+                $( $crate::wire::schema::FieldDesc {
+                    name: stringify!($f), offset: $off,
+                    width: $crate::schema!(@width $kind $( ( $n ) )?),
+                    kind: $crate::schema!(@kind $kind),
+                }, )*
+            ];
+
+            /// Checked read of exactly `SIZE` bytes; no allocation.
+            pub fn decode(buf: &[u8]) -> Result<Self, $crate::wire::schema::SchemaError> {
+                if buf.len() < Self::SIZE {
+                    return Err($crate::wire::schema::SchemaError::Argument(format!(
+                        "{} needs {} bytes, got {}",
+                        Self::NAME, Self::SIZE, buf.len()
+                    )));
+                }
+                Ok(Self::read(buf))
+            }
+
+            /// Read `SIZE` bytes without the length check: the caller has
+            /// already validated the span (e.g. a blob whose length was checked
+            /// to be a whole multiple of `SIZE`).
+            pub fn read(buf: &[u8]) -> Self {
+                Self {
+                    $( $f: $crate::schema!(@dec $kind $( ( $n ) )?, buf, $off), )*
+                }
+            }
+
+            /// Write the record at `out[0]`; returns `SIZE`.
+            pub fn encode(&self, out: &mut [u8]) -> Result<usize, $crate::wire::schema::SchemaError> {
+                if out.len() < Self::SIZE {
+                    return Err($crate::wire::schema::SchemaError::BufferTooSmall {
+                        need: Self::SIZE, have: out.len(),
+                    });
+                }
+                out[..Self::SIZE].fill(0);
+                $( $crate::schema!(@enc $kind $( ( $n ) )?, self.$f, out, $off); )*
+                Ok(Self::SIZE)
+            }
         }
     };
 }

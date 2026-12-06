@@ -58,6 +58,23 @@ list in **reverse**.
   `src/Allegiance.Server.Rust/examples/wire_bench.rs`; 157-row accounting sheet
   `docs/plans/rust-server/ledger/wire-accounting.csv`. Receipt:
   `docs/reports/RS_H08_PACKET_SCHEMA.md`. Per-ID schemas remain RS-H10+.
+- **Rust compact ship primitives (RS-H09)** — the quantized ship-update field kinds of
+  `src/Allegiance.Core/Wire/Compact/Quant.cs` as Rust types and `schema!` kinds in
+  `src/Allegiance.Server.Rust/src/wire/compact.rs`: div-240 `Percent`, `ControlAxis`, `TurnRate`,
+  the 5-byte `Velocity`, the packed-quaternion `OrientationQ`, the viewer-relative `TimeDelta` and
+  `PositionDelta` (the `CompactPosition` signed-sqrt mapping), and the six-slot `Fractions`, plus
+  the headerless `schema_record!` declarations of `ServerHeavyShipUpdate` (39 B) and
+  `ServerActiveTurretUpdate` (16 B) and the composite `FM_S_HEAVY_SHIPS_UPDATE` (176) built from a
+  per-viewer `ShipWireSnapshot`. `SINGLE_SHIP_UPDATE` (78) with its 47-byte absolute body and
+  `bIsRipcording` is declared in `src/Allegiance.Server.Rust/src/wire/messages.rs`; the field-kind
+  and record engine extensions live in `src/Allegiance.Server.Rust/src/wire/schema.rs`. Boundary /
+  tie / sentinel / NaN corpus, the scalar bit/byte table and the composite rows:
+  `tools/rs-oracle/schema/README.md` and `tools/rs-oracle/schema/corpus/compact-scalars.csv`;
+  equality and negative controls `tests/Allegiance.Server.Rust.Tests/wire_compact.rs`, allocation
+  proof `tests/Allegiance.Server.Rust.Tests/compact_alloc.rs`, offline timing
+  `src/Allegiance.Server.Rust/examples/compact_bench.rs`. Receipt:
+  `docs/reports/RS_H09_COMPACT_PRIMITIVES.md`; wire ids 78 and 176 are closed in
+  `docs/plans/rust-server/ledger/wire-accounting.csv`. Other per-ID schemas remain RS-H10+.
 - **Rust config compatibility (RS-H17)** — the real C# config-only oracle in
   `tools/rs-oracle/config-dump/` exports DTO defaults and canonical resolved settings;
   `tools/rs-oracle/config/` holds the versioned schema, 353-row runtime supported/refused
