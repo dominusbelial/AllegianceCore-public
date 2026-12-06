@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />
+    <Compile Include="Ids1To35.cs" />
     <ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" />
   </ItemGroup>
 </Project>

@@ -201,6 +201,9 @@ public static class Program
         //    boundaries and the two composite messages (176, 78) ────────────
         var compact = CompactSection();
 
+        // ── RS-H10: the per-ID sheet for wire ids 1–35 (except 26) ─────────
+        var ids1_35 = Ids1To35.Build();
+
         var oracle = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools/rs-oracle/manifest/manifest.json")));
         var sources = new[]
         {
@@ -217,6 +220,38 @@ public static class Program
             "src/Allegiance.Core/Wire/ShipWireSnapshot.cs",
             "src/Allegiance.Core/Wire/ServerShipUpdate.cs",
             "src/Allegiance.Core/Wire/SingleShipUpdate.cs",
+            "src/Allegiance.Core/Wire/LogonRequest.cs",
+            "src/Allegiance.Core/Wire/LogonAck.cs",
+            "src/Allegiance.Core/Wire/Logoff.cs",
+            "src/Allegiance.Core/Wire/BuyLoadoutRequest.cs",
+            "src/Allegiance.Core/Wire/BuyLoadoutAck.cs",
+            "src/Allegiance.Core/Wire/ExpandedPartData.cs",
+            "src/Allegiance.Core/Wire/ObjectSpotted.cs",
+            "src/Allegiance.Core/Wire/SetCluster.cs",
+            "src/Allegiance.Core/Wire/DevCompleted.cs",
+            "src/Allegiance.Core/Wire/PlayerInfo.cs",
+            "src/Allegiance.Core/Wire/StaticMapInfo.cs",
+            "src/Allegiance.Core/Wire/ProjectileInstance.cs",
+            "src/Allegiance.Core/Wire/RankInfo.cs",
+            "src/Allegiance.Core/Wire/SetStartTime.cs",
+            "src/Allegiance.Core/Wire/SetTeamInfo.cs",
+            "src/Allegiance.Core/Wire/PlayerRescued.cs",
+            "src/Allegiance.Core/Wire/Ballot.cs",
+            "src/Allegiance.Core/Wire/CancelBallot.cs",
+            "src/Allegiance.Core/Wire/Vote.cs",
+            "src/Allegiance.Core/Wire/ShipDelete.cs",
+            "src/Allegiance.Core/Wire/RandomizeTeams.cs",
+            "src/Allegiance.Core/Wire/ChatMessage.cs",
+            "src/Allegiance.Core/Wire/ChatData.cs",
+            "src/Allegiance.Core/Wire/ShipUpdate.cs",
+            "src/Allegiance.Core/Wire/ClientShipUpdate.cs",
+            "src/Allegiance.Core/Wire/TreasureSpawn.cs",
+            "src/Allegiance.Core/Wire/DestroyTreasure.cs",
+            "src/Allegiance.Core/Wire/NewShipInstance.cs",
+            "src/Allegiance.Core/Wire/DropPart.cs",
+            "src/Allegiance.Core/Wire/SwapPart.cs",
+            "src/Allegiance.Core/Data/DataTreasureIGC.cs",
+            "src/Allegiance.Core/Data/DataTreasureSetIGC.cs",
         };
 
         var document = new Dictionary<string, object?>
@@ -236,6 +271,7 @@ public static class Program
             ["packets"] = packetRows,
             ["catalog"] = catalog,
             ["compact"] = compact,
+            ["ids1_35"] = ids1_35,
         };
 
         Write(Path.Combine(output, "schema-corpus.json"), document);
@@ -372,6 +408,7 @@ public static class Program
         Measure("SIDE_ATTRIBUTE_CHANGE", iterations, () => side.Encode(), () => SideAttributeChange.Decode(sideBytes), rows);
         Measure("SET_BRIEFING_TEXT", iterations, () => briefing.Encode(), () => SetBriefingText.Decode(briefingBytes), rows);
         CompactBench(iterations, rows);
+        Ids1To35.Bench(iterations, rows);
         Console.WriteLine(JsonSerializer.Serialize(new { iterations, rows }, Json));
         return 0;
     }
@@ -448,7 +485,7 @@ public static class Program
         Measure("78 (56 B)", iterations, () => single.Encode(), () => SingleShipUpdate.Decode(singleBytes), rows);
     }
 
-    private static void Measure(string name, int iterations, Func<byte[]> encode, Func<object> decode,
+    internal static void Measure(string name, int iterations, Func<byte[]> encode, Func<object> decode,
         List<object?> rows)
     {
         for (int i = 0; i < 10_000; i++)

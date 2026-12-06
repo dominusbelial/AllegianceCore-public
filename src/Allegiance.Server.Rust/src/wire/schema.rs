@@ -260,6 +260,56 @@ pub fn write_zts(
     Ok((ib as u16, (n + 1) as u16))
 }
 
+/// Decode one **raw** var item (`FM_VAR_ITEM` over length-supplied bytes, no NUL):
+/// `cb == 0` is absent (`FM_VAR_REF`), otherwise `buf[ib..ib+cb]`. The C# codecs
+/// that carry raw blobs (RANK_INFO's `ranks`, PLAYERINFO's persist list,
+/// BUY_LOADOUT's `loadout`, STATIC_MAP_INFO's map array, NEW_SHIP_INSTANCE's
+/// `exportData`) read the span with `Span.Slice`, so an out-of-range read is the
+/// C# `ArgumentOutOfRangeException`.
+pub fn read_blob<'a>(buf: &'a [u8], slot: u16) -> Result<Option<Cow<'a, [u8]>>, SchemaError> {
+    let slot = slot as usize;
+    if slot + 4 > buf.len() {
+        return Err(SchemaError::ArgumentOutOfRange);
+    }
+    let ib = usize::from(u16::from_le_bytes([buf[slot], buf[slot + 1]]));
+    let cb = usize::from(u16::from_le_bytes([buf[slot + 2], buf[slot + 3]]));
+    if cb == 0 {
+        return Ok(None);
+    }
+    let Some(end) = ib.checked_add(cb).filter(|&end| end <= buf.len()) else {
+        return Err(SchemaError::ArgumentOutOfRange);
+    };
+    Ok(Some(Cow::Borrowed(&buf[ib..end])))
+}
+
+/// Encoded width of a raw var item: the payload length, no NUL.
+pub fn blob_len(payload: Option<&[u8]>) -> usize {
+    payload.map_or(0, <[u8]>::len)
+}
+
+/// Append one raw (`length-supplied`) blob at `cursor`, returning `(ib, cb)`.
+/// `ib` is always the blob's address, including an empty payload — the C#
+/// writers patch `ib` unconditionally (`BuyLoadoutAck.Encode`,
+/// `StaticMapInfo.Encode`'s `FixedSize`, `RankInfo.Encode`'s `w.Position`).
+pub fn write_blob(
+    out: &mut [u8],
+    cursor: &mut usize,
+    payload: Option<&[u8]>,
+) -> Result<(u16, u16), SchemaError> {
+    let ib = *cursor;
+    let payload = payload.unwrap_or_default();
+    let need = *cursor + payload.len();
+    if need > out.len() {
+        return Err(SchemaError::BufferTooSmall {
+            need,
+            have: out.len(),
+        });
+    }
+    out[*cursor..need].copy_from_slice(payload);
+    *cursor = need;
+    Ok((ib as u16, payload.len() as u16))
+}
+
 pub fn patch_u16(out: &mut [u8], offset: usize, value: u16) {
     out[offset..offset + 2].copy_from_slice(&value.to_le_bytes());
 }
@@ -459,6 +509,22 @@ macro_rules! schema {
     };
 
     // ── message with a variable-length offset/length tail ─────────────────
+    //
+    // Var-item kinds (`var { <kind> <name> @ <slot>, ... }`, all decoded into
+    // `Option<Cow<[u8]>>` and appended after the fixed region in declaration
+    // order, `ib` measured from message byte 0):
+    //
+    //   `zts`    CB_ZTS. Always written: an absent item re-encodes as the empty
+    //            C string (`cb = 1`, one NUL) — `SetBriefingText` semantics.
+    //   `ztsn`   CB_ZTS. Absent (`None`) is written as `(0, 0)` — `LogonAck`'s
+    //            null failure reason, `LogonRequest`'s four items.
+    //   `zts0`   CB_ZTS. Absent is written as `(FIXED_SIZE, 0)`, the true blob
+    //            boundary — `ChatMessage.MessageIsAbsent` (`Messages.cpp:403-413`).
+    //   `blob`   Raw length-supplied bytes. Always written at the cursor, so an
+    //            absent item is `(FIXED_SIZE, 0)` — `BuyLoadoutAck`, `RankInfo`,
+    //            `PlayerInfo`, `StaticMapInfo`, `NewShipInstance`.
+    //   `blobn`  Raw length-supplied bytes, absent as `(0, 0)` — `LogonRequest`'s
+    //            `ZoneTicket` (`WriteLengthBlob` returns `(0, 0)` for null).
     (
         $(#[$meta:meta])*
         pub message $name:ident as $wire:literal {
@@ -466,7 +532,7 @@ macro_rules! schema {
             size = $size:literal;
             fields { $( $kind:ident $( ( $n:literal ) )? $f:ident @ $off:literal , )* }
             pads { $( $pn:literal @ $poff:literal , )* }
-            var { $( zts $vname:ident @ $voff:literal , )* }
+            var { $( $vkind:ident $vname:ident @ $voff:literal , )* }
         }
     ) => {
         $(#[$meta])*
@@ -510,7 +576,7 @@ macro_rules! schema {
                 $crate::wire::schema::check_envelope(Self::NAME, Self::FIXED_SIZE, Self::FMID, buf)?;
                 Ok(Self {
                     $( $f: $crate::schema!(@dec $kind $( ( $n ) )?, buf, $off), )*
-                    $( $vname: $crate::wire::schema::read_zts(buf, $voff)?, )*
+                    $( $vname: $crate::schema!(@decvar $vkind, buf, $voff), )*
                 })
             }
 
@@ -518,7 +584,7 @@ macro_rules! schema {
             /// are appended after the fixed region in declaration order.
             pub fn encode(&self, out: &mut [u8]) -> Result<usize, $crate::wire::schema::SchemaError> {
                 let mut total = Self::FIXED_SIZE;
-                $( total += $crate::wire::schema::zts_len(self.$vname.as_deref()); )*
+                $( total += $crate::schema!(@varlen $vkind, self.$vname.as_deref()); )*
                 if out.len() < total {
                     return Err($crate::wire::schema::SchemaError::BufferTooSmall {
                         need: total, have: out.len(),
@@ -529,9 +595,7 @@ macro_rules! schema {
                 $( $crate::schema!(@enc $kind $( ( $n ) )?, self.$f, out, $off); )*
                 let mut cursor = Self::FIXED_SIZE;
                 $(
-                    let (ib, cb) = $crate::wire::schema::write_zts(
-                        out, &mut cursor, self.$vname.as_deref(),
-                    )?;
+                    let (ib, cb) = $crate::schema!(@encvar $vkind, out, cursor, self.$vname.as_deref())?;
                     $crate::wire::schema::patch_u16(out, $voff, ib);
                     $crate::wire::schema::patch_u16(out, $voff + 2, cb);
                 )*
@@ -684,6 +748,64 @@ macro_rules! schema {
     };
     (@dec fractions, $buf:ident, $off:literal) => {
         $crate::wire::compact::Fractions::read($buf, $off)
+    };
+
+    // ── var-item kind helpers ─────────────────────────────────────────────
+    (@decvar zts, $buf:ident, $off:literal) => {
+        $crate::wire::schema::read_zts($buf, $off)?
+    };
+    (@decvar ztsn, $buf:ident, $off:literal) => {
+        $crate::wire::schema::read_zts($buf, $off)?
+    };
+    (@decvar zts0, $buf:ident, $off:literal) => {
+        $crate::wire::schema::read_zts($buf, $off)?
+    };
+    (@decvar blob, $buf:ident, $off:literal) => {
+        $crate::wire::schema::read_blob($buf, $off)?
+    };
+    (@decvar blobn, $buf:ident, $off:literal) => {
+        $crate::wire::schema::read_blob($buf, $off)?
+    };
+
+    (@varlen zts, $payload:expr) => {
+        $crate::wire::schema::zts_len($payload)
+    };
+    (@varlen ztsn, $payload:expr) => {
+        $payload.map_or(0, |p| $crate::wire::schema::zts_len(Some(p)))
+    };
+    (@varlen zts0, $payload:expr) => {
+        $payload.map_or(0, |p| $crate::wire::schema::zts_len(Some(p)))
+    };
+    (@varlen blob, $payload:expr) => {
+        $crate::wire::schema::blob_len($payload)
+    };
+    (@varlen blobn, $payload:expr) => {
+        $payload.map_or(0, |p| $crate::wire::schema::blob_len(Some(p)))
+    };
+
+    (@encvar zts, $out:ident, $cursor:ident, $payload:expr) => {
+        $crate::wire::schema::write_zts($out, &mut $cursor, $payload)
+    };
+    (@encvar ztsn, $out:ident, $cursor:ident, $payload:expr) => {
+        match $payload {
+            Some(_) => $crate::wire::schema::write_zts($out, &mut $cursor, $payload),
+            None => Ok((0, 0)),
+        }
+    };
+    (@encvar zts0, $out:ident, $cursor:ident, $payload:expr) => {
+        match $payload {
+            Some(_) => $crate::wire::schema::write_zts($out, &mut $cursor, $payload),
+            None => Ok((Self::FIXED_SIZE as u16, 0)),
+        }
+    };
+    (@encvar blob, $out:ident, $cursor:ident, $payload:expr) => {
+        $crate::wire::schema::write_blob($out, &mut $cursor, $payload)
+    };
+    (@encvar blobn, $out:ident, $cursor:ident, $payload:expr) => {
+        match $payload {
+            Some(_) => $crate::wire::schema::write_blob($out, &mut $cursor, $payload),
+            None => Ok((0, 0)),
+        }
     };
 
     (@enc u8, $self_field:expr, $out:ident, $off:literal) => {

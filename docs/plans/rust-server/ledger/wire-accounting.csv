@@ -1,35 +1,35 @@
 id,message,baseline_status,owning_rs_h,rs_h08_status,rs_h08_evidence
-1,LOGONREQ,input,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-2,LOGONACK,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-3,LOGOFF,both,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-4,BUY_LOADOUT,input,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-5,BUY_LOADOUT_ACK,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-6,OBJECT_SPOTTED,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-7,SET_CLUSTER,output,RS-H10,pending H10+,"compact primitives proven by RS-H09 (the 39-byte heavy record and the 47-byte ServerSingleShipUpdate body, corpus compact.record); SET_CLUSTER's own header/var tail and identity contract are still owed (wire.csv owning_rs_h)"
-8,DEV_COMPLETED,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-9,SET_BRIEFING_TEXT,output,RS-H10,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages.rs SetBriefingText; corpus decode rows briefing-valid, briefing-absent-var, briefing-bad-offset, briefing-bad-length, briefing-max-size"
-10,PLAYERINFO,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-11,STATIC_MAP_INFO,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-12,PROJECTILE_INSTANCE,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-13,RANK_INFO,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-14,SET_START_TIME,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-15,SET_TEAM_INFO,both,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-16,PLAYER_RESCUED,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-17,BALLOT,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-18,CANCEL_BALLOT,codec-only,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-19,VOTE,input,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-20,SHIP_DELETE,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-21,RANDOMIZE_TEAMS,input,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-23,CHATMESSAGE,both,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-24,SHIP_UPDATE,input,RS-H10,pending H10+,compact primitives proven by RS-H09 (corpus compact.record); SHIP_UPDATE's 33-byte ClientShipUpdate declaration is still owed (wire.csv owning_rs_h)
+1,LOGONREQ,input,RS-H10,schema-proved,RS-H10 declaration LOGONREQ in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 01-logonreq-typical/-truncated/-wrong-fmid/-wrong-cbmsg/-bad-var
+2,LOGONACK,output,RS-H10,schema-proved,RS-H10 declaration LOGONACK in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 02-logonack-typical/-truncated/-wrong-fmid/-wrong-cbmsg/-bad-var
+3,LOGOFF,both,RS-H10,schema-proved,RS-H10 declaration LOGOFF in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 03-logoff-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+4,BUY_LOADOUT,input,RS-H10,schema-proved,RS-H10 declaration BUY_LOADOUT in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 04-buy-loadout-typical/-truncated/-wrong-fmid/-wrong-cbmsg/-bad-var
+5,BUY_LOADOUT_ACK,output,RS-H10,schema-proved,RS-H10 declaration BUY_LOADOUT_ACK in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 05-buy-loadout-ack-typical/-truncated/-wrong-fmid/-wrong-cbmsg/-bad-var
+6,OBJECT_SPOTTED,output,RS-H10,schema-proved,RS-H10 declaration OBJECT_SPOTTED in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 06-object-spotted-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+7,SET_CLUSTER,output,RS-H10,schema-proved,RS-H10 declaration SET_CLUSTER in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 07-set-cluster-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+8,DEV_COMPLETED,output,RS-H10,schema-proved,RS-H10 declaration DEV_COMPLETED in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 08-dev-completed-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+9,SET_BRIEFING_TEXT,output,RS-H10,schema-proved,RS-H10 declaration SET_BRIEFING_TEXT in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 09-set-briefing-text-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+10,PLAYERINFO,output,RS-H10,schema-proved,RS-H10 declaration PLAYERINFO in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 10-playerinfo-typical/-truncated/-wrong-fmid/-wrong-cbmsg/-bad-var
+11,STATIC_MAP_INFO,output,RS-H10,schema-proved,RS-H10 declaration STATIC_MAP_INFO in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 11-static-map-info-typical/-truncated/-wrong-fmid/-wrong-cbmsg/-bad-var
+12,PROJECTILE_INSTANCE,output,RS-H10,schema-proved,RS-H10 declaration PROJECTILE_INSTANCE in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 12-projectile-instance-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+13,RANK_INFO,output,RS-H10,schema-proved,RS-H10 declaration RANK_INFO in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 13-rank-info-typical/-truncated/-wrong-fmid/-wrong-cbmsg/-bad-var
+14,SET_START_TIME,output,RS-H10,schema-proved,RS-H10 declaration SET_START_TIME in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 14-set-start-time-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+15,SET_TEAM_INFO,both,RS-H10,schema-proved,RS-H10 declaration SET_TEAM_INFO in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 15-set-team-info-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+16,PLAYER_RESCUED,output,RS-H10,schema-proved,RS-H10 declaration PLAYER_RESCUED in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 16-player-rescued-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+17,BALLOT,output,RS-H10,schema-proved,RS-H10 declaration BALLOT in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 17-ballot-typical/-truncated/-wrong-fmid/-wrong-cbmsg/-bad-var
+18,CANCEL_BALLOT,codec-only,RS-H10,schema-proved,RS-H10 declaration CANCEL_BALLOT in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 18-cancel-ballot-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+19,VOTE,input,RS-H10,schema-proved,RS-H10 declaration VOTE in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 19-vote-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+20,SHIP_DELETE,output,RS-H10,schema-proved,RS-H10 declaration SHIP_DELETE in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 20-ship-delete-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+21,RANDOMIZE_TEAMS,input,RS-H10,schema-proved,RS-H10 declaration RANDOMIZE_TEAMS in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 21-randomize-teams-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+23,CHATMESSAGE,both,RS-H10,schema-proved,RS-H10 declaration CHATMESSAGE in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 23-chatmessage-typical/-truncated/-wrong-fmid/-wrong-cbmsg/-bad-var
+24,SHIP_UPDATE,input,RS-H10,schema-proved,RS-H10 declaration SHIP_UPDATE in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 24-ship-update-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 26,EXPORT,output,RS-H11,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-27,POSTER,inactive,RS-H10,frame-only,"src/Allegiance.Server.Rust/src/wire/frame.rs (opaque message; framing and CRC only, no per-ID schema in RS-H08)"
-28,TREASURE,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-30,DESTROY_TREASURE,output,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-31,NEW_SHIP_INSTANCE,inactive,RS-H10,frame-only,"src/Allegiance.Server.Rust/src/wire/frame.rs (opaque message; framing and CRC only, no per-ID schema in RS-H08)"
-33,DROP_PART,both,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-34,SWAP_PART,both,RS-H10,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-35,PING,both,RS-H10,schema-proved,"src/Allegiance.Server.Rust/src/wire/messages.rs Ping; corpus decode rows ping-valid, ping-truncated, ping-wrong-fmid, ping-wrong-cbmsg"
+27,POSTER,inactive,RS-H10,frame-only,"RS-H10 inactive declaration: src/Allegiance.Server.Rust/src/wire/messages_001_035.rs Poster (36 B shape: texture_name[13], 3 pad, latitude/longitude/radius, sectorID, 2 tail pad); Native Messages.h:244-250; layout_covers proves the shape, no C# codec and no producer/consumer at the baseline — row stays inactive/framing-only"
+28,TREASURE,output,RS-H10,schema-proved,RS-H10 declaration TREASURE in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 28-treasure-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+30,DESTROY_TREASURE,output,RS-H10,schema-proved,RS-H10 declaration DESTROY_TREASURE in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 30-destroy-treasure-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+31,NEW_SHIP_INSTANCE,inactive,RS-H10,schema-proved,"RS-H10 declaration NEW_SHIP_INSTANCE in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 31-new-ship-instance-typical/-truncated/-wrong-fmid/-wrong-cbmsg/-bad-var; inactive at the baseline (codec retained, no producer/consumer)"
+33,DROP_PART,both,RS-H10,schema-proved,RS-H10 declaration DROP_PART in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 33-drop-part-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+34,SWAP_PART,both,RS-H10,schema-proved,RS-H10 declaration SWAP_PART in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 34-swap-part-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+35,PING,both,RS-H10,schema-proved,RS-H10 declaration PING in src/Allegiance.Server.Rust/src/wire/messages_001_035.rs; corpus ids1_35 rows 35-ping-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 36,URLROOT,inactive,RS-H12,frame-only,"src/Allegiance.Server.Rust/src/wire/frame.rs (opaque message; framing and CRC only, no per-ID schema in RS-H08)"
 37,MISSION_STAGE,output,RS-H12,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 38,MISSIONDEF,output,RS-H12,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)

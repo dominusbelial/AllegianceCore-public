@@ -18,4 +18,5 @@
 pub mod compact;
 pub mod frame;
 pub mod messages;
+pub mod messages_001_035;
 pub mod schema;

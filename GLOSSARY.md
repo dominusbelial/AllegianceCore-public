@@ -75,6 +75,22 @@ list in **reverse**.
   `src/Allegiance.Server.Rust/examples/compact_bench.rs`. Receipt:
   `docs/reports/RS_H09_COMPACT_PRIMITIVES.md`; wire ids 78 and 176 are closed in
   `docs/plans/rust-server/ledger/wire-accounting.csv`. Other per-ID schemas remain RS-H10+.
+- **Rust wire ids 1–35 (RS-H10)** — every message of ids 1–35 except 26 (`EXPORT`, RS-H11), both
+  directions where C# has both, as `schema!`/`schema_record!` declarations in
+  `src/Allegiance.Server.Rust/src/wire/messages_001_035.rs`: the optional `LOGONREQ` tails
+  (`P883` resume token, `P894` client version), the nullable `CHATMESSAGE` tail (`cb = 0`), the
+  embedded `ServerSingleShipUpdate`/`ClientShipUpdate`/`DataShipIGC`/`DataTreasureIGC` records, the
+  raw `loadout`/persist/rank/map/ship blobs and the format-only inactive rows (`POSTER`, no codec;
+  `NEW_SHIP_INSTANCE`, legacy codec). The absent-var forms (`ztsn` `(0,0)`, `zts0` fixed-boundary,
+  `blob`/`blobn`) live in `src/Allegiance.Server.Rust/src/wire/schema.rs`. Per-ID oracle sheet:
+  `tools/rs-oracle/schema/corpus/schema-corpus.json` §`ids1_35` (literal bytes, decode values,
+  refusal class+message, maximum strings/arrays); unchanged-client replay fixture
+  `tests/Allegiance.Server.Rust.Tests/fixtures/wire-1-35-client-frames.json` extracted with
+  `tools/rs-oracle/schema/extract_client_frames.py`; equality `tests/Allegiance.Server.Rust.Tests/wire_ids_1_35.rs`,
+  allocation proof `tests/Allegiance.Server.Rust.Tests/wire_alloc.rs`, timing
+  `src/Allegiance.Server.Rust/examples/ids_bench.rs`. Receipt:
+  `docs/reports/RS_H10_WIRE_IDS_1_35.md`; the rows are closed in
+  `docs/plans/rust-server/ledger/wire-accounting.csv`.
 - **Rust config compatibility (RS-H17)** — the real C# config-only oracle in
   `tools/rs-oracle/config-dump/` exports DTO defaults and canonical resolved settings;
   `tools/rs-oracle/config/` holds the versioned schema, 353-row runtime supported/refused

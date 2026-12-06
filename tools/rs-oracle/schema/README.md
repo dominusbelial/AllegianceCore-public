@@ -54,6 +54,16 @@ changed codec fails the test until the corpus is regenerated.
   ripcord flag — bytes, decoded values and the decode→encode round-trip; `refusals` = 9 malformed
   composite messages (short buffer, wrong id, wrong `cbmsg`, blob range and blob-multiple) with the
   shipped `Decode` exception class and message.
+- **ids1_35** (RS-H10) — the per-ID sheet for wire ids 1–35 except 26: `catalog` (30 rows: id,
+  message, declared direction, inactive flag), `messages` (29 coded ids: fixed/minimum size,
+  literal encoder bytes and SHA-256), `shape` (id 27 `POSTER`: a declared shape with no C#
+  codec) and `decode` (155 rows — for every id the `typical` row, `truncated`, `wrong-fmid`,
+  `wrong-cbmsg` and, where the message has a var item, `bad-var`; plus the family-wide
+  `absent`, `max` (maximum string/array, compared by SHA-256 rather than echoed) and
+  `flipped-pad`/`bad-offset` controls). Accepted rows carry the decode values, re-encoded
+  length/SHA-256 and the round-trip flag; refused rows the shipped exception class and message.
+  `extract_client_frames.py` turns a recorded RS-H05b inbound journal into the
+  `wire-1-35-client-frames.json` replay fixture (real client LOGONREQ/CHATMESSAGE/SHIP_UPDATE/PING).
 
 ## Benchmark
 
@@ -62,6 +72,7 @@ dotnet build tools/rs-oracle/schema/schema-oracle.csproj -c Release
 dotnet exec tools/rs-oracle/schema/bin/Release/net10.0/schema-oracle.dll --bench 200000
 ```
 
-Prints ns and GC bytes per encode/decode for the three messages. The C# encoders
-allocate their result (as the production paths do); the Rust side encodes into a
+Prints ns and GC bytes per encode/decode for the three messages, the RS-H09 compact rows and the
+five most frequent ids 1–35 messages (PING, SHIP_UPDATE, SET_CLUSTER, CHATMESSAGE, PLAYERINFO).
+The C# encoders allocate their result (as the production paths do); the Rust side encodes into a
 caller buffer and borrows on decode, so its allocation count is zero.

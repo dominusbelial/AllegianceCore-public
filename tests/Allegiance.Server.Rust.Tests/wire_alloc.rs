@@ -8,6 +8,9 @@
 use allegiance_server::wire::{
     frame::{self, Frame},
     messages::{Ping, SetBriefingText, SideAttributeChange},
+    messages_001_035::{
+        ChatMessage, LogonRequest, PlayerInfo, SetCluster, ShipUpdate, TreasureSpawn,
+    },
 };
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::hint::black_box;
@@ -79,6 +82,27 @@ fn decode_encode_pack_and_unpack_allocate_nothing() {
     let mut briefing_out = [0u8; 14];
     let mut packet_out = [0u8; 142];
 
+    // RS-H10: one literal message per shape family from the ids 1–35 sheet.
+    let sheet = &corpus["ids1_35"]["decode"];
+    let row = |id: u64| -> Vec<u8> {
+        let row = sheet
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| {
+                r["id"].as_u64().unwrap() == id && r["case"].as_str().unwrap().ends_with("-typical")
+            })
+            .unwrap();
+        unhex(row["hex"].as_str().unwrap())
+    };
+    let logon_bytes = row(1);
+    let cluster_bytes = row(7);
+    let info_bytes = row(10);
+    let chat_bytes = row(23);
+    let update_bytes = row(24);
+    let treasure_bytes = row(28);
+    let mut family_out = vec![0u8; 70_000];
+
     let baseline = ALLOCATIONS.load(Ordering::Relaxed);
     for _ in 0..1_000 {
         let ping = Ping::decode(black_box(&ping_bytes)).unwrap();
@@ -87,6 +111,20 @@ fn decode_encode_pack_and_unpack_allocate_nothing() {
         black_box(side.encode(&mut side_out).unwrap());
         let briefing = SetBriefingText::decode(black_box(&briefing_bytes)).unwrap();
         black_box(briefing.encode(&mut briefing_out).unwrap());
+        let logon = LogonRequest::decode(black_box(&logon_bytes)).unwrap();
+        black_box(logon.encode(&mut family_out).unwrap());
+        let cluster = SetCluster::decode(black_box(&cluster_bytes)).unwrap();
+        black_box(cluster.encode(&mut family_out).unwrap());
+        let info = PlayerInfo::decode(black_box(&info_bytes)).unwrap();
+        black_box(info.encode(&mut family_out).unwrap());
+        black_box(info.persist_scores().count());
+        let chat = ChatMessage::decode(black_box(&chat_bytes)).unwrap();
+        black_box(chat.encode(&mut family_out).unwrap());
+        let update = ShipUpdate::decode(black_box(&update_bytes)).unwrap();
+        black_box(update.encode(&mut family_out).unwrap());
+        black_box(update.state_m);
+        let treasure = TreasureSpawn::decode(black_box(&treasure_bytes)).unwrap();
+        black_box(treasure.encode(&mut family_out).unwrap());
         let frame = Frame::unpack(black_box(&packet)).unwrap();
         black_box(frame.len());
         black_box(frame.messages().count());
