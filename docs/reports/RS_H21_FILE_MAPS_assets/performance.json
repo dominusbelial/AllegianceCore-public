@@ -1,0 +1,1376 @@
+{
+  "schema": "rs-h21-boot-bench/1",
+  "warmupBoots": 100,
+  "samplesPerInput": 7,
+  "scope": "predecoded authored assembly, compatibility, debug-off homes/tech and initial-miner descriptors; C# real Mission/Ship construction through reflection; excludes join previews, IO, decoding, JSON and H23 generated population",
+  "privateCorpus": "mounted",
+  "missingCatalogFiles": [
+    "m2x3pyritel",
+    "m2v2lead"
+  ],
+  "host": {
+    "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+    "architecture": "x86_64",
+    "kernel": "7.0.14-31-pve",
+    "affinityCpus": 16,
+    "libc": [
+      "glibc",
+      "2.41"
+    ],
+    "rust": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "dotnetSdk": "10.0.404",
+    "gcc": "14.2.0",
+    "dotnetRuntimes": [
+      [
+        "Microsoft.AspNetCore.App",
+        "10.0.15"
+      ],
+      [
+        "Microsoft.NETCore.App",
+        "10.0.15"
+      ]
+    ]
+  },
+  "inputs": [
+    {
+      "input": "synthetic",
+      "iterations": 10000,
+      "rustSamplesNs": [
+        808.0348,
+        809.4985,
+        818.4232,
+        884.2287,
+        878.9297,
+        806.7984,
+        802.1928
+      ],
+      "rustMedianNs": 809.4985,
+      "rustAllocationBaseline": [
+        2283,
+        197594
+      ],
+      "rustAllocationMeasured": [
+        222283,
+        17957598
+      ],
+      "rustAllocationCallsPerBoot": 22.0,
+      "rustRequestedBytesPerBoot": 1776.0004,
+      "csharpSamplesNs": [
+        17188.73,
+        16977.84,
+        17266.92,
+        17262.1,
+        16984.56,
+        16750.19,
+        17199.87
+      ],
+      "csharpMedianNs": 17188.73,
+      "csharpManagedBytesPerBoot": 167738
+    },
+    {
+      "input": "XXV_simple",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5262.67,
+        5200.05,
+        5237.72,
+        5299.13,
+        5151.76,
+        5052.77,
+        5204.26
+      ],
+      "rustMedianNs": 5204.26,
+      "rustAllocationBaseline": [
+        7862,
+        2438803
+      ],
+      "rustAllocationMeasured": [
+        15362,
+        3528005
+      ],
+      "rustAllocationCallsPerBoot": 75.0,
+      "rustRequestedBytesPerBoot": 10892.02,
+      "csharpSamplesNs": [
+        548730,
+        544837,
+        611868,
+        553781,
+        537420,
+        546918,
+        548218
+      ],
+      "csharpMedianNs": 548218,
+      "csharpManagedBytesPerBoot": 2089936
+    },
+    {
+      "input": "xxv_special",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5139.63,
+        5252.75,
+        5184.31,
+        5176.1,
+        5257.16,
+        5306.75,
+        5204.66
+      ],
+      "rustMedianNs": 5204.66,
+      "rustAllocationBaseline": [
+        7862,
+        2438804
+      ],
+      "rustAllocationMeasured": [
+        15362,
+        3528006
+      ],
+      "rustAllocationCallsPerBoot": 75.0,
+      "rustRequestedBytesPerBoot": 10892.02,
+      "csharpSamplesNs": [
+        555710,
+        544331,
+        556604,
+        544957,
+        551107,
+        553971,
+        545188
+      ],
+      "csharpMedianNs": 551107,
+      "csharpManagedBytesPerBoot": 2089936
+    },
+    {
+      "input": "m2waspnova",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5098.96,
+        5236.72,
+        5085.34,
+        5103.47,
+        5148.95,
+        5165.88,
+        5272.89
+      ],
+      "rustMedianNs": 5148.95,
+      "rustAllocationBaseline": [
+        8062,
+        2427147
+      ],
+      "rustAllocationMeasured": [
+        15762,
+        3505149
+      ],
+      "rustAllocationCallsPerBoot": 77.0,
+      "rustRequestedBytesPerBoot": 10780.02,
+      "csharpSamplesNs": [
+        553351,
+        547286,
+        537971,
+        549733,
+        554272,
+        544670,
+        553695
+      ],
+      "csharpMedianNs": 549733,
+      "csharpManagedBytesPerBoot": 2084832
+    },
+    {
+      "input": "m2sideways",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5361.15,
+        5561.03,
+        5740.16,
+        5451.92,
+        5341.82,
+        5543.59,
+        5760.9
+      ],
+      "rustMedianNs": 5543.59,
+      "rustAllocationBaseline": [
+        7562,
+        2452325
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3554327
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 11020.02,
+      "csharpSamplesNs": [
+        546187,
+        541125,
+        542773,
+        541200,
+        538207,
+        548621,
+        537064
+      ],
+      "csharpMedianNs": 541200,
+      "csharpManagedBytesPerBoot": 2091672
+    },
+    {
+      "input": "m2slither",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5342.62,
+        5581.06,
+        5584.97,
+        5481.17,
+        5238.12,
+        5373.58,
+        5372.47
+      ],
+      "rustMedianNs": 5373.58,
+      "rustAllocationBaseline": [
+        8162,
+        2469848
+      ],
+      "rustAllocationMeasured": [
+        15962,
+        3589450
+      ],
+      "rustAllocationCallsPerBoot": 78.0,
+      "rustRequestedBytesPerBoot": 11196.02,
+      "csharpSamplesNs": [
+        539864,
+        548932,
+        542187,
+        541129,
+        546103,
+        548021,
+        544895
+      ],
+      "csharpMedianNs": 544895,
+      "csharpManagedBytesPerBoot": 2093848
+    },
+    {
+      "input": "m2scatter",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5223.59,
+        5311.76,
+        5207.76,
+        5329.69,
+        5234.41,
+        5118.3,
+        5414.75
+      ],
+      "rustMedianNs": 5234.41,
+      "rustAllocationBaseline": [
+        7562,
+        2437468
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3525070
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 10876.02,
+      "csharpSamplesNs": [
+        546367,
+        550982,
+        537094,
+        535523,
+        535919,
+        546289,
+        537652
+      ],
+      "csharpMedianNs": 537652,
+      "csharpManagedBytesPerBoot": 2089568
+    },
+    {
+      "input": "m2xspiderw",
+      "iterations": 100,
+      "rustSamplesNs": [
+        11845.91,
+        11936.07,
+        11828.77,
+        12035.46,
+        11824.57,
+        19661.25,
+        11731.0
+      ],
+      "rustMedianNs": 11845.91,
+      "rustAllocationBaseline": [
+        7963,
+        4000371
+      ],
+      "rustAllocationMeasured": [
+        15563,
+        6609573
+      ],
+      "rustAllocationCallsPerBoot": 76.0,
+      "rustRequestedBytesPerBoot": 26092.02,
+      "csharpSamplesNs": [
+        629833,
+        634035,
+        631213,
+        626911,
+        617055,
+        642959,
+        625259
+      ],
+      "csharpMedianNs": 629833,
+      "csharpManagedBytesPerBoot": 2334861
+    },
+    {
+      "input": "m2xibdestroy",
+      "iterations": 100,
+      "rustSamplesNs": [
+        9094.95,
+        5622.44,
+        5560.02,
+        5671.03,
+        5513.54,
+        5637.87,
+        5520.45
+      ],
+      "rustMedianNs": 5622.44,
+      "rustAllocationBaseline": [
+        8162,
+        2484707
+      ],
+      "rustAllocationMeasured": [
+        15962,
+        3618709
+      ],
+      "rustAllocationCallsPerBoot": 78.0,
+      "rustRequestedBytesPerBoot": 11340.02,
+      "csharpSamplesNs": [
+        531480,
+        547492,
+        533454,
+        540287,
+        529500,
+        539814,
+        540481
+      ],
+      "csharpMedianNs": 539814,
+      "csharpManagedBytesPerBoot": 2095712
+    },
+    {
+      "input": "m2xibcrush",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5448.21,
+        5311.35,
+        5408.03,
+        5428.98,
+        5361.86,
+        5366.76,
+        5290.32
+      ],
+      "rustMedianNs": 5366.76,
+      "rustAllocationBaseline": [
+        7862,
+        2453659
+      ],
+      "rustAllocationMeasured": [
+        15362,
+        3557261
+      ],
+      "rustAllocationCallsPerBoot": 75.0,
+      "rustRequestedBytesPerBoot": 11036.02,
+      "csharpSamplesNs": [
+        531038,
+        541276,
+        543878,
+        530211,
+        541412,
+        538493,
+        540093
+      ],
+      "csharpMedianNs": 540093,
+      "csharpManagedBytesPerBoot": 2091744
+    },
+    {
+      "input": "m2x3agate",
+      "iterations": 100,
+      "rustSamplesNs": [
+        4892.47,
+        4886.16,
+        5024.62,
+        5017.11,
+        4937.96,
+        5017.11,
+        4918.53
+      ],
+      "rustMedianNs": 4937.96,
+      "rustAllocationBaseline": [
+        7562,
+        2392900
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3437302
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 10444.02,
+      "csharpSamplesNs": [
+        536399,
+        526335,
+        538077,
+        538589,
+        529052,
+        528109,
+        533635
+      ],
+      "csharpMedianNs": 533635,
+      "csharpManagedBytesPerBoot": 2078248
+    },
+    {
+      "input": "m2x3amber",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5642.98,
+        5448.02,
+        5716.31,
+        5660.81,
+        5609.22,
+        5500.61,
+        5726.64
+      ],
+      "rustMedianNs": 5642.98,
+      "rustAllocationBaseline": [
+        7962,
+        2484970
+      ],
+      "rustAllocationMeasured": [
+        15562,
+        3618972
+      ],
+      "rustAllocationCallsPerBoot": 76.0,
+      "rustRequestedBytesPerBoot": 11340.02,
+      "csharpSamplesNs": [
+        534263,
+        540387,
+        530210,
+        538115,
+        538277,
+        534495,
+        548410
+      ],
+      "csharpMedianNs": 538115,
+      "csharpManagedBytesPerBoot": 2095536
+    },
+    {
+      "input": "m2x3ammolite",
+      "iterations": 100,
+      "rustSamplesNs": [
+        4930.74,
+        5107.87,
+        5014.6,
+        4971.72,
+        5052.98,
+        4944.57,
+        5015.7
+      ],
+      "rustMedianNs": 5014.6,
+      "rustAllocationBaseline": [
+        7562,
+        2392903
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3437305
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 10444.02,
+      "csharpSamplesNs": [
+        535469,
+        532844,
+        523268,
+        540425,
+        535125,
+        526278,
+        529843
+      ],
+      "csharpMedianNs": 532844,
+      "csharpManagedBytesPerBoot": 2078224
+    },
+    {
+      "input": "m2xibblender",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5990.33,
+        6070.38,
+        6174.18,
+        5986.12,
+        6013.37,
+        5980.12,
+        6076.99
+      ],
+      "rustMedianNs": 6013.37,
+      "rustAllocationBaseline": [
+        7862,
+        2542797
+      ],
+      "rustAllocationMeasured": [
+        15362,
+        3732799
+      ],
+      "rustAllocationCallsPerBoot": 75.0,
+      "rustRequestedBytesPerBoot": 11900.02,
+      "csharpSamplesNs": [
+        569776,
+        525890,
+        525834,
+        545319,
+        535532,
+        546812,
+        524365
+      ],
+      "csharpMedianNs": 535532,
+      "csharpManagedBytesPerBoot": 2103368
+    },
+    {
+      "input": "m2x3brass",
+      "iterations": 100,
+      "rustSamplesNs": [
+        6126.39,
+        6230.58,
+        6117.27,
+        6298.7,
+        6167.16,
+        6329.87,
+        6087.11
+      ],
+      "rustMedianNs": 6167.16,
+      "rustAllocationBaseline": [
+        8162,
+        2558984
+      ],
+      "rustAllocationMeasured": [
+        15962,
+        3764986
+      ],
+      "rustAllocationCallsPerBoot": 78.0,
+      "rustRequestedBytesPerBoot": 12060.02,
+      "csharpSamplesNs": [
+        525180,
+        530854,
+        538739,
+        543423,
+        520826,
+        552350,
+        522810
+      ],
+      "csharpMedianNs": 530854,
+      "csharpManagedBytesPerBoot": 2104800
+    },
+    {
+      "input": "m2x3bronze",
+      "iterations": 100,
+      "rustSamplesNs": [
+        4132.44,
+        4055.6,
+        4148.58,
+        4190.25,
+        4117.01,
+        4066.63,
+        4052.5
+      ],
+      "rustMedianNs": 4117.01,
+      "rustAllocationBaseline": [
+        6362,
+        2057517
+      ],
+      "rustAllocationMeasured": [
+        12362,
+        2769119
+      ],
+      "rustAllocationCallsPerBoot": 60.0,
+      "rustRequestedBytesPerBoot": 7116.02,
+      "csharpSamplesNs": [
+        524565,
+        533936,
+        519104,
+        516603,
+        527305,
+        527880,
+        525540
+      ],
+      "csharpMedianNs": 525540,
+      "csharpManagedBytesPerBoot": 2061440
+    },
+    {
+      "input": "m2x3const",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5695.88,
+        5758.99,
+        5639.77,
+        5718.52,
+        5856.08,
+        5720.43,
+        5926.31
+      ],
+      "rustMedianNs": 5720.43,
+      "rustAllocationBaseline": [
+        8162,
+        2514416
+      ],
+      "rustAllocationMeasured": [
+        15962,
+        3677218
+      ],
+      "rustAllocationCallsPerBoot": 78.0,
+      "rustRequestedBytesPerBoot": 11628.02,
+      "csharpSamplesNs": [
+        544305,
+        536102,
+        547493,
+        537947,
+        548000,
+        548849,
+        557228
+      ],
+      "csharpMedianNs": 547493,
+      "csharpManagedBytesPerBoot": 2099264
+    },
+    {
+      "input": "m2x3glass",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5861.79,
+        5953.06,
+        6001.65,
+        5829.82,
+        5956.16,
+        5807.19,
+        5921.1
+      ],
+      "rustMedianNs": 5921.1,
+      "rustAllocationBaseline": [
+        8262,
+        2530872
+      ],
+      "rustAllocationMeasured": [
+        16162,
+        3709674
+      ],
+      "rustAllocationCallsPerBoot": 79.0,
+      "rustRequestedBytesPerBoot": 11788.02,
+      "csharpSamplesNs": [
+        549081,
+        547439,
+        544343,
+        534350,
+        542315,
+        546836,
+        552299
+      ],
+      "csharpMedianNs": 546836,
+      "csharpManagedBytesPerBoot": 2101936
+    },
+    {
+      "input": "m2xibgran",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5474.87,
+        5495.51,
+        5443.71,
+        5479.67,
+        5477.47,
+        5556.11,
+        5423.36
+      ],
+      "rustMedianNs": 5477.47,
+      "rustAllocationBaseline": [
+        7562,
+        2467180
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3583582
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 11164.02,
+      "csharpSamplesNs": [
+        536952,
+        536471,
+        534649,
+        529462,
+        518999,
+        521339,
+        531913
+      ],
+      "csharpMedianNs": 531913,
+      "csharpManagedBytesPerBoot": 2093488
+    },
+    {
+      "input": "m2xibiron",
+      "iterations": 100,
+      "rustSamplesNs": [
+        6135.5,
+        6036.81,
+        6165.76,
+        6155.85,
+        5968.29,
+        6147.43,
+        6558.6
+      ],
+      "rustMedianNs": 6147.43,
+      "rustAllocationBaseline": [
+        8162,
+        2558984
+      ],
+      "rustAllocationMeasured": [
+        15962,
+        3764986
+      ],
+      "rustAllocationCallsPerBoot": 78.0,
+      "rustRequestedBytesPerBoot": 12060.02,
+      "csharpSamplesNs": [
+        531296,
+        534288,
+        529944,
+        522725,
+        536912,
+        545735,
+        543342
+      ],
+      "csharpMedianNs": 534288,
+      "csharpManagedBytesPerBoot": 2105216
+    },
+    {
+      "input": "m2xiblead",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5948.55,
+        6093.52,
+        5961.58,
+        6002.45,
+        5981.92,
+        5925.71,
+        6061.47
+      ],
+      "rustMedianNs": 5981.92,
+      "rustAllocationBaseline": [
+        8162,
+        2544128
+      ],
+      "rustAllocationMeasured": [
+        15962,
+        3735730
+      ],
+      "rustAllocationCallsPerBoot": 78.0,
+      "rustRequestedBytesPerBoot": 11916.02,
+      "csharpSamplesNs": [
+        548240,
+        534988,
+        527934,
+        545105,
+        554131,
+        558838,
+        524223
+      ],
+      "csharpMedianNs": 545105,
+      "csharpManagedBytesPerBoot": 2103424
+    },
+    {
+      "input": "m2xiblimited",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5254.15,
+        5194.34,
+        5169.19,
+        5081.83,
+        5159.67,
+        5233.41,
+        5214.88
+      ],
+      "rustMedianNs": 5194.34,
+      "rustAllocationBaseline": [
+        7562,
+        2422615
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3495817
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 10732.02,
+      "csharpSamplesNs": [
+        528515,
+        541968,
+        537979,
+        531309,
+        526311,
+        525984,
+        528712
+      ],
+      "csharpMedianNs": 528712,
+      "csharpManagedBytesPerBoot": 2087616
+    },
+    {
+      "input": "m2x3marble",
+      "iterations": 100,
+      "rustSamplesNs": [
+        4532.59,
+        4466.48,
+        4567.66,
+        4823.25,
+        4457.16,
+        4421.99,
+        4446.63
+      ],
+      "rustMedianNs": 4466.48,
+      "rustAllocationBaseline": [
+        6962,
+        2330809
+      ],
+      "rustAllocationMeasured": [
+        13562,
+        3314411
+      ],
+      "rustAllocationCallsPerBoot": 66.0,
+      "rustRequestedBytesPerBoot": 9836.02,
+      "csharpSamplesNs": [
+        517166,
+        524247,
+        524755,
+        527829,
+        512564,
+        518755,
+        516557
+      ],
+      "csharpMedianNs": 518755,
+      "csharpManagedBytesPerBoot": 2070176
+    },
+    {
+      "input": "m2x3nexus",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5154.96,
+        5187.83,
+        5221.39,
+        5147.05,
+        5451.82,
+        5173.7,
+        5179.81
+      ],
+      "rustMedianNs": 5179.81,
+      "rustAllocationBaseline": [
+        7262,
+        2421278
+      ],
+      "rustAllocationMeasured": [
+        14162,
+        3492880
+      ],
+      "rustAllocationCallsPerBoot": 69.0,
+      "rustRequestedBytesPerBoot": 10716.02,
+      "csharpSamplesNs": [
+        531531,
+        545921,
+        539263,
+        521433,
+        530266,
+        529273,
+        533063
+      ],
+      "csharpMedianNs": 531531,
+      "csharpManagedBytesPerBoot": 2087408
+    },
+    {
+      "input": "m2x3peridot",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5531.07,
+        5570.24,
+        5608.82,
+        5534.97,
+        5760.9,
+        5619.54,
+        5616.03
+      ],
+      "rustMedianNs": 5608.82,
+      "rustAllocationBaseline": [
+        7662,
+        2483638
+      ],
+      "rustAllocationMeasured": [
+        14962,
+        3616040
+      ],
+      "rustAllocationCallsPerBoot": 73.0,
+      "rustRequestedBytesPerBoot": 11324.02,
+      "csharpSamplesNs": [
+        522068,
+        517580,
+        534416,
+        521475,
+        518426,
+        528908,
+        532542
+      ],
+      "csharpMedianNs": 522068,
+      "csharpManagedBytesPerBoot": 2095672
+    },
+    {
+      "input": "m2x3pewter",
+      "iterations": 100,
+      "rustSamplesNs": [
+        4149.38,
+        4235.94,
+        4120.52,
+        4444.73,
+        4159.1,
+        4128.04,
+        4649.72
+      ],
+      "rustMedianNs": 4159.1,
+      "rustAllocationBaseline": [
+        6362,
+        2229173
+      ],
+      "rustAllocationMeasured": [
+        12362,
+        3111975
+      ],
+      "rustAllocationCallsPerBoot": 60.0,
+      "rustRequestedBytesPerBoot": 8828.02,
+      "csharpSamplesNs": [
+        510426,
+        514172,
+        523772,
+        510585,
+        520560,
+        510393,
+        523656
+      ],
+      "csharpMedianNs": 514172,
+      "csharpManagedBytesPerBoot": 2063240
+    },
+    {
+      "input": "m2xibpolishe",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5921.7,
+        5847.16,
+        6177.88,
+        5847.26,
+        5819.51,
+        5658.81,
+        5766.81
+      ],
+      "rustMedianNs": 5847.16,
+      "rustAllocationBaseline": [
+        7562,
+        2496895
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3642097
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 11452.02,
+      "csharpSamplesNs": [
+        545226,
+        533484,
+        530212,
+        530577,
+        550816,
+        526143,
+        537539
+      ],
+      "csharpMedianNs": 533484,
+      "csharpManagedBytesPerBoot": 2097456
+    },
+    {
+      "input": "m2x3pyrite",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5458.03,
+        5231.61,
+        5203.45,
+        5230.2,
+        5039.45,
+        5487.29,
+        5235.01
+      ],
+      "rustMedianNs": 5231.61,
+      "rustAllocationBaseline": [
+        7562,
+        2422613
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3495815
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 10732.02,
+      "csharpSamplesNs": [
+        535250,
+        537340,
+        522401,
+        532524,
+        529623,
+        521926,
+        524464
+      ],
+      "csharpMedianNs": 529623,
+      "csharpManagedBytesPerBoot": 2088088
+    },
+    {
+      "input": "m2x3pyritep",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5701.89,
+        5658.51,
+        6019.98,
+        5848.77,
+        6025.99,
+        5768.72,
+        6152.43
+      ],
+      "rustMedianNs": 5848.77,
+      "rustAllocationBaseline": [
+        7562,
+        2482038
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3612840
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 11308.02,
+      "csharpSamplesNs": [
+        514872,
+        523641,
+        529556,
+        518248,
+        526102,
+        524778,
+        518896
+      ],
+      "csharpMedianNs": 523641,
+      "csharpManagedBytesPerBoot": 2095640
+    },
+    {
+      "input": "m2x3schist",
+      "iterations": 100,
+      "rustSamplesNs": [
+        4877.44,
+        4873.73,
+        4887.26,
+        5000.98,
+        5624.04,
+        4992.36,
+        4819.34
+      ],
+      "rustMedianNs": 4887.26,
+      "rustAllocationBaseline": [
+        7262,
+        2391567
+      ],
+      "rustAllocationMeasured": [
+        14162,
+        3434369
+      ],
+      "rustAllocationCallsPerBoot": 69.0,
+      "rustRequestedBytesPerBoot": 10428.02,
+      "csharpSamplesNs": [
+        525309,
+        510153,
+        525058,
+        528446,
+        513130,
+        523280,
+        527989
+      ],
+      "csharpMedianNs": 525058,
+      "csharpManagedBytesPerBoot": 2080248
+    },
+    {
+      "input": "m2x3serp",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5175.5,
+        5216.67,
+        5118.6,
+        10354.51,
+        5080.12,
+        5152.85,
+        5117.09
+      ],
+      "rustMedianNs": 5152.85,
+      "rustAllocationBaseline": [
+        7562,
+        2422611
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3495813
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 10732.02,
+      "csharpSamplesNs": [
+        534974,
+        519183,
+        530972,
+        523212,
+        517234,
+        519223,
+        592567
+      ],
+      "csharpMedianNs": 523212,
+      "csharpManagedBytesPerBoot": 2087808
+    },
+    {
+      "input": "m2split",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5935.12,
+        6024.99,
+        6102.54,
+        6070.18,
+        6256.92,
+        6092.52,
+        6043.22
+      ],
+      "rustMedianNs": 6070.18,
+      "rustAllocationBaseline": [
+        8162,
+        2558982
+      ],
+      "rustAllocationMeasured": [
+        15962,
+        3764984
+      ],
+      "rustAllocationCallsPerBoot": 78.0,
+      "rustRequestedBytesPerBoot": 12060.02,
+      "csharpSamplesNs": [
+        541888,
+        535806,
+        537579,
+        531195,
+        536499,
+        528007,
+        535328
+      ],
+      "csharpMedianNs": 535806,
+      "csharpManagedBytesPerBoot": 2105200
+    },
+    {
+      "input": "m2xibsilver",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5892.95,
+        5879.02,
+        5984.02,
+        5913.19,
+        5926.91,
+        5934.03,
+        9858.78
+      ],
+      "rustMedianNs": 5926.91,
+      "rustAllocationBaseline": [
+        8262,
+        2545730
+      ],
+      "rustAllocationMeasured": [
+        16162,
+        3738932
+      ],
+      "rustAllocationCallsPerBoot": 79.0,
+      "rustRequestedBytesPerBoot": 11932.02,
+      "csharpSamplesNs": [
+        513214,
+        551794,
+        523920,
+        527417,
+        532462,
+        527711,
+        533387
+      ],
+      "csharpMedianNs": 527711,
+      "csharpManagedBytesPerBoot": 2103064
+    },
+    {
+      "input": "m2x3starfl",
+      "iterations": 100,
+      "rustSamplesNs": [
+        4954.79,
+        4896.48,
+        4957.79,
+        4881.24,
+        5097.25,
+        4935.15,
+        5189.02
+      ],
+      "rustMedianNs": 4954.79,
+      "rustAllocationBaseline": [
+        7262,
+        2391567
+      ],
+      "rustAllocationMeasured": [
+        14162,
+        3434369
+      ],
+      "rustAllocationCallsPerBoot": 69.0,
+      "rustRequestedBytesPerBoot": 10428.02,
+      "csharpSamplesNs": [
+        519310,
+        522899,
+        521120,
+        514438,
+        516123,
+        529166,
+        521448
+      ],
+      "csharpMedianNs": 521120,
+      "csharpManagedBytesPerBoot": 2080072
+    },
+    {
+      "input": "m2xibtopaz",
+      "iterations": 100,
+      "rustSamplesNs": [
+        6059.25,
+        6147.82,
+        6228.27,
+        6167.76,
+        6138.71,
+        6401.7,
+        6217.15
+      ],
+      "rustMedianNs": 6167.76,
+      "rustAllocationBaseline": [
+        8162,
+        2558985
+      ],
+      "rustAllocationMeasured": [
+        15962,
+        3764987
+      ],
+      "rustAllocationCallsPerBoot": 78.0,
+      "rustRequestedBytesPerBoot": 12060.02,
+      "csharpSamplesNs": [
+        539489,
+        526233,
+        533700,
+        534033,
+        535331,
+        526208,
+        523034
+      ],
+      "csharpMedianNs": 533700,
+      "csharpManagedBytesPerBoot": 2105184
+    },
+    {
+      "input": "m2x3veil",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5326.28,
+        5372.77,
+        5414.35,
+        5406.03,
+        5401.83,
+        5421.66,
+        6082.9
+      ],
+      "rustMedianNs": 5406.03,
+      "rustAllocationBaseline": [
+        7562,
+        2452323
+      ],
+      "rustAllocationMeasured": [
+        14762,
+        3554325
+      ],
+      "rustAllocationCallsPerBoot": 72.0,
+      "rustRequestedBytesPerBoot": 11020.02,
+      "csharpSamplesNs": [
+        519237,
+        523144,
+        513992,
+        518969,
+        528815,
+        531326,
+        528950
+      ],
+      "csharpMedianNs": 523144,
+      "csharpManagedBytesPerBoot": 2091664
+    },
+    {
+      "input": "m2xhighway",
+      "iterations": 100,
+      "rustSamplesNs": [
+        9108.08,
+        9073.91,
+        9101.66,
+        9118.79,
+        9081.02,
+        9042.14,
+        9174.3
+      ],
+      "rustMedianNs": 9101.66,
+      "rustAllocationBaseline": [
+        13463,
+        3457527
+      ],
+      "rustAllocationMeasured": [
+        26563,
+        5549929
+      ],
+      "rustAllocationCallsPerBoot": 131.0,
+      "rustRequestedBytesPerBoot": 20924.02,
+      "csharpSamplesNs": [
+        560931,
+        556284,
+        557761,
+        556419,
+        556565,
+        538993,
+        548050
+      ],
+      "csharpMedianNs": 556419,
+      "csharpManagedBytesPerBoot": 2190288
+    },
+    {
+      "input": "m2xbrawlv2",
+      "iterations": 100,
+      "rustSamplesNs": [
+        5528.96,
+        5471.25,
+        5503.52,
+        5481.68,
+        5492.4,
+        5502.72,
+        5613.52
+      ],
+      "rustMedianNs": 5502.72,
+      "rustAllocationBaseline": [
+        3762,
+        2501959
+      ],
+      "rustAllocationMeasured": [
+        7162,
+        3640361
+      ],
+      "rustAllocationCallsPerBoot": 34.0,
+      "rustRequestedBytesPerBoot": 11384.02,
+      "csharpSamplesNs": [
+        538504,
+        523940,
+        532772,
+        538058,
+        533417,
+        527216,
+        535166
+      ],
+      "csharpMedianNs": 533417,
+      "csharpManagedBytesPerBoot": 2154312
+    }
+  ],
+  "start": "2026-12-05T21:23:27-05:00",
+  "end": "2026-12-05T21:25:11-05:00",
+  "profile": {
+    "rust": "portable Release, opt-level 3, thin LTO, one codegen unit, system allocator, forbid(unsafe_code)",
+    "csharp": "Release, DOTNET_TieredCompilation=0, real Mission/Ship/buckets and reflection included"
+  },
+  "binaries": {
+    "rust": "fb87f6338851660b7a1ad3ca4a8590098bde18453c73274afd955dcf44e33090",
+    "csharp": "475f3a369faf5e60d95725de3bed8e2030c5f1b0179a866e3b77ac01117b8999"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": {
+    "Class": "System.InvalidOperationException",
+    "Message": "core has no hull types to assign an NPC ship"
+  },
+  "Outcome": null,
+  "Schema": "rs-decoded-tables/1"
+}

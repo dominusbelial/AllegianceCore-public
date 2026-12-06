@@ -1,0 +1,9 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": {
+    "Class": "System.IO.InvalidDataException",
+    "Message": "game \u0027fixture\u0027: no legal random civilizations remain after excluding fixed sides"
+  },
+  "Outcome": null,
+  "Schema": "rs-decoded-tables/1"
+}

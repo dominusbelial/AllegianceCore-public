@@ -19,6 +19,7 @@ ORACLE = ROOT / 'tools/rs-igc-oracle/bin/Debug/net10.0/rs-igc-oracle.dll'
 RUST = ROOT / 'src/Allegiance.Server.Rust/target/debug/examples/igc_tables'
 BUNDLE = ROOT / 'tools/rs-oracle/bundle-export/bin/Debug/net10.0/bundle-export.dll'
 _LOCK = None
+BOOT_RECEIPT = None
 
 
 def locked_dotnet(*args):
@@ -49,6 +50,73 @@ class OracleTests(unittest.TestCase):
             self.assertEqual(expected, {p.name for p in generated.iterdir() if p.is_file()})
             for name in sorted(expected):
                 self.assertEqual((expected_dir/name).read_bytes(), (generated/name).read_bytes(), name)
+
+    def test_public_boot_oracle_drift(self):
+        with tempfile.TemporaryDirectory(prefix='rs-h21-public-') as temp:
+            locked_dotnet(ORACLE, 'export-h21', temp)
+            expected = FIXTURES.parent/'file_map'
+            actual = Path(temp)
+            self.assertEqual({p.name for p in expected.iterdir()}, {p.name for p in actual.iterdir()})
+            for path in expected.iterdir():
+                self.assertTrue(path.read_bytes() == (actual/path.name).read_bytes(), path.name + ': C# boot fixture drift')
+
+    def test_public_boot_bytes(self):
+        directory = FIXTURES.parent/'file_map'
+        for case in json.loads((directory/'cases.json').read_text()):
+            name = case['name']
+            result = subprocess.run([str(RUST.with_name('file_map')), 'boot', str(directory/case['coreFile']),
+                                     str(directory/case['mapFile']), str(directory/case['optionsFile'])],
+                                    cwd=ROOT, check=True, capture_output=True)
+            self.assertTrue(result.stdout == (directory/case['expectedFile']).read_bytes(), name + ': boot bytes differ')
+
+    def test_private_file_map_boots(self):
+        directory = os.environ.get('ALLEGIANCE_ARTWORK_PATH')
+        if not directory or not (Path(directory)/'PCore001.igc').is_file():
+            if BOOT_RECEIPT:
+                BOOT_RECEIPT.write_text(json.dumps({'schema':'rs-h21-private-boots/1','status':'skipped','reason':'private corpus missing'}, indent=2)+'\n')
+            self.skipTest('private corpus missing')
+        directory = Path(directory)
+        frozen = json.loads((ROOT/'tools/rs-oracle/manifest/private-inputs.json').read_text())
+        for item in frozen['files']:
+            path = directory/item['locator'].split('/',1)[1]
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), item['sha256'], 'private input changed')
+        catalog = json.loads(locked_dotnet(ORACLE, 'boot-catalog', directory).stdout)
+        civs = json.loads(locked_dotnet(ORACLE, 'boot-civs', directory/'PCore001.igc').stdout)
+        self.assertTrue(civs, 'private core has no legal civilizations')
+        self.assertEqual(len(catalog), frozen['maps']['entries'])
+        expected_inputs = {row['name']:row for row in frozen['maps']['files']}
+        receipts = []
+        with tempfile.TemporaryDirectory(prefix='rs-h21-private-options-') as temp:
+            options_path = Path(temp)/'options.json'
+            for entry in catalog:
+                name = entry['FileName']
+                path = directory/(name if name.lower().endswith('.igc') else name+'.igc')
+                frozen_input = expected_inputs[name]
+                self.assertEqual(path.is_file(), frozen_input['exists'], 'private map presence changed: '+name)
+                if path.is_file():
+                    self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), frozen_input['sha256'], 'private map changed: '+name)
+                row = {'file':name,'teams':entry['Teams'],'inputSha256':frozen_input['sha256'],'status':'booted' if path.is_file() else 'missing map: matching refusal'}
+                for debug in (False, True):
+                    teams = entry['Teams']
+                    options = {'game':{'name':'private','teams':teams,'civIds':[civs[i%len(civs)] for i in range(teams)],
+                                       'sideNames':['Side'+str(i) for i in range(teams)]},
+                               'debugMode':debug,'civSeed':42,'spawnCount':6}
+                    options_path.write_text(json.dumps(options))
+                    args = ['boot', directory/'PCore001.igc', path, options_path]
+                    expected = locked_dotnet(ORACLE,*args).stdout
+                    actual = subprocess.run([str(RUST.with_name('file_map')),*map(str,args)], cwd=ROOT, check=True, capture_output=True).stdout
+                    # Never print private decoded values, including on failure.
+                    self.assertTrue(expected == actual, name+(': debug' if debug else ': ordinary')+' boot bytes differ (contents suppressed)')
+                    value = json.loads(actual)
+                    if path.is_file():
+                        self.assertIsNone(value['Error'], name+': unexpected boot refusal (contents suppressed)')
+                    else:
+                        self.assertEqual(value['Error']['Class'], 'System.IO.InvalidDataException')
+                    row['debugSha256' if debug else 'ordinarySha256'] = hashlib.sha256(actual).hexdigest()
+                receipts.append(row)
+        if BOOT_RECEIPT:
+            BOOT_RECEIPT.write_text(json.dumps({'schema':'rs-h21-private-boots/1','status':'checked','files':receipts}, indent=2)+'\n')
+        print('private H21: '+str(len(receipts))+' catalog entries; '+str(sum(row['status']=='booted' for row in receipts))+' present maps boot byte-equal in ordinary/debug modes; absent files give matching refusals')
 
     def test_private_all_catalog_tables(self):
         directory = os.environ.get('ALLEGIANCE_ARTWORK_PATH')
@@ -130,14 +198,16 @@ class OracleTests(unittest.TestCase):
 
 
 def main():
-    global _LOCK
+    global _LOCK, BOOT_RECEIPT
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--no-build', action='store_true')
+    parser.add_argument('--boot-receipt', type=Path)
     args, remaining = parser.parse_known_args()
+    BOOT_RECEIPT = args.boot_receipt
     if not args.no_build:
         for project in ('tools/rs-igc-oracle/rs-igc-oracle.csproj', 'tools/rs-oracle/bundle-export/bundle-export.csproj'):
             subprocess.run(['dotnet','build',project,'-v:q'], cwd=ROOT, check=True)
-        subprocess.run(['cargo','build','--locked','--example','igc_tables'], cwd=ROOT/'src/Allegiance.Server.Rust', check=True)
+        subprocess.run(['cargo','build','--locked','--example','igc_tables','--example','file_map'], cwd=ROOT/'src/Allegiance.Server.Rust', check=True)
     # One lease for the complete checker avoids reacquiring between its oracle
     # calls on a shared workstation. Imported unittest cases still lock per call.
     with open('/tmp/allegiance-test-tiers.lock', 'a') as lock:

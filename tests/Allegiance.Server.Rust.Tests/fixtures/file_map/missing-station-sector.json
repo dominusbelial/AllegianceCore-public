@@ -1,0 +1,9 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": {
+    "Class": "System.InvalidOperationException",
+    "Message": "station \u0027Home0\u0027 names cluster 999 which has no OT_cluster record in this map; a member must belong to a real sector"
+  },
+  "Outcome": null,
+  "Schema": "rs-decoded-tables/1"
+}

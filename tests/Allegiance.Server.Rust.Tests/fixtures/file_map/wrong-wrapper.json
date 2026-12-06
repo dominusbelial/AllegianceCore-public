@@ -1,0 +1,9 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": {
+    "Class": "System.IO.InvalidDataException",
+    "Message": "MissionMap.Load expects a DataSize map, got VersionAndDataSize"
+  },
+  "Outcome": null,
+  "Schema": "rs-decoded-tables/1"
+}

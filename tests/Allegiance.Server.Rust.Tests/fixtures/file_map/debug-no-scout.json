@@ -1,0 +1,9 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": {
+    "Class": "System.InvalidOperationException",
+    "Message": "P379 debug topology: core has no hull whose name contains \u0027Scout\u0027"
+  },
+  "Outcome": null,
+  "Schema": "rs-decoded-tables/1"
+}

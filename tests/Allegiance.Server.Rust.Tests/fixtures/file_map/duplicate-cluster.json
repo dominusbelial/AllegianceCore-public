@@ -1,0 +1,9 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": {
+    "Class": "System.ArgumentException",
+    "Message": "An item with the same key has already been added. Key: 1060"
+  },
+  "Outcome": null,
+  "Schema": "rs-decoded-tables/1"
+}

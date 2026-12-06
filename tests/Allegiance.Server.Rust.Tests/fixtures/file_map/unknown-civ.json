@@ -1,0 +1,9 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": {
+    "Class": "System.InvalidOperationException",
+    "Message": "game \u0027fixture\u0027 side 0 civ 99: unknown civilization ID 99; use null or -1 for random"
+  },
+  "Outcome": null,
+  "Schema": "rs-decoded-tables/1"
+}

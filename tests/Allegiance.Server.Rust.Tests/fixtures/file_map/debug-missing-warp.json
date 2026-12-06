@@ -1,0 +1,9 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": {
+    "Class": "System.InvalidOperationException",
+    "Message": "P379 debug topology: sector \u0027Omega\u0027 has no warp id 2154 to remove"
+  },
+  "Outcome": null,
+  "Schema": "rs-decoded-tables/1"
+}

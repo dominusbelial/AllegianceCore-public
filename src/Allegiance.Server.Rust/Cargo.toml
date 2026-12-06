@@ -62,3 +62,7 @@ path = "../../tests/Allegiance.Server.Rust.Tests/cvh_geometry.rs"
 [[test]]
 name = "catalog_tables"
 path = "../../tests/Allegiance.Server.Rust.Tests/catalog_tables.rs"
+
+[[test]]
+name = "file_map"
+path = "../../tests/Allegiance.Server.Rust.Tests/file_map.rs"

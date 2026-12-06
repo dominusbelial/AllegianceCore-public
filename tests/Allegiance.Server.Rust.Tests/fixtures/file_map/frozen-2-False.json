@@ -1,0 +1,930 @@
+{
+  "BootVersion": "rs-file-map-boot/1",
+  "Error": null,
+  "Outcome": {
+    "Buoys": [],
+    "DanglingWarps": [],
+    "Decisions": [
+      "[initial-miner] side 0 spawned initial miner #1/1 ship 8096 (hull \u0027\u0027, droneType 0) docked at station 0 \u0027\u0027 in \u0027\u0027",
+      "[initial-miner] side 1 has no home station \u2014 spawning no initial miners"
+    ],
+    "InitialSpawns": [
+      {
+        "Autopilot": true,
+        "DroneTypeId": 0,
+        "HullId": 0,
+        "Id": 8096,
+        "Name": "8096",
+        "PilotType": 0,
+        "Position": [
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          }
+        ],
+        "SectorId": 0,
+        "SideId": 0,
+        "StationId": 0
+      }
+    ],
+    "Kind": "authored file map",
+    "PopulationDeferred": "RS-H23: generated asteroids, treasures and goal objects",
+    "Rocks": [
+      {
+        "Data": {
+          "AabmCapabilities": 0,
+          "AsteroidId": 0,
+          "ClusterId": 0,
+          "Forward": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Fraction": 0,
+          "HitPoints": {
+            "f32": "00000000"
+          },
+          "IconName": "",
+          "ModelName": "",
+          "Name": "",
+          "Ore": {
+            "f32": "00000000"
+          },
+          "OreMax": {
+            "f32": "00000000"
+          },
+          "Position": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Radius": 0,
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Signature": {
+            "f32": "00000000"
+          },
+          "TextureName": "",
+          "Up": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ]
+        },
+        "OreRemaining": {
+          "f32": "00000000"
+        }
+      }
+    ],
+    "RuntimeStations": [
+      {
+        "BpHull": 0,
+        "BpShield": 0,
+        "ClusterId": 0,
+        "Forward": [
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          }
+        ],
+        "Name": "",
+        "Position": [
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          }
+        ],
+        "Rotation": [
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          }
+        ],
+        "SideId": 0,
+        "StationId": 0,
+        "StationTypeId": 0,
+        "Up": [
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          },
+          {
+            "f32": "00000000"
+          }
+        ]
+      }
+    ],
+    "Sectors": [
+      {
+        "Data": {
+          "Active": false,
+          "ClusterId": 0,
+          "Debris": 0,
+          "HomeSector": false,
+          "LightColor": 0,
+          "LightDirection": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Name": "",
+          "PlanetLongitude": 0,
+          "PlanetName": "",
+          "PlanetRadius": 0,
+          "PlanetSinLatitude": 0,
+          "PosterName": "",
+          "ScreenX": {
+            "f32": "00000000"
+          },
+          "ScreenY": {
+            "f32": "00000000"
+          },
+          "StarSeed": 0,
+          "Stars": 0
+        },
+        "Pickables": [
+          {
+            "Id": 0,
+            "Kind": 7
+          },
+          {
+            "Id": 0,
+            "Kind": 1
+          },
+          {
+            "Id": 0,
+            "Kind": 5
+          }
+        ],
+        "Rocks": [
+          0
+        ],
+        "RuntimeStations": [
+          0
+        ],
+        "Stations": [
+          0
+        ],
+        "Warps": [
+          0
+        ]
+      }
+    ],
+    "Sides": [
+      {
+        "BuildingTechs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "CivilizationId": 0,
+        "DevelopmentTechs": [
+          120,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "HomeSectorId": 0,
+        "HomeStationId": 0,
+        "Id": 0,
+        "InitialStationTypeId": 0,
+        "InitialTechs": [
+          120,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "JoinSectorId": 0,
+        "Lifepod": 0,
+        "Name": "Gold",
+        "Techs": [
+          120,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "BuildingTechs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "CivilizationId": 0,
+        "DevelopmentTechs": [
+          120,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "HomeSectorId": null,
+        "HomeStationId": null,
+        "Id": 1,
+        "InitialStationTypeId": 0,
+        "InitialTechs": [
+          120,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "JoinSectorId": 0,
+        "Lifepod": 0,
+        "Name": "Blue",
+        "Techs": [
+          120,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "SpawnPoints": [
+      {
+        "Autopilot": false,
+        "DroneTypeId": -1,
+        "HullId": 0,
+        "Id": 100,
+        "Name": "",
+        "PilotType": 10,
+        "Position": [
+          {
+            "f32": "44340000"
+          },
+          {
+            "f32": "44368000"
+          },
+          {
+            "f32": "44660000"
+          }
+        ],
+        "SectorId": 0,
+        "SideId": 0,
+        "StationId": null
+      },
+      {
+        "Autopilot": false,
+        "DroneTypeId": -1,
+        "HullId": 0,
+        "Id": 101,
+        "Name": "",
+        "PilotType": 10,
+        "Position": [
+          {
+            "f32": "44340000"
+          },
+          {
+            "f32": "44368000"
+          },
+          {
+            "f32": "44660000"
+          }
+        ],
+        "SectorId": 0,
+        "SideId": 1,
+        "StationId": null
+      },
+      {
+        "Autopilot": false,
+        "DroneTypeId": -1,
+        "HullId": 0,
+        "Id": 102,
+        "Name": "",
+        "PilotType": 10,
+        "Position": [
+          {
+            "f32": "44340000"
+          },
+          {
+            "f32": "44368000"
+          },
+          {
+            "f32": "44660000"
+          }
+        ],
+        "SectorId": 0,
+        "SideId": 0,
+        "StationId": null
+      },
+      {
+        "Autopilot": false,
+        "DroneTypeId": -1,
+        "HullId": 0,
+        "Id": 103,
+        "Name": "",
+        "PilotType": 10,
+        "Position": [
+          {
+            "f32": "44340000"
+          },
+          {
+            "f32": "44368000"
+          },
+          {
+            "f32": "44660000"
+          }
+        ],
+        "SectorId": 0,
+        "SideId": 1,
+        "StationId": null
+      },
+      {
+        "Autopilot": false,
+        "DroneTypeId": -1,
+        "HullId": 0,
+        "Id": 104,
+        "Name": "",
+        "PilotType": 10,
+        "Position": [
+          {
+            "f32": "44340000"
+          },
+          {
+            "f32": "44368000"
+          },
+          {
+            "f32": "44660000"
+          }
+        ],
+        "SectorId": 0,
+        "SideId": 0,
+        "StationId": null
+      },
+      {
+        "Autopilot": false,
+        "DroneTypeId": -1,
+        "HullId": 0,
+        "Id": 105,
+        "Name": "",
+        "PilotType": 10,
+        "Position": [
+          {
+            "f32": "44340000"
+          },
+          {
+            "f32": "44368000"
+          },
+          {
+            "f32": "44660000"
+          }
+        ],
+        "SectorId": 0,
+        "SideId": 1,
+        "StationId": null
+      }
+    ],
+    "Stations": [
+      {
+        "BuyableHulls": [
+          0
+        ],
+        "Data": {
+          "BpHull": 0,
+          "BpShield": 0,
+          "ClusterId": 0,
+          "Forward": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Name": "",
+          "Position": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "SideId": 0,
+          "StationId": 0,
+          "StationTypeId": 0,
+          "Up": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ]
+        },
+        "Runtime": true
+      }
+    ],
+    "Swapped": false,
+    "Treasures": [],
+    "Warps": [
+      {
+        "Data": {
+          "ClusterId": 0,
+          "DestinationId": 0,
+          "Forward": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "IconName": "",
+          "MassLimit": {
+            "f32": "bf800000"
+          },
+          "Name": "",
+          "Position": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Radius": 0,
+          "Rotation": [
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            },
+            {
+              "f32": "00000000"
+            }
+          ],
+          "Signature": {
+            "f32": "00000000"
+          },
+          "TextureName": "",
+          "WarpId": 0
+        },
+        "DestinationSectorId": 0
+      }
+    ]
+  },
+  "Schema": "rs-decoded-tables/1"
+}

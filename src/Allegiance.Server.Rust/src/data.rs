@@ -1,5 +1,6 @@
-//! Immutable core data (§5). RS-H18 covers framing and constants/hulls/parts.
-//! Remaining catalogs and geometry belong to RS-H19/20.
+//! Immutable decoded data and cold boot tables (§5). RS-H18/19 cover IGC
+//! records/catalogs, RS-H20 hull geometry, and RS-H21 authored-map bootstrap.
+//! Generated topology/population remain RS-H22/23; there is no simulation here.
 
 pub mod canonical;
 pub mod catalog;
@@ -7,6 +8,7 @@ pub mod catalog_files;
 pub mod core_cache;
 pub mod core_parts;
 pub mod cvh;
+pub mod file_map;
 pub mod igc;
 pub mod records;
 pub mod research;

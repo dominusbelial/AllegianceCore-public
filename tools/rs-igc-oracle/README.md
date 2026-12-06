@@ -132,3 +132,84 @@ runs. C# maps reflection targets one pre-existing unbooted Server object, so
 server construction is excluded. Rust also reports parse-plus-load. Catalog
 IO is warm-cache startup work, not a tick or cold-disk throughput measurement.
 Run after builds and tests are idle; the harness takes the shared test lock.
+
+## RS-H21 authored boot tables
+
+The same C# oracle now calls the unchanged production `Mission.Assemble`,
+`ReplaceUnavailableStationTypes`, home/civ helpers, debug topology, optional
+required-tech union grant, and initial-miner creation. Reflection stays in
+`H21.cs`; no C# production seam, host boot, listener or tick is introduced.
+`export-h21 OUTPUT` regenerates the public outcomes into an empty directory.
+Core/map inputs and identical expected dumps are deduplicated by SHA-256;
+`fixtures/file_map/cases.json` names each input, option document and expected
+file. Only authored zero/numeric/text records and the frozen public H06 bundle
+are used. Rust tests compare the actual C# UTF-8 bytes, including escaping,
+field order, raw float bits and final LF. A negative control flips a warp's
+position bit in the binary input and names the affected boot field.
+
+```sh
+cargo build --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --examples
+cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test file_map
+cargo run --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --example file_map -- \
+  boot CORE MAP OPTIONS
+# Equivalent oracle command (under the shared test lock):
+flock /tmp/allegiance-test-tiers.lock dotnet tools/rs-igc-oracle/bin/Debug/net10.0/rs-igc-oracle.dll \
+  boot CORE MAP OPTIONS
+python3 tools/rs-igc-oracle/check.py --no-build --boot-receipt /tmp/boot-digests.json
+```
+
+`OPTIONS` is an offline envelope containing `game` (the real camelCase
+GameConfig DTO), `debugMode`, optional `testUnlock`, `matchNumber` (positive),
+explicit resolved `civSeed`, and `spawnCount`. Defaults are in `H21.Options`.
+Library callers use `BootOptions::from_resolved` with H17's already resolved
+config and the host's selected rotation entry/seed. This is a projection, not
+another server configuration parser. It does not enable H17-refused runtime
+settings or choose/schedule rotations. A generated selection produces typed
+`BootOutcome::GeneratedDeferred` before reading map bytes. `fromMapGen` is an
+independent debug-policy fixture seam for an already supplied graph; it never
+calls a generator.
+
+The canonical envelope uses `Schema=rs-decoded-tables/1` and
+`BootVersion=rs-file-map-boot/1`. It retains full decoded sector, warp, rock and
+station records, sector membership/mixed pickable order, the mission runtime
+station registry, dangling snapshot, side/home/tech and buyable-hull data,
+initial-miner descriptors and join-position previews. Previewing the ordinary
+spawner holds its connected-peer count at zero; the debug preview advances
+its actual monotonic closure ordinal. Neither preview inserts Rust ships.
+The C# file loader refuses runtime treasure and buoy records, so these tables
+are empty, with explicit refusal fixtures rather than invented imports.
+Generated rocks/treasures/goal objects and preset resource authoring remain
+RS-H23. No full populated mission or simulation/loadout implementation is
+claimed. Existing authored populations are preserved; no random population
+is silently filled. The H23 consumer can use the retained immutable map/core
+and ordered sectors.
+
+With `ALLEGIANCE_ARTWORK_PATH`, the checker obtains the actual catalog and
+legal civ IDs from C#, checks the frozen H01 input hashes, and compares every
+catalog entry in ordinary and debug modes. Present maps must boot successfully;
+frozen missing files must give the same refusal bytes. Private decoded rows
+remain in captured memory, and only per-map names/status/digests are written
+to the optional receipt. Without the corpus it reports **private corpus
+missing** as a real unittest skip. All .NET oracle executions share
+`/tmp/allegiance-test-tiers.lock`. The existing Rust CI oracle step includes
+these checks automatically.
+
+The boot-only benchmark reuses H18's external Linux/glibc allocation meter:
+
+```sh
+cargo build --manifest-path src/Allegiance.Server.Rust/Cargo.toml --release --locked --example file_map
+dotnet build tools/rs-igc-oracle/rs-igc-oracle.csproj -c Release -p:NuGetAudit=false
+python3 tools/rs-igc-oracle/boot_bench.py --output /tmp/boot-performance.json
+```
+
+Seven fresh-process samples use 100 warmups, 10,000 measured synthetic boots
+or 100 per private map. Core/map bytes are decoded once; IO, decoding, JSON,
+join previews and H23-generated population are excluded. The default ordinary
+configuration includes compatibility, home/tech resolution and initial miners.
+Rust constructs dense boot descriptors; C# constructs its real Mission/Ship
+objects, preferred loadouts and buckets through the private helper calls.
+Reflection and those richer C# allocations remain included and are labeled.
+These are startup scope observations, not a whole-server speedup claim. Rust
+allocation calls/requested bytes subtract a zero-measured-loop baseline;
+C# uses per-thread managed bytes. Neither measures live/peak memory or RSS.
+The harness holds the shared test lock for the entire measurement.
