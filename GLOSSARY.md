@@ -108,6 +108,27 @@ list in **reverse**.
   `tests/Allegiance.Server.Rust.Tests/wire_alloc.rs`, timing
   `src/Allegiance.Server.Rust/examples/export_bench.rs`. Receipt:
   `docs/reports/RS_H11_EXPORT_26.md`; the row is closed in
+- **Rust wire ids 36–69 (RS-H12)** — every message of ids 36–69, both directions where C# has
+  both, as `schema!`/`schema_record!` declarations in
+  `src/Allegiance.Server.Rust/src/wire/messages_036_069.rs`: the lobby-control family
+  (`LOCK_LOBBY`/`LOCK_SIDES`/`FORCE_TEAM_READY`/`SIDE_INACTIVE`), the side-join pair
+  (`POSITIONREQ` 39/40 with their mismatched refusal texts, `POSITIONACK`, `DELPOSITIONREQ`), the
+  ready family, the dock pair, `CHANGE_TEAM_CIV`/`AUTO_ACCEPT`, the station messages, the economy
+  messages (`MONEY_CHANGE`/`BUCKET_DONATE`/`BUCKET_STATUS`/`PLAYER_DONATE`), the 864-byte
+  `MISSIONDEF` (embedded 252-byte `MissionParams` block, per-side rosters, leaders and bitfield
+  cells), `STATIONS_UPDATE`/`GAME_OVER_PLAYERS` (implicit-count record blobs) and `GAME_OVER`
+  (six 60-byte `SideEndgameInfo` records + the NUL-terminated reason blob); `URLROOT` (36) is the
+  shape-only inactive row (dead in native, no C# codec). Per-ID oracle sheet:
+  `tools/rs-oracle/schema/corpus/schema-corpus.json` §`ids36_69` (`tools/rs-oracle/schema/Ids36To69.cs`);
+  both-direction real-traffic replay fixture
+  `tests/Allegiance.Server.Rust.Tests/fixtures/wire-36-69-server-frames.json` (RS-H05b rotation
+  recording: inbound journal + the P603 `_testSendCapture` seam via
+  `tools/rs-oracle/runner record --capture-s2c`, extracted with
+  `tools/rs-oracle/schema/extract_server_frames.py`); equality
+  `tests/Allegiance.Server.Rust.Tests/wire_ids_36_69.rs`, allocation proof
+  `tests/Allegiance.Server.Rust.Tests/wire_alloc_36_69.rs`, timing
+  `src/Allegiance.Server.Rust/examples/ids_36_69_bench.rs`. Receipt:
+  `docs/reports/RS_H12_WIRE_IDS_36_69.md`; the rows are closed in
   `docs/plans/rust-server/ledger/wire-accounting.csv`.
 - **Rust config compatibility (RS-H17)** — the real C# config-only oracle in
   `tools/rs-oracle/config-dump/` exports DTO defaults and canonical resolved settings;

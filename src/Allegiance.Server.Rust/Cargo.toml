@@ -103,6 +103,15 @@ path = "../../tests/Allegiance.Server.Rust.Tests/wire_export_26.rs"
 name = "wire_ids_1_35"
 path = "../../tests/Allegiance.Server.Rust.Tests/wire_ids_1_35.rs"
 
+# RS-H12 — wire ids 36–69 (own test targets only).
+[[test]]
+name = "wire_ids_36_69"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_ids_36_69.rs"
+
+[[test]]
+name = "wire_alloc_36_69"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_alloc_36_69.rs"
+
 [[test]]
 name = "compact_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/compact_alloc.rs"

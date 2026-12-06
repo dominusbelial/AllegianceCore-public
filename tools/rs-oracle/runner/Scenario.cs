@@ -56,6 +56,11 @@ public sealed record ScenarioOptions
     /// <summary>Selected-event-only replay: apply the recorded selection directly and
     /// skip the scheduler (isolates sim divergence from admission).</summary>
     public bool SelectedOnly { get; init; }
+    /// <summary>RS-H12 — record mode only: collect the server→client framed packets
+    /// (the existing P603 <c>_testSendCapture</c> seam) whose messages carry an fmid in
+    /// 36..69, so the wire sheet's outbound rows can be replayed against the Rust
+    /// decoder. Inert elsewhere.</summary>
+    public bool CaptureSendFrames { get; init; }
 
     /// <summary>RS-H05b — the digest every tick line and the READY banner carry: the
     /// manifest for the synthetic world, the config bytes + seed for a config-boot one.</summary>
@@ -102,6 +107,19 @@ public sealed class DifferentialSession : IDisposable
     private readonly Dictionary<ulong, List<CancelRecord>> _cancelBySegment = new();
     private BotPopulation? _bots;
     private long _allocated;
+    // RS-H12 — the config-boot record's outbound capture (peer, framed packet).
+    private readonly List<(uint Peer, byte[] Packet)> _sendCaptures = [];
+    private readonly object _sendCaptureGate = new();
+
+    /// <summary>RS-H12 — the captured server→client frames (see
+    /// <see cref="ScenarioOptions.CaptureSendFrames"/>).</summary>
+    public IReadOnlyList<(uint Peer, byte[] Packet)> SendCaptures
+    {
+        get
+        {
+            lock (_sendCaptureGate) return _sendCaptures.ToArray();
+        }
+    }
 
     public DifferentialSession(ScenarioOptions options)
     {
@@ -215,6 +233,11 @@ public sealed class DifferentialSession : IDisposable
         _server.TestJournalMaxBytes = Math.Max(64L * 1024 * 1024, (long)_options.Manifest.Ticks * 24 * 1024);
         if (_clockPlayback is not null) _server.TestClockPlayback = _clockPlayback;
         if (_options.Mode == SideMode.Replay) _server.TestReplayNoListener = true;
+        // RS-H12 — the record side optionally keeps the outbound frames in 36..69
+        // through the existing P603 seam (Server.cs:364); production code is untouched
+        // and the hook is null (inert) everywhere else.
+        if (_options.Mode == SideMode.Record && _options.CaptureSendFrames)
+            _server._testSendCapture = CaptureSendFrame;
         _server.Boot(config);
         if (_options.SelectedOnly) _server.TestSkipDrain = true;
     }
@@ -292,6 +315,28 @@ public sealed class DifferentialSession : IDisposable
             _tap.AddRange(copy);
         }
         _allocated += payload.Length + 6;
+    }
+
+    /// <summary>RS-H12 — the P603 outbound seam's callback: keep only the framed
+    /// packets whose messages carry an fmid in 36..69 (this session's wire range);
+    /// the rest of the outbound stream belongs to other sessions. The packet is the
+    /// exact <c>FedPacket.Pack</c> output (messages + trailing CRC) the transport
+    /// would send.</summary>
+    private void CaptureSendFrame(ConnectionId peer, byte[] packet)
+    {
+        bool wanted = false;
+        int at = 0;
+        int limit = packet.Length - FedPacket.CrcWidth;
+        while (at + 4 <= limit)
+        {
+            ushort cbmsg = BinaryPrimitives.ReadUInt16LittleEndian(packet.AsSpan(at));
+            ushort fmid = BinaryPrimitives.ReadUInt16LittleEndian(packet.AsSpan(at + 2));
+            if (cbmsg == 0 || at + cbmsg > limit) break;
+            if (fmid is >= 36 and <= 69) wanted = true;
+            at += cbmsg;
+        }
+        if (!wanted) return;
+        lock (_sendCaptureGate) _sendCaptures.Add((peer.Value, packet));
     }
 
     private void PlaceCrowd()

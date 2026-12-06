@@ -206,6 +206,8 @@ public static class Program
 
         // ── RS-H11: the EXPORT (26) envelope and its eight object subtypes ─
         var export26 = Export26.Build();
+        // ── RS-H12: the per-ID sheet for wire ids 36–69 ────────────────────
+        var ids36_69 = Ids36To69.Build();
 
         var oracle = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools/rs-oracle/manifest/manifest.json")));
         var sources = new[]
@@ -271,6 +273,34 @@ public static class Program
             "src/Allegiance.Core/Data/DataAsteroidIGC.cs",
             "src/Allegiance.Core/Data/DataWarpIGC.cs",
             "src/Allegiance.Core/Data/DataClusterIGC.cs",
+            "src/Allegiance.Core/Wire/MissionStage.cs",
+            "src/Allegiance.Core/Wire/MissionDef.cs",
+            "src/Allegiance.Core/Wire/MissionParamsMsg.cs",
+            "src/Allegiance.Core/Model/MissionGoals.cs",
+            "src/Allegiance.Core/Wire/PositionReq.cs",
+            "src/Allegiance.Core/Wire/PositionReqBroadcast.cs",
+            "src/Allegiance.Core/Wire/PositionAck.cs",
+            "src/Allegiance.Core/Wire/DelPositionReq.cs",
+            "src/Allegiance.Core/Wire/DelPositionReqReason.cs",
+            "src/Allegiance.Core/Wire/LockLobby.cs",
+            "src/Allegiance.Core/Wire/LockSides.cs",
+            "src/Allegiance.Core/Wire/PlayerReady.cs",
+            "src/Allegiance.Core/Wire/TeamReady.cs",
+            "src/Allegiance.Core/Wire/ForceTeamReady.cs",
+            "src/Allegiance.Core/Wire/Docked.cs",
+            "src/Allegiance.Core/Wire/ChangeTeamCiv.cs",
+            "src/Allegiance.Core/Wire/AutoAccept.cs",
+            "src/Allegiance.Core/Wire/StationsUpdate.cs",
+            "src/Allegiance.Core/Wire/StationCapture.cs",
+            "src/Allegiance.Core/Wire/StationDestroyed.cs",
+            "src/Allegiance.Core/Wire/MoneyChange.cs",
+            "src/Allegiance.Core/Wire/DockedNotify.cs",
+            "src/Allegiance.Core/Wire/GameOver.cs",
+            "src/Allegiance.Core/Wire/GameOverPlayers.cs",
+            "src/Allegiance.Core/Wire/BucketDonate.cs",
+            "src/Allegiance.Core/Wire/BucketStatus.cs",
+            "src/Allegiance.Core/Wire/PlayerDonate.cs",
+            "src/Allegiance.Core/Wire/SideInactive.cs",
         };
 
         var document = new Dictionary<string, object?>
@@ -292,6 +322,7 @@ public static class Program
             ["compact"] = compact,
             ["ids1_35"] = ids1_35,
             ["export26"] = export26,
+            ["ids36_69"] = ids36_69,
         };
 
         Write(Path.Combine(output, "schema-corpus.json"), document);
@@ -431,6 +462,7 @@ public static class Program
         CompactBench(iterations, rows);
         Ids1To35.Bench(iterations, rows);
         Export26.Bench(iterations, rows);
+        Ids36To69.Bench(iterations, rows);
         Console.WriteLine(JsonSerializer.Serialize(new { iterations, rows }, Json));
         return 0;
     }

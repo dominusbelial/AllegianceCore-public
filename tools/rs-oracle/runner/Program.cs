@@ -156,6 +156,8 @@ internal static class Program
             OfferBytesPath = map.TryGetValue("offer-bytes", out var ob) ? ob : null,
             DumpDirectory = map.TryGetValue("dump-dir", out var dd) ? dd! : ".",
             SelectedOnly = map.ContainsKey("selected-only"),
+            // RS-H12 — the config-boot record can keep the outbound 36..69 frames.
+            CaptureSendFrames = map.ContainsKey("capture-s2c"),
             ThroughTick = map.TryGetValue("through", out var th) && th is not null ? int.Parse(th, CultureInfo.InvariantCulture) : -1,
         };
     }
@@ -195,6 +197,19 @@ internal static class Program
             int rotations = session.Bots.Rotations;
             int armedAt = (int)session.Bots.ArmedAtTick;
             session.Dispose();   // flush the tape before it is measured
+            // RS-H12 — the outbound capture sidecar (server→client frames in 36..69
+            // through the P603 seam); written after the flush so nothing queued is
+            // missed. Never part of the tape itself.
+            if (options.CaptureSendFrames)
+            {
+                var packets = session.SendCaptures
+                    .Select(c => $"{{\"peer\":{c.Peer},\"hex\":\"{Convert.ToHexStringLower(c.Packet)}\"}}")
+                    .ToArray();
+                File.WriteAllText(options.SideTapePath + ".s2c.json",
+                    "{\"schema\":\"rs-h12-s2c/1\",\"ticks\":" + ticks +
+                    ",\"script\":\"" + options.Script + "\",\"packets\":[" +
+                    string.Join(",", packets) + "]} \n");
+            }
             var counters = ConfigCounters.FromTape(options.SideTapePath, transfers, rotations);
             Console.WriteLine($"[rs-h05b] bots armed at tick {armedAt}");
             Console.WriteLine($"RECORDED {ticks} {counters.Bytes} {counters.ToJson()}");
