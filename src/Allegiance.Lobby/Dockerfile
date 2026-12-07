@@ -22,6 +22,8 @@ RUN dotnet restore src/Allegiance.Lobby/Allegiance.Lobby.csproj
 COPY src/Allegiance.Update/ src/Allegiance.Update/
 COPY src/Allegiance.Lobby/ src/Allegiance.Lobby/
 COPY src/Allegiance.ClientCore.Browser/Assets/ src/Allegiance.ClientCore.Browser/Assets/
+# P1132: the lobby compiles the browser's pure URL contract (BrowserEntry.cs, linked in the csproj).
+COPY src/Allegiance.ClientCore.Browser/Pages/BrowserEntry.cs src/Allegiance.ClientCore.Browser/Pages/
 COPY src/Allegiance.Core/ src/Allegiance.Core/
 # Web-SDK publish pulls in the ASP.NET Core shared framework reference and the
 # wwwroot/ static content automatically.
