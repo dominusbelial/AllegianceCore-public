@@ -1,0 +1,108 @@
+{
+  "schema": "rs-h35-motion-performance/1",
+  "startedUtc": "2026-12-07T12:29:14Z",
+  "host": {
+    "machine": "x86_64",
+    "libc": [
+      "glibc",
+      "2.41"
+    ],
+    "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+    "affinityCpus": 16
+  },
+  "toolchains": {
+    "rustc": [
+      "rustc 1.95.0 (59807616e 2026-04-14)",
+      "binary: rustc",
+      "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+      "commit-date: 2026-04-14",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.95.0",
+      "LLVM version: 22.1.2"
+    ],
+    "dotnet": "10.0.404"
+  },
+  "settings": {
+    "rust": "portable Release opt-level=3 thin LTO one CGU; no fast math/FMA",
+    "csharp": "Release; DOTNET_TieredCompilation=0",
+    "warmupSteps": 10000,
+    "iterations": 1000000,
+    "samples": 5
+  },
+  "scope": "Ship.ExecuteMove vs Rust execute_move; per-step state/control assignment and afterburner prediction; no position integration, collision, hashing, formatting or IO in timed loop; Rust GA products are cached, C# resolves effective stats each step",
+  "rows": [
+    {
+      "ships": 1,
+      "rustNsPerShipStep": [
+        98.810238,
+        99.139596,
+        98.667742,
+        100.03272,
+        99.021785
+      ],
+      "csharpNsPerShipStep": [
+        275.3169,
+        267.0009,
+        268.1384,
+        267.0678,
+        266.9402
+      ],
+      "rustMedianNs": 99.021785,
+      "csharpMedianNs": 267.0678,
+      "csharpManagedAllocatedBytes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rustAllocationCalls": 0,
+      "rustRequestedBytes": 0,
+      "allocationSensitivity": {
+        "calls": 1,
+        "bytes": 4096
+      },
+      "finalStateSha256": "aee89a6047f34900f1865e2c6d9eeb71cc3a13ba47a72670bbbe3b89d98479ec"
+    },
+    {
+      "ships": 400,
+      "rustNsPerShipStep": [
+        97.957741,
+        98.171932,
+        98.926367,
+        98.033834,
+        97.636058
+      ],
+      "csharpNsPerShipStep": [
+        281.1987,
+        279.7552,
+        280.9348,
+        281.2112,
+        281.3861
+      ],
+      "rustMedianNs": 98.033834,
+      "csharpMedianNs": 281.1987,
+      "csharpManagedAllocatedBytes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rustAllocationCalls": 0,
+      "rustRequestedBytes": 0,
+      "allocationSensitivity": {
+        "calls": 1,
+        "bytes": 4096
+      },
+      "finalStateSha256": "e2818ee0a53be0162ac14304174d83f58b5e48a756c38212e6ee020756254b9e"
+    }
+  ],
+  "endedUtc": "2026-12-07T12:39:56Z",
+  "observedBinarySha256": {
+    "src/Allegiance.Server.Rust/target/release/examples/motion_oracle": "f3ae1e8e94c0476708bc6f7264b7205127bba446429e6f1fa80d0ae4a4200cbb",
+    "tools/rs-motion-oracle/bin/Release/net10.0/rs-motion-oracle.dll": "b1d1e727c9f5e9a3e271c4ca05eba2ee8598f9a3c1eeb9f93d74df23ecacc03d",
+    "tools/rs-motion-oracle/bin/Release/net10.0/Allegiance.Core.dll": "952757b7d1608f773041dcc8212855108d4e9516155808c478e345351930054a"
+  },
+  "floatingBuildOverrides": "RUSTFLAGS, CARGO_ENCODED_RUSTFLAGS, CARGO_BUILD_RUSTFLAGS and release opt-level/LTO overrides all unset"
+}

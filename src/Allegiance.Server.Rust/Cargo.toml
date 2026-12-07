@@ -211,3 +211,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/ws_peer.rs"
 [[test]]
 name = "ws_peer_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/ws_peer_alloc.rs"
+
+# RS-H35 ship motion (owned targets only).
+[[example]]
+name = "motion_oracle"
+path = "../../tools/rs-motion-oracle/main.rs"
+
+[[test]]
+name = "motion"
+path = "../../tests/Allegiance.Server.Rust.Tests/motion.rs"
+
+[[test]]
+name = "motion_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/motion_alloc.rs"

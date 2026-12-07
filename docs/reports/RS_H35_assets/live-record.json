@@ -1,0 +1,37 @@
+[
+  {
+    "name": "record-build",
+    "command": "dotnet build tools/rs-oracle/runner/runner.csproj -p:NuGetAudit=false",
+    "startUtc": "2026-12-07T12:18:52Z",
+    "endUtc": "2026-12-07T12:18:58Z",
+    "exitCode": 0,
+    "tail": [
+      "  Determining projects to restore...",
+      "  Restored <repo>/src/Allegiance.Core/Allegiance.Core.csproj (in 49 ms).",
+      "  4 of 5 projects are up-to-date for restore.",
+      "  Allegiance.Update -> <repo>/src/Allegiance.Update/bin/Debug/net10.0/Allegiance.Update.dll",
+      "  Allegiance.Core -> <repo>/src/Allegiance.Core/bin/Debug/net10.0/Allegiance.Core.dll",
+      "  Allegiance.Bot -> <repo>/src/Allegiance.Bot/bin/Debug/net10.0/Allegiance.Bot.dll",
+      "  Allegiance.Server -> <repo>/src/Allegiance.Server/bin/Debug/net10.0/Allegiance.Server.dll",
+      "  runner -> <repo>/tools/rs-oracle/runner/bin/Debug/net10.0/rs-oracle-runner.dll",
+      "",
+      "Build succeeded.",
+      "    0 Warning(s)",
+      "    0 Error(s)",
+      "",
+      "Time Elapsed 00:00:05.16"
+    ]
+  },
+  {
+    "name": "combat-record",
+    "command": "dotnet tools/rs-oracle/runner/bin/Debug/net10.0/rs-oracle-runner.dll record --config tools/rs-oracle/runner/v1/combat.json --seed 74004 --script combat --tape .scratch/rs-h35/combat.alj --ticks 320",
+    "startUtc": "2026-12-07T12:18:58Z",
+    "endUtc": "2026-12-07T12:18:59Z",
+    "exitCode": 0,
+    "tail": [
+      "[shutdown] clean: 320 ticks, 0 overruns",
+      "[rs-h05b] bots armed at tick 6",
+      "RECORDED 320 2079482 {\"ticks\":320,\"tapeBytes\":2079482,\"arrivals\":62,\"joins\":3,\"leaves\":3,\"drainedReceives\":56,\"tieDrains\":18,\"tieFramePairs\":61,\"refusedFrames\":0,\"carriedSegments\":0,\"maxDeferred\":0,\"sectorTransfers\":0,\"rotations\":0}"
+    ]
+  }
+]

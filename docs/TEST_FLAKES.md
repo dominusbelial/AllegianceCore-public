@@ -12001,3 +12001,33 @@ Six executions exceeded the unchanged calibrated limit:
 Receipt: `docs/reports/RS_H29_UDP_VALIDATION.json`; task report:
 `docs/reports/RS_H29_UDP_SCHEDULING_TRAVERSAL.md`. Raw TRX/logs remain in ignored
 task scratch. No second Fast sweep was run.
+
+## RS-H35 Fast receipt (2026-12-07T12:45:01Z)
+
+One unmodified Fast run: **17,696 executions; 17,685 passed; 7 skipped;
+4 failed**. Infrastructure checks passed; calibrated limit **11.535 s**.
+No C# production/client code, assertions, filters or timing limits changed.
+
+| Existing failure | This run | Fresh method-only isolation under the shared lock |
+| --- | --- | --- |
+| P1091 1920/default Classic | `C100F69A43C7A4E8` versus expected `DEAF3D5912741439` | Existing persistent software-GL characterization; not rerun |
+| P1091 1920/default Modern | `1093B39B5B9BA161` versus expected `28FB84F3BD41A188` | Existing persistent software-GL characterization; not rerun |
+| `NpcAsteroidContentionLiveTests.Two_same_side_idle_miners_lower_ore_keeps_rock_higher_ore_redirected_to_unload` | Higher-ore ship had not sold before its deadline; 11.833 s | **pass / pass / pass** |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | One extra queued mining receipt | **pass / pass / pass** |
+
+Seven timing offenders (the contention assertion failed; the other six passed):
+
+| Case | Seconds |
+| --- | ---: |
+| `Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)` | 13.533 |
+| `Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)` | 16.067 |
+| `Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)` | 11.923 |
+| `Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats` | 16.172 |
+| `Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)` | 13.123 |
+| `Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)` | 11.660 |
+| `Allegiance.Core.Tests.NpcAsteroidContentionLiveTests.Two_same_side_idle_miners_lower_ore_keeps_rock_higher_ore_redirected_to_unload` | 11.833 |
+
+Actual run output/clocks and isolation results are in
+`docs/reports/RS_H35_assets/fast-details.json` and
+`docs/reports/RS_H35_assets/isolation.json`; see
+`docs/reports/RS_H35_SHIP_MOTION.md`. The Fast result remains red; no limit was relaxed.

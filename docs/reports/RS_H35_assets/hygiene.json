@@ -1,0 +1,17 @@
+{
+  "scope": "Added tracked lines and complete new files including decompressed gzip; pre-existing brief excluded",
+  "checkedPaths": 47,
+  "publicEvidenceBytes": 1502143,
+  "ownedSourceHashesAndGzipPlainGoldens": "match",
+  "ledgerRows": 321,
+  "rsH35Rows": 11,
+  "allLedgerRowsHave11Fields": true,
+  "allRsH35RowsHavePendingCommitAndCorrectOwner": true,
+  "secretEmailHomePathPrivateIpHits": [],
+  "mediaAdded": [],
+  "forbiddenSourceChanges": [],
+  "head": "e5db8c2d00cd8f750fc0e77790d5a4c36e6826a9",
+  "stagedChanges": false,
+  "commitsOrPushes": false,
+  "checkedUtc": "2026-12-07T12:46:37Z"
+}

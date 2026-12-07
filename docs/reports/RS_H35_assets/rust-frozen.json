@@ -1,0 +1,192 @@
+[
+  {
+    "name": "cargo-fmt",
+    "command": "cargo --config net.offline=true fmt --manifest-path src/Allegiance.Server.Rust/Cargo.toml --all --check",
+    "startUtc": "2026-12-07T12:35:13Z",
+    "endUtc": "2026-12-07T12:35:13Z",
+    "exitCode": 0,
+    "tail": []
+  },
+  {
+    "name": "cargo-clippy",
+    "command": "cargo --config net.offline=true clippy --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --all-targets --locked -- -D warnings",
+    "startUtc": "2026-12-07T12:35:13Z",
+    "endUtc": "2026-12-07T12:35:15Z",
+    "exitCode": 0,
+    "tail": [
+      "    Checking allegiance-server v0.1.0 (<repo>/src/Allegiance.Server.Rust)",
+      "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.25s"
+    ]
+  },
+  {
+    "name": "motion-tests-1",
+    "command": "cargo --config net.offline=true test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test motion --test motion_alloc",
+    "startUtc": "2026-12-07T12:35:15Z",
+    "endUtc": "2026-12-07T12:35:16Z",
+    "exitCode": 0,
+    "tail": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s",
+      "     Running ../../tests/Allegiance.Server.Rust.Tests/motion.rs (src/Allegiance.Server.Rust/target/debug/deps/motion-a6e9428d4663f58e)",
+      "",
+      "running 2 tests",
+      "test invalid_time_has_no_motion_or_ramp_mutation_and_turret_accepts_reverse ... ok",
+      "test independent_csharp_script_matches_every_raw_bit ... ok",
+      "",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+      "",
+      "     Running ../../tests/Allegiance.Server.Rust.Tests/motion_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/motion_alloc-065c08704062323a)",
+      "",
+      "running 1 test",
+      "test scalar_motion_afterburner_and_turret_allocate_zero_at_1_and_400_ships ... ok",
+      "",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s",
+      ""
+    ]
+  },
+  {
+    "name": "motion-tests-2",
+    "command": "cargo --config net.offline=true test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test motion --test motion_alloc",
+    "startUtc": "2026-12-07T12:35:16Z",
+    "endUtc": "2026-12-07T12:35:16Z",
+    "exitCode": 0,
+    "tail": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s",
+      "     Running ../../tests/Allegiance.Server.Rust.Tests/motion.rs (src/Allegiance.Server.Rust/target/debug/deps/motion-a6e9428d4663f58e)",
+      "",
+      "running 2 tests",
+      "test invalid_time_has_no_motion_or_ramp_mutation_and_turret_accepts_reverse ... ok",
+      "test independent_csharp_script_matches_every_raw_bit ... ok",
+      "",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+      "",
+      "     Running ../../tests/Allegiance.Server.Rust.Tests/motion_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/motion_alloc-065c08704062323a)",
+      "",
+      "running 1 test",
+      "test scalar_motion_afterburner_and_turret_allocate_zero_at_1_and_400_ships ... ok",
+      "",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s",
+      ""
+    ]
+  },
+  {
+    "name": "motion-tests-3",
+    "command": "cargo --config net.offline=true test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test motion --test motion_alloc",
+    "startUtc": "2026-12-07T12:35:16Z",
+    "endUtc": "2026-12-07T12:35:16Z",
+    "exitCode": 0,
+    "tail": [
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s",
+      "     Running ../../tests/Allegiance.Server.Rust.Tests/motion.rs (src/Allegiance.Server.Rust/target/debug/deps/motion-a6e9428d4663f58e)",
+      "",
+      "running 2 tests",
+      "test invalid_time_has_no_motion_or_ramp_mutation_and_turret_accepts_reverse ... ok",
+      "test independent_csharp_script_matches_every_raw_bit ... ok",
+      "",
+      "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+      "",
+      "     Running ../../tests/Allegiance.Server.Rust.Tests/motion_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/motion_alloc-065c08704062323a)",
+      "",
+      "running 1 test",
+      "test scalar_motion_afterburner_and_turret_allocate_zero_at_1_and_400_ships ... ok",
+      "",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s",
+      ""
+    ]
+  },
+  {
+    "name": "cargo-workspace-1",
+    "command": "cargo --config net.offline=true test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --locked --no-fail-fast",
+    "startUtc": "2026-12-07T12:35:16Z",
+    "endUtc": "2026-12-07T12:36:59Z",
+    "exitCode": 0,
+    "tail": [
+      "",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "",
+      "   Doc-tests allegiance_server",
+      "",
+      "running 2 tests",
+      "test src/wire/schema.rs - wire::schema::schema (line 431) ... ignored",
+      "test src/wire/schema.rs - wire::schema::schema_record (line 894) ... ignored",
+      "",
+      "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "",
+      "all doctests ran in 0.07s; merged doctests compilation took 0.06s",
+      "   Doc-tests rs_journal",
+      "",
+      "running 0 tests",
+      "",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      ""
+    ]
+  },
+  {
+    "name": "cargo-workspace-2",
+    "command": "cargo --config net.offline=true test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --locked --no-fail-fast",
+    "startUtc": "2026-12-07T12:36:59Z",
+    "endUtc": "2026-12-07T12:38:38Z",
+    "exitCode": 0,
+    "tail": [
+      "",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "",
+      "   Doc-tests allegiance_server",
+      "",
+      "running 2 tests",
+      "test src/wire/schema.rs - wire::schema::schema (line 431) ... ignored",
+      "test src/wire/schema.rs - wire::schema::schema_record (line 894) ... ignored",
+      "",
+      "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "",
+      "all doctests ran in 0.06s; merged doctests compilation took 0.06s",
+      "   Doc-tests rs_journal",
+      "",
+      "running 0 tests",
+      "",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      ""
+    ]
+  },
+  {
+    "name": "cargo-workspace-3",
+    "command": "cargo --config net.offline=true test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --locked --no-fail-fast",
+    "startUtc": "2026-12-07T12:38:38Z",
+    "endUtc": "2026-12-07T12:40:23Z",
+    "exitCode": 0,
+    "tail": [
+      "",
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "",
+      "   Doc-tests allegiance_server",
+      "",
+      "running 2 tests",
+      "test src/wire/schema.rs - wire::schema::schema (line 431) ... ignored",
+      "test src/wire/schema.rs - wire::schema::schema_record (line 894) ... ignored",
+      "",
+      "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      "",
+      "all doctests ran in 0.06s; merged doctests compilation took 0.06s",
+      "   Doc-tests rs_journal",
+      "",
+      "running 0 tests",
+      "",
+      "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+      ""
+    ]
+  },
+  {
+    "name": "cargo-deny",
+    "command": "cargo --config net.offline=true deny --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked check",
+    "startUtc": "2026-12-07T12:40:23Z",
+    "endUtc": "2026-12-07T12:40:23Z",
+    "exitCode": 101,
+    "tail": [
+      "error: no such command: `deny`",
+      "",
+      "help: a command with a similar name exists: `bench`",
+      "",
+      "help: view all installed commands with `cargo --list`",
+      "help: find a package to install `deny` with `cargo search cargo-deny`"
+    ]
+  }
+]

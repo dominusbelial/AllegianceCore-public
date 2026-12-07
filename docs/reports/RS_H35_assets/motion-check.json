@@ -1,0 +1,65 @@
+{
+  "observedCsharpSources": {
+    "src/Allegiance.Core/Sim/ShipKinematics.cs": "89aed9429f9aaab1d4e02f7f2516436804ea4cb4e91cc8885a17e32076467c9f",
+    "src/Allegiance.Core/Sim/Orientation.cs": "1db4770fd5be7dfe39ef1e1ce137b614f09ba1f46ac629f8c9e0cedc8430c70d",
+    "src/Allegiance.Core/Sim/Ship.cs": "3ab62821e44ed1bf8ec31fbef8044ec24520ada77d0ddffbcfcd9f8fe954b34f",
+    "src/Allegiance.Core/Sim/ShipControlState.cs": "462746e9def143fba28ea6c1ea9433f78a079d247446e8f4f43af247808bade2",
+    "src/Allegiance.Core/Collision/Vector3.cs": "832433a3efe09c5d1efbf9dfb17f40bf0ea7e824ed16cc3e295d809e729a3217",
+    "src/Allegiance.Core/Model/GlobalAttributeSet.cs": "9002ff3a240c51003ab15aa03a6da7babfcbe4c2407d8b90570ac00f07990a99"
+  },
+  "startedUtc": "2026-12-07T12:32:48Z",
+  "rows": [
+    {
+      "name": "smoke",
+      "steps": 96,
+      "sha256": "edf55c98145a7f332ff043ed1a021dd44b08885deedc48b9b983cafad8bb5bc9"
+    },
+    {
+      "name": "scripted",
+      "steps": 2585,
+      "sha256": "99fcc1e25e72e83496c02bc272c6f65a9a1bc03c47c1224a8703b8c72038d78c"
+    },
+    {
+      "name": "live-controls",
+      "steps": 42,
+      "sha256": "5a70b2269fc95ee7cf6e57d1d8c062c56e121a3bf3e27bed93bf259ddfd2a030"
+    },
+    {
+      "name": "seeded",
+      "steps": 100000,
+      "seed": 350035,
+      "seconds": 1.5641376309795305,
+      "sha256": "8eab1eb3750bc2a539ad84aee79f4804ce03e291c3d90c47e0b49704c2f493b3"
+    },
+    {
+      "name": "static-core-hulls",
+      "hulls": 447,
+      "abilityClasses": 36,
+      "steps": 21456,
+      "coreSha256": "f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8",
+      "sha256": "9090e58a2276890ebf7c73235b2444ce56138d18ad859ecc431b7fd1e4ce5af9",
+      "seconds": 0.5087220810237341
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "reassociated-control-sum",
+      "step": 38,
+      "ship": "6",
+      "field": "orientation.00",
+      "expected": "3f7a3a3b",
+      "actual": "3f7a3a3c",
+      "ulp": 1
+    },
+    {
+      "name": "widened-desired-rate-f64",
+      "step": 9,
+      "ship": "9",
+      "field": "velocity.x",
+      "expected": "c0c026da",
+      "actual": "c0c026de",
+      "ulp": 4
+    }
+  ],
+  "endedUtc": "2026-12-07T12:40:13Z"
+}

@@ -20,6 +20,20 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust ship motion (RS-H35)** — allocation-free scalar `Ship.ExecuteMove` /
+  `ShipKinematics.Step` and turret movement in
+  `src/Allegiance.Server.Rust/src/sim/motion.rs`, with row-basis/vector math in
+  `src/Allegiance.Server.Rust/src/sim/motion/vector.rs`. H19 hull/part/side values resolve
+  effective thrust/speed/turn limits; afterburner prediction preserves mount/fuel
+  gates without consuming fuel. Scalar expression widths/order and raw NaN signs
+  follow the C# oracle (native `Igc/shipIGC.cpp:2852-3054,1618-1702`). Independent
+  Core driver, gzip goldens, selected real-recording controls, compiled math mutants,
+  allocation/performance proof and V3 100k recipe: `tools/rs-motion-oracle/README.md`;
+  tests `tests/Allegiance.Server.Rust.Tests/motion.rs` and
+  `tests/Allegiance.Server.Rust.Tests/motion_alloc.rs`. Receipt:
+  `docs/reports/RS_H35_SHIP_MOTION.md`. Position integration and stage order remain
+  RS-H36; no production backend is enabled.
+
 - **Rust UDP handshake and records (RS-H28)** — stateless endpoint-bound HMAC challenge/confirm,
   MTU/varint record packing and bounded reusable fragment assembly in
   `src/Allegiance.Server.Rust/src/net/udp_frame.rs` and

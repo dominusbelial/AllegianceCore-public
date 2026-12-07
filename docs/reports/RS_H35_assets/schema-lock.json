@@ -1,0 +1,11 @@
+{
+  "command": "python3 tools/rs-oracle/schema/check.py --dotnet .scratch/rs-h35/locked-dotnet",
+  "exitCode": 0,
+  "dotnetAdapter": "locks only dotnet execution with the shared test lock",
+  "output": [
+    "Time Elapsed 00:00:04.51",
+    "schema corpus: 3 messages, 14 decode rows, 11 packet rows, 103 EXPORT(26) rows, 74 compact record rows, 4 compact message rows, 9 compact refusal rows; SHA-256 receipt written",
+    "schema corpus clean: 4 file(s) match the shipped C# oracle"
+  ],
+  "observedUtc": "2026-12-07T12:46:15Z"
+}

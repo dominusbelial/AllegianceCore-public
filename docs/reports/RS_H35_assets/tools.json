@@ -1,0 +1,29 @@
+[
+  {
+    "name": "build-tools",
+    "command": "bash tools/build-tools.sh",
+    "startUtc": "2026-12-07T12:18:53Z",
+    "endUtc": "2026-12-07T12:27:54Z",
+    "exitCode": 0,
+    "tail": [
+      "    0 Error(s)",
+      "",
+      "Time Elapsed 00:00:03.96",
+      "Building tools/warp-visual-proof/warp-visual-proof.csproj",
+      "",
+      "Build succeeded.",
+      "    0 Warning(s)",
+      "    0 Error(s)",
+      "",
+      "Time Elapsed 00:00:07.70",
+      "Building tools/weapon-status-proof/weapon-status-proof.csproj",
+      "",
+      "Build succeeded.",
+      "    0 Warning(s)",
+      "    0 Error(s)",
+      "",
+      "Time Elapsed 00:00:03.68",
+      "build-tools: all 176 tool projects built"
+    ]
+  }
+]
