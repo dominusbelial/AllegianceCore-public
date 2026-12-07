@@ -1,0 +1,38 @@
+{
+  "actions": [
+    {
+      "connection": 1,
+      "op": "connect"
+    },
+    {
+      "chunk": 7,
+      "connection": 1,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\n\r\n"
+    },
+    {
+      "connection": 1,
+      "op": "response"
+    },
+    {
+      "connection": 1,
+      "op": "close"
+    }
+  ],
+  "settings": {
+    "allowLoopbackDevelopment": true,
+    "allowedOrigins": [
+      "http://localhost"
+    ],
+    "attemptsPerIpPerWindow": 128,
+    "attemptsPerWindow": 2048,
+    "handshakeTimeoutSeconds": 10,
+    "handshakeWindowSeconds": 60,
+    "knownProxies": [],
+    "maxConnections": 1024,
+    "maxPending": 256,
+    "maxPerIp": 64,
+    "maxTrackedSources": 4096,
+    "path": "/game"
+  }
+}

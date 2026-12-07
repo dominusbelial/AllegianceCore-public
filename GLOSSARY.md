@@ -4315,3 +4315,19 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `tests/Allegiance.Core.Tests/PackagingManifestTests.cs`. Reports:
   `docs/reports/ANDROID_FALLBACK_AND_ART_CASE_P1122.md`,
   `docs/reports/ANDROID_FALLBACK_P1122b.md`.
+- **Rust WebSocket upgrade and source admission (RS-H30)** — the HTTP/1 upgrade half of the C# WebSocket
+  listener in `src/Allegiance.Server.Rust/src/net/ws_upgrade.rs`: bounded request-head parsing with
+  Kestrel's 431/414/400/404/403/408/429/503 refusal shapes, the exact configured path rule, one-header
+  exact Origin allow-list, the single `allegiance-fed-v1` subprotocol, SHA-1/Base64 accept key, RFC 1123
+  Date, trusted-proxy (`X-Forwarded-For`/`X-Forwarded-Proto`, one symmetric hop, known proxies only)
+  client-address resolution, both admission layers (physical connection + upgrade source) with IPv6 /64
+  budget keys, attempt windows, live/pending leases and inclusive expiry, the handshake dead-line abort
+  with no bytes, and uint32 peer-id exhaustion. Independent production C# oracle and unchanged-client
+  handshake: `tools/rs-ws-oracle/README.md`; scripted byte-equal goldens
+  `tests/Allegiance.Server.Rust.Tests/fixtures/ws-upgrade/`; equality/alloc proof
+  `tests/Allegiance.Server.Rust.Tests/ws_upgrade.rs` and `ws_upgrade_alloc.rs`; proof endpoint and
+  report-only benchmark `src/Allegiance.Server.Rust/examples/ws_upgrade.rs`. Receipt:
+  `docs/reports/RS_H30_WS_UPGRADE.md`. Native TCP admission notification is
+  `FedSrv/FedSrv.CPP:4536-4546`; every HTTP/WS rule is explicitly a C# port policy
+  (`WebSocketServerTransport.cs:57-149`, `WebSocketAdmission.cs:8-82`, `WebSocketConfig.cs:7-69`).
+  Framing after the upgrade, the send queue, TLS and message semantics remain later sessions.

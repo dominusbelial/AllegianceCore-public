@@ -1,0 +1,32 @@
+{
+  "actions": [
+    {
+      "connection": 1,
+      "op": "connect"
+    },
+    {
+      "connection": 2,
+      "op": "connect"
+    },
+    {
+      "connection": 1,
+      "op": "close"
+    }
+  ],
+  "settings": {
+    "allowLoopbackDevelopment": true,
+    "allowedOrigins": [
+      "http://localhost"
+    ],
+    "attemptsPerIpPerWindow": 128,
+    "attemptsPerWindow": 2048,
+    "handshakeTimeoutSeconds": 10,
+    "handshakeWindowSeconds": 60,
+    "knownProxies": [],
+    "maxConnections": 1024,
+    "maxPending": 256,
+    "maxPerIp": 1,
+    "maxTrackedSources": 4096,
+    "path": "/game"
+  }
+}

@@ -1,0 +1,367 @@
+{
+  "allocationControl": {
+    "requestedBytes": 4096,
+    "requests": 1
+  },
+  "binaries": {
+    "src/Allegiance.Server.Rust/target/release/examples/ws_upgrade": "369a1347626bee994ef358e592e5e9c4a6cbfb16fa6a0d50c60333b26189e7b3",
+    "tools/rs-ws-oracle/bin/Release/net10.0/Allegiance.Server.dll": "03d4031588eb75e200ca982df3782490af5f402020cc02019531b77d85e9a61c",
+    "tools/rs-ws-oracle/bin/Release/net10.0/rs-ws-oracle.dll": "afe2e40d99f916e90d9d3a433cb32185e44fc2ba742256b65742e8dd2cdda298"
+  },
+  "finishedUtc": "2026-12-07T01:24:31Z",
+  "host": {
+    "affinityCpus": 16,
+    "architecture": "x86_64",
+    "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+    "kernel": "7.0.14-31-pve",
+    "libc": [
+      "glibc",
+      "2.41"
+    ]
+  },
+  "rows": [
+    {
+      "count": 100,
+      "samples": [
+        {
+          "csharp": {
+            "managedBytesPerUpgrade": 22629.04,
+            "meanNs": 66260.31,
+            "medianNs": 64050,
+            "mode": "upgrade-loopback",
+            "p99Ns": 103663,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 100
+          },
+          "rust": {
+            "decide": {
+              "iterations": 100,
+              "meanNs": 765.13,
+              "medianNs": 761.0,
+              "region": "parse_head + forwarded resolve + admission decide + accept key; no sockets"
+            },
+            "decideAllocationRequests": 0,
+            "decideRequestedBytes": 0,
+            "meanNs": 15977.29,
+            "medianNs": 15629.0,
+            "mode": "upgrade-loopback",
+            "p99Ns": 20508.0,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 100
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerUpgrade": 22620.88,
+            "meanNs": 71792.65,
+            "medianNs": 74138,
+            "mode": "upgrade-loopback",
+            "p99Ns": 99116,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 100
+          },
+          "rust": {
+            "decide": {
+              "iterations": 100,
+              "meanNs": 775.06,
+              "medianNs": 771.0,
+              "region": "parse_head + forwarded resolve + admission decide + accept key; no sockets"
+            },
+            "decideAllocationRequests": 0,
+            "decideRequestedBytes": 0,
+            "meanNs": 15963.44,
+            "medianNs": 15449.0,
+            "mode": "upgrade-loopback",
+            "p99Ns": 21631.0,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 100
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerUpgrade": 22580.64,
+            "meanNs": 69876.17,
+            "medianNs": 64450,
+            "mode": "upgrade-loopback",
+            "p99Ns": 123220,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 100
+          },
+          "rust": {
+            "decide": {
+              "iterations": 100,
+              "meanNs": 769.04,
+              "medianNs": 762.0,
+              "region": "parse_head + forwarded resolve + admission decide + accept key; no sockets"
+            },
+            "decideAllocationRequests": 0,
+            "decideRequestedBytes": 0,
+            "meanNs": 15686.42,
+            "medianNs": 15389.0,
+            "mode": "upgrade-loopback",
+            "p99Ns": 20188.0,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 100
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerUpgrade": 22709.28,
+            "meanNs": 73988.7,
+            "medianNs": 73057,
+            "mode": "upgrade-loopback",
+            "p99Ns": 115145,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 100
+          },
+          "rust": {
+            "decide": {
+              "iterations": 100,
+              "meanNs": 903.27,
+              "medianNs": 782.0,
+              "region": "parse_head + forwarded resolve + admission decide + accept key; no sockets"
+            },
+            "decideAllocationRequests": 0,
+            "decideRequestedBytes": 0,
+            "meanNs": 16050.34,
+            "medianNs": 15389.0,
+            "mode": "upgrade-loopback",
+            "p99Ns": 22111.0,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 100
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerUpgrade": 22628.48,
+            "meanNs": 62560.44,
+            "medianNs": 61786,
+            "mode": "upgrade-loopback",
+            "p99Ns": 94286,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 100
+          },
+          "rust": {
+            "decide": {
+              "iterations": 100,
+              "meanNs": 769.76,
+              "medianNs": 762.0,
+              "region": "parse_head + forwarded resolve + admission decide + accept key; no sockets"
+            },
+            "decideAllocationRequests": 0,
+            "decideRequestedBytes": 0,
+            "meanNs": 16479.0,
+            "medianNs": 15359.0,
+            "mode": "upgrade-loopback",
+            "p99Ns": 34504.0,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 100
+          }
+        }
+      ],
+      "summary": {
+        "csharpManagedBytesPerUpgrade": 22628.48,
+        "csharpMedianNs": 64450,
+        "csharpP99Ns": 103663,
+        "rustDecideAllocationRequests": 0,
+        "rustDecideMedianNs": 762.0,
+        "rustMedianNs": 15389.0,
+        "rustP99Ns": 21631.0,
+        "sawAccepted": true,
+        "upgrades": 100
+      }
+    },
+    {
+      "count": 1000,
+      "samples": [
+        {
+          "csharp": {
+            "managedBytesPerUpgrade": 22682.744,
+            "meanNs": 57781.187,
+            "medianNs": 51577,
+            "mode": "upgrade-loopback",
+            "p99Ns": 100738,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 1000
+          },
+          "rust": {
+            "decide": {
+              "iterations": 1000,
+              "meanNs": 773.129,
+              "medianNs": 771.0,
+              "region": "parse_head + forwarded resolve + admission decide + accept key; no sockets"
+            },
+            "decideAllocationRequests": 0,
+            "decideRequestedBytes": 0,
+            "meanNs": 15756.328,
+            "medianNs": 15028.0,
+            "mode": "upgrade-loopback",
+            "p99Ns": 23083.0,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 1000
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerUpgrade": 22669.192,
+            "meanNs": 67086.495,
+            "medianNs": 62156,
+            "mode": "upgrade-loopback",
+            "p99Ns": 106188,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 1000
+          },
+          "rust": {
+            "decide": {
+              "iterations": 1000,
+              "meanNs": 775.609,
+              "medianNs": 761.0,
+              "region": "parse_head + forwarded resolve + admission decide + accept key; no sockets"
+            },
+            "decideAllocationRequests": 0,
+            "decideRequestedBytes": 0,
+            "meanNs": 15687.156,
+            "medianNs": 15098.0,
+            "mode": "upgrade-loopback",
+            "p99Ns": 22302.0,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 1000
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerUpgrade": 22688.624,
+            "meanNs": 67435.711,
+            "medianNs": 63618,
+            "mode": "upgrade-loopback",
+            "p99Ns": 113252,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 1000
+          },
+          "rust": {
+            "decide": {
+              "iterations": 1000,
+              "meanNs": 773.585,
+              "medianNs": 772.0,
+              "region": "parse_head + forwarded resolve + admission decide + accept key; no sockets"
+            },
+            "decideAllocationRequests": 0,
+            "decideRequestedBytes": 0,
+            "meanNs": 16408.757,
+            "medianNs": 15159.0,
+            "mode": "upgrade-loopback",
+            "p99Ns": 44313.0,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 1000
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerUpgrade": 22683.28,
+            "meanNs": 66232.562,
+            "medianNs": 59882,
+            "mode": "upgrade-loopback",
+            "p99Ns": 120375,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 1000
+          },
+          "rust": {
+            "decide": {
+              "iterations": 1000,
+              "meanNs": 794.232,
+              "medianNs": 791.0,
+              "region": "parse_head + forwarded resolve + admission decide + accept key; no sockets"
+            },
+            "decideAllocationRequests": 0,
+            "decideRequestedBytes": 0,
+            "meanNs": 15425.307,
+            "medianNs": 14958.0,
+            "mode": "upgrade-loopback",
+            "p99Ns": 21981.0,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 1000
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerUpgrade": 22686.344,
+            "meanNs": 63295.8,
+            "medianNs": 57768,
+            "mode": "upgrade-loopback",
+            "p99Ns": 103072,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 1000
+          },
+          "rust": {
+            "decide": {
+              "iterations": 1000,
+              "meanNs": 773.075,
+              "medianNs": 771.0,
+              "region": "parse_head + forwarded resolve + admission decide + accept key; no sockets"
+            },
+            "decideAllocationRequests": 0,
+            "decideRequestedBytes": 0,
+            "meanNs": 15773.743,
+            "medianNs": 15318.0,
+            "mode": "upgrade-loopback",
+            "p99Ns": 22702.0,
+            "region": "TCP connect + request write + response head read",
+            "sawAccepted": true,
+            "upgrades": 1000
+          }
+        }
+      ],
+      "summary": {
+        "csharpManagedBytesPerUpgrade": 22683.28,
+        "csharpMedianNs": 59882,
+        "csharpP99Ns": 106188,
+        "rustDecideAllocationRequests": 0,
+        "rustDecideMedianNs": 771.0,
+        "rustMedianNs": 15098.0,
+        "rustP99Ns": 22702.0,
+        "sawAccepted": true,
+        "upgrades": 1000
+      }
+    }
+  ],
+  "schema": "rs-h30-ws-upgrade-performance/1",
+  "settings": {
+    "allocations": "Rust Linux/glibc allocation requests in the decide region only, via the existing H23 preload markers; C# managed bytes per upgrade over the socket loop",
+    "csharp": "Release, DOTNET_TieredCompilation=0; unchanged production WebSocketServerTransport (Kestrel HTTP/1)",
+    "decideRegion": "Rust only: warmed parse_head + forwarded resolve + admission decide + accept key over pre-read bytes; no sockets; C# has no separable parse/decide entry point",
+    "rust": "Pinned Cargo release (opt-level=3, thin LTO, codegen-units=1); std nonblocking sockets; system allocator",
+    "upgradeRegion": "one raw TCP connect + canonical request write + 101 head read; sequential warm connections; both sides identical request bytes"
+  },
+  "sources": {
+    "src/Allegiance.Server.Rust/examples/ws_upgrade.rs": "a8bfbb439b9095891f09358bf22e42d4cc8e6ac1cad9f05c1ea4aa63ec5beb58",
+    "src/Allegiance.Server.Rust/src/net/ws_upgrade.rs": "470ccabdd34e0b07681dc9ebd7fa861be230491d7587a3afde6f4125f9b2d172",
+    "tools/rs-igc-oracle/allocations.c": "940c4d02e937ede665696c2efba073b93324004e209775cfce58e035c7f14ab1",
+    "tools/rs-ws-oracle/Benchmark.cs": "f6f1e571e68f06bc596d2f01f6a7e8a3d1a868eda1596822e129dc571595a83f",
+    "tools/rs-ws-oracle/bench.py": "618c42d95d5a7098d1622ae3aeb22e8783ab332f589d4f1c36c702e2577eca20"
+  },
+  "startUtc": "2026-12-07T01:24:28Z",
+  "toolchains": {
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "dotnet": "10.0.404",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  }
+}

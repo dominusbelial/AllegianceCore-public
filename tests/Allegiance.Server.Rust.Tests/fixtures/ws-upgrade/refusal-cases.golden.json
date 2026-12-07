@@ -1,0 +1,3262 @@
+[
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 0,
+      "live": 0,
+      "pending": 0,
+      "sources": 0
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 0
+  },
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 1,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 1
+  },
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 1,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 404,
+    "statusLine": "HTTP/1.1 404 Not Found",
+    "step": 2
+  },
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 1,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 3
+  },
+  {
+    "bodyHex": "",
+    "connection": 2,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 2,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 1,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 4
+  },
+  {
+    "bodyHex": "",
+    "connection": 2,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 5
+  },
+  {
+    "bodyHex": "",
+    "connection": 2,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 404,
+    "statusLine": "HTTP/1.1 404 Not Found",
+    "step": 6
+  },
+  {
+    "bodyHex": "",
+    "connection": 2,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 7
+  },
+  {
+    "bodyHex": "",
+    "connection": 3,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 3,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 8
+  },
+  {
+    "bodyHex": "",
+    "connection": 3,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 3,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 3,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 9
+  },
+  {
+    "bodyHex": "",
+    "connection": 3,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 3,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 3,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 404,
+    "statusLine": "HTTP/1.1 404 Not Found",
+    "step": 10
+  },
+  {
+    "bodyHex": "",
+    "connection": 3,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 3,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 3,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 11
+  },
+  {
+    "bodyHex": "",
+    "connection": 4,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 4,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 3,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 12
+  },
+  {
+    "bodyHex": "",
+    "connection": 4,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 4,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 4,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 13
+  },
+  {
+    "bodyHex": "",
+    "connection": 4,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 4,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 4,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 404,
+    "statusLine": "HTTP/1.1 404 Not Found",
+    "step": 14
+  },
+  {
+    "bodyHex": "",
+    "connection": 4,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 4,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 4,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 15
+  },
+  {
+    "bodyHex": "",
+    "connection": 5,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 5,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 4,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 16
+  },
+  {
+    "bodyHex": "",
+    "connection": 5,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 5,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 5,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 17
+  },
+  {
+    "bodyHex": "",
+    "connection": 5,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 5,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 5,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 404,
+    "statusLine": "HTTP/1.1 404 Not Found",
+    "step": 18
+  },
+  {
+    "bodyHex": "",
+    "connection": 5,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 5,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 5,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 19
+  },
+  {
+    "bodyHex": "",
+    "connection": 6,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 6,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 5,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 20
+  },
+  {
+    "bodyHex": "",
+    "connection": 6,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 6,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 6,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 21
+  },
+  {
+    "bodyHex": "",
+    "connection": 6,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 6,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 6,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 22
+  },
+  {
+    "bodyHex": "",
+    "connection": 6,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 6,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 6,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 23
+  },
+  {
+    "bodyHex": "",
+    "connection": 7,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 7,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 6,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 24
+  },
+  {
+    "bodyHex": "",
+    "connection": 7,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 7,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 7,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 25
+  },
+  {
+    "bodyHex": "",
+    "connection": 7,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 7,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 7,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 403,
+    "statusLine": "HTTP/1.1 403 Forbidden",
+    "step": 26
+  },
+  {
+    "bodyHex": "",
+    "connection": 7,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 7,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 7,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 27
+  },
+  {
+    "bodyHex": "",
+    "connection": 8,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 8,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 7,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 28
+  },
+  {
+    "bodyHex": "",
+    "connection": 8,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 8,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 8,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 29
+  },
+  {
+    "bodyHex": "",
+    "connection": 8,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 8,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 8,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 403,
+    "statusLine": "HTTP/1.1 403 Forbidden",
+    "step": 30
+  },
+  {
+    "bodyHex": "",
+    "connection": 8,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 8,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 8,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 31
+  },
+  {
+    "bodyHex": "",
+    "connection": 9,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 9,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 8,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 32
+  },
+  {
+    "bodyHex": "",
+    "connection": 9,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 9,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 9,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 33
+  },
+  {
+    "bodyHex": "",
+    "connection": 9,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 9,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 9,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 403,
+    "statusLine": "HTTP/1.1 403 Forbidden",
+    "step": 34
+  },
+  {
+    "bodyHex": "",
+    "connection": 9,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 9,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 9,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 35
+  },
+  {
+    "bodyHex": "",
+    "connection": 10,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 10,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 9,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 36
+  },
+  {
+    "bodyHex": "",
+    "connection": 10,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 10,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 10,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 37
+  },
+  {
+    "bodyHex": "",
+    "connection": 10,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 10,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 10,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 403,
+    "statusLine": "HTTP/1.1 403 Forbidden",
+    "step": 38
+  },
+  {
+    "bodyHex": "",
+    "connection": 10,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 10,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 10,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 39
+  },
+  {
+    "bodyHex": "",
+    "connection": 11,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 11,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 10,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 40
+  },
+  {
+    "bodyHex": "",
+    "connection": 11,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 11,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 11,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 41
+  },
+  {
+    "bodyHex": "",
+    "connection": 11,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 11,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 11,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 403,
+    "statusLine": "HTTP/1.1 403 Forbidden",
+    "step": 42
+  },
+  {
+    "bodyHex": "",
+    "connection": 11,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 11,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 11,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 43
+  },
+  {
+    "bodyHex": "",
+    "connection": 12,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 12,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 11,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 44
+  },
+  {
+    "bodyHex": "",
+    "connection": 12,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 12,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 12,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 45
+  },
+  {
+    "bodyHex": "",
+    "connection": 12,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 12,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 12,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 403,
+    "statusLine": "HTTP/1.1 403 Forbidden",
+    "step": 46
+  },
+  {
+    "bodyHex": "",
+    "connection": 12,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 12,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 12,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 47
+  },
+  {
+    "bodyHex": "",
+    "connection": 13,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 13,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 12,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 48
+  },
+  {
+    "bodyHex": "",
+    "connection": 13,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 13,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 13,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 49
+  },
+  {
+    "bodyHex": "",
+    "connection": 13,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 13,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 13,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 403,
+    "statusLine": "HTTP/1.1 403 Forbidden",
+    "step": 50
+  },
+  {
+    "bodyHex": "",
+    "connection": 13,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 13,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 13,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 51
+  },
+  {
+    "bodyHex": "",
+    "connection": 14,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 14,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 13,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 52
+  },
+  {
+    "bodyHex": "",
+    "connection": 14,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 14,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 14,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 53
+  },
+  {
+    "bodyHex": "",
+    "connection": 14,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 14,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 14,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 54
+  },
+  {
+    "bodyHex": "",
+    "connection": 14,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 14,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 14,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 55
+  },
+  {
+    "bodyHex": "",
+    "connection": 15,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 15,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 14,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 56
+  },
+  {
+    "bodyHex": "",
+    "connection": 15,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 15,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 15,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 57
+  },
+  {
+    "bodyHex": "",
+    "connection": 15,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 15,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 15,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 58
+  },
+  {
+    "bodyHex": "",
+    "connection": 15,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 15,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 15,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 59
+  },
+  {
+    "bodyHex": "",
+    "connection": 16,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 16,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 15,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 60
+  },
+  {
+    "bodyHex": "",
+    "connection": 16,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 16,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 16,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 61
+  },
+  {
+    "bodyHex": "",
+    "connection": 16,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 16,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 16,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 62
+  },
+  {
+    "bodyHex": "",
+    "connection": 16,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 16,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 16,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 63
+  },
+  {
+    "bodyHex": "",
+    "connection": 17,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 17,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 16,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 64
+  },
+  {
+    "bodyHex": "",
+    "connection": 17,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 17,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 17,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 65
+  },
+  {
+    "bodyHex": "",
+    "connection": 17,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 17,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 17,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 66
+  },
+  {
+    "bodyHex": "",
+    "connection": 17,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 17,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 17,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 67
+  },
+  {
+    "bodyHex": "",
+    "connection": 18,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 18,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 17,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 68
+  },
+  {
+    "bodyHex": "",
+    "connection": 18,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 18,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 18,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 69
+  },
+  {
+    "bodyHex": "",
+    "connection": 18,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 18,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 18,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 70
+  },
+  {
+    "bodyHex": "",
+    "connection": 18,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 18,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 18,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 71
+  },
+  {
+    "bodyHex": "",
+    "connection": 19,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 19,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 18,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 72
+  },
+  {
+    "bodyHex": "",
+    "connection": 19,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 19,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 19,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 73
+  },
+  {
+    "bodyHex": "",
+    "connection": 19,
+    "datePresent": true,
+    "headers": [
+      "Connection: Upgrade",
+      "Date: <date>",
+      "Upgrade: websocket",
+      "Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=",
+      "Sec-WebSocket-Protocol: allegiance-fed-v1"
+    ],
+    "op": "response",
+    "outcome": "accepted",
+    "peerAddress": "127.0.0.1",
+    "peerId": 1,
+    "physical": {
+      "attempts": 19,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 19,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 101,
+    "statusLine": "HTTP/1.1 101 Switching Protocols",
+    "step": 74
+  },
+  {
+    "bodyHex": "",
+    "connection": 19,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 19,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 19,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 75
+  },
+  {
+    "bodyHex": "",
+    "connection": 20,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 20,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 19,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 76
+  },
+  {
+    "bodyHex": "",
+    "connection": 20,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 20,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 20,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 77
+  },
+  {
+    "bodyHex": "",
+    "connection": 20,
+    "datePresent": true,
+    "headers": [
+      "Connection: Upgrade",
+      "Date: <date>",
+      "Upgrade: websocket",
+      "Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=",
+      "Sec-WebSocket-Protocol: allegiance-fed-v1"
+    ],
+    "op": "response",
+    "outcome": "accepted",
+    "peerAddress": "127.0.0.1",
+    "peerId": 2,
+    "physical": {
+      "attempts": 20,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 20,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 101,
+    "statusLine": "HTTP/1.1 101 Switching Protocols",
+    "step": 78
+  },
+  {
+    "bodyHex": "",
+    "connection": 20,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 20,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 20,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 79
+  },
+  {
+    "bodyHex": "",
+    "connection": 21,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 21,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 20,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 80
+  },
+  {
+    "bodyHex": "",
+    "connection": 21,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 21,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 21,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 81
+  },
+  {
+    "bodyHex": "",
+    "connection": 21,
+    "datePresent": true,
+    "headers": [
+      "Connection: Upgrade",
+      "Date: <date>",
+      "Upgrade: websocket",
+      "Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=",
+      "Sec-WebSocket-Protocol: allegiance-fed-v1"
+    ],
+    "op": "response",
+    "outcome": "accepted",
+    "peerAddress": "127.0.0.1",
+    "peerId": 3,
+    "physical": {
+      "attempts": 21,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 21,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 101,
+    "statusLine": "HTTP/1.1 101 Switching Protocols",
+    "step": 82
+  },
+  {
+    "bodyHex": "",
+    "connection": 21,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 21,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 21,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 83
+  },
+  {
+    "bodyHex": "",
+    "connection": 22,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 22,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 21,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 84
+  },
+  {
+    "bodyHex": "",
+    "connection": 22,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 22,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 22,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 85
+  },
+  {
+    "bodyHex": "",
+    "connection": 22,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 22,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 22,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 86
+  },
+  {
+    "bodyHex": "",
+    "connection": 22,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 22,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 22,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 87
+  },
+  {
+    "bodyHex": "",
+    "connection": 23,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 23,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 22,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 88
+  },
+  {
+    "bodyHex": "",
+    "connection": 23,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 23,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 23,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 89
+  },
+  {
+    "bodyHex": "",
+    "connection": 23,
+    "datePresent": true,
+    "headers": [
+      "Connection: Upgrade",
+      "Date: <date>",
+      "Upgrade: websocket",
+      "Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=",
+      "Sec-WebSocket-Protocol: allegiance-fed-v1"
+    ],
+    "op": "response",
+    "outcome": "accepted",
+    "peerAddress": "127.0.0.1",
+    "peerId": 4,
+    "physical": {
+      "attempts": 23,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 23,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 101,
+    "statusLine": "HTTP/1.1 101 Switching Protocols",
+    "step": 90
+  },
+  {
+    "bodyHex": "",
+    "connection": 23,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 23,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 23,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 91
+  },
+  {
+    "bodyHex": "",
+    "connection": 24,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 24,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 23,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 92
+  },
+  {
+    "bodyHex": "",
+    "connection": 24,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 24,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 24,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 93
+  },
+  {
+    "bodyHex": "",
+    "connection": 24,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 24,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 24,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 94
+  },
+  {
+    "bodyHex": "",
+    "connection": 24,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 24,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 24,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 95
+  },
+  {
+    "bodyHex": "",
+    "connection": 25,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 25,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 24,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 96
+  },
+  {
+    "bodyHex": "",
+    "connection": 25,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 25,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 25,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 97
+  },
+  {
+    "bodyHex": "",
+    "connection": 25,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 25,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 25,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 98
+  },
+  {
+    "bodyHex": "",
+    "connection": 25,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 25,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 25,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 99
+  },
+  {
+    "bodyHex": "",
+    "connection": 26,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 26,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 25,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 100
+  },
+  {
+    "bodyHex": "",
+    "connection": 26,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 26,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 26,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 101
+  },
+  {
+    "bodyHex": "",
+    "connection": 26,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 26,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 26,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 102
+  },
+  {
+    "bodyHex": "",
+    "connection": 26,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 26,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 26,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 103
+  },
+  {
+    "bodyHex": "",
+    "connection": 27,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 27,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 26,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 104
+  },
+  {
+    "bodyHex": "",
+    "connection": 27,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 27,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 27,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 105
+  },
+  {
+    "bodyHex": "",
+    "connection": 27,
+    "datePresent": true,
+    "headers": [
+      "Connection: Upgrade",
+      "Date: <date>",
+      "Upgrade: websocket",
+      "Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=",
+      "Sec-WebSocket-Protocol: allegiance-fed-v1"
+    ],
+    "op": "response",
+    "outcome": "accepted",
+    "peerAddress": "127.0.0.1",
+    "peerId": 5,
+    "physical": {
+      "attempts": 27,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 27,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 101,
+    "statusLine": "HTTP/1.1 101 Switching Protocols",
+    "step": 106
+  },
+  {
+    "bodyHex": "",
+    "connection": 27,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 27,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 27,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 107
+  },
+  {
+    "bodyHex": "",
+    "connection": 28,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 28,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 27,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 108
+  },
+  {
+    "bodyHex": "",
+    "connection": 28,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 28,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 28,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 109
+  },
+  {
+    "bodyHex": "",
+    "connection": 28,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 28,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 28,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 400,
+    "statusLine": "HTTP/1.1 400 Bad Request",
+    "step": 110
+  },
+  {
+    "bodyHex": "",
+    "connection": 28,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 28,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 28,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 111
+  },
+  {
+    "bodyHex": "",
+    "connection": 29,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 29,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 28,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 112
+  },
+  {
+    "bodyHex": "",
+    "connection": 29,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 29,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 29,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 113
+  },
+  {
+    "bodyHex": "",
+    "connection": 29,
+    "datePresent": true,
+    "headers": [
+      "Connection: Upgrade",
+      "Date: <date>",
+      "Upgrade: websocket",
+      "Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=",
+      "Sec-WebSocket-Protocol: allegiance-fed-v1"
+    ],
+    "op": "response",
+    "outcome": "accepted",
+    "peerAddress": "127.0.0.1",
+    "peerId": 6,
+    "physical": {
+      "attempts": 29,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 29,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "127.0.0.1",
+    "status": 101,
+    "statusLine": "HTTP/1.1 101 Switching Protocols",
+    "step": 114
+  },
+  {
+    "bodyHex": "",
+    "connection": 29,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 29,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 29,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 115
+  }
+]

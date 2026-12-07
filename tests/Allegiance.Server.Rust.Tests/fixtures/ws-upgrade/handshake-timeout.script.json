@@ -1,0 +1,37 @@
+{
+  "actions": [
+    {
+      "connection": 1,
+      "op": "connect"
+    },
+    {
+      "connection": 1,
+      "delayMs": 900,
+      "op": "stall"
+    },
+    {
+      "connection": 1,
+      "op": "response"
+    },
+    {
+      "connection": 1,
+      "op": "close"
+    }
+  ],
+  "settings": {
+    "allowLoopbackDevelopment": true,
+    "allowedOrigins": [
+      "http://localhost"
+    ],
+    "attemptsPerIpPerWindow": 128,
+    "attemptsPerWindow": 2048,
+    "handshakeTimeoutSeconds": 0.5,
+    "handshakeWindowSeconds": 60,
+    "knownProxies": [],
+    "maxConnections": 1024,
+    "maxPending": 256,
+    "maxPerIp": 64,
+    "maxTrackedSources": 4096,
+    "path": "/game"
+  }
+}

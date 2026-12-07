@@ -1,0 +1,228 @@
+[
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 0,
+      "live": 0,
+      "pending": 0,
+      "sources": 0
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 0
+  },
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 1,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 1
+  },
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": true,
+    "headers": [
+      "Connection: Upgrade",
+      "Date: <date>",
+      "Upgrade: websocket",
+      "Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=",
+      "Sec-WebSocket-Protocol: allegiance-fed-v1"
+    ],
+    "op": "response",
+    "outcome": "accepted",
+    "peerAddress": "198.51.100.7",
+    "peerId": 1,
+    "physical": {
+      "attempts": 1,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 1,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "198.51.100.7",
+    "status": 101,
+    "statusLine": "HTTP/1.1 101 Switching Protocols",
+    "step": 2
+  },
+  {
+    "bodyHex": "",
+    "connection": 2,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 2,
+      "live": 2,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 1,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 3
+  },
+  {
+    "bodyHex": "",
+    "connection": 2,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 2,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 2,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 4
+  },
+  {
+    "bodyHex": "",
+    "connection": 2,
+    "datePresent": true,
+    "headers": [
+      "Content-Length: 0",
+      "Connection: close",
+      "Date: <date>"
+    ],
+    "op": "response",
+    "outcome": "refused",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 2,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 2,
+      "live": 1,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": "198.51.100.7",
+    "status": 429,
+    "statusLine": "HTTP/1.1 429 Too Many Requests",
+    "step": 5
+  },
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 6
+  },
+  {
+    "bodyHex": "",
+    "connection": 2,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 2,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 7
+  }
+]

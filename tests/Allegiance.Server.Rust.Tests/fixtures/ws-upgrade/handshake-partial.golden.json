@@ -1,0 +1,137 @@
+[
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "connect",
+    "outcome": "accepted",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": "127.0.0.1",
+    "source": {
+      "attempts": 0,
+      "live": 0,
+      "pending": 0,
+      "sources": 0
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 0
+  },
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "send",
+    "outcome": "sent",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 1,
+      "pending": 1,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 0,
+      "live": 0,
+      "pending": 0,
+      "sources": 0
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 1
+  },
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "stall",
+    "outcome": "stalled",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 0,
+      "live": 0,
+      "pending": 0,
+      "sources": 0
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 2
+  },
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "response",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 0,
+      "live": 0,
+      "pending": 0,
+      "sources": 0
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 3
+  },
+  {
+    "bodyHex": "",
+    "connection": 1,
+    "datePresent": false,
+    "headers": [],
+    "op": "close",
+    "outcome": "closed",
+    "peerAddress": null,
+    "peerId": null,
+    "physical": {
+      "attempts": 1,
+      "live": 0,
+      "pending": 0,
+      "sources": 1
+    },
+    "physicalKey": null,
+    "source": {
+      "attempts": 0,
+      "live": 0,
+      "pending": 0,
+      "sources": 0
+    },
+    "sourceKey": null,
+    "status": null,
+    "statusLine": "",
+    "step": 4
+  }
+]

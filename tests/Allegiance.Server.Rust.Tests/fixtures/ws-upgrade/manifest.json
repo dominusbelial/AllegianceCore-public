@@ -1,0 +1,88 @@
+{
+  "fixtures": {
+    "accept-basic.golden.json": "309b664d6bd6b75722bc2facb62d8937b860343468829471a2718067e9fc7f1e",
+    "accept-basic.script.json": "6f99700493cbfea697fbed06124b41ec7df452b9c160a62ea72f6ce1dd1b2094",
+    "accept-dribble.golden.json": "309b664d6bd6b75722bc2facb62d8937b860343468829471a2718067e9fc7f1e",
+    "accept-dribble.script.json": "5a1a328f448db3b195ab85f9edd73b82f1d97e8ab0bce9368eb8a28dad661872",
+    "accept-late-completion.golden.json": "12e5c379ca55512d9f83ab6fdfa4ebc4286d773b0a215e7f55c4af318ca7eec2",
+    "accept-late-completion.script.json": "e4cbe953546bc0760925355d194d57dc02afbbb60aa57a4c51fece2b5dc4d541",
+    "accept-split.golden.json": "309b664d6bd6b75722bc2facb62d8937b860343468829471a2718067e9fc7f1e",
+    "accept-split.script.json": "a31b0b705f5216b40ec88ccff38c43aa5da80574ea34b1a65c8932f6d3129fcc",
+    "handshake-partial.golden.json": "de1bebdd06e5924503e0c0128a54fa8567261f26286dcbfc72abe90a7ed42012",
+    "handshake-partial.script.json": "f6f39c047755b60789f603cf1f9ce9dc13af748c9014c1cb011405e0eb8f2ea0",
+    "handshake-timeout.golden.json": "dcffa24a4944df6ef32d5ab96be3ebf71c66f979186a73f1c9db0cdb6ba6b1e2",
+    "handshake-timeout.script.json": "28374b9ba99c6f26ec63123761dece4290bddd393548fb45046bfe5c86ddec70",
+    "header-limits.golden.json": "5498bc796aef8406f2d65da9f9b77536ed957a2055eab6d243d0e23d31e03d36",
+    "header-limits.script.json": "4ac17eddc6a559349cae2c13f20597490223dc1f005dcbc245f48d1b98400527",
+    "loopback-dev-off.golden.json": "898382221870c7e780f59f8075537d1e6e1f6623f932e827e8202f50d2598e1e",
+    "loopback-dev-off.script.json": "74238f4def558b963d91476d8d7416802ec5156750ce79e211a8340d480e0556",
+    "loopback-dev-proxy-configured.golden.json": "a36e2ecf1fe24794c0a1018e6482069857e1b318ed007a22af98b10934d8e71c",
+    "loopback-dev-proxy-configured.script.json": "59626c78c01b7f53063f444a68fb94c485593e6e4bd364a4f8e94c763fc0b719",
+    "next-id-overflow.golden.json": "2c8a7e3fb88e005cf0179059de8b2b27f4c9f5478a9ca9c57c4f6bed6b151c05",
+    "next-id-overflow.script.json": "828bccb2b55667118cde103c3e6778f48a2e116bec32c5b9d63a698d27c0e12d",
+    "origin-list.golden.json": "68f2299288ee16e10761f592745deb6476167a2b5ede02a937d5c8a719900ba1",
+    "origin-list.script.json": "2e3cba75a126c4cb1650b69d16a1ab8394ec188f65003c99d31a8b70a10ecbd3",
+    "physical-attempts.golden.json": "e50d02c00e672d218874574f718843c85e5f0c3926a9164c21eb8fedde9187ce",
+    "physical-attempts.script.json": "479d3db5e1af8d41b004272a01fdc1590a2d511ca8a2e26e285dbc6ea3f17ec8",
+    "physical-cap.golden.json": "cd2f65033e92934fa854340ee0ac745dbd17838bc87c71c95abb6c928a31bc8b",
+    "physical-cap.script.json": "045cc69c54963b714d3f02bb49c39f67c93d170e9ff02f1adb58c42735786bce",
+    "physical-exempt.golden.json": "cd28e31a49e394a1de3fbfb41a2a61b2de01829e59f94fd8a27b4ca1b1f2a88e",
+    "physical-exempt.script.json": "afb576e22d7c26ebd8e38277190627546e922919f04817869a996f1b411c3716",
+    "physical-per-ip.golden.json": "64cd61d8477ea211d4ab43100765d190341d1c76cbad22e9f68c724ef4691717",
+    "physical-per-ip.script.json": "20994e07f9f6f032ed2655762e3030ecf0810642416dc5ffbbbfa37977faf7e1",
+    "proxy-forwarded.golden.json": "a8562a1b5998bc08a35938bc0782d29242fb79b228de11e3753071d5e7ffb7db",
+    "proxy-forwarded.script.json": "f41daf021ebc0a7fa30945baa9cbecfecb070eb5b58a1555084655f392de1e46",
+    "rate-attempts.golden.json": "0bbcd4978eeac8fcf0809df555bbaa1dc2d3a566d4476c5cf62551a190779512",
+    "rate-attempts.script.json": "02b1387fa3ebd03dc9cc2beee19d654528ac819a882449c1af8a8c1d380087f0",
+    "refusal-cases.golden.json": "cacf419ee47780b70bee9feda7588398d07fe9056164b91e13f3c44b955d8d6d",
+    "refusal-cases.script.json": "dd3316bb67a469e5170c9b516ccf9a776d7e759f9ebcfb7b920f6454cce9cafb"
+  },
+  "negativeControls": [
+    {
+      "control": "origin-case-insensitive",
+      "field": "[38].status",
+      "request": "refusal-cases",
+      "step": {
+        "connection": 10,
+        "op": "response",
+        "step": 38
+      }
+    },
+    {
+      "control": "source-lease-not-released",
+      "field": "[3].source.live",
+      "request": "accept-basic",
+      "step": {
+        "connection": 1,
+        "op": "close",
+        "step": 3
+      }
+    }
+  ],
+  "oracleSha": "85ec8623",
+  "schema": "rs-h30-ws-upgrade/1",
+  "sources": {
+    "src/Allegiance.Core/Transport/ConnectionId.cs": "a4373de713bd52eb849b887db7a9c1bbcb40a19ab2817667a5fb239d61aac57f",
+    "src/Allegiance.Core/Transport/ITransport.cs": "2f9110dea8b0031721379267839690fd32ef55e8037ac63a6efd956571d70683",
+    "src/Allegiance.Core/Transport/SourceAddressBudget.cs": "0ab0e31c03202d0d3e5d38c6c89854af25fff6bd54fe28c47c0648ad3e015bd6",
+    "src/Allegiance.Core/Transport/WebSocketTransport.cs": "98b03d248526689192248911573fd759ec9eab37b924762387bf285eae4b3a77",
+    "src/Allegiance.Server.Rust/examples/ws_upgrade.rs": "57f1d7d9503b743e8586691bd68d1b26bae88149ec5df79e4dbf0ffc0857ee0c",
+    "src/Allegiance.Server.Rust/src/net.rs": "3d6bc26208ad4192f2228c69a2d5de6ca7ba081ec95bc0031220da7fde592a14",
+    "src/Allegiance.Server.Rust/src/net/ws_upgrade.rs": "87ea3faa51026d2adc6a834a2fed45b1cd6f54fdba947b611bc62df31bcd6183",
+    "src/Allegiance.Server/Transport/WebSocketAdmission.cs": "6a98713bb8d33af3198360bf2ece7c8423cc517c78608ad3d96104d7f85b8477",
+    "src/Allegiance.Server/Transport/WebSocketConfig.cs": "c16267c5b7f38a9e2021d458e126045769b813d4486548099619c7f26fdf5431",
+    "src/Allegiance.Server/Transport/WebSocketServerTransport.cs": "e3e1d01765f3b64d28ab3ffd3cb361a66584fb5fd4f27d5fc9f56a0b3d764190",
+    "tools/rs-ws-oracle/Client.cs": "c3aba1570507b7a352957b49d10eca88895d13ff0cd7b5344eac04aff808dba1",
+    "tools/rs-ws-oracle/Program.cs": "40e7dfacfb6451712c8ba0845121f84e423345456f3428fa13225f649914237b",
+    "tools/rs-ws-oracle/check.py": "ddfbe9286e5554eeda99c6b8727c2c3b3a8c0f4871cde8869fddb09430552ec5",
+    "tools/rs-ws-oracle/make_scripts.py": "6dbb91639aa6b379c1956744bad704312b9ffc6931c116ef91f592cb3dca7778"
+  },
+  "unchangedClient": {
+    "client": "Allegiance.Core.Transport.WebSocketTransport",
+    "connected": true,
+    "origin": "http://localhost",
+    "protocol": "websocket",
+    "requestBytes": 199,
+    "requestSha256": "056b35f9af3ff598cfe393f379fa7ea7e6f42bcf87812c33a6fa1a5494d90191"
+  }
+}

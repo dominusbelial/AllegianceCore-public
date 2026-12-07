@@ -1,0 +1,175 @@
+{
+  "actions": [
+    {
+      "connection": 1,
+      "op": "connect"
+    },
+    {
+      "connection": 1,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://lobby.invalid\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\nX-Forwarded-For: 198.51.100.7\r\nX-Forwarded-Proto: https\r\n\r\n"
+    },
+    {
+      "connection": 1,
+      "op": "response"
+    },
+    {
+      "connection": 1,
+      "op": "close"
+    },
+    {
+      "connection": 2,
+      "op": "connect"
+    },
+    {
+      "connection": 2,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://lobby.invalid\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\nX-Forwarded-For: 198.51.100.7\r\n\r\n"
+    },
+    {
+      "connection": 2,
+      "op": "response"
+    },
+    {
+      "connection": 2,
+      "op": "close"
+    },
+    {
+      "connection": 3,
+      "op": "connect"
+    },
+    {
+      "connection": 3,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://lobby.invalid\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\nX-Forwarded-Proto: https\r\n\r\n"
+    },
+    {
+      "connection": 3,
+      "op": "response"
+    },
+    {
+      "connection": 3,
+      "op": "close"
+    },
+    {
+      "connection": 4,
+      "op": "connect"
+    },
+    {
+      "connection": 4,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://lobby.invalid\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\nX-Forwarded-For: 198.51.100.7, 203.0.113.9\r\nX-Forwarded-Proto: https\r\n\r\n"
+    },
+    {
+      "connection": 4,
+      "op": "response"
+    },
+    {
+      "connection": 4,
+      "op": "close"
+    },
+    {
+      "connection": 5,
+      "op": "connect"
+    },
+    {
+      "connection": 5,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://lobby.invalid\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\nX-Forwarded-For: 203.0.113.9, 127.0.0.1\r\nX-Forwarded-Proto: https\r\n\r\n"
+    },
+    {
+      "connection": 5,
+      "op": "response"
+    },
+    {
+      "connection": 5,
+      "op": "close"
+    },
+    {
+      "connection": 6,
+      "op": "connect"
+    },
+    {
+      "connection": 6,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://lobby.invalid\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\nX-Forwarded-For: not-an-ip\r\nX-Forwarded-Proto: https\r\n\r\n"
+    },
+    {
+      "connection": 6,
+      "op": "response"
+    },
+    {
+      "connection": 6,
+      "op": "close"
+    },
+    {
+      "connection": 7,
+      "op": "connect"
+    },
+    {
+      "connection": 7,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://lobby.invalid\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\nX-Forwarded-For: 2001:db8::7\r\nX-Forwarded-Proto: https\r\n\r\n"
+    },
+    {
+      "connection": 7,
+      "op": "response"
+    },
+    {
+      "connection": 7,
+      "op": "close"
+    },
+    {
+      "connection": 8,
+      "op": "connect"
+    },
+    {
+      "connection": 8,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://lobby.invalid\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\nX-Forwarded-For: 198.51.100.7\r\nX-Forwarded-Proto: http\r\n\r\n"
+    },
+    {
+      "connection": 8,
+      "op": "response"
+    },
+    {
+      "connection": 8,
+      "op": "close"
+    },
+    {
+      "connection": 9,
+      "op": "connect"
+    },
+    {
+      "connection": 9,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://lobby.invalid\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\nX-Forwarded-For: 198.51.100.7\r\nX-Forwarded-For: 203.0.113.9\r\nX-Forwarded-Proto: https\r\n\r\n"
+    },
+    {
+      "connection": 9,
+      "op": "response"
+    },
+    {
+      "connection": 9,
+      "op": "close"
+    }
+  ],
+  "settings": {
+    "allowLoopbackDevelopment": false,
+    "allowedOrigins": [
+      "https://lobby.invalid"
+    ],
+    "attemptsPerIpPerWindow": 128,
+    "attemptsPerWindow": 2048,
+    "handshakeTimeoutSeconds": 10,
+    "handshakeWindowSeconds": 60,
+    "knownProxies": [
+      "127.0.0.1"
+    ],
+    "maxConnections": 1024,
+    "maxPending": 256,
+    "maxPerIp": 64,
+    "maxTrackedSources": 4096,
+    "path": "/game"
+  }
+}

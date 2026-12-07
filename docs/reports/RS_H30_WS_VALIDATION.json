@@ -1,0 +1,120 @@
+{
+  "schema": "rs-h30-ws-upgrade-validation/1",
+  "oracleSha": "85ec8623",
+  "baseCommit": "0fc947017",
+  "assembledUtc": "2026-12-07T01:50:00Z",
+  "note": "Individual command clocks are recorded at receipt assembly from the session's `date` checkpoints; the benchmark receipt carries its own exact start/finish clocks.",
+  "commands": [
+    {
+      "id": "rust-fmt",
+      "command": "cargo fmt --all -- --check",
+      "workdir": "src/Allegiance.Server.Rust",
+      "result": "pass"
+    },
+    {
+      "id": "rust-clippy",
+      "command": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+      "workdir": "src/Allegiance.Server.Rust",
+      "result": "pass (0 warnings)"
+    },
+    {
+      "id": "rust-workspace-tests",
+      "command": "cargo test --workspace --locked (TMPDIR=/tmp, 3 fresh runs)",
+      "workdir": "src/Allegiance.Server.Rust",
+      "result": "181 passed / 0 failed per run, 3/3 runs"
+    },
+    {
+      "id": "ws-upgrade-socket-tests",
+      "command": "cargo test --locked --test ws_upgrade (3x alone)",
+      "workdir": "src/Allegiance.Server.Rust",
+      "result": "9/9 each run"
+    },
+    {
+      "id": "ws-upgrade-alloc",
+      "command": "cargo test --locked --test ws_upgrade_alloc",
+      "workdir": "src/Allegiance.Server.Rust",
+      "result": "1/1; 0 allocation requests in the warmed parse/decide region"
+    },
+    {
+      "id": "module-unit-tests",
+      "command": "cargo test --locked --lib net::ws_upgrade",
+      "workdir": "src/Allegiance.Server.Rust",
+      "result": "14/14"
+    },
+    {
+      "id": "cargo-deny",
+      "command": "cargo deny --locked check",
+      "result": "unavailable: cargo-deny is not installed; no dependency, feature or lockfile change"
+    },
+    {
+      "id": "solution-build",
+      "command": "dotnet build AllegianceCore.slnx -p:NuGetAudit=false --disable-build-servers -nodeReuse:false -p:UseSharedCompilation=false",
+      "result": "0 warnings, 0 errors"
+    },
+    {
+      "id": "tools-build",
+      "command": "tools/build-tools.sh",
+      "result": "all 174 tool projects built"
+    },
+    {
+      "id": "h30-oracle",
+      "command": "python3 tools/rs-ws-oracle/check.py --no-build",
+      "result": "18 scripts / 315 rows byte-equal; unchanged client handshake; both compiled negative controls named; manifest drift-clean"
+    },
+    {
+      "id": "bundle",
+      "command": "python3 tools/rs-oracle/bundles/check.py",
+      "result": "908 source vectors, 19 hashed payload files; manifest and SHA256SUMS match"
+    },
+    {
+      "id": "schema",
+      "command": "python3 tools/rs-oracle/schema/check.py",
+      "result": "schema corpus clean: 4 file(s) match the shipped C# oracle"
+    },
+    {
+      "id": "h25-tcp",
+      "command": "python3 tools/rs-tcp-oracle/check.py",
+      "result": "20 timelines, unchanged Bot LOGONREQ, both negative controls; clean"
+    },
+    {
+      "id": "h26-ingress",
+      "command": "python3 tools/rs-ingress-oracle/check.py",
+      "result": "26 scripts, both Bot decoder modes, both compiled mutants; clean"
+    },
+    {
+      "id": "h27-output",
+      "command": "python3 tools/rs-output-oracle/check.py",
+      "result": "102 scripts / 772 step dumps, 100 loopback tapes, four Bot cells, both mutants; clean"
+    },
+    {
+      "id": "igc-h18-h23",
+      "command": "ALLEGIANCE_ARTWORK_PATH=/srv/corpus/Artwork ALLEGIANCE_NATIVE_SRC_PATH=/srv/corpus/Allegiance python3 tools/rs-igc-oracle/check.py --no-build",
+      "result": "14 tests OK: private H19 inputs=38 tables=162; H21 39 catalog entries, 37 maps boot; H23 45 complete byte streams; population/topology/file-map boots match"
+    },
+    {
+      "id": "cvh",
+      "command": "ALLEGIANCE_ARTWORK_PATH=/srv/corpus/Artwork python3 tools/rs-cvh-oracle/check.py --no-build",
+      "result": "private CVH 627 input/decode digests; 447 hulls, 143 stations match C#"
+    },
+    {
+      "id": "glossary-links",
+      "command": "python3 tools/check-glossary-links.py",
+      "result": "pass"
+    },
+    {
+      "id": "parity-scorecard",
+      "command": "python3 scripts/parity-scorecard.py docs/parity/rs-h30-ws-upgrade.csv",
+      "result": "11 test-only rows validate"
+    },
+    {
+      "id": "classifier",
+      "command": "python3 tools/rs-oracle/classify_changes.py --from 0fc94701 --to WORKTREE --audit-clean",
+      "result": "PENDING: no watched path changed (48 file(s) outside the watched set)"
+    },
+    {
+      "id": "hygiene",
+      "command": "manual content scan of the new sources, scripts, fixtures and report",
+      "result": "no secrets, personal emails, absolute home paths in code, private IPs or new media; public evidence under 2 MB"
+    }
+  ]
+}

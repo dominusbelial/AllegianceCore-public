@@ -170,3 +170,12 @@ path = "../../tests/Allegiance.Server.Rust.Tests/udp_frame.rs"
 [[test]]
 name = "udp_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/udp_alloc.rs"
+
+# RS-H30 — WebSocket upgrade and source admission (own test targets only).
+[[test]]
+name = "ws_upgrade"
+path = "../../tests/Allegiance.Server.Rust.Tests/ws_upgrade.rs"
+
+[[test]]
+name = "ws_upgrade_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/ws_upgrade_alloc.rs"

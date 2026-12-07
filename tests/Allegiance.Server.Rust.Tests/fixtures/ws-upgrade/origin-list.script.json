@@ -1,0 +1,89 @@
+{
+  "actions": [
+    {
+      "connection": 1,
+      "op": "connect"
+    },
+    {
+      "connection": 1,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\n\r\n"
+    },
+    {
+      "connection": 1,
+      "op": "response"
+    },
+    {
+      "connection": 1,
+      "op": "close"
+    },
+    {
+      "connection": 2,
+      "op": "connect"
+    },
+    {
+      "connection": 2,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://lobby.invalid\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\n\r\n"
+    },
+    {
+      "connection": 2,
+      "op": "response"
+    },
+    {
+      "connection": 2,
+      "op": "close"
+    },
+    {
+      "connection": 3,
+      "op": "connect"
+    },
+    {
+      "connection": 3,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://localhost:80\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\n\r\n"
+    },
+    {
+      "connection": 3,
+      "op": "response"
+    },
+    {
+      "connection": 3,
+      "op": "close"
+    },
+    {
+      "connection": 4,
+      "op": "connect"
+    },
+    {
+      "connection": 4,
+      "op": "send",
+      "text": "GET /game HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://localhost/\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: allegiance-fed-v1\r\n\r\n"
+    },
+    {
+      "connection": 4,
+      "op": "response"
+    },
+    {
+      "connection": 4,
+      "op": "close"
+    }
+  ],
+  "settings": {
+    "allowLoopbackDevelopment": true,
+    "allowedOrigins": [
+      "http://localhost",
+      "https://lobby.invalid"
+    ],
+    "attemptsPerIpPerWindow": 128,
+    "attemptsPerWindow": 2048,
+    "handshakeTimeoutSeconds": 10,
+    "handshakeWindowSeconds": 60,
+    "knownProxies": [],
+    "maxConnections": 1024,
+    "maxPending": 256,
+    "maxPerIp": 64,
+    "maxTrackedSources": 4096,
+    "path": "/game"
+  }
+}
