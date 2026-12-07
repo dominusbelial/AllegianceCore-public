@@ -212,6 +212,8 @@ public static class Program
         var ids70_112 = Ids70To112.Build();
         // ── RS-H14: the per-ID sheet for wire ids 113–166 ────────────────────
         var ids113_166 = Ids113To166.Build();
+        // ── RS-H15: the per-ID sheet for wire ids 167–200 ────────────────────
+        var ids167_200 = Ids167To200.Build();
 
         var oracle = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools/rs-oracle/manifest/manifest.json")));
         var sources = new[]
@@ -359,6 +361,29 @@ public static class Program
             "src/Allegiance.Core/Wire/AddPart.cs",
             "src/Allegiance.Core/Wire/EnterLifepod.cs",
             "src/Allegiance.Core/Wire/NotSupportedFedMsgs.cs",
+            // RS-H15 — the ids 167–200 codecs.
+            "src/Allegiance.Core/Wire/LightShipsUpdate.cs",
+            "src/Allegiance.Core/Wire/AsteroidsUpdate.cs",
+            "src/Allegiance.Core/Wire/ViewClusterReply.cs",
+            "src/Allegiance.Core/Wire/BoardNack.cs",
+            "src/Allegiance.Core/Wire/BuildingEffectDestroyed.cs",
+            "src/Allegiance.Core/Wire/RequestMoney.cs",
+            "src/Allegiance.Core/Wire/ShipReset.cs",
+            "src/Allegiance.Core/Wire/RipcordRequest.cs",
+            "src/Allegiance.Core/Wire/RipcordActivate.cs",
+            "src/Allegiance.Core/Wire/RipcordDenied.cs",
+            "src/Allegiance.Core/Wire/RipcordAborted.cs",
+            "src/Allegiance.Core/Wire/WarpBomb.cs",
+            "src/Allegiance.Core/Wire/Promote.cs",
+            "src/Allegiance.Core/Wire/CreateBuckets.cs",
+            "src/Allegiance.Core/Wire/RelaunchShip.cs",
+            "src/Allegiance.Core/Wire/PingData.cs",
+            "src/Allegiance.Core/Wire/ReqPingData.cs",
+            "src/Allegiance.Core/Wire/ChangeAlliance.cs",
+            "src/Allegiance.Core/Wire/ChangeAlliances.cs",
+            "src/Allegiance.Core/Wire/AsteroidMined.cs",
+            "src/Allegiance.Core/Wire/HighlightCluster.cs",
+            "src/Allegiance.Core/Wire/ClusterInfo.cs",
         };
 
         var document = new Dictionary<string, object?>
@@ -383,6 +408,7 @@ public static class Program
             ["ids36_69"] = ids36_69,
             ["ids70_112"] = ids70_112,
             ["ids113_166"] = ids113_166,
+            ["ids167_200"] = ids167_200,
         };
 
         Write(Path.Combine(output, "schema-corpus.json"), document);
@@ -525,6 +551,7 @@ public static class Program
         Ids36To69.Bench(iterations, rows);
         Ids70To112.Bench(iterations, rows, new ushort[] { 90, 78, 95, 89, 93 });
         Ids113To166.Bench(iterations, rows);
+        Ids167To200.Bench(iterations, rows);
         Console.WriteLine(JsonSerializer.Serialize(new { iterations, rows }, Json));
         return 0;
     }

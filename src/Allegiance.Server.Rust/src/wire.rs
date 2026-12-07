@@ -20,7 +20,9 @@
 //! [`messages_036_069`] the RS-H12 sheet (ids 36–69), [`messages_070_112`]
 //! the RS-H13 sheet (ids 70–112). [`messages_113_166`]
 //! is the RS-H14 sheet (ids 113–166, incl. the MISSIONPARAMS typed view of
-//! the MISSIONDEF embedded block). Later sessions add the
+//! the MISSIONDEF embedded block). [`messages_167_200`] is the RS-H15 sheet
+//! (ids 167–200; HEAVY_SHIPS_UPDATE (176) is the RS-H09 [`compact`]
+//! declaration, reused). Later sessions add the
 //! remaining per-ID declarations.
 
 pub mod compact;
@@ -31,4 +33,5 @@ pub mod messages_001_035;
 pub mod messages_036_069;
 pub mod messages_070_112;
 pub mod messages_113_166;
+pub mod messages_167_200;
 pub mod schema;

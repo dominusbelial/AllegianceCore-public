@@ -190,6 +190,34 @@ list in **reverse**.
   `src/Allegiance.Server.Rust/examples/ids_113_166_bench.rs`. Receipt:
   `docs/reports/RS_H14_WIRE_IDS_113_166.md`; the rows are closed in
   `docs/plans/rust-server/ledger/wire-accounting.csv`.
+- **Rust wire ids 167–200 (RS-H15)** — every message of ids 167–200, both directions where C# has
+  both, as `schema!`/`schema_record!` declarations in
+  `src/Allegiance.Server.Rust/src/wire/messages_167_200.rs`: the ship-update pair
+  (`LIGHT_SHIPS_UPDATE` 175 with its inactive-turret/light-ship blob pair and the RS-H09
+  `HEAVY_SHIPS_UPDATE` 176 composite reused, not re-declared), `ASTEROIDS_UPDATE` (179, the 13-byte
+  pack(1) `AsteroidState` records), the map/spectator handshake (`VIEW_CLUSTER` 177), boarding
+  (`BOARD_NACK` 178), the interrupted-build notice (`BUILDINGEFFECT_DESTROYED` 181), the economy
+  request (`REQUEST_MONEY` 182), the rejected-pose reply (`SHIP_RESET` 183 with the 47-byte absolute
+  `ServerShipUpdate` record + cookie), the ripcord family (`RIPCORD_REQUEST`/`ACTIVATE`/`DENIED`/
+  `ABORTED` 184–187 incl. the legacy `NA` cancel form), `WARP_BOMB` (188), the promote pair (189/190),
+  `CREATE_BUCKETS` (191, the two 50-byte tech masks), `RELAUNCH_SHIP` (192, the loadout blob reusing
+  the RS-H10 `ExpandedPartData`), the player-pings pair (`PINGDATA`/`REQPINGDATA` 194/195), the
+  alliance pair (`CHANGE_ALLIANCE`/`CHANGE_ALLIANCES` 196/197), `ASTEROID_MINED` (198),
+  `HIGHLIGHT_CLUSTER` (199) and the `-1`-terminated `CLUSTERINFO` (200) graph; `ASTEROID_DRAINED`
+  (180) and `BANDWIDTH` (193) are the shape-only inactive rows (no C# codec; 180 keeps the live
+  native declaration, 193 only header framing because native comments it out). Per-ID oracle sheet:
+  `tools/rs-oracle/schema/corpus/schema-corpus.json` §`ids167_200`
+  (`tools/rs-oracle/schema/Ids167To200.cs`); real-traffic replay fixture
+  `tests/Allegiance.Server.Rust.Tests/fixtures/wire-167-200-server-frames.json` (RS-H05b rotation
+  recording, outbound frames through the P603 `_testSendCapture` seam via
+  `tools/rs-oracle/runner record --capture-s2c --s2c-range 167-200`, extracted with
+  `tools/rs-oracle/schema/extract_server_frames.py --lo 167 --hi 200`; the inbound tape carries no
+  167–200 fmid, so the client→server direction is proven by the sheet alone); equality
+  `tests/Allegiance.Server.Rust.Tests/wire_ids_167_200.rs`, allocation proof
+  `tests/Allegiance.Server.Rust.Tests/wire_alloc_167_200.rs`, timing
+  `src/Allegiance.Server.Rust/examples/ids_167_200_bench.rs`. Receipt:
+  `docs/reports/RS_H15_WIRE_IDS_167_200.md`; the rows are closed in
+  `docs/plans/rust-server/ledger/wire-accounting.csv`.
 - **Rust config compatibility (RS-H17)** — the real C# config-only oracle in
   `tools/rs-oracle/config-dump/` exports DTO defaults and canonical resolved settings;
   `tools/rs-oracle/config/` holds the versioned schema, 353-row runtime supported/refused

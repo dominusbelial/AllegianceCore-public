@@ -121,6 +121,15 @@ path = "../../tests/Allegiance.Server.Rust.Tests/wire_ids_113_166.rs"
 name = "wire_alloc_113_166"
 path = "../../tests/Allegiance.Server.Rust.Tests/wire_alloc_113_166.rs"
 
+# RS-H15 — wire ids 167–200 (own test targets only).
+[[test]]
+name = "wire_ids_167_200"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_ids_167_200.rs"
+
+[[test]]
+name = "wire_alloc_167_200"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_alloc_167_200.rs"
+
 [[test]]
 name = "wire_ids_70_112"
 path = "../../tests/Allegiance.Server.Rust.Tests/wire_ids_70_112.rs"

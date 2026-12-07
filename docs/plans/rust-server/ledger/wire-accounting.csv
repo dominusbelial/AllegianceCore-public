@@ -109,32 +109,32 @@ id,message,baseline_status,owning_rs_h,rs_h08_status,rs_h08_evidence
 163,TREASURE_ACK,input,RS-H14,schema-proved,RS-H14 declaration TREASURE_ACK in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 163-treasure-ack-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 164,ADD_PART,output,RS-H14,schema-proved,RS-H14 declaration ADD_PART in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 164-add-part-typical/-truncated/-wrong-fmid/-wrong-cbmsg
 166,ENTER_LIFEPOD,output,RS-H14,schema-proved,RS-H14 declaration ENTER_LIFEPOD in src/Allegiance.Server.Rust/src/wire/messages_113_166.rs; corpus ids113_166 rows 166-enter-lifepod-typical/-truncated/-wrong-fmid/-wrong-cbmsg
-175,LIGHT_SHIPS_UPDATE,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-176,HEAVY_SHIPS_UPDATE,output,RS-H15,schema-proved,"src/Allegiance.Server.Rust/src/wire/compact.rs HeavyShipsUpdate with HeavyShipUpdateRecord (39 B) and TurretUpdateRecord (16 B); corpus compact.messages rows heavy-non-origin-viewer and heavy-empty plus the 74 compact.record boundary rows (bytes, decoded raw float bits, decode-encode round-trip)"
-177,VIEW_CLUSTER,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-178,BOARD_NACK,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-179,ASTEROIDS_UPDATE,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-180,ASTEROID_DRAINED,inactive,RS-H15,frame-only,"src/Allegiance.Server.Rust/src/wire/frame.rs (opaque message; framing and CRC only, no per-ID schema in RS-H08)"
-181,BUILDINGEFFECT_DESTROYED,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-182,REQUEST_MONEY,both,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-183,SHIP_RESET,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-184,RIPCORD_REQUEST,input,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-185,RIPCORD_ACTIVATE,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-186,RIPCORD_DENIED,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-187,RIPCORD_ABORTED,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-188,WARP_BOMB,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-189,PROMOTE,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-190,PROMOTE,input,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-191,CREATE_BUCKETS,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-192,RELAUNCH_SHIP,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-193,BANDWIDTH,inactive,RS-H15,frame-only,"src/Allegiance.Server.Rust/src/wire/frame.rs (opaque message; framing and CRC only, no per-ID schema in RS-H08)"
-194,PINGDATA,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-195,REQPINGDATA,input,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-196,CHANGE_ALLIANCE,input,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-197,CHANGE_ALLIANCES,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-198,ASTEROID_MINED,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-199,HIGHLIGHT_CLUSTER,both,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
-200,CLUSTERINFO,output,RS-H15,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
+175,LIGHT_SHIPS_UPDATE,output,RS-H15,schema-proved,RS-H15 declaration LIGHT_SHIPS_UPDATE in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs (LightShipUpdateRecord 8 B) ; corpus ids167_200 rows 175-light-ships-update-typical/-empty/-max/-bad-var/-bad-var-light/-bad-stride-inactive/-bad-stride-light/-truncated/-wrong-fmid/-wrong-cbmsg
+176,HEAVY_SHIPS_UPDATE,output,RS-H15,schema-proved,"src/Allegiance.Server.Rust/src/wire/compact.rs HeavyShipsUpdate with HeavyShipUpdateRecord (39 B) and TurretUpdateRecord (16 B); corpus compact.messages rows heavy-non-origin-viewer and heavy-empty plus the 74 compact.record boundary rows (bytes, decoded raw float bits, decode-encode round-trip); RS-H15 corpus ids167_200 rows 176-heavy-ships-update-typical (non-origin viewer)/-empty/-bad-var-heavy/-bad-stride-turret/-bad-stride-heavy/-truncated/-wrong-fmid/-wrong-cbmsg re-prove the same compact.rs declaration"
+177,VIEW_CLUSTER,output,RS-H15,schema-proved,RS-H15 declaration VIEW_CLUSTER in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 177-view-cluster-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+178,BOARD_NACK,output,RS-H15,schema-proved,RS-H15 declaration BOARD_NACK in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 178-board-nack-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+179,ASTEROIDS_UPDATE,output,RS-H15,schema-proved,RS-H15 declaration ASTEROIDS_UPDATE in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs (AsteroidStateRecord 13 B pack(1)) ; corpus ids167_200 rows 179-asteroids-update-typical/-empty/-max/-bad-var/-bad-stride/-truncated/-wrong-fmid/-wrong-cbmsg
+180,ASTEROID_DRAINED,inactive,RS-H15,frame-only,"RS-H15 declared shape: AsteroidDrained (8 B: cluster_id, asteroid_id — the live native declaration Messages.h:930-933) in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs — no production producer/consumer at the baseline and no C# codec; row stays frame-only/inactive like RS-H14's MUTE (117)"
+181,BUILDINGEFFECT_DESTROYED,output,RS-H15,schema-proved,RS-H15 declaration BUILDINGEFFECT_DESTROYED in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 181-buildingeffect-destroyed-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+182,REQUEST_MONEY,both,RS-H15,schema-proved,RS-H15 declaration REQUEST_MONEY in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 182-request-money-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+183,SHIP_RESET,output,RS-H15,schema-proved,RS-H15 declaration SHIP_RESET in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs (ServerShipUpdateRecord 47 B) ; corpus ids167_200 rows 183-ship-reset-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+184,RIPCORD_REQUEST,input,RS-H15,schema-proved,RS-H15 declaration RIPCORD_REQUEST in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 184-ripcord-request-typical/-cancel-legacy/-truncated/-wrong-fmid/-wrong-cbmsg
+185,RIPCORD_ACTIVATE,output,RS-H15,schema-proved,RS-H15 declaration RIPCORD_ACTIVATE in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 185-ripcord-activate-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+186,RIPCORD_DENIED,output,RS-H15,schema-proved,RS-H15 declaration RIPCORD_DENIED in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 186-ripcord-denied-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+187,RIPCORD_ABORTED,output,RS-H15,schema-proved,RS-H15 declaration RIPCORD_ABORTED in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 187-ripcord-aborted-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+188,WARP_BOMB,output,RS-H15,schema-proved,RS-H15 declaration WARP_BOMB in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 188-warp-bomb-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+189,PROMOTE,output,RS-H15,schema-proved,RS-H15 declaration PROMOTE in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 189-promote-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+190,PROMOTE,input,RS-H15,schema-proved,RS-H15 declaration PROMOTE in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs (PromoteRequest: Mount char + 1 pad) ; corpus ids167_200 rows 190-promote-typical/-na-legacy/-truncated/-wrong-fmid/-wrong-cbmsg
+191,CREATE_BUCKETS,output,RS-H15,schema-proved,RS-H15 declaration CREATE_BUCKETS in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 191-create-buckets-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+192,RELAUNCH_SHIP,output,RS-H15,schema-proved,RS-H15 declaration RELAUNCH_SHIP in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs (loadout blob reuses the RS-H10 ExpandedPartData 6 B record) ; corpus ids167_200 rows 192-relaunch-ship-typical/-no-parts/-max/-bad-var/-bad-stride/-truncated/-wrong-fmid/-wrong-cbmsg
+193,BANDWIDTH,inactive,RS-H15,frame-only,"RS-H15 declared shape: Bandwidth (4 B header framing) in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs — commented out in native (Messages.h:999-1003, ""pkk May 6th: Disabled bandwidth patch"", never compiled) and no C# codec; minimal header framing shape only, row stays frame-only/inactive like RS-H14's THREAT (131)"
+194,PINGDATA,output,RS-H15,schema-proved,RS-H15 declaration PINGDATA in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 194-pingdata-typical/-terminator/-truncated/-wrong-fmid/-wrong-cbmsg
+195,REQPINGDATA,input,RS-H15,schema-proved,RS-H15 declaration REQPINGDATA in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 195-reqpingdata-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+196,CHANGE_ALLIANCE,input,RS-H15,schema-proved,RS-H15 declaration CHANGE_ALLIANCE in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 196-change-alliance-typical/-clear-legacy/-truncated/-wrong-fmid/-wrong-cbmsg
+197,CHANGE_ALLIANCES,output,RS-H15,schema-proved,RS-H15 declaration CHANGE_ALLIANCES in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 197-change-alliances-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+198,ASTEROID_MINED,output,RS-H15,schema-proved,RS-H15 declaration ASTEROID_MINED in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 198-asteroid-mined-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+199,HIGHLIGHT_CLUSTER,both,RS-H15,schema-proved,RS-H15 declaration HIGHLIGHT_CLUSTER in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs ; corpus ids167_200 rows 199-highlight-cluster-typical/-truncated/-wrong-fmid/-wrong-cbmsg
+200,CLUSTERINFO,output,RS-H15,schema-proved,RS-H15 declaration CLUSTERINFO in src/Allegiance.Server.Rust/src/wire/messages_167_200.rs (-1-terminated fixed arrays) ; corpus ids167_200 rows 200-clusterinfo-typical/-empty/-max/-truncated/-wrong-fmid/-wrong-cbmsg
 204,MissileLockUpdate,output,RS-H16,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 205,MissileUpdate,output,RS-H16,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
 206,OwnShipMiningUpdate,output,RS-H16,pending H10+,no RS-H08 declaration; the per-ID schema belongs to RS-H10+ (wire.csv owning_rs_h)
