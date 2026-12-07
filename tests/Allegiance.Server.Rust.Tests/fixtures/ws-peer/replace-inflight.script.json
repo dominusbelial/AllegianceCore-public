@@ -1,0 +1,55 @@
+{
+  "actions": [
+    {
+      "connection": 1,
+      "op": "upgrade"
+    },
+    {
+      "connection": 1,
+      "op": "gate"
+    },
+    {
+      "connection": 1,
+      "key": 7,
+      "kind": "coalesce",
+      "op": "queue",
+      "text": "frame-one"
+    },
+    {
+      "connection": 1,
+      "op": "hold"
+    },
+    {
+      "connection": 1,
+      "key": 7,
+      "kind": "coalesce",
+      "op": "queue",
+      "text": "frame-two"
+    },
+    {
+      "connection": 1,
+      "op": "release"
+    },
+    {
+      "connection": 1,
+      "op": "recv",
+      "timeoutMs": 150
+    },
+    {
+      "connection": 1,
+      "op": "close"
+    }
+  ],
+  "settings": {
+    "authenticationTimeoutSeconds": 60,
+    "fragmentProgressTimeoutSeconds": 5,
+    "idleTimeoutSeconds": 30,
+    "maxFragments": 256,
+    "maxGuaranteedAgeSeconds": 60,
+    "maxQueuedBytes": 33554432,
+    "maxQueuedEntries": 8192,
+    "messageTimeoutSeconds": 30,
+    "preLogonMaxMessageBytes": 16384,
+    "sendTimeoutSeconds": 30
+  }
+}

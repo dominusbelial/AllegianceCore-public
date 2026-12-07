@@ -1,0 +1,106 @@
+{
+  "actions": [
+    {
+      "connection": 1,
+      "op": "upgrade"
+    },
+    {
+      "connection": 1,
+      "hex": "8182123456787a5d",
+      "op": "frame"
+    },
+    {
+      "connection": 1,
+      "op": "recv",
+      "timeoutMs": 150
+    },
+    {
+      "connection": 1,
+      "op": "close"
+    },
+    {
+      "connection": 2,
+      "op": "upgrade"
+    },
+    {
+      "connection": 2,
+      "hex": "808312345678735635",
+      "op": "frame"
+    },
+    {
+      "connection": 2,
+      "op": "recv",
+      "timeoutMs": 150
+    },
+    {
+      "connection": 2,
+      "op": "close"
+    },
+    {
+      "connection": 3,
+      "op": "upgrade"
+    },
+    {
+      "connection": 3,
+      "hex": "c281123456786a",
+      "op": "frame"
+    },
+    {
+      "connection": 3,
+      "op": "recv",
+      "timeoutMs": 150
+    },
+    {
+      "connection": 3,
+      "op": "close"
+    },
+    {
+      "connection": 4,
+      "op": "upgrade"
+    },
+    {
+      "connection": 4,
+      "hex": "838012345678",
+      "op": "frame"
+    },
+    {
+      "connection": 4,
+      "op": "recv",
+      "timeoutMs": 150
+    },
+    {
+      "connection": 4,
+      "op": "close"
+    },
+    {
+      "connection": 5,
+      "op": "upgrade"
+    },
+    {
+      "connection": 5,
+      "hex": "098012345678",
+      "op": "frame"
+    },
+    {
+      "connection": 5,
+      "op": "recv",
+      "timeoutMs": 150
+    },
+    {
+      "connection": 5,
+      "op": "close"
+    }
+  ],
+  "settings": {
+    "authenticationTimeoutSeconds": 60,
+    "fragmentProgressTimeoutSeconds": 5,
+    "idleTimeoutSeconds": 30,
+    "maxFragments": 256,
+    "maxGuaranteedAgeSeconds": 60,
+    "maxQueuedBytes": 33554432,
+    "maxQueuedEntries": 8192,
+    "messageTimeoutSeconds": 30,
+    "preLogonMaxMessageBytes": 16384,
+    "sendTimeoutSeconds": 30
+  }
+}

@@ -21,9 +21,11 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / 'tests/Allegiance.Server.Rust.Tests/fixtures/ws-upgrade'
+PEER_FIXTURES = ROOT / 'tests/Allegiance.Server.Rust.Tests/fixtures/ws-peer'
 CRATE = ROOT / 'src/Allegiance.Server.Rust'
 ORACLE = ROOT / 'tools/rs-ws-oracle/bin/Debug/net10.0/rs-ws-oracle.dll'
 RUST = CRATE / 'target/debug/examples/ws_upgrade'
+PEER_RUST = CRATE / 'target/debug/examples/ws_peer'
 CARGO = os.environ.get('CARGO', 'cargo')
 SOURCES = [
     'src/Allegiance.Server/Transport/WebSocketConfig.cs',
@@ -39,6 +41,21 @@ SOURCES = [
     'tools/rs-ws-oracle/Client.cs',
     'tools/rs-ws-oracle/make_scripts.py',
     'tools/rs-ws-oracle/check.py',
+]
+# RS-H31 peer sources are pinned in their own manifest, so the frozen RS-H30
+# receipt keeps its exact source set.
+PEER_SOURCES = SOURCES + [
+    'src/Allegiance.Server/Transport/WebSocketSendQueue.cs',
+    'src/Allegiance.Core/Transport/WebSocketClientSendQueue.cs',
+    'src/Allegiance.Core/Transport/ReliableTelemetry.cs',
+    'src/Allegiance.Core/Transport/EgressAccounting.cs',
+    'src/Allegiance.Core/Transport/EgressAccounting.Transports.cs',
+    'src/Allegiance.Core/Wire/LogonRequest.cs',
+    'src/Allegiance.Core/Wire/LogonAck.cs',
+    'src/Allegiance.Server.Rust/src/net/ws_peer.rs',
+    'src/Allegiance.Server.Rust/examples/ws_peer.rs',
+    'tools/rs-ws-oracle/Peer.cs',
+    'tools/rs-ws-oracle/make_scripts.py',
 ]
 
 
@@ -154,6 +171,173 @@ def mutant_crate(temp, name, replacements):
     return target / 'target/debug/examples/ws_upgrade'
 
 
+PEER_INFLIGHT_GHOST = '''        let (ghost_key, ghost_guaranteed, ghost_since) =
+            (frame.key, frame.guaranteed, frame.since);
+        self.inflight = Some(frame);
+        if ghost_key != 0 {
+            let ghost = Frame {
+                data: self.rent(0),
+                key: ghost_key,
+                guaranteed: ghost_guaranteed,
+                since: ghost_since,
+            };
+            let node = self.push_back(ghost);
+            self.keys.insert(ghost_key, node);
+        }
+        true'''
+PEER_FRAGMENT_LIMIT = '''            let limit = if self.fragments == 0 {
+                self.settings.idle_timeout_ms
+            } else {
+                self.settings
+                    .fragment_progress_timeout_ms
+                    .min(self.settings.message_timeout_ms - (now - self.start_ms))
+            };'''
+
+
+def peer_mutant_crate(temp, replacements):
+    """Copy the crate and mutate `net/ws_peer.rs`, then build the peer driver."""
+    target = Path(temp)
+    shutil.copytree(CRATE / 'src', target / 'src')
+    shutil.copytree(CRATE / 'examples', target / 'examples')
+    lines = (CRATE / 'Cargo.toml').read_text().splitlines()
+    kept, skip, in_dev = [], 0, False
+    for line in lines:
+        if line.strip() == '[[test]]':
+            skip = 2
+            continue
+        if skip:
+            skip -= 1
+            continue
+        if line.strip() == '[dev-dependencies]':
+            in_dev = True
+            continue
+        if in_dev and line.startswith('['):
+            in_dev = False
+        if in_dev:
+            continue
+        kept.append(line.replace('members = [".", "../../tools/rs-journal"]', 'members = ["."]'))
+    (target / 'Cargo.toml').write_text('\n'.join(kept) + '\n')
+    source = target / 'src/net/ws_peer.rs'
+    text = source.read_text()
+    for old, new in replacements:
+        if old not in text:
+            raise RuntimeError(f'peer mutant: anchor missing: {old[:60]}')
+        text = text.replace(old, new, 1)
+    source.write_text(text)
+    build_rust('ws_peer', target, offline=True)
+    return target / 'target/debug/examples/ws_peer'
+
+
+def logon_pair(server_args):
+    """Run one server mode and the unchanged C# client; return both receipts."""
+    server = subprocess.Popen([str(arg) for arg in server_args], cwd=ROOT, stdin=subprocess.PIPE,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        assert server.stdout is not None
+        port = server.stdout.readline().strip()
+        client = subprocess.run(['dotnet', str(ORACLE), 'logon-client', port], cwd=ROOT,
+                                capture_output=True, text=True, timeout=30)
+        output = server.communicate('\n', timeout=30)[0]
+        receipt = json.loads(output[output.index('{'):]) if '{' in output else {}
+        return receipt, json.loads(client.stdout)
+    finally:
+        if server.poll() is None:
+            server.kill()
+            server.communicate()
+
+
+def check_peer(write, no_build):
+    """RS-H31 framing/send-queue differential, unchanged client and controls."""
+    if not no_build:
+        build_rust('ws_peer', CRATE)
+    manifest = {
+        'schema': 'rs-h31-ws-peer/1',
+        'oracleSha': '85ec8623',
+        'sources': {source: hashlib.sha256((ROOT / source).read_bytes()).hexdigest() for source in PEER_SOURCES},
+        'fixtures': {},
+    }
+    with open('/tmp/allegiance-test-tiers.lock', 'a') as lock:
+        print('Waiting for shared .NET test lock (peer)', flush=True)
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        rows_total = 0
+        for script in sorted(PEER_FIXTURES.glob('*.script.json')):
+            expected = run('dotnet', ORACLE, 'peer', script)
+            actual = run(PEER_RUST, 'run', script)
+            if expected != actual:
+                field = difference(json.loads(expected), json.loads(actual))
+                row = first_row(actual, field)
+                raise RuntimeError(f'{script.name}: {field} ({row}): C# and Rust bytes differ\n'
+                                   f'C#: {expected.decode()[:1200]}\nRust: {actual.decode()[:1200]}')
+            golden = script.with_name(script.name.replace('.script.', '.golden.'))
+            if write:
+                golden.write_bytes(expected)
+            elif golden.read_bytes() != expected:
+                raise RuntimeError(f'{golden.name}: regeneration drift')
+            for item in (script, golden):
+                manifest['fixtures'][item.name] = hashlib.sha256(item.read_bytes()).hexdigest()
+            rows = len(json.loads(expected))
+            rows_total += rows
+            print(f'{script.stem}: {rows} rows byte-equal', flush=True)
+        # Item 4: the unchanged production C# client performs a real LOGONREQ
+        # through the RS-H30 upgrade and the Rust ws_peer send queue, and the
+        # reply bytes/decoded result equal the production C# server path.
+        cs_receipt, cs_client = logon_pair(['dotnet', str(ORACLE), 'logon-server'])
+        rs_receipt, rs_client = logon_pair([str(PEER_RUST), 'serve-logon'])
+        canonical = lambda value: json.dumps(value, sort_keys=True)
+        if canonical(cs_receipt) != canonical(rs_receipt):
+            raise RuntimeError(f'logon server receipts differ\nC#: {canonical(cs_receipt)}\nRust: {canonical(rs_receipt)}')
+        if canonical(cs_client) != canonical(rs_client):
+            raise RuntimeError(f'unchanged client receipts differ\nC#: {canonical(cs_client)}\nRust: {canonical(rs_client)}')
+        manifest['unchangedClient'] = {
+            'client': 'Allegiance.Core.Transport.WebSocketTransport',
+            'server': 'production C# WebSocketServerTransport vs Rust net::ws_peer',
+            'requestBytes': cs_client['request']['len'],
+            'replyBytes': cs_client['reply']['len'],
+            'replyHex': cs_client['replyHex'],
+            'decoded': cs_client['decoded'],
+        }
+        print(f"unchanged C# WebSocketTransport: LOGONREQ {cs_client['request']['len']} B -> "
+              f"LOGONACK {cs_client['reply']['len']} B byte-equal ({rows_total} scripted rows)", flush=True)
+        # Compiled negative controls: a wrong in-flight replacement and a wrong
+        # fragment deadline, each a real source mutant in a scratch copy.
+        controls = [
+            ('inflight-replaceable', 'replace-inflight',
+             [('        self.inflight = Some(frame);\n        true', PEER_INFLIGHT_GHOST)]),
+            ('fragment-deadline-idle', 'fragment-deadline',
+             [(PEER_FRAGMENT_LIMIT, '            let limit = self.settings.idle_timeout_ms;')]),
+        ]
+        observed = []
+        scratch = ROOT / '.scratch'
+        scratch.mkdir(exist_ok=True)
+        created = []
+        try:
+            for index, (name, script_name, replacements) in enumerate(controls):
+                temp = scratch / f'rs-h31-controls-{os.getpid()}-{index}'
+                shutil.rmtree(temp, ignore_errors=True)
+                created.append(temp)
+                binary = peer_mutant_crate(temp, replacements)
+                script = PEER_FIXTURES / f'{script_name}.script.json'
+                actual = run(binary, 'run', script)
+                golden = json.loads((PEER_FIXTURES / f'{script_name}.golden.json').read_text())
+                field = difference(golden, json.loads(actual))
+                if field is None:
+                    raise RuntimeError(f'negative control {name}: mutant not caught')
+                row = first_row(actual, field)
+                observed.append({'control': name, 'script': script_name, 'step': row, 'field': field})
+                print(f'negative control {name}: {script_name} {row} field {field}', flush=True)
+        finally:
+            for temp in created:
+                shutil.rmtree(temp, ignore_errors=True)
+        manifest['negativeControls'] = observed
+        encoded = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode()
+        destination = PEER_FIXTURES / 'manifest.json'
+        if write:
+            destination.write_bytes(encoded)
+        elif destination.read_bytes() != encoded:
+            raise RuntimeError('peer manifest source/input/receipt drift')
+    print('H31 independent WebSocket framing/queue oracle clean', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--no-build', action='store_true')
@@ -263,6 +447,7 @@ def main():
         elif destination.read_bytes() != encoded:
             raise RuntimeError('manifest source/input/receipt drift')
     print('H30 independent WebSocket upgrade oracle clean', flush=True)
+    check_peer(args.write, args.no_build)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,101 @@
+{
+  "fixtures": {
+    "authenticated-cap.golden.json": "3f120a809fb64667eb4821e90611385a3944af828c6a212db6dafc71acb3f84c",
+    "authenticated-cap.script.json": "c3d6e5fb446b4b6536a7f055dfeddc87ebf69a89722c0858610401f3982aa6c6",
+    "cancel.golden.json": "ba5ff00213e5624fae3685f753ae9a70d8b1a7c21d93dd1fb015bef60d5ac8df",
+    "cancel.script.json": "2f0ffca93e6b97d9a77457dde77b9253103fffc494ec79e94f489cd6632a06f0",
+    "flush-close.golden.json": "8f77752d62a5be78377437524167e9d3aaef0edd5c6148d376c1c144a53643c7",
+    "flush-close.script.json": "a0ef5f9e95e65adb47b29c7abf76c29bbc7bd631a8aa79c51c51d1ea0d592ed1",
+    "fragment-count.golden.json": "4c2eef438e9ae080140448d34d0df4e8f1367288fd55c4acb124659abaf05d92",
+    "fragment-count.script.json": "1ae8588e58a4bbb2302fd98e4f8adab69086e6edf4c5ddfbb2fa4c8bb15f56ae",
+    "fragment-deadline.golden.json": "13555993e8dd51ae8d000cb9a9dddc9d53585a6cdb4ffe011912fe20e9ac870d",
+    "fragment-deadline.script.json": "4ceafec0fc3a85e66e5913234475e4f6cab3c42bc5948d02ba39d102bcc84f8b",
+    "fragments-ping-pong.golden.json": "704fc2a4890bced4e129ea3c127bc6ac6fd060513c8e158b12b76e14b792d811",
+    "fragments-ping-pong.script.json": "0290d80d21b8ac404481701700ff112df0a1fe04e968a8cad082fcd11e2e3c77",
+    "frame-violations.golden.json": "0a535d249cce2e71d9dad010e12d5b81c3f7d065d123839fe8dcaaa56b966fdc",
+    "frame-violations.script.json": "3232491a5257485124b562e47e36a61878cb99086c4e01705c46cf8a35f121fd",
+    "guaranteed-age.golden.json": "0550f5e62e684347041a91df87659011bb1750d6d6f6217a9041727a6345e3f9",
+    "guaranteed-age.script.json": "ad6ec2d29e98ec44f0b60e4c01db5ccdfda524b4b1cce4d8c26f6e2aed412c4a",
+    "message-deadline.golden.json": "13555993e8dd51ae8d000cb9a9dddc9d53585a6cdb4ffe011912fe20e9ac870d",
+    "message-deadline.script.json": "f031939b23f801b94b5f35fddabc9126311fe0a33c36e2fc33704d1553a0cae0",
+    "peer-close.golden.json": "cd5d884b0f5ef7825e0c848067e18d23bc521dd638470f1cf256369ecd71313a",
+    "peer-close.script.json": "91bb41cd16079916ff14fc05b16a075a14a879dcaa41ec74b145a7a45efae243",
+    "ping-dribble-fragments.golden.json": "d4d1637aa18eef3e9fa0d8dddfeeceea8f0bb2bc33f8c10d7db8a94340b3e998",
+    "ping-dribble-fragments.script.json": "2a628e7a074be3214b91795db2bcc34f04fc9881ab7970f1121e0a6e5c0b550e",
+    "prelogon-boundary.golden.json": "7b75ba5261ce01c20fdb9375b1b05a77f2a5c8cc1e3515f82199dd7f75b980e6",
+    "prelogon-boundary.script.json": "34e4344117978ebe703a8d900c6dbaad6b9fd99a8d260ce885d3b14b38612af8",
+    "queue-hard-cap.golden.json": "64e3b3eb2762d65db082ae329799566b4ef9b10d336f2aa8e1498c4a43455a86",
+    "queue-hard-cap.script.json": "026f50a48ac5e9a5142bcd2d79dff682e7b1ce5aa9a78d058e8daec72af0a2a4",
+    "queue-shed.golden.json": "f09056e71f998bd083f87f5a041f4b7d598e18a2408c7de2659566c76ad24406",
+    "queue-shed.script.json": "5bcad70847f65c96d6fc787a3743c9ab1ce52ec7bead41b0d442b433c215b783",
+    "replace-inflight.golden.json": "efc1a8d4294566568a744d10fa397a42e7b98dfd8dd2cf525210cd0efee99860",
+    "replace-inflight.script.json": "e35452e156354dcc66142d1b6e51333b3128e306936054791c9eb23a125d0f47",
+    "replace-pending.golden.json": "79cc934ec56eb11ebc557e4000372d9584ad7a15e1b4fcb207aac504da2a4d82",
+    "replace-pending.script.json": "c1bd73b9adb3017893d6632331e2fe01753391cae0f03427a2ee499d28b254fd"
+  },
+  "negativeControls": [
+    {
+      "control": "inflight-replaceable",
+      "field": "[3].receipts.queuedEntries",
+      "script": "replace-inflight",
+      "step": {
+        "connection": 1,
+        "op": "hold",
+        "step": 3
+      }
+    },
+    {
+      "control": "fragment-deadline-idle",
+      "field": "[3].outcome",
+      "script": "fragment-deadline",
+      "step": {
+        "connection": 1,
+        "op": "recv",
+        "step": 3
+      }
+    }
+  ],
+  "oracleSha": "85ec8623",
+  "schema": "rs-h31-ws-peer/1",
+  "sources": {
+    "src/Allegiance.Core/Transport/ConnectionId.cs": "a4373de713bd52eb849b887db7a9c1bbcb40a19ab2817667a5fb239d61aac57f",
+    "src/Allegiance.Core/Transport/EgressAccounting.Transports.cs": "5d0eb3201e7d6271744bfa23962435aa366814c4c38b53470989e0f3f33a7169",
+    "src/Allegiance.Core/Transport/EgressAccounting.cs": "2775db808a93f84785cf9a70446752a78b0493acdd537bfeb29b5fdfd98236ea",
+    "src/Allegiance.Core/Transport/ITransport.cs": "2f9110dea8b0031721379267839690fd32ef55e8037ac63a6efd956571d70683",
+    "src/Allegiance.Core/Transport/ReliableTelemetry.cs": "733dfe854bc4efac9fe911845b39d19a101535949a198013f7bcccbd73d2aaab",
+    "src/Allegiance.Core/Transport/SourceAddressBudget.cs": "0ab0e31c03202d0d3e5d38c6c89854af25fff6bd54fe28c47c0648ad3e015bd6",
+    "src/Allegiance.Core/Transport/WebSocketClientSendQueue.cs": "a181b43cee2dc8962db6ed8d689092b90fe56b4758eafc79540e4a82b57ee6ea",
+    "src/Allegiance.Core/Transport/WebSocketTransport.cs": "98b03d248526689192248911573fd759ec9eab37b924762387bf285eae4b3a77",
+    "src/Allegiance.Core/Wire/LogonAck.cs": "5e01bc0fed6d740fcd1fa0d5d324b5bdfbc8a43c7685ed454b0837d7dfb778d2",
+    "src/Allegiance.Core/Wire/LogonRequest.cs": "c0ac4241a95f48b1c602fc2aa334c1621b991b8a2618577bd1d2aa9ff12806d9",
+    "src/Allegiance.Server.Rust/examples/ws_peer.rs": "6e6764266446738825b54f652a71026126837fd0c8d6920f42a13f71cdf89adf",
+    "src/Allegiance.Server.Rust/examples/ws_upgrade.rs": "57f1d7d9503b743e8586691bd68d1b26bae88149ec5df79e4dbf0ffc0857ee0c",
+    "src/Allegiance.Server.Rust/src/net/ws_peer.rs": "7d51733609d162183b1a796fd6e9d9198aa9d17b4d221f1b4be2167c44d6e98d",
+    "src/Allegiance.Server.Rust/src/net/ws_upgrade.rs": "d08fcf954b5e65f91bcf184774f5c58ffed8760736d29dfced9b30176a5f2031",
+    "src/Allegiance.Server/Transport/WebSocketAdmission.cs": "6a98713bb8d33af3198360bf2ece7c8423cc517c78608ad3d96104d7f85b8477",
+    "src/Allegiance.Server/Transport/WebSocketConfig.cs": "c16267c5b7f38a9e2021d458e126045769b813d4486548099619c7f26fdf5431",
+    "src/Allegiance.Server/Transport/WebSocketSendQueue.cs": "a74913381fef3f92abc79e257c71a0d72c7ea095503ec88411a413b166153e69",
+    "src/Allegiance.Server/Transport/WebSocketServerTransport.cs": "e3e1d01765f3b64d28ab3ffd3cb361a66584fb5fd4f27d5fc9f56a0b3d764190",
+    "tools/rs-ws-oracle/Client.cs": "c3aba1570507b7a352957b49d10eca88895d13ff0cd7b5344eac04aff808dba1",
+    "tools/rs-ws-oracle/Peer.cs": "139fabdbe24eb38b3497b9e7446859d86690ea9382107a9f8a0dcd84912a747a",
+    "tools/rs-ws-oracle/Program.cs": "a07b63649e51d3045c0fd771261ed975d257565ff695c551e55e87a92e6000e6",
+    "tools/rs-ws-oracle/check.py": "8cd65ce0802249b27b3d101c098c3e5bafecc2a77f16f74e77ce0977575c05c4",
+    "tools/rs-ws-oracle/make_scripts.py": "61ab661370b80a2954ab154e6926de78a711da139b66da172741eed4805324d8"
+  },
+  "unchangedClient": {
+    "client": "Allegiance.Core.Transport.WebSocketTransport",
+    "decoded": {
+      "characterName": "rs-h31-pilot",
+      "cookie": 7,
+      "fRetry": false,
+      "fValidated": true,
+      "fmid": 2,
+      "shipId": 42,
+      "timeServer": 12345678
+    },
+    "replyBytes": 33,
+    "replyHex": "2100020014000d004e61bc002a0001000700000072732d6833312d70696c6f7400",
+    "requestBytes": 1166,
+    "server": "production C# WebSocketServerTransport vs Rust net::ws_peer"
+  }
+}

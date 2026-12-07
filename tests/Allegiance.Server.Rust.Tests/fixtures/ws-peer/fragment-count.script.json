@@ -1,0 +1,44 @@
+{
+  "actions": [
+    {
+      "connection": 1,
+      "op": "upgrade"
+    },
+    {
+      "connection": 1,
+      "hex": "02811234567873",
+      "op": "frame"
+    },
+    {
+      "connection": 1,
+      "hex": "00811234567870",
+      "op": "frame"
+    },
+    {
+      "connection": 1,
+      "hex": "80811234567871",
+      "op": "frame"
+    },
+    {
+      "connection": 1,
+      "op": "recv",
+      "timeoutMs": 150
+    },
+    {
+      "connection": 1,
+      "op": "close"
+    }
+  ],
+  "settings": {
+    "authenticationTimeoutSeconds": 60,
+    "fragmentProgressTimeoutSeconds": 5,
+    "idleTimeoutSeconds": 30,
+    "maxFragments": 2,
+    "maxGuaranteedAgeSeconds": 60,
+    "maxQueuedBytes": 33554432,
+    "maxQueuedEntries": 8192,
+    "messageTimeoutSeconds": 30,
+    "preLogonMaxMessageBytes": 16384,
+    "sendTimeoutSeconds": 30
+  }
+}

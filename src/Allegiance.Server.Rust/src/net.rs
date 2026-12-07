@@ -4,4 +4,5 @@ pub mod mux;
 pub mod udp_frame;
 pub mod udp_schedule;
 pub mod writer;
+pub mod ws_peer;
 pub mod ws_upgrade;

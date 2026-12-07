@@ -1,0 +1,352 @@
+[
+  {
+    "closed": false,
+    "connection": 1,
+    "delivered": [],
+    "frames": [],
+    "op": "upgrade",
+    "outcome": "accepted",
+    "receipts": {
+      "coalesced": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "disconnects": {},
+      "droppedBytes": 0,
+      "drops": 0,
+      "enqueued": 0,
+      "ordered": 0,
+      "peers": 1,
+      "queueBytesHighWater": 0,
+      "queueEntriesHighWater": 0,
+      "queuedBytes": 0,
+      "queuedEntries": 0,
+      "sends": 0,
+      "sentBytes": 0,
+      "shed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stream": 0,
+      "written": 0
+    },
+    "step": 0
+  },
+  {
+    "closed": false,
+    "connection": 1,
+    "delivered": [],
+    "frames": [],
+    "op": "gate",
+    "outcome": "gated",
+    "receipts": {
+      "coalesced": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "disconnects": {},
+      "droppedBytes": 0,
+      "drops": 0,
+      "enqueued": 0,
+      "ordered": 0,
+      "peers": 1,
+      "queueBytesHighWater": 0,
+      "queueEntriesHighWater": 0,
+      "queuedBytes": 0,
+      "queuedEntries": 0,
+      "sends": 0,
+      "sentBytes": 0,
+      "shed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stream": 0,
+      "written": 0
+    },
+    "step": 1
+  },
+  {
+    "closed": false,
+    "connection": 1,
+    "delivered": [],
+    "frames": [],
+    "op": "queue",
+    "outcome": "queued:None",
+    "receipts": {
+      "coalesced": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "disconnects": {},
+      "droppedBytes": 0,
+      "drops": 0,
+      "enqueued": 6,
+      "ordered": 1,
+      "peers": 1,
+      "queueBytesHighWater": 4,
+      "queueEntriesHighWater": 1,
+      "queuedBytes": 4,
+      "queuedEntries": 1,
+      "sends": 0,
+      "sentBytes": 0,
+      "shed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stream": 0,
+      "written": 0
+    },
+    "step": 2
+  },
+  {
+    "closed": false,
+    "connection": 1,
+    "delivered": [],
+    "frames": [],
+    "op": "queue",
+    "outcome": "queued:None",
+    "receipts": {
+      "coalesced": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "disconnects": {},
+      "droppedBytes": 0,
+      "drops": 0,
+      "enqueued": 17,
+      "ordered": 1,
+      "peers": 1,
+      "queueBytesHighWater": 13,
+      "queueEntriesHighWater": 2,
+      "queuedBytes": 13,
+      "queuedEntries": 2,
+      "sends": 0,
+      "sentBytes": 0,
+      "shed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stream": 1,
+      "written": 0
+    },
+    "step": 3
+  },
+  {
+    "closed": false,
+    "connection": 1,
+    "delivered": [],
+    "frames": [],
+    "op": "queue",
+    "outcome": "queued:None",
+    "receipts": {
+      "coalesced": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "disconnects": {},
+      "droppedBytes": 0,
+      "drops": 0,
+      "enqueued": 28,
+      "ordered": 1,
+      "peers": 1,
+      "queueBytesHighWater": 13,
+      "queueEntriesHighWater": 2,
+      "queuedBytes": 13,
+      "queuedEntries": 2,
+      "sends": 0,
+      "sentBytes": 0,
+      "shed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stream": 1,
+      "written": 0
+    },
+    "step": 4
+  },
+  {
+    "closed": false,
+    "connection": 1,
+    "delivered": [],
+    "frames": [],
+    "op": "hold",
+    "outcome": "held",
+    "receipts": {
+      "coalesced": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "disconnects": {},
+      "droppedBytes": 0,
+      "drops": 0,
+      "enqueued": 28,
+      "ordered": 1,
+      "peers": 1,
+      "queueBytesHighWater": 0,
+      "queueEntriesHighWater": 0,
+      "queuedBytes": 13,
+      "queuedEntries": 2,
+      "sends": 0,
+      "sentBytes": 0,
+      "shed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stream": 1,
+      "written": 0
+    },
+    "step": 5
+  },
+  {
+    "closed": false,
+    "connection": 1,
+    "delivered": [],
+    "frames": [],
+    "op": "release",
+    "outcome": "released",
+    "receipts": {
+      "coalesced": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "disconnects": {},
+      "droppedBytes": 0,
+      "drops": 0,
+      "enqueued": 28,
+      "ordered": 0,
+      "peers": 1,
+      "queueBytesHighWater": 0,
+      "queueEntriesHighWater": 0,
+      "queuedBytes": 0,
+      "queuedEntries": 0,
+      "sends": 2,
+      "sentBytes": 17,
+      "shed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stream": 0,
+      "written": 17
+    },
+    "step": 6
+  },
+  {
+    "closed": false,
+    "connection": 1,
+    "delivered": [],
+    "frames": [
+      {
+        "fin": true,
+        "len": 4,
+        "opcode": 2,
+        "payloadDigest": "0a8f12cc5f9a0c03",
+        "payloadHex": "68656164"
+      },
+      {
+        "fin": true,
+        "len": 9,
+        "opcode": 2,
+        "payloadDigest": "9a3b09b8ce5235f5",
+        "payloadHex": "6672616d652d74776f"
+      }
+    ],
+    "op": "recv",
+    "outcome": "read",
+    "receipts": {
+      "coalesced": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "disconnects": {},
+      "droppedBytes": 0,
+      "drops": 0,
+      "enqueued": 28,
+      "ordered": 0,
+      "peers": 1,
+      "queueBytesHighWater": 0,
+      "queueEntriesHighWater": 0,
+      "queuedBytes": 0,
+      "queuedEntries": 0,
+      "sends": 0,
+      "sentBytes": 0,
+      "shed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stream": 0,
+      "written": 17
+    },
+    "step": 7
+  },
+  {
+    "closed": false,
+    "connection": 1,
+    "delivered": [],
+    "frames": [],
+    "op": "close",
+    "outcome": "closed",
+    "receipts": {
+      "coalesced": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "disconnects": {
+        "ReadErrorOrEof": 1
+      },
+      "droppedBytes": 0,
+      "drops": 0,
+      "enqueued": 28,
+      "ordered": 0,
+      "peers": 0,
+      "queueBytesHighWater": 0,
+      "queueEntriesHighWater": 0,
+      "queuedBytes": 0,
+      "queuedEntries": 0,
+      "sends": 0,
+      "sentBytes": 0,
+      "shed": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "stream": 0,
+      "written": 17
+    },
+    "step": 8
+  }
+]

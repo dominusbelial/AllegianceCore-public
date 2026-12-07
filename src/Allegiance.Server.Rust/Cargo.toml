@@ -202,3 +202,12 @@ path = "../../tests/Allegiance.Server.Rust.Tests/wire_alloc_extensions.rs"
 [[test]]
 name = "wire_coverage"
 path = "../../tests/Allegiance.Server.Rust.Tests/wire_coverage.rs"
+
+# RS-H31 — WebSocket frames and backpressure (own test targets only).
+[[test]]
+name = "ws_peer"
+path = "../../tests/Allegiance.Server.Rust.Tests/ws_peer.rs"
+
+[[test]]
+name = "ws_peer_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/ws_peer_alloc.rs"

@@ -4376,4 +4376,22 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `docs/reports/RS_H30_WS_UPGRADE.md`. Native TCP admission notification is
   `FedSrv/FedSrv.CPP:4536-4546`; every HTTP/WS rule is explicitly a C# port policy
   (`WebSocketServerTransport.cs:57-149`, `WebSocketAdmission.cs:8-82`, `WebSocketConfig.cs:7-69`).
-  Framing after the upgrade, the send queue, TLS and message semantics remain later sessions.
+  Framing after the upgrade and the send queue are RS-H31 (`net/ws_peer.rs`); TLS and message semantics
+  remain later sessions.
+- **Rust WebSocket framing and backpressure (RS-H31)** — the post-upgrade half of the C# WebSocket
+  listener in `src/Allegiance.Server.Rust/src/net/ws_peer.rs`: masked binary frame parsing with FIN/
+  continuation and control frames on their own lane, capped message assembly (pre-logon cap until
+  authentication, then the authenticated cap) from pooled buffers, per-fragment and whole-message
+  deadlines with their `fragment`/`idle` causes, the exact refusal paths (text, reserved opcode, RSV,
+  bad continuation, fragmented control) and close reasons/codes, plus the `WebSocketSendQueue` model —
+  FIFO key-0 guarantee, keyed replace-in-place while pending but not once in flight, guaranteed age
+  limit, byte/entry caps that shed best-effort traffic first and retire a guaranteed flood, flush-then-
+  close, cancellation, and the `QueueReceipts` counters/high-water the C# egress accounting reports.
+  Independent production C# oracle and unchanged-client logon: `tools/rs-ws-oracle/README.md`; scripted
+  byte-equal goldens `tests/Allegiance.Server.Rust.Tests/fixtures/ws-peer/`; equality/alloc proof
+  `tests/Allegiance.Server.Rust.Tests/ws_peer.rs` and `ws_peer_alloc.rs`; proof endpoint and report-only
+  benchmark `src/Allegiance.Server.Rust/examples/ws_peer.rs`. Receipt:
+  `docs/reports/RS_H31_WS_FRAMES_BACKPRESSURE.md`, measurements
+  `docs/reports/RS_H31_WS_PERFORMANCE.json`, parity `docs/parity/rs-h31-ws-peer.csv`. Every framing and
+  queue rule is a C# port policy (`WebSocketServerTransport.cs:190-262,300`,
+  `WebSocketSendQueue.cs:11-70`); native DirectPlay-era clients never speak HTTP/WS.

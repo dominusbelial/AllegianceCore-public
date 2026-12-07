@@ -82,3 +82,29 @@ handshake proves the Rust accept key and 101 head are valid to the unchanged
 client; the Rust side prints the observed request head for the manifest.
 
 Synthetic loopback payloads only: no credentials, private corpus files or media.
+
+## RS-H31 — frames, send queue and backpressure
+
+The same tool now carries the post-upgrade half. Modes:
+
+- `peer <script.json>` — drives the unchanged production
+  `WebSocketServerTransport` + `WebSocketSendQueue` on loopback with authored
+  frame bytes and prints canonical rows (delivered messages, outbound frames,
+  receipts, close code/reason, deadline outcomes). `make_scripts.py` writes the
+  scripts and goldens under `tests/Allegiance.Server.Rust.Tests/fixtures/ws-peer/`.
+- `logon-server` / `logon-client` — the unchanged C# client's real `LOGONREQ`
+  against the Rust peer (`ws_peer serve-logon`) and against the production C#
+  server, compared byte for byte.
+- `peerbench <messages> <peers>` — report-only per-message round trip at 1 and 256
+  peers; `bench_peer.py` writes `docs/reports/RS_H31_WS_PERFORMANCE.json`.
+
+`check.py` runs both suites (upgrade, then peer), then the unchanged-client logon
+and two compiled framing/queue mutants in scratch crate copies:
+
+```text
+negative control inflight-replaceable: replace-inflight <row> field <path>
+negative control fragment-deadline-idle: fragment-deadline <row> field <path>
+```
+
+No manifest pins `src/net.rs`; only the lane's own files and the C# sources are
+hashed.

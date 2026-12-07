@@ -269,6 +269,11 @@ internal static class Program
     {
         if (args.Length > 0 && args[0] == "client") return Client.Run(args);
         if (args.Length > 0 && args[0] == "bench") return Benchmark.Run(args);
+        if (args.Length > 0 && args[0] == "peerbench") return PeerBenchmark.Run(args);
+        // RS-H31 framing/send-queue differential and unchanged-client logon.
+        if (args.Length > 0 && args[0] == "peer") return PeerOracle.Run(args);
+        if (args.Length > 0 && args[0] == "logon-server") return PeerOracle.LogonServer();
+        if (args.Length > 0 && args[0] == "logon-client") return PeerOracle.LogonClient(args);
         using var script = JsonDocument.Parse(File.ReadAllText(args[0]));
         JsonElement root = script.RootElement, settings = root.GetProperty("settings");
         var config = new WebSocketConfig

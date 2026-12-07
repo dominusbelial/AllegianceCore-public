@@ -67,14 +67,14 @@
     "src/Allegiance.Core/Transport/SourceAddressBudget.cs": "0ab0e31c03202d0d3e5d38c6c89854af25fff6bd54fe28c47c0648ad3e015bd6",
     "src/Allegiance.Core/Transport/WebSocketTransport.cs": "98b03d248526689192248911573fd759ec9eab37b924762387bf285eae4b3a77",
     "src/Allegiance.Server.Rust/examples/ws_upgrade.rs": "57f1d7d9503b743e8586691bd68d1b26bae88149ec5df79e4dbf0ffc0857ee0c",
-    "src/Allegiance.Server.Rust/src/net/ws_upgrade.rs": "87ea3faa51026d2adc6a834a2fed45b1cd6f54fdba947b611bc62df31bcd6183",
+    "src/Allegiance.Server.Rust/src/net/ws_upgrade.rs": "d08fcf954b5e65f91bcf184774f5c58ffed8760736d29dfced9b30176a5f2031",
     "src/Allegiance.Server/Transport/WebSocketAdmission.cs": "6a98713bb8d33af3198360bf2ece7c8423cc517c78608ad3d96104d7f85b8477",
     "src/Allegiance.Server/Transport/WebSocketConfig.cs": "c16267c5b7f38a9e2021d458e126045769b813d4486548099619c7f26fdf5431",
     "src/Allegiance.Server/Transport/WebSocketServerTransport.cs": "e3e1d01765f3b64d28ab3ffd3cb361a66584fb5fd4f27d5fc9f56a0b3d764190",
     "tools/rs-ws-oracle/Client.cs": "c3aba1570507b7a352957b49d10eca88895d13ff0cd7b5344eac04aff808dba1",
-    "tools/rs-ws-oracle/Program.cs": "40e7dfacfb6451712c8ba0845121f84e423345456f3428fa13225f649914237b",
-    "tools/rs-ws-oracle/check.py": "3ba21d17a9f4b6c41963cb0e988f551437370a37f7a4ab026ce732bdb8095950",
-    "tools/rs-ws-oracle/make_scripts.py": "6dbb91639aa6b379c1956744bad704312b9ffc6931c116ef91f592cb3dca7778"
+    "tools/rs-ws-oracle/Program.cs": "a07b63649e51d3045c0fd771261ed975d257565ff695c551e55e87a92e6000e6",
+    "tools/rs-ws-oracle/check.py": "8cd65ce0802249b27b3d101c098c3e5bafecc2a77f16f74e77ce0977575c05c4",
+    "tools/rs-ws-oracle/make_scripts.py": "61ab661370b80a2954ab154e6926de78a711da139b66da172741eed4805324d8"
   },
   "unchangedClient": {
     "client": "Allegiance.Core.Transport.WebSocketTransport",

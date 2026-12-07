@@ -1,0 +1,212 @@
+{
+  "binaries": {
+    "src/Allegiance.Server.Rust/target/release/examples/ws_peer": "b5d5a71913525d516bbd35d6773ba64bf22b5dab0c1bda75f715671008f07cb4",
+    "tools/rs-ws-oracle/bin/Release/net10.0/Allegiance.Server.dll": "4aa54f3c16b557de68313ccf9fc98c5f07116c222fd9ea87d329a8025fb33d3b",
+    "tools/rs-ws-oracle/bin/Release/net10.0/rs-ws-oracle.dll": "46d3ee5332835f2a397dc2c8adb7a5a5ac18a58847681b43c3e57230790770e9"
+  },
+  "finishedUtc": "2026-12-07T04:03:06Z",
+  "host": {
+    "affinityCpus": 16,
+    "architecture": "x86_64",
+    "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+    "kernel": "7.0.14-31-pve",
+    "libc": [
+      "glibc",
+      "2.41"
+    ]
+  },
+  "rows": [
+    {
+      "messages": 4000,
+      "peers": 1,
+      "samples": [
+        {
+          "csharp": {
+            "managedBytesPerMessage": 1744.27,
+            "meanNs": 8480.63175,
+            "medianNs": 8095,
+            "messages": 4000,
+            "messagesPerPeer": 4000,
+            "mode": "ws-peer-peers",
+            "p99Ns": 11752,
+            "peers": 1,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin",
+            "sawReplies": true
+          },
+          "rust": {
+            "meanNs": 2790.992,
+            "medianNs": 2735.0,
+            "messages": 4000,
+            "messagesPerPeer": 4000,
+            "mode": "ws-peer-peers",
+            "p99Ns": 3767.0,
+            "peers": 1,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin"
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerMessage": 1745.154,
+            "meanNs": 9241.8125,
+            "medianNs": 8786,
+            "messages": 4000,
+            "messagesPerPeer": 4000,
+            "mode": "ws-peer-peers",
+            "p99Ns": 13506,
+            "peers": 1,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin",
+            "sawReplies": true
+          },
+          "rust": {
+            "meanNs": 2853.01175,
+            "medianNs": 2705.0,
+            "messages": 4000,
+            "messagesPerPeer": 4000,
+            "mode": "ws-peer-peers",
+            "p99Ns": 8066.0,
+            "peers": 1,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin"
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerMessage": 1743.926,
+            "meanNs": 10255.92925,
+            "medianNs": 9718,
+            "messages": 4000,
+            "messagesPerPeer": 4000,
+            "mode": "ws-peer-peers",
+            "p99Ns": 17152,
+            "peers": 1,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin",
+            "sawReplies": true
+          },
+          "rust": {
+            "meanNs": 2921.65375,
+            "medianNs": 2875.0,
+            "messages": 4000,
+            "messagesPerPeer": 4000,
+            "mode": "ws-peer-peers",
+            "p99Ns": 3858.0,
+            "peers": 1,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin"
+          }
+        }
+      ],
+      "summary": {
+        "csharpManagedBytesPerMessage": 1744.27,
+        "csharpMedianNs": 8786,
+        "csharpP99Ns": 13506,
+        "rustMedianNs": 2735.0,
+        "rustP99Ns": 3858.0,
+        "rustSteadyStateAllocationRequests": 0
+      }
+    },
+    {
+      "messages": 51200,
+      "peers": 256,
+      "samples": [
+        {
+          "csharp": {
+            "managedBytesPerMessage": 1744.45203125,
+            "meanNs": 10227.78603515625,
+            "medianNs": 9638,
+            "messages": 51200,
+            "messagesPerPeer": 200,
+            "mode": "ws-peer-peers",
+            "p99Ns": 15449,
+            "peers": 256,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin",
+            "sawReplies": true
+          },
+          "rust": {
+            "meanNs": 3054.7968359375,
+            "medianNs": 2986.0,
+            "messages": 51200,
+            "messagesPerPeer": 200,
+            "mode": "ws-peer-peers",
+            "p99Ns": 4378.0,
+            "peers": 256,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin"
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerMessage": 1744.51078125,
+            "meanNs": 9850.6513671875,
+            "medianNs": 9238,
+            "messages": 51200,
+            "messagesPerPeer": 200,
+            "mode": "ws-peer-peers",
+            "p99Ns": 13806,
+            "peers": 256,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin",
+            "sawReplies": true
+          },
+          "rust": {
+            "meanNs": 3065.66740234375,
+            "medianNs": 3005.0,
+            "messages": 51200,
+            "messagesPerPeer": 200,
+            "mode": "ws-peer-peers",
+            "p99Ns": 4498.0,
+            "peers": 256,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin"
+          }
+        },
+        {
+          "csharp": {
+            "managedBytesPerMessage": 1744.48140625,
+            "meanNs": 9890.0771484375,
+            "medianNs": 9318,
+            "messages": 51200,
+            "messagesPerPeer": 200,
+            "mode": "ws-peer-peers",
+            "p99Ns": 13735,
+            "peers": 256,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin",
+            "sawReplies": true
+          },
+          "rust": {
+            "meanNs": 3094.3328515625,
+            "medianNs": 3036.0,
+            "messages": 51200,
+            "messagesPerPeer": 200,
+            "mode": "ws-peer-peers",
+            "p99Ns": 4539.0,
+            "peers": 256,
+            "region": "one 512-byte masked frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write) over loopback, round robin"
+          }
+        }
+      ],
+      "summary": {
+        "csharpManagedBytesPerMessage": 1744.48140625,
+        "csharpMedianNs": 9318,
+        "csharpP99Ns": 13806,
+        "rustMedianNs": 3005.0,
+        "rustP99Ns": 4498.0,
+        "rustSteadyStateAllocationRequests": 0
+      }
+    }
+  ],
+  "schema": "rs-h31-ws-peer-performance/1",
+  "settings": {
+    "allocations": "Rust: warmed steady receive/send count from the ws_peer_alloc target (asserted 0 requests); C#: GC.GetTotalAllocatedBytes over the timed loop, per message",
+    "csharp": "Release, DOTNET_TieredCompilation=0; unchanged production WebSocketServerTransport (Kestrel) after a real 101 upgrade",
+    "region": "one 512-byte masked binary frame in (parse/assemble/deliver) + one 512-byte reply out (queue/write), round robin; wall clock per round trip",
+    "rust": "Pinned Cargo release (opt-level=3, thin LTO, codegen-units=1); real loopback pairs; no HTTP upgrade"
+  },
+  "sources": {
+    "src/Allegiance.Server.Rust/examples/ws_peer.rs": "6e6764266446738825b54f652a71026126837fd0c8d6920f42a13f71cdf89adf",
+    "src/Allegiance.Server.Rust/src/net/ws_peer.rs": "286f9af0fd8b930673d5d9da49b0c5709634cb904fad8132746f603de672c2d9",
+    "tests/Allegiance.Server.Rust.Tests/ws_peer_alloc.rs": "27d8aafe3dc6d52cfcc0a922b580575b85975f6c45e6c783b066fe68da5da318",
+    "tools/rs-ws-oracle/PeerBenchmark.cs": "e4048ddee487940c9180eff5f77c5192283c045418a192adea093af46977f497",
+    "tools/rs-ws-oracle/bench_peer.py": "0142c0e62d6ae5f10398de4493436f178693f488cc07f02943e1a85288b3b5e7"
+  },
+  "startUtc": "2026-12-07T04:03:02Z",
+  "toolchains": {
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "dotnet": "10.0.404",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  }
+}

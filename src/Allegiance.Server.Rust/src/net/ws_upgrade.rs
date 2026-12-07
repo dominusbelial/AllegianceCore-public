@@ -1169,6 +1169,24 @@ struct Connection {
     response: Response,
 }
 
+/// RS-H31: one upgraded socket handed to the framing owner (`net::ws_peer`).
+/// The connection leaves the upgrade table without releasing its physical/source
+/// leases; the framing owner returns them through [`Server::release_upgraded`]
+/// when the peer closes, so both charges live exactly as long as the socket.
+pub struct Upgraded {
+    stream: Option<TcpStream>,
+    pub token: u64,
+    pub id: u32,
+    physical: Option<Lease>,
+    source: Option<Lease>,
+}
+impl Upgraded {
+    /// Take ownership of the socket (once; the framing owner adopts it).
+    pub fn take_stream(&mut self) -> Option<TcpStream> {
+        self.stream.take()
+    }
+}
+
 /// Upgrade owner: nonblocking std sockets, one IO owner thread, no async runtime
 /// and no production listener entrypoint. The simulation tick must never call
 /// these methods (RUST_SERVER_PLAN.md §5).
@@ -1539,6 +1557,31 @@ impl Server {
         });
     }
 
+    /// RS-H31: hand one upgraded socket to the framing owner. The connection
+    /// leaves this table with its leases intact; `service` no longer observes it.
+    pub fn detach(&mut self, token: u64) -> Option<Upgraded> {
+        let index = self.connections.iter().position(|c| c.token == token)?;
+        if self.connections[index].phase != Phase::Upgraded {
+            return None;
+        }
+        let mut connection = self.connections.remove(index);
+        Some(Upgraded {
+            stream: Some(connection.stream),
+            token,
+            id: connection.id.unwrap_or(0),
+            physical: connection.physical.take(),
+            source: connection.lease.take(),
+        })
+    }
+    /// Release a detached peer's leases (idempotent, like `Lease`).
+    pub fn release_upgraded(&mut self, upgraded: &mut Upgraded) {
+        if let Some(lease) = upgraded.physical.take() {
+            self.physical.release(lease);
+        }
+        if let Some(lease) = upgraded.source.take() {
+            self.sources.release(lease);
+        }
+    }
     /// Close one peer at the caller's request (framing owner or shutdown).
     pub fn close(&mut self, token: u64, mut emit: impl FnMut(Event<'_>)) {
         let Some(index) = self.connections.iter().position(|c| c.token == token) else {
