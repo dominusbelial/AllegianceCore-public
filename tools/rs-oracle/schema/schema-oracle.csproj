@@ -16,6 +16,7 @@
     <Compile Include="Ids70To112.cs" />
     <Compile Include="Ids113To166.cs" />
     <Compile Include="Ids167To200.cs" />
+    <Compile Include="Extensions.cs" />
     <ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" />
   </ItemGroup>
 </Project>

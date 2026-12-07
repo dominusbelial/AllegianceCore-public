@@ -101,6 +101,7 @@ internal static class Program
                 "warp" => ConfigScript.CrossSector,
                 "budget" => ConfigScript.Backpressure,
                 "rotation" => ConfigScript.Rotation,
+                "combat" => ConfigScript.Combat,
                 "none" => ConfigScript.None,
                 _ => throw new ArgumentException($"--script '{value}' is not tie|warp|budget|rotation"),
             }

@@ -188,3 +188,17 @@ path = "../../tests/Allegiance.Server.Rust.Tests/udp_schedule.rs"
 [[test]]
 name = "udp_schedule_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/udp_schedule_alloc.rs"
+
+# RS-H16 — the port-only wire extensions sheet, allocation proof and the
+# coverage join (own test targets only).
+[[test]]
+name = "wire_extensions"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_extensions.rs"
+
+[[test]]
+name = "wire_alloc_extensions"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_alloc_extensions.rs"
+
+[[test]]
+name = "wire_coverage"
+path = "../../tests/Allegiance.Server.Rust.Tests/wire_coverage.rs"

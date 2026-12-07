@@ -25,6 +25,11 @@ public enum ConfigScript
     CrossSector,
     Backpressure,
     Rotation,
+    /// <summary>RS-H16 — the combat situation: the seated pilots fire the
+    /// spawn's own combat weapon through the real FM_C_SHIP_UPDATE(24)
+    /// control path (and one pilot admin-relocates into the other's sector so
+    /// the rounds have a target). Real wire inputs only.</summary>
+    Combat,
 }
 
 /// <summary>
@@ -148,6 +153,15 @@ public sealed class BotPopulation : IDisposable
         public short ShipId { get; set; } = shipId;
         public bool LogonSent { get; set; }
         public bool SideSent { get; set; }
+        /// <summary>RS-H16 — the combat script's one-shot undock announce
+        /// (FM_C_DOCKED(48) with StationID = NA): a spawned ship sits docked
+        /// at its home station, and the server's control path drops a docked
+        /// ship's SHIP_UPDATE (P518, FedSrv.CPP:4857 GetCluster()).</summary>
+        public bool UndockSent { get; set; }
+        /// <summary>RS-H16 — the combat script's one-shot ready-up (a
+        /// debugMode=false mission waits for ready-up auto-start before it
+        /// reaches STAGE_STARTED).</summary>
+        public bool ReadySent { get; set; }
     }
 
     private readonly Srv _server;
@@ -231,6 +245,9 @@ public sealed class BotPopulation : IDisposable
                 break;
             case ConfigScript.Rotation:
                 TickRotation(tick);
+                break;
+            case ConfigScript.Combat:
+                TickCombat(tick);
                 break;
         }
     }
@@ -360,6 +377,119 @@ public sealed class BotPopulation : IDisposable
             _pendingDraw = true;
             _nextDraw = tick + 40;
         }
+    }
+
+    /// <summary>RS-H16 — one combat tick. Every seated pilot holds full
+    /// throttle with EVERY weapon selected and fires: the server resolves the
+    /// fire from the real <c>FM_C_SHIP_UPDATE(24)</c> control/state path
+    /// (<c>Weapon.cs:429-434</c> reads the <c>AllWeapons</c> bit), so the
+    /// rounds, hits, explosions and the GUNFIRE_BATCH(221) coalescing are all
+    /// genuine sim outcomes. At <c>_combatRelocateTick</c> pilot 1
+    /// admin-relocates into pilot 0's sector (the same genuine chat handler
+    /// the CrossSector script uses) so the two ships share a sector and the
+    /// rounds have a target. The cloak bit is toggled on a cadence so the
+    /// owner-only cloak channel is exercised too.</summary>
+    private long _combatRelocateTick = -1;
+
+    private void TickCombat(long tick)
+    {
+        // A debugMode=false mission waits for ready-up auto-start; every
+        // seated pilot readies once (the genuine FM_C_PLAYER_READY wire
+        // input), then the mission runs its countdown to STAGE_STARTED.
+        var mission = _server.Missions.FirstOrDefault();
+        if (mission is null) return;
+        if (mission.Stage != MissionStage.Started)
+        {
+            foreach (var p in _pilots)
+            {
+                if (!p.ReadySent && p.ShipId > 0)
+                {
+                    p.Bot.SendPlayerReady(true, p.ShipId);
+                    p.ReadySent = true;
+                }
+            }
+            return;
+        }
+        // Phase machine from the first STAGE_STARTED tick (the trial-7
+        // recipe — the one recording that produced real collisions and
+        // kills): full-throttle flight with a slow yaw sweep from the start;
+        // pilot 1 admin-relocates into pilot 0's sector 10 ticks in; the
+        // sim's own wingman-combat leg holds the ships' standoff throttle
+        // whatever the wire commands say, so the flight legs stay genuine
+        // wire inputs and the situation stays honest.
+        if (_combatRelocateTick < 0)
+        {
+            // A spawned ship sits docked at its home station; the control
+            // path drops a docked ship's SHIP_UPDATE (P518), so every pilot
+            // sends the pure-undock announce (FM_C_DOCKED(48), StationID NA)
+            // first — the same genuine wire input a real client's launch
+            // button follows.
+            foreach (var p in _pilots)
+            {
+                if (!p.UndockSent)
+                {
+                    p.Bot.SendDocked();
+                    p.UndockSent = true;
+                }
+            }
+            _combatRelocateTick = tick + 10;
+            return;
+        }
+        long elapsed = tick - _combatRelocateTick;
+        if (elapsed == 0) RelocatePilotToPilotSector(_pilots[1], _pilots[0]);
+        // Phase 2: the sweep-fire.
+        // A same-side command chat every 80 ticks: pilot 0 sends a legal
+        // order chat (CommandID != c_cidNone, non-Everyone target) aimed at
+        // pilot 2's ship — the server's P457 relay queues it on the
+        // same-side real-player recipient and unicasts
+        // QUEUED_COMMAND_UPDATE(215) to its owner (the genuine wire input
+        // WinTrek's commander chat uses; the 15 s auto-reject then unicasts
+        // the CidNone clear).
+        if (elapsed % 80 == 0 && _pilots[2].ShipId > 0)
+        {
+            _pilots[0].Bot.SendChat(
+                "order",
+                ChatTarget.Team,
+                commandId: OrderChange.CidAttack,
+                objectModel: false,
+                oidTarget: _pilots[2].ShipId,
+                otTarget: (short)IgcObjectType.Ship);
+        }
+        foreach (var (p, index) in _pilots.Select((p, i) => (p, i)))
+        {
+            float yaw = index % 2 == 0 ? 0.05f : -0.05f;
+            int state = ShipControlState.AllWeapons
+                | ShipControlState.SelectedWeaponOne
+                | ShipControlState.ForwardButton;
+            // Toggle the cloak bit every 40 ticks: the owner-only cloak
+            // channel (OwnShipCloakUpdate 220) rides state changes.
+            if ((tick / 40) % 2 == 0) state |= ShipControlState.CloakActive;
+            p.Bot.CommandControls(new ControlData(yaw, 0f, 0f, 1f), state);
+        }
+    }
+
+    /// <summary>RS-H16 — relocate <paramref name="pilot"/> into
+    /// <paramref name="target"/>'s current sector with the same genuine admin
+    /// chat line the CrossSector script uses (the server's admin-relocate
+    /// handler calls the same warp-transit body a real warp uses).</summary>
+    private void RelocatePilotToPilotSector(Pilot pilot, Pilot target)
+    {
+        var mission = _server.Missions.FirstOrDefault();
+        var row = _server.Ships.FirstOrDefault(r => r.Ship.Id == target.ShipId);
+        if (mission is null || row?.Ship is null) return;
+        var here = row.Ship.Sector;
+        if (here is null) return;
+        // Aim 25 units off the TARGET ship's live position: the relocating
+        // pilot lands right next to the enemy it is about to sweep-fire at
+        // (the trials' station/origin/60-unit fallbacks left the ships apart
+        // or drifting, so the held fire only ever connected with rocks).
+        float[] at = [
+            row.Ship.Position.X + 25f,
+            row.Ship.Position.Y,
+            row.Ship.Position.Z,
+        ];
+        pilot.Bot.SendChat(FormattableString.Invariant(
+            $"relocate {pilot.ShipId} {here.Id} {at[0]:0.###} {at[1]:0.###} {at[2]:0.###}"));
     }
 
     private bool _disposed;

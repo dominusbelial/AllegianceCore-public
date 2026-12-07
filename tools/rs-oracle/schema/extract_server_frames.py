@@ -81,7 +81,8 @@ def split_messages(body: bytes):
 
 def main(tape: str, out: str, config: str = "tools/rs-oracle/runner/v1/rotation.json",
          seed: int = 74004, script: str = "rotation", lo: int = LO, hi: int = HI,
-         schema: str = "rs-h12-server-frames/1", also: list[str] | None = None) -> int:
+         schema: str = "rs-h12-server-frames/1", also: list[str] | None = None,
+         ranges: list[str] | None = None) -> int:
     frames = []
     seen = set()
     packet_count = 0
@@ -89,6 +90,21 @@ def main(tape: str, out: str, config: str = "tools/rs-oracle/runner/v1/rotation.
     peers = {}
     ticks = 0
     tapes_meta = []
+
+    # RS-H16 — repeatable `--range LO-HI`: when any is given, the extraction
+    # keeps every message whose fmid falls in ANY of the ranges (additive:
+    # the single --lo/--hi pair stays the default).
+    span_list = []
+    for spec in ranges or []:
+        parts = spec.split("-")
+        if len(parts) != 2:
+            raise SystemExit(f"--range wants LO-HI, got '{spec}'")
+        span_list.append((int(parts[0]), int(parts[1])))
+    if not span_list:
+        span_list = [(lo, hi)]
+
+    def wanted(fmid: int) -> bool:
+        return any(a <= fmid <= b for a, b in span_list)
 
     def add(direction: str, peer: int, fmid: int, message: bytes) -> None:
         key = (direction, fmid, message.hex())
@@ -127,7 +143,7 @@ def main(tape: str, out: str, config: str = "tools/rs-oracle/runner/v1/rotation.
             assert len(body) == body_len, "short packet body"
             ticks = max(ticks, tick)
             for fmid, message in split_messages(body):
-                if lo <= fmid <= hi:
+                if wanted(fmid):
                     add("c2s", peer, fmid, message)
 
         # ── server->client: the P603 send-capture sidecar ──────────────────
@@ -136,7 +152,7 @@ def main(tape: str, out: str, config: str = "tools/rs-oracle/runner/v1/rotation.
             peers.setdefault(packet["peer"], packet["peer"])
             body = bytes.fromhex(packet["hex"])
             for fmid, message in split_messages(body):
-                if lo <= fmid <= hi:
+                if wanted(fmid):
                     add("s2c", packet["peer"], fmid, message)
 
     fixture = {
@@ -144,6 +160,7 @@ def main(tape: str, out: str, config: str = "tools/rs-oracle/runner/v1/rotation.
         "source": "rs-h05b-config-boot-record (inbound journal + P603 _testSendCapture)",
         "recorder": "tools/rs-oracle/runner record --capture-s2c (ALLEGIANCE_INBOUND_JOURNAL)",
         "range": [lo, hi],
+        "ranges": [list(span) for span in span_list] if ranges else None,
         "config": config,
         "seed": seed,
         "script": script,
@@ -177,6 +194,8 @@ if __name__ == "__main__":
                         help="fixture schema tag")
     parser.add_argument("--also", action="append", default=None,
                         help="an extra tape whose frames are merged (repeatable)")
+    parser.add_argument("--range", action="append", default=None, metavar="LO-HI",
+                        help="an fmid range to keep (repeatable; overrides --lo/--hi when given)")
     args = parser.parse_args()
     sys.exit(main(args.tape, args.out, args.config, args.seed, args.script,
-                  args.lo, args.hi, args.schema, args.also))
+                 args.lo, args.hi, args.schema, args.also, args.range))

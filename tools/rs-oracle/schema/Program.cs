@@ -214,6 +214,8 @@ public static class Program
         var ids113_166 = Ids113To166.Build();
         // ── RS-H15: the per-ID sheet for wire ids 167–200 ────────────────────
         var ids167_200 = Ids167To200.Build();
+        // ── RS-H16: the per-ID sheet for the 21 port-only extensions ─────────
+        var extensions = Extensions.Build();
 
         var oracle = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "tools/rs-oracle/manifest/manifest.json")));
         var sources = new[]
@@ -384,6 +386,27 @@ public static class Program
             "src/Allegiance.Core/Wire/AsteroidMined.cs",
             "src/Allegiance.Core/Wire/HighlightCluster.cs",
             "src/Allegiance.Core/Wire/ClusterInfo.cs",
+            "src/Allegiance.Core/Wire/MissileLockUpdate.cs",
+            "src/Allegiance.Core/Wire/MissileUpdate.cs",
+            "src/Allegiance.Core/Wire/OwnShipMiningUpdate.cs",
+            "src/Allegiance.Core/Wire/ExplosionEvent.cs",
+            "src/Allegiance.Core/Wire/MissileTrackWarningUpdate.cs",
+            "src/Allegiance.Core/Wire/SideRoster.cs",
+            "src/Allegiance.Core/Wire/ProjectileHullHit.cs",
+            "src/Allegiance.Core/Wire/ClusterWarningUpdate.cs",
+            "src/Allegiance.Core/Wire/QueuedCommandUpdate.cs",
+            "src/Allegiance.Core/Wire/CollisionEvent.cs",
+            "src/Allegiance.Core/Wire/VictimDamaged.cs",
+            "src/Allegiance.Core/Wire/ShipWarningUpdate.cs",
+            "src/Allegiance.Core/Wire/OwnShipCloakUpdate.cs",
+            "src/Allegiance.Core/Wire/GunfireBatch.cs",
+            "src/Allegiance.Core/Wire/MineStrength.cs",
+            "src/Allegiance.Core/Wire/TimescaleUpdate.cs",
+            "src/Allegiance.Core/Wire/ResearchBriefing.cs",
+            "src/Allegiance.Core/Wire/ResearchProduction.cs",
+            "src/Allegiance.Core/Wire/ShowcaseFinaleRequest.cs",
+            "src/Allegiance.Core/Wire/LastBaseNotice.cs",
+            "src/Allegiance.Core/Wire/MissionBriefingInfo.cs",
         };
 
         var document = new Dictionary<string, object?>
@@ -409,6 +432,7 @@ public static class Program
             ["ids70_112"] = ids70_112,
             ["ids113_166"] = ids113_166,
             ["ids167_200"] = ids167_200,
+            ["extensions"] = extensions,
         };
 
         Write(Path.Combine(output, "schema-corpus.json"), document);
@@ -552,6 +576,11 @@ public static class Program
         Ids70To112.Bench(iterations, rows, new ushort[] { 90, 78, 95, 89, 93 });
         Ids113To166.Bench(iterations, rows);
         Ids167To200.Bench(iterations, rows);
+        // RS-H16: GUNFIRE_BATCH plus the four most frequent extensions of the
+        // combat recording (206/208/218/220 — the owner-only per-tick
+        // channels, 4488 distinct frames each in the RS-H16 combat recording;
+        // see the RS-H16 report §3/§7).
+        Extensions.Bench(iterations, rows, [206, 208, 218, 220]);
         Console.WriteLine(JsonSerializer.Serialize(new { iterations, rows }, Json));
         return 0;
     }

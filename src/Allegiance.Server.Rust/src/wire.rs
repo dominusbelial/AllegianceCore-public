@@ -22,11 +22,13 @@
 //! is the RS-H14 sheet (ids 113–166, incl. the MISSIONPARAMS typed view of
 //! the MISSIONDEF embedded block). [`messages_167_200`] is the RS-H15 sheet
 //! (ids 167–200; HEAVY_SHIPS_UPDATE (176) is the RS-H09 [`compact`]
-//! declaration, reused). Later sessions add the
-//! remaining per-ID declarations.
+//! declaration, reused). [`extensions`] is the RS-H16 sheet: the 21 port-only
+//! extension ids (204–208, 211, 213–218, 220, 221, 853, 991–996). Later
+//! sessions add the remaining per-ID declarations.
 
 pub mod compact;
 pub mod export;
+pub mod extensions;
 pub mod frame;
 pub mod messages;
 pub mod messages_001_035;

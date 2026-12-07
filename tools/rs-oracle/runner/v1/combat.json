@@ -1,0 +1,17 @@
+{
+  "staticCore": "PCore001.igc",
+  "port": 0,
+  "updatesPerSecond": 20,
+  "benchmarkSeed": 74004,
+  "games": [
+    {
+      "name": "RS-H16 combat",
+      "mapGen": { "type": "SingleRing", "seed": 74004, "mapSize": 1 },
+      "teams": 2,
+      "civIds": [1, 3],
+      "civSeed": 74004,
+      "sideNames": ["Alpha", "Bravo"]
+    }
+  ],
+  "liveSettings": { "debugMode": false }
+}

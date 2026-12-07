@@ -122,6 +122,12 @@ pub enum SchemaError {
     Argument(String),
     /// `System.ArgumentOutOfRangeException` — a span read past the message.
     ArgumentOutOfRange,
+    /// `System.ArgumentOutOfRangeException` with the C# message text (RS-H16:
+    /// the `WireReader` slice refusals carry their own message, e.g.
+    /// `reader past end: need {n}, have {m} (Parameter 'n')`,
+    /// `WireWire.cs:158-163`). The stored string is the exact C#
+    /// `Exception.Message`, parameter suffix included.
+    ArgumentOutOfRangeMessage(String),
     /// Port-only: the caller's buffer is smaller than the message.
     BufferTooSmall { need: usize, have: usize },
 }
@@ -131,6 +137,7 @@ impl SchemaError {
         match self {
             Self::Argument(_) => "System.ArgumentException",
             Self::ArgumentOutOfRange => "System.ArgumentOutOfRangeException",
+            Self::ArgumentOutOfRangeMessage(_) => "System.ArgumentOutOfRangeException",
             Self::BufferTooSmall { .. } => {
                 "port-only: caller buffer too small (C# allocates the message)"
             }
@@ -143,6 +150,7 @@ impl SchemaError {
             Self::ArgumentOutOfRange => {
                 "Specified argument was out of the range of valid values.".to_string()
             }
+            Self::ArgumentOutOfRangeMessage(message) => message.clone(),
             Self::BufferTooSmall { need, have } => {
                 format!("message buffer too small: need {need}, have {have}")
             }
