@@ -4447,3 +4447,25 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `lobby/lobbyapp.cpp:426-446`; native LAN find is DirectPlay `EnumSessions`
   (`clintlib/clintlib.cpp:1561-1569`, `WinTrek/introscreen.cpp:905`), so the datagram itself is port
   policy.
+- **Rust enrollment and trust (RS-H33)** — the lobby-facing trust contracts in
+  `src/Allegiance.Server.Rust/src/service/identity.rs` (indexed by `service.rs`): `token` is the
+  `JoinTokens.cs` rule set (ES256 verification over the ASCII `header.payload`, the 5728-unit length
+  cap, audience/expiry/`+5 s` skew/60 s lifetime checks, the seatable-callsign rule and the shared
+  `CallsignSkeleton` key); `bind` is `Server.BindIdentity` (standalone / anonymous / verified /
+  refused verdicts with the C# failure texts, the per-bind key reopen, the `jti`→`exp` replay cache
+  with its expiry prune) plus `ValidateIdentityConfiguration` and `IdentityWelcome`; `enroll` is the
+  `LobbyHeartbeat` device-grant half (start/poll, five-second deadline, five-minute doubling retry,
+  the 0600 `CreateNew` credential file and its construction-time reload); `callsign` is the
+  fail-open 60 s registered-callsign cache; `crypto` is the std-only trust primitive set the
+  dependency policy allows (SHA-256/HMAC, Montgomery P-256 arithmetic, OpenSSL-shaped ECDSA
+  verification, RFC 6979 signing for proof-side round trips, PEM/SPKI loading with compressed-point
+  recovery, base64/base64url). All scheduling takes an injected clock; the genuine-lobby proof uses
+  run-time disposable trust roots only. Independent C# oracle (unchanged `JoinTokens`,
+  `Server.BindIdentity` via reflection, the internal heartbeat/callsign seams), scripted goldens,
+  named negative controls and the genuine-lobby/unchanged-client proof: `tools/rs-identity-oracle/`
+  (`check.py`, `live.py`); equality tests `tests/Allegiance.Server.Rust.Tests/identity.rs`; proof
+  driver and report-only benchmark `src/Allegiance.Server.Rust/examples/identity.rs`. Receipt:
+  `docs/reports/RS_H33_ENROLLMENT_TRUST.md`, parity `docs/parity/rs-h33-identity.csv`.
+  Native citations: native validated the opaque zone ticket and seated its canonical name
+  (`FedSrv/FedSrv.CPP:5824-5904`); the JWT rules, device grant, replay cache, callsign cache and
+  enrollment file are C#-port policy (P808a/P808c/P1024), cited per rule in the parity CSV.

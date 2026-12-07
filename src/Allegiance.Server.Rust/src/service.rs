@@ -1,3 +1,4 @@
 //! Service plane: the process's non-simulation contracts (directory first).
 //! No listener or production backend.
 pub mod directory;
+pub mod identity;

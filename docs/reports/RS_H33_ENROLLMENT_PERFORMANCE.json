@@ -1,0 +1,22 @@
+{
+  "schema": "rs-h33-identity-performance/1",
+  "dateUtc": "2026-12-07T16:08:05Z",
+  "note": "Report only, no gate. Join-token verification (full JoinTokens.Verify / service::identity::token::verify path: base64url decode, SHA-256, P-256 ECDSA verify, claim checks), 20000 iterations over one throwaway token and one throwaway key, measured twice per side. Rust: release profile, pinned toolchain, counting global allocator (allocations + bytes). C#: the Debug oracle runtime (GC.GetAllocatedBytesForCurrentThread); a Release/PublishAot C# row would be faster — the same caveat as the RS-H32 performance note.",
+  "rust": {
+    "binary": "src/Allegiance.Server.Rust/target/release/examples/identity bench 20000",
+    "runs": [
+      { "accepted": 20000, "iterations": 20000, "avgNs": 161560.85, "allocsPerOp": 48.0, "allocatedBytesPerOp": 5652.0 },
+      { "accepted": 20000, "iterations": 20000, "avgNs": 162487.27, "allocsPerOp": 48.0, "allocatedBytesPerOp": 5652.0 }
+    ],
+    "notes": "The cost is the two double-and-add scalar multiplications (no windowing, no precomputed base table) plus the Montgomery-domain Fermat inverses. Allocation count is steady-state (the token strings dominate); the verify verdict path itself allocates nothing beyond the decode/parse buffers. A fixed-base precomputed table for G and windowed scalar multiplication are the identified next optimizations."
+  },
+  "csharp": {
+    "binary": "dotnet tools/rs-identity-oracle/bin/Debug/net10.0/rs-identity-oracle.dll bench 20000",
+    "runs": [
+      { "accepted": 20000, "iterations": 20000, "avgNs": 47921.3, "allocatedBytesPerOp": 4664.0 },
+      { "accepted": 20000, "iterations": 20000, "avgNs": 48069.92, "allocatedBytesPerOp": 4864.0 }
+    ],
+    "notes": "Debug-runtime numbers for the unchanged JoinTokens.Verify (OpenSSL-backed ECDsa on Linux)."
+  },
+  "ratio": "Rust is ~3.4x the Debug C# verify time and allocates a comparable amount per operation; both are sub-millisecond against any realistic logon cadence."
+}

@@ -247,3 +247,8 @@ path = "../../tests/Allegiance.Server.Rust.Tests/stages.rs"
 [[test]]
 name = "stages_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/stages_alloc.rs"
+
+# RS-H33 — enrollment and trust (own test targets only).
+[[test]]
+name = "identity"
+path = "../../tests/Allegiance.Server.Rust.Tests/identity.rs"
