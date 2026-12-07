@@ -38,9 +38,10 @@ CRATE = ROOT / 'src/Allegiance.Server.Rust'
 TOOL = ROOT / 'tools/rs-crypto-vectors/rs-crypto-vectors.csproj'
 ORACLE = TOOL.parent / 'bin/Debug/net10.0/rs-crypto-vectors.dll'
 RUST = CRATE / 'target/debug/examples/crypto_vectors'
-URL = ('https://raw.githubusercontent.com/C2SP/wycheproof/main/'
+URL = ('https://raw.githubusercontent.com/C2SP/wycheproof/878e5366008753df2064d40c49f8e2f50f9c6af7/'
        'testvectors_v1/ecdsa_secp256r1_sha256_p1363_test.json')
-# google/wycheproof (moved to C2SP/wycheproof), main branch, fetched 2026-12-07.
+# google/wycheproof (moved to C2SP/wycheproof), pinned to commit 878e5366 (2026-05-12, the file's last change);
+# content also pinned by SHA256 below.
 SHA256 = 'c60de693930e386c3a5472d08081623ef8504decc54b38ac01ec6b2a2575c986'
 BUILD = ['--disable-build-servers', '-nodeReuse:false', '-p:UseSharedCompilation=false',
          '-p:NuGetAudit=false']
