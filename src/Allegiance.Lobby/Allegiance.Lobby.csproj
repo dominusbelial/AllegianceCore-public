@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <Compile Include="../Allegiance.ClientCore.Browser/Pages/BrowserEntry.cs" Link="BrowserPreview/BrowserEntry.cs" />
+  </ItemGroup>
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>

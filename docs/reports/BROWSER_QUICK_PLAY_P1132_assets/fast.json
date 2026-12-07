@@ -1,0 +1,47 @@
+{
+  "passed": false,
+  "seconds": 745.303,
+  "expected": 17749,
+  "reported": 17737,
+  "outcomes": {
+    "Passed": 17727,
+    "Failed": 4,
+    "NotExecuted": 6
+  },
+  "missing": [
+    "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes",
+    "Allegiance.ClientCore.Tests.BotFixRegressionTests.P700_GlobalRecallCannotDefendSectorWithoutFriendlyStation",
+    "Allegiance.ClientCore.Tests.BotFixRegressionTests.Gate_b_recent_ejects_can_substitute_for_live_pods_then_all_true_drops_once",
+    "Allegiance.ClientCore.Tests.BotFixRegressionTests.P831_Rearm_still_waits_inside_the_grace",
+    "Allegiance.ClientCore.Tests.BotFixRegressionTests.P832d_Side_intel_contains_only_wire_observed_artifacts_and_forgets_a_pickup",
+    "Allegiance.ClientCore.Tests.BotFixRegressionTests.P926_Intel_generation_detects_restart_without_resetting_for_late_joiners_or_repeated_samples",
+    "Allegiance.ClientCore.Tests.BotFixRegressionTests.P953_Recon_completes_enemy_sighting_and_raid_then_scouts_the_existing_rendezvous",
+    "Allegiance.ClientCore.Tests.P1077CommanderStallTests.Stalled_constructor_releases_the_rock_and_retargets_another_compatible_rock",
+    "Allegiance.ClientCore.Tests.P1077CommanderStallTests.Shrinking_distance_is_progress_and_never_triggers_the_net",
+    "Allegiance.ClientCore.Tests.P1077CommanderStallTests.A_rock_reporting_building_is_never_abandoned",
+    "Allegiance.ClientCore.Tests.P1077CommanderStallTests.No_alternative_rock_defers_the_step_then_retries_it_once_later",
+    "Allegiance.ClientCore.Tests.P1077CommanderStallTests.Without_wire_positions_only_the_hard_step_cap_moves_the_step"
+  ],
+  "calibratedLimitSeconds": 13.927320954907163,
+  "timingOffenders": [
+    {
+      "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+      "method": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes",
+      "outcome": "Passed",
+      "seconds": 19.1131922
+    },
+    {
+      "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+      "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+      "outcome": "Passed",
+      "seconds": 22.1266855
+    }
+  ],
+  "infrastructure": {
+    "tier": "Fast",
+    "count": 9,
+    "seconds": 0.04433555202558637,
+    "exitCode": 0,
+    "timingGuardPassed": true
+  }
+}

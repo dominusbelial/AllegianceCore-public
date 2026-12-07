@@ -420,18 +420,8 @@ public sealed partial class Game1
 
     private void SelectAutoLaunchHull(Rendering.ShopModel shop)
     {
-        // Select the requested hull (empty = keep the current hull + parts).
-        if (_autoPlan.LaunchHull.Length > 0)
-        {
-            short? target = ResolveHullId(_autoPlan.LaunchHull, shop);
-            if (target is { } th && th != shop.EffectiveHullId)
-            {
-                // Cycle through the buyable list until EffectiveHullId == target
-                // (CycleHull wraps; the loop is bounded by the list length).
-                for (int guard = 0; guard <= shop.BuyableHulls.Count && shop.EffectiveHullId != th; guard++)
-                    shop.CycleHull(true);
-            }
-        }
+        if (!Rendering.AutoLaunchLoadout.SelectRequested(shop, _autoPlan.LaunchHull))
+            Console.WriteLine($"[autoproof] --auto-launch hull '{_autoPlan.LaunchHull}' not found in the offered catalogue — keeping the current hull");
     }
 
     private void DoDockSweepStep(int step, Rendering.ShopModel shop)
@@ -445,19 +435,6 @@ public sealed partial class Game1
             Console.WriteLine($"[autoproof] dock sweep hull {step}: {shop.EffectiveHullId}");
         }
         ScheduleAutoshot(-1, dockSweepStep: step);
-    }
-
-    private short? ResolveHullId(string token, Rendering.ShopModel shop)
-    {
-        if (LiveProof.AutoProofPlan.IsNumericToken(token)
-            && short.TryParse(token, out var num))
-            return num;
-        // Match by name (case-insensitive) against the offered hulls.
-        foreach (var h in shop.BuyableHulls)
-            if (string.Equals(h.Name, token, StringComparison.OrdinalIgnoreCase))
-                return h.HullId;
-        Console.WriteLine($"[autoproof] --auto-launch hull '{token}' not found in the offered catalogue — keeping the current hull");
-        return null;
     }
 
     // ── flying ────────────────────────────────────────────────────────────────

@@ -1,0 +1,217 @@
+{
+  "class": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests",
+  "baselineRevision": "0874122c2",
+  "started": "2026-12-07T19:28:56+00:00",
+  "initialWorkingTree": [
+    {
+      "repeat": 1,
+      "start": "2026-12-07T19:26:12+00:00",
+      "end": "2026-12-07T19:26:14+00:00",
+      "exit": 1,
+      "counters": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2,
+        "notExecuted": 0
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: False)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: True)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        }
+      ]
+    },
+    {
+      "repeat": 2,
+      "start": "2026-12-07T19:26:14+00:00",
+      "end": "2026-12-07T19:26:16+00:00",
+      "exit": 1,
+      "counters": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2,
+        "notExecuted": 0
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: False)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: True)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        }
+      ]
+    },
+    {
+      "repeat": 3,
+      "start": "2026-12-07T19:26:16+00:00",
+      "end": "2026-12-07T19:26:18+00:00",
+      "exit": 1,
+      "counters": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2,
+        "notExecuted": 0
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: True)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: False)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        }
+      ]
+    }
+  ],
+  "baseline": [
+    {
+      "start": "2026-12-07T19:32:52+00:00",
+      "end": "2026-12-07T19:32:54+00:00",
+      "exit": 1,
+      "counters": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2,
+        "notExecuted": 0
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: False)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: True)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        }
+      ]
+    },
+    {
+      "start": "2026-12-07T19:32:54+00:00",
+      "end": "2026-12-07T19:32:56+00:00",
+      "exit": 1,
+      "counters": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2,
+        "notExecuted": 0
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: False)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: True)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        }
+      ]
+    },
+    {
+      "start": "2026-12-07T19:32:56+00:00",
+      "end": "2026-12-07T19:32:58+00:00",
+      "exit": 1,
+      "counters": {
+        "total": 3,
+        "passed": 1,
+        "failed": 2,
+        "notExecuted": 0
+      },
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: False)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests.Actual_workers_two_seats_unique_probes_and_serves_MCP(authenticatedHarness: True)",
+          "message": "System.IO.IOException : MCP exited: allegiance-mcp supervisor: pid = <ephemeral>; workers = 2; server = 127.0.0.1:<ephemeral>\nallegiance-mcp: startup/transport failed: Could not load file or assembly 'Microsoft.Extensions.Logging.Abstractions, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60'. The system cannot find the file specified.\n\n"
+        }
+      ]
+    }
+  ],
+  "stagedDependencies": [
+    {
+      "file": "Microsoft.Extensions.Caching.Abstractions.dll",
+      "sha256": "d82421a7036109556106414748a63425ca2aafa3e6b76669d41b74d625c66e7e"
+    },
+    {
+      "file": "Microsoft.Extensions.Configuration.Abstractions.dll",
+      "sha256": "685493e38adb7e5d06bfcd93aa160fb8ce23aae80dadd1ff489e8cd4cfc6cafe"
+    },
+    {
+      "file": "Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+      "sha256": "592c33e4bc20e041d6125b79a4311293540f30332495429241c3d7c7286c8e16"
+    },
+    {
+      "file": "Microsoft.Extensions.Diagnostics.Abstractions.dll",
+      "sha256": "7a60eff59e2360136fb2696227c643ff6e3cde298fa010e3202151ac79bf55de"
+    },
+    {
+      "file": "Microsoft.Extensions.FileProviders.Abstractions.dll",
+      "sha256": "670e6ccb7984ade31318af5db4fba19903174721d8e9f1fd3d5e64403ac05d87"
+    },
+    {
+      "file": "Microsoft.Extensions.Hosting.Abstractions.dll",
+      "sha256": "55d316f9a8da2b2e91c50c75a92c44114eb23e4b796090008cfa4524fa082866"
+    },
+    {
+      "file": "Microsoft.Extensions.Logging.Abstractions.dll",
+      "sha256": "46826fd3b68bd23028b274ff73ecc161088b53e41b4a7436e759de4d78143a43"
+    },
+    {
+      "file": "Microsoft.Extensions.Options.dll",
+      "sha256": "e6e4183c67c8b265d852e40e6b873640371c4eb19f6268d4c4734c1aeba17dfb"
+    },
+    {
+      "file": "Microsoft.Extensions.Primitives.dll",
+      "sha256": "149f0bb5fbbf39836f38f61ea24eee49d78bc62c63bdb3c462381bdffb1d3603"
+    }
+  ],
+  "recovery": [
+    {
+      "start": "2026-12-07T19:32:58+00:00",
+      "end": "2026-12-07T19:33:16+00:00",
+      "exit": 0,
+      "counters": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "failures": []
+    },
+    {
+      "start": "2026-12-07T19:33:16+00:00",
+      "end": "2026-12-07T19:33:34+00:00",
+      "exit": 0,
+      "counters": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "failures": []
+    },
+    {
+      "start": "2026-12-07T19:33:34+00:00",
+      "end": "2026-12-07T19:33:52+00:00",
+      "exit": 0,
+      "counters": {
+        "total": 3,
+        "passed": 3,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "failures": []
+    }
+  ],
+  "finished": "2026-12-07T19:33:52+00:00",
+  "sourceChanged": false,
+  "action": "Staged nine missing package assemblies into ignored test bin only, from the normal standalone tool build. No existing file replaced; no source, project, test, package version or assertion changed."
+}

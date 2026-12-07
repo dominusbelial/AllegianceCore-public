@@ -1,0 +1,66 @@
+{
+  "wallet": 0,
+  "civilizations": [
+    {
+      "civilization": 101,
+      "hull": 510,
+      "parts": 5,
+      "cost": 0
+    },
+    {
+      "civilization": 35,
+      "hull": 310,
+      "parts": 6,
+      "cost": 0
+    },
+    {
+      "civilization": 1,
+      "hull": 14,
+      "parts": 5,
+      "cost": 0
+    },
+    {
+      "civilization": 3,
+      "hull": 114,
+      "parts": 6,
+      "cost": 0
+    },
+    {
+      "civilization": 18,
+      "hull": 210,
+      "parts": 5,
+      "cost": 0
+    },
+    {
+      "civilization": 25,
+      "hull": 410,
+      "parts": 5,
+      "cost": 0
+    },
+    {
+      "civilization": 5,
+      "hull": 710,
+      "parts": 5,
+      "cost": 0
+    },
+    {
+      "civilization": 4,
+      "hull": 187,
+      "parts": 5,
+      "cost": 0
+    },
+    {
+      "civilization": 201,
+      "hull": 610,
+      "parts": 4,
+      "cost": 0
+    },
+    {
+      "civilization": 2,
+      "hull": 51,
+      "parts": 5,
+      "cost": 0
+    }
+  ],
+  "passed": true
+}

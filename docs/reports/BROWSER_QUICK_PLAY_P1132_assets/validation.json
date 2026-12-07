@@ -1,0 +1,73 @@
+{
+  "head": "0874122c2",
+  "finished": "2026-12-07T21:40:38+00:00",
+  "solutionBuild": {
+    "warnings": 0,
+    "errors": 0,
+    "auditEnabled": true,
+    "start": "2026-12-07T18:23:42+00:00",
+    "end": "2026-12-07T18:23:59+00:00"
+  },
+  "toolsBuild": {
+    "projects": 179,
+    "exit": 0,
+    "auditEnabled": true,
+    "start": "2026-12-07T18:27:55+00:00",
+    "end": "2026-12-07T18:36:31+00:00"
+  },
+  "affected": {
+    "classes": 201,
+    "executions": 603,
+    "passedCases": 4288,
+    "skippedCases": 0,
+    "failedCases": 11,
+    "baselineMatchedFailures": 6,
+    "existingLedgerFailures": 4,
+    "unresolvedOriginFailures": 1,
+    "start": "2026-12-07T18:15:16+00:00",
+    "end": "2026-12-07T21:39:06+00:00"
+  },
+  "sourceFingerprint": {
+    "files": 29,
+    "changed": []
+  },
+  "configManifest": {
+    "manifest": "docs/config/server-options.v2.json",
+    "schemaVersion": 2,
+    "extends": "tools/rs-oracle/config/manifest.v1.json",
+    "frozenSettings": 353,
+    "additiveSettings": 1,
+    "default": false,
+    "nativeDefaultRetained": true,
+    "rustConsumerUpdated": false,
+    "rustCompatibilityClaimed": false
+  },
+  "glossary": {
+    "paths": 1618,
+    "passed": true
+  },
+  "parity": {
+    "rows": 4,
+    "passed": true
+  },
+  "dockerComposeConfig": {
+    "exit": 0
+  },
+  "jsSyntax": {
+    "exit": 0
+  },
+  "fullFastGatePassed": false,
+  "affectedGatePassed": false,
+  "childRuntimeSetup": {
+    "initialWorkingTreeFailures": 6,
+    "pristineFailures": 6,
+    "recoveryPassed": 9,
+    "sourceChanged": false
+  },
+  "unexplainedAffectedFailures": 1,
+  "podPostFailurePasses": 3,
+  "podPristinePasses": 3,
+  "commits": 0,
+  "pushes": 0,
+  "deployed": false
+}

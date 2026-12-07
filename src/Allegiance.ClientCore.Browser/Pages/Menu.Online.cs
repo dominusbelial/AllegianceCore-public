@@ -96,7 +96,7 @@ public partial class Menu
     /// <summary>P1062 — the identity page that brings the player back here already
     /// signed in. The target is this client's own path plus its entry flags; the
     /// lobby validates it again before redirecting.</summary>
-    private string SignInHref() => BrowserEntry.SignInHref(BrowserEntry.ReturnTarget(new Uri(Nav.Uri).PathAndQuery, Entry.Server));
+    private string SignInHref() => BrowserEntry.SignInHref(BrowserEntry.ReturnTarget(new Uri(Nav.Uri).PathAndQuery, Entry.Server, Entry.Play));
     /// <summary>P1062 — the lobby home page or identity page sends the player back
     /// with <c>?online=1</c>; open the online panel once, by itself, so the player
     /// lands on the signed-in server list with no extra click or refresh.</summary>
@@ -104,6 +104,7 @@ public partial class Menu
     {
         if (_entryOpened || !Entry.Online) return;
         _entryOpened = true;
+        if (Entry.Play) { await QuickPlayAsync(); return; }
         await OpenOnlineAsync();
         // The lobby's Play now link already expresses the guest choice. Keep it
         // one click to the disclosed server list; the ordinary menu button still
@@ -472,6 +473,7 @@ public partial class Menu
     private async Task CloseOnlineAsync()
     {
         if (_onlineClosing) return;
+        _quickPlayActive = false;
         _onlineClosing = true; ++_onlineGeneration;
         _game?.AttachOnlineSession(null);
         await StopSectorStreamingAsync();

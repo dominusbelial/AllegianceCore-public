@@ -1,0 +1,113 @@
+{
+  "mode": "off",
+  "players": [
+    {
+      "style": "Classic",
+      "clicks": 0,
+      "shipId": 8098,
+      "side": 0,
+      "hull": 187,
+      "station": null,
+      "speed": 69.72155,
+      "startPosition": "Vector3 { X = 193.55974, Y = -287.6323, Z = -22.497385 }",
+      "endPosition": "Vector3 { X = 234.60179, Y = -287.63223, Z = -22.497774 }",
+      "pageToFlightMs": 16169,
+      "flow": {
+        "active": false,
+        "step": "Flight",
+        "buyAttempts": 1,
+        "launchAttempts": 1
+      },
+      "wire": {
+        "anySide": [
+          -1
+        ],
+        "purchases": [
+          {
+            "hull": 187,
+            "parts": 5,
+            "launch": false
+          }
+        ],
+        "acknowledgements": [
+          {
+            "hull": 13,
+            "parts": 1,
+            "bought": false,
+            "launch": false
+          },
+          {
+            "hull": 187,
+            "parts": 5,
+            "bought": true,
+            "launch": false
+          }
+        ],
+        "undocks": 1
+      }
+    },
+    {
+      "style": "Modern",
+      "clicks": 0,
+      "shipId": 8099,
+      "side": 1,
+      "hull": 310,
+      "station": null,
+      "speed": 75.61915,
+      "startPosition": "Vector3 { X = 5.3175907, Y = -513.21045, Z = -12.798622 }",
+      "endPosition": "Vector3 { X = 5.3175907, Y = -559.0014, Z = -12.798622 }",
+      "pageToFlightMs": 22711,
+      "flow": {
+        "active": false,
+        "step": "Flight",
+        "buyAttempts": 1,
+        "launchAttempts": 1
+      },
+      "wire": {
+        "anySide": [
+          -1
+        ],
+        "purchases": [
+          {
+            "hull": 310,
+            "parts": 6,
+            "launch": false
+          }
+        ],
+        "acknowledgements": [
+          {
+            "hull": 13,
+            "parts": 1,
+            "bought": false,
+            "launch": false
+          },
+          {
+            "hull": 310,
+            "parts": 6,
+            "bought": true,
+            "launch": false
+          }
+        ],
+        "undocks": 1
+      }
+    }
+  ],
+  "pageErrors": [],
+  "passed": true,
+  "quickPlayBalance": false,
+  "preset": "server.perpetual.example.json",
+  "simultaneous": [
+    {
+      "shipId": 8098,
+      "side": 0,
+      "station": null,
+      "speed": 158.94402
+    },
+    {
+      "shipId": 8099,
+      "side": 1,
+      "station": null,
+      "speed": 77.2005
+    }
+  ]
+}

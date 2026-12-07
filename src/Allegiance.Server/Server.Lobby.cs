@@ -4502,7 +4502,9 @@ private void CompleteStartCountdown(Mission mission, double now)
         DelPositionReqReason autoRefusal = DelPositionReqReason.TeamFull;
         if (requestedSideId == -1)
         {
-            requestedSideId = AutoPickSide(mission, from, pend.Request.CharacterName, out autoRefusal);
+            requestedSideId = _config.QuickPlayBalance
+                ? QuickPlaySide(mission, from, pend.Request.CharacterName, out autoRefusal)
+                : AutoPickSide(mission, from, pend.Request.CharacterName, out autoRefusal);
         }
         var selectionRefusal = requestedSideId == -1 ? autoRefusal : CheckInitialPositionRequest(from, pend.Request.CharacterName, mission, requestedSideId);
         if (selectionRefusal is { } denied)
@@ -4524,7 +4526,7 @@ private void CompleteStartCountdown(Mission mission, double now)
         // that only sets SideId/leadership/roster — the ship is already in the
         // correct sector, so no relocation is needed.
         LiveShip live = AssignShip(mission, pend.Request, pend.ShipId,
-            autoSelection && ShipSpawner is not null ? null : requestedSideId);
+            autoSelection && !_config.QuickPlayBalance && ShipSpawner is not null ? null : requestedSideId);
         // P775 — native moment (1): announce the joiner to the whole mission
         // BEFORE it is seated (AddPlayerToMission puts the player on
         // SIDE_TEAMLOBBY then SendPlayerInfo's it to the mission,

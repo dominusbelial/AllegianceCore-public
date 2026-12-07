@@ -24,6 +24,8 @@ const offerReady = fetch('/api/browser')
 offerReady.then(offer => {
   const play = document.getElementById('play-now');
   if (play && offer) { play.href = offer.prefix + '/menu.html?online=1'; play.hidden = false; }
+  const quick = document.getElementById('quick-play');
+  if (quick && offer) { quick.href = '/?play=1'; quick.hidden = false; }
 });
 
 function cell(text) {

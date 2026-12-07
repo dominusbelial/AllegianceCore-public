@@ -94,6 +94,16 @@ public static class BrowserPreviewHosting
         {
             var path = context.Request.Path.Value ?? "";
             var rawPath = context.Features.Get<IHttpRequestFeature>()?.RawTarget?.Split('?')[0] ?? path;
+            // P1132: the public host's /?play=1 opens the configured game head.
+            // Forward only entry flags; the browser's closed parser owns server-id validation.
+            var entry = Allegiance.ClientCore.Browser.Pages.BrowserEntry.Parse(context.Request.QueryString.Value);
+            if (path == "/" && HttpMethods.IsGet(context.Request.Method) && entry.Play
+                && registry.ContainsKey("menu.html"))
+            {
+                context.Response.Redirect(Allegiance.ClientCore.Browser.Pages.BrowserEntry.ReturnTarget(
+                    prefix + "/menu.html", entry.Server, play: true), permanent: false);
+                return;
+            }
             if (!context.Request.Path.StartsWithSegments(prefix) && !rawPath.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase))
             { await next(context); return; }
             context.Response.Headers.ContentSecurityPolicy = policy;

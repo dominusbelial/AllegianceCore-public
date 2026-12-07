@@ -1395,6 +1395,11 @@ public sealed class ServerConfig
     /// </summary>
     public double? SideSelectAutoSeatSeconds { get; set; }
 
+    /// <summary>P1132 opt-in NA seating: fewest humans, then total ships (bots
+    /// included), then lowest side id. Native rank-based AutoPickSide remains
+    /// the default (FedSrv/fsmission.cpp:4473-4516). No explicit pick changes.</summary>
+    public bool QuickPlayBalance { get; set; }
+
     /// <summary>
     /// P378 — the dedicated live/testing settings section (see
     /// <see cref="LiveSettingsConfig"/>). Absent section uses defaults:

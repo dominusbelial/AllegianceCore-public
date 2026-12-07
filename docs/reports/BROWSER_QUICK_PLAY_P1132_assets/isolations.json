@@ -1,0 +1,400 @@
+{
+  "processes": 39,
+  "groups": [
+    {
+      "method": "Allegiance.ClientCore.MonoGame.Tests.Skins.P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:43:57+00:00",
+          "end": "2026-12-07T18:43:59+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:43:59+00:00",
+          "end": "2026-12-07T18:44:00+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:00+00:00",
+          "end": "2026-12-07T18:44:01+00:00"
+        }
+      ],
+      "maxCaseSeconds": 0.028582
+    },
+    {
+      "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 1,
+          "passed": 19,
+          "failed": 2,
+          "start": "2026-12-07T18:44:01+00:00",
+          "end": "2026-12-07T18:44:08+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 1,
+          "passed": 19,
+          "failed": 2,
+          "start": "2026-12-07T18:44:08+00:00",
+          "end": "2026-12-07T18:44:16+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 1,
+          "passed": 19,
+          "failed": 2,
+          "start": "2026-12-07T18:44:16+00:00",
+          "end": "2026-12-07T18:44:23+00:00"
+        }
+      ],
+      "maxCaseSeconds": 0.341815,
+      "failureSignatures": [
+        "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7",
+        "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+      ]
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.WorldPopulationLiveTests.PeersLearnSameSideTeammateShip_AndWorldPopulation_FromRealServer",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:23+00:00",
+          "end": "2026-12-07T18:44:25+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:25+00:00",
+          "end": "2026-12-07T18:44:28+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:28+00:00",
+          "end": "2026-12-07T18:44:30+00:00"
+        }
+      ],
+      "maxCaseSeconds": 1.516354
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:30+00:00",
+          "end": "2026-12-07T18:44:35+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:35+00:00",
+          "end": "2026-12-07T18:44:39+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:39+00:00",
+          "end": "2026-12-07T18:44:43+00:00"
+        }
+      ],
+      "maxCaseSeconds": 3.623548
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.BotFixRegressionTests.P700_GlobalRecallCannotDefendSectorWithoutFriendlyStation",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:43+00:00",
+          "end": "2026-12-07T18:44:45+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:45+00:00",
+          "end": "2026-12-07T18:44:46+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:46+00:00",
+          "end": "2026-12-07T18:44:46+00:00"
+        }
+      ],
+      "maxCaseSeconds": 0.030703
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.BotFixRegressionTests.Gate_b_recent_ejects_can_substitute_for_live_pods_then_all_true_drops_once",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:46+00:00",
+          "end": "2026-12-07T18:44:48+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:48+00:00",
+          "end": "2026-12-07T18:44:48+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:48+00:00",
+          "end": "2026-12-07T18:44:49+00:00"
+        }
+      ],
+      "maxCaseSeconds": 0.053479
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.BotFixRegressionTests.P831_Rearm_still_waits_inside_the_grace",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:49+00:00",
+          "end": "2026-12-07T18:44:51+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:51+00:00",
+          "end": "2026-12-07T18:44:52+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:52+00:00",
+          "end": "2026-12-07T18:44:53+00:00"
+        }
+      ],
+      "maxCaseSeconds": 0.244818
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.BotFixRegressionTests.P832d_Side_intel_contains_only_wire_observed_artifacts_and_forgets_a_pickup",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:53+00:00",
+          "end": "2026-12-07T18:44:54+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:54+00:00",
+          "end": "2026-12-07T18:44:55+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:55+00:00",
+          "end": "2026-12-07T18:44:56+00:00"
+        }
+      ],
+      "maxCaseSeconds": 0.064765
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.BotFixRegressionTests.P926_Intel_generation_detects_restart_without_resetting_for_late_joiners_or_repeated_samples",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:56+00:00",
+          "end": "2026-12-07T18:44:57+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:57+00:00",
+          "end": "2026-12-07T18:44:58+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:58+00:00",
+          "end": "2026-12-07T18:44:59+00:00"
+        }
+      ],
+      "maxCaseSeconds": 0.027859
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.BotFixRegressionTests.P953_Recon_completes_enemy_sighting_and_raid_then_scouts_the_existing_rendezvous",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:44:59+00:00",
+          "end": "2026-12-07T18:45:00+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:45:00+00:00",
+          "end": "2026-12-07T18:45:01+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "start": "2026-12-07T18:45:01+00:00",
+          "end": "2026-12-07T18:45:02+00:00"
+        }
+      ],
+      "maxCaseSeconds": 0.003456
+    },
+    {
+      "method": "Allegiance.ClientCore.Tests.P1077CommanderStallTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "start": "2026-12-07T18:45:02+00:00",
+          "end": "2026-12-07T18:45:03+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "start": "2026-12-07T18:45:03+00:00",
+          "end": "2026-12-07T18:45:04+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "start": "2026-12-07T18:45:04+00:00",
+          "end": "2026-12-07T18:45:05+00:00"
+        }
+      ],
+      "maxCaseSeconds": 0.058349
+    },
+    {
+      "method": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "start": "2026-12-07T18:45:05+00:00",
+          "end": "2026-12-07T18:45:11+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "start": "2026-12-07T18:45:11+00:00",
+          "end": "2026-12-07T18:45:18+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "start": "2026-12-07T18:45:18+00:00",
+          "end": "2026-12-07T18:45:24+00:00"
+        }
+      ],
+      "maxCaseSeconds": 1.73098
+    },
+    {
+      "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "start": "2026-12-07T18:45:24+00:00",
+          "end": "2026-12-07T18:45:58+00:00"
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "start": "2026-12-07T18:45:58+00:00",
+          "end": "2026-12-07T18:46:31+00:00"
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "start": "2026-12-07T18:46:31+00:00",
+          "end": "2026-12-07T18:47:06+00:00"
+        }
+      ],
+      "maxCaseSeconds": 4.600737
+    }
+  ],
+  "originalFastGatePassed": false
+}

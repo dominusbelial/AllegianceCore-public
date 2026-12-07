@@ -31,6 +31,40 @@ timeout, tier, quarantine or calibration was changed. Both Live P928 allocation
 golden cases and all four ship-kinematics goldens also pass 3× alone;
 `docs/reports/RS_H37_assets/managed.json`.
 
+## P1132 — validation observations in unchanged tests (2026-12-07)
+
+The final-source Fast sweep reported 17,737 of 17,749 expected cases:
+17,727 passed, four failed, six not executed, 745.303 s. All nine infrastructure
+checks passed; the sweep remains red. Report and compact isolated receipts:
+`docs/reports/BROWSER_QUICK_PLAY_P1132.md` and
+`docs/reports/BROWSER_QUICK_PLAY_P1132_assets/isolations.json`.
+
+- **New allocation observation:** unchanged
+  `Skins.P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame`
+  observed 6,184 B instead of zero in the sweep. Three fresh isolated processes
+  pass the original zero-byte assertion (1/1 each; maximum 0.029 s).
+  `JetScreenSkinRenderer.cs` and this test are unchanged. No cause is inferred,
+  and no threshold, warmup, renderer or assertion was altered.
+- **Coverage observation:** twelve discovered Fast cases were absent from the
+  main/quarantine result union, although the quarantine process exited
+  successfully. The seven `BotFixRegressionTests` methods and five
+  `P1077CommanderStallTests` methods are listed in the compact sweep receipt;
+  all twelve pass three explicit runs without a tier filter. This records the
+  discovery/result mismatch, not a host crash or an assertion failure. The
+  original coverage failure is not turned green by that recovery.
+- The existing WorldPopulation lobby-side `-2` versus side `0` race passes three
+  isolated runs (maximum 1.516 s). The existing P1091 1920/default Classic and
+  Modern software-GL hashes recur in all three method-group runs (19 passed /
+  the same two failed per run). These signatures are already recorded below.
+- Two passing timing offenders are existing families: P1000 civ 3 (19.113 s)
+  and P999 civ 5 (22.127 s), versus the unchanged 13.927 s calibrated limit.
+  Their complete ten-civ method groups pass three isolated runs each; maximum
+  case durations are 1.731 s and 4.601 s respectively.
+
+No failure in P1132's changed production/test paths is ledgered here. All new
+quick-play assertions passed. The side-seating race is an existing ledger
+reference; P1132 does not claim a new workaround or change its default path.
+
 ## RS-H36 — sector stages qualification (2026-12-07)
 
 One unchanged Fast sweep, 2026-12-07T14:33:55Z → 14:43:57Z: **17,696 tests;

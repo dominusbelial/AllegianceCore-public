@@ -7,6 +7,7 @@
     <PackageReference Include="Xunit.SkippableFact" Version="1.5.85" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <Using Include="Xunit" />
+    <Compile Include="../_shared/P1132AutoLaunchLoadoutTests.cs" Link="_shared/P1132AutoLaunchLoadoutTests.cs" />
     <Compile Include="../_shared/P1131CommandViewFixture.cs" Link="_shared/P1131CommandViewFixture.cs" />
     <Compile Include="../_shared/P1131BSceneFixture.cs" Link="_shared/P1131BSceneFixture.cs" />
     <Compile Include="../_shared/P1131CommandViewTests.cs" Link="_shared/P1131CommandViewTests.cs" />
@@ -38,6 +39,7 @@
     <Compile Include="../../src/Allegiance.ClientCore.Browser/Pages/BrowserSeatNavigation.cs" Link="BrowserSeatNavigation.cs" />
     <Compile Include="../../src/Allegiance.ClientCore.Browser/Pages/BrowserServer.cs" Link="BrowserServer.cs" />
     <Compile Include="../../src/Allegiance.ClientCore.Browser/Pages/BrowserJoinPolicy.cs" Link="BrowserJoinPolicy.cs" />
+    <Compile Include="../../src/Allegiance.ClientCore.Browser/Pages/BrowserQuickPlay.cs" Link="BrowserQuickPlay.cs" />
     <Compile Include="../../src/Allegiance.ClientCore.Browser/Pages/BrowserJoinFailure.cs" Link="BrowserJoinFailure.cs" />
     <ProjectReference Include="../../src/Allegiance.ClientCore.Game.Browser/Allegiance.ClientCore.Game.Browser.csproj" />
 

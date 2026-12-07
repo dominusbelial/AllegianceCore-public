@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "extends": "tools/rs-oracle/config/manifest.v1.json",
+  "settings": [
+    {
+      "id": "ServerConfig.QuickPlayBalance",
+      "kind": "property",
+      "path": "quickPlayBalance",
+      "default": false,
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs",
+      "consumer": "P1132 (C# only)",
+      "reason": "C# quick-play NA seating implemented; Rust consumer not ported. Additive manifest outside the frozen RS-H17 oracle; no Rust files changed."
+    }
+  ]
+}

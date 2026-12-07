@@ -71,6 +71,7 @@
     }
   },
   "sideSelectAutoSeatSeconds": 30,
+  "quickPlayBalance": true,
   "transport": {
     // External bots share one source IP, often the operator's own network, which the
     // operator's own clients also use. Keep the default 64 (10 seats + reconnects +

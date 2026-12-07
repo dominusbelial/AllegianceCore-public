@@ -1,0 +1,127 @@
+{
+  "mode": "on",
+  "players": [
+    {
+      "style": "Classic",
+      "clicks": 0,
+      "shipId": 8098,
+      "side": 0,
+      "hull": 510,
+      "station": null,
+      "speed": 62.481457,
+      "startPosition": "Vector3 { X = -24.629045, Y = -367.07242, Z = 13.146376 }",
+      "endPosition": "Vector3 { X = -24.629045, Y = -407.45172, Z = 13.146376 }",
+      "pageToFlightMs": 14950,
+      "flow": {
+        "active": false,
+        "step": "Flight",
+        "buyAttempts": 1,
+        "launchAttempts": 1
+      },
+      "wire": {
+        "anySide": [
+          -1
+        ],
+        "purchases": [
+          {
+            "hull": 510,
+            "parts": 5,
+            "launch": false
+          }
+        ],
+        "acknowledgements": [
+          {
+            "hull": 13,
+            "parts": 1,
+            "bought": false,
+            "launch": false
+          },
+          {
+            "hull": 510,
+            "parts": 5,
+            "bought": true,
+            "launch": false
+          }
+        ],
+        "undocks": 1
+      },
+      "screenshot": "player-1.png"
+    },
+    {
+      "style": "Modern",
+      "clicks": 0,
+      "shipId": 8099,
+      "side": 1,
+      "hull": 710,
+      "station": null,
+      "speed": 70.30279,
+      "startPosition": "Vector3 { X = 3.8668125, Y = -351.60565, Z = 51.537132 }",
+      "endPosition": "Vector3 { X = 3.8668125, Y = -396.99777, Z = 51.537132 }",
+      "pageToFlightMs": 24765,
+      "flow": {
+        "active": false,
+        "step": "Flight",
+        "buyAttempts": 1,
+        "launchAttempts": 1
+      },
+      "wire": {
+        "anySide": [
+          -1
+        ],
+        "purchases": [
+          {
+            "hull": 710,
+            "parts": 5,
+            "launch": false
+          }
+        ],
+        "acknowledgements": [
+          {
+            "hull": 13,
+            "parts": 1,
+            "bought": false,
+            "launch": false
+          },
+          {
+            "hull": 710,
+            "parts": 5,
+            "bought": true,
+            "launch": false
+          }
+        ],
+        "undocks": 1
+      },
+      "screenshot": "player-2.png"
+    }
+  ],
+  "pageErrors": [],
+  "passed": true,
+  "quickPlayBalance": true,
+  "preset": "server.perpetual.example.json",
+  "simultaneous": [
+    {
+      "shipId": 8098,
+      "side": 0,
+      "station": null,
+      "speed": 156.33794
+    },
+    {
+      "shipId": 8099,
+      "side": 1,
+      "station": null,
+      "speed": 77.86428
+    }
+  ],
+  "failureUi": {
+    "noGame": "No running, open browser game is available.",
+    "disabledGuestRetry": "Guest play is unavailable. Open Menu to sign in.",
+    "menuReturned": true,
+    "menuLink": "/play/menu.html?play=1",
+    "menuLinkFlow": {
+      "active": false,
+      "step": "Flight",
+      "buyAttempts": 1,
+      "launchAttempts": 1
+    }
+  }
+}

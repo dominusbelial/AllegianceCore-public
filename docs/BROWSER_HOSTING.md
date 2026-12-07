@@ -56,6 +56,25 @@ committing the base manifest, so an otherwise warm base commit does not purge
 streamed visuals. Bounded eviction still applies after a larger sector tour;
 zero-byte warm reload is qualified for the fitting base + entry working set.
 
+## Straight-to-flight quick play (P1132)
+
+Open `/?play=1` on the lobby origin, or `/play/?play=1` under the browser
+prefix. Add `&server=<listing-id>` to pin a server. The client uses the signed-in
+account, otherwise the existing browser-local guest callsign, and chooses the
+first running open game with capacity and a compatible browser route/core/version.
+Password-protected and unavailable games are skipped. It requests any side,
+buys the native default hull/loadout, waits for confirmation, then undocks.
+Purchase and launch each retry once before returning to the hangar with a reason;
+join failures offer **Try again** and **Menu**.
+
+`quickPlayBalance` is false by default. When enabled, NA side requests choose the
+eligible side with the fewest human pilots, then the fewest total ships including
+bots, then the lowest side id. External bots use the existing `playLog.botNames`
+classification. Explicit side choices retain their rules. The repository's
+`docker/public/server.perpetual.example.json` enables the option; this changes
+the preset only and does not deploy it. The option-off path retains native rank
+selection and the existing injected-spawner round-robin behavior.
+
 ## Play now and guest admission (P1068)
 
 Players can open **Play now** on the lobby home or identity page, or open

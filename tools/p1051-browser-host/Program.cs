@@ -64,7 +64,7 @@ if (approved.ServerId is null || approved.ServerSecret is null) throw new Invali
 string enrollment = Path.Combine(scratch, "enrollment.json");
 await File.WriteAllTextAsync(enrollment, JsonSerializer.Serialize(new ServerEnrollment(approved.ServerId, approved.ServerSecret), IdentityJsonContext.Default.ServerEnrollment));
 using var server = new Allegiance.Server.Server { SpawnInitialMinersAtBoot = false, SimulationRandom = new Random(1051) };
-server.Boot(new ServerConfig
+var hostConfig = QuickPlayProof.Configure(options, new ServerConfig
 {
     ArtPath = art, StaticCore = "PCore001.igc", Port = (ushort)tcpPort, BindAddress = "127.0.0.1", UpdatesPerSecond = 20,
     // P1061 production admission: one trusted TLS proxy hop, exact public Origin,
@@ -91,12 +91,13 @@ server.Boot(new ServerConfig
         Teams = 2, CivIds = options.CivIds ?? [1, 3], CivSeed = 1051, SideNames = ["Alpha", "Bravo"],
         Lives = options.Lives, Password = GamePassword, AutoStart = true, AllowEmptyTeams = true, StartCountdownSeconds = 0 }],
 });
+server.Boot(hostConfig);
 using var proxy = Process.Start(new ProcessStartInfo("node") { UseShellExecute = false,
     ArgumentList = { "tools/p1051-loopback-proxy.cjs", certPath, keyPath, options.LobbyPort.ToString(), server.WebSocketPort.ToString(), scratch, options.HttpsPort.ToString() } })!;
 using var desktop = new ConnectionSession();
 using var keeper = new ConnectionSession();
-var desktopAccount = identities.CreateAccount("DesktopPilot");
-var keeperAccount = identities.CreateAccount("KeeperPilot");
+var desktopAccount = identities.CreateAccount(options.QuickPlayConfig is null ? "DesktopPilot" : "mcp-quick-seed-one");
+var keeperAccount = identities.CreateAccount(options.QuickPlayConfig is null ? "KeeperPilot" : "mcp-quick-seed-two");
 var signing = lobby.Services.GetRequiredService<IdentitySigningKey>();
 var botAccounts = new Dictionary<string, IdentityAccount>(StringComparer.Ordinal);
 void AnswerBotIdentityRequests()
@@ -174,6 +175,12 @@ bool keeperSeated = false;
 bool desktopSeated = false, desktopLaunched = false;
 int desktopApproach = 0;
 long desktopReadyGeneration = -1, desktopNextLaunch = 0;
+long keeperReadyGeneration = -1;
+if (options.QuickPlayConfig is not null)
+{
+    File.WriteAllText(Path.Combine(scratch, "desktop-join"), "");
+    File.WriteAllText(Path.Combine(scratch, "keeper-join"), "");
+}
 string desktopNavigation = "waiting";
 long desktopShotsReceived = 0;
 var desktopShotLaunchers = new HashSet<short>();
@@ -230,6 +237,9 @@ try
                 host: listingInfo.address!);
         }
         if (keeperJoin?.IsCompletedSuccessfully == true && !keeperSeated) { keeper.SendPositionReq(0); keeperSeated = true; }
+        if (options.QuickPlayConfig is not null && keeper.World.MyShipId is { } keeperId
+            && keeper.World.MissionGeneration != keeperReadyGeneration)
+        { keeper.SendPlayerReady(true, keeperId); keeperReadyGeneration = keeper.World.MissionGeneration; }
         lock (desktop.Gate)
         {
             if (desktop.World.MySideId == (options.Bots > 0 ? 0 : 1) && desktop.World.MyShipId is { } desktopId
@@ -237,7 +247,7 @@ try
             {
                 if (desktop.World.MissionGeneration != desktopReadyGeneration)
                 { desktop.SendPlayerReady(true, desktopId); desktopReadyGeneration = desktop.World.MissionGeneration; }
-                if (desktopShip.StationId >= 0 && desktop.World.Mission?.Stage == MissionStageMessage.StageStarted
+                if (options.QuickPlayConfig is null && desktopShip.StationId >= 0 && desktop.World.Mission?.Stage == MissionStageMessage.StageStarted
                     && Environment.TickCount64 >= desktopNextLaunch)
                 { desktop.SendDocked(); desktopNextLaunch = Environment.TickCount64 + 1000; }
                 desktopLaunched = desktopShip.StationId < 0;
@@ -340,7 +350,7 @@ try
         lock (desktop.Gate) desktopState = new { joined = desktopJoin?.IsCompletedSuccessfully == true, error = desktopJoin?.Exception?.GetBaseException().Message,
             desktop.World.MyShipId, desktop.World.MySideId, desktopLaunched, desktopNavigation, knownClusters = desktop.World.Clusters.Count, knownWarps = desktop.World.Warps.Count, stage = desktop.World.Mission?.Stage, desktopShotLaunchers = desktopShotLaunchers.ToArray(),
             ships = desktop.World.Ships.Values.Select(s => new { s.ShipId, s.CharacterName, s.SectorId, s.StationId, s.HullId, s.PoseSectorId, visible = s.CanDrawInSector(desktop.World.MyShipId is { } ownShip && desktop.World.Ships.TryGetValue(ownShip, out var viewer) ? viewer.SectorId : (short)-1) }).ToArray(), desktopShotsReceived };
-        var state = new { origin, civIds = options.CivIds ?? [1, 3], battle = new { size = options.Bots, targetSector = battleSector, ready = battleBots.Ready, error = battleBots.Error, driverPid = battleBots.DriverPid, identityRequired = !options.Guests, accounts = botAccounts.Count }, sampledAt = Environment.TickCount64, poseReceipts, chart, listing = listingInfo, oldVersionRefusal, keeper = new { keeper.World.MyShipId, keeper.World.MySideId }, desktop = desktopState,
+        var state = new { origin, quickPlayBalance = hostConfig.QuickPlayBalance, quickPlayPreset = options.QuickPlayConfig is null ? null : Path.GetFileName(options.QuickPlayConfig), civIds = options.CivIds ?? [1, 3], battle = new { size = options.Bots, targetSector = battleSector, ready = battleBots.Ready, error = battleBots.Error, driverPid = battleBots.DriverPid, identityRequired = !options.Guests, accounts = botAccounts.Count }, sampledAt = Environment.TickCount64, poseReceipts, chart, listing = listingInfo, oldVersionRefusal, keeper = new { keeper.World.MyShipId, keeper.World.MySideId }, desktop = desktopState,
             controlHistory, projectiles = server.Missions.SelectMany(m => m.Sectors).Sum(s => s.Models.Count(m => m is Projectile)), players = server.LivePlayerNames, ships = server.Missions.SelectMany(m => m.GetShips()).Select(s => new
             { s.Id, s.Name, s.SideId, s.StationId, hullId = s.HullType.HullId, sectorId = s.Sector?.Id, s.Ammo, weaponCount = s.Weapons.Count, parts = s.Parts.Select(p => new { p.PartId, p.MountId, p.Amount, p.FractionMounted }).ToArray(), yaw = s.Controls.Yaw, pitch = s.Controls.Pitch, roll = s.Controls.Roll, throttle = s.Controls.Throttle, s.StateM,
                 forward = new[] { s.Orientation.GetForward().X, s.Orientation.GetForward().Y, s.Orientation.GetForward().Z },

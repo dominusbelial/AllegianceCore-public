@@ -11,6 +11,7 @@
     <button aria-pressed="@(_style == Allegiance.ClientCore.MonoGame.Rendering.HudStyle.Classic ? "true" : "false")" disabled="@(_game is null)" @onclick="() => SetStyleAsync(Allegiance.ClientCore.MonoGame.Rendering.HudStyle.Classic)">Classic</button>
     <button aria-pressed="@(_style == Allegiance.ClientCore.MonoGame.Rendering.HudStyle.Modern ? "true" : "false")" disabled="@(_game is null)" @onclick="() => SetStyleAsync(Allegiance.ClientCore.MonoGame.Rendering.HudStyle.Modern)">Modern</button>
     <button id="online-open" disabled="@(_game is null || _online || _onlineBusy)" @onclick="OpenOnlineAsync">Play online</button>
+    <a id="quick-play-link" href="@QuickPlayHref" @onclick="() => Nav.NavigateTo(QuickPlayHref, forceLoad: true)" @onclick:preventDefault>Play now</a>
     <button disabled="@(_game is null)" @onclick="EnableAudio">@_audioStatus</button>
     <button disabled="@(_game is null)" @onclick="ScreenshotAsync">Download screenshot</button>
 </nav>
@@ -23,7 +24,8 @@
     }
     else
     {
-        <p>@_error</p><button id="retry" @onclick="LoadAsync">Retry</button>
+        <p>@_error</p><button id="retry" @onclick="LoadAsync">@(Entry.Play ? "Try again" : "Retry")</button>
+        @if (Entry.Play) { <button @onclick="QuickPlayMenu">Menu</button> }
     }
 </div>
 
@@ -32,8 +34,18 @@
     <section id="online-panel" class="@(_onlineState == "Flight" ? "flight-toolbar" : "panel")" aria-live="polite" data-state="@_onlineState">
         <p class="eyebrow">ALLEGIANCE · BROWSER GAME · @_style</p>
         <p id="online-identity">@IdentityLabel @if (_account is null) { <a href="@SignInHref()">Sign in / create account</a> }</p>
-        <h2>@(_onlineState == "Servers" ? "Server list" : _onlineState == "Sides" ? "Choose a side" : _onlineState == "Flight" ? "In game" : _onlineState == "Hangar" ? "Hangar" : "Play online")</h2>
-        @if (_onlineState == "Login")
+        <h2>@(_quickPlayActive ? "Quick play" : _onlineState == "QuickPlayFailed" ? "Could not join a game" : _onlineState == "Servers" ? "Server list" : _onlineState == "Sides" ? "Choose a side" : _onlineState == "Flight" ? "In game" : _onlineState == "Hangar" ? "Hangar" : "Play online")</h2>
+        @if (_onlineState == "QuickPlayFailed")
+        {
+            <button id="quick-play-retry" disabled="@_onlineBusy" @onclick="QuickPlayAsync">Try again</button>
+            <button id="quick-play-menu" @onclick="CloseOnlineAsync">Menu</button>
+        }
+        else if (_quickPlayActive)
+        {
+            <p role="status">Joining an open game…</p>
+            @if (_onlineState == "Staging") { <progress max="100" value="@_progress"></progress><p>@_status</p> }
+        }
+        else if (_onlineState == "Login")
         {
             <p>Play as a guest, or sign in or create an account. Signing in is optional.</p>
             @if (_browserEnabled) { <button id="online-play-now" class="primary" disabled="@_onlineBusy" @onclick="PlayGuestAsync">Play now</button> }

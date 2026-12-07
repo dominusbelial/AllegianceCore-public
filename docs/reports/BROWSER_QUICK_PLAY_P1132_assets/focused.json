@@ -1,0 +1,7049 @@
+{
+  "classes": 201,
+  "executions": 603,
+  "passedCases": 4288,
+  "skippedCases": 0,
+  "failedCases": 11,
+  "baselineMatchedFailures": 6,
+  "existingLedgerFailures": 4,
+  "unresolvedOriginFailures": 1,
+  "start": "2026-12-07T18:15:16+00:00",
+  "end": "2026-12-07T21:39:06+00:00",
+  "results": [
+    {
+      "project": "Allegiance.ClientCore.Browser.Tests",
+      "class": "Allegiance.ClientCore.Browser.Tests.P1062BrowserEntryTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 27,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.367
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 27,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.782
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 27,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.389
+        }
+      ],
+      "start": "2026-12-07T18:15:53+00:00",
+      "end": "2026-12-07T18:15:59+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Browser.Tests",
+      "class": "Allegiance.ClientCore.Browser.Tests.P1068GuestIdentityTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.523
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.367
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.421
+        }
+      ],
+      "start": "2026-12-07T18:15:59+00:00",
+      "end": "2026-12-07T18:16:03+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Browser.Tests",
+      "class": "Allegiance.ClientCore.Browser.Tests.P1070DevGateTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        }
+      ],
+      "start": "2026-12-07T18:52:17+00:00",
+      "end": "2026-12-07T18:52:20+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Browser.Tests",
+      "class": "Allegiance.ClientCore.Browser.Tests.P1132BrowserEntryTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 17,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.524
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 17,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.166
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 17,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.22
+        }
+      ],
+      "start": "2026-12-07T18:15:16+00:00",
+      "end": "2026-12-07T18:15:20+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Game.Browser.Tests",
+      "class": "Allegiance.ClientCore.Browser.Tests.P1070HangarTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 20,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.015
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 20,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.016
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 20,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.015
+        }
+      ],
+      "start": "2026-12-07T18:52:20+00:00",
+      "end": "2026-12-07T18:52:23+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Game.Browser.Tests",
+      "class": "Allegiance.ClientCore.Game.Browser.Tests.P1061BrowserJoinPolicyTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 17,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 17,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 17,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        }
+      ],
+      "start": "2026-12-07T18:52:23+00:00",
+      "end": "2026-12-07T18:52:26+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Game.Browser.Tests",
+      "class": "Allegiance.ClientCore.Game.Browser.Tests.P1068GuestJoinTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 21,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.887
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 21,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.468
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 21,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.316
+        }
+      ],
+      "start": "2026-12-07T18:16:03+00:00",
+      "end": "2026-12-07T18:16:08+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Game.Browser.Tests",
+      "class": "Allegiance.ClientCore.Game.Browser.Tests.P1132QuickPlayTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 19,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.317
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 19,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.672
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 19,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.569
+        }
+      ],
+      "start": "2026-12-07T18:15:20+00:00",
+      "end": "2026-12-07T18:15:25+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Game.Browser.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P1132AutoLaunchLoadoutTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.268
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.574
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.977
+        }
+      ],
+      "start": "2026-12-07T18:15:25+00:00",
+      "end": "2026-12-07T18:15:29+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.ChatTargetComposeLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.361
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.529
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.931
+        }
+      ],
+      "start": "2026-12-07T18:16:08+00:00",
+      "end": "2026-12-07T18:16:20+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.CloakToggleLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.044
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.395
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.023
+        }
+      ],
+      "start": "2026-12-07T18:16:20+00:00",
+      "end": "2026-12-07T18:16:33+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.CommandedDroneBuildKeyLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.494
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.245
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.293
+        }
+      ],
+      "start": "2026-12-07T18:16:33+00:00",
+      "end": "2026-12-07T18:16:55+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.DispenserEquipFireLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.286
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.692
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.793
+        }
+      ],
+      "start": "2026-12-07T18:16:55+00:00",
+      "end": "2026-12-07T18:17:12+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.FilteredTargetingLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.179
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.827
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.976
+        }
+      ],
+      "start": "2026-12-07T18:17:12+00:00",
+      "end": "2026-12-07T18:17:24+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.MiscKeyBindingLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.332
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.755
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.535
+        }
+      ],
+      "start": "2026-12-07T18:17:24+00:00",
+      "end": "2026-12-07T18:17:37+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P1012HullSwitchMoneyLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.337
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.721
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.386
+        }
+      ],
+      "start": "2026-12-07T18:17:37+00:00",
+      "end": "2026-12-07T18:17:50+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P1017BuyFlowLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 17.516
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 18.701
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 17.265
+        }
+      ],
+      "start": "2026-12-07T18:17:50+00:00",
+      "end": "2026-12-07T18:18:43+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P1017BuyFlowTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 11,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.566
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 11,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.566
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 11,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.466
+        }
+      ],
+      "start": "2026-12-07T18:52:26+00:00",
+      "end": "2026-12-07T18:52:30+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P1018LoadoutIntegrationTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.574
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.085
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.645
+        }
+      ],
+      "start": "2026-12-07T18:18:43+00:00",
+      "end": "2026-12-07T18:18:59+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P1132AutoLaunchLoadoutTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.968
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.121
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.223
+        }
+      ],
+      "start": "2026-12-07T18:15:29+00:00",
+      "end": "2026-12-07T18:15:36+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P394ShopPreSeedLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.633
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.144
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.602
+        }
+      ],
+      "start": "2026-12-07T18:18:59+00:00",
+      "end": "2026-12-07T18:19:14+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P540EjectLiveProofTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.984
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.184
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.179
+        }
+      ],
+      "start": "2026-12-07T18:19:14+00:00",
+      "end": "2026-12-07T18:19:27+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 1,
+          "passed": 0,
+          "failed": 1,
+          "failureClass": "unresolved-origin; three post-failure passes",
+          "skipped": 0,
+          "seconds": 243.161
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 242.059
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 242.327
+        }
+      ],
+      "start": "2026-12-07T20:45:14+00:00",
+      "end": "2026-12-07T21:09:49+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P541GotoFlyLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.568
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.568
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.618
+        }
+      ],
+      "start": "2026-12-07T18:52:30+00:00",
+      "end": "2026-12-07T18:52:38+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P572AutoProofTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 26,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.316
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 26,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.316
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 26,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.265
+        }
+      ],
+      "start": "2026-12-07T18:38:25+00:00",
+      "end": "2026-12-07T18:38:29+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P641FlightPartsLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.77
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.77
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.72
+        }
+      ],
+      "start": "2026-12-07T18:52:43+00:00",
+      "end": "2026-12-07T18:52:54+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P653DPodPurchaseLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.419
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.47
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.469
+        }
+      ],
+      "start": "2026-12-07T18:52:54+00:00",
+      "end": "2026-12-07T18:53:04+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 42.219
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 42.081
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 44.174
+        }
+      ],
+      "start": "2026-12-07T18:53:04+00:00",
+      "end": "2026-12-07T18:55:13+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P720EquipmentSwapTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 55,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 13.882
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 55,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 14.131
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 55,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 13.931
+        }
+      ],
+      "start": "2026-12-07T18:55:13+00:00",
+      "end": "2026-12-07T18:55:55+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P761StartChatComposeTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.566
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.566
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.566
+        }
+      ],
+      "start": "2026-12-07T18:55:55+00:00",
+      "end": "2026-12-07T18:55:59+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P784ComposeTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 31,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.666
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 31,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.666
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 31,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.666
+        }
+      ],
+      "start": "2026-12-07T18:55:59+00:00",
+      "end": "2026-12-07T18:56:04+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P803TurretGunnerLoopbackLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.918
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.918
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.918
+        }
+      ],
+      "start": "2026-12-07T18:56:04+00:00",
+      "end": "2026-12-07T18:56:13+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P864dTeamLobbyScreenTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.166
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.165
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.165
+        }
+      ],
+      "start": "2026-12-07T18:56:13+00:00",
+      "end": "2026-12-07T18:56:17+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P977AlliedEjectLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.372
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.422
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.472
+        }
+      ],
+      "start": "2026-12-07T18:56:17+00:00",
+      "end": "2026-12-07T18:56:33+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P996LifepodHangarRestoreLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.217
+        }
+      ],
+      "start": "2026-12-07T18:56:33+00:00",
+      "end": "2026-12-07T18:56:40+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P996LifepodHangarRestoreTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.216
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.266
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.216
+        }
+      ],
+      "start": "2026-12-07T18:56:40+00:00",
+      "end": "2026-12-07T18:56:43+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.PromoteTurretKeyLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.468
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.518
+        }
+      ],
+      "start": "2026-12-07T18:56:43+00:00",
+      "end": "2026-12-07T18:56:51+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.RadarTargetHighlightLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.568
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.568
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.568
+        }
+      ],
+      "start": "2026-12-07T18:56:51+00:00",
+      "end": "2026-12-07T18:56:59+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.RipcordRequestLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.417
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.417
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        }
+      ],
+      "start": "2026-12-07T18:56:59+00:00",
+      "end": "2026-12-07T18:57:06+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.ShopLauncherBuyLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.517
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.517
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        }
+      ],
+      "start": "2026-12-07T18:57:06+00:00",
+      "end": "2026-12-07T18:57:13+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.ShopLauncherCatalogueTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.166
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.216
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.165
+        }
+      ],
+      "start": "2026-12-07T18:57:13+00:00",
+      "end": "2026-12-07T18:57:17+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.ShopLauncherMountNumberingLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.518
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        }
+      ],
+      "start": "2026-12-07T18:57:17+00:00",
+      "end": "2026-12-07T18:57:24+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.ShopNoAutoLaunchTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.266
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.266
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.266
+        }
+      ],
+      "start": "2026-12-07T18:57:24+00:00",
+      "end": "2026-12-07T18:57:28+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.SideSelectLayoutTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.165
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.165
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.165
+        }
+      ],
+      "start": "2026-12-07T18:57:28+00:00",
+      "end": "2026-12-07T18:57:32+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.SkyLaunchOptionDefaultsTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.165
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.166
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.165
+        }
+      ],
+      "start": "2026-12-07T18:57:32+00:00",
+      "end": "2026-12-07T18:57:35+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.SkyP577LaunchDefaultsTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.166
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.166
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.166
+        }
+      ],
+      "start": "2026-12-07T18:57:35+00:00",
+      "end": "2026-12-07T18:57:39+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.SpaceObjectLaunchOptionTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.166
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.166
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.166
+        }
+      ],
+      "start": "2026-12-07T18:57:39+00:00",
+      "end": "2026-12-07T18:57:42+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.TargetPickSectorScopeLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.718
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.567
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.618
+        }
+      ],
+      "start": "2026-12-07T18:57:42+00:00",
+      "end": "2026-12-07T18:57:50+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "class": "Allegiance.ClientCore.MonoGame.Tests.TurretGunnerFireLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.668
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.568
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.567
+        }
+      ],
+      "start": "2026-12-07T18:57:50+00:00",
+      "end": "2026-12-07T18:57:58+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.BotAcceptsAndEngagesOrderLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 8.579
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 8.127
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 9.987
+        }
+      ],
+      "start": "2026-12-07T18:57:58+00:00",
+      "end": "2026-12-07T19:00:29+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.BotFixRegressionTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 304,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 11.834
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 304,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.828
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 304,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 11.078
+        }
+      ],
+      "start": "2026-12-07T19:00:29+00:00",
+      "end": "2026-12-07T19:01:02+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.ChaffDropLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.067
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.218
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.168
+        }
+      ],
+      "start": "2026-12-07T19:01:02+00:00",
+      "end": "2026-12-07T19:01:12+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.ChatBuoyLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.168
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.168
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.168
+        }
+      ],
+      "start": "2026-12-07T19:01:12+00:00",
+      "end": "2026-12-07T19:01:21+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.ClientJoinSideLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.118
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.168
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.168
+        }
+      ],
+      "start": "2026-12-07T19:01:21+00:00",
+      "end": "2026-12-07T19:01:31+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.ClientWalletLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.971
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.921
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.022
+        }
+      ],
+      "start": "2026-12-07T19:01:31+00:00",
+      "end": "2026-12-07T19:01:49+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.ClientWarpApproachDodgeLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.17
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.121
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.17
+        }
+      ],
+      "start": "2026-12-07T19:01:49+00:00",
+      "end": "2026-12-07T19:02:04+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.ClientWarpApproachLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.419
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.47
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.469
+        }
+      ],
+      "start": "2026-12-07T19:02:04+00:00",
+      "end": "2026-12-07T19:02:18+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.ClientWarpApproachSlowHullLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 21.338
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 21.338
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 21.438
+        }
+      ],
+      "start": "2026-12-07T19:02:18+00:00",
+      "end": "2026-12-07T19:03:22+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.CrossSideCombatVisibilityLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.521
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.571
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.571
+        }
+      ],
+      "start": "2026-12-07T19:03:22+00:00",
+      "end": "2026-12-07T19:03:38+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.DeadLatchRespawnLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.538
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.535
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.585
+        }
+      ],
+      "start": "2026-12-07T19:03:38+00:00",
+      "end": "2026-12-07T19:03:58+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.DockLoadoutLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.269
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.369
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.319
+        }
+      ],
+      "start": "2026-12-07T19:03:58+00:00",
+      "end": "2026-12-07T19:04:11+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.ExplosionLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.217
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.217
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.217
+        }
+      ],
+      "start": "2026-12-07T19:04:11+00:00",
+      "end": "2026-12-07T19:04:18+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.FullSessionIntegrationTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.567
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.567
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.568
+        }
+      ],
+      "start": "2026-12-07T19:04:18+00:00",
+      "end": "2026-12-07T19:04:25+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.FullSessionKillIntegrationTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.117
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.117
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.117
+        }
+      ],
+      "start": "2026-12-07T19:04:25+00:00",
+      "end": "2026-12-07T19:04:32+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.GameOverBackLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.368
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.318
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.368
+        }
+      ],
+      "start": "2026-12-07T19:04:32+00:00",
+      "end": "2026-12-07T19:04:42+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.HangarLaunchTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.966
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.966
+        }
+      ],
+      "start": "2026-12-07T19:04:42+00:00",
+      "end": "2026-12-07T19:04:45+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.Hud12bServerCloakTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        }
+      ],
+      "start": "2026-12-07T19:04:45+00:00",
+      "end": "2026-12-07T19:04:51+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.HullSwapClientLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.619
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.669
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.669
+        }
+      ],
+      "start": "2026-12-07T19:04:51+00:00",
+      "end": "2026-12-07T19:05:02+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.JoinFlowLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.417
+        }
+      ],
+      "start": "2026-12-07T19:05:02+00:00",
+      "end": "2026-12-07T19:05:10+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.KillShipLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.517
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.517
+        }
+      ],
+      "start": "2026-12-07T19:05:10+00:00",
+      "end": "2026-12-07T19:05:17+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.LauncherResolutionTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 15,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.015
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 15,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.015
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 15,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.015
+        }
+      ],
+      "start": "2026-12-07T19:05:17+00:00",
+      "end": "2026-12-07T19:05:20+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.LeaderSameSideBotClientLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.317
+        }
+      ],
+      "start": "2026-12-07T19:05:20+00:00",
+      "end": "2026-12-07T19:05:27+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.MissileFireLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        }
+      ],
+      "start": "2026-12-07T19:05:27+00:00",
+      "end": "2026-12-07T19:05:34+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.MissileLockLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.217
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.317
+        }
+      ],
+      "start": "2026-12-07T19:05:34+00:00",
+      "end": "2026-12-07T19:05:41+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.MissileTrackWarningLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.32
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.22
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.37
+        }
+      ],
+      "start": "2026-12-07T19:05:41+00:00",
+      "end": "2026-12-07T19:07:58+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.MissileTrackingLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.316
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.367
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.317
+        }
+      ],
+      "start": "2026-12-07T19:07:58+00:00",
+      "end": "2026-12-07T19:08:05+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.NaniteRepairLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.767
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.767
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.768
+        }
+      ],
+      "start": "2026-12-07T19:08:05+00:00",
+      "end": "2026-12-07T19:08:14+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.NaniteThreatBonusLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.919
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.969
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.969
+        }
+      ],
+      "start": "2026-12-07T19:08:14+00:00",
+      "end": "2026-12-07T19:08:25+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 1,
+          "passed": 1,
+          "failed": 1,
+          "failureClass": "pristine-match",
+          "skipped": 0,
+          "seconds": 14.682
+        },
+        {
+          "repeat": 2,
+          "exit": 1,
+          "passed": 1,
+          "failed": 1,
+          "failureClass": "pristine-match",
+          "skipped": 0,
+          "seconds": 14.783
+        },
+        {
+          "repeat": 3,
+          "exit": 1,
+          "passed": 1,
+          "failed": 1,
+          "failureClass": "pristine-match",
+          "skipped": 0,
+          "seconds": 14.682
+        }
+      ],
+      "start": "2026-12-07T19:08:25+00:00",
+      "end": "2026-12-07T19:09:10+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 1,
+          "passed": 4,
+          "failed": 1,
+          "failureClass": "pristine-match",
+          "skipped": 0,
+          "seconds": 71.266
+        },
+        {
+          "repeat": 2,
+          "exit": 1,
+          "passed": 4,
+          "failed": 1,
+          "failureClass": "pristine-match",
+          "skipped": 0,
+          "seconds": 71.566
+        },
+        {
+          "repeat": 3,
+          "exit": 1,
+          "passed": 4,
+          "failed": 1,
+          "failureClass": "pristine-match",
+          "skipped": 0,
+          "seconds": 71.297
+        }
+      ],
+      "start": "2026-12-07T19:09:10+00:00",
+      "end": "2026-12-07T19:12:44+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P1078AfkSeatsLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 12,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 61.834
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 12,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 61.677
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 12,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 63.385
+        }
+      ],
+      "start": "2026-12-07T19:12:44+00:00",
+      "end": "2026-12-07T19:21:57+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P522ShieldParityLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.517
+        }
+      ],
+      "start": "2026-12-07T19:21:57+00:00",
+      "end": "2026-12-07T19:22:04+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P539dFairContactLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        }
+      ],
+      "start": "2026-12-07T19:22:04+00:00",
+      "end": "2026-12-07T19:22:07+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.915
+        }
+      ],
+      "start": "2026-12-07T19:22:07+00:00",
+      "end": "2026-12-07T19:22:10+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P554AdminCheatLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 12.33
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 12.329
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 12.229
+        }
+      ],
+      "start": "2026-12-07T19:22:10+00:00",
+      "end": "2026-12-07T19:22:47+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P629PenaltyLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 59.174
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 58.279
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 59.629
+        }
+      ],
+      "start": "2026-12-07T19:22:47+00:00",
+      "end": "2026-12-07T19:25:44+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P648RelaunchVisibilityTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        }
+      ],
+      "start": "2026-12-07T19:25:55+00:00",
+      "end": "2026-12-07T19:25:58+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P651EquipmentLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.67
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.67
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.62
+        }
+      ],
+      "start": "2026-12-07T19:25:58+00:00",
+      "end": "2026-12-07T19:26:12+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P655ProbeWorkersLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 17.982
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 17.926
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 18.029
+        }
+      ],
+      "start": "2026-12-07T19:34:20+00:00",
+      "end": "2026-12-07T19:35:14+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P656cFinaleLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.121
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.121
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.121
+        }
+      ],
+      "start": "2026-12-07T19:26:18+00:00",
+      "end": "2026-12-07T19:26:33+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P656cTechStateTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        }
+      ],
+      "start": "2026-12-07T19:26:33+00:00",
+      "end": "2026-12-07T19:26:36+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P660NextMatchLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 21.44
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 21.34
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 21.24
+        }
+      ],
+      "start": "2026-12-07T19:26:36+00:00",
+      "end": "2026-12-07T19:27:40+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P663TreasureLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.718
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.668
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.668
+        }
+      ],
+      "start": "2026-12-07T19:27:40+00:00",
+      "end": "2026-12-07T19:27:51+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P671KeepAliveLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 57.564
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 57.567
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 57.574
+        }
+      ],
+      "start": "2026-12-07T19:27:51+00:00",
+      "end": "2026-12-07T19:30:44+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P675CommandLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.217
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.217
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.217
+        }
+      ],
+      "start": "2026-12-07T19:30:44+00:00",
+      "end": "2026-12-07T19:30:51+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P682MissionStateTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.169
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.169
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.069
+        }
+      ],
+      "start": "2026-12-07T19:30:51+00:00",
+      "end": "2026-12-07T19:31:03+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P682NextMatchCombatLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 92.589
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 92.653
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 92.73
+        }
+      ],
+      "start": "2026-12-07T19:31:03+00:00",
+      "end": "2026-12-07T19:38:20+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P697GhostBattleLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 14,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 25.798
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 14,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 25.691
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 14,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 25.839
+        }
+      ],
+      "start": "2026-12-07T19:38:20+00:00",
+      "end": "2026-12-07T19:39:37+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P699PodHomeLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 108.929
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 120.056
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 108.318
+        }
+      ],
+      "start": "2026-12-07T19:39:37+00:00",
+      "end": "2026-12-07T19:45:34+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P703ResearchCommanderLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 43.764
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 44.164
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 45.266
+        }
+      ],
+      "start": "2026-12-07T19:45:34+00:00",
+      "end": "2026-12-07T19:47:48+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P704TechLoadoutLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 65.246
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 65.296
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 65.296
+        }
+      ],
+      "start": "2026-12-07T19:48:39+00:00",
+      "end": "2026-12-07T19:51:55+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P704TechLoadoutTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.477
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.526
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.377
+        }
+      ],
+      "start": "2026-12-07T19:51:55+00:00",
+      "end": "2026-12-07T19:52:26+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P705TechModeLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 123.077
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 123.831
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 124.128
+        }
+      ],
+      "start": "2026-12-07T19:52:26+00:00",
+      "end": "2026-12-07T19:59:10+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P733ResearchTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 301.081
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 300.881
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 299.475
+        }
+      ],
+      "start": "2026-12-07T19:59:10+00:00",
+      "end": "2026-12-07T20:14:34+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P758QuitSideReasonTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 33,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.066
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 33,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.116
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 33,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.52
+        }
+      ],
+      "start": "2026-12-07T20:14:58+00:00",
+      "end": "2026-12-07T20:15:02+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P765GameOverStallTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 200.661
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 199.649
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 201.313
+        }
+      ],
+      "start": "2026-12-07T20:15:02+00:00",
+      "end": "2026-12-07T20:25:05+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P779b1MedevacLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.48
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.432
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.331
+        }
+      ],
+      "start": "2026-12-07T20:25:05+00:00",
+      "end": "2026-12-07T20:25:24+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P798FullLoopLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 1,
+          "passed": 0,
+          "failed": 1,
+          "failureClass": "existing-ledger-match",
+          "skipped": 0,
+          "seconds": 168.445
+        },
+        {
+          "repeat": 2,
+          "exit": 1,
+          "passed": 0,
+          "failed": 1,
+          "failureClass": "existing-ledger-match",
+          "skipped": 0,
+          "seconds": 168.153
+        },
+        {
+          "repeat": 3,
+          "exit": 1,
+          "passed": 0,
+          "failed": 1,
+          "failureClass": "existing-ledger-match",
+          "skipped": 0,
+          "seconds": 167.752
+        }
+      ],
+      "start": "2026-12-07T20:25:24+00:00",
+      "end": "2026-12-07T20:36:16+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P798ScoutOpeningLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 252.895
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 268.669
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 364.432
+        }
+      ],
+      "start": "2026-12-07T20:36:32+00:00",
+      "end": "2026-12-07T21:28:27+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P799LivesLimitLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.224
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.223
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.173
+        }
+      ],
+      "start": "2026-12-07T21:09:49+00:00",
+      "end": "2026-12-07T21:10:11+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P801StrikeMassLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 168.601
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 173.502
+        },
+        {
+          "repeat": 3,
+          "exit": 1,
+          "passed": 0,
+          "failed": 1,
+          "failureClass": "existing-ledger-match",
+          "skipped": 0,
+          "seconds": 167.346
+        }
+      ],
+      "start": "2026-12-07T21:30:32+00:00",
+      "end": "2026-12-07T21:39:06+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P807GameOverHandoffTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 44.194
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 42.885
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 42.537
+        }
+      ],
+      "start": "2026-12-07T21:10:11+00:00",
+      "end": "2026-12-07T21:18:27+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P813cReconnectClientTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.668
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.668
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.668
+        }
+      ],
+      "start": "2026-12-07T21:18:27+00:00",
+      "end": "2026-12-07T21:18:35+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P868DepartureSoundTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 21,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 21,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 21,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        }
+      ],
+      "start": "2026-12-07T21:18:35+00:00",
+      "end": "2026-12-07T21:18:38+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P871FileListLogonTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.215
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.215
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.215
+        }
+      ],
+      "start": "2026-12-07T21:18:38+00:00",
+      "end": "2026-12-07T21:18:41+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P871MissionParamsGrowthTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.618
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.618
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.668
+        }
+      ],
+      "start": "2026-12-07T21:18:41+00:00",
+      "end": "2026-12-07T21:18:52+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P877MineDamageLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.317
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.367
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.367
+        }
+      ],
+      "start": "2026-12-07T21:18:52+00:00",
+      "end": "2026-12-07T21:18:59+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P884RotationRetentionTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.271
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.021
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.171
+        }
+      ],
+      "start": "2026-12-07T21:18:59+00:00",
+      "end": "2026-12-07T21:19:15+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P884bWorldRetirementTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.573
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.573
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.723
+        }
+      ],
+      "start": "2026-12-07T21:19:15+00:00",
+      "end": "2026-12-07T21:19:35+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P891BoardedLaunchTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        }
+      ],
+      "start": "2026-12-07T21:19:35+00:00",
+      "end": "2026-12-07T21:19:37+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P894VersionGateTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.215
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.215
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.265
+        }
+      ],
+      "start": "2026-12-07T21:19:37+00:00",
+      "end": "2026-12-07T21:19:41+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P965RestartMigrationBarrierTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.628
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.378
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.228
+        }
+      ],
+      "start": "2026-12-07T21:19:41+00:00",
+      "end": "2026-12-07T21:20:12+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.P983BroadcastTelemetryRotationTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.819
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.869
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.869
+        }
+      ],
+      "start": "2026-12-07T21:20:12+00:00",
+      "end": "2026-12-07T21:20:24+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.PlayerReadyLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.617
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.717
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.667
+        }
+      ],
+      "start": "2026-12-07T21:20:24+00:00",
+      "end": "2026-12-07T21:20:32+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.RetriedConnectLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.617
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.567
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.617
+        }
+      ],
+      "start": "2026-12-07T21:20:32+00:00",
+      "end": "2026-12-07T21:20:40+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.RetryCleanupTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        }
+      ],
+      "start": "2026-12-07T21:20:40+00:00",
+      "end": "2026-12-07T21:20:43+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.SP6GameSpeedTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 0.965
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.015
+        }
+      ],
+      "start": "2026-12-07T21:20:43+00:00",
+      "end": "2026-12-07T21:20:46+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.SessionLossLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.916
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.916
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.967
+        }
+      ],
+      "start": "2026-12-07T21:20:46+00:00",
+      "end": "2026-12-07T21:20:51+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.ShipDeleteGoneLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.873
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.023
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.923
+        }
+      ],
+      "start": "2026-12-07T21:20:51+00:00",
+      "end": "2026-12-07T21:21:12+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.SideSwitchDevMaskLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.916
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.966
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.916
+        }
+      ],
+      "start": "2026-12-07T21:21:12+00:00",
+      "end": "2026-12-07T21:21:18+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.SpectatorFrameLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.567
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.567
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.567
+        }
+      ],
+      "start": "2026-12-07T21:21:18+00:00",
+      "end": "2026-12-07T21:21:26+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.SuccessorUpgradeLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.619
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.669
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.619
+        }
+      ],
+      "start": "2026-12-07T21:21:26+00:00",
+      "end": "2026-12-07T21:21:37+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.SuicideLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.217
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.217
+        }
+      ],
+      "start": "2026-12-07T21:21:37+00:00",
+      "end": "2026-12-07T21:21:43+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.TeammateMovementLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.268
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.218
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.218
+        }
+      ],
+      "start": "2026-12-07T21:21:43+00:00",
+      "end": "2026-12-07T21:21:53+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.ThreePeerSeededSessionTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.966
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.966
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.916
+        }
+      ],
+      "start": "2026-12-07T21:21:53+00:00",
+      "end": "2026-12-07T21:21:59+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.TreasureDropLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.416
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.466
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.416
+        }
+      ],
+      "start": "2026-12-07T21:21:59+00:00",
+      "end": "2026-12-07T21:22:03+00:00"
+    },
+    {
+      "project": "Allegiance.ClientCore.Tests",
+      "class": "Allegiance.ClientCore.Tests.WorldPopulationLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.367
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.317
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.317
+        }
+      ],
+      "start": "2026-12-07T21:22:03+00:00",
+      "end": "2026-12-07T21:22:10+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.AutoReloadOnEmptyTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.967
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.017
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.917
+        }
+      ],
+      "start": "2026-12-07T18:38:54+00:00",
+      "end": "2026-12-07T18:39:00+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.BallotVotingLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.072
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.972
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.922
+        }
+      ],
+      "start": "2026-12-07T18:39:00+00:00",
+      "end": "2026-12-07T18:39:15+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.CargoBayReloadTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.618
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.518
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.467
+        }
+      ],
+      "start": "2026-12-07T18:39:15+00:00",
+      "end": "2026-12-07T18:39:22+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.ConfigDefaultsJsonTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.916
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.016
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.167
+        }
+      ],
+      "start": "2026-12-07T18:39:22+00:00",
+      "end": "2026-12-07T18:39:29+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.DropPartTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.468
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.418
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.518
+        }
+      ],
+      "start": "2026-12-07T18:39:29+00:00",
+      "end": "2026-12-07T18:39:36+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.KillBonusWireLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.718
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.868
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.868
+        }
+      ],
+      "start": "2026-12-07T18:39:36+00:00",
+      "end": "2026-12-07T18:39:44+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LaunchUndockTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.167
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.016
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.066
+        }
+      ],
+      "start": "2026-12-07T18:39:44+00:00",
+      "end": "2026-12-07T18:39:51+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveBoardShipTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.624
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.624
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 9,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.724
+        }
+      ],
+      "start": "2026-12-07T18:39:51+00:00",
+      "end": "2026-12-07T18:40:14+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveCombatWireTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.719
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.668
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.97
+        }
+      ],
+      "start": "2026-12-07T18:40:14+00:00",
+      "end": "2026-12-07T18:40:25+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveDuplicateLogonTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.917
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.017
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.966
+        }
+      ],
+      "start": "2026-12-07T18:40:25+00:00",
+      "end": "2026-12-07T18:40:31+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveInSpaceEjectTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.119
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.219
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.119
+        }
+      ],
+      "start": "2026-12-07T18:40:31+00:00",
+      "end": "2026-12-07T18:40:40+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveLifepodEnduranceDisplayTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.968
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.817
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.868
+        }
+      ],
+      "start": "2026-12-07T18:40:40+00:00",
+      "end": "2026-12-07T18:40:49+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveLifepodOxygenTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.769
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.769
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.871
+        }
+      ],
+      "start": "2026-12-07T18:40:49+00:00",
+      "end": "2026-12-07T18:41:00+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveLogoffTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.826
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.777
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 7.876
+        }
+      ],
+      "start": "2026-12-07T18:41:00+00:00",
+      "end": "2026-12-07T18:41:24+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveP378DebugModeTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.822
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.722
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.57
+        }
+      ],
+      "start": "2026-12-07T18:41:24+00:00",
+      "end": "2026-12-07T18:41:38+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveP388DebugNoGameOverTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.272
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.082
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.924
+        }
+      ],
+      "start": "2026-12-07T18:41:38+00:00",
+      "end": "2026-12-07T18:41:55+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveP390DebugSpawnerSideReconcileTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.317
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.268
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.117
+        }
+      ],
+      "start": "2026-12-07T18:41:55+00:00",
+      "end": "2026-12-07T18:42:02+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveP548GameOverStageGateTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.02
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.07
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.87
+        }
+      ],
+      "start": "2026-12-07T18:42:02+00:00",
+      "end": "2026-12-07T18:42:14+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LivePlayerDeathRespawnTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.025
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.872
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.128
+        }
+      ],
+      "start": "2026-12-07T18:42:14+00:00",
+      "end": "2026-12-07T18:42:29+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LivePromoteTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.021
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.424
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.071
+        }
+      ],
+      "start": "2026-12-07T18:42:29+00:00",
+      "end": "2026-12-07T18:42:45+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveRelaunchTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.967
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.017
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.067
+        }
+      ],
+      "start": "2026-12-07T18:42:45+00:00",
+      "end": "2026-12-07T18:42:51+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveShieldRegenBroadcastTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.921
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.871
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.921
+        }
+      ],
+      "start": "2026-12-07T18:42:51+00:00",
+      "end": "2026-12-07T18:43:08+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveShipDeathFinalizeTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.818
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.817
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.818
+        }
+      ],
+      "start": "2026-12-07T18:43:08+00:00",
+      "end": "2026-12-07T18:43:17+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveSideSelectTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.77
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.72
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.77
+        }
+      ],
+      "start": "2026-12-07T18:43:17+00:00",
+      "end": "2026-12-07T18:43:31+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveSuicideShipDeleteTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.77
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.67
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.62
+        }
+      ],
+      "start": "2026-12-07T18:43:31+00:00",
+      "end": "2026-12-07T18:43:45+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveTeamLeadershipTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 12,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.068
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 12,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.318
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 12,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.218
+        }
+      ],
+      "start": "2026-12-07T18:43:45+00:00",
+      "end": "2026-12-07T18:43:55+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveTurretGunnerBindingTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.567
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.617
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.617
+        }
+      ],
+      "start": "2026-12-07T18:43:55+00:00",
+      "end": "2026-12-07T18:47:11+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveViewClusterTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.522
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.724
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 6.079
+        }
+      ],
+      "start": "2026-12-07T18:47:11+00:00",
+      "end": "2026-12-07T18:47:29+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LiveWinConditionTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 11.44
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.987
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 11.839
+        }
+      ],
+      "start": "2026-12-07T18:47:29+00:00",
+      "end": "2026-12-07T18:48:03+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.LoadoutRoundTripTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.016
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.067
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.117
+        }
+      ],
+      "start": "2026-12-07T18:48:03+00:00",
+      "end": "2026-12-07T18:48:09+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.MapGenBrawlLiveProofTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.866
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.817
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.917
+        }
+      ],
+      "start": "2026-12-07T18:48:09+00:00",
+      "end": "2026-12-07T18:48:15+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.MissileLifetimeQueueTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.472
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.472
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 5.472
+        }
+      ],
+      "start": "2026-12-07T18:48:15+00:00",
+      "end": "2026-12-07T18:48:31+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.NpcAutoLaunchLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.42
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.57
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 4.57
+        }
+      ],
+      "start": "2026-12-07T18:48:31+00:00",
+      "end": "2026-12-07T18:48:45+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.OrderChangeLaunchLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.917
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.816
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.917
+        }
+      ],
+      "start": "2026-12-07T18:48:45+00:00",
+      "end": "2026-12-07T18:48:51+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P1026SideDepartureTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.017
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.017
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 13,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.017
+        }
+      ],
+      "start": "2026-12-07T18:48:51+00:00",
+      "end": "2026-12-07T18:48:57+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P1030NormalClientFireLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.668
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.718
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.668
+        }
+      ],
+      "start": "2026-12-07T18:48:57+00:00",
+      "end": "2026-12-07T18:49:05+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P1068GuestDiscoveryTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.167
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.117
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.268
+        }
+      ],
+      "start": "2026-12-07T18:49:05+00:00",
+      "end": "2026-12-07T18:49:11+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P1132QuickPlayBalanceTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.187
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.177
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.739
+        }
+      ],
+      "start": "2026-12-07T18:15:36+00:00",
+      "end": "2026-12-07T18:15:46+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P368PerSideSpawnSectorTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.967
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.817
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.817
+        }
+      ],
+      "start": "2026-12-07T18:49:11+00:00",
+      "end": "2026-12-07T18:49:17+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P626InFlightUtilityLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.518
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.468
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.368
+        }
+      ],
+      "start": "2026-12-07T18:49:17+00:00",
+      "end": "2026-12-07T18:49:24+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P655GameStateIntegrityTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 35,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.867
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 35,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.917
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 35,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.716
+        }
+      ],
+      "start": "2026-12-07T18:49:24+00:00",
+      "end": "2026-12-07T18:49:30+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P694StationLaunchTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.416
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.416
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.416
+        }
+      ],
+      "start": "2026-12-07T18:49:30+00:00",
+      "end": "2026-12-07T18:49:34+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P746KillCreditOnEjectionTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 12,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.419
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 12,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.318
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 12,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.168
+        }
+      ],
+      "start": "2026-12-07T18:49:34+00:00",
+      "end": "2026-12-07T18:49:44+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P761bCommandRelayTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.867
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.967
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.967
+        }
+      ],
+      "start": "2026-12-07T18:49:44+00:00",
+      "end": "2026-12-07T18:49:50+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P787aLauncherReloadTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.416
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.416
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.466
+        }
+      ],
+      "start": "2026-12-07T18:49:50+00:00",
+      "end": "2026-12-07T18:49:54+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P813cReconnectGraceTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 16,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.728
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 16,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.478
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 16,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 10.779
+        }
+      ],
+      "start": "2026-12-07T18:49:54+00:00",
+      "end": "2026-12-07T18:50:26+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P852MissionRulesCertifyTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 14,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.566
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 14,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.566
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 14,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.566
+        }
+      ],
+      "start": "2026-12-07T18:50:26+00:00",
+      "end": "2026-12-07T18:50:31+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P864dTeamLobbyClientListLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.917
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.866
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.967
+        }
+      ],
+      "start": "2026-12-07T18:50:31+00:00",
+      "end": "2026-12-07T18:50:36+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P867DispatchCertificationTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 51,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.817
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 51,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.817
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 51,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.817
+        }
+      ],
+      "start": "2026-12-07T18:50:36+00:00",
+      "end": "2026-12-07T18:50:42+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P928AllocationTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 8.376
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 8.478
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 8.478
+        }
+      ],
+      "start": "2026-12-07T18:38:29+00:00",
+      "end": "2026-12-07T18:38:54+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P955PlayerPodLifetimeTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 15.384
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 15.134
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 10,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 15.284
+        }
+      ],
+      "start": "2026-12-07T18:50:42+00:00",
+      "end": "2026-12-07T18:51:28+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P966ServerTrustBoundaryTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.666
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.716
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.867
+        }
+      ],
+      "start": "2026-12-07T18:51:28+00:00",
+      "end": "2026-12-07T18:51:33+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P996LifepodRespawnLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.169
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.019
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 3.32
+        }
+      ],
+      "start": "2026-12-07T18:51:33+00:00",
+      "end": "2026-12-07T18:51:42+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.P998DeadShipPartsLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.967
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.917
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.167
+        }
+      ],
+      "start": "2026-12-07T18:51:42+00:00",
+      "end": "2026-12-07T18:51:48+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.RSH17ConfigTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.466
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.466
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 7,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.466
+        }
+      ],
+      "start": "2026-12-07T18:52:38+00:00",
+      "end": "2026-12-07T18:52:43+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.RandomizeTeamsLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.167
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.167
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 8,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.267
+        }
+      ],
+      "start": "2026-12-07T18:51:48+00:00",
+      "end": "2026-12-07T18:51:55+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.SetWingIdTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.07
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.017
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 4,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.066
+        }
+      ],
+      "start": "2026-12-07T18:51:55+00:00",
+      "end": "2026-12-07T18:52:01+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.ShipIdAllocationLiveTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.767
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.767
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 3,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.817
+        }
+      ],
+      "start": "2026-12-07T18:52:01+00:00",
+      "end": "2026-12-07T18:52:07+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.ShipIdWraparoundUnitTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.516
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.566
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.566
+        }
+      ],
+      "start": "2026-12-07T18:52:07+00:00",
+      "end": "2026-12-07T18:52:11+00:00"
+    },
+    {
+      "project": "Allegiance.Core.Tests",
+      "class": "Allegiance.Core.Tests.SwapPartTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.017
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.017
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 2,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.017
+        }
+      ],
+      "start": "2026-12-07T18:52:11+00:00",
+      "end": "2026-12-07T18:52:17+00:00"
+    },
+    {
+      "project": "Allegiance.Lobby.Tests",
+      "class": "Allegiance.Lobby.Tests.P1061BrowserHostingTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 23,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.666
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 23,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.716
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 23,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.666
+        }
+      ],
+      "start": "2026-12-07T21:22:10+00:00",
+      "end": "2026-12-07T21:22:15+00:00"
+    },
+    {
+      "project": "Allegiance.Lobby.Tests",
+      "class": "Allegiance.Lobby.Tests.P1062BrowserOfferTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 41,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.215
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 41,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.215
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 41,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.215
+        }
+      ],
+      "start": "2026-12-07T21:22:15+00:00",
+      "end": "2026-12-07T21:22:19+00:00"
+    },
+    {
+      "project": "Allegiance.Lobby.Tests",
+      "class": "Allegiance.Lobby.Tests.P1068GuestListingTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.015
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.065
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 1,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 1.065
+        }
+      ],
+      "start": "2026-12-07T21:22:19+00:00",
+      "end": "2026-12-07T21:22:22+00:00"
+    },
+    {
+      "project": "Allegiance.Lobby.Tests",
+      "class": "Allegiance.Lobby.Tests.P1132QuickPlayEntryTests",
+      "runs": [
+        {
+          "repeat": 1,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.321
+        },
+        {
+          "repeat": 2,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.626
+        },
+        {
+          "repeat": 3,
+          "exit": 0,
+          "passed": 5,
+          "failed": 0,
+          "failureClass": null,
+          "skipped": 0,
+          "seconds": 2.477
+        }
+      ],
+      "start": "2026-12-07T18:15:46+00:00",
+      "end": "2026-12-07T18:15:53+00:00"
+    }
+  ]
+}

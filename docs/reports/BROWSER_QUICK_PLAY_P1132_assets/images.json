@@ -1,0 +1,16 @@
+[
+  {
+    "file": "player-1.png",
+    "bytes": 136142,
+    "sha256": "c39fa68cd4913926d13d162f32e0cccd1f41fcccbfbf24cb679677999209014b",
+    "review": "Classic flight in Tjeerd, yellow own-side ship stand-in and exhaust, circular native gauges, speed and starmap; guest identity and flight toolbar. On-demand original hull-art loading is not qualified by this capture.",
+    "privateContent": false
+  },
+  {
+    "file": "player-2.png",
+    "bytes": 120563,
+    "sha256": "296ffcbed3e1945f29b0605140290e1686fcda5916bf41f454843b7e2eef2421",
+    "review": "Modern flight in Aeroflex, cyan own-side ship stand-in and exhaust, modern gauges, speed and starmap; distinct guest identity and flight toolbar. On-demand original hull-art loading is not qualified by this capture.",
+    "privateContent": false
+  }
+]

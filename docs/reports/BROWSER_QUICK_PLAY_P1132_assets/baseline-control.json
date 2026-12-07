@@ -1,0 +1,274 @@
+{
+  "pristineRevision": "0874122c2",
+  "method": "Read-only git archive of HEAD; clean baseline build; same artwork and class filter; three separate serial processes per class. No tests, goldens, limits or production source changed.",
+  "workingTree": [
+    {
+      "class": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests",
+      "repeat": 1,
+      "start": "2026-12-07T19:08:25+00:00",
+      "end": "2026-12-07T19:08:40+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests.Seeded_loopback_off_is_pinned_to_base",
+          "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"06BAB376D13E480CFAECDC83A2D4CB38F28F40058\"\u00b7\u00b7\u00b7\nActual:   \"76CF2094A15BD29C8466FA63ECF7FDF166CA76BFF\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+        }
+      ],
+      "counters": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1,
+        "notExecuted": 0
+      },
+      "offReplay": {
+        "sha256": "76CF2094A15BD29C8466FA63ECF7FDF166CA76BFFD71A166897262FCB1449751",
+        "frames": 21410,
+        "bytes": 1061622,
+        "hits": 4140
+      }
+    },
+    {
+      "class": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests",
+      "repeat": 2,
+      "start": "2026-12-07T19:08:40+00:00",
+      "end": "2026-12-07T19:08:55+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests.Seeded_loopback_off_is_pinned_to_base",
+          "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"06BAB376D13E480CFAECDC83A2D4CB38F28F40058\"\u00b7\u00b7\u00b7\nActual:   \"76CF2094A15BD29C8466FA63ECF7FDF166CA76BFF\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+        }
+      ],
+      "counters": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1,
+        "notExecuted": 0
+      },
+      "offReplay": {
+        "sha256": "76CF2094A15BD29C8466FA63ECF7FDF166CA76BFFD71A166897262FCB1449751",
+        "frames": 21410,
+        "bytes": 1061622,
+        "hits": 4140
+      }
+    },
+    {
+      "class": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests",
+      "repeat": 3,
+      "start": "2026-12-07T19:08:55+00:00",
+      "end": "2026-12-07T19:09:10+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests.Seeded_loopback_off_is_pinned_to_base",
+          "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"06BAB376D13E480CFAECDC83A2D4CB38F28F40058\"\u00b7\u00b7\u00b7\nActual:   \"76CF2094A15BD29C8466FA63ECF7FDF166CA76BFF\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+        }
+      ],
+      "counters": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1,
+        "notExecuted": 0
+      },
+      "offReplay": {
+        "sha256": "76CF2094A15BD29C8466FA63ECF7FDF166CA76BFFD71A166897262FCB1449751",
+        "frames": 21410,
+        "bytes": 1061622,
+        "hits": 4140
+      }
+    },
+    {
+      "class": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests",
+      "repeat": 1,
+      "start": "2026-12-07T19:09:10+00:00",
+      "end": "2026-12-07T19:10:21+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests.Public_example_boots_legal_seeded_civs_and_cap_auto_next_starts_second_match",
+          "message": "Assert.Equal() Failure: Values differ\nExpected: 32\nActual:   64"
+        }
+      ],
+      "counters": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1,
+        "notExecuted": 0
+      }
+    },
+    {
+      "class": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests",
+      "repeat": 2,
+      "start": "2026-12-07T19:10:21+00:00",
+      "end": "2026-12-07T19:11:32+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests.Public_example_boots_legal_seeded_civs_and_cap_auto_next_starts_second_match",
+          "message": "Assert.Equal() Failure: Values differ\nExpected: 32\nActual:   64"
+        }
+      ],
+      "counters": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1,
+        "notExecuted": 0
+      }
+    },
+    {
+      "class": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests",
+      "repeat": 3,
+      "start": "2026-12-07T19:11:32+00:00",
+      "end": "2026-12-07T19:12:44+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests.Public_example_boots_legal_seeded_civs_and_cap_auto_next_starts_second_match",
+          "message": "Assert.Equal() Failure: Values differ\nExpected: 32\nActual:   64"
+        }
+      ],
+      "counters": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1,
+        "notExecuted": 0
+      }
+    }
+  ],
+  "pristineHead": [
+    {
+      "class": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests",
+      "repeat": 1,
+      "start": "2026-12-07T19:13:49+00:00",
+      "end": "2026-12-07T19:14:04+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests.Seeded_loopback_off_is_pinned_to_base",
+          "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"06BAB376D13E480CFAECDC83A2D4CB38F28F40058\"\u00b7\u00b7\u00b7\nActual:   \"76CF2094A15BD29C8466FA63ECF7FDF166CA76BFF\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+        }
+      ],
+      "counters": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1,
+        "notExecuted": 0
+      },
+      "offReplay": {
+        "sha256": "76CF2094A15BD29C8466FA63ECF7FDF166CA76BFFD71A166897262FCB1449751",
+        "frames": 21410,
+        "bytes": 1061622,
+        "hits": 4140
+      }
+    },
+    {
+      "class": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests",
+      "repeat": 2,
+      "start": "2026-12-07T19:14:04+00:00",
+      "end": "2026-12-07T19:14:19+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests.Seeded_loopback_off_is_pinned_to_base",
+          "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"06BAB376D13E480CFAECDC83A2D4CB38F28F40058\"\u00b7\u00b7\u00b7\nActual:   \"76CF2094A15BD29C8466FA63ECF7FDF166CA76BFF\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+        }
+      ],
+      "counters": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1,
+        "notExecuted": 0
+      },
+      "offReplay": {
+        "sha256": "76CF2094A15BD29C8466FA63ECF7FDF166CA76BFFD71A166897262FCB1449751",
+        "frames": 21410,
+        "bytes": 1061622,
+        "hits": 4140
+      }
+    },
+    {
+      "class": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests",
+      "repeat": 3,
+      "start": "2026-12-07T19:14:19+00:00",
+      "end": "2026-12-07T19:14:34+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1000CivStrategyLoopbackTests.Seeded_loopback_off_is_pinned_to_base",
+          "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"06BAB376D13E480CFAECDC83A2D4CB38F28F40058\"\u00b7\u00b7\u00b7\nActual:   \"76CF2094A15BD29C8466FA63ECF7FDF166CA76BFF\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+        }
+      ],
+      "counters": {
+        "total": 2,
+        "passed": 1,
+        "failed": 1,
+        "notExecuted": 0
+      },
+      "offReplay": {
+        "sha256": "76CF2094A15BD29C8466FA63ECF7FDF166CA76BFFD71A166897262FCB1449751",
+        "frames": 21410,
+        "bytes": 1061622,
+        "hits": 4140
+      }
+    },
+    {
+      "class": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests",
+      "repeat": 1,
+      "start": "2026-12-07T19:14:34+00:00",
+      "end": "2026-12-07T19:15:45+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests.Public_example_boots_legal_seeded_civs_and_cap_auto_next_starts_second_match",
+          "message": "Assert.Equal() Failure: Values differ\nExpected: 32\nActual:   64"
+        }
+      ],
+      "counters": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1,
+        "notExecuted": 0
+      }
+    },
+    {
+      "class": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests",
+      "repeat": 2,
+      "start": "2026-12-07T19:15:45+00:00",
+      "end": "2026-12-07T19:16:57+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests.Public_example_boots_legal_seeded_civs_and_cap_auto_next_starts_second_match",
+          "message": "Assert.Equal() Failure: Values differ\nExpected: 32\nActual:   64"
+        }
+      ],
+      "counters": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1,
+        "notExecuted": 0
+      }
+    },
+    {
+      "class": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests",
+      "repeat": 3,
+      "start": "2026-12-07T19:16:57+00:00",
+      "end": "2026-12-07T19:18:08+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P1071PerpetualLiveTests.Public_example_boots_legal_seeded_civs_and_cap_auto_next_starts_second_match",
+          "message": "Assert.Equal() Failure: Values differ\nExpected: 32\nActual:   64"
+        }
+      ],
+      "counters": {
+        "total": 5,
+        "passed": 4,
+        "failed": 1,
+        "notExecuted": 0
+      }
+    }
+  ],
+  "allFailureSignaturesAndCountsMatch": true,
+  "offReplayByteExact": true
+}

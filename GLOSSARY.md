@@ -847,6 +847,23 @@ list in **reverse**.
   duplicate, password and version gates remain authoritative. Proof:
   `tools/p1068-browser-guest.cjs`; report: `docs/reports/BROWSER_GUEST_PLAY_P1068.md`;
   parity: `docs/parity/p1068-browser-guest.csv`.
+- **Browser quick play (P1132)** — `/?play=1[&server=<id>]` opens the browser head
+  through `src/Allegiance.ClientCore.Browser/Pages/BrowserEntry.cs` and the lobby's
+  `src/Allegiance.Lobby/BrowserPreview/BrowserPreviewHosting.cs`. First running open
+  listing/mission selection lives in `src/Allegiance.ClientCore.Browser/Pages/BrowserQuickPlay.cs`;
+  `src/Allegiance.ClientCore.Browser/Pages/Menu.QuickPlay.cs` drives NA seat, acknowledged
+  default purchase, then manual undock. Head-neutral `AutoLaunchLoadout` and bounded
+  `QuickPlayFlow` are in `src/Allegiance.ClientCore.Game/Rendering/AutoLaunchLoadout.cs`
+  and `src/Allegiance.ClientCore.Game/Rendering/QuickPlayFlow.cs`; AutoProof uses the same
+  requested-hull selector. Default-off `ServerConfig.QuickPlayBalance` orders eligible
+  sides by humans, total ships, then id in `src/Allegiance.Server/Server.QuickPlay.cs`;
+  bot classification reuses `playLog.botNames`. The VPS preset enables it in
+  `docker/public/server.perpetual.example.json`; additive config manifest:
+  `docs/config/server-options.v2.json`. Native default hull is first affordable offered
+  hull in core order (`clintlib/clintlib.h:1850-1868`); native rank selection remains
+  the option-off path (`FedSrv/fsmission.cpp:4473-4516`). Proof:
+  `tools/p1132-browser-quick-play.cjs`; report `docs/reports/BROWSER_QUICK_PLAY_P1132.md`.
+
 - **Browser hangar and ship loadout (P1070)** — the native docked screens inside the
   browser game window. `src/Allegiance.ClientCore.Game.Browser/HangarLoadout.cs`
   (`BrowserHangarModel`) is the browser copy of the desktop glue: it builds the shared

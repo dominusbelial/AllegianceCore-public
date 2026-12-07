@@ -1,0 +1,153 @@
+{
+  "baselineRevision": "0874122c2",
+  "pristineBuild": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "pristine": [
+    {
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests",
+      "repeat": 1,
+      "start": "2026-12-07T20:53:41+00:00",
+      "end": "2026-12-07T20:57:43+00:00",
+      "exit": 0,
+      "counters": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "failures": []
+    },
+    {
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests",
+      "repeat": 2,
+      "start": "2026-12-07T20:57:43+00:00",
+      "end": "2026-12-07T21:01:44+00:00",
+      "exit": 0,
+      "counters": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "failures": []
+    },
+    {
+      "class": "Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests",
+      "repeat": 3,
+      "start": "2026-12-07T21:01:44+00:00",
+      "end": "2026-12-07T21:05:47+00:00",
+      "exit": 0,
+      "counters": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "failures": []
+    }
+  ],
+  "primary": [
+    {
+      "repeat": 1,
+      "start": "2026-12-07T20:45:14+00:00",
+      "end": "2026-12-07T20:49:17+00:00",
+      "exit": 1,
+      "failures": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests.EjectedPod_routes_through_two_warps_and_docks_at_rescue_garrison_zero_resets",
+          "message": "Assert.Equal() Failure: Values differ\nExpected: 0\nActual:   1"
+        }
+      ],
+      "counters": {
+        "total": "1",
+        "executed": "1",
+        "passed": "0",
+        "failed": "1",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "repeat": 2,
+      "start": "2026-12-07T20:49:17+00:00",
+      "end": "2026-12-07T20:53:19+00:00",
+      "exit": 0,
+      "failures": [],
+      "counters": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    {
+      "repeat": 3,
+      "start": "2026-12-07T21:05:47+00:00",
+      "end": "2026-12-07T21:09:49+00:00",
+      "exit": 0,
+      "failures": [],
+      "counters": {
+        "total": "1",
+        "executed": "1",
+        "passed": "1",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    }
+  ],
+  "additionalIsolation": {
+    "class": "Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests",
+    "start": "2026-12-07T21:13:42+00:00",
+    "end": "2026-12-07T21:17:44+00:00",
+    "exit": 0,
+    "counters": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "failures": []
+  },
+  "originalFailureSourceLine": 396,
+  "originalFailureCause": "unresolved",
+  "pristineReproducedOriginalFailure": false,
+  "postFailurePasses": 3,
+  "sourceChanged": false,
+  "newLedgerEntry": false,
+  "originalGatePassed": false
+}

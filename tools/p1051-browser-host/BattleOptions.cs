@@ -1,16 +1,19 @@
 // CLI surface belongs only to this loopback proof tool, never ServerConfig.
 internal sealed record BattleOptions(string Artwork, string Assets, string Scratch, int Bots, int Seconds, bool Guests = false,
-    string? MapGen = null, int MapSeed = 1073, int[]? CivIds = null, int HttpsPort = 8443, int LobbyPort = 8049, short Lives = short.MaxValue)
+    string? MapGen = null, int MapSeed = 1073, int[]? CivIds = null, int HttpsPort = 8443, int LobbyPort = 8049, short Lives = short.MaxValue,
+    string? QuickPlayConfig = null, bool? QuickPlayBalance = null)
 {
     internal static BattleOptions Parse(string[] args)
     {
         if (args.Length < 3) throw new ArgumentException("p1051-browser-host ARTWORK PUBLISHED_WWWROOT SCRATCH [--bots 0..10] [--seconds N] [--lives 0..32767] [--guests 0|1] [--map-gen SingleRing|PinWheel|DoubleRing] [--map-seed N] [--civ-ids A,B] [--https-port N] [--lobby-port N]");
         int bots = 0, seconds = 0, mapSeed = 1073, httpsPort = 8443, lobbyPort = 8049; bool guests = false; string? mapGen = null;
         int[]? civIds = null; short lives = short.MaxValue;
+        string? quickPlayConfig = null; bool? quickPlayBalance = null;
         var seen = new HashSet<string>();
         for (int i = 3; i < args.Length; i += 2)
         {
             if (i + 1 >= args.Length || !seen.Add(args[i])) throw new ArgumentException("Invalid battle option.");
+            if (args[i] is "--quick-play-config") { quickPlayConfig = args[i + 1]; continue; }
             if (args[i] is "--civ-ids")
             {
                 string[] values = args[i + 1].Split(',');
@@ -31,6 +34,7 @@ internal sealed record BattleOptions(string Artwork, string Assets, string Scrat
             switch (args[i])
             {
                 case "--guests" when value is 0 or 1: guests = value == 1; break;
+                case "--quick-play-balance" when value is 0 or 1: quickPlayBalance = value == 1; break;
                 case "--bots" when value is >= 0 and <= 10: bots = value; break;
                 case "--lives" when value is >= 0 and <= short.MaxValue: lives = (short)value; break;
                 case "--seconds" when value is >= 1 and <= 21600: seconds = value; break;
@@ -41,6 +45,6 @@ internal sealed record BattleOptions(string Artwork, string Assets, string Scrat
             }
         }
         if (httpsPort == lobbyPort) throw new ArgumentException("Proof ports must differ.");
-        return new(args[0], args[1], args[2], bots, seconds, guests, mapGen, mapSeed, civIds, httpsPort, lobbyPort, lives);
+        return new(args[0], args[1], args[2], bots, seconds, guests, mapGen, mapSeed, civIds, httpsPort, lobbyPort, lives, quickPlayConfig, quickPlayBalance);
     }
 }
