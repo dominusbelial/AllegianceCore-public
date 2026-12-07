@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>rs-directory-oracle</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/Allegiance.Core/Allegiance.Core.csproj" />
+    <ProjectReference Include="../../src/Allegiance.Server/Allegiance.Server.csproj" />
+    <!-- The unchanged C# client discovery code (DiscoveryEngine.ProbeTargetAsync),
+         used only by the `probe` mode against the Rust responder. -->
+    <ProjectReference Include="../../src/Allegiance.ClientCore.Game/Allegiance.ClientCore.Game.csproj" />
+  </ItemGroup>
+</Project>

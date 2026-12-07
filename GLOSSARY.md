@@ -4409,3 +4409,26 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `docs/reports/RS_H31_WS_PERFORMANCE.json`, parity `docs/parity/rs-h31-ws-peer.csv`. Every framing and
   queue rule is a C# port policy (`WebSocketServerTransport.cs:190-262,300`,
   `WebSocketSendQueue.cs:11-70`); native DirectPlay-era clients never speak HTTP/WS.
+- **Rust directory and discovery (RS-H32)** — the service plane in
+  `src/Allegiance.Server.Rust/src/service/directory.rs` with its own module index (`service.rs`):
+  `discovery` is the UDP "Find Server" responder (`DiscoveryResponder.cs:1-218`,
+  `DiscoveryProtocol.cs:32-162`) — a bounded JSON request scanner, the magic/protocol gate with its
+  member defaults and case-insensitive names, verbatim nonce echo, the per-wall-second rate window,
+  every silent drop, and the PascalCase reply with the optional `udpPort`/`hostLink` members, written
+  into the caller's buffer (zero steady-state allocation). `client` is the lobby listing half of
+  `LobbyHeartbeat.cs` (register/refresh/delete, the register payload with the native mission and slot
+  fields, the ten-second coalesce window, dirty publication, 409 re-register, shutdown delete) driven by
+  an injected millisecond clock and a `Transport` seam, with `HttpTransport` as the plaintext
+  loopback/LAN implementation. `latch` is the discovered-object membership bitset
+  (`DiscoveryLatch.cs:8-113`). Independent C# oracle, scripted goldens, negative controls and the
+  genuine-lobby proof: `tools/rs-directory-oracle/README.md`; fixtures
+  `tests/Allegiance.Server.Rust.Tests/fixtures/directory/`; equality/alloc proof
+  `tests/Allegiance.Server.Rust.Tests/directory.rs` and `directory_alloc.rs`; proof driver and
+  report-only benchmarks `src/Allegiance.Server.Rust/examples/directory.rs`. Receipt:
+  `docs/reports/RS_H32_DISCOVERY_LISTING.md`, measurements
+  `docs/reports/RS_H32_DISCOVERY_PERFORMANCE.json`, parity `docs/parity/rs-h32-directory.csv`.
+  Native citations: the coalesce window and mission payload are `FedSrv/fsmission.cpp:21,3983-4096,
+  5606-5621`; the server logon/roll-call identity rules are `lobby/server.cpp:93,141-151` and
+  `lobby/lobbyapp.cpp:426-446`; native LAN find is DirectPlay `EnumSessions`
+  (`clintlib/clintlib.cpp:1561-1569`, `WinTrek/introscreen.cpp:905`), so the datagram itself is port
+  policy.

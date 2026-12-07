@@ -1,0 +1,43 @@
+[
+  {
+    "log": [],
+    "op": "respond",
+    "outcome": "skipped",
+    "requests": [],
+    "state": {
+      "id": "",
+      "lastAttemptMs": null,
+      "nextDeadlineMs": null,
+      "publishedDirtyVersion": null,
+      "publishedPlayers": null,
+      "token": ""
+    },
+    "status": null,
+    "step": 0
+  },
+  {
+    "log": [
+      "[lobby] heartbeat ok -> srv-b, 0 player(s)"
+    ],
+    "op": "tick",
+    "outcome": "published",
+    "requests": [
+      {
+        "bodyHex": "7b226e616d65223a225253204833322050726f6265222c2261646472657373223a2231302e312e322e33222c22706f7274223a363037332c22706c61796572436f756e74223a302c226d6178506c6179657273223a302c226d697373696f6e4e616d65223a22222c22636f726546696c65223a2250436f72653030312e696763222c2276657273696f6e223a22323136222c22706c6179657273223a6e756c6c2c227075626c697368506c6179657273223a66616c73652c22746f6b656e223a6e756c6c2c2267616d65223a6e756c6c2c226d696e436c69656e7456657273696f6e223a6e756c6c2c2263757272656e7447616d6573223a302c226d617847616d6573223a32302c226c6f636174696f6e223a22222c226c6f62627950726f746f636f6c56657273696f6e223a317d",
+        "contentType": "application/json; charset=utf-8",
+        "method": "POST",
+        "path": "/api/servers/register"
+      }
+    ],
+    "state": {
+      "id": "srv-b",
+      "lastAttemptMs": 1700000001000,
+      "nextDeadlineMs": 1700000026000,
+      "publishedDirtyVersion": null,
+      "publishedPlayers": 0,
+      "token": "tok-b"
+    },
+    "status": 200,
+    "step": 1
+  }
+]

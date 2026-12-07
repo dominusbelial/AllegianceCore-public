@@ -1,0 +1,522 @@
+{
+  "actions": [
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 0
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 1
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 2
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 3
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 4
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 5
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 6
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 7
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 8
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 9
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 10
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 11
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 12
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 13
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 14
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 15
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 16
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 17
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 18
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 19
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 20
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 21
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 22
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 23
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 24
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 25
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 26
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 27
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 28
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 29
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 30
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 31
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 32
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 33
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 34
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 35
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 36
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 37
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 38
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 39
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 40
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 41
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 42
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 43
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 44
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 45
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 46
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 47
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 48
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 49
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 50
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 51
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 52
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 53
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 54
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 55
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 56
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 57
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 58
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 59
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 60
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 61
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 62
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 63
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 64
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 65
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 66
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 67
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 68
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 69
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 0
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 130
+    },
+    {
+      "id": 9,
+      "kind": 2,
+      "op": "add",
+      "recipient": 0
+    },
+    {
+      "id": 9,
+      "kind": 2,
+      "op": "add",
+      "recipient": 64
+    },
+    {
+      "id": -1,
+      "kind": 3,
+      "op": "add",
+      "recipient": 65
+    },
+    {
+      "op": "removePeer",
+      "recipient": 3
+    },
+    {
+      "op": "removePeer",
+      "recipient": 3
+    },
+    {
+      "id": 7,
+      "kind": 1,
+      "op": "add",
+      "recipient": 3
+    },
+    {
+      "op": "removePeers",
+      "recipients": [
+        64,
+        65,
+        130,
+        200
+      ]
+    },
+    {
+      "id": 1,
+      "kind": 4,
+      "op": "add",
+      "recipient": 64
+    },
+    {
+      "op": "removePeers",
+      "recipients": []
+    },
+    {
+      "op": "trim"
+    },
+    {
+      "id": 2,
+      "kind": 5,
+      "op": "add",
+      "recipient": 1
+    },
+    {
+      "op": "removePeer",
+      "recipient": 1
+    },
+    {
+      "op": "removePeer",
+      "recipient": 1
+    },
+    {
+      "id": 2,
+      "kind": 5,
+      "op": "add",
+      "recipient": 1
+    },
+    {
+      "op": "clear"
+    },
+    {
+      "op": "trim"
+    },
+    {
+      "id": 2,
+      "kind": 6,
+      "op": "add",
+      "recipient": 9
+    }
+  ]
+}

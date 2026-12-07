@@ -1,0 +1,18 @@
+[
+  {
+    "log": [],
+    "op": "shutdown",
+    "outcome": "delete-none",
+    "requests": [],
+    "state": {
+      "id": "",
+      "lastAttemptMs": null,
+      "nextDeadlineMs": null,
+      "publishedDirtyVersion": null,
+      "publishedPlayers": null,
+      "token": ""
+    },
+    "status": null,
+    "step": 0
+  }
+]

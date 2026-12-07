@@ -1,0 +1,70 @@
+{
+  "fixtures": {
+    "client-delete-failures.golden.json": "10ba8c7d1346850c84e7026ddb4ea7c849046dda601fd2a9cb9ae4be89347bd1",
+    "client-delete-failures.script.json": "7d5093ba6f47f4af47fcd0ce559f54dbd34dfcc3311e51fa61bc29b4287edc11",
+    "client-delete-missing.golden.json": "0a5667d5a555cfd901e371329f1b2515132944d9a6c9c387acdbadd6a21e84c6",
+    "client-delete-missing.script.json": "7f5faa5c77b404b22ab7a0108751eb5e72d6e54e8f0e69f97ee1f80bd766584f",
+    "client-delete-none.golden.json": "3d9907f2741f4a72ffca704cc89bef35e7d199b8e7146b02a57bd46e207f9c7a",
+    "client-delete-none.script.json": "3255f67967bd06543362361a441885e75ee1cc67c2ac45f99c00b1ddb7d87451",
+    "client-delete-timeout.golden.json": "3d709ed121e19f5b15f07df758d93cbc50625df6df3b18ba4ca92bcb4c55c741",
+    "client-delete-timeout.script.json": "d0ae4476b840473120835ccf2c4952d3a125acfab148deab9cf5fa0058994cb2",
+    "client-delete.golden.json": "45157e87863430d6e9302a162f94c4bec3532f7407944d2e70b455444ff98934",
+    "client-delete.script.json": "3792b9a999d66a5f2ef8adc1b49f49f2c93367f8581ed76e9145ce705a8a5d26",
+    "client-expiry.golden.json": "8ef0852587ffeffd1b20a815bc4106b4e591fde13d39cc47995b4dce57891556",
+    "client-expiry.script.json": "3b0406d5695206c83140372d4a45e30e0c8f535917a4eedce9c3013e4adc772e",
+    "client-failures.golden.json": "7f2125590c01a29de2ff0ab68c9ddf4f17f6b0959cb4663ad37ef2aa332514e7",
+    "client-failures.script.json": "95394d74daac1855b7285d5412e74011b896c67c28b6afbf58d0a0ab0362387b",
+    "client-publish-tcp.golden.json": "0594d71b0fdcc602ec65111553f954931bc4141c16d6d2a842b31af086cef708",
+    "client-publish-tcp.script.json": "e58ec5ed69289b2ab30321ab97d2d8157ad26c3d41114a9b7f563bdd736a2521",
+    "client-publish.golden.json": "fce34a0c0b65544ac3a3a28c49e46c133da39a72e256b37ea35101a1e22491f5",
+    "client-publish.script.json": "b6c1d400b75491f7b2f000dee0891ed9e91ca4229e9cb1b1c0bd0e5bb18d9b86",
+    "discovery-echo.golden.json": "d8a3874aa66bd14fe27e689457d43a644b1a54f4cde42ab865ed5dde19122438",
+    "discovery-echo.script.json": "14047143f915e8dfada5f525b8908c242f7a2f5347438ec1031e5dc133fd1920",
+    "discovery-rate.golden.json": "8a625d687fafe06566c0bc993786b5a8465235d4de55657de675026aad054b5f",
+    "discovery-rate.script.json": "c0719de7b57242d7b1d4b314a27870a58159e0082b7d5f717143c8fdbdd01e9a",
+    "discovery-refusals.golden.json": "fc68a377e22542de4269ab5af2f5e6acf56323dc8ccffb9356f8c14e3f1679e8",
+    "discovery-refusals.script.json": "da444b86bb6f66cc4fafa969fe365b2c85bfa2ec3d8072d8cf4ad72657b5f960",
+    "latch-membership.golden.json": "43a295147b75459bf50eadcb55aee560b12dba82409a5ee1603a304ff192b799",
+    "latch-membership.script.json": "0b1e4ce66752b7e5a2e1e3087947bbe10d89711725a7c004601a2e32889050cd"
+  },
+  "negativeControls": [
+    {
+      "control": "retry-delay",
+      "field": "[7].state.nextDeadlineMs",
+      "script": "client-publish",
+      "step": {
+        "op": "setDirty",
+        "step": 7
+      }
+    },
+    {
+      "control": "dropped-listing-field",
+      "field": "[1].requests[0].bodyHex",
+      "script": "client-publish",
+      "step": {
+        "op": "tick",
+        "step": 1
+      }
+    }
+  ],
+  "oracleSha": "85ec8623",
+  "schema": "rs-h32-directory/1",
+  "sources": {
+    "src/Allegiance.Core/Discovery/DiscoveryProtocol.cs": "d4f1c3d58647adfe0ff3cdb6fe3b4ee0efd090a9b4e6275c9e83c469b82865bd",
+    "src/Allegiance.Server.Rust/examples/directory.rs": "4ef0365c57155c22aae044321ca1b4fd01e9184fd8790fdf7ea7cb80363490fc",
+    "src/Allegiance.Server.Rust/src/service/directory.rs": "37c26fdd20e37a128b107b422f9306434fea07f79d94a28006cdd40e5b489154",
+    "src/Allegiance.Server.Rust/src/service/directory/client.rs": "b6f173f4787755a0c8f3f9150408bfa47dae2d26ba319ba1c445abf780efaf2b",
+    "src/Allegiance.Server.Rust/src/service/directory/discovery.rs": "44b96d9fb3e9dc1b5aae5f94f78d1148420fdc27666ab149b861002cc1236303",
+    "src/Allegiance.Server.Rust/src/service/directory/json.rs": "4903554578cbc0da4e3694442f3fbb88bdf0a2f9664dffbcbc4422023906e885",
+    "src/Allegiance.Server.Rust/src/service/directory/latch.rs": "d54ca002b3855e2c2d5e1afc6bc18b5db944981f3cef3c565e741257d2f38004",
+    "src/Allegiance.Server/Discovery/DiscoveryResponder.cs": "901766683669788cc4037346b2b655a4ac35643dac74185d03d78e54d4177099",
+    "src/Allegiance.Server/DiscoveryLatch.cs": "e6421f1d709e7082a9f6d0c1d5250f29be33aa25f81ea3ff440af605d65c489a",
+    "src/Allegiance.Server/LobbyHeartbeat.cs": "4279abc01de4c18f08d2e365dee34e8a9364ef540e526ff4dbf663f346c3d30b",
+    "tools/rs-directory-oracle/ClientOracle.cs": "78f9609eb889acb964dca77df96072377b85796e7cd84d0e2fc0796d4a143dc1",
+    "tools/rs-directory-oracle/DiscoveryOracle.cs": "017f12e06a9df438be25104f27d14aa715954311da86c19136dc0b9222673f6f",
+    "tools/rs-directory-oracle/LatchOracle.cs": "1134c256432795fe3aa48e15beb6419e8cbeeec42c0a6c1f690cd573803acc32",
+    "tools/rs-directory-oracle/Program.cs": "c2d3e9c50c10b57ac1a5b20280167c46d96612d9bbc162666c4fabc333554648",
+    "tools/rs-directory-oracle/check.py": "f881991417a4c40c2027c7a900915f6823d7acf2878e5bdcf62904c9d5e4adcb",
+    "tools/rs-directory-oracle/make_scripts.py": "0eea82887f790f38d5707fa27d53d00d197903200fafb3ce6d0ca0e2c3f90427"
+  }
+}

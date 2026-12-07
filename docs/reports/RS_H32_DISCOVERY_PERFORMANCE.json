@@ -1,0 +1,41 @@
+{
+  "schema": "rs-h32-directory-performance/1",
+  "host": "RS-H32 lane container (Debian, 8 logical CPUs)",
+  "notes": [
+    "Report only: no gate, no tuning decision.",
+    "Rust numbers are the release profile example (opt-level 3, thin LTO, codegen-units 1).",
+    "C# numbers are the production components in the oracle tool (Debug build, in-memory handler for the publish cycle).",
+    "Discovery reply: one request datagram parsed, rate-gated, snapshot sampled and re-encoded into the caller's buffer.",
+    "Listing build: the register payload body; the C# row is the whole PumpAsync publish cycle (payload build plus an in-memory HTTP exchange), the Rust row is the body build alone."
+  ],
+  "discoveryReply": {
+    "requestBytes": 60,
+    "rust": {
+      "replyBytes": 221,
+      "nsPerReply": 749.4,
+      "allocBytesPerReply": 0,
+      "iterations": 200000
+    },
+    "csharp": {
+      "replyBytes": 221,
+      "nsPerReply": 1581.6,
+      "allocBytesPerReply": 1168.0,
+      "iterations": 200000
+    },
+    "ratioRustOverCsharp": 0.47
+  },
+  "listingBuild": {
+    "rustBody": {
+      "bodyBytes": 1069,
+      "nsPerBody": 3521.7,
+      "allocBytesPerBody": 0,
+      "capacityStable": true,
+      "iterations": 200000
+    },
+    "csharpPublishCycle": {
+      "nsPerPublish": 3034.6,
+      "allocBytesPerPublish": 3000.4,
+      "iterations": 2000
+    }
+  }
+}

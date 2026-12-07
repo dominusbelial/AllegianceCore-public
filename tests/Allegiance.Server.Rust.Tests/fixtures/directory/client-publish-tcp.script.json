@@ -1,0 +1,35 @@
+{
+  "actions": [
+    {
+      "body": "{\"id\":\"srv-b\",\"token\":\"tok-b\"}",
+      "op": "respond",
+      "status": 200
+    },
+    {
+      "advanceMs": 1000,
+      "op": "tick",
+      "periodic": true
+    }
+  ],
+  "config": {
+    "displayName": "RS H32 Probe",
+    "heartbeatIntervalSeconds": 25,
+    "location": "",
+    "minimumClientVersion": null,
+    "port": 6073,
+    "publicAddress": "10.1.2.3",
+    "publishPlayerNames": false,
+    "url": "http://lobby.invalid/"
+  },
+  "payload": {
+    "acceptsGuests": false,
+    "coreFile": "PCore001.igc",
+    "maxGames": 20,
+    "missionName": "",
+    "port": 6073,
+    "version": "216"
+  },
+  "startDirty": null,
+  "startMs": 1700000000000,
+  "startPlayers": 0
+}

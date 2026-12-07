@@ -224,3 +224,13 @@ path = "../../tests/Allegiance.Server.Rust.Tests/motion.rs"
 [[test]]
 name = "motion_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/motion_alloc.rs"
+
+# RS-H32 — discovery responder, directory client and discovery latch (own test
+# targets only).
+[[test]]
+name = "directory"
+path = "../../tests/Allegiance.Server.Rust.Tests/directory.rs"
+
+[[test]]
+name = "directory_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/directory_alloc.rs"

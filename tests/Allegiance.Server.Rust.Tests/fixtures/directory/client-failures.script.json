@@ -1,0 +1,154 @@
+{
+  "actions": [
+    {
+      "op": "respond",
+      "status": 409
+    },
+    {
+      "advanceMs": 1000,
+      "op": "tick",
+      "periodic": true
+    },
+    {
+      "body": "",
+      "op": "respond",
+      "status": 500
+    },
+    {
+      "advanceMs": 10000,
+      "op": "tick",
+      "periodic": true
+    },
+    {
+      "detail": "connection refused",
+      "op": "respond",
+      "throw": "network"
+    },
+    {
+      "advanceMs": 10000,
+      "op": "tick",
+      "periodic": true
+    },
+    {
+      "detail": "The request timed out",
+      "op": "respond",
+      "throw": "timeout"
+    },
+    {
+      "advanceMs": 10000,
+      "op": "tick",
+      "periodic": true
+    },
+    {
+      "body": "null",
+      "op": "respond",
+      "status": 200
+    },
+    {
+      "advanceMs": 10000,
+      "op": "tick",
+      "periodic": true
+    },
+    {
+      "body": "not json",
+      "op": "respond",
+      "status": 200
+    },
+    {
+      "advanceMs": 10000,
+      "op": "tick",
+      "periodic": true
+    },
+    {
+      "body": "{\"id\":\"srv-c\",\"token\":\"tok-c\"}",
+      "op": "respond",
+      "status": 200
+    },
+    {
+      "advanceMs": 10000,
+      "op": "tick",
+      "periodic": true
+    }
+  ],
+  "config": {
+    "displayName": "RS H32 Probe",
+    "heartbeatIntervalSeconds": 25,
+    "location": "Somewhere",
+    "minimumClientVersion": "216",
+    "port": 6073,
+    "publicAddress": "10.1.2.3",
+    "publishPlayerNames": true,
+    "url": "http://lobby.invalid/"
+  },
+  "payload": {
+    "acceptsGuests": true,
+    "coreFile": "PCore001.igc",
+    "game": {
+      "allowDevelopments": true,
+      "anySlotsAvailable": true,
+      "countdownStarted": false,
+      "ejectPods": true,
+      "goalArtifacts": false,
+      "goalConquest": true,
+      "goalCountdown": false,
+      "goalDeathmatch": false,
+      "goalFlags": false,
+      "goalProsperity": true,
+      "goalTerritory": false,
+      "guaranteedSlotsAvailable": false,
+      "inProgress": true,
+      "invulnerableStations": false,
+      "lives": 0,
+      "maxPlayersPerGame": 8,
+      "maxPlayersPerTeam": 4,
+      "maxRank": 1000,
+      "minPlayersPerTeam": 1,
+      "minRank": -1,
+      "numNoatPlayers": 1,
+      "numPlayers": 3,
+      "objectModelCreated": true,
+      "scoresCount": true,
+      "squadGame": false,
+      "startTimeOffsetMs": 15000,
+      "teams": 2
+    },
+    "maxGames": 99,
+    "missionName": "Mission One",
+    "missions": [
+      {
+        "cookie": 1,
+        "game": {
+          "goalConquest": true,
+          "inProgress": true,
+          "maxPlayersPerGame": 8,
+          "objectModelCreated": true,
+          "teams": 2
+        },
+        "name": "Mission One",
+        "passwordRequired": false,
+        "playerCount": 3
+      },
+      {
+        "cookie": 2,
+        "game": {
+          "maxPlayersPerGame": 12,
+          "teams": 4
+        },
+        "name": "Second \"game\" & <one>",
+        "passwordRequired": true,
+        "playerCount": 0
+      }
+    ],
+    "players": [
+      "Alice",
+      "Bob"
+    ],
+    "port": 6073,
+    "udpPort": 6074,
+    "version": "216",
+    "webSocketUrl": "wss://example.invalid/game"
+  },
+  "startDirty": 1,
+  "startMs": 1700000000000,
+  "startPlayers": 3
+}

@@ -10,6 +10,7 @@ pub mod collision;
 pub mod config;
 pub mod data;
 pub mod net;
+pub mod service;
 pub mod sim;
 pub mod tick;
 pub mod transport;
