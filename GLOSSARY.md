@@ -4500,3 +4500,27 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `docs/plans/rust-server/DEPENDENCIES.md`; the `serde_json` pin moves to `=1.0.157` (the
   RUSTSEC-2026-0649/0650 fix) with an explicit ledger row. Receipt:
   `docs/reports/RS_H33B_CRYPTO_CRATES.md`.
+- **Rust logon, ping and leave (RS-H34)** — the session admission plane in
+  `src/Allegiance.Server.Rust/src/session/logon.rs` (indexed by the new `session.rs`): `admission` is the
+  full LOGONREQ decision of `Server.Dispatch.cs:113-418` in C# order — credential-guess gate, name
+  policy, one-logon-per-connection, mission lookup, the RS-H33 identity bind, file-set CRC, minimum
+  client version, reserved callsign, USEAUTH duplicate replacement (same verified account only, the
+  flagged port policy), duplicate name, STANDALONE character ids, ship-id reservation with the pending
+  side-select hold, LOGONACK → STATIC_MAPINFO → mission password gate → SIDE_ROSTER — plus the
+  `JoinMission` refusals (`DPR_NoMission`, `DPR_ServerPaused`, `DPR_BadPassword`), the bounded idempotent
+  re-ack and the PING echo / LOGOFF-release / disconnect-release paths; `guard` is `CredentialGuessGuard`
+  (per-connection and per-address windows, doubling back-off, bounded table, success clears the
+  connection only); `ping` is the 1 s reply throttle (excess PINGs dropped and counted); `policy` holds
+  the pure name / file-CRC / `System.Version` gates. All scheduling takes an injected millisecond clock;
+  the throttled ping drop path allocates nothing. Independent C# oracle (unchanged server booted on the
+  artwork corpus, `TestProcessDatagram` replay, outbound bytes captured by the server's own send hook)
+  with scripted goldens, two named source-mutant controls and a real-TCP session for the unchanged
+  client: `tools/rs-logon-oracle/` (`check.py`, `live.py`); equality tests
+  `tests/Allegiance.Server.Rust.Tests/logon.rs`; proof drivers and the report-only benchmark
+  `src/Allegiance.Server.Rust/examples/logon.rs` and `examples/logon_serve.rs`. Receipt:
+  `docs/reports/RS_H34_LOGON_PING_LEAVE.md`, parity `docs/parity/rs-h34-logon.csv`.
+  Native citations: version nack `FedSrv/FedSrv.CPP:6076-6082`, one-logon assert `:4830-4832`,
+  duplicate-name/USEAUTH `:600-629` + `FedSrv/fsmission.cpp:1248-1276`, password gate `:648-661`,
+  PING `:4897-4911`, LOGOFF `:5787-5802`, disconnect `:4549-4566`; the guess guard, reply throttle,
+  re-ack bound, reservation hold and reserved-callsign rule are C#-port policy (P1022/P645/P963-02/
+  P316/P281/P808c), cited per rule in the parity CSV.

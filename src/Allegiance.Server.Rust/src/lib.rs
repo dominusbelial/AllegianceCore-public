@@ -11,6 +11,7 @@ pub mod config;
 pub mod data;
 pub mod net;
 pub mod service;
+pub mod session;
 pub mod sim;
 pub mod tick;
 pub mod transport;

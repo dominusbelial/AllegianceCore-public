@@ -270,3 +270,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/broadphase.rs"
 [[test]]
 name = "broadphase_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/broadphase_alloc.rs"
+
+# RS-H34 — logon, ping and leave (owned targets only).
+[[example]]
+name = "logon"
+path = "../../src/Allegiance.Server.Rust/examples/logon.rs"
+
+[[example]]
+name = "logon_serve"
+path = "../../src/Allegiance.Server.Rust/examples/logon_serve.rs"
+
+[[test]]
+name = "logon"
+path = "../../tests/Allegiance.Server.Rust.Tests/logon.rs"
