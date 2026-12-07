@@ -148,3 +148,73 @@ runtime link to CoreCLR. Source: `dotnet/runtime` tag `v10.0.0`,
 `src/Allegiance.Server.Rust/THIRD_PARTY_NOTICES.md`. No crate, feature,
 Cargo.lock entry, build script, unsafe adapter or allocator policy changes.
 H21 civilization resolution and H22 topology generation share this one type.
+
+## RS-H33b crypto dependency review (promotion blocker)
+
+RS-H33 hand-wrote SHA-256, HMAC, P-256 field/point arithmetic, ECDSA
+verification, PEM/SPKI parsing and base64 because its brief wrongly forbade
+dependencies. Domingo (2026-12-07) made replacing them with reviewed crates a
+promotion blocker. This section adds the first cryptographic dependencies and
+bumps one existing pinned version; the full review, run evidence and findings
+are in `docs/reports/RS_H33B_CRYPTO_CRATES.md`.
+
+Direct dependencies added to `src/Allegiance.Server.Rust/Cargo.toml`
+(crates.io only, exact versions, defaults disabled, features enumerated):
+
+| Crate | Version | Features | Purpose / alternatives |
+| --- | --- | --- | --- |
+| p256 | =0.14.0 | `ecdsa`, `std`, `precomputed-tables` (defaults off) | ECDSA P-256 verification (`verify_prehash`, fixed-field `r‖s` with the `r`,`s` ∈ `[1, n-1]` decode), SEC1 point decoding (compressed/uncompressed, on-curve check) and the tests'/example's deterministic RFC 6979 signing. Alternatives: `ring`/`openssl` (native C/asm linkage — the workspace stays pure Rust; `ring` also wants DER signatures, not the JWT fixed-field form); the std-only hand-written code this replaces (the blocker). `std` is required by `precomputed-tables` (primeorder's basepoint table refuses no-std builds) and brings `getrandom`, which the signing API uses; the server never calls a random generator. `precomputed-tables` is the static basepoint-table data feature — it made verification *faster* than the hand-written double-and-add (report item 5). |
+| sha2 | =0.11.3 | none (defaults off) | SHA-256 of the ASCII `header.payload` signing input (`JoinTokens.cs:160-162`). Alternative: `ring`/`openssl` (native); hand-written (removed). The `ecdsa` path of `p256` unifies `alloc`+`oid` onto this entry (the selected feature set is recorded in the SBOM feature graph). |
+| pem | =4.0.0 | `std` (defaults off; `std` is the only meaningful feature set) | PEM block framing (`-----BEGIN PUBLIC KEY-----`) before the DER walk. Alternative: the hand-written marker search this replaces; `p256`'s own `pem` feature (rejected: a P-256-only decode would change the acceptance rules C# has — see below). |
+| der | =0.8.3 | `oid` (defaults off; already in the closure via `ecdsa`) | ASN.1 structure walk of the SPKI (SEQUENCE/AlgorithmIdentifier/BIT STRING tags) and curve-OID classification. A full `spki`/`pkcs8` decode was rejected: it refuses the P-384/P-521/secp256k1 SPKI shapes .NET's `ImportFromPem` accepts (and reports a `KeySize` for), and it cannot keep the two .NET exception classes (`ArgumentException` vs `OpenSslCryptographicException`) distinguishable, which the identity oracle pins. |
+| base64 | =0.23.1 | `alloc` (defaults off) | base64/base64url codecs matching `Convert.ToBase64String` / `JoinTokens.FromBase64Url`, including the .NET tolerance for non-zero trailing bits (`with_decode_allow_trailing_bits`). The default `simd-unsafe` feature is disabled, so this entry is unsafe-free. Alternative: `base64ct` (also fine; `base64` is the BurntSushi engine the `pem` crate already uses, keeping one codec stack). |
+
+Transitive closure (`cargo tree --locked -e features`, x86-64 target): the
+compiled graph holds 77 crates, 37 of them new here: `autocfg`, `base16ct`,
+`base64`, `block-buffer`, `cfg-if`, `cmov`, `const-oid`, `cpubits`,
+`cpufeatures`, `crypto-bigint`, `crypto-common`, `ctutils`, `der`, `digest`,
+`ecdsa`, `elliptic-curve`, `ff`, `getrandom`, `group`, `hmac`,
+`hybrid-array`, `libc`, `num-traits`, `p256`, `pem`, `primefield`,
+`primeorder`, `rand_core`, `rfc6979`, `sec1`, `sha2`, `signature`, `spki`,
+`subtle`, `typenum`, `wnaf`, `zeroize`. The lockfile records 42 additional
+package entries, 5 of which are **not compiled** for the pinned target
+(`base64ct`, `once_cell`, `pkcs8`, `r-efi`, `serdect` — optional entries the
+feature-independent lockfile records; `r-efi` is Windows/EFI-only for
+`getrandom`). One serde stack, one codec stack (`base64` shared by `pem`
+and the server), no async runtime, no TLS, no second crypto stack.
+
+Build scripts: `getrandom` (platform probe), `num-traits` (build-dependency of
+`crypto-bigint`; `autocfg` compiler probes) and `libc` (target probe). None
+downloads or compiles native code; all only emit `cfg`.
+
+Unsafe: server code keeps `#![forbid(unsafe_code)]`. Reviewed unsafe inside
+the new closure: `crypto-bigint`/`primefield`/`elliptic-curve` (field and
+scalar arithmetic carry/Montgomery internals), `subtle`/`zeroize`/`ctutils`/
+`cmov` (constant-time helpers), `sha2` (runtime CPU dispatch and the SIMD/asm
+backends selected at runtime; on the pinned target the SHA-NI or soft backend
+runs), `cpufeatures` (runtime CPU detection), `getrandom`/`libc` (syscall and
+FFI declarations). `base64` with `simd-unsafe` off is safe Rust.
+
+Licences: every new crate selects MIT, Apache-2.0 or BSD-3-Clause (`subtle`) —
+all inside the existing `deny.toml` allowlist; no allowlist change, no
+exception.
+
+Advisories: `cargo deny --locked check` (0.19.0, installed `--locked`) found
+the two standing `serde_json` advisories (RUSTSEC-2026-0649 raw-value escape,
+RUSTSEC-2026-0650 RawValue nesting-depth bypass) against the RS-H17/H19 pin
+`=1.0.154`. Per the advisory fix, the pin moves to `=1.0.157` (the release
+that fixes both; `serde_core` stays `=1.0.229`). This is a dependency upgrade
+inside this task's allowed files: it carries an explicit ledger row
+(`docs/plans/rust-server/ledger/changes.csv`, owner RS-H33b) and the full Rust
+gate was re-run after it. No advisory, licence, source or duplicate-version
+exception was added or silenced; `cargo deny --locked check` reports
+advisories, bans, licenses and sources all OK.
+
+SBOM: the policy's pinned in-repo generator
+(`tools/rs-oracle/config/sbom.py`, rs-config-sbom-1) was re-run for this
+closure: SPDX-2.3 JSON over 84 locked packages, every active package verified
+against `Cargo.lock` checksums, the x86-64 feature graph recorded
+(`features.json`) and every registry licence notice copied to `sbom/notices/`.
+CI (`.github/workflows/rust.yml`) runs the same generator and archives the
+output, so the first external (crypto) dependency ships with its SBOM and
+notices.

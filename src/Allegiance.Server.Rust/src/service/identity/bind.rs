@@ -277,10 +277,12 @@ impl IdentityBinder {
                 );
             }
         };
-        if point.curve != Curve::P256 {
-            // C# imports the key and the ES256 verification simply fails
-            // (claims null) — a wrong-curve key is a token refusal, not a
-            // key-load refusal (`Server.Identity.cs:104-106,116`).
+        // C# imports the key and the ES256 verification simply fails
+        // (claims null) — a wrong-curve key is a token refusal, not a
+        // key-load refusal (`Server.Identity.cs:104-106,116`). Only the
+        // P-256 key carries a verifying key; every other curve is refused
+        // here with the same verdict.
+        let Some(key) = point.key.as_ref() else {
             return (
                 Verdict::Denied {
                     failure: failure.clone(),
@@ -289,12 +291,12 @@ impl IdentityBinder {
                 failure,
                 None,
             );
-        }
+        };
         let now_seconds = now_ms.div_euclid(1000);
         let token = String::from_utf8_lossy(ticket);
         let claims = match verify(
             token.as_ref(),
-            &point.point,
+            key,
             &identity.issuer,
             &audience,
             now_seconds,

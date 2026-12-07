@@ -8,7 +8,8 @@
 // the unchanged `JoinTokens.Verify` and this port and compares the canonical
 // dumps byte for byte.
 
-use super::crypto::{Point, ecdsa_verify, from_base64url, sha256};
+use super::crypto::{ecdsa_verify, from_base64url, sha256};
+use p256::ecdsa::VerifyingKey;
 
 /// `JoinTokens.LifetimeSeconds` (`JoinTokens.cs:26`).
 pub const LIFETIME_SECONDS: i64 = 60;
@@ -185,11 +186,12 @@ fn is_guid_n(value: &str) -> bool {
 /// Every failure is the single `null` verdict the C# method returns (the
 /// refusal *classes* the server observes come from `bind`, below).
 ///
-/// `point` is the loaded P-256 public point; `now_seconds` is the injected
-/// clock's `ToUnixTimeSeconds()`.
+/// `point` is the loaded P-256 verifying key (RS-H33b: the `p256` crate's
+/// `VerifyingKey`); `now_seconds` is the injected clock's
+/// `ToUnixTimeSeconds()`.
 pub fn verify(
     token: &str,
-    point: &Point,
+    point: &VerifyingKey,
     issuer: &str,
     audience: &str,
     now_seconds: i64,

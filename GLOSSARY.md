@@ -4482,3 +4482,21 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   Native citations: native validated the opaque zone ticket and seated its canonical name
   (`FedSrv/FedSrv.CPP:5824-5904`); the JWT rules, device grant, replay cache, callsign cache and
   enrollment file are C#-port policy (P808a/P808c/P1024), cited per rule in the parity CSV.
+- **Rust crypto primitives on reviewed crates (RS-H33b)** — the promotion-blocker replacement of
+  RS-H33's std-only hand-written crypto: `src/Allegiance.Server.Rust/src/service/identity/crypto.rs`
+  now delegates every primitive to reviewed crates — SHA-256 via `sha2`, ECDSA P-256 verification
+  (OpenSSL/.NET-shaped: `r`,`s` ∈ `[1, n-1]`, malleable `s` accepted) and SEC1 point decoding via
+  `p256`, PEM framing via `pem`, SPKI structure and curve-OID classification via `der`, and
+  base64/base64url via `base64` (the .NET trailing-bits tolerance configured explicitly). The
+  hand-written field/point/ECDSA/SHA code and the proof-side RFC 6979 signer are deleted; tests and
+  the bench example sign with the `p256` crate's own deterministic RFC 6979 signing, and every key
+  is generated in-process. The C# acceptance rules are unchanged (byte-equal identity oracle,
+  unchanged goldens) and are pinned further by a new Wycheproof differential:
+  `tools/rs-crypto-vectors/check.py` runs the pinned Wycheproof ECDSA secp256r1 SHA-256 IEEE P1363
+  vectors (fetched at run time — no key material committed) through the C# `ECDsa.VerifyData` path,
+  the Rust verifier and the Wycheproof expected results (the Rust runner is
+  `src/Allegiance.Server.Rust/examples/crypto_vectors.rs`). The dependency review (purpose, alternatives, closure,
+  features, build scripts, unsafe, licences, advisories, SBOM) is in
+  `docs/plans/rust-server/DEPENDENCIES.md`; the `serde_json` pin moves to `=1.0.157` (the
+  RUSTSEC-2026-0649/0650 fix) with an explicit ledger row. Receipt:
+  `docs/reports/RS_H33B_CRYPTO_CRATES.md`.

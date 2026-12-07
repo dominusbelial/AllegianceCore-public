@@ -20,9 +20,7 @@ use allegiance_server::service::identity::bind::{
     Config, IdentityBinder, IdentityConfig, Verdict, identity_welcome, validate,
 };
 use allegiance_server::service::identity::callsign::{CallsignCache, Outcome as CacheOutcome};
-use allegiance_server::service::identity::crypto::{
-    self, Point, base64url_encode, rfc6979_sign, sha256,
-};
+use allegiance_server::service::identity::crypto::{self, base64url_encode, sha256};
 use allegiance_server::service::identity::enroll::{Enroller, EnrollmentLoad, load_enrollment};
 use allegiance_server::service::identity::http::{Response, Transport, TransportError};
 use allegiance_server::service::identity::token::{self, JoinIdentity};
@@ -193,13 +191,12 @@ fn verify(script: &str) -> Result<(), String> {
                             row.insert("claims".into(), Value::Null);
                         }
                         Ok(point) => {
-                            let claims = token::verify(
-                                token,
-                                &point.point,
-                                issuer,
-                                audience,
-                                now_ms.div_euclid(1000),
-                            );
+                            // C# imports a wrong-curve key and the ES256
+                            // verification simply fails (claims null);
+                            // only the P-256 key carries a verifying key.
+                            let claims = point.key.as_ref().and_then(|key| {
+                                token::verify(token, key, issuer, audience, now_ms.div_euclid(1000))
+                            });
                             row.insert(
                                 "verdict".into(),
                                 json!(if claims.is_some() {
@@ -806,20 +803,25 @@ unsafe impl GlobalAlloc for Counting {
 static ALLOCATOR: Counting = Counting;
 
 fn bench(iterations: usize) -> Result<(), String> {
-    // A throwaway key and token, generated here and never leaving the process.
-    let private: crypto::U256 = [
-        0x0123_4567_89ab_cdef,
-        0xfedc_ba98_7654_3210,
-        0x0000_0000_0000_0001,
-        0x0000_0000_0000_0002,
-    ];
-    let point = crypto::scalar_mul(&private, &crypto::generator());
-    let (q_x, q_y) = crypto::to_affine(&point).ok_or("identity")?;
-    let public = Point {
-        x: q_x,
-        y: q_y,
-        z: crypto::mont_one(),
+    // A throwaway key generated in-process (xorshift64, top byte masked so
+    // the scalar is below the group order) and never leaving the process —
+    // no key material is committed anywhere.
+    use p256::ecdsa::{SigningKey, signature::hazmat::PrehashSigner as _};
+    let mut state = 0x2545_f491_4f6c_dd1d_u64;
+    let signing = loop {
+        let mut scalar = [0u8; 32];
+        for byte in scalar.iter_mut() {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            *byte = state as u8;
+        }
+        scalar[0] &= 0x7f;
+        if let Ok(key) = SigningKey::from_slice(&scalar) {
+            break key;
+        }
     };
+    let public = *signing.verifying_key();
     let now_seconds: i64 = 1_780_000_000;
     let payload = json!({
         "iss": "https://lobby.invalid",
@@ -834,8 +836,13 @@ fn bench(iterations: usize) -> Result<(), String> {
     let payload_b64 = base64url_encode(payload_text.as_bytes());
     let signing_input = format!("{}.{}", token::header(), payload_b64);
     let digest = sha256(signing_input.as_bytes());
-    let signature = rfc6979_sign(&private, &digest);
-    let token = format!("{signing_input}.{}", base64url_encode(&signature));
+    let signature: p256::ecdsa::Signature = signing
+        .sign_prehash(&digest)
+        .map_err(|error| error.to_string())?;
+    let token = format!(
+        "{signing_input}.{}",
+        base64url_encode(&signature.to_bytes())
+    );
     // Warm up.
     for _ in 0..50 {
         let _ = token::verify(
