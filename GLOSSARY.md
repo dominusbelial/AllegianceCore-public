@@ -20,6 +20,19 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust UDP handshake and records (RS-H28)** — stateless endpoint-bound HMAC challenge/confirm,
+  MTU/varint record packing and bounded reusable fragment assembly in
+  `src/Allegiance.Server.Rust/src/net/udp_frame.rs` and
+  `src/Allegiance.Server.Rust/src/net/udp_frame/records.rs`, with fixed-stack cookies in
+  `src/Allegiance.Server.Rust/src/net/udp_frame/cookie.rs`; explicit clocks and OS/proof entropy,
+  C# receive/refusal limits and exact expiry. Independent instrumented C# scripts, unchanged
+  C# UDP loopback, real source mutations and allocation/timing recipes:
+  `tools/rs-udp-oracle/README.md`; fixtures and tests:
+  `tests/Allegiance.Server.Rust.Tests/udp_frame.rs` and
+  `tests/Allegiance.Server.Rust.Tests/udp_alloc.rs`. Receipt:
+  `docs/reports/RS_H28_UDP_HANDSHAKE_RECORDS.md`. ACK/retry clocks, traversal and workers remain
+  RS-H29; no production backend or operator setting is enabled.
+
 - **`AllegianceCore.slnx`** — the .NET solution (all of `src/` plus the
   tested `tools/`).
 - **`src/Allegiance.Core`** — the engine: simulation, wire protocol, data

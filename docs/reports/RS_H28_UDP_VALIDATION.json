@@ -1,0 +1,1391 @@
+{
+  "classificationCommand": "python3 tools/rs-oracle/classify_changes.py --from 0fc94701 --to WORKTREE --audit-clean",
+  "commands": [
+    {
+      "command": "cargo fmt --check",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:43:45Z",
+      "exitCode": 0,
+      "label": "rust-fmt",
+      "output": [],
+      "startUtc": "2026-12-07T00:43:44Z"
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:43:45Z",
+      "exitCode": 0,
+      "label": "rust-clippy",
+      "output": [
+        "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s"
+      ],
+      "startUtc": "2026-12-07T00:43:45Z"
+    },
+    {
+      "command": "cargo test --locked --test udp_frame --test udp_alloc",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:43:46Z",
+      "exitCode": 0,
+      "label": "udp-alone-1",
+      "output": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s"
+      ],
+      "startUtc": "2026-12-07T00:43:45Z"
+    },
+    {
+      "command": "cargo test --locked --test udp_frame --test udp_alloc",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:43:47Z",
+      "exitCode": 0,
+      "label": "udp-alone-2",
+      "output": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s"
+      ],
+      "startUtc": "2026-12-07T00:43:46Z"
+    },
+    {
+      "command": "cargo test --locked --test udp_frame --test udp_alloc",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:43:48Z",
+      "exitCode": 0,
+      "label": "udp-alone-3",
+      "output": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s"
+      ],
+      "startUtc": "2026-12-07T00:43:47Z"
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:45:21Z",
+      "exitCode": 0,
+      "label": "rust-workspace-1",
+      "output": [
+        "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test failed_cache_loads_publish_nothing_and_detached_cores_cannot_retain ... ok",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s",
+        "test wrapped_asteroid_ids_skip_reserved_values_without_changing_the_source_map ... ok",
+        "test flipped_ore_field_and_skipped_population_draw_are_named ... ok",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 68.50s",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.25s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s",
+        "test negative_controls_name_changed_field_and_skipped_draw ... ok",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.12s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+        "test corpus_is_integrity_checked_and_still_matches_the_csharp_sources ... ok",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s",
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.98s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "startUtc": "2026-12-07T00:43:48Z"
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:46:49Z",
+      "exitCode": 0,
+      "label": "rust-workspace-2",
+      "output": [
+        "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test failed_cache_loads_publish_nothing_and_detached_cores_cannot_retain ... ok",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s",
+        "test wrapped_asteroid_ids_skip_reserved_values_without_changing_the_source_map ... ok",
+        "test flipped_ore_field_and_skipped_population_draw_are_named ... ok",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 67.87s",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.25s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s",
+        "test negative_controls_name_changed_field_and_skipped_draw ... ok",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.14s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+        "test corpus_is_integrity_checked_and_still_matches_the_csharp_sources ... ok",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s",
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.95s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "startUtc": "2026-12-07T00:45:21Z"
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:48:17Z",
+      "exitCode": 0,
+      "label": "rust-workspace-3",
+      "output": [
+        "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test failed_cache_loads_publish_nothing_and_detached_cores_cannot_retain ... ok",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s",
+        "test wrapped_asteroid_ids_skip_reserved_values_without_changing_the_source_map ... ok",
+        "test flipped_ore_field_and_skipped_population_draw_are_named ... ok",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 67.67s",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.25s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s",
+        "test negative_controls_name_changed_field_and_skipped_draw ... ok",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.12s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+        "test corpus_is_integrity_checked_and_still_matches_the_csharp_sources ... ok",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s",
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.91s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "startUtc": "2026-12-07T00:46:49Z"
+    },
+    {
+      "command": "cargo deny --locked check",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:48:17Z",
+      "exitCode": 101,
+      "label": "cargo-deny",
+      "output": [
+        "error: no such command: `deny`"
+      ],
+      "startUtc": "2026-12-07T00:48:17Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet build AllegianceCore.slnx -p:NuGetAudit=false -v:q",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T00:49:18Z",
+      "exitCode": 0,
+      "label": "dotnet-solution",
+      "output": [
+        "    0 Warning(s)",
+        "    0 Error(s)"
+      ],
+      "startUtc": "2026-12-07T00:48:17Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock tools/build-tools.sh",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T00:57:10Z",
+      "exitCode": 0,
+      "label": "build-tools",
+      "output": [
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "build-tools: all 174 tool projects built"
+      ],
+      "startUtc": "2026-12-07T00:49:18Z"
+    },
+    {
+      "command": "cargo build --examples --locked",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:57:12Z",
+      "exitCode": 0,
+      "label": "rust-examples",
+      "output": [
+        "   Compiling allegiance-server v0.1.0 (<repo>/src/Allegiance.Server.Rust)",
+        "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.28s"
+      ],
+      "startUtc": "2026-12-07T00:57:10Z"
+    },
+    {
+      "command": "python3 tools/rs-oracle/bundles/check.py --no-build --private",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T00:57:28Z",
+      "exitCode": 0,
+      "label": "bundle-oracle",
+      "output": [
+        "private corpus: generated hash-verified decoded tables generated"
+      ],
+      "startUtc": "2026-12-07T00:57:12Z"
+    },
+    {
+      "command": "python3 tools/rs-igc-oracle/check.py",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:04:08Z",
+      "exitCode": 0,
+      "label": "igc-oracle",
+      "output": [
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "Ran 14 tests in 123.918s",
+        "OK"
+      ],
+      "startUtc": "2026-12-07T00:57:28Z"
+    },
+    {
+      "command": "python3 tools/rs-cvh-oracle/check.py --no-build",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:04:29Z",
+      "exitCode": 0,
+      "label": "cvh-oracle",
+      "output": [
+        "test_private_corpus_digests (__main__.OracleTests.test_private_corpus_digests) ... ok",
+        "Ran 4 tests in 3.153s",
+        "OK"
+      ],
+      "startUtc": "2026-12-07T01:04:08Z"
+    },
+    {
+      "command": "python3 tools/rs-igc-oracle/check_h24.py --no-build",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:06:14Z",
+      "exitCode": 0,
+      "label": "h24-oracle",
+      "output": [
+        "Waiting for shared .NET test lock",
+        "H24: 9 scripts regenerated; every canonical C#/Rust byte matches"
+      ],
+      "startUtc": "2026-12-07T01:04:29Z"
+    },
+    {
+      "command": "python3 tools/rs-oracle/schema/check.py --dotnet <repo>/.scratch/rs-h28/dotnet-locked",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:06:15Z",
+      "exitCode": 0,
+      "label": "schema-oracle",
+      "output": [
+        "    0 Warning(s)",
+        "    0 Error(s)",
+        "schema corpus: 3 messages, 14 decode rows, 11 packet rows, 103 EXPORT(26) rows, 74 compact record rows, 4 compact message rows, 9 compact refusal rows; SHA-256 receipt written",
+        "schema corpus clean: 4 file(s) match the shipped C# oracle"
+      ],
+      "startUtc": "2026-12-07T01:06:14Z"
+    },
+    {
+      "command": "python3 tools/rs-tcp-oracle/check.py --no-build",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:06:26Z",
+      "exitCode": 0,
+      "label": "h25-oracle",
+      "output": [
+        "negative control pending-cap: timeline[1].outcome",
+        "negative control frame-deadline: timeline[5].established",
+        "H25 independent loopback oracle clean"
+      ],
+      "startUtc": "2026-12-07T01:06:15Z"
+    },
+    {
+      "command": "python3 tools/rs-ingress-oracle/check.py --no-build",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:06:38Z",
+      "exitCode": 0,
+      "label": "h26-oracle",
+      "output": [
+        "negative control swapped-fair-share-rotation: drain 2, peer 2, deliveries[1].peer",
+        "negative control wrong-rollback-charge: drain 1, peer 1, charges[0].bytes",
+        "H26 independent ordered ingress oracle clean"
+      ],
+      "startUtc": "2026-12-07T01:06:26Z"
+    },
+    {
+      "command": "python3 tools/rs-output-oracle/check.py --no-build",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:07:04Z",
+      "exitCode": 0,
+      "label": "h27-oracle",
+      "output": [
+        "negative control swapped-lane-order: step 5, connection 1, field row.calls[0].offered",
+        "negative control wrong-partial-offset: step 1, connection 1, field row.peers[0].inflightBytes",
+        "H27 independent TCP output/mux oracle clean"
+      ],
+      "startUtc": "2026-12-07T01:06:38Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/check.py --write",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:07:20Z",
+      "exitCode": 0,
+      "label": "h28-oracle-golden-write",
+      "output": [
+        "negative control wrong-cookie-byte: step 0, peer [::ffff:127.0.0.1]:41000, field datagrams[0].cookie[0]",
+        "negative control wrong-fragment-offset: step 4, peer 1, field step.state.peers[0].assemblies[0].data.sha256",
+        "H28 independent UDP oracle clean: 91 scripts / 614 steps"
+      ],
+      "startUtc": "2026-12-07T01:07:04Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/check.py --no-build",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:07:34Z",
+      "exitCode": 0,
+      "label": "h28-oracle-strict-1",
+      "output": [
+        "negative control wrong-cookie-byte: step 0, peer [::ffff:127.0.0.1]:41000, field datagrams[0].cookie[0]",
+        "negative control wrong-fragment-offset: step 4, peer 1, field step.state.peers[0].assemblies[0].data.sha256",
+        "H28 independent UDP oracle clean: 91 scripts / 614 steps"
+      ],
+      "startUtc": "2026-12-07T01:07:20Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/check.py --no-build",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:07:47Z",
+      "exitCode": 0,
+      "label": "h28-oracle-strict-2",
+      "output": [
+        "negative control wrong-cookie-byte: step 0, peer [::ffff:127.0.0.1]:41000, field datagrams[0].cookie[0]",
+        "negative control wrong-fragment-offset: step 4, peer 1, field step.state.peers[0].assemblies[0].data.sha256",
+        "H28 independent UDP oracle clean: 91 scripts / 614 steps"
+      ],
+      "startUtc": "2026-12-07T01:07:34Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/check.py --no-build",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:08:01Z",
+      "exitCode": 0,
+      "label": "h28-oracle-strict-3",
+      "output": [
+        "negative control wrong-cookie-byte: step 0, peer [::ffff:127.0.0.1]:41000, field datagrams[0].cookie[0]",
+        "negative control wrong-fragment-offset: step 4, peer 1, field step.state.peers[0].assemblies[0].data.sha256",
+        "H28 independent UDP oracle clean: 91 scripts / 614 steps"
+      ],
+      "startUtc": "2026-12-07T01:07:47Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName~P895UdpTransportTests|FullyQualifiedName~P895bUdpOverheadTests --logger trx;LogFileName=udp-1.trx --results-directory <repo>/.scratch/rs-h28/csharp-1",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:08:20Z",
+      "exitCode": 0,
+      "label": "csharp-udp-1",
+      "output": [
+        "Passed!  - Failed:     0, Passed:    34, Skipped:     0, Total:    34, Duration: 17 s - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "startUtc": "2026-12-07T01:08:01Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName~P895UdpTransportTests|FullyQualifiedName~P895bUdpOverheadTests --logger trx;LogFileName=udp-2.trx --results-directory <repo>/.scratch/rs-h28/csharp-2",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:08:38Z",
+      "exitCode": 0,
+      "label": "csharp-udp-2",
+      "output": [
+        "Passed!  - Failed:     0, Passed:    34, Skipped:     0, Total:    34, Duration: 16 s - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "startUtc": "2026-12-07T01:08:20Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName~P895UdpTransportTests|FullyQualifiedName~P895bUdpOverheadTests --logger trx;LogFileName=udp-3.trx --results-directory <repo>/.scratch/rs-h28/csharp-3",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:08:55Z",
+      "exitCode": 0,
+      "label": "csharp-udp-3",
+      "output": [
+        "Passed!  - Failed:     0, Passed:    34, Skipped:     0, Total:    34, Duration: 16 s - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "startUtc": "2026-12-07T01:08:38Z"
+    },
+    {
+      "command": "tools/run-tests.sh --tier fast --no-build --results-dir <repo>/.scratch/rs-h28/fast",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:20:16Z",
+      "exitCode": 1,
+      "label": "fast",
+      "output": [
+        "fast/main Allegiance.ClientCore.Browser.Tests: {'Passed': 52} (0.8s); <repo>/.scratch/rs-h28/fast/fast/Allegiance.ClientCore.Browser.Tests-main.log",
+        "fast/main Allegiance.Update.Tests: {'Passed': 55} (2.2s); <repo>/.scratch/rs-h28/fast/fast/Allegiance.Update.Tests-main.log",
+        "fast/main Allegiance.ClientCore.Game.Browser.Tests: {'Passed': 546} (11.5s); <repo>/.scratch/rs-h28/fast/fast/Allegiance.ClientCore.Game.Browser.Tests-main.log",
+        "fast/main Allegiance.Lobby.Tests: {'Passed': 327} (12.9s); <repo>/.scratch/rs-h28/fast/fast/Allegiance.Lobby.Tests-main.log",
+        "fast/main Allegiance.ClientCore.MonoGame.Tests: {'Passed': 7116, 'Failed': 3, 'NotExecuted': 4} (188.0s); <repo>/.scratch/rs-h28/fast/fast/Allegiance.ClientCore.MonoGame.Tests-main.log",
+        "fast/main Allegiance.ClientCore.Tests: {'Passed': 2647} (277.5s); <repo>/.scratch/rs-h28/fast/fast/Allegiance.ClientCore.Tests-main.log",
+        "fast/main Allegiance.Core.Tests: {'Passed': 6921, 'Failed': 3, 'NotExecuted': 3} (654.4s); <repo>/.scratch/rs-h28/fast/fast/Allegiance.Core.Tests-main.log",
+        "fast/quarantine Allegiance.ClientCore.Tests: {'Passed': 2} (3.9s); <repo>/.scratch/rs-h28/fast/fast/Allegiance.ClientCore.Tests-quarantine.log",
+        "fast/quarantine Allegiance.Core.Tests: {'Passed': 17} (6.4s); <repo>/.scratch/rs-h28/fast/fast/Allegiance.Core.Tests-quarantine.log",
+        "  ERROR: Allegiance.ClientCore.MonoGame.Tests: main failed",
+        "  ERROR: Allegiance.Core.Tests: main failed"
+      ],
+      "startUtc": "2026-12-07T01:08:55Z"
+    },
+    {
+      "command": "python3 tools/check-glossary-links.py",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:20:16Z",
+      "exitCode": 0,
+      "label": "glossary",
+      "output": [
+        "GLOSSARY.md link check OK (1548 distinct paths checked)."
+      ],
+      "startUtc": "2026-12-07T01:20:16Z"
+    },
+    {
+      "command": "python3 scripts/parity-scorecard.py docs/parity/rs-h28-udp-frame.csv",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:20:16Z",
+      "exitCode": 0,
+      "label": "parity",
+      "output": [
+        "TOTAL | 0.00% (0/15) | 0.00% (0/15) | visual 0 | replaced 0"
+      ],
+      "startUtc": "2026-12-07T01:20:16Z"
+    },
+    {
+      "command": "git diff --check",
+      "cwd": "repository",
+      "endUtc": "2026-12-07T01:20:16Z",
+      "exitCode": 0,
+      "label": "whitespace",
+      "output": [],
+      "startUtc": "2026-12-07T01:20:16Z"
+    }
+  ],
+  "completionUtc": "2026-12-07T01:22:25Z",
+  "endUtc": "2026-12-07T01:20:16Z",
+  "existingMalformedLedgerRows": [
+    222,
+    224,
+    228
+  ],
+  "fastSummary": {
+    "discovery": {
+      "Allegiance.ClientCore.Browser.Tests": {
+        "fast": 52,
+        "live": 0,
+        "perf": 0
+      },
+      "Allegiance.ClientCore.Game.Browser.Tests": {
+        "fast": 546,
+        "live": 0,
+        "perf": 0
+      },
+      "Allegiance.ClientCore.MonoGame.Tests": {
+        "fast": 7123,
+        "live": 145,
+        "perf": 9
+      },
+      "Allegiance.ClientCore.Tests": {
+        "fast": 2649,
+        "live": 232,
+        "perf": 6
+      },
+      "Allegiance.Core.Tests": {
+        "fast": 6944,
+        "live": 112,
+        "perf": 75
+      },
+      "Allegiance.Lobby.Tests": {
+        "fast": 327,
+        "live": 6,
+        "perf": 0
+      },
+      "Allegiance.Update.Tests": {
+        "fast": 55,
+        "live": 0,
+        "perf": 0
+      }
+    },
+    "infrastructure": {
+      "count": 9,
+      "exitCode": 0,
+      "seconds": 0.03690469602588564,
+      "tier": "Fast",
+      "timingGuardPassed": true
+    },
+    "passed": false,
+    "tiers": {
+      "fast": {
+        "calibration": {
+          "factor": 1.1538461538461537,
+          "fastLimitSeconds": 11.538461538461537,
+          "nominalMs": 3.77,
+          "referenceMs": 4.35
+        },
+        "errors": [
+          "Allegiance.ClientCore.MonoGame.Tests: main failed",
+          "Allegiance.Core.Tests: main failed",
+          "10 Fast test executions exceeded the calibrated 10 second limit"
+        ],
+        "infrastructure": {
+          "count": 9,
+          "exitCode": 0,
+          "seconds": 0.03690469602588564,
+          "tier": "Fast",
+          "timingGuardPassed": true
+        },
+        "projects": {
+          "Allegiance.ClientCore.Browser.Tests": {
+            "count": 52,
+            "outcomes": {
+              "Passed": 52
+            }
+          },
+          "Allegiance.ClientCore.Game.Browser.Tests": {
+            "count": 546,
+            "outcomes": {
+              "Passed": 546
+            }
+          },
+          "Allegiance.ClientCore.MonoGame.Tests": {
+            "count": 7123,
+            "outcomes": {
+              "Failed": 3,
+              "NotExecuted": 4,
+              "Passed": 7116
+            }
+          },
+          "Allegiance.ClientCore.Tests": {
+            "count": 2649,
+            "outcomes": {
+              "Passed": 2649
+            }
+          },
+          "Allegiance.Core.Tests": {
+            "count": 6944,
+            "outcomes": {
+              "Failed": 3,
+              "NotExecuted": 3,
+              "Passed": 6938
+            }
+          },
+          "Allegiance.Lobby.Tests": {
+            "count": 327,
+            "outcomes": {
+              "Passed": 327
+            }
+          },
+          "Allegiance.Update.Tests": {
+            "count": 55,
+            "outcomes": {
+              "Passed": 55
+            }
+          }
+        },
+        "quarantineFlakes": [],
+        "seconds": 676.700330703985,
+        "tier": "fast",
+        "timingOffenders": [
+          {
+            "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+            "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+            "outcome": "Passed",
+            "seconds": 12.2978319
+          },
+          {
+            "method": "Allegiance.ClientCore.Tests.P942ResearchCommanderTests.Generated_commander_funds_buyable_research_before_optional_production",
+            "name": "Allegiance.ClientCore.Tests.P942ResearchCommanderTests.Generated_commander_funds_buyable_research_before_optional_production(civ: 5)",
+            "outcome": "Passed",
+            "seconds": 11.980511
+          },
+          {
+            "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+            "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+            "outcome": "Passed",
+            "seconds": 14.6761057
+          },
+          {
+            "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+            "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)",
+            "outcome": "Passed",
+            "seconds": 11.6451448
+          },
+          {
+            "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+            "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+            "outcome": "Passed",
+            "seconds": 19.7202683
+          },
+          {
+            "method": "Allegiance.ClientCore.Tests.P832bProsperityTests.No_goal_decision_trace_matches_dispatch_base",
+            "name": "Allegiance.ClientCore.Tests.P832bProsperityTests.No_goal_decision_trace_matches_dispatch_base",
+            "outcome": "Passed",
+            "seconds": 12.0235321
+          },
+          {
+            "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+            "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+            "outcome": "Passed",
+            "seconds": 15.1533694
+          },
+          {
+            "method": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes",
+            "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+            "outcome": "Passed",
+            "seconds": 16.081988
+          },
+          {
+            "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+            "name": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+            "outcome": "Passed",
+            "seconds": 12.0509453
+          },
+          {
+            "method": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+            "name": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+            "outcome": "Failed",
+            "seconds": 46.978919
+          }
+        ]
+      }
+    }
+  },
+  "finalChecks": {
+    "gitDiffCheck": "pass",
+    "glossary": "1548 distinct paths checked",
+    "newFileEvidenceBytesApprox": 1406000,
+    "parity": "15 rows validated; test-only"
+  },
+  "finalReviewUtc": "2026-12-07T01:23:31Z",
+  "finalRustCommands": [
+    {
+      "command": "cargo fmt --check",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:57:29Z",
+      "exitCode": 0,
+      "label": "final-rust-fmt",
+      "output": [],
+      "startUtc": "2026-12-07T00:57:28Z",
+      "totals": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 0
+      }
+    },
+    {
+      "command": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:57:29Z",
+      "exitCode": 0,
+      "label": "final-rust-clippy",
+      "output": [],
+      "startUtc": "2026-12-07T00:57:29Z",
+      "totals": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 0
+      }
+    },
+    {
+      "command": "cargo test --locked --test udp_frame --test udp_alloc",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:57:30Z",
+      "exitCode": 0,
+      "label": "final-udp-alone-1",
+      "output": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s"
+      ],
+      "startUtc": "2026-12-07T00:57:29Z",
+      "totals": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 10
+      }
+    },
+    {
+      "command": "cargo test --locked --test udp_frame --test udp_alloc",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:57:31Z",
+      "exitCode": 0,
+      "label": "final-udp-alone-2",
+      "output": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s"
+      ],
+      "startUtc": "2026-12-07T00:57:30Z",
+      "totals": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 10
+      }
+    },
+    {
+      "command": "cargo test --locked --test udp_frame --test udp_alloc",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:57:31Z",
+      "exitCode": 0,
+      "label": "final-udp-alone-3",
+      "output": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s"
+      ],
+      "startUtc": "2026-12-07T00:57:31Z",
+      "totals": {
+        "failed": 0,
+        "ignored": 0,
+        "passed": 10
+      }
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T00:59:05Z",
+      "exitCode": 0,
+      "label": "final-rust-workspace-1",
+      "output": [
+        "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s",
+        "test invalid_header_and_hostile_lengths_are_errors ... ok",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.30s",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 71.02s",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.25s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.24s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s",
+        "test unknown_progress_and_hard_errors_close_with_exact_reason ... ok",
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.95s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "startUtc": "2026-12-07T00:57:31Z",
+      "totals": {
+        "failed": 0,
+        "ignored": 2,
+        "passed": 167
+      }
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T01:00:35Z",
+      "exitCode": 0,
+      "label": "final-rust-workspace-2",
+      "output": [
+        "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s",
+        "test invalid_header_and_hostile_lengths_are_errors ... ok",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 69.63s",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.25s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.21s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s",
+        "test unknown_progress_and_hard_errors_close_with_exact_reason ... ok",
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.97s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "startUtc": "2026-12-07T00:59:05Z",
+      "totals": {
+        "failed": 0,
+        "ignored": 2,
+        "passed": 167
+      }
+    },
+    {
+      "command": "cargo test --workspace --locked",
+      "cwd": "rust-workspace",
+      "endUtc": "2026-12-07T01:02:04Z",
+      "exitCode": 0,
+      "label": "final-rust-workspace-3",
+      "output": [
+        "test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.96s",
+        "test invalid_header_and_hostile_lengths_are_errors ... ok",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+        "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.21s",
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 68.63s",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.26s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.16s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s",
+        "test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s",
+        "test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s",
+        "test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s",
+        "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s",
+        "test unknown_progress_and_hard_errors_close_with_exact_reason ... ok",
+        "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.95s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ],
+      "startUtc": "2026-12-07T01:00:35Z",
+      "totals": {
+        "failed": 0,
+        "ignored": 2,
+        "passed": 167
+      }
+    }
+  ],
+  "frozenUdpSources": [
+    {
+      "matchesFrozenOracle": true,
+      "path": "src/Allegiance.Core/Transport/UdpTransport.ReceiveDelay.cs",
+      "sha256": "455508ccac8c8286746b50f97ee800eaa65e313fbc327fb922f06dbe607278e3"
+    },
+    {
+      "matchesFrozenOracle": true,
+      "path": "src/Allegiance.Core/Transport/UdpTransport.Records.cs",
+      "sha256": "3b89f45154e97626fa8014c61851646bb595a2d313904fd3eb52a457cef0234d"
+    },
+    {
+      "matchesFrozenOracle": true,
+      "path": "src/Allegiance.Core/Transport/UdpTransport.Scheduling.cs",
+      "sha256": "3542d5faa729075e1c68d691e0dc2a28c7a652857542b131430501c2730d3c92"
+    },
+    {
+      "matchesFrozenOracle": true,
+      "path": "src/Allegiance.Core/Transport/UdpTransport.Statistics.cs",
+      "sha256": "7c5ea62b06f43c3337a65c80a72be9e24d9adb9303a52ae1f9916dfeda055d1b"
+    },
+    {
+      "matchesFrozenOracle": true,
+      "path": "src/Allegiance.Core/Transport/UdpTransport.Traversal.cs",
+      "sha256": "69b131bfbefb494ba8611c40b06e7a251da4685dfd356442a0c940a5887a36ee"
+    },
+    {
+      "matchesFrozenOracle": true,
+      "path": "src/Allegiance.Core/Transport/UdpTransport.cs",
+      "sha256": "e1cae739b1c1b5c589282ddb18c81e22e88923c421d0d15ffd3ddaefaba50a5e"
+    }
+  ],
+  "hygiene": {
+    "checks": {
+      "absoluteHomePaths": true,
+      "baseHeadUnchanged": true,
+      "indexUnchanged": true,
+      "ledgerBaselinePreserved": true,
+      "noNewMedia": true,
+      "parityCsvShapes": true,
+      "parityLfOnly": true,
+      "personalEmails": true,
+      "privateIpv4": true,
+      "publicEvidenceUnder2MB": true,
+      "rsH28LedgerShapesValid": true,
+      "secretPatterns": true
+    },
+    "head": "0fc947017",
+    "newFileBytes": 1405545,
+    "newFiles": 208
+  },
+  "initialFastFailures": [
+    {
+      "message": "proactively-assigned diverter did not rescue the pod",
+      "method": "Allegiance.Core.Tests.P590PodRescueTests.Proactive_assignment_diverts_nearest_idle_diverter_and_rescues",
+      "name": "Allegiance.Core.Tests.P590PodRescueTests.Proactive_assignment_diverts_nearest_idle_diverter_and_rescues",
+      "project": "Allegiance.Core.Tests"
+    },
+    {
+      "message": "Assert.Equal() Failure: Strings differ\n               \u2193 (pos 4)\nExpected: \"goto Garrison\"\nActual:   \"goto\"",
+      "method": "Allegiance.Core.Tests.P761bCommandRelayTests.QueuedStationGoto_KeepsOwnTarget_AndRelaysTheStationToTheTeammate",
+      "name": "Allegiance.Core.Tests.P761bCommandRelayTests.QueuedStationGoto_KeepsOwnTarget_AndRelaysTheStationToTheTeammate",
+      "project": "Allegiance.Core.Tests"
+    },
+    {
+      "message": "cycle 1: miner should have begun mining (sells so far 0)",
+      "method": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+      "name": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+      "project": "Allegiance.Core.Tests"
+    },
+    {
+      "message": "cached chat truncation allocated 7208 B over 10,000 frames",
+      "method": "Allegiance.ClientCore.MonoGame.Tests.Hud12bReviewFixTests.Chat_line_truncation_matches_the_native_clip_and_is_cached_per_source_and_width",
+      "name": "Allegiance.ClientCore.MonoGame.Tests.Hud12bReviewFixTests.Chat_line_truncation_matches_the_native_clip_and_is_cached_per_source_and_width",
+      "project": "Allegiance.ClientCore.MonoGame.Tests"
+    },
+    {
+      "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7",
+      "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+      "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+      "project": "Allegiance.ClientCore.MonoGame.Tests"
+    },
+    {
+      "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7",
+      "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+      "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+      "project": "Allegiance.ClientCore.MonoGame.Tests"
+    }
+  ],
+  "isolations": [
+    {
+      "endUtc": "2026-12-07T01:20:17Z",
+      "exitCode": 0,
+      "label": "isolation-1-1",
+      "method": "Allegiance.ClientCore.MonoGame.Tests.Hud12bReviewFixTests.Chat_line_truncation_matches_the_native_clip_and_is_cached_per_source_and_width",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 8 ms - Allegiance.ClientCore.MonoGame.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "startUtc": "2026-12-07T01:20:16Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:19Z",
+      "exitCode": 0,
+      "label": "isolation-1-2",
+      "method": "Allegiance.ClientCore.MonoGame.Tests.Hud12bReviewFixTests.Chat_line_truncation_matches_the_native_clip_and_is_cached_per_source_and_width",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 8 ms - Allegiance.ClientCore.MonoGame.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "startUtc": "2026-12-07T01:20:17Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:20Z",
+      "exitCode": 0,
+      "label": "isolation-1-3",
+      "method": "Allegiance.ClientCore.MonoGame.Tests.Hud12bReviewFixTests.Chat_line_truncation_matches_the_native_clip_and_is_cached_per_source_and_width",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 8 ms - Allegiance.ClientCore.MonoGame.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "startUtc": "2026-12-07T01:20:19Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:26Z",
+      "exitCode": 0,
+      "label": "isolation-2-1",
+      "method": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 3 s - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.Core.Tests",
+      "startUtc": "2026-12-07T01:20:20Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:31Z",
+      "exitCode": 0,
+      "label": "isolation-2-2",
+      "method": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 4 s - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.Core.Tests",
+      "startUtc": "2026-12-07T01:20:26Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:36Z",
+      "exitCode": 0,
+      "label": "isolation-2-3",
+      "method": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 3 s - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.Core.Tests",
+      "startUtc": "2026-12-07T01:20:31Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:39Z",
+      "exitCode": 0,
+      "label": "isolation-3-1",
+      "method": "Allegiance.Core.Tests.P590PodRescueTests.Proactive_assignment_diverts_nearest_idle_diverter_and_rescues",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 885 ms - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.Core.Tests",
+      "startUtc": "2026-12-07T01:20:36Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:41Z",
+      "exitCode": 0,
+      "label": "isolation-3-2",
+      "method": "Allegiance.Core.Tests.P590PodRescueTests.Proactive_assignment_diverts_nearest_idle_diverter_and_rescues",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 885 ms - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.Core.Tests",
+      "startUtc": "2026-12-07T01:20:39Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:43Z",
+      "exitCode": 0,
+      "label": "isolation-3-3",
+      "method": "Allegiance.Core.Tests.P590PodRescueTests.Proactive_assignment_diverts_nearest_idle_diverter_and_rescues",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 861 ms - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.Core.Tests",
+      "startUtc": "2026-12-07T01:20:41Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:45Z",
+      "exitCode": 0,
+      "label": "isolation-4-1",
+      "method": "Allegiance.Core.Tests.P761bCommandRelayTests.QueuedStationGoto_KeepsOwnTarget_AndRelaysTheStationToTheTeammate",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 477 ms - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.Core.Tests",
+      "startUtc": "2026-12-07T01:20:43Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:47Z",
+      "exitCode": 0,
+      "label": "isolation-4-2",
+      "method": "Allegiance.Core.Tests.P761bCommandRelayTests.QueuedStationGoto_KeepsOwnTarget_AndRelaysTheStationToTheTeammate",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 481 ms - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.Core.Tests",
+      "startUtc": "2026-12-07T01:20:45Z"
+    },
+    {
+      "endUtc": "2026-12-07T01:20:49Z",
+      "exitCode": 0,
+      "label": "isolation-4-3",
+      "method": "Allegiance.Core.Tests.P761bCommandRelayTests.QueuedStationGoto_KeepsOwnTarget_AndRelaysTheStationToTheTeammate",
+      "output": [
+        "Passed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 521 ms - Allegiance.Core.Tests.dll (net10.0)"
+      ],
+      "project": "Allegiance.Core.Tests",
+      "startUtc": "2026-12-07T01:20:47Z"
+    }
+  ],
+  "ledgerRows": [
+    {
+      "commit": "PENDING",
+      "direction_or_parity_id": "transport:udp-handshake",
+      "due_cycle": "next review (<=2 working days)",
+      "fixture": "tools/rs-udp-oracle/check.py; fixtures/udp/handshake.script.json; ipv6-scope-per-ip.script.json",
+      "impact": "behavior",
+      "implemented_sha": "",
+      "native_citation_or_port_only_reason": "Port-only C# ADU2 security and bounded admission; UdpTransport.cs:340-417; native DirectPlay did not expose this packet format.",
+      "status": "outstanding",
+      "symbol_contract": "src/Allegiance.Server.Rust/src/net/udp_frame.rs Host challenge/confirm and scoped peer admission",
+      "task_owner": "RS-H28",
+      "verifier": "Pending Claude review"
+    },
+    {
+      "commit": "PENDING",
+      "direction_or_parity_id": "transport:udp-client",
+      "due_cycle": "next review (<=2 working days)",
+      "fixture": "fixtures/udp/client-handshake.script.json; tests/Allegiance.Server.Rust.Tests/udp_frame.rs",
+      "impact": "behavior",
+      "implemented_sha": "",
+      "native_citation_or_port_only_reason": "Port-only C# UdpTransport.cs:123-167,377-403; reserve seq 0 before token publication; Linux OS CSPRNG and explicit proof provider.",
+      "status": "outstanding",
+      "symbol_contract": "src/Allegiance.Server.Rust/src/net/udp_frame.rs ClientHandshake OS/proof entropy and reserved greeting",
+      "task_owner": "RS-H28",
+      "verifier": "Pending Claude review"
+    },
+    {
+      "commit": "PENDING",
+      "direction_or_parity_id": "transport:udp-records",
+      "due_cycle": "next review (<=2 working days)",
+      "fixture": "fixtures/udp/pack-exact-mtu.script.json; pack-mtu.script.json; pack-record-limit.script.json",
+      "impact": "codec",
+      "implemented_sha": "",
+      "native_citation_or_port_only_reason": "Port-only C# UdpTransport.Records.cs:7-57; UdpTransport.cs:627-653; 1200-byte datagrams / 1144-byte fragments / max 255 records; unchanged payloads.",
+      "status": "outstanding",
+      "symbol_contract": "src/Allegiance.Server.Rust/src/net/udp_frame/records.rs PacketBuilder and bounded record varints",
+      "task_owner": "RS-H28",
+      "verifier": "Pending Claude review"
+    },
+    {
+      "commit": "PENDING",
+      "direction_or_parity_id": "transport:udp-reassembly",
+      "due_cycle": "next review (<=2 working days)",
+      "fixture": "fixtures/udp/fragment-reorder-duplicate.script.json; ordered-gap.script.json; receive-key-count-cap.script.json",
+      "impact": "behavior",
+      "implemented_sha": "",
+      "native_citation_or_port_only_reason": "_Utility/Messages.cpp:558-563 intent; C# UdpTransport.cs:426-531 specifies flags/stale/order/key limits; native DirectPlay owned reassembly.",
+      "status": "outstanding",
+      "symbol_contract": "src/Allegiance.Server.Rust/src/net/udp_frame/records.rs ordered and keyed reassembly",
+      "task_owner": "RS-H28",
+      "verifier": "Pending Claude review"
+    },
+    {
+      "commit": "PENDING",
+      "direction_or_parity_id": "transport:udp-receive-cap",
+      "due_cycle": "next review (<=2 working days)",
+      "fixture": "fixtures/udp/reassembly-cap-grow.script.json; assembly-count-cap.script.json; expiry-reliable-progress.script.json; udp_alloc.rs",
+      "impact": "behavior",
+      "implemented_sha": "",
+      "native_citation_or_port_only_reason": "_Utility/Messages.cpp:558-563 best-effort lifetime; 5s reliable timeout and 512KiB/256 receive bounds are C# P1025 hardening at UdpTransport.cs:458-489,534-549,573-577.",
+      "status": "outstanding",
+      "symbol_contract": "src/Allegiance.Server.Rust/src/net/udp_frame/records.rs arrived-byte growth limits expiry and bounded buffer reuse",
+      "task_owner": "RS-H28",
+      "verifier": "Pending Claude review"
+    },
+    {
+      "commit": "PENDING",
+      "direction_or_parity_id": "proof:rs-h28-udp/1",
+      "due_cycle": "next review (<=2 working days)",
+      "fixture": "tools/rs-udp-oracle/instrument.py; OracleUdpTransport.Proof.cs; fixtures/udp/manifest.json",
+      "impact": "operations",
+      "implemented_sha": "",
+      "native_citation_or_port_only_reason": "Port-only test instrumentation: external clocks/entropy/socket/drop taps in ignored renamed copies; six production UDP partials remain byte-identical to 85ec8623.",
+      "status": "outstanding",
+      "symbol_contract": "tools/rs-udp-oracle scripted independent production C# proof copies and canonical state",
+      "task_owner": "RS-H28",
+      "verifier": "Pending Claude review"
+    },
+    {
+      "commit": "PENDING",
+      "direction_or_parity_id": "proof:udp-live-peer",
+      "due_cycle": "next review (<=2 working days)",
+      "fixture": "tools/rs-udp-oracle/NativePeer.cs; loopback.py; tests/Allegiance.Server.Rust.Tests/support/udp_loopback.rs",
+      "impact": "operations",
+      "implemented_sha": "",
+      "native_citation_or_port_only_reason": "Port-only proof adapter: actual UDP sockets; existing nonce routing/pacing surfaces only; BCL cookie equality at real endpoint; packed records both directions.",
+      "status": "outstanding",
+      "symbol_contract": "tools/rs-udp-oracle real unchanged Core UdpTransport loopback",
+      "task_owner": "RS-H28",
+      "verifier": "Pending Claude review"
+    },
+    {
+      "commit": "PENDING",
+      "direction_or_parity_id": "proof:udp-negative-and-performance",
+      "due_cycle": "next review (<=2 working days)",
+      "fixture": "tools/rs-udp-oracle/check.py; bench.py; docs/reports/RS_H28_UDP_PERFORMANCE.json; udp_alloc.rs",
+      "impact": "operations",
+      "implemented_sha": "",
+      "native_citation_or_port_only_reason": "Port-only verification and report-only microbenchmarks; no production behavior or speed threshold changes.",
+      "status": "outstanding",
+      "symbol_contract": "tools/rs-udp-oracle compiled cookie/fragment mutants and warmed performance allocation receipt",
+      "task_owner": "RS-H28",
+      "verifier": "Pending Claude review"
+    },
+    {
+      "commit": "PENDING",
+      "direction_or_parity_id": "none (documentation and test registration)",
+      "due_cycle": "next review (<=2 working days)",
+      "fixture": "docs/parity/rs-h28-udp-frame.csv; docs/reports/RS_H28_UDP_HANDSHAKE_RECORDS.md; docs/reports/RS_H28_UDP_VALIDATION.json",
+      "impact": "operations",
+      "implemented_sha": "",
+      "native_citation_or_port_only_reason": "Port-only RS-H28 library/test proof; no gameplay credit or production backend; ACK/retry scheduling and NAT stay RS-H29.",
+      "status": "outstanding",
+      "symbol_contract": "GLOSSARY.md RS-H28 bullet; parity CSV; own Cargo test targets and final report",
+      "task_owner": "RS-H28",
+      "verifier": "Pending Claude review"
+    },
+    {
+      "commit": "PENDING",
+      "direction_or_parity_id": "none",
+      "due_cycle": "next review (<=2 working days)",
+      "fixture": "n/a",
+      "impact": "none",
+      "implemented_sha": "",
+      "native_citation_or_port_only_reason": "n/a (the diff intersects no contract path)",
+      "status": "outstanding",
+      "symbol_contract": "no watched path changed (214 file(s) outside the watched set)",
+      "task_owner": "RS-H28",
+      "verifier": "Pending Claude review"
+    }
+  ],
+  "nugetAudit": false,
+  "schema": "rs-h28-udp-validation/1",
+  "startUtc": "2026-12-07T00:43:44Z"
+}

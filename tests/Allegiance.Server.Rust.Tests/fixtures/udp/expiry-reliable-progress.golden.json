@@ -1,0 +1,410 @@
+[
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 0
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553204000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "confirm",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 1,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "d3eec5d88d85dce8c0a06e9aa0e2a657"
+        }
+      ],
+      "retired": []
+    },
+    "step": 1
+  },
+  {
+    "datagrams": [],
+    "events": [
+      {
+        "event": "join",
+        "name": "Proof",
+        "peer": 1
+      }
+    ],
+    "op": "raw",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [
+            1
+          ],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 1,
+          "peer": 1,
+          "published": true,
+          "receiveBytes": 0,
+          "token": "d3eec5d88d85dce8c0a06e9aa0e2a657"
+        }
+      ],
+      "retired": []
+    },
+    "step": 2
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "raw",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [
+            1,
+            2
+          ],
+          "assemblies": [
+            {
+              "created": 10000,
+              "data": {
+                "hex": null,
+                "length": 1144,
+                "sha256": "ca831733d37ea8b2b7dd065c094b7599ee876629587b0737c947108d89c48cff"
+              },
+              "greet": false,
+              "key": 0,
+              "progress": 10000,
+              "reliable": true,
+              "remaining": 2,
+              "seen": "100",
+              "seq": 1,
+              "size": 2500
+            }
+          ],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 1,
+          "peer": 1,
+          "published": true,
+          "receiveBytes": 1144,
+          "token": "d3eec5d88d85dce8c0a06e9aa0e2a657"
+        }
+      ],
+      "retired": []
+    },
+    "step": 3
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "expire",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [
+            1,
+            2
+          ],
+          "assemblies": [
+            {
+              "created": 10000,
+              "data": {
+                "hex": null,
+                "length": 1144,
+                "sha256": "ca831733d37ea8b2b7dd065c094b7599ee876629587b0737c947108d89c48cff"
+              },
+              "greet": false,
+              "key": 0,
+              "progress": 10000,
+              "reliable": true,
+              "remaining": 2,
+              "seen": "100",
+              "seq": 1,
+              "size": 2500
+            }
+          ],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 1,
+          "peer": 1,
+          "published": true,
+          "receiveBytes": 1144,
+          "token": "d3eec5d88d85dce8c0a06e9aa0e2a657"
+        }
+      ],
+      "retired": []
+    },
+    "step": 4
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "raw",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [
+            1,
+            2
+          ],
+          "assemblies": [
+            {
+              "created": 10000,
+              "data": {
+                "hex": null,
+                "length": 2288,
+                "sha256": "00ae0ed71f5ab2cba50eafad474fad122ac31cddeb1015b59dc26dda7190b3a2"
+              },
+              "greet": false,
+              "key": 0,
+              "progress": 15000,
+              "reliable": true,
+              "remaining": 1,
+              "seen": "110",
+              "seq": 1,
+              "size": 2500
+            }
+          ],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 15000,
+          "newest": [],
+          "ordered": 1,
+          "peer": 1,
+          "published": true,
+          "receiveBytes": 2288,
+          "token": "d3eec5d88d85dce8c0a06e9aa0e2a657"
+        }
+      ],
+      "retired": []
+    },
+    "step": 5
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "expire",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [
+            1,
+            2
+          ],
+          "assemblies": [
+            {
+              "created": 10000,
+              "data": {
+                "hex": null,
+                "length": 2288,
+                "sha256": "00ae0ed71f5ab2cba50eafad474fad122ac31cddeb1015b59dc26dda7190b3a2"
+              },
+              "greet": false,
+              "key": 0,
+              "progress": 15000,
+              "reliable": true,
+              "remaining": 1,
+              "seen": "110",
+              "seq": 1,
+              "size": 2500
+            }
+          ],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 15000,
+          "newest": [],
+          "ordered": 1,
+          "peer": 1,
+          "published": true,
+          "receiveBytes": 2288,
+          "token": "d3eec5d88d85dce8c0a06e9aa0e2a657"
+        }
+      ],
+      "retired": []
+    },
+    "step": 6
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "raw",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [
+            1,
+            2
+          ],
+          "assemblies": [
+            {
+              "created": 10000,
+              "data": {
+                "hex": null,
+                "length": 2288,
+                "sha256": "00ae0ed71f5ab2cba50eafad474fad122ac31cddeb1015b59dc26dda7190b3a2"
+              },
+              "greet": false,
+              "key": 0,
+              "progress": 15000,
+              "reliable": true,
+              "remaining": 1,
+              "seen": "110",
+              "seq": 1,
+              "size": 2500
+            }
+          ],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 20000,
+          "newest": [],
+          "ordered": 1,
+          "peer": 1,
+          "published": true,
+          "receiveBytes": 2288,
+          "token": "d3eec5d88d85dce8c0a06e9aa0e2a657"
+        }
+      ],
+      "retired": []
+    },
+    "step": 7
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "expire",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [
+            1,
+            2
+          ],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 20000,
+          "newest": [],
+          "ordered": 1,
+          "peer": 1,
+          "published": true,
+          "receiveBytes": 0,
+          "token": "d3eec5d88d85dce8c0a06e9aa0e2a657"
+        }
+      ],
+      "retired": []
+    },
+    "step": 8
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "raw",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [
+            1,
+            2
+          ],
+          "assemblies": [
+            {
+              "created": 20002,
+              "data": {
+                "hex": null,
+                "length": 2500,
+                "sha256": "c245db5ec7e4e5dc094cdd54a44332600d0fd21ad40ba996a88770483d8b5acf"
+              },
+              "greet": false,
+              "key": 0,
+              "progress": 20002,
+              "reliable": true,
+              "remaining": 2,
+              "seen": "001",
+              "seq": 1,
+              "size": 2500
+            }
+          ],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 20002,
+          "newest": [],
+          "ordered": 1,
+          "peer": 1,
+          "published": true,
+          "receiveBytes": 2500,
+          "token": "d3eec5d88d85dce8c0a06e9aa0e2a657"
+        }
+      ],
+      "retired": []
+    },
+    "step": 9
+  }
+]

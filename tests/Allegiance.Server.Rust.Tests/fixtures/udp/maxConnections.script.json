@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "maxConnections": 1
+  },
+  "actions": [
+    {
+      "op": "hello",
+      "endpoint": "[::ffff:127.0.0.1]:41000"
+    },
+    {
+      "op": "confirm",
+      "endpoint": "[::ffff:127.0.0.1]:41000"
+    },
+    {
+      "op": "hello",
+      "endpoint": "[::ffff:127.0.0.1]:41001"
+    },
+    {
+      "op": "confirm",
+      "endpoint": "[::ffff:127.0.0.1]:41001"
+    },
+    {
+      "op": "raw",
+      "hex": "41445532050001000000000000000000000000000000000001000000000000000300000550726f6f66"
+    },
+    {
+      "op": "confirm",
+      "endpoint": "[::ffff:127.0.0.1]:41001"
+    }
+  ]
+}

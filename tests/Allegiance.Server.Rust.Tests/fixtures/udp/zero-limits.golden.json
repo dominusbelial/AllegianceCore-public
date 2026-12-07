@@ -1,0 +1,66 @@
+[
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 0
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "confirm",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 1
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41001",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000471fd20c5ab610c1b774f8d6db530b1900000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 2
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "confirm",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 3
+  }
+]

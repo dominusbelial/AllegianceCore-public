@@ -1,0 +1,36 @@
+{
+  "settings": {},
+  "actions": [
+    {
+      "op": "hello",
+      "blocked": true
+    },
+    {
+      "op": "hello"
+    },
+    {
+      "op": "confirm",
+      "blocked": true
+    },
+    {
+      "op": "confirm"
+    },
+    {
+      "op": "confirm",
+      "blocked": true
+    },
+    {
+      "op": "hello",
+      "blocked": true
+    },
+    {
+      "op": "confirm",
+      "blocked": true
+    },
+    {
+      "op": "raw",
+      "hex": "41445532050001000000000000000000000000000000000001000000000000000300000550726f6f66",
+      "blocked": true
+    }
+  ]
+}

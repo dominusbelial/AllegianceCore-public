@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../src/Allegiance.Core/Allegiance.Core.csproj" /></ItemGroup>
+  <!-- Only proof copies are instrumented; production Core and real peer stay unchanged. -->
+  <Target Name="GenerateUdpOracle" BeforeTargets="CoreCompile">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/instrument.py&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)udp-source&quot;" />
+    <ItemGroup><Compile Include="$(IntermediateOutputPath)udp-source/*.cs" /></ItemGroup>
+  </Target>
+</Project>

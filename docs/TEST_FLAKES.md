@@ -11927,3 +11927,38 @@ Recorded **2026-12-06T21:26:49Z** (UTC from `date`). [Report](reports/RS_H27_TCP
 [validation receipt](reports/RS_H27_OUTPUT_VALIDATION.json). Exactly one Fast
 sweep was run. The automatic quarantine retry and three scoring isolations do
 not turn the full gate green.
+
+
+## RS-H28 UDP handshake/records Fast receipt, 2026-12-07
+
+Base `0fc947017` plus uncommitted RS-H28 library/proof changes. No C# production, client, HUD, simulation or test source changed.
+
+The single requested Fast run completed **17,696 executions: 17,683 passed, 6 failed, 7 skipped**, in **676.7 s**. Coverage and all nine infrastructure checks pass. Fast remains **red**.
+
+Ten executions exceeded the unchanged calibrated **11.538 s** limit: nine assertion-passing cases and the failed miner-cycle case. No assertion, test filter, calibration or duration limit was changed.
+
+| Initial failure | Actual observation | Fresh isolation |
+| --- | --- | --- |
+| `P590PodRescueTests.Proactive_assignment_diverts_nearest_idle_diverter_and_rescues` | proactively-assigned diverter did not rescue the pod | 3/3 pass |
+| `P761bCommandRelayTests.QueuedStationGoto_KeepsOwnTarget_AndRelaysTheStationToTheTeammate` | Assert.Equal() Failure: Strings differ                ↓ (pos 4) Expected: "goto Garrison" Actual:   "goto" | 3/3 pass |
+| `MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell` | cycle 1: miner should have begun mining (sells so far 0) | 3/3 pass |
+| `Hud12bReviewFixTests.Chat_line_truncation_matches_the_native_clip_and_is_cached_per_source_and_width` | cached chat truncation allocated 7208 B over 10,000 frames | 3/3 pass |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct (1920/default Modern)` | 1093B39B5B9BA161 vs 28FB84F3BD41A188 | Existing persistent software-GL characterization; not rerun |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct (1920/default Classic)` | C100F69A43C7A4E8 vs DEAF3D5912741439 | Existing persistent software-GL characterization; not rerun |
+
+The chat-allocation, miner-cycle, pod-rescue and command-relay failures match previously documented families in this ledger; each passes all three fresh isolated processes with artwork under the shared lock. The two image hashes match their prior persistent characterization. These isolated passes do not make the full Fast gate green. Causes were not re-investigated in this transport-only task.
+
+| Timing offender | Actual seconds |
+| --- | ---: |
+| `Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)` | 12.298 |
+| `Allegiance.ClientCore.Tests.P942ResearchCommanderTests.Generated_commander_funds_buyable_research_before_optional_production(civ: 5)` | 11.981 |
+| `Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)` | 14.676 |
+| `Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)` | 11.645 |
+| `Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats` | 19.720 |
+| `Allegiance.ClientCore.Tests.P832bProsperityTests.No_goal_decision_trace_matches_dispatch_base` | 12.024 |
+| `Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)` | 15.153 |
+| `Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)` | 16.082 |
+| `Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names` | 12.051 |
+| `Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell` | 46.979 |
+
+Raw logs and TRX files remain in ignored task scratch. The per-command UTC clocks, isolated results and Fast summary are retained in `docs/reports/RS_H28_UDP_VALIDATION.json`.

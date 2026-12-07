@@ -1,0 +1,21 @@
+[
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553205000100000102030405060708090a0b0c0d0e0f010000000000000001000100",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "pack",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4050000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 0
+  }
+]

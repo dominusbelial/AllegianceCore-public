@@ -1,0 +1,31 @@
+{
+  "settings": {},
+  "actions": [
+    {
+      "op": "hello",
+      "endpoint": "[::ffff:127.0.0.1]:41000"
+    },
+    {
+      "op": "confirm",
+      "endpoint": "[::ffff:127.0.0.1]:41000"
+    },
+    {
+      "op": "expire",
+      "now": 13000
+    },
+    {
+      "op": "expire",
+      "now": 13001
+    },
+    {
+      "op": "confirm"
+    },
+    {
+      "op": "expire",
+      "now": 44001
+    },
+    {
+      "op": "confirm"
+    }
+  ]
+}

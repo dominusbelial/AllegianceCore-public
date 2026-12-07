@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "maxPerIp": 1
+  },
+  "actions": [
+    {
+      "op": "hello",
+      "endpoint": "[2001:db8::1%1]:41000"
+    },
+    {
+      "op": "confirm",
+      "endpoint": "[2001:db8::1%1]:41000"
+    },
+    {
+      "op": "hello",
+      "endpoint": "[2001:db8::1%2]:41001"
+    },
+    {
+      "op": "confirm",
+      "endpoint": "[2001:db8::1%2]:41001"
+    },
+    {
+      "op": "hello",
+      "endpoint": "[2001:db8::1%1]:41002"
+    },
+    {
+      "op": "confirm",
+      "endpoint": "[2001:db8::1%1]:41002"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "settings": {},
+  "actions": [
+    {
+      "op": "hello",
+      "truncate": 7
+    },
+    {
+      "op": "hello",
+      "truncate": 63
+    },
+    {
+      "op": "hello",
+      "truncate": 65
+    },
+    {
+      "op": "hello",
+      "truncate": 1201
+    },
+    {
+      "op": "hello",
+      "endpoint": "[::ffff:127.0.0.1]:41000"
+    },
+    {
+      "op": "confirm",
+      "endpoint": "[::ffff:127.0.0.1]:41000"
+    },
+    {
+      "op": "raw",
+      "hex": "41445532050001000000000000000000000000000000000001000000000000000300000550726f6f66"
+    }
+  ]
+}

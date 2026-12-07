@@ -1,0 +1,227 @@
+[
+  {
+    "datagrams": [
+      {
+        "endpoint": "[2001:db8::1%1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a0000000032deca0b8f8eb76eb4aaf7394031e1ae00000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 0
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[2001:db8::1%1]:41000",
+        "hex": "4144553204000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a0000000032deca0b8f8eb76eb4aaf7394031e1ae00000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "confirm",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[2001:db8::1%1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 1,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "32deca0b8f8eb76eb4aaf7394031e1ae"
+        }
+      ],
+      "retired": []
+    },
+    "step": 1
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[2001:db8::1%2]:41001",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000437156c9e5040aff2669f4186009087c00000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f000000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[2001:db8::1%1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 1,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "32deca0b8f8eb76eb4aaf7394031e1ae"
+        }
+      ],
+      "retired": []
+    },
+    "step": 2
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[2001:db8::1%2]:41001",
+        "hex": "4144553204000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000437156c9e5040aff2669f4186009087c00000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "confirm",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f000000000000",
+      "nextId": 2,
+      "peers": [
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[2001:db8::1%1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 1,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "32deca0b8f8eb76eb4aaf7394031e1ae"
+        },
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[2001:db8::1%2]:41001",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 2,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "437156c9e5040aff2669f4186009087c"
+        }
+      ],
+      "retired": []
+    },
+    "step": 3
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[2001:db8::1%1]:41002",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a000000008e941c8127ef5cd5ab1a41c9ff03fbe400000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404e800000000000",
+      "nextId": 2,
+      "peers": [
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[2001:db8::1%1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 1,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "32deca0b8f8eb76eb4aaf7394031e1ae"
+        },
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[2001:db8::1%2]:41001",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 2,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "437156c9e5040aff2669f4186009087c"
+        }
+      ],
+      "retired": []
+    },
+    "step": 4
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "confirm",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404e800000000000",
+      "nextId": 2,
+      "peers": [
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[2001:db8::1%1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 1,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "32deca0b8f8eb76eb4aaf7394031e1ae"
+        },
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[2001:db8::1%2]:41001",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 2,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "437156c9e5040aff2669f4186009087c"
+        }
+      ],
+      "retired": []
+    },
+    "step": 5
+  }
+]

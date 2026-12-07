@@ -1,0 +1,21 @@
+[
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553205000100000102030405060708090a0b0c0d0e0f01000000000000000100017f031425364758697a8b9cadbecfe0f102132435465768798a9bacbdcedff00112233445566778899aabbccddeef00112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f2031425364758697a8b9cadbecfd0e1f30415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb0c1d2e3f5061",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "pack",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4050000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 0
+  }
+]

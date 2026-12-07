@@ -1,0 +1,28 @@
+{
+  "settings": {
+    "client": true
+  },
+  "actions": [
+    {
+      "op": "accept"
+    },
+    {
+      "op": "challenge",
+      "xorOffset": 8
+    },
+    {
+      "op": "challenge",
+      "endpoint": "[::ffff:127.0.0.1]:41001"
+    },
+    {
+      "op": "challenge"
+    },
+    {
+      "op": "accept",
+      "xorOffset": 32
+    },
+    {
+      "op": "accept"
+    }
+  ]
+}

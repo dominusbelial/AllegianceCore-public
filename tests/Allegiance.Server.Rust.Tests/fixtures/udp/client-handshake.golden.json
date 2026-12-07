@@ -1,0 +1,86 @@
+[
+  {
+    "datagrams": [],
+    "events": [],
+    "handshakeProgress": "ignored",
+    "op": "accept",
+    "refusals": [],
+    "state": {
+      "connected": false,
+      "greetingReserved": false,
+      "pending": "4144553201000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "token": null
+    },
+    "step": 0
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "handshakeProgress": "ignored",
+    "op": "challenge",
+    "refusals": [],
+    "state": {
+      "connected": false,
+      "greetingReserved": false,
+      "pending": "4144553201000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "token": null
+    },
+    "step": 1
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "handshakeProgress": "ignored",
+    "op": "challenge",
+    "refusals": [],
+    "state": {
+      "connected": false,
+      "greetingReserved": false,
+      "pending": "4144553201000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf00000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "token": null
+    },
+    "step": 2
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "handshakeProgress": "confirmReady",
+    "op": "challenge",
+    "refusals": [],
+    "state": {
+      "connected": false,
+      "greetingReserved": false,
+      "pending": "4144553203000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000000102030405060708090a0b0c0d0e0f00000000000000000000000000000000",
+      "token": null
+    },
+    "step": 3
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "handshakeProgress": "ignored",
+    "op": "accept",
+    "refusals": [],
+    "state": {
+      "connected": false,
+      "greetingReserved": false,
+      "pending": "4144553203000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000000102030405060708090a0b0c0d0e0f00000000000000000000000000000000",
+      "token": null
+    },
+    "step": 4
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "handshakeProgress": "accepted",
+    "op": "accept",
+    "refusals": [],
+    "state": {
+      "connected": true,
+      "greetingReserved": true,
+      "pending": null,
+      "token": "000102030405060708090a0b0c0d0e0f"
+    },
+    "step": 5
+  }
+]

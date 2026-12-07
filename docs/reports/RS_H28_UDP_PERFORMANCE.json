@@ -1,0 +1,493 @@
+{
+  "allocationControl": {
+    "allocationRequests": 1,
+    "requestedBytes": 4096
+  },
+  "binaries": {
+    "src/Allegiance.Server.Rust/target/release/examples/udp_frame": "b8fa2873be4fa56e61b7577c585b702f8fe2d3288e96566775bc9b31508d97a2",
+    "tools/rs-udp-oracle/bin/Release/net10.0/Allegiance.Core.dll": "23081a7d9037813698ff1cebdb3d425ed2fec9724bd9c1375257aa03b79bb766",
+    "tools/rs-udp-oracle/bin/Release/net10.0/rs-udp-oracle.dll": "a01503e7181fd5e64cbcaec37bb1576c289f30e7f1ace6e0ef53bacf18cc01fa"
+  },
+  "endUtc": "2026-12-07T01:04:26Z",
+  "host": {
+    "affinityCpus": 16,
+    "architecture": "x86_64",
+    "kernel": "7.0.14-31-pve",
+    "libc": [
+      "glibc",
+      "2.41"
+    ]
+  },
+  "rows": [
+    {
+      "iterations": 20000,
+      "mode": "pack8",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "bytesPerDatagram": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 0,
+            "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "iterations": 20000,
+            "mode": "pack8",
+            "nsPerDatagram": 130.08,
+            "packedSha256": "789a0d7fc2ec5c7d4f9b6aaef8265015075ea6a21c209f353dcd4a90b07bc895",
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 0,
+            "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "iterations": 20000,
+            "mode": "pack8",
+            "nsPerDatagram": 50.05785,
+            "packedSha256": "789a0d7fc2ec5c7d4f9b6aaef8265015075ea6a21c209f353dcd4a90b07bc895",
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "bytesPerDatagram": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 0,
+            "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "iterations": 20000,
+            "mode": "pack8",
+            "nsPerDatagram": 131.78,
+            "packedSha256": "789a0d7fc2ec5c7d4f9b6aaef8265015075ea6a21c209f353dcd4a90b07bc895",
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 0,
+            "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "iterations": 20000,
+            "mode": "pack8",
+            "nsPerDatagram": 50.89995,
+            "packedSha256": "789a0d7fc2ec5c7d4f9b6aaef8265015075ea6a21c209f353dcd4a90b07bc895",
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "bytesPerDatagram": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 0,
+            "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "iterations": 20000,
+            "mode": "pack8",
+            "nsPerDatagram": 130.76,
+            "packedSha256": "789a0d7fc2ec5c7d4f9b6aaef8265015075ea6a21c209f353dcd4a90b07bc895",
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 0,
+            "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "iterations": 20000,
+            "mode": "pack8",
+            "nsPerDatagram": 61.18625,
+            "packedSha256": "789a0d7fc2ec5c7d4f9b6aaef8265015075ea6a21c209f353dcd4a90b07bc895",
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "bytesPerDatagram": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 0,
+            "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "iterations": 20000,
+            "mode": "pack8",
+            "nsPerDatagram": 126.345,
+            "packedSha256": "789a0d7fc2ec5c7d4f9b6aaef8265015075ea6a21c209f353dcd4a90b07bc895",
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 0,
+            "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "iterations": 20000,
+            "mode": "pack8",
+            "nsPerDatagram": 49.4342,
+            "packedSha256": "789a0d7fc2ec5c7d4f9b6aaef8265015075ea6a21c209f353dcd4a90b07bc895",
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 0,
+            "bytesPerDatagram": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 0,
+            "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "iterations": 20000,
+            "mode": "pack8",
+            "nsPerDatagram": 132.115,
+            "packedSha256": "789a0d7fc2ec5c7d4f9b6aaef8265015075ea6a21c209f353dcd4a90b07bc895",
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 0,
+            "inputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "iterations": 20000,
+            "mode": "pack8",
+            "nsPerDatagram": 50.27375,
+            "packedSha256": "789a0d7fc2ec5c7d4f9b6aaef8265015075ea6a21c209f353dcd4a90b07bc895",
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "bytesPerDatagram": 0,
+          "medianNsPerDatagram": 130.76
+        },
+        "rust": {
+          "bytesPerDatagram": 0,
+          "medianNsPerDatagram": 50.27375
+        }
+      }
+    },
+    {
+      "iterations": 20000,
+      "mode": "unpack8",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 43520000,
+            "bytesPerDatagram": 2176,
+            "datagrams": 20000,
+            "deliveredBytes": 3360000,
+            "inputSha256": "e81e1af8ffc2e8b5f1c26676a1ba597bce6c09cb290cd7a9d0dbf49a1eb36750",
+            "iterations": 20000,
+            "mode": "unpack8",
+            "nsPerDatagram": 960.295,
+            "packedSha256": null,
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 3360000,
+            "inputSha256": "e81e1af8ffc2e8b5f1c26676a1ba597bce6c09cb290cd7a9d0dbf49a1eb36750",
+            "iterations": 20000,
+            "mode": "unpack8",
+            "nsPerDatagram": 825.92995,
+            "packedSha256": null,
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 43520000,
+            "bytesPerDatagram": 2176,
+            "datagrams": 20000,
+            "deliveredBytes": 3360000,
+            "inputSha256": "e81e1af8ffc2e8b5f1c26676a1ba597bce6c09cb290cd7a9d0dbf49a1eb36750",
+            "iterations": 20000,
+            "mode": "unpack8",
+            "nsPerDatagram": 959,
+            "packedSha256": null,
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 3360000,
+            "inputSha256": "e81e1af8ffc2e8b5f1c26676a1ba597bce6c09cb290cd7a9d0dbf49a1eb36750",
+            "iterations": 20000,
+            "mode": "unpack8",
+            "nsPerDatagram": 813.88735,
+            "packedSha256": null,
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 43520000,
+            "bytesPerDatagram": 2176,
+            "datagrams": 20000,
+            "deliveredBytes": 3360000,
+            "inputSha256": "e81e1af8ffc2e8b5f1c26676a1ba597bce6c09cb290cd7a9d0dbf49a1eb36750",
+            "iterations": 20000,
+            "mode": "unpack8",
+            "nsPerDatagram": 959.64,
+            "packedSha256": null,
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 3360000,
+            "inputSha256": "e81e1af8ffc2e8b5f1c26676a1ba597bce6c09cb290cd7a9d0dbf49a1eb36750",
+            "iterations": 20000,
+            "mode": "unpack8",
+            "nsPerDatagram": 833.5653,
+            "packedSha256": null,
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 43520000,
+            "bytesPerDatagram": 2176,
+            "datagrams": 20000,
+            "deliveredBytes": 3360000,
+            "inputSha256": "e81e1af8ffc2e8b5f1c26676a1ba597bce6c09cb290cd7a9d0dbf49a1eb36750",
+            "iterations": 20000,
+            "mode": "unpack8",
+            "nsPerDatagram": 978.535,
+            "packedSha256": null,
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 3360000,
+            "inputSha256": "e81e1af8ffc2e8b5f1c26676a1ba597bce6c09cb290cd7a9d0dbf49a1eb36750",
+            "iterations": 20000,
+            "mode": "unpack8",
+            "nsPerDatagram": 807.41475,
+            "packedSha256": null,
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 43520000,
+            "bytesPerDatagram": 2176,
+            "datagrams": 20000,
+            "deliveredBytes": 3360000,
+            "inputSha256": "e81e1af8ffc2e8b5f1c26676a1ba597bce6c09cb290cd7a9d0dbf49a1eb36750",
+            "iterations": 20000,
+            "mode": "unpack8",
+            "nsPerDatagram": 973.045,
+            "packedSha256": null,
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 20000,
+            "deliveredBytes": 3360000,
+            "inputSha256": "e81e1af8ffc2e8b5f1c26676a1ba597bce6c09cb290cd7a9d0dbf49a1eb36750",
+            "iterations": 20000,
+            "mode": "unpack8",
+            "nsPerDatagram": 816.4617,
+            "packedSha256": null,
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "bytesPerDatagram": 2176,
+          "medianNsPerDatagram": 960.295
+        },
+        "rust": {
+          "bytesPerDatagram": 0,
+          "medianNsPerDatagram": 816.4617
+        }
+      }
+    },
+    {
+      "iterations": 20000,
+      "mode": "reassembly4",
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 55040000,
+            "bytesPerDatagram": 688,
+            "datagrams": 80000,
+            "deliveredBytes": 52500000,
+            "inputSha256": "e9f44b540e513ace5c74d201e22ee62b9e0ffdef1ff188051893bc5217700ea3",
+            "iterations": 20000,
+            "mode": "reassembly4",
+            "nsPerDatagram": 139.01,
+            "packedSha256": null,
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 80000,
+            "deliveredBytes": 52500000,
+            "inputSha256": "e9f44b540e513ace5c74d201e22ee62b9e0ffdef1ff188051893bc5217700ea3",
+            "iterations": 20000,
+            "mode": "reassembly4",
+            "nsPerDatagram": 109.3915875,
+            "packedSha256": null,
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 55040000,
+            "bytesPerDatagram": 688,
+            "datagrams": 80000,
+            "deliveredBytes": 52500000,
+            "inputSha256": "e9f44b540e513ace5c74d201e22ee62b9e0ffdef1ff188051893bc5217700ea3",
+            "iterations": 20000,
+            "mode": "reassembly4",
+            "nsPerDatagram": 143.74375,
+            "packedSha256": null,
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 80000,
+            "deliveredBytes": 52500000,
+            "inputSha256": "e9f44b540e513ace5c74d201e22ee62b9e0ffdef1ff188051893bc5217700ea3",
+            "iterations": 20000,
+            "mode": "reassembly4",
+            "nsPerDatagram": 110.7948375,
+            "packedSha256": null,
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 55040000,
+            "bytesPerDatagram": 688,
+            "datagrams": 80000,
+            "deliveredBytes": 52500000,
+            "inputSha256": "e9f44b540e513ace5c74d201e22ee62b9e0ffdef1ff188051893bc5217700ea3",
+            "iterations": 20000,
+            "mode": "reassembly4",
+            "nsPerDatagram": 140.715,
+            "packedSha256": null,
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 80000,
+            "deliveredBytes": 52500000,
+            "inputSha256": "e9f44b540e513ace5c74d201e22ee62b9e0ffdef1ff188051893bc5217700ea3",
+            "iterations": 20000,
+            "mode": "reassembly4",
+            "nsPerDatagram": 110.1038,
+            "packedSha256": null,
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 55040000,
+            "bytesPerDatagram": 688,
+            "datagrams": 80000,
+            "deliveredBytes": 52500000,
+            "inputSha256": "e9f44b540e513ace5c74d201e22ee62b9e0ffdef1ff188051893bc5217700ea3",
+            "iterations": 20000,
+            "mode": "reassembly4",
+            "nsPerDatagram": 140.61625,
+            "packedSha256": null,
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 80000,
+            "deliveredBytes": 52500000,
+            "inputSha256": "e9f44b540e513ace5c74d201e22ee62b9e0ffdef1ff188051893bc5217700ea3",
+            "iterations": 20000,
+            "mode": "reassembly4",
+            "nsPerDatagram": 110.0211375,
+            "packedSha256": null,
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 55040000,
+            "bytesPerDatagram": 688,
+            "datagrams": 80000,
+            "deliveredBytes": 52500000,
+            "inputSha256": "e9f44b540e513ace5c74d201e22ee62b9e0ffdef1ff188051893bc5217700ea3",
+            "iterations": 20000,
+            "mode": "reassembly4",
+            "nsPerDatagram": 144.015,
+            "packedSha256": null,
+            "reservedBytes": 0
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 80000,
+            "deliveredBytes": 52500000,
+            "inputSha256": "e9f44b540e513ace5c74d201e22ee62b9e0ffdef1ff188051893bc5217700ea3",
+            "iterations": 20000,
+            "mode": "reassembly4",
+            "nsPerDatagram": 113.6115,
+            "packedSha256": null,
+            "requestedBytes": 0,
+            "reservedBytes": 0
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "bytesPerDatagram": 688,
+          "medianNsPerDatagram": 140.715
+        },
+        "rust": {
+          "bytesPerDatagram": 0,
+          "medianNsPerDatagram": 110.1038
+        }
+      }
+    }
+  ],
+  "schema": "rs-h28-udp-performance/1",
+  "settings": {
+    "allocations": "Rust glibc requested bytes and calls bracketed by safe IO markers; C# current-thread managed requested bytes. New peaks/joins/diagnostics/kernel memory/RSS excluded.",
+    "csharp": "Release; DOTNET_TieredCompilation=0; original Transmit/ReadRecord/ReceiveData/DrainCallbacks bodies in proof copies",
+    "rust": "Pinned Release thin LTO; system allocator; portable target",
+    "scope": "pack8: 8 already eligible 20-byte records. unpack8: decode and deliver 8 20-byte stream records. reassembly4: 2500-byte frame at fragment order 2,2,0,1 including duplicate. 1000 warm operations; packets and nodes prepared outside measured region. Excludes IO, framing admission/token/ACK checks, retry/scheduling, input hashing, JSON and reflection. C# includes normal callback queue/drain locks and GC; Rust uses borrowed synchronous delivery."
+  },
+  "sources": {
+    "src/Allegiance.Core/Transport/UdpTransport.ReceiveDelay.cs": "455508ccac8c8286746b50f97ee800eaa65e313fbc327fb922f06dbe607278e3",
+    "src/Allegiance.Core/Transport/UdpTransport.Records.cs": "3b89f45154e97626fa8014c61851646bb595a2d313904fd3eb52a457cef0234d",
+    "src/Allegiance.Core/Transport/UdpTransport.Scheduling.cs": "3542d5faa729075e1c68d691e0dc2a28c7a652857542b131430501c2730d3c92",
+    "src/Allegiance.Core/Transport/UdpTransport.Statistics.cs": "7c5ea62b06f43c3337a65c80a72be9e24d9adb9303a52ae1f9916dfeda055d1b",
+    "src/Allegiance.Core/Transport/UdpTransport.Traversal.cs": "69b131bfbefb494ba8611c40b06e7a251da4685dfd356442a0c940a5887a36ee",
+    "src/Allegiance.Core/Transport/UdpTransport.cs": "e1cae739b1c1b5c589282ddb18c81e22e88923c421d0d15ffd3ddaefaba50a5e",
+    "src/Allegiance.Server.Rust/examples/udp_frame.rs": "63ec67a11298ee00ddc0ed5bce7539dfe88b69a6837376e3e6af17c35bf47632",
+    "src/Allegiance.Server.Rust/src/net/udp_frame.rs": "f27e6bca238090cd0607b45c5b05da1b9c1964e03e7ec0a656e1322932cddaa0",
+    "src/Allegiance.Server.Rust/src/net/udp_frame/records.rs": "11a84e4e6e340a1522dfa6dc42ee123af9363fe8ebb43d9243197bc1306896f8",
+    "tests/Allegiance.Server.Rust.Tests/support/udp_bench.rs": "b144c317299f4f4763bd8f3f5e06602b9f7c9e65da2e74c5713dc3a2f0d73b42",
+    "tools/rs-igc-oracle/allocations.c": "940c4d02e937ede665696c2efba073b93324004e209775cfce58e035c7f14ab1",
+    "tools/rs-udp-oracle/Benchmark.cs": "cafc6dda2f8626ceaaf1db1d11b24df2ece584a1e9638aa2d640e6ffd93e9e66",
+    "tools/rs-udp-oracle/OracleHooks.cs": "79c71106f6f8e1fde591851659a0e0aae536b65db04b655c24725e7b9fa7a43c",
+    "tools/rs-udp-oracle/OracleUdpTransport.Proof.cs": "bfb1f1b3232b8474f0e9c0ecf7f3fe0acb8ff3ef7197162534806ee0f18b6ce8",
+    "tools/rs-udp-oracle/Program.cs": "208603ac85de54f3699c8d4d4eaf54e27f8fcb559df466749ad2388f79275b04",
+    "tools/rs-udp-oracle/bench.py": "2b492462480e9674e9ee4ae8c9f642fbe0ce8ea932bdfbfd00f4f8d229f58451",
+    "tools/rs-udp-oracle/instrument.py": "bf388de2ccd71bce169e3443f96437ef0a903a60667591a125ef89fca0598cce"
+  },
+  "startUtc": "2026-12-07T01:02:04Z",
+  "toolchains": {
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "dotnet": "10.0.404",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  }
+}

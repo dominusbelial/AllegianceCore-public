@@ -1,0 +1,23 @@
+{
+  "settings": {
+    "maxPending": 0
+  },
+  "actions": [
+    {
+      "op": "hello",
+      "endpoint": "[::ffff:127.0.0.1]:41000"
+    },
+    {
+      "op": "confirm",
+      "endpoint": "[::ffff:127.0.0.1]:41000"
+    },
+    {
+      "op": "hello",
+      "endpoint": "[::ffff:127.0.0.1]:41001"
+    },
+    {
+      "op": "confirm",
+      "endpoint": "[::ffff:127.0.0.1]:41001"
+    }
+  ]
+}

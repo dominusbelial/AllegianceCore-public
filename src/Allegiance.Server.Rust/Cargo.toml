@@ -152,3 +152,12 @@ path = "../../tests/Allegiance.Server.Rust.Tests/writer.rs"
 [[test]]
 name = "writer_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs"
+
+# RS-H28 — UDP handshake and records (owned test targets only).
+[[test]]
+name = "udp_frame"
+path = "../../tests/Allegiance.Server.Rust.Tests/udp_frame.rs"
+
+[[test]]
+name = "udp_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/udp_alloc.rs"

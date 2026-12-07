@@ -1,0 +1,23 @@
+{
+  "settings": {},
+  "actions": [
+    {
+      "op": "pack",
+      "token": "000102030405060708090a0b0c0d0e0f",
+      "frames": [
+        {
+          "size": 1144,
+          "seq": 1
+        },
+        {
+          "size": 15,
+          "seq": 2
+        },
+        {
+          "size": 0,
+          "seq": 3
+        }
+      ]
+    }
+  ]
+}

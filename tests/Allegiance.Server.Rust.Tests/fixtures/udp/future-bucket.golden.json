@@ -1,0 +1,104 @@
+[
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf81fe210a00000000fda880a79790420ed295ba46bdd7dd5900000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 0
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "confirm",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 1
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553204000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf81fe210a00000000fda880a79790420ed295ba46bdd7dd5900000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "confirm",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 1,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "fda880a79790420ed295ba46bdd7dd59"
+        }
+      ],
+      "retired": []
+    },
+    "step": 2
+  },
+  {
+    "datagrams": [],
+    "events": [
+      {
+        "event": "join",
+        "name": "Proof",
+        "peer": 1
+      }
+    ],
+    "op": "raw",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [
+            1
+          ],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 1,
+          "peer": 1,
+          "published": true,
+          "receiveBytes": 0,
+          "token": "fda880a79790420ed295ba46bdd7dd59"
+        }
+      ],
+      "retired": []
+    },
+    "step": 3
+  }
+]

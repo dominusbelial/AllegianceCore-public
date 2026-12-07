@@ -1,0 +1,91 @@
+[
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "41445532020000007f808182838485868788898a8b8c8d8ecccccccccccccc0c0d4d76d61b0510446543ec5e0010da9800000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 0
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "41445532040000007f808182838485868788898a8b8c8d8ecccccccccccccc0c0d4d76d61b0510446543ec5e0010da9800000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "confirm",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 0,
+          "peer": 1,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "0d4d76d61b0510446543ec5e0010da98"
+        }
+      ],
+      "retired": []
+    },
+    "step": 1
+  },
+  {
+    "datagrams": [],
+    "events": [
+      {
+        "event": "join",
+        "name": "Proof",
+        "peer": 1
+      }
+    ],
+    "op": "raw",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [
+            1
+          ],
+          "assemblies": [],
+          "created": 10000,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 10000,
+          "newest": [],
+          "ordered": 1,
+          "peer": 1,
+          "published": true,
+          "receiveBytes": 0,
+          "token": "0d4d76d61b0510446543ec5e0010da98"
+        }
+      ],
+      "retired": []
+    },
+    "step": 2
+  }
+]

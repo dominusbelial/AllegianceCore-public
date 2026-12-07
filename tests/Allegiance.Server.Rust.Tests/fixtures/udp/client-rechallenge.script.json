@@ -1,0 +1,20 @@
+{
+  "settings": {
+    "client": true
+  },
+  "actions": [
+    {
+      "op": "challenge"
+    },
+    {
+      "op": "challenge",
+      "xorOffset": 32
+    },
+    {
+      "op": "accept"
+    },
+    {
+      "op": "challenge"
+    }
+  ]
+}

@@ -1,0 +1,1329 @@
+[
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 0
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 1
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404e800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 2
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404e000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 3
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404d800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 4
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404d000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 5
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404c800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 6
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404c000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 7
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404b800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 8
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404b000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 9
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404a800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 10
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404a000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 11
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4049800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 12
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4049000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 13
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4048800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 14
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4048000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 15
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4047800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 16
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4047000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 17
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4046800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 18
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4046000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 19
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4045800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 20
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4045000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 21
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4044800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 22
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4044000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 23
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4043800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 24
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4043000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 25
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4042800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 26
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4042000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 27
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4041800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 28
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4041000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 29
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4040800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 30
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4040000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 31
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "403f000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 32
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "403e000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 33
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "403d000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 34
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "403c000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 35
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "403b000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 36
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "403a000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 37
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4039000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 38
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4038000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 39
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4037000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 40
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4036000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 41
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4035000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 42
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4034000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 43
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4033000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 44
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4032000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 45
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4031000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 46
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4030000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 47
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "402e000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 48
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "402c000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 49
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "402a000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 50
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4028000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 51
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4026000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 52
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4024000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 53
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4022000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 54
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4020000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 55
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "401c000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 56
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4018000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 57
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4014000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 58
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4010000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 59
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4008000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 60
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "4000000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 61
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "3ff0000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 62
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "0000000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 63
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "0000000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 64
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "0000000000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 65
+  },
+  {
+    "datagrams": [],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "3feeb851eb851eb8",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 66
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "3f989374bc6a7f00",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 67
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553202000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "hello",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 0,
+      "peers": [],
+      "retired": []
+    },
+    "step": 68
+  },
+  {
+    "datagrams": [
+      {
+        "endpoint": "[::ffff:127.0.0.1]:41000",
+        "hex": "4144553204000000a0a1a2a3a4a5a6a7a8a9aaabacadaeaf80fe210a00000000d3eec5d88d85dce8c0a06e9aa0e2a65700000000000000000000000000000000",
+        "sent": true
+      }
+    ],
+    "events": [],
+    "op": "confirm",
+    "refusals": [],
+    "state": {
+      "budgetBits": "404f800000000000",
+      "nextId": 1,
+      "peers": [
+        {
+          "acks": [],
+          "assemblies": [],
+          "created": 11016,
+          "delivered": [],
+          "endpoint": "[::ffff:127.0.0.1]:41000",
+          "lastReceive": 11016,
+          "newest": [],
+          "ordered": 0,
+          "peer": 1,
+          "published": false,
+          "receiveBytes": 0,
+          "token": "d3eec5d88d85dce8c0a06e9aa0e2a657"
+        }
+      ],
+      "retired": []
+    },
+    "step": 69
+  }
+]
