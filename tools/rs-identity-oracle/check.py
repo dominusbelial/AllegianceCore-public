@@ -131,10 +131,7 @@ def first_row(dump, path):
 def build_rust(cwd, offline=False):
     env = os.environ.copy()
     env['TMPDIR'] = '/tmp'
-    args = [CARGO, 'build', '--locked', '--example', 'identity']
-    args.append('--offline' if offline else '--locked')
-    if offline:
-        args = [CARGO, 'build', '--example', 'identity']
+    args = [CARGO, 'build', '--example', 'identity', '--offline' if offline else '--locked']
     subprocess.run(args, cwd=cwd, env=env, check=True, capture_output=True)
 
 
