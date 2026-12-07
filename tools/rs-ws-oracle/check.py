@@ -34,7 +34,6 @@ SOURCES = [
     'src/Allegiance.Core/Transport/ConnectionId.cs',
     'src/Allegiance.Core/Transport/WebSocketTransport.cs',
     'src/Allegiance.Server.Rust/src/net/ws_upgrade.rs',
-    'src/Allegiance.Server.Rust/src/net.rs',
     'src/Allegiance.Server.Rust/examples/ws_upgrade.rs',
     'tools/rs-ws-oracle/Program.cs',
     'tools/rs-ws-oracle/Client.cs',
