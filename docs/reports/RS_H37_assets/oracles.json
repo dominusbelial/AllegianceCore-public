@@ -1,0 +1,197 @@
+[
+  {
+    "name": "rs-igc-oracle-check",
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T16:25:26Z",
+    "endedUtc": "2026-12-07T16:39:24Z",
+    "seconds": 838.538,
+    "exit": 0,
+    "output": "    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\nprivate H19: all table counts/ordered IDs/canonical hashes match RS-H06; inputs=38, tables=162\nprivate H19 catalog files/plans: exact C# bytes match; counts=Maps:39,Plans:4,Ranks:40\nprivate H21: 39 catalog entries; 37 present maps boot byte-equal in ordinary/debug modes; absent files give matching refusals\nH23 generated input PCore001.igc sha256=f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8\nH23 input PCore001.igc sha256=f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8\nH23 input maps.txt sha256=9a6bae5c08806d75d872976013274ea11d095421d1524bfc3ce2b28f780c70ce\nH23 input ranks.txt sha256=0c3d0105b907457229dc25b3d0ba0b8733349efa35bf73dc1448230ad1019322\nH23 input XXV_simple.igc sha256=84c06bc649682f8fd4a96aa7efa6ba49bcd408b75442e352a49c2922802c7b71\nH23 input xxv_special.igc sha256=e7640e99f13c5c76c2a251b9b01d733e002edfcba93ac20cb4fe681fd77abc7a\nH23 input m2waspnova.igc sha256=e347e6211ae61de20143426b0a40b39a3cb59dd20b73ec9b3828f0589ecb278c\nH23 input m2sideways.igc sha256=0422f9a05c41d2cd803cb00cb9375457e638f1a9d13d1d557c78701cd94175ee\nH23 input m2slither.igc sha256=81e26378c1a72c16f23ceec148b71318d1211007aa498ff2f52a991c5e54d96d\nH23 input m2scatter.igc sha256=4a3b0ba9946b6a9aeeef7cdc3149a701fd2ae6364dcc754cb11ba242608b6ab3\nH23 input m2xspiderw.igc sha256=2e0011f7f23e3a05d6e2e323c80aba8b2eacfaee92aa64c796f631dda740111c\nH23 input m2xibdestroy.igc sha256=83ced98818f77e7836531479ca6eecda6a1e296eca39beb1fbbfa9d2a4cd9a92\nH23 input m2xibcrush.igc sha256=3be18071519183b2c6edda1b760510ed2ad65416088d15093731b6a3a17a523b\nH23 input m2x3agate.igc sha256=0efae2573d85b25c5fc3bc53f50290af725f41e924e162ffad862c4bb8b5ab44\nH23 input m2x3amber.igc sha256=41a624d65a228226aeff223f07ba51b400bc194815f779b8379a70987284fb9f\nH23 input m2x3ammolite.igc sha256=43433e3772bcf529da7cd15e557c799b164ed52823f1f6214bcb80ad9c420389\nH23 input m2xibblender.igc sha256=37d2d680ee00816f6b68fde0a2442baf8d8d862cb803d0b5143b240b22fd2b67\nH23 input m2x3brass.igc sha256=cb5f93807e60935c36b2b3fb7c500dc51983aa3415e2bfd0745e6dcf005fc98e\nH23 input m2x3bronze.igc sha256=70282b6ab91adeda6cac3a982625854155418148af4b2c3d02545eeaf27a785f\nH23 input m2x3const.igc sha256=57935c1cb8778519c9bd06ffd54984066ee46a9f331118004e9cc6991710c231\nH23 input m2x3glass.igc sha256=8441e8ee65883009e2dcf3c3f0c2dad0162eac2745bf45163c9b8897e788beb4\nH23 input m2xibgran.igc sha256=f503721b4bb300aef29c43c2040e35673cc9b3304adff3febcd72ea698437d32\nH23 input m2xibiron.igc sha256=330a21ad2b8e5e3cbc9e1aefd54388571a8c151474df17955afc18726be60100\nH23 input m2xiblead.igc sha256=ccb1ab6022e6a774871ff2b0801bf34658034d5c0d7c102d444e26566ef1e4e2\nH23 input m2xiblimited.igc sha256=1cec4378d95603ef6d388cf641361f7b48c225c805665ec6a418abb39a0e22ea\nH23 input m2x3marble.igc sha256=4ec6f8c971e14fde8e6bc828c15f85f5a82e73d2bc173cdf523812b3bdde0560\nH23 input m2x3nexus.igc sha256=3c63533d6a3be7e716911a5dbe1e098acd14c97d82666c6f21dd7d0e012c60e6\nH23 input m2x3peridot.igc sha256=f975cfd29066c9b34b7631fc8a63b7b10f2efc3f709c145dfb081252f547f8b9\nH23 input m2x3pewter.igc sha256=9f5ad433759d94a34f64d9ef30c6ebe69e9ac82c894cbfd30153f5e52716af9b\nH23 input m2xibpolishe.igc sha256=a4ffa4f2e0fc0cb0acb4621a0a89a5bfcfd13d6715939f595b7bf5dd8fa99305\nH23 input m2x3pyrite.igc sha256=90ada4f4132afa55b66ed481c95330aeeef35120eb8e9c855123a0265e672f02\nH23 input m2x3pyritep.igc sha256=7cd1cb0497d1c960f003d7b3b805ac5506401a713d0cce04d754df855f7d241d\nH23 input m2x3schist.igc sha256=0dd8abbc8dc2c767270cd1fda9a1155944042375b886b400604d38a079e91218\nH23 input m2x3serp.igc sha256=53ab1e09095e63208c5bed6eef9ca856a8f60430386cd6bad77a8da7ed09d927\nH23 input m2split.igc sha256=45f172c6a9965567b8c6829f50f82bd7ac5149dc62f19e957b61fcc4743df5c1\nH23 input m2xibsilver.igc sha256=464977f374fec6eb2543aee4eab3cd8795fdbc45c47db260d3f62b5a1142423d\nH23 input m2x3starfl.igc sha256=eafbc485ced702eadd0a12b511a042da4ecf01350f2b9276044a04b3a30522ad\nH23 input m2xibtopaz.igc sha256=de90dc574a1b25acdf524ad2dfa46854079d9a8011a065333b61be7d7daf8e3a\nH23 input m2x3veil.igc sha256=8396cfab2bae9731cc0b840b1c360829ce93c9bcf82f9ab625f4fcbca2f688ce\nH23 input m2xhighway.igc sha256=94d75216cb7e8e2c083efa359b8ae16986a59115cafa6c18abf4ee37742457ce\nH23 input m2xbrawlv2.igc sha256=f310c51da3108f90254acdcae751dbec281067d9ba7331e6c9db52e04c368afa\nprivate H23: 39 maps.txt entries, complete boot/transcripts match ordinary/debug\nprivate core: four table counts/ordered IDs/canonical hashes match RS-H06; counts=Constants:1,HullTypes:447,Launchers:123,PartTypes:117\npublic H23: 1144 complete boot and map/mission draw streams match\npublic H22: 794 full graph/transcript canonical byte streams match",
+    "fullOutputSha256": "4a66f91aac16afe494be6fe4aff5dc95707e1d4a39d9dd7801e76e8d43e793d4"
+  },
+  {
+    "name": "rs-igc-oracle-check_h24",
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check_h24.py"
+    ],
+    "startedUtc": "2026-12-07T16:39:24Z",
+    "endedUtc": "2026-12-07T16:52:30Z",
+    "seconds": 785.649,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\nH24: 9 scripts regenerated; every canonical C#/Rust byte matches",
+    "fullOutputSha256": "0391bb18e97b9540be2c55c6c64f3e68ec64006d6fd84ff3a429f8ccbbcb5a8f"
+  },
+  {
+    "name": "rs-cvh-oracle-check",
+    "command": [
+      "python3",
+      "tools/rs-cvh-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T16:52:30Z",
+    "endedUtc": "2026-12-07T16:56:16Z",
+    "seconds": 226.647,
+    "exit": 0,
+    "output": "    0 Warning(s)\n    0 Error(s)\nprivate CVH: 627 per-file input/decode digests match C#\nprivate server geometry: 447 hulls, 143 stations match C#",
+    "fullOutputSha256": "f0d8d37b393d1284737f97129df176d6acec5647c6dc20f7609703dba9d72190"
+  },
+  {
+    "name": "rs-oracle-bundles-check",
+    "command": [
+      "python3",
+      "tools/rs-oracle/bundles/check.py"
+    ],
+    "startedUtc": "2026-12-07T16:56:16Z",
+    "endedUtc": "2026-12-07T16:56:37Z",
+    "seconds": 20.968,
+    "exit": 0,
+    "output": "    0 Warning(s)\n    0 Error(s)\nWaiting for shared .NET test lock\nbundle: 908 source vectors, 19 payload files; SHA-256 receipts written\nbundle oracle: 19 hashed payload files match; manifest and SHA256SUMS match",
+    "fullOutputSha256": "8c6abd93645bebbc0f5cedad8244afe6351ae8ae4f5a6127bcba8a01821a139f"
+  },
+  {
+    "name": "rs-oracle-schema-check",
+    "command": [
+      "python3",
+      "tools/rs-oracle/schema/check.py"
+    ],
+    "startedUtc": "2026-12-07T16:56:37Z",
+    "endedUtc": "2026-12-07T16:56:39Z",
+    "seconds": 1.333,
+    "exit": 0,
+    "output": "    0 Warning(s)\n    0 Error(s)\nschema corpus: 3 messages, 14 decode rows, 11 packet rows, 103 EXPORT(26) rows, 74 compact record rows, 4 compact message rows, 9 compact refusal rows; SHA-256 receipt written\nschema corpus clean: 4 file(s) match the shipped C# oracle",
+    "fullOutputSha256": "3864bbae90db144e3710324cb8abe8fd9436ee5b395f00d5a5c05b2831d27d0c"
+  },
+  {
+    "name": "rs-tcp-oracle-check",
+    "command": [
+      "python3",
+      "tools/rs-tcp-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T16:56:39Z",
+    "endedUtc": "2026-12-07T16:58:46Z",
+    "seconds": 126.725,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\nbody-deadline.script: 8 action barriers match\ncap-precedence-ip.script: 4 action barriers match\ncap-precedence-total.script: 4 action barriers match\ndata-refusals.script: 40 action barriers match\nframe-deadline.script: 8 action barriers match\ngreet-dribble-deadline.script: 9 action barriers match\ngreet-silent-timeout.script: 6 action barriers match\ngreet-timeout.script: 7 action barriers match\ngreeting-boundary.script: 4 action barriers match\ngreeting-empty.script: 4 action barriers match\ngreeting-refusals.script: 21 action barriers match\ngreeting-utf8-invalid.script: 4 action barriers match\ngreeting-utf8-truncated.script: 4 action barriers match\ngreeting-utf8.script: 4 action barriers match\nidle-deadline.script: 4 action barriers match\nidle-then-frame.script: 7 action barriers match\npending-cap.script: 12 action barriers match\nper-ip-cap.script: 11 action barriers match\nshutdown-pending.script: 2 action barriers match\ntotal-cap.script: 11 action barriers match\nunchanged Bot: greeting and 1160-byte LOGONREQ packet match\nnegative control pending-cap: timeline[1].outcome\nnegative control frame-deadline: timeline[5].established\nH25 independent loopback oracle clean",
+    "fullOutputSha256": "b992491ecf94d76a4b1fbe3c1ce8a8936639d6b03f701df1177a4e5d3a805db2"
+  },
+  {
+    "name": "rs-ingress-oracle-check",
+    "command": [
+      "python3",
+      "tools/rs-ingress-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T16:58:46Z",
+    "endedUtc": "2026-12-07T16:59:32Z",
+    "seconds": 46.918,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\nboundary-cutoff.off.script.json: 3 drains byte-equal\nboundary-cutoff.on.script.json: 3 drains byte-equal\nbytes-rollback.off.script.json: 2 drains byte-equal\nbytes-rollback.on.script.json: 2 drains byte-equal\nevents-rollback.off.script.json: 2 drains byte-equal\nevents-rollback.on.script.json: 2 drains byte-equal\nhandler-failure.off.script.json: 2 drains byte-equal\nhandler-failure.on.script.json: 2 drains byte-equal\nlate-ready.off.script.json: 3 drains byte-equal\nlate-ready.on.script.json: 3 drains byte-equal\nmass-leave.off.script.json: 2 drains byte-equal\nmass-leave.on.script.json: 2 drains byte-equal\nnested-drain.off.script.json: 2 drains byte-equal\nnested-drain.on.script.json: 2 drains byte-equal\nnever-insert-release.off.script.json: 2 drains byte-equal\nnever-insert-release.on.script.json: 2 drains byte-equal\np1101-six-drains.off.script.json: 6 drains byte-equal\np1101-six-drains.on.script.json: 6 drains byte-equal\npending-seam-unjoined.off.script.json: 2 drains byte-equal\npending-seam-unjoined.on.script.json: 2 drains byte-equal\nreentry-cutoff.off.script.json: 2 drains byte-equal\nreentry-cutoff.on.script.json: 2 drains byte-equal\ntiny-and-decode-errors.off.script.json: 2 drains byte-equal\ntiny-and-decode-errors.on.script.json: 2 drains byte-equal\nzero-and-negative-budgets.off.script.json: 5 drains byte-equal\nzero-and-negative-budgets.on.script.json: 5 drains byte-equal\nnegative control swapped-fair-share-rotation: drain 2, peer 2, deliveries[1].peer\nnegative control wrong-rollback-charge: drain 1, peer 1, charges[0].bytes\nH26 independent ordered ingress oracle clean",
+    "fullOutputSha256": "53cb9abe99c590373b42c2b1fe6541a6fa8ceec5cbcfba9c876b89b1e5dc695d"
+  },
+  {
+    "name": "rs-output-oracle-check",
+    "command": [
+      "python3",
+      "tools/rs-output-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T16:59:32Z",
+    "endedUtc": "2026-12-07T17:00:28Z",
+    "seconds": 55.42,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\n102 scripts / 772 step dumps byte-equal in both modes, batch off/on\n100 real loopback scripts with one-byte throttled readers byte-equal\nnegative control swapped-lane-order: step 5, connection 1, field row.calls[0].offered\nnegative control wrong-partial-offset: step 1, connection 1, field row.peers[0].inflightBytes\nunchanged Bot pool batch=False: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot pool batch=True: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot legacy batch=False: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot legacy batch=True: 92 outbound bytes / 3 frames equal to C#\nH27 independent TCP output/mux oracle clean",
+    "fullOutputSha256": "b52614666ea445deddc2ba6b8ed2178d4deb9afad6549a8d2d525c24b6ceb32a"
+  },
+  {
+    "name": "rs-udp-oracle-check",
+    "command": [
+      "python3",
+      "tools/rs-udp-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T17:00:28Z",
+    "endedUtc": "2026-12-07T17:01:26Z",
+    "seconds": 58.008,
+    "exit": 0,
+    "output": "cookie-boundary-0.script.json: 3 steps byte-equal\ncookie-boundary-127.script.json: 3 steps byte-equal\ncookie-boundary-255.script.json: 3 steps byte-equal\nempty-greeting.script.json: 4 steps byte-equal\nexpired-bucket.script.json: 5 steps byte-equal\nexpiry-best-effort.script.json: 8 steps byte-equal\nexpiry-completed-gap.script.json: 8 steps byte-equal\nexpiry-reliable-progress.script.json: 10 steps byte-equal\nfragment-reorder-duplicate.script.json: 7 steps byte-equal\nfuture-bucket.script.json: 4 steps byte-equal\nhandshake.script.json: 8 steps byte-equal\nheader-ignore.script.json: 11 steps byte-equal\nhello-flip-0.script.json: 4 steps byte-equal\nhello-flip-24.script.json: 4 steps byte-equal\nhello-flip-31.script.json: 4 steps byte-equal\nhello-flip-32.script.json: 4 steps byte-equal\nhello-flip-4.script.json: 4 steps byte-equal\nhello-flip-47.script.json: 4 steps byte-equal\nhello-flip-48.script.json: 4 steps byte-equal\nhello-flip-5.script.json: 4 steps byte-equal\nhello-flip-6.script.json: 4 steps byte-equal\nhello-flip-63.script.json: 4 steps byte-equal\nhello-flip-7.script.json: 4 steps byte-equal\nhello-flip-8.script.json: 4 steps byte-equal\nhello-length.script.json: 7 steps byte-equal\nidle-timeout.script.json: 5 steps byte-equal\ninconsistent-fragments.script.json: 5 steps byte-equal\ninconsistent-reliability.script.json: 5 steps byte-equal\nintroduction.script.json: 8 steps byte-equal\ninvalid-fragment-flags.script.json: 5 steps byte-equal\ninvalid-fragment-index.script.json: 5 steps byte-equal\ninvalid-fragment-length.script.json: 5 steps byte-equal\ninvalid-fragment-short.script.json: 5 steps byte-equal\ninvalid-frame-cap.script.json: 5 steps byte-equal\ninvalid-greeting-key.script.json: 5 steps byte-equal\ninvalid-greeting-sequence.script.json: 5 steps byte-equal\ninvalid-greeting-size.script.json: 5 steps byte-equal\ninvalid-ordered-flags.script.json: 5 steps byte-equal\ninvalid-packet-count.script.json: 5 steps byte-equal\ninvalid-packet-id.script.json: 5 steps byte-equal\ninvalid-record-key.script.json: 5 steps byte-equal\ninvalid-record-size.script.json: 5 steps byte-equal\ninvalid-record-truncated.script.json: 5 steps byte-equal\ninvalid-record-varint.script.json: 5 steps byte-equal\nipv6-scope-per-ip.script.json: 6 steps byte-equal\nipv6.script.json: 4 steps byte-equal\nmaxConnections.script.json: 6 steps byte-equal\nmaxPending.script.json: 6 steps byte-equal\nmaxPerIp.script.json: 6 steps byte-equal\nmissing-greeting.script.json: 3 steps byte-equal\nordered-gap.script.json: 7 steps byte-equal\nordered-window.script.json: 5 steps byte-equal\npack-exact-mtu.script.json: 1 steps byte-equal\npack-mtu.script.json: 1 steps byte-equal\npack-record-limit.script.json: 1 steps byte-equal\npack-size-0.script.json: 1 steps byte-equal\npack-size-1.script.json: 1 steps byte-equal\npack-size-1144.script.json: 1 steps byte-equal\npack-size-1145.script.json: 1 steps byte-equal\npack-size-127.script.json: 1 steps byte-equal\npack-size-128.script.json: 1 steps byte-equal\npack-size-65536.script.json: 1 steps byte-equal\npack-window-limit.script.json: 1 steps byte-equal\npacked-delivery.script.json: 4 steps byte-equal\npending-timeout.script.json: 7 steps byte-equal\nprevious-bucket.script.json: 3 steps byte-equal\nreassembly-cap-admit.script.json: 4 steps byte-equal\nreassembly-cap-exact.script.json: 6 steps byte-equal\nreassembly-cap-grow.script.json: 5 steps byte-equal\nreceive-key-count-cap.script.json: 6 steps byte-equal\nretired-token.script.json: 10 steps byte-equal\nsend-failure-ack.script.json: 67 steps byte-equal\nsend-failure-close.script.json: 6 steps byte-equal\nsend-failure-handshake.script.json: 5 steps byte-equal\nshort-confirm.script.json: 4 steps byte-equal\nstream-supersede.script.json: 8 steps byte-equal\nstream-zero-stale.script.json: 7 steps byte-equal\ntrailing-data.script.json: 5 steps byte-equal\nunicode-greeting.script.json: 3 steps byte-equal\nutf8-greeting.script.json: 3 steps byte-equal\nwrong-bucket.script.json: 4 steps byte-equal\nwrong-cookie.script.json: 4 steps byte-equal\nwrong-endpoint.script.json: 4 steps byte-equal\nwrong-fragment-offset.script.json: 6 steps byte-equal\nwrong-nonce.script.json: 4 steps byte-equal\nzero-limits.script.json: 4 steps byte-equal\nunchanged C# UDP loopback: challenge/confirm, BCL cookie, packed records both directions byte-equal\nnegative control wrong-cookie-byte: step 0, peer [::ffff:127.0.0.1]:41000, field datagrams[0].cookie[0]\nnegative control wrong-fragment-offset: step 4, peer 1, field step.state.peers[0].assemblies[0].data.sha256\nH28 independent UDP oracle clean: 91 scripts / 614 steps",
+    "fullOutputSha256": "98209439a18823c8b28191e7c11e791d017d36e8928ecef0bc45dfa185ca546e"
+  },
+  {
+    "name": "rs-udp-oracle-schedule-check",
+    "command": [
+      "python3",
+      "tools/rs-udp-oracle/schedule/check.py"
+    ],
+    "startedUtc": "2026-12-07T17:01:26Z",
+    "endedUtc": "2026-12-07T17:02:12Z",
+    "seconds": 45.966,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\nack-limit.script.json: 133 steps byte-equal\nack-rtt-karn.script.json: 11 steps byte-equal\nack-slots.script.json: 14 steps byte-equal\nbest-effort-client.script.json: 5 steps byte-equal\nbest-effort-host.script.json: 5 steps byte-equal\nclient-clock.script.json: 1 steps byte-equal\nclient-rejects-greeting.script.json: 1 steps byte-equal\nclose-blocked-client.script.json: 5 steps byte-equal\nclose-blocked-host.script.json: 5 steps byte-equal\ndeadline-compaction.script.json: 1031 steps byte-equal\ndeadline-heap.script.json: 21 steps byte-equal\ndelay-histogram.script.json: 13 steps byte-equal\nfailed-send-client.script.json: 8 steps byte-equal\nfailed-send-host.script.json: 8 steps byte-equal\nfair-stream-slots.script.json: 11 steps byte-equal\nfallback.script.json: 35 steps byte-equal\nfull-width-packets.script.json: 10 steps byte-equal\ngraceful-close-client.script.json: 8 steps byte-equal\ngraceful-close-host.script.json: 8 steps byte-equal\nkeepalive-timeout.script.json: 6 steps byte-equal\nloss-reorder-client.script.json: 19 steps byte-equal\nloss-reorder-host.script.json: 19 steps byte-equal\nmixed-client.script.json: 10 steps byte-equal\nmixed-host.script.json: 10 steps byte-equal\nmux-source-identity.script.json: 1 steps byte-equal\nnat-client-orchestration.script.json: 19 steps byte-equal\npacing.script.json: 6 steps byte-equal\npending-host-timeout.script.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps",
+    "fullOutputSha256": "379f835878d6d05167d35c940a624bdd07b55b715adcd66bed1fa302e69095b8"
+  },
+  {
+    "name": "rs-ws-oracle-check",
+    "command": [
+      "python3",
+      "tools/rs-ws-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T17:02:12Z",
+    "endedUtc": "2026-12-07T17:05:00Z",
+    "seconds": 167.808,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\naccept-basic.script: 4 rows byte-equal\naccept-dribble.script: 4 rows byte-equal\naccept-late-completion.script: 6 rows byte-equal\naccept-split.script: 4 rows byte-equal\nhandshake-partial.script: 5 rows byte-equal\nhandshake-timeout.script: 4 rows byte-equal\nheader-limits.script: 56 rows byte-equal\nloopback-dev-off.script: 8 rows byte-equal\nloopback-dev-proxy-configured.script: 8 rows byte-equal\nnext-id-overflow.script: 9 rows byte-equal\norigin-list.script: 16 rows byte-equal\nphysical-attempts.script: 9 rows byte-equal\nphysical-cap.script: 6 rows byte-equal\nphysical-exempt.script: 8 rows byte-equal\nphysical-per-ip.script: 3 rows byte-equal\nproxy-forwarded.script: 36 rows byte-equal\nrate-attempts.script: 13 rows byte-equal\nrefusal-cases.script: 116 rows byte-equal\nunchanged C# WebSocketTransport: handshake complete, 199-byte head\nnegative control origin-case-insensitive: refusal-cases {'step': 38, 'connection': 10, 'op': 'response'} field [38].status\nnegative control source-lease-not-released: accept-basic {'step': 3, 'connection': 1, 'op': 'close'} field [3].source.live\nH30 independent WebSocket upgrade oracle clean\nWaiting for shared .NET test lock (peer)\nauthenticated-cap.script: 5 rows byte-equal\ncancel.script: 6 rows byte-equal\nflush-close.script: 8 rows byte-equal\nfragment-count.script: 6 rows byte-equal\nfragment-deadline.script: 5 rows byte-equal\nfragments-ping-pong.script: 6 rows byte-equal\nframe-violations.script: 20 rows byte-equal\nguaranteed-age.script: 8 rows byte-equal\nmessage-deadline.script: 5 rows byte-equal\npeer-close.script: 4 rows byte-equal\nping-dribble-fragments.script: 8 rows byte-equal\nprelogon-boundary.script: 6 rows byte-equal\nqueue-hard-cap.script: 7 rows byte-equal\nqueue-shed.script: 9 rows byte-equal\nreplace-inflight.script: 8 rows byte-equal\nreplace-pending.script: 9 rows byte-equal\nunchanged C# WebSocketTransport: LOGONREQ 1166 B -> LOGONACK 33 B byte-equal (120 scripted rows)\nnegative control inflight-replaceable: replace-inflight {'step': 3, 'connection': 1, 'op': 'hold'} field [3].receipts.queuedEntries\nnegative control fragment-deadline-idle: fragment-deadline {'step': 3, 'connection': 1, 'op': 'recv'} field [3].outcome\nH31 independent WebSocket framing/queue oracle clean",
+    "fullOutputSha256": "29e9e18072c3e9c2efb96536af60a178d4142ed4e5974c7cec7e48d21e0f024e"
+  },
+  {
+    "name": "rs-motion-oracle-check",
+    "command": [
+      "python3",
+      "tools/rs-motion-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T17:05:00Z",
+    "endedUtc": "2026-12-07T17:05:25Z",
+    "seconds": 25.443,
+    "exit": 0,
+    "output": "{\"name\": \"smoke\", \"steps\": 96, \"sha256\": \"edf55c98145a7f332ff043ed1a021dd44b08885deedc48b9b983cafad8bb5bc9\"}\n{\"name\": \"scripted\", \"steps\": 2585, \"sha256\": \"99fcc1e25e72e83496c02bc272c6f65a9a1bc03c47c1224a8703b8c72038d78c\"}\n{\"name\": \"live-controls\", \"steps\": 42, \"sha256\": \"5a70b2269fc95ee7cf6e57d1d8c062c56e121a3bf3e27bed93bf259ddfd2a030\"}\nmotion oracle: all C#/Rust canonical bytes and owned source/golden hashes match",
+    "fullOutputSha256": "5158ae11a22b6d786e2a710b890fab5dc4a8709b0cd09552b532321002c75ef5"
+  },
+  {
+    "name": "rs-directory-oracle-check",
+    "command": [
+      "python3",
+      "tools/rs-directory-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T17:05:25Z",
+    "endedUtc": "2026-12-07T17:06:08Z",
+    "seconds": 43.365,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\nclient-delete-failures.script: 4 rows byte-equal\nclient-delete-missing.script: 4 rows byte-equal\nclient-delete-none.script: 1 rows byte-equal\nclient-delete-timeout.script: 4 rows byte-equal\nclient-delete.script: 5 rows byte-equal\nclient-expiry.script: 6 rows byte-equal\nclient-failures.script: 14 rows byte-equal\nclient-publish-tcp.script: 2 rows byte-equal\nclient-publish.script: 17 rows byte-equal\ndiscovery-echo.script: 14 rows byte-equal\ndiscovery-rate.script: 14 rows byte-equal\ndiscovery-refusals.script: 16 rows byte-equal\nlatch-membership.script: 89 rows byte-equal\nnegative control retry-delay: client-publish {'step': 7, 'op': 'setDirty'} field [7].state.nextDeadlineMs\nnegative control dropped-listing-field: client-publish {'step': 1, 'op': 'tick'} field [1].requests[0].bodyHex\nH32 independent directory/discovery oracle clean (190 scripted rows)",
+    "fullOutputSha256": "9e1b78ef9ee9df637bb396094770440d2bdd12d2cfca866788d3314fcfdc70f9"
+  },
+  {
+    "name": "rs-directory-oracle-live",
+    "command": [
+      "python3",
+      "tools/rs-directory-oracle/live.py"
+    ],
+    "startedUtc": "2026-12-07T17:06:08Z",
+    "endedUtc": "2026-12-07T17:06:30Z",
+    "seconds": 21.359,
+    "exit": 0,
+    "output": "csharp client: [lobby] heartbeat ok -> 5f5b451b15c74e21ba305aa5ebf7f260, 0 player(s)\nC# and Rust listing JSON byte-equal after removing id, registeredUtc, lastSeenUtc",
+    "fullOutputSha256": "3a3bf51deddbe73d8548af91fbac1e9ed326e5c688e3ad79e5edd177b0ddb15a"
+  },
+  {
+    "name": "rs-stage-oracle-check",
+    "command": [
+      "python3",
+      "tools/rs-stage-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T17:06:30Z",
+    "endedUtc": "2026-12-07T17:06:45Z",
+    "seconds": 14.874,
+    "exit": 0,
+    "output": "stage oracle: waiting for shared .NET test lock\n{\"name\": \"order-0-0\", \"ticks\": 32, \"rows\": 2383, \"sha256\": \"13d8bea47d2e4a21fa19c8948a167765a934739d5340712e8723e0c49db2adc4\", \"startedUtc\": \"2026-12-07T17:06:40Z\", \"endedUtc\": \"2026-12-07T17:06:40Z\"}\n{\"name\": \"order-0-1\", \"ticks\": 32, \"rows\": 1743, \"sha256\": \"8edcffeef9add67d5bb92a8afb8e8457b26c2e0904e06e46c09e4551fea0ef86\", \"startedUtc\": \"2026-12-07T17:06:40Z\", \"endedUtc\": \"2026-12-07T17:06:40Z\"}\n{\"name\": \"order-1-0\", \"ticks\": 32, \"rows\": 2917, \"sha256\": \"9f971151853c05db620eff0cd9aa2d624912bcc0260f505058806c56acc3af18\", \"startedUtc\": \"2026-12-07T17:06:40Z\", \"endedUtc\": \"2026-12-07T17:06:41Z\"}\n{\"name\": \"order-1-1\", \"ticks\": 32, \"rows\": 2277, \"sha256\": \"90fc830f877903e4525093d5649906807b4698c3ac95ebadc4a5c6af83df1348\", \"startedUtc\": \"2026-12-07T17:06:41Z\", \"endedUtc\": \"2026-12-07T17:06:41Z\"}\n{\"name\": \"clock-pause-tidi-toggle\", \"ticks\": 160, \"rows\": 12166, \"sha256\": \"fff45f1660822fea0d6845bd48b6fba648295713ea812abdf7a077cc472f6b44\", \"startedUtc\": \"2026-12-07T17:06:41Z\", \"endedUtc\": \"2026-12-07T17:06:41Z\"}\n{\"name\": \"chunks\", \"ticks\": 4, \"rows\": 431, \"sha256\": \"ca09dd652994482621b1a1dda9a1f2e46ab7c7328170b0203c7d5c313816eab7\", \"startedUtc\": \"2026-12-07T17:06:41Z\", \"endedUtc\": \"2026-12-07T17:06:41Z\"}\n{\"name\": \"empty-mission\", \"ticks\": 8, \"rows\": 40, \"sha256\": \"077d86087e6667e16dd32720c8ce5918173966577cc510200fdd74020163f314\", \"startedUtc\": \"2026-12-07T17:06:41Z\", \"endedUtc\": \"2026-12-07T17:06:41Z\"}\n{\"name\": \"empty-sectors\", \"ticks\": 12, \"rows\": 10780, \"sha256\": \"53d3af588c41145123d0233e4ca78ac947607a8f7c7c6a5c4b3a01f2f863e519\", \"startedUtc\": \"2026-12-07T17:06:41Z\", \"endedUtc\": \"2026-12-07T17:06:41Z\"}\n{\"name\": \"many-sectors\", \"ticks\": 6, \"rows\": 46190, \"sha256\": \"7aec968371804e6af5ca33a1cf7699f5b10c96198e8800bcfc41f0914a699409\", \"startedUtc\": \"2026-12-07T17:06:41Z\", \"endedUtc\": \"2026-12-07T17:06:41Z\"}\n{\"name\": \"callback-stage-change\", \"ticks\": 6, \"rows\": 538, \"sha256\": \"57abfc12c378f4eabd61198cbc3fd6fa50b3d47646727188cf97fdbec64d1e03\", \"startedUtc\": \"2026-12-07T17:06:41Z\", \"endedUtc\": \"2026-12-07T17:06:42Z\"}\n{\"name\": \"duplicate-reuse-nested\", \"ticks\": 8, \"rows\": 454, \"sha256\": \"34cc2d46c06841df8f57733f2b740be471b8c7c30ef640290d3967e1f6da05fe\", \"startedUtc\": \"2026-12-07T17:06:42Z\", \"endedUtc\": \"2026-12-07T17:06:42Z\"}\n{\"name\": \"clock-refusals\", \"ticks\": 4, \"rows\": 119, \"sha256\": \"a9c8f9656eb2178c02317705cc236be9bd66ee3d1d97fc0a93ecb135f92e6391\", \"startedUtc\": \"2026-12-07T17:06:42Z\", \"endedUtc\": \"2026-12-07T17:06:42Z\"}\n{\"name\": \"payday\", \"ticks\": 4, \"rows\": 15377, \"sha256\": \"5d9d56742cc714d997958ab80219adb1d6f3a4bfb72a7dedf823fcf62d261d73\", \"startedUtc\": \"2026-12-07T17:06:42Z\", \"endedUtc\": \"2026-12-07T17:06:42Z\"}\n{\"name\": \"ship-gates-oxygen-0\", \"ticks\": 8, \"rows\": 1172, \"sha256\": \"de140f6e157bb44c99a5556dd6a1ef8e1e3106552b5cc734b33f67259656fd9b\", \"startedUtc\": \"2026-12-07T17:06:42Z\", \"endedUtc\": \"2026-12-07T17:06:42Z\"}\n{\"name\": \"ship-gates-oxygen-1\", \"ticks\": 8, \"rows\": 924, \"sha256\": \"ce60fe60d1ba926596a8b2a484737b9d38d8ab33f54d42cfcfc6698d97f3b920\", \"startedUtc\": \"2026-12-07T17:06:42Z\", \"endedUtc\": \"2026-12-07T17:06:42Z\"}\n{\"name\": \"countdown-payday-deadline\", \"ticks\": 4, \"rows\": 18, \"sha256\": \"35f2826639e47f09c4846e6650fc425d96b77da677da707c79519b0adf86e20b\", \"startedUtc\": \"2026-12-07T17:06:42Z\", \"endedUtc\": \"2026-12-07T17:06:42Z\"}\n{\"name\": \"callback-clock-recheck\", \"ticks\": 3, \"rows\": 272, \"sha256\": \"f4f72e2b3172a8a800e5d9f38bce9437d14a897a331ce6295fa6d1ec0e66c75e\", \"startedUtc\": \"2026-12-07T17:06:42Z\", \"endedUtc\": \"2026-12-07T17:06:42Z\"}\n{\"name\": \"self-transfer-0-0\", \"ticks\": 3, \"rows\": 273, \"sha256\": \"e57d044827415a895f6ffc3cf5bbeee7df9d892d0b1becfc00158b9ba8f745c5\", \"startedUtc\": \"2026-12-07T17:06:42Z\", \"endedUtc\": \"2026-12-07T17:06:43Z\"}\n{\"name\": \"self-transfer-0-1\", \"ticks\": 3, \"rows\": 213, \"sha256\": \"0ae00220564963bbe50b15a53ddfc1d0633f2c01b59eae624a6dd46aae9e1f9a\", \"startedUtc\": \"2026-12-07T17:06:43Z\", \"endedUtc\": \"2026-12-07T17:06:43Z\"}\n{\"name\": \"self-transfer-1-0\", \"ticks\": 3, \"rows\": 270, \"sha256\": \"0162a14d36ee48ec1b6d1eff9b0c0ec42044b57f409e1805eedf564bcdf29480\", \"startedUtc\": \"2026-12-07T17:06:43Z\", \"endedUtc\": \"2026-12-07T17:06:43Z\"}\n{\"name\": \"self-transfer-1-1\", \"ticks\": 3, \"rows\": 210, \"sha256\": \"56ae75ed2f1a88f7713b6d33240e63d65f3154f437c5568b29f585e437386ce3\", \"startedUtc\": \"2026-12-07T17:06:43Z\", \"endedUtc\": \"2026-12-07T17:06:43Z\"}\n{\"name\": \"native-stop-latched\", \"ticks\": 3, \"rows\": 193, \"sha256\": \"50c5c3f292dff45f80fc1e2aa57effe954d9653e90f863e81512f1c5123fc5f2\", \"startedUtc\": \"2026-12-07T17:06:43Z\", \"endedUtc\": \"2026-12-07T17:06:43Z\"}\n{\"name\": \"native-nan-movement-start\", \"ticks\": 2, \"rows\": 138, \"sha256\": \"155b80d5c59fd9f5f17bc942a90d7714f47b48cdd953ede4f41e96e7cd239bf6\", \"startedUtc\": \"2026-12-07T17:06:43Z\", \"endedUtc\": \"2026-12-07T17:06:43Z\"}\n{\"name\": \"live\", \"ticks\": 1200, \"rows\": 100086, \"sha256\": \"c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19\", \"startedUtc\": \"2026-12-07T17:06:43Z\", \"endedUtc\": \"2026-12-07T17:06:43Z\"}\n{\"name\": \"live-0-0\", \"startedUtc\": \"2026-12-07T17:06:43Z\", \"endedUtc\": \"2026-12-07T17:06:44Z\", \"ticks\": 1200, \"rows\": 127686, \"sha256\": \"8fcae3b930f4b98e857467dccec29abd0c2ad2f8e3f8bd30e91266f0a8ee4601\"}\n{\"name\": \"live-0-1\", \"startedUtc\": \"2026-12-07T17:06:44Z\", \"endedUtc\": \"2026-12-07T17:06:44Z\", \"ticks\": 1200, \"rows\": 103686, \"sha256\": \"4c791cf9b72af39f9fc9446adeec2eec3105de6513f2ed2a4b5b1c2cdccdc3c0\"}\n{\"name\": \"live-1-0\", \"startedUtc\": \"2026-12-07T17:06:44Z\", \"endedUtc\": \"2026-12-07T17:06:44Z\", \"ticks\": 1200, \"rows\": 124086, \"sha256\": \"2de9acddb70b0f65f3592892b41ea5a6ee634bd6fd623808b097b8e559a33d2b\"}\n{\"name\": \"live-1-1\", \"startedUtc\": \"2026-12-07T17:06:44Z\", \"endedUtc\": \"2026-12-07T17:06:44Z\", \"ticks\": 1200, \"rows\": 100086, \"sha256\": \"c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19\"}\npristine production Core: all live motion/clock/sector state bytes equal instrumented Core\nstage oracle: all independent C#/Rust stage, clock and motion bytes match",
+    "fullOutputSha256": "e3e9b8e959048645d9717da6f4bfd0845017f8604774f12cbe51248a5a313f4b"
+  }
+]

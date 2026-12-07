@@ -252,3 +252,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/stages_alloc.rs"
 [[test]]
 name = "identity"
 path = "../../tests/Allegiance.Server.Rust.Tests/identity.rs"
+
+# RS-H37 — broadphase (owned targets only).
+[[example]]
+name = "broadphase_oracle"
+path = "../../tools/rs-broadphase-oracle/main.rs"
+
+[[test]]
+name = "broadphase"
+path = "../../tests/Allegiance.Server.Rust.Tests/broadphase.rs"
+
+[[test]]
+name = "broadphase_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/broadphase_alloc.rs"

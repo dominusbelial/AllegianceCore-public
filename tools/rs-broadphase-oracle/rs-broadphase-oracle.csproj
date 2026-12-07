@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="BroadphaseProbe.cs;core/**/*.cs;baseline/**/*.cs" />
+    <ProjectReference Include="core/core.csproj" />
+  </ItemGroup>
+</Project>

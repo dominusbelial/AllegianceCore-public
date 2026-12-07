@@ -1,0 +1,74 @@
+[
+  {
+    "name": "P890-aim-1",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P890OwnAimLoopbackTests.Turning_and_firing_preserve_client_aim",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=P890-aim-1.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h37/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-07T16:44:16Z",
+    "endedUtc": "2026-12-07T16:55:50Z",
+    "seconds": 693.964,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 1 s - Allegiance.ClientCore.Tests.dll (net10.0)",
+    "fullOutputSha256": "1e27eb6a79ff47ba0561c1a5b4b052f50dc518b51149423757d676d40d1c4404"
+  },
+  {
+    "name": "P890-aim-2",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P890OwnAimLoopbackTests.Turning_and_firing_preserve_client_aim",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=P890-aim-2.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h37/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-07T16:55:50Z",
+    "endedUtc": "2026-12-07T16:56:22Z",
+    "seconds": 32.298,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 1 s - Allegiance.ClientCore.Tests.dll (net10.0)",
+    "fullOutputSha256": "c9f582c1eac4504ee75a7952707cb74c6eaaf969871ef177270be0c2a2752d0c"
+  },
+  {
+    "name": "P890-aim-3",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P890OwnAimLoopbackTests.Turning_and_firing_preserve_client_aim",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=P890-aim-3.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h37/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-07T16:56:22Z",
+    "endedUtc": "2026-12-07T16:56:43Z",
+    "seconds": 20.821,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 1 s - Allegiance.ClientCore.Tests.dll (net10.0)",
+    "fullOutputSha256": "ca3d0efdf4907c9ef86854d7fa6901a0061fb308f001ce7ec2023ac7e7559641"
+  }
+]

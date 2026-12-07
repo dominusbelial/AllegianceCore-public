@@ -4,6 +4,33 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## RS-H37 — broadphase qualification (2026-12-07)
+
+One unchanged Fast sweep: **17,696 tests; 17,684 passed, 5 failed, 7 not
+executed**, 652.5 s of test execution. All nine infrastructure checks passed.
+The gate stays **red**. This task only adds Rust collision code and offline
+proof tooling; production C# and client code are unchanged. Actual messages,
+counts and timings: `docs/reports/RS_H37_assets/fast-details.json`; command
+clocks (including shared-lock waits): `docs/reports/RS_H37_assets/fast.json`.
+
+All failure signatures have prior entries in this ledger:
+
+| Family | Sweep result | This run's standalone evidence |
+| --- | --- | --- |
+| P1091 painted rows, 1920/default Classic + Modern | Existing software-GL hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` | Existing persistent renderer characterization; no new isolated run or fix claimed |
+| P890 own-aim loopback, skirmish/native | `skirmish/native sustained aim drift`, 0.316 s | Entire four-case method passes 3× alone (12/12); `docs/reports/RS_H37_assets/isolation.json` |
+| NPC wingman attack | Enemy fraction remains 1 after 20,000 ticks, 33.320 s | Selected method passes 3× alone; `docs/reports/RS_H37_assets/npc-isolation.json` |
+| NPC take cover | `d0=486.0 minD=337.5 dockedHide=False`, 2.772 s | Selected method passes 3× alone; same isolation receipt |
+
+Four executions exceeded the unchanged calibrated **11.882 s** limit:
+P814 turret-carrier choice 15.266 s (passed), P796 varied loadout civ 35
+14.259 s (passed), SC2 Nanite support civ 25 12.209 s (passed), and the
+failed wingman method 33.320 s. These are previously recorded timing families.
+No new timing isolation or cause is claimed. No assertion, renderer golden,
+timeout, tier, quarantine or calibration was changed. Both Live P928 allocation
+golden cases and all four ship-kinematics goldens also pass 3× alone;
+`docs/reports/RS_H37_assets/managed.json`.
+
 ## RS-H36 — sector stages qualification (2026-12-07)
 
 One unchanged Fast sweep, 2026-12-07T14:33:55Z → 14:43:57Z: **17,696 tests;

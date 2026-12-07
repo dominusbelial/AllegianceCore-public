@@ -1,0 +1,50 @@
+{
+  "boundaries": {
+    "sha256": "a7bac7f2a9f4ba2cb2a17a47d4131d9b969cbc52987b3e4f8bbfca1ff5503f1a",
+    "rows": 61,
+    "steps": 16,
+    "detectionCalls": 16
+  },
+  "categories": {
+    "sha256": "3437d5f856b6e1e80f91ddab0a9b3215609d2f5c392a7693499f17a850689682",
+    "rows": 356,
+    "steps": 7,
+    "detectionCalls": 7
+  },
+  "switch-and-order": {
+    "sha256": "35ebba7f88e0b8b58238a87284e814cf45673540177afb9a4e8cd3e8bfd848bf",
+    "rows": 13320,
+    "steps": 68,
+    "detectionCalls": 68
+  },
+  "hull-bounds": {
+    "sha256": "eb108e45e8ba4d9b3e1a8dd9af27ef1a304aba92345636a57ecc007da87a40e0",
+    "rows": 195,
+    "steps": 39,
+    "detectionCalls": 39
+  },
+  "formation": {
+    "sha256": "e157ab4547a041d6e5f4052191d751fff781a93c55c75cca382772140325d1e7",
+    "rows": 555,
+    "steps": 22,
+    "detectionCalls": 110
+  },
+  "nonfinite-policy": {
+    "sha256": "fd1df9734d23424b398e282e7e49d67952da56cab2080f4b1f4b244d19ce1b89",
+    "rows": 191,
+    "steps": 36,
+    "detectionCalls": 36
+  },
+  "random": {
+    "sha256": "6e90c95ba27f9b09cf593158a23f63bfacab8f59e127e5a079dae3f2e822ba14",
+    "rows": 91373,
+    "steps": 256,
+    "detectionCalls": 256
+  },
+  "live": {
+    "sha256": "7d55393cd2711f8e80e3805f6cb3188b89ff7787724bad9e5a43f5ad7ffaf369",
+    "rows": 16192,
+    "steps": 1200,
+    "detectionCalls": 4800
+  }
+}

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Allegiance.Core</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/Allegiance.Core/**/*.cs"
+      Exclude="../../../src/Allegiance.Core/obj/**;../../../src/Allegiance.Core/bin/**;../../../src/Allegiance.Core/Model/Sector.cs" />
+    <Compile Include="../../../.scratch/rs-h37/core/Sector.cs" />
+    <Compile Include="../BroadphaseProbe.cs" />
+  </ItemGroup>
+  <Target Name="PrepareBroadphaseOracle" BeforeTargets="CoreCompile">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../prepare.py&quot;" />
+  </Target>
+</Project>

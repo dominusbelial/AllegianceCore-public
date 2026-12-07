@@ -1,0 +1,605 @@
+{
+  "schema": "rs-h37-performance/1",
+  "startedUtc": "2026-12-07T16:40:30Z",
+  "architecture": "x86_64",
+  "scope": "Warmed scalar broadphase only; C# enumerates/counts original candidate stream, Rust materializes/reuses required ordered vector. Same SetStep inputs, preparation/parse/hash excluded. Fresh processes, alternating arms; no SIMD, capacity or tail-latency claim.",
+  "toolchains": {
+    "dotnet": "10.0.404",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  },
+  "rows": [
+    {
+      "colliders": 40,
+      "dense": false,
+      "iterations": 3000,
+      "samples": [
+        {
+          "rust": {
+            "colliders": 40,
+            "iterations": 3000,
+            "nsPerStep": 242.32433333333333,
+            "totalPairs": 117000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3000,
+            "colliders": 40,
+            "totalPairs": 117000,
+            "nsPerStep": 2498.633333333333,
+            "allocatedBytes": 11520000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 3000,
+            "colliders": 40,
+            "totalPairs": 117000,
+            "nsPerStep": 2477.0666666666666,
+            "allocatedBytes": 11520000
+          },
+          "rust": {
+            "colliders": 40,
+            "iterations": 3000,
+            "nsPerStep": 242.86833333333334,
+            "totalPairs": 117000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 40,
+            "iterations": 3000,
+            "nsPerStep": 243.303,
+            "totalPairs": 117000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3000,
+            "colliders": 40,
+            "totalPairs": 117000,
+            "nsPerStep": 2456.266666666667,
+            "allocatedBytes": 11520000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 3000,
+            "colliders": 40,
+            "totalPairs": 117000,
+            "nsPerStep": 2441.133333333333,
+            "allocatedBytes": 11520000
+          },
+          "rust": {
+            "colliders": 40,
+            "iterations": 3000,
+            "nsPerStep": 274.91866666666664,
+            "totalPairs": 117000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 40,
+            "iterations": 3000,
+            "nsPerStep": 292.0876666666667,
+            "totalPairs": 117000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3000,
+            "colliders": 40,
+            "totalPairs": 117000,
+            "nsPerStep": 2437.9333333333334,
+            "allocatedBytes": 11520000
+          }
+        }
+      ],
+      "rustMedianNs": 243.303,
+      "csharpMedianNs": 2456.266666666667,
+      "proof": {
+        "pairs": 39,
+        "sha256": "3f7d50249f14039277e8365a5f0be0bed7a59f4d25e5c7eb8271493bced126ea"
+      }
+    },
+    {
+      "colliders": 40,
+      "dense": true,
+      "iterations": 3000,
+      "samples": [
+        {
+          "rust": {
+            "colliders": 40,
+            "iterations": 3000,
+            "nsPerStep": 1610.893,
+            "totalPairs": 2340000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3000,
+            "colliders": 40,
+            "totalPairs": 2340000,
+            "nsPerStep": 5724.966666666666,
+            "allocatedBytes": 360000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 3000,
+            "colliders": 40,
+            "totalPairs": 2340000,
+            "nsPerStep": 5653.8,
+            "allocatedBytes": 360000
+          },
+          "rust": {
+            "colliders": 40,
+            "iterations": 3000,
+            "nsPerStep": 1785.103,
+            "totalPairs": 2340000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 40,
+            "iterations": 3000,
+            "nsPerStep": 1616.5403333333334,
+            "totalPairs": 2340000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3000,
+            "colliders": 40,
+            "totalPairs": 2340000,
+            "nsPerStep": 5706.033333333334,
+            "allocatedBytes": 360000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 3000,
+            "colliders": 40,
+            "totalPairs": 2340000,
+            "nsPerStep": 5681.133333333333,
+            "allocatedBytes": 360000
+          },
+          "rust": {
+            "colliders": 40,
+            "iterations": 3000,
+            "nsPerStep": 1609.093,
+            "totalPairs": 2340000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 40,
+            "iterations": 3000,
+            "nsPerStep": 1644.0816666666667,
+            "totalPairs": 2340000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3000,
+            "colliders": 40,
+            "totalPairs": 2340000,
+            "nsPerStep": 5765.066666666667,
+            "allocatedBytes": 360000
+          }
+        }
+      ],
+      "rustMedianNs": 1616.5403333333334,
+      "csharpMedianNs": 5706.033333333334,
+      "proof": {
+        "pairs": 780,
+        "sha256": "3e954388a395673ac5533d95bfb881d758f30b84a587b0a458f5528ff29c4162"
+      }
+    },
+    {
+      "colliders": 400,
+      "dense": false,
+      "iterations": 500,
+      "samples": [
+        {
+          "rust": {
+            "colliders": 400,
+            "iterations": 500,
+            "nsPerStep": 2425.106,
+            "totalPairs": 199500,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 500,
+            "colliders": 400,
+            "totalPairs": 199500,
+            "nsPerStep": 24980.2,
+            "allocatedBytes": 16320000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 500,
+            "colliders": 400,
+            "totalPairs": 199500,
+            "nsPerStep": 25356.2,
+            "allocatedBytes": 16320000
+          },
+          "rust": {
+            "colliders": 400,
+            "iterations": 500,
+            "nsPerStep": 2417.21,
+            "totalPairs": 199500,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 400,
+            "iterations": 500,
+            "nsPerStep": 2450.974,
+            "totalPairs": 199500,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 500,
+            "colliders": 400,
+            "totalPairs": 199500,
+            "nsPerStep": 25502.4,
+            "allocatedBytes": 16320000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 500,
+            "colliders": 400,
+            "totalPairs": 199500,
+            "nsPerStep": 25386,
+            "allocatedBytes": 16320000
+          },
+          "rust": {
+            "colliders": 400,
+            "iterations": 500,
+            "nsPerStep": 2411.22,
+            "totalPairs": 199500,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 400,
+            "iterations": 500,
+            "nsPerStep": 2421.98,
+            "totalPairs": 199500,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 500,
+            "colliders": 400,
+            "totalPairs": 199500,
+            "nsPerStep": 25099.6,
+            "allocatedBytes": 16320000
+          }
+        }
+      ],
+      "rustMedianNs": 2421.98,
+      "csharpMedianNs": 25356.2,
+      "proof": {
+        "pairs": 399,
+        "sha256": "97a6641923fbcf8581a61c17c2446c27454cd59fd22fbce626f6b1401f3bf55e"
+      }
+    },
+    {
+      "colliders": 400,
+      "dense": true,
+      "iterations": 500,
+      "samples": [
+        {
+          "rust": {
+            "colliders": 400,
+            "iterations": 500,
+            "nsPerStep": 159023.066,
+            "totalPairs": 39900000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 500,
+            "colliders": 400,
+            "totalPairs": 39900000,
+            "nsPerStep": 476358.8,
+            "allocatedBytes": 60000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 500,
+            "colliders": 400,
+            "totalPairs": 39900000,
+            "nsPerStep": 469977.8,
+            "allocatedBytes": 60000
+          },
+          "rust": {
+            "colliders": 400,
+            "iterations": 500,
+            "nsPerStep": 158803.014,
+            "totalPairs": 39900000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 400,
+            "iterations": 500,
+            "nsPerStep": 157678.524,
+            "totalPairs": 39900000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 500,
+            "colliders": 400,
+            "totalPairs": 39900000,
+            "nsPerStep": 474287.2,
+            "allocatedBytes": 60000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 500,
+            "colliders": 400,
+            "totalPairs": 39900000,
+            "nsPerStep": 469461.2,
+            "allocatedBytes": 60000
+          },
+          "rust": {
+            "colliders": 400,
+            "iterations": 500,
+            "nsPerStep": 158717.934,
+            "totalPairs": 39900000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 400,
+            "iterations": 500,
+            "nsPerStep": 162427.288,
+            "totalPairs": 39900000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 500,
+            "colliders": 400,
+            "totalPairs": 39900000,
+            "nsPerStep": 477512,
+            "allocatedBytes": 60000
+          }
+        }
+      ],
+      "rustMedianNs": 158803.014,
+      "csharpMedianNs": 474287.2,
+      "proof": {
+        "pairs": 79800,
+        "sha256": "1a2dacd5f3e41ac080982551246d5112b18e753fec14e77ad30576d56272d564"
+      }
+    },
+    {
+      "colliders": 2000,
+      "dense": false,
+      "iterations": 30,
+      "samples": [
+        {
+          "rust": {
+            "colliders": 2000,
+            "iterations": 30,
+            "nsPerStep": 12234.266666666666,
+            "totalPairs": 59970,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 30,
+            "colliders": 2000,
+            "totalPairs": 59970,
+            "nsPerStep": 107116.66666666667,
+            "allocatedBytes": 5779920
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 30,
+            "colliders": 2000,
+            "totalPairs": 59970,
+            "nsPerStep": 108723.33333333333,
+            "allocatedBytes": 5779920
+          },
+          "rust": {
+            "colliders": 2000,
+            "iterations": 30,
+            "nsPerStep": 12325.433333333332,
+            "totalPairs": 59970,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 2000,
+            "iterations": 30,
+            "nsPerStep": 23605.233333333334,
+            "totalPairs": 59970,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 30,
+            "colliders": 2000,
+            "totalPairs": 59970,
+            "nsPerStep": 106550,
+            "allocatedBytes": 5779920
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 30,
+            "colliders": 2000,
+            "totalPairs": 59970,
+            "nsPerStep": 107470,
+            "allocatedBytes": 5779920
+          },
+          "rust": {
+            "colliders": 2000,
+            "iterations": 30,
+            "nsPerStep": 12129.066666666668,
+            "totalPairs": 59970,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 2000,
+            "iterations": 30,
+            "nsPerStep": 12116.7,
+            "totalPairs": 59970,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 30,
+            "colliders": 2000,
+            "totalPairs": 59970,
+            "nsPerStep": 107756.66666666667,
+            "allocatedBytes": 5779920
+          }
+        }
+      ],
+      "rustMedianNs": 12234.266666666666,
+      "csharpMedianNs": 107470,
+      "proof": {
+        "pairs": 1999,
+        "sha256": "df6530d540443a4f03b8cf673c9754cd9186c325ce9c7fd4d4b1cc9491ce4060"
+      }
+    },
+    {
+      "colliders": 2000,
+      "dense": true,
+      "iterations": 30,
+      "samples": [
+        {
+          "rust": {
+            "colliders": 2000,
+            "iterations": 30,
+            "nsPerStep": 4585402.233333333,
+            "totalPairs": 59970000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 30,
+            "colliders": 2000,
+            "totalPairs": 59970000,
+            "nsPerStep": 11562016.666666666,
+            "allocatedBytes": 964320
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 30,
+            "colliders": 2000,
+            "totalPairs": 59970000,
+            "nsPerStep": 11549896.666666666,
+            "allocatedBytes": 964320
+          },
+          "rust": {
+            "colliders": 2000,
+            "iterations": 30,
+            "nsPerStep": 4556226.566666666,
+            "totalPairs": 59970000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 2000,
+            "iterations": 30,
+            "nsPerStep": 4688628.4,
+            "totalPairs": 59970000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 30,
+            "colliders": 2000,
+            "totalPairs": 59970000,
+            "nsPerStep": 11616560,
+            "allocatedBytes": 964320
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 30,
+            "colliders": 2000,
+            "totalPairs": 59970000,
+            "nsPerStep": 11634533.333333334,
+            "allocatedBytes": 964320
+          },
+          "rust": {
+            "colliders": 2000,
+            "iterations": 30,
+            "nsPerStep": 4622129.433333334,
+            "totalPairs": 59970000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "colliders": 2000,
+            "iterations": 30,
+            "nsPerStep": 4633213.766666667,
+            "totalPairs": 59970000,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 30,
+            "colliders": 2000,
+            "totalPairs": 59970000,
+            "nsPerStep": 11574286.666666666,
+            "allocatedBytes": 964320
+          }
+        }
+      ],
+      "rustMedianNs": 4622129.433333334,
+      "csharpMedianNs": 11574286.666666666,
+      "proof": {
+        "pairs": 1999000,
+        "sha256": "c4b03defa428f307d62663972d1837269d8c6f214c1dc2e142fd62305cc9b23d"
+      }
+    }
+  ],
+  "allocationControl": {
+    "calls": 1,
+    "requestedBytes": 4096
+  },
+  "endedUtc": "2026-12-07T16:55:47Z"
+}

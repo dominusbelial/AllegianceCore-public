@@ -20,6 +20,19 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust broadphase and collider formation (RS-H37)** — exact scalar swept bounds,
+  widest-axis sparse sweep and dense crossover, category predicates and registration-ordered
+  candidates in `src/Allegiance.Server.Rust/src/collision/broadphase.rs`, with H20-borrowed
+  hull state and five Sector formation modes in
+  `src/Allegiance.Server.Rust/src/collision/broadphase/`. Native bounds/spatial intent:
+  `_Utility/HitTest.cpp:14-110`, `_Utility/KDnode.cpp:238-331`; sweep/dense algorithms,
+  category encoding, separate passes and ordinal order are C# port policies. Original-Core
+  differential, pristine control, seeded quadratic checks, H36 live inputs, compiled mutants
+  and zero-allocation measurements: `tools/rs-broadphase-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/broadphase.rs` and
+  `tests/Allegiance.Server.Rust.Tests/broadphase_alloc.rs`. Receipt:
+  `docs/reports/RS_H37_BROADPHASE.md`. H38/H39 own narrowphase/contacts; no backend enabled.
+
 - **Rust sector stage order (RS-H36)** — serial mission/sector phases in
   `src/Allegiance.Server.Rust/src/sim/stages.rs`, with load-driven clock control in
   `src/Allegiance.Server.Rust/src/sim/stages/tidi.rs`: both ship-phase and collision-queue

@@ -1,0 +1,29 @@
+{
+  "command": [
+    "python3",
+    "tools/rs-oracle/classify_changes.py",
+    "--from",
+    "4fa5bd81",
+    "--to",
+    "WORKTREE",
+    "--audit-clean"
+  ],
+  "startedUtc": "2026-12-07T17:14:43Z",
+  "endedUtc": "2026-12-07T17:14:43Z",
+  "exit": 0,
+  "actualOutput": "commit,symbol_contract,direction_or_parity_id,native_citation_or_port_only_reason,fixture,impact,task_owner,due_cycle,implemented_sha,verifier,status\nPENDING,no watched path changed (61 file(s) outside the watched set),none,n/a (the diff intersects no contract path),n/a,none,RS-H01 catch-up,next review (<=2 working days),,,outstanding\n",
+  "normalizedLedgerRow": [
+    "PENDING",
+    "no watched path changed (61 file(s) outside the watched set)",
+    "none",
+    "n/a (the diff intersects no contract path)",
+    "n/a",
+    "none",
+    "RS-H37",
+    "next review (<=2 working days)",
+    "",
+    "",
+    "classified"
+  ],
+  "normalization": "Required task owner RS-H37; no watched contract change reviewed/classified; no commit created."
+}

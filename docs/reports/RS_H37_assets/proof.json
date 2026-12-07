@@ -1,0 +1,490 @@
+{
+  "startedUtc": "2026-12-07T16:57:07Z",
+  "rows": [
+    {
+      "name": "boundaries",
+      "steps": 16,
+      "detectionCalls": 16,
+      "rows": 61,
+      "sha256": "a7bac7f2a9f4ba2cb2a17a47d4131d9b969cbc52987b3e4f8bbfca1ff5503f1a",
+      "candidatePairs": 8,
+      "algorithms": {
+        "empty": 2,
+        "sparse": 6,
+        "dense": 8
+      },
+      "bruteDifferences": [],
+      "pristineCoreControl": {
+        "rows": 61,
+        "sha256": "a7bac7f2a9f4ba2cb2a17a47d4131d9b969cbc52987b3e4f8bbfca1ff5503f1a"
+      },
+      "startedUtc": "2026-12-07T16:58:57Z",
+      "endedUtc": "2026-12-07T16:58:57Z"
+    },
+    {
+      "name": "categories",
+      "steps": 7,
+      "detectionCalls": 7,
+      "rows": 356,
+      "sha256": "3437d5f856b6e1e80f91ddab0a9b3215609d2f5c392a7693499f17a850689682",
+      "candidatePairs": 138,
+      "algorithms": {
+        "empty": 0,
+        "sparse": 0,
+        "dense": 7
+      },
+      "bruteDifferences": [],
+      "pristineCoreControl": {
+        "rows": 356,
+        "sha256": "3437d5f856b6e1e80f91ddab0a9b3215609d2f5c392a7693499f17a850689682"
+      },
+      "startedUtc": "2026-12-07T16:58:57Z",
+      "endedUtc": "2026-12-07T16:58:57Z"
+    },
+    {
+      "name": "switch-and-order",
+      "steps": 68,
+      "detectionCalls": 68,
+      "rows": 13320,
+      "sha256": "35ebba7f88e0b8b58238a87284e814cf45673540177afb9a4e8cd3e8bfd848bf",
+      "candidatePairs": 3701,
+      "algorithms": {
+        "empty": 0,
+        "sparse": 36,
+        "dense": 32
+      },
+      "bruteDifferences": [],
+      "pristineCoreControl": {
+        "rows": 13320,
+        "sha256": "35ebba7f88e0b8b58238a87284e814cf45673540177afb9a4e8cd3e8bfd848bf"
+      },
+      "startedUtc": "2026-12-07T16:58:57Z",
+      "endedUtc": "2026-12-07T16:58:58Z"
+    },
+    {
+      "name": "hull-bounds",
+      "steps": 39,
+      "detectionCalls": 39,
+      "rows": 195,
+      "sha256": "eb108e45e8ba4d9b3e1a8dd9af27ef1a304aba92345636a57ecc007da87a40e0",
+      "candidatePairs": 39,
+      "algorithms": {
+        "empty": 0,
+        "sparse": 0,
+        "dense": 39
+      },
+      "bruteDifferences": [],
+      "pristineCoreControl": {
+        "rows": 195,
+        "sha256": "eb108e45e8ba4d9b3e1a8dd9af27ef1a304aba92345636a57ecc007da87a40e0"
+      },
+      "startedUtc": "2026-12-07T16:58:58Z",
+      "endedUtc": "2026-12-07T16:58:58Z"
+    },
+    {
+      "name": "formation",
+      "steps": 22,
+      "detectionCalls": 110,
+      "rows": 555,
+      "sha256": "e157ab4547a041d6e5f4052191d751fff781a93c55c75cca382772140325d1e7",
+      "candidatePairs": 75,
+      "algorithms": {
+        "empty": 41,
+        "sparse": 65,
+        "dense": 4
+      },
+      "bruteDifferences": [
+        {
+          "step": 12,
+          "passName": "asteroid",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "step": 12,
+          "passName": "ship",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "step": 12,
+          "passName": "station",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "step": 12,
+          "passName": "native",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        }
+      ],
+      "pristineCoreControl": {
+        "rows": 412,
+        "sha256": "3e49d403a021f9fc1e705b36dd338c481c7e452ebe0d56ba9822afdd07ce6998"
+      },
+      "startedUtc": "2026-12-07T16:58:58Z",
+      "endedUtc": "2026-12-07T16:58:58Z"
+    },
+    {
+      "name": "nonfinite-policy",
+      "steps": 36,
+      "detectionCalls": 36,
+      "rows": 191,
+      "sha256": "fd1df9734d23424b398e282e7e49d67952da56cab2080f4b1f4b244d19ce1b89",
+      "candidatePairs": 28,
+      "algorithms": {
+        "empty": 0,
+        "sparse": 32,
+        "dense": 4
+      },
+      "bruteDifferences": [
+        {
+          "step": 0,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "step": 1,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              0,
+              3
+            ],
+            [
+              0,
+              4
+            ]
+          ]
+        },
+        {
+          "step": 16,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "step": 19,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "step": 20,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "step": 22,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "step": 23,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "step": 25,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "step": 26,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "step": 28,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        },
+        {
+          "step": 29,
+          "passName": "all",
+          "missing": [],
+          "extra": [
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ]
+        }
+      ],
+      "pristineCoreControl": {
+        "rows": 191,
+        "sha256": "fd1df9734d23424b398e282e7e49d67952da56cab2080f4b1f4b244d19ce1b89"
+      },
+      "startedUtc": "2026-12-07T16:58:58Z",
+      "endedUtc": "2026-12-07T16:58:58Z"
+    },
+    {
+      "name": "random",
+      "steps": 256,
+      "detectionCalls": 256,
+      "rows": 91373,
+      "sha256": "6e90c95ba27f9b09cf593158a23f63bfacab8f59e127e5a079dae3f2e822ba14",
+      "candidatePairs": 39112,
+      "algorithms": {
+        "empty": 5,
+        "sparse": 188,
+        "dense": 63
+      },
+      "bruteDifferences": [],
+      "pristineCoreControl": {
+        "rows": 91373,
+        "sha256": "6e90c95ba27f9b09cf593158a23f63bfacab8f59e127e5a079dae3f2e822ba14"
+      },
+      "startedUtc": "2026-12-07T16:58:58Z",
+      "endedUtc": "2026-12-07T16:58:59Z"
+    },
+    {
+      "name": "live",
+      "steps": 1200,
+      "detectionCalls": 4800,
+      "rows": 16192,
+      "sha256": "7d55393cd2711f8e80e3805f6cb3188b89ff7787724bad9e5a43f5ad7ffaf369",
+      "candidatePairs": 2096,
+      "algorithms": {
+        "empty": 2400,
+        "sparse": 304,
+        "dense": 2096
+      },
+      "bruteDifferences": [],
+      "pristineCoreControl": {
+        "rows": 16192,
+        "sha256": "7d55393cd2711f8e80e3805f6cb3188b89ff7787724bad9e5a43f5ad7ffaf369"
+      },
+      "startedUtc": "2026-12-07T16:58:59Z",
+      "endedUtc": "2026-12-07T16:58:59Z",
+      "streams": {
+        "native.": {
+          "rows": 7792,
+          "sha256": "94e843f5310598ad22a8d53f11c8df2d0bd44aac678a2892681ed4160f450125",
+          "detectionCalls": 2400,
+          "candidatePairs": 896
+        },
+        "radius32.": {
+          "rows": 8400,
+          "sha256": "bb3c8e29d2b497ef32fecea5d9f56f6711dad90bcebe482d0fc30e54d8ccf3ea",
+          "detectionCalls": 2400,
+          "candidatePairs": 1200
+        }
+      }
+    }
+  ],
+  "observedCsharpSources": {
+    "src/Allegiance.Core/Model/Sector.cs": "a449b6ce2ff290b269eddb610f52bbea72bdc512937c09dd463c6b97a23bae95",
+    "src/Allegiance.Core/Model/Sector.TickOrder.cs": "2f281dcd3eb5502af2b1152d7d2b1e56572a7b0b8f742a6b6a915176b385d05c",
+    "src/Allegiance.Core/Collision/Collider.cs": "65856750fe1767d3d66a84379f8ba7c9fc25212d0d1c02aa7c6a1e5e8daf960b",
+    "src/Allegiance.Core/Collision/BroadPhase.cs": "ea6bd3b26a25cdb676c97c3d04ce00a21bc6052a7a7a9089f8ea3218c8115496",
+    "src/Allegiance.Core/Collision/CollisionDetector.cs": "c7a0527a475a434b3615d9209b12c4920dfb389e6d245d9d3139b2ea25a6194d"
+  },
+  "liveProvenance": {
+    "schema": "rs-h36-live-stage-input/1",
+    "tapeSha256": "90b5b019667b780faab072865e5c4f4149e700a4b4249974feedbfc875a96d13",
+    "tapeBytes": 7440599,
+    "config": "tools/rs-oracle/runner/v1/combat.json",
+    "configSha256": "84B3401091463FC5AAB26E8F08BF23FCF5F7ED460E8EB7D3DCD179B102D73618",
+    "seed": 74004,
+    "script": "Combat",
+    "oracleBuild": "1.0.0+26a34ab11a1ddc69fd6302e2e68e7b6fe5e2eff5",
+    "recordedTicks": 1200,
+    "replayedTicks": 1200,
+    "selectedControlFrames": 2685,
+    "ships": 3,
+    "scope": "Real H05b config-boot TCP controls and all SimDt samples; synthetic hulls/initial poses, stubbed out-of-scope bodies; no world/collision equivalence claim",
+    "startedUtc": "2026-12-07T14:10:47Z",
+    "endedUtc": "2026-12-07T14:10:47Z",
+    "traceSha256": "c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19",
+    "motionRows": 3600
+  },
+  "observedLiveScriptSha256": "5cf2b37c3548a5ff838d9c6ccc149a0af2e3858b5363c3c8d5faaa81a96ee553",
+  "negativeControls": [
+    {
+      "name": "swapped-pair-order",
+      "firstDifference": {
+        "step": 0,
+        "passName": "combat",
+        "rowKind": "pair",
+        "pairIndex": 0,
+        "field": "I",
+        "row": 7,
+        "expected": "0|combat|pair|0|0|1",
+        "actual": "0|combat|pair|0|1|2"
+      },
+      "pairDifference": {
+        "step": 0,
+        "passName": "combat",
+        "rowKind": "pair",
+        "pairIndex": 0,
+        "field": "I",
+        "row": 0,
+        "expected": "0|combat|pair|0|0|1",
+        "actual": "0|combat|pair|0|1|2"
+      }
+    },
+    {
+      "name": "dropped-category-filter",
+      "firstDifference": {
+        "step": 0,
+        "passName": "combat",
+        "rowKind": "summary",
+        "pairIndex": null,
+        "field": "candidateCount",
+        "row": 0,
+        "expected": "0|combat|summary|6|2|6|sparse|0|1|1|2",
+        "actual": "0|combat|summary|6|6|6|sparse|0|1|1|2"
+      },
+      "pairDifference": {
+        "step": 0,
+        "passName": "combat",
+        "rowKind": "pair",
+        "pairIndex": 1,
+        "field": "I",
+        "row": 1,
+        "expected": "0|combat|pair|1|1|2",
+        "actual": "0|combat|pair|1|0|2"
+      }
+    }
+  ],
+  "endedUtc": "2026-12-07T16:59:05Z"
+}

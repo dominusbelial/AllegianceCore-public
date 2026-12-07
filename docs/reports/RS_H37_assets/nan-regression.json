@@ -1,0 +1,12 @@
+{
+  "recordedUtc": "2026-12-07T16:40:51Z",
+  "scene": "nonfinite-policy",
+  "step": 25,
+  "passName": "all",
+  "rowKind": "collider",
+  "field": "stop.x",
+  "expectedCsharp": "7fc12345",
+  "actualBeforeFix": "7f812345",
+  "inputPosition": "7f812345",
+  "scope": "Actual pre-fix original-Core/Rust comparison; signaling NaN quiets on arithmetic but input/state copies retain original bits."
+}
