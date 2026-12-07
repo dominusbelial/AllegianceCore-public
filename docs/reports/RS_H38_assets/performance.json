@@ -1,0 +1,911 @@
+{
+  "startedUtc": "2026-12-07T23:23:56Z",
+  "architecture": "x86_64",
+  "toolchains": {
+    "dotnet": "10.0.404",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  },
+  "scope": "kernel: pre-generated H37 pairs, uncached TestPair only. bench: warmed full detection including bounds/broadphase/cache and sorted hit delivery on both sides; Rust also retains per-candidate results. Rust hit-index sorting is benchmark adapter code; H39 owns the production queue. Complete ordered-hit SHA256s must agree. Preparation/parse/hash/output excluded. Report only.",
+  "rows": [
+    {
+      "colliders": 40,
+      "repeatedGeometry": false,
+      "mode": "kernel",
+      "iterations": 100,
+      "pairs": 780,
+      "rustMedianNsPerPair": 452.83825641025646,
+      "csharpMedianNsPerPair": 759.9089743589743,
+      "speedup": 1.6781024209017403,
+      "cacheHitRate": 0,
+      "samples": [
+        {
+          "rust": {
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 367189.74,
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "nsPerStep": 598161,
+            "allocatedBytes": 4368000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "nsPerStep": 592729,
+            "allocatedBytes": 4368000
+          },
+          "rust": {
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 352191.33,
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 355029.74,
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "nsPerStep": 630698,
+            "allocatedBytes": 4368000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "nsPerStep": 586638,
+            "allocatedBytes": 4368000
+          },
+          "rust": {
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 353213.84,
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 345118.77,
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "nsPerStep": 587696,
+            "allocatedBytes": 4368000
+          }
+        }
+      ]
+    },
+    {
+      "colliders": 40,
+      "repeatedGeometry": false,
+      "mode": "bench",
+      "iterations": 100,
+      "pairs": 780,
+      "rustMedianNsPerPair": 446.2840512820513,
+      "csharpMedianNsPerPair": 772.4705128205128,
+      "speedup": 1.7308942826915226,
+      "cacheHitRate": 0.0,
+      "samples": [
+        {
+          "rust": {
+            "cacheHits": 0,
+            "geometricPairTests": 780,
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 347807.81,
+            "orderedHitSha256": "3862924dd79ba6402e5d88cd21401f277a6dfe954b5352dafb36630da06a2997",
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "geometricPairTests": 780,
+            "orderedHitSha256": "3862924dd79ba6402e5d88cd21401f277a6dfe954b5352dafb36630da06a2997",
+            "nsPerStep": 602527,
+            "allocatedBytes": 4384800
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "geometricPairTests": 780,
+            "orderedHitSha256": "3862924dd79ba6402e5d88cd21401f277a6dfe954b5352dafb36630da06a2997",
+            "nsPerStep": 602068,
+            "allocatedBytes": 4384800
+          },
+          "rust": {
+            "cacheHits": 0,
+            "geometricPairTests": 780,
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 348101.56,
+            "orderedHitSha256": "3862924dd79ba6402e5d88cd21401f277a6dfe954b5352dafb36630da06a2997",
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "cacheHits": 0,
+            "geometricPairTests": 780,
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 351275.0,
+            "orderedHitSha256": "3862924dd79ba6402e5d88cd21401f277a6dfe954b5352dafb36630da06a2997",
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "geometricPairTests": 780,
+            "orderedHitSha256": "3862924dd79ba6402e5d88cd21401f277a6dfe954b5352dafb36630da06a2997",
+            "nsPerStep": 602747,
+            "allocatedBytes": 4384800
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "geometricPairTests": 780,
+            "orderedHitSha256": "3862924dd79ba6402e5d88cd21401f277a6dfe954b5352dafb36630da06a2997",
+            "nsPerStep": 602886,
+            "allocatedBytes": 4384800
+          },
+          "rust": {
+            "cacheHits": 0,
+            "geometricPairTests": 780,
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 350872.55,
+            "orderedHitSha256": "3862924dd79ba6402e5d88cd21401f277a6dfe954b5352dafb36630da06a2997",
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "cacheHits": 0,
+            "geometricPairTests": 780,
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 347835.36,
+            "orderedHitSha256": "3862924dd79ba6402e5d88cd21401f277a6dfe954b5352dafb36630da06a2997",
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "geometricPairTests": 780,
+            "orderedHitSha256": "3862924dd79ba6402e5d88cd21401f277a6dfe954b5352dafb36630da06a2997",
+            "nsPerStep": 601389,
+            "allocatedBytes": 4384800
+          }
+        }
+      ]
+    },
+    {
+      "colliders": 40,
+      "repeatedGeometry": true,
+      "mode": "kernel",
+      "iterations": 100,
+      "pairs": 780,
+      "rustMedianNsPerPair": 222.54892307692307,
+      "csharpMedianNsPerPair": 424.1948717948718,
+      "speedup": 1.9060747000256237,
+      "cacheHitRate": 0,
+      "samples": [
+        {
+          "rust": {
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 173961.76,
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "nsPerStep": 339602,
+            "allocatedBytes": 4368000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "nsPerStep": 330314,
+            "allocatedBytes": 4368000
+          },
+          "rust": {
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 173588.16,
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 173541.98,
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "nsPerStep": 329220,
+            "allocatedBytes": 4368000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "nsPerStep": 345110,
+            "allocatedBytes": 4368000
+          },
+          "rust": {
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 173407.92,
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "hits": 78000,
+            "iterations": 100,
+            "nsPerStep": 174100.12,
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 780,
+            "hits": 78000,
+            "nsPerStep": 330872,
+            "allocatedBytes": 4368000
+          }
+        }
+      ]
+    },
+    {
+      "colliders": 40,
+      "repeatedGeometry": true,
+      "mode": "bench",
+      "iterations": 2000,
+      "pairs": 780,
+      "rustMedianNsPerPair": 21.04418717948718,
+      "csharpMedianNsPerPair": 39.90910256410256,
+      "speedup": 1.8964430521224387,
+      "cacheHitRate": 0.9948717948717949,
+      "samples": [
+        {
+          "rust": {
+            "cacheHits": 776,
+            "geometricPairTests": 4,
+            "hits": 1560000,
+            "iterations": 2000,
+            "nsPerStep": 15977.2215,
+            "orderedHitSha256": "03cfb514317f889d0e724a7322e593a9881d50002d2092ea500d19c095039260",
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 2000,
+            "pairs": 780,
+            "hits": 1560000,
+            "geometricPairTests": 4,
+            "orderedHitSha256": "03cfb514317f889d0e724a7322e593a9881d50002d2092ea500d19c095039260",
+            "nsPerStep": 30659.4,
+            "allocatedBytes": 132784000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 2000,
+            "pairs": 780,
+            "hits": 1560000,
+            "geometricPairTests": 4,
+            "orderedHitSha256": "03cfb514317f889d0e724a7322e593a9881d50002d2092ea500d19c095039260",
+            "nsPerStep": 33412.4,
+            "allocatedBytes": 132784000
+          },
+          "rust": {
+            "cacheHits": 776,
+            "geometricPairTests": 4,
+            "hits": 1560000,
+            "iterations": 2000,
+            "nsPerStep": 16099.806,
+            "orderedHitSha256": "03cfb514317f889d0e724a7322e593a9881d50002d2092ea500d19c095039260",
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "cacheHits": 776,
+            "geometricPairTests": 4,
+            "hits": 1560000,
+            "iterations": 2000,
+            "nsPerStep": 16414.466,
+            "orderedHitSha256": "03cfb514317f889d0e724a7322e593a9881d50002d2092ea500d19c095039260",
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 2000,
+            "pairs": 780,
+            "hits": 1560000,
+            "geometricPairTests": 4,
+            "orderedHitSha256": "03cfb514317f889d0e724a7322e593a9881d50002d2092ea500d19c095039260",
+            "nsPerStep": 31108.25,
+            "allocatedBytes": 132784000
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 2000,
+            "pairs": 780,
+            "hits": 1560000,
+            "geometricPairTests": 4,
+            "orderedHitSha256": "03cfb514317f889d0e724a7322e593a9881d50002d2092ea500d19c095039260",
+            "nsPerStep": 31129.1,
+            "allocatedBytes": 132784000
+          },
+          "rust": {
+            "cacheHits": 776,
+            "geometricPairTests": 4,
+            "hits": 1560000,
+            "iterations": 2000,
+            "nsPerStep": 16676.838,
+            "orderedHitSha256": "03cfb514317f889d0e724a7322e593a9881d50002d2092ea500d19c095039260",
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "cacheHits": 776,
+            "geometricPairTests": 4,
+            "hits": 1560000,
+            "iterations": 2000,
+            "nsPerStep": 16596.833,
+            "orderedHitSha256": "03cfb514317f889d0e724a7322e593a9881d50002d2092ea500d19c095039260",
+            "pairs": 780,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 2000,
+            "pairs": 780,
+            "hits": 1560000,
+            "geometricPairTests": 4,
+            "orderedHitSha256": "03cfb514317f889d0e724a7322e593a9881d50002d2092ea500d19c095039260",
+            "nsPerStep": 34618.2,
+            "allocatedBytes": 132784000
+          }
+        }
+      ]
+    },
+    {
+      "colliders": 400,
+      "repeatedGeometry": false,
+      "mode": "kernel",
+      "iterations": 3,
+      "pairs": 79800,
+      "rustMedianNsPerPair": 449.1973767752715,
+      "csharpMedianNsPerPair": 747.1044277360068,
+      "speedup": 1.6631985544959558,
+      "cacheHitRate": 0,
+      "samples": [
+        {
+          "rust": {
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 36397768.0,
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "nsPerStep": 59618933.333333336,
+            "allocatedBytes": 13406400
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "nsPerStep": 59309466.666666664,
+            "allocatedBytes": 13406400
+          },
+          "rust": {
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 35286802.333333336,
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 35693855.666666664,
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "nsPerStep": 60800300,
+            "allocatedBytes": 13406400
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "nsPerStep": 60048766.666666664,
+            "allocatedBytes": 13406400
+          },
+          "rust": {
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 37780810.666666664,
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 35845950.666666664,
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "nsPerStep": 59161466.666666664,
+            "allocatedBytes": 13406400
+          }
+        }
+      ]
+    },
+    {
+      "colliders": 400,
+      "repeatedGeometry": false,
+      "mode": "bench",
+      "iterations": 3,
+      "pairs": 79800,
+      "rustMedianNsPerPair": 468.36542188805345,
+      "csharpMedianNsPerPair": 797.4728487886383,
+      "speedup": 1.7026723398450336,
+      "cacheHitRate": 0.0,
+      "samples": [
+        {
+          "rust": {
+            "cacheHits": 0,
+            "geometricPairTests": 79800,
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 35407996.333333336,
+            "orderedHitSha256": "e9d8533fb305abf057d12610e87d07a28e3e5922b30c7257a0b61a1bcdd9822a",
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "geometricPairTests": 79800,
+            "orderedHitSha256": "e9d8533fb305abf057d12610e87d07a28e3e5922b30c7257a0b61a1bcdd9822a",
+            "nsPerStep": 64865566.666666664,
+            "allocatedBytes": 13406904
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "geometricPairTests": 79800,
+            "orderedHitSha256": "e9d8533fb305abf057d12610e87d07a28e3e5922b30c7257a0b61a1bcdd9822a",
+            "nsPerStep": 63738066.666666664,
+            "allocatedBytes": 13406904
+          },
+          "rust": {
+            "cacheHits": 0,
+            "geometricPairTests": 79800,
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 35719981.333333336,
+            "orderedHitSha256": "e9d8533fb305abf057d12610e87d07a28e3e5922b30c7257a0b61a1bcdd9822a",
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "cacheHits": 0,
+            "geometricPairTests": 79800,
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 38046478.666666664,
+            "orderedHitSha256": "e9d8533fb305abf057d12610e87d07a28e3e5922b30c7257a0b61a1bcdd9822a",
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "geometricPairTests": 79800,
+            "orderedHitSha256": "e9d8533fb305abf057d12610e87d07a28e3e5922b30c7257a0b61a1bcdd9822a",
+            "nsPerStep": 63638333.333333336,
+            "allocatedBytes": 13406904
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "geometricPairTests": 79800,
+            "orderedHitSha256": "e9d8533fb305abf057d12610e87d07a28e3e5922b30c7257a0b61a1bcdd9822a",
+            "nsPerStep": 61448100,
+            "allocatedBytes": 13406904
+          },
+          "rust": {
+            "cacheHits": 0,
+            "geometricPairTests": 79800,
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 37375560.666666664,
+            "orderedHitSha256": "e9d8533fb305abf057d12610e87d07a28e3e5922b30c7257a0b61a1bcdd9822a",
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "cacheHits": 0,
+            "geometricPairTests": 79800,
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 55957406.0,
+            "orderedHitSha256": "e9d8533fb305abf057d12610e87d07a28e3e5922b30c7257a0b61a1bcdd9822a",
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "geometricPairTests": 79800,
+            "orderedHitSha256": "e9d8533fb305abf057d12610e87d07a28e3e5922b30c7257a0b61a1bcdd9822a",
+            "nsPerStep": 61909533.333333336,
+            "allocatedBytes": 13406904
+          }
+        }
+      ]
+    },
+    {
+      "colliders": 400,
+      "repeatedGeometry": true,
+      "mode": "kernel",
+      "iterations": 3,
+      "pairs": 79800,
+      "rustMedianNsPerPair": 235.0232581453634,
+      "csharpMedianNsPerPair": 454.83500417710945,
+      "speedup": 1.9352765669506253,
+      "cacheHitRate": 0,
+      "samples": [
+        {
+          "rust": {
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 18078351.333333332,
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "nsPerStep": 32647700,
+            "allocatedBytes": 13406400
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "nsPerStep": 35009433.333333336,
+            "allocatedBytes": 13406400
+          },
+          "rust": {
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 18794059.666666668,
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 18275240.666666668,
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "nsPerStep": 37082133.333333336,
+            "allocatedBytes": 13406400
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "nsPerStep": 36295833.333333336,
+            "allocatedBytes": 13406400
+          },
+          "rust": {
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 19555757.0,
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "hits": 239400,
+            "iterations": 3,
+            "nsPerStep": 18754856.0,
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 3,
+            "pairs": 79800,
+            "hits": 239400,
+            "nsPerStep": 47281800,
+            "allocatedBytes": 13406400
+          }
+        }
+      ]
+    },
+    {
+      "colliders": 400,
+      "repeatedGeometry": true,
+      "mode": "bench",
+      "iterations": 100,
+      "pairs": 79800,
+      "rustMedianNsPerPair": 35.12434461152883,
+      "csharpMedianNsPerPair": 42.98387218045113,
+      "speedup": 1.2237629671342702,
+      "cacheHitRate": 0.9999498746867168,
+      "samples": [
+        {
+          "rust": {
+            "cacheHits": 79796,
+            "geometricPairTests": 4,
+            "hits": 7980000,
+            "iterations": 100,
+            "nsPerStep": 3899194.39,
+            "orderedHitSha256": "635b9f4b0f7b9e7c52a12ae695631d35af978a067db92f8af18936619926c855",
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 79800,
+            "hits": 7980000,
+            "geometricPairTests": 4,
+            "orderedHitSha256": "635b9f4b0f7b9e7c52a12ae695631d35af978a067db92f8af18936619926c855",
+            "nsPerStep": 4089346,
+            "allocatedBytes": 839160080
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 100,
+            "pairs": 79800,
+            "hits": 7980000,
+            "geometricPairTests": 4,
+            "orderedHitSha256": "635b9f4b0f7b9e7c52a12ae695631d35af978a067db92f8af18936619926c855",
+            "nsPerStep": 4403139,
+            "allocatedBytes": 839227576
+          },
+          "rust": {
+            "cacheHits": 79796,
+            "geometricPairTests": 4,
+            "hits": 7980000,
+            "iterations": 100,
+            "nsPerStep": 2972957.3,
+            "orderedHitSha256": "635b9f4b0f7b9e7c52a12ae695631d35af978a067db92f8af18936619926c855",
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "cacheHits": 79796,
+            "geometricPairTests": 4,
+            "hits": 7980000,
+            "iterations": 100,
+            "nsPerStep": 2802922.7,
+            "orderedHitSha256": "635b9f4b0f7b9e7c52a12ae695631d35af978a067db92f8af18936619926c855",
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 79800,
+            "hits": 7980000,
+            "geometricPairTests": 4,
+            "orderedHitSha256": "635b9f4b0f7b9e7c52a12ae695631d35af978a067db92f8af18936619926c855",
+            "nsPerStep": 3430113,
+            "allocatedBytes": 839141592
+          }
+        },
+        {
+          "csharp": {
+            "iterations": 100,
+            "pairs": 79800,
+            "hits": 7980000,
+            "geometricPairTests": 4,
+            "orderedHitSha256": "635b9f4b0f7b9e7c52a12ae695631d35af978a067db92f8af18936619926c855",
+            "nsPerStep": 3286727,
+            "allocatedBytes": 839144312
+          },
+          "rust": {
+            "cacheHits": 79796,
+            "geometricPairTests": 4,
+            "hits": 7980000,
+            "iterations": 100,
+            "nsPerStep": 2743155.98,
+            "orderedHitSha256": "635b9f4b0f7b9e7c52a12ae695631d35af978a067db92f8af18936619926c855",
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "cacheHits": 79796,
+            "geometricPairTests": 4,
+            "hits": 7980000,
+            "iterations": 100,
+            "nsPerStep": 2713937.82,
+            "orderedHitSha256": "635b9f4b0f7b9e7c52a12ae695631d35af978a067db92f8af18936619926c855",
+            "pairs": 79800,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "iterations": 100,
+            "pairs": 79800,
+            "hits": 7980000,
+            "geometricPairTests": 4,
+            "orderedHitSha256": "635b9f4b0f7b9e7c52a12ae695631d35af978a067db92f8af18936619926c855",
+            "nsPerStep": 3215702,
+            "allocatedBytes": 839120504
+          }
+        }
+      ]
+    }
+  ],
+  "measuredRustSources": {
+    "src/Allegiance.Server.Rust/src/collision/narrowphase.rs": "229b501dba6feeb99f601ead4030c3401d1b600c2a53faf6c47af385c21ad3e5",
+    "src/Allegiance.Server.Rust/src/collision/narrowphase/simplex.rs": "db38e2bb6009e9f523fc8c4a12d990cfe351fd71240329baaa3842cc58a6f28a",
+    "src/Allegiance.Server.Rust/src/collision/narrowphase/support.rs": "293ad8b0690fa0336b6fc3c2c3cc164cfac38e5f24d47bd4d2954192c829ef4b"
+  },
+  "rustBinarySha256": "71064154d40a2602a400d61d66a5ac26316588f810d586997bb08cd24f4e1f1e",
+  "allocationControl": {
+    "calls": 1,
+    "requestedBytes": 4096
+  },
+  "endedUtc": "2026-12-07T23:25:19Z",
+  "measuredAdapterSources": {
+    "tools/rs-narrowphase-oracle/main.rs": "b15c1778b61edcacc91ac765873d4b19b1bd8ad6f1c2cd0221fb731200a34684",
+    "tools/rs-narrowphase-oracle/Program.cs": "0f8c0fb08e2a958cbc97f8b51801486aed81fab821ec1939f897164263c432dd",
+    "tools/rs-narrowphase-oracle/bench.py": "b31272158b0fe8a0d1e27e931f4bafbb778bfcf4309a119bca7ac46cc83787c9"
+  }
+}

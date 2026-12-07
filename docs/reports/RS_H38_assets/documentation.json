@@ -1,0 +1,53 @@
+[
+  {
+    "name": "glossary",
+    "startedUtc": "2026-12-07T23:28:58Z",
+    "endedUtc": "2026-12-07T23:28:58Z",
+    "exit": 0,
+    "command": [
+      "python3",
+      "tools/check-glossary-links.py"
+    ],
+    "output": "GLOSSARY.md link check OK (1641 distinct paths checked).",
+    "fullOutputSha256": "cdc384523ea39f584bf95294030153a564ae31d6b956c02cc364bb2e91a26871"
+  },
+  {
+    "name": "parity",
+    "startedUtc": "2026-12-07T23:28:58Z",
+    "endedUtc": "2026-12-07T23:28:58Z",
+    "exit": 0,
+    "command": [
+      "python3",
+      "scripts/parity-scorecard.py"
+    ],
+    "output": "TOTAL | 100.00% (55/55) | 100.00% (21/21) | visual 0 | replaced 4\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 2 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 23 rows; 21 eligible; 21 implemented; implemented weight 55\ntest-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nmodel-tools-matrix.csv: validated 11 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nmodel-tools | 100.00% (16/16) | 100.00% (7/7) | visual 0 | replaced 5\nTOTAL | 100.00% (16/16) | 100.00% (7/7) | visual 0 | replaced 5\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 4 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 7 rows; 7 eligible; 7 implemented; implemented weight 16\nproduction: 0 rows; 0 eligible; 0 implemented; implemented weight 0\ntest-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0",
+    "fullOutputSha256": "aa0427bab4e4c450af7ee3604c45da1e526a1f18815276ec27f0a5f65cb0be75"
+  },
+  {
+    "name": "publish-guard",
+    "startedUtc": "2026-12-07T23:28:58Z",
+    "endedUtc": "2026-12-07T23:28:58Z",
+    "exit": 0,
+    "command": [
+      "bash",
+      "scripts/publish-guard.sh",
+      "410e5a0e",
+      "HEAD"
+    ],
+    "output": "[publish-guard] no new commits",
+    "fullOutputSha256": "903d0437ac00c0f710343ce9e8d65ceead554b42d0ca145ac16b7279fbb6f6b2"
+  },
+  {
+    "name": "diff-whitespace",
+    "startedUtc": "2026-12-07T23:28:58Z",
+    "endedUtc": "2026-12-07T23:28:58Z",
+    "exit": 0,
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "output": "",
+    "fullOutputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

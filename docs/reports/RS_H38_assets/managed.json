@@ -1,0 +1,177 @@
+[
+  {
+    "name": "solution",
+    "command": [
+      "dotnet",
+      "build",
+      "AllegianceCore.slnx",
+      "-p:NuGetAudit=false",
+      "--disable-build-servers",
+      "-nodeReuse:false",
+      "-p:UseSharedCompilation=false",
+      "-v:q"
+    ],
+    "startedUtc": "2026-12-07T22:36:30Z",
+    "endedUtc": "2026-12-07T22:37:24Z",
+    "seconds": 54.463,
+    "exit": 0,
+    "output": "    0 Warning(s)\n    0 Error(s)",
+    "fullOutputSha256": "3417639f73a8380d8eafeca831ec8d5f2b1dc4eec00b910f7b944274fc79c4e3"
+  },
+  {
+    "name": "tools",
+    "command": [
+      "tools/build-tools.sh"
+    ],
+    "startedUtc": "2026-12-07T22:37:24Z",
+    "endedUtc": "2026-12-07T22:49:04Z",
+    "seconds": 699.732,
+    "exit": 0,
+    "output": "    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\nbuild-tools: all 183 tool projects built",
+    "fullOutputSha256": "d566b623a77987eeeb2b325157844f694ad649531a5e5ea930fbbf44ffc30866"
+  },
+  {
+    "name": "P928AllocationTests-1",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P928AllocationTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=P928AllocationTests-1.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h38/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-07T22:49:04Z",
+    "endedUtc": "2026-12-07T22:51:51Z",
+    "seconds": 167.3,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 7 s - Allegiance.Core.Tests.dll (net10.0)",
+    "fullOutputSha256": "21d815e20319db087a3c8e972577b532aca674c61d4947965830444023099e27"
+  },
+  {
+    "name": "P928AllocationTests-2",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P928AllocationTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=P928AllocationTests-2.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h38/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-07T22:51:51Z",
+    "endedUtc": "2026-12-07T22:54:49Z",
+    "seconds": 177.936,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 6 s - Allegiance.Core.Tests.dll (net10.0)",
+    "fullOutputSha256": "0942a42bb5a3db604cf95e1c1a70e795e566e92d8974e1e91385bf14cef1c2c5"
+  },
+  {
+    "name": "P928AllocationTests-3",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P928AllocationTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=P928AllocationTests-3.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h38/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-07T22:54:49Z",
+    "endedUtc": "2026-12-07T22:57:47Z",
+    "seconds": 177.687,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     2, Skipped:     0, Total:     2, Duration: 6 s - Allegiance.Core.Tests.dll (net10.0)",
+    "fullOutputSha256": "1e35284a3692bcb9ccbdf6874b7e8a4815628d870551310fe589ab0e71449e18"
+  },
+  {
+    "name": "ShipKinematicsGoldenTests-1",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~ShipKinematicsGoldenTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=ShipKinematicsGoldenTests-1.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h38/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-07T22:57:47Z",
+    "endedUtc": "2026-12-07T22:59:07Z",
+    "seconds": 79.999,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 50 ms - Allegiance.Core.Tests.dll (net10.0)",
+    "fullOutputSha256": "d0305399bcb85a027b7869e044fc19c8c8447781f4b85159d118a74561115d3c"
+  },
+  {
+    "name": "ShipKinematicsGoldenTests-2",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~ShipKinematicsGoldenTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=ShipKinematicsGoldenTests-2.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h38/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-07T22:59:07Z",
+    "endedUtc": "2026-12-07T22:59:22Z",
+    "seconds": 15.207,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 47 ms - Allegiance.Core.Tests.dll (net10.0)",
+    "fullOutputSha256": "42d0f0946f1ba0a0da1be6a8c3aafe2460de2952469362fa190b358655e5afd5"
+  },
+  {
+    "name": "ShipKinematicsGoldenTests-3",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~ShipKinematicsGoldenTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=ShipKinematicsGoldenTests-3.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h38/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-07T22:59:22Z",
+    "endedUtc": "2026-12-07T22:59:29Z",
+    "seconds": 6.556,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 52 ms - Allegiance.Core.Tests.dll (net10.0)",
+    "fullOutputSha256": "d5c8a1b76b62f03d8e95a1002d5c3e291dd11a5c94226e91be30ae916471472e"
+  }
+]

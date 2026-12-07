@@ -1,0 +1,32 @@
+[
+  {
+    "name": "workspace-1",
+    "passed": 304,
+    "ignored": 2
+  },
+  {
+    "name": "workspace-2",
+    "passed": 304,
+    "ignored": 2
+  },
+  {
+    "name": "workspace-3",
+    "passed": 304,
+    "ignored": 2
+  },
+  {
+    "name": "new-tests-1",
+    "passed": 7,
+    "ignored": 0
+  },
+  {
+    "name": "new-tests-2",
+    "passed": 7,
+    "ignored": 0
+  },
+  {
+    "name": "new-tests-3",
+    "passed": 7,
+    "ignored": 0
+  }
+]

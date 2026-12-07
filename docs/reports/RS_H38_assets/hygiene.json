@@ -1,0 +1,13 @@
+{
+  "startedUtc": "2026-12-07T23:28:58Z",
+  "endedUtc": "2026-12-07T23:28:58Z",
+  "pathsChecked": 57,
+  "ledgerRows": 389,
+  "ownedLedgerRows": 10,
+  "parityRows": 16,
+  "evidenceBytes": 817839,
+  "secretPersonalHomePrivateAddressHits": 0,
+  "newMedia": [],
+  "productionCsharpAndClientsChanged": false,
+  "indexUnchanged": true
+}

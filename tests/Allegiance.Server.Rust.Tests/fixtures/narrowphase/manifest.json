@@ -1,0 +1,40 @@
+{
+  "schema": "rs-h38-narrowphase/1",
+  "ownedSources": {
+    "src/Allegiance.Server.Rust/src/collision/narrowphase/simplex.rs": "db38e2bb6009e9f523fc8c4a12d990cfe351fd71240329baaa3842cc58a6f28a",
+    "src/Allegiance.Server.Rust/src/collision/narrowphase/support.rs": "293ad8b0690fa0336b6fc3c2c3cc164cfac38e5f24d47bd4d2954192c829ef4b",
+    "src/Allegiance.Server.Rust/src/collision/narrowphase.rs": "229b501dba6feeb99f601ead4030c3401d1b600c2a53faf6c47af385c21ad3e5",
+    "tests/Allegiance.Server.Rust.Tests/narrowphase.rs": "277ff9291e33ccf11e7b5bd6ed5caa0760a96766119fd4dc44812bb6df0e43d4",
+    "tests/Allegiance.Server.Rust.Tests/narrowphase_alloc.rs": "0b121b620def7fbad372f018c6bb6d607578d772c9070319d632c14e02ff6b8d",
+    "tools/rs-narrowphase-oracle/Oracle.cs": "b1f8eb0a4426a10b46a0211e9c2bec52d22474691199c5aa7435d7ac0027917e",
+    "tools/rs-narrowphase-oracle/Program.cs": "0f8c0fb08e2a958cbc97f8b51801486aed81fab821ec1939f897164263c432dd",
+    "tools/rs-narrowphase-oracle/README.md": "79c3cc7e06456dd431dcdddc04b4667d4a5dab088c6158ae74f315976d41d2ff",
+    "tools/rs-narrowphase-oracle/allocations.c": "2af97e73d3633fda8b7ddcb517fafaa9b04ba2340d326a549ed9b1409a3fffab",
+    "tools/rs-narrowphase-oracle/baseline/baseline.csproj": "65df7d28f62539ab7e0fda7ecaae02d9deaeb6b21da289de807c83436c1ddd7f",
+    "tools/rs-narrowphase-oracle/bench.py": "b31272158b0fe8a0d1e27e931f4bafbb778bfcf4309a119bca7ac46cc83787c9",
+    "tools/rs-narrowphase-oracle/check.py": "34e6fcee6c68a686212fd14c65f746e8b460548d5baf123e50402499433d7c33",
+    "tools/rs-narrowphase-oracle/core/core.csproj": "350513725bfb00ac42b03e72bd29c4276cf6eb4786884ac8e1e5afbc5ea6ffa0",
+    "tools/rs-narrowphase-oracle/corpus.py": "11213b504e3c3f76e867ff6aa3a0054414cf4e969e94c817bb847ab1c3a8e15e",
+    "tools/rs-narrowphase-oracle/driver.rs": "aff7cc79cf31cc86124a94f44eb21a9cc19d18c16f349885884e0147af8707a2",
+    "tools/rs-narrowphase-oracle/hygiene.py": "b73b0810c1ca918ec277687ddd8309553d1b277943c1b9caca526890090ed462",
+    "tools/rs-narrowphase-oracle/live.rs": "1233ae1aff7e765eff08e86de5197babbdd5ae02a11d95f9fb6b7294c12302f4",
+    "tools/rs-narrowphase-oracle/main.rs": "b15c1778b61edcacc91ac765873d4b19b1bd8ad6f1c2cd0221fb731200a34684",
+    "tools/rs-narrowphase-oracle/mutants.py": "fe023375fc2c2405fde86e5464ae62095256296851e05d99230723c9b1d45957",
+    "tools/rs-narrowphase-oracle/prepare.py": "b2307fdb924f61a4e0a9c54d9a3e03a24e6577907e3012b1186b5a486fe849ed",
+    "tools/rs-narrowphase-oracle/private.py": "3b5fc5396f22de75af5d4d0101651b6827f93bc3e4a3840dfec03eb9e9e32463",
+    "tools/rs-narrowphase-oracle/rs-narrowphase-oracle.csproj": "ad690d57dfaf82187bfe918079fbee8d8cfbd57ca7affe368fd07c18cf15b58e",
+    "tools/rs-narrowphase-oracle/verify.py": "0721debca485fb799994ded72f19caef2a53ce3c6211364ac88a5186367c3431"
+  },
+  "goldens": {
+    "boundaries.script.json.gz": "df3a00be9f57ae30fe4c6e53f01cfe15a8adfc8eaf4bb53a060448a657719f20",
+    "boundaries.trace.gz": "04d53975bdc86884967cc0cc79c9a6feac6715c31ef7f7115341a2145431f14f",
+    "cache.script.json.gz": "2edc6bb60d138682bdeac1bc6a3844287421c88b8d4580bf4c78af7705f00cbc",
+    "cache.trace.gz": "f32129b8b854275ce25c5f99f6bc6c4218ef9b029d9a0e3edeb7ba695357ae11",
+    "live.script.json.gz": "3479c0de62b2e48d1e502782dfc58614b77418915c7393079fca6d1bf405f448",
+    "live.trace.gz": "d27d4df5a5cfee0e25f7d59559a119a063cc85b1da93744c7675956f8b48a0c8",
+    "random.script.json.gz": "53b7f241af5dc6850938678551013b41e77e953e804129b8d58e0bc6610e40bc",
+    "random.trace.gz": "b1857217cbe9a6503f8c49e9fcc1af0e2b6660fce849e0fbfbf0060c80b18b43",
+    "simplex.script.json.gz": "e6d0131d3fe7964286c59f4e96acd84a8dba088453bd000a5aae269b79414e36",
+    "simplex.trace.gz": "b5cf0a23c8ad72d8552eacd88c5da311dab2198f8084a5f26a5cda1846036f36"
+  }
+}

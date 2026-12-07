@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <DefineConstants>$(DefineConstants);PRISTINE</DefineConstants>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Program.cs;../Oracle.cs" />
+    <ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" />
+  </ItemGroup>
+</Project>

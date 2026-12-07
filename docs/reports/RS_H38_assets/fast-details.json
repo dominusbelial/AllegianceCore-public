@@ -1,0 +1,152 @@
+{
+  "total": 17749,
+  "outcomes": {
+    "Passed": 17740,
+    "Failed": 2,
+    "NotExecuted": 7
+  },
+  "seconds": 626.941505697032,
+  "calibratedLimitSeconds": 11.580901856763926,
+  "failures": [
+    {
+      "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+      "outcome": "Failed",
+      "seconds": 0.703146,
+      "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+    },
+    {
+      "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+      "outcome": "Failed",
+      "seconds": 0.5041021,
+      "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+    }
+  ],
+  "timingOffenders": [
+    {
+      "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "outcome": "Passed",
+      "seconds": 14.437599
+    },
+    {
+      "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+      "outcome": "Passed",
+      "seconds": 15.1463805
+    },
+    {
+      "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+      "outcome": "Passed",
+      "seconds": 13.1339656
+    },
+    {
+      "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+      "outcome": "Passed",
+      "seconds": 14.487957
+    }
+  ],
+  "sourceTrxSha256": {
+    "fast/Allegiance.ClientCore.Browser.Tests-main.trx": "2cde7d0165ba81004bbe845c4e515f7dda7e5ebbc32c66f3e7f77e831eb9f157",
+    "fast/Allegiance.ClientCore.Game.Browser.Tests-main.trx": "7f719c665525d1f2ca4ee2e8d90177e72a4e315e8747b600c03fc1e9b2882cdf",
+    "fast/Allegiance.ClientCore.MonoGame.Tests-main.trx": "bdac6253f4b6cdf45ea9ab89e1b5acc822fa601015862d5c24927cc417e46028",
+    "fast/Allegiance.ClientCore.Tests-main.trx": "591311c63a963806c607fb72a9f82a7eb51bad130956eb1c8992545b92d3effc",
+    "fast/Allegiance.ClientCore.Tests-quarantine.trx": "ff7123b93ae38ba2cf3b1a78ae95becafbe78d97a9eacdb167a2c24d56e328d1",
+    "fast/Allegiance.Core.Tests-main.trx": "02b365f62b8dde96777613b725dd05da9c3eacf621aa667112a577800251cab9",
+    "fast/Allegiance.Core.Tests-quarantine.trx": "c2bb904cb8592454d490222c638cafe75d43e41ec94013882b20f04e49079412",
+    "fast/Allegiance.Lobby.Tests-main.trx": "14f5aa9ac731e9db70b5c9af5aab6aca615aca2a88fdcf332595e0348439882b",
+    "fast/Allegiance.Update.Tests-main.trx": "293161d1dbd5e7efe4498f93c8d42bb1c7613035fcec42dd7c9427d7a9593a8a"
+  },
+  "summary": {
+    "tier": "fast",
+    "seconds": 626.941505697032,
+    "projects": {
+      "Allegiance.ClientCore.Browser.Tests": {
+        "count": 69,
+        "outcomes": {
+          "Passed": 69
+        }
+      },
+      "Allegiance.ClientCore.Game.Browser.Tests": {
+        "count": 567,
+        "outcomes": {
+          "Passed": 567
+        }
+      },
+      "Allegiance.Lobby.Tests": {
+        "count": 332,
+        "outcomes": {
+          "Passed": 332
+        }
+      },
+      "Allegiance.Update.Tests": {
+        "count": 55,
+        "outcomes": {
+          "Passed": 55
+        }
+      },
+      "Allegiance.ClientCore.MonoGame.Tests": {
+        "count": 7125,
+        "outcomes": {
+          "Passed": 7119,
+          "Failed": 2,
+          "NotExecuted": 4
+        }
+      },
+      "Allegiance.ClientCore.Tests": {
+        "count": 2649,
+        "outcomes": {
+          "Passed": 2649
+        }
+      },
+      "Allegiance.Core.Tests": {
+        "count": 6952,
+        "outcomes": {
+          "Passed": 6949,
+          "NotExecuted": 3
+        }
+      }
+    },
+    "calibration": {
+      "factor": 1.1580901856763925,
+      "referenceMs": 4.366,
+      "nominalMs": 3.77,
+      "fastLimitSeconds": 11.580901856763926
+    },
+    "timingOffenders": [
+      {
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "seconds": 14.437599
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+        "outcome": "Passed",
+        "seconds": 15.1463805
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+        "outcome": "Passed",
+        "seconds": 13.1339656
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+        "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+        "outcome": "Passed",
+        "seconds": 14.487957
+      }
+    ],
+    "errors": [
+      "Allegiance.ClientCore.MonoGame.Tests: main failed",
+      "4 Fast test executions exceeded the calibrated 10 second limit"
+    ],
+    "quarantineFlakes": [],
+    "infrastructure": {
+      "tier": "Fast",
+      "count": 9,
+      "seconds": 0.03812797396676615,
+      "exitCode": 0,
+      "timingGuardPassed": true
+    }
+  }
+}

@@ -98,7 +98,7 @@
     },
     {
       "Path": "src/Allegiance.Server/Server.Lobby.cs",
-      "Sha256": "700bbed17809af3aa880c90cc5901b65efbb7a9501136e7dd7a6fbc318ae3bf7"
+      "Sha256": "31f3b59d0288510687d7cc9c969dae8146ffb5883a8aade25c7cdd3e39a5134e"
     },
     {
       "Path": "src/Allegiance.Server/ServerHost.cs",

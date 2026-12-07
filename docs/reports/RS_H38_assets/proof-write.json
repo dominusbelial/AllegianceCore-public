@@ -1,0 +1,167 @@
+{
+  "startedUtc": "2026-12-07T23:26:18Z",
+  "rows": [
+    {
+      "name": "boundaries",
+      "steps": 236,
+      "rows": 853,
+      "candidatePairs": 229,
+      "hits": 227,
+      "sha256": "c70ab310ecb60c2eaf1f2987cd0b280435f2c3856b9ce7d8b309469d008000bb",
+      "pristineCoreSha256": "c70ab310ecb60c2eaf1f2987cd0b280435f2c3856b9ce7d8b309469d008000bb",
+      "coverage": "coverage:421,262,1404,1030,0,214,1238,4,32,0",
+      "geometricPairTests": 192,
+      "startedUtc": "2026-12-07T23:26:18Z",
+      "endedUtc": "2026-12-07T23:26:18Z"
+    },
+    {
+      "name": "cache",
+      "steps": 5,
+      "rows": 5550,
+      "candidatePairs": 2922,
+      "hits": 2618,
+      "sha256": "8be70e26b37b45fea1f3d86024bf1bd27ee18c63f1bd41dd652d2a2daf32b679",
+      "pristineCoreSha256": "8be70e26b37b45fea1f3d86024bf1bd27ee18c63f1bd41dd652d2a2daf32b679",
+      "coverage": "coverage:3695,3695,6249,3268,0,0,3698,54,1563,0",
+      "geometricPairTests": 773,
+      "startedUtc": "2026-12-07T23:26:18Z",
+      "endedUtc": "2026-12-07T23:26:18Z"
+    },
+    {
+      "name": "random",
+      "steps": 1200,
+      "rows": 14699,
+      "candidatePairs": 10057,
+      "hits": 3223,
+      "sha256": "906b5995672baceb2356eea7d84213d1aecad38e0a1d7dfa8e200d9872929a38",
+      "pristineCoreSha256": "906b5995672baceb2356eea7d84213d1aecad38e0a1d7dfa8e200d9872929a38",
+      "coverage": "coverage:17786,9075,35369,20779,0,5908,35842,0,0,0",
+      "geometricPairTests": 7729,
+      "startedUtc": "2026-12-07T23:26:18Z",
+      "endedUtc": "2026-12-07T23:26:19Z"
+    },
+    {
+      "name": "simplex",
+      "steps": 2044,
+      "rows": 2044,
+      "candidatePairs": 0,
+      "hits": 0,
+      "sha256": "af971cf7c69bfd5623e0d658557a15a1d491d0720c65d1cd935f093838fae90b",
+      "pristineCoreSha256": "af971cf7c69bfd5623e0d658557a15a1d491d0720c65d1cd935f093838fae90b",
+      "coverage": "coverage:0,0,0,0,511,511,511,0,0,0",
+      "geometricPairTests": 0,
+      "startedUtc": "2026-12-07T23:26:19Z",
+      "endedUtc": "2026-12-07T23:26:19Z"
+    },
+    {
+      "name": "live",
+      "steps": 1200,
+      "rows": 10496,
+      "candidatePairs": 2096,
+      "hits": 1200,
+      "sha256": "dfca00e220edf8e44657fec9017e5630aae44dc810e1d9a1107b0eba454ace80",
+      "pristineCoreSha256": "dfca00e220edf8e44657fec9017e5630aae44dc810e1d9a1107b0eba454ace80",
+      "coverage": "coverage:5088,0,0,0,0,0,0,0,0,0",
+      "geometricPairTests": 2096,
+      "startedUtc": "2026-12-07T23:26:19Z",
+      "endedUtc": "2026-12-07T23:26:19Z"
+    }
+  ],
+  "observedCsharpSources": {
+    "src/Allegiance.Core/Collision/NarrowPhase.cs": "aea0c89e8459de094d1fcc0fef84f4eebf7d00427870044d2e74e09a1e22cad8",
+    "src/Allegiance.Core/Collision/Collider.cs": "65856750fe1767d3d66a84379f8ba7c9fc25212d0d1c02aa7c6a1e5e8daf960b",
+    "src/Allegiance.Core/Collision/CollisionDetector.cs": "c7a0527a475a434b3615d9209b12c4920dfb389e6d245d9d3139b2ea25a6194d",
+    "src/Allegiance.Core/Collision/Vector3.cs": "832433a3efe09c5d1efbf9dfb17f40bf0ea7e824ed16cc3e295d809e729a3217"
+  },
+  "liveProvenance": {
+    "schema": "rs-h36-live-stage-input/1",
+    "tapeSha256": "90b5b019667b780faab072865e5c4f4149e700a4b4249974feedbfc875a96d13",
+    "tapeBytes": 7440599,
+    "config": "tools/rs-oracle/runner/v1/combat.json",
+    "configSha256": "84B3401091463FC5AAB26E8F08BF23FCF5F7ED460E8EB7D3DCD179B102D73618",
+    "seed": 74004,
+    "script": "Combat",
+    "oracleBuild": "1.0.0+26a34ab11a1ddc69fd6302e2e68e7b6fe5e2eff5",
+    "recordedTicks": 1200,
+    "replayedTicks": 1200,
+    "selectedControlFrames": 2685,
+    "ships": 3,
+    "scope": "Real H05b config-boot TCP controls and all SimDt samples; synthetic hulls/initial poses, stubbed out-of-scope bodies; no world/collision equivalence claim",
+    "startedUtc": "2026-12-07T14:10:47Z",
+    "endedUtc": "2026-12-07T14:10:47Z",
+    "traceSha256": "c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19",
+    "motionRows": 3600
+  },
+  "observedLiveScriptSha256": "5cf2b37c3548a5ff838d9c6ccc149a0af2e3858b5363c3c8d5faaa81a96ee553",
+  "private": {
+    "hullTypes": 447,
+    "stationTypes": 143,
+    "uniquePresentModels": 260,
+    "missingTypes": 0,
+    "steps": 2360,
+    "rows": 7995,
+    "sha256": "8b38048b2637dd7a577d3bec7d50d27ea684b0cae9f94d183c8e30294b3404ae",
+    "sourceAggregateSha256": "d282ae3c60909d1a2fd89aab158bbe11e40922e8b00e2a37717383bd9b9b4441",
+    "coverage": "coverage:4130,4130,162823,49976,44,12522,85124,24,1947,0"
+  },
+  "negativeControls": [
+    {
+      "name": "reassociated-dot-sum",
+      "startedUtc": "2026-12-07T23:26:20Z",
+      "endedUtc": "2026-12-07T23:26:23Z",
+      "step": 4,
+      "passName": "all",
+      "kind": "pair",
+      "pair": [
+        "1",
+        "3"
+      ],
+      "field": "impactTime",
+      "ulp": 5,
+      "row": 80,
+      "expected": "4|all|pair|6|1|3|1|3d0aac02|-3|-3|be826613|bf778ee4|39322000|3fa80470|3f1bbd68|c007779b|3fa80470|3f1bbd68|c007779b",
+      "actual": "4|all|pair|6|1|3|1|3d0aac07|-3|-3|be82660f|bf778ee4|39323000|3fa80470|3f1bbd6c|c007779c|3fa80470|3f1bbd6c|c007779c",
+      "ulpReason": "raw IEEE distance"
+    },
+    {
+      "name": "reversed-cvh-subshape-order",
+      "startedUtc": "2026-12-07T23:26:23Z",
+      "endedUtc": "2026-12-07T23:26:26Z",
+      "step": 9,
+      "passName": "all",
+      "kind": "pair",
+      "pair": [
+        "0",
+        "1"
+      ],
+      "field": "impactTime",
+      "ulp": 1131520,
+      "row": 37,
+      "expected": "9|all|pair|0|0|1|1|3dd34000|0|-3|3f800000|00000000|00000000|3ffbf800|3f000000|3f000000|40000000|00000000|00000000",
+      "actual": "9|all|pair|0|0|1|1|3de48400|0|-3|3f800000|00000000|00000000|3ff12d80|3f000000|3f000000|40000000|00000000|00000000",
+      "firstSubShapeDifference": {
+        "step": 13,
+        "pair": [
+          0,
+          1
+        ],
+        "field": "subShapeA",
+        "expected": 1,
+        "actual": 0,
+        "ulp": null
+      },
+      "ulpReason": "raw IEEE distance"
+    }
+  ],
+  "endedUtc": "2026-12-07T23:26:26Z",
+  "command": [
+    "python3",
+    "tools/rs-narrowphase-oracle/check.py",
+    "--write",
+    "--no-build",
+    "--private",
+    "--negative-controls"
+  ],
+  "exit": 0,
+  "output": "narrowphase oracle: exact raw bits; pristine Core decisions equal"
+}

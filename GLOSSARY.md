@@ -20,6 +20,19 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust scalar narrowphase (RS-H38)** — mixed-precision swept spheres, ordered CVH
+  intervals/support, Gilbert/Johnson simplex and impact/sub-shape results in
+  `src/Allegiance.Server.Rust/src/collision/narrowphase.rs` and
+  `src/Allegiance.Server.Rust/src/collision/narrowphase/`; H20 support is prepared
+  once, H37 candidate results reuse ordered bitwise geometry only within each call.
+  Native `_Utility/HitTest.cpp:114-206,304-549,921-1136,1226-1948`; exact C# policies
+  and diagnostic support witnesses are classified in `docs/parity/rs-h38-narrowphase.csv`.
+  Scratch/pristine Core differential, live-sourced candidates, compiled mutants
+  and allocation/performance proof: `tools/rs-narrowphase-oracle/README.md`;
+  tests `tests/Allegiance.Server.Rust.Tests/narrowphase.rs` and
+  `tests/Allegiance.Server.Rust.Tests/narrowphase_alloc.rs`. Receipt:
+  `docs/reports/RS_H38_NARROWPHASE.md`. Contact resolution remains H39; no backend enabled.
+
 - **Rust broadphase and collider formation (RS-H37)** — exact scalar swept bounds,
   widest-axis sparse sweep and dense crossover, category predicates and registration-ordered
   candidates in `src/Allegiance.Server.Rust/src/collision/broadphase.rs`, with H20-borrowed

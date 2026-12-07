@@ -1,0 +1,52 @@
+[
+  {
+    "name": "final-fmt",
+    "command": [
+      "cargo",
+      "fmt",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--check"
+    ],
+    "startedUtc": "2026-12-07T23:24:42Z",
+    "endedUtc": "2026-12-07T23:24:42Z",
+    "exit": 0,
+    "output": ""
+  },
+  {
+    "name": "final-clippy",
+    "command": [
+      "cargo",
+      "clippy",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--workspace",
+      "--all-targets",
+      "--locked",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "startedUtc": "2026-12-07T23:24:42Z",
+    "endedUtc": "2026-12-07T23:24:47Z",
+    "exit": 0,
+    "output": "    Checking libc v0.2.191\n    Checking num-traits v0.2.19\n    Checking icu_normalizer_data v2.4.0\n    Checking icu_locale_fallback_data v2.4.0\n    Checking icu_collator_data v2.4.0\n    Checking serde_core v1.0.229\n    Checking zmij v1.0.23\n    Checking zerofrom v0.1.8\n    Checking yoke v0.8.4\n    Checking zerovec v0.11.9\n    Checking zerotrie v0.2.5\n    Checking getrandom v0.4.4\n    Checking crypto-common v0.2.2\n    Checking crypto-bigint v0.7.12\n    Checking tinystr v0.8.5\n    Checking potential_utf v0.1.6\n    Checking icu_collections v2.4.0\n    Checking icu_locale_core v2.4.0\n    Checking digest v0.11.3\n    Checking hmac v0.13.0\n    Checking signature v3.0.0\n    Checking sha2 v0.11.3\n    Checking serde_json v1.0.157\n    Checking icu_provider v2.4.0\n    Checking icu_normalizer v2.4.0\n    Checking icu_properties v2.4.0\n    Checking icu_locale_fallback v2.4.0\n    Checking elliptic-curve v0.14.3\n    Checking primefield v0.14.0\n    Checking rfc6979 v0.6.0\n    Checking icu_collator v2.4.1\n    Checking wnaf v0.14.1\n    Checking ecdsa v0.17.0\n    Checking primeorder v0.14.0\n    Checking p256 v0.14.0\n    Checking allegiance-server v0.1.0 ($REPO/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.91s\n"
+  },
+  {
+    "name": "final-oracle-debug-build",
+    "command": [
+      "dotnet",
+      "build",
+      "tools/rs-narrowphase-oracle/rs-narrowphase-oracle.csproj",
+      "-p:NuGetAudit=false",
+      "--disable-build-servers",
+      "-nodeReuse:false",
+      "-p:UseSharedCompilation=false",
+      "-v:q"
+    ],
+    "startedUtc": "2026-12-07T23:24:47Z",
+    "endedUtc": "2026-12-07T23:25:26Z",
+    "exit": 0,
+    "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:06.71\n"
+  }
+]

@@ -1,0 +1,167 @@
+[
+  {
+    "name": "fmt",
+    "command": [
+      "cargo",
+      "fmt",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--check"
+    ],
+    "startedUtc": "2026-12-07T22:56:20Z",
+    "endedUtc": "2026-12-07T22:56:20Z",
+    "seconds": 0.418,
+    "exit": 0,
+    "output": "",
+    "fullOutputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "clippy",
+    "command": [
+      "cargo",
+      "clippy",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--workspace",
+      "--all-targets",
+      "--locked",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "startedUtc": "2026-12-07T22:56:20Z",
+    "endedUtc": "2026-12-07T22:56:24Z",
+    "seconds": 4.31,
+    "exit": 0,
+    "output": "    Checking sha2 v0.11.3",
+    "fullOutputSha256": "e011a88089a823265ac19823fce130a6559bedc0af55620dbc4e77475c2a3362"
+  },
+  {
+    "name": "new-tests-1",
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--locked",
+      "--test",
+      "narrowphase",
+      "--test",
+      "narrowphase_alloc"
+    ],
+    "startedUtc": "2026-12-07T22:56:24Z",
+    "endedUtc": "2026-12-07T22:56:27Z",
+    "seconds": 3.056,
+    "exit": 0,
+    "output": "test every_cached_hit_and_miss_matches_uncached_after_motion_and_population_changes ... ok\ntest csharp_goldens_match_all_candidate_results_witness_bits_and_ordered_cache_expansion ... ok\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.41s",
+    "fullOutputSha256": "273e4720f1d31d91685b6e13587c01fb37ee178a3cbc0fde97df31466cf13cfd"
+  },
+  {
+    "name": "workspace-1",
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--workspace",
+      "--locked"
+    ],
+    "startedUtc": "2026-12-07T22:56:27Z",
+    "endedUtc": "2026-12-07T22:58:36Z",
+    "seconds": 128.579,
+    "exit": 0,
+    "output": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 73.24s\ntest independent_csharp_goldens_cover_every_ordered_stage_clock_and_motion_bit ... ok\ntest live_recording_matches_csharp_at_all_four_phase_flag_combinations ... ok\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.45s\ntest bounds_types_short_packets_and_peer_eof_match_csharp ... ok\ntest independent_csharp_loopback_timeline_goldens_match_every_event ... ok\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.26s\ntest full_id_space_and_unreserved_return_match_csharp_policy ... ok\ntest independent_csharp_lifecycle_bytes ... ok\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s\ntest canonical_raw_bytes_match_full_csharp_example ... ok\ntest negative_controls_name_changed_field_and_skipped_draw ... ok\ntest all_seeded_topologies_and_ordered_refusals_match_csharp ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.26s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s\ntest varints_cover_full_unsigned_range_and_noncanonical_csharp_forms ... ok\ntest injected_entropy_failures_propagate_without_creating_security_tokens ... ok\ntest steady_pool_is_bounded_under_large_to_small_shape_churn ... ok\ntest independent_production_csharp_scripts_are_byte_exact ... ok\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s\ntest independent_csharp_step_dumps_match_every_saved_canonical_digest ... ok\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s\ntest negative_control_one_flipped_bit_in_a_compact_vector_fails_and_is_named ... ok\ntest composite_refusals_match_the_csharp_class_and_message ... ok\ntest every_primitive_boundary_row_matches_csharp_bytes_and_values ... ok\ntest composite_messages_match_csharp_bytes_values_and_round_trip ... ok\ntest negative_control_changed_rounding_tie_fails_and_is_named ... ok\ntest record_layout_matches_the_declared_csharp_layout ... ok\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\ntest the_committed_csv_matches_the_script_regeneration ... ok\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest gunfire_batch_expansion_matches_the_csharp_equivalence ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s\ntest frame_refuses_every_csharp_shape_before_it_reads_past_the_buffer ... ok\ntest negative_control_changed_padding_byte_fails_and_is_named ... ok\ntest encode_matches_every_csharp_literal_byte ... ok\ntest zero_id_mapping_matches_the_csharp_catalog_and_native_guard ... ok\ntest crc_matches_the_rs_h06_independent_vectors_and_the_literal_packets ... ok\ntest declared_layouts_match_the_csharp_oracle ... ok\ntest negative_control_shifted_var_offset_fails_and_is_named ... ok\ntest negative_control_changed_crc_byte_fails_and_is_named ... ok\ntest decode_matches_every_csharp_outcome_and_round_trips ... ok\ntest packets_pack_to_the_csharp_bytes_and_unpack_to_the_csharp_outcomes ... ok\ntest corpus_is_integrity_checked_and_still_matches_the_csharp_sources ... ok\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s\ntest exact_liveness_boundaries_and_human_exemptions_match_csharp ... ok\ntest unknown_progress_and_hard_errors_close_with_exact_reason ... ok\ntest full_width_collision_retirement_exhaustion_and_shared_fanout ... ok\ntest every_saved_step_matches_independent_csharp_goldens ... ok\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s\ntest warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.99s\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\ntest handshake_deadline_aborts_silent_and_partial_heads_without_bytes ... ok\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest cli_reports_counts_and_has_explicit_failure_codes ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "fullOutputSha256": "5a641eba0f0e0162c51d74607486ca099008bdad9d14713079579597f90a0590"
+  },
+  {
+    "name": "new-tests-2",
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--locked",
+      "--test",
+      "narrowphase",
+      "--test",
+      "narrowphase_alloc"
+    ],
+    "startedUtc": "2026-12-07T22:58:36Z",
+    "endedUtc": "2026-12-07T22:58:39Z",
+    "seconds": 2.804,
+    "exit": 0,
+    "output": "test every_cached_hit_and_miss_matches_uncached_after_motion_and_population_changes ... ok\ntest csharp_goldens_match_all_candidate_results_witness_bits_and_ordered_cache_expansion ... ok\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.32s",
+    "fullOutputSha256": "a4d273780626cb666b219ebea5f64ae728711df336781de44a34723ba9c4a711"
+  },
+  {
+    "name": "workspace-2",
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--workspace",
+      "--locked"
+    ],
+    "startedUtc": "2026-12-07T22:58:39Z",
+    "endedUtc": "2026-12-07T23:00:44Z",
+    "seconds": 124.72,
+    "exit": 0,
+    "output": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 74.40s\ntest independent_csharp_goldens_cover_every_ordered_stage_clock_and_motion_bit ... ok\ntest live_recording_matches_csharp_at_all_four_phase_flag_combinations ... ok\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.17s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.33s\ntest bounds_types_short_packets_and_peer_eof_match_csharp ... ok\ntest independent_csharp_loopback_timeline_goldens_match_every_event ... ok\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.26s\ntest full_id_space_and_unreserved_return_match_csharp_policy ... ok\ntest independent_csharp_lifecycle_bytes ... ok\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s\ntest canonical_raw_bytes_match_full_csharp_example ... ok\ntest negative_controls_name_changed_field_and_skipped_draw ... ok\ntest all_seeded_topologies_and_ordered_refusals_match_csharp ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.60s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s\ntest injected_entropy_failures_propagate_without_creating_security_tokens ... ok\ntest varints_cover_full_unsigned_range_and_noncanonical_csharp_forms ... ok\ntest steady_pool_is_bounded_under_large_to_small_shape_churn ... ok\ntest independent_production_csharp_scripts_are_byte_exact ... ok\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s\ntest independent_csharp_step_dumps_match_every_saved_canonical_digest ... ok\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s\ntest composite_refusals_match_the_csharp_class_and_message ... ok\ntest negative_control_one_flipped_bit_in_a_compact_vector_fails_and_is_named ... ok\ntest negative_control_changed_rounding_tie_fails_and_is_named ... ok\ntest composite_messages_match_csharp_bytes_values_and_round_trip ... ok\ntest record_layout_matches_the_declared_csharp_layout ... ok\ntest every_primitive_boundary_row_matches_csharp_bytes_and_values ... ok\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\ntest the_committed_csv_matches_the_script_regeneration ... ok\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\ntest gunfire_batch_expansion_matches_the_csharp_equivalence ... ok\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s\ntest frame_refuses_every_csharp_shape_before_it_reads_past_the_buffer ... ok\ntest encode_matches_every_csharp_literal_byte ... ok\ntest declared_layouts_match_the_csharp_oracle ... ok\ntest zero_id_mapping_matches_the_csharp_catalog_and_native_guard ... ok\ntest negative_control_changed_crc_byte_fails_and_is_named ... ok\ntest negative_control_changed_padding_byte_fails_and_is_named ... ok\ntest crc_matches_the_rs_h06_independent_vectors_and_the_literal_packets ... ok\ntest negative_control_shifted_var_offset_fails_and_is_named ... ok\ntest packets_pack_to_the_csharp_bytes_and_unpack_to_the_csharp_outcomes ... ok\ntest decode_matches_every_csharp_outcome_and_round_trips ... ok\ntest corpus_is_integrity_checked_and_still_matches_the_csharp_sources ... ok\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s\ntest unknown_progress_and_hard_errors_close_with_exact_reason ... ok\ntest exact_liveness_boundaries_and_human_exemptions_match_csharp ... ok\ntest full_width_collision_retirement_exhaustion_and_shared_fanout ... ok\ntest every_saved_step_matches_independent_csharp_goldens ... ok\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s\ntest warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.12s\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\ntest handshake_deadline_aborts_silent_and_partial_heads_without_bytes ... ok\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest cli_reports_counts_and_has_explicit_failure_codes ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "fullOutputSha256": "bead27c7d61e4f6324958793970a3ebbff9684da973443c8e5ec711fcd8f6836"
+  },
+  {
+    "name": "new-tests-3",
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--locked",
+      "--test",
+      "narrowphase",
+      "--test",
+      "narrowphase_alloc"
+    ],
+    "startedUtc": "2026-12-07T23:00:44Z",
+    "endedUtc": "2026-12-07T23:00:47Z",
+    "seconds": 3.133,
+    "exit": 0,
+    "output": "test every_cached_hit_and_miss_matches_uncached_after_motion_and_population_changes ... ok\ntest csharp_goldens_match_all_candidate_results_witness_bits_and_ordered_cache_expansion ... ok\ntest result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.48s",
+    "fullOutputSha256": "af23dfb4117a5780ed1ad168fc5fde631869ddd78ecc7c10540718743945574b"
+  },
+  {
+    "name": "workspace-3",
+    "command": [
+      "cargo",
+      "test",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--workspace",
+      "--locked"
+    ],
+    "startedUtc": "2026-12-07T23:00:47Z",
+    "endedUtc": "2026-12-07T23:02:55Z",
+    "seconds": 127.906,
+    "exit": 0,
+    "output": "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 75.48s\ntest independent_csharp_goldens_cover_every_ordered_stage_clock_and_motion_bit ... ok\ntest live_recording_matches_csharp_at_all_four_phase_flag_combinations ... ok\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.87s\ntest bounds_types_short_packets_and_peer_eof_match_csharp ... ok\ntest independent_csharp_loopback_timeline_goldens_match_every_event ... ok\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.25s\ntest full_id_space_and_unreserved_return_match_csharp_policy ... ok\ntest independent_csharp_lifecycle_bytes ... ok\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s\ntest canonical_raw_bytes_match_full_csharp_example ... ok\ntest negative_controls_name_changed_field_and_skipped_draw ... ok\ntest all_seeded_topologies_and_ordered_refusals_match_csharp ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.38s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s\ntest injected_entropy_failures_propagate_without_creating_security_tokens ... ok\ntest varints_cover_full_unsigned_range_and_noncanonical_csharp_forms ... ok\ntest steady_pool_is_bounded_under_large_to_small_shape_churn ... ok\ntest independent_production_csharp_scripts_are_byte_exact ... ok\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s\ntest independent_csharp_step_dumps_match_every_saved_canonical_digest ... ok\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s\ntest negative_control_one_flipped_bit_in_a_compact_vector_fails_and_is_named ... ok\ntest negative_control_changed_rounding_tie_fails_and_is_named ... ok\ntest record_layout_matches_the_declared_csharp_layout ... ok\ntest composite_refusals_match_the_csharp_class_and_message ... ok\ntest every_primitive_boundary_row_matches_csharp_bytes_and_values ... ok\ntest composite_messages_match_csharp_bytes_values_and_round_trip ... ok\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\ntest the_committed_csv_matches_the_script_regeneration ... ok\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\ntest gunfire_batch_expansion_matches_the_csharp_equivalence ... ok\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s\ntest negative_controls_name_the_flipped_field_and_offset ... ok\ntest every_sheet_row_matches_the_csharp_outcome ... ok\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s\ntest frame_refuses_every_csharp_shape_before_it_reads_past_the_buffer ... ok\ntest declared_layouts_match_the_csharp_oracle ... ok\ntest negative_control_changed_padding_byte_fails_and_is_named ... ok\ntest zero_id_mapping_matches_the_csharp_catalog_and_native_guard ... ok\ntest crc_matches_the_rs_h06_independent_vectors_and_the_literal_packets ... ok\ntest negative_control_shifted_var_offset_fails_and_is_named ... ok\ntest negative_control_changed_crc_byte_fails_and_is_named ... ok\ntest encode_matches_every_csharp_literal_byte ... ok\ntest decode_matches_every_csharp_outcome_and_round_trips ... ok\ntest packets_pack_to_the_csharp_bytes_and_unpack_to_the_csharp_outcomes ... ok\ntest corpus_is_integrity_checked_and_still_matches_the_csharp_sources ... ok\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s\ntest exact_liveness_boundaries_and_human_exemptions_match_csharp ... ok\ntest unknown_progress_and_hard_errors_close_with_exact_reason ... ok\ntest full_width_collision_retirement_exhaustion_and_shared_fanout ... ok\ntest every_saved_step_matches_independent_csharp_goldens ... ok\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s\ntest warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.24s\ntest result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\ntest handshake_deadline_aborts_silent_and_partial_heads_without_bytes ... ok\ntest result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest cli_reports_counts_and_has_explicit_failure_codes ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "fullOutputSha256": "6f5e7af0bb2d85904351ac2b37dae6ce7a9a0233659629aca8cab4efb7607110"
+  },
+  {
+    "name": "cargo-deny",
+    "command": [
+      "cargo",
+      "deny",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--locked",
+      "check"
+    ],
+    "startedUtc": "2026-12-07T23:02:55Z",
+    "endedUtc": "2026-12-07T23:02:55Z",
+    "seconds": 0.009,
+    "exit": 101,
+    "output": "error: no such command: `deny`",
+    "fullOutputSha256": "52fc67bd2ca7f421818b08fb7eeb03a966240723433e256736a5f02422b7e783"
+  }
+]

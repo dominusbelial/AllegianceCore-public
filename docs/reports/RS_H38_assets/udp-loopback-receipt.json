@@ -1,0 +1,7 @@
+{
+  "observedUtc": "2026-12-07T23:16:01Z",
+  "command": "python3 tools/rs-udp-oracle/schedule/check.py --write; then strict",
+  "freshReceiptSha256": "80575dc6f678b4d1f67c3684933ec12803b842c44dc3f5dd7f562a096ad77e27",
+  "existingReceiptPreserved": true,
+  "note": "H29 --write emits a timing-dependent live loopback receipt; strict mode validates a fresh run and deliberately excludes this file from its manifest. Existing committed receipt restored after recording this run."
+}

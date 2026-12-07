@@ -283,3 +283,15 @@ path = "../../src/Allegiance.Server.Rust/examples/logon_serve.rs"
 [[test]]
 name = "logon"
 path = "../../tests/Allegiance.Server.Rust.Tests/logon.rs"
+
+[[example]]
+name = "narrowphase_oracle"
+path = "../../tools/rs-narrowphase-oracle/main.rs"
+
+[[test]]
+name = "narrowphase"
+path = "../../tests/Allegiance.Server.Rust.Tests/narrowphase.rs"
+
+[[test]]
+name = "narrowphase_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/narrowphase_alloc.rs"

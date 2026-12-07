@@ -1,0 +1,10 @@
+{
+  "observedUtc": "2026-12-07T22:51:57Z",
+  "suite": "simplex",
+  "step": 2033,
+  "field": "closestPoint.x",
+  "expected": "7fe12345",
+  "actualBeforeFix": "7fa12345",
+  "ulp": 4194304,
+  "fix": "Quiet signaling NaNs only on computed simplex points; copied vertices preserve original bits."
+}

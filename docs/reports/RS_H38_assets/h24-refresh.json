@@ -1,0 +1,10 @@
+{
+  "observedUtc": "2026-12-07T23:02:22Z",
+  "command": "python3 tools/rs-igc-oracle/check_h24.py --write; then strict",
+  "manifest": "tests/Allegiance.Server.Rust.Tests/fixtures/tick-owner/manifest.json",
+  "source": "src/Allegiance.Server/Server.Lobby.cs",
+  "oldPin": "700bbed17809af3aa880c90cc5901b65efbb7a9501136e7dd7a6fbc318ae3bf7",
+  "currentAndBaseSourceSha256": "31f3b59d0288510687d7cc9c969dae8146ffb5883a8aade25c7cdd3e39a5134e",
+  "goldenBytesChanged": false,
+  "productionCodeChanged": false
+}
