@@ -1,0 +1,29 @@
+[
+  {
+    "name": "write",
+    "command": [
+      "python3",
+      "tools/rs-stage-oracle/check.py",
+      "--write",
+      "--negative-controls"
+    ],
+    "startedUtc": "2026-12-07T15:00:18Z",
+    "endedUtc": "2026-12-07T15:00:32Z",
+    "exit": 0,
+    "output": "s\": 103686, \"sha256\": \"4c791cf9b72af39f9fc9446adeec2eec3105de6513f2ed2a4b5b1c2cdccdc3c0\"}\n{\"name\": \"live-1-0\", \"startedUtc\": \"2026-12-07T15:00:27Z\", \"endedUtc\": \"2026-12-07T15:00:27Z\", \"ticks\": 1200, \"rows\": 124086, \"sha256\": \"2de9acddb70b0f65f3592892b41ea5a6ee634bd6fd623808b097b8e559a33d2b\"}\n{\"name\": \"live-1-1\", \"startedUtc\": \"2026-12-07T15:00:27Z\", \"endedUtc\": \"2026-12-07T15:00:27Z\", \"ticks\": 1200, \"rows\": 100086, \"sha256\": \"c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19\"}\npristine production Core: all live motion/clock/sector state bytes equal instrumented Core\ncaught compiled mutant: {\"name\": \"swapped-combat-asteroid\", \"row\": 28, \"tick\": 0, \"stage\": \"combat\", \"sector\": 0, \"object\": -1, \"expected\": \"0|combat|0|-1|3fa999999999999a|3fa999999999999a\", \"actual\": \"0|asteroidCollisions|0|-1|3fa999999999999a|3fa999999999999a\", \"field\": 1}\ncaught compiled mutant: {\"name\": \"missing-membership-recheck\", \"row\": 26, \"tick\": 0, \"stage\": \"model\", \"sector\": 0, \"object\": 3, \"expected\": \"0|model|0|3|3fa999999999999a|3fa999999999999a\", \"actual\": \"0|model|0|2|3fa999999999999a|3fa999999999999a\", \"field\": 3}\nstage oracle: all independent C#/Rust stage, clock and motion bytes match\n",
+    "fullOutputSha256": "2fa0cacab4b9146adbeb78c2d1d58c591c1d3e24a8c034f710fa7794dbaa6492"
+  },
+  {
+    "name": "strict",
+    "command": [
+      "python3",
+      "tools/rs-stage-oracle/check.py",
+      "--negative-controls"
+    ],
+    "startedUtc": "2026-12-07T15:00:32Z",
+    "endedUtc": "2026-12-07T15:01:16Z",
+    "exit": 0,
+    "output": "s\": 103686, \"sha256\": \"4c791cf9b72af39f9fc9446adeec2eec3105de6513f2ed2a4b5b1c2cdccdc3c0\"}\n{\"name\": \"live-1-0\", \"startedUtc\": \"2026-12-07T15:01:11Z\", \"endedUtc\": \"2026-12-07T15:01:11Z\", \"ticks\": 1200, \"rows\": 124086, \"sha256\": \"2de9acddb70b0f65f3592892b41ea5a6ee634bd6fd623808b097b8e559a33d2b\"}\n{\"name\": \"live-1-1\", \"startedUtc\": \"2026-12-07T15:01:11Z\", \"endedUtc\": \"2026-12-07T15:01:11Z\", \"ticks\": 1200, \"rows\": 100086, \"sha256\": \"c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19\"}\npristine production Core: all live motion/clock/sector state bytes equal instrumented Core\ncaught compiled mutant: {\"name\": \"swapped-combat-asteroid\", \"row\": 28, \"tick\": 0, \"stage\": \"combat\", \"sector\": 0, \"object\": -1, \"expected\": \"0|combat|0|-1|3fa999999999999a|3fa999999999999a\", \"actual\": \"0|asteroidCollisions|0|-1|3fa999999999999a|3fa999999999999a\", \"field\": 1}\ncaught compiled mutant: {\"name\": \"missing-membership-recheck\", \"row\": 26, \"tick\": 0, \"stage\": \"model\", \"sector\": 0, \"object\": 3, \"expected\": \"0|model|0|3|3fa999999999999a|3fa999999999999a\", \"actual\": \"0|model|0|2|3fa999999999999a|3fa999999999999a\", \"field\": 3}\nstage oracle: all independent C#/Rust stage, clock and motion bytes match\n",
+    "fullOutputSha256": "0bcb2f3b9f43465a37a5226e0b3a21df94ed3e1d0e8b5d843058afa359236aa3"
+  }
+]

@@ -1,0 +1,122 @@
+{
+  "order-0-0": {
+    "sha256": "13d8bea47d2e4a21fa19c8948a167765a934739d5340712e8723e0c49db2adc4",
+    "rows": 2383,
+    "ticks": 32
+  },
+  "order-0-1": {
+    "sha256": "8edcffeef9add67d5bb92a8afb8e8457b26c2e0904e06e46c09e4551fea0ef86",
+    "rows": 1743,
+    "ticks": 32
+  },
+  "order-1-0": {
+    "sha256": "9f971151853c05db620eff0cd9aa2d624912bcc0260f505058806c56acc3af18",
+    "rows": 2917,
+    "ticks": 32
+  },
+  "order-1-1": {
+    "sha256": "90fc830f877903e4525093d5649906807b4698c3ac95ebadc4a5c6af83df1348",
+    "rows": 2277,
+    "ticks": 32
+  },
+  "clock-pause-tidi-toggle": {
+    "sha256": "fff45f1660822fea0d6845bd48b6fba648295713ea812abdf7a077cc472f6b44",
+    "rows": 12166,
+    "ticks": 160
+  },
+  "chunks": {
+    "sha256": "ca09dd652994482621b1a1dda9a1f2e46ab7c7328170b0203c7d5c313816eab7",
+    "rows": 431,
+    "ticks": 4
+  },
+  "empty-mission": {
+    "sha256": "077d86087e6667e16dd32720c8ce5918173966577cc510200fdd74020163f314",
+    "rows": 40,
+    "ticks": 8
+  },
+  "empty-sectors": {
+    "sha256": "53d3af588c41145123d0233e4ca78ac947607a8f7c7c6a5c4b3a01f2f863e519",
+    "rows": 10780,
+    "ticks": 12
+  },
+  "many-sectors": {
+    "sha256": "7aec968371804e6af5ca33a1cf7699f5b10c96198e8800bcfc41f0914a699409",
+    "rows": 46190,
+    "ticks": 6
+  },
+  "callback-stage-change": {
+    "sha256": "57abfc12c378f4eabd61198cbc3fd6fa50b3d47646727188cf97fdbec64d1e03",
+    "rows": 538,
+    "ticks": 6
+  },
+  "duplicate-reuse-nested": {
+    "sha256": "34cc2d46c06841df8f57733f2b740be471b8c7c30ef640290d3967e1f6da05fe",
+    "rows": 454,
+    "ticks": 8
+  },
+  "clock-refusals": {
+    "sha256": "a9c8f9656eb2178c02317705cc236be9bd66ee3d1d97fc0a93ecb135f92e6391",
+    "rows": 119,
+    "ticks": 4
+  },
+  "payday": {
+    "sha256": "5d9d56742cc714d997958ab80219adb1d6f3a4bfb72a7dedf823fcf62d261d73",
+    "rows": 15377,
+    "ticks": 4
+  },
+  "ship-gates-oxygen-0": {
+    "sha256": "de140f6e157bb44c99a5556dd6a1ef8e1e3106552b5cc734b33f67259656fd9b",
+    "rows": 1172,
+    "ticks": 8
+  },
+  "ship-gates-oxygen-1": {
+    "sha256": "ce60fe60d1ba926596a8b2a484737b9d38d8ab33f54d42cfcfc6698d97f3b920",
+    "rows": 924,
+    "ticks": 8
+  },
+  "countdown-payday-deadline": {
+    "sha256": "35f2826639e47f09c4846e6650fc425d96b77da677da707c79519b0adf86e20b",
+    "rows": 18,
+    "ticks": 4
+  },
+  "callback-clock-recheck": {
+    "sha256": "f4f72e2b3172a8a800e5d9f38bce9437d14a897a331ce6295fa6d1ec0e66c75e",
+    "rows": 272,
+    "ticks": 3
+  },
+  "self-transfer-0-0": {
+    "sha256": "e57d044827415a895f6ffc3cf5bbeee7df9d892d0b1becfc00158b9ba8f745c5",
+    "rows": 273,
+    "ticks": 3
+  },
+  "self-transfer-0-1": {
+    "sha256": "0ae00220564963bbe50b15a53ddfc1d0633f2c01b59eae624a6dd46aae9e1f9a",
+    "rows": 213,
+    "ticks": 3
+  },
+  "self-transfer-1-0": {
+    "sha256": "0162a14d36ee48ec1b6d1eff9b0c0ec42044b57f409e1805eedf564bcdf29480",
+    "rows": 270,
+    "ticks": 3
+  },
+  "self-transfer-1-1": {
+    "sha256": "56ae75ed2f1a88f7713b6d33240e63d65f3154f437c5568b29f585e437386ce3",
+    "rows": 210,
+    "ticks": 3
+  },
+  "native-stop-latched": {
+    "sha256": "50c5c3f292dff45f80fc1e2aa57effe954d9653e90f863e81512f1c5123fc5f2",
+    "rows": 193,
+    "ticks": 3
+  },
+  "native-nan-movement-start": {
+    "sha256": "155b80d5c59fd9f5f17bc942a90d7714f47b48cdd953ede4f41e96e7cd239bf6",
+    "rows": 138,
+    "ticks": 2
+  },
+  "live": {
+    "sha256": "c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19",
+    "rows": 100086,
+    "ticks": 1200
+  }
+}

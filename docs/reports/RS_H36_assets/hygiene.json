@@ -1,0 +1,17 @@
+{
+  "scanScope": "tracked added lines and full untracked owned files; gzip decompressed",
+  "changedOwnedFiles": 90,
+  "evidenceBytes": 1898172,
+  "parityRows": 26,
+  "manifestOwnedSources": 18,
+  "issues": [],
+  "commitOnlyPublishGuard": "[publish-guard] no new commits",
+  "note": "No commits exist; working-tree introduced content was scanned separately.",
+  "glossaryCheck": "GLOSSARY.md link check OK (1604 distinct paths checked).",
+  "parityOutput": "rs-h36-sector-stages.csv: validated 26 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nserver | 0.00% (0/26) | 0.00% (0/26) | visual 0 | replaced 0\nTOTAL | 0.00% (0/26) | 0.00% (0/26) | visual 0 | replaced 0\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 0 rows; 0 eligible; 0 implemented; implemented weight 0\ntest-only: 26 rows; 26 eligible; 26 implemented; implemented weight 26",
+  "diffCheckExit": 0,
+  "currentOwnedSourcePinsMatch": true,
+  "ledgerValidation": "PASS: all 343 ledger rows have 11 fields; all 10 new rows use PENDING / RS-H36",
+  "reportSha256": "72fa4d825f11bae85f8a9c263b711ddf352983635c0f394af868f310c9bd4640",
+  "evidenceIncludingReportBytes": 1913937
+}

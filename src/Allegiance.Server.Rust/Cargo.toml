@@ -234,3 +234,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/directory.rs"
 [[test]]
 name = "directory_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/directory_alloc.rs"
+
+# RS-H36 — sector stage order (owned targets only).
+[[example]]
+name = "stage_oracle"
+path = "../../tools/rs-stage-oracle/main.rs"
+
+[[test]]
+name = "stages"
+path = "../../tests/Allegiance.Server.Rust.Tests/stages.rs"
+
+[[test]]
+name = "stages_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/stages_alloc.rs"

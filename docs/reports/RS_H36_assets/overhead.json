@@ -1,0 +1,398 @@
+{
+  "schema": "rs-h36-stage-performance/1",
+  "startedUtc": "2026-12-07T15:01:02Z",
+  "architecture": "x86_64",
+  "workload": "dispatch-only",
+  "toolchains": {
+    "dotnet": "10.0.404",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  },
+  "scope": "Dispatch-only uses unchanged forward-time guards with model clocks set to 1e9; phase and model walks still visit all 400 ships. Serial stage dispatch, membership snapshots/rechecks and motion; collision/damage/AI/equipment bodies stubbed in C# and supplied as no-op hooks in Rust. 400 synthetic ships, 1 or 40 sectors. Boot, parse, formatting and proof excluded. Instrumented C# loop is original Core ordering; original native ship phase ToArray allocations remain. No server capacity/latency claim.",
+  "rows": [
+    {
+      "sectors": 1,
+      "ships": 400,
+      "native": false,
+      "samples": [
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 4656.088,
+            "sectors": 1,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 1,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 13852.466666666667,
+            "allocatedBytes": 1800600
+          }
+        },
+        {
+          "csharp": {
+            "sectors": 1,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 13834.3,
+            "allocatedBytes": 1800600
+          },
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 4655.901,
+            "sectors": 1,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 4689.727666666667,
+            "sectors": 1,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 1,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 14763.566666666668,
+            "allocatedBytes": 1800600
+          }
+        },
+        {
+          "csharp": {
+            "sectors": 1,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 14312.266666666666,
+            "allocatedBytes": 1800600
+          },
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 4734.204333333333,
+            "sectors": 1,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 4841.753,
+            "sectors": 1,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 1,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 14222.8,
+            "allocatedBytes": 1800600
+          }
+        }
+      ],
+      "rustMedianNs": 4689.727666666667,
+      "csharpMedianNs": 14222.8,
+      "proofSha256": "fdcf3819582f115b2ca675e01c543e41261aca41d78eff9c8a5cb060c1278a8a"
+    },
+    {
+      "sectors": 1,
+      "ships": 400,
+      "native": true,
+      "samples": [
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 30118.161333333333,
+            "sectors": 1,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 1,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 82199.33333333333,
+            "allocatedBytes": 31608600
+          }
+        },
+        {
+          "csharp": {
+            "sectors": 1,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 68192.1,
+            "allocatedBytes": 31608600
+          },
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 29326.974666666665,
+            "sectors": 1,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 29400.162,
+            "sectors": 1,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 1,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 68258.2,
+            "allocatedBytes": 31608600
+          }
+        },
+        {
+          "csharp": {
+            "sectors": 1,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 67684.4,
+            "allocatedBytes": 31608600
+          },
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 29435.444666666666,
+            "sectors": 1,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 29837.181333333334,
+            "sectors": 1,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 1,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 112039.2,
+            "allocatedBytes": 31608600
+          }
+        }
+      ],
+      "rustMedianNs": 29435.444666666666,
+      "csharpMedianNs": 68258.2,
+      "proofSha256": "dcb2f05ae4729a2edc0b2401f850026d770041c41864b6694ffa5f9f758c8e23"
+    },
+    {
+      "sectors": 40,
+      "ships": 400,
+      "native": false,
+      "samples": [
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 7337.507666666666,
+            "sectors": 40,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 40,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 26192.933333333334,
+            "allocatedBytes": 12097536
+          }
+        },
+        {
+          "csharp": {
+            "sectors": 40,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 25451.133333333335,
+            "allocatedBytes": 12097536
+          },
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 7266.775333333333,
+            "sectors": 40,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 7400.562666666667,
+            "sectors": 40,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 40,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 25334.666666666668,
+            "allocatedBytes": 12097536
+          }
+        },
+        {
+          "csharp": {
+            "sectors": 40,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 26403.533333333333,
+            "allocatedBytes": 12097536
+          },
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 7297.433,
+            "sectors": 40,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 7824.504,
+            "sectors": 40,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 40,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 26085.466666666667,
+            "allocatedBytes": 12097536
+          }
+        }
+      ],
+      "rustMedianNs": 7337.507666666666,
+      "csharpMedianNs": 26085.466666666667,
+      "proofSha256": "f54b576a50b28faa506b4ccf412dc8c99377996b5ba15f1efe5f44d867924eb1"
+    },
+    {
+      "sectors": 40,
+      "ships": 400,
+      "native": true,
+      "samples": [
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 35905.556666666664,
+            "sectors": 40,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 40,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 98209.46666666666,
+            "allocatedBytes": 81217536
+          }
+        },
+        {
+          "csharp": {
+            "sectors": 40,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 95972.36666666667,
+            "allocatedBytes": 81217536
+          },
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 34118.837,
+            "sectors": 40,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 34165.555,
+            "sectors": 40,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 40,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 95330.2,
+            "allocatedBytes": 81217536
+          }
+        },
+        {
+          "csharp": {
+            "sectors": 40,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 95054,
+            "allocatedBytes": 81217536
+          },
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 34077.53,
+            "sectors": 40,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          }
+        },
+        {
+          "rust": {
+            "iterations": 3000,
+            "nsPerTick": 34431.897333333334,
+            "sectors": 40,
+            "ships": 400,
+            "allocations": 0,
+            "allocatedBytes": 0
+          },
+          "csharp": {
+            "sectors": 40,
+            "ships": 400,
+            "iterations": 3000,
+            "nsPerTick": 95288.2,
+            "allocatedBytes": 81217536
+          }
+        }
+      ],
+      "rustMedianNs": 34165.555,
+      "csharpMedianNs": 95330.2,
+      "proofSha256": "52c93274db5a16332eecce87452b6d2ab35c9cee84c18f3545f3b0ca4419467e"
+    }
+  ],
+  "allocationControl": {
+    "calls": 1,
+    "requestedBytes": 4096
+  },
+  "endedUtc": "2026-12-07T15:01:25Z"
+}

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Allegiance.Core</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../src/Allegiance.Core/**/*.cs"
+      Exclude="../../../src/Allegiance.Core/obj/**;../../../src/Allegiance.Core/bin/**;../../../src/Allegiance.Core/Model/Sector.cs;../../../src/Allegiance.Core/Model/Mission.cs;../../../src/Allegiance.Core/Sim/Ship.cs;../../../src/Allegiance.Core/Sim/Ship.TickOrder.cs" />
+    <Compile Include="../../../.scratch/rs-h36/core/Sector.cs" />
+    <Compile Include="../../../.scratch/rs-h36/core/Mission.cs" />
+    <Compile Include="../../../.scratch/rs-h36/core/Ship.cs" />
+    <Compile Include="../../../.scratch/rs-h36/core/Ship.TickOrder.cs" />
+    <Compile Include="../StageProbe.cs" />
+  </ItemGroup>
+  <Target Name="PrepareStageOracle" BeforeTargets="CoreCompile">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../prepare.py&quot;" />
+  </Target>
+</Project>

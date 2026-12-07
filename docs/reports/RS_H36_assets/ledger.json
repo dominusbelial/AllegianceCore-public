@@ -1,0 +1,31 @@
+{
+  "command": [
+    "python3",
+    "tools/rs-oracle/classify_changes.py",
+    "--from",
+    "26a34ab1",
+    "--to",
+    "WORKTREE",
+    "--audit-clean",
+    "--out",
+    "/tmp/h36-final-classifier.csv"
+  ],
+  "startedUtc": "2026-12-07T15:05:17Z",
+  "endedUtc": "2026-12-07T15:05:17Z",
+  "classifierOutput": "rows=1 -> /tmp/h36-final-classifier.csv",
+  "classifierAudit": "no watched path changed (91 file(s) outside the watched set)",
+  "normalization": {
+    "commit": "PENDING",
+    "ownerField7": "RS-H36",
+    "status": "classified"
+  },
+  "rowsAdded": 10,
+  "totalLedgerRows": 343,
+  "fieldsPerRow": 11,
+  "everyNewOwner": "RS-H36",
+  "everyNewCommit": "PENDING",
+  "existingBytesPreserved": true,
+  "output": "PASS: 10 new PENDING rows, 11 fields each, owner column 7 RS-H36; existing ledger prefix unchanged",
+  "closureRecheckedUtc": "2026-12-07T15:13:22Z",
+  "closureOutput": "rows=1; no watched path changed (91 file(s) outside the watched set)"
+}

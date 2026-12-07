@@ -1,0 +1,373 @@
+[
+  {
+    "name": "deny",
+    "command": [
+      "bash",
+      "-c",
+      "cd src/Allegiance.Server.Rust && cargo deny --locked check"
+    ],
+    "startedUtc": "2026-12-07T14:20:56Z",
+    "endedUtc": "2026-12-07T14:20:56Z",
+    "seconds": 0.032,
+    "exit": 101,
+    "output": "error: no such command: `deny`\n\nhelp: a command with a similar name exists: `bench`\n\nhelp: view all installed commands with `cargo --list`\nhelp: find a package to install `deny` with `cargo search cargo-deny`\n",
+    "fullOutputSha256": "52fc67bd2ca7f421818b08fb7eeb03a966240723433e256736a5f02422b7e783"
+  },
+  {
+    "name": "solution",
+    "command": [
+      "flock",
+      "/tmp/allegiance-test-tiers.lock",
+      "dotnet",
+      "build",
+      "AllegianceCore.slnx",
+      "-p:NuGetAudit=false",
+      "-v:minimal"
+    ],
+    "startedUtc": "2026-12-07T14:20:56Z",
+    "endedUtc": "2026-12-07T14:22:01Z",
+    "seconds": 65.381,
+    "exit": 0,
+    "output": "bug/net10.0/p1098-sky-proof.dll\n  shieldflare-proof -> $REPO/tools/shieldflare-proof/bin/Debug/net10.0/shieldflare-proof.dll\n  hullswap-proof -> $REPO/tools/hullswap-proof/bin/Debug/net10.0/hullswap-proof.dll\n  soft-frame-proof -> $REPO/tools/soft-frame-proof/bin/Debug/net10.0/soft-frame-proof.dll\n  hullhit-proof -> $REPO/tools/hullhit-proof/bin/Debug/net10.0/hullhit-proof.dll\n  p748-ui-proof -> $REPO/tools/p748-ui-proof/bin/Debug/net10.0/p748-ui-proof.dll\n  hud2-proof -> $REPO/tools/hud2-proof/bin/Debug/net10.0/hud2-proof.dll\n  p759-ui-proof -> $REPO/tools/p759-ui-proof/bin/Debug/net10.0/p759-ui-proof.dll\n  p629-proof -> $REPO/tools/p629-proof/bin/Debug/net10.0/p629-proof.dll\n  roster-capture -> $REPO/tools/roster-capture/bin/Debug/net10.0/roster-capture.dll\n  p921-lod-proof -> $REPO/tools/p921-lod-proof/bin/Debug/net10.0/p921-lod-proof.dll\n  p997-construction-proof -> $REPO/tools/p997-construction-proof/bin/Debug/net10.0/p997-construction-proof.dll\n  p912-training-proof -> $REPO/tools/p912-training-proof/bin/Debug/net10.0/p912-training-proof.dll\n  p916-texture-proof -> $REPO/tools/p916-texture-proof/bin/Debug/net10.0/p916-texture-proof.dll\n  p774b-ui-proof -> $REPO/tools/p774b-ui-proof/bin/Debug/net10.0/p774b-ui-proof.dll\n  hd2-proof -> $REPO/tools/hd2-proof/bin/Debug/net10.0/hd2-proof.dll\n  p918-training-proof -> $REPO/tools/p918-training-proof/bin/Debug/net10.0/p918-training-proof.dll\n  fsr-proof -> $REPO/tools/fsr-proof/bin/Debug/net10.0/fsr-proof.dll\n  p922-target-proof -> $REPO/tools/p922-target-proof/bin/Debug/net10.0/p922-target-proof.dll\n  Allegiance.ClientCore.MonoGame.Tests -> $REPO/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:47.02\n",
+    "fullOutputSha256": "c48d35856ee1929c325018d631df4a8d0e595c2495c48b6163921ec80ac3eeae"
+  },
+  {
+    "name": "tools",
+    "command": [
+      "flock",
+      "/tmp/allegiance-test-tiers.lock",
+      "bash",
+      "tools/build-tools.sh"
+    ],
+    "startedUtc": "2026-12-07T14:22:01Z",
+    "endedUtc": "2026-12-07T14:30:37Z",
+    "seconds": 515.315,
+    "exit": 0,
+    "output": "oj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:01.43\nBuilding tools/shieldflare-proof/shieldflare-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.73\nBuilding tools/skirmish-proof/skirmish-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:01.54\nBuilding tools/soft-frame-proof/soft-frame-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.53\nBuilding tools/station-bay-proof/station-bay-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.67\nBuilding tools/strobe-proof/strobe-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.74\nBuilding tools/targetinfo-proof/targetinfo-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.74\nBuilding tools/tech-tree/tech-tree.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:00.56\nBuilding tools/test-tiers/test-tiers.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:00.46\nBuilding tools/vizfight/vizfight.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.17\nBuilding tools/warp-navigate-bot/warp-navigate-bot.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.54\nBuilding tools/warp-sampler-proof/warp-sampler-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.64\nBuilding tools/warp-visual-proof/warp-visual-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.60\nBuilding tools/weapon-status-proof/weapon-status-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.63\nbuild-tools: all 178 tool projects built\n",
+    "fullOutputSha256": "3768919abe458075ff9f5da58eec1d0a4600fb93ec136ca9dc36ef486c27e22b"
+  },
+  {
+    "name": "P928AllocationTests-1",
+    "command": [
+      "flock",
+      "/tmp/allegiance-test-tiers.lock",
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P928AllocationTests",
+      "--logger",
+      "console;verbosity=normal"
+    ],
+    "startedUtc": "2026-12-07T14:30:37Z",
+    "endedUtc": "2026-12-07T14:32:19Z",
+    "seconds": 102.027,
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)\n[xUnit.net 00:00:00.11]   Discovering: Allegiance.Core.Tests\n[xUnit.net 00:00:00.57]   Discovered:  Allegiance.Core.Tests\n[xUnit.net 00:00:00.59]   Starting:    Allegiance.Core.Tests\n  Passed Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True) [3 s]\n[xUnit.net 00:00:07.11]   Finished:    Allegiance.Core.Tests\n  Passed Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False) [3 s]\n\nTest Run Successful.\nTotal tests: 2\n     Passed: 2\n Total time: 7.3514 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "fullOutputSha256": "efa2f5233c5e86befc2d6618f00b2c9578793e5956affdf30a7c941fac86cb3d"
+  },
+  {
+    "name": "ShipKinematicsGoldenTests-1",
+    "command": [
+      "flock",
+      "/tmp/allegiance-test-tiers.lock",
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~ShipKinematicsGoldenTests",
+      "--logger",
+      "console;verbosity=normal"
+    ],
+    "startedUtc": "2026-12-07T14:32:19Z",
+    "endedUtc": "2026-12-07T14:32:42Z",
+    "seconds": 23.258,
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)\n[xUnit.net 00:00:00.11]   Discovering: Allegiance.Core.Tests\n[xUnit.net 00:00:00.59]   Discovered:  Allegiance.Core.Tests\n[xUnit.net 00:00:00.60]   Starting:    Allegiance.Core.Tests\n[xUnit.net 00:00:00.64]   Finished:    Allegiance.Core.Tests\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline [8 ms]\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline [< 1 ms]\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline [< 1 ms]\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline [< 1 ms]\n\nTest Run Successful.\nTotal tests: 4\n     Passed: 4\n Total time: 0.9235 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "fullOutputSha256": "63fe3e4fe0285828f2c31058d6148c515ac2a9007ecbf5d99e4acad378f3111f"
+  },
+  {
+    "name": "P928AllocationTests-2",
+    "command": [
+      "flock",
+      "/tmp/allegiance-test-tiers.lock",
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P928AllocationTests",
+      "--logger",
+      "console;verbosity=normal"
+    ],
+    "startedUtc": "2026-12-07T14:32:42Z",
+    "endedUtc": "2026-12-07T14:33:05Z",
+    "seconds": 23.035,
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)\n[xUnit.net 00:00:00.34]   Discovering: Allegiance.Core.Tests\n[xUnit.net 00:00:01.66]   Discovered:  Allegiance.Core.Tests\n[xUnit.net 00:00:01.69]   Starting:    Allegiance.Core.Tests\n  Passed Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True) [3 s]\n[xUnit.net 00:00:08.32]   Finished:    Allegiance.Core.Tests\n  Passed Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False) [3 s]\n\nTest Run Successful.\nTotal tests: 2\n     Passed: 2\n Total time: 8.7617 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "fullOutputSha256": "9005ff8fdb02ed7f2dd55f79da2ea580d3911a7dc7e96eaf342e86783cff45e4"
+  },
+  {
+    "name": "ShipKinematicsGoldenTests-2",
+    "command": [
+      "flock",
+      "/tmp/allegiance-test-tiers.lock",
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~ShipKinematicsGoldenTests",
+      "--logger",
+      "console;verbosity=normal"
+    ],
+    "startedUtc": "2026-12-07T14:33:05Z",
+    "endedUtc": "2026-12-07T14:33:37Z",
+    "seconds": 31.709,
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)\n[xUnit.net 00:00:00.11]   Discovering: Allegiance.Core.Tests\n[xUnit.net 00:00:00.57]   Discovered:  Allegiance.Core.Tests\n[xUnit.net 00:00:00.59]   Starting:    Allegiance.Core.Tests\n[xUnit.net 00:00:00.62]   Finished:    Allegiance.Core.Tests\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline [8 ms]\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline [< 1 ms]\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline [< 1 ms]\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline [< 1 ms]\n\nTest Run Successful.\nTotal tests: 4\n     Passed: 4\n Total time: 0.9044 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "fullOutputSha256": "8aacf9694965eaed10a4afc4afe5996cc90226bb446a78e99b34b48b27b913e5"
+  },
+  {
+    "name": "P928AllocationTests-3",
+    "command": [
+      "flock",
+      "/tmp/allegiance-test-tiers.lock",
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P928AllocationTests",
+      "--logger",
+      "console;verbosity=normal"
+    ],
+    "startedUtc": "2026-12-07T14:33:37Z",
+    "endedUtc": "2026-12-07T14:33:53Z",
+    "seconds": 16.587,
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)\n[xUnit.net 00:00:00.11]   Discovering: Allegiance.Core.Tests\n[xUnit.net 00:00:00.59]   Discovered:  Allegiance.Core.Tests\n[xUnit.net 00:00:00.62]   Starting:    Allegiance.Core.Tests\n  Passed Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True) [3 s]\n[xUnit.net 00:00:07.21]   Finished:    Allegiance.Core.Tests\n  Passed Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False) [3 s]\n\nTest Run Successful.\nTotal tests: 2\n     Passed: 2\n Total time: 7.4583 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "fullOutputSha256": "1afc21f917c865aeb6da7a85ed47a4c6ce79a426f51e4cd367a64ce63f30c28e"
+  },
+  {
+    "name": "ShipKinematicsGoldenTests-3",
+    "command": [
+      "flock",
+      "/tmp/allegiance-test-tiers.lock",
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~ShipKinematicsGoldenTests",
+      "--logger",
+      "console;verbosity=normal"
+    ],
+    "startedUtc": "2026-12-07T14:33:53Z",
+    "endedUtc": "2026-12-07T14:33:55Z",
+    "seconds": 1.367,
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)\n[xUnit.net 00:00:00.11]   Discovering: Allegiance.Core.Tests\n[xUnit.net 00:00:00.57]   Discovered:  Allegiance.Core.Tests\n[xUnit.net 00:00:00.59]   Starting:    Allegiance.Core.Tests\n[xUnit.net 00:00:00.63]   Finished:    Allegiance.Core.Tests\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline [9 ms]\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline [< 1 ms]\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline [< 1 ms]\n  Passed Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline [< 1 ms]\n\nTest Run Successful.\nTotal tests: 4\n     Passed: 4\n Total time: 0.9087 Seconds\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "fullOutputSha256": "6acab9b03294bd6708d65d3756294d0d97d181afe54ff75b25e411711cabfe93"
+  },
+  {
+    "name": "fast",
+    "command": [
+      "bash",
+      "tools/run-tests.sh",
+      "--tier",
+      "fast",
+      "--no-build"
+    ],
+    "startedUtc": "2026-12-07T14:33:55Z",
+    "endedUtc": "2026-12-07T14:43:57Z",
+    "seconds": 601.862,
+    "exit": 1,
+    "output": "ted': 4} (178.5s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.ClientCore.MonoGame.Tests-main.log\nfast/main Allegiance.ClientCore.Tests: {'Passed': 2647} (273.2s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.ClientCore.Tests-main.log\nfast/main Allegiance.Core.Tests: {'Passed': 6924, 'NotExecuted': 3} (576.7s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.Core.Tests-main.log\nfast/quarantine Allegiance.ClientCore.Tests: {'Passed': 2} (3.6s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.ClientCore.Tests-quarantine.log\nfast/quarantine Allegiance.Core.Tests: {'Passed': 17} (6.0s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.Core.Tests-quarantine.log\nfast: 17696 tests, 597.9s, FAIL\n  ERROR: Allegiance.ClientCore.MonoGame.Tests: main failed\n  ERROR: 6 Fast test executions exceeded the calibrated 10 second limit\n  SLOW FAST: 15.040s Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)\n  SLOW FAST: 17.660s Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)\n  SLOW FAST: 18.666s Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats\n  SLOW FAST: 13.184s Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)\n  SLOW FAST: 19.925s Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)\n  SLOW FAST: 13.880s Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names\n\nFAIL: $REPO/TestResults/tiers-20261207T143355.240192Z/summary.json\n",
+    "fullOutputSha256": "72d1ba6d4517a46a2e4afe1ccc857cc7c904f2fa38ee556473924fd3b8002e51"
+  },
+  {
+    "name": "igc",
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:43:57Z",
+    "endedUtc": "2026-12-07T14:46:13Z",
+    "seconds": 136.124,
+    "exit": 0,
+    "output": "3 input m2x3nexus.igc sha256=3c63533d6a3be7e716911a5dbe1e098acd14c97d82666c6f21dd7d0e012c60e6\nH23 input m2x3peridot.igc sha256=f975cfd29066c9b34b7631fc8a63b7b10f2efc3f709c145dfb081252f547f8b9\nH23 input m2x3pewter.igc sha256=9f5ad433759d94a34f64d9ef30c6ebe69e9ac82c894cbfd30153f5e52716af9b\nH23 input m2xibpolishe.igc sha256=a4ffa4f2e0fc0cb0acb4621a0a89a5bfcfd13d6715939f595b7bf5dd8fa99305\nH23 input m2x3pyrite.igc sha256=90ada4f4132afa55b66ed481c95330aeeef35120eb8e9c855123a0265e672f02\nH23 input m2x3pyritep.igc sha256=7cd1cb0497d1c960f003d7b3b805ac5506401a713d0cce04d754df855f7d241d\nH23 input m2x3schist.igc sha256=0dd8abbc8dc2c767270cd1fda9a1155944042375b886b400604d38a079e91218\nH23 input m2x3serp.igc sha256=53ab1e09095e63208c5bed6eef9ca856a8f60430386cd6bad77a8da7ed09d927\nH23 input m2split.igc sha256=45f172c6a9965567b8c6829f50f82bd7ac5149dc62f19e957b61fcc4743df5c1\nH23 input m2xibsilver.igc sha256=464977f374fec6eb2543aee4eab3cd8795fdbc45c47db260d3f62b5a1142423d\nH23 input m2x3starfl.igc sha256=eafbc485ced702eadd0a12b511a042da4ecf01350f2b9276044a04b3a30522ad\nH23 input m2xibtopaz.igc sha256=de90dc574a1b25acdf524ad2dfa46854079d9a8011a065333b61be7d7daf8e3a\nH23 input m2x3veil.igc sha256=8396cfab2bae9731cc0b840b1c360829ce93c9bcf82f9ab625f4fcbca2f688ce\nH23 input m2xhighway.igc sha256=94d75216cb7e8e2c083efa359b8ae16986a59115cafa6c18abf4ee37742457ce\nH23 input m2xbrawlv2.igc sha256=f310c51da3108f90254acdcae751dbec281067d9ba7331e6c9db52e04c368afa\nprivate H23: 39 maps.txt entries, complete boot/transcripts match ordinary/debug\nprivate core: four table counts/ordered IDs/canonical hashes match RS-H06; counts=Constants:1,HullTypes:447,Launchers:123,PartTypes:117\npublic H23: 1144 complete boot and map/mission draw streams match\npublic H22: 794 full graph/transcript canonical byte streams match\n",
+    "fullOutputSha256": "5ed46554fa362c133247b47fddede7caf6aae736de56800c367cc5d374bf8007"
+  },
+  {
+    "name": "h24",
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check_h24.py"
+    ],
+    "startedUtc": "2026-12-07T14:46:13Z",
+    "endedUtc": "2026-12-07T14:48:30Z",
+    "seconds": 137.31,
+    "exit": 0,
+    "output": "_data v2.4.0\n  Downloaded memchr v2.8.3\n  Downloaded proc-macro2 v1.0.107\n  Downloaded icu_provider v2.4.0\n  Downloaded tinystr v0.8.5\n  Downloaded utf_types v1.0.0\n  Downloaded synstructure v0.14.0\n  Downloaded syn v3.0.10\n  Downloaded icu_collator_data v2.4.0\n  Downloaded icu_normalizer v2.4.0\n  Downloaded icu_collator v2.4.1\n   Compiling proc-macro2 v1.0.107\n   Compiling unicode-ident v1.0.27\n   Compiling quote v1.0.47\n   Compiling stable_deref_trait v1.2.1\n   Compiling writeable v0.6.4\n   Compiling litemap v0.8.3\n   Compiling utf_types v1.0.0\n   Compiling icu_normalizer_data v2.4.0\n   Compiling icu_locale_fallback_data v2.4.0\n   Compiling serde_core v1.0.229\n   Compiling zmij v1.0.23\n   Compiling icu_collator_data v2.4.0\n   Compiling write16 v1.0.0\n   Compiling smallvec v1.16.6\n   Compiling serde_json v1.0.154\n   Compiling itoa v1.0.19\n   Compiling memchr v2.8.3\n   Compiling utf8_iter v1.1.0\n   Compiling utf16_iter v1.1.0\n   Compiling syn v3.0.10\n   Compiling synstructure v0.14.0\n   Compiling zerovec-derive v0.11.7\n   Compiling displaydoc v0.2.7\n   Compiling zerofrom-derive v0.1.8\n   Compiling yoke-derive v0.8.4\n   Compiling zerofrom v0.1.8\n   Compiling yoke v0.8.4\n   Compiling zerotrie v0.2.5\n   Compiling zerovec v0.11.9\n   Compiling tinystr v0.8.5\n   Compiling potential_utf v0.1.6\n   Compiling icu_collections v2.4.0\n   Compiling icu_locale_core v2.4.0\n   Compiling icu_provider v2.4.0\n   Compiling icu_properties v2.4.0\n   Compiling icu_locale_fallback v2.4.0\n   Compiling icu_normalizer v2.4.0\n   Compiling icu_collator v2.4.1\n   Compiling allegiance-server v0.1.0 ($REPO/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.70s\nWaiting for shared .NET test lock\nH24: 9 scripts regenerated; every canonical C#/Rust byte matches\n",
+    "fullOutputSha256": "13c2894ed0c4791118333bfb4d76048e784bc030587810675f8442a2b116e5d6"
+  },
+  {
+    "name": "cvh",
+    "command": [
+      "python3",
+      "tools/rs-cvh-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:48:30Z",
+    "endedUtc": "2026-12-07T14:48:47Z",
+    "seconds": 17.052,
+    "exit": 0,
+    "output": "it v1.2.1\n   Compiling writeable v0.6.4\n   Compiling litemap v0.8.3\n   Compiling utf_types v1.0.0\n   Compiling icu_normalizer_data v2.4.0\n   Compiling icu_locale_fallback_data v2.4.0\n   Compiling icu_collator_data v2.4.0\n   Compiling zmij v1.0.23\n   Compiling serde_core v1.0.229\n   Compiling smallvec v1.16.6\n   Compiling serde_json v1.0.154\n   Compiling write16 v1.0.0\n   Compiling itoa v1.0.19\n   Compiling memchr v2.8.3\n   Compiling utf8_iter v1.1.0\n   Compiling utf16_iter v1.1.0\n   Compiling syn v3.0.10\n   Compiling synstructure v0.14.0\n   Compiling zerovec-derive v0.11.7\n   Compiling displaydoc v0.2.7\n   Compiling zerofrom-derive v0.1.8\n   Compiling yoke-derive v0.8.4\n   Compiling zerofrom v0.1.8\n   Compiling yoke v0.8.4\n   Compiling zerotrie v0.2.5\n   Compiling zerovec v0.11.9\n   Compiling tinystr v0.8.5\n   Compiling potential_utf v0.1.6\n   Compiling icu_collections v2.4.0\n   Compiling icu_locale_core v2.4.0\n   Compiling icu_provider v2.4.0\n   Compiling icu_normalizer v2.4.0\n   Compiling icu_properties v2.4.0\n   Compiling icu_locale_fallback v2.4.0\n   Compiling icu_collator v2.4.1\n   Compiling allegiance-server v0.1.0 ($REPO/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.00s\ntest_private_corpus_digests (__main__.OracleTests.test_private_corpus_digests) ... ok\ntest_private_server_type_geometry (__main__.OracleTests.test_private_server_type_geometry) ... ok\ntest_public_fixture_drift (__main__.OracleTests.test_public_fixture_drift) ... ok\ntest_rust_public_bytes (__main__.OracleTests.test_rust_public_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 3.131s\n\nOK\nprivate CVH: 627 per-file input/decode digests match C#\nprivate server geometry: 447 hulls, 143 stations match C#\n",
+    "fullOutputSha256": "72110711e806990d3321275fd681fb970ebb60afe91463c49f1a4efe1b8d145a"
+  },
+  {
+    "name": "bundles",
+    "command": [
+      "python3",
+      "tools/rs-oracle/bundles/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:48:47Z",
+    "endedUtc": "2026-12-07T14:49:20Z",
+    "seconds": 32.462,
+    "exit": 0,
+    "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:01.45\nWaiting for shared .NET test lock\nbundle: 908 source vectors, 19 payload files; SHA-256 receipts written\nbundle oracle: 19 hashed payload files match; manifest and SHA256SUMS match\n",
+    "fullOutputSha256": "f8ac2f201201a9b0d26482bdd896e3184006de56d28ed4b243ddbef86a58f2a6"
+  },
+  {
+    "name": "schema",
+    "command": [
+      "python3",
+      "tools/rs-oracle/schema/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:49:20Z",
+    "endedUtc": "2026-12-07T14:49:21Z",
+    "seconds": 1.015,
+    "exit": 0,
+    "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:00.57\nschema corpus: 3 messages, 14 decode rows, 11 packet rows, 103 EXPORT(26) rows, 74 compact record rows, 4 compact message rows, 9 compact refusal rows; SHA-256 receipt written\nschema corpus clean: 4 file(s) match the shipped C# oracle\n",
+    "fullOutputSha256": "601fb71673fd8f784e63b9314bdb96b1e1b0f5a8ca076eee61e5e9202bf80e81"
+  },
+  {
+    "name": "tcp",
+    "command": [
+      "python3",
+      "tools/rs-tcp-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:49:21Z",
+    "endedUtc": "2026-12-07T14:49:40Z",
+    "seconds": 19.407,
+    "exit": 0,
+    "output": "oke-derive v0.8.4\n   Compiling zerofrom v0.1.8\n   Compiling yoke v0.8.4\n   Compiling zerotrie v0.2.5\n   Compiling zerovec v0.11.9\n   Compiling tinystr v0.8.5\n   Compiling potential_utf v0.1.6\n   Compiling icu_collections v2.4.0\n   Compiling icu_locale_core v2.4.0\n   Compiling icu_provider v2.4.0\n   Compiling icu_properties v2.4.0\n   Compiling icu_locale_fallback v2.4.0\n   Compiling icu_normalizer v2.4.0\n   Compiling icu_collator v2.4.1\n   Compiling allegiance-server v0.1.0 ($REPO/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.86s\nWaiting for shared .NET test lock\nbody-deadline.script: 8 action barriers match\ncap-precedence-ip.script: 4 action barriers match\ncap-precedence-total.script: 4 action barriers match\ndata-refusals.script: 40 action barriers match\nframe-deadline.script: 8 action barriers match\ngreet-dribble-deadline.script: 9 action barriers match\ngreet-silent-timeout.script: 6 action barriers match\ngreet-timeout.script: 7 action barriers match\ngreeting-boundary.script: 4 action barriers match\ngreeting-empty.script: 4 action barriers match\ngreeting-refusals.script: 21 action barriers match\ngreeting-utf8-invalid.script: 4 action barriers match\ngreeting-utf8-truncated.script: 4 action barriers match\ngreeting-utf8.script: 4 action barriers match\nidle-deadline.script: 4 action barriers match\nidle-then-frame.script: 7 action barriers match\npending-cap.script: 12 action barriers match\nper-ip-cap.script: 11 action barriers match\nshutdown-pending.script: 2 action barriers match\ntotal-cap.script: 11 action barriers match\nunchanged Bot: greeting and 1160-byte LOGONREQ packet match\nnegative control pending-cap: timeline[1].outcome\nnegative control frame-deadline: timeline[5].established\nH25 independent loopback oracle clean\n",
+    "fullOutputSha256": "04826b725ca2832108faab507148343a4bb69bf303ed71b8471d5e04b9c1cb9f"
+  },
+  {
+    "name": "ingress",
+    "command": [
+      "python3",
+      "tools/rs-ingress-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:49:40Z",
+    "endedUtc": "2026-12-07T14:49:56Z",
+    "seconds": 15.639,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\nboundary-cutoff.off.script.json: 3 drains byte-equal\nboundary-cutoff.on.script.json: 3 drains byte-equal\nbytes-rollback.off.script.json: 2 drains byte-equal\nbytes-rollback.on.script.json: 2 drains byte-equal\nevents-rollback.off.script.json: 2 drains byte-equal\nevents-rollback.on.script.json: 2 drains byte-equal\nhandler-failure.off.script.json: 2 drains byte-equal\nhandler-failure.on.script.json: 2 drains byte-equal\nlate-ready.off.script.json: 3 drains byte-equal\nlate-ready.on.script.json: 3 drains byte-equal\nmass-leave.off.script.json: 2 drains byte-equal\nmass-leave.on.script.json: 2 drains byte-equal\nnested-drain.off.script.json: 2 drains byte-equal\nnested-drain.on.script.json: 2 drains byte-equal\nnever-insert-release.off.script.json: 2 drains byte-equal\nnever-insert-release.on.script.json: 2 drains byte-equal\np1101-six-drains.off.script.json: 6 drains byte-equal\np1101-six-drains.on.script.json: 6 drains byte-equal\npending-seam-unjoined.off.script.json: 2 drains byte-equal\npending-seam-unjoined.on.script.json: 2 drains byte-equal\nreentry-cutoff.off.script.json: 2 drains byte-equal\nreentry-cutoff.on.script.json: 2 drains byte-equal\ntiny-and-decode-errors.off.script.json: 2 drains byte-equal\ntiny-and-decode-errors.on.script.json: 2 drains byte-equal\nzero-and-negative-budgets.off.script.json: 5 drains byte-equal\nzero-and-negative-budgets.on.script.json: 5 drains byte-equal\nunchanged Bot predecode=False: LOGONREQ at drain 1 / position 1\nunchanged Bot predecode=True: LOGONREQ at drain 1 / position 1\nnegative control swapped-fair-share-rotation: drain 2, peer 2, deliveries[1].peer\nnegative control wrong-rollback-charge: drain 1, peer 1, charges[0].bytes\nH26 independent ordered ingress oracle clean\n",
+    "fullOutputSha256": "53cb9abe99c590373b42c2b1fe6541a6fa8ceec5cbcfba9c876b89b1e5dc695d"
+  },
+  {
+    "name": "output",
+    "command": [
+      "python3",
+      "tools/rs-output-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:49:56Z",
+    "endedUtc": "2026-12-07T14:50:25Z",
+    "seconds": 29.059,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\n102 scripts / 772 step dumps byte-equal in both modes, batch off/on\n100 real loopback scripts with one-byte throttled readers byte-equal\nnegative control swapped-lane-order: step 5, connection 1, field row.calls[0].offered\nnegative control wrong-partial-offset: step 1, connection 1, field row.peers[0].inflightBytes\nunchanged Bot pool batch=False: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot pool batch=True: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot legacy batch=False: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot legacy batch=True: 92 outbound bytes / 3 frames equal to C#\nH27 independent TCP output/mux oracle clean\n",
+    "fullOutputSha256": "b52614666ea445deddc2ba6b8ed2178d4deb9afad6549a8d2d525c24b6ceb32a"
+  },
+  {
+    "name": "udp",
+    "command": [
+      "python3",
+      "tools/rs-udp-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:50:25Z",
+    "endedUtc": "2026-12-07T14:50:47Z",
+    "seconds": 21.998,
+    "exit": 0,
+    "output": "on: 1 steps byte-equal\npack-size-1144.script.json: 1 steps byte-equal\npack-size-1145.script.json: 1 steps byte-equal\npack-size-127.script.json: 1 steps byte-equal\npack-size-128.script.json: 1 steps byte-equal\npack-size-65536.script.json: 1 steps byte-equal\npack-window-limit.script.json: 1 steps byte-equal\npacked-delivery.script.json: 4 steps byte-equal\npending-timeout.script.json: 7 steps byte-equal\nprevious-bucket.script.json: 3 steps byte-equal\nreassembly-cap-admit.script.json: 4 steps byte-equal\nreassembly-cap-exact.script.json: 6 steps byte-equal\nreassembly-cap-grow.script.json: 5 steps byte-equal\nreceive-key-count-cap.script.json: 6 steps byte-equal\nretired-token.script.json: 10 steps byte-equal\nsend-failure-ack.script.json: 67 steps byte-equal\nsend-failure-close.script.json: 6 steps byte-equal\nsend-failure-handshake.script.json: 5 steps byte-equal\nshort-confirm.script.json: 4 steps byte-equal\nstream-supersede.script.json: 8 steps byte-equal\nstream-zero-stale.script.json: 7 steps byte-equal\ntrailing-data.script.json: 5 steps byte-equal\nunicode-greeting.script.json: 3 steps byte-equal\nutf8-greeting.script.json: 3 steps byte-equal\nwrong-bucket.script.json: 4 steps byte-equal\nwrong-cookie.script.json: 4 steps byte-equal\nwrong-endpoint.script.json: 4 steps byte-equal\nwrong-fragment-offset.script.json: 6 steps byte-equal\nwrong-nonce.script.json: 4 steps byte-equal\nzero-limits.script.json: 4 steps byte-equal\nunchanged C# UDP loopback: challenge/confirm, BCL cookie, packed records both directions byte-equal\nnegative control wrong-cookie-byte: step 0, peer [::ffff:127.0.0.1]:41000, field datagrams[0].cookie[0]\nnegative control wrong-fragment-offset: step 4, peer 1, field step.state.peers[0].assemblies[0].data.sha256\nH28 independent UDP oracle clean: 91 scripts / 614 steps\n",
+    "fullOutputSha256": "98209439a18823c8b28191e7c11e791d017d36e8928ecef0bc45dfa185ca546e"
+  },
+  {
+    "name": "udp-schedule",
+    "command": [
+      "python3",
+      "tools/rs-udp-oracle/schedule/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:50:47Z",
+    "endedUtc": "2026-12-07T14:51:09Z",
+    "seconds": 22.497,
+    "exit": 0,
+    "output": "ipt.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# lossy UDP loopback: loss/reorder/duplication/ACK loss; both directions retransmit and converge to zero flight\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps\n",
+    "fullOutputSha256": "379f835878d6d05167d35c940a624bdd07b55b715adcd66bed1fa302e69095b8"
+  },
+  {
+    "name": "ws",
+    "command": [
+      "python3",
+      "tools/rs-ws-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:51:09Z",
+    "endedUtc": "2026-12-07T14:52:45Z",
+    "seconds": 96.193,
+    "exit": 0,
+    "output": "igin-list.script: 16 rows byte-equal\nphysical-attempts.script: 9 rows byte-equal\nphysical-cap.script: 6 rows byte-equal\nphysical-exempt.script: 8 rows byte-equal\nphysical-per-ip.script: 3 rows byte-equal\nproxy-forwarded.script: 36 rows byte-equal\nrate-attempts.script: 13 rows byte-equal\nrefusal-cases.script: 116 rows byte-equal\nunchanged C# WebSocketTransport: handshake complete, 199-byte head\nnegative control origin-case-insensitive: refusal-cases {'step': 38, 'connection': 10, 'op': 'response'} field [38].status\nnegative control source-lease-not-released: accept-basic {'step': 3, 'connection': 1, 'op': 'close'} field [3].source.live\nH30 independent WebSocket upgrade oracle clean\nWaiting for shared .NET test lock (peer)\nauthenticated-cap.script: 5 rows byte-equal\ncancel.script: 6 rows byte-equal\nflush-close.script: 8 rows byte-equal\nfragment-count.script: 6 rows byte-equal\nfragment-deadline.script: 5 rows byte-equal\nfragments-ping-pong.script: 6 rows byte-equal\nframe-violations.script: 20 rows byte-equal\nguaranteed-age.script: 8 rows byte-equal\nmessage-deadline.script: 5 rows byte-equal\npeer-close.script: 4 rows byte-equal\nping-dribble-fragments.script: 8 rows byte-equal\nprelogon-boundary.script: 6 rows byte-equal\nqueue-hard-cap.script: 7 rows byte-equal\nqueue-shed.script: 9 rows byte-equal\nreplace-inflight.script: 8 rows byte-equal\nreplace-pending.script: 9 rows byte-equal\nunchanged C# WebSocketTransport: LOGONREQ 1166 B -> LOGONACK 33 B byte-equal (120 scripted rows)\nnegative control inflight-replaceable: replace-inflight {'step': 3, 'connection': 1, 'op': 'hold'} field [3].receipts.queuedEntries\nnegative control fragment-deadline-idle: fragment-deadline {'step': 3, 'connection': 1, 'op': 'recv'} field [3].outcome\nH31 independent WebSocket framing/queue oracle clean\n",
+    "fullOutputSha256": "29e9e18072c3e9c2efb96536af60a178d4142ed4e5974c7cec7e48d21e0f024e"
+  },
+  {
+    "name": "motion",
+    "command": [
+      "python3",
+      "tools/rs-motion-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:52:45Z",
+    "endedUtc": "2026-12-07T14:52:50Z",
+    "seconds": 4.873,
+    "exit": 0,
+    "output": "{\"name\": \"smoke\", \"steps\": 96, \"sha256\": \"edf55c98145a7f332ff043ed1a021dd44b08885deedc48b9b983cafad8bb5bc9\"}\n{\"name\": \"scripted\", \"steps\": 2585, \"sha256\": \"99fcc1e25e72e83496c02bc272c6f65a9a1bc03c47c1224a8703b8c72038d78c\"}\n{\"name\": \"live-controls\", \"steps\": 42, \"sha256\": \"5a70b2269fc95ee7cf6e57d1d8c062c56e121a3bf3e27bed93bf259ddfd2a030\"}\nmotion oracle: all C#/Rust canonical bytes and owned source/golden hashes match\n",
+    "fullOutputSha256": "5158ae11a22b6d786e2a710b890fab5dc4a8709b0cd09552b532321002c75ef5"
+  },
+  {
+    "name": "directory",
+    "command": [
+      "python3",
+      "tools/rs-directory-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-07T14:52:50Z",
+    "endedUtc": "2026-12-07T14:53:13Z",
+    "seconds": 22.652,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\nclient-delete-failures.script: 4 rows byte-equal\nclient-delete-missing.script: 4 rows byte-equal\nclient-delete-none.script: 1 rows byte-equal\nclient-delete-timeout.script: 4 rows byte-equal\nclient-delete.script: 5 rows byte-equal\nclient-expiry.script: 6 rows byte-equal\nclient-failures.script: 14 rows byte-equal\nclient-publish-tcp.script: 2 rows byte-equal\nclient-publish.script: 17 rows byte-equal\ndiscovery-echo.script: 14 rows byte-equal\ndiscovery-rate.script: 14 rows byte-equal\ndiscovery-refusals.script: 16 rows byte-equal\nlatch-membership.script: 89 rows byte-equal\nnegative control retry-delay: client-publish {'step': 7, 'op': 'setDirty'} field [7].state.nextDeadlineMs\nnegative control dropped-listing-field: client-publish {'step': 1, 'op': 'tick'} field [1].requests[0].bodyHex\nH32 independent directory/discovery oracle clean (190 scripted rows)\n",
+    "fullOutputSha256": "9e1b78ef9ee9df637bb396094770440d2bdd12d2cfca866788d3314fcfdc70f9"
+  },
+  {
+    "name": "directory-live",
+    "command": [
+      "python3",
+      "tools/rs-directory-oracle/live.py"
+    ],
+    "startedUtc": "2026-12-07T14:53:13Z",
+    "endedUtc": "2026-12-07T14:53:33Z",
+    "seconds": 20.59,
+    "exit": 0,
+    "output": "lobby healthy on http://127.0.0.1:47575 (MaxAgeSeconds=6, sweep 1 s)\nrust client: register=published delete=deleted\nrust listing removed by its shutdown DELETE\ncsharp client: [lobby] heartbeat ok -> 7a5c4a3f55fb423e9debf24f9327dfd3, 0 player(s)\n{\"state\":\"7a5c4a3f55fb423e9debf24f9327dfd3|8d73f27fe3854075b45fecaad9753df5|0|639322519988955419\",\"seconds\":3}\nC# and Rust listing JSON byte-equal after removing id, registeredUtc, lastSeenUtc\nlisting: {\"address\": \"127.0.0.1\", \"coreFile\": \"PCore001.igc\", \"currentGames\": 0, \"game\": null, \"identityServerId\": null, \"location\": \"\", \"maxGames\": 99, \"maxPlayers\": 0, \"minClientVersion\": null, \"missionName\": \"RS-H32 Probe\", \"name\": \"RS-H32 Probe\", \"percentLoad\": 0, \"playerCount\": 0, \"port\": 6073, \"startTimeUtc\": null, \"verified\": false, \"version\": \"216\"}\nexpiry: register=published(886279) refresh=rejected-409() reregister=published(2653e1) delete=deleted(2653e1)\nexpired listing re-registered with a new id\ndiscovery probe: {\"found\":true,\"name\":\"RS-H32 Rust Discovery\",\"address\":\"127.0.0.1\",\"port\":6073,\"map\":\"PCore001.igc\",\"players\":3,\"maxPlayers\":16,\"version\":\"216\",\"udpPort\":6074,\"hostLink\":\"Unknown\",\"magic\":\"allegiance-disc\",\"version1\":1}\nunchanged DiscoveryEngine found every advertised field\nlobby log: lifecycle connect + disconnect lines present\nevidence: $REPO/.scratch/rs-h32-live\n",
+    "fullOutputSha256": "ded431b20b304eea34b456d3332459beee33abb89c2dcaed49f557e088ee8341"
+  }
+]

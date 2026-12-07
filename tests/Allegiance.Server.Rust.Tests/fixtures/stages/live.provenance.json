@@ -1,0 +1,19 @@
+{
+  "schema": "rs-h36-live-stage-input/1",
+  "tapeSha256": "90b5b019667b780faab072865e5c4f4149e700a4b4249974feedbfc875a96d13",
+  "tapeBytes": 7440599,
+  "config": "tools/rs-oracle/runner/v1/combat.json",
+  "configSha256": "84B3401091463FC5AAB26E8F08BF23FCF5F7ED460E8EB7D3DCD179B102D73618",
+  "seed": 74004,
+  "script": "Combat",
+  "oracleBuild": "1.0.0+26a34ab11a1ddc69fd6302e2e68e7b6fe5e2eff5",
+  "recordedTicks": 1200,
+  "replayedTicks": 1200,
+  "selectedControlFrames": 2685,
+  "ships": 3,
+  "scope": "Real H05b config-boot TCP controls and all SimDt samples; synthetic hulls/initial poses, stubbed out-of-scope bodies; no world/collision equivalence claim",
+  "startedUtc": "2026-12-07T14:10:47Z",
+  "endedUtc": "2026-12-07T14:10:47Z",
+  "traceSha256": "c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19",
+  "motionRows": 3600
+}

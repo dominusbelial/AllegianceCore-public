@@ -1,0 +1,22 @@
+{
+  "live-0-0": {
+    "ticks": 1200,
+    "rows": 127686,
+    "sha256": "8fcae3b930f4b98e857467dccec29abd0c2ad2f8e3f8bd30e91266f0a8ee4601"
+  },
+  "live-0-1": {
+    "ticks": 1200,
+    "rows": 103686,
+    "sha256": "4c791cf9b72af39f9fc9446adeec2eec3105de6513f2ed2a4b5b1c2cdccdc3c0"
+  },
+  "live-1-0": {
+    "ticks": 1200,
+    "rows": 124086,
+    "sha256": "2de9acddb70b0f65f3592892b41ea5a6ee634bd6fd623808b097b8e559a33d2b"
+  },
+  "live-1-1": {
+    "ticks": 1200,
+    "rows": 100086,
+    "sha256": "c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19"
+  }
+}

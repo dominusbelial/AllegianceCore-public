@@ -1,0 +1,33 @@
+stage oracle: waiting for shared .NET test lock
+{"name": "order-0-0", "ticks": 32, "rows": 2383, "sha256": "13d8bea47d2e4a21fa19c8948a167765a934739d5340712e8723e0c49db2adc4", "startedUtc": "2026-12-07T15:01:07Z", "endedUtc": "2026-12-07T15:01:07Z"}
+{"name": "order-0-1", "ticks": 32, "rows": 1743, "sha256": "8edcffeef9add67d5bb92a8afb8e8457b26c2e0904e06e46c09e4551fea0ef86", "startedUtc": "2026-12-07T15:01:07Z", "endedUtc": "2026-12-07T15:01:07Z"}
+{"name": "order-1-0", "ticks": 32, "rows": 2917, "sha256": "9f971151853c05db620eff0cd9aa2d624912bcc0260f505058806c56acc3af18", "startedUtc": "2026-12-07T15:01:07Z", "endedUtc": "2026-12-07T15:01:08Z"}
+{"name": "order-1-1", "ticks": 32, "rows": 2277, "sha256": "90fc830f877903e4525093d5649906807b4698c3ac95ebadc4a5c6af83df1348", "startedUtc": "2026-12-07T15:01:08Z", "endedUtc": "2026-12-07T15:01:08Z"}
+{"name": "clock-pause-tidi-toggle", "ticks": 160, "rows": 12166, "sha256": "fff45f1660822fea0d6845bd48b6fba648295713ea812abdf7a077cc472f6b44", "startedUtc": "2026-12-07T15:01:08Z", "endedUtc": "2026-12-07T15:01:08Z"}
+{"name": "chunks", "ticks": 4, "rows": 431, "sha256": "ca09dd652994482621b1a1dda9a1f2e46ab7c7328170b0203c7d5c313816eab7", "startedUtc": "2026-12-07T15:01:08Z", "endedUtc": "2026-12-07T15:01:08Z"}
+{"name": "empty-mission", "ticks": 8, "rows": 40, "sha256": "077d86087e6667e16dd32720c8ce5918173966577cc510200fdd74020163f314", "startedUtc": "2026-12-07T15:01:08Z", "endedUtc": "2026-12-07T15:01:08Z"}
+{"name": "empty-sectors", "ticks": 12, "rows": 10780, "sha256": "53d3af588c41145123d0233e4ca78ac947607a8f7c7c6a5c4b3a01f2f863e519", "startedUtc": "2026-12-07T15:01:08Z", "endedUtc": "2026-12-07T15:01:08Z"}
+{"name": "many-sectors", "ticks": 6, "rows": 46190, "sha256": "7aec968371804e6af5ca33a1cf7699f5b10c96198e8800bcfc41f0914a699409", "startedUtc": "2026-12-07T15:01:08Z", "endedUtc": "2026-12-07T15:01:08Z"}
+{"name": "callback-stage-change", "ticks": 6, "rows": 538, "sha256": "57abfc12c378f4eabd61198cbc3fd6fa50b3d47646727188cf97fdbec64d1e03", "startedUtc": "2026-12-07T15:01:08Z", "endedUtc": "2026-12-07T15:01:08Z"}
+{"name": "duplicate-reuse-nested", "ticks": 8, "rows": 454, "sha256": "34cc2d46c06841df8f57733f2b740be471b8c7c30ef640290d3967e1f6da05fe", "startedUtc": "2026-12-07T15:01:08Z", "endedUtc": "2026-12-07T15:01:09Z"}
+{"name": "clock-refusals", "ticks": 4, "rows": 119, "sha256": "a9c8f9656eb2178c02317705cc236be9bd66ee3d1d97fc0a93ecb135f92e6391", "startedUtc": "2026-12-07T15:01:09Z", "endedUtc": "2026-12-07T15:01:09Z"}
+{"name": "payday", "ticks": 4, "rows": 15377, "sha256": "5d9d56742cc714d997958ab80219adb1d6f3a4bfb72a7dedf823fcf62d261d73", "startedUtc": "2026-12-07T15:01:09Z", "endedUtc": "2026-12-07T15:01:09Z"}
+{"name": "ship-gates-oxygen-0", "ticks": 8, "rows": 1172, "sha256": "de140f6e157bb44c99a5556dd6a1ef8e1e3106552b5cc734b33f67259656fd9b", "startedUtc": "2026-12-07T15:01:09Z", "endedUtc": "2026-12-07T15:01:09Z"}
+{"name": "ship-gates-oxygen-1", "ticks": 8, "rows": 924, "sha256": "ce60fe60d1ba926596a8b2a484737b9d38d8ab33f54d42cfcfc6698d97f3b920", "startedUtc": "2026-12-07T15:01:09Z", "endedUtc": "2026-12-07T15:01:09Z"}
+{"name": "countdown-payday-deadline", "ticks": 4, "rows": 18, "sha256": "35f2826639e47f09c4846e6650fc425d96b77da677da707c79519b0adf86e20b", "startedUtc": "2026-12-07T15:01:09Z", "endedUtc": "2026-12-07T15:01:09Z"}
+{"name": "callback-clock-recheck", "ticks": 3, "rows": 272, "sha256": "f4f72e2b3172a8a800e5d9f38bce9437d14a897a331ce6295fa6d1ec0e66c75e", "startedUtc": "2026-12-07T15:01:09Z", "endedUtc": "2026-12-07T15:01:09Z"}
+{"name": "self-transfer-0-0", "ticks": 3, "rows": 273, "sha256": "e57d044827415a895f6ffc3cf5bbeee7df9d892d0b1becfc00158b9ba8f745c5", "startedUtc": "2026-12-07T15:01:09Z", "endedUtc": "2026-12-07T15:01:10Z"}
+{"name": "self-transfer-0-1", "ticks": 3, "rows": 213, "sha256": "0ae00220564963bbe50b15a53ddfc1d0633f2c01b59eae624a6dd46aae9e1f9a", "startedUtc": "2026-12-07T15:01:10Z", "endedUtc": "2026-12-07T15:01:10Z"}
+{"name": "self-transfer-1-0", "ticks": 3, "rows": 270, "sha256": "0162a14d36ee48ec1b6d1eff9b0c0ec42044b57f409e1805eedf564bcdf29480", "startedUtc": "2026-12-07T15:01:10Z", "endedUtc": "2026-12-07T15:01:10Z"}
+{"name": "self-transfer-1-1", "ticks": 3, "rows": 210, "sha256": "56ae75ed2f1a88f7713b6d33240e63d65f3154f437c5568b29f585e437386ce3", "startedUtc": "2026-12-07T15:01:10Z", "endedUtc": "2026-12-07T15:01:10Z"}
+{"name": "native-stop-latched", "ticks": 3, "rows": 193, "sha256": "50c5c3f292dff45f80fc1e2aa57effe954d9653e90f863e81512f1c5123fc5f2", "startedUtc": "2026-12-07T15:01:10Z", "endedUtc": "2026-12-07T15:01:10Z"}
+{"name": "native-nan-movement-start", "ticks": 2, "rows": 138, "sha256": "155b80d5c59fd9f5f17bc942a90d7714f47b48cdd953ede4f41e96e7cd239bf6", "startedUtc": "2026-12-07T15:01:10Z", "endedUtc": "2026-12-07T15:01:10Z"}
+{"name": "live", "ticks": 1200, "rows": 100086, "sha256": "c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19", "startedUtc": "2026-12-07T15:01:10Z", "endedUtc": "2026-12-07T15:01:10Z"}
+{"name": "live-0-0", "startedUtc": "2026-12-07T15:01:10Z", "endedUtc": "2026-12-07T15:01:11Z", "ticks": 1200, "rows": 127686, "sha256": "8fcae3b930f4b98e857467dccec29abd0c2ad2f8e3f8bd30e91266f0a8ee4601"}
+{"name": "live-0-1", "startedUtc": "2026-12-07T15:01:11Z", "endedUtc": "2026-12-07T15:01:11Z", "ticks": 1200, "rows": 103686, "sha256": "4c791cf9b72af39f9fc9446adeec2eec3105de6513f2ed2a4b5b1c2cdccdc3c0"}
+{"name": "live-1-0", "startedUtc": "2026-12-07T15:01:11Z", "endedUtc": "2026-12-07T15:01:11Z", "ticks": 1200, "rows": 124086, "sha256": "2de9acddb70b0f65f3592892b41ea5a6ee634bd6fd623808b097b8e559a33d2b"}
+{"name": "live-1-1", "startedUtc": "2026-12-07T15:01:11Z", "endedUtc": "2026-12-07T15:01:11Z", "ticks": 1200, "rows": 100086, "sha256": "c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19"}
+pristine production Core: all live motion/clock/sector state bytes equal instrumented Core
+caught compiled mutant: {"name": "swapped-combat-asteroid", "row": 28, "tick": 0, "stage": "combat", "sector": 0, "object": -1, "expected": "0|combat|0|-1|3fa999999999999a|3fa999999999999a", "actual": "0|asteroidCollisions|0|-1|3fa999999999999a|3fa999999999999a", "field": 1}
+caught compiled mutant: {"name": "missing-membership-recheck", "row": 26, "tick": 0, "stage": "model", "sector": 0, "object": 3, "expected": "0|model|0|3|3fa999999999999a|3fa999999999999a", "actual": "0|model|0|2|3fa999999999999a|3fa999999999999a", "field": 3}
+stage oracle: all independent C#/Rust stage, clock and motion bytes match

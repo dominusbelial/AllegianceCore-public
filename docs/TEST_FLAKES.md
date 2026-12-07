@@ -4,6 +4,32 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## RS-H36 — sector stages qualification (2026-12-07)
+
+One unchanged Fast sweep, 2026-12-07T14:33:55Z → 14:43:57Z: **17,696 tests;
+17,687 passed, 2 failed, 7 not executed**. All nine infrastructure checks passed.
+The gate remains **red**. C# production/client sources and renderer goldens were
+unchanged. Report: `docs/reports/RS_H36_SECTOR_STAGE_ORDER.md`; compact actual
+messages/timings: `docs/reports/RS_H36_assets/fast.json`.
+
+The only assertion failures were the existing P1091 1920/default software-GL
+signatures: Classic `C100F69A43C7A4E8` vs expected `DEAF3D5912741439`, and Modern
+`1093B39B5B9BA161` vs expected `28FB84F3BD41A188`. They match RS-H35 and the
+persistent renderer characterization already recorded here. All Core assertions
+passed. No new isolation or fix is claimed for these existing families.
+
+Six passing executions exceeded this run's unchanged calibrated **11.669 s**
+limit; all are existing asset/profile timing families:
+
+| Execution | Seconds | Assertion outcome |
+| --- | ---: | --- |
+| `Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)` | 15.040 | passed |
+| `Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)` | 17.660 | passed |
+| `Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats` | 18.666 | passed |
+| `Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)` | 13.184 | passed |
+| `Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)` | 19.925 | passed |
+| `Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names` | 13.880 | passed |
+
 ## RS-H18 — offline Rust IGC data qualification (2026-12-05)
 
 One full Fast sweep: **17,667 cases / 722.5 s — 17,655 passed, 5 failed,

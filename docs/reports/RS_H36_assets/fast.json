@@ -1,0 +1,117 @@
+{
+  "projects": {
+    "Allegiance.ClientCore.Browser.Tests": {
+      "count": 52,
+      "outcomes": {
+        "Passed": 52
+      }
+    },
+    "Allegiance.ClientCore.Game.Browser.Tests": {
+      "count": 546,
+      "outcomes": {
+        "Passed": 546
+      }
+    },
+    "Allegiance.Lobby.Tests": {
+      "count": 327,
+      "outcomes": {
+        "Passed": 327
+      }
+    },
+    "Allegiance.Update.Tests": {
+      "count": 55,
+      "outcomes": {
+        "Passed": 55
+      }
+    },
+    "Allegiance.ClientCore.MonoGame.Tests": {
+      "count": 7123,
+      "outcomes": {
+        "Passed": 7117,
+        "Failed": 2,
+        "NotExecuted": 4
+      }
+    },
+    "Allegiance.ClientCore.Tests": {
+      "count": 2649,
+      "outcomes": {
+        "Passed": 2649
+      }
+    },
+    "Allegiance.Core.Tests": {
+      "count": 6944,
+      "outcomes": {
+        "Passed": 6941,
+        "NotExecuted": 3
+      }
+    }
+  },
+  "calibration": {
+    "factor": 1.1668700265251988,
+    "referenceMs": 4.3991,
+    "nominalMs": 3.77,
+    "fastLimitSeconds": 11.668700265251989
+  },
+  "errors": [
+    "Allegiance.ClientCore.MonoGame.Tests: main failed",
+    "6 Fast test executions exceeded the calibrated 10 second limit"
+  ],
+  "timingOffenders": [
+    {
+      "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+      "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+      "outcome": "Passed",
+      "seconds": 15.0396696
+    },
+    {
+      "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+      "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+      "outcome": "Passed",
+      "seconds": 17.6598093
+    },
+    {
+      "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "outcome": "Passed",
+      "seconds": 18.6655366
+    },
+    {
+      "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+      "method": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes",
+      "outcome": "Passed",
+      "seconds": 13.1841977
+    },
+    {
+      "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+      "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+      "outcome": "Passed",
+      "seconds": 19.9252285
+    },
+    {
+      "name": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+      "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+      "outcome": "Passed",
+      "seconds": 13.8804031
+    }
+  ],
+  "failures": [
+    {
+      "test": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+      "duration": "00:00:00.6292624",
+      "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+    },
+    {
+      "test": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+      "duration": "00:00:00.5617622",
+      "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+    }
+  ],
+  "infrastructure": {
+    "tier": "Fast",
+    "count": 9,
+    "seconds": 0.039155337028205395,
+    "exitCode": 0,
+    "timingGuardPassed": true
+  },
+  "output": " 75}}\nFast infrastructure checks: PASS\nP744 factor=1.167; Fast limit=11.669s\nfast/main Allegiance.ClientCore.Browser.Tests: {'Passed': 52} (0.9s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.ClientCore.Browser.Tests-main.log\nfast/main Allegiance.Update.Tests: {'Passed': 55} (2.2s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.Update.Tests-main.log\nfast/main Allegiance.ClientCore.Game.Browser.Tests: {'Passed': 546} (11.1s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.ClientCore.Game.Browser.Tests-main.log\nfast/main Allegiance.Lobby.Tests: {'Passed': 327} (12.0s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.Lobby.Tests-main.log\nfast/main Allegiance.ClientCore.MonoGame.Tests: {'Passed': 7117, 'Failed': 2, 'NotExecuted': 4} (178.5s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.ClientCore.MonoGame.Tests-main.log\nfast/main Allegiance.ClientCore.Tests: {'Passed': 2647} (273.2s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.ClientCore.Tests-main.log\nfast/main Allegiance.Core.Tests: {'Passed': 6924, 'NotExecuted': 3} (576.7s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.Core.Tests-main.log\nfast/quarantine Allegiance.ClientCore.Tests: {'Passed': 2} (3.6s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.ClientCore.Tests-quarantine.log\nfast/quarantine Allegiance.Core.Tests: {'Passed': 17} (6.0s); $REPO/TestResults/tiers-20261207T143355.240192Z/fast/Allegiance.Core.Tests-quarantine.log\nfast: 17696 tests, 597.9s, FAIL\n  ERROR: Allegiance.ClientCore.MonoGame.Tests: main failed\n  ERROR: 6 Fast test executions exceeded the calibrated 10 second limit\n  SLOW FAST: 15.040s Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)\n  SLOW FAST: 17.660s Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)\n  SLOW FAST: 18.666s Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats\n  SLOW FAST: 13.184s Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)\n  SLOW FAST: 19.925s Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)\n  SLOW FAST: 13.880s Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names\n\nFAIL: $REPO/TestResults/tiers-20261207T143355.240192Z/summary.json\n"
+}

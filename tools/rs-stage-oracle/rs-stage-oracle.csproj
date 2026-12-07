@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <!-- Scratch build of original Core sources with asserted instrumentation.
+       core.csproj prepares its own scratch copies. Production files are read-only. -->
+  <ItemGroup>
+    <Compile Remove="StageProbe.cs;baseline/**/*.cs;core/**/*.cs" />
+    <ProjectReference Include="core/core.csproj" />
+  </ItemGroup>
+</Project>

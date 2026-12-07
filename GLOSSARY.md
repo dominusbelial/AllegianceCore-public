@@ -20,6 +20,21 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust sector stage order (RS-H36)** — serial mission/sector phases in
+  `src/Allegiance.Server.Rust/src/sim/stages.rs`, with load-driven clock control in
+  `src/Allegiance.Server.Rust/src/sim/stages/tidi.rs`: both ship-phase and collision-queue
+  switches, live ship-sector references, sector plot decisions and model creation clocks, fresh
+  phase snapshots and live membership rechecks, synchronous mutation
+  callbacks, stable equal-deadline timers, oxygen/countdown/payday clocks and deferred position
+  integration through H35 motion. Native order is `Igc/missionigc.cpp:3127-3185` and
+  `Igc/clusterIGC.cpp:97-357`; legacy placement, f64 chunk math and TiDi are explicit
+  C# port policies. Scratch-instrumented Core plus pristine-Core control, 1,200-tick
+  live-sourced transcript, compiled mutants and allocation/performance proof:
+  `tools/rs-stage-oracle/README.md`; tests `tests/Allegiance.Server.Rust.Tests/stages.rs`
+  and `tests/Allegiance.Server.Rust.Tests/stages_alloc.rs`. Receipt:
+  `docs/reports/RS_H36_SECTOR_STAGE_ORDER.md`. H37+ supply collision/damage/AI bodies
+  through stage hooks; no production backend is enabled.
+
 - **Rust ship motion (RS-H35)** — allocation-free scalar `Ship.ExecuteMove` /
   `ShipKinematics.Step` and turret movement in
   `src/Allegiance.Server.Rust/src/sim/motion.rs`, with row-basis/vector math in

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Existing Core friend assembly; no new production test seam. -->
+    <AssemblyName>rs-oracle-runner</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Program.cs" Link="Program.cs" />
+    <Compile Include="../StageProbe.cs" Link="StageProbe.cs" />
+    <ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" />
+  </ItemGroup>
+</Project>
