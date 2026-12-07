@@ -1,0 +1,838 @@
+{
+  "classifierAudit": {
+    "commit": "PENDING",
+    "impact": "none",
+    "ownRows": 11,
+    "owner": "RS-H29",
+    "symbol": "no watched path changed (213 file(s) outside the watched set)"
+  },
+  "commands": [
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet build AllegianceCore.slnx -p:NuGetAudit=false -v:q",
+      "endUtc": "2026-12-07T02:43:24Z",
+      "exitCode": 0,
+      "name": "solution",
+      "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:01:00.69",
+      "startUtc": "2026-12-07T02:42:24Z"
+    },
+    {
+      "command": "python3 tools/check-glossary-links.py",
+      "endUtc": "2026-12-07T02:48:23Z",
+      "exitCode": 0,
+      "name": "glossary",
+      "output": "GLOSSARY.md link check OK (1560 distinct paths checked).",
+      "startUtc": "2026-12-07T02:48:23Z"
+    },
+    {
+      "command": "python3 scripts/parity-scorecard.py docs/parity/rs-h29-udp-schedule.csv",
+      "endUtc": "2026-12-07T02:48:23Z",
+      "exitCode": 0,
+      "name": "parity",
+      "output": "rs-h29-udp-schedule.csv: validated 21 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nserver | 0.00% (0/21) | 0.00% (0/21) | visual 0 | replaced 0\nTOTAL | 0.00% (0/21) | 0.00% (0/21) | visual 0 | replaced 0\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 0 rows; 0 eligible; 0 implemented; implemented weight 0\ntest-only: 21 rows; 21 eligible; 21 implemented; implemented weight 21",
+      "startUtc": "2026-12-07T02:48:23Z"
+    },
+    {
+      "command": "cargo clippy --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --all-targets --locked -- -D warnings",
+      "endUtc": "2026-12-07T02:48:26Z",
+      "exitCode": 0,
+      "name": "clippy-probe",
+      "output": "    Checking allegiance-server v0.1.0 (<repo>/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.13s",
+      "startUtc": "2026-12-07T02:48:23Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock tools/build-tools.sh",
+      "endUtc": "2026-12-07T02:51:33Z",
+      "exitCode": 1,
+      "name": "build-tools",
+      "output": "\nTime Elapsed 00:00:03.57\nBuilding tools/targetinfo-proof/targetinfo-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.54\nBuilding tools/tech-tree/tech-tree.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:00.53\nBuilding tools/test-tiers/test-tiers.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:00.43\nBuilding tools/vizfight/vizfight.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.11\nBuilding tools/warp-navigate-bot/warp-navigate-bot.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.45\nBuilding tools/warp-sampler-proof/warp-sampler-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.42\nBuilding tools/warp-visual-proof/warp-visual-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.50\nBuilding tools/weapon-status-proof/weapon-status-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.56\nbuild-tools: 1 project(s) failed:\n  tools/rs-udp-oracle/rs-udp-oracle.csproj",
+      "startUtc": "2026-12-07T02:43:24Z"
+    },
+    {
+      "command": "cargo build --manifest-path src/Allegiance.Server.Rust/Cargo.toml --examples --locked",
+      "endUtc": "2026-12-07T02:51:34Z",
+      "exitCode": 0,
+      "name": "examples",
+      "output": "   Compiling allegiance-server v0.1.0 (<repo>/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.94s",
+      "startUtc": "2026-12-07T02:51:33Z"
+    },
+    {
+      "command": "python3 tools/rs-oracle/bundles/check.py --no-build --private",
+      "endUtc": "2026-12-07T02:51:55Z",
+      "exitCode": 0,
+      "name": "bundle",
+      "output": "Waiting for shared .NET test lock\nSKIP: private corpus missing\nbundle: 908 source vectors, 19 payload files; SHA-256 receipts written\nprivate corpus: skipped private corpus missing\nbundle oracle: 19 hashed payload files match; manifest and SHA256SUMS match",
+      "startUtc": "2026-12-07T02:51:34Z"
+    },
+    {
+      "command": "python3 tools/rs-igc-oracle/check.py",
+      "endUtc": "2026-12-07T02:52:57Z",
+      "exitCode": 0,
+      "name": "igc",
+      "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:01.03\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:01.10\n   Compiling allegiance-server v0.1.0 (<repo>/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s\ntest_private_all_catalog_tables (__main__.OracleTests.test_private_all_catalog_tables) ... skipped 'private corpus missing'\ntest_private_catalog_files_and_bundled_plans (__main__.OracleTests.test_private_catalog_files_and_bundled_plans) ... skipped 'private corpus missing'\ntest_private_file_map_boots (__main__.OracleTests.test_private_file_map_boots) ... skipped 'private corpus missing'\ntest_private_generated_population (__main__.OracleTests.test_private_generated_population) ... skipped 'private corpus missing'\ntest_private_population_boots (__main__.OracleTests.test_private_population_boots) ... skipped 'private corpus missing'\ntest_private_tables (__main__.OracleTests.test_private_tables) ... skipped 'private corpus missing'\ntest_public_boot_bytes (__main__.OracleTests.test_public_boot_bytes) ... ok\ntest_public_boot_oracle_drift (__main__.OracleTests.test_public_boot_oracle_drift) ... ok\ntest_public_catalog_oracle_drift (__main__.OracleTests.test_public_catalog_oracle_drift) ... ok\ntest_public_oracle_drift (__main__.OracleTests.test_public_oracle_drift) ... ok\ntest_public_population_oracle_drift (__main__.OracleTests.test_public_population_oracle_drift) ... ok\ntest_public_population_raw_bytes (__main__.OracleTests.test_public_population_raw_bytes) ... ok\ntest_public_topology_oracle_drift (__main__.OracleTests.test_public_topology_oracle_drift) ... ok\ntest_public_topology_raw_bytes (__main__.OracleTests.test_public_topology_raw_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 59.389s\n\nOK (skipped=6)\npublic H23: 1144 complete boot and map/mission draw streams match\npublic H22: 794 full graph/transcript canonical byte streams match",
+      "startUtc": "2026-12-07T02:51:55Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock tools/build-tools.sh",
+      "endUtc": "2026-12-07T02:58:29Z",
+      "exitCode": 0,
+      "name": "tools-fixed",
+      "output": "    0 Error(s)\n\nTime Elapsed 00:00:02.54\nBuilding tools/targetinfo-proof/targetinfo-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.53\nBuilding tools/tech-tree/tech-tree.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:00.54\nBuilding tools/test-tiers/test-tiers.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:00.44\nBuilding tools/vizfight/vizfight.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:01.28\nBuilding tools/warp-navigate-bot/warp-navigate-bot.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.49\nBuilding tools/warp-sampler-proof/warp-sampler-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.50\nBuilding tools/warp-visual-proof/warp-visual-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.49\nBuilding tools/weapon-status-proof/weapon-status-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:02.49\nbuild-tools: all 174 tool projects built",
+      "startUtc": "2026-12-07T02:52:45Z"
+    },
+    {
+      "command": "python3 tools/rs-cvh-oracle/check.py --no-build",
+      "endUtc": "2026-12-07T02:58:30Z",
+      "exitCode": 0,
+      "name": "cvh",
+      "output": "test_private_corpus_digests (__main__.OracleTests.test_private_corpus_digests) ... skipped 'private corpus missing'\ntest_private_server_type_geometry (__main__.OracleTests.test_private_server_type_geometry) ... skipped 'private corpus missing'\ntest_public_fixture_drift (__main__.OracleTests.test_public_fixture_drift) ... ok\ntest_rust_public_bytes (__main__.OracleTests.test_rust_public_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.182s\n\nOK (skipped=2)",
+      "startUtc": "2026-12-07T02:52:57Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/check.py --write",
+      "endUtc": "2026-12-07T02:58:49Z",
+      "exitCode": 0,
+      "name": "udp-h28-refresh",
+      "output": "invalid-fragment-index.script.json: 5 steps byte-equal\ninvalid-fragment-length.script.json: 5 steps byte-equal\ninvalid-fragment-short.script.json: 5 steps byte-equal\ninvalid-frame-cap.script.json: 5 steps byte-equal\ninvalid-greeting-key.script.json: 5 steps byte-equal\ninvalid-greeting-sequence.script.json: 5 steps byte-equal\ninvalid-greeting-size.script.json: 5 steps byte-equal\ninvalid-ordered-flags.script.json: 5 steps byte-equal\ninvalid-packet-count.script.json: 5 steps byte-equal\ninvalid-packet-id.script.json: 5 steps byte-equal\ninvalid-record-key.script.json: 5 steps byte-equal\ninvalid-record-size.script.json: 5 steps byte-equal\ninvalid-record-truncated.script.json: 5 steps byte-equal\ninvalid-record-varint.script.json: 5 steps byte-equal\nipv6-scope-per-ip.script.json: 6 steps byte-equal\nipv6.script.json: 4 steps byte-equal\nmaxConnections.script.json: 6 steps byte-equal\nmaxPending.script.json: 6 steps byte-equal\nmaxPerIp.script.json: 6 steps byte-equal\nmissing-greeting.script.json: 3 steps byte-equal\nordered-gap.script.json: 7 steps byte-equal\nordered-window.script.json: 5 steps byte-equal\npack-exact-mtu.script.json: 1 steps byte-equal\npack-mtu.script.json: 1 steps byte-equal\npack-record-limit.script.json: 1 steps byte-equal\npack-size-0.script.json: 1 steps byte-equal\npack-size-1.script.json: 1 steps byte-equal\npack-size-1144.script.json: 1 steps byte-equal\npack-size-1145.script.json: 1 steps byte-equal\npack-size-127.script.json: 1 steps byte-equal\npack-size-128.script.json: 1 steps byte-equal\npack-size-65536.script.json: 1 steps byte-equal\npack-window-limit.script.json: 1 steps byte-equal\npacked-delivery.script.json: 4 steps byte-equal\npending-timeout.script.json: 7 steps byte-equal\nprevious-bucket.script.json: 3 steps byte-equal\nreassembly-cap-admit.script.json: 4 steps byte-equal\nreassembly-cap-exact.script.json: 6 steps byte-equal\nreassembly-cap-grow.script.json: 5 steps byte-equal\nreceive-key-count-cap.script.json: 6 steps byte-equal\nretired-token.script.json: 10 steps byte-equal\nsend-failure-ack.script.json: 67 steps byte-equal\nsend-failure-close.script.json: 6 steps byte-equal\nsend-failure-handshake.script.json: 5 steps byte-equal\nshort-confirm.script.json: 4 steps byte-equal\nstream-supersede.script.json: 8 steps byte-equal\nstream-zero-stale.script.json: 7 steps byte-equal\ntrailing-data.script.json: 5 steps byte-equal\nunicode-greeting.script.json: 3 steps byte-equal\nutf8-greeting.script.json: 3 steps byte-equal\nwrong-bucket.script.json: 4 steps byte-equal\nwrong-cookie.script.json: 4 steps byte-equal\nwrong-endpoint.script.json: 4 steps byte-equal\nwrong-fragment-offset.script.json: 6 steps byte-equal\nwrong-nonce.script.json: 4 steps byte-equal\nzero-limits.script.json: 4 steps byte-equal\nunchanged C# UDP loopback: challenge/confirm, BCL cookie, packed records both directions byte-equal\nnegative control wrong-cookie-byte: step 0, peer [::ffff:127.0.0.1]:41000, field datagrams[0].cookie[0]\nnegative control wrong-fragment-offset: step 4, peer 1, field step.state.peers[0].assemblies[0].data.sha256\nH28 independent UDP oracle clean: 91 scripts / 614 steps",
+      "startUtc": "2026-12-07T02:54:07Z"
+    },
+    {
+      "command": "python3 tools/rs-igc-oracle/check.py",
+      "endUtc": "2026-12-07T03:00:53Z",
+      "exitCode": 0,
+      "name": "igc-private",
+      "output": "test_public_catalog_oracle_drift (__main__.OracleTests.test_public_catalog_oracle_drift) ... ok\ntest_public_oracle_drift (__main__.OracleTests.test_public_oracle_drift) ... ok\ntest_public_population_oracle_drift (__main__.OracleTests.test_public_population_oracle_drift) ... ok\ntest_public_population_raw_bytes (__main__.OracleTests.test_public_population_raw_bytes) ... ok\ntest_public_topology_oracle_drift (__main__.OracleTests.test_public_topology_oracle_drift) ... ok\ntest_public_topology_raw_bytes (__main__.OracleTests.test_public_topology_raw_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 123.818s\n\nOK\nprivate H19: all table counts/ordered IDs/canonical hashes match RS-H06; inputs=38, tables=162\nprivate H19 catalog files/plans: exact C# bytes match; counts=Maps:39,Plans:4,Ranks:40\nprivate H21: 39 catalog entries; 37 present maps boot byte-equal in ordinary/debug modes; absent files give matching refusals\nH23 generated input PCore001.igc sha256=f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8\nprivate H23 generated: 45 complete byte streams; distinct civilization station types covered\nH23 input PCore001.igc sha256=f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8\nH23 input maps.txt sha256=9a6bae5c08806d75d872976013274ea11d095421d1524bfc3ce2b28f780c70ce\nH23 input ranks.txt sha256=0c3d0105b907457229dc25b3d0ba0b8733349efa35bf73dc1448230ad1019322\nH23 input XXV_simple.igc sha256=84c06bc649682f8fd4a96aa7efa6ba49bcd408b75442e352a49c2922802c7b71\nH23 input xxv_special.igc sha256=e7640e99f13c5c76c2a251b9b01d733e002edfcba93ac20cb4fe681fd77abc7a\nH23 input m2waspnova.igc sha256=e347e6211ae61de20143426b0a40b39a3cb59dd20b73ec9b3828f0589ecb278c\nH23 input m2sideways.igc sha256=0422f9a05c41d2cd803cb00cb9375457e638f1a9d13d1d557c78701cd94175ee\nH23 input m2slither.igc sha256=81e26378c1a72c16f23ceec148b71318d1211007aa498ff2f52a991c5e54d96d\nH23 input m2scatter.igc sha256=4a3b0ba9946b6a9aeeef7cdc3149a701fd2ae6364dcc754cb11ba242608b6ab3\nH23 input m2xspiderw.igc sha256=2e0011f7f23e3a05d6e2e323c80aba8b2eacfaee92aa64c796f631dda740111c\nH23 input m2xibdestroy.igc sha256=83ced98818f77e7836531479ca6eecda6a1e296eca39beb1fbbfa9d2a4cd9a92\nH23 input m2xibcrush.igc sha256=3be18071519183b2c6edda1b760510ed2ad65416088d15093731b6a3a17a523b\nH23 input m2x3agate.igc sha256=0efae2573d85b25c5fc3bc53f50290af725f41e924e162ffad862c4bb8b5ab44\nH23 input m2x3amber.igc sha256=41a624d65a228226aeff223f07ba51b400bc194815f779b8379a70987284fb9f\nH23 input m2x3ammolite.igc sha256=43433e3772bcf529da7cd15e557c799b164ed52823f1f6214bcb80ad9c420389\nH23 input m2xibblender.igc sha256=37d2d680ee00816f6b68fde0a2442baf8d8d862cb803d0b5143b240b22fd2b67\nH23 input m2x3brass.igc sha256=cb5f93807e60935c36b2b3fb7c500dc51983aa3415e2bfd0745e6dcf005fc98e\nH23 input m2x3bronze.igc sha256=70282b6ab91adeda6cac3a982625854155418148af4b2c3d02545eeaf27a785f\nH23 input m2x3const.igc sha256=57935c1cb8778519c9bd06ffd54984066ee46a9f331118004e9cc6991710c231\nH23 input m2x3glass.igc sha256=8441e8ee65883009e2dcf3c3f0c2dad0162eac2745bf45163c9b8897e788beb4\nH23 input m2xibgran.igc sha256=f503721b4bb300aef29c43c2040e35673cc9b3304adff3febcd72ea698437d32\nH23 input m2xibiron.igc sha256=330a21ad2b8e5e3cbc9e1aefd54388571a8c151474df17955afc18726be60100\nH23 input m2xiblead.igc sha256=ccb1ab6022e6a774871ff2b0801bf34658034d5c0d7c102d444e26566ef1e4e2\nH23 input m2xiblimited.igc sha256=1cec4378d95603ef6d388cf641361f7b48c225c805665ec6a418abb39a0e22ea\nH23 input m2x3marble.igc sha256=4ec6f8c971e14fde8e6bc828c15f85f5a82e73d2bc173cdf523812b3bdde0560\nH23 input m2x3nexus.igc sha256=3c63533d6a3be7e716911a5dbe1e098acd14c97d82666c6f21dd7d0e012c60e6\nH23 input m2x3peridot.igc sha256=f975cfd29066c9b34b7631fc8a63b7b10f2efc3f709c145dfb081252f547f8b9\nH23 input m2x3pewter.igc sha256=9f5ad433759d94a34f64d9ef30c6ebe69e9ac82c894cbfd30153f5e52716af9b\nH23 input m2xibpolishe.igc sha256=a4ffa4f2e0fc0cb0acb4621a0a89a5bfcfd13d6715939f595b7bf5dd8fa99305\nH23 input m2x3pyrite.igc sha256=90ada4f4132afa55b66ed481c95330aeeef35120eb8e9c855123a0265e672f02\nH23 input m2x3pyritep.igc sha256=7cd1cb0497d1c960f003d7b3b805ac5506401a713d0cce04d754df855f7d241d\nH23 input m2x3schist.igc sha256=0dd8abbc8dc2c767270cd1fda9a1155944042375b886b400604d38a079e91218\nH23 input m2x3serp.igc sha256=53ab1e09095e63208c5bed6eef9ca856a8f60430386cd6bad77a8da7ed09d927\nH23 input m2split.igc sha256=45f172c6a9965567b8c6829f50f82bd7ac5149dc62f19e957b61fcc4743df5c1\nH23 input m2xibsilver.igc sha256=464977f374fec6eb2543aee4eab3cd8795fdbc45c47db260d3f62b5a1142423d\nH23 input m2x3starfl.igc sha256=eafbc485ced702eadd0a12b511a042da4ecf01350f2b9276044a04b3a30522ad\nH23 input m2xibtopaz.igc sha256=de90dc574a1b25acdf524ad2dfa46854079d9a8011a065333b61be7d7daf8e3a\nH23 input m2x3veil.igc sha256=8396cfab2bae9731cc0b840b1c360829ce93c9bcf82f9ab625f4fcbca2f688ce\nH23 input m2xhighway.igc sha256=94d75216cb7e8e2c083efa359b8ae16986a59115cafa6c18abf4ee37742457ce\nH23 input m2xbrawlv2.igc sha256=f310c51da3108f90254acdcae751dbec281067d9ba7331e6c9db52e04c368afa\nprivate H23: 39 maps.txt entries, complete boot/transcripts match ordinary/debug\nprivate core: four table counts/ordered IDs/canonical hashes match RS-H06; counts=Constants:1,HullTypes:447,Launchers:123,PartTypes:117\npublic H23: 1144 complete boot and map/mission draw streams match\npublic H22: 794 full graph/transcript canonical byte streams match",
+      "startUtc": "2026-12-07T02:55:48Z"
+    },
+    {
+      "command": "python3 tools/rs-oracle/bundles/check.py --no-build --private",
+      "endUtc": "2026-12-07T03:00:56Z",
+      "exitCode": 0,
+      "name": "bundle-private",
+      "output": "Waiting for shared .NET test lock\nbundle: 908 source vectors, 19 payload files; SHA-256 receipts written\nprivate corpus: generated hash-verified decoded tables generated\nbundle oracle: 19 hashed payload files match; manifest and SHA256SUMS match",
+      "startUtc": "2026-12-07T02:56:01Z"
+    },
+    {
+      "command": "python3 tools/rs-igc-oracle/check_h24.py --no-build",
+      "endUtc": "2026-12-07T03:02:39Z",
+      "exitCode": 0,
+      "name": "lifecycle",
+      "output": "Waiting for shared .NET test lock\nH24: 9 scripts regenerated; every canonical C#/Rust byte matches",
+      "startUtc": "2026-12-07T02:58:30Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/check.py --write",
+      "endUtc": "2026-12-07T03:02:57Z",
+      "exitCode": 0,
+      "name": "h29-write",
+      "output": "ack-limit.script.json: 133 steps byte-equal\nack-rtt-karn.script.json: 11 steps byte-equal\nack-slots.script.json: 14 steps byte-equal\nbest-effort-client.script.json: 5 steps byte-equal\nbest-effort-host.script.json: 5 steps byte-equal\nclient-clock.script.json: 1 steps byte-equal\nclient-rejects-greeting.script.json: 1 steps byte-equal\nclose-blocked-client.script.json: 5 steps byte-equal\nclose-blocked-host.script.json: 5 steps byte-equal\ndeadline-compaction.script.json: 1031 steps byte-equal\ndeadline-heap.script.json: 21 steps byte-equal\ndelay-histogram.script.json: 13 steps byte-equal\nfailed-send-client.script.json: 8 steps byte-equal\nfailed-send-host.script.json: 8 steps byte-equal\nfair-stream-slots.script.json: 11 steps byte-equal\nfallback.script.json: 35 steps byte-equal\nfull-width-packets.script.json: 10 steps byte-equal\ngraceful-close-client.script.json: 8 steps byte-equal\ngraceful-close-host.script.json: 8 steps byte-equal\nkeepalive-timeout.script.json: 6 steps byte-equal\nloss-reorder-client.script.json: 19 steps byte-equal\nloss-reorder-host.script.json: 19 steps byte-equal\nmixed-client.script.json: 10 steps byte-equal\nmixed-host.script.json: 10 steps byte-equal\nmux-source-identity.script.json: 1 steps byte-equal\nnat-client-orchestration.script.json: 19 steps byte-equal\npacing.script.json: 6 steps byte-equal\npending-host-timeout.script.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# lossy UDP loopback: loss/reorder/duplication/ACK loss; both directions retransmit and converge to zero flight\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps",
+      "startUtc": "2026-12-07T02:58:49Z"
+    },
+    {
+      "command": "python3 tools/rs-cvh-oracle/check.py --no-build",
+      "endUtc": "2026-12-07T03:03:00Z",
+      "exitCode": 0,
+      "name": "cvh-private",
+      "output": "test_private_corpus_digests (__main__.OracleTests.test_private_corpus_digests) ... ok\ntest_private_server_type_geometry (__main__.OracleTests.test_private_server_type_geometry) ... ok\ntest_public_fixture_drift (__main__.OracleTests.test_public_fixture_drift) ... ok\ntest_rust_public_bytes (__main__.OracleTests.test_rust_public_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 3.160s\n\nOK\nprivate CVH: 627 per-file input/decode digests match C#\nprivate server geometry: 447 hulls, 143 stations match C#",
+      "startUtc": "2026-12-07T03:00:53Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/check.py --no-build",
+      "endUtc": "2026-12-07T03:03:17Z",
+      "exitCode": 0,
+      "name": "h29-strict-1",
+      "output": "ack-limit.script.json: 133 steps byte-equal\nack-rtt-karn.script.json: 11 steps byte-equal\nack-slots.script.json: 14 steps byte-equal\nbest-effort-client.script.json: 5 steps byte-equal\nbest-effort-host.script.json: 5 steps byte-equal\nclient-clock.script.json: 1 steps byte-equal\nclient-rejects-greeting.script.json: 1 steps byte-equal\nclose-blocked-client.script.json: 5 steps byte-equal\nclose-blocked-host.script.json: 5 steps byte-equal\ndeadline-compaction.script.json: 1031 steps byte-equal\ndeadline-heap.script.json: 21 steps byte-equal\ndelay-histogram.script.json: 13 steps byte-equal\nfailed-send-client.script.json: 8 steps byte-equal\nfailed-send-host.script.json: 8 steps byte-equal\nfair-stream-slots.script.json: 11 steps byte-equal\nfallback.script.json: 35 steps byte-equal\nfull-width-packets.script.json: 10 steps byte-equal\ngraceful-close-client.script.json: 8 steps byte-equal\ngraceful-close-host.script.json: 8 steps byte-equal\nkeepalive-timeout.script.json: 6 steps byte-equal\nloss-reorder-client.script.json: 19 steps byte-equal\nloss-reorder-host.script.json: 19 steps byte-equal\nmixed-client.script.json: 10 steps byte-equal\nmixed-host.script.json: 10 steps byte-equal\nmux-source-identity.script.json: 1 steps byte-equal\nnat-client-orchestration.script.json: 19 steps byte-equal\npacing.script.json: 6 steps byte-equal\npending-host-timeout.script.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# lossy UDP loopback: loss/reorder/duplication/ACK loss; both directions retransmit and converge to zero flight\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps",
+      "startUtc": "2026-12-07T03:02:57Z"
+    },
+    {
+      "command": "python3 tools/rs-oracle/schema/check.py --dotnet <repo>/.scratch/rs-h29/dotnet-locked",
+      "endUtc": "2026-12-07T03:03:17Z",
+      "exitCode": 0,
+      "name": "schema",
+      "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:00.53\nschema corpus: 3 messages, 14 decode rows, 11 packet rows, 103 EXPORT(26) rows, 74 compact record rows, 4 compact message rows, 9 compact refusal rows; SHA-256 receipt written\nschema corpus clean: 4 file(s) match the shipped C# oracle",
+      "startUtc": "2026-12-07T03:02:39Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/check.py --no-build",
+      "endUtc": "2026-12-07T03:03:33Z",
+      "exitCode": 0,
+      "name": "h29-strict-2",
+      "output": "ack-limit.script.json: 133 steps byte-equal\nack-rtt-karn.script.json: 11 steps byte-equal\nack-slots.script.json: 14 steps byte-equal\nbest-effort-client.script.json: 5 steps byte-equal\nbest-effort-host.script.json: 5 steps byte-equal\nclient-clock.script.json: 1 steps byte-equal\nclient-rejects-greeting.script.json: 1 steps byte-equal\nclose-blocked-client.script.json: 5 steps byte-equal\nclose-blocked-host.script.json: 5 steps byte-equal\ndeadline-compaction.script.json: 1031 steps byte-equal\ndeadline-heap.script.json: 21 steps byte-equal\ndelay-histogram.script.json: 13 steps byte-equal\nfailed-send-client.script.json: 8 steps byte-equal\nfailed-send-host.script.json: 8 steps byte-equal\nfair-stream-slots.script.json: 11 steps byte-equal\nfallback.script.json: 35 steps byte-equal\nfull-width-packets.script.json: 10 steps byte-equal\ngraceful-close-client.script.json: 8 steps byte-equal\ngraceful-close-host.script.json: 8 steps byte-equal\nkeepalive-timeout.script.json: 6 steps byte-equal\nloss-reorder-client.script.json: 19 steps byte-equal\nloss-reorder-host.script.json: 19 steps byte-equal\nmixed-client.script.json: 10 steps byte-equal\nmixed-host.script.json: 10 steps byte-equal\nmux-source-identity.script.json: 1 steps byte-equal\nnat-client-orchestration.script.json: 19 steps byte-equal\npacing.script.json: 6 steps byte-equal\npending-host-timeout.script.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# lossy UDP loopback: loss/reorder/duplication/ACK loss; both directions retransmit and converge to zero flight\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps",
+      "startUtc": "2026-12-07T03:03:17Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test udp_schedule --test udp_schedule_alloc",
+      "endUtc": "2026-12-07T03:03:35Z",
+      "exitCode": 101,
+      "name": "new-rust-1",
+      "output": "   Compiling allegiance-server v0.1.0 (<repo>/src/Allegiance.Server.Rust)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule-f9b0b255880a1ffe)\n\nrunning 8 tests\ntest fallback_does_not_switch_established_or_internet_sessions ... ok\ntest client_service_preserves_large_receive_limits_and_inclusive_join_timeout ... ok\ntest nat_policy_reasons_and_family_boundaries ... ok\ntest h28_admission_registry_tracks_scheduler_publication_and_retirement ... ok\ntest key_zero_is_reliable_even_when_not_guaranteed_and_retry_is_bounded ... ok\ntest refused_or_partial_data_is_never_acknowledged ... ok\ntest stream_key_limit_and_reliable_queue_cap_use_exact_reasons ... ok\ntest independent_csharp_step_dumps_match_every_saved_canonical_digest ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule_alloc-26844d78bb83e779)\n\nrunning 1 test\ntest warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers ... FAILED\n\nfailures:\n\n---- warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers stdout ----\n\nthread 'warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers' (7784) panicked at ../../tests/Allegiance.Server.Rust.Tests/udp_schedule_alloc.rs:134:5:\nassertion `left == right` failed: sliding flight window\n  left: 1\n right: 0\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s\n\nerror: test failed, to rerun pass `-p allegiance-server --test udp_schedule_alloc`",
+      "startUtc": "2026-12-07T03:03:33Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test udp_schedule --test udp_schedule_alloc",
+      "endUtc": "2026-12-07T03:03:36Z",
+      "exitCode": 101,
+      "name": "new-rust-2",
+      "output": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule-f9b0b255880a1ffe)\n\nrunning 8 tests\ntest fallback_does_not_switch_established_or_internet_sessions ... ok\ntest client_service_preserves_large_receive_limits_and_inclusive_join_timeout ... ok\ntest key_zero_is_reliable_even_when_not_guaranteed_and_retry_is_bounded ... ok\ntest h28_admission_registry_tracks_scheduler_publication_and_retirement ... ok\ntest nat_policy_reasons_and_family_boundaries ... ok\ntest refused_or_partial_data_is_never_acknowledged ... ok\ntest stream_key_limit_and_reliable_queue_cap_use_exact_reasons ... ok\ntest independent_csharp_step_dumps_match_every_saved_canonical_digest ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule_alloc-26844d78bb83e779)\n\nrunning 1 test\ntest warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers ... FAILED\n\nfailures:\n\n---- warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers stdout ----\n\nthread 'warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers' (7807) panicked at ../../tests/Allegiance.Server.Rust.Tests/udp_schedule_alloc.rs:134:5:\nassertion `left == right` failed: sliding flight window\n  left: 1\n right: 0\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s\n\nerror: test failed, to rerun pass `-p allegiance-server --test udp_schedule_alloc`",
+      "startUtc": "2026-12-07T03:03:35Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test udp_schedule --test udp_schedule_alloc",
+      "endUtc": "2026-12-07T03:03:37Z",
+      "exitCode": 0,
+      "name": "new-rust-3",
+      "output": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule-f9b0b255880a1ffe)\n\nrunning 8 tests\ntest client_service_preserves_large_receive_limits_and_inclusive_join_timeout ... ok\ntest fallback_does_not_switch_established_or_internet_sessions ... ok\ntest nat_policy_reasons_and_family_boundaries ... ok\ntest key_zero_is_reliable_even_when_not_guaranteed_and_retry_is_bounded ... ok\ntest refused_or_partial_data_is_never_acknowledged ... ok\ntest h28_admission_registry_tracks_scheduler_publication_and_retirement ... ok\ntest stream_key_limit_and_reliable_queue_cap_use_exact_reasons ... ok\ntest independent_csharp_step_dumps_match_every_saved_canonical_digest ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule_alloc-26844d78bb83e779)\n\nrunning 1 test\ntest warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s\n",
+      "startUtc": "2026-12-07T03:03:36Z"
+    },
+    {
+      "command": "cargo fmt --manifest-path src/Allegiance.Server.Rust/Cargo.toml --check",
+      "endUtc": "2026-12-07T03:03:37Z",
+      "exitCode": 0,
+      "name": "fmt",
+      "output": "",
+      "startUtc": "2026-12-07T03:03:37Z"
+    },
+    {
+      "command": "cargo clippy --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --all-targets --locked -- -D warnings",
+      "endUtc": "2026-12-07T03:03:37Z",
+      "exitCode": 0,
+      "name": "clippy",
+      "output": "    Checking allegiance-server v0.1.0 (<repo>/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s",
+      "startUtc": "2026-12-07T03:03:37Z"
+    },
+    {
+      "command": "python3 tools/rs-tcp-oracle/check.py --no-build",
+      "endUtc": "2026-12-07T03:03:39Z",
+      "exitCode": 1,
+      "name": "tcp",
+      "output": "Waiting for shared .NET test lock\nbody-deadline.script: 8 action barriers match\ncap-precedence-ip.script: 4 action barriers match\ncap-precedence-total.script: 4 action barriers match\ndata-refusals.script: 40 action barriers match\nframe-deadline.script: 8 action barriers match\ngreet-dribble-deadline.script: 9 action barriers match\nTraceback (most recent call last):\n  File \"<repo>/tools/rs-tcp-oracle/check.py\", line 105, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"<repo>/tools/rs-tcp-oracle/check.py\", line 54, in main\n    actual=run(RUST,script)\n  File \"<repo>/tools/rs-tcp-oracle/check.py\", line 24, in run\n    result=subprocess.run(list(map(str,args)),cwd=ROOT,capture_output=True,**kw)\n  File \"/usr/lib/python3.13/subprocess.py\", line 554, in run\n    with Popen(*popenargs, **kwargs) as process:\n         ~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/subprocess.py\", line 1039, in __init__\n    self._execute_child(args, executable, preexec_fn, close_fds,\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                        pass_fds, cwd, env,\n                        ^^^^^^^^^^^^^^^^^^^\n    ...<5 lines>...\n                        gid, gids, uid, umask,\n                        ^^^^^^^^^^^^^^^^^^^^^^\n                        start_new_session, process_group)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.13/subprocess.py\", line 1972, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: '<repo>/src/Allegiance.Server.Rust/target/debug/examples/tcp_read'",
+      "startUtc": "2026-12-07T03:03:17Z"
+    },
+    {
+      "command": "python3 tools/rs-ingress-oracle/check.py --no-build",
+      "endUtc": "2026-12-07T03:03:53Z",
+      "exitCode": 0,
+      "name": "ingress",
+      "output": "Waiting for shared .NET test lock\nboundary-cutoff.off.script.json: 3 drains byte-equal\nboundary-cutoff.on.script.json: 3 drains byte-equal\nbytes-rollback.off.script.json: 2 drains byte-equal\nbytes-rollback.on.script.json: 2 drains byte-equal\nevents-rollback.off.script.json: 2 drains byte-equal\nevents-rollback.on.script.json: 2 drains byte-equal\nhandler-failure.off.script.json: 2 drains byte-equal\nhandler-failure.on.script.json: 2 drains byte-equal\nlate-ready.off.script.json: 3 drains byte-equal\nlate-ready.on.script.json: 3 drains byte-equal\nmass-leave.off.script.json: 2 drains byte-equal\nmass-leave.on.script.json: 2 drains byte-equal\nnested-drain.off.script.json: 2 drains byte-equal\nnested-drain.on.script.json: 2 drains byte-equal\nnever-insert-release.off.script.json: 2 drains byte-equal\nnever-insert-release.on.script.json: 2 drains byte-equal\np1101-six-drains.off.script.json: 6 drains byte-equal\np1101-six-drains.on.script.json: 6 drains byte-equal\npending-seam-unjoined.off.script.json: 2 drains byte-equal\npending-seam-unjoined.on.script.json: 2 drains byte-equal\nreentry-cutoff.off.script.json: 2 drains byte-equal\nreentry-cutoff.on.script.json: 2 drains byte-equal\ntiny-and-decode-errors.off.script.json: 2 drains byte-equal\ntiny-and-decode-errors.on.script.json: 2 drains byte-equal\nzero-and-negative-budgets.off.script.json: 5 drains byte-equal\nzero-and-negative-budgets.on.script.json: 5 drains byte-equal\nunchanged Bot predecode=False: LOGONREQ at drain 1 / position 1\nunchanged Bot predecode=True: LOGONREQ at drain 1 / position 1\nnegative control swapped-fair-share-rotation: drain 2, peer 2, deliveries[1].peer\nnegative control wrong-rollback-charge: drain 1, peer 1, charges[0].bytes\nH26 independent ordered ingress oracle clean",
+      "startUtc": "2026-12-07T03:03:39Z"
+    },
+    {
+      "command": "python3 tools/rs-output-oracle/check.py --no-build",
+      "endUtc": "2026-12-07T03:04:20Z",
+      "exitCode": 0,
+      "name": "output",
+      "output": "Waiting for shared .NET test lock\n102 scripts / 772 step dumps byte-equal in both modes, batch off/on\n100 real loopback scripts with one-byte throttled readers byte-equal\nnegative control swapped-lane-order: step 5, connection 1, field row.calls[0].offered\nnegative control wrong-partial-offset: step 1, connection 1, field row.peers[0].inflightBytes\nunchanged Bot pool batch=False: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot pool batch=True: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot legacy batch=False: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot legacy batch=True: 92 outbound bytes / 3 frames equal to C#\nH27 independent TCP output/mux oracle clean",
+      "startUtc": "2026-12-07T03:03:53Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/check.py --no-build",
+      "endUtc": "2026-12-07T03:04:35Z",
+      "exitCode": 0,
+      "name": "udp-h28",
+      "output": "invalid-fragment-index.script.json: 5 steps byte-equal\ninvalid-fragment-length.script.json: 5 steps byte-equal\ninvalid-fragment-short.script.json: 5 steps byte-equal\ninvalid-frame-cap.script.json: 5 steps byte-equal\ninvalid-greeting-key.script.json: 5 steps byte-equal\ninvalid-greeting-sequence.script.json: 5 steps byte-equal\ninvalid-greeting-size.script.json: 5 steps byte-equal\ninvalid-ordered-flags.script.json: 5 steps byte-equal\ninvalid-packet-count.script.json: 5 steps byte-equal\ninvalid-packet-id.script.json: 5 steps byte-equal\ninvalid-record-key.script.json: 5 steps byte-equal\ninvalid-record-size.script.json: 5 steps byte-equal\ninvalid-record-truncated.script.json: 5 steps byte-equal\ninvalid-record-varint.script.json: 5 steps byte-equal\nipv6-scope-per-ip.script.json: 6 steps byte-equal\nipv6.script.json: 4 steps byte-equal\nmaxConnections.script.json: 6 steps byte-equal\nmaxPending.script.json: 6 steps byte-equal\nmaxPerIp.script.json: 6 steps byte-equal\nmissing-greeting.script.json: 3 steps byte-equal\nordered-gap.script.json: 7 steps byte-equal\nordered-window.script.json: 5 steps byte-equal\npack-exact-mtu.script.json: 1 steps byte-equal\npack-mtu.script.json: 1 steps byte-equal\npack-record-limit.script.json: 1 steps byte-equal\npack-size-0.script.json: 1 steps byte-equal\npack-size-1.script.json: 1 steps byte-equal\npack-size-1144.script.json: 1 steps byte-equal\npack-size-1145.script.json: 1 steps byte-equal\npack-size-127.script.json: 1 steps byte-equal\npack-size-128.script.json: 1 steps byte-equal\npack-size-65536.script.json: 1 steps byte-equal\npack-window-limit.script.json: 1 steps byte-equal\npacked-delivery.script.json: 4 steps byte-equal\npending-timeout.script.json: 7 steps byte-equal\nprevious-bucket.script.json: 3 steps byte-equal\nreassembly-cap-admit.script.json: 4 steps byte-equal\nreassembly-cap-exact.script.json: 6 steps byte-equal\nreassembly-cap-grow.script.json: 5 steps byte-equal\nreceive-key-count-cap.script.json: 6 steps byte-equal\nretired-token.script.json: 10 steps byte-equal\nsend-failure-ack.script.json: 67 steps byte-equal\nsend-failure-close.script.json: 6 steps byte-equal\nsend-failure-handshake.script.json: 5 steps byte-equal\nshort-confirm.script.json: 4 steps byte-equal\nstream-supersede.script.json: 8 steps byte-equal\nstream-zero-stale.script.json: 7 steps byte-equal\ntrailing-data.script.json: 5 steps byte-equal\nunicode-greeting.script.json: 3 steps byte-equal\nutf8-greeting.script.json: 3 steps byte-equal\nwrong-bucket.script.json: 4 steps byte-equal\nwrong-cookie.script.json: 4 steps byte-equal\nwrong-endpoint.script.json: 4 steps byte-equal\nwrong-fragment-offset.script.json: 6 steps byte-equal\nwrong-nonce.script.json: 4 steps byte-equal\nzero-limits.script.json: 4 steps byte-equal\nunchanged C# UDP loopback: challenge/confirm, BCL cookie, packed records both directions byte-equal\nnegative control wrong-cookie-byte: step 0, peer [::ffff:127.0.0.1]:41000, field datagrams[0].cookie[0]\nnegative control wrong-fragment-offset: step 4, peer 1, field step.state.peers[0].assemblies[0].data.sha256\nH28 independent UDP oracle clean: 91 scripts / 614 steps",
+      "startUtc": "2026-12-07T03:04:20Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --locked",
+      "endUtc": "2026-12-07T03:05:37Z",
+      "exitCode": 0,
+      "name": "workspace-1",
+      "output": "\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer.rs (src/Allegiance.Server.Rust/target/debug/deps/writer-4593302215e7ac3f)\n\nrunning 12 tests\ntest capacity_sheds_only_best_effort_stream_and_replacement_keeps_position ... ok\ntest committed_batch_precedes_new_ordered_and_keyed_frames ... ok\ntest bound_socket_flush_and_owner_drop_close_and_release_producers ... ok\ntest flush_is_bounded_rejects_later_sends_and_finishes_partial ... ok\ntest close_during_io_preserves_leases_and_does_not_hold_producer_lock ... ok\ntest exact_liveness_boundaries_and_human_exemptions_match_csharp ... ok\ntest unknown_progress_and_hard_errors_close_with_exact_reason ... ok\ntest batch_limits_are_32_segments_and_16k_bytes_with_oversized_head ... ok\ntest every_partial_boundary_preserves_inflight_and_priority_in_both_modes ... ok\ntest full_width_collision_retirement_exhaustion_and_shared_fanout ... ok\ntest every_saved_step_matches_independent_csharp_goldens ... ok\ntest actual_nonblocking_backpressure_resumes_and_neighbor_writes ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/writer_alloc-2d2912c05b43f773)\n\nrunning 1 test\ntest warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.45s\n\n     Running unittests src/lib.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-23127830d68a3682)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running unittests src/main.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-3ab5363f00753809)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/journal_cli.rs (src/Allegiance.Server.Rust/target/debug/deps/journal_cli-b6f78467b7d10468)\n\nrunning 1 test\ntest cli_reports_counts_and_has_explicit_failure_codes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests allegiance_server\n\nrunning 2 tests\ntest src/wire/schema.rs - wire::schema::schema (line 423) ... ignored\ntest src/wire/schema.rs - wire::schema::schema_record (line 886) ... ignored\n\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nall doctests ran in 0.07s; merged doctests compilation took 0.07s\n   Doc-tests rs_journal\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n",
+      "startUtc": "2026-12-07T03:03:37Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --locked",
+      "endUtc": "2026-12-07T03:07:22Z",
+      "exitCode": 0,
+      "name": "workspace-2",
+      "output": "\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer.rs (src/Allegiance.Server.Rust/target/debug/deps/writer-4593302215e7ac3f)\n\nrunning 12 tests\ntest capacity_sheds_only_best_effort_stream_and_replacement_keeps_position ... ok\ntest committed_batch_precedes_new_ordered_and_keyed_frames ... ok\ntest bound_socket_flush_and_owner_drop_close_and_release_producers ... ok\ntest flush_is_bounded_rejects_later_sends_and_finishes_partial ... ok\ntest unknown_progress_and_hard_errors_close_with_exact_reason ... ok\ntest close_during_io_preserves_leases_and_does_not_hold_producer_lock ... ok\ntest exact_liveness_boundaries_and_human_exemptions_match_csharp ... ok\ntest batch_limits_are_32_segments_and_16k_bytes_with_oversized_head ... ok\ntest every_partial_boundary_preserves_inflight_and_priority_in_both_modes ... ok\ntest full_width_collision_retirement_exhaustion_and_shared_fanout ... ok\ntest every_saved_step_matches_independent_csharp_goldens ... ok\ntest actual_nonblocking_backpressure_resumes_and_neighbor_writes ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/writer_alloc-2d2912c05b43f773)\n\nrunning 1 test\ntest warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.17s\n\n     Running unittests src/lib.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-23127830d68a3682)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running unittests src/main.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-3ab5363f00753809)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/journal_cli.rs (src/Allegiance.Server.Rust/target/debug/deps/journal_cli-b6f78467b7d10468)\n\nrunning 1 test\ntest cli_reports_counts_and_has_explicit_failure_codes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests allegiance_server\n\nrunning 2 tests\ntest src/wire/schema.rs - wire::schema::schema (line 423) ... ignored\ntest src/wire/schema.rs - wire::schema::schema_record (line 886) ... ignored\n\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nall doctests ran in 0.06s; merged doctests compilation took 0.06s\n   Doc-tests rs_journal\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n",
+      "startUtc": "2026-12-07T03:05:37Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --locked",
+      "endUtc": "2026-12-07T03:09:03Z",
+      "exitCode": 0,
+      "name": "workspace-3",
+      "output": "\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer.rs (src/Allegiance.Server.Rust/target/debug/deps/writer-4593302215e7ac3f)\n\nrunning 12 tests\ntest capacity_sheds_only_best_effort_stream_and_replacement_keeps_position ... ok\ntest bound_socket_flush_and_owner_drop_close_and_release_producers ... ok\ntest committed_batch_precedes_new_ordered_and_keyed_frames ... ok\ntest exact_liveness_boundaries_and_human_exemptions_match_csharp ... ok\ntest close_during_io_preserves_leases_and_does_not_hold_producer_lock ... ok\ntest unknown_progress_and_hard_errors_close_with_exact_reason ... ok\ntest flush_is_bounded_rejects_later_sends_and_finishes_partial ... ok\ntest batch_limits_are_32_segments_and_16k_bytes_with_oversized_head ... ok\ntest every_partial_boundary_preserves_inflight_and_priority_in_both_modes ... ok\ntest full_width_collision_retirement_exhaustion_and_shared_fanout ... ok\ntest every_saved_step_matches_independent_csharp_goldens ... ok\ntest actual_nonblocking_backpressure_resumes_and_neighbor_writes ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/writer_alloc-2d2912c05b43f773)\n\nrunning 1 test\ntest warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.23s\n\n     Running unittests src/lib.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-23127830d68a3682)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running unittests src/main.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-3ab5363f00753809)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/journal_cli.rs (src/Allegiance.Server.Rust/target/debug/deps/journal_cli-b6f78467b7d10468)\n\nrunning 1 test\ntest cli_reports_counts_and_has_explicit_failure_codes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests allegiance_server\n\nrunning 2 tests\ntest src/wire/schema.rs - wire::schema::schema (line 423) ... ignored\ntest src/wire/schema.rs - wire::schema::schema_record (line 886) ... ignored\n\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nall doctests ran in 0.06s; merged doctests compilation took 0.06s\n   Doc-tests rs_journal\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n",
+      "startUtc": "2026-12-07T03:07:22Z"
+    },
+    {
+      "command": "cargo deny --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked check",
+      "endUtc": "2026-12-07T03:09:03Z",
+      "exitCode": 101,
+      "name": "deny",
+      "output": "error: no such command: `deny`\n\nhelp: a command with a similar name exists: `bench`\n\nhelp: view all installed commands with `cargo --list`\nhelp: find a package to install `deny` with `cargo search cargo-deny`",
+      "startUtc": "2026-12-07T03:09:03Z"
+    },
+    {
+      "command": "git diff --check",
+      "endUtc": "2026-12-07T03:14:57Z",
+      "exitCode": 0,
+      "name": "whitespace",
+      "output": "",
+      "startUtc": "2026-12-07T03:14:57Z"
+    },
+    {
+      "command": "tools/run-tests.sh --tier fast --no-build --results-dir <repo>/.scratch/rs-h29/fast",
+      "endUtc": "2026-12-07T03:15:52Z",
+      "exitCode": 1,
+      "name": "fast",
+      "output": "Waiting for runner lock: /tmp/allegiance-test-tiers.lock\nDiscovery counts: {\"Allegiance.ClientCore.Browser.Tests\": {\"fast\": 52, \"live\": 0, \"perf\": 0}, \"Allegiance.ClientCore.Game.Browser.Tests\": {\"fast\": 546, \"live\": 0, \"perf\": 0}, \"Allegiance.Lobby.Tests\": {\"fast\": 327, \"live\": 6, \"perf\": 0}, \"Allegiance.Update.Tests\": {\"fast\": 55, \"live\": 0, \"perf\": 0}, \"Allegiance.ClientCore.MonoGame.Tests\": {\"fast\": 7123, \"live\": 145, \"perf\": 9}, \"Allegiance.ClientCore.Tests\": {\"fast\": 2649, \"live\": 232, \"perf\": 6}, \"Allegiance.Core.Tests\": {\"fast\": 6944, \"live\": 112, \"perf\": 75}}\nFast infrastructure checks: PASS\nP744 factor=1.235; Fast limit=12.348s\nfast/main Allegiance.ClientCore.Browser.Tests: {'Passed': 52} (0.9s); <repo>/.scratch/rs-h29/fast/fast/Allegiance.ClientCore.Browser.Tests-main.log\nfast/main Allegiance.Update.Tests: {'Passed': 55} (2.2s); <repo>/.scratch/rs-h29/fast/fast/Allegiance.Update.Tests-main.log\nfast/main Allegiance.ClientCore.Game.Browser.Tests: {'Passed': 545, 'Failed': 1} (11.5s); <repo>/.scratch/rs-h29/fast/fast/Allegiance.ClientCore.Game.Browser.Tests-main.log\nfast/main Allegiance.Lobby.Tests: {'Passed': 327} (14.0s); <repo>/.scratch/rs-h29/fast/fast/Allegiance.Lobby.Tests-main.log\nfast/main Allegiance.ClientCore.MonoGame.Tests: {'Passed': 7117, 'NotExecuted': 4, 'Failed': 2} (187.3s); <repo>/.scratch/rs-h29/fast/fast/Allegiance.ClientCore.MonoGame.Tests-main.log\nfast/main Allegiance.ClientCore.Tests: {'Passed': 2647} (275.9s); <repo>/.scratch/rs-h29/fast/fast/Allegiance.ClientCore.Tests-main.log\nfast/main Allegiance.Core.Tests: {'Passed': 6921, 'NotExecuted': 3, 'Failed': 3} (651.5s); <repo>/.scratch/rs-h29/fast/fast/Allegiance.Core.Tests-main.log\nfast/quarantine Allegiance.ClientCore.Tests: {'Passed': 2} (3.7s); <repo>/.scratch/rs-h29/fast/fast/Allegiance.ClientCore.Tests-quarantine.log\nfast/quarantine Allegiance.Core.Tests: {'Passed': 17} (5.9s); <repo>/.scratch/rs-h29/fast/fast/Allegiance.Core.Tests-quarantine.log\nfast: 17696 tests, 673.1s, FAIL\n  ERROR: Allegiance.ClientCore.Game.Browser.Tests: main failed\n  ERROR: Allegiance.ClientCore.MonoGame.Tests: main failed\n  ERROR: Allegiance.Core.Tests: main failed\n  ERROR: 6 Fast test executions exceeded the calibrated 10 second limit\n  SLOW FAST: 18.462s Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats\n  SLOW FAST: 18.640s Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)\n  SLOW FAST: 15.626s Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)\n  SLOW FAST: 31.179s Allegiance.Core.Tests.NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines\n  SLOW FAST: 35.443s Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell\n  SLOW FAST: 15.826s Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)\n\nFAIL: <repo>/.scratch/rs-h29/fast/summary.json",
+      "startUtc": "2026-12-07T03:04:35Z"
+    },
+    {
+      "command": "cargo fmt --manifest-path src/Allegiance.Server.Rust/Cargo.toml --check",
+      "endUtc": "2026-12-07T03:15:54Z",
+      "exitCode": 0,
+      "name": "final-fmt",
+      "output": "",
+      "startUtc": "2026-12-07T03:15:53Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.ClientCore.Browser.Tests.P1075PackSchedulingTests.Visible_priority_overrides_offscreen_grace_and_shared_station_texture_downloads_once --logger trx;LogFileName=isolation-1.trx --results-directory <repo>/.scratch/rs-h29/isolations/P1075PackSchedulingTests/1",
+      "endUtc": "2026-12-07T03:15:54Z",
+      "exitCode": 0,
+      "name": "isolation-P1075PackSchedulingTests-1",
+      "output": "Test run for <repo>/tests/Allegiance.ClientCore.Game.Browser.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Game.Browser.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/P1075PackSchedulingTests/1/isolation-1.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 137 ms - Allegiance.ClientCore.Game.Browser.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:15:53Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.ClientCore.Browser.Tests.P1075PackSchedulingTests.Visible_priority_overrides_offscreen_grace_and_shared_station_texture_downloads_once --logger trx;LogFileName=isolation-2.trx --results-directory <repo>/.scratch/rs-h29/isolations/P1075PackSchedulingTests/2",
+      "endUtc": "2026-12-07T03:15:55Z",
+      "exitCode": 0,
+      "name": "isolation-P1075PackSchedulingTests-2",
+      "output": "Test run for <repo>/tests/Allegiance.ClientCore.Game.Browser.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Game.Browser.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/P1075PackSchedulingTests/2/isolation-2.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 134 ms - Allegiance.ClientCore.Game.Browser.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:15:54Z"
+    },
+    {
+      "command": "cargo clippy --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --all-targets --locked -- -D warnings",
+      "endUtc": "2026-12-07T03:15:56Z",
+      "exitCode": 0,
+      "name": "final-clippy",
+      "output": "    Checking allegiance-server v0.1.0 (<repo>/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.92s",
+      "startUtc": "2026-12-07T03:15:54Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.ClientCore.Browser.Tests.P1075PackSchedulingTests.Visible_priority_overrides_offscreen_grace_and_shared_station_texture_downloads_once --logger trx;LogFileName=isolation-3.trx --results-directory <repo>/.scratch/rs-h29/isolations/P1075PackSchedulingTests/3",
+      "endUtc": "2026-12-07T03:15:56Z",
+      "exitCode": 0,
+      "name": "isolation-P1075PackSchedulingTests-3",
+      "output": "Test run for <repo>/tests/Allegiance.ClientCore.Game.Browser.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Game.Browser.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/P1075PackSchedulingTests/3/isolation-3.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 135 ms - Allegiance.ClientCore.Game.Browser.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:15:55Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test udp_schedule --test udp_schedule_alloc",
+      "endUtc": "2026-12-07T03:15:57Z",
+      "exitCode": 0,
+      "name": "final-new-1",
+      "output": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule-f9b0b255880a1ffe)\n\nrunning 8 tests\ntest fallback_does_not_switch_established_or_internet_sessions ... ok\ntest client_service_preserves_large_receive_limits_and_inclusive_join_timeout ... ok\ntest nat_policy_reasons_and_family_boundaries ... ok\ntest h28_admission_registry_tracks_scheduler_publication_and_retirement ... ok\ntest key_zero_is_reliable_even_when_not_guaranteed_and_retry_is_bounded ... ok\ntest refused_or_partial_data_is_never_acknowledged ... ok\ntest stream_key_limit_and_reliable_queue_cap_use_exact_reasons ... ok\ntest independent_csharp_step_dumps_match_every_saved_canonical_digest ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule_alloc-26844d78bb83e779)\n\nrunning 1 test\ntest warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s\n",
+      "startUtc": "2026-12-07T03:15:56Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test udp_schedule --test udp_schedule_alloc",
+      "endUtc": "2026-12-07T03:15:58Z",
+      "exitCode": 0,
+      "name": "final-new-2",
+      "output": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule-f9b0b255880a1ffe)\n\nrunning 8 tests\ntest fallback_does_not_switch_established_or_internet_sessions ... ok\ntest client_service_preserves_large_receive_limits_and_inclusive_join_timeout ... ok\ntest h28_admission_registry_tracks_scheduler_publication_and_retirement ... ok\ntest key_zero_is_reliable_even_when_not_guaranteed_and_retry_is_bounded ... ok\ntest nat_policy_reasons_and_family_boundaries ... ok\ntest refused_or_partial_data_is_never_acknowledged ... ok\ntest stream_key_limit_and_reliable_queue_cap_use_exact_reasons ... ok\ntest independent_csharp_step_dumps_match_every_saved_canonical_digest ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule_alloc-26844d78bb83e779)\n\nrunning 1 test\ntest warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s\n",
+      "startUtc": "2026-12-07T03:15:57Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity --logger trx;LogFileName=isolation-1.trx --results-directory <repo>/.scratch/rs-h29/isolations/AsteroidMinedLiveTests/1",
+      "endUtc": "2026-12-07T03:15:59Z",
+      "exitCode": 0,
+      "name": "isolation-AsteroidMinedLiveTests-1",
+      "output": "Test run for <repo>/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/AsteroidMinedLiveTests/1/isolation-1.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 1 s - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:15:56Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test udp_schedule --test udp_schedule_alloc",
+      "endUtc": "2026-12-07T03:15:59Z",
+      "exitCode": 0,
+      "name": "final-new-3",
+      "output": "    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule-f9b0b255880a1ffe)\n\nrunning 8 tests\ntest fallback_does_not_switch_established_or_internet_sessions ... ok\ntest client_service_preserves_large_receive_limits_and_inclusive_join_timeout ... ok\ntest h28_admission_registry_tracks_scheduler_publication_and_retirement ... ok\ntest key_zero_is_reliable_even_when_not_guaranteed_and_retry_is_bounded ... ok\ntest refused_or_partial_data_is_never_acknowledged ... ok\ntest nat_policy_reasons_and_family_boundaries ... ok\ntest stream_key_limit_and_reliable_queue_cap_use_exact_reasons ... ok\ntest independent_csharp_step_dumps_match_every_saved_canonical_digest ... ok\n\ntest result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/udp_schedule_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/udp_schedule_alloc-26844d78bb83e779)\n\nrunning 1 test\ntest warmed_scheduling_ack_retry_and_supersession_allocate_zero_at_1_and_256_peers ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s\n",
+      "startUtc": "2026-12-07T03:15:58Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity --logger trx;LogFileName=isolation-2.trx --results-directory <repo>/.scratch/rs-h29/isolations/AsteroidMinedLiveTests/2",
+      "endUtc": "2026-12-07T03:16:02Z",
+      "exitCode": 0,
+      "name": "isolation-AsteroidMinedLiveTests-2",
+      "output": "Test run for <repo>/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/AsteroidMinedLiveTests/2/isolation-2.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 1 s - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:15:59Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity --logger trx;LogFileName=isolation-3.trx --results-directory <repo>/.scratch/rs-h29/isolations/AsteroidMinedLiveTests/3",
+      "endUtc": "2026-12-07T03:16:05Z",
+      "exitCode": 0,
+      "name": "isolation-AsteroidMinedLiveTests-3",
+      "output": "Test run for <repo>/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/AsteroidMinedLiveTests/3/isolation-3.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 1 s - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:16:02Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.Core.Tests.BallotVotingLiveTests.Resign_passing_deactivates_the_side_and_ends_the_mission --logger trx;LogFileName=isolation-1.trx --results-directory <repo>/.scratch/rs-h29/isolations/BallotVotingLiveTests/1",
+      "endUtc": "2026-12-07T03:16:07Z",
+      "exitCode": 0,
+      "name": "isolation-BallotVotingLiveTests-1",
+      "output": "Test run for <repo>/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/BallotVotingLiveTests/1/isolation-1.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 685 ms - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:16:05Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.Core.Tests.BallotVotingLiveTests.Resign_passing_deactivates_the_side_and_ends_the_mission --logger trx;LogFileName=isolation-2.trx --results-directory <repo>/.scratch/rs-h29/isolations/BallotVotingLiveTests/2",
+      "endUtc": "2026-12-07T03:16:09Z",
+      "exitCode": 0,
+      "name": "isolation-BallotVotingLiveTests-2",
+      "output": "Test run for <repo>/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/BallotVotingLiveTests/2/isolation-2.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 645 ms - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:16:07Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.Core.Tests.BallotVotingLiveTests.Resign_passing_deactivates_the_side_and_ends_the_mission --logger trx;LogFileName=isolation-3.trx --results-directory <repo>/.scratch/rs-h29/isolations/BallotVotingLiveTests/3",
+      "endUtc": "2026-12-07T03:16:11Z",
+      "exitCode": 0,
+      "name": "isolation-BallotVotingLiveTests-3",
+      "output": "Test run for <repo>/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/BallotVotingLiveTests/3/isolation-3.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 646 ms - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:16:09Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.Core.Tests.NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines --logger trx;LogFileName=isolation-1.trx --results-directory <repo>/.scratch/rs-h29/isolations/NpcAutoLaunchLiveTests/1",
+      "endUtc": "2026-12-07T03:16:16Z",
+      "exitCode": 0,
+      "name": "isolation-NpcAutoLaunchLiveTests-1",
+      "output": "Test run for <repo>/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/NpcAutoLaunchLiveTests/1/isolation-1.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 3 s - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:16:11Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.Core.Tests.NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines --logger trx;LogFileName=isolation-2.trx --results-directory <repo>/.scratch/rs-h29/isolations/NpcAutoLaunchLiveTests/2",
+      "endUtc": "2026-12-07T03:16:21Z",
+      "exitCode": 0,
+      "name": "isolation-NpcAutoLaunchLiveTests-2",
+      "output": "Test run for <repo>/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/NpcAutoLaunchLiveTests/2/isolation-2.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 3 s - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:16:16Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build --no-restore --filter FullyQualifiedName=Allegiance.Core.Tests.NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines --logger trx;LogFileName=isolation-3.trx --results-directory <repo>/.scratch/rs-h29/isolations/NpcAutoLaunchLiveTests/3",
+      "endUtc": "2026-12-07T03:16:26Z",
+      "exitCode": 0,
+      "name": "isolation-NpcAutoLaunchLiveTests-3",
+      "output": "Test run for <repo>/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: <repo>/.scratch/rs-h29/isolations/NpcAutoLaunchLiveTests/3/isolation-3.trx\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 3 s - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.",
+      "startUtc": "2026-12-07T03:16:21Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --locked",
+      "endUtc": "2026-12-07T03:17:34Z",
+      "exitCode": 0,
+      "name": "final-workspace-1",
+      "output": "\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer.rs (src/Allegiance.Server.Rust/target/debug/deps/writer-4593302215e7ac3f)\n\nrunning 12 tests\ntest capacity_sheds_only_best_effort_stream_and_replacement_keeps_position ... ok\ntest exact_liveness_boundaries_and_human_exemptions_match_csharp ... ok\ntest committed_batch_precedes_new_ordered_and_keyed_frames ... ok\ntest close_during_io_preserves_leases_and_does_not_hold_producer_lock ... ok\ntest bound_socket_flush_and_owner_drop_close_and_release_producers ... ok\ntest unknown_progress_and_hard_errors_close_with_exact_reason ... ok\ntest flush_is_bounded_rejects_later_sends_and_finishes_partial ... ok\ntest batch_limits_are_32_segments_and_16k_bytes_with_oversized_head ... ok\ntest every_partial_boundary_preserves_inflight_and_priority_in_both_modes ... ok\ntest full_width_collision_retirement_exhaustion_and_shared_fanout ... ok\ntest every_saved_step_matches_independent_csharp_goldens ... ok\ntest actual_nonblocking_backpressure_resumes_and_neighbor_writes ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/writer_alloc-2d2912c05b43f773)\n\nrunning 1 test\ntest warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.83s\n\n     Running unittests src/lib.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-23127830d68a3682)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running unittests src/main.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-3ab5363f00753809)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/journal_cli.rs (src/Allegiance.Server.Rust/target/debug/deps/journal_cli-b6f78467b7d10468)\n\nrunning 1 test\ntest cli_reports_counts_and_has_explicit_failure_codes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests allegiance_server\n\nrunning 2 tests\ntest src/wire/schema.rs - wire::schema::schema (line 423) ... ignored\ntest src/wire/schema.rs - wire::schema::schema_record (line 886) ... ignored\n\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nall doctests ran in 0.06s; merged doctests compilation took 0.06s\n   Doc-tests rs_journal\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n",
+      "startUtc": "2026-12-07T03:15:59Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --locked",
+      "endUtc": "2026-12-07T03:19:05Z",
+      "exitCode": 0,
+      "name": "final-workspace-2",
+      "output": "\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer.rs (src/Allegiance.Server.Rust/target/debug/deps/writer-4593302215e7ac3f)\n\nrunning 12 tests\ntest capacity_sheds_only_best_effort_stream_and_replacement_keeps_position ... ok\ntest committed_batch_precedes_new_ordered_and_keyed_frames ... ok\ntest bound_socket_flush_and_owner_drop_close_and_release_producers ... ok\ntest every_partial_boundary_preserves_inflight_and_priority_in_both_modes ... ok\ntest unknown_progress_and_hard_errors_close_with_exact_reason ... ok\ntest flush_is_bounded_rejects_later_sends_and_finishes_partial ... ok\ntest exact_liveness_boundaries_and_human_exemptions_match_csharp ... ok\ntest close_during_io_preserves_leases_and_does_not_hold_producer_lock ... ok\ntest batch_limits_are_32_segments_and_16k_bytes_with_oversized_head ... ok\ntest full_width_collision_retirement_exhaustion_and_shared_fanout ... ok\ntest every_saved_step_matches_independent_csharp_goldens ... ok\ntest actual_nonblocking_backpressure_resumes_and_neighbor_writes ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/writer_alloc-2d2912c05b43f773)\n\nrunning 1 test\ntest warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.83s\n\n     Running unittests src/lib.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-23127830d68a3682)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running unittests src/main.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-3ab5363f00753809)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/journal_cli.rs (src/Allegiance.Server.Rust/target/debug/deps/journal_cli-b6f78467b7d10468)\n\nrunning 1 test\ntest cli_reports_counts_and_has_explicit_failure_codes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests allegiance_server\n\nrunning 2 tests\ntest src/wire/schema.rs - wire::schema::schema (line 423) ... ignored\ntest src/wire/schema.rs - wire::schema::schema_record (line 886) ... ignored\n\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nall doctests ran in 0.06s; merged doctests compilation took 0.06s\n   Doc-tests rs_journal\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n",
+      "startUtc": "2026-12-07T03:17:34Z"
+    },
+    {
+      "command": "cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --workspace --locked",
+      "endUtc": "2026-12-07T03:20:36Z",
+      "exitCode": 0,
+      "name": "final-workspace-3",
+      "output": "\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer.rs (src/Allegiance.Server.Rust/target/debug/deps/writer-4593302215e7ac3f)\n\nrunning 12 tests\ntest capacity_sheds_only_best_effort_stream_and_replacement_keeps_position ... ok\ntest committed_batch_precedes_new_ordered_and_keyed_frames ... ok\ntest exact_liveness_boundaries_and_human_exemptions_match_csharp ... ok\ntest bound_socket_flush_and_owner_drop_close_and_release_producers ... ok\ntest unknown_progress_and_hard_errors_close_with_exact_reason ... ok\ntest close_during_io_preserves_leases_and_does_not_hold_producer_lock ... ok\ntest flush_is_bounded_rejects_later_sends_and_finishes_partial ... ok\ntest full_width_collision_retirement_exhaustion_and_shared_fanout ... ok\ntest batch_limits_are_32_segments_and_16k_bytes_with_oversized_head ... ok\ntest every_partial_boundary_preserves_inflight_and_priority_in_both_modes ... ok\ntest every_saved_step_matches_independent_csharp_goldens ... ok\ntest actual_nonblocking_backpressure_resumes_and_neighbor_writes ... ok\n\ntest result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs (src/Allegiance.Server.Rust/target/debug/deps/writer_alloc-2d2912c05b43f773)\n\nrunning 1 test\ntest warm_writer_and_shared_fanout_allocate_zero_in_both_modes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.86s\n\n     Running unittests src/lib.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-23127830d68a3682)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running unittests src/main.rs (src/Allegiance.Server.Rust/target/debug/deps/rs_journal-3ab5363f00753809)\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n     Running ../../tests/Allegiance.Server.Rust.Tests/journal_cli.rs (src/Allegiance.Server.Rust/target/debug/deps/journal_cli-b6f78467b7d10468)\n\nrunning 1 test\ntest cli_reports_counts_and_has_explicit_failure_codes ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n   Doc-tests allegiance_server\n\nrunning 2 tests\ntest src/wire/schema.rs - wire::schema::schema (line 423) ... ignored\ntest src/wire/schema.rs - wire::schema::schema_record (line 886) ... ignored\n\ntest result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\nall doctests ran in 0.06s; merged doctests compilation took 0.06s\n   Doc-tests rs_journal\n\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n",
+      "startUtc": "2026-12-07T03:19:05Z"
+    },
+    {
+      "command": "cargo build --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --examples",
+      "endUtc": "2026-12-07T03:20:36Z",
+      "exitCode": 0,
+      "name": "final-examples",
+      "output": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s",
+      "startUtc": "2026-12-07T03:20:36Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/check.py --write",
+      "endUtc": "2026-12-07T03:20:54Z",
+      "exitCode": 0,
+      "name": "final-h29-write",
+      "output": "ack-limit.script.json: 133 steps byte-equal\nack-rtt-karn.script.json: 11 steps byte-equal\nack-slots.script.json: 14 steps byte-equal\nbest-effort-client.script.json: 5 steps byte-equal\nbest-effort-host.script.json: 5 steps byte-equal\nclient-clock.script.json: 1 steps byte-equal\nclient-rejects-greeting.script.json: 1 steps byte-equal\nclose-blocked-client.script.json: 5 steps byte-equal\nclose-blocked-host.script.json: 5 steps byte-equal\ndeadline-compaction.script.json: 1031 steps byte-equal\ndeadline-heap.script.json: 21 steps byte-equal\ndelay-histogram.script.json: 13 steps byte-equal\nfailed-send-client.script.json: 8 steps byte-equal\nfailed-send-host.script.json: 8 steps byte-equal\nfair-stream-slots.script.json: 11 steps byte-equal\nfallback.script.json: 35 steps byte-equal\nfull-width-packets.script.json: 10 steps byte-equal\ngraceful-close-client.script.json: 8 steps byte-equal\ngraceful-close-host.script.json: 8 steps byte-equal\nkeepalive-timeout.script.json: 6 steps byte-equal\nloss-reorder-client.script.json: 19 steps byte-equal\nloss-reorder-host.script.json: 19 steps byte-equal\nmixed-client.script.json: 10 steps byte-equal\nmixed-host.script.json: 10 steps byte-equal\nmux-source-identity.script.json: 1 steps byte-equal\nnat-client-orchestration.script.json: 19 steps byte-equal\npacing.script.json: 6 steps byte-equal\npending-host-timeout.script.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# lossy UDP loopback: loss/reorder/duplication/ACK loss; both directions retransmit and converge to zero flight\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps",
+      "startUtc": "2026-12-07T03:20:36Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/check.py --no-build",
+      "endUtc": "2026-12-07T03:21:10Z",
+      "exitCode": 0,
+      "name": "final-h29-strict-1",
+      "output": "ack-limit.script.json: 133 steps byte-equal\nack-rtt-karn.script.json: 11 steps byte-equal\nack-slots.script.json: 14 steps byte-equal\nbest-effort-client.script.json: 5 steps byte-equal\nbest-effort-host.script.json: 5 steps byte-equal\nclient-clock.script.json: 1 steps byte-equal\nclient-rejects-greeting.script.json: 1 steps byte-equal\nclose-blocked-client.script.json: 5 steps byte-equal\nclose-blocked-host.script.json: 5 steps byte-equal\ndeadline-compaction.script.json: 1031 steps byte-equal\ndeadline-heap.script.json: 21 steps byte-equal\ndelay-histogram.script.json: 13 steps byte-equal\nfailed-send-client.script.json: 8 steps byte-equal\nfailed-send-host.script.json: 8 steps byte-equal\nfair-stream-slots.script.json: 11 steps byte-equal\nfallback.script.json: 35 steps byte-equal\nfull-width-packets.script.json: 10 steps byte-equal\ngraceful-close-client.script.json: 8 steps byte-equal\ngraceful-close-host.script.json: 8 steps byte-equal\nkeepalive-timeout.script.json: 6 steps byte-equal\nloss-reorder-client.script.json: 19 steps byte-equal\nloss-reorder-host.script.json: 19 steps byte-equal\nmixed-client.script.json: 10 steps byte-equal\nmixed-host.script.json: 10 steps byte-equal\nmux-source-identity.script.json: 1 steps byte-equal\nnat-client-orchestration.script.json: 19 steps byte-equal\npacing.script.json: 6 steps byte-equal\npending-host-timeout.script.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# lossy UDP loopback: loss/reorder/duplication/ACK loss; both directions retransmit and converge to zero flight\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps",
+      "startUtc": "2026-12-07T03:20:54Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/check.py --no-build",
+      "endUtc": "2026-12-07T03:21:26Z",
+      "exitCode": 0,
+      "name": "final-h29-strict-2",
+      "output": "ack-limit.script.json: 133 steps byte-equal\nack-rtt-karn.script.json: 11 steps byte-equal\nack-slots.script.json: 14 steps byte-equal\nbest-effort-client.script.json: 5 steps byte-equal\nbest-effort-host.script.json: 5 steps byte-equal\nclient-clock.script.json: 1 steps byte-equal\nclient-rejects-greeting.script.json: 1 steps byte-equal\nclose-blocked-client.script.json: 5 steps byte-equal\nclose-blocked-host.script.json: 5 steps byte-equal\ndeadline-compaction.script.json: 1031 steps byte-equal\ndeadline-heap.script.json: 21 steps byte-equal\ndelay-histogram.script.json: 13 steps byte-equal\nfailed-send-client.script.json: 8 steps byte-equal\nfailed-send-host.script.json: 8 steps byte-equal\nfair-stream-slots.script.json: 11 steps byte-equal\nfallback.script.json: 35 steps byte-equal\nfull-width-packets.script.json: 10 steps byte-equal\ngraceful-close-client.script.json: 8 steps byte-equal\ngraceful-close-host.script.json: 8 steps byte-equal\nkeepalive-timeout.script.json: 6 steps byte-equal\nloss-reorder-client.script.json: 19 steps byte-equal\nloss-reorder-host.script.json: 19 steps byte-equal\nmixed-client.script.json: 10 steps byte-equal\nmixed-host.script.json: 10 steps byte-equal\nmux-source-identity.script.json: 1 steps byte-equal\nnat-client-orchestration.script.json: 19 steps byte-equal\npacing.script.json: 6 steps byte-equal\npending-host-timeout.script.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# lossy UDP loopback: loss/reorder/duplication/ACK loss; both directions retransmit and converge to zero flight\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps",
+      "startUtc": "2026-12-07T03:21:10Z"
+    },
+    {
+      "command": "python3 tools/rs-tcp-oracle/check.py --no-build",
+      "endUtc": "2026-12-07T03:21:37Z",
+      "exitCode": 0,
+      "name": "final-tcp",
+      "output": "Waiting for shared .NET test lock\nbody-deadline.script: 8 action barriers match\ncap-precedence-ip.script: 4 action barriers match\ncap-precedence-total.script: 4 action barriers match\ndata-refusals.script: 40 action barriers match\nframe-deadline.script: 8 action barriers match\ngreet-dribble-deadline.script: 9 action barriers match\ngreet-silent-timeout.script: 6 action barriers match\ngreet-timeout.script: 7 action barriers match\ngreeting-boundary.script: 4 action barriers match\ngreeting-empty.script: 4 action barriers match\ngreeting-refusals.script: 21 action barriers match\ngreeting-utf8-invalid.script: 4 action barriers match\ngreeting-utf8-truncated.script: 4 action barriers match\ngreeting-utf8.script: 4 action barriers match\nidle-deadline.script: 4 action barriers match\nidle-then-frame.script: 7 action barriers match\npending-cap.script: 12 action barriers match\nper-ip-cap.script: 11 action barriers match\nshutdown-pending.script: 2 action barriers match\ntotal-cap.script: 11 action barriers match\nunchanged Bot: greeting and 1160-byte LOGONREQ packet match\nnegative control pending-cap: timeline[1].outcome\nnegative control frame-deadline: timeline[5].established\nH25 independent loopback oracle clean",
+      "startUtc": "2026-12-07T03:21:26Z"
+    },
+    {
+      "command": "python3 tools/rs-ingress-oracle/check.py --no-build",
+      "endUtc": "2026-12-07T03:21:47Z",
+      "exitCode": 0,
+      "name": "final-ingress",
+      "output": "Waiting for shared .NET test lock\nboundary-cutoff.off.script.json: 3 drains byte-equal\nboundary-cutoff.on.script.json: 3 drains byte-equal\nbytes-rollback.off.script.json: 2 drains byte-equal\nbytes-rollback.on.script.json: 2 drains byte-equal\nevents-rollback.off.script.json: 2 drains byte-equal\nevents-rollback.on.script.json: 2 drains byte-equal\nhandler-failure.off.script.json: 2 drains byte-equal\nhandler-failure.on.script.json: 2 drains byte-equal\nlate-ready.off.script.json: 3 drains byte-equal\nlate-ready.on.script.json: 3 drains byte-equal\nmass-leave.off.script.json: 2 drains byte-equal\nmass-leave.on.script.json: 2 drains byte-equal\nnested-drain.off.script.json: 2 drains byte-equal\nnested-drain.on.script.json: 2 drains byte-equal\nnever-insert-release.off.script.json: 2 drains byte-equal\nnever-insert-release.on.script.json: 2 drains byte-equal\np1101-six-drains.off.script.json: 6 drains byte-equal\np1101-six-drains.on.script.json: 6 drains byte-equal\npending-seam-unjoined.off.script.json: 2 drains byte-equal\npending-seam-unjoined.on.script.json: 2 drains byte-equal\nreentry-cutoff.off.script.json: 2 drains byte-equal\nreentry-cutoff.on.script.json: 2 drains byte-equal\ntiny-and-decode-errors.off.script.json: 2 drains byte-equal\ntiny-and-decode-errors.on.script.json: 2 drains byte-equal\nzero-and-negative-budgets.off.script.json: 5 drains byte-equal\nzero-and-negative-budgets.on.script.json: 5 drains byte-equal\nunchanged Bot predecode=False: LOGONREQ at drain 1 / position 1\nunchanged Bot predecode=True: LOGONREQ at drain 1 / position 1\nnegative control swapped-fair-share-rotation: drain 2, peer 2, deliveries[1].peer\nnegative control wrong-rollback-charge: drain 1, peer 1, charges[0].bytes\nH26 independent ordered ingress oracle clean",
+      "startUtc": "2026-12-07T03:21:37Z"
+    },
+    {
+      "command": "python3 tools/rs-output-oracle/check.py --no-build",
+      "endUtc": "2026-12-07T03:22:09Z",
+      "exitCode": 0,
+      "name": "final-output",
+      "output": "Waiting for shared .NET test lock\n102 scripts / 772 step dumps byte-equal in both modes, batch off/on\n100 real loopback scripts with one-byte throttled readers byte-equal\nnegative control swapped-lane-order: step 5, connection 1, field row.calls[0].offered\nnegative control wrong-partial-offset: step 1, connection 1, field row.peers[0].inflightBytes\nunchanged Bot pool batch=False: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot pool batch=True: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot legacy batch=False: 92 outbound bytes / 3 frames equal to C#\nunchanged Bot legacy batch=True: 92 outbound bytes / 3 frames equal to C#\nH27 independent TCP output/mux oracle clean",
+      "startUtc": "2026-12-07T03:21:47Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/check.py --no-build",
+      "endUtc": "2026-12-07T03:22:23Z",
+      "exitCode": 0,
+      "name": "final-udp-h28",
+      "output": "invalid-fragment-index.script.json: 5 steps byte-equal\ninvalid-fragment-length.script.json: 5 steps byte-equal\ninvalid-fragment-short.script.json: 5 steps byte-equal\ninvalid-frame-cap.script.json: 5 steps byte-equal\ninvalid-greeting-key.script.json: 5 steps byte-equal\ninvalid-greeting-sequence.script.json: 5 steps byte-equal\ninvalid-greeting-size.script.json: 5 steps byte-equal\ninvalid-ordered-flags.script.json: 5 steps byte-equal\ninvalid-packet-count.script.json: 5 steps byte-equal\ninvalid-packet-id.script.json: 5 steps byte-equal\ninvalid-record-key.script.json: 5 steps byte-equal\ninvalid-record-size.script.json: 5 steps byte-equal\ninvalid-record-truncated.script.json: 5 steps byte-equal\ninvalid-record-varint.script.json: 5 steps byte-equal\nipv6-scope-per-ip.script.json: 6 steps byte-equal\nipv6.script.json: 4 steps byte-equal\nmaxConnections.script.json: 6 steps byte-equal\nmaxPending.script.json: 6 steps byte-equal\nmaxPerIp.script.json: 6 steps byte-equal\nmissing-greeting.script.json: 3 steps byte-equal\nordered-gap.script.json: 7 steps byte-equal\nordered-window.script.json: 5 steps byte-equal\npack-exact-mtu.script.json: 1 steps byte-equal\npack-mtu.script.json: 1 steps byte-equal\npack-record-limit.script.json: 1 steps byte-equal\npack-size-0.script.json: 1 steps byte-equal\npack-size-1.script.json: 1 steps byte-equal\npack-size-1144.script.json: 1 steps byte-equal\npack-size-1145.script.json: 1 steps byte-equal\npack-size-127.script.json: 1 steps byte-equal\npack-size-128.script.json: 1 steps byte-equal\npack-size-65536.script.json: 1 steps byte-equal\npack-window-limit.script.json: 1 steps byte-equal\npacked-delivery.script.json: 4 steps byte-equal\npending-timeout.script.json: 7 steps byte-equal\nprevious-bucket.script.json: 3 steps byte-equal\nreassembly-cap-admit.script.json: 4 steps byte-equal\nreassembly-cap-exact.script.json: 6 steps byte-equal\nreassembly-cap-grow.script.json: 5 steps byte-equal\nreceive-key-count-cap.script.json: 6 steps byte-equal\nretired-token.script.json: 10 steps byte-equal\nsend-failure-ack.script.json: 67 steps byte-equal\nsend-failure-close.script.json: 6 steps byte-equal\nsend-failure-handshake.script.json: 5 steps byte-equal\nshort-confirm.script.json: 4 steps byte-equal\nstream-supersede.script.json: 8 steps byte-equal\nstream-zero-stale.script.json: 7 steps byte-equal\ntrailing-data.script.json: 5 steps byte-equal\nunicode-greeting.script.json: 3 steps byte-equal\nutf8-greeting.script.json: 3 steps byte-equal\nwrong-bucket.script.json: 4 steps byte-equal\nwrong-cookie.script.json: 4 steps byte-equal\nwrong-endpoint.script.json: 4 steps byte-equal\nwrong-fragment-offset.script.json: 6 steps byte-equal\nwrong-nonce.script.json: 4 steps byte-equal\nzero-limits.script.json: 4 steps byte-equal\nunchanged C# UDP loopback: challenge/confirm, BCL cookie, packed records both directions byte-equal\nnegative control wrong-cookie-byte: step 0, peer [::ffff:127.0.0.1]:41000, field datagrams[0].cookie[0]\nnegative control wrong-fragment-offset: step 4, peer 1, field step.state.peers[0].assemblies[0].data.sha256\nH28 independent UDP oracle clean: 91 scripts / 614 steps",
+      "startUtc": "2026-12-07T03:22:09Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/bench.py --output docs/reports/RS_H29_UDP_PERFORMANCE.json",
+      "endUtc": "2026-12-07T03:22:41Z",
+      "exitCode": 0,
+      "name": "final-performance",
+      "output": "Waiting for shared .NET test lock\n1 peers: Rust 94.38 ns/datagram, 0 requested bytes; C# 269.48 ns/datagram, 320.00 managed bytes\n256 peers: Rust 95.54 ns/datagram, 0 requested bytes; C# 243.97 ns/datagram, 320.00 managed bytes",
+      "startUtc": "2026-12-07T03:22:23Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/check.py --write",
+      "endUtc": "2026-12-07T03:23:38Z",
+      "exitCode": 0,
+      "name": "certified-h29-write",
+      "output": "ack-limit.script.json: 133 steps byte-equal\nack-rtt-karn.script.json: 11 steps byte-equal\nack-slots.script.json: 14 steps byte-equal\nbest-effort-client.script.json: 5 steps byte-equal\nbest-effort-host.script.json: 5 steps byte-equal\nclient-clock.script.json: 1 steps byte-equal\nclient-rejects-greeting.script.json: 1 steps byte-equal\nclose-blocked-client.script.json: 5 steps byte-equal\nclose-blocked-host.script.json: 5 steps byte-equal\ndeadline-compaction.script.json: 1031 steps byte-equal\ndeadline-heap.script.json: 21 steps byte-equal\ndelay-histogram.script.json: 13 steps byte-equal\nfailed-send-client.script.json: 8 steps byte-equal\nfailed-send-host.script.json: 8 steps byte-equal\nfair-stream-slots.script.json: 11 steps byte-equal\nfallback.script.json: 35 steps byte-equal\nfull-width-packets.script.json: 10 steps byte-equal\ngraceful-close-client.script.json: 8 steps byte-equal\ngraceful-close-host.script.json: 8 steps byte-equal\nkeepalive-timeout.script.json: 6 steps byte-equal\nloss-reorder-client.script.json: 19 steps byte-equal\nloss-reorder-host.script.json: 19 steps byte-equal\nmixed-client.script.json: 10 steps byte-equal\nmixed-host.script.json: 10 steps byte-equal\nmux-source-identity.script.json: 1 steps byte-equal\nnat-client-orchestration.script.json: 19 steps byte-equal\npacing.script.json: 6 steps byte-equal\npending-host-timeout.script.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# lossy UDP loopback: loss/reorder/duplication/ACK loss; both directions retransmit and converge to zero flight\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps",
+      "startUtc": "2026-12-07T03:23:20Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/check.py --no-build",
+      "endUtc": "2026-12-07T03:23:54Z",
+      "exitCode": 0,
+      "name": "certified-h29-strict-1",
+      "output": "ack-limit.script.json: 133 steps byte-equal\nack-rtt-karn.script.json: 11 steps byte-equal\nack-slots.script.json: 14 steps byte-equal\nbest-effort-client.script.json: 5 steps byte-equal\nbest-effort-host.script.json: 5 steps byte-equal\nclient-clock.script.json: 1 steps byte-equal\nclient-rejects-greeting.script.json: 1 steps byte-equal\nclose-blocked-client.script.json: 5 steps byte-equal\nclose-blocked-host.script.json: 5 steps byte-equal\ndeadline-compaction.script.json: 1031 steps byte-equal\ndeadline-heap.script.json: 21 steps byte-equal\ndelay-histogram.script.json: 13 steps byte-equal\nfailed-send-client.script.json: 8 steps byte-equal\nfailed-send-host.script.json: 8 steps byte-equal\nfair-stream-slots.script.json: 11 steps byte-equal\nfallback.script.json: 35 steps byte-equal\nfull-width-packets.script.json: 10 steps byte-equal\ngraceful-close-client.script.json: 8 steps byte-equal\ngraceful-close-host.script.json: 8 steps byte-equal\nkeepalive-timeout.script.json: 6 steps byte-equal\nloss-reorder-client.script.json: 19 steps byte-equal\nloss-reorder-host.script.json: 19 steps byte-equal\nmixed-client.script.json: 10 steps byte-equal\nmixed-host.script.json: 10 steps byte-equal\nmux-source-identity.script.json: 1 steps byte-equal\nnat-client-orchestration.script.json: 19 steps byte-equal\npacing.script.json: 6 steps byte-equal\npending-host-timeout.script.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# lossy UDP loopback: loss/reorder/duplication/ACK loss; both directions retransmit and converge to zero flight\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps",
+      "startUtc": "2026-12-07T03:23:38Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/check.py --no-build",
+      "endUtc": "2026-12-07T03:24:09Z",
+      "exitCode": 0,
+      "name": "certified-h29-strict-2",
+      "output": "ack-limit.script.json: 133 steps byte-equal\nack-rtt-karn.script.json: 11 steps byte-equal\nack-slots.script.json: 14 steps byte-equal\nbest-effort-client.script.json: 5 steps byte-equal\nbest-effort-host.script.json: 5 steps byte-equal\nclient-clock.script.json: 1 steps byte-equal\nclient-rejects-greeting.script.json: 1 steps byte-equal\nclose-blocked-client.script.json: 5 steps byte-equal\nclose-blocked-host.script.json: 5 steps byte-equal\ndeadline-compaction.script.json: 1031 steps byte-equal\ndeadline-heap.script.json: 21 steps byte-equal\ndelay-histogram.script.json: 13 steps byte-equal\nfailed-send-client.script.json: 8 steps byte-equal\nfailed-send-host.script.json: 8 steps byte-equal\nfair-stream-slots.script.json: 11 steps byte-equal\nfallback.script.json: 35 steps byte-equal\nfull-width-packets.script.json: 10 steps byte-equal\ngraceful-close-client.script.json: 8 steps byte-equal\ngraceful-close-host.script.json: 8 steps byte-equal\nkeepalive-timeout.script.json: 6 steps byte-equal\nloss-reorder-client.script.json: 19 steps byte-equal\nloss-reorder-host.script.json: 19 steps byte-equal\nmixed-client.script.json: 10 steps byte-equal\nmixed-host.script.json: 10 steps byte-equal\nmux-source-identity.script.json: 1 steps byte-equal\nnat-client-orchestration.script.json: 19 steps byte-equal\npacing.script.json: 6 steps byte-equal\npending-host-timeout.script.json: 2 steps byte-equal\npunch-bad-secret.script.json: 1 steps byte-equal\npunch-cap.script.json: 36 steps byte-equal\npunch-expiry--1.script.json: 2 steps byte-equal\npunch-expiry-0.5.script.json: 2 steps byte-equal\npunch-expiry-0.script.json: 2 steps byte-equal\npunch-expiry-1.script.json: 2 steps byte-equal\npunch-expiry-11000.01.script.json: 2 steps byte-equal\npunch-expiry-11000.script.json: 2 steps byte-equal\npunch-expiry-11001.script.json: 2 steps byte-equal\npunch-expiry-9999.9.script.json: 2 steps byte-equal\npunch-failure.script.json: 28 steps byte-equal\npunch-refusal.script.json: 39 steps byte-equal\npunch-success.script.json: 10 steps byte-equal\npunch-whitespace-secret.script.json: 1 steps byte-equal\nqueue-cap-false.script.json: 5 steps byte-equal\nqueue-cap-true.script.json: 5 steps byte-equal\nretry-capped.script.json: 16 steps byte-equal\nstable-mapping.script.json: 2 steps byte-equal\nstun-cancel.script.json: 2 steps byte-equal\nstun-close-during.script.json: 3 steps byte-equal\nstun-closed.script.json: 2 steps byte-equal\nstun-codec-v4.script.json: 5 steps byte-equal\nstun-codec-v6.script.json: 5 steps byte-equal\nstun-malformed.script.json: 4 steps byte-equal\nstun-success.script.json: 5 steps byte-equal\nstun-timeout.script.json: 8 steps byte-equal\nsuperseded-flight.script.json: 8 steps byte-equal\nunchanged C# lossy UDP loopback: loss/reorder/duplication/ACK loss; both directions retransmit and converge to zero flight\nunchanged C# TransportFactory fallback: UDP handshake timeout -> real TCP greeting and bidirectional exact bytes\nnegative control wrong-backoff-step: step 4, peer host, field step.state.host.nextDue\nnegative control wrong-ack-bit: step 6, peer client, field datagrams[0].ackIds[0].bit0\nH29 independent UDP scheduling oracle clean: 55 scripts / 1626 steps",
+      "startUtc": "2026-12-07T03:23:54Z"
+    },
+    {
+      "command": "flock /tmp/allegiance-test-tiers.lock dotnet build AllegianceCore.slnx -p:NuGetAudit=false -v:q",
+      "endUtc": "2026-12-07T03:24:14Z",
+      "exitCode": 0,
+      "name": "final-solution",
+      "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:04.24",
+      "startUtc": "2026-12-07T03:24:09Z"
+    },
+    {
+      "command": "python3 tools/rs-udp-oracle/schedule/bench.py --output docs/reports/RS_H29_UDP_PERFORMANCE.json",
+      "endUtc": "2026-12-07T03:24:18Z",
+      "exitCode": 0,
+      "name": "certified-performance",
+      "output": "Waiting for shared .NET test lock\n1 peers: Rust 93.52 ns/datagram, 0 requested bytes; C# 270.66 ns/datagram, 320.00 managed bytes\n256 peers: Rust 95.48 ns/datagram, 0 requested bytes; C# 248.80 ns/datagram, 320.00 managed bytes",
+      "startUtc": "2026-12-07T03:24:14Z"
+    },
+    {
+      "command": "python3 tools/rs-oracle/classify_changes.py --from 13225cb4 --to WORKTREE --audit-clean",
+      "endUtc": "2026-12-07T03:26:58Z",
+      "exitCode": 0,
+      "name": "classifier",
+      "output": "commit,symbol_contract,direction_or_parity_id,native_citation_or_port_only_reason,fixture,impact,task_owner,due_cycle,implemented_sha,verifier,status\nPENDING,no watched path changed (213 file(s) outside the watched set),none,n/a (the diff intersects no contract path),n/a,none,RS-H01 catch-up,next review (<=2 working days),,,outstanding",
+      "startUtc": "2026-12-07T03:26:58Z"
+    },
+    {
+      "command": "python3 tools/check-glossary-links.py",
+      "endUtc": "2026-12-07T03:27:27Z",
+      "exitCode": 0,
+      "name": "final-glossary",
+      "output": "GLOSSARY.md link check OK (1560 distinct paths checked).",
+      "startUtc": "2026-12-07T03:27:27Z"
+    },
+    {
+      "command": "python3 scripts/parity-scorecard.py docs/parity/rs-h29-udp-schedule.csv",
+      "endUtc": "2026-12-07T03:27:27Z",
+      "exitCode": 0,
+      "name": "final-parity",
+      "output": "rs-h29-udp-schedule.csv: validated 21 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nserver | 0.00% (0/21) | 0.00% (0/21) | visual 0 | replaced 0\nTOTAL | 0.00% (0/21) | 0.00% (0/21) | visual 0 | replaced 0\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 0 rows; 0 eligible; 0 implemented; implemented weight 0\ntest-only: 21 rows; 21 eligible; 21 implemented; implemented weight 21",
+      "startUtc": "2026-12-07T03:27:27Z"
+    },
+    {
+      "command": "git diff --check",
+      "endUtc": "2026-12-07T03:27:27Z",
+      "exitCode": 0,
+      "name": "final-whitespace",
+      "output": "",
+      "startUtc": "2026-12-07T03:27:27Z"
+    },
+    {
+      "command": "python3 .scratch/rs-h29/hygiene.py",
+      "endUtc": "2026-12-07T03:27:28Z",
+      "exitCode": 0,
+      "name": "final-hygiene",
+      "output": "{\n  \"newPublicFiles\": 204,\n  \"newPublicBytes\": 658786,\n  \"ledgerRows\": 11,\n  \"ownership\": \"pass\",\n  \"content\": \"no home paths, personal emails, secret patterns or private IPv4s; gzip expanded for scan\",\n  \"media\": \"none\",\n  \"index\": \"unchanged\",\n  \"lockfile\": \"unchanged\"\n}",
+      "startUtc": "2026-12-07T03:27:27Z"
+    }
+  ],
+  "completionUtc": "2026-12-07T03:28:37Z",
+  "deny": "unavailable; attempted; no dependency or lockfile change",
+  "fastSummary": {
+    "calibration": {
+      "factor": 1.2348010610079574,
+      "fastLimitSeconds": 12.348010610079573,
+      "nominalMs": 3.77,
+      "referenceMs": 4.6552
+    },
+    "failures": [
+      {
+        "message": "System.TimeoutException : The operation has timed out.",
+        "method": "Allegiance.ClientCore.Browser.Tests.P1075PackSchedulingTests.Visible_priority_overrides_offscreen_grace_and_shared_station_texture_downloads_once",
+        "name": "Allegiance.ClientCore.Browser.Tests.P1075PackSchedulingTests.Visible_priority_overrides_offscreen_grace_and_shared_station_texture_downloads_once",
+        "project": "Allegiance.ClientCore.Game.Browser.Tests"
+      },
+      {
+        "message": "NPC should mine after auto-undock, got ore 0",
+        "method": "Allegiance.Core.Tests.NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines",
+        "name": "Allegiance.Core.Tests.NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines",
+        "project": "Allegiance.Core.Tests"
+      },
+      {
+        "message": "Assert.Contains() Failure: Filter not matched in collection\nCollection: [ChatMessage { BObjectModel = False, Cd = Allegiance.Core.Wire.ChatData, ChatTarget = 5, CommandID = 0, Message = \"RS2's proposal to resign has passed.  ( 2 for)\", \u00b7\u00b7\u00b7 }]",
+        "method": "Allegiance.Core.Tests.BallotVotingLiveTests.Resign_passing_deactivates_the_side_and_ends_the_mission",
+        "name": "Allegiance.Core.Tests.BallotVotingLiveTests.Resign_passing_deactivates_the_side_and_ends_the_mission",
+        "project": "Allegiance.Core.Tests"
+      },
+      {
+        "message": "Assert.Empty() Failure: Collection was not empty\nCollection: [AsteroidMined { AsteroidId = 248, BpOreFraction = 228, ClusterId = 1061 }, AsteroidMined { AsteroidId = 248, BpOreFraction = 217, ClusterId = 1061 }, AsteroidMined { AsteroidId = 248, BpOreFraction = 205, ClusterId = 1061 }]",
+        "method": "Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity",
+        "name": "Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity",
+        "project": "Allegiance.Core.Tests"
+      },
+      {
+        "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7",
+        "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+        "project": "Allegiance.ClientCore.MonoGame.Tests"
+      },
+      {
+        "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7",
+        "method": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct",
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+        "project": "Allegiance.ClientCore.MonoGame.Tests"
+      }
+    ],
+    "outcomes": {
+      "Failed": 6,
+      "NotExecuted": 7,
+      "Passed": 17683
+    },
+    "seconds": 673.0558534219745,
+    "timingOffenders": [
+      {
+        "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "seconds": 18.4620362
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "outcome": "Passed",
+        "seconds": 18.6404763
+      },
+      {
+        "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "outcome": "Passed",
+        "seconds": 15.6260561
+      },
+      {
+        "method": "Allegiance.Core.Tests.NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines",
+        "name": "Allegiance.Core.Tests.NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines",
+        "outcome": "Failed",
+        "seconds": 31.1786808
+      },
+      {
+        "method": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+        "name": "Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell",
+        "outcome": "Passed",
+        "seconds": 35.4429984
+      },
+      {
+        "method": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes",
+        "name": "Allegiance.Core.Tests.P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes(civ: 3)",
+        "outcome": "Passed",
+        "seconds": 15.8261635
+      }
+    ]
+  },
+  "finalNewTargetTotals": {
+    "failed": 0,
+    "passed": 9,
+    "repeats": 3
+  },
+  "finalWorkspaceTotals": {
+    "failed": 0,
+    "ignoredDoctests": 2,
+    "passed": 184,
+    "repeats": 3
+  },
+  "hygiene": {
+    "content": "no home paths, personal emails, secret patterns or private IPv4s; gzip expanded for scan",
+    "index": "unchanged",
+    "ledgerRows": 11,
+    "lockfile": "unchanged",
+    "media": "none",
+    "newPublicBytes": 661852,
+    "newPublicFiles": 204,
+    "ownership": "pass"
+  },
+  "isolations": [
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "1",
+      "seconds": [
+        "00:00:01.8259816"
+      ],
+      "test": "AsteroidMinedLiveTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "2",
+      "seconds": [
+        "00:00:01.8072789"
+      ],
+      "test": "AsteroidMinedLiveTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "3",
+      "seconds": [
+        "00:00:01.8393629"
+      ],
+      "test": "AsteroidMinedLiveTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "1",
+      "seconds": [
+        "00:00:00.6815802"
+      ],
+      "test": "BallotVotingLiveTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "2",
+      "seconds": [
+        "00:00:00.6414390"
+      ],
+      "test": "BallotVotingLiveTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "3",
+      "seconds": [
+        "00:00:00.6437341"
+      ],
+      "test": "BallotVotingLiveTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "1",
+      "seconds": [
+        "00:00:03.7813219"
+      ],
+      "test": "NpcAutoLaunchLiveTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "2",
+      "seconds": [
+        "00:00:03.2569094"
+      ],
+      "test": "NpcAutoLaunchLiveTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "3",
+      "seconds": [
+        "00:00:03.2922491"
+      ],
+      "test": "NpcAutoLaunchLiveTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "1",
+      "seconds": [
+        "00:00:00.1312978"
+      ],
+      "test": "P1075PackSchedulingTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "2",
+      "seconds": [
+        "00:00:00.1308429"
+      ],
+      "test": "P1075PackSchedulingTests"
+    },
+    {
+      "outcomes": [
+        "Passed"
+      ],
+      "run": "3",
+      "seconds": [
+        "00:00:00.1298626"
+      ],
+      "test": "P1075PackSchedulingTests"
+    }
+  ],
+  "schema": "rs-h29-validation/1",
+  "sourceIntegrity": {
+    "csharpOracle": "12 primary C# sources byte-identical to 85ec8623",
+    "differentialSources": "all final manifest hashes match",
+    "h28Manifest": "only Host API and parent csproj source hashes differ; original goldens and controls unchanged",
+    "performanceSources": "all final source and binary hashes match"
+  },
+  "startUtc": "2026-12-07T02:11:53Z"
+}

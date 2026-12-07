@@ -237,7 +237,7 @@
     "src/Allegiance.Core/Transport/UdpTransport.Traversal.cs": "69b131bfbefb494ba8611c40b06e7a251da4685dfd356442a0c940a5887a36ee",
     "src/Allegiance.Core/Transport/UdpTransport.cs": "e1cae739b1c1b5c589282ddb18c81e22e88923c421d0d15ffd3ddaefaba50a5e",
     "src/Allegiance.Server.Rust/examples/udp_frame.rs": "63ec67a11298ee00ddc0ed5bce7539dfe88b69a6837376e3e6af17c35bf47632",
-    "src/Allegiance.Server.Rust/src/net/udp_frame.rs": "f27e6bca238090cd0607b45c5b05da1b9c1964e03e7ec0a656e1322932cddaa0",
+    "src/Allegiance.Server.Rust/src/net/udp_frame.rs": "6f929c466c39692e7e36d7715075a0d671aec671ebfe362b519e171b40bd4c85",
     "src/Allegiance.Server.Rust/src/net/udp_frame/cookie.rs": "ad5e42d5042a7e774ba06ec7b2dd7d5863df4d92b8749f37b4e32b1e433e39e9",
     "src/Allegiance.Server.Rust/src/net/udp_frame/records.rs": "11a84e4e6e340a1522dfa6dc42ee123af9363fe8ebb43d9243197bc1306896f8",
     "tests/Allegiance.Server.Rust.Tests/support/udp_bench.rs": "b144c317299f4f4763bd8f3f5e06602b9f7c9e65da2e74c5713dc3a2f0d73b42",
@@ -252,6 +252,6 @@
     "tools/rs-udp-oracle/instrument.py": "bf388de2ccd71bce169e3443f96437ef0a903a60667591a125ef89fca0598cce",
     "tools/rs-udp-oracle/loopback.py": "dd22bbdba471813a7ae6740fdf47054501c9b69a3f8b4f2728d2a759de64e681",
     "tools/rs-udp-oracle/make_scripts.py": "82ca2b59b7b0ed8aefb4f2d17fc2f63f3a6b3149f748d86dc599a57ab554e181",
-    "tools/rs-udp-oracle/rs-udp-oracle.csproj": "d9b6d590314b91d6a92b61eb86d7ec2ce1c3667f371c9749425bd2fdf6ebf2a9"
+    "tools/rs-udp-oracle/rs-udp-oracle.csproj": "7217cbd1e5a7512d54390ac04e6d38eb8537848e504d62920883954138e68715"
   }
 }

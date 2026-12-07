@@ -1,0 +1,71 @@
+{
+  "actions": [
+    {
+      "actions": [
+        {
+          "inner": 4294967295,
+          "listener": 0,
+          "op": "join"
+        },
+        {
+          "inner": 4294967295,
+          "listener": 1,
+          "op": "join"
+        },
+        {
+          "hex": "aabb",
+          "inner": 4294967295,
+          "listener": 1,
+          "op": "receive"
+        },
+        {
+          "hex": "cc",
+          "op": "send",
+          "outer": 1
+        },
+        {
+          "hex": "dd",
+          "op": "send",
+          "outer": 2
+        },
+        {
+          "inner": 4294967295,
+          "listener": 1,
+          "op": "leave"
+        },
+        {
+          "hex": "ee",
+          "inner": 4294967295,
+          "listener": 1,
+          "op": "receive"
+        },
+        {
+          "inner": 1,
+          "listener": 1,
+          "op": "join"
+        },
+        {
+          "hex": "ff",
+          "inner": 4294967295,
+          "listener": 0,
+          "op": "receive"
+        },
+        {
+          "hex": "01",
+          "op": "send",
+          "outer": 2
+        },
+        {
+          "hex": "02",
+          "op": "send",
+          "outer": 3
+        }
+      ],
+      "op": "mux",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

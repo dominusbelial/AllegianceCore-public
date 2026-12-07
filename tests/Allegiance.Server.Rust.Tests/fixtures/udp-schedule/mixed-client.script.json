@@ -1,0 +1,66 @@
+{
+  "actions": [
+    {
+      "op": "send",
+      "peer": "client",
+      "size": 2500
+    },
+    {
+      "guaranteed": false,
+      "key": 1,
+      "op": "send",
+      "peer": "client",
+      "size": 20
+    },
+    {
+      "key": 2,
+      "op": "send",
+      "peer": "client",
+      "size": 30
+    },
+    {
+      "op": "send",
+      "peer": "client",
+      "size": 0
+    },
+    {
+      "op": "tick",
+      "peer": "client"
+    },
+    {
+      "fill": 77,
+      "key": 2,
+      "op": "send",
+      "peer": "client",
+      "size": 40
+    },
+    {
+      "now": 10020,
+      "op": "tick",
+      "peer": "client"
+    },
+    {
+      "now": 10300,
+      "op": "tick",
+      "peer": "client"
+    },
+    {
+      "now": 10600,
+      "op": "tick",
+      "peer": "client"
+    },
+    {
+      "now": 10900,
+      "op": "tick",
+      "peer": "client"
+    }
+  ],
+  "peers": {
+    "client": {
+      "host": false
+    },
+    "host": {
+      "host": true
+    }
+  }
+}

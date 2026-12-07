@@ -1,0 +1,75 @@
+{
+  "actions": [
+    {
+      "key": 0,
+      "op": "send",
+      "peer": "host",
+      "size": 10
+    },
+    {
+      "key": 1,
+      "op": "send",
+      "peer": "host",
+      "size": 20
+    },
+    {
+      "key": 2,
+      "op": "send",
+      "peer": "host",
+      "size": 30
+    },
+    {
+      "key": -1,
+      "op": "send",
+      "peer": "host",
+      "size": 40
+    },
+    {
+      "key": 0,
+      "op": "send",
+      "peer": "host",
+      "size": 50
+    },
+    {
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10010,
+      "op": "ack",
+      "packet": 1,
+      "peer": "host"
+    },
+    {
+      "key": 3,
+      "op": "send",
+      "peer": "host",
+      "size": 10
+    },
+    {
+      "key": 2,
+      "op": "send",
+      "peer": "host",
+      "size": 10
+    },
+    {
+      "key": 1,
+      "op": "send",
+      "peer": "host",
+      "size": 10
+    },
+    {
+      "now": 10020,
+      "op": "tick",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "client": {
+      "host": false
+    },
+    "host": {
+      "host": true
+    }
+  }
+}

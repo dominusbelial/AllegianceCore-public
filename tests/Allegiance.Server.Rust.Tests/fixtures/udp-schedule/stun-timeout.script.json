@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "endpoint": "[::ffff:127.0.0.1]:3478",
+      "op": "discover",
+      "peer": "host"
+    },
+    {
+      "now": 10499,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10500,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10999,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11000,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11500,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11999,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 12000,
+      "op": "advance",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "actions": [
+    {
+      "op": "natConnect",
+      "peer": "host"
+    },
+    {
+      "enabled": false,
+      "op": "natConnect",
+      "peer": "host"
+    },
+    {
+      "op": "natConnect",
+      "peer": "host",
+      "primaryPort": 0
+    },
+    {
+      "op": "natConnect",
+      "peer": "host",
+      "secondaryPort": 3478
+    },
+    {
+      "op": "natConnect",
+      "peer": "host",
+      "stunTimeout": true
+    },
+    {
+      "noReceipt": true,
+      "op": "natConnect",
+      "peer": "host"
+    },
+    {
+      "op": "natConnect",
+      "peer": "host",
+      "secondary": "203.0.113.7:42001"
+    },
+    {
+      "empty": true,
+      "op": "natConnect",
+      "peer": "host"
+    },
+    {
+      "address": "bad",
+      "op": "natConnect",
+      "peer": "host"
+    },
+    {
+      "op": "natConnect",
+      "peer": "host",
+      "port": 0
+    },
+    {
+      "address": "2001:db8::1",
+      "op": "natConnect",
+      "peer": "host"
+    },
+    {
+      "address": "fe80::1",
+      "op": "natConnect",
+      "peer": "host"
+    },
+    {
+      "op": "natConnect",
+      "peer": "host",
+      "punchFailure": true
+    },
+    {
+      "op": "natConnect",
+      "peer": "host",
+      "secret": "bad"
+    },
+    {
+      "op": "natConnect",
+      "peer": "host",
+      "remaining": 0
+    },
+    {
+      "joinFailure": "timeout",
+      "op": "natConnect",
+      "peer": "host"
+    },
+    {
+      "joinFailure": "socket",
+      "op": "natConnect",
+      "peer": "host"
+    },
+    {
+      "joinFailure": "io",
+      "op": "natConnect",
+      "peer": "host"
+    },
+    {
+      "joinFailure": "cancelled",
+      "op": "natConnect",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

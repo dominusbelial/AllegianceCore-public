@@ -1,0 +1,187 @@
+{
+  "actions": [
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41000",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41001",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41002",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41003",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41004",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41005",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41006",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41007",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41008",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41009",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41010",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41011",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41012",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41013",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41014",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41015",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41016",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41017",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41018",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41019",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41020",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41021",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41022",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41023",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41024",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41025",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41026",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41027",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41028",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41029",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41030",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41031",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41032",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41000",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "now": 21001,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.1]:41000",
+      "op": "punch",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

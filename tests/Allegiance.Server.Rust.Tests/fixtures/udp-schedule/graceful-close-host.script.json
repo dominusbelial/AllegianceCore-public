@@ -1,0 +1,51 @@
+{
+  "actions": [
+    {
+      "op": "close",
+      "peer": "host"
+    },
+    {
+      "now": 10000,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10019,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10020,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10040,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10060,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10080,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10100,
+      "op": "tick",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "client": {
+      "host": false
+    },
+    "host": {
+      "host": true
+    }
+  }
+}

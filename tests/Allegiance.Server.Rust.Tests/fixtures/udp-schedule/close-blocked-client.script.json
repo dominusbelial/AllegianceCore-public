@@ -1,0 +1,35 @@
+{
+  "actions": [
+    {
+      "op": "send",
+      "peer": "client",
+      "size": 20
+    },
+    {
+      "op": "tick",
+      "peer": "client"
+    },
+    {
+      "op": "close",
+      "peer": "client"
+    },
+    {
+      "now": 15000,
+      "op": "tick",
+      "peer": "client"
+    },
+    {
+      "now": 15001,
+      "op": "tick",
+      "peer": "client"
+    }
+  ],
+  "peers": {
+    "client": {
+      "host": false
+    },
+    "host": {
+      "host": true
+    }
+  }
+}

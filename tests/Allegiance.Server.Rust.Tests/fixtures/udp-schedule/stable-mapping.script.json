@@ -1,0 +1,16 @@
+{
+  "actions": [
+    {
+      "op": "stable",
+      "peer": "host"
+    },
+    {
+      "op": "stable",
+      "peer": "host",
+      "secondary": "203.0.113.7:42001"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

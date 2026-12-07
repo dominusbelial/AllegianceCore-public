@@ -213,6 +213,33 @@ impl Host {
             .get(&endpoint)
             .and_then(|i| self.peers[*i].as_ref())
     }
+    /// H29 hands established datagrams to its scheduler after admission. Keep
+    /// this endpoint/admission registry in step with that owner's publication,
+    /// receive clock and retirement; the scheduler already emitted any close and
+    /// drop callback. No second ACK queue, delivery or close is generated here.
+    pub fn synchronize_scheduled_peer(
+        &mut self,
+        endpoint: SocketAddrV6,
+        active: bool,
+        published: bool,
+        last_receive: i64,
+        clock: Clock,
+    ) -> bool {
+        let Some(&slot) = self.endpoints.get(&endpoint) else {
+            return false;
+        };
+        if active {
+            let p = self.peers[slot].as_mut().unwrap();
+            p.published = published;
+            p.last_receive = last_receive;
+        } else {
+            let p = self.peers[slot].take().unwrap();
+            self.endpoints.remove(&endpoint);
+            self.free.push(slot);
+            self.retired.insert(p.token, clock.monotonic_ms + 30000);
+        }
+        true
+    }
     /// H29 supplies unknown-peer introduction/loopback permission. Known peers
     /// bypass that gate as C# CanIntroduce does; established records are ungated.
     pub fn receive(

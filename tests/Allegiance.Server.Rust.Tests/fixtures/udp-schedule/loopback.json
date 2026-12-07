@@ -1,0 +1,289 @@
+{
+  "fallback": {
+    "client": {
+      "connected": true,
+      "handshakeWaitAtLeast3s": true,
+      "received": "fallback-server",
+      "transport": "tcp"
+    },
+    "server": {
+      "greeting": "Proof",
+      "received": "fallback-client",
+      "sent": "fallback-server",
+      "transport": "tcp"
+    }
+  },
+  "udp": {
+    "ackLoss": {
+      "c2s": true,
+      "s2c": true
+    },
+    "csharp": {
+      "connected": true,
+      "inFlight": 0,
+      "received": [
+        "4f4f75461cab426fdddedd1316f9e3013fea61401fb8d394a28dfe008adb514b",
+        "4d0eca57b10b9b84c2f2a822f5931a4cbce72361c6c05c07c972f24823bdafda",
+        "1a96336891a53693bcc97a068134aba8228c19510f932e13680b50850faf0738"
+      ],
+      "retransmits": 4,
+      "transport": "unchanged Core UdpTransport"
+    },
+    "relay": [
+      {
+        "action": "forward-data",
+        "direction": "c2s",
+        "ordinal": 1,
+        "packet": 1
+      },
+      {
+        "action": "drop-data",
+        "direction": "s2c",
+        "ordinal": 1,
+        "packet": 1
+      },
+      {
+        "action": "hold-data",
+        "direction": "s2c",
+        "ordinal": 2,
+        "packet": 2
+      },
+      {
+        "action": "forward-data",
+        "direction": "s2c",
+        "ordinal": 3,
+        "packet": 3
+      },
+      {
+        "action": "release-held-and-duplicate-current",
+        "direction": "s2c",
+        "ordinal": 3,
+        "packet": 3
+      },
+      {
+        "action": "forward-data",
+        "direction": "s2c",
+        "ordinal": 4,
+        "packet": 4
+      },
+      {
+        "action": "drop-data",
+        "direction": "c2s",
+        "ordinal": 2,
+        "packet": 2
+      },
+      {
+        "action": "hold-data",
+        "direction": "c2s",
+        "ordinal": 3,
+        "packet": 3
+      },
+      {
+        "action": "forward-data",
+        "direction": "c2s",
+        "ordinal": 4,
+        "packet": 4
+      },
+      {
+        "action": "release-held-and-duplicate-current",
+        "direction": "c2s",
+        "ordinal": 4,
+        "packet": 4
+      },
+      {
+        "action": "drop-ack",
+        "direction": "s2c"
+      },
+      {
+        "action": "forward-data",
+        "direction": "c2s",
+        "ordinal": 5,
+        "packet": 1
+      },
+      {
+        "action": "forward-data",
+        "direction": "s2c",
+        "ordinal": 5,
+        "packet": 1
+      },
+      {
+        "action": "drop-ack",
+        "direction": "c2s"
+      },
+      {
+        "action": "forward-data",
+        "direction": "s2c",
+        "ordinal": 6,
+        "packet": 2
+      },
+      {
+        "action": "forward-data",
+        "direction": "s2c",
+        "ordinal": 7,
+        "packet": 3
+      },
+      {
+        "action": "forward-data",
+        "direction": "s2c",
+        "ordinal": 8,
+        "packet": 4
+      },
+      {
+        "action": "forward-data",
+        "direction": "c2s",
+        "ordinal": 6,
+        "packet": 2
+      },
+      {
+        "action": "forward-data",
+        "direction": "c2s",
+        "ordinal": 7,
+        "packet": 3
+      },
+      {
+        "action": "forward-data",
+        "direction": "c2s",
+        "ordinal": 8,
+        "packet": 4
+      },
+      {
+        "action": "forward-data",
+        "direction": "s2c",
+        "ordinal": 9,
+        "packet": 1
+      }
+    ],
+    "rust": {
+      "inFlight": 0,
+      "pendingAcks": 0,
+      "received": [
+        "cc767f36f143d4f112ba0bc64790271b61b75c3401ef01ae46381727c4704ea2",
+        "65a478e16c77cd625ad979fcbf12bb6bab5e8723ab9a384dcaf6e2370015e3d0",
+        "59c9f1e8fba33b4b34d4a221a7661ad66024b9dff967ae7091732487960f8acc"
+      ],
+      "retransmits": 5,
+      "trace": [
+        {
+          "ackCount": 0,
+          "direction": "in",
+          "kind": 5,
+          "packet": 1
+        },
+        {
+          "ackCount": 1,
+          "direction": "out",
+          "kind": 5,
+          "packet": 1
+        },
+        {
+          "ackCount": 0,
+          "direction": "out",
+          "kind": 5,
+          "packet": 2
+        },
+        {
+          "ackCount": 0,
+          "direction": "out",
+          "kind": 5,
+          "packet": 3
+        },
+        {
+          "ackCount": 0,
+          "direction": "out",
+          "kind": 5,
+          "packet": 4
+        },
+        {
+          "ackCount": 0,
+          "direction": "in",
+          "kind": 5,
+          "packet": 4
+        },
+        {
+          "ackCount": 0,
+          "direction": "in",
+          "kind": 5,
+          "packet": 3
+        },
+        {
+          "ackCount": 0,
+          "direction": "in",
+          "kind": 5,
+          "packet": 4
+        },
+        {
+          "ackCount": 2,
+          "direction": "out",
+          "kind": 6,
+          "packet": 0
+        },
+        {
+          "ackCount": 0,
+          "direction": "in",
+          "kind": 5,
+          "packet": 1
+        },
+        {
+          "ackCount": 1,
+          "direction": "out",
+          "kind": 5,
+          "packet": 1
+        },
+        {
+          "ackCount": 0,
+          "direction": "out",
+          "kind": 5,
+          "packet": 2
+        },
+        {
+          "ackCount": 0,
+          "direction": "out",
+          "kind": 5,
+          "packet": 3
+        },
+        {
+          "ackCount": 0,
+          "direction": "out",
+          "kind": 5,
+          "packet": 4
+        },
+        {
+          "ackCount": 3,
+          "direction": "in",
+          "kind": 5,
+          "packet": 2
+        },
+        {
+          "ackCount": 0,
+          "direction": "in",
+          "kind": 5,
+          "packet": 3
+        },
+        {
+          "ackCount": 0,
+          "direction": "in",
+          "kind": 5,
+          "packet": 4
+        },
+        {
+          "ackCount": 3,
+          "direction": "out",
+          "kind": 6,
+          "packet": 0
+        },
+        {
+          "ackCount": 0,
+          "direction": "out",
+          "kind": 5,
+          "packet": 1
+        },
+        {
+          "ackCount": 1,
+          "direction": "in",
+          "kind": 6,
+          "packet": 0
+        }
+      ]
+    }
+  }
+}

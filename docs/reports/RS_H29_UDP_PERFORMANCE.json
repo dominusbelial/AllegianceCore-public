@@ -1,0 +1,355 @@
+{
+  "allocationControl": {
+    "allocationRequests": 1,
+    "requestedBytes": 4096
+  },
+  "binaries": {
+    "src/Allegiance.Server.Rust/target/release/examples/udp_schedule": "0239ea0375c9088d2f679c78795c3197e84bac592a5b4a3ec928a6b565c2611c",
+    "tools/rs-udp-oracle/schedule/bin/Release/net10.0/Allegiance.Core.dll": "20efeb79cda18654e4e1c30165e831d24d244b83d4c9f93aaf592e9001b1c716",
+    "tools/rs-udp-oracle/schedule/bin/Release/net10.0/schedule-oracle.dll": "a8fc6d22b674a87cacc0e319abf2e567b1468687f21b1c65e950c131da744c48"
+  },
+  "endUtc": "2026-12-07T03:24:18Z",
+  "host": {
+    "affinityCpus": 16,
+    "architecture": "x86_64",
+    "kernel": "7.0.14-31-pve",
+    "libc": [
+      "glibc",
+      "2.41"
+    ]
+  },
+  "rows": [
+    {
+      "peers": 1,
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 32000000,
+            "bytesPerDatagram": 320,
+            "datagrams": 100000,
+            "dueSum": 205038082066,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "aa4c908631d5dab06cf2dcb4eda10e43479ae82219e0459fddef36c0aa683c59",
+            "nsPerDatagram": 276.263,
+            "peers": 1,
+            "sent": 101000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 100000,
+            "dueSum": 205038082066,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "aa4c908631d5dab06cf2dcb4eda10e43479ae82219e0459fddef36c0aa683c59",
+            "nsPerDatagram": 93.52296,
+            "peers": 1,
+            "requestedBytes": 0,
+            "sent": 101000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 32000000,
+            "bytesPerDatagram": 320,
+            "datagrams": 100000,
+            "dueSum": 205038082066,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "aa4c908631d5dab06cf2dcb4eda10e43479ae82219e0459fddef36c0aa683c59",
+            "nsPerDatagram": 268.146,
+            "peers": 1,
+            "sent": 101000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 100000,
+            "dueSum": 205038082066,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "aa4c908631d5dab06cf2dcb4eda10e43479ae82219e0459fddef36c0aa683c59",
+            "nsPerDatagram": 92.61445,
+            "peers": 1,
+            "requestedBytes": 0,
+            "sent": 101000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 32000000,
+            "bytesPerDatagram": 320,
+            "datagrams": 100000,
+            "dueSum": 205038082066,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "aa4c908631d5dab06cf2dcb4eda10e43479ae82219e0459fddef36c0aa683c59",
+            "nsPerDatagram": 268.166,
+            "peers": 1,
+            "sent": 101000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 100000,
+            "dueSum": 205038082066,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "aa4c908631d5dab06cf2dcb4eda10e43479ae82219e0459fddef36c0aa683c59",
+            "nsPerDatagram": 94.63313,
+            "peers": 1,
+            "requestedBytes": 0,
+            "sent": 101000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 32000000,
+            "bytesPerDatagram": 320,
+            "datagrams": 100000,
+            "dueSum": 205038082066,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "aa4c908631d5dab06cf2dcb4eda10e43479ae82219e0459fddef36c0aa683c59",
+            "nsPerDatagram": 270.66,
+            "peers": 1,
+            "sent": 101000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 100000,
+            "dueSum": 205038082066,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "aa4c908631d5dab06cf2dcb4eda10e43479ae82219e0459fddef36c0aa683c59",
+            "nsPerDatagram": 111.12464,
+            "peers": 1,
+            "requestedBytes": 0,
+            "sent": 101000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 32000000,
+            "bytesPerDatagram": 320,
+            "datagrams": 100000,
+            "dueSum": 205038082066,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "aa4c908631d5dab06cf2dcb4eda10e43479ae82219e0459fddef36c0aa683c59",
+            "nsPerDatagram": 274.18,
+            "peers": 1,
+            "sent": 101000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 100000,
+            "dueSum": 205038082066,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "aa4c908631d5dab06cf2dcb4eda10e43479ae82219e0459fddef36c0aa683c59",
+            "nsPerDatagram": 93.0639,
+            "peers": 1,
+            "requestedBytes": 0,
+            "sent": 101000
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "bytesPerDatagram": 320,
+          "medianNsPerDatagram": 270.66
+        },
+        "rust": {
+          "bytesPerDatagram": 0,
+          "medianNsPerDatagram": 93.52296
+        }
+      }
+    },
+    {
+      "peers": 256,
+      "samples": [
+        {
+          "csharp": {
+            "allocatedBytes": 32000000,
+            "bytesPerDatagram": 320,
+            "datagrams": 100000,
+            "dueSum": 13490260096,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "1253a21906bd7aa3723517e1cb672ff3389954012aef9e7598b1cdaf0c3abd82",
+            "nsPerDatagram": 266.108,
+            "peers": 256,
+            "sent": 356000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 100000,
+            "dueSum": 13490260096,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "1253a21906bd7aa3723517e1cb672ff3389954012aef9e7598b1cdaf0c3abd82",
+            "nsPerDatagram": 99.28715,
+            "peers": 256,
+            "requestedBytes": 0,
+            "sent": 356000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 32000000,
+            "bytesPerDatagram": 320,
+            "datagrams": 100000,
+            "dueSum": 13490260096,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "1253a21906bd7aa3723517e1cb672ff3389954012aef9e7598b1cdaf0c3abd82",
+            "nsPerDatagram": 248.576,
+            "peers": 256,
+            "sent": 356000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 100000,
+            "dueSum": 13490260096,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "1253a21906bd7aa3723517e1cb672ff3389954012aef9e7598b1cdaf0c3abd82",
+            "nsPerDatagram": 95.47351,
+            "peers": 256,
+            "requestedBytes": 0,
+            "sent": 356000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 32000000,
+            "bytesPerDatagram": 320,
+            "datagrams": 100000,
+            "dueSum": 13490260096,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "1253a21906bd7aa3723517e1cb672ff3389954012aef9e7598b1cdaf0c3abd82",
+            "nsPerDatagram": 248.8,
+            "peers": 256,
+            "sent": 356000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 100000,
+            "dueSum": 13490260096,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "1253a21906bd7aa3723517e1cb672ff3389954012aef9e7598b1cdaf0c3abd82",
+            "nsPerDatagram": 94.15895,
+            "peers": 256,
+            "requestedBytes": 0,
+            "sent": 356000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 32000000,
+            "bytesPerDatagram": 320,
+            "datagrams": 100000,
+            "dueSum": 13490260096,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "1253a21906bd7aa3723517e1cb672ff3389954012aef9e7598b1cdaf0c3abd82",
+            "nsPerDatagram": 248.26,
+            "peers": 256,
+            "sent": 356000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 100000,
+            "dueSum": 13490260096,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "1253a21906bd7aa3723517e1cb672ff3389954012aef9e7598b1cdaf0c3abd82",
+            "nsPerDatagram": 96.06272,
+            "peers": 256,
+            "requestedBytes": 0,
+            "sent": 356000
+          }
+        },
+        {
+          "csharp": {
+            "allocatedBytes": 32000000,
+            "bytesPerDatagram": 320,
+            "datagrams": 100000,
+            "dueSum": 13490260096,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "1253a21906bd7aa3723517e1cb672ff3389954012aef9e7598b1cdaf0c3abd82",
+            "nsPerDatagram": 251.515,
+            "peers": 256,
+            "sent": 356000
+          },
+          "rust": {
+            "allocationRequests": 0,
+            "datagrams": 100000,
+            "dueSum": 13490260096,
+            "inFlight": 0,
+            "iterations": 100000,
+            "lastWireSha256": "1253a21906bd7aa3723517e1cb672ff3389954012aef9e7598b1cdaf0c3abd82",
+            "nsPerDatagram": 95.48413,
+            "peers": 256,
+            "requestedBytes": 0,
+            "sent": 356000
+          }
+        }
+      ],
+      "summary": {
+        "csharp": {
+          "bytesPerDatagram": 320,
+          "medianNsPerDatagram": 248.8
+        },
+        "rust": {
+          "bytesPerDatagram": 0,
+          "medianNsPerDatagram": 95.48413
+        }
+      }
+    }
+  ],
+  "schema": "rs-h29-udp-schedule-performance/1",
+  "scope": "Per operation: enqueue copied 20-byte ordered payload, original Tick pacing/transmit, PeerNextDue, then receive a valid selective ACK after 20ms. Round-robin 1/256 warmed peers, 1000 warm operations per peer. Excludes sockets, JSON, hashing, diagnostics, clock system calls and reflection. C# original method bodies include managed allocation/GC; Rust reuses owner storage. One data datagram per operation. No whole-server performance or RSS claim.",
+  "sources": {
+    "src/Allegiance.Core/Transport/UdpTransport.ReceiveDelay.cs": "455508ccac8c8286746b50f97ee800eaa65e313fbc327fb922f06dbe607278e3",
+    "src/Allegiance.Core/Transport/UdpTransport.Records.cs": "3b89f45154e97626fa8014c61851646bb595a2d313904fd3eb52a457cef0234d",
+    "src/Allegiance.Core/Transport/UdpTransport.Scheduling.cs": "3542d5faa729075e1c68d691e0dc2a28c7a652857542b131430501c2730d3c92",
+    "src/Allegiance.Core/Transport/UdpTransport.Statistics.cs": "7c5ea62b06f43c3337a65c80a72be9e24d9adb9303a52ae1f9916dfeda055d1b",
+    "src/Allegiance.Core/Transport/UdpTransport.Traversal.cs": "69b131bfbefb494ba8611c40b06e7a251da4685dfd356442a0c940a5887a36ee",
+    "src/Allegiance.Core/Transport/UdpTransport.cs": "e1cae739b1c1b5c589282ddb18c81e22e88923c421d0d15ffd3ddaefaba50a5e",
+    "src/Allegiance.Server.Rust/examples/udp_schedule.rs": "d4ec5e64b412dba5fb83419e7103005fc79f4c50aac2527ed6b7c8afdf0ab027",
+    "src/Allegiance.Server.Rust/src/net/udp_schedule.rs": "4dbb5d77c8974470ecd8edbb2c61c92699eb4f5f7e5f95ab2b618012ac7a731d",
+    "src/Allegiance.Server.Rust/src/net/udp_schedule/client.rs": "8c6f95d9d2288d0d8fc7916d7ba572053a32cce9e9c442a1469824e5d23627a8",
+    "src/Allegiance.Server.Rust/src/net/udp_schedule/deadlines.rs": "75f15e901f502f77ab51658519485a7e7541946a007a313bb8e5ecdc43e6a5ec",
+    "src/Allegiance.Server.Rust/src/net/udp_schedule/fallback.rs": "8704a41e147ea6b78719313a5b66ba457528b1fec8bc0cae116d26a56a9e81c6",
+    "src/Allegiance.Server.Rust/src/net/udp_schedule/storage.rs": "11c31bf8bb496bde4e6b819a2feba0500e3eef8ba2b30af3fcc7053ee5615cc6",
+    "src/Allegiance.Server.Rust/src/net/udp_schedule/telemetry.rs": "00756a74d47ecae656b41f059183d1a90edf315b61f3812335d88b873d2fa26b",
+    "src/Allegiance.Server.Rust/src/net/udp_schedule/traversal.rs": "44bbf1025cc819746d69bcfad3570cd86aa1ea7e8792b8f663789041817e05e2",
+    "tests/Allegiance.Server.Rust.Tests/support/udp_schedule_bench.rs": "bd2ce7f1aa48659cec4a2ed5c64641ffac71e6e2b0bbb722a2e9c8e595cf9b15",
+    "tools/rs-udp-oracle/schedule/Benchmark.cs": "90a370a9a140e8ae533fc0dc4b6e5279973b788e88bdb9075de3d95ef77ed810",
+    "tools/rs-udp-oracle/schedule/ClientClockProof.cs": "0ec0d902155839dc78151e06cf25c75509196e39439ae298cc9980d619d5e452",
+    "tools/rs-udp-oracle/schedule/Hooks.cs": "b8abca6c802883afd2abc424749ab7bce376c8251d02db00b86be979d8eb7a93",
+    "tools/rs-udp-oracle/schedule/MuxProof.cs": "ad02fcc62a32f331454b6df42c92084756fbc60fe93dba99be32e0d64889dd14",
+    "tools/rs-udp-oracle/schedule/NatClientProof.cs": "b8353860a84f539e9844ffa490ddb2e2b3583710964cd0042654a15a081e55ce",
+    "tools/rs-udp-oracle/schedule/NativePeer.cs": "d7d1579933960f6ab4263158b4fdf3878bf62abfa3dcd0f3cdfa149d0eb5002c",
+    "tools/rs-udp-oracle/schedule/Policies.cs": "c60df3399058a2b7ea333bb53b8deca2f644d7ed48b59616661e147a3b7ddecc",
+    "tools/rs-udp-oracle/schedule/Program.cs": "e6479ca518326094093246f3cdf3d1891389fe51715c61b90b1bcd470c21896e",
+    "tools/rs-udp-oracle/schedule/Proof.cs": "d0d89d9cf311792e86d78bb233bc6d7ffa5707ea0e770a344adf61d9ec349c10",
+    "tools/rs-udp-oracle/schedule/TelemetryProof.cs": "810278add6b900b5544fdb3e9d465f9f0af64baf055ad4f5ab32878d195ef59c",
+    "tools/rs-udp-oracle/schedule/bench.py": "4aef239a7abb648b7709145669fb8881cadfc525cc0576eefdf4df904f2daa23",
+    "tools/rs-udp-oracle/schedule/check.py": "6d594d7008f4c657d8216704046ca502543607ff6cecff1f363ea7bb29590c8c",
+    "tools/rs-udp-oracle/schedule/controls.py": "8547e96b516701fc3e643576a9bfab1acc96dd51959a94e72f22edf0c7777ca6",
+    "tools/rs-udp-oracle/schedule/instrument.py": "0694548f5c4d3b61643f3e44927ab4d52ba9c0b845ab073c31ae8318bbc119e1",
+    "tools/rs-udp-oracle/schedule/loopback.py": "256bca1f384720035382c89a05f916df30b7e8410663de4bffcb2c063db449db",
+    "tools/rs-udp-oracle/schedule/make_scripts.py": "963fc9133b167e6fef8b512b2c667f5c1a69aad4eea93ed6d7ac8b25f95e4d20",
+    "tools/rs-udp-oracle/schedule/trace.py": "a4a97c917bee622fe0deee6bf47944b17e548a0a4c71ba99479ce96144b31372"
+  },
+  "startUtc": "2026-12-07T03:24:14Z",
+  "toolchains": {
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "dotnet": "10.0.404",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  }
+}

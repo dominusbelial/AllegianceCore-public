@@ -1,0 +1,38 @@
+{
+  "actions": [
+    {
+      "op": "send",
+      "peer": "host",
+      "size": 3000
+    },
+    {
+      "budget": 0,
+      "op": "set",
+      "peer": "host"
+    },
+    {
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10001,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 11000,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 12300,
+      "op": "tick",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {
+      "rate": 1200
+    }
+  }
+}

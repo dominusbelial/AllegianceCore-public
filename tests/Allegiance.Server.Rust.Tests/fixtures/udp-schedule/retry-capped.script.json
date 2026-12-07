@@ -1,0 +1,91 @@
+{
+  "actions": [
+    {
+      "op": "send",
+      "peer": "host",
+      "size": 20
+    },
+    {
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10300,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10900,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 12100,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 14500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 17500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 20500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 23500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 26500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 29500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 32500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 35500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 38500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 40000,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 40001,
+      "op": "tick",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "client": {
+      "host": false
+    },
+    "host": {
+      "host": true
+    }
+  }
+}

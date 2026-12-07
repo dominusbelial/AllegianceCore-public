@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" /></ItemGroup>
+  <Target Name="GenerateScheduleOracle" BeforeTargets="CoreCompile">
+    <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/instrument.py&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)schedule-source&quot;" />
+    <ItemGroup><Compile Include="$(IntermediateOutputPath)schedule-source/*.cs" /></ItemGroup>
+  </Target>
+</Project>

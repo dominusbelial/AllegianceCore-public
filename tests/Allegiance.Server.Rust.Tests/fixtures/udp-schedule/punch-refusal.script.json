@@ -1,0 +1,201 @@
+{
+  "actions": [
+    {
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "op": "probe",
+      "peer": "host",
+      "xorOffset": 8
+    },
+    {
+      "op": "probe",
+      "peer": "host",
+      "xorOffset": 6
+    },
+    {
+      "kind": 3,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.2]:41001",
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

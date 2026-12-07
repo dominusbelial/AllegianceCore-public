@@ -1,0 +1,54 @@
+{
+  "actions": [
+    {
+      "key": 1,
+      "op": "send",
+      "peer": "host",
+      "size": 2500
+    },
+    {
+      "op": "send",
+      "peer": "host",
+      "size": 3000
+    },
+    {
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "key": 1,
+      "op": "send",
+      "peer": "host",
+      "size": 10
+    },
+    {
+      "now": 10300,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10320,
+      "op": "ack",
+      "packet": 1,
+      "peer": "host"
+    },
+    {
+      "op": "ack",
+      "packet": 2,
+      "peer": "host"
+    },
+    {
+      "now": 10900,
+      "op": "tick",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "client": {
+      "host": false
+    },
+    "host": {
+      "host": true
+    }
+  }
+}

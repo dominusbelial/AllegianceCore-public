@@ -33,6 +33,19 @@ list in **reverse**.
   `docs/reports/RS_H28_UDP_HANDSHAKE_RECORDS.md`. ACK/retry clocks, traversal and workers remain
   RS-H29; no production backend or operator setting is enabled.
 
+- **Rust UDP scheduling and traversal (RS-H29)** — selective ACKs, Karn RTT/RTO,
+  bounded backoff, congestion/pacing and reusable retransmission storage in
+  `src/Allegiance.Server.Rust/src/net/udp_schedule.rs`; bounded deadline heap,
+  receive telemetry, STUN/observations/probes and direct-path/fallback policy in
+  `src/Allegiance.Server.Rust/src/net/udp_schedule/`. H28 admission publication and
+  retirement synchronize through an additive handoff API; H27 mux preserves opaque
+  full-width source IDs. Independent live-C# copies, mirrored loss/reorder scripts,
+  compiled source mutants and unchanged lossy-UDP/TCP-fallback peers:
+  `tools/rs-udp-oracle/schedule/README.md`; readable packet/ACK trace:
+  `tests/Allegiance.Server.Rust.Tests/fixtures/udp-schedule/loss-reorder.trace.md`.
+  Receipt: `docs/reports/RS_H29_UDP_SCHEDULING_TRAVERSAL.md`. No production backend,
+  service, dependency or operator setting is enabled.
+
 - **`AllegianceCore.slnx`** — the .NET solution (all of `src/` plus the
   tested `tools/`).
 - **`src/Allegiance.Core`** — the engine: simulation, wire protocol, data

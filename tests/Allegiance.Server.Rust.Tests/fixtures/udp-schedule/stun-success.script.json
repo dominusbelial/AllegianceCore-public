@@ -1,0 +1,32 @@
+{
+  "actions": [
+    {
+      "endpoint": "[::ffff:127.0.0.1]:3478",
+      "op": "discover",
+      "peer": "host"
+    },
+    {
+      "op": "stunReply",
+      "peer": "host",
+      "wrongSource": true
+    },
+    {
+      "op": "stunReply",
+      "peer": "host",
+      "xorOffset": 8
+    },
+    {
+      "now": 10500,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "mapped": "203.0.113.8:45000",
+      "op": "stunReply",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

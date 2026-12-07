@@ -1,0 +1,61 @@
+{
+  "actions": [
+    {
+      "nextOrdered": 18446744073709551614,
+      "nextPacket": 18446744073709551614,
+      "op": "set",
+      "peer": "host",
+      "streamCursor": 4294967295
+    },
+    {
+      "key": -2147483648,
+      "op": "send",
+      "peer": "host",
+      "size": 1
+    },
+    {
+      "op": "send",
+      "peer": "host",
+      "size": 1
+    },
+    {
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10020,
+      "op": "ack",
+      "packet": 18446744073709551615,
+      "peer": "host"
+    },
+    {
+      "op": "send",
+      "peer": "host",
+      "size": 1
+    },
+    {
+      "now": 10040,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10060,
+      "op": "ack",
+      "packet": 0,
+      "peer": "host"
+    },
+    {
+      "op": "queueAck",
+      "packet": 18446744073709551615,
+      "peer": "host"
+    },
+    {
+      "now": 10080,
+      "op": "tick",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

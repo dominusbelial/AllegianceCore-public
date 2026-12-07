@@ -1,0 +1,32 @@
+{
+  "actions": [
+    {
+      "mapped": "203.0.113.7:42000",
+      "op": "stun",
+      "peer": "host"
+    },
+    {
+      "op": "stun",
+      "peer": "host",
+      "xorOffset": 8
+    },
+    {
+      "op": "stun",
+      "outSize": 20,
+      "peer": "host"
+    },
+    {
+      "op": "stun",
+      "peer": "host",
+      "receiptLength": 15
+    },
+    {
+      "op": "stun",
+      "peer": "host",
+      "request": "000100002112a442000102030405060708090a0b"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

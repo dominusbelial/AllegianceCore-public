@@ -1,0 +1,17 @@
+{
+  "actions": [
+    {
+      "op": "punch",
+      "peer": "host",
+      "remaining": 9999.9
+    },
+    {
+      "now": 10100,
+      "op": "advance",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

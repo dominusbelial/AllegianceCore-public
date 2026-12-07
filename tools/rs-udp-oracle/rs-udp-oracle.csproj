@@ -1,6 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup><ProjectReference Include="../../src/Allegiance.Core/Allegiance.Core.csproj" /></ItemGroup>
+  <!-- H29 is a separate generated-copy executable; exclude its sources/obj
+       from this SDK project's recursive default Compile glob. -->
+  <ItemGroup><Compile Remove="schedule/**/*.cs" /></ItemGroup>
+  <Target Name="BuildScheduleOracle" AfterTargets="Build">
+    <MSBuild Projects="$(MSBuildProjectDirectory)/schedule/schedule-oracle.csproj" Targets="Restore;Build" Properties="Configuration=$(Configuration)" />
+  </Target>
   <!-- Only proof copies are instrumented; production Core and real peer stay unchanged. -->
   <Target Name="GenerateUdpOracle" BeforeTargets="CoreCompile">
     <Exec Command="python3 &quot;$(MSBuildProjectDirectory)/instrument.py&quot; &quot;$(MSBuildProjectDirectory)/$(IntermediateOutputPath)udp-source&quot;" />

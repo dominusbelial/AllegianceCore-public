@@ -1,0 +1,125 @@
+{
+  "actions": [
+    {
+      "id": 1,
+      "lastSend": 10010,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 2,
+      "lastSend": 10020,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 3,
+      "lastSend": 10000,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 4,
+      "lastSend": 10010,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 5,
+      "lastSend": 10020,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 6,
+      "lastSend": 10000,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 7,
+      "lastSend": 10010,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 8,
+      "lastSend": 10020,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 9,
+      "lastSend": 10000,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 10,
+      "lastSend": 10010,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 11,
+      "lastSend": 10020,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 12,
+      "lastSend": 10000,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 2,
+      "lastSend": 10100,
+      "op": "schedule",
+      "peer": "host"
+    },
+    {
+      "id": 3,
+      "op": "forget",
+      "peer": "host"
+    },
+    {
+      "id": 5,
+      "op": "ready",
+      "peer": "host"
+    },
+    {
+      "id": 5,
+      "op": "ready",
+      "peer": "host"
+    },
+    {
+      "now": 11999,
+      "op": "collect",
+      "peer": "host"
+    },
+    {
+      "now": 12000,
+      "op": "collect",
+      "peer": "host"
+    },
+    {
+      "now": 12010,
+      "op": "collect",
+      "peer": "host"
+    },
+    {
+      "now": 12020,
+      "op": "collect",
+      "peer": "host"
+    },
+    {
+      "now": 12100,
+      "op": "collect",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

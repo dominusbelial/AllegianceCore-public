@@ -1,0 +1,15 @@
+{
+  "actions": [
+    {
+      "op": "discover",
+      "peer": "host"
+    },
+    {
+      "op": "cancel",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

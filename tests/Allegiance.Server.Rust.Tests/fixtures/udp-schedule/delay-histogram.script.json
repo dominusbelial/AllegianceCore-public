@@ -1,0 +1,69 @@
+{
+  "actions": [
+    {
+      "op": "delayDrain",
+      "peer": "host"
+    },
+    {
+      "op": "delayRecord",
+      "peer": "host",
+      "ticks": -1
+    },
+    {
+      "op": "delayRecord",
+      "peer": "host",
+      "ticks": 0
+    },
+    {
+      "op": "delayRecord",
+      "peer": "host",
+      "ticks": 1
+    },
+    {
+      "op": "delayRecord",
+      "peer": "host",
+      "ticks": 1000
+    },
+    {
+      "op": "delayRecord",
+      "peer": "host",
+      "ticks": 1001
+    },
+    {
+      "op": "delayRecord",
+      "peer": "host",
+      "ticks": 2000
+    },
+    {
+      "op": "delayRecord",
+      "peer": "host",
+      "ticks": 2001
+    },
+    {
+      "op": "delayRecord",
+      "peer": "host",
+      "ticks": 3000
+    },
+    {
+      "op": "delayRecord",
+      "peer": "host",
+      "ticks": 10000
+    },
+    {
+      "op": "delayRecord",
+      "peer": "host",
+      "ticks": 2000000
+    },
+    {
+      "op": "delayDrain",
+      "peer": "host"
+    },
+    {
+      "op": "delayDrain",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

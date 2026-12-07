@@ -1,0 +1,19 @@
+{
+  "actions": [
+    {
+      "now": 13000,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 13001,
+      "op": "tick",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {
+      "published": false
+    }
+  }
+}

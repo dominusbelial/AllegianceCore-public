@@ -1,0 +1,39 @@
+{
+  "actions": [
+    {
+      "guaranteed": false,
+      "key": 1,
+      "op": "send",
+      "peer": "host",
+      "size": 60
+    },
+    {
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "guaranteed": false,
+      "key": 1,
+      "op": "send",
+      "peer": "host",
+      "size": 80
+    },
+    {
+      "guaranteed": false,
+      "key": 2,
+      "op": "send",
+      "peer": "host",
+      "size": 21
+    },
+    {
+      "now": 10300,
+      "op": "tick",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {
+      "byteCap": 100
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "actions": [
+    {
+      "guaranteed": false,
+      "key": 1,
+      "op": "send",
+      "peer": "host",
+      "size": 100
+    },
+    {
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10300,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10501,
+      "op": "tick",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "client": {
+      "host": false
+    },
+    "host": {
+      "host": true
+    }
+  }
+}

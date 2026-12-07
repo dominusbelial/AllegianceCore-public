@@ -1,0 +1,151 @@
+{
+  "actions": [
+    {
+      "endpoint": "[::ffff:203.0.113.9]:42000",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "now": 10100,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10200,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10300,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10400,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10500,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10600,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10700,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10800,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10900,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11000,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11100,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11200,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11300,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11400,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11500,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11600,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11700,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11800,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 11900,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 12000,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 12100,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 12200,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 12300,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 12400,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 12500,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.9]:42000",
+      "now": 20000,
+      "op": "canIntroduce",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.9]:42000",
+      "now": 20001,
+      "op": "canIntroduce",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {
+      "requireIntroductions": true
+    }
+  }
+}

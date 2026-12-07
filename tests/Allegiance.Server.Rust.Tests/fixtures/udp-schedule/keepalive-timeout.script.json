@@ -1,0 +1,48 @@
+{
+  "actions": [
+    {
+      "now": 11999,
+      "op": "tick",
+      "peer": "host",
+      "success": true
+    },
+    {
+      "now": 12000,
+      "op": "tick",
+      "peer": "host",
+      "success": false
+    },
+    {
+      "now": 13999,
+      "op": "tick",
+      "peer": "host",
+      "success": true
+    },
+    {
+      "now": 14000,
+      "op": "tick",
+      "peer": "host",
+      "success": true
+    },
+    {
+      "now": 40000,
+      "op": "tick",
+      "peer": "host",
+      "success": true
+    },
+    {
+      "now": 40001,
+      "op": "tick",
+      "peer": "host",
+      "success": true
+    }
+  ],
+  "peers": {
+    "client": {
+      "host": false
+    },
+    "host": {
+      "host": true
+    }
+  }
+}

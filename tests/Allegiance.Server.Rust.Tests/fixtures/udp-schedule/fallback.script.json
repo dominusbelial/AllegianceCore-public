@@ -1,0 +1,217 @@
+{
+  "actions": [
+    {
+      "failure": "timeout",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "cancelled": true,
+      "failure": "timeout",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "explicitPort": 4500,
+      "failure": "timeout",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "failure": "timeout",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "explicitPort": 0,
+      "failure": "timeout",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "failure": "io",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "cancelled": true,
+      "failure": "io",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "explicitPort": 4500,
+      "failure": "io",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "failure": "io",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "explicitPort": 0,
+      "failure": "io",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "failure": "socket",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "cancelled": true,
+      "failure": "socket",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "explicitPort": 4500,
+      "failure": "socket",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "failure": "socket",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "explicitPort": 0,
+      "failure": "socket",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "failure": "cancelled",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "cancelled": true,
+      "failure": "cancelled",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "explicitPort": 4500,
+      "failure": "cancelled",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "failure": "cancelled",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "explicitPort": 0,
+      "failure": "cancelled",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "failure": "argument",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "cancelled": true,
+      "failure": "argument",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "explicitPort": 4500,
+      "failure": "argument",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "failure": "argument",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "explicitPort": 0,
+      "failure": "argument",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "failure": "other",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "cancelled": true,
+      "failure": "other",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "explicitPort": 4500,
+      "failure": "other",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "failure": "other",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "explicitPort": 0,
+      "failure": "other",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "failure": "success",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "cancelled": true,
+      "failure": "success",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "explicitPort": 4500,
+      "failure": "success",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "failure": "success",
+      "op": "fallback",
+      "peer": "host"
+    },
+    {
+      "environmentPort": 4501,
+      "explicitPort": 0,
+      "failure": "success",
+      "op": "fallback",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

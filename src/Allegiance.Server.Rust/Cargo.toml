@@ -179,3 +179,12 @@ path = "../../tests/Allegiance.Server.Rust.Tests/ws_upgrade.rs"
 [[test]]
 name = "ws_upgrade_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/ws_upgrade_alloc.rs"
+
+# RS-H29 — UDP scheduling and traversal (owned test targets only).
+[[test]]
+name = "udp_schedule"
+path = "../../tests/Allegiance.Server.Rust.Tests/udp_schedule.rs"
+
+[[test]]
+name = "udp_schedule_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/udp_schedule_alloc.rs"

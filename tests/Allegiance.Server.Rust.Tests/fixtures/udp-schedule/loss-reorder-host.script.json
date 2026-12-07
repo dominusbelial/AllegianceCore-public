@@ -1,0 +1,112 @@
+{
+  "actions": [
+    {
+      "hex": "6669727374",
+      "op": "send",
+      "peer": "host"
+    },
+    {
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "hex": "7365636f6e64",
+      "op": "send",
+      "peer": "host"
+    },
+    {
+      "now": 10010,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10020,
+      "op": "deliver",
+      "packet": 1,
+      "peer": "client"
+    },
+    {
+      "op": "deliver",
+      "packet": 1,
+      "peer": "client"
+    },
+    {
+      "now": 10040,
+      "op": "tick",
+      "peer": "client"
+    },
+    {
+      "now": 10300,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10900,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 10910,
+      "op": "deliver",
+      "packet": 3,
+      "peer": "client"
+    },
+    {
+      "op": "deliver",
+      "packet": 4,
+      "peer": "client"
+    },
+    {
+      "now": 10930,
+      "op": "tick",
+      "peer": "client"
+    },
+    {
+      "now": 10940,
+      "op": "deliver",
+      "packet": 5,
+      "peer": "host"
+    },
+    {
+      "op": "ack",
+      "packet": 9999,
+      "peer": "host"
+    },
+    {
+      "now": 14500,
+      "op": "tick",
+      "peer": "host"
+    },
+    {
+      "now": 14510,
+      "op": "deliver",
+      "packet": 7,
+      "peer": "client"
+    },
+    {
+      "now": 14530,
+      "op": "tick",
+      "peer": "client"
+    },
+    {
+      "now": 14540,
+      "op": "deliver",
+      "packet": 8,
+      "peer": "host"
+    },
+    {
+      "now": 14541,
+      "op": "deliver",
+      "packet": 9,
+      "peer": "client"
+    }
+  ],
+  "peers": {
+    "client": {
+      "host": false
+    },
+    "host": {
+      "host": true
+    }
+  }
+}

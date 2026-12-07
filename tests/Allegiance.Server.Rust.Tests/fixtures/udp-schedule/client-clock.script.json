@@ -1,0 +1,49 @@
+{
+  "actions": [
+    {
+      "actions": [
+        {
+          "now": 10000,
+          "op": "service"
+        },
+        {
+          "now": 10199,
+          "op": "service"
+        },
+        {
+          "now": 10200,
+          "op": "service"
+        },
+        {
+          "now": 10201,
+          "op": "challenge"
+        },
+        {
+          "now": 10201,
+          "op": "service"
+        },
+        {
+          "now": 10202,
+          "op": "challenge"
+        },
+        {
+          "now": 10202,
+          "op": "service"
+        },
+        {
+          "now": 10203,
+          "op": "accept"
+        },
+        {
+          "now": 10203,
+          "op": "service"
+        }
+      ],
+      "op": "clientClock",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {}
+  }
+}

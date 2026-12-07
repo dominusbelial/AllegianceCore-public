@@ -1,0 +1,62 @@
+{
+  "actions": [
+    {
+      "endpoint": "[::ffff:203.0.113.9]:42000",
+      "op": "punch",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.9]:42000",
+      "kind": 1,
+      "op": "probe",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.9]:42000",
+      "op": "canIntroduce",
+      "peer": "host"
+    },
+    {
+      "now": 10100,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10200,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10300,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10400,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "now": 10500,
+      "op": "advance",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.9]:42000",
+      "now": 20000,
+      "op": "canIntroduce",
+      "peer": "host"
+    },
+    {
+      "endpoint": "[::ffff:203.0.113.9]:42000",
+      "now": 20001,
+      "op": "canIntroduce",
+      "peer": "host"
+    }
+  ],
+  "peers": {
+    "host": {
+      "requireIntroductions": true
+    }
+  }
+}

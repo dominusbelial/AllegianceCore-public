@@ -11962,3 +11962,42 @@ The chat-allocation, miner-cycle, pod-rescue and command-relay failures match pr
 | `Allegiance.Core.Tests.MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell` | 46.979 |
 
 Raw logs and TRX files remain in ignored task scratch. The per-command UTC clocks, isolated results and Fast summary are retained in `docs/reports/RS_H28_UDP_VALIDATION.json`.
+
+
+## RS-H29 UDP scheduling qualification (2026-12-07 UTC)
+
+The single required Fast tier at base `13225cb4` completed **17,696 executions:
+17,683 passed / 6 failed / 7 skipped**, in **673.1 s**. All nine infrastructure
+checks passed. The unchanged calibrated limit was **12.348 s** (factor 1.234801).
+Fast remains **red**. No assertion, filter, calibration or duration limit changed.
+No C# production, client, HUD, ballot or NPC source changed in this Rust task.
+
+| Failure | Actual Fast observation | Fresh isolated method processes |
+| --- | --- | --- |
+| `P1075PackSchedulingTests.Visible_priority_overrides_offscreen_grace_and_shared_station_texture_downloads_once` | 5 s timeout waiting for the HTTP handler start, line 36 | **3/3 pass** |
+| `NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines` | NPC should mine after auto-undock; ore 0 | **3/3 pass** |
+| `BallotVotingLiveTests.Resign_passing_deactivates_the_side_and_ends_the_mission` | passed-resignation announcement present; expected collection filter not matched | **3/3 pass** |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | unexpected queued receipts with ore fractions 228, 217 and 205 | **3/3 pass** |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct`, 1920/default Modern | actual `1093B39B5B9BA161`, expected `28FB84F3BD41A188` | existing persistent software-GL characterization; not rerun |
+| Same P1091 case, Classic | actual `C100F69A43C7A4E8`, expected `DEAF3D5912741439` | existing persistent software-GL characterization; not rerun |
+
+These exact four non-image failure signatures already have entries above; all
+12 fresh isolation processes passed with artwork under the shared .NET lock.
+They do not make the full Fast tier green. Runtime causes were not reinvestigated
+in this transport-only task. Initial Rust workspace sweeps overlapped part of
+Fast; final Rust acceptance and performance were scheduled after it.
+
+Six executions exceeded the unchanged calibrated limit:
+
+| Execution | Seconds | Assertion |
+| --- | ---: | --- |
+| `P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats` | 18.462 | pass |
+| `P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases`, civ 35 | 18.640 | pass |
+| `SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts`, civ 25 | 15.626 | pass |
+| `NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines` | 31.179 | failed above |
+| `MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell` | 35.443 | pass |
+| `P1000CivProfileTests.Every_loaded_civ_has_immutable_specs_and_legal_routes`, civ 3 | 15.826 | pass |
+
+Receipt: `docs/reports/RS_H29_UDP_VALIDATION.json`; task report:
+`docs/reports/RS_H29_UDP_SCHEDULING_TRAVERSAL.md`. Raw TRX/logs remain in ignored
+task scratch. No second Fast sweep was run.
