@@ -1,0 +1,58 @@
+{
+  "startedUtc": "2026-12-08T12:35:12Z",
+  "endedUtc": "2026-12-08T12:35:14Z",
+  "publishableChangedFiles": 126,
+  "providedBriefExcluded": true,
+  "scopeClean": true,
+  "productionCsharpUnchanged": true,
+  "cargoLockUnchanged": true,
+  "sharedEditsAdditive": true,
+  "simDeclarationAddedLines": 1,
+  "ownedSourcePins": 31,
+  "sharedPins": 0,
+  "sourceHashesCurrent": true,
+  "libraryForbidsUnsafe": true,
+  "noStagedFiles": true,
+  "head": "c6664b9ede6624dd3fcc220a0d96b802d371d0be",
+  "hygieneHits": [],
+  "newMedia": [],
+  "evidenceBytes": 1533698,
+  "evidenceLimitBytes": 2000000,
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "tools/check-glossary-links.py"
+      ],
+      "exit": 0,
+      "output": "GLOSSARY.md link check OK (1696 distinct paths checked)."
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/parity-scorecard.py",
+        "docs/parity/rs-h43-dock.csv"
+      ],
+      "exit": 0,
+      "output": "rs-h43-dock.csv: validated 41 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nserver | 0.00% (0/41) | 0.00% (0/41) | visual 0 | replaced 0\nTOTAL | 0.00% (0/41) | 0.00% (0/41) | visual 0 | replaced 0\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 0 rows; 0 eligible; 0 implemented; implemented weight 0\ntest-only: 41 rows; 41 eligible; 41 implemented; implemented weight 41"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "scripts/publish-guard.sh",
+        "c6664b9e",
+        "HEAD"
+      ],
+      "exit": 0,
+      "output": "[publish-guard] no new commits"
+    }
+  ]
+}

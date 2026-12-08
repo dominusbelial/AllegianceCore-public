@@ -1,0 +1,14 @@
+[
+  {
+    "name": "tools",
+    "command": [
+      "tools/build-tools.sh"
+    ],
+    "startedUtc": "2026-12-08T12:18:28Z",
+    "endedUtc": "2026-12-08T12:30:12Z",
+    "seconds": 703.877,
+    "exit": 0,
+    "output": "    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\nbuild-tools: all 192 tool projects built",
+    "fullOutputSha256": "26e0809fb17255ab4ebe3d24760a3897fd7e8b4d4bde74abfb57050d355151c0"
+  }
+]

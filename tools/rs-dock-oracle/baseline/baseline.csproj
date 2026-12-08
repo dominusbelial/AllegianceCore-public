@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>rs-oracle-runner</AssemblyName><DefineConstants>$(DefineConstants);PRISTINE</DefineConstants><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="../Program.cs;../World.cs;../Transport.cs;../Bench.cs;../Chain.cs;../Private.cs;../Math.cs;../../../.scratch/rs-h43/chain/CombatWorld.cs;../../../.scratch/rs-h43/chain/Notifications.cs;../../../.scratch/rs-h43/chain/NotificationsBody.cs" /><ProjectReference Include="../../../src/Allegiance.Server/Allegiance.Server.csproj" /></ItemGroup>
+<Target Name="PrepareDockChain" BeforeTargets="CoreCompile"><Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../prepare.py&quot;" /></Target></Project>

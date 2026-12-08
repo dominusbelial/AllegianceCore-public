@@ -1,0 +1,19 @@
+[
+  {
+    "name": "fast",
+    "command": [
+      "tools/run-tests.sh",
+      "--tier",
+      "fast",
+      "--no-build",
+      "--results-dir",
+      "$REPO/.scratch/rs-h43/verification/fast"
+    ],
+    "startedUtc": "2026-12-08T11:16:04Z",
+    "endedUtc": "2026-12-08T11:27:00Z",
+    "seconds": 656.051,
+    "exit": 1,
+    "output": "fast/main Allegiance.ClientCore.Browser.Tests: {'Passed': 69} (1.3s); $REPO/.scratch/rs-h43/verification/fast/fast/Allegiance.ClientCore.Browser.Tests-main.log\nfast/main Allegiance.Update.Tests: {'Passed': 55} (2.6s); $REPO/.scratch/rs-h43/verification/fast/fast/Allegiance.Update.Tests-main.log\nfast/main Allegiance.ClientCore.Game.Browser.Tests: {'Passed': 567} (9.7s); $REPO/.scratch/rs-h43/verification/fast/fast/Allegiance.ClientCore.Game.Browser.Tests-main.log\nfast/main Allegiance.Lobby.Tests: {'Passed': 332} (9.7s); $REPO/.scratch/rs-h43/verification/fast/fast/Allegiance.Lobby.Tests-main.log\nfast/main Allegiance.ClientCore.MonoGame.Tests: {'Passed': 7119, 'Failed': 2, 'NotExecuted': 4} (156.5s); $REPO/.scratch/rs-h43/verification/fast/fast/Allegiance.ClientCore.MonoGame.Tests-main.log\nfast/main Allegiance.ClientCore.Tests: {'Passed': 2646, 'Failed': 1} (278.6s); $REPO/.scratch/rs-h43/verification/fast/fast/Allegiance.ClientCore.Tests-main.log\nfast/main Allegiance.Core.Tests: {'Passed': 6931, 'Failed': 1, 'NotExecuted': 3} (619.9s); $REPO/.scratch/rs-h43/verification/fast/fast/Allegiance.Core.Tests-main.log\nfast/quarantine Allegiance.ClientCore.Tests: {'Passed': 2} (4.4s); $REPO/.scratch/rs-h43/verification/fast/fast/Allegiance.ClientCore.Tests-quarantine.log\nfast/quarantine Allegiance.Core.Tests: {'Passed': 17} (7.0s); $REPO/.scratch/rs-h43/verification/fast/fast/Allegiance.Core.Tests-quarantine.log\nfast: 17749 tests, 641.5s, FAIL\n  ERROR: Allegiance.ClientCore.MonoGame.Tests: main failed\n  ERROR: Allegiance.ClientCore.Tests: main failed\n  ERROR: Allegiance.Core.Tests: main failed\n  ERROR: 5 Fast test executions exceeded the calibrated 10 second limit\nFAIL: $REPO/.scratch/rs-h43/verification/fast/summary.json",
+    "fullOutputSha256": "5bacdacd0378b2fe43057f47e5f41f71bd426f9e2c87043f5b5e13d2223117af"
+  }
+]

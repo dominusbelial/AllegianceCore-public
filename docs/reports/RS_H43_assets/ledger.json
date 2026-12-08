@@ -1,0 +1,37 @@
+{
+  "startedUtc": "2026-12-08T12:21:40Z",
+  "endedUtc": "2026-12-08T12:21:41Z",
+  "command": [
+    "python3",
+    "tools/rs-oracle/classify_changes.py",
+    "--from",
+    "c6664b9e",
+    "--to",
+    "WORKTREE",
+    "--audit-clean",
+    "--out",
+    ".scratch/rs-h43/classifier-final.csv"
+  ],
+  "output": "",
+  "basePrefixSha256": "d9695937792cbc2cae439228ae4209c687300b67a42ed22cbfbb1d8855be4635",
+  "addedRows": 6,
+  "totalRows": 450,
+  "allRowsHave11Fields": true,
+  "newCommitColumns": "PENDING",
+  "newOwnerColumns": "RS-H43",
+  "appendOnly": true,
+  "lfOnlyNewRows": true,
+  "classifierAudit": [
+    "PENDING",
+    "no watched path changed (122 file(s) outside the watched set)",
+    "none",
+    "n/a (the diff intersects no contract path)",
+    "n/a",
+    "none",
+    "RS-H43",
+    "next review (<=2 working days)",
+    "",
+    "",
+    "outstanding"
+  ]
+}

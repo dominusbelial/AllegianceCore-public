@@ -1,0 +1,52 @@
+//! Allocation-free hull replacement, including reusable hardpoint capacity.
+//! Igc/shipIGC.cpp:1354-1455; C# ChangeHull changes the row, not the pools.
+use crate::data::core_parts::Hull;
+pub fn copy(dst: &mut Hull, src: &Hull) {
+    dst.price = src.price;
+    dst.time_to_build = src.time_to_build;
+    dst.model_name = src.model_name;
+    dst.icon_name = src.icon_name;
+    dst.name = src.name;
+    dst.description = src.description;
+    dst.group_id = src.group_id;
+    dst.ttbm_required = src.ttbm_required;
+    dst.ttbm_effects = src.ttbm_effects;
+    dst.mass = src.mass;
+    dst.signature = src.signature;
+    dst.speed = src.speed;
+    dst.max_turn_rates = src.max_turn_rates;
+    dst.turn_torques = src.turn_torques;
+    dst.thrust = src.thrust;
+    dst.side_multiplier = src.side_multiplier;
+    dst.back_multiplier = src.back_multiplier;
+    dst.scanner_range = src.scanner_range;
+    dst.max_fuel = src.max_fuel;
+    dst.ecm = src.ecm;
+    dst.length = src.length;
+    dst.max_energy = src.max_energy;
+    dst.recharge_rate = src.recharge_rate;
+    dst.ripcord_speed = src.ripcord_speed;
+    dst.ripcord_cost = src.ripcord_cost;
+    dst.max_ammo = src.max_ammo;
+    dst.hull_id = src.hull_id;
+    dst.successor_hull_id = src.successor_hull_id;
+    dst.max_weapons = src.max_weapons;
+    dst.max_fixed_weapons = src.max_fixed_weapons;
+    dst.hit_points = src.hit_points;
+    dst.hardpoint_offset = src.hardpoint_offset;
+    dst.defense_type = src.defense_type;
+    dst.capacity_magazine = src.capacity_magazine;
+    dst.capacity_dispenser = src.capacity_dispenser;
+    dst.capacity_chaff_launcher = src.capacity_chaff_launcher;
+    dst.preferred_parts_types = src.preferred_parts_types;
+    dst.habm_capabilities = src.habm_capabilities;
+    dst.texture_name = src.texture_name;
+    dst.pm_equipment = src.pm_equipment;
+    dst.interior_sound = src.interior_sound;
+    dst.exterior_sound = src.exterior_sound;
+    dst.main_thruster_interior_sound = src.main_thruster_interior_sound;
+    dst.main_thruster_exterior_sound = src.main_thruster_exterior_sound;
+    dst.manuvering_thruster_interior_sound = src.manuvering_thruster_interior_sound;
+    dst.manuvering_thruster_exterior_sound = src.manuvering_thruster_exterior_sound;
+    dst.hardpoints.clone_from(&src.hardpoints);
+}

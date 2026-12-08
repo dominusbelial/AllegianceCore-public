@@ -1,0 +1,26 @@
+{
+  "schema": "rs-h50-visibility-goldens/1",
+  "ownedSources": {
+    "src/Allegiance.Server.Rust/src/visibility/latch.rs": "16fe4f6104d40eba9fcba4239b7db34ed4cfafed6b837ada3df5d26224bed2da",
+    "src/Allegiance.Server.Rust/src/visibility/math.rs": "692bb8531419f9c6e2b25ee3caf7fb69f10097b04f2196a171e83656e6be3feb",
+    "src/Allegiance.Server.Rust/src/visibility/state.rs": "05c338eede38216d263cf0d932796ea87b4f9f050a0e45e5f93667f8d8bac7e3",
+    "src/Allegiance.Server.Rust/src/visibility/sweep.rs": "c7e3407a72b41ab3d7d4deb6c4d73c7c0a4f699a417651a301fa65d24946f73f",
+    "tests/Allegiance.Server.Rust.Tests/visibility.rs": "3f86cd9a3ac83892bc98279a912059953d4291c2ee9bbbf0fcaf30963f2243d5",
+    "tests/Allegiance.Server.Rust.Tests/visibility_alloc.rs": "5a36ff02eb192bbe586cce69835b3e48844e34d678911f2b243e18541b5a4ff4",
+    "tools/rs-visibility-oracle/Program.cs": "c3053c760c1a1f275cfee0a5e2af2836ce63c9d343a69aaae39ff35d84e72f7b",
+    "tools/rs-visibility-oracle/README.md": "2a1c03fc1e7f60d4f51c5b85eca08415d3b912b79a91828557d1c7c118d12bc3",
+    "tools/rs-visibility-oracle/check.py": "6952844a34d0b478ca589f4500f3131df0540e7f9d4e1f8593d67d39e927614f",
+    "tools/rs-visibility-oracle/corpus.py": "abbbf9322a5e164ff47b0464e2a02c413b746004c85fcb0f6d63f3223c7b48e7",
+    "tools/rs-visibility-oracle/driver.rs": "bb189341faf07673d9bfcb60270f73ba06cc5da901559924d2a3ad29cb1a5de0",
+    "tools/rs-visibility-oracle/main.rs": "bbd3af8e67c4d44f3f345febe516eeceb79be1b4eab941a11eb46ef4375aa8a9",
+    "tools/rs-visibility-oracle/mutants.py": "5af297fd33ac51a0704f9e1d19335edfcd945b8d838e2f7856db386a8133e638",
+    "tools/rs-visibility-oracle/rs-visibility-oracle.csproj": "81e449622c7fd036708c42c614fc3cc68d85da5dce4c1003673057b802aff450"
+  },
+  "goldens": {
+    "live.trace.gz": "a094ec3f2f02856eddfdfa92242796958d0c7b73ea4887788fdd4cdbdd4a1df8",
+    "scripted.script.json": "30317d3c3ee7d18e6c4647022b6a0dffb9121d305e5f0b2401de2c5667c8a37f",
+    "scripted.trace.gz": "ed5282a3b5f756c475f2dfc8fbca9fdf81c61c344b5dfbaaba5b602c9853e44b",
+    "smoke.script.json": "d3af07b1996c8ae7e885ac350217a371c5eb04b4828cc25a67c093278bcb1ea6",
+    "smoke.trace.gz": "f9ef5e7c0ee7efe094d239593a7316f38dc9129406d6463138534c9b2e5a9eb6"
+  }
+}

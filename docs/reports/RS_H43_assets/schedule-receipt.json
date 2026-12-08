@@ -1,0 +1,9 @@
+{
+  "startedUtc": "2026-12-08T12:16:15Z",
+  "path": "tests/Allegiance.Server.Rust.Tests/fixtures/udp-schedule/loopback.json",
+  "observedRuntimeReceiptSha256": "a9616413fbf9eb0f173c60f48f2d2dce119e22bd99beaa6acfb51f53d5e537a7",
+  "baseSha256": "856cb69dfa76d7a026a6b4f5e3cf7ab879668f239ef5e3e748010ddda184e10b",
+  "changed": true,
+  "action": "Restored base bytes after the existing UDP schedule check generated a nondeterministic receipt",
+  "endedUtc": "2026-12-08T12:16:15Z"
+}

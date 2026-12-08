@@ -411,3 +411,29 @@ path = "../../tests/Allegiance.Server.Rust.Tests/treasure.rs"
 [[test]]
 name = "treasure_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/treasure_alloc.rs"
+
+# RS-H43 owned targets only.
+[[example]]
+name = "dock_oracle"
+path = "../../tools/rs-dock-oracle/main.rs"
+
+[[test]]
+name = "dock"
+path = "../../tests/Allegiance.Server.Rust.Tests/dock.rs"
+
+[[test]]
+name = "dock_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/dock_alloc.rs"
+
+# RS-H50 visibility and discovery (owned targets only).
+[[example]]
+name = "visibility_oracle"
+path = "../../tools/rs-visibility-oracle/main.rs"
+
+[[test]]
+name = "visibility"
+path = "../../tests/Allegiance.Server.Rust.Tests/visibility.rs"
+
+[[test]]
+name = "visibility_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/visibility_alloc.rs"

@@ -1,0 +1,11 @@
+{
+  "startedUtc": "2026-12-08T12:18:28Z",
+  "endedUtc": "2026-12-08T12:30:12Z",
+  "exit": 0,
+  "projectsBuilt": 192,
+  "ownedDriverIncluded": true,
+  "warningCount": 0,
+  "errorCount": 0,
+  "summary": "build-tools: all 192 tool projects built",
+  "fullOutputSha256": "26e0809fb17255ab4ebe3d24760a3897fd7e8b4d4bde74abfb57050d355151c0"
+}

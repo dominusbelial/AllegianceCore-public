@@ -14,5 +14,6 @@ pub mod treasure;
 /// RS-H36 ordered sector phases and synchronous stage hooks.
 pub mod stages;
 
+pub mod dock;
 pub mod expendable;
 pub mod fire;

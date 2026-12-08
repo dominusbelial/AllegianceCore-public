@@ -20,6 +20,26 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust dock, board and rescue (RS-H43)** — ordered station/carrier bays and
+  approach planning, dock debounce, turret/observer seats, promote/leave,
+  ejection, oxygen and ship/station/probe rescue in
+  `src/Allegiance.Server.Rust/src/sim/dock.rs` and
+  `src/Allegiance.Server.Rust/src/sim/dock/`. H20/H38 provide immutable bay and
+  support geometry; H40 supplies the same equipment state, H36 the phase boundary,
+  and H39 the contact rescue seam. A compact sorted identity index resolves
+  recycled slots while separate sector lists retain registration order; nested
+  snapshot epochs defer slot reuse through synchronous callbacks. Native `Igc/shipIGC.cpp:1023-1058,3509-3689`,
+  `Igc/stationIGC.cpp:277-439`, `FedSrv/FedSrv.CPP:11935-12008,12814-13310`;
+  C# policies are explicit in `docs/parity/rs-h43-dock.csv`. Original scratch and
+  pristine Core/Server differential, live-sourced H35–H43 chain, private bay-class
+  counts/hashes, compiled mutants and allocation/timing proof:
+  `tools/rs-dock-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/dock.rs` and
+  `tests/Allegiance.Server.Rust.Tests/dock_alloc.rs`. Receipt:
+  `docs/reports/RS_H43_DOCK_RESCUE.md`. Transit, AI, scoring and client command
+  dispatch remain with H44/H46/H51/H56; no production backend is enabled.
+
+
 - **Rust missiles and expendables (RS-H42)** — guided missiles and lock, exact chaff
   spoof draws, stationary mine dwell/strength/wear, probe scan/attack/lifetime and
   per-peer teleport notices in `src/Allegiance.Server.Rust/src/sim/expendable.rs`
@@ -131,6 +151,27 @@ list in **reverse**.
   `docs/reports/RS_H47_TREASURE_GOALS.md`. The native-order contact-queue consumer of the
   pickup rule ships as a pure gate function; weapons, AI and network projection stay out of
   scope; no production backend is enabled.
+
+- **Rust visibility and discovery (RS-H50)** — the cross-side visibility sweep: per-model
+  per-viewer-side `SeenBySide`/`GetCurrentEye` flags with the predictable (static) latch and
+  the per-side last-spotter record, the own-side rule, the P856 allied instance and
+  scan-sharing legs, the docked/boarded ship's flag loss, aleph-pair discovery, the P324
+  every-tenth-pass cadence and the P1103 discovery latch in
+  `src/Allegiance.Server.Rust/src/visibility/` (`state.rs`, `math.rs`, `sweep.rs`,
+  `latch.rs`, declared by the existing `src/Allegiance.Server.Rust/src/visibility.rs`
+  module lines). Native rules: `Igc/clusterIGC.cpp:347-357`, `FedSrv/FedSrv.CPP:10876-10945,
+  11124-11126,10786-10800`, `Igc/stationIGC.h:308-328`, `Igc/shipIGC.h:341-369`,
+  `Igc/probeigc.h:163-186`, `Igc/common.cpp:2324-2398`. Independent C#/Rust raw-bit
+  differential over scripted tapes (cloak at the range edge, warp out/in, destroyed-ID reuse,
+  ally sharing on/off, losing the last scanner, cadence boundaries, occlusion), a 1,200-tick
+  live-sourced run on the RS-H36 clock/control cadence, compiled skipped-occlusion and
+  early-latch-clear mutants, the private all-hull/all-station class sweep and a
+  zero-allocation proof: `tools/rs-visibility-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/visibility.rs` and
+  `tests/Allegiance.Server.Rust.Tests/visibility_alloc.rs`; parity ledger
+  `docs/parity/rs-h50-visibility.csv`. Receipt: `docs/reports/RS_H50_VISIBILITY_DISCOVERY.md`.
+  The training two-slot visibility slice (`Sector.TrainingVisibility.cs`) and the wire
+  exports/refresh (RS-H61) stay out of scope; no production backend is enabled.
 
 - **Rust broadphase and collider formation (RS-H37)** — exact scalar swept bounds,
   widest-axis sparse sweep and dense crossover, category predicates and registration-ordered

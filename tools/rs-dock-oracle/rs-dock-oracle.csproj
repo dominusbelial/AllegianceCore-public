@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>rs-oracle-runner</AssemblyName></PropertyGroup>
+  <ItemGroup><Compile Remove="core/**/*.cs;server/**/*.cs;baseline/**/*.cs" /><Compile Include="../../.scratch/rs-h43/chain/CombatWorld.cs;../../.scratch/rs-h43/chain/Notifications.cs;../../.scratch/rs-h43/chain/NotificationsBody.cs" /><ProjectReference Include="server/server.csproj" /></ItemGroup>
+</Project>

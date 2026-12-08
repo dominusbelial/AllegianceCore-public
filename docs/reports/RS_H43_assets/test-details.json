@@ -1,0 +1,26 @@
+[
+  {
+    "run": "Allegiance.ClientCore.Tests-main.trx",
+    "name": "Allegiance.ClientCore.Tests.ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide_OneCrossSide_DeterministicVisibility",
+    "duration": "00:00:00.7413682",
+    "error": "Assert.Equal() Failure: Values differ\nExpected: 1\nActual:   -2\n   at Allegiance.ClientCore.Tests.ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide_OneCrossSide_DeterministicVisibility() in ./tests/Allegiance.ClientCore.Tests/ThreePeerSeededSessionTests.cs:line 260\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+  },
+  {
+    "run": "Allegiance.Core.Tests-main.trx",
+    "name": "Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity",
+    "duration": "00:00:01.3946414",
+    "error": "Assert.Equal() Failure: Values differ\nExpected: 1\nActual:   2\n   at Allegiance.Core.Tests.AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity() in ./tests/Allegiance.Core.Tests/AsteroidMinedLiveTests.cs:line 334\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+  },
+  {
+    "run": "Allegiance.ClientCore.MonoGame.Tests-main.trx",
+    "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+    "duration": "00:00:00.7578616",
+    "error": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7\n   at Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(Int32 width, String skin, String scale) in ./tests/Allegiance.ClientCore.MonoGame.Tests/P1091HudOverlapTests.cs:line 54\n--- End of stack trace from previous location ---"
+  },
+  {
+    "run": "Allegiance.ClientCore.MonoGame.Tests-main.trx",
+    "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+    "duration": "00:00:00.5035541",
+    "error": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7\n   at Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(Int32 width, String skin, String scale) in ./tests/Allegiance.ClientCore.MonoGame.Tests/P1091HudOverlapTests.cs:line 54\n--- End of stack trace from previous location ---"
+  }
+]
