@@ -1,0 +1,29 @@
+[
+  {
+    "startedUtc": "2026-12-08T01:02:58Z",
+    "endedUtc": "2026-12-08T01:14:14Z",
+    "name": "AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission",
+    "run": 1,
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 631 ms - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "fullOutputSha256": "e122390c8ee4e1b51b7f456ab47a49fd03c43348fce39426454112ebe1798588"
+  },
+  {
+    "startedUtc": "2026-12-08T01:14:14Z",
+    "endedUtc": "2026-12-08T01:14:35Z",
+    "name": "AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission",
+    "run": 2,
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 638 ms - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "fullOutputSha256": "8634bb2d4d4ab2b062e6f8bd52d0f77c89705ad479938daf241f3e44d565f592"
+  },
+  {
+    "startedUtc": "2026-12-08T01:14:35Z",
+    "endedUtc": "2026-12-08T01:14:52Z",
+    "name": "AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission",
+    "run": 3,
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\n\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 642 ms - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "fullOutputSha256": "0d81631900dd22d00c91885a42b29d2cba150ae8d3d1380a08896f48c463ef16"
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "observedUtc": "2026-12-08T01:29:36Z",
+  "reason": "Required H29 --write emits a timing-dependent loopback receipt excluded from its strict manifest; fresh write and strict passed. Restore the pre-task receipt bytes after retaining this run hash.",
+  "baseSha256": "856cb69dfa76d7a026a6b4f5e3cf7ab879668f239ef5e3e748010ddda184e10b",
+  "runSha256": "08c61a96109bc935112aa0b0626c5e382ddb291972fedc0fb470fdbfa7844c66",
+  "restored": true
+}

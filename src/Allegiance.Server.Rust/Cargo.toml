@@ -308,3 +308,15 @@ path = "../../src/Allegiance.Server.Rust/examples/join_serve.rs"
 [[test]]
 name = "join"
 path = "../../tests/Allegiance.Server.Rust.Tests/join.rs"
+
+[[example]]
+name = "contacts_oracle"
+path = "../../tools/rs-contacts-oracle/main.rs"
+
+[[test]]
+name = "contacts"
+path = "../../tests/Allegiance.Server.Rust.Tests/contacts.rs"
+
+[[test]]
+name = "contacts_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/contacts_alloc.rs"

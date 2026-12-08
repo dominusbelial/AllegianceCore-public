@@ -12118,3 +12118,20 @@ Actual run output/clocks and isolation results are in
 `docs/reports/RS_H35_assets/fast-details.json` and
 `docs/reports/RS_H35_assets/isolation.json`; see
 `docs/reports/RS_H35_SHIP_MOTION.md`. The Fast result remains red; no limit was relaxed.
+
+
+## RS-H39 existing WebSocket oracle sampling (2026-12-08 UTC)
+
+The required unchanged `tools/rs-ws-oracle/check.py --write` passed. Its first strict
+run differed in `loopback-dev-off.script.json`, send step 1, `source.attempts`:
+C# observed 0 while Rust had 1. The full unchanged strict retry passed both H30
+and H31 (2026-12-08T01:40:19Z to 2026-12-08T01:43:27Z); no checker, timeout, golden or
+production source changed. Actual outputs/hashes are retained in
+`docs/reports/RS_H39_assets/oracles.json` and `docs/reports/RS_H39_assets/ws-retry.json`.
+
+The counter snapshot is asynchronous: `tools/rs-ws-oracle/Program.cs:243-256`
+stops after two equal samples 20 ms apart. The observed send-time bookkeeping
+mismatch is consistent with those samples preceding request processing; this is
+an inference from the driver and field, not a claimed fix or response-policy
+change. The five C# Fast failure families in the same session were already
+ledgered; their original full-sweep failures remain recorded.

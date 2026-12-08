@@ -1,0 +1,134 @@
+{
+  "startedUtc": "2026-12-08T01:25:34Z",
+  "rows": [
+    {
+      "name": "separation",
+      "steps": 111,
+      "rows": 111,
+      "contacts": 0,
+      "resolved": 0,
+      "sha256": "fd2c8870e23001e2c1e4a66ef66caae56e65f4373ae10e344bb6f5eaf0946312",
+      "pristineCoreControlSha256": "fd2c8870e23001e2c1e4a66ef66caae56e65f4373ae10e344bb6f5eaf0946312",
+      "startedUtc": "2026-12-08T01:26:31Z",
+      "endedUtc": "2026-12-08T01:26:31Z"
+    },
+    {
+      "name": "boundaries",
+      "steps": 82,
+      "rows": 736,
+      "contacts": 79,
+      "resolved": 60,
+      "sha256": "6ed267625c3dbbc9b6a414cb514d2e9df98f19adb33933f5ac3641266d49512d",
+      "pristineCoreControlSha256": "14aac46f8569df8314ae41d811759d6f812550e50590d4da7ff58981207778a0",
+      "startedUtc": "2026-12-08T01:26:31Z",
+      "endedUtc": "2026-12-08T01:26:32Z"
+    },
+    {
+      "name": "random",
+      "steps": 256,
+      "rows": 1210,
+      "contacts": 50,
+      "resolved": 30,
+      "sha256": "910d5dd92b6879f3e54e6de582e243a165d8fb1740551e1287b17b8a22f7d39c",
+      "pristineCoreControlSha256": "c101c89f2624ee3310940ef8d8c9925bf7a7d2cae3a74d87cf2aa72ef0676a5c",
+      "startedUtc": "2026-12-08T01:26:32Z",
+      "endedUtc": "2026-12-08T01:26:32Z"
+    },
+    {
+      "name": "live",
+      "steps": 1200,
+      "rows": 3600,
+      "contacts": 0,
+      "resolved": 0,
+      "sha256": "e927af51dc7a88f747e26b99535b8b6a437aec2f79337333c7ae9e699cd5a891",
+      "pristineCoreControlSha256": "e927af51dc7a88f747e26b99535b8b6a437aec2f79337333c7ae9e699cd5a891",
+      "startedUtc": "2026-12-08T01:26:32Z",
+      "endedUtc": "2026-12-08T01:26:33Z"
+    },
+    {
+      "name": "live-radius32",
+      "steps": 1200,
+      "rows": 4800,
+      "contacts": 1200,
+      "resolved": 0,
+      "sha256": "1da91178e889a9e6c7a59450bbc7af5f62ed865d4dc45b84f114347f5fdbb8c6",
+      "pristineCoreControlSha256": "e927af51dc7a88f747e26b99535b8b6a437aec2f79337333c7ae9e699cd5a891",
+      "startedUtc": "2026-12-08T01:26:33Z",
+      "endedUtc": "2026-12-08T01:26:33Z"
+    },
+    {
+      "name": "live-contacts",
+      "steps": 1200,
+      "rows": 7766,
+      "contacts": 1251,
+      "resolved": 31,
+      "sha256": "60dd3d710f881afedf38101d1f8e2f8dd4a82e53ece3375f4ee053df814bdece",
+      "pristineCoreControlSha256": "3fccf99044adc50721a070c54763dc6494934e41c28fe2bddc0e1453d885c236",
+      "startedUtc": "2026-12-08T01:26:33Z",
+      "endedUtc": "2026-12-08T01:26:34Z"
+    }
+  ],
+  "observedCsharpSources": {
+    "src/Allegiance.Core/Collision/Separate.cs": "526cc6254da98076cc422c58c087c5695292dbc1eae3acc75af9a11b307d0eb8",
+    "src/Allegiance.Core/Collision/CollisionQueue.cs": "03bf738527fbd8cf6bdca52512dff2c3efe6ac689fda3f0b1066c4180b2d7135",
+    "src/Allegiance.Core/Model/Sector.cs": "a449b6ce2ff290b269eddb610f52bbea72bdc512937c09dd463c6b97a23bae95",
+    "src/Allegiance.Core/Model/Sector.TickOrder.cs": "2f281dcd3eb5502af2b1152d7d2b1e56572a7b0b8f742a6b6a915176b385d05c"
+  },
+  "liveProvenance": {
+    "schema": "rs-h36-live-stage-input/1",
+    "tapeSha256": "90b5b019667b780faab072865e5c4f4149e700a4b4249974feedbfc875a96d13",
+    "tapeBytes": 7440599,
+    "config": "tools/rs-oracle/runner/v1/combat.json",
+    "configSha256": "84B3401091463FC5AAB26E8F08BF23FCF5F7ED460E8EB7D3DCD179B102D73618",
+    "seed": 74004,
+    "script": "Combat",
+    "oracleBuild": "1.0.0+26a34ab11a1ddc69fd6302e2e68e7b6fe5e2eff5",
+    "recordedTicks": 1200,
+    "replayedTicks": 1200,
+    "selectedControlFrames": 2685,
+    "ships": 3,
+    "scope": "Real H05b config-boot TCP controls and all SimDt samples; synthetic hulls/initial poses, stubbed out-of-scope bodies; no world/collision equivalence claim",
+    "startedUtc": "2026-12-07T14:10:47Z",
+    "endedUtc": "2026-12-07T14:10:47Z",
+    "traceSha256": "c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19",
+    "motionRows": 3600
+  },
+  "observedLiveScriptSha256": "5cf2b37c3548a5ff838d9c6ccc149a0af2e3858b5363c3c8d5faaa81a96ee553",
+  "negativeControls": [
+    {
+      "name": "swapped-pair-order",
+      "startedUtc": "2026-12-08T01:26:34Z",
+      "endedUtc": "2026-12-08T01:26:37Z",
+      "sourceSha256": "a7fb12fddc5dc21be91a6d4ccdfcb6896c7d37c02d169c790e8cbc9d7567f865",
+      "binarySha256": "b86554bfd209bd14cd82e3e176962277af6ad8272749a1e78084a11da507f371",
+      "tick": 4,
+      "scene": "pair-order-tie",
+      "pair": [
+        "90",
+        "2"
+      ],
+      "field": "pair.A",
+      "row": 42,
+      "expected": "4|pair-order-tie|contact|90|2|3ff0000000000000|3e800000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000",
+      "actual": "4|pair-order-tie|contact|2|1|3ff0000000000000|3e800000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000"
+    },
+    {
+      "name": "skipped-redetection",
+      "startedUtc": "2026-12-08T01:26:37Z",
+      "endedUtc": "2026-12-08T01:26:40Z",
+      "sourceSha256": "37ff818bdcfeb5bcd72ba715ad221cd2404bfc54ee57fd22f492feea6cb128b5",
+      "binarySha256": "a7340a145ea4f418e7048d8801c6acddf76469b90a04f6f99d831a2abad1bf7a",
+      "tick": 45,
+      "scene": "pair-order-tie",
+      "pair": [
+        "2",
+        "1"
+      ],
+      "field": "kind",
+      "row": 417,
+      "expected": "45|pair-order-tie|contact|2|1|3fd0000000000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000|00000000",
+      "actual": "45|pair-order-tie|state|90|bff00000|00000000|00000000|3f000000|00000000|00000000"
+    }
+  ],
+  "endedUtc": "2026-12-08T01:26:40Z"
+}

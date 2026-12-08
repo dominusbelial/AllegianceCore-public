@@ -20,6 +20,19 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust contact resolution (RS-H39)** — ordered body contacts and legacy/native
+  queue modes in `src/Allegiance.Server.Rust/src/collision/contacts.rs`, with
+  local-frame support separation in `src/Allegiance.Server.Rust/src/collision/contacts/separate.rs`.
+  Native `Igc/shipIGC.cpp:479-616,935-1195` and `Igc/clusterIGC.cpp:255-357,592-706`;
+  C# queue ties, projection debounce and newborn lifetime retests are classified
+  in `docs/parity/rs-h39-contacts.csv`. Independent scratch/pristine Core proof,
+  live-sourced stage/motion/contact chain and compiled controls:
+  `tools/rs-contacts-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/contacts.rs` and
+  `tests/Allegiance.Server.Rust.Tests/contacts_alloc.rs`. Receipt:
+  `docs/reports/RS_H39_CONTACTS.md`. Damage requests use a synchronous owner seam;
+  H41–H44 own damage, expendables, docking/rescue and transit; no backend enabled.
+
 - **Rust scalar narrowphase (RS-H38)** — mixed-precision swept spheres, ordered CVH
   intervals/support, Gilbert/Johnson simplex and impact/sub-shape results in
   `src/Allegiance.Server.Rust/src/collision/narrowphase.rs` and

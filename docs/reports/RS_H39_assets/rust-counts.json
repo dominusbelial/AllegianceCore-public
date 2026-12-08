@@ -1,0 +1,47 @@
+{
+  "observedUtc": "2026-12-08T01:32:57Z",
+  "rows": [
+    {
+      "name": "new-tests-1",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "executables": 2
+    },
+    {
+      "name": "new-tests-2",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "executables": 2
+    },
+    {
+      "name": "new-tests-3",
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0,
+      "executables": 2
+    },
+    {
+      "name": "workspace-1",
+      "passed": 314,
+      "failed": 0,
+      "ignored": 2,
+      "executables": 62
+    },
+    {
+      "name": "workspace-2",
+      "passed": 314,
+      "failed": 0,
+      "ignored": 2,
+      "executables": 62
+    },
+    {
+      "name": "workspace-3",
+      "passed": 314,
+      "failed": 0,
+      "ignored": 2,
+      "executables": 62
+    }
+  ]
+}

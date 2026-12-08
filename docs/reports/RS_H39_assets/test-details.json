@@ -1,0 +1,222 @@
+{
+  "observedUtc": "2026-12-08T01:52:53Z",
+  "calibratedFastLimitSeconds": 12.818,
+  "trx": [
+    {
+      "file": "DeadLatchRespawnLiveTests-1.trx",
+      "counts": {
+        "Passed": 2
+      },
+      "results": 2
+    },
+    {
+      "file": "DeadLatchRespawnLiveTests-2.trx",
+      "counts": {
+        "Passed": 2
+      },
+      "results": 2
+    },
+    {
+      "file": "DeadLatchRespawnLiveTests-3.trx",
+      "counts": {
+        "Passed": 2
+      },
+      "results": 2
+    },
+    {
+      "file": "P928AllocationTests-1.trx",
+      "counts": {
+        "Passed": 2
+      },
+      "results": 2
+    },
+    {
+      "file": "P928AllocationTests-2.trx",
+      "counts": {
+        "Passed": 2
+      },
+      "results": 2
+    },
+    {
+      "file": "P928AllocationTests-3.trx",
+      "counts": {
+        "Passed": 2
+      },
+      "results": 2
+    },
+    {
+      "file": "P975ReceiveContainmentTests-1.trx",
+      "counts": {
+        "Passed": 4
+      },
+      "results": 4
+    },
+    {
+      "file": "P975ReceiveContainmentTests-2.trx",
+      "counts": {
+        "Passed": 4
+      },
+      "results": 4
+    },
+    {
+      "file": "P975ReceiveContainmentTests-3.trx",
+      "counts": {
+        "Passed": 4
+      },
+      "results": 4
+    },
+    {
+      "file": "ShipKinematicsGoldenTests-1.trx",
+      "counts": {
+        "Passed": 4
+      },
+      "results": 4
+    },
+    {
+      "file": "ShipKinematicsGoldenTests-2.trx",
+      "counts": {
+        "Passed": 4
+      },
+      "results": 4
+    },
+    {
+      "file": "ShipKinematicsGoldenTests-3.trx",
+      "counts": {
+        "Passed": 4
+      },
+      "results": 4
+    },
+    {
+      "file": "fast/fast/Allegiance.ClientCore.Browser.Tests-main.trx",
+      "counts": {
+        "Passed": 69
+      },
+      "results": 69
+    },
+    {
+      "file": "fast/fast/Allegiance.ClientCore.Game.Browser.Tests-main.trx",
+      "counts": {
+        "Passed": 567
+      },
+      "results": 567
+    },
+    {
+      "file": "fast/fast/Allegiance.ClientCore.MonoGame.Tests-main.trx",
+      "counts": {
+        "Passed": 7119,
+        "NotExecuted": 4,
+        "Failed": 2
+      },
+      "results": 7125
+    },
+    {
+      "file": "fast/fast/Allegiance.ClientCore.Tests-main.trx",
+      "counts": {
+        "Passed": 2645,
+        "Failed": 2
+      },
+      "results": 2647
+    },
+    {
+      "file": "fast/fast/Allegiance.ClientCore.Tests-quarantine.trx",
+      "counts": {
+        "Passed": 2
+      },
+      "results": 2
+    },
+    {
+      "file": "fast/fast/Allegiance.Core.Tests-main.trx",
+      "counts": {
+        "Passed": 6931,
+        "NotExecuted": 3,
+        "Failed": 1
+      },
+      "results": 6935
+    },
+    {
+      "file": "fast/fast/Allegiance.Core.Tests-quarantine.trx",
+      "counts": {
+        "Passed": 17
+      },
+      "results": 17
+    },
+    {
+      "file": "fast/fast/Allegiance.Lobby.Tests-main.trx",
+      "counts": {
+        "Passed": 332
+      },
+      "results": 332
+    },
+    {
+      "file": "fast/fast/Allegiance.Update.Tests-main.trx",
+      "counts": {
+        "Passed": 55
+      },
+      "results": 55
+    }
+  ],
+  "failures": [
+    {
+      "file": "fast/fast/Allegiance.ClientCore.MonoGame.Tests-main.trx",
+      "test": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+      "outcome": "Failed",
+      "seconds": 0.6782608,
+      "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7"
+    },
+    {
+      "file": "fast/fast/Allegiance.ClientCore.MonoGame.Tests-main.trx",
+      "test": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+      "outcome": "Failed",
+      "seconds": 0.9278372,
+      "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7"
+    },
+    {
+      "file": "fast/fast/Allegiance.ClientCore.Tests-main.trx",
+      "test": "Allegiance.ClientCore.Tests.DeadLatchRespawnLiveTests.Remote_client_sees_victim_again_after_death_and_respawn",
+      "outcome": "Failed",
+      "seconds": 3.6198399,
+      "message": "B never saw A's death (IsDead never latched on B) after 2500 delivery polls"
+    },
+    {
+      "file": "fast/fast/Allegiance.ClientCore.Tests-main.trx",
+      "test": "Allegiance.ClientCore.Tests.P975ReceiveContainmentTests.MalformedLogonAck_IsMandatory_AndDeliberatelyDisconnects",
+      "outcome": "Failed",
+      "seconds": 5.0273497,
+      "message": "Assert.True() Failure\nExpected: True\nActual:   False"
+    },
+    {
+      "file": "fast/fast/Allegiance.Core.Tests-main.trx",
+      "test": "Allegiance.Core.Tests.AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission",
+      "outcome": "Failed",
+      "seconds": 14.9690746,
+      "message": "lethal cross-side hit must kill the asteroid"
+    }
+  ],
+  "slowFast": [
+    {
+      "test": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "outcome": "Passed",
+      "seconds": 17.9671385
+    },
+    {
+      "test": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+      "outcome": "Passed",
+      "seconds": 17.9189658
+    },
+    {
+      "test": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+      "outcome": "Passed",
+      "seconds": 17.8741619
+    },
+    {
+      "test": "Allegiance.Core.Tests.AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission",
+      "outcome": "Failed",
+      "seconds": 14.9690746
+    },
+    {
+      "test": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+      "outcome": "Passed",
+      "seconds": 13.2406282
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>rs-oracle-runner</AssemblyName><DefineConstants>$(DefineConstants);PRISTINE</DefineConstants><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="../Program.cs;../Oracle.cs;../Live.cs" /><ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" /></ItemGroup>
+</Project>

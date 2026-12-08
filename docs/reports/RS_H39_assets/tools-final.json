@@ -1,0 +1,7 @@
+{
+  "startedUtc": "2026-12-08T01:25:56Z",
+  "endedUtc": "2026-12-08T01:34:47Z",
+  "exit": 0,
+  "output": "    0 Error(s)\n\nTime Elapsed 00:00:03.08\nBuilding tools/warp-sampler-proof/warp-sampler-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.11\nBuilding tools/warp-visual-proof/warp-visual-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.13\nBuilding tools/weapon-status-proof/weapon-status-proof.csproj\n\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.05\nbuild-tools: all 184 tool projects built",
+  "fullOutputSha256": "4d39913e8ec68a640f73de51ccddb5a6ab1e2f25363c403f590835d6b659e954"
+}
