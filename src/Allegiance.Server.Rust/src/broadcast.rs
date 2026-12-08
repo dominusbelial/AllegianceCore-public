@@ -1,4 +1,5 @@
 //! Per-viewer projection, encoding, emission cadence and send offers (§5).
 //! Reserved boundary only; implementation belongs to later Rust port sessions.
 
+pub mod export;
 pub mod publisher;

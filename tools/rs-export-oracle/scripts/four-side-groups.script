@@ -1,0 +1,276 @@
+{
+  "sides": 4,
+  "sectors": 1,
+  "stage": "started",
+  "gate": true,
+  "ships": [
+    {
+      "id": 10,
+      "side": 0,
+      "sector": 0,
+      "hull": 1501,
+      "position": [
+        100.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 14,
+      "side": 0,
+      "sector": 0,
+      "hull": 1514,
+      "position": [
+        140.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 11,
+      "side": 1,
+      "sector": 0,
+      "hull": 1502,
+      "position": [
+        110.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 15,
+      "side": 1,
+      "sector": 0,
+      "hull": 1515,
+      "position": [
+        150.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 12,
+      "side": 2,
+      "sector": 0,
+      "hull": 1503,
+      "position": [
+        120.0,
+        0.0,
+        0.0
+      ],
+      "station": 500
+    },
+    {
+      "id": 16,
+      "side": 2,
+      "sector": 0,
+      "hull": 1516,
+      "position": [
+        160.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 13,
+      "side": 3,
+      "sector": 0,
+      "hull": 1504,
+      "position": [
+        130.0,
+        0.0,
+        0.0
+      ],
+      "station": 500
+    },
+    {
+      "id": 17,
+      "side": 3,
+      "sector": 0,
+      "hull": 1517,
+      "position": [
+        170.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "peers": [
+    {
+      "conn": 1,
+      "ship": 10,
+      "sector": 0,
+      "side": 0,
+      "name": "seed-1"
+    },
+    {
+      "conn": 5,
+      "ship": 14,
+      "sector": 0,
+      "side": 0,
+      "name": "seed-5"
+    },
+    {
+      "conn": 2,
+      "ship": 11,
+      "sector": 0,
+      "side": 1,
+      "name": "seed-2"
+    },
+    {
+      "conn": 6,
+      "ship": 15,
+      "sector": 0,
+      "side": 1,
+      "name": "seed-6"
+    },
+    {
+      "conn": 3,
+      "ship": 12,
+      "sector": 0,
+      "side": 2,
+      "name": "seed-3"
+    },
+    {
+      "conn": 7,
+      "ship": 16,
+      "sector": 0,
+      "side": 2,
+      "name": "seed-7"
+    },
+    {
+      "conn": 4,
+      "ship": 13,
+      "sector": 0,
+      "side": 3,
+      "name": "seed-4"
+    },
+    {
+      "conn": 8,
+      "ship": 17,
+      "sector": 0,
+      "side": 3,
+      "name": "seed-8"
+    }
+  ],
+  "stations": [],
+  "asteroids": [],
+  "warps": [],
+  "probes": [],
+  "mines": [
+    {
+      "id": 950,
+      "side": 2,
+      "sector": 0,
+      "type": 56,
+      "position": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "fraction": 1.0,
+      "launcher": 12
+    },
+    {
+      "id": 951,
+      "side": 3,
+      "sector": 0,
+      "type": 56,
+      "position": [
+        60.0,
+        0.0,
+        0.0
+      ],
+      "fraction": 1.0,
+      "launcher": 13
+    }
+  ],
+  "treasures": [],
+  "steps": [
+    {
+      "op": "tick",
+      "tick": 1
+    },
+    {
+      "op": "seen",
+      "entries": [
+        {
+          "kind": "mine",
+          "id": 950,
+          "side": 0,
+          "spotter": [
+            3,
+            950
+          ]
+        },
+        {
+          "kind": "mine",
+          "id": 950,
+          "side": 1,
+          "spotter": [
+            0,
+            11
+          ]
+        },
+        {
+          "kind": "mine",
+          "id": 950,
+          "side": 3,
+          "spotter": [
+            3,
+            951
+          ]
+        },
+        {
+          "kind": "mine",
+          "id": 951,
+          "side": 0,
+          "spotter": [
+            3,
+            951
+          ]
+        },
+        {
+          "kind": "mine",
+          "id": 951,
+          "side": 1,
+          "spotter": [
+            0,
+            11
+          ]
+        },
+        {
+          "kind": "mine",
+          "id": 951,
+          "side": 2,
+          "spotter": [
+            3,
+            951
+          ]
+        }
+      ]
+    },
+    {
+      "op": "tick",
+      "tick": 2
+    },
+    {
+      "op": "seen",
+      "entries": [
+        {
+          "kind": "ship",
+          "id": 12,
+          "side": 0,
+          "spotter": [
+            0,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "op": "tick",
+      "tick": 3
+    }
+  ]
+}

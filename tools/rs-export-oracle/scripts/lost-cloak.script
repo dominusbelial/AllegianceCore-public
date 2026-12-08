@@ -1,0 +1,113 @@
+{
+  "sides": 2,
+  "sectors": 1,
+  "stage": "started",
+  "gate": true,
+  "ships": [
+    {
+      "id": 10,
+      "side": 0,
+      "sector": 0,
+      "hull": 1001,
+      "position": [
+        100.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 11,
+      "side": 1,
+      "sector": 0,
+      "hull": 1002,
+      "position": [
+        110.0,
+        0.0,
+        0.0
+      ],
+      "cloak": 1.0
+    },
+    {
+      "id": 12,
+      "side": 0,
+      "sector": 0,
+      "hull": 1003,
+      "position": [
+        120.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "peers": [
+    {
+      "conn": 1,
+      "ship": 10,
+      "sector": 0,
+      "side": 0,
+      "name": "seed-1"
+    },
+    {
+      "conn": 2,
+      "ship": 11,
+      "sector": 0,
+      "side": 1,
+      "name": "seed-2"
+    },
+    {
+      "conn": 3,
+      "ship": 12,
+      "sector": 0,
+      "side": 0,
+      "name": "seed-3"
+    }
+  ],
+  "stations": [],
+  "asteroids": [],
+  "warps": [],
+  "probes": [],
+  "mines": [],
+  "treasures": [],
+  "steps": [
+    {
+      "op": "tick",
+      "tick": 1
+    },
+    {
+      "op": "seen",
+      "entries": [
+        {
+          "kind": "ship",
+          "id": 11,
+          "side": 0,
+          "spotter": [
+            0,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "op": "tick",
+      "tick": 2
+    },
+    {
+      "op": "unseen",
+      "entries": [
+        {
+          "kind": "ship",
+          "id": 11,
+          "side": 0
+        }
+      ]
+    },
+    {
+      "op": "tick",
+      "tick": 3
+    },
+    {
+      "op": "tick",
+      "tick": 4
+    }
+  ]
+}

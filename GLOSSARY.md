@@ -4797,3 +4797,28 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   clients log on and join, the publisher feeds their sockets for two ticks, byte-equal with the
   C# server's production publisher). Receipt `docs/reports/RS_H60_SNAPSHOT_PUBLICATION.md`,
   parity `docs/parity/rs-h60-publication.csv`.
+- **Rust visibility exports and refresh (RS-H61)** — the per-recipient object export plane in
+  `src/Allegiance.Server.Rust/src/broadcast/export.rs` (+ `export/encode.rs`, one additive
+  `pub mod export;` line in `broadcast.rs`), porting the C# server's cross-side object machinery
+  (`src/Allegiance.Server/Server.Broadcast.cs`, `CrossSideSweepCache.cs`, `Server.ShipStatusGate.cs`):
+  first-sight ship identity `EXPORT(26)/OT_ship` per (recipient, ship) with the P369
+  telemetry-aligned gate and the 600-tick phase-staggered self-heal, mine identities, the static
+  discovery sweep (warps, rocks, model list, `OBJECT_SPOTTED(6)` for alephs/special asteroids/
+  stations, the asteroid's building-effect export), the station first-sight identity with the
+  stale-rock `ASTEROID_DESTROYED(86)` retirement, the cross-side `SHIP_STATUS(90)` change gate
+  (spotted/hidden edges, the hidden copy's `Unknown` bit, the 100-tick per-(conn, ship) catch-up
+  phase rotation), hidden-state stripping (an unseen enemy's fields never reach a side, including
+  the join dump), the N-side side-group fan-out, join-time `PLAYERINFO(10)` plus status-dump
+  refresh, and stale-export expiry (latch drops at removal and peer release, the encoded-packet
+  cache's generation prune, fresh-ship id reuse). Native rules cite `FedSrv/FedSrv.CPP:10749-10778`
+  (ShowObject exports), `:11051-11062` (OBJECT_SPOTTED), `fsship.cpp:237-291`
+  (ShipStatusSpotted/Hidden) and `fsmission.cpp:4303-4323` (join dump); the latches, cadences and
+  the P863 audience/phase cache are C#-port policy, and every rule cites the C# oracle. Independent
+  C# differential on scripted tapes (per-recipient ordered frames as raw hex, two named negative
+  controls: an unseen enemy's status copy leaking and a swapped discovery sweep order), the
+  two-unchanged-client two-side session, and the zero steady-state allocation proof:
+  `tools/rs-export-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/export.rs` and `export_alloc.rs`. Receipt:
+  `docs/reports/RS_H61_VISIBILITY_EXPORTS.md`; parity rows `docs/parity/rs-h61-exports.csv`.
+  Ranked poses and update cadence remain RS-H62; no production backend is enabled.
+

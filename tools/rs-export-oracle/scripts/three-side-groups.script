@@ -1,0 +1,139 @@
+{
+  "sides": 3,
+  "sectors": 2,
+  "stage": "started",
+  "gate": true,
+  "ships": [
+    {
+      "id": 10,
+      "side": 0,
+      "sector": 0,
+      "hull": 1401,
+      "position": [
+        100.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 11,
+      "side": 1,
+      "sector": 0,
+      "hull": 1402,
+      "position": [
+        110.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 12,
+      "side": 1,
+      "sector": 0,
+      "hull": 1403,
+      "position": [
+        120.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 13,
+      "side": 2,
+      "sector": 1,
+      "hull": 1404,
+      "position": [
+        130.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "peers": [
+    {
+      "conn": 1,
+      "ship": 10,
+      "sector": 0,
+      "side": 0,
+      "name": "seed-1"
+    },
+    {
+      "conn": 2,
+      "ship": 11,
+      "sector": 0,
+      "side": 1,
+      "name": "seed-2"
+    },
+    {
+      "conn": 3,
+      "ship": 12,
+      "sector": 0,
+      "side": 1,
+      "name": "seed-3"
+    },
+    {
+      "conn": 4,
+      "ship": 13,
+      "sector": 1,
+      "side": 2,
+      "name": "seed-4"
+    }
+  ],
+  "stations": [],
+  "asteroids": [],
+  "warps": [],
+  "probes": [],
+  "mines": [],
+  "treasures": [],
+  "steps": [
+    {
+      "op": "tick",
+      "tick": 1
+    },
+    {
+      "op": "seen",
+      "entries": [
+        {
+          "kind": "ship",
+          "id": 11,
+          "side": 0,
+          "spotter": [
+            0,
+            11
+          ]
+        },
+        {
+          "kind": "ship",
+          "id": 12,
+          "side": 0,
+          "spotter": [
+            0,
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "op": "tick",
+      "tick": 2
+    },
+    {
+      "op": "seen",
+      "entries": [
+        {
+          "kind": "ship",
+          "id": 13,
+          "side": 0,
+          "spotter": [
+            0,
+            13
+          ]
+        }
+      ]
+    },
+    {
+      "op": "tick",
+      "tick": 3
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "sides": 2,
+  "sectors": 1,
+  "stage": "started",
+  "gate": true,
+  "ships": [
+    {"id": 10, "side": 0, "sector": 0, "hull": 1701, "position": [100.0, 0.0, 0.0]},
+    {"id": 11, "side": 1, "sector": 0, "hull": 1702, "station": 500, "position": [200.0, 0.0, 0.0]}
+  ],
+  "peers": [
+    {"conn": 1, "ship": 10, "sector": 0, "side": 0, "name": "seed-1"},
+    {"conn": 2, "ship": 11, "sector": 0, "side": 1, "name": "seed-2"}
+  ],
+  "stations": [],
+  "asteroids": [],
+  "warps": [
+    {"id": 700, "sector": 0, "destination": 1, "radius": 100, "signature": 1.0,
+     "name": "w0", "texture": "tex", "icon": "ico", "position": [400.0, 0.0, 0.0]}
+  ],
+  "probes": [
+    {"id": 800, "side": 1, "sector": 0, "type": 55, "launcher": 11,
+     "position": [50.0, 0.0, 0.0], "target": [0, 10]}
+  ],
+  "mines": [
+    {"id": 950, "side": 1, "sector": 0, "type": 56, "launcher": 11,
+     "position": [60.0, 0.0, 0.0], "fraction": 1.0}
+  ],
+  "treasures": [],
+  "steps": [
+    {"op": "tick", "tick": 1},
+    {"op": "seen", "entries": [
+      {"kind": "ship", "id": 11, "side": 0, "spotter": [0, 11]},
+      {"kind": "mine", "id": 950, "side": 0, "spotter": [3, 950]},
+      {"kind": "probe", "id": 800, "side": 0, "spotter": [4, 800]},
+      {"kind": "warp", "id": 700, "side": 1, "spotter": [0, 10]}
+    ]},
+    {"op": "tick", "tick": 2},
+    {"op": "tick", "tick": 3}
+  ]
+}

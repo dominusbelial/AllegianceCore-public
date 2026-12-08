@@ -1,0 +1,140 @@
+{
+  "sides": 2,
+  "sectors": 1,
+  "stage": "started",
+  "gate": true,
+  "ships": [
+    {
+      "id": 10,
+      "side": 0,
+      "sector": 0,
+      "hull": 1601,
+      "position": [
+        100.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 11,
+      "side": 1,
+      "sector": 0,
+      "hull": 1602,
+      "position": [
+        110.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 598,
+      "side": 0,
+      "sector": 0,
+      "hull": 1603,
+      "position": [
+        5980.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": 599,
+      "side": 1,
+      "sector": 0,
+      "hull": 1604,
+      "position": [
+        5990.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "peers": [
+    {
+      "conn": 1,
+      "ship": 10,
+      "sector": 0,
+      "side": 0,
+      "name": "seed-1"
+    },
+    {
+      "conn": 2,
+      "ship": 11,
+      "sector": 0,
+      "side": 1,
+      "name": "seed-2"
+    },
+    {
+      "conn": 5,
+      "ship": 598,
+      "sector": 0,
+      "side": 0,
+      "name": "seed-5"
+    },
+    {
+      "conn": 6,
+      "ship": 599,
+      "sector": 0,
+      "side": 1,
+      "name": "seed-6"
+    }
+  ],
+  "stations": [],
+  "asteroids": [],
+  "warps": [],
+  "probes": [],
+  "mines": [],
+  "treasures": [],
+  "steps": [
+    {
+      "op": "tick",
+      "tick": 1
+    },
+    {
+      "op": "spawn",
+      "kind": "ship",
+      "id": 600,
+      "side": 1,
+      "sector": 0,
+      "hull": 1605
+    },
+    {
+      "op": "peer",
+      "conn": 7,
+      "present": true,
+      "ship": 600,
+      "sector": 0,
+      "side": 1,
+      "name": "seed-7"
+    },
+    {
+      "op": "join",
+      "tick": 2,
+      "conn": 7,
+      "ship_index": 600,
+      "side": 1
+    },
+    {
+      "op": "tick",
+      "tick": 600
+    },
+    {
+      "op": "seen",
+      "entries": [
+        {
+          "kind": "ship",
+          "id": 11,
+          "side": 0,
+          "spotter": [
+            0,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "op": "tick",
+      "tick": 601
+    }
+  ]
+}

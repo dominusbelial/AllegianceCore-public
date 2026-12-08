@@ -8,6 +8,10 @@
 //! `broadcast::publisher` (one snapshot per sim tick, after the first peer
 //! joins), offered into the same RS-H27 writer the join burst uses.
 //!
+//! RS-H61 adds the optional `"export_script"` block: per-recipient export
+//! frames, one publisher snapshot per entry, fed once two seats are joined so
+//! both sides receive what the export sweeps computed for them.
+//!
 //!      cargo run --locked --example join_serve -- <fixture.json>
 //!
 //! Prints one `port=N` line, then serves until 60 s of idleness. The fixture is
@@ -113,6 +117,25 @@ fn unhex(text: &str) -> Vec<u8> {
         .collect()
 }
 
+/// One per-recipient export frame (RS-H61 item 3): the recipient is the live
+/// connection id the client was admitted as.
+struct ExportFrame {
+    peer: u32,
+    bytes: Vec<u8>,
+}
+
+fn export_script_of(root: &Value) -> Vec<ExportFrame> {
+    root["export_script"]["frames"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|frame| ExportFrame {
+            peer: frame["peer"].as_u64().unwrap() as u32,
+            bytes: unhex(frame["hex"].as_str().unwrap()),
+        })
+        .collect()
+}
+
 fn script_of(root: &Value) -> Vec<ScriptFrame> {
     root["broadcast_script"]["frames"]
         .as_array()
@@ -146,6 +169,7 @@ fn main() {
     let world = World::from_json(&world_json).unwrap();
     let mut session = JoinSession::new(config_of(&root["config"], world));
     let mut script = script_of(&root);
+    let mut export_script = export_script_of(&root);
 
     // RS-H60: the publisher feed. Offers travel over a channel to the main
     // loop (the only thread that owns the writers), which enqueues them into
@@ -269,6 +293,17 @@ fn main() {
                         Category::Other,
                     );
                 }
+                builder.complete();
+            }
+            // RS-H61: one per-recipient export frame per tick, only once both
+            // seats are joined (the two-side audience).
+            if !export_script.is_empty()
+                && peers.iter().filter(|peer| peer.joined).count() >= 2
+            {
+                let frame = export_script.remove(0);
+                script_tick += 1;
+                let mut builder = publisher.begin(script_tick).unwrap();
+                builder.queue_frozen(frame.peer, &frame.bytes, 0, true, Category::Other);
                 builder.complete();
             }
             let packets = session.advance(now_ms(start));

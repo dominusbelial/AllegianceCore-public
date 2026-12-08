@@ -466,3 +466,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/transit.rs"
 [[test]]
 name = "transit_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/transit_alloc.rs"
+
+# RS-H61 — visibility exports and refresh (owned targets only).
+[[example]]
+name = "export_oracle"
+path = "../../tools/rs-export-oracle/main.rs"
+
+[[test]]
+name = "export"
+path = "../../tests/Allegiance.Server.Rust.Tests/export.rs"
+
+[[test]]
+name = "export_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/export_alloc.rs"

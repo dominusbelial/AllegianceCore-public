@@ -1,0 +1,74 @@
+{
+  "sides": 3,
+  "sectors": 2,
+  "stage": "started",
+  "gate": true,
+  "ships": [
+    {"id": 10, "side": 0, "sector": 0, "hull": 1234, "position": [100.0, 0.0, 0.0]},
+    {"id": 11, "side": 1, "sector": 0, "hull": 1235, "position": [200.0, 0.0, 0.0]},
+    {"id": 12, "side": 2, "sector": 1, "hull": 1236, "position": [300.0, 0.0, 0.0]}
+  ],
+  "peers": [
+    {"conn": 1, "ship": 10, "sector": 0, "side": 0, "name": "seed-1"},
+    {"conn": 2, "ship": 11, "sector": 0, "side": 1, "name": "seed-2"},
+    {"conn": 3, "ship": 12, "sector": 1, "side": 2, "name": "seed-3"}
+  ],
+  "stations": [
+    {"id": 500, "sector": 0, "side": 0, "type": 77, "name": "st0",
+     "position": [10.0, 0.0, 0.0], "up": [0.0, 1.0, 0.0], "forward": [1.0, 0.0, 0.0],
+     "rotation": [0.0, 0.0, 0.0, 1.0], "bp_hull": 2, "bp_shield": 3}
+  ],
+  "asteroids": [
+    {"id": 600, "sector": 0, "radius": 10, "signature": 1.0, "aabm": 10, "hp": 100.0,
+     "ore": 100.0, "ore_max": 100.0, "fraction": 255, "name": "rock-a",
+     "model": "mdl", "texture": "tex", "icon": "ico", "position": [20.0, 0.0, 0.0]},
+    {"id": 601, "sector": 0, "radius": 12, "signature": 1.0, "aabm": 8, "hp": 110.0,
+     "ore": 90.0, "ore_max": 90.0, "fraction": 255, "name": "rock-b",
+     "model": "mdl", "texture": "tex", "icon": "ico", "position": [30.0, 0.0, 0.0]},
+    {"id": 602, "sector": 0, "radius": 14, "signature": 1.0, "aabm": 8, "hp": 120.0,
+     "ore": 80.0, "ore_max": 80.0, "fraction": 255, "name": "rock-c",
+     "model": "mdl", "texture": "tex", "icon": "ico", "position": [40.0, 0.0, 0.0],
+     "effect": {"time": 1002000.0, "radius_asteroid": 14.0, "radius_station": 30.0,
+                "position_start": [200.0, 0.0, 0.0], "position_stop": [40.0, 0.0, 0.0],
+                "builder": 11, "cluster": 0, "asteroid": 602, "color": [0.19607843, 0.10980392, 0.57254905, 1.0]}}
+  ],
+  "warps": [
+    {"id": 700, "sector": 0, "destination": 1, "radius": 100, "signature": 1.0,
+     "name": "w0", "texture": "tex", "icon": "ico", "position": [400.0, 0.0, 0.0]}
+  ],
+  "probes": [
+    {"id": 800, "side": 1, "sector": 0, "type": 55, "launcher": 11,
+     "position": [50.0, 0.0, 0.0], "target": [0, 10]}
+  ],
+  "mines": [
+    {"id": 900, "side": 2, "sector": 0, "type": 56, "launcher": 12,
+     "position": [60.0, 0.0, 0.0], "fraction": 1.0}
+  ],
+  "treasures": [
+    {"id": 1000, "sector": 0, "position": [70.0, 0.0, 0.0], "velocity": [0.0, 0.0, 0.0],
+     "lifespan": 100000.0, "created": 1010.0, "amount": 10, "code": 0}
+  ],
+  "steps": [
+    {"op": "tick", "tick": 1},
+    {"op": "seen", "entries": [
+      {"kind": "ship", "id": 10, "side": 1, "spotter": [0, 10]},
+      {"kind": "ship", "id": 11, "side": 0, "spotter": [0, 11]},
+      {"kind": "station", "id": 500, "side": 1, "spotter": [0, 10]},
+      {"kind": "warp", "id": 700, "side": 1, "spotter": [0, 10]},
+      {"kind": "asteroid", "id": 600, "side": 1, "spotter": [5, 600]},
+      {"kind": "asteroid", "id": 601, "side": 1, "spotter": [5, 601]},
+      {"kind": "asteroid", "id": 602, "side": 1, "spotter": [5, 602]},
+      {"kind": "probe", "id": 800, "side": 0, "spotter": [4, 800]},
+      {"kind": "mine", "id": 900, "side": 0, "spotter": [3, 900]},
+      {"kind": "treasure", "id": 1000, "side": 1, "spotter": [8, 1000]}
+    ]},
+    {"op": "tick", "tick": 2},
+    {"op": "tick", "tick": 3},
+    {"op": "seen", "entries": [
+      {"kind": "ship", "id": 10, "side": 2, "spotter": [0, 10]}
+    ]},
+    {"op": "tick", "tick": 4},
+    {"op": "stations", "tick": 10, "side": 1, "visible": [500]},
+    {"op": "tick", "tick": 11}
+  ]
+}
