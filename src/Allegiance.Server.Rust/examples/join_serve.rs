@@ -297,9 +297,7 @@ fn main() {
             }
             // RS-H61: one per-recipient export frame per tick, only once both
             // seats are joined (the two-side audience).
-            if !export_script.is_empty()
-                && peers.iter().filter(|peer| peer.joined).count() >= 2
-            {
+            if !export_script.is_empty() && peers.iter().filter(|peer| peer.joined).count() >= 2 {
                 let frame = export_script.remove(0);
                 script_tick += 1;
                 let mut builder = publisher.begin(script_tick).unwrap();
