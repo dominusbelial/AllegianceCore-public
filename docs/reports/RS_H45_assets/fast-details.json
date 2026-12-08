@@ -1,0 +1,118 @@
+{
+  "startedUtc": "2026-12-08T17:58:37Z",
+  "endedUtc": "2026-12-08T18:09:38Z",
+  "failed": [
+    {
+      "name": "Allegiance.ClientCore.Browser.Tests.P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections",
+      "duration": "00:00:00.3146125",
+      "message": "System.NullReferenceException : Object reference not set to an instance of an object.",
+      "stack": "   at Allegiance.ClientCore.Browser.Tests.P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections() in $REPO/tests/Allegiance.ClientCore.Game.Browser.Tests/P1074KeyboardTests.cs:line 163\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)",
+      "trxSha256": "87b8f17df276ffb260f258fef57879c4d5dfe08f07ff2f87f2f622752a88cbf2"
+    },
+    {
+      "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+      "duration": "00:00:00.7938855",
+      "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7",
+      "stack": "   at Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(Int32 width, String skin, String scale) in $REPO/tests/Allegiance.ClientCore.MonoGame.Tests/P1091HudOverlapTests.cs:line 54\n--- End of stack trace from previous location ---",
+      "trxSha256": "e827aa0002738b7fb3ce2096237edab920ffcd4d6a184e6cab02ae78ec4b813d"
+    },
+    {
+      "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+      "duration": "00:00:00.5998320",
+      "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7",
+      "stack": "   at Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(Int32 width, String skin, String scale) in $REPO/tests/Allegiance.ClientCore.MonoGame.Tests/P1091HudOverlapTests.cs:line 54\n--- End of stack trace from previous location ---",
+      "trxSha256": "e827aa0002738b7fb3ce2096237edab920ffcd4d6a184e6cab02ae78ec4b813d"
+    }
+  ],
+  "summary": {
+    "tier": "fast",
+    "seconds": 655.9724881300936,
+    "projects": {
+      "Allegiance.ClientCore.Browser.Tests": {
+        "count": 69,
+        "outcomes": {
+          "Passed": 69
+        }
+      },
+      "Allegiance.ClientCore.Game.Browser.Tests": {
+        "count": 567,
+        "outcomes": {
+          "Passed": 566,
+          "Failed": 1
+        }
+      },
+      "Allegiance.Lobby.Tests": {
+        "count": 332,
+        "outcomes": {
+          "Passed": 332
+        }
+      },
+      "Allegiance.Update.Tests": {
+        "count": 55,
+        "outcomes": {
+          "Passed": 55
+        }
+      },
+      "Allegiance.ClientCore.MonoGame.Tests": {
+        "count": 7125,
+        "outcomes": {
+          "Passed": 7119,
+          "NotExecuted": 4,
+          "Failed": 2
+        }
+      },
+      "Allegiance.ClientCore.Tests": {
+        "count": 2649,
+        "outcomes": {
+          "Passed": 2649
+        }
+      },
+      "Allegiance.Core.Tests": {
+        "count": 6952,
+        "outcomes": {
+          "Passed": 6949,
+          "NotExecuted": 3
+        }
+      }
+    },
+    "calibration": {
+      "factor": 1.2759416445623342,
+      "referenceMs": 4.8103,
+      "nominalMs": 3.77,
+      "fastLimitSeconds": 12.75941644562334
+    },
+    "timingOffenders": [
+      {
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+        "outcome": "Passed",
+        "seconds": 15.182604
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+        "outcome": "Passed",
+        "seconds": 15.5155342
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "seconds": 16.9559901
+      }
+    ],
+    "errors": [
+      "Allegiance.ClientCore.Game.Browser.Tests: main failed",
+      "Allegiance.ClientCore.MonoGame.Tests: main failed",
+      "3 Fast test executions exceeded the calibrated 10 second limit"
+    ],
+    "quarantineFlakes": [],
+    "infrastructure": {
+      "tier": "Fast",
+      "count": 9,
+      "seconds": 0.03878638206515461,
+      "exitCode": 0,
+      "timingGuardPassed": true
+    }
+  }
+}

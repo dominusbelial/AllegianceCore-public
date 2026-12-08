@@ -1,0 +1,128 @@
+[
+  {
+    "name": "P928AllocationTests-1",
+    "cases": [
+      {
+        "testName": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2496216"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+        "outcome": "Passed",
+        "duration": "00:00:03.4966462"
+      }
+    ],
+    "trxSha256": "3749ad38f3cf5d694bcf333aa349c4cb7a56b742d0af270fd9c4c6c355fc039b"
+  },
+  {
+    "name": "P928AllocationTests-2",
+    "cases": [
+      {
+        "testName": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+        "outcome": "Passed",
+        "duration": "00:00:03.5048349"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2409887"
+      }
+    ],
+    "trxSha256": "d8a0064dd9607e35a8c6c40ca978fab29fe8a4e3f6a0f7b74fd372ee97ad1761"
+  },
+  {
+    "name": "P928AllocationTests-3",
+    "cases": [
+      {
+        "testName": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+        "outcome": "Passed",
+        "duration": "00:00:03.4862419"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+        "outcome": "Passed",
+        "duration": "00:00:03.2084540"
+      }
+    ],
+    "trxSha256": "4edc87fbc958aa04d7b2c2b1f45c7a00ffe0b5f5f717c1df1c9895bbe3f14ffc"
+  },
+  {
+    "name": "ShipKinematicsGoldenTests-1",
+    "cases": [
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001752"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0185419"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0002401"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001403"
+      }
+    ],
+    "trxSha256": "d5287f154b90ea7f2f0e37d4f1cdaf78d6861c190c2daa39780179533ed216d9"
+  },
+  {
+    "name": "ShipKinematicsGoldenTests-2",
+    "cases": [
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001423"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001265"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0172979"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0002069"
+      }
+    ],
+    "trxSha256": "20c2e3ad42d6aa8be89b8138d1c6f1058d7789627815ee0014177a0d4179a0c0"
+  },
+  {
+    "name": "ShipKinematicsGoldenTests-3",
+    "cases": [
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001298"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0178835"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0002251"
+      },
+      {
+        "testName": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001459"
+      }
+    ],
+    "trxSha256": "58eeb008029153a6b7c269a9eefc56d43b7959ab0f8e542a990679f54357a641"
+  }
+]

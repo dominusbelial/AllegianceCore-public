@@ -1,0 +1,44 @@
+[
+  {
+    "name": "new-tests-1",
+    "passed": 20,
+    "failed": 0,
+    "ignored": 0,
+    "binaries": 2
+  },
+  {
+    "name": "new-tests-2",
+    "passed": 20,
+    "failed": 0,
+    "ignored": 0,
+    "binaries": 2
+  },
+  {
+    "name": "new-tests-3",
+    "passed": 20,
+    "failed": 0,
+    "ignored": 0,
+    "binaries": 2
+  },
+  {
+    "name": "workspace-1",
+    "passed": 460,
+    "failed": 0,
+    "ignored": 2,
+    "binaries": 85
+  },
+  {
+    "name": "workspace-2",
+    "passed": 460,
+    "failed": 0,
+    "ignored": 2,
+    "binaries": 85
+  },
+  {
+    "name": "workspace-3",
+    "passed": 460,
+    "failed": 0,
+    "ignored": 2,
+    "binaries": 85
+  }
+]

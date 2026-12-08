@@ -17,4 +17,5 @@ pub mod stages;
 pub mod dock;
 pub mod expendable;
 pub mod fire;
+pub mod orders;
 pub mod transit;

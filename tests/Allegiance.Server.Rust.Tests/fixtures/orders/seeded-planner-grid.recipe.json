@@ -1,0 +1,6 @@
+{
+  "generator": "tools/rs-orders-oracle/corpus.py:random_cases",
+  "seed": 45001,
+  "steps": 1500,
+  "inputSha256": "de8a5af9c0fbe7178e6b5f8094faf4bb11e2f0323651b3092d100d99548b1bd6"
+}

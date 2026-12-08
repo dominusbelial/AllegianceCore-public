@@ -1,0 +1,11 @@
+{
+  "startedUtc": "2026-12-08T22:01:54Z",
+  "endedUtc": "2026-12-08T22:01:55Z",
+  "head": "d926a3a7",
+  "indexUnchanged": true,
+  "scannedFiles": 125,
+  "findings": [],
+  "evidenceBytes": 1976335,
+  "scopeClean": true,
+  "noDependencyOrProductionCsharpChanges": true
+}

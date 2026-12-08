@@ -1,0 +1,18 @@
+[
+  {
+    "name": "rs-igc-oracle/check_h24.py",
+    "startedUtc": "2026-12-08T17:55:26Z",
+    "endedUtc": "2026-12-08T17:57:49Z",
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\nH24: 9 scripts regenerated; every canonical C#/Rust byte matches\n",
+    "sha256": "d5b7df61d97c5e6ae0c216f14d6b4a0d4676c5027e4ba2fffee6ff4dc2616edf"
+  },
+  {
+    "name": "rs-cvh-oracle/check.py",
+    "startedUtc": "2026-12-08T17:57:49Z",
+    "endedUtc": "2026-12-08T17:58:09Z",
+    "exit": 0,
+    "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:00.89\n",
+    "sha256": "83681687793acd582371ad686acdbd7ee43c7c01a12991e07a5833d7e5a332b9"
+  }
+]

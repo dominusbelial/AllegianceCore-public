@@ -1,0 +1,313 @@
+{
+  "startedUtc": "2026-12-08T18:51:05Z",
+  "endedUtc": "2026-12-08T22:00:29Z",
+  "exit": 130,
+  "fullGateCompleted": false,
+  "stoppedToRespectBriefTimeCap": true,
+  "command": [
+    "tools/run-training-tests.sh",
+    "--no-build",
+    "--repeat",
+    "3",
+    "--results-dir",
+    "$REPO/.scratch/rs-h45/verification/training"
+  ],
+  "artworkEnabled": true,
+  "completedProjects": [
+    {
+      "run": 1,
+      "project": "Allegiance.ClientCore.Tests",
+      "counters": {
+        "total": 131,
+        "executed": 131,
+        "passed": 131,
+        "failed": 0,
+        "error": 0,
+        "timeout": 0,
+        "aborted": 0,
+        "inconclusive": 0,
+        "passedButRunAborted": 0,
+        "notRunnable": 0,
+        "notExecuted": 0,
+        "disconnected": 0,
+        "warning": 0,
+        "completed": 0,
+        "inProgress": 0,
+        "pending": 0
+      },
+      "trxSha256": "98dbca7a75b44327540e89d566a79867014cf0bcb99eafcf3274ec12b2a878df"
+    }
+  ],
+  "startedWindows": 32,
+  "completedWindows": 30,
+  "reportedFailureNames": [
+    "[xUnit.net 02:59:36.61]     Allegiance.ClientCore.MonoGame.Tests.P912TrainingWindowTests.Assigned_lesson_completes_in_its_own_fresh_window(mission: 5, lesson: 4) [FAIL]"
+  ],
+  "windows": [
+    {
+      "case": "m3-Classic-default",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M3 Classic lessons=1,2,3,4,5,6,7,8,9,10,11,12,13"
+      ],
+      "fullLogSha256": "f60e40077517c967aff6300b7bd341477b0c3fcca7a529385eb00583132f8f4e"
+    },
+    {
+      "case": "m3-Modern-default",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M3 Modern lessons=1,2,3,4,5,6,7,8,9,10,11,12,13"
+      ],
+      "fullLogSha256": "211723bd698ef91fb5a84539d4c7150fe248396f7a858dbd30c15a7dc3684e44"
+    },
+    {
+      "case": "m3-Modern-lesson=10",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M3 Modern lesson=10"
+      ],
+      "fullLogSha256": "6c5bcc2e9a5b45daf220c3ff346a4cdc8ad6af485cd7681f1e89c29057f3c64e"
+    },
+    {
+      "case": "m4-Classic-default",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M4 Classic lessons=1,2,3,4,5,6,7,8,9,10"
+      ],
+      "fullLogSha256": "2d187c9daa94cc792a8954aab130cb07fa6adc669972f485098da9878553e05c"
+    },
+    {
+      "case": "m4-Modern-default",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M4 Modern lessons=1,2,3,4,5,6,7,8,9,10"
+      ],
+      "fullLogSha256": "9d185989822bd728df580d40b984827e0b5c65caecdd26cbf24a2e5ebd6ae43c"
+    },
+    {
+      "case": "m4-Modern-departure",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M4 Modern lessons=1,2,3,4,5,6,7,8,9,10"
+      ],
+      "fullLogSha256": "cffe376122a88f967b259bfa3e57596a9541ba2d3bd12e25660295968b22c57e"
+    },
+    {
+      "case": "m4-Modern-lesson=1",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M4 Modern lesson=1"
+      ],
+      "fullLogSha256": "c59b6e8f86f937cf76bd0474dcb7e7c5f719b7b02b05a1de6270dd1349ab3f32"
+    },
+    {
+      "case": "m4-Modern-lesson=10",
+      "completionFile": false,
+      "passMarkers": [],
+      "fullLogSha256": "7398c6538571e29d07130c704505bb19d6f2b2ce5b5c89aa9980ad56945b45db"
+    },
+    {
+      "case": "m4-Modern-lesson=2",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M4 Modern lesson=2"
+      ],
+      "fullLogSha256": "86a50b2a6b63a9995da1f5adef4609186dc16e5b2c7df2ab57000cfe4ae46361"
+    },
+    {
+      "case": "m4-Modern-lesson=5",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M4 Modern lesson=5"
+      ],
+      "fullLogSha256": "8bcc5634390a084d72d54beeba1b08e3b79910baa3fb7fa5fda1fdb93aa2cf34"
+    },
+    {
+      "case": "m4-Modern-lesson=8",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M4 Modern lesson=8"
+      ],
+      "fullLogSha256": "15a431fd10d6d03608481b979b93669cc77175206c214398c12dc2ffa14777ee"
+    },
+    {
+      "case": "m4-Modern-lesson=9",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M4 Modern lesson=9"
+      ],
+      "fullLogSha256": "88a1f40375fe9bcb2bac4ddae6715486cb620ce0e336264ff4f35d8b23d6b9db"
+    },
+    {
+      "case": "m5-Classic-default",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M5 Classic lessons=1,2,3,4,5"
+      ],
+      "fullLogSha256": "2cbc39c94a5a0f0e0fe31c66fab15e36665672cd82b374201a3a1600c4050520"
+    },
+    {
+      "case": "m5-Modern-default",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M5 Modern lessons=1,2,3,4,5"
+      ],
+      "fullLogSha256": "85ee9be5a515fc4c23d342b20d2ad403c5b409fbd32fb6f47a48d2e66245007f"
+    },
+    {
+      "case": "m5-Modern-lesson=2",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M5 Modern lesson=2"
+      ],
+      "fullLogSha256": "58faceda8855773e46d3ad556954f6f8b33ab949330cce7d630075d19bf50748"
+    },
+    {
+      "case": "m5-Modern-lesson=3",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M5 Modern lesson=3"
+      ],
+      "fullLogSha256": "eddeb210fe30ca3e1b0109675785469da00afbc59aefee8092b828b0d0a5d631"
+    },
+    {
+      "case": "m5-Modern-lesson=4",
+      "completionFile": false,
+      "passMarkers": [],
+      "fullLogSha256": "b5824648e73e0167319a16aacbdcee63761667267b535eacbb98b2e77dfc8a02"
+    },
+    {
+      "case": "m5-Modern-lesson=5",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M5 Modern lesson=5"
+      ],
+      "fullLogSha256": "e1aa3b6d520cecc4febf2bcde3a49f8c7fd649926126c3a6d410abbf8bf44a62"
+    },
+    {
+      "case": "m8-Classic-default",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M8 Classic lessons=1,2,3"
+      ],
+      "fullLogSha256": "09b6737afcfafae5ccae0b4397de75c141c749621b157661d858b19e4bc075e6"
+    },
+    {
+      "case": "m8-Modern-default",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M8 Modern lessons=1,2,3"
+      ],
+      "fullLogSha256": "23eab4af2978b54fc46a68ab818eef2235ea92bcaa01f14d0139db8ae82589ef"
+    },
+    {
+      "case": "m8-Modern-lesson=1",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M8 Modern lesson=1"
+      ],
+      "fullLogSha256": "1dadeaa4f143dd48a4d07a76eb0c91cff5f9d0317ca53384a2241fecb37ddc86"
+    },
+    {
+      "case": "m8-Modern-lesson=2",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M8 Modern lesson=2"
+      ],
+      "fullLogSha256": "177e56ff892f446c89ed2acc58ce4270230e64e2d3bb4d541cc78ed627e155ee"
+    },
+    {
+      "case": "m8-Modern-lesson=3",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_LESSON_PASS M8 Modern lesson=3"
+      ],
+      "fullLogSha256": "3e068ae3489aab39ead2413388322b8825175ac7180c8ad33fea26f9f2aa6853"
+    },
+    {
+      "case": "m8-Modern-loss",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M8 Modern lessons=1,2,3"
+      ],
+      "fullLogSha256": "41a3d9af4c3a86ea009aeb3078524530a814bf0c6625ce1a54119854697a2cfc"
+    },
+    {
+      "case": "m2-Classic-default",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M2 Classic lessons=1,2,3,4,5,6,7,8,9"
+      ],
+      "fullLogSha256": "5e0aa0d390ea1e3d7a6af9686682286c22ea2fc3b6f9451e95dd5690f1439257"
+    },
+    {
+      "case": "m2-Classic-missing-audio",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M2 Classic lessons=1,2,3,4,5,6,7,8,9"
+      ],
+      "fullLogSha256": "7c7f5e16887c4816ca87ef5ee345cbc5a41d71265fc3ed452cc7717d7403f7a2"
+    },
+    {
+      "case": "m2-Classic-muted",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M2 Classic lessons=1,2,3,4,5,6,7,8,9"
+      ],
+      "fullLogSha256": "57a85a9edc8ed23a3b886bb3671438c35e4f5cb4bdd54358bd5dafac6c3d7599"
+    },
+    {
+      "case": "m2-Classic-reminders",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M2 Classic lessons=1,2,3,4,5,6,7,8,9"
+      ],
+      "fullLogSha256": "17ae2cd1c0be8063f0633df41b5bbd7689abda0015259c5fbf31ff40f1bff4ff"
+    },
+    {
+      "case": "m2-Modern-default",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M2 Modern lessons=1,2,3,4,5,6,7,8,9"
+      ],
+      "fullLogSha256": "8a38dcc8955dc5323b9f2be50e319248ddb8d856ca8cc6b54d67337e10827c45"
+    },
+    {
+      "case": "m2-Modern-missing-audio",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M2 Modern lessons=1,2,3,4,5,6,7,8,9"
+      ],
+      "fullLogSha256": "0e26cc99f2842076798d157a3e7405aee79b690b0739c81a703cc30d0140730e"
+    },
+    {
+      "case": "m2-Modern-muted",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M2 Modern lessons=1,2,3,4,5,6,7,8,9"
+      ],
+      "fullLogSha256": "0ecd92cc2535f8718b9efdeda7f1c33fd2ddec3fef435ca929ab678dda393ca0"
+    },
+    {
+      "case": "m2-Modern-reminders",
+      "completionFile": true,
+      "passMarkers": [
+        "P912_WINDOW_PASS M2 Modern lessons=1,2,3,4,5,6,7,8,9"
+      ],
+      "fullLogSha256": "b20f6e129cf09102f72b1dfa715b46a1afb37d9a3bbc76d936e755a19785a1ec"
+    }
+  ],
+  "fullOutputSha256": "08ec9b95069a09d8b75050175cbf9e4697fb422c54ded18c9ae34068dbb840f3",
+  "projectLogs": [
+    {
+      "run": 1,
+      "project": "Allegiance.ClientCore.MonoGame.Tests",
+      "fullOutputSha256": "5c9426515fbf055415075e486077de8aa87b0f7f520aa5ba1c7e874a62d00abc"
+    },
+    {
+      "run": 1,
+      "project": "Allegiance.ClientCore.Tests",
+      "fullOutputSha256": "3e5a5e8eef64fc342db3ab32023957fa8193124ef4179bfb3d45b272a7e28293"
+    }
+  ]
+}

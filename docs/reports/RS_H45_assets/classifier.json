@@ -1,0 +1,153 @@
+{
+  "startedUtc": "2026-12-08T18:41:04Z",
+  "endedUtc": "2026-12-08T18:41:04Z",
+  "classifier": {
+    "command": [
+      "python3",
+      "tools/rs-oracle/classify_changes.py",
+      "--from",
+      "d926a3a7",
+      "--to",
+      "WORKTREE",
+      "--audit-clean"
+    ],
+    "exit": 0,
+    "output": "commit,symbol_contract,direction_or_parity_id,native_citation_or_port_only_reason,fixture,impact,task_owner,due_cycle,implemented_sha,verifier,status\nPENDING,no watched path changed (124 file(s) outside the watched set),none,n/a (the diff intersects no contract path),n/a,none,RS-H01 catch-up,next review (<=2 working days),,,outstanding\n"
+  },
+  "appendedRows": [
+    [
+      "PENDING",
+      "no watched path changed (124 file(s) outside the watched set)",
+      "none",
+      "n/a (the diff intersects no contract path)",
+      "n/a",
+      "none",
+      "RS-H45",
+      "next review (<=2 working days)",
+      "",
+      "Codex audit; independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "sim/orders command slots queue acceptance expiry and defaults",
+      "RS-H45/slots",
+      "Igc/shipIGC.h:721-790; WinTrek/WinTrek.cpp:10583-10727",
+      "tools/rs-orders-oracle/check.py; docs/reports/RS_H45_ORDERS_FLIGHT_AI.md",
+      "implementation",
+      "RS-H45",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "sim/orders native waypoint controls target visibility and legacy travel",
+      "RS-H45/planning",
+      "Igc/common.cpp:894-1011; Igc/common.cpp:1157-2333",
+      "tools/rs-orders-oracle/check.py; docs/reports/RS_H45_ORDERS_FLIGHT_AI.md",
+      "implementation",
+      "RS-H45",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "sim/orders H43 H44 shared navigation and ripcord intent",
+      "RS-H45/navigation",
+      "Igc/shipIGC.cpp:3974-4390; no foreign source accessor needed",
+      "tools/rs-orders-oracle/check.py; docs/reports/RS_H45_ORDERS_FLIGHT_AI.md",
+      "implementation",
+      "RS-H45",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "sim/orders wingman flight sight memory and accepted pursuit",
+      "RS-H45/combat",
+      "Igc/shipIGC.cpp:2350-2790; H46 jobs and H56 dispatch remain separate",
+      "tools/rs-orders-oracle/check.py; docs/reports/RS_H45_ORDERS_FLIGHT_AI.md",
+      "implementation",
+      "RS-H45",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "Original scratch pristine C# raw-state differential and private class sweep",
+      "RS-H45/differential",
+      "port-only: original entrypoints; private counts and hashes only",
+      "tools/rs-orders-oracle/check.py; docs/reports/RS_H45_ORDERS_FLIGHT_AI.md",
+      "verification",
+      "RS-H45",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "Live sourced H35 H45 shared equipment and mission RNG",
+      "RS-H45/live",
+      "port-only: retain all 1200 H36 combat clocks and control rows",
+      "tools/rs-orders-oracle/check.py; docs/reports/RS_H45_ORDERS_FLIGHT_AI.md",
+      "verification",
+      "RS-H45",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "Compiled validation and zero-draw dodge-order controls",
+      "RS-H45/negative",
+      "port-only: C# Dodge has no RNG draws; candidate reversal is the explicit equivalent control",
+      "tools/rs-orders-oracle/check.py; docs/reports/RS_H45_ORDERS_FLIGHT_AI.md",
+      "verification",
+      "RS-H45",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "Release timing zero allocation and repository qualification",
+      "RS-H45/performance",
+      "port-only: 200 ordered ships; local report only; no production backend",
+      "tools/rs-orders-oracle/check.py; docs/reports/RS_H45_ORDERS_FLIGHT_AI.md",
+      "verification",
+      "RS-H45",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "Cargo targets glossary parity and concise receipt",
+      "RS-H45/docs",
+      "port-only: additive shared edits; no dependencies operator settings or production C# edits",
+      "tools/rs-orders-oracle/check.py; docs/reports/RS_H45_ORDERS_FLIGHT_AI.md",
+      "documentation",
+      "RS-H45",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ]
+  ],
+  "totalRows": 485,
+  "allRowsHaveElevenFields": true,
+  "allNewOwners": "RS-H45",
+  "allNewCommits": "PENDING"
+}

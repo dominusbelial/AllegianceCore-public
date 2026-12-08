@@ -1,0 +1,74 @@
+[
+  {
+    "name": "P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections-1",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections-1.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h45/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-08T18:13:24Z",
+    "endedUtc": "2026-12-08T18:13:40Z",
+    "seconds": 15.99,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nResults File: $REPO/.scratch/rs-h45/verification/P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections-1.trx\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 144 ms - Allegiance.ClientCore.Game.Browser.Tests.dll (net10.0)",
+    "fullOutputSha256": "f93efc147bd92a7eb70699adab23989d8f2fa4d66b23f5d49145623e527baa88"
+  },
+  {
+    "name": "P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections-2",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections-2.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h45/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-08T18:13:40Z",
+    "endedUtc": "2026-12-08T18:13:42Z",
+    "seconds": 1.641,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nResults File: $REPO/.scratch/rs-h45/verification/P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections-2.trx\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 136 ms - Allegiance.ClientCore.Game.Browser.Tests.dll (net10.0)",
+    "fullOutputSha256": "ed44e1d3679b1cfe2e4c6808aeea9373948c0e6ffb834da96c9b43a8b8f19c13"
+  },
+  {
+    "name": "P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections-3",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections-3.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h45/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-08T18:13:42Z",
+    "endedUtc": "2026-12-08T18:13:43Z",
+    "seconds": 1.445,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nResults File: $REPO/.scratch/rs-h45/verification/P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections-3.trx\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 124 ms - Allegiance.ClientCore.Game.Browser.Tests.dll (net10.0)",
+    "fullOutputSha256": "99331b34089167dd78ed4d4b817abd91bccaa4a864b76de9103020023497e9d2"
+  }
+]

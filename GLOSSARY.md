@@ -20,6 +20,22 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust orders and flight AI (RS-H45)** — command slots and buoy ownership,
+  player queue acceptance/rejection/expiry, typed and dispatch legality/defaults,
+  native waypoint/approach/dodge/diversion and legacy travel controls, target
+  visibility, H44 route/ripcord intent and wingman flight controls in
+  `src/Allegiance.Server.Rust/src/sim/orders.rs` and
+  `src/Allegiance.Server.Rust/src/sim/orders/`. Native
+  `Igc/shipIGC.h:721-790,1604-1721,2071-2160`,
+  `Igc/common.cpp:894-1011,1157-2333`, `Igc/shipIGC.cpp:2350-2833,3974-4390`;
+  C# travel/slot policies are explicit in `docs/parity/rs-h45-orders.csv`.
+  Independent original/scratch/pristine differential and proof drivers:
+  `tools/rs-orders-oracle/`; tests
+  `tests/Allegiance.Server.Rust.Tests/orders.rs` and
+  `tests/Allegiance.Server.Rust.Tests/orders_alloc.rs`. Receipt:
+  `docs/reports/RS_H45_ORDERS_FLIGHT_AI.md`. H46 owns NPC jobs and H56 owns
+  command dispatch; no production backend is enabled.
+
 - **Rust warp and ripcord (RS-H44)** — route/view-cache resolution, cone approach
   contacts, exact aleph exit draws, player re-arm and opt-in re-entry guards,
   ripcord request/selection/countdown/teleport/abort in

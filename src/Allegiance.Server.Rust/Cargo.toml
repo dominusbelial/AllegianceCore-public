@@ -479,3 +479,15 @@ path = "../../tests/Allegiance.Server.Rust.Tests/export.rs"
 [[test]]
 name = "export_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/export_alloc.rs"
+
+[[example]]
+name = "orders_oracle"
+path = "../../tools/rs-orders-oracle/main.rs"
+
+[[test]]
+name = "orders"
+path = "../../tests/Allegiance.Server.Rust.Tests/orders.rs"
+
+[[test]]
+name = "orders_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/orders_alloc.rs"

@@ -12191,3 +12191,33 @@ The extra WebSocket oracle `--write` attempt also observed an asynchronous
 (14:42:20–14:43:32 UTC). The unchanged strict checker then passed all upgrade
 and peer cases (14:43:32–14:45:54 UTC). No source, pin, fixture or assertion was
 changed to obtain that strict pass; [oracle receipt](reports/RS_H44_assets/oracles.json).
+
+## RS-H45 qualification — 2026-12-08
+
+The complete Fast run at base `d926a3a7` finished red: **17,739 passed,
+3 failed, 7 skipped**, plus three passing executions above the unchanged
+calibrated **12.759416 s** limit. Production C#, clients and assertions were
+unchanged. Evidence: `docs/reports/RS_H45_assets/fast.json` and
+`docs/reports/RS_H45_assets/fast-details.json`.
+
+- `P1074KeyboardTests.Engaged_browser_autopilot_reads_new_shared_selections`
+  (`Allegiance.ClientCore.Game.Browser.Tests`) threw `NullReferenceException`
+  at line 163 in the full parallel run, 314.6 ms. Fresh isolated runs passed
+  **1/0/0 ×3** under the shared lock; evidence:
+  `docs/reports/RS_H45_assets/isolates.json`. This records a shared-selection
+  interference candidate; its cause is not proven and the full run remains red.
+- The existing P1091 1920/default Modern and Classic software-GL hashes remain
+  `1093B39B5B9BA161` and `C100F69A43C7A4E8` versus the established expected
+  `28FB84F3BD41A188` and `DEAF3D5912741439`. No new renderer isolation or fix.
+- Passing timing offenders: SC2 Nanite support civ 25 **15.182604 s**;
+  P796 varied loadout civ 35 **15.515534 s**; P814 gunner preference
+  **16.955990 s**. No timeout, quarantine, golden or calibrated budget changed.
+- The additional artwork-backed training gate reported
+  `P912TrainingWindowTests.Assigned_lesson_completes_in_its_own_fresh_window(mission: 5, lesson: 4)`
+  failed after **20 m** at goal **4.3**, with three probes and dead layer ships.
+  This matches the previously recorded M5 prefix stall signature above; this
+  run adds no new causal proof. No fresh isolated replay fit the RS-H45 time cap.
+  The three-pass gate was interrupted before completion to reserve finalization
+  time inside that cap; partial results are in
+  `docs/reports/RS_H45_assets/training.json`. No proof driver, lesson, assertion
+  or timeout changed.

@@ -1,0 +1,623 @@
+{
+  "startedUtc": "2026-12-08T18:34:20Z",
+  "suites": [
+    {
+      "name": "goto-masks",
+      "startedUtc": "2026-12-08T18:35:07Z",
+      "endedUtc": "2026-12-08T18:35:07Z",
+      "steps": 54,
+      "rows": 108,
+      "sha256": "3e72f8da461dbf1ff64ddc2c5bf37606ead5f70316954a0ecc5fb21ecacfb1b3",
+      "events": {
+        "waypoints": 54,
+        "planner": 54
+      }
+    },
+    {
+      "name": "approach-geometry",
+      "startedUtc": "2026-12-08T18:35:07Z",
+      "endedUtc": "2026-12-08T18:35:08Z",
+      "steps": 70,
+      "rows": 140,
+      "sha256": "1f0d0e2f7f0aacbfb1e73e1011f784f9286a63d7c7c2e47eb01405bde022b11a",
+      "events": {
+        "waypoints": 70,
+        "planner": 70
+      }
+    },
+    {
+      "name": "dodge",
+      "startedUtc": "2026-12-08T18:35:08Z",
+      "endedUtc": "2026-12-08T18:35:08Z",
+      "steps": 115,
+      "rows": 230,
+      "sha256": "478f639ebfcdac2b4fb16a7ebad431a56b95e6fe596ea2a8a2206130e4995ef7",
+      "events": {
+        "waypoints": 115,
+        "planner": 115
+      }
+    },
+    {
+      "name": "pending-hidden-boost",
+      "startedUtc": "2026-12-08T18:35:08Z",
+      "endedUtc": "2026-12-08T18:35:08Z",
+      "steps": 24,
+      "rows": 48,
+      "sha256": "fb42bb44d375c4d3598091de34d13a40a4deb407fd624ff08b9ce0983f55cd86",
+      "events": {
+        "waypoints": 24,
+        "planner": 24
+      }
+    },
+    {
+      "name": "waypoints",
+      "startedUtc": "2026-12-08T18:35:08Z",
+      "endedUtc": "2026-12-08T18:35:08Z",
+      "steps": 6,
+      "rows": 12,
+      "sha256": "9966cb044dc4da29719be9593e8040e5c7833d1b24d49f9e8378d50b96af3038",
+      "events": {
+        "waypoints": 6,
+        "planner": 6
+      }
+    },
+    {
+      "name": "native-path",
+      "startedUtc": "2026-12-08T18:35:08Z",
+      "endedUtc": "2026-12-08T18:35:08Z",
+      "steps": 4,
+      "rows": 4,
+      "sha256": "3b813a9b061ea5673bc178e1525fd2ef4fc3e32ec7742de358533fb666e2baf7",
+      "events": {
+        "path": 4
+      }
+    },
+    {
+      "name": "legacy-law",
+      "startedUtc": "2026-12-08T18:35:08Z",
+      "endedUtc": "2026-12-08T18:35:08Z",
+      "steps": 12,
+      "rows": 12,
+      "sha256": "58c25cae7c7fb6d01aa64f93de044c85dbdf55e0f0c8c36dbf6c6fb50193ea49",
+      "events": {
+        "legacy": 12
+      }
+    },
+    {
+      "name": "legacy-dock-float-edges",
+      "startedUtc": "2026-12-08T18:35:08Z",
+      "endedUtc": "2026-12-08T18:35:08Z",
+      "steps": 6,
+      "rows": 6,
+      "sha256": "4b12e2b533eb13953ba9558d0b27c94a78f07b595420360f6af2dfce7d75cfa3",
+      "events": {
+        "legacy-dock": 6
+      }
+    },
+    {
+      "name": "seeded-planner-grid",
+      "startedUtc": "2026-12-08T18:35:08Z",
+      "endedUtc": "2026-12-08T18:35:08Z",
+      "steps": 1500,
+      "rows": 3000,
+      "sha256": "3b4ebecc528d242dcecc21e8046ad3a1311a3a5610fc55ce87f7586d39bfd172",
+      "events": {
+        "waypoints": 1500,
+        "planner": 1500
+      }
+    },
+    {
+      "name": "command-slots",
+      "startedUtc": "2026-12-08T18:35:08Z",
+      "endedUtc": "2026-12-08T18:35:09Z",
+      "steps": 11,
+      "rows": 76,
+      "sha256": "136bc359b84b8cab33b7ca6960834631bb64e66241d4364e335e5a207c4835d5",
+      "events": {
+        "slots": 22,
+        "flight": 22,
+        "buoy": 22,
+        "command": 10
+      }
+    },
+    {
+      "name": "multiplayer-slots",
+      "startedUtc": "2026-12-08T18:35:09Z",
+      "endedUtc": "2026-12-08T18:35:09Z",
+      "steps": 11,
+      "rows": 69,
+      "sha256": "b20f431de6e56c7d96a56e2b622b8f0baabf720a527f0b8a8f0f078a1287c17e",
+      "events": {
+        "slots": 22,
+        "flight": 22,
+        "buoy": 22,
+        "command": 3
+      }
+    },
+    {
+      "name": "queued-expiry",
+      "startedUtc": "2026-12-08T18:35:09Z",
+      "endedUtc": "2026-12-08T18:35:09Z",
+      "steps": 9,
+      "rows": 54,
+      "sha256": "767035f7ca677896c6ced683ae0c93318ac31cce05e94463f8fed3b9af244d28",
+      "events": {
+        "slots": 18,
+        "flight": 18,
+        "buoy": 18
+      }
+    },
+    {
+      "name": "scout-native",
+      "startedUtc": "2026-12-08T18:35:09Z",
+      "endedUtc": "2026-12-08T18:35:10Z",
+      "steps": 5,
+      "rows": 36,
+      "sha256": "6ef376a6fd07a42ab391d8dc21881d2771c71915e77d0944599683c76a8a7c96",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 4,
+        "planner": 2
+      }
+    },
+    {
+      "name": "scout-legacy",
+      "startedUtc": "2026-12-08T18:35:10Z",
+      "endedUtc": "2026-12-08T18:35:10Z",
+      "steps": 5,
+      "rows": 32,
+      "sha256": "39716797c16deb0b2c96e689d167225088bc0d5f323dfb4fdf2c77e199d7f53d",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2
+      }
+    },
+    {
+      "name": "return-base",
+      "startedUtc": "2026-12-08T18:35:10Z",
+      "endedUtc": "2026-12-08T18:35:11Z",
+      "steps": 5,
+      "rows": 34,
+      "sha256": "13c87888b6c949b20016d3c0cefbac207cb33f96ae4210bb6bc9fc8f2834940f",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2,
+        "planner": 2
+      }
+    },
+    {
+      "name": "return-base-legacy",
+      "startedUtc": "2026-12-08T18:35:11Z",
+      "endedUtc": "2026-12-08T18:35:11Z",
+      "steps": 5,
+      "rows": 32,
+      "sha256": "2af5cac89a84d3cd2fc94aa7437dcd8b9aa1f5e674fa4736e8cd7eb27832bb42",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2
+      }
+    },
+    {
+      "name": "cross-sector-native",
+      "startedUtc": "2026-12-08T18:35:11Z",
+      "endedUtc": "2026-12-08T18:35:12Z",
+      "steps": 5,
+      "rows": 44,
+      "sha256": "6f2301990742a4e4dd96fc5c5a6b1bdbf6fdbde049783f4ddecc5bfd03f763d1",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2,
+        "planner": 2,
+        "single": 5,
+        "exit-placement": 1,
+        "sector-leave": 1,
+        "sector-enter": 1,
+        "warped": 1,
+        "change-cluster": 1
+      }
+    },
+    {
+      "name": "cross-sector-legacy",
+      "startedUtc": "2026-12-08T18:35:12Z",
+      "endedUtc": "2026-12-08T18:35:12Z",
+      "steps": 5,
+      "rows": 42,
+      "sha256": "56dcfdaf18e9a1bb08ff3205df161afef23c3d8ff71de64781109db3c1de202f",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2,
+        "single": 5,
+        "exit-placement": 1,
+        "sector-leave": 1,
+        "sector-enter": 1,
+        "warped": 1,
+        "change-cluster": 1
+      }
+    },
+    {
+      "name": "target-dead",
+      "startedUtc": "2026-12-08T18:35:12Z",
+      "endedUtc": "2026-12-08T18:35:12Z",
+      "steps": 5,
+      "rows": 34,
+      "sha256": "1ee4388af093fc32d033c965edb3d92e22ba970470313c5fd9bd7ed2e6bb77bc",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2,
+        "planner": 2
+      }
+    },
+    {
+      "name": "target-docked",
+      "startedUtc": "2026-12-08T18:35:12Z",
+      "endedUtc": "2026-12-08T18:35:13Z",
+      "steps": 5,
+      "rows": 35,
+      "sha256": "616091dadf8f921a634b5e4e25ad01ee5cde480d5d7b375a76baa26a24fc393a",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2,
+        "planner": 2,
+        "membership": 1
+      }
+    },
+    {
+      "name": "target-warps",
+      "startedUtc": "2026-12-08T18:35:13Z",
+      "endedUtc": "2026-12-08T18:35:13Z",
+      "steps": 5,
+      "rows": 34,
+      "sha256": "1ee4388af093fc32d033c965edb3d92e22ba970470313c5fd9bd7ed2e6bb77bc",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2,
+        "planner": 2
+      }
+    },
+    {
+      "name": "target-cloaked",
+      "startedUtc": "2026-12-08T18:35:13Z",
+      "endedUtc": "2026-12-08T18:35:14Z",
+      "steps": 5,
+      "rows": 34,
+      "sha256": "5004a0567096d81302dcc3519b3be5c5f0bd763f9974658afd4c070e8d9c0240",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2,
+        "planner": 2
+      }
+    },
+    {
+      "name": "target-wrong-side",
+      "startedUtc": "2026-12-08T18:35:14Z",
+      "endedUtc": "2026-12-08T18:35:14Z",
+      "steps": 5,
+      "rows": 34,
+      "sha256": "5004a0567096d81302dcc3519b3be5c5f0bd763f9974658afd4c070e8d9c0240",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2,
+        "planner": 2
+      }
+    },
+    {
+      "name": "legality-defaults",
+      "startedUtc": "2026-12-08T18:35:14Z",
+      "endedUtc": "2026-12-08T18:35:14Z",
+      "steps": 2548,
+      "rows": 2548,
+      "sha256": "4028dd3e24c35cd23b1942409abd6b2c72b2bdeb8f0d9eb9aefb00fa09ef377c",
+      "events": {
+        "legal": 2548
+      }
+    },
+    {
+      "name": "attack",
+      "startedUtc": "2026-12-08T18:35:14Z",
+      "endedUtc": "2026-12-08T18:35:15Z",
+      "steps": 14,
+      "rows": 84,
+      "sha256": "500156c3a0f6ef18ae6ce84eb307e11eb98a2c1b8ab987100488a8e257784ac8",
+      "events": {
+        "slots": 28,
+        "flight": 28,
+        "buoy": 28
+      }
+    },
+    {
+      "name": "training-accepted-attack",
+      "startedUtc": "2026-12-08T18:35:15Z",
+      "endedUtc": "2026-12-08T18:35:15Z",
+      "steps": 5,
+      "rows": 32,
+      "sha256": "39cb91af0fca84e75557d85d6a5fe5c0118839d3b19941687dfbebf0a08f60d5",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "command": 2
+      }
+    },
+    {
+      "name": "attack-dead",
+      "startedUtc": "2026-12-08T18:35:15Z",
+      "endedUtc": "2026-12-08T18:35:15Z",
+      "steps": 4,
+      "rows": 24,
+      "sha256": "2cb7ae1ec7f03bb9004fc494935c0db204628f2b9c6db7ba18012fe4833a841b",
+      "events": {
+        "slots": 8,
+        "flight": 8,
+        "buoy": 8
+      }
+    },
+    {
+      "name": "attack-warps",
+      "startedUtc": "2026-12-08T18:35:15Z",
+      "endedUtc": "2026-12-08T18:35:16Z",
+      "steps": 5,
+      "rows": 31,
+      "sha256": "6f61a4a07980d1d280490ce62358dc2bab44add626bc7afa7882e27acfd7d46c",
+      "events": {
+        "slots": 10,
+        "flight": 10,
+        "buoy": 10,
+        "planner": 1
+      }
+    },
+    {
+      "name": "attack-follow",
+      "startedUtc": "2026-12-08T18:35:16Z",
+      "endedUtc": "2026-12-08T18:35:16Z",
+      "steps": 6,
+      "rows": 38,
+      "sha256": "16aa26a1c4a79d404bdabd3d0a0f1acd86d35b13eebd37cb393a04b3d28bbabc",
+      "events": {
+        "slots": 12,
+        "flight": 12,
+        "buoy": 12,
+        "planner": 2
+      }
+    },
+    {
+      "name": "attack-cloaked",
+      "startedUtc": "2026-12-08T18:35:16Z",
+      "endedUtc": "2026-12-08T18:35:17Z",
+      "steps": 13,
+      "rows": 78,
+      "sha256": "a33c764390b5b2e118f60b2d37abcbe6d093801e67cdc2a9311b7de6a34d43bb",
+      "events": {
+        "slots": 26,
+        "flight": 26,
+        "buoy": 26
+      }
+    },
+    {
+      "name": "attack-wrong-side",
+      "startedUtc": "2026-12-08T18:35:17Z",
+      "endedUtc": "2026-12-08T18:35:17Z",
+      "steps": 4,
+      "rows": 24,
+      "sha256": "2cb7ae1ec7f03bb9004fc494935c0db204628f2b9c6db7ba18012fe4833a841b",
+      "events": {
+        "slots": 8,
+        "flight": 8,
+        "buoy": 8
+      }
+    },
+    {
+      "name": "npc-ripcord-safe",
+      "startedUtc": "2026-12-08T18:35:17Z",
+      "endedUtc": "2026-12-08T18:35:17Z",
+      "steps": 3,
+      "rows": 21,
+      "sha256": "17a115428f71d315f8cffd0ccedd93dc78d072a057b3af964c1a7fd772aaedab",
+      "events": {
+        "slots": 6,
+        "flight": 6,
+        "buoy": 6,
+        "command": 2,
+        "ripcord-start": 1
+      }
+    },
+    {
+      "name": "npc-ripcord-retry",
+      "startedUtc": "2026-12-08T18:35:17Z",
+      "endedUtc": "2026-12-08T18:35:18Z",
+      "steps": 6,
+      "rows": 39,
+      "sha256": "3636eaa64a8c6053f3a323af4b25d7ec08a40b527ae04e1b6abd3d179c7218a5",
+      "events": {
+        "slots": 12,
+        "flight": 12,
+        "buoy": 12,
+        "command": 2,
+        "ripcord-start": 1
+      }
+    },
+    {
+      "name": "live",
+      "startedUtc": "2026-12-08T18:35:18Z",
+      "endedUtc": "2026-12-08T18:35:20Z",
+      "steps": 1200,
+      "rows": 149971,
+      "sha256": "59a9308d4bceea1cb9f05101dc241793c8fda898c3798ef8a09bcaacac3f6a84",
+      "events": {
+        "launch": 156,
+        "draw": 2491,
+        "scan": 1040,
+        "damaged": 2345,
+        "victim": 397,
+        "terminate": 1269,
+        "blast": 78,
+        "missile-destroy": 78,
+        "membership": 48,
+        "dock": 12,
+        "result": 24,
+        "single": 240,
+        "exit-placement": 48,
+        "sector-leave": 72,
+        "sector-enter": 72,
+        "warped": 48,
+        "change-cluster": 72,
+        "ripcord-start": 24,
+        "rng": 2400,
+        "ship": 24000,
+        "ship-live": 12000,
+        "part": 14400,
+        "weapon": 7200,
+        "track": 3290,
+        "bucket": 4301,
+        "probe": 1871,
+        "probe-vision": 1871,
+        "mine": 2812,
+        "runtime": 12000,
+        "children": 12000,
+        "station": 2400,
+        "members": 2400,
+        "transit": 12000,
+        "slots": 2400,
+        "flight": 2400,
+        "chaff": 1622,
+        "teleport": 23,
+        "notify": 190,
+        "mine-hit": 168,
+        "ripcord-teleport": 24,
+        "hull": 12,
+        "eject": 12,
+        "rescue-attempt": 12,
+        "rescue": 12,
+        "shot": 1143,
+        "mine-destroy": 22,
+        "projectile": 17668,
+        "probe-destroy": 11,
+        "bodycontact": 14,
+        "bodyresolved": 28,
+        "missile": 739,
+        "spoof": 12
+      }
+    }
+  ],
+  "observedCsharpSources": {
+    "src/Allegiance.Core/Sim/Ship.cs": "3ab62821e44ed1bf8ec31fbef8044ec24520ada77d0ddffbcfcd9f8fe954b34f",
+    "src/Allegiance.Core/Sim/Weapon.cs": "5dca9e91b14b6f8dfca65fcb39514aa9dd4091adfbc92a02da09d7a1eaa686ac",
+    "src/Allegiance.Core/Model/AlephExit.cs": "3a1e72b6f5925f2c9b0aa305f9c85c29d26c49ee24f52aefa9a2c30085927202",
+    "src/Allegiance.Core/Sim/RipcordRules.cs": "546ff1fe26c0397743110a8f44f6c631924adbca23a7a5978c517a8a7c7e555a",
+    "src/Allegiance.Core/Sim/Ship.WarpNavigation.cs": "943eb85f91df40b989c38f16e573498c1ebba6c791b1bab6dadc57fdacef8da1",
+    "src/Allegiance.Core/Sim/Station.cs": "55349ac4013a3140c1e39326603bc0463c9171a5a81d579c2275d6b0cd577f2e",
+    "src/Allegiance.Core/Model/Sector.cs": "a449b6ce2ff290b269eddb610f52bbea72bdc512937c09dd463c6b97a23bae95",
+    "src/Allegiance.Server/Server.Docking.cs": "9cc17be3be81ee1f1d2bcc27be019e2463af196894288a68ea8ca200f76af4d6",
+    "src/Allegiance.Server/Server.Combat.cs": "72dfd9a37b54069c9703d04ab22cd5002fe022c9627c06e04e520ea2943aa22a",
+    "src/Allegiance.Server/ServerHost.cs": "57d0045adac31514739194a4506e703fe1cc0811cede796f7ddd99264ccc39dc",
+    "tools/rs-expendable-oracle/World.cs": "eb3cee981a5abf680ac5802519b34f5947216e295e4e63078cc021f037193398",
+    "tools/rs-expendable-oracle/driver.rs": "ba3e3bb12cc35e684985d1d68c97c1b348a37211d45188667997807437976a22",
+    "tools/rs-expendable-oracle/corpus.py": "23a72ef711e6933e0b58f948759d4850d93e98a31f159e197c4e8e44f2169c43",
+    "tools/rs-fire-oracle/corpus.py": "00b8366a707c53004017329f014f956e03066d1c434c762eb77be7dc639f5ea1",
+    "tests/Allegiance.Server.Rust.Tests/fixtures/stages/live.script.json": "5cf2b37c3548a5ff838d9c6ccc149a0af2e3858b5363c3c8d5faaa81a96ee553",
+    "src/Allegiance.Core/Sim/Ship.CommandSlots.cs": "2d4bf67a6375987b725de73b5a12bf93db0bdac97cd546dd5b8a1bd3f2b947ee",
+    "src/Allegiance.Core/Sim/Ship.CommandPlan.cs": "48ad8f804723b6852c1dcc5ee6270a25ea71a4ad6711b85349499ca831a2e676",
+    "src/Allegiance.Core/Sim/Ship.NativeGotoPlan.cs": "51db4cfec0f5fe034ef08fa2809a9c9beb6fa4b6138686e6537b35e0c61b022b",
+    "src/Allegiance.Core/Sim/NativeGotoPlan.cs": "0173139aa902fa50c89217c52ceb7f8b9efc62ae26201ad2be77f0ab0da46e73",
+    "src/Allegiance.Core/Sim/Ship.NpcUpdates.cs": "b633aeda3ae611c7a4a7b69d2c16c6723b4a7708589b7f18d575cd0eaa5ffd85",
+    "src/Allegiance.Core/Sim/Ship.TickOrder.cs": "3f99cdda1fe23c86be585bf47ffc630d07e9ad7c7183e1d07676845078ba7e5f",
+    "src/Allegiance.Core/Sim/ShipDodgeLaw.cs": "460173340b7dab74924658aadfdda164702413d852d465aa9855150d6a347899",
+    "src/Allegiance.Server/Server.ShipCommands.cs": "66fa210d0ad62b6d17be4372200755dae9ce6c8e6ce180d676074b214ddae1ae"
+  },
+  "observedReadOnlyInputs": {
+    "tools/rs-transit-oracle/corpus.py": "766365fe8cfba0f5a127f4934d159cdbe2b3340a064653abf9b0404e8f7b65ae",
+    "tools/rs-transit-oracle/chain.rs": "cc57d932302c0c5d49f3abad700da7a80c000a2d90fdb948ee2d9cff5d1e3faf",
+    "tools/rs-transit-oracle/transit.rs": "a4d0670334d7e6164be5f9fdd390f73f265aa3902f951042aa0fade7e1586b5e",
+    "tools/rs-transit-oracle/combat_driver.rs": "6ad9b2e1e9feaa02d2b870c7934ac7bafcb7efd9b937f248f4f41562de99e9e7",
+    "tools/rs-transit-oracle/combat_live.rs": "a68ee89e1635a3bf6581cf9b94984ea2da4eb499cc269e340db3036d52ca7e19",
+    "tools/rs-dock-oracle/driver.rs": "b5b22c7649cbc391c84ca5eca77e302243b8fcc974d922177e766bc99c09aa3c",
+    "tools/rs-dock-oracle/World.cs": "f757d74cc3fcb1191fa290d4fd7f3cd76a793285cabf0ea218570df0d930bc34"
+  },
+  "binaries": {
+    "rust": "4d78bfb975a6647b7e5a1977a9fbd243670a82005cc6b745e314a3717657f7a2",
+    "instrumented": "15e0b3eaaef2d2bd1258d4b56d10d242967e2346af5714550db67bd16351fe3b",
+    "pristine": "bc744fee01a5b7b8b26f25b1b509e363547c979c522fd41462362505321830b2"
+  },
+  "private": {
+    "startedUtc": "2026-12-08T18:35:20Z",
+    "endedUtc": "2026-12-08T18:35:21Z",
+    "coreSha256": "f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8",
+    "classCounts": {
+      "hull": 447,
+      "drone": 78
+    },
+    "executedClasses": 525,
+    "unresolvedHullReferences": 1,
+    "publicStandinsForHullIndependentDefaults": 1,
+    "steps": 7350,
+    "pilotCounts": {
+      "10": 447,
+      "6": 22,
+      "0": 11,
+      "5": 24,
+      "9": 11,
+      "1": 5,
+      "2": 5
+    },
+    "inputSha256": "313ea7364adab3dd9e08af08b1da46e684ec6b809ddf28d62708ce9f1bb2c26c",
+    "transcriptSha256": "e59ba290e9cfd534bf97e43839d8b711384a00c9d9b2ebb07d438aaba820a489",
+    "rows": 7350
+  },
+  "negativeControls": [
+    {
+      "name": "skipped-target-validation",
+      "startedUtc": "2026-12-08T18:35:21Z",
+      "endedUtc": "2026-12-08T18:35:44Z",
+      "sourceSha256": "006ed7c7d7072ca330e3a2219456cdc7f184c3bd5fb960b3e0f3aed26c68ebf7",
+      "binarySha256": "e5d22d746e5c27c5075a17e980d22032d0c1f698181d1a4c9644d36dd81bd735",
+      "row": 27,
+      "tick": "4",
+      "event": "planner",
+      "ship": "900",
+      "field": "control.yaw",
+      "expected": "00000000",
+      "actual": "b96a3ffa",
+      "expectedRow": "4|planner|900|1|-1|00000000|00000000|00000000|bf800000|0|0|0|0|0|00000000|00000000|00000000|00000000|00000000|00000000|0",
+      "actualRow": "4|planner|900|1|-1|b96a3ffa|38bec1fa|00000000|3f800000|0|0|0|0|-1|42c80000|00000000|c3fa0000|00000000|00000000|00000000|0"
+    },
+    {
+      "name": "swapped-dodge-order-zero-draw-equivalent",
+      "startedUtc": "2026-12-08T18:35:44Z",
+      "endedUtc": "2026-12-08T18:36:06Z",
+      "sourceSha256": "d67c9fd9c0e8860b2a4ba72c8b0d162245a43b36fd4191a351ced319ed63ee89",
+      "binarySha256": "bcbd5f452d0ade3cd32c4af6a5bf9f453e22695585f134005a9e8afa2d04977a",
+      "row": 1,
+      "tick": "0",
+      "event": "planner",
+      "ship": "900",
+      "field": "buttons",
+      "expected": "128",
+      "actual": "64",
+      "expectedRow": "0|planner|900|1|-1|00000000|00000000|00000000|bf800000|128|0|0|0|-1|00000000|00000000|c3fa0000|00000000|00000000|00000000|0",
+      "actualRow": "0|planner|900|1|-1|00000000|00000000|00000000|bf800000|64|0|0|0|-1|00000000|00000000|c3fa0000|00000000|00000000|00000000|0",
+      "drawContract": "C# Dodge consumes zero draws. The requested draw swap is inapplicable; reverse the competing dodge candidates instead, preserving zero draws."
+    }
+  ],
+  "endedUtc": "2026-12-08T18:36:06Z"
+}

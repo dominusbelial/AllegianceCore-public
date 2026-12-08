@@ -1,0 +1,12 @@
+{
+  "checkedUtc": "2026-12-08T22:01:54Z",
+  "head": "d926a3a7",
+  "indexUnchanged": true,
+  "ownedSourceHashesMatchStrictProof": true,
+  "ownedSources": 35,
+  "newLedgerRows": 10,
+  "newLedgerCommits": "PENDING",
+  "newLedgerOwners": "RS-H45",
+  "allLedgerRowsHaveElevenFields": true,
+  "sharedEditsAdditive": true
+}
