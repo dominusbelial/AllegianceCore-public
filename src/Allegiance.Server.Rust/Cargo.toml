@@ -359,3 +359,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/fire.rs"
 [[test]]
 name = "fire_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/fire_alloc.rs"
+
+# RS-H48 economy and paydays (owned targets only).
+[[example]]
+name = "economy_oracle"
+path = "../../tools/rs-economy-oracle/main.rs"
+
+[[test]]
+name = "economy"
+path = "../../tests/Allegiance.Server.Rust.Tests/economy.rs"
+
+[[test]]
+name = "economy_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/economy_alloc.rs"

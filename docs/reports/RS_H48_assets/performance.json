@@ -1,0 +1,16 @@
+{
+  "schema": "rs-h48-economy-performance/1",
+  "samples": 5,
+  "iterations": 200000,
+  "rustNsPerMedian": 2.5355,
+  "csharpNsPerMedian": 108932.942,
+  "rustAllocatedBytes": 0,
+  "csharpManagedBytesPerRun": [
+    6903567040,
+    6867743224,
+    6895760888,
+    6898911576,
+    6832755984
+  ],
+  "note": "C# figure is the full production Mission.Update (side/bucket pass + payday gate + map sector walk), a superset of the Rust economy-only tick; Rust allocations proven zero by the economy_alloc test."
+}

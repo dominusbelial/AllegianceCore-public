@@ -77,6 +77,26 @@ list in **reverse**.
   `docs/reports/RS_H40_SHIP_PARTS_RESOURCES.md`. Projectile creation/damage is RS-H41;
   launcher subtypes await their decoded rows; no production backend is enabled.
 
+- **Rust economy and paydays (RS-H48)** — player wallets and side treasuries, donate and
+  request, payroll/payday timing and amounts (side-attribute and civilization multipliers),
+  bucket purchases/debits and refunds in `src/Allegiance.Server.Rust/src/rules/economy.rs`
+  (declared by the new `src/Allegiance.Server.Rust/src/rules.rs`). The payday cadence keeps
+  phase (`FedSrv/fsmission.cpp:2253,2514-2519`), the payout splits the treasury by the side's
+  player count with the `PAYDAY(114)` side broadcast and the auto-donate-target wallet credit
+  (`fsmission.cpp:2294-2326`), bucket donations gate on the donating player's wallet and the
+  side's `CanBuy` with the cap-at-owed refund (`FedSrv.CPP:7137-7211`,
+  `Igc/bucketigc.h:281-293`), and auto-donate carries the chain resolution, the one-time gift
+  and the donation-confidence leadership pass (`FedSrv.CPP:5516-5658`,
+  `FedSrv/fsship.cpp:1293-1352`). Independent differential against the booted production
+  C# (unchanged `Allegiance.Server` handlers + the real `Mission.Update` tick, frozen world
+  facts re-asserted every run), a 2,400-tick live-sourced run on the RS-H36 recording
+  cadence, compiled payday-interval/insufficient-funds mutants and a zero-allocation proof:
+  `tools/rs-economy-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/economy.rs` and
+  `tests/Allegiance.Server.Rust.Tests/economy_alloc.rs`. Receipt:
+  `docs/reports/RS_H48_ECONOMY_PAYDAYS.md`. Completion effects beyond the money debit,
+  combat and network projection stay out of scope; no production backend is enabled.
+
 - **Rust broadphase and collider formation (RS-H37)** — exact scalar swept bounds,
   widest-axis sparse sweep and dense crossover, category predicates and registration-ordered
   candidates in `src/Allegiance.Server.Rust/src/collision/broadphase.rs`, with H20-borrowed
