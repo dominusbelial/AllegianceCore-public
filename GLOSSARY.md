@@ -45,6 +45,21 @@ list in **reverse**.
   tests `tests/Allegiance.Server.Rust.Tests/narrowphase.rs` and
   `tests/Allegiance.Server.Rust.Tests/narrowphase_alloc.rs`. Receipt:
   `docs/reports/RS_H38_NARROWPHASE.md`. Contact resolution remains H39; no backend enabled.
+- **Rust ship parts and resources (RS-H40)** — mount slots and legality, per-part state,
+  ship mass, shield/energy/fuel/ammo accounting, cloak, cooldown and reload timers and
+  first-fire eligibility in `src/Allegiance.Server.Rust/src/sim/equipment.rs`. The tick runs
+  the C# `OnUpdate` leg order (energy → mounts → cloak → weapons → shield → afterburner fuel
+  pass; `Igc/shipIGC.cpp:295-359`) through the H36 stage kernel with the H35 motion boundary
+  consuming the equipment mass and afterburner fuel; the C# oracle keeps hull-only mass and
+  the `nShots-- > 0` burst order (native part-mass accumulation `Igc/shipIGC.cpp:1468,1496`
+  is deliberately not ported). Independent Core driver (production entrypoints only), raw-bit
+  goldens, the RS-H36 1,200-tick live control stream, the 447-hull static slot-layout grid,
+  compiled reload-order/mass mutants and zero-allocation proof:
+  `tools/rs-equipment-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/equipment.rs` and
+  `tests/Allegiance.Server.Rust.Tests/equipment_alloc.rs`. Receipt:
+  `docs/reports/RS_H40_SHIP_PARTS_RESOURCES.md`. Projectile creation/damage is RS-H41;
+  launcher subtypes await their decoded rows; no production backend is enabled.
 
 - **Rust broadphase and collider formation (RS-H37)** — exact scalar swept bounds,
   widest-axis sparse sweep and dense crossover, category predicates and registration-ordered

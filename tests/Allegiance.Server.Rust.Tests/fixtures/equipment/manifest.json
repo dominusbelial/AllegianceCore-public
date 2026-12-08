@@ -1,0 +1,53 @@
+{
+  "schema": "rs-h40-equipment-goldens/1",
+  "ownedSources": {
+    "src/Allegiance.Server.Rust/src/sim/equipment.rs": "64c172748772e6c69e53471bb21b66c28dc0e739d3c34339fdf94ca6bafdabe3",
+    "tests/Allegiance.Server.Rust.Tests/equipment.rs": "41d6411e612658eb8a88c75314d4ef3516b38e77f2cb287864a3aa2479be193f",
+    "tests/Allegiance.Server.Rust.Tests/equipment_alloc.rs": "606202741cdb9e3dccc82b1af411fc2541020101fd6eef54f9c0845caab5283c",
+    "tools/rs-equipment-oracle/Program.cs": "097523fe5daecb5d2cf4b8fc2f36fa50ca6275870bfb23101545ebb030375d45",
+    "tools/rs-equipment-oracle/README.md": "94c5f3728ba43f1d43b8d1f2d2a13c96d8852a7aa94ec15e1dcea2caa68562c3",
+    "tools/rs-equipment-oracle/allocations.c": "58970f3277ddd6b5fcb90b695aa57bc81892f7eedc8c9e42d5c4c29c426ea218",
+    "tools/rs-equipment-oracle/bench.py": "34ea4b6960e68122cc8d41fb0c2e9d33664c1bd383a9f6aeb1e68f75a63fd962",
+    "tools/rs-equipment-oracle/check.py": "4c1138e7733073d417dd418484f1f57d5d3bc760d5ec58ac54545f5b31babbae",
+    "tools/rs-equipment-oracle/corpus.py": "f27f522db753ad696b34082d66dd76386ea0bc2eec55c7e763292392854245e1",
+    "tools/rs-equipment-oracle/driver.rs": "90495268130e502ae36ea53341e19b18b9ed708dc789f6eb6680c1ccd85a36c1",
+    "tools/rs-equipment-oracle/main.rs": "3312425592a474a576b1d71e3ad4a5588ea2e0fa5921730ff8f839c500b098e4",
+    "tools/rs-equipment-oracle/mutants.py": "e13c0ef6121605a516c9ae10d85f973767ce52a9e799f25b7546049abb035b47",
+    "tools/rs-equipment-oracle/rs-equipment-oracle.csproj": "551953bac8a843829195fe67cf3e1f5faf5904a8078218e1d2c85e8b02e594e0"
+  },
+  "goldens": {
+    "live.trace.gz": "b3a263aabd4f08d54311cc2d365eb3849284016cba020109d682a4efddf78146",
+    "scripted.script.json": "621a77e2fd9a0464a8129db940ba02a57e0801be8ffe957df2c1f6702a2346dd",
+    "scripted.trace": "f9a3a9dccac1787798ede590cf4fbded6b472770d008f2f84e7661395348d702",
+    "scripted.trace.gz": "aae41ee1512e67105fbb0aa1c73047effb56018ec729de9d99777dd18c3444cd",
+    "slot-layouts.trace.gz": "d910b806d964247f42d6b019efb3d3d05e07d1c6772e746f7da1ccaf86925bb3",
+    "smoke.script.json": "7e945cdb48b9cd361eb4df1afcca1e8989eef797586c0cf3976df0ee93b2bfd5",
+    "smoke.trace": "1107a290abf4126dd49349c8ad5308266d2fdc8a604d1d252ac9eb3d185d507a",
+    "smoke.trace.gz": "a53011ae9f4e62151c105da9da7b91af4cc3c83a6341188466d845661d241a36"
+  },
+  "header": [
+    "step",
+    "ship",
+    "outcome",
+    "mass",
+    "energy",
+    "ammo",
+    "fuel",
+    "shield",
+    "cloaking",
+    "cloakActive",
+    "cloakLevel",
+    "abPower",
+    "abActive",
+    "stateM",
+    "reloadAmmo",
+    "reloadFuel",
+    "position.x",
+    "position.y",
+    "position.z",
+    "velocity.x",
+    "velocity.y",
+    "velocity.z",
+    "partCount"
+  ]
+}

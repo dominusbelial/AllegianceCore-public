@@ -1,0 +1,102 @@
+{
+  "schema": "rs-h40-equipment-performance/1",
+  "startedUtc": "2026-12-08T00:01:47Z",
+  "host": {
+    "machine": "x86_64",
+    "libc": [
+      "glibc",
+      "2.41"
+    ],
+    "cpu": "AMD Ryzen 9 9955HX 16-Core Processor",
+    "affinityCpus": 8
+  },
+  "toolchains": {
+    "rustc": [
+      "rustc 1.95.0 (59807616e 2026-04-14)",
+      "binary: rustc",
+      "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+      "commit-date: 2026-04-14",
+      "host: x86_64-unknown-linux-gnu",
+      "release: 1.95.0",
+      "LLVM version: 22.1.2"
+    ],
+    "dotnet": "10.0.404"
+  },
+  "settings": {
+    "rust": "portable Release opt-level=3 thin LTO one CGU; no fast math/FMA",
+    "csharp": "Release; DOTNET_TieredCompilation=0",
+    "warmupSteps": 10000,
+    "iterations": 200000,
+    "samples": 5
+  },
+  "scope": "Full ship tick: C# Model.Update vs the Rust stage walk + equipment legs + H35 motion; per-step control/state assignment excluded from C# by the driver; no formatting or IO in timed loops; Rust caches effective hull/GA values, C# resolves them in its production call",
+  "rows": [
+    {
+      "ships": 1,
+      "rustNsPerShipStep": [
+        223.920995,
+        224.784365,
+        225.55661,
+        229.43438,
+        228.62857
+      ],
+      "csharpNsPerShipStep": [
+        568.6225,
+        565.6725,
+        577.432,
+        588.808,
+        573.1545
+      ],
+      "rustMedianNs": 225.55661,
+      "csharpMedianNs": 573.1545,
+      "csharpManagedAllocatedBytes": [
+        24000000,
+        24000000,
+        24000000,
+        24000000,
+        24000000
+      ],
+      "rustAllocationCalls": 0,
+      "rustRequestedBytes": 0,
+      "allocationSensitivity": {
+        "calls": 1,
+        "bytes": 4096
+      },
+      "finalStateSha256": "cb0ca49893b620e5ddfdf15f505431ce8b1682068edf11e083c1c01db52291b5"
+    },
+    {
+      "ships": 400,
+      "rustNsPerShipStep": [
+        235.615665,
+        236.658015,
+        233.50661,
+        236.036055,
+        235.58215
+      ],
+      "csharpNsPerShipStep": [
+        659.2815,
+        674.5,
+        686.8335,
+        688.816,
+        678.86
+      ],
+      "rustMedianNs": 235.615665,
+      "csharpMedianNs": 678.86,
+      "csharpManagedAllocatedBytes": [
+        24000000,
+        24000000,
+        24000000,
+        24000000,
+        24000000
+      ],
+      "rustAllocationCalls": 0,
+      "rustRequestedBytes": 0,
+      "allocationSensitivity": {
+        "calls": 1,
+        "bytes": 4096
+      },
+      "finalStateSha256": "f211a1ded0126be3b36796b62955d6c9f1b7045c0cc6d22ed1313b1058497f85"
+    }
+  ],
+  "endedUtc": "2026-12-08T00:01:51Z"
+}

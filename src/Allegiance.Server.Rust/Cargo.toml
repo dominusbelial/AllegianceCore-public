@@ -260,6 +260,19 @@ path = "../../tests/Allegiance.Server.Rust.Tests/identity.rs"
 
 # RS-H37 — broadphase (owned targets only).
 [[example]]
+name = "equipment_oracle"
+path = "../../tools/rs-equipment-oracle/main.rs"
+
+# RS-H40 ship parts and resources (owned targets only).
+[[test]]
+name = "equipment"
+path = "../../tests/Allegiance.Server.Rust.Tests/equipment.rs"
+
+[[test]]
+name = "equipment_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/equipment_alloc.rs"
+
+[[example]]
 name = "broadphase_oracle"
 path = "../../tools/rs-broadphase-oracle/main.rs"
 

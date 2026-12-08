@@ -1,0 +1,58 @@
+{
+  "observedCsharpSources": {
+    "src/Allegiance.Core/Sim/MountedPart.cs": "010b9742322f6148b46e71a309058f0f610853530622288f4b8abbdebe28fc35",
+    "src/Allegiance.Core/Sim/Ship.Equipment.cs": "c987b4fc27e1a46dc16a02dc218398ab945c0f23213b49b20a0facdccef2ff8c",
+    "src/Allegiance.Core/Sim/Ship.cs": "3ab62821e44ed1bf8ec31fbef8044ec24520ada77d0ddffbcfcd9f8fe954b34f",
+    "src/Allegiance.Core/Sim/Weapon.cs": "5dca9e91b14b6f8dfca65fcb39514aa9dd4091adfbc92a02da09d7a1eaa686ac",
+    "src/Allegiance.Core/Sim/ShipControlState.cs": "462746e9def143fba28ea6c1ea9433f78a079d247446e8f4f43af247808bade2",
+    "src/Allegiance.Core/Data/DataHullTypeIGC.cs": "8367a9079a6db49a100195079118b6cef658f396dbb7d3c7c1a15a9c8be4fa11",
+    "src/Allegiance.Core/Data/DataPartTypeIGC.cs": "7145f44d1352a0867d3386bba4e1ce26bcd37e9ca9deb027146f17a13488a93f"
+  },
+  "startedUtc": "2026-12-08T00:51:32Z",
+  "rows": [
+    {
+      "name": "smoke",
+      "steps": 15,
+      "sha256": "1107a290abf4126dd49349c8ad5308266d2fdc8a604d1d252ac9eb3d185d507a"
+    },
+    {
+      "name": "scripted",
+      "steps": 213,
+      "sha256": "f9a3a9dccac1787798ede590cf4fbded6b472770d008f2f84e7661395348d702"
+    },
+    {
+      "name": "live",
+      "steps": 10800,
+      "ticks": 1200,
+      "sha256": "05cdf66b287ae4be8e93892691f43bc151b7032043e71882d03c0113cef5eafc"
+    },
+    {
+      "name": "slot-layouts",
+      "hulls": 447,
+      "coreSha256": "f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8",
+      "sha256": "d809f1e80175cf68182ffbc25f9e3c38ae96711792aa03a1291518e5d0f4d545",
+      "seconds": 0.16078599402680993
+    }
+  ],
+  "negativeControls": [
+    {
+      "name": "swapped-reload-cooldown-order",
+      "step": 150,
+      "ship": "0",
+      "field": "ammo",
+      "expected": "00b4",
+      "actual": "0000",
+      "ulp": null
+    },
+    {
+      "name": "wrong-mass-contribution",
+      "step": 0,
+      "ship": "2",
+      "field": "mass",
+      "expected": "40200000",
+      "actual": "40400000",
+      "ulp": 2097152
+    }
+  ],
+  "endedUtc": "2026-12-08T00:51:41Z"
+}
