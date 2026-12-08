@@ -1,0 +1,14 @@
+{
+  "pending_stream_index": false,
+  "steps": [
+    {"op": "begin", "tick": 1},
+    {"op": "queue", "peer": 1, "bytes": "41", "key": 0, "guaranteed": true, "category": 0},
+    {"op": "after_publish", "marker": "first"},
+    {"op": "after_publish_panic"},
+    {"op": "after_publish", "marker": "third"},
+    {"op": "complete"},
+    {"op": "flush"},
+    {"op": "counters"},
+    {"op": "shutdown"}
+  ]
+}

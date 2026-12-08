@@ -1,0 +1,11 @@
+{
+  "pending_stream_index": false,
+  "steps": [
+    {"op": "begin", "tick": 1},
+    {"op": "queue", "peer": 1, "bytes": "58", "key": 0, "guaranteed": true, "category": 0},
+    {"op": "abort"},
+    {"op": "begin", "tick": 2},
+    {"op": "counters"},
+    {"op": "shutdown"}
+  ]
+}

@@ -1,0 +1,5 @@
+offer step=6 peer=1 key=0 guaranteed=true category=0 op=1 lease=- bytes=41
+after_publish step=6 marker=first
+after_publish step=6 marker=third
+counters step=7 coalesced=0 dropped=0 published=1 containers=3 failures=1
+counters step=8 coalesced=0 dropped=0 published=1 containers=3 failures=1

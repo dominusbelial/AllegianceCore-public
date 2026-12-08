@@ -1,0 +1,18 @@
+{
+  "pending_stream_index": true,
+  "sink_block_offers": [1],
+  "steps": [
+    {"op": "begin", "tick": 1},
+    {"op": "queue", "peer": 1, "bytes": "42", "key": 0, "guaranteed": true, "category": 0},
+    {"op": "queue", "peer": 1, "bytes": "41", "key": 9, "guaranteed": false, "category": 0},
+    {"op": "complete"},
+    {"op": "wait_sink_blocked"},
+    {"op": "begin", "tick": 3},
+    {"op": "queue", "peer": 1, "bytes": "43", "key": 9, "guaranteed": false, "category": 0},
+    {"op": "complete"},
+    {"op": "sink_release"},
+    {"op": "flush"},
+    {"op": "counters"},
+    {"op": "shutdown"}
+  ]
+}

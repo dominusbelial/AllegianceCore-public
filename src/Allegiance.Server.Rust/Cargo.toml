@@ -167,6 +167,23 @@ path = "../../tests/Allegiance.Server.Rust.Tests/writer.rs"
 name = "writer_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/writer_alloc.rs"
 
+# RS-H60 — frozen snapshot publication (owned test targets only).
+[[example]]
+name = "publisher_oracle"
+path = "../../tools/rs-publisher-oracle/main.rs"
+
+[[example]]
+name = "publisher_bench"
+path = "../../src/Allegiance.Server.Rust/examples/publisher_bench.rs"
+
+[[test]]
+name = "publisher"
+path = "../../tests/Allegiance.Server.Rust.Tests/publisher.rs"
+
+[[test]]
+name = "publisher_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/publisher_alloc.rs"
+
 # RS-H28 — UDP handshake and records (owned test targets only).
 [[test]]
 name = "udp_frame"

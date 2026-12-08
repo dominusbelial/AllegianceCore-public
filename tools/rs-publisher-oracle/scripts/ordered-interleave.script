@@ -1,0 +1,22 @@
+{
+  "pending_stream_index": false,
+  "steps": [
+    {"op": "begin", "tick": 1},
+    {"op": "queue", "peer": 1, "bytes": "0102", "key": 0, "guaranteed": true, "category": 0},
+    {"op": "queue", "peer": 2, "bytes": "0304", "key": 5, "guaranteed": false, "category": 3},
+    {"op": "shared_event", "peer": 3, "event": "evt", "bytes": "050607", "key": 9, "guaranteed": true, "category": 0},
+    {"op": "shared_event", "peer": 1, "event": "evt", "bytes": "050607", "key": 9, "guaranteed": true, "category": 0},
+    {"op": "queue_lease", "peer": 2, "capacity": 64, "bytes": "aabbccdd", "key": 0, "guaranteed": true, "category": 2},
+    {"op": "complete"},
+    {"op": "flush"},
+    {"op": "begin", "tick": 2},
+    {"op": "queue", "peer": 3, "bytes": "0809", "key": 0, "guaranteed": true, "category": 0},
+    {"op": "queue", "peer": 1, "bytes": "0a0b", "key": 5, "guaranteed": false, "category": 3},
+    {"op": "queue_lease", "peer": 2, "capacity": 64, "bytes": "aabbccdd", "key": 0, "guaranteed": true, "category": 2},
+    {"op": "complete"},
+    {"op": "flush"},
+    {"op": "free_leases"},
+    {"op": "counters"},
+    {"op": "shutdown"}
+  ]
+}

@@ -1,0 +1,4 @@
+offer step=4 peer=2 key=0 guaranteed=true category=0 op=1 lease=- bytes=42
+offer step=8 peer=1 key=5 guaranteed=true category=3 op=2 lease=- bytes=4141
+counters step=9 coalesced=0 dropped=0 published=2 containers=3 failures=1
+counters step=10 coalesced=0 dropped=0 published=2 containers=3 failures=1

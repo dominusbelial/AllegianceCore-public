@@ -1,0 +1,21 @@
+{
+  "pending_stream_index": true,
+  "steps": [
+    {"op": "arm_stall"},
+    {"op": "begin", "tick": 1},
+    {"op": "queue", "peer": 1, "bytes": "41", "key": 7, "guaranteed": false, "category": 0},
+    {"op": "complete"},
+    {"op": "wait_stall_blocked"},
+    {"op": "begin", "tick": 2},
+    {"op": "queue", "peer": 1, "bytes": "42", "key": 7, "guaranteed": false, "category": 0},
+    {"op": "complete"},
+    {"op": "begin", "tick": 2},
+    {"op": "queue", "peer": 1, "bytes": "43", "key": 7, "guaranteed": false, "category": 0},
+    {"op": "queue", "peer": 2, "bytes": "44", "key": 0, "guaranteed": true, "category": 0},
+    {"op": "complete"},
+    {"op": "stall_release"},
+    {"op": "flush"},
+    {"op": "counters"},
+    {"op": "shutdown"}
+  ]
+}

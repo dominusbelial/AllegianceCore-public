@@ -4755,3 +4755,26 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `fsmission.cpp:5817-6052,6182-6188`, quit/moderation `FedSrv.CPP:6749-6818`, command relay
   `FedSrv.CPP:13695-13732`; the 255-byte relay cap is C#-port policy over the native `CB_ZTS` string, cited in
   the parity CSV.
+
+- **Rust broadcast publisher — frozen snapshot publication (RS-H60)** — the per-tick publication
+  plane in `src/Allegiance.Server.Rust/src/broadcast/publisher.rs` (one additive
+  `pub mod publisher;` line in `broadcast.rs`), porting the C# `BroadcastPublisher` design
+  (`src/Allegiance.Server/BroadcastSnapshot.cs`, `BroadcastPool.cs`, `PooledPosePacket.cs`, the
+  builder lifecycle of `Server.BroadcastSnapshot.cs`): frozen per-tick snapshot bytes with
+  lazily CRC-sealed pooled pose leases, capture-ordered offers per recipient, submit-time
+  coalescing (one active + one pending snapshot; guaranteed and same-tick streams survive,
+  later-tick unsuperseded keyed streams are shed), the freshness gate with the opt-in pending
+  stream index, builder abort (the next `begin` refuses with the C# message), per-delivery
+  send-failure containment (the failed frame is dropped, the next attempt may succeed),
+  post-publish actions in capture order, bucketed LIFO lease pools with contained double-release,
+  and zero steady-state allocation (counting-allocator proof). The frozen snapshot is a C#-port
+  policy — native sends per message (`FedSrv/FedSrv.CPP:501`), so every rule cites the C# oracle.
+  Independent C# differential on scripted tapes (ordered offer/completion traces: recipient, key,
+  bytes as raw hex, lease ordinal, post-publish markers, counters) with the pending-stream-index
+  on/off equivalence and two named source-mutant controls (reused lease before completion,
+  swapped publication order): `tools/rs-publisher-oracle/` (`check.py`, `live.py`); tests
+  `tests/Allegiance.Server.Rust.Tests/publisher.rs` and `publisher_alloc.rs`; bench driver
+  `examples/publisher_bench.rs`; the real-session feed extends `examples/join_serve.rs` (unchanged
+  clients log on and join, the publisher feeds their sockets for two ticks, byte-equal with the
+  C# server's production publisher). Receipt `docs/reports/RS_H60_SNAPSHOT_PUBLICATION.md`,
+  parity `docs/parity/rs-h60-publication.csv`.

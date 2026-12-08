@@ -1,0 +1,3 @@
+begin_refused step=3 message=Snapshot already being built
+counters step=4 coalesced=0 dropped=0 published=0 containers=3 failures=0
+counters step=5 coalesced=0 dropped=0 published=0 containers=3 failures=0

@@ -3,7 +3,10 @@
 //! (`Allegiance.Core.Transport.TcpTransport`, `LogonRequest`/`PositionReq`/
 //! `Logoff`) can log on **and join a mission** — choose a side, receive the
 //! whole join/launch burst, then log off — exactly as it does against the C#
-//! server.
+//! server. RS-H60 adds the scripted broadcast feed: an optional
+//! `"broadcast_script"` fixture block feeds literal frames through the Rust
+//! `broadcast::publisher` (one snapshot per sim tick, after the first peer
+//! joins), offered into the same RS-H27 writer the join burst uses.
 //!
 //!      cargo run --locked --example join_serve -- <fixture.json>
 //!
@@ -13,6 +16,7 @@
 //!
 //! Test/IO proof only: no production backend.
 
+use allegiance_server::broadcast::publisher::{Category, Offer, Options, Publisher, SendFailure};
 use allegiance_server::net::writer::{FramePool, Settings as WriterSettings, TcpWriter, Writer};
 use allegiance_server::session::join::engine::{Config, JoinSession, Mission};
 use allegiance_server::session::join::world::World;
@@ -21,6 +25,7 @@ use allegiance_server::transport::tcp_read::{ReadOutcome, Reader, Settings as Re
 use serde_json::Value;
 use std::io::Write as _;
 use std::net::{TcpListener, TcpStream};
+use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 fn now_ms(start: Instant) -> i64 {
@@ -80,6 +85,45 @@ struct Peer {
     reader: Reader,
     read_socket: TcpStream,
     writer: TcpWriter,
+    /// RS-H60: set when the peer's launch burst reached ENTER_GAME — the
+    /// scripted publisher feed starts there, exactly like the C# arm.
+    joined: bool,
+}
+
+/// ENTER_GAME (fmid 128) in any of the packets about to be sent?
+fn contains_enter_game(packets: &[allegiance_server::session::join::Packet]) -> bool {
+    packets.iter().any(|packet| {
+        packet.messages.iter().any(|message| {
+            message.len() >= 4 && u16::from_le_bytes([message[2], message[3]]) == 128
+        })
+    })
+}
+
+/// One scripted publisher frame (RS-H60 item 3): literal bytes fed through
+/// the Rust publisher, one per sim tick.
+struct ScriptFrame {
+    bytes: Vec<u8>,
+    key: i32,
+    guaranteed: bool,
+}
+
+fn unhex(text: &str) -> Vec<u8> {
+    (0..text.len() / 2)
+        .map(|i| u8::from_str_radix(&text[2 * i..2 * i + 2], 16).unwrap())
+        .collect()
+}
+
+fn script_of(root: &Value) -> Vec<ScriptFrame> {
+    root["broadcast_script"]["frames"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|frame| ScriptFrame {
+            bytes: unhex(frame["bytes"].as_str().unwrap()),
+            key: frame["key"].as_i64().unwrap_or(0) as i32,
+            guaranteed: frame["guaranteed"].as_bool().unwrap_or(true),
+        })
+        .collect()
 }
 
 fn main() {
@@ -101,6 +145,26 @@ fn main() {
     let world_json: Value = serde_json::from_str(&world_raw).unwrap();
     let world = World::from_json(&world_json).unwrap();
     let mut session = JoinSession::new(config_of(&root["config"], world));
+    let mut script = script_of(&root);
+
+    // RS-H60: the publisher feed. Offers travel over a channel to the main
+    // loop (the only thread that owns the writers), which enqueues them into
+    // the RS-H27 writer exactly like the join burst.
+    let (offer_tx, offer_rx) = mpsc::channel::<(u32, Vec<u8>, bool, i32)>();
+    let publisher = Publisher::new(
+        Box::new(move |offer: &Offer<'_>| {
+            offer_tx
+                .send((
+                    offer.delivery.peer,
+                    offer.bytes.to_vec(),
+                    offer.delivery.guaranteed,
+                    offer.delivery.key,
+                ))
+                .map_err(|_| SendFailure("harness channel closed".into()))
+        }),
+        Options::default(),
+    );
+    let mut script_tick = 0i64;
 
     let start = Instant::now();
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -135,6 +199,7 @@ fn main() {
                 reader: Reader::new(ReadSettings::default(), now_ms(start)),
                 read_socket,
                 writer,
+                joined: false,
             });
         }
         let mut index = 0;
@@ -159,6 +224,9 @@ fn main() {
                             continue;
                         }
                         let packets = handle(&mut session, peer.id, &body, now_ms(start));
+                        if contains_enter_game(&packets) {
+                            peer.joined = true;
+                        }
                         send_packets(peer, &packets);
                     }
                 }
@@ -172,19 +240,50 @@ fn main() {
                 index += 1;
             }
         }
+        // RS-H60: drain the publisher's offers into the writers every pass.
+        while let Ok((peer_id, bytes, guaranteed, key)) = offer_rx.try_recv() {
+            if let Some(peer) = peers.iter_mut().find(|peer| peer.id == peer_id) {
+                let now = now_ms(start);
+                peer.writer
+                    .sender()
+                    .enqueue_data(&bytes, guaranteed, key, now);
+                let _ = peer.writer.write(now);
+            }
+        }
         // The production server's tick: the side-select drain runs on the sim
         // thread every period (20 upd/s).
         if next_tick.elapsed() >= Duration::from_millis(50) {
             next_tick = Instant::now();
+            // RS-H60: one scripted publisher snapshot per tick, once the first
+            // peer is seated (the C# arm injects after ENTER_GAME).
+            if !script.is_empty() && peers.iter().any(|peer| peer.joined) {
+                let frame = script.remove(0);
+                script_tick += 1;
+                let mut builder = publisher.begin(script_tick).unwrap();
+                for peer in peers.iter().filter(|peer| peer.joined) {
+                    builder.queue_frozen(
+                        peer.id,
+                        &frame.bytes,
+                        frame.key,
+                        frame.guaranteed,
+                        Category::Other,
+                    );
+                }
+                builder.complete();
+            }
             let packets = session.advance(now_ms(start));
             for packet in packets {
                 if let Some(peer) = peers.iter_mut().find(|peer| peer.id == packet.recipient) {
+                    if contains_enter_game(std::slice::from_ref(&packet)) {
+                        peer.joined = true;
+                    }
                     send_packets(peer, std::slice::from_ref(&packet));
                 }
             }
         }
         std::thread::sleep(Duration::from_millis(1));
     }
+    publisher.shutdown();
 }
 
 fn send_packets(peer: &mut Peer, packets: &[allegiance_server::session::join::Packet]) {

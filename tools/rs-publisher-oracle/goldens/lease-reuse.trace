@@ -1,0 +1,7 @@
+offer step=3 peer=1 key=0 guaranteed=true category=2 op=1 lease=1 bytes=0011223392ce3ddb
+offer step=7 peer=2 key=0 guaranteed=true category=2 op=2 lease=1 bytes=445566776c2b7c5d
+offer step=12 peer=1 key=0 guaranteed=true category=2 op=3 lease=1 bytes=8899aabb2f03cf0c
+offer step=12 peer=2 key=0 guaranteed=true category=2 op=4 lease=2 bytes=ccddeeffd1e68e8a
+free_leases step=13 bucket=6 count=2
+counters step=14 coalesced=0 dropped=0 published=3 containers=3 failures=0
+counters step=15 coalesced=0 dropped=0 published=3 containers=3 failures=0
