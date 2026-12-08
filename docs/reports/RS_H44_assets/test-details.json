@@ -1,0 +1,122 @@
+[
+  {
+    "file": "P928AllocationTests-1.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+        "outcome": "Passed",
+        "duration": "00:00:03.4093964"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+        "outcome": "Passed",
+        "duration": "00:00:03.5616993"
+      }
+    ]
+  },
+  {
+    "file": "P928AllocationTests-2.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+        "outcome": "Passed",
+        "duration": "00:00:03.0794419"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+        "outcome": "Passed",
+        "duration": "00:00:03.7045845"
+      }
+    ]
+  },
+  {
+    "file": "P928AllocationTests-3.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+        "outcome": "Passed",
+        "duration": "00:00:03.1260778"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+        "outcome": "Passed",
+        "duration": "00:00:03.5709507"
+      }
+    ]
+  },
+  {
+    "file": "ShipKinematicsGoldenTests-1.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0163641"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001892"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001071"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001329"
+      }
+    ]
+  },
+  {
+    "file": "ShipKinematicsGoldenTests-2.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001570"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0153138"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001092"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001182"
+      }
+    ]
+  },
+  {
+    "file": "ShipKinematicsGoldenTests-3.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001241"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001881"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0163162"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed",
+        "duration": "00:00:00.0001182"
+      }
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+{
+  "startedUtc": "2026-12-08T15:40:05Z",
+  "endedUtc": "2026-12-08T15:40:05Z",
+  "sharedFilesPreserveEveryBaseLine": [
+    "GLOSSARY.md",
+    "docs/TEST_FLAKES.md",
+    "docs/plans/rust-server/ledger/changes.csv",
+    "src/Allegiance.Server.Rust/Cargo.toml",
+    "src/Allegiance.Server.Rust/src/sim.rs"
+  ],
+  "ownedSourcePinsChecked": 33,
+  "allPinsMatch": true,
+  "requiredExistingStrictChecksPassed": 36,
+  "optionalFailures": [
+    "rs-ws-oracle-check-write"
+  ],
+  "privateCorpusLocatorsRedacted": true
+}

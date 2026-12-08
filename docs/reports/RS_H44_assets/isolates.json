@@ -1,0 +1,74 @@
+[
+  {
+    "name": "MissileTrackingLiveTests-1",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~MissileTrackingLiveTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=MissileTrackingLiveTests-1.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h44/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-08T14:38:14Z",
+    "endedUtc": "2026-12-08T14:43:04Z",
+    "seconds": 289.473,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 1 s - Allegiance.ClientCore.Tests.dll (net10.0)",
+    "fullOutputSha256": "474b34b229fec50dd659cef3cb7941c13f6ffc64312e26fa3d65550c896223fa"
+  },
+  {
+    "name": "MissileTrackingLiveTests-2",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~MissileTrackingLiveTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=MissileTrackingLiveTests-2.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h44/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-08T14:43:04Z",
+    "endedUtc": "2026-12-08T14:43:36Z",
+    "seconds": 31.771,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 2 s - Allegiance.ClientCore.Tests.dll (net10.0)",
+    "fullOutputSha256": "cf8942dae164d46f0e7f92d15ecad49b67bb3f670d076cc4c673e420d155dd40"
+  },
+  {
+    "name": "MissileTrackingLiveTests-3",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~MissileTrackingLiveTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=MissileTrackingLiveTests-3.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h44/verification",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-08T14:43:36Z",
+    "endedUtc": "2026-12-08T14:43:57Z",
+    "seconds": 21.629,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     1, Skipped:     0, Total:     1, Duration: 1 s - Allegiance.ClientCore.Tests.dll (net10.0)",
+    "fullOutputSha256": "36d3493dfa5c98067bf1c979676e0406871db409247663e7545d0bc9f7445330"
+  }
+]

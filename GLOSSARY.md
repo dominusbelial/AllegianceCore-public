@@ -20,6 +20,25 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust warp and ripcord (RS-H44)** — route/view-cache resolution, cone approach
+  contacts, exact aleph exit draws, player re-arm and opt-in re-entry guards,
+  ripcord request/selection/countdown/teleport/abort in
+  `src/Allegiance.Server.Rust/src/sim/transit.rs` and
+  `src/Allegiance.Server.Rust/src/sim/transit/`. H43 owns the same ship/equipment
+  and ordered sector registries; H36/H39 supply phase/contact boundaries and H50
+  supplies scanner/discovery eligibility. Active wire-ID target values rebind to
+  current generation-qualified handles at countdown resolution. Native
+  `FedSrv/fsship.cpp:71-137,1185-1191`,
+  `FedSrv/FedSrv.CPP:13319-13504`, `Igc/shipIGC.cpp:3775-3930`; C# policies in
+  `docs/parity/rs-h44-transit.csv`. Scratch/pristine Core/Server differential,
+  live-sourced H35–H44 chain, private class/map hashes, compiled mutants and
+  allocation/performance proof: `tools/rs-transit-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/transit.rs` and
+  `tests/Allegiance.Server.Rust.Tests/transit_alloc.rs`. Receipt:
+  `docs/reports/RS_H44_WARP_RIPCORD.md`. Orders, client flight dispatch and wire
+  projection remain with H45/H56/H61; no production backend is enabled.
+
+
 - **Rust dock, board and rescue (RS-H43)** — ordered station/carrier bays and
   approach planning, dock debounce, turret/observer seats, promote/leave,
   ejection, oxygen and ship/station/probe rescue in

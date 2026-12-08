@@ -1,0 +1,64 @@
+{
+  "seconds": 643.5621513180668,
+  "counts": {
+    "Passed": 17738,
+    "Failed": 4,
+    "NotExecuted": 7
+  },
+  "failures": [
+    {
+      "name": "Allegiance.ClientCore.Tests.MissileTrackingLiveTests.FiredMissile_AppearsMovesAndDisappears_InClientWorld_OverTheWire",
+      "duration": "00:00:05.9014984",
+      "message": "missile never appeared in client world"
+    },
+    {
+      "name": "Allegiance.Core.Tests.WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange",
+      "duration": "00:00:00.0247603",
+      "message": "Assert.Contains() Failure: Filter not matched in collection"
+    },
+    {
+      "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+      "duration": "00:00:00.5269736",
+      "message": "Assert.Contains() Failure: Sub-string not found"
+    },
+    {
+      "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+      "duration": "00:00:00.8058459",
+      "message": "Assert.Contains() Failure: Sub-string not found"
+    }
+  ],
+  "timingOffenders": [
+    {
+      "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+      "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+      "outcome": "Passed",
+      "seconds": 14.956121
+    },
+    {
+      "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+      "outcome": "Passed",
+      "seconds": 13.4078648
+    },
+    {
+      "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+      "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+      "outcome": "Passed",
+      "seconds": 14.2691595
+    }
+  ],
+  "calibration": {
+    "factor": 1.1523342175066311,
+    "referenceMs": 4.3443,
+    "nominalMs": 3.77,
+    "fastLimitSeconds": 11.523342175066311
+  },
+  "infrastructure": {
+    "tier": "Fast",
+    "count": 9,
+    "seconds": 0.036361058009788394,
+    "exitCode": 0,
+    "timingGuardPassed": true
+  },
+  "passed": false
+}

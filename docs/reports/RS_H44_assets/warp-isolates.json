@@ -1,0 +1,26 @@
+[
+  {
+    "name": "WarpTransitServerTests-1",
+    "startedUtc": "2026-12-08T14:42:28Z",
+    "endedUtc": "2026-12-08T14:43:21Z",
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: $REPO/.scratch/rs-h44/verification/WarpTransitServerTests-1.trx\n\nPassed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 6 s - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "sha256": "6d7b68105ec7cc99c9395e1a5aeae8e589a1ff39dd3caa682d814171661c0459"
+  },
+  {
+    "name": "WarpTransitServerTests-2",
+    "startedUtc": "2026-12-08T14:43:21Z",
+    "endedUtc": "2026-12-08T14:43:54Z",
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: $REPO/.scratch/rs-h44/verification/WarpTransitServerTests-2.trx\n\nPassed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 9 s - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "sha256": "d8ce6a9e5671eb789746b811bfe620340bc9225fae4eb5bd6f51c0527b842b4d"
+  },
+  {
+    "name": "WarpTransitServerTests-3",
+    "startedUtc": "2026-12-08T14:43:54Z",
+    "endedUtc": "2026-12-08T14:45:06Z",
+    "exit": 0,
+    "output": "Test run for $REPO/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)\nA total of 1 test files matched the specified pattern.\nResults File: $REPO/.scratch/rs-h44/verification/WarpTransitServerTests-3.trx\n\nPassed!  - Failed:     0, Passed:     4, Skipped:     0, Total:     4, Duration: 7 s - Allegiance.Core.Tests.dll (net10.0)\nVSTEST_ARTIFACTS_DIRECTORY environment variable was not found, falling back to a user-private temporary directory. This is most likely caused by an outdated Microsoft.NET.Test.Sdk package reference in the test project.\n",
+    "sha256": "d5f8a2f1ce5075a33f20308e0567433462e23e9692636370603bc3b115bd1c24"
+  }
+]

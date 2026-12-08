@@ -454,3 +454,15 @@ path = "../../tests/Allegiance.Server.Rust.Tests/visibility.rs"
 [[test]]
 name = "visibility_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/visibility_alloc.rs"
+
+[[example]]
+name = "transit_oracle"
+path = "../../tools/rs-transit-oracle/main.rs"
+
+[[test]]
+name = "transit"
+path = "../../tests/Allegiance.Server.Rust.Tests/transit.rs"
+
+[[test]]
+name = "transit_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/transit_alloc.rs"

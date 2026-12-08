@@ -12165,3 +12165,29 @@ Five Fast timing offenders, all **passed**: `SC2NaniteSupportTests…(civ: 25)`
 Run output: `.scratch/fast-tier.log`; TRX/logs under the ignored
 `TestResults/tiers-20261208T035740.608321Z/`. The Fast result remains red; no
 limit or filter was relaxed.
+
+## RS-H44 qualification — 2026-12-08
+
+One complete Fast run: **17,738 passed / 4 failed / 7 skipped**, 643.562 s;
+infrastructure passed. The unchanged calibrated limit was 11.523 s.
+[Run output](reports/RS_H44_assets/fast.json),
+[case and timing details](reports/RS_H44_assets/fast-details.json).
+
+| Existing family | Full Fast observation | Fresh isolated runs |
+|---|---|---|
+| P1091 1920/default Classic and Modern | Existing actual hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` versus `DEAF3D5912741439` / `28FB84F3BD41A188` | No new renderer isolation or fix claimed |
+| `MissileTrackingLiveTests.FiredMissile_AppearsMovesAndDisappears_InClientWorld_OverTheWire` | Missile never appeared in client world | 1 passed / 0 failed, three runs; [receipt](reports/RS_H44_assets/isolates.json) |
+| `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | Peer collection contained old-sector status only | Whole class: 4 passed / 0 failed, three runs; [receipt](reports/RS_H44_assets/warp-isolates.json) |
+
+Three passing executions exceeded the limit: SC2 Nanite support civ 25
+**14.956 s**, P814 gunner **13.408 s**, and P796 varied loadout civ 35
+**14.269 s**. These families and the assertion signatures are already ledgered.
+The Rust backend is inactive and production C#/client sources are unchanged.
+No golden, assertion, timing budget, tier, quarantine or timeout was changed.
+Isolation does not turn this full Fast run green.
+
+The extra WebSocket oracle `--write` attempt also observed an asynchronous
+`header-limits.script.json` step 1 `physical.live` C#/Rust snapshot difference
+(14:42:20–14:43:32 UTC). The unchanged strict checker then passed all upgrade
+and peer cases (14:43:32–14:45:54 UTC). No source, pin, fixture or assertion was
+changed to obtain that strict pass; [oracle receipt](reports/RS_H44_assets/oracles.json).

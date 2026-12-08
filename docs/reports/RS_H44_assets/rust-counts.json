@@ -1,0 +1,127 @@
+{
+  "observedUtc": "2026-12-08T15:31:56Z",
+  "runs": [
+    {
+      "run": "new-tests-1",
+      "startedUtc": "2026-12-08T15:25:09Z",
+      "endedUtc": "2026-12-08T15:25:10Z",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2,
+      "allResultsOk": true,
+      "fullOutputSha256": "199f7775def4aa8b5cbf1e5ba2d044591ac0a27503c950c5e90029ec69312368"
+    },
+    {
+      "run": "workspace-1",
+      "startedUtc": "2026-12-08T15:25:10Z",
+      "endedUtc": "2026-12-08T15:27:21Z",
+      "passed": 427,
+      "failed": 0,
+      "ignored": 2,
+      "binaries": 81,
+      "allResultsOk": true,
+      "fullOutputSha256": "b567b188e4ff6038379059f24dc20efd99a4677bf178b6ea0aac2a7fd7c1f23c"
+    },
+    {
+      "run": "new-tests-2",
+      "startedUtc": "2026-12-08T15:27:21Z",
+      "endedUtc": "2026-12-08T15:27:22Z",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2,
+      "allResultsOk": true,
+      "fullOutputSha256": "ae9d2509041d89f7eb0f1322374345eabe6ec6844484acab01d0614e811fecbb"
+    },
+    {
+      "run": "workspace-2",
+      "startedUtc": "2026-12-08T15:27:22Z",
+      "endedUtc": "2026-12-08T15:29:27Z",
+      "passed": 427,
+      "failed": 0,
+      "ignored": 2,
+      "binaries": 81,
+      "allResultsOk": true,
+      "fullOutputSha256": "37851ba391289e29f2cb66a2223e3fe5130ed629769dfb752f6faf30173f7469"
+    },
+    {
+      "run": "new-tests-3",
+      "startedUtc": "2026-12-08T15:29:27Z",
+      "endedUtc": "2026-12-08T15:29:28Z",
+      "passed": 14,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2,
+      "allResultsOk": true,
+      "fullOutputSha256": "a2248b4014b877b980cff5254d53b637a6a295b13df8ebb13d11f353c7514ce8"
+    },
+    {
+      "run": "workspace-3",
+      "startedUtc": "2026-12-08T15:29:28Z",
+      "endedUtc": "2026-12-08T15:31:38Z",
+      "passed": 427,
+      "failed": 0,
+      "ignored": 2,
+      "binaries": 81,
+      "allResultsOk": true,
+      "fullOutputSha256": "5437ff424fd71625182fadbdddba29eb4a20fc844db98b81a58d588f0baaa494"
+    }
+  ],
+  "finalChecks": [
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+        "--check"
+      ],
+      "startedUtc": "2026-12-08T15:25:08Z",
+      "endedUtc": "2026-12-08T15:25:09Z",
+      "seconds": 0.63,
+      "exit": 0,
+      "output": "",
+      "fullOutputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "clippy",
+      "command": [
+        "cargo",
+        "clippy",
+        "--manifest-path",
+        "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "startedUtc": "2026-12-08T15:25:09Z",
+      "endedUtc": "2026-12-08T15:25:09Z",
+      "seconds": 0.257,
+      "exit": 0,
+      "output": "    Checking allegiance-server v0.1.0 ($REPO/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s",
+      "fullOutputSha256": "fe169e2c17cdf50935d6256286f57db093aad08964748b67cc80c1d15b877b7c"
+    },
+    {
+      "name": "cargo-deny",
+      "command": [
+        "cargo",
+        "deny",
+        "--manifest-path",
+        "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+        "--locked",
+        "check"
+      ],
+      "startedUtc": "2026-12-08T15:31:38Z",
+      "endedUtc": "2026-12-08T15:31:38Z",
+      "seconds": 0.009,
+      "exit": 101,
+      "output": "error: no such command: `deny`",
+      "fullOutputSha256": "52fc67bd2ca7f421818b08fb7eeb03a966240723433e256736a5f02422b7e783"
+    }
+  ]
+}
