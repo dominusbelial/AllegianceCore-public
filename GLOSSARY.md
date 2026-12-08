@@ -4691,3 +4691,26 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `FedSrv.CPP:7430-7467` + `fsmission.cpp:1564-1600`, owner `FedSrv.CPP:7690-7715`, alliances
   `fsmission.cpp:5638-5811`, leader succession `:848-1160`, squads `:1612-1641,1683-1739`; the owner gate on
   CHANGE_ALLIANCE is C#-port policy (P190), cited in the parity CSV.
+- **Rust lobby commands and moderation (RS-H55)** — the social plane in
+  `src/Allegiance.Server.Rust/src/session/social.rs` (submodule `social/wire.rs`, declared by one line in
+  `session.rs`) layered over the RS-H54 team plane: `CHATMESSAGE(23)` audience routing (Everyone group, Team side
+  group, whisper with the same-side/allied filter and no echo, Group/GroupNoEcho rewritten to `CHAT_INDIVIDUAL`,
+  AllSector, FriendlySector, Leaders, Wing) with the 255-byte cap and trailing-space trim, the per-peer chat budget
+  (cost 20, debt floor, +1/s refill), the `#ban`/`#list` chat controls, the ballot commands and the
+  create/cast/tally/resolve cycle (deadline tick, tie defeats, tally and verdict announcements, OfferDraw →
+  AcceptDraw), `PLAYER_READY` plus the side-ready recompute and team-ready broadcast, leader-only
+  `FORCE_TEAM_READY`, `FAllReady` → `StartCountdown` → owner `START_GAME`, the `QUIT_MISSION` moderator/kick/ban
+  boots with every privilege refusal, and the accepted-command latch/sweep. Pure state plus an injected
+  millisecond clock; the chat routing path reuses its target scratch and the refused/over-budget path allocates
+  nothing. Independent C# oracle replaying the unchanged datagram handler with scripted goldens, two named
+  source-mutant controls and a real-TCP two-unchanged-client session: `tools/rs-social-oracle/` (`check.py`,
+  `live.py`, `bench.py`); tests `tests/Allegiance.Server.Rust.Tests/social.rs`; proof/bench driver
+  `src/Allegiance.Server.Rust/examples/social.rs` and harness `src/Allegiance.Server.Rust/examples/social_serve.rs`.
+  Receipt `docs/reports/RS_H55_LOBBY_SOCIAL.md`,
+  parity `docs/parity/rs-h55-social.csv`.
+  Native citations: chat routing `FedSrv/FedSrv.CPP:3355-3599` and controls `:5127-5231`, budget
+  `FedSrv/fsship.h:24-25,455-470` + refill `FedSrv.CPP:8280-8288`, ready `FedSrv.CPP:6989-7015` +
+  `fsmission.cpp:4375-4432,5452-5529`, start `FedSrv.CPP:7597-7622` + `fsmission.cpp:1926-1938`, ballots
+  `fsmission.cpp:5817-6052,6182-6188`, quit/moderation `FedSrv.CPP:6749-6818`, command relay
+  `FedSrv.CPP:13695-13732`; the 255-byte relay cap is C#-port policy over the native `CB_ZTS` string, cited in
+  the parity CSV.

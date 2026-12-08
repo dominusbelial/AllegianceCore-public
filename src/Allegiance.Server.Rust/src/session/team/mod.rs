@@ -858,6 +858,15 @@ impl TeamSession {
         self.release(peer, QSR_LINK_DEAD)
     }
 
+    /// RS-H55 additive accessor — the moderation release: a leader/owner boot
+    /// leaves the mission with `QSR_LeaderBooted`/`QSR_OwnerBooted`, reasons the
+    /// LOGOFF (`leave`) and abrupt (`disconnect`) entry points cannot express.
+    /// It is the SAME private `release` those call, so the packet order is the
+    /// RS-H54-validated one; no RS-H54 behaviour changes.
+    pub fn release_with_reason(&mut self, peer: u32, reason: i32) -> Vec<Packet> {
+        self.release(peer, reason)
+    }
+
     /// The port of `ReleasePeerWithReason`/`RetireDepartedPeer`
     /// (`Server.Lifecycle.cs:2383-2650`): the seat is removed first, then the
     /// leader succession, pending-request rejects and whole-mission

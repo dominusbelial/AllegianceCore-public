@@ -360,6 +360,19 @@ path = "../../tests/Allegiance.Server.Rust.Tests/fire.rs"
 name = "fire_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/fire_alloc.rs"
 
+# RS-H55 lobby commands and moderation (owned targets only).
+[[example]]
+name = "social"
+path = "../../src/Allegiance.Server.Rust/examples/social.rs"
+
+[[example]]
+name = "social_serve"
+path = "../../src/Allegiance.Server.Rust/examples/social_serve.rs"
+
+[[test]]
+name = "social"
+path = "../../tests/Allegiance.Server.Rust.Tests/social.rs"
+
 # RS-H48 economy and paydays (owned targets only).
 [[example]]
 name = "economy_oracle"

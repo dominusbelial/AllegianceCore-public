@@ -10,3 +10,5 @@ pub mod logon;
 pub mod join;
 
 pub mod team;
+
+pub mod social;
