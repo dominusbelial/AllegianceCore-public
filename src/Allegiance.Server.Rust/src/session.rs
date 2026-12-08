@@ -6,3 +6,5 @@
 //! this file only declares them.
 
 pub mod logon;
+
+pub mod join;

@@ -4554,3 +4554,23 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   PING `:4897-4911`, LOGOFF `:5787-5802`, disconnect `:4549-4566`; the guess guard, reply throttle,
   re-ack bound, reservation hold and reserved-callsign rule are C#-port policy (P1022/P645/P963-02/
   P316/P281/P808c), cited per rule in the parity CSV.
+- **Rust mission join and roster (RS-H53)** — the lobby/seat plane in
+  `src/Allegiance.Server.Rust/src/session/join.rs` (submodules `join/{engine,burst,world}.rs`, declared by one line
+  in `session.rs`): mission resolve by cookie with the NA fallback and the no-mission / over / password / private-game
+  refusals, native `CheckPositionRequest` order (defections, locked sides, side gone/paused/banned, invitation,
+  `MaxImbalance` ceiling, no base, team full, team balance), explicit and NA auto side picks (`PickNewSide`:
+  fewest players, then lowest rank sum), team-leader and mission-owner election, the `sabmRestart` home base,
+  `SaveAsOldPlayer`'s last side across a leave, the pending side-select drain in logon order (P281/P368 port
+  policy), late/quick-play side selection, and the ordered per-recipient join/launch burst of
+  `CompleteJoinAndLaunch` (TIMESCALE → MISSIONDEF+JOINED_MISSION → alliances → own EXPORT → PLAYERINFO →
+  SET_MONEY → buckets → briefing → RANK_INFO/TREASURE_SETS/CLUSTERINFO → SET_CLUSTER → BUY_LOADOUT_ACK →
+  DOCKED → leaders/owner → MISSION_STAGE → SHIP_STATUS → GAME_STATE → ENTER_GAME). Pure state plus an injected
+  millisecond clock; a drain tick with an empty queue allocates nothing. Independent C# oracle replaying the
+  unchanged `TestProcessDatagram` and `AdvanceSideSelection` paths with scripted goldens, two named source-mutant
+  controls and a real-TCP unchanged-client session: `tools/rs-join-oracle/` (`check.py`, `live.py`); tests
+  `tests/Allegiance.Server.Rust.Tests/join.rs`; proof/bench drivers `examples/join.rs` and `examples/join_serve.rs`.
+  Receipt `docs/reports/RS_H53_MISSION_JOIN_ROSTER.md`, parity `docs/parity/rs-h53-join.csv`.
+  Native citations: mission lookup/over/password `FedSrv/FedSrv.CPP:489-500,505-515,648-661`, side rules
+  `FedSrv/fsmission.cpp:4575-4650`, auto pick `:4454-4524`, leader/owner `:584-645`, home base `:1433-1447`,
+  old player `:2624-2631`, join burst `:4108-4341`; the drain order, auto-seat and quick-play balance are
+  C#-port policy (P281/P368/P1132), cited per rule in the parity CSV.

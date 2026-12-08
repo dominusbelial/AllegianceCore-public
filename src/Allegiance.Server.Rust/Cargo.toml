@@ -295,3 +295,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/narrowphase.rs"
 [[test]]
 name = "narrowphase_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/narrowphase_alloc.rs"
+
+# RS-H53 — mission join and roster (owned targets only).
+[[example]]
+name = "join"
+path = "../../src/Allegiance.Server.Rust/examples/join.rs"
+
+[[example]]
+name = "join_serve"
+path = "../../src/Allegiance.Server.Rust/examples/join_serve.rs"
+
+[[test]]
+name = "join"
+path = "../../tests/Allegiance.Server.Rust.Tests/join.rs"
