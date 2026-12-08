@@ -346,3 +346,16 @@ path = "../../src/Allegiance.Server.Rust/examples/team_serve.rs"
 [[test]]
 name = "team"
 path = "../../tests/Allegiance.Server.Rust.Tests/team.rs"
+
+# RS-H41 weapons, projectiles and damage (owned targets only).
+[[example]]
+name = "fire_oracle"
+path = "../../tools/rs-fire-oracle/main.rs"
+
+[[test]]
+name = "fire"
+path = "../../tests/Allegiance.Server.Rust.Tests/fire.rs"
+
+[[test]]
+name = "fire_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/fire_alloc.rs"

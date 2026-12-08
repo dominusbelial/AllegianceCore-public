@@ -1,0 +1,74 @@
+[
+  {
+    "name": "ArmedProbeLiveTests-1",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~ArmedProbeLiveTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=ArmedProbeLiveTests-1.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h41/verification-core-isolates",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-08T03:30:09Z",
+    "endedUtc": "2026-12-08T03:40:43Z",
+    "seconds": 634.721,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 2 s - Allegiance.Core.Tests.dll (net10.0)",
+    "fullOutputSha256": "55f343f7628323db7c74c14250f54f5777db3081cc71084748e2cb9356ba5a06"
+  },
+  {
+    "name": "ArmedProbeLiveTests-2",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~ArmedProbeLiveTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=ArmedProbeLiveTests-2.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h41/verification-core-isolates",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-08T03:40:43Z",
+    "endedUtc": "2026-12-08T03:42:57Z",
+    "seconds": 133.658,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 2 s - Allegiance.Core.Tests.dll (net10.0)",
+    "fullOutputSha256": "2ef6c32e9b7056f479fc53ed0fb2614416b43afd6a4d8d64db9a34eff023b682"
+  },
+  {
+    "name": "ArmedProbeLiveTests-3",
+    "command": [
+      "dotnet",
+      "test",
+      "tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "--no-build",
+      "--filter",
+      "FullyQualifiedName~ArmedProbeLiveTests",
+      "--settings",
+      "tools/test-tiers/sequential.runsettings",
+      "--logger",
+      "trx;LogFileName=ArmedProbeLiveTests-3.trx",
+      "--results-directory",
+      "$REPO/.scratch/rs-h41/verification-core-isolates",
+      "--nologo"
+    ],
+    "startedUtc": "2026-12-08T03:42:57Z",
+    "endedUtc": "2026-12-08T03:43:42Z",
+    "seconds": 44.705,
+    "exit": 0,
+    "output": "A total of 1 test files matched the specified pattern.\nPassed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 2 s - Allegiance.Core.Tests.dll (net10.0)",
+    "fullOutputSha256": "a447b7e10cdd9ae48974aee0384d4f3911f5872a093d71ad68c8d8512acd49a3"
+  }
+]

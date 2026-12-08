@@ -20,6 +20,22 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust weapons, projectiles and damage (RS-H41)** — H40-backed weapon cycles,
+  exact seeded dispersion draws, carrier muzzle/gunner aim, projectile slot reuse,
+  H37/H38 combat dispatch, shield/hull and station/asteroid damage, eight-slot
+  credit tracks, kill/assist shares, environmental damage and synchronous callbacks
+  in `src/Allegiance.Server.Rust/src/sim/fire.rs` and
+  `src/Allegiance.Server.Rust/src/sim/fire/`. Native `Igc/weaponIGC.cpp:142-348`,
+  `Igc/projectileIGC.cpp:120-230`, `Igc/shipIGC.cpp:1211-1334`;
+  exact C# policies in `docs/parity/rs-h41-fire.csv`. Independent scratch/pristine
+  Core differential, 1,200 live-sourced combat ticks, private weapon-class hashes,
+  compiled mutants and allocation/performance proof: `tools/rs-fire-oracle/README.md`;
+  tests `tests/Allegiance.Server.Rust.Tests/fire.rs` and
+  `tests/Allegiance.Server.Rust.Tests/fire_alloc.rs`. Receipt:
+  `docs/reports/RS_H41_WEAPONS_DAMAGE.md`. H42 expendables and H43 ejection/docking
+  own their bodies through synchronous seams; no production backend is enabled.
+
+
 - **Rust contact resolution (RS-H39)** — ordered body contacts and legacy/native
   queue modes in `src/Allegiance.Server.Rust/src/collision/contacts.rs`, with
   local-frame support separation in `src/Allegiance.Server.Rust/src/collision/contacts/separate.rs`.

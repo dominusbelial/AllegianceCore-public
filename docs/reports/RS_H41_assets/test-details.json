@@ -1,0 +1,526 @@
+{
+  "observedUtc": "2026-12-08T04:32:09Z",
+  "managed": [
+    {
+      "name": "P928AllocationTests-1",
+      "counts": {
+        "Passed": 2
+      },
+      "cases": [
+        {
+          "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+          "outcome": "Passed",
+          "seconds": 3.4066893
+        },
+        {
+          "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+          "outcome": "Passed",
+          "seconds": 3.1611968
+        }
+      ],
+      "trxSha256": "cfca7b92179bf0d87fc0230512880bc0c4f1a576ad51f7eb48dc6d9919ca384c"
+    },
+    {
+      "name": "P928AllocationTests-2",
+      "counts": {
+        "Passed": 2
+      },
+      "cases": [
+        {
+          "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+          "outcome": "Passed",
+          "seconds": 3.222212
+        },
+        {
+          "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+          "outcome": "Passed",
+          "seconds": 3.6875394
+        }
+      ],
+      "trxSha256": "d2a54e617dbab23116a839545d7e3828443089ebf6f3907e38fa1c02652424a3"
+    },
+    {
+      "name": "P928AllocationTests-3",
+      "counts": {
+        "Passed": 2
+      },
+      "cases": [
+        {
+          "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+          "outcome": "Passed",
+          "seconds": 3.4489222
+        },
+        {
+          "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+          "outcome": "Passed",
+          "seconds": 3.1879887
+        }
+      ],
+      "trxSha256": "dced7d0a28010e93c20455682ce8c3bc37fe13c6cb0a3f80265b64a4a880f885"
+    },
+    {
+      "name": "ShipKinematicsGoldenTests-1",
+      "counts": {
+        "Passed": 4
+      },
+      "cases": [
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0172711
+        },
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0001199
+        },
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0002189
+        },
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.000148
+        }
+      ],
+      "trxSha256": "5662effe2b4b552cd71c56f33a5cac689dedfca5dae35334d1a1d784bd6f34e7"
+    },
+    {
+      "name": "ShipKinematicsGoldenTests-2",
+      "counts": {
+        "Passed": 4
+      },
+      "cases": [
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0001155
+        },
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0001339
+        },
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0001968
+        },
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0160778
+        }
+      ],
+      "trxSha256": "a531851b45d258563cf24482cace908cdc68e6bdf18a211feb4ca00365005658"
+    },
+    {
+      "name": "ShipKinematicsGoldenTests-3",
+      "counts": {
+        "Passed": 4
+      },
+      "cases": [
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0001719
+        },
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0161022
+        },
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0001132
+        },
+        {
+          "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+          "outcome": "Passed",
+          "seconds": 0.0001248
+        }
+      ],
+      "trxSha256": "a8e9ad9068481b676ef390ae833badeab5e11535a3cd72501f96f444d2dde537"
+    }
+  ],
+  "isolated": [
+    {
+      "name": "P1066NativeSceneTests-1",
+      "counts": {
+        "Passed": 11
+      },
+      "cases": [
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Cloak_opacity_uses_the_desktop_shimmer_and_never_exposes_a_fully_solid_cloaked_hull",
+          "outcome": "Passed",
+          "seconds": 0.0030893
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.125, pulse: 0.5)",
+          "outcome": "Passed",
+          "seconds": 1.28e-05
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0, pulse: 0)",
+          "outcome": "Passed",
+          "seconds": 3.3e-06
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.150000006, pulse: 0)",
+          "outcome": "Passed",
+          "seconds": 0.0001086
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Shared_ship_strobes_are_bit_exact_to_desktop_layout_across_full_periods_and_orientation",
+          "outcome": "Passed",
+          "seconds": 0.0132578
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.0500000007, pulse: 0.5)",
+          "outcome": "Passed",
+          "seconds": 0.0067753
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.100000001, pulse: 1)",
+          "outcome": "Passed",
+          "seconds": 8e-07
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes",
+          "outcome": "Passed",
+          "seconds": 0.0214075
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Cluster_light_switches_every_component_and_unknown_cluster_uses_desktop_fallback",
+          "outcome": "Passed",
+          "seconds": 0.0047763
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Dust_uses_the_same_default_shell_and_browser_culling_only_removes_invisible_grains",
+          "outcome": "Passed",
+          "seconds": 0.0093326
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.5, pulse: 0)",
+          "outcome": "Passed",
+          "seconds": 0.002705
+        }
+      ],
+      "trxSha256": "ccfbd580280ca5e8aea18555de98de82748168bb4de7e6c8628304915a03cbdf"
+    },
+    {
+      "name": "P1066NativeSceneTests-2",
+      "counts": {
+        "Passed": 11
+      },
+      "cases": [
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Shared_ship_strobes_are_bit_exact_to_desktop_layout_across_full_periods_and_orientation",
+          "outcome": "Passed",
+          "seconds": 0.0132631
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Cloak_opacity_uses_the_desktop_shimmer_and_never_exposes_a_fully_solid_cloaked_hull",
+          "outcome": "Passed",
+          "seconds": 0.0030977
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.100000001, pulse: 1)",
+          "outcome": "Passed",
+          "seconds": 1.1e-06
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.0500000007, pulse: 0.5)",
+          "outcome": "Passed",
+          "seconds": 0.0067669
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0, pulse: 0)",
+          "outcome": "Passed",
+          "seconds": 3.5e-06
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.150000006, pulse: 0)",
+          "outcome": "Passed",
+          "seconds": 0.0001045
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.5, pulse: 0)",
+          "outcome": "Passed",
+          "seconds": 0.0026977
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Dust_uses_the_same_default_shell_and_browser_culling_only_removes_invisible_grains",
+          "outcome": "Passed",
+          "seconds": 0.0093391
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes",
+          "outcome": "Passed",
+          "seconds": 0.0213664
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Cluster_light_switches_every_component_and_unknown_cluster_uses_desktop_fallback",
+          "outcome": "Passed",
+          "seconds": 0.0047872
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.125, pulse: 0.5)",
+          "outcome": "Passed",
+          "seconds": 1.33e-05
+        }
+      ],
+      "trxSha256": "1349329d87021e0a691bc26e5d3e9618fe2795a114de26e441ac7902bed60384"
+    },
+    {
+      "name": "P1066NativeSceneTests-3",
+      "counts": {
+        "Passed": 11
+      },
+      "cases": [
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.100000001, pulse: 1)",
+          "outcome": "Passed",
+          "seconds": 1e-06
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Cluster_light_switches_every_component_and_unknown_cluster_uses_desktop_fallback",
+          "outcome": "Passed",
+          "seconds": 0.0047458
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes",
+          "outcome": "Passed",
+          "seconds": 0.0213966
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Shared_ship_strobes_are_bit_exact_to_desktop_layout_across_full_periods_and_orientation",
+          "outcome": "Passed",
+          "seconds": 0.0134516
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Dust_uses_the_same_default_shell_and_browser_culling_only_removes_invisible_grains",
+          "outcome": "Passed",
+          "seconds": 0.0093515
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.125, pulse: 0.5)",
+          "outcome": "Passed",
+          "seconds": 1.27e-05
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Cloak_opacity_uses_the_desktop_shimmer_and_never_exposes_a_fully_solid_cloaked_hull",
+          "outcome": "Passed",
+          "seconds": 0.0030616
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.0500000007, pulse: 0.5)",
+          "outcome": "Passed",
+          "seconds": 0.0068155
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0, pulse: 0)",
+          "outcome": "Passed",
+          "seconds": 3.7e-06
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.150000006, pulse: 0)",
+          "outcome": "Passed",
+          "seconds": 0.0001034
+        },
+        {
+          "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Strobe_envelope_matches_native_ramp_size_and_constant_color(time: 0.5, pulse: 0)",
+          "outcome": "Passed",
+          "seconds": 0.0027166
+        }
+      ],
+      "trxSha256": "244a2356a89e145829cdfa94d2417cb110795044a8285424b0c1d3e8f0c60d8e"
+    },
+    {
+      "name": "ShopLauncherMountNumberingLiveTests-1",
+      "counts": {
+        "Passed": 1
+      },
+      "cases": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.ShopLauncherMountNumberingLiveTests.ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live",
+          "outcome": "Passed",
+          "seconds": 1.5788781
+        }
+      ],
+      "trxSha256": "f7283d38b39ea31e2adb9181d43b563ccdb90d1e2633decbedc135301eb9139e"
+    },
+    {
+      "name": "ShopLauncherMountNumberingLiveTests-2",
+      "counts": {
+        "Passed": 1
+      },
+      "cases": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.ShopLauncherMountNumberingLiveTests.ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live",
+          "outcome": "Passed",
+          "seconds": 1.5222592
+        }
+      ],
+      "trxSha256": "2ba800f4bd0964d41003d5637a2002e5f5160a2c6b9c34de8d4b41c556b5a1b4"
+    },
+    {
+      "name": "ShopLauncherMountNumberingLiveTests-3",
+      "counts": {
+        "Passed": 1
+      },
+      "cases": [
+        {
+          "name": "Allegiance.ClientCore.MonoGame.Tests.ShopLauncherMountNumberingLiveTests.ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live",
+          "outcome": "Passed",
+          "seconds": 1.5598644
+        }
+      ],
+      "trxSha256": "d46acab3f77c29147c172078dd688055adb41599ee4c894e9c2ef11ac705e038"
+    },
+    {
+      "name": "ArmedProbeLiveTests-1",
+      "counts": {
+        "Passed": 3
+      },
+      "cases": [
+        {
+          "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.P641_quick_ready_and_shoot_only_target_live(quick: True, delay: 5)",
+          "outcome": "Passed",
+          "seconds": 0.2653186
+        },
+        {
+          "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.Armed_probe_spawns_hits_and_damages_enemy_with_ammo_decrement_live",
+          "outcome": "Passed",
+          "seconds": 0.2708381
+        },
+        {
+          "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.P641_quick_ready_and_shoot_only_target_live(quick: False, delay: 30)",
+          "outcome": "Passed",
+          "seconds": 1.7705525
+        }
+      ],
+      "trxSha256": "93cd70362a6dfee08b261650b2e781f92b795b72a81d34ecd955996bba95c3bf"
+    },
+    {
+      "name": "ArmedProbeLiveTests-2",
+      "counts": {
+        "Passed": 3
+      },
+      "cases": [
+        {
+          "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.P641_quick_ready_and_shoot_only_target_live(quick: False, delay: 30)",
+          "outcome": "Passed",
+          "seconds": 1.6035016
+        },
+        {
+          "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.Armed_probe_spawns_hits_and_damages_enemy_with_ammo_decrement_live",
+          "outcome": "Passed",
+          "seconds": 0.2311131
+        },
+        {
+          "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.P641_quick_ready_and_shoot_only_target_live(quick: True, delay: 5)",
+          "outcome": "Passed",
+          "seconds": 0.2339313
+        }
+      ],
+      "trxSha256": "4ea5c83e8461df6d60c2f597ae82b9df3f0fc72d7f9c3bc000f6d5dc089716fb"
+    },
+    {
+      "name": "ArmedProbeLiveTests-3",
+      "counts": {
+        "Passed": 3
+      },
+      "cases": [
+        {
+          "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.P641_quick_ready_and_shoot_only_target_live(quick: False, delay: 30)",
+          "outcome": "Passed",
+          "seconds": 1.5644355
+        },
+        {
+          "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.Armed_probe_spawns_hits_and_damages_enemy_with_ammo_decrement_live",
+          "outcome": "Passed",
+          "seconds": 0.2531275
+        },
+        {
+          "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.P641_quick_ready_and_shoot_only_target_live(quick: True, delay: 5)",
+          "outcome": "Passed",
+          "seconds": 0.2051471
+        }
+      ],
+      "trxSha256": "4595854f78a34a6abb52eadad1c9c7d34247c7f5168b0d99ba84be33ed00f352"
+    }
+  ],
+  "fast": {
+    "seconds": 765.6797733040294,
+    "calibration": {
+      "factor": 1.1787002652519893,
+      "referenceMs": 4.4437,
+      "nominalMs": 3.77,
+      "fastLimitSeconds": 11.787002652519893
+    },
+    "errors": [
+      "Allegiance.ClientCore.MonoGame.Tests: main failed",
+      "Allegiance.ClientCore.Tests: main failed",
+      "Allegiance.Core.Tests: main failed",
+      "Test coverage differs: missing 12 cases, sample={'Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P700_GlobalRecallCannotDefendSectorWithoutFriendlyStation': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.Gate_b_recent_ejects_can_substitute_for_live_pods_then_all_true_drops_once': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P831_Rearm_still_waits_inside_the_grace': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P832d_Side_intel_contains_only_wire_observed_artifacts_and_forgets_a_pickup': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P926_Intel_generation_detects_restart_without_resetting_for_late_joiners_or_repeated_samples': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P953_Recon_completes_enemy_sighting_and_raid_then_scouts_the_existing_rendezvous': 1, 'Allegiance.ClientCore.Tests.P1077CommanderStallTests.Stalled_constructor_releases_the_rock_and_retargets_another_compatible_rock': 1, 'Allegiance.ClientCore.Tests.P1077CommanderStallTests.Shrinking_distance_is_progress_and_never_triggers_the_net': 1, 'Allegiance.ClientCore.Tests.P1077CommanderStallTests.A_rock_reporting_building_is_never_abandoned': 1}; extra 0 cases, sample={}",
+      "1 Fast test executions exceeded the calibrated 10 second limit"
+    ],
+    "timingOffenders": [
+      {
+        "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.Armed_probe_spawns_hits_and_damages_enemy_with_ammo_decrement_live",
+        "method": "Allegiance.Core.Tests.ArmedProbeLiveTests.Armed_probe_spawns_hits_and_damages_enemy_with_ammo_decrement_live",
+        "outcome": "Failed",
+        "seconds": 38.7852379
+      }
+    ],
+    "summarySha256": "b7621f9a0c6eb16d7edfd3012eec62cc9df0e51dd72e8c9c2bc9269c0fc50c7f",
+    "counts": {
+      "Passed": 17725,
+      "Failed": 5,
+      "NotExecuted": 7
+    },
+    "failures": [
+      {
+        "name": "Allegiance.Core.Tests.ArmedProbeLiveTests.Armed_probe_spawns_hits_and_damages_enemy_with_ammo_decrement_live",
+        "duration": "00:00:38.7852379",
+        "message": "enemy must take damage from the armed probe (fraction 1.0000)",
+        "trxSha256": "b4b7c69f35aed1ed2da3d639a23eaa61bbf62b8a46217c3d3b4d4ed659d7bee5"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+        "duration": "00:00:00.4853095",
+        "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Classic C100F69A43C7A4E8DE520F9\"\u00b7\u00b7\u00b7\nNot found: \"DEAF3D5912741439BF1F8487539FECD77D9B457AB\"\u00b7\u00b7\u00b7",
+        "trxSha256": "edeb0ba323c60315363838a8d5e4328e8d6f2d46179cf4bb5780707df591b4f7"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+        "duration": "00:00:00.7471750",
+        "message": "Assert.Contains() Failure: Sub-string not found\nString:    \"RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD\"\u00b7\u00b7\u00b7\nNot found: \"28FB84F3BD41A1886F25D682CA62FB590F10FEDF1\"\u00b7\u00b7\u00b7",
+        "trxSha256": "edeb0ba323c60315363838a8d5e4328e8d6f2d46179cf4bb5780707df591b4f7"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.ShopLauncherMountNumberingLiveTests.ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live",
+        "duration": "00:00:01.4835507",
+        "message": "Assert.NotEqual() Failure: Values are equal\nExpected: Not ExpandedPartData { PartId = 0, Amount = 0, MountId = 0, FractionMounted = 0 }\nActual:       ExpandedPartData { PartId = 0, Amount = 0, MountId = 0, FractionMounted = 0 }",
+        "trxSha256": "edeb0ba323c60315363838a8d5e4328e8d6f2d46179cf4bb5780707df591b4f7"
+      },
+      {
+        "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes",
+        "duration": "00:00:00.0377235",
+        "message": "Assert.Equal() Failure: Values differ\nExpected: 0\nActual:   3056",
+        "trxSha256": "edeb0ba323c60315363838a8d5e4328e8d6f2d46179cf4bb5780707df591b4f7"
+      }
+    ],
+    "abortedHosts": [
+      {
+        "log": ".scratch/rs-h41/verification-final/fast/fast/Allegiance.ClientCore.Tests-main.log",
+        "stack": "Unhandled exception. System.InvalidOperationException: not connected\n   at Allegiance.Core.Transport.TcpTransport.Send(ConnectionId target, ReadOnlySpan`1 data, Boolean guaranteed, Int32 coalesceKey) in $REPO/src/Allegiance.Core/Transport/TcpTransport.cs:line 626\n   at Allegiance.Core.Transport.TcpTransport.Send(ConnectionId target, ReadOnlySpan`1 data, Boolean guaranteed) in $REPO/src/Allegiance.Core/Transport/TcpTransport.cs:line 590\n   at Allegiance.ClientCore.Session.ConnectionSession.Send(Byte[] packet) in $REPO/src/Allegiance.ClientCore/Session/ConnectionSession.cs:line 1398\n   at Allegiance.ClientCore.Session.ConnectionSession.SendPing() in $REPO/src/Allegiance.ClientCore/Session/ConnectionSession.cs:line 638\n   at Allegiance.ClientCore.Session.ConnectionSession.KeepAliveLoop() in $REPO/src/Allegiance.ClientCore/Session/ConnectionSession.cs:line 597\n   at System.Threading.Thread.StartCallback()Unhandled exception. System.InvalidOperationException: not connected\n   at Allegiance.Core.Transport.TcpTransport.Send(ConnectionId target, ReadOnlySpan`1 data, Boolean guaranteed, Int32 coalesceKey) in $REPO/src/Allegiance.Core/Transport/TcpTransport.cs:line 626\n   at Allegiance.Core.Transport.TcpTransport.Send(ConnectionId target, ReadOnlySpan`1 data, Boolean guaranteed) in $REPO/src/Allegiance.Core/Transport/TcpTransport.cs:line 590",
+        "logSha256": "391ca795e7e464a78d2f4fe3fc5fea74c41e7692d7325454c6e05a4091cf67b2"
+      }
+    ]
+  }
+}

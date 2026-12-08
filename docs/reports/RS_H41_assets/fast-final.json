@@ -1,0 +1,19 @@
+[
+  {
+    "name": "fast",
+    "command": [
+      "tools/run-tests.sh",
+      "--tier",
+      "fast",
+      "--no-build",
+      "--results-dir",
+      "$REPO/.scratch/rs-h41/verification-final/fast"
+    ],
+    "startedUtc": "2026-12-08T03:13:45Z",
+    "endedUtc": "2026-12-08T03:29:16Z",
+    "seconds": 930.589,
+    "exit": 1,
+    "output": "fast/main Allegiance.ClientCore.Browser.Tests: {'Passed': 69} (1.4s); $REPO/.scratch/rs-h41/verification-final/fast/fast/Allegiance.ClientCore.Browser.Tests-main.log\nfast/main Allegiance.Update.Tests: {'Passed': 55} (2.7s); $REPO/.scratch/rs-h41/verification-final/fast/fast/Allegiance.Update.Tests-main.log\nfast/main Allegiance.Lobby.Tests: {'Passed': 332} (10.1s); $REPO/.scratch/rs-h41/verification-final/fast/fast/Allegiance.Lobby.Tests-main.log\nfast/main Allegiance.ClientCore.Game.Browser.Tests: {'Passed': 567} (10.2s); $REPO/.scratch/rs-h41/verification-final/fast/fast/Allegiance.ClientCore.Game.Browser.Tests-main.log\nfast/main Allegiance.ClientCore.MonoGame.Tests: {'Passed': 7117, 'Failed': 4, 'NotExecuted': 4} (180.1s); $REPO/.scratch/rs-h41/verification-final/fast/fast/Allegiance.ClientCore.MonoGame.Tests-main.log\nfast/main Allegiance.ClientCore.Tests: {'Passed': 2635} (311.7s); $REPO/.scratch/rs-h41/verification-final/fast/fast/Allegiance.ClientCore.Tests-main.log\nfast/main Allegiance.Core.Tests: {'Passed': 6931, 'Failed': 1, 'NotExecuted': 3} (743.2s); $REPO/.scratch/rs-h41/verification-final/fast/fast/Allegiance.Core.Tests-main.log\nfast/quarantine Allegiance.ClientCore.Tests: {'Passed': 2} (4.7s); $REPO/.scratch/rs-h41/verification-final/fast/fast/Allegiance.ClientCore.Tests-quarantine.log\nfast/quarantine Allegiance.Core.Tests: {'Passed': 17} (7.1s); $REPO/.scratch/rs-h41/verification-final/fast/fast/Allegiance.Core.Tests-quarantine.log\nfast: 17737 tests, 765.7s, FAIL\n  ERROR: Allegiance.ClientCore.MonoGame.Tests: main failed\n  ERROR: Allegiance.ClientCore.Tests: main failed\n  ERROR: Allegiance.Core.Tests: main failed\n  ERROR: Test coverage differs: missing 12 cases, sample={'Allegiance.ClientCore.Tests.BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P700_GlobalRecallCannotDefendSectorWithoutFriendlyStation': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.Gate_b_recent_ejects_can_substitute_for_live_pods_then_all_true_drops_once': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P831_Rearm_still_waits_inside_the_grace': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P832d_Side_intel_contains_only_wire_observed_artifacts_and_forgets_a_pickup': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P926_Intel_generation_detects_restart_without_resetting_for_late_joiners_or_repeated_samples': 1, 'Allegiance.ClientCore.Tests.BotFixRegressionTests.P953_Recon_completes_enemy_sighting_and_raid_then_scouts_the_existing_rendezvous': 1, 'Allegiance.ClientCore.Tests.P1077CommanderStallTests.Stalled_constructor_releases_the_rock_and_retargets_another_compatible_rock': 1, 'Allegiance.ClientCore.Tests.P1077CommanderStallTests.Shrinking_distance_is_progress_and_never_triggers_the_net': 1, 'Allegiance.ClientCore.Tests.P1077CommanderStallTests.A_rock_reporting_building_is_never_abandoned': 1}; extra 0 cases, sample={}\n  ERROR: 1 Fast test executions exceeded the calibrated 10 second limit\nFAIL: $REPO/.scratch/rs-h41/verification-final/fast/summary.json",
+    "fullOutputSha256": "92ccd1e0fe99aad5ea86b90a7cf843895f59358c74e8a710f40cfd3fcff140db"
+  }
+]

@@ -1,0 +1,608 @@
+[
+  {
+    "name": "rs-igc-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T02:47:16Z",
+    "endedUtc": "2026-12-08T02:47:51Z",
+    "seconds": 35.419,
+    "exit": 1,
+    "output": "    0 Warning(s)\n    0 Error(s)\n    0 Warning(s)\n    0 Error(s)\nwarning: failed to write cache, path: $HOME/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64, error: Read-only file system (os error 30)\nerror: failed to create directory `$HOME/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`\n  Read-only file system (os error 30)\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--locked', '--example', 'igc_tables', '--example', 'file_map', '--example', 'topology', '--example', 'population']' returned non-zero exit status 101.",
+    "fullOutputSha256": "21910b2537bda05447cb7d3b8b3402409e2951501c18a9e6ac248b610ae1d443"
+  },
+  {
+    "name": "rs-igc-oracle-check_h24-write",
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check_h24.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T02:47:51Z",
+    "endedUtc": "2026-12-08T02:50:06Z",
+    "seconds": 134.303,
+    "exit": 0,
+    "output": "  Downloaded sha2 v0.11.3\n   Compiling sha2 v0.11.3\nWaiting for shared .NET test lock\nH24: 9 scripts regenerated; every canonical C#/Rust byte matches",
+    "fullOutputSha256": "3c85ba12917000cb0305274a4759ad8cca0de36b96dfc31ecae44da79ec6a686"
+  },
+  {
+    "name": "rs-igc-oracle-check_h24-strict",
+    "command": [
+      "python3",
+      "tools/rs-igc-oracle/check_h24.py"
+    ],
+    "startedUtc": "2026-12-08T02:50:06Z",
+    "endedUtc": "2026-12-08T02:50:09Z",
+    "seconds": 3.673,
+    "exit": 1,
+    "output": "error[E0583]: file not found for module `damage`\nerror[E0583]: file not found for module `projectile`\nerror[E0583]: file not found for module `tracking`\nerror[E0432]: unresolved import `super::ProjectileType`\nwarning: unused import: `damage::*`\nwarning: unused import: `projectile::*`\nwarning: unused import: `tracking::*`\nerror[E0609]: no field `position` on type `Kinematics`\nSome errors have detailed explanations: E0432, E0583, E0609.\nFor more information about an error, try `rustc --explain E0432`.\nwarning: `allegiance-server` (lib) generated 3 warnings\nerror: could not compile `allegiance-server` (lib) due to 5 previous errors; 3 warnings emitted\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--locked', '--example', 'tick_owner']' returned non-zero exit status 101.",
+    "fullOutputSha256": "560b386a0491ea3433c31afd6fba44a8d2a328a19fcbc844c942f422f350f189"
+  },
+  {
+    "name": "rs-cvh-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-cvh-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T02:50:09Z",
+    "endedUtc": "2026-12-08T02:50:16Z",
+    "seconds": 7.152,
+    "exit": 1,
+    "output": "    0 Warning(s)\n    0 Error(s)\nwarning: failed to write cache, path: $HOME/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64, error: Read-only file system (os error 30)\nerror: failed to create directory `$HOME/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`\n  Read-only file system (os error 30)\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--locked', '--example', 'cvh_geometry']' returned non-zero exit status 101.",
+    "fullOutputSha256": "9e8c47a1ed2022496258d7a83f37c64c18544b0f8d1c74c1ed1693e3978fb11c"
+  },
+  {
+    "name": "rs-oracle-bundles-check-write",
+    "command": [
+      "python3",
+      "tools/rs-oracle/bundles/check.py",
+      "--private",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T02:50:16Z",
+    "endedUtc": "2026-12-08T03:02:16Z",
+    "seconds": 719.382,
+    "exit": 0,
+    "output": "    0 Warning(s)\n    0 Error(s)\nWaiting for shared .NET test lock\nbundle: 908 source vectors, 19 payload files; SHA-256 receipts written\nprivate corpus: generated hash-verified decoded tables generated\nbundle oracle: 19 hashed payload files match; manifest and SHA256SUMS match",
+    "fullOutputSha256": "63975f32c2c6866b7e4da1bcaf476613a20221cc673accd778ed1822dddef1c0"
+  },
+  {
+    "name": "rs-oracle-bundles-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-oracle/bundles/check.py",
+      "--private"
+    ],
+    "startedUtc": "2026-12-08T03:02:16Z",
+    "endedUtc": "2026-12-08T03:02:39Z",
+    "seconds": 23.266,
+    "exit": 0,
+    "output": "    0 Warning(s)\n    0 Error(s)\nWaiting for shared .NET test lock\nbundle: 908 source vectors, 19 payload files; SHA-256 receipts written\nprivate corpus: generated hash-verified decoded tables generated\nbundle oracle: 19 hashed payload files match; manifest and SHA256SUMS match",
+    "fullOutputSha256": "a09207909d54908a187da0a423af33f579ec71c908c32b5a1b8311d22e6c7f19"
+  },
+  {
+    "name": "rs-oracle-schema-check-write",
+    "command": [
+      "python3",
+      "tools/rs-oracle/schema/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:02:39Z",
+    "endedUtc": "2026-12-08T03:02:40Z",
+    "seconds": 1.402,
+    "exit": 0,
+    "output": "    0 Warning(s)\n    0 Error(s)\nschema corpus: 3 messages, 14 decode rows, 11 packet rows, 103 EXPORT(26) rows, 74 compact record rows, 4 compact message rows, 9 compact refusal rows; SHA-256 receipt written",
+    "fullOutputSha256": "a5fc602caa4aeb1cbcabf72be8811efc3e1fdfe6c9251ede86857f6e19ba9d8c"
+  },
+  {
+    "name": "rs-oracle-schema-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-oracle/schema/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:02:40Z",
+    "endedUtc": "2026-12-08T03:02:42Z",
+    "seconds": 1.787,
+    "exit": 0,
+    "output": "    0 Warning(s)\n    0 Error(s)\nschema corpus: 3 messages, 14 decode rows, 11 packet rows, 103 EXPORT(26) rows, 74 compact record rows, 4 compact message rows, 9 compact refusal rows; SHA-256 receipt written\nschema corpus clean: 4 file(s) match the shipped C# oracle",
+    "fullOutputSha256": "e8cd6436868f6029c96764126e5c8b61a507ac4aca3ff881d8834f3cededd4b6"
+  },
+  {
+    "name": "rs-tcp-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-tcp-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:02:42Z",
+    "endedUtc": "2026-12-08T03:03:06Z",
+    "seconds": 23.513,
+    "exit": 0,
+    "output": "   Compiling sha2 v0.11.3\nWaiting for shared .NET test lock\nbody-deadline.script: 8 action barriers match\ncap-precedence-ip.script: 4 action barriers match\ncap-precedence-total.script: 4 action barriers match\ndata-refusals.script: 40 action barriers match\nframe-deadline.script: 8 action barriers match\ngreet-dribble-deadline.script: 9 action barriers match\ngreet-silent-timeout.script: 6 action barriers match\ngreet-timeout.script: 7 action barriers match\ngreeting-boundary.script: 4 action barriers match\ngreeting-empty.script: 4 action barriers match\ngreeting-refusals.script: 21 action barriers match\ngreeting-utf8-invalid.script: 4 action barriers match\ngreeting-utf8-truncated.script: 4 action barriers match\ngreeting-utf8.script: 4 action barriers match\nidle-deadline.script: 4 action barriers match\nidle-then-frame.script: 7 action barriers match\npending-cap.script: 12 action barriers match\nper-ip-cap.script: 11 action barriers match\nshutdown-pending.script: 2 action barriers match\ntotal-cap.script: 11 action barriers match\nunchanged Bot: greeting and 1160-byte LOGONREQ packet match\nnegative control pending-cap: timeline[1].outcome\nnegative control frame-deadline: timeline[5].established\nH25 independent loopback oracle clean",
+    "fullOutputSha256": "e51d68f255ff88c171ff7f66ef0c177bbafdffbbfb872bee76103f21527542bf"
+  },
+  {
+    "name": "rs-tcp-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-tcp-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:03:06Z",
+    "endedUtc": "2026-12-08T03:03:27Z",
+    "seconds": 20.936,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\nbody-deadline.script: 8 action barriers match\ncap-precedence-ip.script: 4 action barriers match\ncap-precedence-total.script: 4 action barriers match\ndata-refusals.script: 40 action barriers match\nframe-deadline.script: 8 action barriers match\ngreet-dribble-deadline.script: 9 action barriers match\ngreet-silent-timeout.script: 6 action barriers match\ngreet-timeout.script: 7 action barriers match\ngreeting-boundary.script: 4 action barriers match\ngreeting-empty.script: 4 action barriers match\ngreeting-refusals.script: 21 action barriers match\ngreeting-utf8-invalid.script: 4 action barriers match\ngreeting-utf8-truncated.script: 4 action barriers match\ngreeting-utf8.script: 4 action barriers match\nidle-deadline.script: 4 action barriers match\nidle-then-frame.script: 7 action barriers match\npending-cap.script: 12 action barriers match\nper-ip-cap.script: 11 action barriers match\nshutdown-pending.script: 2 action barriers match\ntotal-cap.script: 11 action barriers match\nunchanged Bot: greeting and 1160-byte LOGONREQ packet match\nnegative control pending-cap: timeline[1].outcome\nnegative control frame-deadline: timeline[5].established\nH25 independent loopback oracle clean",
+    "fullOutputSha256": "c865a14254396a258fcc1359fdbf6e0e778ff8c5359b8a8a7fcb2a3b73b548d9"
+  },
+  {
+    "name": "rs-ingress-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-ingress-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:03:27Z",
+    "endedUtc": "2026-12-08T03:03:45Z",
+    "seconds": 18.337,
+    "exit": 1,
+    "output": "Waiting for shared .NET test lock\n    if result.returncode:raise RuntimeError(result.stderr.decode(errors='replace')+'\\n'+result.stdout.decode(errors='replace'))\nRuntimeError:     Updating crates.io index\nwarning: failed to write cache, path: $HOME/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64, error: Read-only file system (os error 30)\nerror: failed to create directory `$HOME/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`\n  Read-only file system (os error 30)",
+    "fullOutputSha256": "adb0ae6d63cf51f619db31f55e8d0ee9cd94976f50c8ec3a710ffd473c561355"
+  },
+  {
+    "name": "rs-ingress-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-ingress-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:03:45Z",
+    "endedUtc": "2026-12-08T03:03:53Z",
+    "seconds": 7.594,
+    "exit": 1,
+    "output": "Waiting for shared .NET test lock\n    if result.returncode:raise RuntimeError(result.stderr.decode(errors='replace')+'\\n'+result.stdout.decode(errors='replace'))\nRuntimeError:     Updating crates.io index\nwarning: failed to write cache, path: $HOME/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64, error: Read-only file system (os error 30)\nerror: failed to create directory `$HOME/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`\n  Read-only file system (os error 30)",
+    "fullOutputSha256": "3383171bb93c4444456ccd01cd84fc5e6e9d998f4437b8ce316ab0865162f8c5"
+  },
+  {
+    "name": "rs-output-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-output-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:03:53Z",
+    "endedUtc": "2026-12-08T03:04:00Z",
+    "seconds": 7.817,
+    "exit": 1,
+    "output": "Waiting for shared .NET test lock\n    if p.returncode:raise RuntimeError(p.stderr.decode(errors='replace')+'\\n'+p.stdout.decode(errors='replace'))\nRuntimeError:     Updating crates.io index\nwarning: failed to write cache, path: $HOME/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64, error: Read-only file system (os error 30)\nerror: failed to create directory `$HOME/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`\n  Read-only file system (os error 30)",
+    "fullOutputSha256": "cc6a87bdca0123dd067404a504408014171d3d0622a5af1e190646d4043a4c37"
+  },
+  {
+    "name": "rs-output-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-output-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:04:00Z",
+    "endedUtc": "2026-12-08T03:04:06Z",
+    "seconds": 5.321,
+    "exit": 1,
+    "output": "Waiting for shared .NET test lock\n    if p.returncode:raise RuntimeError(p.stderr.decode(errors='replace')+'\\n'+p.stdout.decode(errors='replace'))\nRuntimeError:     Updating crates.io index\nwarning: failed to write cache, path: $HOME/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64, error: Read-only file system (os error 30)\nerror: failed to create directory `$HOME/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`\n  Read-only file system (os error 30)",
+    "fullOutputSha256": "e81006b82c30c95f4d155a793f17d16463096775866117bf66dcad74d4c5f552"
+  },
+  {
+    "name": "rs-udp-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-udp-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:04:06Z",
+    "endedUtc": "2026-12-08T03:04:11Z",
+    "seconds": 4.97,
+    "exit": 1,
+    "output": "Waiting for shared .NET test lock\n    if result.returncode:raise RuntimeError(result.stderr.decode(errors='replace')+'\\n'+result.stdout.decode(errors='replace'))\nRuntimeError:     Updating crates.io index\nwarning: failed to write cache, path: $HOME/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64, error: Read-only file system (os error 30)\nerror: failed to create directory `$HOME/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`\n  Read-only file system (os error 30)",
+    "fullOutputSha256": "ded8b9c53e4ad3ba5ffbff368ad128e5a387ebb41c830ab0a7c849c8f019f4d5"
+  },
+  {
+    "name": "rs-udp-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-udp-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:04:11Z",
+    "endedUtc": "2026-12-08T03:04:15Z",
+    "seconds": 4.594,
+    "exit": 1,
+    "output": "Waiting for shared .NET test lock\n    if result.returncode:raise RuntimeError(result.stderr.decode(errors='replace')+'\\n'+result.stdout.decode(errors='replace'))\nRuntimeError:     Updating crates.io index\nwarning: failed to write cache, path: $HOME/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64, error: Read-only file system (os error 30)\nerror: failed to create directory `$HOME/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`\n  Read-only file system (os error 30)",
+    "fullOutputSha256": "b7af8ef624b707c156a28d3dffe0fa6cd815f7bb79d0669634cef612905c5ee6"
+  },
+  {
+    "name": "rs-udp-oracle-schedule-check-write",
+    "command": [
+      "python3",
+      "tools/rs-udp-oracle/schedule/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:04:15Z",
+    "endedUtc": "2026-12-08T03:04:22Z",
+    "seconds": 7.001,
+    "exit": 1,
+    "output": "Waiting for shared .NET test lock\n    if p.returncode:raise RuntimeError(p.stdout.decode(errors='replace')+'\\n'+p.stderr.decode(errors='replace'))\nRuntimeError: \nwarning: failed to write cache, path: $HOME/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64, error: Read-only file system (os error 30)\nerror: failed to create directory `$HOME/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`\n  Read-only file system (os error 30)",
+    "fullOutputSha256": "0dfda51e2f26186f99e20b0cd1d63940b26b148860845e3e0ca1dc5210e24167"
+  },
+  {
+    "name": "rs-udp-oracle-schedule-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-udp-oracle/schedule/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:04:22Z",
+    "endedUtc": "2026-12-08T03:04:25Z",
+    "seconds": 2.898,
+    "exit": 1,
+    "output": "Waiting for shared .NET test lock\n    if p.returncode:raise RuntimeError(p.stdout.decode(errors='replace')+'\\n'+p.stderr.decode(errors='replace'))\nRuntimeError: \nwarning: failed to write cache, path: $HOME/.cargo/registry/index/index.crates.io-1949cf8c6b5b557f/.cache/ba/se/base64, error: Read-only file system (os error 30)\nerror: failed to create directory `$HOME/.cargo/registry/cache/index.crates.io-1949cf8c6b5b557f`\n  Read-only file system (os error 30)",
+    "fullOutputSha256": "042b8d3c2241387af9bab50cfe3eb73bd4cbce2a334768947e3c92cfcd01f0b3"
+  },
+  {
+    "name": "rs-ws-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-ws-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:04:25Z",
+    "endedUtc": "2026-12-08T03:08:41Z",
+    "seconds": 255.757,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\naccept-basic.script: 4 rows byte-equal\naccept-dribble.script: 4 rows byte-equal\naccept-late-completion.script: 6 rows byte-equal\naccept-split.script: 4 rows byte-equal\nhandshake-partial.script: 5 rows byte-equal\nhandshake-timeout.script: 4 rows byte-equal\nheader-limits.script: 56 rows byte-equal\nloopback-dev-off.script: 8 rows byte-equal\nloopback-dev-proxy-configured.script: 8 rows byte-equal\nnext-id-overflow.script: 9 rows byte-equal\norigin-list.script: 16 rows byte-equal\nphysical-attempts.script: 9 rows byte-equal\nphysical-cap.script: 6 rows byte-equal\nphysical-exempt.script: 8 rows byte-equal\nphysical-per-ip.script: 3 rows byte-equal\nproxy-forwarded.script: 36 rows byte-equal\nrate-attempts.script: 13 rows byte-equal\nrefusal-cases.script: 116 rows byte-equal\nunchanged C# WebSocketTransport: handshake complete, 199-byte head\nnegative control origin-case-insensitive: refusal-cases {'step': 38, 'connection': 10, 'op': 'response'} field [38].status\nnegative control source-lease-not-released: accept-basic {'step': 3, 'connection': 1, 'op': 'close'} field [3].source.live\nH30 independent WebSocket upgrade oracle clean\nWaiting for shared .NET test lock (peer)\nauthenticated-cap.script: 5 rows byte-equal\ncancel.script: 6 rows byte-equal\nflush-close.script: 8 rows byte-equal\nfragment-count.script: 6 rows byte-equal\nfragment-deadline.script: 5 rows byte-equal\nfragments-ping-pong.script: 6 rows byte-equal\nframe-violations.script: 20 rows byte-equal\nguaranteed-age.script: 8 rows byte-equal\nmessage-deadline.script: 5 rows byte-equal\npeer-close.script: 4 rows byte-equal\nping-dribble-fragments.script: 8 rows byte-equal\nprelogon-boundary.script: 6 rows byte-equal\nqueue-hard-cap.script: 7 rows byte-equal\nqueue-shed.script: 9 rows byte-equal\nreplace-inflight.script: 8 rows byte-equal\nreplace-pending.script: 9 rows byte-equal\nunchanged C# WebSocketTransport: LOGONREQ 1166 B -> LOGONACK 33 B byte-equal (120 scripted rows)\nnegative control inflight-replaceable: replace-inflight {'step': 3, 'connection': 1, 'op': 'hold'} field [3].receipts.queuedEntries\nnegative control fragment-deadline-idle: fragment-deadline {'step': 3, 'connection': 1, 'op': 'recv'} field [3].outcome\nH31 independent WebSocket framing/queue oracle clean",
+    "fullOutputSha256": "29e9e18072c3e9c2efb96536af60a178d4142ed4e5974c7cec7e48d21e0f024e"
+  },
+  {
+    "name": "rs-ws-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-ws-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:08:41Z",
+    "endedUtc": "2026-12-08T03:14:37Z",
+    "seconds": 355.696,
+    "exit": 0,
+    "output": "Waiting for shared .NET test lock\naccept-basic.script: 4 rows byte-equal\naccept-dribble.script: 4 rows byte-equal\naccept-late-completion.script: 6 rows byte-equal\naccept-split.script: 4 rows byte-equal\nhandshake-partial.script: 5 rows byte-equal\nhandshake-timeout.script: 4 rows byte-equal\nheader-limits.script: 56 rows byte-equal\nloopback-dev-off.script: 8 rows byte-equal\nloopback-dev-proxy-configured.script: 8 rows byte-equal\nnext-id-overflow.script: 9 rows byte-equal\norigin-list.script: 16 rows byte-equal\nphysical-attempts.script: 9 rows byte-equal\nphysical-cap.script: 6 rows byte-equal\nphysical-exempt.script: 8 rows byte-equal\nphysical-per-ip.script: 3 rows byte-equal\nproxy-forwarded.script: 36 rows byte-equal\nrate-attempts.script: 13 rows byte-equal\nrefusal-cases.script: 116 rows byte-equal\nunchanged C# WebSocketTransport: handshake complete, 199-byte head\nnegative control origin-case-insensitive: refusal-cases {'step': 38, 'connection': 10, 'op': 'response'} field [38].status\nnegative control source-lease-not-released: accept-basic {'step': 3, 'connection': 1, 'op': 'close'} field [3].source.live\nH30 independent WebSocket upgrade oracle clean\nWaiting for shared .NET test lock (peer)\nauthenticated-cap.script: 5 rows byte-equal\ncancel.script: 6 rows byte-equal\nflush-close.script: 8 rows byte-equal\nfragment-count.script: 6 rows byte-equal\nfragment-deadline.script: 5 rows byte-equal\nfragments-ping-pong.script: 6 rows byte-equal\nframe-violations.script: 20 rows byte-equal\nguaranteed-age.script: 8 rows byte-equal\nmessage-deadline.script: 5 rows byte-equal\npeer-close.script: 4 rows byte-equal\nping-dribble-fragments.script: 8 rows byte-equal\nprelogon-boundary.script: 6 rows byte-equal\nqueue-hard-cap.script: 7 rows byte-equal\nqueue-shed.script: 9 rows byte-equal\nreplace-inflight.script: 8 rows byte-equal\nreplace-pending.script: 9 rows byte-equal\nunchanged C# WebSocketTransport: LOGONREQ 1166 B -> LOGONACK 33 B byte-equal (120 scripted rows)\nnegative control inflight-replaceable: replace-inflight {'step': 3, 'connection': 1, 'op': 'hold'} field [3].receipts.queuedEntries\nnegative control fragment-deadline-idle: fragment-deadline {'step': 3, 'connection': 1, 'op': 'recv'} field [3].outcome\nH31 independent WebSocket framing/queue oracle clean",
+    "fullOutputSha256": "29e9e18072c3e9c2efb96536af60a178d4142ed4e5974c7cec7e48d21e0f024e"
+  },
+  {
+    "name": "rs-motion-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-motion-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:14:37Z",
+    "endedUtc": "2026-12-08T03:29:51Z",
+    "seconds": 914.704,
+    "exit": 0,
+    "output": "{\"name\": \"smoke\", \"steps\": 96, \"sha256\": \"edf55c98145a7f332ff043ed1a021dd44b08885deedc48b9b983cafad8bb5bc9\"}\n{\"name\": \"scripted\", \"steps\": 2585, \"sha256\": \"99fcc1e25e72e83496c02bc272c6f65a9a1bc03c47c1224a8703b8c72038d78c\"}\n{\"name\": \"live-controls\", \"steps\": 42, \"sha256\": \"5a70b2269fc95ee7cf6e57d1d8c062c56e121a3bf3e27bed93bf259ddfd2a030\"}\nmotion oracle: all C#/Rust canonical bytes and owned source/golden hashes match",
+    "fullOutputSha256": "5158ae11a22b6d786e2a710b890fab5dc4a8709b0cd09552b532321002c75ef5"
+  },
+  {
+    "name": "rs-motion-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-motion-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:29:51Z",
+    "endedUtc": "2026-12-08T03:40:39Z",
+    "seconds": 647.91,
+    "exit": 0,
+    "output": "{\"name\": \"smoke\", \"steps\": 96, \"sha256\": \"edf55c98145a7f332ff043ed1a021dd44b08885deedc48b9b983cafad8bb5bc9\"}\n{\"name\": \"scripted\", \"steps\": 2585, \"sha256\": \"99fcc1e25e72e83496c02bc272c6f65a9a1bc03c47c1224a8703b8c72038d78c\"}\n{\"name\": \"live-controls\", \"steps\": 42, \"sha256\": \"5a70b2269fc95ee7cf6e57d1d8c062c56e121a3bf3e27bed93bf259ddfd2a030\"}\nmotion oracle: all C#/Rust canonical bytes and owned source/golden hashes match",
+    "fullOutputSha256": "5158ae11a22b6d786e2a710b890fab5dc4a8709b0cd09552b532321002c75ef5"
+  },
+  {
+    "name": "rs-directory-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-directory-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:40:39Z",
+    "endedUtc": "2026-12-08T03:40:43Z",
+    "seconds": 3.461,
+    "exit": 1,
+    "output": "    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--example', 'directory', '--locked']' returned non-zero exit status 101.",
+    "fullOutputSha256": "7bed5965399a9d69212b50470046eadead3efba1baabe6159f2394380d5872c8"
+  },
+  {
+    "name": "rs-directory-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-directory-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:40:43Z",
+    "endedUtc": "2026-12-08T03:40:46Z",
+    "seconds": 3.034,
+    "exit": 1,
+    "output": "    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--example', 'directory', '--locked']' returned non-zero exit status 101.",
+    "fullOutputSha256": "7bed5965399a9d69212b50470046eadead3efba1baabe6159f2394380d5872c8"
+  },
+  {
+    "name": "rs-directory-oracle-live-strict",
+    "command": [
+      "python3",
+      "tools/rs-directory-oracle/live.py"
+    ],
+    "startedUtc": "2026-12-08T03:40:46Z",
+    "endedUtc": "2026-12-08T03:40:49Z",
+    "seconds": 2.804,
+    "exit": 1,
+    "output": "FileNotFoundError: [Errno 2] No such file or directory: '$REPO/src/Allegiance.Server.Rust/target/debug/examples/directory'",
+    "fullOutputSha256": "5e2d265d9005181e864ab4dbb0c474abb3b6be37c3107ea50e161a000a604579"
+  },
+  {
+    "name": "rs-stage-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-stage-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:40:49Z",
+    "endedUtc": "2026-12-08T03:43:37Z",
+    "seconds": 168.08,
+    "exit": 0,
+    "output": "stage oracle: waiting for shared .NET test lock\n{\"name\": \"order-0-0\", \"ticks\": 32, \"rows\": 2383, \"sha256\": \"13d8bea47d2e4a21fa19c8948a167765a934739d5340712e8723e0c49db2adc4\", \"startedUtc\": \"2026-12-08T03:43:32Z\", \"endedUtc\": \"2026-12-08T03:43:32Z\"}\n{\"name\": \"order-0-1\", \"ticks\": 32, \"rows\": 1743, \"sha256\": \"8edcffeef9add67d5bb92a8afb8e8457b26c2e0904e06e46c09e4551fea0ef86\", \"startedUtc\": \"2026-12-08T03:43:32Z\", \"endedUtc\": \"2026-12-08T03:43:32Z\"}\n{\"name\": \"order-1-0\", \"ticks\": 32, \"rows\": 2917, \"sha256\": \"9f971151853c05db620eff0cd9aa2d624912bcc0260f505058806c56acc3af18\", \"startedUtc\": \"2026-12-08T03:43:32Z\", \"endedUtc\": \"2026-12-08T03:43:32Z\"}\n{\"name\": \"order-1-1\", \"ticks\": 32, \"rows\": 2277, \"sha256\": \"90fc830f877903e4525093d5649906807b4698c3ac95ebadc4a5c6af83df1348\", \"startedUtc\": \"2026-12-08T03:43:32Z\", \"endedUtc\": \"2026-12-08T03:43:32Z\"}\n{\"name\": \"clock-pause-tidi-toggle\", \"ticks\": 160, \"rows\": 12166, \"sha256\": \"fff45f1660822fea0d6845bd48b6fba648295713ea812abdf7a077cc472f6b44\", \"startedUtc\": \"2026-12-08T03:43:32Z\", \"endedUtc\": \"2026-12-08T03:43:33Z\"}\n{\"name\": \"chunks\", \"ticks\": 4, \"rows\": 431, \"sha256\": \"ca09dd652994482621b1a1dda9a1f2e46ab7c7328170b0203c7d5c313816eab7\", \"startedUtc\": \"2026-12-08T03:43:33Z\", \"endedUtc\": \"2026-12-08T03:43:33Z\"}\n{\"name\": \"empty-mission\", \"ticks\": 8, \"rows\": 40, \"sha256\": \"077d86087e6667e16dd32720c8ce5918173966577cc510200fdd74020163f314\", \"startedUtc\": \"2026-12-08T03:43:33Z\", \"endedUtc\": \"2026-12-08T03:43:33Z\"}\n{\"name\": \"empty-sectors\", \"ticks\": 12, \"rows\": 10780, \"sha256\": \"53d3af588c41145123d0233e4ca78ac947607a8f7c7c6a5c4b3a01f2f863e519\", \"startedUtc\": \"2026-12-08T03:43:33Z\", \"endedUtc\": \"2026-12-08T03:43:33Z\"}\n{\"name\": \"many-sectors\", \"ticks\": 6, \"rows\": 46190, \"sha256\": \"7aec968371804e6af5ca33a1cf7699f5b10c96198e8800bcfc41f0914a699409\", \"startedUtc\": \"2026-12-08T03:43:33Z\", \"endedUtc\": \"2026-12-08T03:43:33Z\"}\n{\"name\": \"callback-stage-change\", \"ticks\": 6, \"rows\": 538, \"sha256\": \"57abfc12c378f4eabd61198cbc3fd6fa50b3d47646727188cf97fdbec64d1e03\", \"startedUtc\": \"2026-12-08T03:43:33Z\", \"endedUtc\": \"2026-12-08T03:43:33Z\"}\n{\"name\": \"duplicate-reuse-nested\", \"ticks\": 8, \"rows\": 454, \"sha256\": \"34cc2d46c06841df8f57733f2b740be471b8c7c30ef640290d3967e1f6da05fe\", \"startedUtc\": \"2026-12-08T03:43:33Z\", \"endedUtc\": \"2026-12-08T03:43:33Z\"}\n{\"name\": \"clock-refusals\", \"ticks\": 4, \"rows\": 119, \"sha256\": \"a9c8f9656eb2178c02317705cc236be9bd66ee3d1d97fc0a93ecb135f92e6391\", \"startedUtc\": \"2026-12-08T03:43:33Z\", \"endedUtc\": \"2026-12-08T03:43:34Z\"}\n{\"name\": \"payday\", \"ticks\": 4, \"rows\": 15377, \"sha256\": \"5d9d56742cc714d997958ab80219adb1d6f3a4bfb72a7dedf823fcf62d261d73\", \"startedUtc\": \"2026-12-08T03:43:34Z\", \"endedUtc\": \"2026-12-08T03:43:34Z\"}\n{\"name\": \"ship-gates-oxygen-0\", \"ticks\": 8, \"rows\": 1172, \"sha256\": \"de140f6e157bb44c99a5556dd6a1ef8e1e3106552b5cc734b33f67259656fd9b\", \"startedUtc\": \"2026-12-08T03:43:34Z\", \"endedUtc\": \"2026-12-08T03:43:34Z\"}\n{\"name\": \"ship-gates-oxygen-1\", \"ticks\": 8, \"rows\": 924, \"sha256\": \"ce60fe60d1ba926596a8b2a484737b9d38d8ab33f54d42cfcfc6698d97f3b920\", \"startedUtc\": \"2026-12-08T03:43:34Z\", \"endedUtc\": \"2026-12-08T03:43:34Z\"}\n{\"name\": \"countdown-payday-deadline\", \"ticks\": 4, \"rows\": 18, \"sha256\": \"35f2826639e47f09c4846e6650fc425d96b77da677da707c79519b0adf86e20b\", \"startedUtc\": \"2026-12-08T03:43:34Z\", \"endedUtc\": \"2026-12-08T03:43:34Z\"}\n{\"name\": \"callback-clock-recheck\", \"ticks\": 3, \"rows\": 272, \"sha256\": \"f4f72e2b3172a8a800e5d9f38bce9437d14a897a331ce6295fa6d1ec0e66c75e\", \"startedUtc\": \"2026-12-08T03:43:34Z\", \"endedUtc\": \"2026-12-08T03:43:34Z\"}\n{\"name\": \"self-transfer-0-0\", \"ticks\": 3, \"rows\": 273, \"sha256\": \"e57d044827415a895f6ffc3cf5bbeee7df9d892d0b1becfc00158b9ba8f745c5\", \"startedUtc\": \"2026-12-08T03:43:34Z\", \"endedUtc\": \"2026-12-08T03:43:34Z\"}\n{\"name\": \"self-transfer-0-1\", \"ticks\": 3, \"rows\": 213, \"sha256\": \"0ae00220564963bbe50b15a53ddfc1d0633f2c01b59eae624a6dd46aae9e1f9a\", \"startedUtc\": \"2026-12-08T03:43:34Z\", \"endedUtc\": \"2026-12-08T03:43:34Z\"}\n{\"name\": \"self-transfer-1-0\", \"ticks\": 3, \"rows\": 270, \"sha256\": \"0162a14d36ee48ec1b6d1eff9b0c0ec42044b57f409e1805eedf564bcdf29480\", \"startedUtc\": \"2026-12-08T03:43:34Z\", \"endedUtc\": \"2026-12-08T03:43:35Z\"}\n{\"name\": \"self-transfer-1-1\", \"ticks\": 3, \"rows\": 210, \"sha256\": \"56ae75ed2f1a88f7713b6d33240e63d65f3154f437c5568b29f585e437386ce3\", \"startedUtc\": \"2026-12-08T03:43:35Z\", \"endedUtc\": \"2026-12-08T03:43:35Z\"}\n{\"name\": \"native-stop-latched\", \"ticks\": 3, \"rows\": 193, \"sha256\": \"50c5c3f292dff45f80fc1e2aa57effe954d9653e90f863e81512f1c5123fc5f2\", \"startedUtc\": \"2026-12-08T03:43:35Z\", \"endedUtc\": \"2026-12-08T03:43:35Z\"}\n{\"name\": \"native-nan-movement-start\", \"ticks\": 2, \"rows\": 138, \"sha256\": \"155b80d5c59fd9f5f17bc942a90d7714f47b48cdd953ede4f41e96e7cd239bf6\", \"startedUtc\": \"2026-12-08T03:43:35Z\", \"endedUtc\": \"2026-12-08T03:43:35Z\"}\n{\"name\": \"live\", \"ticks\": 1200, \"rows\": 100086, \"sha256\": \"c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19\", \"startedUtc\": \"2026-12-08T03:43:35Z\", \"endedUtc\": \"2026-12-08T03:43:36Z\"}\n{\"name\": \"live-0-0\", \"startedUtc\": \"2026-12-08T03:43:36Z\", \"endedUtc\": \"2026-12-08T03:43:36Z\", \"ticks\": 1200, \"rows\": 127686, \"sha256\": \"8fcae3b930f4b98e857467dccec29abd0c2ad2f8e3f8bd30e91266f0a8ee4601\"}\n{\"name\": \"live-0-1\", \"startedUtc\": \"2026-12-08T03:43:36Z\", \"endedUtc\": \"2026-12-08T03:43:36Z\", \"ticks\": 1200, \"rows\": 103686, \"sha256\": \"4c791cf9b72af39f9fc9446adeec2eec3105de6513f2ed2a4b5b1c2cdccdc3c0\"}\n{\"name\": \"live-1-0\", \"startedUtc\": \"2026-12-08T03:43:36Z\", \"endedUtc\": \"2026-12-08T03:43:36Z\", \"ticks\": 1200, \"rows\": 124086, \"sha256\": \"2de9acddb70b0f65f3592892b41ea5a6ee634bd6fd623808b097b8e559a33d2b\"}\n{\"name\": \"live-1-1\", \"startedUtc\": \"2026-12-08T03:43:36Z\", \"endedUtc\": \"2026-12-08T03:43:36Z\", \"ticks\": 1200, \"rows\": 100086, \"sha256\": \"c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19\"}\npristine production Core: all live motion/clock/sector state bytes equal instrumented Core\nstage oracle: all independent C#/Rust stage, clock and motion bytes match",
+    "fullOutputSha256": "5d066ee21a96737a482e2bddc6b0934c3ea1b7a7fa43331d755e146394a64868"
+  },
+  {
+    "name": "rs-stage-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-stage-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:43:37Z",
+    "endedUtc": "2026-12-08T03:44:07Z",
+    "seconds": 30.692,
+    "exit": 0,
+    "output": "stage oracle: waiting for shared .NET test lock\n{\"name\": \"order-0-0\", \"ticks\": 32, \"rows\": 2383, \"sha256\": \"13d8bea47d2e4a21fa19c8948a167765a934739d5340712e8723e0c49db2adc4\", \"startedUtc\": \"2026-12-08T03:44:03Z\", \"endedUtc\": \"2026-12-08T03:44:03Z\"}\n{\"name\": \"order-0-1\", \"ticks\": 32, \"rows\": 1743, \"sha256\": \"8edcffeef9add67d5bb92a8afb8e8457b26c2e0904e06e46c09e4551fea0ef86\", \"startedUtc\": \"2026-12-08T03:44:03Z\", \"endedUtc\": \"2026-12-08T03:44:03Z\"}\n{\"name\": \"order-1-0\", \"ticks\": 32, \"rows\": 2917, \"sha256\": \"9f971151853c05db620eff0cd9aa2d624912bcc0260f505058806c56acc3af18\", \"startedUtc\": \"2026-12-08T03:44:03Z\", \"endedUtc\": \"2026-12-08T03:44:03Z\"}\n{\"name\": \"order-1-1\", \"ticks\": 32, \"rows\": 2277, \"sha256\": \"90fc830f877903e4525093d5649906807b4698c3ac95ebadc4a5c6af83df1348\", \"startedUtc\": \"2026-12-08T03:44:03Z\", \"endedUtc\": \"2026-12-08T03:44:03Z\"}\n{\"name\": \"clock-pause-tidi-toggle\", \"ticks\": 160, \"rows\": 12166, \"sha256\": \"fff45f1660822fea0d6845bd48b6fba648295713ea812abdf7a077cc472f6b44\", \"startedUtc\": \"2026-12-08T03:44:03Z\", \"endedUtc\": \"2026-12-08T03:44:04Z\"}\n{\"name\": \"chunks\", \"ticks\": 4, \"rows\": 431, \"sha256\": \"ca09dd652994482621b1a1dda9a1f2e46ab7c7328170b0203c7d5c313816eab7\", \"startedUtc\": \"2026-12-08T03:44:04Z\", \"endedUtc\": \"2026-12-08T03:44:04Z\"}\n{\"name\": \"empty-mission\", \"ticks\": 8, \"rows\": 40, \"sha256\": \"077d86087e6667e16dd32720c8ce5918173966577cc510200fdd74020163f314\", \"startedUtc\": \"2026-12-08T03:44:04Z\", \"endedUtc\": \"2026-12-08T03:44:04Z\"}\n{\"name\": \"empty-sectors\", \"ticks\": 12, \"rows\": 10780, \"sha256\": \"53d3af588c41145123d0233e4ca78ac947607a8f7c7c6a5c4b3a01f2f863e519\", \"startedUtc\": \"2026-12-08T03:44:04Z\", \"endedUtc\": \"2026-12-08T03:44:04Z\"}\n{\"name\": \"many-sectors\", \"ticks\": 6, \"rows\": 46190, \"sha256\": \"7aec968371804e6af5ca33a1cf7699f5b10c96198e8800bcfc41f0914a699409\", \"startedUtc\": \"2026-12-08T03:44:04Z\", \"endedUtc\": \"2026-12-08T03:44:04Z\"}\n{\"name\": \"callback-stage-change\", \"ticks\": 6, \"rows\": 538, \"sha256\": \"57abfc12c378f4eabd61198cbc3fd6fa50b3d47646727188cf97fdbec64d1e03\", \"startedUtc\": \"2026-12-08T03:44:04Z\", \"endedUtc\": \"2026-12-08T03:44:04Z\"}\n{\"name\": \"duplicate-reuse-nested\", \"ticks\": 8, \"rows\": 454, \"sha256\": \"34cc2d46c06841df8f57733f2b740be471b8c7c30ef640290d3967e1f6da05fe\", \"startedUtc\": \"2026-12-08T03:44:04Z\", \"endedUtc\": \"2026-12-08T03:44:04Z\"}\n{\"name\": \"clock-refusals\", \"ticks\": 4, \"rows\": 119, \"sha256\": \"a9c8f9656eb2178c02317705cc236be9bd66ee3d1d97fc0a93ecb135f92e6391\", \"startedUtc\": \"2026-12-08T03:44:04Z\", \"endedUtc\": \"2026-12-08T03:44:05Z\"}\n{\"name\": \"payday\", \"ticks\": 4, \"rows\": 15377, \"sha256\": \"5d9d56742cc714d997958ab80219adb1d6f3a4bfb72a7dedf823fcf62d261d73\", \"startedUtc\": \"2026-12-08T03:44:05Z\", \"endedUtc\": \"2026-12-08T03:44:05Z\"}\n{\"name\": \"ship-gates-oxygen-0\", \"ticks\": 8, \"rows\": 1172, \"sha256\": \"de140f6e157bb44c99a5556dd6a1ef8e1e3106552b5cc734b33f67259656fd9b\", \"startedUtc\": \"2026-12-08T03:44:05Z\", \"endedUtc\": \"2026-12-08T03:44:05Z\"}\n{\"name\": \"ship-gates-oxygen-1\", \"ticks\": 8, \"rows\": 924, \"sha256\": \"ce60fe60d1ba926596a8b2a484737b9d38d8ab33f54d42cfcfc6698d97f3b920\", \"startedUtc\": \"2026-12-08T03:44:05Z\", \"endedUtc\": \"2026-12-08T03:44:05Z\"}\n{\"name\": \"countdown-payday-deadline\", \"ticks\": 4, \"rows\": 18, \"sha256\": \"35f2826639e47f09c4846e6650fc425d96b77da677da707c79519b0adf86e20b\", \"startedUtc\": \"2026-12-08T03:44:05Z\", \"endedUtc\": \"2026-12-08T03:44:05Z\"}\n{\"name\": \"callback-clock-recheck\", \"ticks\": 3, \"rows\": 272, \"sha256\": \"f4f72e2b3172a8a800e5d9f38bce9437d14a897a331ce6295fa6d1ec0e66c75e\", \"startedUtc\": \"2026-12-08T03:44:05Z\", \"endedUtc\": \"2026-12-08T03:44:05Z\"}\n{\"name\": \"self-transfer-0-0\", \"ticks\": 3, \"rows\": 273, \"sha256\": \"e57d044827415a895f6ffc3cf5bbeee7df9d892d0b1becfc00158b9ba8f745c5\", \"startedUtc\": \"2026-12-08T03:44:05Z\", \"endedUtc\": \"2026-12-08T03:44:05Z\"}\n{\"name\": \"self-transfer-0-1\", \"ticks\": 3, \"rows\": 213, \"sha256\": \"0ae00220564963bbe50b15a53ddfc1d0633f2c01b59eae624a6dd46aae9e1f9a\", \"startedUtc\": \"2026-12-08T03:44:05Z\", \"endedUtc\": \"2026-12-08T03:44:05Z\"}\n{\"name\": \"self-transfer-1-0\", \"ticks\": 3, \"rows\": 270, \"sha256\": \"0162a14d36ee48ec1b6d1eff9b0c0ec42044b57f409e1805eedf564bcdf29480\", \"startedUtc\": \"2026-12-08T03:44:05Z\", \"endedUtc\": \"2026-12-08T03:44:06Z\"}\n{\"name\": \"self-transfer-1-1\", \"ticks\": 3, \"rows\": 210, \"sha256\": \"56ae75ed2f1a88f7713b6d33240e63d65f3154f437c5568b29f585e437386ce3\", \"startedUtc\": \"2026-12-08T03:44:06Z\", \"endedUtc\": \"2026-12-08T03:44:06Z\"}\n{\"name\": \"native-stop-latched\", \"ticks\": 3, \"rows\": 193, \"sha256\": \"50c5c3f292dff45f80fc1e2aa57effe954d9653e90f863e81512f1c5123fc5f2\", \"startedUtc\": \"2026-12-08T03:44:06Z\", \"endedUtc\": \"2026-12-08T03:44:06Z\"}\n{\"name\": \"native-nan-movement-start\", \"ticks\": 2, \"rows\": 138, \"sha256\": \"155b80d5c59fd9f5f17bc942a90d7714f47b48cdd953ede4f41e96e7cd239bf6\", \"startedUtc\": \"2026-12-08T03:44:06Z\", \"endedUtc\": \"2026-12-08T03:44:06Z\"}\n{\"name\": \"live\", \"ticks\": 1200, \"rows\": 100086, \"sha256\": \"c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19\", \"startedUtc\": \"2026-12-08T03:44:06Z\", \"endedUtc\": \"2026-12-08T03:44:06Z\"}\n{\"name\": \"live-0-0\", \"startedUtc\": \"2026-12-08T03:44:06Z\", \"endedUtc\": \"2026-12-08T03:44:06Z\", \"ticks\": 1200, \"rows\": 127686, \"sha256\": \"8fcae3b930f4b98e857467dccec29abd0c2ad2f8e3f8bd30e91266f0a8ee4601\"}\n{\"name\": \"live-0-1\", \"startedUtc\": \"2026-12-08T03:44:06Z\", \"endedUtc\": \"2026-12-08T03:44:07Z\", \"ticks\": 1200, \"rows\": 103686, \"sha256\": \"4c791cf9b72af39f9fc9446adeec2eec3105de6513f2ed2a4b5b1c2cdccdc3c0\"}\n{\"name\": \"live-1-0\", \"startedUtc\": \"2026-12-08T03:44:07Z\", \"endedUtc\": \"2026-12-08T03:44:07Z\", \"ticks\": 1200, \"rows\": 124086, \"sha256\": \"2de9acddb70b0f65f3592892b41ea5a6ee634bd6fd623808b097b8e559a33d2b\"}\n{\"name\": \"live-1-1\", \"startedUtc\": \"2026-12-08T03:44:07Z\", \"endedUtc\": \"2026-12-08T03:44:07Z\", \"ticks\": 1200, \"rows\": 100086, \"sha256\": \"c8113f4fa44e9a7396eb4117426dbb3ff68d74749ea4ffa06155d874e2d48e19\"}\npristine production Core: all live motion/clock/sector state bytes equal instrumented Core\nstage oracle: all independent C#/Rust stage, clock and motion bytes match",
+    "fullOutputSha256": "36e496d523b84db0f12fc35918b4341b6f2b7798d5a1e4d7742e82657880f0f7"
+  },
+  {
+    "name": "rs-broadphase-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-broadphase-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:44:07Z",
+    "endedUtc": "2026-12-08T03:44:35Z",
+    "seconds": 27.921,
+    "exit": 0,
+    "output": "broadphase oracle: waiting for shared .NET test lock\n{\"name\": \"boundaries\", \"steps\": 16, \"detectionCalls\": 16, \"rows\": 61, \"sha256\": \"a7bac7f2a9f4ba2cb2a17a47d4131d9b969cbc52987b3e4f8bbfca1ff5503f1a\", \"candidatePairs\": 8, \"algorithms\": {\"empty\": 2, \"sparse\": 6, \"dense\": 8}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 61, \"sha256\": \"a7bac7f2a9f4ba2cb2a17a47d4131d9b969cbc52987b3e4f8bbfca1ff5503f1a\"}, \"startedUtc\": \"2026-12-08T03:44:33Z\", \"endedUtc\": \"2026-12-08T03:44:33Z\"}\n{\"name\": \"categories\", \"steps\": 7, \"detectionCalls\": 7, \"rows\": 356, \"sha256\": \"3437d5f856b6e1e80f91ddab0a9b3215609d2f5c392a7693499f17a850689682\", \"candidatePairs\": 138, \"algorithms\": {\"empty\": 0, \"sparse\": 0, \"dense\": 7}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 356, \"sha256\": \"3437d5f856b6e1e80f91ddab0a9b3215609d2f5c392a7693499f17a850689682\"}, \"startedUtc\": \"2026-12-08T03:44:33Z\", \"endedUtc\": \"2026-12-08T03:44:33Z\"}\n{\"name\": \"switch-and-order\", \"steps\": 68, \"detectionCalls\": 68, \"rows\": 13320, \"sha256\": \"35ebba7f88e0b8b58238a87284e814cf45673540177afb9a4e8cd3e8bfd848bf\", \"candidatePairs\": 3701, \"algorithms\": {\"empty\": 0, \"sparse\": 36, \"dense\": 32}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 13320, \"sha256\": \"35ebba7f88e0b8b58238a87284e814cf45673540177afb9a4e8cd3e8bfd848bf\"}, \"startedUtc\": \"2026-12-08T03:44:33Z\", \"endedUtc\": \"2026-12-08T03:44:33Z\"}\n{\"name\": \"hull-bounds\", \"steps\": 39, \"detectionCalls\": 39, \"rows\": 195, \"sha256\": \"eb108e45e8ba4d9b3e1a8dd9af27ef1a304aba92345636a57ecc007da87a40e0\", \"candidatePairs\": 39, \"algorithms\": {\"empty\": 0, \"sparse\": 0, \"dense\": 39}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 195, \"sha256\": \"eb108e45e8ba4d9b3e1a8dd9af27ef1a304aba92345636a57ecc007da87a40e0\"}, \"startedUtc\": \"2026-12-08T03:44:33Z\", \"endedUtc\": \"2026-12-08T03:44:34Z\"}\n{\"name\": \"formation\", \"steps\": 22, \"detectionCalls\": 110, \"rows\": 555, \"sha256\": \"e157ab4547a041d6e5f4052191d751fff781a93c55c75cca382772140325d1e7\", \"candidatePairs\": 75, \"algorithms\": {\"empty\": 41, \"sparse\": 65, \"dense\": 4}, \"bruteDifferences\": [{\"step\": 12, \"passName\": \"asteroid\", \"missing\": [], \"extra\": [[0, 2]]}, {\"step\": 12, \"passName\": \"ship\", \"missing\": [], \"extra\": [[0, 1]]}, {\"step\": 12, \"passName\": \"station\", \"missing\": [], \"extra\": [[0, 2]]}, {\"step\": 12, \"passName\": \"native\", \"missing\": [], \"extra\": [[0, 1], [0, 2], [0, 3], [0, 4]]}], \"pristineCoreControl\": {\"rows\": 412, \"sha256\": \"3e49d403a021f9fc1e705b36dd338c481c7e452ebe0d56ba9822afdd07ce6998\"}, \"startedUtc\": \"2026-12-08T03:44:34Z\", \"endedUtc\": \"2026-12-08T03:44:34Z\"}\n{\"name\": \"nonfinite-policy\", \"steps\": 36, \"detectionCalls\": 36, \"rows\": 191, \"sha256\": \"fd1df9734d23424b398e282e7e49d67952da56cab2080f4b1f4b244d19ce1b89\", \"candidatePairs\": 28, \"algorithms\": {\"empty\": 0, \"sparse\": 32, \"dense\": 4}, \"bruteDifferences\": [{\"step\": 0, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2], [0, 3], [0, 4]]}, {\"step\": 1, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2], [0, 3], [0, 4]]}, {\"step\": 16, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1]]}, {\"step\": 19, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 20, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 22, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 23, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 25, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 26, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 28, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 29, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}], \"pristineCoreControl\": {\"rows\": 191, \"sha256\": \"fd1df9734d23424b398e282e7e49d67952da56cab2080f4b1f4b244d19ce1b89\"}, \"startedUtc\": \"2026-12-08T03:44:34Z\", \"endedUtc\": \"2026-12-08T03:44:34Z\"}\n{\"name\": \"random\", \"steps\": 256, \"detectionCalls\": 256, \"rows\": 91373, \"sha256\": \"6e90c95ba27f9b09cf593158a23f63bfacab8f59e127e5a079dae3f2e822ba14\", \"candidatePairs\": 39112, \"algorithms\": {\"empty\": 5, \"sparse\": 188, \"dense\": 63}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 91373, \"sha256\": \"6e90c95ba27f9b09cf593158a23f63bfacab8f59e127e5a079dae3f2e822ba14\"}, \"startedUtc\": \"2026-12-08T03:44:34Z\", \"endedUtc\": \"2026-12-08T03:44:35Z\"}\n{\"name\": \"live\", \"steps\": 1200, \"detectionCalls\": 4800, \"rows\": 16192, \"sha256\": \"7d55393cd2711f8e80e3805f6cb3188b89ff7787724bad9e5a43f5ad7ffaf369\", \"candidatePairs\": 2096, \"algorithms\": {\"empty\": 2400, \"sparse\": 304, \"dense\": 2096}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 16192, \"sha256\": \"7d55393cd2711f8e80e3805f6cb3188b89ff7787724bad9e5a43f5ad7ffaf369\"}, \"startedUtc\": \"2026-12-08T03:44:35Z\", \"endedUtc\": \"2026-12-08T03:44:35Z\", \"streams\": {\"native.\": {\"rows\": 7792, \"sha256\": \"94e843f5310598ad22a8d53f11c8df2d0bd44aac678a2892681ed4160f450125\", \"detectionCalls\": 2400, \"candidatePairs\": 896}, \"radius32.\": {\"rows\": 8400, \"sha256\": \"bb3c8e29d2b497ef32fecea5d9f56f6711dad90bcebe482d0fc30e54d8ccf3ea\", \"detectionCalls\": 2400, \"candidatePairs\": 1200}}}\nbroadphase oracle: exact C#/Rust pairs, counts and collider raw bits; pristine Core controls match",
+    "fullOutputSha256": "c840a8329b38ead81451bf39234d308fc462c9833007992bd00dc6da9224936e"
+  },
+  {
+    "name": "rs-broadphase-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-broadphase-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:44:35Z",
+    "endedUtc": "2026-12-08T03:45:17Z",
+    "seconds": 41.511,
+    "exit": 0,
+    "output": "broadphase oracle: waiting for shared .NET test lock\n{\"name\": \"boundaries\", \"steps\": 16, \"detectionCalls\": 16, \"rows\": 61, \"sha256\": \"a7bac7f2a9f4ba2cb2a17a47d4131d9b969cbc52987b3e4f8bbfca1ff5503f1a\", \"candidatePairs\": 8, \"algorithms\": {\"empty\": 2, \"sparse\": 6, \"dense\": 8}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 61, \"sha256\": \"a7bac7f2a9f4ba2cb2a17a47d4131d9b969cbc52987b3e4f8bbfca1ff5503f1a\"}, \"startedUtc\": \"2026-12-08T03:45:14Z\", \"endedUtc\": \"2026-12-08T03:45:15Z\"}\n{\"name\": \"categories\", \"steps\": 7, \"detectionCalls\": 7, \"rows\": 356, \"sha256\": \"3437d5f856b6e1e80f91ddab0a9b3215609d2f5c392a7693499f17a850689682\", \"candidatePairs\": 138, \"algorithms\": {\"empty\": 0, \"sparse\": 0, \"dense\": 7}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 356, \"sha256\": \"3437d5f856b6e1e80f91ddab0a9b3215609d2f5c392a7693499f17a850689682\"}, \"startedUtc\": \"2026-12-08T03:45:15Z\", \"endedUtc\": \"2026-12-08T03:45:15Z\"}\n{\"name\": \"switch-and-order\", \"steps\": 68, \"detectionCalls\": 68, \"rows\": 13320, \"sha256\": \"35ebba7f88e0b8b58238a87284e814cf45673540177afb9a4e8cd3e8bfd848bf\", \"candidatePairs\": 3701, \"algorithms\": {\"empty\": 0, \"sparse\": 36, \"dense\": 32}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 13320, \"sha256\": \"35ebba7f88e0b8b58238a87284e814cf45673540177afb9a4e8cd3e8bfd848bf\"}, \"startedUtc\": \"2026-12-08T03:45:15Z\", \"endedUtc\": \"2026-12-08T03:45:15Z\"}\n{\"name\": \"hull-bounds\", \"steps\": 39, \"detectionCalls\": 39, \"rows\": 195, \"sha256\": \"eb108e45e8ba4d9b3e1a8dd9af27ef1a304aba92345636a57ecc007da87a40e0\", \"candidatePairs\": 39, \"algorithms\": {\"empty\": 0, \"sparse\": 0, \"dense\": 39}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 195, \"sha256\": \"eb108e45e8ba4d9b3e1a8dd9af27ef1a304aba92345636a57ecc007da87a40e0\"}, \"startedUtc\": \"2026-12-08T03:45:15Z\", \"endedUtc\": \"2026-12-08T03:45:15Z\"}\n{\"name\": \"formation\", \"steps\": 22, \"detectionCalls\": 110, \"rows\": 555, \"sha256\": \"e157ab4547a041d6e5f4052191d751fff781a93c55c75cca382772140325d1e7\", \"candidatePairs\": 75, \"algorithms\": {\"empty\": 41, \"sparse\": 65, \"dense\": 4}, \"bruteDifferences\": [{\"step\": 12, \"passName\": \"asteroid\", \"missing\": [], \"extra\": [[0, 2]]}, {\"step\": 12, \"passName\": \"ship\", \"missing\": [], \"extra\": [[0, 1]]}, {\"step\": 12, \"passName\": \"station\", \"missing\": [], \"extra\": [[0, 2]]}, {\"step\": 12, \"passName\": \"native\", \"missing\": [], \"extra\": [[0, 1], [0, 2], [0, 3], [0, 4]]}], \"pristineCoreControl\": {\"rows\": 412, \"sha256\": \"3e49d403a021f9fc1e705b36dd338c481c7e452ebe0d56ba9822afdd07ce6998\"}, \"startedUtc\": \"2026-12-08T03:45:15Z\", \"endedUtc\": \"2026-12-08T03:45:16Z\"}\n{\"name\": \"nonfinite-policy\", \"steps\": 36, \"detectionCalls\": 36, \"rows\": 191, \"sha256\": \"fd1df9734d23424b398e282e7e49d67952da56cab2080f4b1f4b244d19ce1b89\", \"candidatePairs\": 28, \"algorithms\": {\"empty\": 0, \"sparse\": 32, \"dense\": 4}, \"bruteDifferences\": [{\"step\": 0, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2], [0, 3], [0, 4]]}, {\"step\": 1, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2], [0, 3], [0, 4]]}, {\"step\": 16, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1]]}, {\"step\": 19, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 20, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 22, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 23, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 25, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 26, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 28, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}, {\"step\": 29, \"passName\": \"all\", \"missing\": [], \"extra\": [[0, 1], [0, 2]]}], \"pristineCoreControl\": {\"rows\": 191, \"sha256\": \"fd1df9734d23424b398e282e7e49d67952da56cab2080f4b1f4b244d19ce1b89\"}, \"startedUtc\": \"2026-12-08T03:45:16Z\", \"endedUtc\": \"2026-12-08T03:45:16Z\"}\n{\"name\": \"random\", \"steps\": 256, \"detectionCalls\": 256, \"rows\": 91373, \"sha256\": \"6e90c95ba27f9b09cf593158a23f63bfacab8f59e127e5a079dae3f2e822ba14\", \"candidatePairs\": 39112, \"algorithms\": {\"empty\": 5, \"sparse\": 188, \"dense\": 63}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 91373, \"sha256\": \"6e90c95ba27f9b09cf593158a23f63bfacab8f59e127e5a079dae3f2e822ba14\"}, \"startedUtc\": \"2026-12-08T03:45:16Z\", \"endedUtc\": \"2026-12-08T03:45:16Z\"}\n{\"name\": \"live\", \"steps\": 1200, \"detectionCalls\": 4800, \"rows\": 16192, \"sha256\": \"7d55393cd2711f8e80e3805f6cb3188b89ff7787724bad9e5a43f5ad7ffaf369\", \"candidatePairs\": 2096, \"algorithms\": {\"empty\": 2400, \"sparse\": 304, \"dense\": 2096}, \"bruteDifferences\": [], \"pristineCoreControl\": {\"rows\": 16192, \"sha256\": \"7d55393cd2711f8e80e3805f6cb3188b89ff7787724bad9e5a43f5ad7ffaf369\"}, \"startedUtc\": \"2026-12-08T03:45:16Z\", \"endedUtc\": \"2026-12-08T03:45:17Z\", \"streams\": {\"native.\": {\"rows\": 7792, \"sha256\": \"94e843f5310598ad22a8d53f11c8df2d0bd44aac678a2892681ed4160f450125\", \"detectionCalls\": 2400, \"candidatePairs\": 896}, \"radius32.\": {\"rows\": 8400, \"sha256\": \"bb3c8e29d2b497ef32fecea5d9f56f6711dad90bcebe482d0fc30e54d8ccf3ea\", \"detectionCalls\": 2400, \"candidatePairs\": 1200}}}\nbroadphase oracle: exact C#/Rust pairs, counts and collider raw bits; pristine Core controls match",
+    "fullOutputSha256": "47e65702db1692af15127f02b00b61188347c34ee9ce02494a273a96524c9593"
+  },
+  {
+    "name": "rs-identity-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-identity-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:45:17Z",
+    "endedUtc": "2026-12-08T03:45:26Z",
+    "seconds": 9.272,
+    "exit": 1,
+    "output": "    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--example', 'identity', '--locked']' returned non-zero exit status 101.",
+    "fullOutputSha256": "7e43174371764e53221dbce0661e0fdf159012b86f15156cc3b2ec479599302f"
+  },
+  {
+    "name": "rs-identity-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-identity-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:45:26Z",
+    "endedUtc": "2026-12-08T03:45:38Z",
+    "seconds": 11.408,
+    "exit": 1,
+    "output": "    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--example', 'identity', '--locked']' returned non-zero exit status 101.",
+    "fullOutputSha256": "7e43174371764e53221dbce0661e0fdf159012b86f15156cc3b2ec479599302f"
+  },
+  {
+    "name": "rs-identity-oracle-live-strict",
+    "command": [
+      "python3",
+      "tools/rs-identity-oracle/live.py"
+    ],
+    "startedUtc": "2026-12-08T03:45:38Z",
+    "endedUtc": "2026-12-08T03:45:40Z",
+    "seconds": 2.929,
+    "exit": 1,
+    "output": "FileNotFoundError: [Errno 2] No such file or directory: '$REPO/src/Allegiance.Server.Rust/target/debug/examples/identity'",
+    "fullOutputSha256": "5ce0cc13602da1aa25cbc54640b866337bfa8ef32c47cb14c4d1ccc48c105f39"
+  },
+  {
+    "name": "rs-logon-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-logon-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:45:40Z",
+    "endedUtc": "2026-12-08T03:45:58Z",
+    "seconds": 17.165,
+    "exit": 1,
+    "output": "    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--example', 'logon', '--locked']' returned non-zero exit status 101.",
+    "fullOutputSha256": "88c17dfd8b341ca57cb35761f5c9c4c9321a3eba713241eeee87bb82a06fe233"
+  },
+  {
+    "name": "rs-logon-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-logon-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:45:58Z",
+    "endedUtc": "2026-12-08T03:46:00Z",
+    "seconds": 2.202,
+    "exit": 1,
+    "output": "    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--example', 'logon', '--locked']' returned non-zero exit status 101.",
+    "fullOutputSha256": "88c17dfd8b341ca57cb35761f5c9c4c9321a3eba713241eeee87bb82a06fe233"
+  },
+  {
+    "name": "rs-logon-oracle-live-strict",
+    "command": [
+      "python3",
+      "tools/rs-logon-oracle/live.py"
+    ],
+    "startedUtc": "2026-12-08T03:46:00Z",
+    "endedUtc": "2026-12-08T03:46:00Z",
+    "seconds": 0.353,
+    "exit": 1,
+    "output": "    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--locked', '--example', 'logon_serve']' returned non-zero exit status 101.",
+    "fullOutputSha256": "1ed1fd84db9a182d1ad3567cfbeb08846638c23002534630ca000181f7d122b1"
+  },
+  {
+    "name": "rs-crypto-vectors-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-crypto-vectors/check.py"
+    ],
+    "startedUtc": "2026-12-08T03:46:00Z",
+    "endedUtc": "2026-12-08T03:46:04Z",
+    "seconds": 3.429,
+    "exit": 1,
+    "output": "Fetching the pinned Wycheproof vectors (https://raw.githubusercontent.com/C2SP/wycheproof/878e5366008753df2064d40c49f8e2f50f9c6af7/testvectors_v1/ecdsa_secp256r1_sha256_p1363_test.json)...\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--locked', '--example', 'crypto_vectors']' returned non-zero exit status 101.",
+    "fullOutputSha256": "d594eab32f6fd716c88a94da1f6a3a61cc8d30e2ac67363900f77b2b6ccbd957"
+  },
+  {
+    "name": "rs-narrowphase-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-narrowphase-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T03:46:04Z",
+    "endedUtc": "2026-12-08T04:03:15Z",
+    "seconds": 1031.573,
+    "exit": 0,
+    "output": "narrowphase oracle: waiting for shared .NET test lock\n{\"name\": \"boundaries\", \"steps\": 236, \"rows\": 853, \"candidatePairs\": 229, \"hits\": 227, \"sha256\": \"c70ab310ecb60c2eaf1f2987cd0b280435f2c3856b9ce7d8b309469d008000bb\", \"pristineCoreSha256\": \"c70ab310ecb60c2eaf1f2987cd0b280435f2c3856b9ce7d8b309469d008000bb\", \"coverage\": \"coverage:421,262,1404,1030,0,214,1238,4,32,0\", \"geometricPairTests\": 192, \"startedUtc\": \"2026-12-08T04:03:14Z\", \"endedUtc\": \"2026-12-08T04:03:14Z\"}\n{\"name\": \"cache\", \"steps\": 5, \"rows\": 5550, \"candidatePairs\": 2922, \"hits\": 2618, \"sha256\": \"8be70e26b37b45fea1f3d86024bf1bd27ee18c63f1bd41dd652d2a2daf32b679\", \"pristineCoreSha256\": \"8be70e26b37b45fea1f3d86024bf1bd27ee18c63f1bd41dd652d2a2daf32b679\", \"coverage\": \"coverage:3695,3695,6249,3268,0,0,3698,54,1563,0\", \"geometricPairTests\": 773, \"startedUtc\": \"2026-12-08T04:03:14Z\", \"endedUtc\": \"2026-12-08T04:03:14Z\"}\n{\"name\": \"random\", \"steps\": 1200, \"rows\": 14699, \"candidatePairs\": 10057, \"hits\": 3223, \"sha256\": \"906b5995672baceb2356eea7d84213d1aecad38e0a1d7dfa8e200d9872929a38\", \"pristineCoreSha256\": \"906b5995672baceb2356eea7d84213d1aecad38e0a1d7dfa8e200d9872929a38\", \"coverage\": \"coverage:17786,9075,35369,20779,0,5908,35842,0,0,0\", \"geometricPairTests\": 7729, \"startedUtc\": \"2026-12-08T04:03:14Z\", \"endedUtc\": \"2026-12-08T04:03:15Z\"}\n{\"name\": \"simplex\", \"steps\": 2044, \"rows\": 2044, \"candidatePairs\": 0, \"hits\": 0, \"sha256\": \"af971cf7c69bfd5623e0d658557a15a1d491d0720c65d1cd935f093838fae90b\", \"pristineCoreSha256\": \"af971cf7c69bfd5623e0d658557a15a1d491d0720c65d1cd935f093838fae90b\", \"coverage\": \"coverage:0,0,0,0,511,511,511,0,0,0\", \"geometricPairTests\": 0, \"startedUtc\": \"2026-12-08T04:03:15Z\", \"endedUtc\": \"2026-12-08T04:03:15Z\"}\n{\"name\": \"live\", \"steps\": 1200, \"rows\": 10496, \"candidatePairs\": 2096, \"hits\": 1200, \"sha256\": \"dfca00e220edf8e44657fec9017e5630aae44dc810e1d9a1107b0eba454ace80\", \"pristineCoreSha256\": \"dfca00e220edf8e44657fec9017e5630aae44dc810e1d9a1107b0eba454ace80\", \"coverage\": \"coverage:5088,0,0,0,0,0,0,0,0,0\", \"geometricPairTests\": 2096, \"startedUtc\": \"2026-12-08T04:03:15Z\", \"endedUtc\": \"2026-12-08T04:03:15Z\"}\nnarrowphase oracle: exact raw bits; pristine Core decisions equal",
+    "fullOutputSha256": "c7bf7a65d4ed623eceaf6f0227e922f77b80fca5333420ac50d762b3686e1532"
+  },
+  {
+    "name": "rs-narrowphase-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-narrowphase-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T04:03:15Z",
+    "endedUtc": "2026-12-08T04:04:13Z",
+    "seconds": 58.305,
+    "exit": 0,
+    "output": "narrowphase oracle: waiting for shared .NET test lock\n{\"name\": \"boundaries\", \"steps\": 236, \"rows\": 853, \"candidatePairs\": 229, \"hits\": 227, \"sha256\": \"c70ab310ecb60c2eaf1f2987cd0b280435f2c3856b9ce7d8b309469d008000bb\", \"pristineCoreSha256\": \"c70ab310ecb60c2eaf1f2987cd0b280435f2c3856b9ce7d8b309469d008000bb\", \"coverage\": \"coverage:421,262,1404,1030,0,214,1238,4,32,0\", \"geometricPairTests\": 192, \"startedUtc\": \"2026-12-08T04:04:12Z\", \"endedUtc\": \"2026-12-08T04:04:12Z\"}\n{\"name\": \"cache\", \"steps\": 5, \"rows\": 5550, \"candidatePairs\": 2922, \"hits\": 2618, \"sha256\": \"8be70e26b37b45fea1f3d86024bf1bd27ee18c63f1bd41dd652d2a2daf32b679\", \"pristineCoreSha256\": \"8be70e26b37b45fea1f3d86024bf1bd27ee18c63f1bd41dd652d2a2daf32b679\", \"coverage\": \"coverage:3695,3695,6249,3268,0,0,3698,54,1563,0\", \"geometricPairTests\": 773, \"startedUtc\": \"2026-12-08T04:04:12Z\", \"endedUtc\": \"2026-12-08T04:04:12Z\"}\n{\"name\": \"random\", \"steps\": 1200, \"rows\": 14699, \"candidatePairs\": 10057, \"hits\": 3223, \"sha256\": \"906b5995672baceb2356eea7d84213d1aecad38e0a1d7dfa8e200d9872929a38\", \"pristineCoreSha256\": \"906b5995672baceb2356eea7d84213d1aecad38e0a1d7dfa8e200d9872929a38\", \"coverage\": \"coverage:17786,9075,35369,20779,0,5908,35842,0,0,0\", \"geometricPairTests\": 7729, \"startedUtc\": \"2026-12-08T04:04:12Z\", \"endedUtc\": \"2026-12-08T04:04:13Z\"}\n{\"name\": \"simplex\", \"steps\": 2044, \"rows\": 2044, \"candidatePairs\": 0, \"hits\": 0, \"sha256\": \"af971cf7c69bfd5623e0d658557a15a1d491d0720c65d1cd935f093838fae90b\", \"pristineCoreSha256\": \"af971cf7c69bfd5623e0d658557a15a1d491d0720c65d1cd935f093838fae90b\", \"coverage\": \"coverage:0,0,0,0,511,511,511,0,0,0\", \"geometricPairTests\": 0, \"startedUtc\": \"2026-12-08T04:04:13Z\", \"endedUtc\": \"2026-12-08T04:04:13Z\"}\n{\"name\": \"live\", \"steps\": 1200, \"rows\": 10496, \"candidatePairs\": 2096, \"hits\": 1200, \"sha256\": \"dfca00e220edf8e44657fec9017e5630aae44dc810e1d9a1107b0eba454ace80\", \"pristineCoreSha256\": \"dfca00e220edf8e44657fec9017e5630aae44dc810e1d9a1107b0eba454ace80\", \"coverage\": \"coverage:5088,0,0,0,0,0,0,0,0,0\", \"geometricPairTests\": 2096, \"startedUtc\": \"2026-12-08T04:04:13Z\", \"endedUtc\": \"2026-12-08T04:04:13Z\"}\nnarrowphase oracle: exact raw bits; pristine Core decisions equal",
+    "fullOutputSha256": "be725934a3458f43beeaf43bf1e184a94224334d4e11b160054cd0fe8762c1d5"
+  },
+  {
+    "name": "rs-join-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-join-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T04:04:13Z",
+    "endedUtc": "2026-12-08T04:04:26Z",
+    "seconds": 12.972,
+    "exit": 1,
+    "output": "    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--example', 'join', '--locked']' returned non-zero exit status 101.",
+    "fullOutputSha256": "cd6898826a49900f28fd43d12eb79b07ad909b639655db3d08e41c69ba8dfbf8"
+  },
+  {
+    "name": "rs-join-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-join-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T04:04:26Z",
+    "endedUtc": "2026-12-08T04:04:29Z",
+    "seconds": 3.012,
+    "exit": 1,
+    "output": "    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--example', 'join', '--locked']' returned non-zero exit status 101.",
+    "fullOutputSha256": "cd6898826a49900f28fd43d12eb79b07ad909b639655db3d08e41c69ba8dfbf8"
+  },
+  {
+    "name": "rs-join-oracle-live-strict",
+    "command": [
+      "python3",
+      "tools/rs-join-oracle/live.py"
+    ],
+    "startedUtc": "2026-12-08T04:04:29Z",
+    "endedUtc": "2026-12-08T04:04:30Z",
+    "seconds": 0.687,
+    "exit": 1,
+    "output": "    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['cargo', 'build', '--locked', '--example', 'join_serve']' returned non-zero exit status 101.",
+    "fullOutputSha256": "7c340ffc8371f28e1645bce8189c10d4504a537634d840ad70539ecd7efb6ceb"
+  },
+  {
+    "name": "rs-contacts-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-contacts-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T04:04:30Z",
+    "endedUtc": "2026-12-08T04:07:25Z",
+    "seconds": 175.015,
+    "exit": 0,
+    "output": "contacts oracle: waiting for shared .NET test lock\n{\"name\": \"separation\", \"steps\": 111, \"rows\": 111, \"contacts\": 0, \"resolved\": 0, \"sha256\": \"fd2c8870e23001e2c1e4a66ef66caae56e65f4373ae10e344bb6f5eaf0946312\", \"pristineCoreControlSha256\": \"fd2c8870e23001e2c1e4a66ef66caae56e65f4373ae10e344bb6f5eaf0946312\", \"startedUtc\": \"2026-12-08T04:07:23Z\", \"endedUtc\": \"2026-12-08T04:07:23Z\"}\n{\"name\": \"boundaries\", \"steps\": 82, \"rows\": 736, \"contacts\": 79, \"resolved\": 60, \"sha256\": \"6ed267625c3dbbc9b6a414cb514d2e9df98f19adb33933f5ac3641266d49512d\", \"pristineCoreControlSha256\": \"14aac46f8569df8314ae41d811759d6f812550e50590d4da7ff58981207778a0\", \"startedUtc\": \"2026-12-08T04:07:23Z\", \"endedUtc\": \"2026-12-08T04:07:23Z\"}\n{\"name\": \"random\", \"steps\": 256, \"rows\": 1210, \"contacts\": 50, \"resolved\": 30, \"sha256\": \"910d5dd92b6879f3e54e6de582e243a165d8fb1740551e1287b17b8a22f7d39c\", \"pristineCoreControlSha256\": \"c101c89f2624ee3310940ef8d8c9925bf7a7d2cae3a74d87cf2aa72ef0676a5c\", \"startedUtc\": \"2026-12-08T04:07:23Z\", \"endedUtc\": \"2026-12-08T04:07:24Z\"}\n{\"name\": \"live\", \"steps\": 1200, \"rows\": 3600, \"contacts\": 0, \"resolved\": 0, \"sha256\": \"e927af51dc7a88f747e26b99535b8b6a437aec2f79337333c7ae9e699cd5a891\", \"pristineCoreControlSha256\": \"e927af51dc7a88f747e26b99535b8b6a437aec2f79337333c7ae9e699cd5a891\", \"startedUtc\": \"2026-12-08T04:07:24Z\", \"endedUtc\": \"2026-12-08T04:07:24Z\"}\n{\"name\": \"live-radius32\", \"steps\": 1200, \"rows\": 4800, \"contacts\": 1200, \"resolved\": 0, \"sha256\": \"1da91178e889a9e6c7a59450bbc7af5f62ed865d4dc45b84f114347f5fdbb8c6\", \"pristineCoreControlSha256\": \"e927af51dc7a88f747e26b99535b8b6a437aec2f79337333c7ae9e699cd5a891\", \"startedUtc\": \"2026-12-08T04:07:24Z\", \"endedUtc\": \"2026-12-08T04:07:25Z\"}\n{\"name\": \"live-contacts\", \"steps\": 1200, \"rows\": 7766, \"contacts\": 1251, \"resolved\": 31, \"sha256\": \"60dd3d710f881afedf38101d1f8e2f8dd4a82e53ece3375f4ee053df814bdece\", \"pristineCoreControlSha256\": \"3fccf99044adc50721a070c54763dc6494934e41c28fe2bddc0e1453d885c236\", \"startedUtc\": \"2026-12-08T04:07:25Z\", \"endedUtc\": \"2026-12-08T04:07:25Z\"}\ncontacts oracle: exact raw bits; pristine Core controls equal",
+    "fullOutputSha256": "f156f25c5b88c8304d636186649992363aa383e568dd9ef53420d5ef59794a30"
+  },
+  {
+    "name": "rs-contacts-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-contacts-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T04:07:25Z",
+    "endedUtc": "2026-12-08T04:08:18Z",
+    "seconds": 53.132,
+    "exit": 0,
+    "output": "contacts oracle: waiting for shared .NET test lock\n{\"name\": \"separation\", \"steps\": 111, \"rows\": 111, \"contacts\": 0, \"resolved\": 0, \"sha256\": \"fd2c8870e23001e2c1e4a66ef66caae56e65f4373ae10e344bb6f5eaf0946312\", \"pristineCoreControlSha256\": \"fd2c8870e23001e2c1e4a66ef66caae56e65f4373ae10e344bb6f5eaf0946312\", \"startedUtc\": \"2026-12-08T04:08:16Z\", \"endedUtc\": \"2026-12-08T04:08:16Z\"}\n{\"name\": \"boundaries\", \"steps\": 82, \"rows\": 736, \"contacts\": 79, \"resolved\": 60, \"sha256\": \"6ed267625c3dbbc9b6a414cb514d2e9df98f19adb33933f5ac3641266d49512d\", \"pristineCoreControlSha256\": \"14aac46f8569df8314ae41d811759d6f812550e50590d4da7ff58981207778a0\", \"startedUtc\": \"2026-12-08T04:08:16Z\", \"endedUtc\": \"2026-12-08T04:08:16Z\"}\n{\"name\": \"random\", \"steps\": 256, \"rows\": 1210, \"contacts\": 50, \"resolved\": 30, \"sha256\": \"910d5dd92b6879f3e54e6de582e243a165d8fb1740551e1287b17b8a22f7d39c\", \"pristineCoreControlSha256\": \"c101c89f2624ee3310940ef8d8c9925bf7a7d2cae3a74d87cf2aa72ef0676a5c\", \"startedUtc\": \"2026-12-08T04:08:16Z\", \"endedUtc\": \"2026-12-08T04:08:17Z\"}\n{\"name\": \"live\", \"steps\": 1200, \"rows\": 3600, \"contacts\": 0, \"resolved\": 0, \"sha256\": \"e927af51dc7a88f747e26b99535b8b6a437aec2f79337333c7ae9e699cd5a891\", \"pristineCoreControlSha256\": \"e927af51dc7a88f747e26b99535b8b6a437aec2f79337333c7ae9e699cd5a891\", \"startedUtc\": \"2026-12-08T04:08:17Z\", \"endedUtc\": \"2026-12-08T04:08:17Z\"}\n{\"name\": \"live-radius32\", \"steps\": 1200, \"rows\": 4800, \"contacts\": 1200, \"resolved\": 0, \"sha256\": \"1da91178e889a9e6c7a59450bbc7af5f62ed865d4dc45b84f114347f5fdbb8c6\", \"pristineCoreControlSha256\": \"e927af51dc7a88f747e26b99535b8b6a437aec2f79337333c7ae9e699cd5a891\", \"startedUtc\": \"2026-12-08T04:08:17Z\", \"endedUtc\": \"2026-12-08T04:08:18Z\"}\n{\"name\": \"live-contacts\", \"steps\": 1200, \"rows\": 7766, \"contacts\": 1251, \"resolved\": 31, \"sha256\": \"60dd3d710f881afedf38101d1f8e2f8dd4a82e53ece3375f4ee053df814bdece\", \"pristineCoreControlSha256\": \"3fccf99044adc50721a070c54763dc6494934e41c28fe2bddc0e1453d885c236\", \"startedUtc\": \"2026-12-08T04:08:18Z\", \"endedUtc\": \"2026-12-08T04:08:18Z\"}\ncontacts oracle: exact raw bits; pristine Core controls equal",
+    "fullOutputSha256": "cc2f87b3ee7ad72298cec15013b6a9fc88daf2feb4982c3f49eff1f5f4451603"
+  },
+  {
+    "name": "rs-equipment-oracle-check-write",
+    "command": [
+      "python3",
+      "tools/rs-equipment-oracle/check.py",
+      "--write"
+    ],
+    "startedUtc": "2026-12-08T04:08:18Z",
+    "endedUtc": "2026-12-08T04:11:31Z",
+    "seconds": 192.371,
+    "exit": 0,
+    "output": "{\"name\": \"smoke\", \"steps\": 15, \"sha256\": \"1107a290abf4126dd49349c8ad5308266d2fdc8a604d1d252ac9eb3d185d507a\"}\n{\"name\": \"scripted\", \"steps\": 213, \"sha256\": \"f9a3a9dccac1787798ede590cf4fbded6b472770d008f2f84e7661395348d702\"}\n{\"name\": \"live\", \"steps\": 10800, \"ticks\": 1200, \"sha256\": \"05cdf66b287ae4be8e93892691f43bc151b7032043e71882d03c0113cef5eafc\"}\nequipment oracle: all C#/Rust canonical bytes and owned source/golden hashes match",
+    "fullOutputSha256": "20cdcfb6b6aa323ea29a9826fb567324ade638293e21112259db0b282b623d6c"
+  },
+  {
+    "name": "rs-equipment-oracle-check-strict",
+    "command": [
+      "python3",
+      "tools/rs-equipment-oracle/check.py"
+    ],
+    "startedUtc": "2026-12-08T04:11:31Z",
+    "endedUtc": "2026-12-08T04:14:37Z",
+    "seconds": 186.431,
+    "exit": 0,
+    "output": "{\"name\": \"smoke\", \"steps\": 15, \"sha256\": \"1107a290abf4126dd49349c8ad5308266d2fdc8a604d1d252ac9eb3d185d507a\"}\n{\"name\": \"scripted\", \"steps\": 213, \"sha256\": \"f9a3a9dccac1787798ede590cf4fbded6b472770d008f2f84e7661395348d702\"}\n{\"name\": \"live\", \"steps\": 10800, \"ticks\": 1200, \"sha256\": \"05cdf66b287ae4be8e93892691f43bc151b7032043e71882d03c0113cef5eafc\"}\nequipment oracle: all C#/Rust canonical bytes and owned source/golden hashes match",
+    "fullOutputSha256": "20cdcfb6b6aa323ea29a9826fb567324ade638293e21112259db0b282b623d6c"
+  }
+]

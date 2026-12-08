@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>rs-oracle-runner</AssemblyName></PropertyGroup>
+  <ItemGroup><Compile Remove="core/**/*.cs;baseline/**/*.cs" /><Compile Include="../../.scratch/rs-h41/core/CreditProbe.cs" /><ProjectReference Include="core/core.csproj" /></ItemGroup>
+  <Target Name="PrepareFireCredits" BeforeTargets="CoreCompile"><Exec Command="python3 &quot;$(MSBuildProjectDirectory)/prepare.py&quot;" /></Target>
+</Project>

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>rs-oracle-runner</AssemblyName><DefineConstants>$(DefineConstants);PRISTINE</DefineConstants><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="../Program.cs;../World.cs;../Bench.cs;../../../.scratch/rs-h41/core/CreditProbe.cs" /><ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" /></ItemGroup>
+  <Target Name="PrepareFireCredits" BeforeTargets="CoreCompile"><Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../prepare.py&quot;" /></Target>
+</Project>

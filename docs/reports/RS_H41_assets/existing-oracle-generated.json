@@ -1,0 +1,9 @@
+{
+  "startedUtc": "2026-12-08T04:16:43Z",
+  "path": "tests/Allegiance.Server.Rust.Tests/fixtures/udp-schedule/loopback.json",
+  "reason": "The unchanged UDP schedule write/strict checker regenerates this nondeterministic loopback timing receipt. Preserve its observed hash; restore the base receipt so protected fixtures stay unchanged. No canonical oracle input or golden is edited.",
+  "observedBytes": 6507,
+  "observedSha256": "3d0dfef41c0a6131d57ca781f0234f477655dcdf68321ed6e614cc42a9816717",
+  "baseSha256": "856cb69dfa76d7a026a6b4f5e3cf7ab879668f239ef5e3e748010ddda184e10b",
+  "endedUtc": "2026-12-08T04:16:43Z"
+}

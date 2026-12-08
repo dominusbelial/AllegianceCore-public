@@ -1,0 +1,10 @@
+{
+  "startedUtc": "2026-12-08T04:32:10Z",
+  "endedUtc": "2026-12-08T04:32:10Z",
+  "filesScanned": 98,
+  "gzipPayloadsScanned": 44,
+  "secretPatternSource": "scripts/publish-guard.sh SECRET_RE (unchanged)",
+  "secretPatternSha256": "92ef43f9f03412e5592c27bb0cf3c4344d0a776b4b116d4084a4e59c3a96ad9d",
+  "findings": [],
+  "userBriefExcluded": true
+}

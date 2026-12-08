@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Allegiance.Core</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="rs-oracle-runner" />
+    <Compile Include="../../../src/Allegiance.Core/**/*.cs" Exclude="../../../src/Allegiance.Core/obj/**;../../../src/Allegiance.Core/bin/**;../../../src/Allegiance.Core/Sim/Ship.cs;../../../src/Allegiance.Core/Model/Sector.cs" />
+    <Compile Include="../../../.scratch/rs-h41/core/Ship.cs;../../../.scratch/rs-h41/core/Sector.cs;FireProbe.cs" />
+  </ItemGroup>
+  <Target Name="PrepareFireOracle" BeforeTargets="CoreCompile"><Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../prepare.py&quot;" /></Target>
+</Project>

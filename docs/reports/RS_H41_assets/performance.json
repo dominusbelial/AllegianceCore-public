@@ -1,0 +1,289 @@
+{
+  "startedUtc": "2026-12-08T04:14:32Z",
+  "samples": [
+    {
+      "shooters": 1,
+      "targets": 1,
+      "projectiles": 2,
+      "sample": 0,
+      "startedUtc": "2026-12-08T04:16:27Z",
+      "rust": {
+        "iterations": 5000,
+        "nsPerStep": 550.9258,
+        "remainingModels": 2,
+        "roundsPerStep": 2,
+        "ships": 2,
+        "stateSha256": "d24009db54c3f6862fa7a712d7970446e064d262028cb6f44a8b3d9d4d38a5c1",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "ships": 2,
+        "roundsPerStep": 2,
+        "iterations": 5000,
+        "nsPerStep": 2222.8,
+        "allocatedBytes": 10680000,
+        "stateSha256": "d24009db54c3f6862fa7a712d7970446e064d262028cb6f44a8b3d9d4d38a5c1",
+        "remainingModels": 2
+      },
+      "endedUtc": "2026-12-08T04:16:27Z"
+    },
+    {
+      "shooters": 1,
+      "targets": 1,
+      "projectiles": 2,
+      "sample": 1,
+      "startedUtc": "2026-12-08T04:16:27Z",
+      "csharp": {
+        "ships": 2,
+        "roundsPerStep": 2,
+        "iterations": 5000,
+        "nsPerStep": 2222.28,
+        "allocatedBytes": 10680000,
+        "stateSha256": "d24009db54c3f6862fa7a712d7970446e064d262028cb6f44a8b3d9d4d38a5c1",
+        "remainingModels": 2
+      },
+      "rust": {
+        "iterations": 5000,
+        "nsPerStep": 550.5592,
+        "remainingModels": 2,
+        "roundsPerStep": 2,
+        "ships": 2,
+        "stateSha256": "d24009db54c3f6862fa7a712d7970446e064d262028cb6f44a8b3d9d4d38a5c1",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "endedUtc": "2026-12-08T04:16:28Z"
+    },
+    {
+      "shooters": 1,
+      "targets": 1,
+      "projectiles": 2,
+      "sample": 2,
+      "startedUtc": "2026-12-08T04:16:28Z",
+      "rust": {
+        "iterations": 5000,
+        "nsPerStep": 542.0032,
+        "remainingModels": 2,
+        "roundsPerStep": 2,
+        "ships": 2,
+        "stateSha256": "d24009db54c3f6862fa7a712d7970446e064d262028cb6f44a8b3d9d4d38a5c1",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "ships": 2,
+        "roundsPerStep": 2,
+        "iterations": 5000,
+        "nsPerStep": 2174.9,
+        "allocatedBytes": 10680000,
+        "stateSha256": "d24009db54c3f6862fa7a712d7970446e064d262028cb6f44a8b3d9d4d38a5c1",
+        "remainingModels": 2
+      },
+      "endedUtc": "2026-12-08T04:16:28Z"
+    },
+    {
+      "shooters": 1,
+      "targets": 1,
+      "projectiles": 2,
+      "sample": 3,
+      "startedUtc": "2026-12-08T04:16:28Z",
+      "csharp": {
+        "ships": 2,
+        "roundsPerStep": 2,
+        "iterations": 5000,
+        "nsPerStep": 2193.92,
+        "allocatedBytes": 10680000,
+        "stateSha256": "d24009db54c3f6862fa7a712d7970446e064d262028cb6f44a8b3d9d4d38a5c1",
+        "remainingModels": 2
+      },
+      "rust": {
+        "iterations": 5000,
+        "nsPerStep": 621.9948,
+        "remainingModels": 2,
+        "roundsPerStep": 2,
+        "ships": 2,
+        "stateSha256": "d24009db54c3f6862fa7a712d7970446e064d262028cb6f44a8b3d9d4d38a5c1",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "endedUtc": "2026-12-08T04:16:28Z"
+    },
+    {
+      "shooters": 1,
+      "targets": 1,
+      "projectiles": 2,
+      "sample": 4,
+      "startedUtc": "2026-12-08T04:16:28Z",
+      "rust": {
+        "iterations": 5000,
+        "nsPerStep": 529.8344,
+        "remainingModels": 2,
+        "roundsPerStep": 2,
+        "ships": 2,
+        "stateSha256": "d24009db54c3f6862fa7a712d7970446e064d262028cb6f44a8b3d9d4d38a5c1",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "ships": 2,
+        "roundsPerStep": 2,
+        "iterations": 5000,
+        "nsPerStep": 2234.84,
+        "allocatedBytes": 10680000,
+        "stateSha256": "d24009db54c3f6862fa7a712d7970446e064d262028cb6f44a8b3d9d4d38a5c1",
+        "remainingModels": 2
+      },
+      "endedUtc": "2026-12-08T04:16:28Z"
+    },
+    {
+      "shooters": 200,
+      "targets": 200,
+      "projectiles": 400,
+      "sample": 0,
+      "startedUtc": "2026-12-08T04:16:28Z",
+      "rust": {
+        "iterations": 500,
+        "nsPerStep": 121217.76,
+        "remainingModels": 400,
+        "roundsPerStep": 400,
+        "ships": 400,
+        "stateSha256": "0e7014ee468e6be2f6d61526e03b499a4665d4fefb53bc97f91b0aab39084902",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "ships": 400,
+        "roundsPerStep": 400,
+        "iterations": 500,
+        "nsPerStep": 1793108.4,
+        "allocatedBytes": 231941600,
+        "stateSha256": "0e7014ee468e6be2f6d61526e03b499a4665d4fefb53bc97f91b0aab39084902",
+        "remainingModels": 400
+      },
+      "endedUtc": "2026-12-08T04:16:29Z"
+    },
+    {
+      "shooters": 200,
+      "targets": 200,
+      "projectiles": 400,
+      "sample": 1,
+      "startedUtc": "2026-12-08T04:16:29Z",
+      "csharp": {
+        "ships": 400,
+        "roundsPerStep": 400,
+        "iterations": 500,
+        "nsPerStep": 1789068.4,
+        "allocatedBytes": 231941600,
+        "stateSha256": "0e7014ee468e6be2f6d61526e03b499a4665d4fefb53bc97f91b0aab39084902",
+        "remainingModels": 400
+      },
+      "rust": {
+        "iterations": 500,
+        "nsPerStep": 120726.42,
+        "remainingModels": 400,
+        "roundsPerStep": 400,
+        "ships": 400,
+        "stateSha256": "0e7014ee468e6be2f6d61526e03b499a4665d4fefb53bc97f91b0aab39084902",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "endedUtc": "2026-12-08T04:16:31Z"
+    },
+    {
+      "shooters": 200,
+      "targets": 200,
+      "projectiles": 400,
+      "sample": 2,
+      "startedUtc": "2026-12-08T04:16:31Z",
+      "rust": {
+        "iterations": 500,
+        "nsPerStep": 124072.506,
+        "remainingModels": 400,
+        "roundsPerStep": 400,
+        "ships": 400,
+        "stateSha256": "0e7014ee468e6be2f6d61526e03b499a4665d4fefb53bc97f91b0aab39084902",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "ships": 400,
+        "roundsPerStep": 400,
+        "iterations": 500,
+        "nsPerStep": 1856136.2,
+        "allocatedBytes": 231941600,
+        "stateSha256": "0e7014ee468e6be2f6d61526e03b499a4665d4fefb53bc97f91b0aab39084902",
+        "remainingModels": 400
+      },
+      "endedUtc": "2026-12-08T04:16:32Z"
+    },
+    {
+      "shooters": 200,
+      "targets": 200,
+      "projectiles": 400,
+      "sample": 3,
+      "startedUtc": "2026-12-08T04:16:32Z",
+      "csharp": {
+        "ships": 400,
+        "roundsPerStep": 400,
+        "iterations": 500,
+        "nsPerStep": 1842830,
+        "allocatedBytes": 231941600,
+        "stateSha256": "0e7014ee468e6be2f6d61526e03b499a4665d4fefb53bc97f91b0aab39084902",
+        "remainingModels": 400
+      },
+      "rust": {
+        "iterations": 500,
+        "nsPerStep": 130114.92599999999,
+        "remainingModels": 400,
+        "roundsPerStep": 400,
+        "ships": 400,
+        "stateSha256": "0e7014ee468e6be2f6d61526e03b499a4665d4fefb53bc97f91b0aab39084902",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "endedUtc": "2026-12-08T04:16:33Z"
+    },
+    {
+      "shooters": 200,
+      "targets": 200,
+      "projectiles": 400,
+      "sample": 4,
+      "startedUtc": "2026-12-08T04:16:33Z",
+      "rust": {
+        "iterations": 500,
+        "nsPerStep": 127693.28799999999,
+        "remainingModels": 400,
+        "roundsPerStep": 400,
+        "ships": 400,
+        "stateSha256": "0e7014ee468e6be2f6d61526e03b499a4665d4fefb53bc97f91b0aab39084902",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "ships": 400,
+        "roundsPerStep": 400,
+        "iterations": 500,
+        "nsPerStep": 1846994.8,
+        "allocatedBytes": 231941600,
+        "stateSha256": "0e7014ee468e6be2f6d61526e03b499a4665d4fefb53bc97f91b0aab39084902",
+        "remainingModels": 400
+      },
+      "endedUtc": "2026-12-08T04:16:35Z"
+    }
+  ],
+  "toolchains": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "dotnet": "10.0.404"
+  },
+  "binaries": {
+    "rust": "371267e971d82042eb306ae6606404023b0b62ef8a52bda29170e9fd39de7754",
+    "pristineCsharp": "d4590b77fac527ecb4ffe5b9578b18213e3c9f0091b96102205a4d406c8a7dc8"
+  },
+  "positiveControl": {
+    "calls": 1,
+    "bytes": 4096
+  },
+  "endedUtc": "2026-12-08T04:16:35Z"
+}

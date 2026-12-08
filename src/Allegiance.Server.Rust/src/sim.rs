@@ -9,3 +9,5 @@ pub mod equipment;
 
 /// RS-H36 ordered sector phases and synchronous stage hooks.
 pub mod stages;
+
+pub mod fire;
