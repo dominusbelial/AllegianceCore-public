@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>rs-oracle-runner</AssemblyName></PropertyGroup>
+  <ItemGroup><Compile Remove="core/**/*.cs;baseline/**/*.cs" /><ProjectReference Include="core/core.csproj" /><Compile Include="../../src/Allegiance.Server/Server.ProbeNotifications.cs" /></ItemGroup>
+</Project>

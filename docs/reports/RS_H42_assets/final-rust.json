@@ -1,0 +1,39 @@
+[
+  {
+    "name": "fmt",
+    "command": [
+      "cargo",
+      "fmt",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--check"
+    ],
+    "startedUtc": "2026-12-08T06:41:48Z",
+    "endedUtc": "2026-12-08T06:41:49Z",
+    "seconds": 0.536,
+    "exit": 0,
+    "output": "",
+    "fullOutputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "clippy",
+    "command": [
+      "cargo",
+      "clippy",
+      "--manifest-path",
+      "$REPO/src/Allegiance.Server.Rust/Cargo.toml",
+      "--workspace",
+      "--all-targets",
+      "--locked",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "startedUtc": "2026-12-08T06:41:49Z",
+    "endedUtc": "2026-12-08T06:41:53Z",
+    "seconds": 3.664,
+    "exit": 0,
+    "output": "    Checking allegiance-server v0.1.0 ($REPO/src/Allegiance.Server.Rust)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.63s",
+    "fullOutputSha256": "61bc38bdf0964ae6c9fdecab7931aa60c25ca9e161897e17074f3fa4d7a21ec8"
+  }
+]

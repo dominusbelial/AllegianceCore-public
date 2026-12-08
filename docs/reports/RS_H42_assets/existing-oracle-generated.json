@@ -1,0 +1,7 @@
+{
+  "observedUtc": "2026-12-08T06:10:54Z",
+  "path": "tests/Allegiance.Server.Rust.Tests/fixtures/udp-schedule/loopback.json",
+  "generatedSha256": "f1563fec1ed447a4e326fa929a711b38abd4cebd9cfce602832ffcbbcfc55e16",
+  "baseSha256": "856cb69dfa76d7a026a6b4f5e3cf7ab879668f239ef5e3e748010ddda184e10b",
+  "restoredBaseBytes": true
+}

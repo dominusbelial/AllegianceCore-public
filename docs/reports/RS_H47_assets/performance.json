@@ -1,0 +1,22 @@
+{
+  "schema": "rs-h47-performance/1",
+  "measuredUtc": "2026-12-08T07:15:19Z",
+  "workload": "scripted world steady state: every treasure's Model.Update leg (analytical drift + expiry guard) plus the sector pickup resolve (grid build/query + sweep test), no generation, no queued events",
+  "rust": {
+    "nsPerStep": 53.9,
+    "iterations": 200000,
+    "allocations": 0,
+    "allocationProof": "tests/Allegiance.Server.Rust.Tests/treasure_alloc.rs \u2014 counting GlobalAlloc, 1000 measured cycles at 40 treasures + 2 ships, 0 calls; 4 KiB vec sensitivity control seen"
+  },
+  "csharp": {
+    "nsPerStep": 384.5,
+    "iterations": 200000,
+    "allocatedBytesPerStep": 360.0,
+    "caveat": "includes the bench harness's per-sector Models.OfType<Treasure>().ToArray() snapshots and reflection MethodInfo.Invoke boxing (ResolveTreasurePickups is internal); the production pass reuses the sector grid and calls the pass directly, so this is an upper bound on the C# cost, not a like-for-like figure"
+  },
+  "commands": [
+    "src/Allegiance.Server.Rust/target/release/examples/treasure_oracle .scratch/rs-h47/scripted.json bench 200000",
+    "dotnet tools/rs-treasure-oracle/bin/Release/net10.0/rs-treasure-oracle.dll .scratch/rs-h47/scripted.json bench 200000"
+  ],
+  "note": "A prior quiet-host run measured Rust 55.03 ns/step and C# 245.66 ns/step; the recorded run overlaps the existing-oracle sweep, so the C# figure is inflated by contention (Rust was measured in the same window). Treat the pair as order-of-magnitude: Rust is single-digit-to-tens of ns per treasure-tick+resolve step and allocation-free; C# is hundreds of ns with ~360 managed B/step of harness overhead."
+}

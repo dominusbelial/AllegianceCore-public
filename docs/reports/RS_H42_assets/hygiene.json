@@ -1,0 +1,62 @@
+{
+  "startedUtc": "2026-12-08T06:50:32Z",
+  "endedUtc": "2026-12-08T06:50:34Z",
+  "checks": {
+    "headUnchanged": true,
+    "indexEmpty": true,
+    "onlyAllowedTrackedChanges": true,
+    "onlyOwnedNewFiles": true,
+    "sharedEditsAdditive": true,
+    "ledgerPrefixUnchanged": true,
+    "ledger11Fields": true,
+    "eightPendingH42Rows": true,
+    "parityLFOnly": true,
+    "parity37Rows": true,
+    "cargoOnlyOwnedTargets": true,
+    "oneModuleLine": true,
+    "forbidUnsafeRetained": true,
+    "manifestOnlyOwnedSources": true,
+    "manifestHashesMatch": true,
+    "publicationContentScan": true,
+    "noNewMedia": true,
+    "evidenceUnder2MB": true,
+    "reportLinksExist": true,
+    "proof32Suites": true,
+    "benchmarkExactFinalBinaries": true,
+    "privateCountsOnly": true,
+    "otherOracles52Pass": true,
+    "commitRangeGuard": true,
+    "whitespace": true
+  },
+  "trackedChanges": [
+    "GLOSSARY.md",
+    "docs/plans/rust-server/ledger/changes.csv",
+    "src/Allegiance.Server.Rust/Cargo.toml",
+    "src/Allegiance.Server.Rust/src/sim.rs"
+  ],
+  "ownedNewFiles": 115,
+  "excludedUserInput": [
+    "RS-H42_BRIEF.md"
+  ],
+  "scan": {
+    "files": 119,
+    "uncompressedBytes": 7363918,
+    "hits": [],
+    "scope": "New public files (gzip decompressed) and added lines of shared files"
+  },
+  "evidence": {
+    "files": 82,
+    "bytes": 1255275,
+    "limitBytes": 2000000,
+    "scope": "Public synthetic fixtures plus report receipts; no decoded private corpus"
+  },
+  "ledger": {
+    "totalRows": 440,
+    "appendedRows": 8
+  },
+  "manifestOwnedSources": 31,
+  "publishGuardOutput": "[publish-guard] no new commits",
+  "whitespaceOutput": "",
+  "privateDataReview": "Synthetic public tape/goldens only; private runs remain ignored scratch; public private receipt limited to counts, hashes, event counts and clocks.",
+  "status": "passed"
+}

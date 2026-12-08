@@ -7,7 +7,12 @@ pub mod motion;
 /// cloak, cooldown, reload, first-fire eligibility).
 pub mod equipment;
 
+/// RS-H47 treasure and goal objects (spawn/respawn, swept pickup, grid,
+/// artifact/flag attribution, death drops).
+pub mod treasure;
+
 /// RS-H36 ordered sector phases and synchronous stage hooks.
 pub mod stages;
 
+pub mod expendable;
 pub mod fire;

@@ -1,0 +1,703 @@
+{
+  "startedUtc": "2026-12-08T06:43:08Z",
+  "suites": [
+    {
+      "name": "lock-spoof",
+      "startedUtc": "2026-12-08T06:43:14Z",
+      "endedUtc": "2026-12-08T06:43:14Z",
+      "steps": 11,
+      "rows": 68,
+      "sha256": "907d3f6d3a571e22c41cfd0a823d7f6260cba4bdfd6cf48693c0288682ed39b7",
+      "events": {
+        "lock": 1,
+        "rng": 11,
+        "ship": 33,
+        "launch": 2,
+        "missile": 10,
+        "draw": 1,
+        "spoof": 1,
+        "chaff": 7,
+        "terminate": 1,
+        "missile-destroy": 1
+      }
+    },
+    {
+      "name": "lock-lost",
+      "startedUtc": "2026-12-08T06:43:14Z",
+      "endedUtc": "2026-12-08T06:43:15Z",
+      "steps": 9,
+      "rows": 45,
+      "sha256": "c27decf92d2e9a2dbaf880c15278dcfe5e804fa72ea726ebb673362391e1383c",
+      "events": {
+        "lock": 3,
+        "rng": 9,
+        "ship": 27,
+        "launch": 1,
+        "missile": 5
+      }
+    },
+    {
+      "name": "guidance",
+      "startedUtc": "2026-12-08T06:43:15Z",
+      "endedUtc": "2026-12-08T06:43:15Z",
+      "steps": 101,
+      "rows": 506,
+      "sha256": "6c80c52bbaf24f6d2c68809f2e6c8e3ffe97c938eb650b261846ccfe74e8a7c7",
+      "events": {
+        "launch": 1,
+        "rng": 101,
+        "ship": 303,
+        "missile": 101
+      }
+    },
+    {
+      "name": "behind",
+      "startedUtc": "2026-12-08T06:43:15Z",
+      "endedUtc": "2026-12-08T06:43:15Z",
+      "steps": 50,
+      "rows": 251,
+      "sha256": "639188a7b3f6e70bded262120f4a87d5e9d2371b0cb9359256fec446f3d7704c",
+      "events": {
+        "launch": 1,
+        "rng": 50,
+        "ship": 150,
+        "missile": 50
+      }
+    },
+    {
+      "name": "mine-edges",
+      "startedUtc": "2026-12-08T06:43:15Z",
+      "endedUtc": "2026-12-08T06:43:15Z",
+      "steps": 10,
+      "rows": 63,
+      "sha256": "1b09d832749ab97e14f51a18ce7368d0522ecaa816faa7a320704d30e5cf0657",
+      "events": {
+        "launch": 2,
+        "rng": 10,
+        "ship": 30,
+        "mine": 15,
+        "terminate": 2,
+        "mine-destroy": 2,
+        "attrition": 2
+      }
+    },
+    {
+      "name": "mine-dwell",
+      "startedUtc": "2026-12-08T06:43:15Z",
+      "endedUtc": "2026-12-08T06:43:16Z",
+      "steps": 9,
+      "rows": 73,
+      "sha256": "5ef8ce1713c77833991c6bb7be122d32256a8d0481929d10f7c505962f986daf",
+      "events": {
+        "launch": 2,
+        "rng": 9,
+        "ship": 27,
+        "mine": 17,
+        "mine-hit": 6,
+        "damaged": 12
+      }
+    },
+    {
+      "name": "probe-lifetime",
+      "startedUtc": "2026-12-08T06:43:16Z",
+      "endedUtc": "2026-12-08T06:43:16Z",
+      "steps": 7,
+      "rows": 56,
+      "sha256": "086adf5ee61fdfc4ea7d0150a04c4099a34adf1cb9adf4743279d2724db2ec82",
+      "events": {
+        "draw": 2,
+        "launch": 1,
+        "rng": 7,
+        "ship": 21,
+        "probe": 7,
+        "probe-vision": 7,
+        "scan": 1,
+        "teleport": 2,
+        "notify": 6,
+        "terminate": 1,
+        "probe-destroy": 1
+      }
+    },
+    {
+      "name": "probe-fire",
+      "startedUtc": "2026-12-08T06:43:16Z",
+      "endedUtc": "2026-12-08T06:43:16Z",
+      "steps": 5,
+      "rows": 76,
+      "sha256": "21517df2ac0fee7e1035a053461f85aede969a550ea158da44c7c2dc53911f56",
+      "events": {
+        "draw": 18,
+        "launch": 1,
+        "rng": 5,
+        "ship": 15,
+        "probe": 5,
+        "probe-vision": 5,
+        "shot": 8,
+        "projectile": 17,
+        "terminate": 1,
+        "probe-destroy": 1
+      }
+    },
+    {
+      "name": "probe-target",
+      "startedUtc": "2026-12-08T06:43:16Z",
+      "endedUtc": "2026-12-08T06:43:17Z",
+      "steps": 6,
+      "rows": 48,
+      "sha256": "a0cc89a833afce0d09aa681db08ab4da346c745cc83277b3cab9b05f8284a96c",
+      "events": {
+        "draw": 4,
+        "launch": 1,
+        "rng": 6,
+        "ship": 18,
+        "probe": 6,
+        "probe-vision": 6,
+        "shot": 1,
+        "projectile": 4,
+        "terminate": 1,
+        "probe-destroy": 1
+      }
+    },
+    {
+      "name": "missile-damage",
+      "startedUtc": "2026-12-08T06:43:17Z",
+      "endedUtc": "2026-12-08T06:43:17Z",
+      "steps": 7,
+      "rows": 44,
+      "sha256": "9713a671e4cd64426115874acb2a33aabff06b3e0f80e8a0db5467bdbb4cf501",
+      "events": {
+        "launch": 1,
+        "rng": 7,
+        "ship": 21,
+        "missile": 7,
+        "receive": 6,
+        "terminate": 1,
+        "missile-destroy": 1
+      }
+    },
+    {
+      "name": "probe-damage",
+      "startedUtc": "2026-12-08T06:43:17Z",
+      "endedUtc": "2026-12-08T06:43:17Z",
+      "steps": 7,
+      "rows": 57,
+      "sha256": "9e2ccd2d8863c79f7f4e488d519a86e63d85907f5f8d084a3dbfc393a68cab16",
+      "events": {
+        "draw": 2,
+        "teleport": 2,
+        "notify": 2,
+        "launch": 1,
+        "rng": 7,
+        "ship": 21,
+        "probe": 7,
+        "probe-vision": 7,
+        "receive": 6,
+        "terminate": 1,
+        "probe-destroy": 1
+      }
+    },
+    {
+      "name": "simultaneous",
+      "startedUtc": "2026-12-08T06:43:17Z",
+      "endedUtc": "2026-12-08T06:43:17Z",
+      "steps": 11,
+      "rows": 147,
+      "sha256": "f4d794e604a460116c5b6be77637221b9fac0f29e4fb2c344f6e5cd43a89f517",
+      "events": {
+        "launch": 7,
+        "rng": 11,
+        "ship": 33,
+        "missile": 16,
+        "mine": 17,
+        "draw": 4,
+        "teleport": 4,
+        "notify": 4,
+        "probe": 15,
+        "probe-vision": 15,
+        "chaff": 8,
+        "terminate": 7,
+        "probe-destroy": 2,
+        "missile-destroy": 2,
+        "mine-destroy": 2
+      }
+    },
+    {
+      "name": "impact",
+      "startedUtc": "2026-12-08T06:43:17Z",
+      "endedUtc": "2026-12-08T06:43:18Z",
+      "steps": 4,
+      "rows": 25,
+      "sha256": "f7d49e40cad31014801220e39d415139afb980d012549b4cba3aabd8d46c5972",
+      "events": {
+        "launch": 1,
+        "rng": 4,
+        "ship": 12,
+        "missile": 4,
+        "damaged": 1,
+        "victim": 1,
+        "terminate": 1,
+        "missile-destroy": 1
+      }
+    },
+    {
+      "name": "impact-blast",
+      "startedUtc": "2026-12-08T06:43:18Z",
+      "endedUtc": "2026-12-08T06:43:18Z",
+      "steps": 4,
+      "rows": 27,
+      "sha256": "697cd0c8e5fa97dfc2195187cb12666f40630be3670cddf61c8fac5781ff2107",
+      "events": {
+        "launch": 1,
+        "rng": 4,
+        "ship": 12,
+        "missile": 4,
+        "damaged": 2,
+        "victim": 1,
+        "terminate": 1,
+        "blast": 1,
+        "missile-destroy": 1
+      }
+    },
+    {
+      "name": "dud",
+      "startedUtc": "2026-12-08T06:43:18Z",
+      "endedUtc": "2026-12-08T06:43:18Z",
+      "steps": 4,
+      "rows": 24,
+      "sha256": "a18bc777e0ef74fe95246c54f6f95cdb37b78ba66897749c2e53f15176e53238",
+      "events": {
+        "launch": 1,
+        "rng": 4,
+        "ship": 12,
+        "missile": 4,
+        "terminate": 1,
+        "blast": 1,
+        "missile-destroy": 1
+      }
+    },
+    {
+      "name": "capture",
+      "startedUtc": "2026-12-08T06:43:18Z",
+      "endedUtc": "2026-12-08T06:43:19Z",
+      "steps": 4,
+      "rows": 25,
+      "sha256": "f7d49e40cad31014801220e39d415139afb980d012549b4cba3aabd8d46c5972",
+      "events": {
+        "launch": 1,
+        "rng": 4,
+        "ship": 12,
+        "missile": 4,
+        "damaged": 1,
+        "victim": 1,
+        "terminate": 1,
+        "missile-destroy": 1
+      }
+    },
+    {
+      "name": "chain-blast",
+      "startedUtc": "2026-12-08T06:43:19Z",
+      "endedUtc": "2026-12-08T06:43:19Z",
+      "steps": 4,
+      "rows": 39,
+      "sha256": "99eb22e98947362bf9c5df7945cc762cb0d5de9c22cdcac469b5b911e20354dc",
+      "events": {
+        "launch": 3,
+        "rng": 4,
+        "ship": 12,
+        "missile": 7,
+        "mine": 2,
+        "terminate": 2,
+        "missile-destroy": 2,
+        "blast": 2,
+        "damaged": 4,
+        "receive": 1
+      }
+    },
+    {
+      "name": "notice-audiences",
+      "startedUtc": "2026-12-08T06:43:19Z",
+      "endedUtc": "2026-12-08T06:43:19Z",
+      "steps": 7,
+      "rows": 59,
+      "sha256": "17cf4860862fc6ed7e942359fce43d81d204f34f51f8e7391b1e45613dac05b2",
+      "events": {
+        "draw": 2,
+        "teleport": 2,
+        "notify": 10,
+        "launch": 1,
+        "rng": 7,
+        "ship": 21,
+        "probe": 7,
+        "probe-vision": 7,
+        "terminate": 1,
+        "probe-destroy": 1
+      }
+    },
+    {
+      "name": "probe-priority-direct",
+      "startedUtc": "2026-12-08T06:43:19Z",
+      "endedUtc": "2026-12-08T06:43:19Z",
+      "steps": 4,
+      "rows": 35,
+      "sha256": "0416b75cc61096f6f65fabfad5d3cd1a82132dc383ee1b708f24592cd2d89b81",
+      "events": {
+        "launch": 2,
+        "rng": 4,
+        "ship": 12,
+        "missile": 4,
+        "draw": 4,
+        "probe": 3,
+        "probe-vision": 3,
+        "shot": 1,
+        "projectile": 2
+      }
+    },
+    {
+      "name": "probe-priority-aoe",
+      "startedUtc": "2026-12-08T06:43:19Z",
+      "endedUtc": "2026-12-08T06:43:20Z",
+      "steps": 4,
+      "rows": 35,
+      "sha256": "6ea467a2e8fae9690c034746f802e7fbf5e795d19a0b764dc4f44a5c061b9370",
+      "events": {
+        "launch": 2,
+        "rng": 4,
+        "ship": 12,
+        "missile": 4,
+        "draw": 4,
+        "probe": 3,
+        "probe-vision": 3,
+        "shot": 1,
+        "projectile": 2
+      }
+    },
+    {
+      "name": "live",
+      "startedUtc": "2026-12-08T06:43:20Z",
+      "endedUtc": "2026-12-08T06:43:21Z",
+      "steps": 1200,
+      "rows": 61769,
+      "sha256": "8a2c62e7e75ddb298cfe5d95d668198f397bdfd088d74fa678af3373292bfe31",
+      "events": {
+        "launch": 156,
+        "draw": 2323,
+        "scan": 312,
+        "damaged": 2346,
+        "victim": 398,
+        "terminate": 1269,
+        "blast": 78,
+        "missile-destroy": 78,
+        "rng": 1200,
+        "ship": 3600,
+        "ship-live": 3600,
+        "part": 7200,
+        "weapon": 3600,
+        "track": 3290,
+        "bucket": 4301,
+        "probe": 1871,
+        "probe-vision": 1871,
+        "mine": 2812,
+        "chaff": 1622,
+        "teleport": 23,
+        "notify": 29,
+        "mine-hit": 168,
+        "shot": 1143,
+        "mine-destroy": 22,
+        "projectile": 17653,
+        "probe-destroy": 11,
+        "bodycontact": 14,
+        "bodyresolved": 28,
+        "missile": 739,
+        "spoof": 12
+      }
+    },
+    {
+      "name": "probe-backdated",
+      "startedUtc": "2026-12-08T06:43:21Z",
+      "endedUtc": "2026-12-08T06:43:21Z",
+      "steps": 3,
+      "rows": 27,
+      "sha256": "eba77f7147886d499a1ac8a5e4cd68efc92532b164ad703b19a7973acf9cecb8",
+      "events": {
+        "draw": 2,
+        "teleport": 2,
+        "notify": 2,
+        "launch": 1,
+        "rng": 3,
+        "ship": 9,
+        "probe": 3,
+        "probe-vision": 3,
+        "terminate": 1,
+        "probe-destroy": 1
+      }
+    },
+    {
+      "name": "scanner-los",
+      "startedUtc": "2026-12-08T06:43:21Z",
+      "endedUtc": "2026-12-08T06:43:21Z",
+      "steps": 4,
+      "rows": 29,
+      "sha256": "331ca435f276f004e594c74ef14f7f98b9a15c75d32d74b24546b56074a45e3f",
+      "events": {
+        "draw": 2,
+        "launch": 1,
+        "rng": 4,
+        "ship": 12,
+        "probe": 4,
+        "probe-vision": 4,
+        "scan": 2
+      }
+    },
+    {
+      "name": "probe-rejection",
+      "startedUtc": "2026-12-08T06:43:21Z",
+      "endedUtc": "2026-12-08T06:43:21Z",
+      "steps": 1,
+      "rows": 11,
+      "sha256": "e0b8060a0cac131dc0154ff2713223d912fab81938b980d25895bf3f368f1f57",
+      "events": {
+        "draw": 2,
+        "teleport": 2,
+        "notify": 2,
+        "terminate": 1,
+        "rng": 1,
+        "ship": 3
+      }
+    },
+    {
+      "name": "numeric-edges",
+      "startedUtc": "2026-12-08T06:43:21Z",
+      "endedUtc": "2026-12-08T06:43:22Z",
+      "steps": 6,
+      "rows": 49,
+      "sha256": "587cbc5956076f34642b90a41f50a030fe2776e0bd3fe38e9395e28dde29dbb1",
+      "events": {
+        "launch": 3,
+        "rng": 6,
+        "ship": 18,
+        "missile": 6,
+        "draw": 1,
+        "spoof": 1,
+        "chaff": 5,
+        "mine": 4,
+        "terminate": 3,
+        "mine-destroy": 1,
+        "missile-destroy": 1
+      }
+    },
+    {
+      "name": "missile-top-dealer-credit",
+      "startedUtc": "2026-12-08T06:43:22Z",
+      "endedUtc": "2026-12-08T06:43:22Z",
+      "steps": 5,
+      "rows": 32,
+      "sha256": "d589125c43d66a3145ca3c30eb2325477984066718d958d80f4a8ae9e6fab762",
+      "events": {
+        "damaged": 1,
+        "receive": 1,
+        "rng": 5,
+        "ship": 15,
+        "launch": 1,
+        "missile": 4,
+        "killed": 1,
+        "victim": 1,
+        "terminate": 2,
+        "missile-destroy": 1
+      }
+    },
+    {
+      "name": "mine-kill-credit",
+      "startedUtc": "2026-12-08T06:43:22Z",
+      "endedUtc": "2026-12-08T06:43:22Z",
+      "steps": 2,
+      "rows": 13,
+      "sha256": "d8cf48984d0804654592f21450df206f3e8c4f7e663db81385fa0b77eaf1e250",
+      "events": {
+        "launch": 1,
+        "rng": 2,
+        "ship": 6,
+        "mine": 2,
+        "mine-hit": 1,
+        "killed": 1
+      }
+    },
+    {
+      "name": "probe-kill-credit",
+      "startedUtc": "2026-12-08T06:43:22Z",
+      "endedUtc": "2026-12-08T06:43:23Z",
+      "steps": 3,
+      "rows": 30,
+      "sha256": "00409103f02ff435f31fd558da02fbc807a2040aa33af813cfbd9c09725a1f88",
+      "events": {
+        "draw": 2,
+        "launch": 1,
+        "rng": 3,
+        "ship": 9,
+        "probe": 3,
+        "probe-vision": 3,
+        "shot": 1,
+        "terminate": 3,
+        "probe-destroy": 1,
+        "projectile": 2,
+        "killed": 1,
+        "victim": 1
+      }
+    },
+    {
+      "name": "probe-fallback-credit",
+      "startedUtc": "2026-12-08T06:43:23Z",
+      "endedUtc": "2026-12-08T06:43:23Z",
+      "steps": 5,
+      "rows": 41,
+      "sha256": "af90fd68019d8ce275ea7ff8d0244099a1019ba47f2ef767e6e6fd07581c8d1d",
+      "events": {
+        "draw": 2,
+        "launch": 1,
+        "rng": 5,
+        "ship": 15,
+        "probe": 5,
+        "probe-vision": 5,
+        "shot": 1,
+        "terminate": 3,
+        "probe-destroy": 1,
+        "projectile": 2,
+        "killed": 1
+      }
+    },
+    {
+      "name": "notice-mission-filter",
+      "startedUtc": "2026-12-08T06:43:23Z",
+      "endedUtc": "2026-12-08T06:43:23Z",
+      "steps": 6,
+      "rows": 45,
+      "sha256": "bd1fad4c277fd6004a9446e1e711c728a324d6450fc2b3798268e079a4f77e9d",
+      "events": {
+        "draw": 2,
+        "teleport": 1,
+        "notify": 5,
+        "launch": 1,
+        "rng": 6,
+        "ship": 18,
+        "probe": 6,
+        "probe-vision": 6
+      }
+    },
+    {
+      "name": "warp-contact",
+      "startedUtc": "2026-12-08T06:43:23Z",
+      "endedUtc": "2026-12-08T06:43:24Z",
+      "steps": 2,
+      "rows": 14,
+      "sha256": "79974f67268b8ee8a5653925f30b9f52849356e6a32c8d18aa2bffc711fc6d76",
+      "events": {
+        "launch": 1,
+        "rng": 2,
+        "ship": 6,
+        "missile": 2,
+        "terminate": 1,
+        "blast": 1,
+        "missile-destroy": 1
+      }
+    },
+    {
+      "name": "warp-bomb-contact",
+      "startedUtc": "2026-12-08T06:43:24Z",
+      "endedUtc": "2026-12-08T06:43:24Z",
+      "steps": 2,
+      "rows": 15,
+      "sha256": "ed26ff28b325eb62e41c177b60844805bdf2437a9601be5838497818bed4dfd7",
+      "events": {
+        "launch": 1,
+        "rng": 2,
+        "ship": 6,
+        "missile": 2,
+        "warp-armed": 1,
+        "terminate": 1,
+        "warp-bomb": 1,
+        "missile-destroy": 1
+      }
+    }
+  ],
+  "observedCsharpSources": {
+    "src/Allegiance.Core/Sim/Missile.cs": "5af656315493620d942c645ccabcd1ad952152020538df2f2e13b519c7d9405f",
+    "src/Allegiance.Core/Sim/MissileIntercept.cs": "b08f3698fe818781889c399167985befefbc8880f271301ccabd1fe5cc574f5a",
+    "src/Allegiance.Core/Sim/Mine.cs": "e40f56d26422fc6809ed5926f3be76e9b05087e490c70a99194b38bd52be2248",
+    "src/Allegiance.Core/Sim/Chaff.cs": "ab4e80a6b0cff1243f8163aaae6c2edfcef017ac1fdcbbca727e2f95a784afbe",
+    "src/Allegiance.Core/Sim/Probe.cs": "9990546988d4038f9068a12d9b54bb54b28c95f3b81a06ab4602a1eefd232505",
+    "src/Allegiance.Core/Sim/Ship.cs": "3ab62821e44ed1bf8ec31fbef8044ec24520ada77d0ddffbcfcd9f8fe954b34f",
+    "src/Allegiance.Core/Sim/VisibilityMath.cs": "d4007d2eafd584b43d294109305528e3d77b50197a0728003da2026a68e11314",
+    "src/Allegiance.Core/Model/Sector.cs": "a449b6ce2ff290b269eddb610f52bbea72bdc512937c09dd463c6b97a23bae95",
+    "src/Allegiance.Server/Server.ProbeNotifications.cs": "1a59be821a715deebd7c090d2c1b0dc5d94d25cf225c759a5f7ac547e06db665"
+  },
+  "binaries": {
+    "rust": "9247ca93f0b861a831d2a665653e5fab0fa5ac7aee562294674a8a78ecdc6c6b",
+    "instrumented": "482237dd37b36773666192858d308dbd061287167e18613cefb5a68ba7c44627",
+    "pristine": "bfca02494c306bbaaee5fd52b9259f53180f24e9cdd04d0627c778d1a516adf7"
+  },
+  "private": {
+    "startedUtc": "2026-12-08T06:43:24Z",
+    "endedUtc": "2026-12-08T06:43:57Z",
+    "coreSha256": "f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8",
+    "classCounts": {
+      "23": 56,
+      "26": 6,
+      "24": 8,
+      "25": 53
+    },
+    "classesExecuted": 123,
+    "transcriptSha256": "e4eb8431340619b58408f55ca66640879384fc2c2aca41a3d84f948b39234e7b",
+    "events": {
+      "lock": 56,
+      "rng": 709,
+      "ship": 2127,
+      "launch": 123,
+      "missile": 224,
+      "terminate": 123,
+      "missile-destroy": 56,
+      "receive": 109,
+      "chaff": 18,
+      "mine": 40,
+      "mine-hit": 8,
+      "damaged": 8,
+      "mine-destroy": 8,
+      "draw": 154,
+      "probe": 371,
+      "probe-vision": 371,
+      "scan": 53,
+      "probe-destroy": 76,
+      "teleport": 4,
+      "notify": 4,
+      "shot": 41,
+      "projectile": 142
+    }
+  },
+  "negativeControls": [
+    {
+      "name": "extra-seeker-draw",
+      "startedUtc": "2026-12-08T06:43:57Z",
+      "endedUtc": "2026-12-08T06:44:01Z",
+      "sourceSha256": "82efe840018559ebaa8e4fe54485ccf7de2419c25b626cca6bae8a3e571e30a3",
+      "binarySha256": "e02d56e43be3a34d9824321a4ad7cccb3d8a991edcf5ea7e72766d9ff9fd6bca",
+      "row": 16,
+      "tick": "3",
+      "event": "rng",
+      "field": "event",
+      "expected": "rng",
+      "actual": "draw"
+    },
+    {
+      "name": "skipped-spoof-check",
+      "startedUtc": "2026-12-08T06:44:01Z",
+      "endedUtc": "2026-12-08T06:44:05Z",
+      "sourceSha256": "5850ab0702cd9d160b31cc46afb1c11c1d3abb2f7def9880d38253e147998965",
+      "binarySha256": "107cff3322af414ab123904f5fb46101ff8b291ff6b5ff822d386d92f0e96996",
+      "row": 23,
+      "tick": "4",
+      "event": "spoof",
+      "field": "event",
+      "expected": "spoof",
+      "actual": "rng"
+    }
+  ],
+  "endedUtc": "2026-12-08T06:44:05Z"
+}

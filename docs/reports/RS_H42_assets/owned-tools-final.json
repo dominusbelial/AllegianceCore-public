@@ -1,0 +1,53 @@
+[
+  {
+    "command": [
+      "dotnet",
+      "build",
+      "tools/rs-expendable-oracle/core/core.csproj",
+      "--no-restore",
+      "-p:NuGetAudit=false",
+      "--disable-build-servers",
+      "-nodeReuse:false",
+      "-p:UseSharedCompilation=false",
+      "-v:q"
+    ],
+    "startedUtc": "2026-12-08T06:45:51Z",
+    "endedUtc": "2026-12-08T06:45:54Z",
+    "exit": 0,
+    "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:03.72\n"
+  },
+  {
+    "command": [
+      "dotnet",
+      "build",
+      "tools/rs-expendable-oracle/rs-expendable-oracle.csproj",
+      "--no-restore",
+      "-p:NuGetAudit=false",
+      "--disable-build-servers",
+      "-nodeReuse:false",
+      "-p:UseSharedCompilation=false",
+      "-v:q"
+    ],
+    "startedUtc": "2026-12-08T06:45:54Z",
+    "endedUtc": "2026-12-08T06:45:59Z",
+    "exit": 0,
+    "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:04.32\n"
+  },
+  {
+    "command": [
+      "dotnet",
+      "build",
+      "tools/rs-expendable-oracle/baseline/baseline.csproj",
+      "--no-restore",
+      "-p:NuGetAudit=false",
+      "--disable-build-servers",
+      "-nodeReuse:false",
+      "-p:UseSharedCompilation=false",
+      "-v:q"
+    ],
+    "startedUtc": "2026-12-08T06:45:59Z",
+    "endedUtc": "2026-12-08T06:46:03Z",
+    "exit": 0,
+    "output": "\nBuild succeeded.\n    0 Warning(s)\n    0 Error(s)\n\nTime Elapsed 00:00:04.23\n"
+  }
+]

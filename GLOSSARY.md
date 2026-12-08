@@ -20,6 +20,20 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust missiles and expendables (RS-H42)** — guided missiles and lock, exact chaff
+  spoof draws, stationary mine dwell/strength/wear, probe scan/attack/lifetime and
+  per-peer teleport notices in `src/Allegiance.Server.Rust/src/sim/expendable.rs`
+  and `src/Allegiance.Server.Rust/src/sim/expendable/`. Native
+  `Igc/missileigc.cpp:171-531`, `Igc/mineigc.h:75-181`,
+  `Igc/chaffigc.cpp:50-86`, `Igc/probeigc.cpp:333-532`; C# policies are classified
+  in `docs/parity/rs-h42-expendables.csv`. H41 owns shared damage/credit,
+  projectiles and chained blasts. Independent original/scratch/pristine C# proof:
+  `tools/rs-expendable-oracle/check.py`; tests
+  `tests/Allegiance.Server.Rust.Tests/expendable.rs` and
+  `tests/Allegiance.Server.Rust.Tests/expendable_alloc.rs`. Receipt:
+  `docs/reports/RS_H42_MISSILES_EXPENDABLES.md`. No production backend enabled.
+
+
 - **Rust weapons, projectiles and damage (RS-H41)** — H40-backed weapon cycles,
   exact seeded dispersion draws, carrier muzzle/gunner aim, projectile slot reuse,
   H37/H38 combat dispatch, shield/hull and station/asteroid damage, eight-slot
@@ -96,6 +110,27 @@ list in **reverse**.
   `tests/Allegiance.Server.Rust.Tests/economy_alloc.rs`. Receipt:
   `docs/reports/RS_H48_ECONOMY_PAYDAYS.md`. Completion effects beyond the money debit,
   combat and network projection stay out of scope; no production backend is enabled.
+
+- **Rust treasure and goal objects (RS-H47)** — treasure spawn/respawn (weighted set choice,
+  native placement/`TooClose` rejection, amount normalization, the fractional regeneration
+  accumulator and the neutral artifact respawn), the analytical 10 units/s² drift and expiry,
+  the swept pickup pass with its 128-unit indexed grid (domain bound, 512-cell cap, sorted
+  candidates), ordered pickup candidates and winners, the award tree (cash wallet clamp for
+  RS-H48, the one-shot part offer gate, the powerup pools through RS-H40, flag attribution),
+  death drops and the flag/artifact secure counters in
+  `src/Allegiance.Server.Rust/src/sim/treasure.rs` (declared by the new
+  `src/Allegiance.Server.Rust/src/sim.rs` line). Native rules: `Igc/treasureIGC.cpp:18,46-92,193,215-277`,
+  `Igc/missionigc.cpp:4125-4214`, `FedSrv.CPP:13111-13159,13562-13641,13847-13868`.
+  Independent C#/Rust raw-bit differential over scripted tapes (simultaneous pickup, boundary
+  sweep, artifact carry + death drop, flag capture, respawn timer edges, every kind) and a
+  1,200-tick live-sourced run on the RS-H36 recording cadence, with a scalar brute-force grid
+  reference, compiled swapped-candidate-order/skipped-boundary-check mutants and a
+  zero-allocation proof: `tools/rs-treasure-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/treasure.rs` and
+  `tests/Allegiance.Server.Rust.Tests/treasure_alloc.rs`. Receipt:
+  `docs/reports/RS_H47_TREASURE_GOALS.md`. The native-order contact-queue consumer of the
+  pickup rule ships as a pure gate function; weapons, AI and network projection stay out of
+  scope; no production backend is enabled.
 
 - **Rust broadphase and collider formation (RS-H37)** — exact scalar swept bounds,
   widest-axis sparse sweep and dense crossover, category predicates and registration-ordered

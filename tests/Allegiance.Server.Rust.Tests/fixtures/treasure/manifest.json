@@ -1,0 +1,23 @@
+{
+  "schema": "rs-h47-treasure-goldens/1",
+  "ownedSources": {
+    "src/Allegiance.Server.Rust/src/sim/treasure.rs": "85c1277e4b61d9175818f8d5a38aaed69f647a36760c12c3b47b09eba29068ba",
+    "tests/Allegiance.Server.Rust.Tests/treasure.rs": "7cfdb07756ed0bdd582210f3ad80169be9d9cbfc899f63f8a1ecae803e9033c9",
+    "tests/Allegiance.Server.Rust.Tests/treasure_alloc.rs": "124c5b8d587ea2225e0c42d20b377f29a7ecd54080b048f9da19211830baf562",
+    "tools/rs-treasure-oracle/Program.cs": "d09d71b462cf1b936cf9684e2a73e455f81fc18f1d337009b4bc1e41abf1ee5b",
+    "tools/rs-treasure-oracle/README.md": "40401f6375d1998129b892ad2b05e82667c526482dccaba7fa7e51e8ade7b52a",
+    "tools/rs-treasure-oracle/check.py": "b96f7ae1f9820d1eebe724d9af2de1fc7bdfa2d38947d03ff9491bd3c79a866b",
+    "tools/rs-treasure-oracle/corpus.py": "de02dedbfa7e999cce11fe604369c731a460a2fe240b76f734bda7d032f22487",
+    "tools/rs-treasure-oracle/driver.rs": "090dd10ce3f8af7a798f2c94ec0f1be8a29bb3bc8e81eed77730422fe2e25ba3",
+    "tools/rs-treasure-oracle/main.rs": "c3b1f5e6ef44f903b73f0ab06a15db9df9ac0489841e896b1241fd293e237b98",
+    "tools/rs-treasure-oracle/mutants.py": "211055df31412533c17c77dcdc116044b16f95b18a45345db87bd6336064d629",
+    "tools/rs-treasure-oracle/rs-treasure-oracle.csproj": "72d6b65afa89f5bdcba1085859cb382f102212c006a8e1a8bf5385bfe8a36b21"
+  },
+  "goldens": {
+    "live.trace.gz": "364f7c210dae5af89d127df10ac1a17516dd5ba901c3772f8617e4936fbbab45",
+    "scripted.script.json": "a4fb9c36e3d8efb84fdaa1aef528114abc22d80dd398c23c8d0e4008b8be388d",
+    "scripted.trace.gz": "22b3d98df518063819fc2dcb9178f6529e19c13d6fb5dc6b5ed9cbe53fb41955",
+    "smoke.script.json": "8b2667682d6c86927f2f34ca243115386fedbade11c5e4fdeb79cd5350c93077",
+    "smoke.trace.gz": "827043069ec3560cbeca76e47b31ac7ddd3f97b0d779ed1cdf5cf846588fda54"
+  }
+}

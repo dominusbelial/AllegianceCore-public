@@ -1,0 +1,19 @@
+[
+  {
+    "name": "fast",
+    "command": [
+      "tools/run-tests.sh",
+      "--tier",
+      "fast",
+      "--no-build",
+      "--results-dir",
+      "$REPO/.scratch/rs-h42/verification/fast"
+    ],
+    "startedUtc": "2026-12-08T06:01:45Z",
+    "endedUtc": "2026-12-08T06:12:26Z",
+    "seconds": 641.588,
+    "exit": 1,
+    "output": "fast/main Allegiance.ClientCore.Browser.Tests: {'Passed': 69} (1.4s); $REPO/.scratch/rs-h42/verification/fast/fast/Allegiance.ClientCore.Browser.Tests-main.log\nfast/main Allegiance.Update.Tests: {'Passed': 55} (2.6s); $REPO/.scratch/rs-h42/verification/fast/fast/Allegiance.Update.Tests-main.log\nfast/main Allegiance.Lobby.Tests: {'Passed': 332} (10.2s); $REPO/.scratch/rs-h42/verification/fast/fast/Allegiance.Lobby.Tests-main.log\nfast/main Allegiance.ClientCore.Game.Browser.Tests: {'Passed': 567} (10.5s); $REPO/.scratch/rs-h42/verification/fast/fast/Allegiance.ClientCore.Game.Browser.Tests-main.log\nfast/main Allegiance.ClientCore.MonoGame.Tests: {'Passed': 7119, 'NotExecuted': 4, 'Failed': 2} (162.6s); $REPO/.scratch/rs-h42/verification/fast/fast/Allegiance.ClientCore.MonoGame.Tests-main.log\nfast/main Allegiance.ClientCore.Tests: {'Passed': 2647} (278.1s); $REPO/.scratch/rs-h42/verification/fast/fast/Allegiance.ClientCore.Tests-main.log\nfast/main Allegiance.Core.Tests: {'Passed': 6932, 'NotExecuted': 3} (615.8s); $REPO/.scratch/rs-h42/verification/fast/fast/Allegiance.Core.Tests-main.log\nfast/quarantine Allegiance.ClientCore.Tests: {'Passed': 2} (4.5s); $REPO/.scratch/rs-h42/verification/fast/fast/Allegiance.ClientCore.Tests-quarantine.log\nfast/quarantine Allegiance.Core.Tests: {'Passed': 17} (6.6s); $REPO/.scratch/rs-h42/verification/fast/fast/Allegiance.Core.Tests-quarantine.log\nfast: 17749 tests, 637.7s, FAIL\n  ERROR: Allegiance.ClientCore.MonoGame.Tests: main failed\n  ERROR: 5 Fast test executions exceeded the calibrated 10 second limit\nFAIL: $REPO/.scratch/rs-h42/verification/fast/summary.json",
+    "fullOutputSha256": "e942ce3daea324fcef14648d2cc599f389b4edf63d92e50d743d09e9af402e14"
+  }
+]

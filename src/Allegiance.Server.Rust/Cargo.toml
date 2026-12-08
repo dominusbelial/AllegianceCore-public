@@ -372,3 +372,29 @@ path = "../../tests/Allegiance.Server.Rust.Tests/economy.rs"
 [[test]]
 name = "economy_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/economy_alloc.rs"
+
+# RS-H42 missiles and expendables (owned targets only).
+[[example]]
+name = "expendable_oracle"
+path = "../../tools/rs-expendable-oracle/main.rs"
+
+[[test]]
+name = "expendable"
+path = "../../tests/Allegiance.Server.Rust.Tests/expendable.rs"
+
+[[test]]
+name = "expendable_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/expendable_alloc.rs"
+
+# RS-H47 treasure and goal objects (owned targets only).
+[[example]]
+name = "treasure_oracle"
+path = "../../tools/rs-treasure-oracle/main.rs"
+
+[[test]]
+name = "treasure"
+path = "../../tests/Allegiance.Server.Rust.Tests/treasure.rs"
+
+[[test]]
+name = "treasure_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/treasure_alloc.rs"

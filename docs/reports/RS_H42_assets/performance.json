@@ -1,0 +1,199 @@
+{
+  "startedUtc": "2026-12-08T06:44:52Z",
+  "samples": [
+    {
+      "missiles": 1,
+      "mines": 1,
+      "sample": 0,
+      "startedUtc": "2026-12-08T06:44:53Z",
+      "rust": {
+        "nsPerTick": 118.051,
+        "stateSha256": "1effae189977ae4a2052216e3659bbe751e80ffc0a035ac3f7f7c362095372bb",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "nsPerTick": 560.8,
+        "allocatedBytes": 0,
+        "stateSha256": "1effae189977ae4a2052216e3659bbe751e80ffc0a035ac3f7f7c362095372bb"
+      },
+      "endedUtc": "2026-12-08T06:44:53Z"
+    },
+    {
+      "missiles": 1,
+      "mines": 1,
+      "sample": 1,
+      "startedUtc": "2026-12-08T06:44:53Z",
+      "csharp": {
+        "nsPerTick": 548.5,
+        "allocatedBytes": 0,
+        "stateSha256": "1effae189977ae4a2052216e3659bbe751e80ffc0a035ac3f7f7c362095372bb"
+      },
+      "rust": {
+        "nsPerTick": 115.897,
+        "stateSha256": "1effae189977ae4a2052216e3659bbe751e80ffc0a035ac3f7f7c362095372bb",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "endedUtc": "2026-12-08T06:44:53Z"
+    },
+    {
+      "missiles": 1,
+      "mines": 1,
+      "sample": 2,
+      "startedUtc": "2026-12-08T06:44:53Z",
+      "rust": {
+        "nsPerTick": 108.373,
+        "stateSha256": "1effae189977ae4a2052216e3659bbe751e80ffc0a035ac3f7f7c362095372bb",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "nsPerTick": 543.8,
+        "allocatedBytes": 0,
+        "stateSha256": "1effae189977ae4a2052216e3659bbe751e80ffc0a035ac3f7f7c362095372bb"
+      },
+      "endedUtc": "2026-12-08T06:44:54Z"
+    },
+    {
+      "missiles": 1,
+      "mines": 1,
+      "sample": 3,
+      "startedUtc": "2026-12-08T06:44:54Z",
+      "csharp": {
+        "nsPerTick": 551.7,
+        "allocatedBytes": 0,
+        "stateSha256": "1effae189977ae4a2052216e3659bbe751e80ffc0a035ac3f7f7c362095372bb"
+      },
+      "rust": {
+        "nsPerTick": 217.378,
+        "stateSha256": "1effae189977ae4a2052216e3659bbe751e80ffc0a035ac3f7f7c362095372bb",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "endedUtc": "2026-12-08T06:44:54Z"
+    },
+    {
+      "missiles": 1,
+      "mines": 1,
+      "sample": 4,
+      "startedUtc": "2026-12-08T06:44:54Z",
+      "rust": {
+        "nsPerTick": 110.887,
+        "stateSha256": "1effae189977ae4a2052216e3659bbe751e80ffc0a035ac3f7f7c362095372bb",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "nsPerTick": 551.9,
+        "allocatedBytes": 0,
+        "stateSha256": "1effae189977ae4a2052216e3659bbe751e80ffc0a035ac3f7f7c362095372bb"
+      },
+      "endedUtc": "2026-12-08T06:44:54Z"
+    },
+    {
+      "missiles": 400,
+      "mines": 400,
+      "sample": 0,
+      "startedUtc": "2026-12-08T06:44:54Z",
+      "rust": {
+        "nsPerTick": 41098.074,
+        "stateSha256": "d22a4888933c2ef9341cafeeb5ec96e7e2c6f53ad2d49403b0d8d6adff07b1a0",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "nsPerTick": 82083,
+        "allocatedBytes": 0,
+        "stateSha256": "d22a4888933c2ef9341cafeeb5ec96e7e2c6f53ad2d49403b0d8d6adff07b1a0"
+      },
+      "endedUtc": "2026-12-08T06:44:54Z"
+    },
+    {
+      "missiles": 400,
+      "mines": 400,
+      "sample": 1,
+      "startedUtc": "2026-12-08T06:44:54Z",
+      "csharp": {
+        "nsPerTick": 82661.4,
+        "allocatedBytes": 0,
+        "stateSha256": "d22a4888933c2ef9341cafeeb5ec96e7e2c6f53ad2d49403b0d8d6adff07b1a0"
+      },
+      "rust": {
+        "nsPerTick": 40248.452,
+        "stateSha256": "d22a4888933c2ef9341cafeeb5ec96e7e2c6f53ad2d49403b0d8d6adff07b1a0",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "endedUtc": "2026-12-08T06:44:54Z"
+    },
+    {
+      "missiles": 400,
+      "mines": 400,
+      "sample": 2,
+      "startedUtc": "2026-12-08T06:44:54Z",
+      "rust": {
+        "nsPerTick": 39998.283,
+        "stateSha256": "d22a4888933c2ef9341cafeeb5ec96e7e2c6f53ad2d49403b0d8d6adff07b1a0",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "nsPerTick": 82087.9,
+        "allocatedBytes": 0,
+        "stateSha256": "d22a4888933c2ef9341cafeeb5ec96e7e2c6f53ad2d49403b0d8d6adff07b1a0"
+      },
+      "endedUtc": "2026-12-08T06:44:55Z"
+    },
+    {
+      "missiles": 400,
+      "mines": 400,
+      "sample": 3,
+      "startedUtc": "2026-12-08T06:44:55Z",
+      "csharp": {
+        "nsPerTick": 83432.9,
+        "allocatedBytes": 0,
+        "stateSha256": "d22a4888933c2ef9341cafeeb5ec96e7e2c6f53ad2d49403b0d8d6adff07b1a0"
+      },
+      "rust": {
+        "nsPerTick": 40434.641,
+        "stateSha256": "d22a4888933c2ef9341cafeeb5ec96e7e2c6f53ad2d49403b0d8d6adff07b1a0",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "endedUtc": "2026-12-08T06:44:55Z"
+    },
+    {
+      "missiles": 400,
+      "mines": 400,
+      "sample": 4,
+      "startedUtc": "2026-12-08T06:44:55Z",
+      "rust": {
+        "nsPerTick": 40704.526,
+        "stateSha256": "d22a4888933c2ef9341cafeeb5ec96e7e2c6f53ad2d49403b0d8d6adff07b1a0",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "nsPerTick": 81629.5,
+        "allocatedBytes": 0,
+        "stateSha256": "d22a4888933c2ef9341cafeeb5ec96e7e2c6f53ad2d49403b0d8d6adff07b1a0"
+      },
+      "endedUtc": "2026-12-08T06:44:55Z"
+    }
+  ],
+  "toolchains": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "dotnet": "10.0.404"
+  },
+  "binaries": {
+    "rust": "9247ca93f0b861a831d2a665653e5fab0fa5ac7aee562294674a8a78ecdc6c6b",
+    "pristineCsharp": "bfca02494c306bbaaee5fd52b9259f53180f24e9cdd04d0627c778d1a516adf7"
+  },
+  "positiveControl": {
+    "calls": 1,
+    "bytes": 4096
+  },
+  "endedUtc": "2026-12-08T06:44:55Z"
+}
