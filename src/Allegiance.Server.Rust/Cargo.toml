@@ -333,3 +333,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/contacts.rs"
 [[test]]
 name = "contacts_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/contacts_alloc.rs"
+
+# RS-H54 — teams, mission owner and mission parameters (owned targets only).
+[[example]]
+name = "team"
+path = "../../src/Allegiance.Server.Rust/examples/team.rs"
+
+[[example]]
+name = "team_serve"
+path = "../../src/Allegiance.Server.Rust/examples/team_serve.rs"
+
+[[test]]
+name = "team"
+path = "../../tests/Allegiance.Server.Rust.Tests/team.rs"

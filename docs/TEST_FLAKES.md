@@ -12135,3 +12135,33 @@ mismatch is consistent with those samples preceding request processing; this is
 an inference from the driver and field, not a claimed fix or response-policy
 change. The five C# Fast failure families in the same session were already
 ledgered; their original full-sweep failures remain recorded.
+## RS-H54 Fast receipt (2026-12-08T03:57:40Z)
+
+One unmodified Fast run on `TMPDIR=/tmp`: **17,749 executions; 17,744 passed;
+5 skipped; 5 failed**. Infrastructure checks passed; calibrated limit
+**12.419 s** (factor 1.242). No C# production/client code, assertions, filters or
+timing limits changed; only Rust-owned files, the Rust proof/oracle tooling and
+docs landed.
+
+| Existing failure | This run | Fresh method-only isolation under the shared lock |
+| --- | --- | --- |
+| P1091 1920/default Classic | `C100F69A43C7A4E8` versus expected `DEAF3D5912741439`; 417 ms | Persistent software-GL characterization; not rerun |
+| P1091 1920/default Modern | `1093B39B5B9BA161` versus expected `28FB84F3BD41A188`; 534 ms | Persistent software-GL characterization; not rerun |
+| `P817NativeGotoPlanTests.Production_adapter_allocates_no_bytes_and_excludes_player_pilots` | `Assert.Equal` allocation value differs; 82 ms | **pass / pass / pass** (47-test filter, 0.90/0.86/0.95 s) |
+| `P864dTeamLobbyClientListLiveTests.A_lobby_player_requests_a_side_and_the_join_side_relay_moves_it_out_of_the_pool` | relay collection missing the moved ship; 170 ms | **pass / pass / pass** (same 3 runs) |
+| `NpcWingmanLeadLiveTests.Wingman_fire_gate_leads_a_laterally_moving_enemy` | raw-aligned/not-lead-aligned refusal discriminant absent; 80 ms | **pass / pass / pass** (same 3 runs) |
+
+All three Core classes were isolated together (`P817NativeGotoPlanTests`,
+`P864dTeamLobbyClientListLiveTests`, `NpcWingmanLeadLiveTests`): 47/47 in each of
+three runs under `/tmp/allegiance-test-tiers.lock`. The P817 allocation case and
+the P864d relay case are the same contention families already recorded above;
+the Wingman lead-gate family is the row at 1080. No new family, no new signature.
+
+Five Fast timing offenders, all **passed**: `SC2NaniteSupportTests…(civ: 25)`
+19.8 s, `P796VariedLoadoutTests…(civ: 35)` 15.2 s,
+`P814GunnerTests.P814b…` 20.2 s, `P750NativeAsteroidTypesTests…` 14.4 s,
+`P999CivStrategyTests…(civ: 5)` 14.3 s.
+
+Run output: `.scratch/fast-tier.log`; TRX/logs under the ignored
+`TestResults/tiers-20261208T035740.608321Z/`. The Fast result remains red; no
+limit or filter was relaxed.

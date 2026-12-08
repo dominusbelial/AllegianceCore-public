@@ -4602,3 +4602,21 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `FedSrv/fsmission.cpp:4575-4650`, auto pick `:4454-4524`, leader/owner `:584-645`, home base `:1433-1447`,
   old player `:2624-2631`, join burst `:4108-4341`; the drain order, auto-seat and quick-play balance are
   C#-port policy (P281/P368/P1132), cited per rule in the parity CSV.
+- **Rust teams, owner and mission parameters (RS-H54)** — the team plane in
+  `src/Allegiance.Server.Rust/src/session/team/mod.rs` (submodule `team/wire.rs`, declared by one line in
+  `session.rs`) layered over the RS-H53 join seats: `FM_CS_MISSIONPARAMS(113)` (owner-only, the invalid/club/
+  lock-open/total-max echo guards, the `STAGE_NOTSTARTED` gate, `SetMissionParams`'s team shrink/grow with
+  `InitSide`, squad-game flip, alliance revalidation, ready recompute, rank-window boots, the whole-mission
+  `MISSIONDEF(38)` re-advertisement and the lobby dirty mark), `FM_CS_SET_TEAM_INFO(15)` (`SetSideName` /
+  `SetSideSquad`), `FM_CS_SET_MISSION_OWNER(123)`, `LOCK_SIDES(44)`/`LOCK_LOBBY(43)`, `AUTO_ACCEPT(52)`,
+  `CHANGE_ALLIANCE(196)` with the native `UpdateAlliances` grouping, the seated `POSITIONREQ(39)`/
+  `POSITIONACK(41)` side-switch and invite accept/decline, leader succession and the leaving player's
+  `QUIT_MISSION(124)`. Independent C# oracle replaying the unchanged datagram handler with scripted goldens, two
+  named source-mutant controls (skipped role check, wrong side-count rule) and a real-TCP two-unchanged-client
+  session: `tools/rs-team-oracle/` (`check.py`, `live.py`); tests `tests/Allegiance.Server.Rust.Tests/team.rs`;
+  proof/bench driver `examples/team.rs` and harness `examples/team_serve.rs`. Receipt
+  `docs/reports/RS_H54_TEAMS_OWNER_PARAMS.md`, parity `docs/parity/rs-h54-teams.csv`.
+  Native citations: mission params `FedSrv/FedSrv.CPP:7518-7597` + `FedSrv/fsmission.cpp:1796-1895`, team info
+  `FedSrv.CPP:7430-7467` + `fsmission.cpp:1564-1600`, owner `FedSrv.CPP:7690-7715`, alliances
+  `fsmission.cpp:5638-5811`, leader succession `:848-1160`, squads `:1612-1641,1683-1739`; the owner gate on
+  CHANGE_ALLIANCE is C#-port policy (P190), cited in the parity CSV.
