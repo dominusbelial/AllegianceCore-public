@@ -2,4 +2,5 @@
 //! Reserved boundary only; implementation belongs to later Rust port sessions.
 
 pub mod export;
+pub mod pose;
 pub mod publisher;

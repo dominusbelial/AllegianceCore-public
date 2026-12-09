@@ -136,6 +136,29 @@ fn export_script_of(root: &Value) -> Vec<ExportFrame> {
         .collect()
 }
 
+// RS-H62: opt-in pose transcript transport proof. Frozen frames are produced
+// by the actual PoseProjector, independently compared with C#, then delivered
+// only after both clients joined and sent their two scripted flight inputs.
+struct PoseFrame {
+    peer: u32,
+    bytes: Vec<u8>,
+    key: i32,
+    guaranteed: bool,
+}
+fn pose_script_of(root: &Value) -> Vec<PoseFrame> {
+    root["pose_script"]["frames"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|f| PoseFrame {
+            peer: f["peer"].as_u64().unwrap() as u32,
+            bytes: unhex(f["hex"].as_str().unwrap()),
+            key: f["key"].as_i64().unwrap() as i32,
+            guaranteed: f["guaranteed"].as_bool().unwrap(),
+        })
+        .collect()
+}
+
 fn script_of(root: &Value) -> Vec<ScriptFrame> {
     root["broadcast_script"]["frames"]
         .as_array()
@@ -170,6 +193,9 @@ fn main() {
     let mut session = JoinSession::new(config_of(&root["config"], world));
     let mut script = script_of(&root);
     let mut export_script = export_script_of(&root);
+    let mut pose_script = pose_script_of(&root);
+    let pose_enabled = !pose_script.is_empty();
+    let mut pose_inputs = std::collections::HashMap::<u32, usize>::new();
 
     // RS-H60: the publisher feed. Offers travel over a channel to the main
     // loop (the only thread that owns the writers), which enqueues them into
@@ -247,6 +273,24 @@ fn main() {
                         if greeting {
                             continue;
                         }
+                        if pose_enabled
+                            && peer.joined
+                            && let Ok(frame) = allegiance_server::wire::frame::Frame::unpack(&body)
+                        {
+                            for message in frame.messages() {
+                                if let Ok(update) =
+                                    allegiance_server::wire::messages_001_035::ShipUpdate::decode(
+                                        message,
+                                    )
+                                    && update.position != [0.; 3]
+                                {
+                                    *pose_inputs.entry(peer.id).or_default() += 1;
+                                    let hex: String =
+                                        message.iter().map(|b| format!("{b:02x}")).collect();
+                                    eprintln!("pose-input peer={} hex={hex}", peer.id);
+                                }
+                            }
+                        }
                         let packets = handle(&mut session, peer.id, &body, now_ms(start));
                         if contains_enter_game(&packets) {
                             peer.joined = true;
@@ -303,6 +347,32 @@ fn main() {
                 let mut builder = publisher.begin(script_tick).unwrap();
                 builder.queue_frozen(frame.peer, &frame.bytes, 0, true, Category::Other);
                 builder.complete();
+            }
+            if !pose_script.is_empty()
+                && peers
+                    .iter()
+                    .filter(|p| p.joined && pose_inputs.get(&p.id).copied().unwrap_or(0) >= 2)
+                    .count()
+                    >= 2
+            {
+                let frame = pose_script.remove(0);
+                script_tick += 1;
+                let mut builder = publisher.begin(script_tick).unwrap();
+                builder.queue_frozen(
+                    frame.peer,
+                    &frame.bytes,
+                    frame.key,
+                    frame.guaranteed,
+                    Category::HeavyShipUpdates,
+                );
+                builder.complete();
+                publisher.flush();
+                eprintln!(
+                    "pose-feed peer={} inputs={} bytes={}",
+                    frame.peer,
+                    pose_inputs[&frame.peer],
+                    frame.bytes.len()
+                );
             }
             let packets = session.advance(now_ms(start));
             for packet in packets {

@@ -4898,6 +4898,25 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `docs/reports/RS_H61_VISIBILITY_EXPORTS.md`; parity rows `docs/parity/rs-h61-exports.csv`.
   Ranked poses and update cadence remain RS-H62; no production backend is enabled.
 
+- **Rust ranked poses and cadence (RS-H62)** — frozen scalar ship/peer views in
+  `src/Allegiance.Server.Rust/src/broadcast/pose.rs` (+
+  `src/Allegiance.Server.Rust/src/broadcast/pose/cadence.rs`,
+  `src/Allegiance.Server.Rust/src/broadcast/pose/encode.rs`): native/port HEAVY/LIGHT selection, stable deviation ranking,
+  the density quota, age floor and distance/tier histograms, interest tiers and
+  prediction-error promotion, owner key-12 and teammate key-1 dirty streams,
+  H56 one-shot turret relays, P788c mission-phase viewer retention and key-2
+  H60 pooled publication. Native
+  `FedSrv/FedSrv.CPP:3774-3796,3923-3950,4044-4196`,
+  `FedSrv/fsship.cpp:542,807`, `Igc/shipIGC.cpp:3113-3115`; C# policies and P-task
+  provenance in `docs/parity/rs-h62-poses.csv`. Strict production C#/Rust tapes,
+  compiled age-floor/quota controls, two-side TCP proof and Release fan-out:
+  `tools/rs-pose-oracle/README.md`; focused tests
+  `tests/Allegiance.Server.Rust.Tests/pose.rs` and
+  `tests/Allegiance.Server.Rust.Tests/pose_alloc.rs`. Receipt:
+  `docs/reports/RS_H62_RANKED_POSES_CADENCE.md`. H50 supplies visibility;
+  exports stay H61, status/combat events H63 and capture formatting H66.
+  No production backend is enabled.
+
 - **Rust signed-update staging (RS-H67)** — the server half of the auto-update in
   `src/Allegiance.Server.Rust/src/service/update_stage.rs` (+ `feed.rs`, `state.rs`,
   `staging.rs`, `dirfeed.rs`, `trigger.rs`; one additive `pub mod update_stage;` line in

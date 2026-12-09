@@ -536,3 +536,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/update_stage.rs"
 [[example]]
 name = "update_stage_oracle"
 path = "../../tools/rs-update-oracle/main.rs"
+
+# RS-H62 owned targets.
+[[example]]
+name = "pose_oracle"
+path = "../../tools/rs-pose-oracle/main.rs"
+
+[[test]]
+name = "pose"
+path = "../../tests/Allegiance.Server.Rust.Tests/pose.rs"
+
+[[test]]
+name = "pose_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/pose_alloc.rs"
