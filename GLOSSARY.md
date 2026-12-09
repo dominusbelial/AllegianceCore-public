@@ -36,6 +36,21 @@ list in **reverse**.
   `docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md`. Support jobs/chatter stay with H46b,
   research with H49 and scoring with H51; no production backend is enabled.
 
+- **Rust NPC support jobs (RS-H46B)** — the wingman accepted-attack lifecycle
+  (accepted memory, visibility, cluster chase, station recovery, periodic scan,
+  0x40/0x80 priority interruption with chatter), carrier relaunch re-task and
+  the land-on-carrier recovery gate, resupply/pickup trips, nanite repair of
+  ships and stations with the P299 doubled credit, and the drone chatter cues
+  in `src/Allegiance.Server.Rust/src/sim/jobs_support.rs` and
+  `src/Allegiance.Server.Rust/src/sim/jobs_support/`. Native
+  `Igc/shipIGC.cpp:2463-2790`, `Igc/shipIGC.h:380-389,731-782,1882-1884`,
+  `Igc/common.cpp:269-321,541-578,1257-1266`, `FedSrv/FedSrv.CPP:13020-13028`;
+  C# port policies are explicit in `docs/parity/rs-h46b-support.csv`. The slice
+  is allocation- and draw-free; mining, building and layers belong to RS-H46a
+  and packet dispatch to RS-H56. Pristine-C# raw-bit differential over scripted
+  tapes plus the live 1,200-tick cadence: `tools/rs-jobs-support-oracle/`;
+  tests `tests/Allegiance.Server.Rust.Tests/jobs_support.rs`. Receipt:
+  `docs/reports/RS_H46B_NPC_SUPPORT_JOBS.md`.
 
 - **Rust orders and flight AI (RS-H45)** — command slots and buoy ownership,
   player queue acceptance/rejection/expiry, typed and dispatch legality/defaults,

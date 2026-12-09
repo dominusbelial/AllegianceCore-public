@@ -18,5 +18,6 @@ pub mod dock;
 pub mod expendable;
 pub mod fire;
 pub mod jobs_econ;
+pub mod jobs_support;
 pub mod orders;
 pub mod transit;

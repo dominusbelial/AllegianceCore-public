@@ -504,3 +504,12 @@ path = "../../tests/Allegiance.Server.Rust.Tests/jobs_econ.rs"
 [[test]]
 name = "jobs_econ_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/jobs_econ_alloc.rs"
+
+# RS-H46B — NPC support jobs (owned targets only).
+[[test]]
+name = "jobs_support"
+path = "../../tests/Allegiance.Server.Rust.Tests/jobs_support.rs"
+
+[[example]]
+name = "jobs_support_oracle"
+path = "../../tools/rs-jobs-support-oracle/main.rs"

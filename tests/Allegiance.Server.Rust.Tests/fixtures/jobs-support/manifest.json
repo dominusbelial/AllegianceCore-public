@@ -1,0 +1,42 @@
+{
+  "schema": "rs-h46b-support/1",
+  "ownedSources": {
+    "src/Allegiance.Server.Rust/src/sim/jobs_support/carrier.rs": "14ecef6bb6651c7abeb1bd701a9fd5d7c5d39c613fbcb7d0d3b8c2f9642581b5",
+    "src/Allegiance.Server.Rust/src/sim/jobs_support/chatter.rs": "82ca2c7a00cfbc0f0270585445b566cc0570169e4543b5c384c051b07c6117ac",
+    "src/Allegiance.Server.Rust/src/sim/jobs_support/repair.rs": "3c4ddb437bea1abd6f7c785ffa2ef49b518e45d49d942cdec60490fef78ba485",
+    "src/Allegiance.Server.Rust/src/sim/jobs_support/resupply.rs": "b800051fbddd006ead31fc9033e74ea3f8cdfffa4579c439aa7fb47f7ec4dcb9",
+    "src/Allegiance.Server.Rust/src/sim/jobs_support/wingman.rs": "1b32801b74a24200d3c690ad08362628c77e07c84014766be7f3133eed7bda20",
+    "src/Allegiance.Server.Rust/src/sim/jobs_support.rs": "a28ae83cc06fe05e783dc40031b6ecd2fb189a2d183d8fcc7b1dbcd1aa9d359c",
+    "tests/Allegiance.Server.Rust.Tests/jobs_support.rs": "70bf932d793303ad53fad8f13b95a1d1770c33e3bd9c24174aed12e5b52692e7",
+    "tools/rs-jobs-support-oracle/Bench.cs": "80b9b4a0691177a776619962878a3d6163caae511595de439c966e048d4d14a6",
+    "tools/rs-jobs-support-oracle/Program.cs": "a8e70f6153f17ff2b37d0473c609e70bedc7f1180b7af7f16fb83ce7d70ecad2",
+    "tools/rs-jobs-support-oracle/Trace.cs": "e19920adde8bc8bc2cc2d807d02872ecc4b69dc84772000185a8f19ed1ff9417",
+    "tools/rs-jobs-support-oracle/World.cs": "16119a6a95638b9463d5b6bec291ebf9c9f55d91fe92c192276424460d1a291f",
+    "tools/rs-jobs-support-oracle/bench.py": "c53cca3b107525c84c76687f98041382220aa5bf691f5e2d4ee0d7720d726c0a",
+    "tools/rs-jobs-support-oracle/bench.rs": "6c7c62e2a07b33f8d2e375f70c9415a94a830bfe1a658c86ad23c656e7e59266",
+    "tools/rs-jobs-support-oracle/check.py": "0bce8346b060884b7ca197618a8a0632bd56d138c8d6b1a4ed5a31484d305969",
+    "tools/rs-jobs-support-oracle/corpus.py": "405187ba50a54241ef62acf1fd604b5e9434af76af69157b24fd00640821f131",
+    "tools/rs-jobs-support-oracle/main.rs": "4b18b3ac751f516b2196124d00a83b98553bbdb5cb3c9962ab2612004020bed3",
+    "tools/rs-jobs-support-oracle/mutants.py": "bf899a658057754da62e58523e3f813adf6eba638d487062456d7e6de01037e6",
+    "tools/rs-jobs-support-oracle/rs-jobs-support-oracle.csproj": "d85072153cdf285f3c964cf1f0206ed62d391a965c6b3d5268fbf812dd4c67c9",
+    "tools/rs-jobs-support-oracle/support.rs": "1efe08f58336a676e24ce65d7e7b8a73999f766eba459cad5c2950d931e99a41"
+  },
+  "goldens": {
+    "carrier.script.json.gz": "d6703f753e41a3b3e9793f64ef97a9d237a8f67bbbede473ada66c8b2db0a28d",
+    "carrier.trace.gz": "8ea57a7d1815e65a5162cdda8fa3a542508903d6418943282d2f304a502a79a4",
+    "chatter.script.json.gz": "4edec54e9471cb788233d980f6dc4a85302176ae6f3b6dd1297e839b838dbb26",
+    "chatter.trace.gz": "cfa159110700c0c5d1af043a64f5ed4716189ec0941ae8d0f31779adc9a7dee1",
+    "classes.script.json.gz": "e37e0abcd8b21a52eb6148b326320d07e3c6cc959c4567760ea35c242c5e815a",
+    "classes.trace.gz": "8764738c152710fa3b0748612ce2ff6c8ad39a775e5723947b752c5ee2ca6a9a",
+    "live-chain.script.json.gz": "c4923f64d93946999654bc2835c1d9095bbbd4020db594e932884a7118aa904b",
+    "live-chain.trace.gz": "9b67545d605d04092a8796a6992fef1a5564344ed562569d4515bfcda6153272",
+    "repair.script.json.gz": "f7ba35351471cc636b9835e3bc70e11707b6740779923f4eaa25c4cb3afdf02b",
+    "repair.trace.gz": "6c1da2cc54f701e5e8014df412d4b40c88d376b002d69ca5b0f24e0c6144164a",
+    "resupply.script.json.gz": "c8260f1ef11c6380e2e12272814ca4c137855061ad7b7856ef1f630396b86b07",
+    "resupply.trace.gz": "ab51737a866e9acdae7a169c4210a939518ccb1ce4775d366cdbb4846e44474b",
+    "wingman-attack.script.json.gz": "0d16dbf87d0de247bee719916da681f3c29b8207c0abc498d6fc5e90fc428e7c",
+    "wingman-attack.trace.gz": "f139f63d0a9d6ff432cfc7762c401b4fb71abd61db06238deb6dac868c95c6fb",
+    "wingman-visibility.script.json.gz": "17660a26e983ce8c846f4bb07e720ef1a7baeca6a5aa96cd666c12686bef787d",
+    "wingman-visibility.trace.gz": "4ef61ca67869c7a2ee6ee9b563f8db66002b10e35a43f791adbb8c4d679411c0"
+  }
+}
