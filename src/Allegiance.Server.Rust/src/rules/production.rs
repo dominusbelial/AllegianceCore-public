@@ -720,7 +720,9 @@ impl Production {
         M: Encodable,
     {
         let n = msg.encode(&mut self.enc)?;
-        debug_assert_eq!(n, M::FIXED_SIZE);
+        // BUY_LOADOUT_ACK carries a variable-length inventory after its fixed
+        // header, so only the header size is a lower bound.
+        debug_assert!(n >= M::FIXED_SIZE);
         Ok(n)
     }
 
