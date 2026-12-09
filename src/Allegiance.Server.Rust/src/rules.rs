@@ -3,4 +3,5 @@
 //! untouched by this session. RS-H49 adds the production/loadout slice.
 
 pub mod economy;
+pub mod loss;
 pub mod production;

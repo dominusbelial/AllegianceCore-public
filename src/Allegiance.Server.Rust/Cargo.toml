@@ -558,3 +558,8 @@ path = "../../tests/Allegiance.Server.Rust.Tests/update_apply.rs"
 [[example]]
 name = "apply_oracle"
 path = "../../tools/rs-apply-oracle/main.rs"
+
+# RS-H51 — combat aftermath (owned targets only).
+[[example]]
+name = "loss_oracle"
+path = "../../tools/rs-loss-oracle/main.rs"

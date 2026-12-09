@@ -2,7 +2,7 @@
   "schema": "rs-h49-production-goldens/1",
   "ownedSources": {
     "src/Allegiance.Server.Rust/src/rules/production.rs": "d1a76f78a0d167d445141ff28e6fe2db7c5f5c1c74a7874211aea1bdd09feaa5",
-    "src/Allegiance.Server.Rust/src/rules.rs": "e7cc362878445bdf5a1aa160694b4f702c4c1efa24f21ef3d1e2bb88be1de20e",
+    "src/Allegiance.Server.Rust/src/rules.rs": "f2766c6eec16ac0f7eea56345852dbee5b4d38346c22b2632593197d3eb3dafb",
     "tools/rs-production-oracle/Program.cs": "926098b61ba7fbbb1bdd02ba0722ee96f17551827c36fde4430fa1102786f9bf",
     "tools/rs-production-oracle/README.md": "89c0c3908922122c7dadc8f9350af56c694fa9b0fc20b1ad2a0390b642e6d582",
     "tools/rs-production-oracle/check.py": "a3bc66c8784cfc077220d66c985471e417aac1b9539dfb919941ed0d839a19f1",

@@ -1,0 +1,19 @@
+{
+  "schema": "rs-h51-loss-goldens/1",
+  "ownedSources": {
+    "src/Allegiance.Server.Rust/src/rules/loss.rs": "3e9379e68b9e08612c72b0e39e409d6fa4a0aedfb3400426d781552600da9e0e",
+    "tools/rs-loss-oracle/Program.cs": "ccabf8ad878454fea08c6d7702d725efcd94b36365a87452713cd6ae95e22047",
+    "tools/rs-loss-oracle/check.py": "568a16d502b26b350a000bf19249df6c0531cbb22802ce88271745ef691d2957",
+    "tools/rs-loss-oracle/corpus.py": "a425f592186441e64e72986fb9f22784d06b7f8b4137ced8d52af1fa8e61c950",
+    "tools/rs-loss-oracle/driver.rs": "86b78c6853edc84e70033b374524930b8c624e0a363b5a7caa38ed5200f198ca",
+    "tools/rs-loss-oracle/facts.json": "3932490eace7d7c4dd388cac9f720684af7bbfe8c23dc07ee668e8ea5d501d13",
+    "tools/rs-loss-oracle/main.rs": "5018c6a62b04f0c1aed8d800b347384ec2069ae18fb77b734f8a5e348d12cc28",
+    "tools/rs-loss-oracle/mutants.py": "c49d425d8482910502a306ab1dc29c7bc56073123c887b12066c4c3b88ada502",
+    "tools/rs-loss-oracle/rs-loss-oracle.csproj": "76bbc75d4f862a9c4abeb8100764d552c1064d59b6dbfb80e8d24f65b64e80b2"
+  },
+  "goldens": {
+    "live.trace.gz": "4427df9b4db9cb10f5cd0318633ad4a119f416c29e3b4a4a78995d5914b1ad32",
+    "scripted.trace.gz": "e05603b53cfe9a7bd6cf9718288df320670b392aa20b977ed0df0c2f9c047e61",
+    "smoke.trace.gz": "5d3770b34c1a434059a83d5eb14994af579fc2950ab1d9135e30cd5f1984740b"
+  }
+}

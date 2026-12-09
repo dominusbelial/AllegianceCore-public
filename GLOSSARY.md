@@ -238,6 +238,19 @@ list in **reverse**.
   pickup rule ships as a pure gate function; weapons, AI and network projection stay out of
   scope; no production backend is enabled.
 
+- **Rust combat aftermath (RS-H51)** — ship death with killer/assist credit and ejection to a
+  lifepod, lives decrement and out-of-lives, partial-kill shares, station destruction and capture
+  (ownership change, docked ships, ghost-pod relocation), rescue credit by ship and by station,
+  scoring counters and the side departure / side-out facts in
+  `src/Allegiance.Server.Rust/src/rules/loss.rs`. Native
+  `FedSrv/FedSrv.CPP:11637-12085,12252-12273,13033-13076`, `FedSrv/fsmission.cpp:4783-4850,5318-5427`,
+  `Igc/stationIGC.cpp`; C# policies are classified in `docs/parity/rs-h51-loss.csv`. Victory, ties
+  and rotation stay with RS-H52; periodic/combat event fan-out beyond the ordered alerts stays with
+  RS-H63. Strict C#/Rust raw-bit differential over the scripted and the live-sourced 1,200-tick
+  tapes, compiled mutants and an allocation/timing proof (the module hot path is zero steady-state
+  allocation): `tools/rs-loss-oracle/`. Receipt: `docs/reports/RS_H51_COMBAT_AFTERMATH.md`. No
+  production backend is enabled.
+
 - **Rust visibility and discovery (RS-H50)** — the cross-side visibility sweep: per-model
   per-viewer-side `SeenBySide`/`GetCurrentEye` flags with the predictable (static) latch and
   the per-side last-spotter record, the own-side rule, the P856 allied instance and
