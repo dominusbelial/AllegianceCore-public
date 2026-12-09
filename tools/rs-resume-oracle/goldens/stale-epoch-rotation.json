@@ -1,0 +1,307 @@
+[
+ {
+  "minted": [],
+  "op": "drop",
+  "outcome": "parked",
+  "packets": [],
+  "state": {
+   "counters": {
+    "expired": 0,
+    "parked": 1,
+    "refused": 0,
+    "resumed": 0
+   },
+   "latches": [],
+   "leases": [
+    {
+     "account": null,
+     "cookie": 1,
+     "expiresMs": 31000,
+     "name": "Pilot A",
+     "ready": false,
+     "reason": 9,
+     "shipId": 8098,
+     "token": 1515847680
+    }
+   ],
+   "owner": 0,
+   "pending": [],
+   "seats": [],
+   "shipIds": [
+    8098
+   ],
+   "sides": [
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 0,
+     "leader": 8098,
+     "ready": false
+    },
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 1,
+     "leader": null,
+     "ready": false
+    }
+   ],
+   "stage": 2
+  },
+  "step": 0
+ },
+ {
+  "minted": [],
+  "op": "rotate",
+  "outcome": "dropped",
+  "packets": [],
+  "state": {
+   "counters": {
+    "expired": 1,
+    "parked": 1,
+    "refused": 0,
+    "resumed": 0
+   },
+   "latches": [],
+   "leases": [],
+   "owner": null,
+   "pending": [],
+   "seats": [],
+   "shipIds": [],
+   "sides": [
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 0,
+     "leader": null,
+     "ready": false
+    },
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 1,
+     "leader": null,
+     "ready": false
+    }
+   ],
+   "stage": 0
+  },
+  "step": 1
+ },
+ {
+  "minted": [],
+  "op": "snapshot",
+  "outcome": "snapshot",
+  "packets": [],
+  "state": {
+   "counters": {
+    "expired": 1,
+    "parked": 1,
+    "refused": 0,
+    "resumed": 0
+   },
+   "latches": [],
+   "leases": [],
+   "owner": null,
+   "pending": [],
+   "seats": [],
+   "shipIds": [],
+   "sides": [
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 0,
+     "leader": null,
+     "ready": false
+    },
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 1,
+     "leader": null,
+     "ready": false
+    }
+   ],
+   "stage": 0
+  },
+  "step": 2
+ },
+ {
+  "minted": [],
+  "op": "plantStale",
+  "outcome": "parked",
+  "packets": [],
+  "state": {
+   "counters": {
+    "expired": 1,
+    "parked": 1,
+    "refused": 0,
+    "resumed": 0
+   },
+   "latches": [],
+   "leases": [
+    {
+     "account": null,
+     "cookie": 1,
+     "expiresMs": 31000,
+     "name": "Pilot A",
+     "ready": false,
+     "reason": 9,
+     "shipId": 8098,
+     "token": 1515847680
+    }
+   ],
+   "owner": null,
+   "pending": [],
+   "seats": [],
+   "shipIds": [
+    8098
+   ],
+   "sides": [
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 0,
+     "leader": null,
+     "ready": false
+    },
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 1,
+     "leader": null,
+     "ready": false
+    }
+   ],
+   "stage": 0
+  },
+  "step": 3
+ },
+ {
+  "minted": [],
+  "op": "tryResume",
+  "outcome": "stale-epoch",
+  "packets": [],
+  "state": {
+   "counters": {
+    "expired": 1,
+    "parked": 1,
+    "refused": 0,
+    "resumed": 0
+   },
+   "latches": [],
+   "leases": [
+    {
+     "account": null,
+     "cookie": 1,
+     "expiresMs": 31000,
+     "name": "Pilot A",
+     "ready": false,
+     "reason": 9,
+     "shipId": 8098,
+     "token": 1515847680
+    }
+   ],
+   "owner": null,
+   "pending": [],
+   "seats": [],
+   "shipIds": [
+    8098
+   ],
+   "sides": [
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 0,
+     "leader": null,
+     "ready": false
+    },
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 1,
+     "leader": null,
+     "ready": false
+    }
+   ],
+   "stage": 0
+  },
+  "step": 4
+ },
+ {
+  "minted": [],
+  "op": "advance",
+  "outcome": "expired",
+  "packets": [],
+  "state": {
+   "counters": {
+    "expired": 2,
+    "parked": 1,
+    "refused": 0,
+    "resumed": 0
+   },
+   "latches": [],
+   "leases": [],
+   "owner": null,
+   "pending": [],
+   "seats": [],
+   "shipIds": [],
+   "sides": [
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 0,
+     "leader": null,
+     "ready": false
+    },
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 1,
+     "leader": null,
+     "ready": false
+    }
+   ],
+   "stage": 0
+  },
+  "step": 5
+ },
+ {
+  "minted": [],
+  "op": "snapshot",
+  "outcome": "snapshot",
+  "packets": [],
+  "state": {
+   "counters": {
+    "expired": 2,
+    "parked": 1,
+    "refused": 0,
+    "resumed": 0
+   },
+   "latches": [],
+   "leases": [],
+   "owner": null,
+   "pending": [],
+   "seats": [],
+   "shipIds": [],
+   "sides": [
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 0,
+     "leader": null,
+     "ready": false
+    },
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 1,
+     "leader": null,
+     "ready": false
+    }
+   ],
+   "stage": 0
+  },
+  "step": 6
+ }
+]

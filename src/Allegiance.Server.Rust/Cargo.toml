@@ -618,3 +618,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/showcase.rs"
 [[test]]
 name = "showcase_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/showcase_alloc.rs"
+
+# RS-H57 — reconnect grace and side departure (owned targets only).
+[[example]]
+name = "resume_oracle"
+path = "../../tools/rs-resume-oracle/main.rs"
+
+[[test]]
+name = "resume"
+path = "../../tests/Allegiance.Server.Rust.Tests/resume.rs"
+
+[[test]]
+name = "resume_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/resume_alloc.rs"

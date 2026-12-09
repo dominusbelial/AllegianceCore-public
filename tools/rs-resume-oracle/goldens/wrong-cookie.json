@@ -1,0 +1,225 @@
+[
+ {
+  "minted": [],
+  "op": "drop",
+  "outcome": "parked",
+  "packets": [],
+  "state": {
+   "counters": {
+    "expired": 0,
+    "parked": 1,
+    "refused": 0,
+    "resumed": 0
+   },
+   "latches": [
+    "teammateExport:12:8099",
+    "playerInfo:12:8099",
+    "detected:8099",
+    "crossStatus:8099",
+    "loadout:8099"
+   ],
+   "leases": [
+    {
+     "account": null,
+     "cookie": 1,
+     "expiresMs": 31000,
+     "name": "Pilot A",
+     "ready": false,
+     "reason": 9,
+     "shipId": 8098,
+     "token": 1515847680
+    }
+   ],
+   "owner": 0,
+   "pending": [],
+   "seats": [
+    {
+     "account": null,
+     "controlsNeutral": true,
+     "mission": 1,
+     "name": "Pilot B",
+     "peer": 12,
+     "preLogon": false,
+     "ready": false,
+     "shipId": 8099,
+     "sideId": 1,
+     "stationId": 1052
+    }
+   ],
+   "shipIds": [
+    8098,
+    8099
+   ],
+   "sides": [
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 0,
+     "leader": 8098,
+     "ready": false
+    },
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 1,
+     "leader": 8099,
+     "ready": false
+    }
+   ],
+   "stage": 2
+  },
+  "step": 0
+ },
+ {
+  "minted": [],
+  "op": "rejoin",
+  "outcome": "fresh",
+  "packets": [
+   {
+    "messages": [
+     {
+      "fmid": 2,
+      "hex": "1c0002001400080065000000000001000000000050696c6f74204100"
+     }
+    ],
+    "recipient": 21
+   }
+  ],
+  "state": {
+   "counters": {
+    "expired": 0,
+    "parked": 1,
+    "refused": 0,
+    "resumed": 0
+   },
+   "latches": [
+    "teammateExport:12:8099",
+    "playerInfo:12:8099",
+    "detected:8099",
+    "crossStatus:8099",
+    "loadout:8099"
+   ],
+   "leases": [
+    {
+     "account": null,
+     "cookie": 1,
+     "expiresMs": 31000,
+     "name": "Pilot A",
+     "ready": false,
+     "reason": 9,
+     "shipId": 8098,
+     "token": 1515847680
+    }
+   ],
+   "owner": 0,
+   "pending": [],
+   "seats": [
+    {
+     "account": null,
+     "controlsNeutral": true,
+     "mission": 1,
+     "name": "Pilot B",
+     "peer": 12,
+     "preLogon": false,
+     "ready": false,
+     "shipId": 8099,
+     "sideId": 1,
+     "stationId": 1052
+    }
+   ],
+   "shipIds": [
+    8098,
+    8099
+   ],
+   "sides": [
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 0,
+     "leader": 8098,
+     "ready": false
+    },
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 1,
+     "leader": 8099,
+     "ready": false
+    }
+   ],
+   "stage": 2
+  },
+  "step": 1
+ },
+ {
+  "minted": [],
+  "op": "snapshot",
+  "outcome": "snapshot",
+  "packets": [],
+  "state": {
+   "counters": {
+    "expired": 0,
+    "parked": 1,
+    "refused": 0,
+    "resumed": 0
+   },
+   "latches": [
+    "teammateExport:12:8099",
+    "playerInfo:12:8099",
+    "detected:8099",
+    "crossStatus:8099",
+    "loadout:8099"
+   ],
+   "leases": [
+    {
+     "account": null,
+     "cookie": 1,
+     "expiresMs": 31000,
+     "name": "Pilot A",
+     "ready": false,
+     "reason": 9,
+     "shipId": 8098,
+     "token": 1515847680
+    }
+   ],
+   "owner": 0,
+   "pending": [],
+   "seats": [
+    {
+     "account": null,
+     "controlsNeutral": true,
+     "mission": 1,
+     "name": "Pilot B",
+     "peer": 12,
+     "preLogon": false,
+     "ready": false,
+     "shipId": 8099,
+     "sideId": 1,
+     "stationId": 1052
+    }
+   ],
+   "shipIds": [
+    8098,
+    8099
+   ],
+   "sides": [
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 0,
+     "leader": 8098,
+     "ready": false
+    },
+    {
+     "active": true,
+     "autoAccept": true,
+     "id": 1,
+     "leader": 8099,
+     "ready": false
+    }
+   ],
+   "stage": 2
+  },
+  "step": 2
+ }
+]

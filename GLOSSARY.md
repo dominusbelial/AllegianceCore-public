@@ -432,6 +432,21 @@ list in **reverse**.
   its arguments remain unchanged. Full-outcome dispatcher tapes and dock-gate/missing-echo
   controls live in the same flight oracle; receipt `docs/reports/RS_H56B_PRODUCTION_ROUTING.md`.
   No production backend is enabled.
+- **Rust reconnect grace and side departure (RS-H57)** — the session resume plane in
+  `src/Allegiance.Server.Rust/src/session/resume.rs` and its `resume/` submodules (`model.rs`,
+  `wire.rs`, `engine.rs`, declared by one line in `src/Allegiance.Server.Rust/src/session.rs`): grace leases on a drop,
+  the park/resume decision (mission cookie, name key, P883 resume token, the parked verified
+  account, the one-seat-per-name rule and the stale-match epoch guard), the same ship and its
+  seat on a timely rejoin plus a WebSocket peer's P1023 pre-logon deadline, the per-tick
+  expiry sweep (zero steady-state allocation), LOGOFF's immediate retirement, and the
+  voluntary side departure (`MoveToTeamLobby` → `LeaveSideForSwitch`). Rotation's parked-seat
+  drop calls RS-H52B's `rules::rotation::Retirement`; the victory plane stays RS-H51. Native
+  has no reconnect grace (`FedSrv/FedSrv.CPP:4549-4566,5801`, `FedSrv/fsship.cpp:58-68`,
+  `FedSrv/fsmission.cpp:848-1160`): the window, leases and token are port policy P813c/P966/
+  P883/P1026, classified per row in `docs/parity/rs-h57-resume.csv`. Differential (committed
+  scripts, world probe and goldens): `tools/rs-resume-oracle/`; tests:
+  `tests/Allegiance.Server.Rust.Tests/resume.rs` and `resume_alloc.rs`; receipt:
+  `docs/reports/RS_H57_RECONNECT_RETIREMENT.md`.
 - **Rust packet framing and schema engine (RS-H08)** — packet framing and the FedMsg CRC in
   `src/Allegiance.Server.Rust/src/wire/frame.rs` (header `cbmsg`/`fmid`, multi-message walk, the
   256-message cap, the C# zero-id mapping, and every C# `FedCrcException` class/message), the

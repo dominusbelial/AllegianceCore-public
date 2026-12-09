@@ -14,3 +14,5 @@ pub mod team;
 pub mod social;
 
 pub mod flight;
+
+pub mod resume;

@@ -1,0 +1,300 @@
+{
+ "world": "../world.json",
+ "serverSeed": 20261209,
+ "map": "XXV_simple.igc",
+ "grace": {
+  "enabled": true,
+  "graceSeconds": 30
+ },
+ "packetIds": [
+  2,
+  20,
+  42,
+  52,
+  121,
+  123,
+  124,
+  126,
+  156,
+  189
+ ],
+ "maps": [
+  {
+   "file": "XXV_simple",
+   "friendly": "25AnniSimple",
+   "teams": 2
+  },
+  {
+   "file": "xxv_special",
+   "friendly": "25AnniSpecial",
+   "teams": 2
+  },
+  {
+   "file": "m2waspnova",
+   "friendly": "WaspNova",
+   "teams": 2
+  },
+  {
+   "file": "m2sideways",
+   "friendly": "Sideways",
+   "teams": 2
+  },
+  {
+   "file": "m2slither",
+   "friendly": "Slither",
+   "teams": 2
+  },
+  {
+   "file": "m2scatter",
+   "friendly": "Scatter",
+   "teams": 2
+  },
+  {
+   "file": "m2xspiderw",
+   "friendly": "AA19SpiderW",
+   "teams": 2
+  },
+  {
+   "file": "m2xibdestroy",
+   "friendly": "AA19Destroy",
+   "teams": 2
+  },
+  {
+   "file": "m2xibcrush",
+   "friendly": "AA19Crush",
+   "teams": 2
+  },
+  {
+   "file": "m2x3agate",
+   "friendly": "Agate",
+   "teams": 2
+  },
+  {
+   "file": "m2x3amber",
+   "friendly": "Amber",
+   "teams": 2
+  },
+  {
+   "file": "m2x3ammolite",
+   "friendly": "Ammolite",
+   "teams": 2
+  },
+  {
+   "file": "m2xibblender",
+   "friendly": "Blender",
+   "teams": 2
+  },
+  {
+   "file": "m2x3brass",
+   "friendly": "Brass",
+   "teams": 2
+  },
+  {
+   "file": "m2x3bronze",
+   "friendly": "Bronze",
+   "teams": 2
+  },
+  {
+   "file": "m2x3const",
+   "friendly": "Constellation",
+   "teams": 2
+  },
+  {
+   "file": "m2x3glass",
+   "friendly": "Glass",
+   "teams": 2
+  },
+  {
+   "file": "m2xibgran",
+   "friendly": "Granite",
+   "teams": 2
+  },
+  {
+   "file": "m2xibiron",
+   "friendly": "Iron",
+   "teams": 2
+  },
+  {
+   "file": "m2xiblead",
+   "friendly": "Lead",
+   "teams": 2
+  },
+  {
+   "file": "m2xiblimited",
+   "friendly": "Limited",
+   "teams": 2
+  },
+  {
+   "file": "m2x3marble",
+   "friendly": "Marble",
+   "teams": 2
+  },
+  {
+   "file": "m2x3nexus",
+   "friendly": "Nexus",
+   "teams": 2
+  },
+  {
+   "file": "m2x3peridot",
+   "friendly": "Peridot",
+   "teams": 2
+  },
+  {
+   "file": "m2x3pewter",
+   "friendly": "Pewter",
+   "teams": 2
+  },
+  {
+   "file": "m2xibpolishe",
+   "friendly": "Polished",
+   "teams": 2
+  },
+  {
+   "file": "m2x3pyritel",
+   "friendly": "Limited Pyrite",
+   "teams": 2
+  },
+  {
+   "file": "m2x3pyrite",
+   "friendly": "Pyrite",
+   "teams": 2
+  },
+  {
+   "file": "m2x3pyritep",
+   "friendly": "Polished Pyrite",
+   "teams": 2
+  },
+  {
+   "file": "m2x3schist",
+   "friendly": "Schist",
+   "teams": 2
+  },
+  {
+   "file": "m2x3serp",
+   "friendly": "Serpentine",
+   "teams": 2
+  },
+  {
+   "file": "m2split",
+   "friendly": "Split",
+   "teams": 2
+  },
+  {
+   "file": "m2xibsilver",
+   "friendly": "Silver",
+   "teams": 2
+  },
+  {
+   "file": "m2x3starfl",
+   "friendly": "Starflake",
+   "teams": 2
+  },
+  {
+   "file": "m2xibtopaz",
+   "friendly": "Topaz",
+   "teams": 2
+  },
+  {
+   "file": "m2x3veil",
+   "friendly": "Veil",
+   "teams": 2
+  },
+  {
+   "file": "m2xhighway",
+   "friendly": "Highway",
+   "teams": 2
+  },
+  {
+   "file": "m2v2lead",
+   "friendly": "AW5Lead",
+   "teams": 4
+  },
+  {
+   "file": "m2xbrawlv2",
+   "friendly": "Brawlv2",
+   "teams": 2
+  }
+ ],
+ "mission": {
+  "cookie": 1,
+  "stage": 2,
+  "password": "",
+  "sides": [
+   {
+    "id": 0,
+    "civId": 1,
+    "name": "Alpha",
+    "rgba": [
+     1060945085,
+     1059102881,
+     0,
+     1065353216
+    ]
+   },
+   {
+    "id": 1,
+    "civId": 3,
+    "name": "Bravo",
+    "rgba": [
+     0,
+     1057655435,
+     1062853082,
+     1065353216
+    ]
+   }
+  ]
+ },
+ "maxPlayersPerTeam": 200,
+ "maxTeamImbalance": 32767,
+ "peers": [
+  {
+   "peer": 11,
+   "name": "Pilot A",
+   "side": 0,
+   "cookie": 1,
+   "time": 100,
+   "token": 1515847680,
+   "freshSeat": true,
+   "account": "acct-a",
+   "wallet": 150
+  },
+  {
+   "peer": 12,
+   "name": "Pilot B",
+   "side": 1,
+   "cookie": 1,
+   "time": 100,
+   "token": 1515847680,
+   "freshSeat": true
+  }
+ ],
+ "steps": [
+  {
+   "op": "snapshot",
+   "nowMs": 0
+  },
+  {
+   "op": "drop",
+   "peer": 11,
+   "nowMs": 1000
+  },
+  {
+   "op": "snapshot",
+   "nowMs": 1000
+  },
+  {
+   "op": "rejoin",
+   "peer": 21,
+   "name": "Pilot A",
+   "cookie": 1,
+   "time": 100,
+   "token": 1515847680,
+   "freshSeat": false,
+   "side": 0
+  },
+  {
+   "op": "snapshot",
+   "nowMs": 2000
+  }
+ ]
+}
