@@ -9,8 +9,8 @@ def build(name,file,before,after,run):
  root=proof.SCRATCH/'mutants'/name;(root/'session/flight').mkdir(parents=True,exist_ok=True)
  for p in [proof.CRATE/'src/session/flight.rs',*(proof.CRATE/'src/session/flight').glob('*.rs')]:
   rel=p.relative_to(proof.CRATE/'src');(root/rel).write_bytes(p.read_bytes())
- (root/'lib.rs').write_text('#![forbid(unsafe_code)]\npub use allegiance_server::{sim,wire,data,visibility};\npub mod session{pub use allegiance_server::session::{join,team,social};pub mod flight;}\n')
- for p in ['flight.rs','bench.rs']:(root/p).write_text((proof.HERE/p).read_text().replace('allegiance_server::','flight_mutant::'))
+ (root/'lib.rs').write_text('#![forbid(unsafe_code)]\npub use allegiance_server::{sim,wire,data,visibility,rules};\npub mod session{pub use allegiance_server::session::{join,team,social};pub mod flight;}\n')
+ for p in ['flight.rs','bench.rs','production.rs']:(root/p).write_text((proof.HERE/p).read_text().replace('allegiance_server::','flight_mutant::'))
  target=root/file;s=target.read_text();assert s.count(before)==1,(file,before,s.count(before));s=s.replace(before,after,1);target.write_text(s)
  modules={'driver':'tools/rs-dock-oracle/driver.rs','transit':'tools/rs-transit-oracle/transit.rs','orders':'tools/rs-orders-oracle/orders.rs','pure':'tools/rs-orders-oracle/pure.rs','econ':'tools/rs-jobs-econ-oracle/econ.rs','chain':'tools/rs-flight-oracle/chain.rs'}
  code='#![forbid(unsafe_code)]\n#![allow(dead_code)]\n'
@@ -41,7 +41,16 @@ def check(run):
  controls=[('pose-without-timing-gate','session/flight/pose.rs','if dt < -1.5 || dt > 1.5 {','if false {','poses','outcome'),
  ('skipped-anchor-energy-debit','flight.rs','    transit.apply(dock, c);','''    let energies_before:Vec<_>=dock.world.ships.iter().map(|s|(s.id,s.equipment.energy)).collect();
     transit.apply(dock, c);
-    if mode=="countdown"{for (id,energy)in energies_before{if let Some(s)=dock.world.ship_mut(id){s.equipment.energy=energy;}}}''','live-combat','energy')]
+    if mode=="countdown"{for (id,energy)in energies_before{if let Some(s)=dock.world.ship_mut(id){s.equipment.energy=energy;}}}''','live-combat','energy'),
+ ('buy-without-docked-gate','session/flight/production.rs',
+  'let result = owner.buy_loadout(from, u.hull_id(), u.launch(), &parts[..count]);',
+  '''if world.ship(ship).unwrap().station.is_none() { owner.cfg.players[from].dock_station_type = owner.cfg.core.stations[0].id; }
+                    let result = owner.buy_loadout(from, u.hull_id(), u.launch(), &parts[..count]);''',
+  'production-routes','bytes'),
+ ('swap-echo-dropped','session/flight/production.rs',
+  'if eligible {',
+  'if eligible && !matches!(result, Result::Swap(SwapOutcome::Swapped)) {',
+  'production-routes','packet.bytes')]
  for name,file,before,after,fixture,field in controls:
   start=proof.clock();binary,source=build(name,file,before,after,run)
   expected=gzip.decompress((proof.FIXTURES/(fixture+'.trace.gz')).read_bytes());actual=proof.canonical(run(binary,proof.SCRATCH/'scripts'/(fixture+'.json')))

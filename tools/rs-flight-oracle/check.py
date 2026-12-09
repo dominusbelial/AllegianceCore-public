@@ -27,6 +27,8 @@ def difference(a,b):
  for index,(x,y)in enumerate(zip(aa,bb)):
   if x==y:continue
   xx=x.split('|');yy=y.split('|');col=next((j for j,(p,q)in enumerate(zip(xx,yy))if p!=q),min(len(xx),len(yy)))
+  if xx[1]!=yy[1] and 'packet' in (xx[1],yy[1]):
+   return dict(row=index,tick=xx[0],ship=xx[2],event='packet',field='packet.bytes',expected=x if xx[1]=='packet' else '<missing>',actual=y if yy[1]=='packet' else '<missing>')
   fields=NAMES.get(xx[1],[])
   return dict(row=index,tick=xx[0],ship=xx[2]if len(xx)>2 else None,event=xx[1],field=fields[col]if col<len(fields)else f'column[{col}]',expected=xx[col]if col<len(xx)else'<end>',actual=yy[col]if col<len(yy)else'<end>')
  if len(aa)!=len(bb):return dict(field='row-count',expected=len(aa),actual=len(bb))
@@ -81,9 +83,18 @@ def main():
    if BASE.exists():
     baseline=canonical(run('dotnet',BASE,path))
     if prune(cs)!=prune(baseline):raise AssertionError('pristine drift: '+json.dumps(difference(prune(cs),prune(baseline))))
+   if name=='production-routes':
+    import production_cases
+    receipt['productionCases']=production_cases.validate(script,cs)
    tracefile=FIXTURES/(name+'.trace.gz');scriptfile=FIXTURES/(name+'.script.json.gz')
    if args.write:
     tracefile.write_bytes(gzip.compress(cs,mtime=0));scriptfile.write_bytes(gzip.compress(source,mtime=0))
+    plain=FIXTURES/(name+'.script.json');digest=FIXTURES/(name+'.sha256')
+    if plain.exists():plain.write_bytes(source)
+    if digest.exists():digest.write_text(sha(cs)+'\n')
+   plain=FIXTURES/(name+'.script.json');digest=FIXTURES/(name+'.sha256')
+   if plain.exists():assert plain.read_bytes()==source,name+' plain tape drift'
+   if digest.exists():assert digest.read_text().strip()==sha(cs),name+' plain digest drift'
    if not args.debug:
     assert tracefile.exists()and gzip.decompress(tracefile.read_bytes())==cs,name+' golden drift'
     assert scriptfile.exists()and gzip.decompress(scriptfile.read_bytes())==source,name+' tape drift'

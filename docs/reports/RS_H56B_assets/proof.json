@@ -1,0 +1,886 @@
+{
+  "schema": "rs-h56b-production-routing/1",
+  "base": "5320fccb",
+  "started": "2026-12-09T08:38:58-05:00",
+  "recorded": "2026-12-09T09:26:24-05:00",
+  "runs": [
+    {
+      "name": "flight-final-write-controls",
+      "command": [
+        "python3",
+        "tools/rs-flight-oracle/check.py",
+        "--write",
+        "--negative-controls"
+      ],
+      "start": "2026-12-09T09:04:52-05:00",
+      "end": "2026-12-09T09:22:25-05:00",
+      "exit": 0
+    },
+    {
+      "name": "flight-final-strict",
+      "command": [
+        "python3",
+        "tools/rs-flight-oracle/check.py"
+      ],
+      "start": "2026-12-09T09:20:54-05:00",
+      "end": "2026-12-09T09:23:30-05:00",
+      "exit": 0
+    },
+    {
+      "name": "final-production-allocations",
+      "command": [
+        "python3",
+        "tools/rs-flight-oracle/production_alloc.py"
+      ],
+      "start": "2026-12-09T09:20:09-05:00",
+      "end": "2026-12-09T09:20:09-05:00",
+      "exit": 0
+    },
+    {
+      "name": "final-fmt-check-2",
+      "command": [
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--check"
+      ],
+      "start": "2026-12-09T09:20:09-05:00",
+      "end": "2026-12-09T09:20:10-05:00",
+      "exit": 0
+    },
+    {
+      "name": "final-clippy-3",
+      "command": [
+        "cargo",
+        "clippy",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "start": "2026-12-09T09:15:28-05:00",
+      "end": "2026-12-09T09:15:34-05:00",
+      "exit": 0
+    },
+    {
+      "name": "flight-final-tests-1",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--locked",
+        "--release",
+        "--test",
+        "flight"
+      ],
+      "start": "2026-12-09T09:20:55-05:00",
+      "end": "2026-12-09T09:21:05-05:00",
+      "exit": 0
+    },
+    {
+      "name": "flight-final-tests-2",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--locked",
+        "--release",
+        "--test",
+        "flight"
+      ],
+      "start": "2026-12-09T09:22:13-05:00",
+      "end": "2026-12-09T09:22:13-05:00",
+      "exit": 0
+    },
+    {
+      "name": "flight-final-tests-3",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--locked",
+        "--release",
+        "--test",
+        "flight"
+      ],
+      "start": "2026-12-09T09:22:13-05:00",
+      "end": "2026-12-09T09:22:13-05:00",
+      "exit": 0
+    },
+    {
+      "name": "workspace-tests-1",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ],
+      "start": "2026-12-09T09:01:19-05:00",
+      "end": "2026-12-09T09:04:01-05:00",
+      "exit": 101
+    },
+    {
+      "name": "workspace-tests-2",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ],
+      "start": "2026-12-09T09:06:23-05:00",
+      "end": "2026-12-09T09:09:01-05:00",
+      "exit": 101
+    },
+    {
+      "name": "workspace-tests-3",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ],
+      "start": "2026-12-09T09:11:12-05:00",
+      "end": "2026-12-09T09:13:48-05:00",
+      "exit": 101
+    },
+    {
+      "name": "deny",
+      "command": [
+        "cargo",
+        "deny",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--locked",
+        "check"
+      ],
+      "start": "2026-12-09T09:00:09-05:00",
+      "end": "2026-12-09T09:00:09-05:00",
+      "exit": 101
+    },
+    {
+      "name": "production-strict",
+      "command": [
+        "python3",
+        "tools/rs-production-oracle/check.py",
+        "--negative-controls"
+      ],
+      "start": "2026-12-09T08:58:41-05:00",
+      "end": "2026-12-09T09:02:09-05:00",
+      "exit": 0
+    },
+    {
+      "name": "treasure-strict",
+      "command": [
+        "python3",
+        "tools/rs-treasure-oracle/check.py"
+      ],
+      "start": "2026-12-09T08:58:42-05:00",
+      "end": "2026-12-09T09:02:19-05:00",
+      "exit": 0
+    },
+    {
+      "name": "dock-strict",
+      "command": [
+        "python3",
+        "tools/rs-dock-oracle/check.py",
+        "--negative-controls",
+        "--core",
+        "/srv/corpus/Artwork/PCore001.igc"
+      ],
+      "start": "2026-12-09T08:58:43-05:00",
+      "end": "2026-12-09T09:05:05-05:00",
+      "exit": 0
+    },
+    {
+      "name": "dotnet-build",
+      "command": [
+        "flock",
+        "/tmp/allegiance-test-tiers.lock",
+        "dotnet",
+        "build",
+        "AllegianceCore.slnx",
+        "-p:NuGetAudit=false",
+        "-v:q"
+      ],
+      "start": "2026-12-09T08:59:15-05:00",
+      "end": "2026-12-09T09:06:20-05:00",
+      "exit": 0
+    },
+    {
+      "name": "build-tools",
+      "command": [
+        "env",
+        "NUGET_PACKAGES=/tmp/rs-h56b-nuget",
+        "NUGET_FALLBACK_PACKAGES=<home>/.nuget/packages",
+        "NuGetAudit=false",
+        "flock",
+        "/tmp/allegiance-test-tiers.lock",
+        "tools/build-tools.sh"
+      ],
+      "start": "2026-12-09T08:59:16-05:00",
+      "end": "2026-12-09T09:18:31-05:00",
+      "exit": 0
+    },
+    {
+      "name": "final-glossary",
+      "command": [
+        "python3",
+        "tools/check-glossary-links.py"
+      ],
+      "start": "2026-12-09T09:20:10-05:00",
+      "end": "2026-12-09T09:20:10-05:00",
+      "exit": 0
+    },
+    {
+      "name": "final-parity",
+      "command": [
+        "python3",
+        "scripts/parity-scorecard.py",
+        "docs/parity/rs-h56-flight.csv"
+      ],
+      "start": "2026-12-09T09:20:10-05:00",
+      "end": "2026-12-09T09:20:10-05:00",
+      "exit": 0
+    },
+    {
+      "name": "final-diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "start": "2026-12-09T09:26:24-05:00",
+      "end": "2026-12-09T09:26:24-05:00",
+      "exit": 0
+    },
+    {
+      "name": "final-hygiene",
+      "command": [
+        "python3",
+        ".scratch/rs-h56/hygiene-h56b.py"
+      ],
+      "start": "2026-12-09T09:26:24-05:00",
+      "end": "2026-12-09T09:26:24-05:00",
+      "exit": 0
+    }
+  ],
+  "flightWrite": {
+    "startedUtc": "2026-12-09T14:04:52Z",
+    "suites": [
+      {
+        "name": "poses",
+        "start": "2026-12-09T14:20:15Z",
+        "end": "2026-12-09T14:20:15Z",
+        "steps": 15,
+        "rows": 167,
+        "packets": 2,
+        "sha256": "0f31ef0ee4e11963474bb093895aa21295876be57566a30090b57be5836e9a64"
+      },
+      {
+        "name": "timing-boundaries",
+        "start": "2026-12-09T14:20:15Z",
+        "end": "2026-12-09T14:20:16Z",
+        "steps": 4,
+        "rows": 44,
+        "packets": 0,
+        "sha256": "5bc71f8bd105b50a238a837327fbcc9cc4a4d881a21cfd357eeb36afb816b5a8"
+      },
+      {
+        "name": "catch-up",
+        "start": "2026-12-09T14:20:16Z",
+        "end": "2026-12-09T14:20:16Z",
+        "steps": 10,
+        "rows": 110,
+        "packets": 0,
+        "sha256": "3f80c63996936d4fb83c50c6b9023cf1fa36d028030336f5d44858e4578f6bb5"
+      },
+      {
+        "name": "authority",
+        "start": "2026-12-09T14:20:16Z",
+        "end": "2026-12-09T14:20:17Z",
+        "steps": 14,
+        "rows": 138,
+        "packets": 0,
+        "sha256": "d59e41ea7387d74011575fa92afabf3557eff4c041bc35ae2b79c8e4c2e6ca03"
+      },
+      {
+        "name": "legacy",
+        "start": "2026-12-09T14:20:17Z",
+        "end": "2026-12-09T14:20:17Z",
+        "steps": 4,
+        "rows": 44,
+        "packets": 0,
+        "sha256": "c75193963f31f971585e3597cd789ffa6c63a7fc17b5eb3bb66552045fc5f1ce"
+      },
+      {
+        "name": "scripted-echoes",
+        "start": "2026-12-09T14:20:17Z",
+        "end": "2026-12-09T14:20:18Z",
+        "steps": 4,
+        "rows": 49,
+        "packets": 1,
+        "sha256": "202278f0351a54a144d0a2f4989451438233f33b0d30a1f6a6982c06b5fd95bb"
+      },
+      {
+        "name": "board-promote",
+        "start": "2026-12-09T14:20:18Z",
+        "end": "2026-12-09T14:20:19Z",
+        "steps": 11,
+        "rows": 192,
+        "packets": 18,
+        "sha256": "397a66dadbf3fb3cb8148f0b73a8d3adc7a88620ee4c3400c64fe9f42dbeaabb"
+      },
+      {
+        "name": "turrets",
+        "start": "2026-12-09T14:20:19Z",
+        "end": "2026-12-09T14:20:19Z",
+        "steps": 10,
+        "rows": 106,
+        "packets": 0,
+        "sha256": "f8f3dfb51246a257b3586e8fca9b0ac7db2597e98f64faca932d9bc37232732d"
+      },
+      {
+        "name": "views",
+        "start": "2026-12-09T14:20:19Z",
+        "end": "2026-12-09T14:20:20Z",
+        "steps": 6,
+        "rows": 87,
+        "packets": 3,
+        "sha256": "366f32a22097d9f971ecc741cd64f3af418b1c3305f794835036487edd3c50fa"
+      },
+      {
+        "name": "reloads",
+        "start": "2026-12-09T14:20:20Z",
+        "end": "2026-12-09T14:20:21Z",
+        "steps": 10,
+        "rows": 128,
+        "packets": 4,
+        "sha256": "9b3bda93a7c949722257d42f921cc223a4098188fae3f32d82e4fea8c05f6d1c"
+      },
+      {
+        "name": "orders",
+        "start": "2026-12-09T14:20:21Z",
+        "end": "2026-12-09T14:20:21Z",
+        "steps": 14,
+        "rows": 141,
+        "packets": 4,
+        "sha256": "11dfc0532e63a53f650dab520fb977cc3abd36f89f9d1fae500e55a67a59288f"
+      },
+      {
+        "name": "malformed-reset",
+        "start": "2026-12-09T14:20:21Z",
+        "end": "2026-12-09T14:20:22Z",
+        "steps": 5,
+        "rows": 55,
+        "packets": 0,
+        "sha256": "b7f31ee5eeadc73faf5bd58f2909c463842c6cfb0b1fddf317bd721ae31db3df"
+      },
+      {
+        "name": "trap-budget",
+        "start": "2026-12-09T14:20:22Z",
+        "end": "2026-12-09T14:20:22Z",
+        "steps": 4,
+        "rows": 50,
+        "packets": 0,
+        "sha256": "fe067ffa2630fbcd5e53ef90d32a0f24d621c328399535974d3ffd4713dcf779"
+      },
+      {
+        "name": "ping-roster",
+        "start": "2026-12-09T14:20:22Z",
+        "end": "2026-12-09T14:20:23Z",
+        "steps": 6,
+        "rows": 66,
+        "packets": 6,
+        "sha256": "f0b0b1b4e119bdbb6a181c5e3766dfbc08c5f2fe8f222fd96e171ab7f75fb059"
+      },
+      {
+        "name": "production-routes",
+        "start": "2026-12-09T14:20:23Z",
+        "end": "2026-12-09T14:20:24Z",
+        "steps": 116,
+        "rows": 3131,
+        "packets": 180,
+        "sha256": "9d60547c4dc01ccb03aa334317f5953a19a68a0769d55bd986a1c9268ff2968f"
+      },
+      {
+        "name": "treasure-ack",
+        "start": "2026-12-09T14:20:24Z",
+        "end": "2026-12-09T14:20:25Z",
+        "steps": 25,
+        "rows": 392,
+        "packets": 10,
+        "sha256": "dc76d97792b4c1317646cebe8af8fe0c88adca6574cf529adf40c71855c6b528"
+      },
+      {
+        "name": "npc-orders",
+        "start": "2026-12-09T14:20:25Z",
+        "end": "2026-12-09T14:20:25Z",
+        "steps": 10,
+        "rows": 287,
+        "packets": 12,
+        "sha256": "777d6bda82c00e817c6ceab1ef3ea08590f6b3d8cec0aeb3c7fa1219a592c8ee"
+      },
+      {
+        "name": "wing-authority-budget",
+        "start": "2026-12-09T14:20:25Z",
+        "end": "2026-12-09T14:20:26Z",
+        "steps": 62,
+        "rows": 719,
+        "packets": 100,
+        "sha256": "f5d3fe59377f3ec6c8b5029dad657fbc6c1ecac7f2cfb5386c840d86d980d4e7"
+      },
+      {
+        "name": "equipment-dispatch",
+        "start": "2026-12-09T14:20:26Z",
+        "end": "2026-12-09T14:20:27Z",
+        "steps": 15,
+        "rows": 163,
+        "packets": 0,
+        "sha256": "7cb08bec15fee42668b9c8995e53dfba81939d6a3f3b020b6f42fd213870550c"
+      },
+      {
+        "name": "suicide-gates",
+        "start": "2026-12-09T14:20:27Z",
+        "end": "2026-12-09T14:20:27Z",
+        "steps": 9,
+        "rows": 88,
+        "packets": 0,
+        "sha256": "aaa877ad9008cc12140bc62d34754385a542d9f40e55baa78d3e67e2da9fd53f"
+      },
+      {
+        "name": "cookie-wrap",
+        "start": "2026-12-09T14:20:27Z",
+        "end": "2026-12-09T14:20:28Z",
+        "steps": 3,
+        "rows": 32,
+        "packets": 1,
+        "sha256": "13c3ea4e70e00a355507d39ea59bed5afcf71cf166674e641d70a23a5a48e737"
+      },
+      {
+        "name": "travel-budget",
+        "start": "2026-12-09T14:20:28Z",
+        "end": "2026-12-09T14:20:28Z",
+        "steps": 10,
+        "rows": 111,
+        "packets": 1,
+        "sha256": "2360d7b5186416caaad65cb833ecc4290de81c36e8bc0100afb317109115bb0b"
+      },
+      {
+        "name": "queued-join",
+        "start": "2026-12-09T14:20:28Z",
+        "end": "2026-12-09T14:20:29Z",
+        "steps": 5,
+        "rows": 50,
+        "packets": 2,
+        "sha256": "272ca1ad75c25e8bb31f3c30075f3e3ec6e062bf62873eaa9c39de77224dc7a5"
+      },
+      {
+        "name": "training-origin",
+        "start": "2026-12-09T14:20:29Z",
+        "end": "2026-12-09T14:20:30Z",
+        "steps": 1,
+        "rows": 11,
+        "packets": 0,
+        "sha256": "99b7175024da1166385b6f24ab93982dc0f730e020149b28ae1cccb9d5aa9196"
+      },
+      {
+        "name": "live-combat",
+        "start": "2026-12-09T14:20:30Z",
+        "end": "2026-12-09T14:20:32Z",
+        "steps": 1200,
+        "rows": 90147,
+        "packets": 63,
+        "sha256": "0abd5de4de6756bb4408ee4279f49de8c8983ab1eb6c4cc7755366948995604e"
+      }
+    ],
+    "productionCases": {
+      "cases": 93,
+      "commands": 93,
+      "refund": 930
+    },
+    "negativeControls": [
+      {
+        "name": "pose-without-timing-gate",
+        "start": "2026-12-09T14:20:32Z",
+        "end": "2026-12-09T14:21:01Z",
+        "binarySha256": "c0197077584de498b225e228edfb3d5265a0b0a4e55cf7fdb684027ac41cac95",
+        "sourceSha256": "546ccffa42ff9047acbaef776081a54b5f51ee7bf12175fad5c62460f8e59513",
+        "row": 66,
+        "tick": "6",
+        "ship": "900",
+        "event": "receipt",
+        "field": "outcome",
+        "expected": "out-of-date",
+        "actual": "accepted"
+      },
+      {
+        "name": "skipped-anchor-energy-debit",
+        "start": "2026-12-09T14:21:01Z",
+        "end": "2026-12-09T14:21:30Z",
+        "binarySha256": "7eedf50427ca6542c6137779fec1fa2f65d3f3ae3409b70854da22312c3ba3d7",
+        "sourceSha256": "6e43c681d6b3383ead3004e9308a1730ce590dcb310c1de73bb05e5f0f5904d5",
+        "row": 3160,
+        "tick": "41",
+        "ship": "914",
+        "event": "state",
+        "field": "energy",
+        "expected": "42b40000",
+        "actual": "42f00000"
+      },
+      {
+        "name": "buy-without-docked-gate",
+        "start": "2026-12-09T14:21:30Z",
+        "end": "2026-12-09T14:21:58Z",
+        "binarySha256": "307204a132bc7a287ed2c6c2d6303fb98c2197b8b6cf055d7b42f1a4ee37e0f7",
+        "sourceSha256": "3896205536c70920855b9130c652085af7981c4aeb346c5bffcf98f488feb3f0",
+        "row": 357,
+        "tick": "14",
+        "ship": "900",
+        "event": "packet",
+        "field": "bytes",
+        "expected": "1d000500090014000059026500010000f068000100025966000100fff0f74238fc",
+        "actual": "0c003c00a4fcffff8403fffff64ecd8e"
+      },
+      {
+        "name": "swap-echo-dropped",
+        "start": "2026-12-09T14:21:58Z",
+        "end": "2026-12-09T14:22:25Z",
+        "binarySha256": "9be946e355c87b9bb8481632c447d9c38af41aea22cd130b5a0c2b06a66f87a4",
+        "sourceSha256": "d0be486ba04a27adf20b7db47ec30094d20951aa9cd8c0725c3e1b8636e50a6c",
+        "row": 410,
+        "tick": "16",
+        "ship": "900",
+        "event": "packet",
+        "field": "packet.bytes",
+        "expected": "16|packet|900|0a0022008403010000ff9dc63be7",
+        "actual": "<missing>"
+      }
+    ],
+    "endedUtc": "2026-12-09T14:22:25Z"
+  },
+  "flightStrict": {
+    "startedUtc": "2026-12-09T14:20:54Z",
+    "suites": [
+      {
+        "name": "poses",
+        "start": "2026-12-09T14:23:11Z",
+        "end": "2026-12-09T14:23:12Z",
+        "steps": 15,
+        "rows": 167,
+        "packets": 2,
+        "sha256": "0f31ef0ee4e11963474bb093895aa21295876be57566a30090b57be5836e9a64"
+      },
+      {
+        "name": "timing-boundaries",
+        "start": "2026-12-09T14:23:12Z",
+        "end": "2026-12-09T14:23:13Z",
+        "steps": 4,
+        "rows": 44,
+        "packets": 0,
+        "sha256": "5bc71f8bd105b50a238a837327fbcc9cc4a4d881a21cfd357eeb36afb816b5a8"
+      },
+      {
+        "name": "catch-up",
+        "start": "2026-12-09T14:23:13Z",
+        "end": "2026-12-09T14:23:14Z",
+        "steps": 10,
+        "rows": 110,
+        "packets": 0,
+        "sha256": "3f80c63996936d4fb83c50c6b9023cf1fa36d028030336f5d44858e4578f6bb5"
+      },
+      {
+        "name": "authority",
+        "start": "2026-12-09T14:23:14Z",
+        "end": "2026-12-09T14:23:14Z",
+        "steps": 14,
+        "rows": 138,
+        "packets": 0,
+        "sha256": "d59e41ea7387d74011575fa92afabf3557eff4c041bc35ae2b79c8e4c2e6ca03"
+      },
+      {
+        "name": "legacy",
+        "start": "2026-12-09T14:23:14Z",
+        "end": "2026-12-09T14:23:15Z",
+        "steps": 4,
+        "rows": 44,
+        "packets": 0,
+        "sha256": "c75193963f31f971585e3597cd789ffa6c63a7fc17b5eb3bb66552045fc5f1ce"
+      },
+      {
+        "name": "scripted-echoes",
+        "start": "2026-12-09T14:23:15Z",
+        "end": "2026-12-09T14:23:16Z",
+        "steps": 4,
+        "rows": 49,
+        "packets": 1,
+        "sha256": "202278f0351a54a144d0a2f4989451438233f33b0d30a1f6a6982c06b5fd95bb"
+      },
+      {
+        "name": "board-promote",
+        "start": "2026-12-09T14:23:16Z",
+        "end": "2026-12-09T14:23:16Z",
+        "steps": 11,
+        "rows": 192,
+        "packets": 18,
+        "sha256": "397a66dadbf3fb3cb8148f0b73a8d3adc7a88620ee4c3400c64fe9f42dbeaabb"
+      },
+      {
+        "name": "turrets",
+        "start": "2026-12-09T14:23:16Z",
+        "end": "2026-12-09T14:23:17Z",
+        "steps": 10,
+        "rows": 106,
+        "packets": 0,
+        "sha256": "f8f3dfb51246a257b3586e8fca9b0ac7db2597e98f64faca932d9bc37232732d"
+      },
+      {
+        "name": "views",
+        "start": "2026-12-09T14:23:17Z",
+        "end": "2026-12-09T14:23:18Z",
+        "steps": 6,
+        "rows": 87,
+        "packets": 3,
+        "sha256": "366f32a22097d9f971ecc741cd64f3af418b1c3305f794835036487edd3c50fa"
+      },
+      {
+        "name": "reloads",
+        "start": "2026-12-09T14:23:18Z",
+        "end": "2026-12-09T14:23:18Z",
+        "steps": 10,
+        "rows": 128,
+        "packets": 4,
+        "sha256": "9b3bda93a7c949722257d42f921cc223a4098188fae3f32d82e4fea8c05f6d1c"
+      },
+      {
+        "name": "orders",
+        "start": "2026-12-09T14:23:18Z",
+        "end": "2026-12-09T14:23:19Z",
+        "steps": 14,
+        "rows": 141,
+        "packets": 4,
+        "sha256": "11dfc0532e63a53f650dab520fb977cc3abd36f89f9d1fae500e55a67a59288f"
+      },
+      {
+        "name": "malformed-reset",
+        "start": "2026-12-09T14:23:19Z",
+        "end": "2026-12-09T14:23:19Z",
+        "steps": 5,
+        "rows": 55,
+        "packets": 0,
+        "sha256": "b7f31ee5eeadc73faf5bd58f2909c463842c6cfb0b1fddf317bd721ae31db3df"
+      },
+      {
+        "name": "trap-budget",
+        "start": "2026-12-09T14:23:19Z",
+        "end": "2026-12-09T14:23:20Z",
+        "steps": 4,
+        "rows": 50,
+        "packets": 0,
+        "sha256": "fe067ffa2630fbcd5e53ef90d32a0f24d621c328399535974d3ffd4713dcf779"
+      },
+      {
+        "name": "ping-roster",
+        "start": "2026-12-09T14:23:20Z",
+        "end": "2026-12-09T14:23:21Z",
+        "steps": 6,
+        "rows": 66,
+        "packets": 6,
+        "sha256": "f0b0b1b4e119bdbb6a181c5e3766dfbc08c5f2fe8f222fd96e171ab7f75fb059"
+      },
+      {
+        "name": "production-routes",
+        "start": "2026-12-09T14:23:21Z",
+        "end": "2026-12-09T14:23:22Z",
+        "steps": 116,
+        "rows": 3131,
+        "packets": 180,
+        "sha256": "9d60547c4dc01ccb03aa334317f5953a19a68a0769d55bd986a1c9268ff2968f"
+      },
+      {
+        "name": "treasure-ack",
+        "start": "2026-12-09T14:23:22Z",
+        "end": "2026-12-09T14:23:22Z",
+        "steps": 25,
+        "rows": 392,
+        "packets": 10,
+        "sha256": "dc76d97792b4c1317646cebe8af8fe0c88adca6574cf529adf40c71855c6b528"
+      },
+      {
+        "name": "npc-orders",
+        "start": "2026-12-09T14:23:22Z",
+        "end": "2026-12-09T14:23:23Z",
+        "steps": 10,
+        "rows": 287,
+        "packets": 12,
+        "sha256": "777d6bda82c00e817c6ceab1ef3ea08590f6b3d8cec0aeb3c7fa1219a592c8ee"
+      },
+      {
+        "name": "wing-authority-budget",
+        "start": "2026-12-09T14:23:23Z",
+        "end": "2026-12-09T14:23:24Z",
+        "steps": 62,
+        "rows": 719,
+        "packets": 100,
+        "sha256": "f5d3fe59377f3ec6c8b5029dad657fbc6c1ecac7f2cfb5386c840d86d980d4e7"
+      },
+      {
+        "name": "equipment-dispatch",
+        "start": "2026-12-09T14:23:24Z",
+        "end": "2026-12-09T14:23:24Z",
+        "steps": 15,
+        "rows": 163,
+        "packets": 0,
+        "sha256": "7cb08bec15fee42668b9c8995e53dfba81939d6a3f3b020b6f42fd213870550c"
+      },
+      {
+        "name": "suicide-gates",
+        "start": "2026-12-09T14:23:24Z",
+        "end": "2026-12-09T14:23:25Z",
+        "steps": 9,
+        "rows": 88,
+        "packets": 0,
+        "sha256": "aaa877ad9008cc12140bc62d34754385a542d9f40e55baa78d3e67e2da9fd53f"
+      },
+      {
+        "name": "cookie-wrap",
+        "start": "2026-12-09T14:23:25Z",
+        "end": "2026-12-09T14:23:26Z",
+        "steps": 3,
+        "rows": 32,
+        "packets": 1,
+        "sha256": "13c3ea4e70e00a355507d39ea59bed5afcf71cf166674e641d70a23a5a48e737"
+      },
+      {
+        "name": "travel-budget",
+        "start": "2026-12-09T14:23:26Z",
+        "end": "2026-12-09T14:23:26Z",
+        "steps": 10,
+        "rows": 111,
+        "packets": 1,
+        "sha256": "2360d7b5186416caaad65cb833ecc4290de81c36e8bc0100afb317109115bb0b"
+      },
+      {
+        "name": "queued-join",
+        "start": "2026-12-09T14:23:26Z",
+        "end": "2026-12-09T14:23:27Z",
+        "steps": 5,
+        "rows": 50,
+        "packets": 2,
+        "sha256": "272ca1ad75c25e8bb31f3c30075f3e3ec6e062bf62873eaa9c39de77224dc7a5"
+      },
+      {
+        "name": "training-origin",
+        "start": "2026-12-09T14:23:27Z",
+        "end": "2026-12-09T14:23:27Z",
+        "steps": 1,
+        "rows": 11,
+        "packets": 0,
+        "sha256": "99b7175024da1166385b6f24ab93982dc0f730e020149b28ae1cccb9d5aa9196"
+      },
+      {
+        "name": "live-combat",
+        "start": "2026-12-09T14:23:27Z",
+        "end": "2026-12-09T14:23:30Z",
+        "steps": 1200,
+        "rows": 90147,
+        "packets": 63,
+        "sha256": "0abd5de4de6756bb4408ee4279f49de8c8983ab1eb6c4cc7755366948995604e"
+      }
+    ],
+    "productionCases": {
+      "cases": 93,
+      "commands": 93,
+      "refund": 930
+    },
+    "endedUtc": "2026-12-09T14:23:30Z"
+  },
+  "workspace": [
+    {
+      "run": 1,
+      "passed": 563,
+      "failed": 1,
+      "ignored": 2,
+      "targetSummaries": 95
+    },
+    {
+      "run": 2,
+      "passed": 563,
+      "failed": 1,
+      "ignored": 2,
+      "targetSummaries": 95
+    },
+    {
+      "run": 3,
+      "passed": 563,
+      "failed": 1,
+      "ignored": 2,
+      "targetSummaries": 95
+    }
+  ],
+  "allocations": {
+    "start": "2026-12-09T14:20:09Z",
+    "commands": 1000,
+    "workloads": [
+      {
+        "mode": "swap",
+        "control": false,
+        "calls": 0,
+        "bytes": 0
+      },
+      {
+        "mode": "direct-buy",
+        "control": false,
+        "calls": 3000,
+        "bytes": 316000
+      },
+      {
+        "mode": "buy",
+        "control": false,
+        "calls": 3000,
+        "bytes": 316000
+      },
+      {
+        "mode": "swap",
+        "control": true,
+        "calls": 1000,
+        "bytes": 4096000
+      }
+    ],
+    "end": "2026-12-09T14:20:09Z"
+  },
+  "knownFailure": {
+    "file": "src/Allegiance.Server.Rust/src/rules/production.rs",
+    "line": 723,
+    "assertion": "debug_assert_eq!(n, M::FIXED_SIZE)",
+    "actual": 23,
+    "expected": 9,
+    "presentAtBase": true,
+    "ownerUnchanged": true
+  },
+  "scope": {
+    "checkedInCsharpChanges": 0,
+    "dependencyChanges": 0,
+    "otherOracleChanges": 0,
+    "commits": 0,
+    "pushes": 0,
+    "stashOperations": 0,
+    "validated": true
+  }
+}

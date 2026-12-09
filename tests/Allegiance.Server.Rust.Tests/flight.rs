@@ -135,12 +135,26 @@ fn independent_csharp_flight_tapes_match_raw_state_and_packet_bytes() {
             "C# golden drift: {name}"
         );
         if name == "production-routes" {
-            assert_eq!(
-                actual
-                    .matches("routing-result|900|routed to rules::production (RS-H49)")
-                    .count(),
-                3
-            );
+            for outcome in [
+                "ack",
+                "refuse",
+                "noack",
+                "swapped",
+                "dropped",
+                "badreq",
+                "noop",
+                "not-started",
+                "not-flying",
+                "boarded",
+                "refused",
+                "no-ship",
+            ] {
+                assert!(
+                    actual.contains(&format!("routing-result|900|{outcome}"))
+                        || actual.contains(&format!("routing-result|77|{outcome}")),
+                    "missing outcome {outcome}"
+                );
+            }
         }
     }
 }
@@ -165,6 +179,7 @@ fn decoded_missile_uses_the_authorized_ship_and_reaches_the_h42_owner() {
     part.amount = 1;
     let mut resources = flight::Resources::default();
     let mut host = flight::Host {
+        production: &mut resources.production,
         treasures: resources.treasures.clone(),
         social: &mut resources.social,
         dock: &mut dock.host,

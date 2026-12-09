@@ -42,3 +42,7 @@ p=ROOT/'.scratch/rs-h56/server/Server.ShipCommands.cs';s=p.read_text()
 needle='    private void FireMountedExpendable(Ship ship, MountedPart part, double now)\n    {'
 assert s.count(needle)==1
 s=s.replace(needle,needle+'\n        FlightProbe.Owner?.Invoke((uint)ship.Id,ship.Id,ship.Id,"expendable");');p.write_text(s)
+
+# H56B fixture-only dispatch and wallet observations.
+import production_prepare
+production_prepare.prepare()

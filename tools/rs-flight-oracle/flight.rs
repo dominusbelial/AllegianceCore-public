@@ -1,3 +1,5 @@
+#[path = "production.rs"]
+pub mod production;
 use crate::{
     driver::{self, Driver, d, db, f, fb, hex, vb},
     transit::DriverTransit,
@@ -23,9 +25,13 @@ pub struct Resources {
     pub offers: OfferStore,
     pub next_object: i16,
     pub npc_state: bool,
+    pub production: Option<production::State>,
     pub pickup: std::rc::Rc<std::cell::RefCell<Vec<(u64, u64)>>>,
 }
 pub fn new_social() -> allegiance_server::session::social::SocialSession {
+    social_with_budget(1000)
+}
+pub fn social_with_budget(budget: i32) -> allegiance_server::session::social::SocialSession {
     use allegiance_server::session::{join, social, team};
     social::SocialSession::new(
         team::TeamSession::new(
@@ -35,7 +41,10 @@ pub fn new_social() -> allegiance_server::session::social::SocialSession {
             true,
             false,
         ),
-        social::Config::default(),
+        social::Config {
+            chat_budget_max: budget,
+            ..Default::default()
+        },
     )
 }
 impl Default for Resources {
@@ -46,6 +55,7 @@ impl Default for Resources {
             offers: Default::default(),
             next_object: 1500,
             npc_state: false,
+            production: None,
             pickup: Default::default(),
         }
     }
@@ -65,6 +75,7 @@ impl allegiance_server::data::topology::MapRandom for DropRandom<'_> {
 pub struct Host<'a> {
     pub treasures:
         std::rc::Rc<std::cell::RefCell<Vec<allegiance_server::sim::treasure::TreasureData>>>,
+    pub production: &'a mut Option<production::State>,
     pub social: &'a mut allegiance_server::session::social::SocialSession,
     pub dock: &'a mut driver::Host,
     pub random: &'a mut driver::Random,
@@ -176,7 +187,7 @@ impl flight::Site for Host<'_> {
         if !self.trace.borrow().enabled {
             return;
         }
-        if matches!(fmid, 4 | 33 | 34) {
+        if matches!(fmid, 4 | 33 | 34) && outcome != Outcome::RoutedToProduction {
             self.trace
                 .borrow_mut()
                 .add(format!("routing-result|{peer}|{}", outcome.name()));
@@ -200,21 +211,34 @@ impl flight::Site for Host<'_> {
         ));
     }
     fn bad_packet(&mut self, _: u32, _: &frame::FrameError) {}
-    fn route_to_production(&mut self, peer: u32, _: u64, request: ProductionRequest<'_>) {
-        let text = match request {
-            ProductionRequest::Buy(u) => format!(
-                "route|{peer}|4|{}|{}|{}",
-                u.hull_id(),
-                u.parts().count(),
-                u8::from(u.launch())
-            ),
-            ProductionRequest::Swap(u) => format!(
-                "route|{peer}|34|{}|{}|{}",
-                u.et_old, u.mount_old, u.mount_new
-            ),
-            ProductionRequest::Drop(u) => format!("route|{peer}|33|{}|{}", u.et, u.mount),
+    fn route_to_production(
+        &mut self,
+        _: u32,
+        _: u64,
+        request: ProductionRequest<'_>,
+    ) -> &mut allegiance_server::rules::production::Production {
+        let state = self
+            .production
+            .as_mut()
+            .expect("production owner configured");
+        state.buying = matches!(request, ProductionRequest::Buy(_));
+        state.moved = match request {
+            ProductionRequest::Swap(u) if u.mount_old != u.mount_new => {
+                Some((u.et_old, u.mount_old, u.mount_new))
+            }
+            _ => None,
         };
-        self.trace.borrow_mut().add(text);
+        let owner = &mut state.owner;
+        owner.clear_messages();
+        owner
+    }
+    fn production_outcome(&mut self, ship: u64, result: flight::production::Result) {
+        if !self.trace.borrow().enabled {
+            return;
+        }
+        self.trace
+            .borrow_mut()
+            .add(format!("routing-result|{ship}|{}", result.name()));
     }
     fn view_target(&self, w: &dock::World, viewer: u64, kind: i16, id: i16) -> Option<ViewTarget> {
         let viewer = w.ship(viewer)?;
@@ -346,7 +370,11 @@ impl flight::Site for Host<'_> {
         }
         true
     }
-    fn inventory_changed(&mut self, _: &mut dock::World, _: u64) {}
+    fn inventory_changed(&mut self, w: &mut dock::World, id: u64) {
+        if let Some(state) = self.production.as_ref() {
+            state.project(w, id);
+        }
+    }
     fn suicide(&mut self, w: &mut dock::World, ship: u64) -> bool {
         self.trace
             .borrow_mut()
@@ -511,7 +539,11 @@ pub fn apply(
                 c["peer"].as_u64().unwrap(),
                 to_hex(&bytes)
             ));
+            if let Some(p) = resources.production.as_mut() {
+                p.refresh(&dock.world);
+            }
             let mut host = Host {
+                production: &mut resources.production,
                 treasures: resources.treasures.clone(),
                 social: &mut resources.social,
                 dock: &mut dock.host,
@@ -542,6 +574,27 @@ pub fn apply(
                     &mut transit.transit,
                     &mut host,
                 );
+            }
+        }
+        "production-state" => {
+            if let Some(amount) = c["cargoAmount"].as_i64() {
+                dock.world
+                    .ship_mut(c["id"].as_u64().unwrap())
+                    .unwrap()
+                    .equipment
+                    .cargo[0]
+                    .as_mut()
+                    .unwrap()
+                    .amount = amount as i16;
+            }
+            if let Some(wallet) = c["wallet"].as_i64() {
+                let id = c["id"].as_i64().unwrap() as i16;
+                let p = resources.production.as_mut().unwrap();
+                p.owner.cfg.players[..p.owner.cfg.player_count]
+                    .iter_mut()
+                    .find(|p| p.ship_id == id)
+                    .unwrap()
+                    .wallet = wallet as i32;
             }
         }
         "state" => {
@@ -846,11 +899,22 @@ pub fn run(root: &Value) -> String {
     let mut dock = Driver::new(root);
     let mut transit = DriverTransit::new(root, &mut dock);
     let mut session = setup(root, &dock);
+    for row in root["ships"].as_array().unwrap() {
+        if let Some(value) = row["refundableHull"].as_i64() {
+            dock.world
+                .ship_mut(row["id"].as_u64().unwrap())
+                .unwrap()
+                .refundable_hull = value as i32;
+        }
+    }
     let mut resources = Resources {
         next_object: 1500,
         npc_state: root["npcFlightState"].as_bool().unwrap_or(false),
         ..Resources::default()
     };
+    if root["production"].as_bool().unwrap_or(false) {
+        resources.production = Some(production::State::new(root, &dock));
+    }
     let chain = root["chain"].as_bool().unwrap_or(false);
     let mut combat = chain.then(|| crate::chain::combat::Bridge::new(root));
     let mut orders = crate::orders::Orders::new(root, &dock);
@@ -915,6 +979,10 @@ pub fn run(root: &Value) -> String {
             apply(&mut session, &mut dock, &mut transit, c, &mut resources);
         }
         dump(&session, &dock, &transit, &resources);
+        if let Some(p) = resources.production.as_mut() {
+            p.refresh(&dock.world);
+            p.dump(&dock.world, &dock.trace);
+        }
     }
     std::mem::take(&mut dock.trace.borrow_mut().out)
 }

@@ -373,7 +373,14 @@ list in **reverse**.
   C# policy differences: `docs/parity/rs-h56-flight.csv`. Pristine C# cross-check, literal
   tapes, 1,200-tick combat chain and compiled controls: `tools/rs-flight-oracle/README.md`;
   tests: `tests/Allegiance.Server.Rust.Tests/flight.rs`; receipt:
-  `docs/reports/RS_H56_FLIGHT_COMMANDS.md`. No production backend is enabled.
+  `docs/reports/RS_H56_FLIGHT_COMMANDS.md`. RS-H56B routes authenticated buy/swap/drop
+  into the public H49 owner through `src/Allegiance.Server.Rust/src/session/flight/production.rs`:
+  docked buy refusals (buy remains available before start), started/flying swap/drop,
+  H55 swap budget, ordered owner reply bytes with side/sector audiences, and the H47
+  drop-amount/treasure hook after the echo. The Site hook returns the existing owner;
+  its arguments remain unchanged. Full-outcome dispatcher tapes and dock-gate/missing-echo
+  controls live in the same flight oracle; receipt `docs/reports/RS_H56B_PRODUCTION_ROUTING.md`.
+  No production backend is enabled.
 - **Rust packet framing and schema engine (RS-H08)** — packet framing and the FedMsg CRC in
   `src/Allegiance.Server.Rust/src/wire/frame.rs` (header `cbmsg`/`fmid`, multi-message walk, the
   256-message cap, the C# zero-id mapping, and every C# `FedCrcException` class/message), the

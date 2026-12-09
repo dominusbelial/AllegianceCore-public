@@ -5,6 +5,7 @@
 mod commands;
 mod npc;
 mod pose;
+pub mod production;
 mod trap;
 mod treasure;
 pub use npc::NpcCommands;
@@ -59,9 +60,9 @@ impl Outcome {
     }
 }
 
-/// Decoded production requests converge on one routing point. No purchase,
-/// swap or drop rule is duplicated here. The H49 integration calls this hook.
-#[derive(Debug)]
+/// Decoded production requests converge on the H49 routing point. The wire
+/// ship IDs in swap/drop are deliberately ignored: the connection owns the actor.
+#[derive(Clone, Debug)]
 pub enum ProductionRequest<'a> {
     Buy(a::BuyLoadoutRequest<'a>),
     Swap(a::SwapPart),
@@ -84,7 +85,17 @@ pub trait Site: dock::Site + transit::Site {
     fn trap(&mut self, _peer: u32, _ship: i16, _trap: Trap) {}
     fn malformed(&mut self, _peer: u32, _fmid: u16, _error: &SchemaError) {}
     fn bad_packet(&mut self, peer: u32, error: &frame::FrameError);
-    fn route_to_production(&mut self, peer: u32, ship: u64, request: ProductionRequest<'_>);
+    /// Bind the authenticated entity to the existing H49 owner. Refresh its live
+    /// wallet/loadout/side/station snapshot before returning. Flight calls the
+    /// public rules and delivers their packets; this hook never applies a rule.
+    fn route_to_production(
+        &mut self,
+        peer: u32,
+        ship: u64,
+        request: ProductionRequest<'_>,
+    ) -> &mut crate::rules::production::Production;
+    /// Observation only, like `receipt`; no protocol bytes originate here.
+    fn production_outcome(&mut self, _ship: u64, _outcome: production::Result) {}
     fn view_target(
         &self,
         world: &dock::World,
@@ -510,6 +521,7 @@ impl FlightSession {
                     peer,
                     self.actors[i].ship,
                     ProductionRequest::Buy(u),
+                    world,
                     site,
                 )
             }
@@ -520,6 +532,7 @@ impl FlightSession {
                     peer,
                     self.actors[i].ship,
                     ProductionRequest::Swap(u),
+                    world,
                     site,
                 )
             }
@@ -530,6 +543,7 @@ impl FlightSession {
                     peer,
                     self.actors[i].ship,
                     ProductionRequest::Drop(u),
+                    world,
                     site,
                 )
             }
@@ -540,17 +554,6 @@ impl FlightSession {
                 Outcome::Unsupported
             }
         })
-    }
-    /// The sole H49 routing boundary. H56 validates the wire shape only.
-    pub fn route_to_rules_production(
-        &mut self,
-        peer: u32,
-        ship: u64,
-        request: ProductionRequest<'_>,
-        site: &mut impl Site,
-    ) -> Outcome {
-        site.route_to_production(peer, ship, request);
-        Outcome::RoutedToProduction
     }
     fn send(&self, peer: u32, msg: &[u8], site: &mut impl Site) {
         let mut packet = [0u8; 128];

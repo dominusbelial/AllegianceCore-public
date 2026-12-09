@@ -92,8 +92,50 @@ def orders():
  s=base();s['steps']=[wire(order()),wire(order(slot=1,cid=5)),wire(order(slot=2,target=-1)),wire(order(slot=2,target=777)),wire(order(slot=1,ship=901)),wire(order(slot=3)),state(queued=[5,901]),wire(order(slot=0,cid=1)),wire(order(slot=0,cid=5)),state(queued=[1,901]),wire(order(slot=0,cid=-1)),wire(order(slot=1,ship=777)),state(stage=0),wire(order())]
  return s
 def routing():
- s=base();s['steps']=[wire(msg(34,struct.pack('<hhbb',777,1,-1,2))),wire(msg(33,struct.pack('<hhBB',777,1,0,0))),wire(msg(4,struct.pack('<HHBh',9,2,0,509)))]
- for c in s['steps']:c['mode']='route'
+ # The synthetic core is independently decoded by production C# and Rust.
+ def hull_(id,price,successor=-1):
+  b=bytearray.fromhex(dock.hull(id));struct.pack_into('<i',b,0,price);struct.pack_into('<h',b,448,successor)
+  for i in range(4):struct.pack_into('<h',b,540+i*30+26,1)
+  return b.hex()
+ def part_(id,price,mask=1,kind='weapon'):
+  b=bytearray.fromhex(dock.fire.weapon(id)if kind=='weapon'else dock.fire.eq.part('pack',id,pack_type=0))
+  struct.pack_into('<i',b,0,price);struct.pack_into('<h',b,374,-1);struct.pack_into('<h',b,378,mask);return b.hex()
+ p101=part_(101,25);p102=part_(102,30);p103=part_(103,50,2);p104=part_(104,10);p601=part_(601,0,0,'pack')
+ rows=[ship(station=100,parts=[dict(part=p101,amount=1,mount=0,fraction=240),dict(part=p102,amount=1,mount=255,fraction=240)]),ship(1,station=100),ship(2,side=1),ship(3)]
+ for i,r in enumerate(rows):r['hull']=hull_(509+i,1000);r['wallet']=10000
+ rows[3]['sector']=1;rows[0]['refundableHull']=1000
+ s=base(rows);s['stations']=[dock.st()];s.update(production=True,productionHulls=[hull_(600,250,601),hull_(601,100),hull_(602,50000)],productionParts=[p103,p601,p104])
+ def buy(h=509,parts=((101,1,0),),launch=False,peer=900):
+  blob=struct.pack('<h',h)+b''.join(struct.pack('<hhBB',p,a,m,240)for p,a,m in parts)
+  return wire(msg(4,struct.pack('<HHB',9,len(blob),launch)+blob),peer=peer)
+ def swap(old=0,new=-1,et=1,target=901,peer=900):return wire(msg(34,struct.pack('<hhbb',target,et,old,new)),peer=peer)
+ def drop(mount=0,et=1,target=901,peer=900):return wire(msg(33,struct.pack('<hhBB',target,et,mount&255,0)),peer=peer)
+ def command(c,label):c['case']=label;return c
+ steps=[command(buy(parts=((101,1,0),(102,1,255))),'valid-buy'),
+  command(buy(600),'successor-hull-refund'),command(buy(601,((103,1,0),)),'incompatible-part'),
+  command(buy(602),'insufficient-funds'),command(buy(777),'unknown-hull'),
+  state(stage=0),command(buy(601,((101,1,0),(102,1,255),(104,1,2))),'buy-before-start'),
+  command(swap(),'swap-before-start'),command(drop(),'drop-before-start'),state(stage=2),
+  command(swap(),'swap-docked'),command(drop(),'drop-docked'),set_(station=None),set_(partState=[dict(part=104,fraction=bits(.37234),loaded=time(17))]),
+  command(buy(509),'buy-flying'),command(buy(777),'unknown-hull-flying'),
+  command(swap(),'swap-exchange-ignores-other-ship-id'),command(swap(-1,1),'swap-move'),command(swap(-2,2),'swap-empty-noop'),
+  command(swap(1,1),'swap-same-mount-echo'),command(drop(1),'drop-echo-ignores-other-ship-id'),
+  command(drop(1),'drop-empty-noop'),command(drop(2,4),'drop-badreq'),
+  state(parent=901,turret=2),command(swap(),'swap-boarded'),command(drop(),'drop-boarded'),state(parent=None),
+  state(sectorNull=True),command(swap(),'swap-no-sector'),command(drop(),'drop-no-sector'),set_(sector=0),
+  set_(fraction=bits(0)),command(swap(),'swap-dead'),command(drop(),'drop-dead'),set_(fraction=bits(1)),
+  set_(side=-1),command(swap(),'swap-invalid-side'),command(drop(),'drop-invalid-side'),set_(side=0),
+  command(swap(peer=77),'swap-no-ship'),command(drop(peer=77),'drop-no-ship'),command(buy(peer=77),'buy-no-ship'),
+  set_(station=100),state(ghost=True),command(buy(601),'buy-ghost'),state(ghost=False),
+  state(parent=901,turret=2),command(buy(601),'buy-boarded'),state(parent=None),
+  set_(mission=False),command(buy(601),'buy-no-mission'),set_(mission=True),
+  command(buy(601,((101,-1,0),)),'buy-negative-amount'),
+  command(buy(601,((601,0,255),)),'buy-empty-pack'),dict(mode='production-state',id=900,cargoAmount=0),set_(station=None),
+  command(drop(-1,6),'drop-empty-consumable'),
+  command(buy(601,launch=True),'buy-flying-launch-refused'),set_(station=100),
+  command(buy(601,((101,1,0),(102,1,255))),'refill-before-budget'),set_(station=None)]
+ steps += [command(swap(0,0),'swap-budget-'+str(i))for i in range(55)]
+ s['steps']=steps
  return s
 def malformed():
  s=base();s['steps']=[wire(msg(24,b'\0')),wire(pose()),wire(msg(183,bytes(48))),wire(msg(999)),wire(pose(clock=1000100),now=1000.1)]
