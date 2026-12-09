@@ -1,0 +1,67 @@
+{
+ "expectError": true,
+ "serverSeed": 1,
+ "packetIds": [
+  14,
+  37,
+  45,
+  46,
+  121,
+  123
+ ],
+ "mapRotation": {
+  "mode": "cycle",
+  "seed": 1,
+  "entries": [
+   {
+    "mapGen": {
+     "type": "NotATopology"
+    }
+   },
+   {
+    "map": "m2xspiderw.igc"
+   }
+  ]
+ },
+ "games": [
+  {
+   "name": "RS-H52B A",
+   "map": "m2xspiderw.igc",
+   "teams": 2,
+   "civIds": [
+    25,
+    3
+   ],
+   "sideNames": [
+    "Alpha",
+    "Bravo"
+   ],
+   "civSeed": 5252,
+   "civRotation": "alternate",
+   "homeSwap": "alternate",
+   "autoRestart": true,
+   "restartCountdownSeconds": 60
+  },
+  {
+   "name": "RS-H52B B",
+   "map": "XXV_simple.igc",
+   "teams": 2,
+   "civIds": [
+    18,
+    4
+   ],
+   "sideNames": [
+    "Charlie",
+    "Delta"
+   ],
+   "civSeed": 5253
+  }
+ ],
+ "autoNextMatch": {
+  "enabled": true,
+  "intermissionSeconds": 30
+ },
+ "peers": [],
+ "latches": [],
+ "steps": []
+}

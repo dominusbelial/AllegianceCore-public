@@ -6,3 +6,4 @@ pub mod economy;
 pub mod loss;
 pub mod matchplay;
 pub mod production;
+pub mod rotation;

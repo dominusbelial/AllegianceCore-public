@@ -268,6 +268,23 @@ list in **reverse**.
   allocation): `tools/rs-loss-oracle/`. Receipt: `docs/reports/RS_H51_COMBAT_AFTERMATH.md`. No
   production backend is enabled.
 
+- **Rust restart and rotation (RS-H52B)** — the game-over restart slice: the map / goal /
+  civilization / home selection for every rotation mode (cycle and seeded random, with the
+  C# draw order and one seed draw per match), the P598 auto-restart timer (warning,
+  force-ready, cancel, start-countdown target), the successor world through the existing
+  RS-H23 population path with the persistent mission RNG, the P884b per-world retirement
+  rule, and the P480/P765/P807 peer migration with its rotation-plane packets, in
+  `src/Allegiance.Server.Rust/src/rules/rotation.rs` and `rules/rotation/` (`select`,
+  `restart`, `world`, `migrate`, `retire`). Native intent
+  `FedSrv/fsmission.cpp:2604-2622,3490-3527,3539-3546`, `Igc/missionigc.cpp:3804-3828`,
+  `FedSrv.CPP:8212-8241`; the rotations and the bounded migration are C#-port designs
+  (P660/P811/P924/P929/P765/P884b), classified in `docs/parity/rs-h52b-rotation.csv`.
+  Victory, ties and the GAME_OVER sequence stay with RS-H52A; the join burst body with
+  RS-H53. Strict C#/Rust differential (selection receipts, successor seed and digest,
+  migrated roster, retirement keys, ordered packets as raw hex, timeout-free clocks) and
+  two compiled negative controls: `tools/rs-rotation-oracle/`. Receipt:
+  `docs/reports/RS_H52B_RESTART_ROTATION.md`. No production backend is enabled.
+
 - **Rust visibility and discovery (RS-H50)** — the cross-side visibility sweep: per-model
   per-viewer-side `SeenBySide`/`GetCurrentEye` flags with the predictable (static) latch and
   the per-side last-spotter record, the own-side rule, the P856 allied instance and

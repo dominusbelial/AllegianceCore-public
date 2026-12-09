@@ -2,7 +2,7 @@
   "schema": "rs-h48-economy-goldens/1",
   "ownedSources": {
     "src/Allegiance.Server.Rust/src/rules/economy.rs": "8b984111f22a4d0154ae8d4c4d710aee29b5228d113e7677b1c6c82e89d5ecae",
-    "src/Allegiance.Server.Rust/src/rules.rs": "8d13b605353ac9103197db2b15721a7944ff0a7f2a03ef0b9d997b64bedd6572",
+    "src/Allegiance.Server.Rust/src/rules.rs": "b4f319bffa5bfe7df63a6ad26febe0e1efbef0fb1538b17038a7a61e6b633236",
     "tests/Allegiance.Server.Rust.Tests/economy.rs": "95eb529a1f5cb77b1cc4a16804aa38efc0f7b98857904b3fb7d8385866b13438",
     "tests/Allegiance.Server.Rust.Tests/economy_alloc.rs": "b3c78f184a9b8ce65f8f54e96673f6545195fd38cdc1b6378f1968fcc9b4e2f6",
     "tools/rs-economy-oracle/Program.cs": "ad73fa5b384fccb48a558c7696e30d2c6fd3b9ffd071c8cc26a76fb0d1737dcd",

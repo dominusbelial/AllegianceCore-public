@@ -595,3 +595,13 @@ path = "../../tests/Allegiance.Server.Rust.Tests/matchplay_alloc.rs"
 [[example]]
 name = "match_oracle"
 path = "../../tools/rs-match-oracle/main.rs"
+
+# RS-H52B — restart and rotation (owned targets only).
+[[example]]
+name = "rotation_oracle"
+path = "../../tools/rs-rotation-oracle/main.rs"
+
+# RS-H52B — restart and rotation rules (owned target).
+[[test]]
+name = "rotation"
+path = "../../tests/Allegiance.Server.Rust.Tests/rotation.rs"
