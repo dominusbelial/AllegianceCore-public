@@ -1,0 +1,166 @@
+== case valid run 1
+status|Pending
+version|2.0.0
+changed|2
+bytes|33
+error|
+log|[update] staged 2.0.0: 2 changed file(s), 33 bytes; 0 obsolete file(s) queued for removal
+pending|{"version":"2.0.0","files":["bin/game.dll","launch.sh"],"obsoleteFiles":[],"attempts":0}
+staged-manifest|054f8af44cb9f285b55d57565da52acc9df5655cab5c959557fbd97a05bced65
+reserialize|054f8af44cb9f285b55d57565da52acc9df5655cab5c959557fbd97a05bced65
+file|autoupdate/pending.json|ab5c5844daa04c6695f22bdfe544086eaebabf6d819434c73495742180237d7f|0664|88
+file|autoupdate/staged-manifest.json|054f8af44cb9f285b55d57565da52acc9df5655cab5c959557fbd97a05bced65|0664|499
+file|autoupdate/staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|autoupdate/staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case wrong-target run 1
+status|Failed
+version|
+changed|0
+bytes|0
+error|feed manifest version '3.0.0' does not match the index '2.0.0'
+log|[update] check failed, keeping the current build: feed manifest version '3.0.0' does not match the index '2.0.0'
+pending|-
+staged-manifest|-
+reserialize|20d44ddc1cde13943e3efaae01ba4116843a6ae4e8c0e61566aabe8014736ca0
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case wrong-key run 1
+status|Failed
+version|
+changed|0
+bytes|0
+error|feed manifest failed its signature verification
+log|[update] check failed, keeping the current build: feed manifest failed its signature verification
+pending|-
+staged-manifest|-
+reserialize|a53c9771610044b5925411e68e1adc3a30063becdb651135a93a80f6ea3ef15d
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case signature-tampered run 1
+status|Failed
+version|
+changed|0
+bytes|0
+error|feed manifest failed its signature verification
+log|[update] check failed, keeping the current build: feed manifest failed its signature verification
+pending|-
+staged-manifest|-
+reserialize|a53c9771610044b5925411e68e1adc3a30063becdb651135a93a80f6ea3ef15d
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case up-to-date run 1
+status|UpToDate
+version|2.0.0
+changed|0
+bytes|0
+error|
+pending|-
+staged-manifest|-
+reserialize|a53c9771610044b5925411e68e1adc3a30063becdb651135a93a80f6ea3ef15d
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case older run 1
+status|UpToDate
+version|2.0.0
+changed|0
+bytes|0
+error|
+pending|-
+staged-manifest|-
+reserialize|a53c9771610044b5925411e68e1adc3a30063becdb651135a93a80f6ea3ef15d
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case hash-mismatch run 1
+status|Failed
+version|
+changed|0
+bytes|0
+error|bin/game.dll: downloaded bytes failed their SHA-256 verification
+log|[update] check failed, keeping the current build: bin/game.dll: downloaded bytes failed their SHA-256 verification
+pending|-
+staged-manifest|-
+reserialize|a53c9771610044b5925411e68e1adc3a30063becdb651135a93a80f6ea3ef15d
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case size-mismatch run 1
+status|Failed
+version|
+changed|0
+bytes|0
+error|bin/game.dll: downloaded 9 bytes, manifest says 16
+log|[update] check failed, keeping the current build: bin/game.dll: downloaded 9 bytes, manifest says 16
+pending|-
+staged-manifest|-
+reserialize|a53c9771610044b5925411e68e1adc3a30063becdb651135a93a80f6ea3ef15d
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case offline run 1
+status|Failed
+version|
+changed|0
+bytes|0
+error|feed offline
+log|[update] check failed, keeping the current build: feed offline
+pending|-
+staged-manifest|-
+reserialize|a53c9771610044b5925411e68e1adc3a30063becdb651135a93a80f6ea3ef15d
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case timeout run 1
+status|Failed
+version|
+changed|0
+bytes|0
+error|feed check timed out
+log|[update] check failed, keeping the current build: feed check timed out
+pending|-
+staged-manifest|-
+reserialize|a53c9771610044b5925411e68e1adc3a30063becdb651135a93a80f6ea3ef15d
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case interrupted-retry run 1
+status|Failed
+version|
+changed|0
+bytes|0
+error|b.dll: downloaded 3 bytes, manifest says 10
+log|[update] check failed, keeping the current build: b.dll: downloaded 3 bytes, manifest says 10
+pending|-
+staged-manifest|-
+reserialize|4a817f39798efc0f76490e463001849b29990fd15c696ef26924a3868bca71a8
+file|autoupdate/staging/a.dll|22009a0f15c9377aa8d7be7100a8f9ae95d4f2c1ad3c8b161ec273c714baf6d9|0644|11
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case interrupted-retry run 2
+status|Pending
+version|2.0.0
+changed|2
+bytes|21
+error|
+log|[update] staged 2.0.0: 2 changed file(s), 21 bytes; 0 obsolete file(s) queued for removal
+pending|{"version":"2.0.0","files":["a.dll","b.dll"],"obsoleteFiles":[],"attempts":0}
+staged-manifest|4a817f39798efc0f76490e463001849b29990fd15c696ef26924a3868bca71a8
+reserialize|4a817f39798efc0f76490e463001849b29990fd15c696ef26924a3868bca71a8
+file|autoupdate/pending.json|cf8ef7f35538ea8542c1a4da4d378423e3ea038efe3d486b54d1d77d3fd6d56e|0664|77
+file|autoupdate/staged-manifest.json|4a817f39798efc0f76490e463001849b29990fd15c696ef26924a3868bca71a8|0664|348
+file|autoupdate/staging/a.dll|22009a0f15c9377aa8d7be7100a8f9ae95d4f2c1ad3c8b161ec273c714baf6d9|0644|11
+file|autoupdate/staging/b.dll|1b65cf363e51ce7e27bcba3922070c5b0451b2c51d20b5cbe32f0ab266f62433|0644|10
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0664|16
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0664|10
+== case cross-read run 1
+status|Pending
+version|2.1.0
+changed|3
+bytes|48
+error|
+log|[update] staged 2.1.0: 3 changed file(s), 48 bytes; 0 obsolete file(s) queued for removal
+pending|{"version":"2.1.0","files":["bin/game.dll","launch.sh","nested/deep/config.json"],"obsoleteFiles":[],"attempts":0}
+staged-manifest|c4009c2dd76b30198c37bd52f599b1f52577b223ebe03d2b14d991af086ac13b
+reserialize|c4009c2dd76b30198c37bd52f599b1f52577b223ebe03d2b14d991af086ac13b
+file|autoupdate/pending.json|890baab0d96151b4a88ade95cb7d971b138be4ba31eee4ff4376ce2ab98c1b31|0664|114
+file|autoupdate/staged-manifest.json|c4009c2dd76b30198c37bd52f599b1f52577b223ebe03d2b14d991af086ac13b|0664|564
+file|autoupdate/staging/bin/game.dll|38dec5e2cbaad192b3c8dcd34d47fb73baa5b7e08a66eae74a2a88cdfd9a9e06|0664|17
+file|autoupdate/staging/launch.sh|275239824e00e61b0a220e61a41791c7e9b4bd726f8b0c27077a338f8131c9dc|0755|17
+file|autoupdate/staging/nested/deep/config.json|47195d6c16032307f3ee6cf9c8488c9bdf4945fcdc76835d951a70b87ada42dc|0664|14

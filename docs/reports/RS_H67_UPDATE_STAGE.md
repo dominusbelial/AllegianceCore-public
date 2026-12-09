@@ -145,7 +145,7 @@ error, the client log lines, the exact `pending.json`, the `staged-manifest.json
 Run: `C# == Rust: 13 blocks / 153 rows byte-equal (golden written)` then the strict rerun
 `(golden matched)`. Only transport error text is normalized (a socket message has no parity
 meaning); every protocol message is compared verbatim and the whole tree byte for byte.
-Evidence: `.scratch/rs-h67-workspace/golden.dump` and `.scratch/rs-h67-workspace/manifest.json`
+Evidence: `tools/rs-update-oracle/golden.dump` (moved from the workspace at merge so strict mode works on a fresh checkout) and `.scratch/rs-h67-workspace/manifest.json`
 (schema `rs-h67-update-stage/1`, 10 pinned owned sources, the two control receipts).
 
 ## Item 3 — the gate tests

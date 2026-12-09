@@ -64,6 +64,7 @@ case and field:
 `.scratch/rs-h67-workspace/` (gitignored): the feeds, initial app trees, the
 per-run throwaway key pair (`key-a-*.pem`, `key-b-public.pem`), `case.json`
 per case (installed version + fault plan), `cases.json` (case order),
-`golden.dump` and `manifest.json` (source hashes + control receipts). Keys are
-generated at run time by `UpdateSignature.GenerateKeyPair`; nothing is
-committed.
+and `manifest.json` (source hashes + control receipts). Keys are generated at
+run time by `UpdateSignature.GenerateKeyPair` and never committed. The golden
+(`tools/rs-update-oracle/golden.dump`) is committed: it holds no key material,
+only the per-case outcome, log, marker and staged-tree rows.

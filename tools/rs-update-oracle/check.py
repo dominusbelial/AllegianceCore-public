@@ -6,7 +6,7 @@ The C# driver builds synthetic releases with the production
 `UpdateClient` (a local `HttpListener` feed, like the repo's loopback tests).
 The Rust driver stages the same feeds through `service::update_stage` on a
 directory feed. Both print the same `field|value` blocks; they must be byte
-equal, then equal to the saved golden.
+equal, then equal to the committed golden `tools/rs-update-oracle/golden.dump`.
 
 No key material is committed: the feed signing key is a per-run throwaway
 (`UpdateSignature.GenerateKeyPair`) written into the gitignored workspace
@@ -202,7 +202,7 @@ def main():
         raise RuntimeError('C# and Rust dumps differ: '
                            + json.dumps(first_difference(csharp, rust), ensure_ascii=False))
 
-    golden = WORKSPACE / 'golden.dump'
+    golden = HERE / 'golden.dump'  # committed; strict mode needs it on a fresh checkout
     if args.write:
         golden.write_text(csharp)
     elif not golden.exists() or golden.read_text() != csharp:
