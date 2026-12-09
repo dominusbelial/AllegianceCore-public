@@ -527,3 +527,12 @@ path = "../../tools/rs-flight-oracle/main.rs"
 [[test]]
 name = "flight"
 path = "../../tests/Allegiance.Server.Rust.Tests/flight.rs"
+
+# RS-H67 — signed-update staging (owned targets only).
+[[test]]
+name = "update_stage"
+path = "../../tests/Allegiance.Server.Rust.Tests/update_stage.rs"
+
+[[example]]
+name = "update_stage_oracle"
+path = "../../tools/rs-update-oracle/main.rs"

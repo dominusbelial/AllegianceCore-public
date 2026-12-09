@@ -4898,3 +4898,23 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `docs/reports/RS_H61_VISIBILITY_EXPORTS.md`; parity rows `docs/parity/rs-h61-exports.csv`.
   Ranked poses and update cadence remain RS-H62; no production backend is enabled.
 
+- **Rust signed-update staging (RS-H67)** — the server half of the auto-update in
+  `src/Allegiance.Server.Rust/src/service/update_stage.rs` (+ `feed.rs`, `state.rs`,
+  `staging.rs`, `dirfeed.rs`, `trigger.rs`; one additive `pub mod update_stage;` line in
+  `service.rs`), porting `src/Allegiance.Update/UpdateClient.cs` (feed index, version gate,
+  ECDSA P-256 signature over the exact manifest bytes, delta download, per-file size/SHA-256
+  checks, `autoupdate/staging` + `staged-manifest.json` + `pending.json` byte-for-byte) and
+  `src/Allegiance.Server/Server.Update.cs` (the opt-in gate and the game-over trigger).
+  Native shape: `clintlib/AutoDownload.cpp:225-282,993+` (fetch the official file list,
+  verify local files one by one, download only the differences, restart), the lobbied
+  `AUTO_UPDATE_INFO` trigger (`lobby/client.cpp:272-281`, `lobby/messageslc.h:45-52`) and the
+  standalone server updater (`AutoUpdate/AutoUpdate.cpp:325-356`); the SHA-256 manifest,
+  signature and HTTPS feed replace the CRC list over plaintext FTP (era constraint). The feed
+  trust key is the **update** key, distinct from `service::identity`'s backend trust. Fetching
+  is the owned `FeedSource` trait with typed outcomes (not found, offline, timeout, short
+  read) — no HTTP/TLS dependency is added — with a directory feed for tests and the oracle.
+  Applying is RS-H68 and the match-end call site is RS-H52. C#-vs-Rust differential over 13
+  synthetic-release blocks (whole staged tree, marker and snapshot compared) plus two compiled
+  negative controls: `tools/rs-update-oracle/`; tests
+  `tests/Allegiance.Server.Rust.Tests/update_stage.rs`. Receipt:
+  `docs/reports/RS_H67_UPDATE_STAGE.md`; parity rows `docs/parity/rs-h67-update-stage.csv`.
