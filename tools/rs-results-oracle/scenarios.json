@@ -1,0 +1,43 @@
+{
+  "_comment": "RS-H64 scripted fake-lobby scripts. Rules are a FIFO per (method, path): each matching request pops the next rule; an exhausted queue answers 404. Both differential arms run against one instance of fake_lobby.py with the same script.",
+  "scenarios": {
+    "duplicate_claim": [
+      { "method": "POST", "path": "/api/servers/register", "status": 200, "json": { "id": "srv-1", "token": "tok-1" } },
+      { "method": "GET", "path": "/api/games", "status": 200, "json": [
+        { "id": "g-1", "serverId": "srv-1", "core": "alleg.igc", "map": "quaoar", "gameName": "Duel One", "paramsWire": "PARAMS", "state": "Queued" },
+        { "id": "g-2", "serverId": "srv-1", "core": "alleg.igc", "map": "quaoar", "gameName": "Duel Two", "paramsWire": "PARAMS", "state": "Queued" }
+      ] },
+      { "method": "POST", "path": "/api/games/g-1/claim", "status": 503, "json": { "error": "provisioning busy" } },
+      { "method": "GET", "path": "/api/games", "status": 200, "json": [
+        { "id": "g-1", "serverId": "srv-1", "core": "alleg.igc", "map": "quaoar", "gameName": "Duel One", "paramsWire": "PARAMS", "state": "Queued" }
+      ] },
+      { "method": "POST", "path": "/api/games/g-1/claim", "status": 200, "json": { "id": "g-1", "serverId": "srv-1", "core": "alleg.igc", "map": "quaoar", "gameName": "Duel One", "paramsWire": "PARAMS", "state": "Claimed" } },
+      { "method": "POST", "path": "/api/games/g-1/ready", "status": 200, "json": {} },
+      { "method": "GET", "path": "/api/games", "status": 200, "json": [
+        { "id": "g-1", "serverId": "srv-1", "core": "alleg.igc", "map": "quaoar", "gameName": "Duel One", "paramsWire": "PARAMS", "state": "Claimed" }
+      ] },
+      { "method": "GET", "path": "/api/games", "status": 404, "json": { "error": "gone" } },
+      { "method": "DELETE", "path": "/api/servers/srv-1", "status": 204, "body": "" }
+    ],
+    "full_server": [
+      { "method": "POST", "path": "/api/servers/register", "status": 200, "json": { "id": "srv-1", "token": "tok-1" } }
+    ],
+    "completed_match": [
+      { "method": "POST", "path": "/api/servers/register", "status": 200, "json": { "id": "srv-1", "token": "tok-1" } },
+      { "method": "POST", "path": "/api/career/results", "status": 200, "json": {} }
+    ],
+    "abandoned_match": [
+      { "method": "POST", "path": "/api/servers/register", "status": 200, "json": { "id": "srv-1", "token": "tok-1" } }
+    ],
+    "outage_recovery": [
+      { "method": "POST", "path": "/api/servers/register", "close": true },
+      { "method": "POST", "path": "/api/servers/register", "status": 200, "json": { "id": "srv-1", "token": "tok-1" } }
+    ],
+    "five_xx_and_slow": [
+      { "method": "POST", "path": "/api/servers/register", "status": 200, "json": { "id": "srv-1", "token": "tok-1" } },
+      { "method": "POST", "path": "/api/career/results", "status": 500, "json": { "error": "boom" } },
+      { "method": "GET", "path": "/api/identity/callsigns", "status": 200, "json": ["CmdrSmith"], "delay_ms": 7000 },
+      { "method": "GET", "path": "/api/identity/callsigns", "status": 200, "json": ["CmdrSmith"] }
+    ]
+  }
+}

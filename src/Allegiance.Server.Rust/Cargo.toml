@@ -631,3 +631,8 @@ path = "../../tests/Allegiance.Server.Rust.Tests/resume.rs"
 [[test]]
 name = "resume_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/resume_alloc.rs"
+
+# RS-H64 — the lobby side-effects differential driver (Rust arm).
+[[example]]
+name = "results_oracle"
+path = "../../tools/rs-results-oracle/main.rs"

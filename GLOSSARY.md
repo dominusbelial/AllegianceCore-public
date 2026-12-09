@@ -4937,6 +4937,23 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `FedSrv.CPP:13695-13732`; the 255-byte relay cap is C#-port policy over the native `CB_ZTS` string, cited in
   the parity CSV.
 
+- **Rust lobby side effects and the owned HTTP client (RS-H64)** — the game server's outbound
+  contracts with the lobby directory: `src/Allegiance.Server.Rust/src/service/http_client.rs`
+  (the owned plain-HTTP/1.1 client on `std::net` — GET/POST/DELETE, `Content-Length` and chunked
+  responses, connect/read/write timeouts, bounded header/body sizes, keep-alive reuse with one
+  stale-connection retry, `https://` refused because Caddy terminates TLS at the edge) and
+  `src/Allegiance.Server.Rust/src/service/results.rs` (submodules `effects`, `playlog`, `report`,
+  declared by one line in `src/Allegiance.Server.Rust/src/service.rs`): the P871b claim/ready relay, the P808b career
+  results built from the frozen RS-H52A game-over record (verified-account and zero-time gates,
+  P844 game/team/player rows, P855 squad standings, P872 game id), the P808c callsign refresh and
+  the P761b roster opt-in, and the durable JSONL play log — each byte-compared against the
+  unchanged C# components (`LobbyHeartbeat.cs`, `RegisteredCallsignCache.cs`, `PlayLog.cs`) by
+  the shared scripted fake lobby (`tools/rs-results-oracle/`: `check.py`, `fake_lobby.py`,
+  `scenarios.json`, the C# reflection driver `Program.cs` and the Rust driver `main.rs`, built
+  as the `results_oracle` example). Nothing sleeps; every schedule is an injected millisecond
+  clock. Receipt `docs/reports/RS_H64_LOBBY_SIDE_EFFECTS.md`,
+  parity `docs/parity/rs-h64-lobby-side-effects.csv`.
+
 - **Rust broadcast publisher — frozen snapshot publication (RS-H60)** — the per-tick publication
   plane in `src/Allegiance.Server.Rust/src/broadcast/publisher.rs` (one additive
   `pub mod publisher;` line in `broadcast.rs`), porting the C# `BroadcastPublisher` design
