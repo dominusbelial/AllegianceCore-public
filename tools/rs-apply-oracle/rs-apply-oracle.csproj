@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- RS-H68 — the C# half of the apply/recover differential. References the
+       production update library only (nothing is instrumented in source): the
+       driver writes the staged state with UpdateState and applies it with
+       UpdateApplier, installing the production internal test seam through
+       reflection. Pins no shared file. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AssemblyName>rs-apply-oracle</AssemblyName>
+    <RootNamespace>RsApplyOracle</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Allegiance.Update/Allegiance.Update.csproj" />
+  </ItemGroup>
+</Project>

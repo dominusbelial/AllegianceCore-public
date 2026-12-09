@@ -1,0 +1,667 @@
+== case clean-apply run 1
+outcome|applied|2.0.0|applied 4, removed 2
+log|[update] applied 2.0.0: 4 file(s) replaced, 2 removed
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case attempt-limit run 1
+outcome|failed|2.0.0|injected: after-copy#1 (rolled back: restored 1, removed 0)
+log|[update] apply failed, keeping the current build: injected: after-copy#1 (rolled back: restored 1, removed 0)
+log|[update] apply attempt 1/3 failed; the staged update will be retried on the next start
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":1}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|9d98ae88c2faa3e121df1c821683ba1bfa72a996bf701af40e896b0c32764a98|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case attempt-limit run 2
+outcome|failed|2.0.0|injected: after-copy#1 (rolled back: restored 1, removed 0)
+log|[update] apply failed, keeping the current build: injected: after-copy#1 (rolled back: restored 1, removed 0)
+log|[update] apply attempt 2/3 failed; the staged update will be retried on the next start
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":2}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|aa3a54d848ea0221c4d8b01491e61c8c787d1806e04e538112cba13ef31f700f|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case attempt-limit run 3
+outcome|failed|2.0.0|injected: after-copy#1 (rolled back: restored 1, removed 0)
+log|[update] apply failed, keeping the current build: injected: after-copy#1 (rolled back: restored 1, removed 0)
+log|[update] discarding the staged 2.0.0 update after 3 failed attempt(s); staying on 1.0.0. This version is not staged again — a newer release (or a repaired install) starts a fresh attempt
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|-
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|{"version":"2.0.0"}
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|discarded.json|6933f29e34df8176b09393906557dd2710c7a8e2c22f48755c3817c51fb7e0e8|0664|19
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+== case attempt-limit run 4
+outcome|failed||no pending update
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|-
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|{"version":"2.0.0"}
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|discarded.json|6933f29e34df8176b09393906557dd2710c7a8e2c22f48755c3817c51fb7e0e8|0664|19
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+== case corrupt-journal run 1
+outcome|failed|2.0.0|an interrupted apply is still journaled; it must be recovered first
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":0}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|{"version":
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|apply-journal.json|dcf58d6c8a2d9f3fff0ffea121b5c562ce793941122f801eb031a3d7d82f7ef7|0664|11
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|014c7e03fc38c8d00b579cf52fae041f49586a8856315d1fa0e9d818be931409|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case missing-staged run 1
+outcome|failed|2.0.0|staged file bin/server is missing
+log|[update] apply failed, keeping the current build: staged file bin/server is missing
+log|[update] apply attempt 1/3 failed; the staged update will be retried on the next start
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":1}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|9d98ae88c2faa3e121df1c821683ba1bfa72a996bf701af40e896b0c32764a98|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case obsolete-only run 1
+outcome|applied|2.0.0|applied 0, removed 2
+log|[update] applied 2.0.0: 0 file(s) replaced, 2 removed
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case separate-roots run 1
+outcome|applied|2.0.0|applied 4, removed 2
+log|[update] applied 2.0.0: 4 file(s) replaced, 2 removed
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case crash-backup-1 run 1
+crash|backup#1
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":0}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|{"version":"2.0.0","phase":"backing-up","restore":[{"path":"bin/game.dll","backup":"apply-backup/0","unixMode":"644"},{"path":"bin/server","backup":"apply-backup/1","unixMode":"755"},{"path":"bin/second.dll","backup":"apply-backup/2","unixMode":"644"},{"path":"old.txt","backup":"apply-backup/3","unixMode":"644"},{"path":"autoupdate/installed.json","backup":"apply-backup/4","unixMode":"664"}],"created":["launch.sh","nested/created.dll"],"createdDirectories":["nested"],"isCommitted":false}
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|apply-backup/0|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+state|apply-journal.json|36aaad998af53daa8d78742835363d51d2742a36b5fbf07ba867028de388ab06|0664|492
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|014c7e03fc38c8d00b579cf52fae041f49586a8856315d1fa0e9d818be931409|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-backup-1 run 2
+outcome|failed|2.0.0|abandoned an interrupted apply prepare; nothing was changed
+log|[update] apply attempt 1/3 failed; the staged update will be retried on the next start
+log|[update] abandoned the interrupted prepare of 2.0.0 (no application file was touched)
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":1}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|9d98ae88c2faa3e121df1c821683ba1bfa72a996bf701af40e896b0c32764a98|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-backup-1 run 3
+outcome|applied|2.0.0|applied 4, removed 2
+log|[update] applied 2.0.0: 4 file(s) replaced, 2 removed
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case crash-mode-1 run 1
+crash|mode#1
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":0}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|{"version":"2.0.0","phase":"applying","restore":[{"path":"bin/game.dll","backup":"apply-backup/0","unixMode":"644"},{"path":"bin/server","backup":"apply-backup/1","unixMode":"755"},{"path":"bin/second.dll","backup":"apply-backup/2","unixMode":"644"},{"path":"old.txt","backup":"apply-backup/3","unixMode":"644"},{"path":"autoupdate/installed.json","backup":"apply-backup/4","unixMode":"664"}],"created":["launch.sh","nested/created.dll"],"createdDirectories":["nested"],"isCommitted":false}
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/game.dll.update-new|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|apply-backup/0|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+state|apply-backup/1|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|apply-backup/2|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+state|apply-backup/3|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+state|apply-backup/4|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|apply-journal.json|3d182fe62bd42c63269f30c06e07eb0c9cee2c3f7f19f6973161ca4c75ce3410|0664|490
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|014c7e03fc38c8d00b579cf52fae041f49586a8856315d1fa0e9d818be931409|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-mode-1 run 2
+outcome|failed|2.0.0|rolled back an interrupted apply
+log|[update] apply attempt 1/3 failed; the staged update will be retried on the next start
+log|[update] rolled back the interrupted apply of 2.0.0, keeping the current build
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":1}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|9d98ae88c2faa3e121df1c821683ba1bfa72a996bf701af40e896b0c32764a98|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-mode-1 run 3
+outcome|applied|2.0.0|applied 4, removed 2
+log|[update] applied 2.0.0: 4 file(s) replaced, 2 removed
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case crash-copy-1 run 1
+crash|after-copy#1
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":0}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|{"version":"2.0.0","phase":"applying","restore":[{"path":"bin/game.dll","backup":"apply-backup/0","unixMode":"644"},{"path":"bin/server","backup":"apply-backup/1","unixMode":"755"},{"path":"bin/second.dll","backup":"apply-backup/2","unixMode":"644"},{"path":"old.txt","backup":"apply-backup/3","unixMode":"644"},{"path":"autoupdate/installed.json","backup":"apply-backup/4","unixMode":"664"}],"created":["launch.sh","nested/created.dll"],"createdDirectories":["nested"],"isCommitted":false}
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|apply-backup/0|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+state|apply-backup/1|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|apply-backup/2|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+state|apply-backup/3|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+state|apply-backup/4|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|apply-journal.json|3d182fe62bd42c63269f30c06e07eb0c9cee2c3f7f19f6973161ca4c75ce3410|0664|490
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|014c7e03fc38c8d00b579cf52fae041f49586a8856315d1fa0e9d818be931409|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-copy-1 run 2
+outcome|failed|2.0.0|rolled back an interrupted apply
+log|[update] apply attempt 1/3 failed; the staged update will be retried on the next start
+log|[update] rolled back the interrupted apply of 2.0.0, keeping the current build
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":1}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|9d98ae88c2faa3e121df1c821683ba1bfa72a996bf701af40e896b0c32764a98|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-copy-1 run 3
+outcome|applied|2.0.0|applied 4, removed 2
+log|[update] applied 2.0.0: 4 file(s) replaced, 2 removed
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case crash-copy-2 run 1
+crash|after-copy#2
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":0}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|{"version":"2.0.0","phase":"applying","restore":[{"path":"bin/game.dll","backup":"apply-backup/0","unixMode":"644"},{"path":"bin/server","backup":"apply-backup/1","unixMode":"755"},{"path":"bin/second.dll","backup":"apply-backup/2","unixMode":"644"},{"path":"old.txt","backup":"apply-backup/3","unixMode":"644"},{"path":"autoupdate/installed.json","backup":"apply-backup/4","unixMode":"664"}],"created":["launch.sh","nested/created.dll"],"createdDirectories":["nested"],"isCommitted":false}
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|apply-backup/0|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+state|apply-backup/1|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|apply-backup/2|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+state|apply-backup/3|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+state|apply-backup/4|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|apply-journal.json|3d182fe62bd42c63269f30c06e07eb0c9cee2c3f7f19f6973161ca4c75ce3410|0664|490
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|014c7e03fc38c8d00b579cf52fae041f49586a8856315d1fa0e9d818be931409|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-copy-2 run 2
+outcome|failed|2.0.0|rolled back an interrupted apply
+log|[update] apply attempt 1/3 failed; the staged update will be retried on the next start
+log|[update] rolled back the interrupted apply of 2.0.0, keeping the current build
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":1}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|9d98ae88c2faa3e121df1c821683ba1bfa72a996bf701af40e896b0c32764a98|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-copy-2 run 3
+outcome|applied|2.0.0|applied 4, removed 2
+log|[update] applied 2.0.0: 4 file(s) replaced, 2 removed
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case crash-delete-1 run 1
+crash|after-delete#1
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":0}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|{"version":"2.0.0","phase":"applying","restore":[{"path":"bin/game.dll","backup":"apply-backup/0","unixMode":"644"},{"path":"bin/server","backup":"apply-backup/1","unixMode":"755"},{"path":"bin/second.dll","backup":"apply-backup/2","unixMode":"644"},{"path":"old.txt","backup":"apply-backup/3","unixMode":"644"},{"path":"autoupdate/installed.json","backup":"apply-backup/4","unixMode":"664"}],"created":["launch.sh","nested/created.dll"],"createdDirectories":["nested"],"isCommitted":false}
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|apply-backup/0|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+state|apply-backup/1|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|apply-backup/2|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+state|apply-backup/3|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+state|apply-backup/4|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|apply-journal.json|3d182fe62bd42c63269f30c06e07eb0c9cee2c3f7f19f6973161ca4c75ce3410|0664|490
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|014c7e03fc38c8d00b579cf52fae041f49586a8856315d1fa0e9d818be931409|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-delete-1 run 2
+outcome|failed|2.0.0|rolled back an interrupted apply
+log|[update] apply attempt 1/3 failed; the staged update will be retried on the next start
+log|[update] rolled back the interrupted apply of 2.0.0, keeping the current build
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":1}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|9d98ae88c2faa3e121df1c821683ba1bfa72a996bf701af40e896b0c32764a98|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-delete-1 run 3
+outcome|applied|2.0.0|applied 4, removed 2
+log|[update] applied 2.0.0: 4 file(s) replaced, 2 removed
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case crash-before-commit run 1
+crash|before-commit#1
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":0}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|{"version":"2.0.0","phase":"applying","restore":[{"path":"bin/game.dll","backup":"apply-backup/0","unixMode":"644"},{"path":"bin/server","backup":"apply-backup/1","unixMode":"755"},{"path":"bin/second.dll","backup":"apply-backup/2","unixMode":"644"},{"path":"old.txt","backup":"apply-backup/3","unixMode":"644"},{"path":"autoupdate/installed.json","backup":"apply-backup/4","unixMode":"664"}],"created":["launch.sh","nested/created.dll"],"createdDirectories":["nested"],"isCommitted":false}
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|apply-backup/0|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+state|apply-backup/1|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|apply-backup/2|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+state|apply-backup/3|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+state|apply-backup/4|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|apply-journal.json|3d182fe62bd42c63269f30c06e07eb0c9cee2c3f7f19f6973161ca4c75ce3410|0664|490
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|014c7e03fc38c8d00b579cf52fae041f49586a8856315d1fa0e9d818be931409|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-before-commit run 2
+outcome|failed|2.0.0|rolled back an interrupted apply
+log|[update] apply attempt 1/3 failed; the staged update will be retried on the next start
+log|[update] rolled back the interrupted apply of 2.0.0, keeping the current build
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":1}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|9d98ae88c2faa3e121df1c821683ba1bfa72a996bf701af40e896b0c32764a98|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-before-commit run 3
+outcome|applied|2.0.0|applied 4, removed 2
+log|[update] applied 2.0.0: 4 file(s) replaced, 2 removed
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case crash-after-installed run 1
+crash|after-installed#1
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":0}
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|{"version":"2.0.0","phase":"applying","restore":[{"path":"bin/game.dll","backup":"apply-backup/0","unixMode":"644"},{"path":"bin/server","backup":"apply-backup/1","unixMode":"755"},{"path":"bin/second.dll","backup":"apply-backup/2","unixMode":"644"},{"path":"old.txt","backup":"apply-backup/3","unixMode":"644"},{"path":"autoupdate/installed.json","backup":"apply-backup/4","unixMode":"664"}],"created":["launch.sh","nested/created.dll"],"createdDirectories":["nested"],"isCommitted":false}
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|apply-backup/0|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+state|apply-backup/1|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|apply-backup/2|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+state|apply-backup/3|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+state|apply-backup/4|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|apply-journal.json|3d182fe62bd42c63269f30c06e07eb0c9cee2c3f7f19f6973161ca4c75ce3410|0664|490
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|pending.json|014c7e03fc38c8d00b579cf52fae041f49586a8856315d1fa0e9d818be931409|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-after-installed run 2
+outcome|failed|2.0.0|rolled back an interrupted apply
+log|[update] apply attempt 1/3 failed; the staged update will be retried on the next start
+log|[update] rolled back the interrupted apply of 2.0.0, keeping the current build
+exec|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":1}
+installed|{"version":"1.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74","unixMode":"644","assetName":null},{"path":"bin/second.dll","size":16,"sha256":"716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd","unixMode":"644","assetName":null},{"path":"bin/server","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"old.txt","size":8,"sha256":"506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594","unixMode":"644","assetName":null},{"path":"player-notes.txt","size":4,"sha256":"3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+file|bin/second.dll|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+file|bin/server|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|old.txt|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|pending.json|9d98ae88c2faa3e121df1c821683ba1bfa72a996bf701af40e896b0c32764a98|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-after-installed run 3
+outcome|applied|2.0.0|applied 4, removed 2
+log|[update] applied 2.0.0: 4 file(s) replaced, 2 removed
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case crash-after-commit run 1
+crash|after-commit#1
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|{"version":"2.0.0","files":["bin/game.dll","bin/server","launch.sh","nested/created.dll"],"obsoleteFiles":["bin/second.dll","old.txt"],"attempts":0}
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|{"version":"2.0.0","phase":"committed","restore":[{"path":"bin/game.dll","backup":"apply-backup/0","unixMode":"644"},{"path":"bin/server","backup":"apply-backup/1","unixMode":"755"},{"path":"bin/second.dll","backup":"apply-backup/2","unixMode":"644"},{"path":"old.txt","backup":"apply-backup/3","unixMode":"644"},{"path":"autoupdate/installed.json","backup":"apply-backup/4","unixMode":"664"}],"created":["launch.sh","nested/created.dll"],"createdDirectories":["nested"],"isCommitted":true}
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|apply-backup/0|a47dcb10c32090213f6d9a403d11e8711ae07f66b4484cc58562f401799e9f74|0644|16
+state|apply-backup/1|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|apply-backup/2|716141cac21eba9b3ba54b616e28874ca4c9c609327156438f3ed41668eac7dd|0644|16
+state|apply-backup/3|506d643c8d1cb4dc62e44560e5fd621d19691640e8854a10645a8d726af0d594|0644|8
+state|apply-backup/4|d16f36edecd3851f7452f3536596268a775f3208219c13aba6eb99b52fd3ecac|0664|931
+state|apply-journal.json|9826aa49436e2fb3f86f9ff527439bb19b73a708458f0c2b9ebefd1536190297|0664|490
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|pending.json|014c7e03fc38c8d00b579cf52fae041f49586a8856315d1fa0e9d818be931409|0664|148
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staging/bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+state|staging/bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+state|staging/launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+state|staging/nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+== case crash-after-commit run 2
+outcome|applied|2.0.0|completed an already-committed apply
+log|[update] finished clearing an interrupted apply of 2.0.0 (the new build was committed)
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+== case crash-after-commit run 3
+outcome|failed||no pending update
+exec|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|0
+pending|-
+installed|{"version":"2.0.0","generatedAtUtc":"2026-01-02T03:04:05+00:00","files":[{"path":"bin/game.dll","size":16,"sha256":"50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67","unixMode":"644","assetName":null},{"path":"bin/server","size":22,"sha256":"4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2","unixMode":"755","assetName":null},{"path":"keep.txt","size":10,"sha256":"58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb","unixMode":"644","assetName":null},{"path":"launch.sh","size":17,"sha256":"306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb","unixMode":"755","assetName":null},{"path":"nested/created.dll","size":9,"sha256":"b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86","unixMode":"644","assetName":null}]}
+discarded|-
+journal|-
+file|bin/game.dll|50d3da13c0005b00d6b58237cfb4d952ac16aacb094557566d286db973272f67|0644|16
+file|bin/server|4997e168c4b54c4595986ca8806bf30e5228fc5d30d6e5cb716872d1c5fa05e2|0755|22
+file|keep.txt|58100dc8fc06562ce3e578231dc948e083520ee49c4b4ee5a5a28bb4b4003feb|0644|10
+file|launch.sh|306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb|0755|17
+file|nested/created.dll|b52866ab92478c8dae6c891d495279afd117f112aa24e3f93dfee51b6a4aba86|0644|9
+file|player-notes.txt|3fd30542fe3f61b14bd4a4b2dc0b6fb30fa6f63ebce52dd1778aaa8c4dc02cff|0644|4
+state|installed.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790
+state|staged-manifest.json|c414d29f0a976c6f8b2e0f1bf444b31430022565764cfa1527f9932a730a1994|0664|790

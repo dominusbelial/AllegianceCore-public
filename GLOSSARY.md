@@ -4937,3 +4937,33 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   negative controls: `tools/rs-update-oracle/`; tests
   `tests/Allegiance.Server.Rust.Tests/update_stage.rs`. Receipt:
   `docs/reports/RS_H67_UPDATE_STAGE.md`; parity rows `docs/parity/rs-h67-update-stage.csv`.
+- **Rust apply and recover staged updates (RS-H68)** — the P976 apply transaction in
+  `src/Allegiance.Server.Rust/src/service/update_apply.rs` (+ `applier.rs`, `journal.rs`,
+  `paths.rs`, `recovery.rs`, `state.rs`; one additive `pub mod update_apply;` line in
+  `service.rs`), porting `src/Allegiance.Update/UpdateApplier.cs` and `UpdateApplyJournal.cs`
+  and the startup call site in `src/Allegiance.Server/Program.cs` (the apply runs before the
+  world loads). It consumes RS-H67's
+  `autoupdate/pending.json`, `autoupdate/staged-manifest.json` and `autoupdate/staging` through
+  that module's public state/feed types. Rules: verify the whole staged set before the first
+  mutation (path/state guard, manifest entry, size, streamed SHA-256); write
+  `autoupdate/apply-journal.json` in the `backing-up` phase before backups, flip to `applying`
+  before the first target changes, then `installed.json` and `committed`; back up every
+  replaced/deleted file and `installed.json` with its Unix mode; replace through a
+  same-directory `.update-new` temp and an atomic rename; delete obsolete files; on any error
+  restore everything, delete created files/directories and count one attempt; recover on the
+  next start (finish `committed`, roll back `applying`, abandon `backing-up`); discard after
+  three failed attempts with the P976 tombstone `autoupdate/discarded.json`. Native shape
+  (no rollback): `clintlib/AutoDownload.cpp:964-980` `MoveFilesThenRestartOrRelogOn` ->
+  `clintlib/AutoDownload.h:230-278` (one `MoveFile` per file, only the registering file moved
+  back at `:262-268`), the `m_bNeedToRestart` flag (`AutoDownload.cpp:239-240`, `:923`) and the
+  standalone server relaunch (`AutoUpdate/AutoUpdate.cpp:54-109`, `:325-356`). The journal,
+  the atomic rename, the attempt cap and the tombstone are C# port policy. The on-disk
+  journal/installed/pending bytes are byte-compatible with System.Text.Json (either port can
+  recover the other); the state root is a separate directory from the application tree
+  (`<appRoot>/autoupdate`, mountable/symlinkable elsewhere). `apply_pending_at_startup` is the
+  entry point RS-H69/H80 wires into `main.rs`. C#-vs-Rust differential over 33 boots (clean,
+  attempt cap, corrupt journal, missing staged file, obsolete-only, separate roots, a crash
+  after every persistent step plus two restarts), the prior executable run after every
+  interrupted boot and two compiled negative controls: `tools/rs-apply-oracle/`; tests
+  `tests/Allegiance.Server.Rust.Tests/update_apply.rs`. Receipt:
+  `docs/reports/RS_H68_UPDATE_APPLY.md`; parity rows `docs/parity/rs-h68-update-apply.csv`.

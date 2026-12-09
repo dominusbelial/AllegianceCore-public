@@ -2,4 +2,5 @@
 //! No listener or production backend.
 pub mod directory;
 pub mod identity;
+pub mod update_apply;
 pub mod update_stage;
