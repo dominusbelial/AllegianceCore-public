@@ -1,0 +1,16 @@
+{
+  "startedUtc": "2026-12-09T05:20:06Z",
+  "iterations": 200000,
+  "csharp": {
+    "engine": "csharp",
+    "iterations": 200000,
+    "nsPerStep": 57413.3815,
+    "allocatedBytes": 4419049344
+  },
+  "rust": {
+    "engine": "rust",
+    "iterations": 200000,
+    "nsPerStep": 611.376375,
+    "allocatedBytes": 0
+  }
+}

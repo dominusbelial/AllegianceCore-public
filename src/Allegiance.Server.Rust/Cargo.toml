@@ -513,3 +513,8 @@ path = "../../tests/Allegiance.Server.Rust.Tests/jobs_support.rs"
 [[example]]
 name = "jobs_support_oracle"
 path = "../../tools/rs-jobs-support-oracle/main.rs"
+
+# RS-H49 — research, production and loadouts (owned targets only).
+[[example]]
+name = "production_oracle"
+path = "../../tools/rs-production-oracle/main.rs"

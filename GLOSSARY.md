@@ -178,6 +178,25 @@ list in **reverse**.
   `docs/reports/RS_H40_SHIP_PARTS_RESOURCES.md`. Projectile creation/damage is RS-H41;
   launcher subtypes await their decoded rows; no production backend is enabled.
 
+- **Rust research, production and loadouts (RS-H49)** — bucket/development progress and
+  completion (the tech-change reconcile with obsolete-development no-op completion and
+  station-funding migration, `Igc/sideigc.h:611-675`), the development completion flow (new-bits-only
+  tech masks, `DEV_COMPLETED(8)`, the attribute delta and the P845 station successor upgrade,
+  `FedSrv.CPP:11259-11318`), drone and station production from completed buckets (the spawned-NPC
+  registry and the RS-H46A builder hand-off record, `FedSrv.CPP:11343-11372,11518-11546`) and
+  the ship loadout buy/swap/drop handlers with the hardpoint and successor gates
+  (`Server.ShipCommands.cs`, `Igc/hullTypeIGC.h:163-213`) in
+  `src/Allegiance.Server.Rust/src/rules/production.rs` (declared by the one added line in
+  `src/Allegiance.Server.Rust/src/rules.rs`). Independent differential against the booted
+  production C# (unchanged `Allegiance.Server` completion/loadout handlers + the real
+  `Mission.Update` tick, frozen world facts re-asserted every run, per-side bucket-state SHA-256
+  aggregates), a 2,400-tick live-sourced run on the RS-H36 recording cadence and compiled
+  tech-mask-early/incompatible-part-accepted mutants: `tools/rs-production-oracle/README.md`.
+  Receipt: `docs/reports/RS_H49_RESEARCH_PRODUCTION_LOADOUTS.md`. The spawned drones' flight
+  behavior (ore sales, collisions, idle chatter) and the drop treasure legs stay with the sim
+  sessions (RS-H46A/H45/H47); loss scoring/victory stay with RS-H51/RS-H52; no production
+  backend is enabled.
+
 - **Rust economy and paydays (RS-H48)** — player wallets and side treasuries, donate and
   request, payroll/payday timing and amounts (side-attribute and civilization multipliers),
   bucket purchases/debits and refunds in `src/Allegiance.Server.Rust/src/rules/economy.rs`

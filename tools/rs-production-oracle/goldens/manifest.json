@@ -1,0 +1,22 @@
+{
+  "schema": "rs-h49-production-goldens/1",
+  "ownedSources": {
+    "src/Allegiance.Server.Rust/src/rules/production.rs": "2896e2efe33f05a6c2fb94c24873d0708d726a0392adbce2c3271de7c6707355",
+    "src/Allegiance.Server.Rust/src/rules.rs": "e7cc362878445bdf5a1aa160694b4f702c4c1efa24f21ef3d1e2bb88be1de20e",
+    "tools/rs-production-oracle/Program.cs": "926098b61ba7fbbb1bdd02ba0722ee96f17551827c36fde4430fa1102786f9bf",
+    "tools/rs-production-oracle/README.md": "89c0c3908922122c7dadc8f9350af56c694fa9b0fc20b1ad2a0390b642e6d582",
+    "tools/rs-production-oracle/check.py": "a3bc66c8784cfc077220d66c985471e417aac1b9539dfb919941ed0d839a19f1",
+    "tools/rs-production-oracle/corpus.py": "29820e38224af8333d5ee08865f5b67909c572491c41642ce8c40d6aefa8b6fd",
+    "tools/rs-production-oracle/driver.rs": "ebebd4afef59077a2d02b9d73e8422cdc14bdc7bdf403461ffba9e441792657e",
+    "tools/rs-production-oracle/facts.json": "0e94755b8b603e664a83b08c98dda714de62b50d5d9562f0755adc36efd23675",
+    "tools/rs-production-oracle/main.rs": "7323f2b4ecadde3cef667a80388f07d24431fa6ac2c673234483f9ed62f42145",
+    "tools/rs-production-oracle/mutants.py": "0b3b7976c3a802493ebb4b73577802d09fae4fc58fa2e08a60d7f204443a4ac2",
+    "tools/rs-production-oracle/performance.json": "a38cc8b947bf028cd964bb436a28f52bef85e285eec80305c39a1fc9a5684dce",
+    "tools/rs-production-oracle/rs-production-oracle.csproj": "76bbc75d4f862a9c4abeb8100764d552c1064d59b6dbfb80e8d24f65b64e80b2"
+  },
+  "goldens": {
+    "live.trace.gz": "9df61112018980b9dab947e5c9a942c833321d528974a9dd9e83f5398d4369ef",
+    "scripted.trace.gz": "c6622cf7eee1d7d5e1a5fceacbeed4beb740327051ba02e7734c9127f173836a",
+    "smoke.trace.gz": "1d7d67f957990559e8e7f49f966e4954a8d8ddae060469f3238392f105269c12"
+  }
+}
