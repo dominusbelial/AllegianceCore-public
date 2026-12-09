@@ -2,12 +2,11 @@
   "schema": "rs-h48-economy-goldens/1",
   "ownedSources": {
     "src/Allegiance.Server.Rust/src/rules/economy.rs": "8b984111f22a4d0154ae8d4c4d710aee29b5228d113e7677b1c6c82e89d5ecae",
-    "src/Allegiance.Server.Rust/src/rules.rs": "b4f319bffa5bfe7df63a6ad26febe0e1efbef0fb1538b17038a7a61e6b633236",
     "tests/Allegiance.Server.Rust.Tests/economy.rs": "95eb529a1f5cb77b1cc4a16804aa38efc0f7b98857904b3fb7d8385866b13438",
     "tests/Allegiance.Server.Rust.Tests/economy_alloc.rs": "b3c78f184a9b8ce65f8f54e96673f6545195fd38cdc1b6378f1968fcc9b4e2f6",
     "tools/rs-economy-oracle/Program.cs": "ad73fa5b384fccb48a558c7696e30d2c6fd3b9ffd071c8cc26a76fb0d1737dcd",
     "tools/rs-economy-oracle/README.md": "de4b4ad6abaa4cc4a219aceafc6571c4e8e800705b045274269860d6c9736045",
-    "tools/rs-economy-oracle/check.py": "711effabc4d8dce56cfb88daf2790fe67a6b44e5a634e0eb68b8289f0f048140",
+    "tools/rs-economy-oracle/check.py": "c5df829f12e9d6083d3198db9af5878f538ce3fd87ec162d50ea723db81e4be8",
     "tools/rs-economy-oracle/corpus.py": "fc41d018ac766f3dc8fecf8ce71febcc65a3453b81f88336360c33b0ebd50f5a",
     "tools/rs-economy-oracle/driver.rs": "86d0c9e0382c8170fd4ac41e17ec6334f478d448e2e81dd38d52459448cc38df",
     "tools/rs-economy-oracle/main.rs": "66d9320d4b79d9c93da3fca820f8a43f5608faabcf33e0479360c230e4f828b1",

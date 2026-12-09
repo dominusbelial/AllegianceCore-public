@@ -2,10 +2,9 @@
   "schema": "rs-h49-production-goldens/1",
   "ownedSources": {
     "src/Allegiance.Server.Rust/src/rules/production.rs": "d1a76f78a0d167d445141ff28e6fe2db7c5f5c1c74a7874211aea1bdd09feaa5",
-    "src/Allegiance.Server.Rust/src/rules.rs": "b4f319bffa5bfe7df63a6ad26febe0e1efbef0fb1538b17038a7a61e6b633236",
     "tools/rs-production-oracle/Program.cs": "926098b61ba7fbbb1bdd02ba0722ee96f17551827c36fde4430fa1102786f9bf",
     "tools/rs-production-oracle/README.md": "89c0c3908922122c7dadc8f9350af56c694fa9b0fc20b1ad2a0390b642e6d582",
-    "tools/rs-production-oracle/check.py": "a3bc66c8784cfc077220d66c985471e417aac1b9539dfb919941ed0d839a19f1",
+    "tools/rs-production-oracle/check.py": "23de12e1eed441dcff11bb780ac7a0ece383a1af564f354dba0ed7c0d347bbc7",
     "tools/rs-production-oracle/corpus.py": "29820e38224af8333d5ee08865f5b67909c572491c41642ce8c40d6aefa8b6fd",
     "tools/rs-production-oracle/driver.rs": "ebebd4afef59077a2d02b9d73e8422cdc14bdc7bdf403461ffba9e441792657e",
     "tools/rs-production-oracle/facts.json": "0e94755b8b603e664a83b08c98dda714de62b50d5d9562f0755adc36efd23675",

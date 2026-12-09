@@ -116,8 +116,8 @@ def facts_drift(e):
 
 def owned_sources():
     paths=[p for p in HERE.iterdir() if p.is_file() and p.suffix in ('.py','.cs','.rs','.csproj','.json','.md')]
-    paths+=[ROOT/'src/Allegiance.Server.Rust/src/rules.rs',
-            ROOT/'src/Allegiance.Server.Rust/src/rules/production.rs']
+    # rules.rs is a shared module index: never pinned (RS-H58 merge).
+    paths+=[ROOT/'src/Allegiance.Server.Rust/src/rules/production.rs']
     return {str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in sorted(paths) if p.exists()}
 
 

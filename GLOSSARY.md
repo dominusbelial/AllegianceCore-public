@@ -21,6 +21,23 @@ list in **reverse**.
 ## Top-level layout
 
 
+- **Rust showcase and skirmish policy (RS-H58)** — C# preset scope/caps,
+  research briefing and loop views, income pacing, harness/unlock grants,
+  authenticated finale epochs, last-base peak/peer snapshots, debug arena
+  preparation, skirmish speed/lives/visibility presets, injected pause clock and
+  ordered LAN-end packets in `src/Allegiance.Server.Rust/src/rules/showcase.rs`
+  and `src/Allegiance.Server.Rust/src/rules/showcase/`. These are C# port
+  policies (P473/P509/P655/P703/P727/P745B/P930/P953/P1093/P1116); underlying
+  native money/countdown/loss rules remain H48/H49/H51/H52. H16/H53 retain the
+  embedded-host Brotli codec boundary. Independent production C#/Rust proof,
+  H52 match/rotation composition and compiled controls:
+  `tools/rs-showcase-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/showcase.rs` and
+  `tests/Allegiance.Server.Rust.Tests/showcase_alloc.rs`. Receipt:
+  `docs/reports/RS_H58_SHOWCASE_SKIRMISH.md`; parity:
+  `docs/parity/rs-h58-showcase.csv`. No production backend is enabled.
+
+
 - **Rust victory and game over (RS-H52A)** — native/C# conquest and territory,
   prosperity/artifacts and flags/kills, inactive-side/alliance selection, countdown
   ranking and strict start/timeout boundaries, H51 restart/side-out facts,

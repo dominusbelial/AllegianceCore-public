@@ -605,3 +605,16 @@ path = "../../tools/rs-rotation-oracle/main.rs"
 [[test]]
 name = "rotation"
 path = "../../tests/Allegiance.Server.Rust.Tests/rotation.rs"
+
+# RS-H58 owned targets.
+[[example]]
+name = "showcase_oracle"
+path = "../../tools/rs-showcase-oracle/main.rs"
+
+[[test]]
+name = "showcase"
+path = "../../tests/Allegiance.Server.Rust.Tests/showcase.rs"
+
+[[test]]
+name = "showcase_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/showcase_alloc.rs"
