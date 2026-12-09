@@ -1,0 +1,1200 @@
+{
+  "schema": "RS-H56/1",
+  "createdUtc": "2026-12-09T05:29:14Z",
+  "base": "c5842e9e",
+  "flightWrite": {
+    "startedUtc": "2026-12-09T05:13:09Z",
+    "suites": [
+      {
+        "name": "poses",
+        "start": "2026-12-09T05:27:53Z",
+        "end": "2026-12-09T05:27:53Z",
+        "steps": 15,
+        "rows": 167,
+        "packets": 2,
+        "sha256": "0f31ef0ee4e11963474bb093895aa21295876be57566a30090b57be5836e9a64"
+      },
+      {
+        "name": "timing-boundaries",
+        "start": "2026-12-09T05:27:53Z",
+        "end": "2026-12-09T05:27:54Z",
+        "steps": 4,
+        "rows": 44,
+        "packets": 0,
+        "sha256": "5bc71f8bd105b50a238a837327fbcc9cc4a4d881a21cfd357eeb36afb816b5a8"
+      },
+      {
+        "name": "catch-up",
+        "start": "2026-12-09T05:27:54Z",
+        "end": "2026-12-09T05:27:55Z",
+        "steps": 10,
+        "rows": 110,
+        "packets": 0,
+        "sha256": "3f80c63996936d4fb83c50c6b9023cf1fa36d028030336f5d44858e4578f6bb5"
+      },
+      {
+        "name": "authority",
+        "start": "2026-12-09T05:27:55Z",
+        "end": "2026-12-09T05:27:55Z",
+        "steps": 14,
+        "rows": 138,
+        "packets": 0,
+        "sha256": "d59e41ea7387d74011575fa92afabf3557eff4c041bc35ae2b79c8e4c2e6ca03"
+      },
+      {
+        "name": "legacy",
+        "start": "2026-12-09T05:27:55Z",
+        "end": "2026-12-09T05:27:56Z",
+        "steps": 4,
+        "rows": 44,
+        "packets": 0,
+        "sha256": "c75193963f31f971585e3597cd789ffa6c63a7fc17b5eb3bb66552045fc5f1ce"
+      },
+      {
+        "name": "scripted-echoes",
+        "start": "2026-12-09T05:27:56Z",
+        "end": "2026-12-09T05:27:56Z",
+        "steps": 4,
+        "rows": 49,
+        "packets": 1,
+        "sha256": "202278f0351a54a144d0a2f4989451438233f33b0d30a1f6a6982c06b5fd95bb"
+      },
+      {
+        "name": "board-promote",
+        "start": "2026-12-09T05:27:56Z",
+        "end": "2026-12-09T05:27:57Z",
+        "steps": 11,
+        "rows": 192,
+        "packets": 18,
+        "sha256": "397a66dadbf3fb3cb8148f0b73a8d3adc7a88620ee4c3400c64fe9f42dbeaabb"
+      },
+      {
+        "name": "turrets",
+        "start": "2026-12-09T05:27:57Z",
+        "end": "2026-12-09T05:27:58Z",
+        "steps": 10,
+        "rows": 106,
+        "packets": 0,
+        "sha256": "f8f3dfb51246a257b3586e8fca9b0ac7db2597e98f64faca932d9bc37232732d"
+      },
+      {
+        "name": "views",
+        "start": "2026-12-09T05:27:58Z",
+        "end": "2026-12-09T05:27:58Z",
+        "steps": 6,
+        "rows": 87,
+        "packets": 3,
+        "sha256": "366f32a22097d9f971ecc741cd64f3af418b1c3305f794835036487edd3c50fa"
+      },
+      {
+        "name": "reloads",
+        "start": "2026-12-09T05:27:58Z",
+        "end": "2026-12-09T05:27:59Z",
+        "steps": 10,
+        "rows": 128,
+        "packets": 4,
+        "sha256": "9b3bda93a7c949722257d42f921cc223a4098188fae3f32d82e4fea8c05f6d1c"
+      },
+      {
+        "name": "orders",
+        "start": "2026-12-09T05:27:59Z",
+        "end": "2026-12-09T05:28:00Z",
+        "steps": 14,
+        "rows": 141,
+        "packets": 4,
+        "sha256": "11dfc0532e63a53f650dab520fb977cc3abd36f89f9d1fae500e55a67a59288f"
+      },
+      {
+        "name": "malformed-reset",
+        "start": "2026-12-09T05:28:00Z",
+        "end": "2026-12-09T05:28:00Z",
+        "steps": 5,
+        "rows": 55,
+        "packets": 0,
+        "sha256": "b7f31ee5eeadc73faf5bd58f2909c463842c6cfb0b1fddf317bd721ae31db3df"
+      },
+      {
+        "name": "trap-budget",
+        "start": "2026-12-09T05:28:00Z",
+        "end": "2026-12-09T05:28:01Z",
+        "steps": 4,
+        "rows": 50,
+        "packets": 0,
+        "sha256": "fe067ffa2630fbcd5e53ef90d32a0f24d621c328399535974d3ffd4713dcf779"
+      },
+      {
+        "name": "ping-roster",
+        "start": "2026-12-09T05:28:01Z",
+        "end": "2026-12-09T05:28:01Z",
+        "steps": 6,
+        "rows": 66,
+        "packets": 6,
+        "sha256": "f0b0b1b4e119bdbb6a181c5e3766dfbc08c5f2fe8f222fd96e171ab7f75fb059"
+      },
+      {
+        "name": "production-routes",
+        "start": "2026-12-09T05:28:01Z",
+        "end": "2026-12-09T05:28:02Z",
+        "steps": 3,
+        "rows": 36,
+        "packets": 0,
+        "sha256": "84825c460b09aeca62312f515ab6f90ff88597e0cbbe8483f427b28a08905526"
+      },
+      {
+        "name": "treasure-ack",
+        "start": "2026-12-09T05:28:02Z",
+        "end": "2026-12-09T05:28:03Z",
+        "steps": 25,
+        "rows": 392,
+        "packets": 10,
+        "sha256": "dc76d97792b4c1317646cebe8af8fe0c88adca6574cf529adf40c71855c6b528"
+      },
+      {
+        "name": "npc-orders",
+        "start": "2026-12-09T05:28:03Z",
+        "end": "2026-12-09T05:28:03Z",
+        "steps": 10,
+        "rows": 287,
+        "packets": 12,
+        "sha256": "777d6bda82c00e817c6ceab1ef3ea08590f6b3d8cec0aeb3c7fa1219a592c8ee"
+      },
+      {
+        "name": "wing-authority-budget",
+        "start": "2026-12-09T05:28:03Z",
+        "end": "2026-12-09T05:28:04Z",
+        "steps": 62,
+        "rows": 719,
+        "packets": 100,
+        "sha256": "f5d3fe59377f3ec6c8b5029dad657fbc6c1ecac7f2cfb5386c840d86d980d4e7"
+      },
+      {
+        "name": "equipment-dispatch",
+        "start": "2026-12-09T05:28:04Z",
+        "end": "2026-12-09T05:28:05Z",
+        "steps": 15,
+        "rows": 163,
+        "packets": 0,
+        "sha256": "7cb08bec15fee42668b9c8995e53dfba81939d6a3f3b020b6f42fd213870550c"
+      },
+      {
+        "name": "suicide-gates",
+        "start": "2026-12-09T05:28:05Z",
+        "end": "2026-12-09T05:28:05Z",
+        "steps": 9,
+        "rows": 88,
+        "packets": 0,
+        "sha256": "aaa877ad9008cc12140bc62d34754385a542d9f40e55baa78d3e67e2da9fd53f"
+      },
+      {
+        "name": "cookie-wrap",
+        "start": "2026-12-09T05:28:05Z",
+        "end": "2026-12-09T05:28:06Z",
+        "steps": 3,
+        "rows": 32,
+        "packets": 1,
+        "sha256": "13c3ea4e70e00a355507d39ea59bed5afcf71cf166674e641d70a23a5a48e737"
+      },
+      {
+        "name": "travel-budget",
+        "start": "2026-12-09T05:28:06Z",
+        "end": "2026-12-09T05:28:06Z",
+        "steps": 10,
+        "rows": 111,
+        "packets": 1,
+        "sha256": "2360d7b5186416caaad65cb833ecc4290de81c36e8bc0100afb317109115bb0b"
+      },
+      {
+        "name": "queued-join",
+        "start": "2026-12-09T05:28:06Z",
+        "end": "2026-12-09T05:28:07Z",
+        "steps": 5,
+        "rows": 50,
+        "packets": 2,
+        "sha256": "272ca1ad75c25e8bb31f3c30075f3e3ec6e062bf62873eaa9c39de77224dc7a5"
+      },
+      {
+        "name": "training-origin",
+        "start": "2026-12-09T05:28:07Z",
+        "end": "2026-12-09T05:28:08Z",
+        "steps": 1,
+        "rows": 11,
+        "packets": 0,
+        "sha256": "99b7175024da1166385b6f24ab93982dc0f730e020149b28ae1cccb9d5aa9196"
+      },
+      {
+        "name": "live-combat",
+        "start": "2026-12-09T05:28:08Z",
+        "end": "2026-12-09T05:28:11Z",
+        "steps": 1200,
+        "rows": 90147,
+        "packets": 63,
+        "sha256": "0abd5de4de6756bb4408ee4279f49de8c8983ab1eb6c4cc7755366948995604e"
+      }
+    ],
+    "negativeControls": [
+      {
+        "name": "pose-without-timing-gate",
+        "start": "2026-12-09T05:28:11Z",
+        "end": "2026-12-09T05:28:18Z",
+        "binarySha256": "d584a40688e66e5f293260f0478cb695525352415723f14921791222014c0104",
+        "sourceSha256": "546ccffa42ff9047acbaef776081a54b5f51ee7bf12175fad5c62460f8e59513",
+        "row": 66,
+        "tick": "6",
+        "ship": "900",
+        "event": "receipt",
+        "field": "outcome",
+        "expected": "out-of-date",
+        "actual": "accepted"
+      },
+      {
+        "name": "skipped-anchor-energy-debit",
+        "start": "2026-12-09T05:28:18Z",
+        "end": "2026-12-09T05:28:26Z",
+        "binarySha256": "f0dea77d60580bfc2fffa13ab6460b1848755ec87ed0a4688659b0eb4a0f698a",
+        "sourceSha256": "c3c4cf201390743a4422e2e258d0e1da1e4d64e6e90044df4738d1c08f7d1f18",
+        "row": 3160,
+        "tick": "41",
+        "ship": "914",
+        "event": "state",
+        "field": "energy",
+        "expected": "42b40000",
+        "actual": "42f00000"
+      }
+    ],
+    "endedUtc": "2026-12-09T05:28:26Z"
+  },
+  "flightStrict": {
+    "startedUtc": "2026-12-09T05:28:26Z",
+    "suites": [
+      {
+        "name": "poses",
+        "start": "2026-12-09T05:28:26Z",
+        "end": "2026-12-09T05:28:27Z",
+        "steps": 15,
+        "rows": 167,
+        "packets": 2,
+        "sha256": "0f31ef0ee4e11963474bb093895aa21295876be57566a30090b57be5836e9a64"
+      },
+      {
+        "name": "timing-boundaries",
+        "start": "2026-12-09T05:28:27Z",
+        "end": "2026-12-09T05:28:27Z",
+        "steps": 4,
+        "rows": 44,
+        "packets": 0,
+        "sha256": "5bc71f8bd105b50a238a837327fbcc9cc4a4d881a21cfd357eeb36afb816b5a8"
+      },
+      {
+        "name": "catch-up",
+        "start": "2026-12-09T05:28:27Z",
+        "end": "2026-12-09T05:28:28Z",
+        "steps": 10,
+        "rows": 110,
+        "packets": 0,
+        "sha256": "3f80c63996936d4fb83c50c6b9023cf1fa36d028030336f5d44858e4578f6bb5"
+      },
+      {
+        "name": "authority",
+        "start": "2026-12-09T05:28:28Z",
+        "end": "2026-12-09T05:28:28Z",
+        "steps": 14,
+        "rows": 138,
+        "packets": 0,
+        "sha256": "d59e41ea7387d74011575fa92afabf3557eff4c041bc35ae2b79c8e4c2e6ca03"
+      },
+      {
+        "name": "legacy",
+        "start": "2026-12-09T05:28:28Z",
+        "end": "2026-12-09T05:28:29Z",
+        "steps": 4,
+        "rows": 44,
+        "packets": 0,
+        "sha256": "c75193963f31f971585e3597cd789ffa6c63a7fc17b5eb3bb66552045fc5f1ce"
+      },
+      {
+        "name": "scripted-echoes",
+        "start": "2026-12-09T05:28:29Z",
+        "end": "2026-12-09T05:28:29Z",
+        "steps": 4,
+        "rows": 49,
+        "packets": 1,
+        "sha256": "202278f0351a54a144d0a2f4989451438233f33b0d30a1f6a6982c06b5fd95bb"
+      },
+      {
+        "name": "board-promote",
+        "start": "2026-12-09T05:28:29Z",
+        "end": "2026-12-09T05:28:30Z",
+        "steps": 11,
+        "rows": 192,
+        "packets": 18,
+        "sha256": "397a66dadbf3fb3cb8148f0b73a8d3adc7a88620ee4c3400c64fe9f42dbeaabb"
+      },
+      {
+        "name": "turrets",
+        "start": "2026-12-09T05:28:30Z",
+        "end": "2026-12-09T05:28:31Z",
+        "steps": 10,
+        "rows": 106,
+        "packets": 0,
+        "sha256": "f8f3dfb51246a257b3586e8fca9b0ac7db2597e98f64faca932d9bc37232732d"
+      },
+      {
+        "name": "views",
+        "start": "2026-12-09T05:28:31Z",
+        "end": "2026-12-09T05:28:31Z",
+        "steps": 6,
+        "rows": 87,
+        "packets": 3,
+        "sha256": "366f32a22097d9f971ecc741cd64f3af418b1c3305f794835036487edd3c50fa"
+      },
+      {
+        "name": "reloads",
+        "start": "2026-12-09T05:28:31Z",
+        "end": "2026-12-09T05:28:32Z",
+        "steps": 10,
+        "rows": 128,
+        "packets": 4,
+        "sha256": "9b3bda93a7c949722257d42f921cc223a4098188fae3f32d82e4fea8c05f6d1c"
+      },
+      {
+        "name": "orders",
+        "start": "2026-12-09T05:28:32Z",
+        "end": "2026-12-09T05:28:33Z",
+        "steps": 14,
+        "rows": 141,
+        "packets": 4,
+        "sha256": "11dfc0532e63a53f650dab520fb977cc3abd36f89f9d1fae500e55a67a59288f"
+      },
+      {
+        "name": "malformed-reset",
+        "start": "2026-12-09T05:28:33Z",
+        "end": "2026-12-09T05:28:33Z",
+        "steps": 5,
+        "rows": 55,
+        "packets": 0,
+        "sha256": "b7f31ee5eeadc73faf5bd58f2909c463842c6cfb0b1fddf317bd721ae31db3df"
+      },
+      {
+        "name": "trap-budget",
+        "start": "2026-12-09T05:28:33Z",
+        "end": "2026-12-09T05:28:34Z",
+        "steps": 4,
+        "rows": 50,
+        "packets": 0,
+        "sha256": "fe067ffa2630fbcd5e53ef90d32a0f24d621c328399535974d3ffd4713dcf779"
+      },
+      {
+        "name": "ping-roster",
+        "start": "2026-12-09T05:28:34Z",
+        "end": "2026-12-09T05:28:34Z",
+        "steps": 6,
+        "rows": 66,
+        "packets": 6,
+        "sha256": "f0b0b1b4e119bdbb6a181c5e3766dfbc08c5f2fe8f222fd96e171ab7f75fb059"
+      },
+      {
+        "name": "production-routes",
+        "start": "2026-12-09T05:28:34Z",
+        "end": "2026-12-09T05:28:35Z",
+        "steps": 3,
+        "rows": 36,
+        "packets": 0,
+        "sha256": "84825c460b09aeca62312f515ab6f90ff88597e0cbbe8483f427b28a08905526"
+      },
+      {
+        "name": "treasure-ack",
+        "start": "2026-12-09T05:28:35Z",
+        "end": "2026-12-09T05:28:36Z",
+        "steps": 25,
+        "rows": 392,
+        "packets": 10,
+        "sha256": "dc76d97792b4c1317646cebe8af8fe0c88adca6574cf529adf40c71855c6b528"
+      },
+      {
+        "name": "npc-orders",
+        "start": "2026-12-09T05:28:36Z",
+        "end": "2026-12-09T05:28:36Z",
+        "steps": 10,
+        "rows": 287,
+        "packets": 12,
+        "sha256": "777d6bda82c00e817c6ceab1ef3ea08590f6b3d8cec0aeb3c7fa1219a592c8ee"
+      },
+      {
+        "name": "wing-authority-budget",
+        "start": "2026-12-09T05:28:36Z",
+        "end": "2026-12-09T05:28:37Z",
+        "steps": 62,
+        "rows": 719,
+        "packets": 100,
+        "sha256": "f5d3fe59377f3ec6c8b5029dad657fbc6c1ecac7f2cfb5386c840d86d980d4e7"
+      },
+      {
+        "name": "equipment-dispatch",
+        "start": "2026-12-09T05:28:37Z",
+        "end": "2026-12-09T05:28:38Z",
+        "steps": 15,
+        "rows": 163,
+        "packets": 0,
+        "sha256": "7cb08bec15fee42668b9c8995e53dfba81939d6a3f3b020b6f42fd213870550c"
+      },
+      {
+        "name": "suicide-gates",
+        "start": "2026-12-09T05:28:38Z",
+        "end": "2026-12-09T05:28:38Z",
+        "steps": 9,
+        "rows": 88,
+        "packets": 0,
+        "sha256": "aaa877ad9008cc12140bc62d34754385a542d9f40e55baa78d3e67e2da9fd53f"
+      },
+      {
+        "name": "cookie-wrap",
+        "start": "2026-12-09T05:28:38Z",
+        "end": "2026-12-09T05:28:39Z",
+        "steps": 3,
+        "rows": 32,
+        "packets": 1,
+        "sha256": "13c3ea4e70e00a355507d39ea59bed5afcf71cf166674e641d70a23a5a48e737"
+      },
+      {
+        "name": "travel-budget",
+        "start": "2026-12-09T05:28:39Z",
+        "end": "2026-12-09T05:28:40Z",
+        "steps": 10,
+        "rows": 111,
+        "packets": 1,
+        "sha256": "2360d7b5186416caaad65cb833ecc4290de81c36e8bc0100afb317109115bb0b"
+      },
+      {
+        "name": "queued-join",
+        "start": "2026-12-09T05:28:40Z",
+        "end": "2026-12-09T05:28:40Z",
+        "steps": 5,
+        "rows": 50,
+        "packets": 2,
+        "sha256": "272ca1ad75c25e8bb31f3c30075f3e3ec6e062bf62873eaa9c39de77224dc7a5"
+      },
+      {
+        "name": "training-origin",
+        "start": "2026-12-09T05:28:40Z",
+        "end": "2026-12-09T05:28:41Z",
+        "steps": 1,
+        "rows": 11,
+        "packets": 0,
+        "sha256": "99b7175024da1166385b6f24ab93982dc0f730e020149b28ae1cccb9d5aa9196"
+      },
+      {
+        "name": "live-combat",
+        "start": "2026-12-09T05:28:41Z",
+        "end": "2026-12-09T05:28:44Z",
+        "steps": 1200,
+        "rows": 90147,
+        "packets": 63,
+        "sha256": "0abd5de4de6756bb4408ee4279f49de8c8983ab1eb6c4cc7755366948995604e"
+      }
+    ],
+    "endedUtc": "2026-12-09T05:28:44Z"
+  },
+  "pristineCrossCheckSuites": 25,
+  "performance": {
+    "startedUtc": "2026-12-09T05:00:02Z",
+    "samples": [
+      {
+        "sample": 0,
+        "start": "2026-12-09T05:04:41Z",
+        "rust": {
+          "commands": 200000,
+          "language": "Rust",
+          "nsPerCommand": 189.245055,
+          "ships": 200,
+          "stateSha256": "feba554cd0c53312fc3704183df55778e825fb2ca46e9343b37926264eb45bd8",
+          "allocationCalls": 0,
+          "allocatedBytes": 0
+        },
+        "csharp": {
+          "language": "C#",
+          "ships": 200,
+          "commands": 200000,
+          "nsPerCommand": 653.5085,
+          "allocatedBytes": 126424000,
+          "stateSha256": "feba554cd0c53312fc3704183df55778e825fb2ca46e9343b37926264eb45bd8"
+        },
+        "end": "2026-12-09T05:04:42Z"
+      },
+      {
+        "sample": 1,
+        "start": "2026-12-09T05:04:42Z",
+        "csharp": {
+          "language": "C#",
+          "ships": 200,
+          "commands": 200000,
+          "nsPerCommand": 658.1025,
+          "allocatedBytes": 126424000,
+          "stateSha256": "feba554cd0c53312fc3704183df55778e825fb2ca46e9343b37926264eb45bd8"
+        },
+        "rust": {
+          "commands": 200000,
+          "language": "Rust",
+          "nsPerCommand": 186.64574,
+          "ships": 200,
+          "stateSha256": "feba554cd0c53312fc3704183df55778e825fb2ca46e9343b37926264eb45bd8",
+          "allocationCalls": 0,
+          "allocatedBytes": 0
+        },
+        "end": "2026-12-09T05:04:42Z"
+      },
+      {
+        "sample": 2,
+        "start": "2026-12-09T05:04:42Z",
+        "rust": {
+          "commands": 200000,
+          "language": "Rust",
+          "nsPerCommand": 193.7623,
+          "ships": 200,
+          "stateSha256": "feba554cd0c53312fc3704183df55778e825fb2ca46e9343b37926264eb45bd8",
+          "allocationCalls": 0,
+          "allocatedBytes": 0
+        },
+        "csharp": {
+          "language": "C#",
+          "ships": 200,
+          "commands": 200000,
+          "nsPerCommand": 656.1875,
+          "allocatedBytes": 126424000,
+          "stateSha256": "feba554cd0c53312fc3704183df55778e825fb2ca46e9343b37926264eb45bd8"
+        },
+        "end": "2026-12-09T05:04:43Z"
+      },
+      {
+        "sample": 3,
+        "start": "2026-12-09T05:04:43Z",
+        "csharp": {
+          "language": "C#",
+          "ships": 200,
+          "commands": 200000,
+          "nsPerCommand": 655.2565,
+          "allocatedBytes": 126424000,
+          "stateSha256": "feba554cd0c53312fc3704183df55778e825fb2ca46e9343b37926264eb45bd8"
+        },
+        "rust": {
+          "commands": 200000,
+          "language": "Rust",
+          "nsPerCommand": 184.942305,
+          "ships": 200,
+          "stateSha256": "feba554cd0c53312fc3704183df55778e825fb2ca46e9343b37926264eb45bd8",
+          "allocationCalls": 0,
+          "allocatedBytes": 0
+        },
+        "end": "2026-12-09T05:04:43Z"
+      },
+      {
+        "sample": 4,
+        "start": "2026-12-09T05:04:43Z",
+        "rust": {
+          "commands": 200000,
+          "language": "Rust",
+          "nsPerCommand": 185.01489,
+          "ships": 200,
+          "stateSha256": "feba554cd0c53312fc3704183df55778e825fb2ca46e9343b37926264eb45bd8",
+          "allocationCalls": 0,
+          "allocatedBytes": 0
+        },
+        "csharp": {
+          "language": "C#",
+          "ships": 200,
+          "commands": 200000,
+          "nsPerCommand": 661.3615,
+          "allocatedBytes": 126424000,
+          "stateSha256": "feba554cd0c53312fc3704183df55778e825fb2ca46e9343b37926264eb45bd8"
+        },
+        "end": "2026-12-09T05:04:43Z"
+      }
+    ],
+    "positiveControl": {
+      "calls": 1,
+      "bytes": 4096
+    },
+    "endedUtc": "2026-12-09T05:04:43Z"
+  },
+  "rust": [
+    {
+      "name": "flight-tests-1",
+      "start": "2026-12-09T04:55:48Z",
+      "end": "2026-12-09T04:55:50Z",
+      "code": 0
+    },
+    {
+      "name": "flight-tests-2",
+      "start": "2026-12-09T04:55:50Z",
+      "end": "2026-12-09T04:55:50Z",
+      "code": 0
+    },
+    {
+      "name": "flight-tests-3",
+      "start": "2026-12-09T04:55:50Z",
+      "end": "2026-12-09T04:55:50Z",
+      "code": 0
+    },
+    {
+      "name": "cargo-fmt",
+      "start": "2026-12-09T04:55:50Z",
+      "end": "2026-12-09T04:55:51Z",
+      "code": 0
+    },
+    {
+      "name": "cargo-clippy",
+      "start": "2026-12-09T04:55:51Z",
+      "end": "2026-12-09T04:55:51Z",
+      "code": 0
+    },
+    {
+      "name": "cargo-workspace-tests-1",
+      "start": "2026-12-09T04:55:51Z",
+      "end": "2026-12-09T04:58:28Z",
+      "code": 0,
+      "passed": 507,
+      "ignored": 2,
+      "targets": 91
+    },
+    {
+      "name": "cargo-workspace-tests-2",
+      "start": "2026-12-09T04:58:28Z",
+      "end": "2026-12-09T05:00:52Z",
+      "code": 0,
+      "passed": 507,
+      "ignored": 2,
+      "targets": 91
+    },
+    {
+      "name": "cargo-workspace-tests-3",
+      "start": "2026-12-09T05:00:52Z",
+      "end": "2026-12-09T05:03:14Z",
+      "code": 0,
+      "passed": 507,
+      "ignored": 2,
+      "targets": 91
+    }
+  ],
+  "managed": [
+    {
+      "name": "solution-build",
+      "start": "2026-12-09T04:04:40Z",
+      "end": "2026-12-09T04:05:40Z",
+      "code": 0
+    },
+    {
+      "name": "P928AllocationTests-1",
+      "start": "2026-12-09T04:05:40Z",
+      "end": "2026-12-09T04:05:48Z",
+      "code": 0
+    },
+    {
+      "name": "P928AllocationTests-2",
+      "start": "2026-12-09T04:05:48Z",
+      "end": "2026-12-09T04:05:56Z",
+      "code": 0
+    },
+    {
+      "name": "P928AllocationTests-3",
+      "start": "2026-12-09T04:05:56Z",
+      "end": "2026-12-09T04:06:04Z",
+      "code": 0
+    },
+    {
+      "name": "ShipKinematicsGoldenTests-1",
+      "start": "2026-12-09T04:06:04Z",
+      "end": "2026-12-09T04:06:05Z",
+      "code": 0
+    },
+    {
+      "name": "ShipKinematicsGoldenTests-2",
+      "start": "2026-12-09T04:06:05Z",
+      "end": "2026-12-09T04:06:06Z",
+      "code": 0
+    },
+    {
+      "name": "ShipKinematicsGoldenTests-3",
+      "start": "2026-12-09T04:06:06Z",
+      "end": "2026-12-09T04:06:07Z",
+      "code": 0
+    },
+    {
+      "name": "build-tools",
+      "start": "2026-12-09T04:53:32Z",
+      "end": "2026-12-09T05:03:32Z",
+      "code": 1
+    },
+    {
+      "name": "fast-tier",
+      "start": "2026-12-09T05:03:32Z",
+      "end": "2026-12-09T05:15:21Z",
+      "code": 1
+    },
+    {
+      "name": "build-tools-writable-cache",
+      "start": "2026-12-09T05:15:21Z",
+      "end": "2026-12-09T05:26:53Z",
+      "code": 0
+    }
+  ],
+  "existingOracles": [
+    {
+      "name": "rs-igc-oracle-check",
+      "start": "2026-12-09T04:17:51Z",
+      "end": "2026-12-09T04:20:00Z",
+      "code": 0
+    },
+    {
+      "name": "rs-igc-oracle-check_h24",
+      "start": "2026-12-09T04:20:00Z",
+      "end": "2026-12-09T04:21:50Z",
+      "code": 0
+    },
+    {
+      "name": "rs-cvh-oracle-check",
+      "start": "2026-12-09T04:21:50Z",
+      "end": "2026-12-09T04:21:56Z",
+      "code": 0
+    },
+    {
+      "name": "rs-oracle-bundles-check",
+      "start": "2026-12-09T04:21:56Z",
+      "end": "2026-12-09T04:22:00Z",
+      "code": 0
+    },
+    {
+      "name": "rs-oracle-schema-check",
+      "start": "2026-12-09T04:22:00Z",
+      "end": "2026-12-09T04:22:02Z",
+      "code": 0
+    },
+    {
+      "name": "rs-tcp-oracle-check",
+      "start": "2026-12-09T04:22:02Z",
+      "end": "2026-12-09T04:22:21Z",
+      "code": 0
+    },
+    {
+      "name": "rs-ingress-oracle-check",
+      "start": "2026-12-09T04:22:21Z",
+      "end": "2026-12-09T04:22:49Z",
+      "code": 0
+    },
+    {
+      "name": "rs-output-oracle-check",
+      "start": "2026-12-09T04:22:49Z",
+      "end": "2026-12-09T04:23:24Z",
+      "code": 0
+    },
+    {
+      "name": "rs-udp-oracle-check",
+      "start": "2026-12-09T04:23:24Z",
+      "end": "2026-12-09T04:23:51Z",
+      "code": 0
+    },
+    {
+      "name": "rs-udp-oracle-schedule-check",
+      "start": "2026-12-09T04:23:51Z",
+      "end": "2026-12-09T04:24:19Z",
+      "code": 0
+    },
+    {
+      "name": "rs-ws-oracle-check",
+      "start": "2026-12-09T04:24:19Z",
+      "end": "2026-12-09T04:26:10Z",
+      "code": 0
+    },
+    {
+      "name": "rs-motion-oracle-check",
+      "start": "2026-12-09T04:26:10Z",
+      "end": "2026-12-09T04:26:42Z",
+      "code": 0
+    },
+    {
+      "name": "rs-directory-oracle-check",
+      "start": "2026-12-09T04:26:42Z",
+      "end": "2026-12-09T04:27:17Z",
+      "code": 0
+    },
+    {
+      "name": "rs-directory-oracle-live",
+      "start": "2026-12-09T04:27:17Z",
+      "end": "2026-12-09T04:27:39Z",
+      "code": 0
+    },
+    {
+      "name": "rs-stage-oracle-check",
+      "start": "2026-12-09T04:27:39Z",
+      "end": "2026-12-09T04:28:18Z",
+      "code": 0
+    },
+    {
+      "name": "rs-broadphase-oracle-check",
+      "start": "2026-12-09T04:28:18Z",
+      "end": "2026-12-09T04:28:35Z",
+      "code": 0
+    },
+    {
+      "name": "rs-identity-oracle-check-write",
+      "start": "2026-12-09T04:28:35Z",
+      "end": "2026-12-09T04:31:23Z",
+      "code": 0
+    },
+    {
+      "name": "rs-identity-oracle-check",
+      "start": "2026-12-09T04:31:23Z",
+      "end": "2026-12-09T04:33:58Z",
+      "code": 0
+    },
+    {
+      "name": "rs-identity-oracle-live",
+      "start": "2026-12-09T04:33:58Z",
+      "end": "2026-12-09T04:34:12Z",
+      "code": 0
+    },
+    {
+      "name": "rs-crypto-vectors-check",
+      "start": "2026-12-09T04:34:12Z",
+      "end": "2026-12-09T04:34:15Z",
+      "code": 0
+    },
+    {
+      "name": "rs-logon-oracle-check-write",
+      "start": "2026-12-09T04:34:15Z",
+      "end": "2026-12-09T04:34:52Z",
+      "code": 0
+    },
+    {
+      "name": "rs-logon-oracle-check",
+      "start": "2026-12-09T04:34:52Z",
+      "end": "2026-12-09T04:35:29Z",
+      "code": 0
+    },
+    {
+      "name": "rs-logon-oracle-live",
+      "start": "2026-12-09T04:35:29Z",
+      "end": "2026-12-09T04:35:33Z",
+      "code": 0
+    },
+    {
+      "name": "rs-narrowphase-oracle-check",
+      "start": "2026-12-09T04:35:33Z",
+      "end": "2026-12-09T04:36:20Z",
+      "code": 0
+    },
+    {
+      "name": "rs-join-oracle-check-write",
+      "start": "2026-12-09T04:36:20Z",
+      "end": "2026-12-09T04:36:31Z",
+      "code": 1
+    },
+    {
+      "name": "rs-join-oracle-check",
+      "start": "2026-12-09T04:36:31Z",
+      "end": "2026-12-09T04:36:36Z",
+      "code": 1
+    },
+    {
+      "name": "rs-join-oracle-live",
+      "start": "2026-12-09T04:36:36Z",
+      "end": "2026-12-09T04:36:39Z",
+      "code": 1
+    },
+    {
+      "name": "rs-contacts-oracle-check",
+      "start": "2026-12-09T04:36:39Z",
+      "end": "2026-12-09T04:37:29Z",
+      "code": 0
+    },
+    {
+      "name": "rs-equipment-oracle-check",
+      "start": "2026-12-09T04:37:29Z",
+      "end": "2026-12-09T04:37:52Z",
+      "code": 0
+    },
+    {
+      "name": "rs-team-oracle-check-write",
+      "start": "2026-12-09T04:37:52Z",
+      "end": "2026-12-09T04:38:35Z",
+      "code": 0
+    },
+    {
+      "name": "rs-team-oracle-check",
+      "start": "2026-12-09T04:38:35Z",
+      "end": "2026-12-09T04:39:11Z",
+      "code": 0
+    },
+    {
+      "name": "rs-team-oracle-live",
+      "start": "2026-12-09T04:39:11Z",
+      "end": "2026-12-09T04:39:12Z",
+      "code": 0
+    },
+    {
+      "name": "rs-fire-oracle-check",
+      "start": "2026-12-09T04:39:12Z",
+      "end": "2026-12-09T04:39:59Z",
+      "code": 0
+    },
+    {
+      "name": "rs-economy-oracle-check",
+      "start": "2026-12-09T04:39:59Z",
+      "end": "2026-12-09T04:40:54Z",
+      "code": 0
+    },
+    {
+      "name": "rs-expendable-oracle-check",
+      "start": "2026-12-09T04:40:54Z",
+      "end": "2026-12-09T04:41:45Z",
+      "code": 0
+    },
+    {
+      "name": "rs-treasure-oracle-check",
+      "start": "2026-12-09T04:41:45Z",
+      "end": "2026-12-09T04:42:22Z",
+      "code": 0
+    },
+    {
+      "name": "rs-social-oracle-check-write",
+      "start": "2026-12-09T04:42:22Z",
+      "end": "2026-12-09T04:43:23Z",
+      "code": 0
+    },
+    {
+      "name": "rs-social-oracle-check",
+      "start": "2026-12-09T04:43:23Z",
+      "end": "2026-12-09T04:43:57Z",
+      "code": 0
+    },
+    {
+      "name": "rs-social-oracle-live",
+      "start": "2026-12-09T04:43:57Z",
+      "end": "2026-12-09T04:44:02Z",
+      "code": 0
+    },
+    {
+      "name": "rs-dock-oracle-check",
+      "start": "2026-12-09T04:44:02Z",
+      "end": "2026-12-09T04:44:58Z",
+      "code": 0
+    },
+    {
+      "name": "rs-visibility-oracle-check",
+      "start": "2026-12-09T04:44:58Z",
+      "end": "2026-12-09T04:45:13Z",
+      "code": 0
+    },
+    {
+      "name": "rs-publisher-oracle-check",
+      "start": "2026-12-09T04:45:13Z",
+      "end": "2026-12-09T04:46:12Z",
+      "code": 0
+    },
+    {
+      "name": "rs-publisher-oracle-live",
+      "start": "2026-12-09T04:46:12Z",
+      "end": "2026-12-09T04:46:18Z",
+      "code": 0
+    },
+    {
+      "name": "rs-transit-oracle-check",
+      "start": "2026-12-09T04:46:18Z",
+      "end": "2026-12-09T04:47:45Z",
+      "code": 0
+    },
+    {
+      "name": "rs-export-oracle-check",
+      "start": "2026-12-09T04:47:45Z",
+      "end": "2026-12-09T04:48:42Z",
+      "code": 0
+    },
+    {
+      "name": "rs-export-oracle-live",
+      "start": "2026-12-09T04:48:42Z",
+      "end": "2026-12-09T04:48:54Z",
+      "code": 0
+    },
+    {
+      "name": "rs-orders-oracle-check",
+      "start": "2026-12-09T04:48:54Z",
+      "end": "2026-12-09T04:50:20Z",
+      "code": 0
+    },
+    {
+      "name": "rs-jobs-econ-oracle-check",
+      "start": "2026-12-09T04:50:20Z",
+      "end": "2026-12-09T04:51:20Z",
+      "code": 0
+    },
+    {
+      "name": "rs-jobs-econ-oracle-live",
+      "start": "2026-12-09T04:51:20Z",
+      "end": "2026-12-09T04:51:23Z",
+      "code": 0
+    },
+    {
+      "name": "rs-jobs-support-oracle-check",
+      "start": "2026-12-09T04:51:23Z",
+      "end": "2026-12-09T04:51:44Z",
+      "code": 0
+    },
+    {
+      "name": "rs-join-oracle-check-write",
+      "start": "2026-12-09T04:53:02Z",
+      "end": "2026-12-09T04:53:47Z",
+      "code": 0
+    },
+    {
+      "name": "rs-join-oracle-check",
+      "start": "2026-12-09T04:53:47Z",
+      "end": "2026-12-09T04:54:18Z",
+      "code": 0
+    },
+    {
+      "name": "rs-join-oracle-live",
+      "start": "2026-12-09T04:54:18Z",
+      "end": "2026-12-09T04:54:20Z",
+      "code": 0
+    }
+  ],
+  "finalOracleRuns": [
+    {
+      "name": "flight-write-final",
+      "start": "2026-12-09T05:13:09Z",
+      "end": "2026-12-09T05:28:26Z",
+      "code": 0
+    },
+    {
+      "name": "flight-strict-final",
+      "start": "2026-12-09T05:28:26Z",
+      "end": "2026-12-09T05:28:44Z",
+      "code": 0
+    }
+  ],
+  "fast": {
+    "seconds": 633.936705609085,
+    "projects": {
+      "Allegiance.ClientCore.Browser.Tests": {
+        "count": 69,
+        "outcomes": {
+          "Passed": 69
+        }
+      },
+      "Allegiance.ClientCore.Game.Browser.Tests": {
+        "count": 567,
+        "outcomes": {
+          "Passed": 567
+        }
+      },
+      "Allegiance.Lobby.Tests": {
+        "count": 332,
+        "outcomes": {
+          "Passed": 332
+        }
+      },
+      "Allegiance.Update.Tests": {
+        "count": 55,
+        "outcomes": {
+          "Passed": 55
+        }
+      },
+      "Allegiance.ClientCore.MonoGame.Tests": {
+        "count": 7125,
+        "outcomes": {
+          "Passed": 7119,
+          "NotExecuted": 4,
+          "Failed": 2
+        }
+      },
+      "Allegiance.ClientCore.Tests": {
+        "count": 2649,
+        "outcomes": {
+          "Passed": 2649
+        }
+      },
+      "Allegiance.Core.Tests": {
+        "count": 6952,
+        "outcomes": {
+          "Passed": 6947,
+          "Failed": 2,
+          "NotExecuted": 3
+        }
+      }
+    },
+    "calibration": {
+      "factor": 1.1522281167108752,
+      "referenceMs": 4.3439,
+      "nominalMs": 3.77,
+      "fastLimitSeconds": 11.522281167108751
+    },
+    "timingOffenders": [
+      {
+        "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+        "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+        "outcome": "Passed",
+        "seconds": 12.3430676
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+        "outcome": "Passed",
+        "seconds": 17.0663224
+      },
+      {
+        "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+        "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+        "outcome": "Passed",
+        "seconds": 17.8688066
+      },
+      {
+        "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+        "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+        "outcome": "Passed",
+        "seconds": 13.2301695
+      },
+      {
+        "name": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+        "method": "Allegiance.Core.Tests.P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names",
+        "outcome": "Passed",
+        "seconds": 12.7948155
+      }
+    ],
+    "errors": [
+      "Allegiance.ClientCore.MonoGame.Tests: main failed",
+      "Allegiance.Core.Tests: main failed",
+      "5 Fast test executions exceeded the calibrated 10 second limit"
+    ]
+  },
+  "unavailableChecks": [
+    "cargo deny: no such command"
+  ],
+  "ledger": {
+    "rows": 517,
+    "columns": 11,
+    "h56Rows": 9,
+    "commit": "PENDING",
+    "owner": "RS-H56",
+    "classifier": {
+      "command": "python3 tools/rs-oracle/classify_changes.py --from c5842e9e --to WORKTREE --audit-clean",
+      "code": 0,
+      "normalizedAuditRow": [
+        "PENDING",
+        "no watched path changed (105 file(s) outside the watched set)",
+        "none",
+        "n/a (the diff intersects no contract path)",
+        "n/a",
+        "none",
+        "RS-H56",
+        "next review (<=2 working days)",
+        "",
+        "",
+        "outstanding"
+      ],
+      "endedUtc": "2026-12-09T05:30:35Z"
+    }
+  },
+  "parity": {
+    "rows": 26,
+    "lineEndings": "LF",
+    "reachability": "test-only"
+  }
+}

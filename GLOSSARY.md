@@ -352,6 +352,15 @@ list in **reverse**.
   `tools/rs-journal/` (usage: `tools/rs-journal/README.md`), with integration tests and sanitized
   synthetic fixtures under `tests/Allegiance.Server.Rust.Tests/`. Receipt:
   `docs/reports/RS_H07_WORKSPACE_CI.md`. No game logic or deployable Rust backend yet.
+- **Rust flight command receipts (RS-H56)** — connection authority, timed pilot/turret poses,
+  corrections, board/view/reload/order/wing/treasure commands and TrapHack handling in
+  `src/Allegiance.Server.Rust/src/session/flight.rs` and its `flight/` submodules. Calls the
+  existing motion, equipment, dock, transit, order and treasure owners; buy/swap/drop converge
+  on `route_to_rules_production` for RS-H49. Native dispatch: `FedSrv/FedSrv.CPP:4851-4895,6385-6653,7264-7339`;
+  C# policy differences: `docs/parity/rs-h56-flight.csv`. Pristine C# cross-check, literal
+  tapes, 1,200-tick combat chain and compiled controls: `tools/rs-flight-oracle/README.md`;
+  tests: `tests/Allegiance.Server.Rust.Tests/flight.rs`; receipt:
+  `docs/reports/RS_H56_FLIGHT_COMMANDS.md`. No production backend is enabled.
 - **Rust packet framing and schema engine (RS-H08)** — packet framing and the FedMsg CRC in
   `src/Allegiance.Server.Rust/src/wire/frame.rs` (header `cbmsg`/`fmid`, multi-message walk, the
   256-message cap, the C# zero-id mapping, and every C# `FedCrcException` class/message), the

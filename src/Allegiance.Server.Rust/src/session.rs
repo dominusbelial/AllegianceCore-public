@@ -12,3 +12,5 @@ pub mod join;
 pub mod team;
 
 pub mod social;
+
+pub mod flight;

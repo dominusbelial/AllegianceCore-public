@@ -518,3 +518,12 @@ path = "../../tools/rs-jobs-support-oracle/main.rs"
 [[example]]
 name = "production_oracle"
 path = "../../tools/rs-production-oracle/main.rs"
+
+# RS-H56 owned targets only.
+[[example]]
+name = "flight_oracle"
+path = "../../tools/rs-flight-oracle/main.rs"
+
+[[test]]
+name = "flight"
+path = "../../tests/Allegiance.Server.Rust.Tests/flight.rs"

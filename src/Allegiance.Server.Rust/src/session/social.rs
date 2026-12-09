@@ -563,6 +563,13 @@ impl SocialSession {
         self.side(owner).and_then(|side| side.leader) == Some(seat.ship_id)
     }
 
+    /// RS-H56 accessor for the existing paid relay operation. Flight wing
+    /// changes share this exact connection budget with chat/team commands;
+    /// exposing the operation avoids a second budget store or copied policy.
+    pub fn charge_flight_relay(&mut self, peer: u32) -> bool {
+        self.charge(peer, true)
+    }
+
     /// `TryChargeChatBudget` (`Server.Dispatch.cs:2509-2527`): bPay charges the
     /// cost, floors the debt at `-cost`; bPay=false only tests `budget >= 0`.
     fn charge(&mut self, peer: u32, pay: bool) -> bool {

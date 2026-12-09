@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Allegiance.Server</AssemblyName><OutputType>Exe</OutputType><RootNamespace>Allegiance.Server</RootNamespace><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" PrivateAssets="all" />
+    <ProjectReference Include="../../../src/Allegiance.Core/Allegiance.Core.csproj" /><ProjectReference Include="../../../src/Allegiance.Update/Allegiance.Update.csproj" />
+    <Compile Include="../../../src/Allegiance.Server/**/*.cs" Exclude="../../../src/Allegiance.Server/obj/**;../../../src/Allegiance.Server/bin/**;../../../src/Allegiance.Server/Server.Dispatch.cs;../../../src/Allegiance.Server/Server.ShipCommands.cs" />
+    <Compile Include="../../../.scratch/rs-h56/server/Server.Dispatch.cs;../../../.scratch/rs-h56/server/Server.ShipCommands.cs;FlightProbe.cs" />
+  </ItemGroup>
+</Project>
