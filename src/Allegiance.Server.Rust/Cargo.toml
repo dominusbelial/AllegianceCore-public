@@ -636,3 +636,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/resume_alloc.rs"
 [[example]]
 name = "results_oracle"
 path = "../../tools/rs-results-oracle/main.rs"
+
+# RS-H63 owned targets.
+[[example]]
+name = "events_oracle"
+path = "../../tools/rs-events-oracle/main.rs"
+
+[[test]]
+name = "events"
+path = "../../tests/Allegiance.Server.Rust.Tests/events.rs"
+
+[[test]]
+name = "events_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/events_alloc.rs"

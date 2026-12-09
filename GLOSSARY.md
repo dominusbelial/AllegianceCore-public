@@ -5020,6 +5020,24 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   exports stay H61, status/combat events H63 and capture formatting H66.
   No production backend is enabled.
 
+- **Rust combat/status/periodic output (RS-H63)** — ordered fire audiences,
+  reliable source dependencies, P993 draw-range culling, P994 gunfire batches
+  and lifecycle flushes, P1094 collision groups, missile launch/tracking/cleanup,
+  owner mining/cloak/lock feedback, per-side station/rock/probe cadences,
+  sector/ship warnings and own/mate/NPC status/loadout effects in
+  `src/Allegiance.Server.Rust/src/broadcast/events.rs` and
+  `src/Allegiance.Server.Rust/src/broadcast/events/`. The native before-update
+  schedule snapshots mission instances; source event ticks precede the C# loop
+  increment. H61 owns discovery, H62 poses, H58 objectives and H60 publication;
+  a recycled pose staging sink preserves interleaving without editing those
+  owners. Native `FedSrv/FedSrv.CPP:4237-4254`, `FedSrv/fsship.cpp:237-334,817-915`;
+  C# policy classification: `docs/parity/rs-h63-events.csv`. Independent production
+  C#/Rust scripted bytes, compiled controls and two-side flight/fire TCP proof:
+  `tools/rs-events-oracle/README.md`; focused tests
+  `tests/Allegiance.Server.Rust.Tests/events.rs` and
+  `tests/Allegiance.Server.Rust.Tests/events_alloc.rs`. Receipt:
+  `docs/reports/RS_H63_COMBAT_STATUS_PERIODIC.md`. No production backend enabled.
+
 - **Rust signed-update staging (RS-H67)** — the server half of the auto-update in
   `src/Allegiance.Server.Rust/src/service/update_stage.rs` (+ `feed.rs`, `state.rs`,
   `staging.rs`, `dirfeed.rs`, `trigger.rs`; one additive `pub mod update_stage;` line in
