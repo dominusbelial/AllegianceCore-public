@@ -36,6 +36,19 @@ serde_core = { version = "=1.0.230", default-features = false, features = ["std"
 serde_json = { version = "=1.0.157", default-features = false, features = ["std", "raw_value"] }
 sha2 = { version = "=0.11.3", default-features = false }
 
+# RS-H67B — the production HTTPS feed (`service::update_stage::https`), off by
+# default. ureq without its `rustls` feature bundle (that would pull aws-lc-rs and
+# a C/cmake toolchain); the crypto provider is rustls `ring` below, and the trust
+# roots are the compile-time Mozilla bundle from `webpki-roots` (pinned so Cargo
+# unifies ureq's `rustls-webpki-roots` feature onto exactly this bundle).
+ureq = { version = "=3.6.0", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"], optional = true }
+rustls = { version = "=0.23.48", default-features = false, features = ["ring", "std", "tls12", "logging"], optional = true }
+webpki-roots = { version = "=1.0.12", default-features = false, optional = true }
+
+[features]
+# RS-H67B — the HTTPS fetcher for signed-update staging (off by default).
+update-https = ["dep:ureq", "dep:rustls", "dep:webpki-roots"]
+
 [dev-dependencies]
 rs-journal = { version = "=0.1.0", path = "../../tools/rs-journal" }
 
@@ -532,6 +545,13 @@ path = "../../tests/Allegiance.Server.Rust.Tests/flight.rs"
 [[test]]
 name = "update_stage"
 path = "../../tests/Allegiance.Server.Rust.Tests/update_stage.rs"
+
+# RS-H67B — the production HTTPS feed (owned targets only; feature-gated, so the
+# default graph stays std-only).
+[[test]]
+name = "update_https"
+path = "../../tests/Allegiance.Server.Rust.Tests/update_https.rs"
+required-features = ["update-https"]
 
 [[example]]
 name = "update_stage_oracle"

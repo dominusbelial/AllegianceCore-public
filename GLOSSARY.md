@@ -4951,12 +4951,29 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   signature and HTTPS feed replace the CRC list over plaintext FTP (era constraint). The feed
   trust key is the **update** key, distinct from `service::identity`'s backend trust. Fetching
   is the owned `FeedSource` trait with typed outcomes (not found, offline, timeout, short
-  read) — no HTTP/TLS dependency is added — with a directory feed for tests and the oracle.
+  read) — no HTTP/TLS dependency is added by RS-H67 (the production HTTPS fetcher is RS-H67B,
+  below) — with a directory feed for tests and the oracle.
   Applying is RS-H68 and the match-end call site is RS-H52. C#-vs-Rust differential over 13
   synthetic-release blocks (whole staged tree, marker and snapshot compared) plus two compiled
   negative controls: `tools/rs-update-oracle/`; tests
   `tests/Allegiance.Server.Rust.Tests/update_stage.rs`. Receipt:
   `docs/reports/RS_H67_UPDATE_STAGE.md`; parity rows `docs/parity/rs-h67-update-stage.csv`.
+- **Rust HTTPS update feed (RS-H67B)** — the production `FeedSource` behind the RS-H67 staging
+  engine, in `src/Allegiance.Server.Rust/src/service/update_stage/https.rs` (one
+  `#[cfg(feature = "update-https")] pub mod https;` line in `update_stage.rs`), off by default
+  behind the `update-https` Cargo feature: `ureq` 3.x blocking with `rustls` (the **`ring`**
+  provider — no aws-lc-rs, no cmake/C toolchain) and the compile-time Mozilla roots from
+  `webpki-roots`. Rules: names are joined exactly as `src/Allegiance.Update/UpdateClient.cs`
+  (`:37`, `:41`, `:57`, `:94-96`), every response is status-checked (`:42`, `:58`, `:97`), the C#
+  60 s `HttpClient.Timeout` (src/Allegiance.Server/Server.Update.cs:39) becomes ureq's
+  end-to-end budget across redirects, redirects are followed under the same TLS trust with a
+  5-hop cap (GitHub Release assets hop cross-host), plain `http://` is refused (a loopback-only
+  constructor exists for tests), per-document size caps apply, and outcomes map to the RS-H67
+  `Fetch` vocabulary (404/error status → `NotFound`, connect/DNS/TLS/redirect-cap → `Offline`,
+  deadline → `Timeout`, truncated or oversized document → `ShortRead`). No proxy support: ureq
+  reads no proxy environment variable on its own. `#![forbid(unsafe_code)]` stays. Tests
+  `tests/Allegiance.Server.Rust.Tests/update_https.rs` (loopback server, no internet); receipt
+  `docs/reports/RS_H67B_UPDATE_HTTPS_FETCHER.md`.
 - **Rust apply and recover staged updates (RS-H68)** — the P976 apply transaction in
   `src/Allegiance.Server.Rust/src/service/update_apply.rs` (+ `applier.rs`, `journal.rs`,
   `paths.rs`, `recovery.rs`, `state.rs`; one additive `pub mod update_apply;` line in

@@ -33,6 +33,9 @@
 //!   is the entry point it will call, and nothing else in the module checks.
 pub mod dirfeed;
 pub mod feed;
+// RS-H67B — the production HTTPS feed (feature-gated; off by default).
+#[cfg(feature = "update-https")]
+pub mod https;
 pub mod staging;
 pub mod state;
 pub mod trigger;
