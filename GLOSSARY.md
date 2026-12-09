@@ -20,6 +20,23 @@ list in **reverse**.
 
 ## Top-level layout
 
+
+- **Rust victory and game over (RS-H52A)** — native/C# conquest and territory,
+  prosperity/artifacts and flags/kills, inactive-side/alliance selection, countdown
+  ranking and strict start/timeout boundaries, H51 restart/side-out facts,
+  station-instance exclusions safe against wire-ID reuse, final
+  f32 player scores and career/commander balancing, and frozen GAME_OVER + roster
+  frames in `src/Allegiance.Server.Rust/src/rules/matchplay.rs` and
+  `src/Allegiance.Server.Rust/src/rules/matchplay/`. Publication precedes one
+  ordered H67 update-check permission; H52B owns rotation and H69 host wiring.
+  Native `FedSrv/fsmission.cpp:2339-2504,3066-3454,3558-3894,5381-5426`,
+  `Igc/common.cpp:2667-2695`; C# policies in `docs/parity/rs-h52a-match.csv`.
+  Independent production C#/Rust raw-bit and packet proof with the fresh H51
+  event-driven 1,200-tick composition: `tools/rs-match-oracle/README.md`;
+  tests `tests/Allegiance.Server.Rust.Tests/matchplay.rs` and
+  `tests/Allegiance.Server.Rust.Tests/matchplay_alloc.rs`. Receipt:
+  `docs/reports/RS_H52A_VICTORY_GAME_OVER.md`. No production backend is enabled.
+
 - **Rust NPC economy jobs (RS-H46A)** — miner target selection, ready-contender
   arbitration, ore pools and sale accounting, builder drill/start/interruption,
   absolute construction envelopes and station replacement, and mine/probe layers

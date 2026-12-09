@@ -583,3 +583,15 @@ path = "../../tools/rs-apply-oracle/main.rs"
 [[example]]
 name = "loss_oracle"
 path = "../../tools/rs-loss-oracle/main.rs"
+
+[[test]]
+name = "matchplay"
+path = "../../tests/Allegiance.Server.Rust.Tests/matchplay.rs"
+
+[[test]]
+name = "matchplay_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/matchplay_alloc.rs"
+
+[[example]]
+name = "match_oracle"
+path = "../../tools/rs-match-oracle/main.rs"

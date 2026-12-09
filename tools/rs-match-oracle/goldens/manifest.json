@@ -1,0 +1,26 @@
+{
+  "schema": "rs-h52a-match/1",
+  "ownedSources": {
+    "src/Allegiance.Server.Rust/src/rules/matchplay/lifecycle.rs": "e69428e4a6cd10c63a48f446c1bc4df156137a87a8540b2e3226527bb6fc6047",
+    "src/Allegiance.Server.Rust/src/rules/matchplay/packets.rs": "a81ac2100e8282f4764dc8d1ef78d2f45103361e4fd65288896aa31edbcfe971",
+    "src/Allegiance.Server.Rust/src/rules/matchplay/score.rs": "ffbc2b7c309d006a678e07f69b2a4330ec33e4db384a880f8287ff4f8ccb4535",
+    "src/Allegiance.Server.Rust/src/rules/matchplay.rs": "75cf829c68d5f352664a3ad5f6855e2be514351d32008ec2133b8f5656e5b7ca",
+    "tests/Allegiance.Server.Rust.Tests/matchplay.rs": "953ca9c3bc0f710474a4b99642f4730b80987fc639b89bfe140a4488625d44a0",
+    "tests/Allegiance.Server.Rust.Tests/matchplay_alloc.rs": "908f3b50b0bbd574c85254407e25dfc211577ffbe20ccc2c065b06f25c49c8f2",
+    "tools/rs-match-oracle/Program.cs": "0033dacf21626b0ae65ed7f83121974b2e3b05e14d2d79293e34b6dc26aaa39e",
+    "tools/rs-match-oracle/README.md": "34691c2b06bd690bb53384491149f57b425d655b49af8a78b63aba4d59399784",
+    "tools/rs-match-oracle/bench.py": "32d4a237c71eff072fbfd62f0f57167e877f5fc6526a38071e94c39a26c7df43",
+    "tools/rs-match-oracle/check.py": "2a0ac3e73d4ae8220678fccd7332bc88e8f78d0d661a9b6f8507d725fb389ff1",
+    "tools/rs-match-oracle/corpus.py": "9600d8b7dcc907d4e8a671d1d7b2417dc8cfede190aa6b2e441dcf8570e0e752",
+    "tools/rs-match-oracle/driver.rs": "35d42cd42f6d0998ee83dada04503605fe4e478167bfcb2d0a10d76985202db9",
+    "tools/rs-match-oracle/facts.json": "0e14122cb93bdf89c7e127dc7bf2d6a4ece79b42f640bc5c53779371901a41fb",
+    "tools/rs-match-oracle/live.py": "9a91d911effba586133cdac3405b02e76666a80940a175a099625c56e1efe87b",
+    "tools/rs-match-oracle/main.rs": "be31115451e7d2e94a48c88a029d253c6e2fabfb4ce4d5ad6ca529bb39be176d",
+    "tools/rs-match-oracle/mutants.py": "a6f6b7e03484eb61879d5e0c7605a216eb4031f43233b499c27b0af56d3b5a3b",
+    "tools/rs-match-oracle/rs-match-oracle.csproj": "76bbc75d4f862a9c4abeb8100764d552c1064d59b6dbfb80e8d24f65b64e80b2"
+  },
+  "goldens": {
+    "live.trace.gz": "8f9c19d8e0e9206e9a1892752df90a1a8bc8a27c99f79bd3a8a429a2e6f0de0d",
+    "scripted.trace.gz": "e089c2a22ee91e0eade7c18eac32fcdb4fd770b27149c773d26f413b9aa254a1"
+  }
+}
