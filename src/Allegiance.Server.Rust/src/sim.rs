@@ -17,5 +17,6 @@ pub mod stages;
 pub mod dock;
 pub mod expendable;
 pub mod fire;
+pub mod jobs_econ;
 pub mod orders;
 pub mod transit;

@@ -1,0 +1,104 @@
+[
+  {
+    "file": "P928AllocationTests-1.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "file": "P928AllocationTests-2.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "file": "P928AllocationTests-3.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: False)",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.P928AllocationTests.Crowded_sector_matches_pre_refactor_500_tick_golden(supplemental: True)",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "file": "ShipKinematicsGoldenTests-1.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "file": "ShipKinematicsGoldenTests-2.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      }
+    ]
+  },
+  {
+    "file": "ShipKinematicsGoldenTests-3.trx",
+    "cases": [
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.ManualStrafe_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.PureTurn_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.Coast_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      },
+      {
+        "name": "Allegiance.Core.Tests.ShipKinematicsGoldenTests.TurningClimb_Golden_Matches_PreRefactorInline",
+        "outcome": "Passed"
+      }
+    ]
+  }
+]

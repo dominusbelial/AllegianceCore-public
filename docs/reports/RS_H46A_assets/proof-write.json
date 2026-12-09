@@ -1,0 +1,636 @@
+{
+  "startedUtc": "2026-12-09T00:00:35Z",
+  "suites": [
+    {
+      "name": "mine-sell",
+      "startedUtc": "2026-12-09T00:01:25Z",
+      "endedUtc": "2026-12-09T00:01:26Z",
+      "steps": 9,
+      "rows": 50,
+      "sha256": "a50e3db664c414858093e4a6c0e9ccdd7becd99a33a738e2b78a3ebc1986cfa0",
+      "events": {
+        "job": 9,
+        "lay-goal": 9,
+        "rock": 9,
+        "treasury": 18,
+        "ore-report": 3,
+        "sale": 1,
+        "payday": 1
+      }
+    },
+    {
+      "name": "depleted",
+      "startedUtc": "2026-12-09T00:01:26Z",
+      "endedUtc": "2026-12-09T00:01:26Z",
+      "steps": 5,
+      "rows": 29,
+      "sha256": "94124f01fbb5a5ad02d9d837db1a08dc953751fe1b558f953754d0dd39622229",
+      "events": {
+        "ore-report": 2,
+        "job": 5,
+        "lay-goal": 5,
+        "rock": 5,
+        "treasury": 10,
+        "sale": 1,
+        "payday": 1
+      }
+    },
+    {
+      "name": "full-miner-destroyed",
+      "startedUtc": "2026-12-09T00:01:26Z",
+      "endedUtc": "2026-12-09T00:01:27Z",
+      "steps": 7,
+      "rows": 38,
+      "sha256": "330ea34d25e198362d1d2116d1e96729e7c3db868b965fffb19489ac9aa0f701",
+      "events": {
+        "job": 7,
+        "lay-goal": 7,
+        "rock": 7,
+        "treasury": 14,
+        "ore-report": 3
+      }
+    },
+    {
+      "name": "least-ore",
+      "startedUtc": "2026-12-09T00:01:27Z",
+      "endedUtc": "2026-12-09T00:01:27Z",
+      "steps": 2,
+      "rows": 18,
+      "sha256": "45db539417f941d81def12b563b12e9cacbf6db945ffad4e0e28d86813992594",
+      "events": {
+        "job": 6,
+        "lay-goal": 6,
+        "rock": 2,
+        "treasury": 4
+      }
+    },
+    {
+      "name": "enemy-lockout",
+      "startedUtc": "2026-12-09T00:01:27Z",
+      "endedUtc": "2026-12-09T00:01:27Z",
+      "steps": 2,
+      "rows": 18,
+      "sha256": "5550e43a43b161e401bc80401e920be86bc3f03618b2053e389ddb8204dcd4f3",
+      "events": {
+        "job": 6,
+        "lay-goal": 6,
+        "rock": 2,
+        "treasury": 4
+      }
+    },
+    {
+      "name": "player-contender",
+      "startedUtc": "2026-12-09T00:01:27Z",
+      "endedUtc": "2026-12-09T00:01:28Z",
+      "steps": 2,
+      "rows": 18,
+      "sha256": "317eb3246e16610a3480ea45b2578ad71444d4e503460ce5f0b8506288b61d2a",
+      "events": {
+        "job": 6,
+        "lay-goal": 6,
+        "rock": 2,
+        "treasury": 4
+      }
+    },
+    {
+      "name": "readiness-edges",
+      "startedUtc": "2026-12-09T00:01:28Z",
+      "endedUtc": "2026-12-09T00:01:28Z",
+      "steps": 12,
+      "rows": 60,
+      "sha256": "d9b915226e828bbbe0c96dee6e4f35cfb58033c969e1542d0929dc2e0daba994",
+      "events": {
+        "job": 12,
+        "lay-goal": 12,
+        "rock": 12,
+        "treasury": 24
+      }
+    },
+    {
+      "name": "build-completion",
+      "startedUtc": "2026-12-09T00:01:28Z",
+      "endedUtc": "2026-12-09T00:01:28Z",
+      "steps": 16,
+      "rows": 134,
+      "sha256": "17b3b30691af302026d411f2b3b3b8ac185f33d6f72d30d92b3767cdca8b8865",
+      "events": {
+        "job": 32,
+        "lay-goal": 32,
+        "rock": 16,
+        "treasury": 32,
+        "build-start": 1,
+        "effect": 15,
+        "built": 1,
+        "replacement": 5
+      }
+    },
+    {
+      "name": "build-interrupted-restarted",
+      "startedUtc": "2026-12-09T00:01:28Z",
+      "endedUtc": "2026-12-09T00:01:29Z",
+      "steps": 20,
+      "rows": 181,
+      "sha256": "1ee15717b80f1fdf4c3151c4f08a0b40a45240d17263bc499fcbadcfa4308f89",
+      "events": {
+        "job": 40,
+        "lay-goal": 40,
+        "rock": 20,
+        "treasury": 40,
+        "build-start": 2,
+        "effect": 32,
+        "build-stop": 1,
+        "built": 1,
+        "replacement": 5
+      }
+    },
+    {
+      "name": "build-scale",
+      "startedUtc": "2026-12-09T00:01:29Z",
+      "endedUtc": "2026-12-09T00:01:29Z",
+      "steps": 16,
+      "rows": 134,
+      "sha256": "567077baa0936c51c5c8a61f5608ab1593ecb8b1d480410dec3f7d6b84a946fd",
+      "events": {
+        "job": 32,
+        "lay-goal": 32,
+        "rock": 16,
+        "treasury": 32,
+        "build-start": 1,
+        "effect": 15,
+        "built": 1,
+        "replacement": 5
+      }
+    },
+    {
+      "name": "asteroid-build-boundary",
+      "startedUtc": "2026-12-09T00:01:29Z",
+      "endedUtc": "2026-12-09T00:01:30Z",
+      "steps": 5,
+      "rows": 44,
+      "sha256": "aac0b63ab5422f1f9ba96f11760dcaae8b31ad5695f2bc6a5b254970a797d889",
+      "events": {
+        "job": 10,
+        "lay-goal": 10,
+        "rock": 5,
+        "treasury": 10,
+        "build-start": 1,
+        "effect": 4,
+        "built": 1,
+        "replacement": 3
+      }
+    },
+    {
+      "name": "builder-defaults",
+      "startedUtc": "2026-12-09T00:01:30Z",
+      "endedUtc": "2026-12-09T00:01:30Z",
+      "steps": 6,
+      "rows": 66,
+      "sha256": "4d997690b7194703fdc5434eb8d346027649ae4b75c0fa4c70d961aade66f83c",
+      "events": {
+        "job": 18,
+        "lay-goal": 18,
+        "rock": 18,
+        "treasury": 12
+      }
+    },
+    {
+      "name": "drill-track",
+      "startedUtc": "2026-12-09T00:01:30Z",
+      "endedUtc": "2026-12-09T00:01:31Z",
+      "steps": 11,
+      "rows": 55,
+      "sha256": "f9a71c274f60a701cf4d7f6c4264c07f79d913b8aaddac6c104842e33a612d77",
+      "events": {
+        "job": 11,
+        "lay-goal": 11,
+        "rock": 11,
+        "treasury": 22
+      }
+    },
+    {
+      "name": "mine-layer",
+      "startedUtc": "2026-12-09T00:01:31Z",
+      "endedUtc": "2026-12-09T00:01:31Z",
+      "steps": 2,
+      "rows": 12,
+      "sha256": "f798b09ec95294a01c30d07be32947c36781fc87fbe0602b37cd64c4e5acc418",
+      "events": {
+        "job": 2,
+        "lay-goal": 2,
+        "rock": 2,
+        "treasury": 4,
+        "deploy": 1,
+        "layer-kill": 1
+      }
+    },
+    {
+      "name": "probe-layer",
+      "startedUtc": "2026-12-09T00:01:31Z",
+      "endedUtc": "2026-12-09T00:01:31Z",
+      "steps": 2,
+      "rows": 14,
+      "sha256": "32ca57308e8f2c4f25324c95ee4bba105a623ea6377762c11a57fe6979216ed7",
+      "events": {
+        "job": 2,
+        "lay-goal": 2,
+        "rock": 2,
+        "treasury": 4,
+        "draw": 2,
+        "deploy": 1,
+        "layer-kill": 1
+      }
+    },
+    {
+      "name": "native-layer",
+      "startedUtc": "2026-12-09T00:01:31Z",
+      "endedUtc": "2026-12-09T00:01:32Z",
+      "steps": 4,
+      "rows": 22,
+      "sha256": "7ff6c882eb21b9fc9e24a03e3863be5d7605bea1fc528a03bc50aca87d4538a2",
+      "events": {
+        "job": 4,
+        "lay-goal": 4,
+        "rock": 4,
+        "treasury": 8,
+        "deploy": 1,
+        "layer-kill": 1
+      }
+    },
+    {
+      "name": "unknown-layer",
+      "startedUtc": "2026-12-09T00:01:32Z",
+      "endedUtc": "2026-12-09T00:01:32Z",
+      "steps": 2,
+      "rows": 10,
+      "sha256": "f7678dc78c85ba8cec1a1bc095dd082b0927b3a3833c5b3ab7992c7a78dbc7e3",
+      "events": {
+        "job": 2,
+        "lay-goal": 2,
+        "rock": 2,
+        "treasury": 4
+      }
+    },
+    {
+      "name": "arm-mine",
+      "startedUtc": "2026-12-09T00:01:32Z",
+      "endedUtc": "2026-12-09T00:01:33Z",
+      "steps": 3,
+      "rows": 17,
+      "sha256": "c1df3cd946a0d36f45f3e6b3da2e93d9ec168e9ce64e0cbbbb3fc6d02459028d",
+      "events": {
+        "job": 3,
+        "lay-goal": 3,
+        "rock": 3,
+        "treasury": 6,
+        "deploy": 1,
+        "layer-kill": 1
+      }
+    },
+    {
+      "name": "arm-probe",
+      "startedUtc": "2026-12-09T00:01:33Z",
+      "endedUtc": "2026-12-09T00:01:33Z",
+      "steps": 3,
+      "rows": 19,
+      "sha256": "9d48c89bf7892218ed6d244a39eb5106b2ec4f67a8538b2e5562e54c214c7748",
+      "events": {
+        "job": 3,
+        "lay-goal": 3,
+        "rock": 3,
+        "treasury": 6,
+        "draw": 2,
+        "deploy": 1,
+        "layer-kill": 1
+      }
+    },
+    {
+      "name": "teleport-unload",
+      "startedUtc": "2026-12-09T00:01:33Z",
+      "endedUtc": "2026-12-09T00:01:33Z",
+      "steps": 5,
+      "rows": 27,
+      "sha256": "1aba2ca015eaebabe2c470bd7fae955a01ded5876624e877186ee318d99b65c4",
+      "events": {
+        "job": 5,
+        "lay-goal": 5,
+        "rock": 5,
+        "treasury": 10,
+        "sale": 1,
+        "payday": 1
+      }
+    },
+    {
+      "name": "sale-guards",
+      "startedUtc": "2026-12-09T00:01:33Z",
+      "endedUtc": "2026-12-09T00:01:34Z",
+      "steps": 6,
+      "rows": 46,
+      "sha256": "6049f5118237f559539b01d7e47fb75edefb087ea499b70ed501d23a988c6288",
+      "events": {
+        "job": 12,
+        "lay-goal": 12,
+        "rock": 6,
+        "treasury": 12,
+        "sale": 2,
+        "payday": 2
+      }
+    },
+    {
+      "name": "selection",
+      "startedUtc": "2026-12-09T00:01:34Z",
+      "endedUtc": "2026-12-09T00:01:34Z",
+      "steps": 3,
+      "rows": 33,
+      "sha256": "3bbc9ae548cd91acb0bef409494a6a15e7f6c7851784fbe836bf70ed92a6c84b",
+      "events": {
+        "job": 9,
+        "lay-goal": 9,
+        "rock": 9,
+        "treasury": 6
+      }
+    },
+    {
+      "name": "seeded-mining",
+      "startedUtc": "2026-12-09T00:01:34Z",
+      "endedUtc": "2026-12-09T00:01:35Z",
+      "steps": 1200,
+      "rows": 16886,
+      "sha256": "2eedcd1b62e456b5ff1aa8f0dde8d44875d08d3a3a06fa62635cd6cf33145959",
+      "events": {
+        "job": 4800,
+        "lay-goal": 4800,
+        "rock": 4800,
+        "treasury": 2400,
+        "ore-report": 86
+      }
+    },
+    {
+      "name": "live",
+      "startedUtc": "2026-12-09T00:01:35Z",
+      "endedUtc": "2026-12-09T00:01:37Z",
+      "steps": 1200,
+      "rows": 190950,
+      "sha256": "376cd26046188eb88db5e35698936ffddae0685c771922a702f53844a0e0e19d",
+      "events": {
+        "launch": 156,
+        "draw": 2491,
+        "scan": 1352,
+        "damaged": 2345,
+        "victim": 397,
+        "terminate": 1269,
+        "blast": 78,
+        "missile-destroy": 78,
+        "membership": 108,
+        "dock": 42,
+        "result": 24,
+        "single": 240,
+        "exit-placement": 48,
+        "sector-leave": 72,
+        "sector-enter": 72,
+        "warped": 48,
+        "change-cluster": 72,
+        "ripcord-start": 24,
+        "build-start": 2,
+        "rng": 2400,
+        "ship": 31200,
+        "ship-live": 15600,
+        "part": 14400,
+        "weapon": 7200,
+        "track": 3290,
+        "bucket": 4301,
+        "probe": 1871,
+        "probe-vision": 1871,
+        "mine": 2812,
+        "runtime": 15600,
+        "children": 15600,
+        "station": 4079,
+        "members": 3600,
+        "transit": 15600,
+        "slots": 2400,
+        "flight": 2400,
+        "job": 3600,
+        "lay-goal": 3600,
+        "rock": 2400,
+        "effect": 2280,
+        "treasury": 3600,
+        "chaff": 1622,
+        "sale": 30,
+        "payday": 30,
+        "teleport": 23,
+        "notify": 259,
+        "mine-hit": 168,
+        "ripcord-teleport": 24,
+        "hull": 12,
+        "eject": 12,
+        "rescue-attempt": 12,
+        "rescue": 12,
+        "build-stop": 1,
+        "shot": 1143,
+        "mine-destroy": 22,
+        "projectile": 17668,
+        "probe-destroy": 11,
+        "ore-report": 5,
+        "removed": 1,
+        "built": 1,
+        "replacement": 479,
+        "bodycontact": 14,
+        "bodyresolved": 28,
+        "missile": 739,
+        "spoof": 12
+      },
+      "originalCombatInputsSha256": "e0d0233a2535105fec4029f0faf8474ac7cb433463879f05ceb4460bfc001f11",
+      "finalTreasuries": [
+        "1199|treasury|0|1200",
+        "1199|treasury|1|0",
+        "1199|treasury|2|0"
+      ]
+    },
+    {
+      "name": "mining-controls",
+      "startedUtc": "2026-12-09T00:01:37Z",
+      "endedUtc": "2026-12-09T00:01:38Z",
+      "steps": 10,
+      "rows": 50,
+      "sha256": "8e5061d02045f25c131c83aa6eeb7e75612f11ffd9aa469121657482e0c181eb",
+      "events": {
+        "job": 10,
+        "lay-goal": 10,
+        "rock": 10,
+        "treasury": 20
+      }
+    },
+    {
+      "name": "side-attributes",
+      "startedUtc": "2026-12-09T00:01:38Z",
+      "endedUtc": "2026-12-09T00:01:38Z",
+      "steps": 2,
+      "rows": 12,
+      "sha256": "de57ba0ee79353073b6ea86a03d16322f7a7e3292b9326e6b1082f94af70002e",
+      "events": {
+        "job": 2,
+        "lay-goal": 2,
+        "rock": 2,
+        "treasury": 4,
+        "sale": 1,
+        "payday": 1
+      }
+    },
+    {
+      "name": "sale-conversion-large",
+      "startedUtc": "2026-12-09T00:01:38Z",
+      "endedUtc": "2026-12-09T00:01:38Z",
+      "steps": 1,
+      "rows": 7,
+      "sha256": "74d6bcc4c62f208b16c2c5d3c96f999548faa6338b2378e9f155f7d800638057",
+      "events": {
+        "sale": 1,
+        "payday": 1,
+        "job": 1,
+        "lay-goal": 1,
+        "rock": 1,
+        "treasury": 2
+      }
+    },
+    {
+      "name": "sale-conversion-infinite",
+      "startedUtc": "2026-12-09T00:01:38Z",
+      "endedUtc": "2026-12-09T00:01:39Z",
+      "steps": 1,
+      "rows": 7,
+      "sha256": "c7d66aa8547f1756c874f6e7829aca8d609d94e961ed6864aac7fbcb1b554383",
+      "events": {
+        "sale": 1,
+        "payday": 1,
+        "job": 1,
+        "lay-goal": 1,
+        "rock": 1,
+        "treasury": 2
+      }
+    },
+    {
+      "name": "sale-conversion-nan-ore",
+      "startedUtc": "2026-12-09T00:01:39Z",
+      "endedUtc": "2026-12-09T00:01:39Z",
+      "steps": 1,
+      "rows": 5,
+      "sha256": "99dcf2abb5db06792e054b5f4199d2752fcf88ad43e90c4daef48950617ef1cb",
+      "events": {
+        "job": 1,
+        "lay-goal": 1,
+        "rock": 1,
+        "treasury": 2
+      }
+    },
+    {
+      "name": "sale-conversion-nan-value",
+      "startedUtc": "2026-12-09T00:01:39Z",
+      "endedUtc": "2026-12-09T00:01:40Z",
+      "steps": 1,
+      "rows": 7,
+      "sha256": "e081bab523bddfcf2b753b8b8a5d309f9ff44ed32cdbae239af85061fb16ece0",
+      "events": {
+        "sale": 1,
+        "payday": 1,
+        "job": 1,
+        "lay-goal": 1,
+        "rock": 1,
+        "treasury": 2
+      }
+    },
+    {
+      "name": "sale-conversion-negative-value",
+      "startedUtc": "2026-12-09T00:01:40Z",
+      "endedUtc": "2026-12-09T00:01:40Z",
+      "steps": 1,
+      "rows": 7,
+      "sha256": "0b0ec277a90d54b0e5e0468f9613346054e5439b339d9a8fea0958e174b39306",
+      "events": {
+        "sale": 1,
+        "payday": 1,
+        "job": 1,
+        "lay-goal": 1,
+        "rock": 1,
+        "treasury": 2
+      }
+    }
+  ],
+  "observedSources": {
+    "src/Allegiance.Core/Sim/Ship.cs": "3ab62821e44ed1bf8ec31fbef8044ec24520ada77d0ddffbcfcd9f8fe954b34f",
+    "src/Allegiance.Core/Sim/Ship.TickOrder.cs": "3f99cdda1fe23c86be585bf47ffc630d07e9ad7c7183e1d07676845078ba7e5f",
+    "src/Allegiance.Core/Sim/Ship.NpcUpdates.cs": "b633aeda3ae611c7a4a7b69d2c16c6723b4a7708589b7f18d575cd0eaa5ffd85",
+    "src/Allegiance.Core/Sim/BuildingEffect.cs": "4cdc9c662f869106ce3103f0ce5836defd40f54e1b584fcc56dca6e21fe4b0e6",
+    "src/Allegiance.Core/Sim/ConstructionPhase.cs": "bd090bb690ddac45a1aaa364f76e225117c5815c4ccbd2af56400cc5304cb6f3",
+    "src/Allegiance.Core/Sim/Asteroid.cs": "c5482186bcc5b50c398755c29a24f72146a5b2f280ec3e381d2d921917897f0b",
+    "src/Allegiance.Core/Model/Sector.cs": "a449b6ce2ff290b269eddb610f52bbea72bdc512937c09dd463c6b97a23bae95",
+    "src/Allegiance.Server/ServerHost.cs": "57d0045adac31514739194a4506e703fe1cc0811cede796f7ddd99264ccc39dc",
+    "src/Allegiance.Server/Server.ShipCommands.cs": "66fa210d0ad62b6d17be4372200755dae9ce6c8e6ce180d676074b214ddae1ae"
+  },
+  "binaries": {
+    "rust": "f9035dc531d1741a413d34124a74c2e205f20a8032a55b8a44a21d94065e1d6e",
+    "instrumented": "a459c950aa33269d0011b33cb0c6e9a56f9779944f21a71ff259c87da37f0c35",
+    "pristine": "b3c5d0e25720feef0e27d72fb7cb9fefd3249c568a6e59290c83237d808974dd"
+  },
+  "private": {
+    "startedUtc": "2026-12-09T00:01:40Z",
+    "endedUtc": "2026-12-09T00:02:52Z",
+    "coreSha256": "f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8",
+    "droneClasses": 57,
+    "pilotCounts": {
+      "6": 22,
+      "0": 11,
+      "5": 24
+    },
+    "executedCases": 178,
+    "executedPilotCounts": {
+      "6": 143,
+      "0": 11,
+      "5": 24
+    },
+    "unresolved": {},
+    "episodes": {
+      "builderCompletions": 143,
+      "minerSales": 11,
+      "layerDeploys": 24,
+      "layerConsumptions": 24
+    },
+    "inputSetSha256": "4c8332a021263f1bbe1346329d32b70368276011dce47147c9f237f7a287402d",
+    "transcriptSetSha256": "065b015c23337aa900b1fc64eb83479488b21a578a7b38142d073a58eefb8c19",
+    "rows": 5295
+  },
+  "negativeControls": [
+    {
+      "name": "skipped-ore-capacity-check",
+      "startedUtc": "2026-12-09T00:02:52Z",
+      "endedUtc": "2026-12-09T00:03:16Z",
+      "sourceSha256": "36e3d15d9fd84e225214313a10bdb747b8c77929acb0c95231410cfd2e6d8e6c",
+      "binarySha256": "73e3a4abe0748bc54c465427f858a59c497772e7ed2b8547f4835e52786ac9f5",
+      "row": 0,
+      "tick": "0",
+      "event": "job",
+      "ship": "900",
+      "field": "ore",
+      "expected": "42b40000",
+      "actual": "42b58000",
+      "expectedRow": "0|job|900|42b40000|700|700|1|-1|-1|-1|-1|-1|-1|0|0|-1|0|1|3f800000|42b40000|42a00000|00000000|00000000|00000000|bf800000|180|447a0000|0|0",
+      "actualRow": "0|job|900|42b58000|700|700|1|-1|-1|-1|-1|-1|-1|0|0|-1|0|1|3f800000|42b40000|42a00000|00000000|00000000|00000000|bf800000|180|447a0000|0|0"
+    },
+    {
+      "name": "build-progress-applied-twice",
+      "startedUtc": "2026-12-09T00:03:16Z",
+      "endedUtc": "2026-12-09T00:03:21Z",
+      "sourceSha256": "8b194dcaf79f8523edb10e1aaf4e8d9e002c10b6f93ad4191fcddba4c9d1b3f9",
+      "binarySha256": "e96615214c84c7804158ee2c56c6442c9067b2739c92710ab23539f6b72037ac",
+      "row": 21,
+      "tick": "2",
+      "event": "effect",
+      "ship": "900",
+      "field": "position.z",
+      "expected": "418c0000",
+      "actual": "00000000",
+      "expectedRow": "2|effect|900|700|1|408f400000000000|4090180000000000|00000000|00000000|418c0000|41280000|3f000000|3f800000|3f800000|0|0",
+      "actualRow": "2|effect|900|700|1|408f400000000000|4090180000000000|00000000|00000000|00000000|41a00000|3f000000|3f800000|3f800000|0|0",
+      "clockContract": "C# Update(now) is absolute and idempotent. Doubling its elapsed step (rather than invoking an identical Update(now) twice) is the non-idempotent duplicate-progress control."
+    }
+  ],
+  "endedUtc": "2026-12-09T00:03:21Z"
+}

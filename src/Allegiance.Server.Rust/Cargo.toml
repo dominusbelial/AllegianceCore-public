@@ -491,3 +491,16 @@ path = "../../tests/Allegiance.Server.Rust.Tests/orders.rs"
 [[test]]
 name = "orders_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/orders_alloc.rs"
+
+# RS-H46A owned targets only.
+[[example]]
+name = "jobs_econ_oracle"
+path = "../../tools/rs-jobs-econ-oracle/main.rs"
+
+[[test]]
+name = "jobs_econ"
+path = "../../tests/Allegiance.Server.Rust.Tests/jobs_econ.rs"
+
+[[test]]
+name = "jobs_econ_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/jobs_econ_alloc.rs"

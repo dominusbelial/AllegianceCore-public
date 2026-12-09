@@ -1,0 +1,124 @@
+{
+  "startedUtc": "2026-12-09T00:03:38Z",
+  "samples": [
+    {
+      "ships": 200,
+      "sample": 0,
+      "startedUtc": "2026-12-09T00:05:28Z",
+      "rust": {
+        "nanoseconds": 77426.766,
+        "ticks": 1000,
+        "warm": 100,
+        "stateSha256": "533074430a17c6b557cba90160c6806ca194b227fae8e756a6fbcbb3ae8c5c9d",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "nanoseconds": 140304.1,
+        "allocatedBytes": 62680000,
+        "warm": 100,
+        "ticks": 1000,
+        "stateSha256": "533074430a17c6b557cba90160c6806ca194b227fae8e756a6fbcbb3ae8c5c9d"
+      },
+      "endedUtc": "2026-12-09T00:05:28Z"
+    },
+    {
+      "ships": 200,
+      "sample": 1,
+      "startedUtc": "2026-12-09T00:05:28Z",
+      "csharp": {
+        "nanoseconds": 131791.2,
+        "allocatedBytes": 62680000,
+        "warm": 100,
+        "ticks": 1000,
+        "stateSha256": "533074430a17c6b557cba90160c6806ca194b227fae8e756a6fbcbb3ae8c5c9d"
+      },
+      "rust": {
+        "nanoseconds": 77237.742,
+        "ticks": 1000,
+        "warm": 100,
+        "stateSha256": "533074430a17c6b557cba90160c6806ca194b227fae8e756a6fbcbb3ae8c5c9d",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "endedUtc": "2026-12-09T00:05:29Z"
+    },
+    {
+      "ships": 200,
+      "sample": 2,
+      "startedUtc": "2026-12-09T00:05:29Z",
+      "rust": {
+        "nanoseconds": 77216.071,
+        "ticks": 1000,
+        "warm": 100,
+        "stateSha256": "533074430a17c6b557cba90160c6806ca194b227fae8e756a6fbcbb3ae8c5c9d",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "nanoseconds": 134056.8,
+        "allocatedBytes": 62680000,
+        "warm": 100,
+        "ticks": 1000,
+        "stateSha256": "533074430a17c6b557cba90160c6806ca194b227fae8e756a6fbcbb3ae8c5c9d"
+      },
+      "endedUtc": "2026-12-09T00:05:29Z"
+    },
+    {
+      "ships": 200,
+      "sample": 3,
+      "startedUtc": "2026-12-09T00:05:29Z",
+      "csharp": {
+        "nanoseconds": 134010,
+        "allocatedBytes": 62680000,
+        "warm": 100,
+        "ticks": 1000,
+        "stateSha256": "533074430a17c6b557cba90160c6806ca194b227fae8e756a6fbcbb3ae8c5c9d"
+      },
+      "rust": {
+        "nanoseconds": 76022.124,
+        "ticks": 1000,
+        "warm": 100,
+        "stateSha256": "533074430a17c6b557cba90160c6806ca194b227fae8e756a6fbcbb3ae8c5c9d",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "endedUtc": "2026-12-09T00:05:30Z"
+    },
+    {
+      "ships": 200,
+      "sample": 4,
+      "startedUtc": "2026-12-09T00:05:30Z",
+      "rust": {
+        "nanoseconds": 77904.421,
+        "ticks": 1000,
+        "warm": 100,
+        "stateSha256": "533074430a17c6b557cba90160c6806ca194b227fae8e756a6fbcbb3ae8c5c9d",
+        "allocationCalls": 0,
+        "allocationBytes": 0
+      },
+      "csharp": {
+        "nanoseconds": 118729,
+        "allocatedBytes": 62680000,
+        "warm": 100,
+        "ticks": 1000,
+        "stateSha256": "533074430a17c6b557cba90160c6806ca194b227fae8e756a6fbcbb3ae8c5c9d"
+      },
+      "endedUtc": "2026-12-09T00:05:30Z"
+    }
+  ],
+  "toolchains": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+    "dotnet": "10.0.404"
+  },
+  "binaries": {
+    "rust": "f9035dc531d1741a413d34124a74c2e205f20a8032a55b8a44a21d94065e1d6e",
+    "pristineCsharp": "b3c5d0e25720feef0e27d72fb7cb9fefd3249c568a6e59290c83237d808974dd"
+  },
+  "positiveControl": {
+    "calls": 1,
+    "bytes": 4096
+  },
+  "endedUtc": "2026-12-09T00:05:30Z"
+}

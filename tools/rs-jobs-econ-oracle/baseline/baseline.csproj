@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>rs-oracle-runner</AssemblyName><DefineConstants>$(DefineConstants);PRISTINE</DefineConstants><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="../Program.cs;../CatalogEcon.cs;../Econ.cs;../../rs-orders-oracle/CatalogOrders.cs;../../rs-orders-oracle/Pure.cs;../../rs-orders-oracle/Orders.cs;../../rs-transit-oracle/Catalog.cs;../../rs-transit-oracle/Transit.cs;../../rs-orders-oracle/Bench.cs;../../rs-dock-oracle/Transport.cs;../../rs-dock-oracle/Math.cs;../../../.scratch/rs-h46a/chain/DockWorld.cs;../../../.scratch/rs-h46a/chain/CombatWorld.cs;../../../.scratch/rs-h46a/chain/Notifications.cs;../../../.scratch/rs-h46a/chain/NotificationsBody.cs" /><ProjectReference Include="../../../src/Allegiance.Server/Allegiance.Server.csproj" /></ItemGroup>
+  <Target Name="PrepareEcon" BeforeTargets="PrepareForBuild"><Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../prepare.py&quot;" /></Target>
+</Project>

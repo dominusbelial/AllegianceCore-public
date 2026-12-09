@@ -1,0 +1,153 @@
+{
+  "startedUtc": "2026-12-08T23:31:46Z",
+  "endedUtc": "2026-12-08T23:31:47Z",
+  "classifier": {
+    "command": [
+      "python3",
+      "tools/rs-oracle/classify_changes.py",
+      "--from",
+      "85ea8222",
+      "--to",
+      "WORKTREE",
+      "--audit-clean"
+    ],
+    "exit": 0,
+    "output": "commit,symbol_contract,direction_or_parity_id,native_citation_or_port_only_reason,fixture,impact,task_owner,due_cycle,implemented_sha,verifier,status\nPENDING,no watched path changed (67 file(s) outside the watched set),none,n/a (the diff intersects no contract path),n/a,none,RS-H01 catch-up,next review (<=2 working days),,,outstanding\n"
+  },
+  "appendedRows": [
+    [
+      "PENDING",
+      "no watched path changed (67 file(s) outside the watched set)",
+      "none",
+      "n/a (the diff intersects no contract path)",
+      "n/a",
+      "none",
+      "RS-H46A",
+      "next review (<=2 working days)",
+      "",
+      "Codex audit; independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "sim/jobs_econ mining selection arbitration capacity and pool accounting",
+      "RS-H46A/mining",
+      "Igc/shipIGC.cpp:1950-1997; Igc/shipIGC.cpp:2092-2247",
+      "tools/rs-jobs-econ-oracle/check.py; docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md",
+      "implementation",
+      "RS-H46A",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "sim/jobs_econ constructor drill controls start interruption and station replacement",
+      "RS-H46A/building",
+      "Igc/shipIGC.cpp:871-893; FedSrv/FedSrv.CPP:11373-11462",
+      "tools/rs-jobs-econ-oracle/check.py; docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md",
+      "implementation",
+      "RS-H46A",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "sim/jobs_econ explicit mine and probe layers with H42 draws",
+      "RS-H46A/layers",
+      "Igc/shipIGC.cpp:2810-2829; FedSrv/FedSrv.CPP:13770-13860",
+      "tools/rs-jobs-econ-oracle/check.py; docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md",
+      "implementation",
+      "RS-H46A",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "H43 shared ships H45 planning and H41 H42 H48 callbacks",
+      "RS-H46A/owners",
+      "port-only: fixed foreign interfaces; no duplicate equipment or navigation world",
+      "tools/rs-jobs-econ-oracle/check.py; docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md",
+      "implementation",
+      "RS-H46A",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "Original scratch and pristine C# raw-state private-class differential",
+      "RS-H46A/differential",
+      "port-only: synthetic public tapes; private counts and hashes only",
+      "tools/rs-jobs-econ-oracle/check.py; docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md",
+      "verification",
+      "RS-H46A",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "Live-sourced H35 H45 combat stream with controlled NPC economy sector",
+      "RS-H46A/live",
+      "port-only: retain 1200 original clocks and controls; same mission RNG",
+      "tools/rs-jobs-econ-oracle/check.py; docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md",
+      "verification",
+      "RS-H46A",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "Compiled skipped ore cap and duplicate elapsed build progress controls",
+      "RS-H46A/negative",
+      "port-only: absolute Update(now) is idempotent; double elapsed is the non-idempotent control",
+      "tools/rs-jobs-econ-oracle/check.py; docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md",
+      "verification",
+      "RS-H46A",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "Release many miner builder timing and allocation measurements",
+      "RS-H46A/performance",
+      "port-only: local report only; no production backend",
+      "tools/rs-jobs-econ-oracle/check.py; docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md",
+      "verification",
+      "RS-H46A",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ],
+    [
+      "PENDING",
+      "Owned Cargo targets additive glossary parity and concise receipt",
+      "RS-H46A/docs",
+      "port-only: no dependencies services operator settings or production C# edits",
+      "tools/rs-jobs-econ-oracle/check.py; docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md",
+      "documentation",
+      "RS-H46A",
+      "next review (<=2 working days)",
+      "",
+      "independent review pending",
+      "classified"
+    ]
+  ],
+  "totalRows": 500,
+  "allRowsHaveElevenFields": true,
+  "allNewOwners": "RS-H46A",
+  "allNewCommits": "PENDING"
+}

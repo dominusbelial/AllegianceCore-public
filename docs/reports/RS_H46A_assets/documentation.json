@@ -1,0 +1,51 @@
+{
+  "startedUtc": "2026-12-09T00:19:18Z",
+  "endedUtc": "2026-12-09T00:19:19Z",
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "tools/check-glossary-links.py"
+      ],
+      "exit": 0,
+      "output": "GLOSSARY.md link check OK (1741 distinct paths checked).\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/parity-scorecard.py"
+      ],
+      "exit": 0,
+      "output": "parity-matrix.csv: validated 723 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nautoupdate | 100.00% (12/12) | 100.00% (5/5) | visual 0 | replaced 0\nbots | n/a (0/0) | n/a (0/0) | visual 0 | replaced 0\nclient | 100.00% (2/2) | 100.00% (1/1) | visual 0 | replaced 0\ncommander | 100.00% (85.000/85.000) | 100.00% (47/47) | visual 0 | replaced 0\ncommands | 100.00% (588/588) | 100.00% (190/190) | visual 0 | replaced 0\ncontent | 100.00% (8/8) | 100.00% (4/4) | visual 0 | replaced 0\nfedmsg | 100.00% (517/517) | 100.00% (126/126) | visual 0 | replaced 0\nhud | 100.00% (330/330) | 100.00% (111/111) | visual 75 | replaced 0\ninput-defaults | 91.30% (21/23) | 75.00% (6/8) | visual 0 | replaced 0\nlobby | 100.00% (56.500/56.500) | 100.00% (37/37) | visual 0 | replaced 0\nmission | 100.00% (3/3) | 100.00% (1/1) | visual 0 | replaced 0\nparts | 100.00% (161/161) | 100.00% (42/42) | visual 0 | replaced 0\nscreens | 95.03% (143.358/150.858) | 95.04% (115/121) | visual 3.360 | replaced 0\nTOTAL | 99.51% (1926.858/1936.358) | 98.85% (685/693) | visual 78.360 | replaced 0\nsim-rules-matrix.csv: validated 860 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nFedSrv mission rules (event-driven) | 98.95% (756/764) | 98.81% (332/336) | visual 0 | replaced 4\ncallbacks | 99.51% (202/203) | 98.63% (72/73) | visual 0 | replaced 0\nconstants | 100.00% (135/135) | 100.00% (39/39) | visual 0 | replaced 0\nperiodic | 93.88% (46/49) | 94.12% (16/17) | visual 0 | replaced 3\nsession | 100.00% (19/19) | 100.00% (6/6) | visual 0 | replaced 0\nsounds | 100.00% (593/593) | 100.00% (231/231) | visual 0 | replaced 0\ntreasure | 100.00% (3/3) | 100.00% (1/1) | visual 0 | replaced 0\nupdates | 97.59% (364/373) | 98.02% (99/101) | visual 0 | replaced 0\nvisibility | 100.00% (6/6) | 100.00% (2/2) | visual 0 | replaced 0\nwarnings | 100.00% (10/10) | 100.00% (2/2) | visual 0 | replaced 0\nTOTAL | 99.03% (2134/2155) | 99.01% (800/808) | visual 0 | replaced 7\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 3 rows; 3 eligible; 0 implemented; implemented weight 0\noffline-tool: 6 rows; 6 eligible; 6 implemented; implemented weight 12\nproduction: 824 rows; 795 eligible; 794 implemented; implemented weight 2122\ntest-only: 27 rows; 4 eligible; 0 implemented; implemented weight 0\ntraining-matrix.csv: validated 241 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\ntraining-framework | 83.89% (250/298) | 78.82% (67/85) | visual 0 | replaced 0\ntraining-integration | 98.77% (322/326) | 98.81% (83/84) | visual 0 | replaced 0\ntraining-missions | 95.26% (261/274) | 95.31% (61/64) | visual 0 | replaced 0\ntraining-tools | 100.00% (3/3) | 100.00% (2/2) | visual 0 | replaced 0\nTOTAL | 92.79% (836/901) | 90.64% (213/235) | visual 0 | replaced 0\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 222 rows; 216 eligible; 213 implemented; implemented weight 836\ntest-only: 19 rows; 19 eligible; 19 implemented; implemented weight 52\nlobby-matrix.csv: validated 36 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nlobby | 98.75% (79/80) | 96.77% (30/31) | visual 0 | replaced 11\nTOTAL | 98.75% (79/80) | 96.77% (30/31) | visual 0 | replaced 11\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 1 rows; 1 eligible; 1 implemented; implemented weight 1\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 35 rows; 30 eligible; 30 implemented; implemented weight 79\ntest-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nsoundengine-matrix.csv: validated 23 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nsound | 100.00% (54/54) | 100.00% (22/22) | visual 0 | replaced 1\nTOTAL | 100.00% (54/54) | 100.00% (22/22) | visual 0 | replaced 1\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 23 rows; 22 eligible; 22 implemented; implemented weight 54\ntest-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nallsrvui-matrix.csv: validated 16 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nadmin | 100.00% (44/44) | 100.00% (16/16) | visual 0 | replaced 6\nTOTAL | 100.00% (44/44) | 100.00% (16/16) | visual 0 | replaced 6\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 16 rows; 16 eligible; 16 implemented; implemented weight 44\ntest-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\neffect-matrix.csv: validated 16 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\neffect | 100.00% (18/18) | 100.00% (8/8) | visual 0 | replaced 0\nTOTAL | 100.00% (18/18) | 100.00% (8/8) | visual 0 | replaced 0\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 2 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 14 rows; 8 eligible; 8 implemented; implemented weight 18\ntest-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nbots-matrix.csv: validated 25 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nbots | 100.00% (55/55) | 100.00% (21/21) | visual 0 | replaced 4\nTOTAL | 100.00% (55/55) | 100.00% (21/21) | visual 0 | replaced 4\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 2 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 23 rows; 21 eligible; 21 implemented; implemented weight 55\ntest-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nmodel-tools-matrix.csv: validated 11 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nmodel-tools | 100.00% (16/16) | 100.00% (7/7) | visual 0 | replaced 5\nTOTAL | 100.00% (16/16) | 100.00% (7/7) | visual 0 | replaced 5\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 4 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 7 rows; 7 eligible; 7 implemented; implemented weight 16\nproduction: 0 rows; 0 eligible; 0 implemented; implemented weight 0\ntest-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\n"
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/parity-scorecard.py",
+        "docs/parity/rs-h46a-jobs-econ.csv"
+      ],
+      "exit": 0,
+      "output": "rs-h46a-jobs-econ.csv: validated 35 rows\narea | weighted (credit/weight) | unweighted (complete/eligible) | visual-weight | design-replaced-weight\nserver | 0.00% (0/35) | 0.00% (0/35) | visual 0 | replaced 0\nTOTAL | 0.00% (0/35) | 0.00% (0/35) | visual 0 | replaced 0\nReachability (config-only and test-only stay in the denominator; earn no headline credit):\nconfig-only: 0 rows; 0 eligible; 0 implemented; implemented weight 0\noffline-tool: 0 rows; 0 eligible; 0 implemented; implemented weight 0\nproduction: 0 rows; 0 eligible; 0 implemented; implemented weight 0\ntest-only: 35 rows; 35 eligible; 35 implemented; implemented weight 35\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": [
+        "bash",
+        "scripts/publish-guard.sh",
+        "85ea8222",
+        "HEAD"
+      ],
+      "exit": 0,
+      "output": "[publish-guard] no new commits\n"
+    }
+  ],
+  "parityLfOnly": true
+}

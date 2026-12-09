@@ -1,0 +1,53 @@
+{
+  "observedUtc": "2026-12-09T00:10:13Z",
+  "runs": [
+    {
+      "name": "new-tests-1",
+      "passed": 20,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2,
+      "fullOutputSha256": "6f765f755ed43a6b46096cc67b3f9010fcbaf2515239f92accc0cb7f2eed113b"
+    },
+    {
+      "name": "workspace-1",
+      "passed": 491,
+      "failed": 0,
+      "ignored": 2,
+      "binaries": 89,
+      "fullOutputSha256": "e82ec5cf8613f07172474d9a1a1ac40759acd6aaed421841d9d8e81f581f764e"
+    },
+    {
+      "name": "new-tests-2",
+      "passed": 20,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2,
+      "fullOutputSha256": "1ee0ebbea749cdc44ff62dac3bad7780c71f251e5c9ce93a847da550d2ff1e3c"
+    },
+    {
+      "name": "workspace-2",
+      "passed": 491,
+      "failed": 0,
+      "ignored": 2,
+      "binaries": 89,
+      "fullOutputSha256": "fda1f94c6229c7131851974656529055d444101076ea7fb4285133fb4aa156ff"
+    },
+    {
+      "name": "new-tests-3",
+      "passed": 20,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2,
+      "fullOutputSha256": "133e0efc74c0420c598deb57419f2fd469208d8c2a03a906389966a32e503950"
+    },
+    {
+      "name": "workspace-3",
+      "passed": 491,
+      "failed": 0,
+      "ignored": 2,
+      "binaries": 89,
+      "fullOutputSha256": "be8c2addac14a4be7c5f6063977424b74015e7657805607795ef97c98f3281e8"
+    }
+  ]
+}

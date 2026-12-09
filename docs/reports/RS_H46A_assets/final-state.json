@@ -1,0 +1,13 @@
+{
+  "observedUtc": "2026-12-09T00:19:01Z",
+  "head": "85ea82229d724232f605fa625d765ef0d8e63cc9",
+  "baselineFormattingFile": "src/Allegiance.Server.Rust/examples/join_serve.rs",
+  "baselineFormattingFileUnchanged": true,
+  "baselineFormattingFileSha256": "79dcc36d8894cbd1a2eb64ecbe84a21e4dff61db8e517c90d7f74e055d6fa22e",
+  "ledgerAddedRows": 10,
+  "ledgerAllRowsHaveElevenFields": true,
+  "ledgerNewOwner": "RS-H46A",
+  "ledgerNewCommit": "PENDING",
+  "sharedEditsAdditive": true,
+  "indexUnchanged": true
+}

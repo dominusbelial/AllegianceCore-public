@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Allegiance.Core</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="rs-oracle-runner" /><InternalsVisibleTo Include="Allegiance.Server" />
+    <Compile Include="../../../src/Allegiance.Core/**/*.cs" Exclude="../../../src/Allegiance.Core/obj/**;../../../src/Allegiance.Core/bin/**;../../../src/Allegiance.Core/Sim/NativeGotoPlan.cs;../../../src/Allegiance.Core/Sim/Ship.cs;../../../src/Allegiance.Core/Sim/Weapon.cs;../../../src/Allegiance.Core/Model/Sector.cs" />
+    <Compile Include="../../../.scratch/rs-h46a/core/NativeGotoPlan.cs;../../../.scratch/rs-h46a/core/Ship.cs;../../../.scratch/rs-h46a/core/Weapon.cs;../../../.scratch/rs-h46a/core/Sector.cs;../../rs-dock-oracle/core/DockProbe.cs;../../rs-transit-oracle/core/TransitProbe.cs;../../rs-orders-oracle/core/OrdersProbe.cs" />
+  </ItemGroup>
+  <Target Name="PrepareDockOracle" BeforeTargets="CoreCompile"><Exec Command="python3 &quot;$(MSBuildProjectDirectory)/../prepare.py&quot;" /></Target>
+</Project>

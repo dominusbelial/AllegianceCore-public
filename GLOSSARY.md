@@ -20,6 +20,23 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust NPC economy jobs (RS-H46A)** — miner target selection, ready-contender
+  arbitration, ore pools and sale accounting, builder drill/start/interruption,
+  absolute construction envelopes and station replacement, and mine/probe layers
+  in `src/Allegiance.Server.Rust/src/sim/jobs_econ.rs` and
+  `src/Allegiance.Server.Rust/src/sim/jobs_econ/`. H43 owns equipment/membership,
+  H45 navigation, H41 damage, H42 expendable construction and H48 treasury seams.
+  Native `Igc/shipIGC.cpp:1950-1997,2092-2303,2810-2829`,
+  `Igc/asteroidigc.h:47-56,221-253`, `FedSrv/FedSrv.CPP:11373-11462,13733-13860`;
+  C# policies are classified in `docs/parity/rs-h46a-jobs-econ.csv`.
+  Original/scratch/pristine C# differential, the 1,200-tick combat extension,
+  private class counts/hashes and compiled controls: `tools/rs-jobs-econ-oracle/`;
+  tests `tests/Allegiance.Server.Rust.Tests/jobs_econ.rs` and
+  `tests/Allegiance.Server.Rust.Tests/jobs_econ_alloc.rs`. Receipt:
+  `docs/reports/RS_H46A_NPC_ECONOMY_JOBS.md`. Support jobs/chatter stay with H46b,
+  research with H49 and scoring with H51; no production backend is enabled.
+
+
 - **Rust orders and flight AI (RS-H45)** — command slots and buoy ownership,
   player queue acceptance/rejection/expiry, typed and dispatch legality/defaults,
   native waypoint/approach/dodge/diversion and legacy travel controls, target
