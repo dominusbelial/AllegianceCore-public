@@ -1,0 +1,77 @@
+{
+  "core": "live/capture.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 5,
+      "side": 1,
+      "sector": 0,
+      "position": [
+        5010,
+        0,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        101
+      ]
+    }
+  ],
+  "ticks": [
+    {
+      "nowBits": "3fa999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fb999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fc3333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3fc999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd0000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd3333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd6666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fdccccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe0000000000000",
+      "controls": []
+    }
+  ],
+  "actions": [
+    {
+      "kind": "capture",
+      "ship": 900,
+      "station": 100,
+      "now": 10
+    }
+  ]
+}

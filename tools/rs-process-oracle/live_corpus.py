@@ -316,6 +316,13 @@ def write():
             actions=[dict(kind='repair',ship=900,target=901)],ticks=[dict(nowBits=struct.pack('>d',(i+1)*.05).hex(),controls=[]) for i in range(100)])
         (FIXTURES/(name+'.json')).write_text(json.dumps(nanite_case,indent=2)+'\n')
 
+    ripcord_core = copy.deepcopy(core)
+    for kind, row in ripcord_core:
+        if kind == 31:
+            put(row, 452, 0x2D, 'h')
+        if kind == 29:
+            put(row, 436, 30)  # RipcordSpeed: a 30 s countdown, no teleport in 6 s
+    (art / 'ripcord.igc').write_bytes(igc(ripcord_core))
     for name,native_phases,native_goto,cross in [
         ('live-nanite-station-legacy',False,False,False),
         ('live-nanite-station-native',True,True,False),
@@ -398,6 +405,122 @@ def write():
         miner['ticks'] = [dict(nowBits=struct.pack('>d',(i+1)*.05).hex(),controls=[]) for i in range(80)]
         (FIXTURES/('live-miner-native.json' if native else 'live-miner.json')).write_text(json.dumps(miner,indent=2)+'\n')
 
+
+    # RS-H69G2 — the H43/H46B/H44/H50 remainder corpus. Cores below add only
+    # the rows those host rules resolve: priced parts (refund/restock value),
+    # a reload-capable station type (resupply) and carrier/board hulls.
+    priced = copy.deepcopy(core)
+    for kind, row in priced:
+        if kind == 30:
+            part_id = struct.unpack_from('<h', row, 372)[0]
+            if part_id in (101, 102, 103, 104):
+                put(row, 0, {101: 1000, 102: 500, 103: 300, 104: 400}[part_id], 'i')
+    carrier = bytearray.fromhex(eq.hull(hull_id=6, mass=10, thrust=100, speed=120,
+                                max_weapons=2, max_fixed=0, fixed_pattern=[False, False]))
+    for offset, value in {368: 1, 412: 600, 424: 20, 452: 100}.items():
+        put(carrier, offset, value)
+    carrier[35:42] = b'Carrier'
+    put(carrier, 494, 0x480, 'h')
+    for mount in range(2):
+        put(carrier, 540 + 30 * mount + 26, -1, 'h')
+    turret_part = bytearray.fromhex(eq.part('weapon', 107, dtime_burst=.125,
+                                            energy_per_shot=1, c_ammo_per_shot=1))
+    put(turret_part, 0, 700, 'i')
+    (art / 'wallet.igc').write_bytes(igc([*priced, (29, carrier), (30, turret_part)]))
+    boarder = bytearray.fromhex(eq.hull(hull_id=5, mass=10, thrust=100, speed=120,
+                                max_weapons=1, max_fixed=1, fixed_pattern=[True]))
+    for offset, value in {368: 1, 412: 600, 424: 10, 452: 100}.items():
+        put(boarder, offset, value)
+    put(boarder, 494, 0x81, 'h')
+    (art / 'capture.igc').write_bytes(igc([*priced, (29, boarder)]))
+    reload_core = copy.deepcopy(core)
+    for kind, row in reload_core:
+        if kind == 31:
+            put(row, 452, 0x125, 'h')
+    (art / 'reload.igc').write_bytes(igc(reload_core))
+
+    def plain(name, core_file, ships, ticks=40, actions=None, extra=None):
+        value = dict(core='live/' + core_file, map='live/map.igc', seed=123, now=0,
+                     ships=ships,
+                     ticks=[dict(nowBits=struct.pack('>d', (i + 1) * .05).hex(), controls=[])
+                            for i in range(ticks)])
+        if actions:
+            value['actions'] = actions
+        if extra:
+            value.update(extra)
+        (FIXTURES / (name + '.json')).write_text(json.dumps(value, indent=2) + '\n')
+        return value
+
+    # H43 remainder — RestockOnDock's pool refill on a peer dock (C#
+    # Server.Docking.cs:1889-1911,1922-2037).
+    plain('live-dock-restock', 'wallet.igc',
+          [dict(id=900, hull=0, side=0, sector=0, position=[5010, 0, 0], velocity=[0, 0, 0],
+                parts=[101, 102], peer=True, wallet=100, ammo=0, fuel=0, energy=0,
+                fraction=.5, shield=.5)],
+          ticks=20, actions=[dict(kind='dock', ship=900, station=100, now=10)])
+    # H43 remainder — PerformBoard's refund + turret seating (Server.Docking.cs:
+    # 92-231,1789-1805; FedSrv.CPP:2428-2446). Both ships are docked peers;
+    # the carrier's slot 1 carries the turret weapon.
+    plain('live-board-refund', 'wallet.igc',
+          [dict(id=900, hull=0, side=0, sector=0, position=[5010, 0, 0], velocity=[0, 0, 0],
+                parts=[101, 102], peer=True, wallet=0),
+           dict(id=901, hull=6, side=0, sector=0, position=[5020, 0, 0], velocity=[0, 0, 0],
+                parts=[[107, 1]], peer=True)],
+          ticks=10,
+          actions=[dict(kind='dock', ship=900, station=100, now=10),
+                   dict(kind='dock', ship=901, station=100, now=10),
+                   dict(kind='board', ship=900, carrier=901, now=10)])
+    # H43 remainder — CaptureStationEvent's side counter (fsship.cpp:600-629,
+    # Server.Combat.cs:1516-1560). The allied + friendly-fire branch is the
+    # reachable capture leg: fixture stations start at full shield.
+    plain('live-capture', 'capture.igc',
+          [dict(id=900, hull=5, side=1, sector=0, position=[5010, 0, 0], velocity=[0, 0, 0],
+                parts=[101])],
+          ticks=10, actions=[dict(kind='capture', ship=900, station=100, now=10)])
+    # H43/H46B — PerformRelaunch: the carrier-landing restock core, the native
+    # fallback launch pose and the autopilot re-task (Server.Docking.cs:1443-1566).
+    plain('live-carrier-relaunch', 'wallet.igc',
+          [dict(id=900, hull=0, side=0, sector=0, position=[0, 0, 0], velocity=[0, 0, 0],
+                parts=[101, 102], peer=True, wallet=1000, ammo=2, fuel=5, energy=4,
+                fraction=.4, shield=.2),
+           dict(id=901, hull=6, side=0, sector=0, position=[0, 0, 0], velocity=[0, 0, 0],
+                parts=[])],
+          ticks=10, actions=[dict(kind='relaunch', lander=900, carrier=901, now=10)])
+    # H46B remainder — TryStartAmmoResupply's latch and plan goto (Ship.cs:
+    # 8594-8698), the afterburner leg (shipIGC.cpp:2752-2754,2830-2833).
+    plain('live-wingman-resupply', 'reload.igc',
+          [dict(id=900, hull=0, side=0, sector=0, position=[4000, 0, 0], velocity=[0, 0, 0],
+                parts=[101], pilot=2, ammo=0)],
+          ticks=40, actions=[dict(kind='resupply', ship=900, now=10)],
+          extra=dict(npcResupply=True))
+    # H46B remainder — the alliance-aware IsFriendlySide gate of the wingman
+    # repair plot (Ship.cs:8228-8294, shipIGC.cpp:1223-1224,2653-2665).
+    plain('live-repair-allied', 'nanite.igc',
+          [dict(id=900, hull=0, side=0, sector=0, position=[0, 0, 0], velocity=[0, 0, 0],
+                parts=[106], pilot=2, ore=12),
+           dict(id=901, hull=4, side=1, sector=0, position=[0, 0, -100], velocity=[0, 0, 0],
+                parts=[], fraction=.2)],
+          ticks=100, actions=[dict(kind='repair', ship=900, target=901)],
+          extra=dict(alliances=[[0, 1]], alliedViz=True))
+    # H44 remainder — the automatic ripcord request leg: an autopiloted NPC
+    # travelling cross-cluster asks for a ripcord when a friendly
+    # c_sabmRipcord anchor is reachable and safe (native shipIGC.cpp:2064-2078;
+    # C# Ship.cs:7415-7490 RequestRipcord).
+    plain('live-auto-ripcord', 'ripcord.igc',
+          [dict(id=900, hull=0, side=0, sector=1, position=[13000, 0, 0],
+                velocity=[0, 0, 0], parts=[101], pilot=2, ore=12),
+           dict(id=901, hull=0, side=0, sector=0, position=[100, 0, -70],
+                velocity=[0, 0, 0], parts=[], fraction=.2)],
+          ticks=120, actions=[dict(kind='repair', ship=900, target=901)],
+          extra=dict(observeState=True))
+    # H50 remainder — allied visibility legs and the host export latch
+    # (FedSrv.CPP:10893-10895,10989-11000; Server/DiscoveryLatch.cs).
+    plain('live-alliance-visibility', 'core.igc',
+          [dict(id=900, hull=0, side=0, sector=0, position=[0, 0, 0], velocity=[0, 0, 0],
+                parts=[]),
+           dict(id=901, hull=0, side=1, sector=0, position=[400, 0, 0], velocity=[0, 0, 0],
+                parts=[])],
+          ticks=60, extra=dict(alliances=[[0, 1]], alliedViz=True, observeExports=True))
 
     # Real H42 deployment input, followed solely by actual mission ticks.
     mine_case=dict(core='live/mines.igc',map='live/map.igc',seed=123,

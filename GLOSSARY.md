@@ -108,6 +108,28 @@ list in **reverse**.
   Started defections requiring side reset, H69G families, ordinary Games
   and match completion remain gated; this is not full-server certification.
 
+- **Rust live host-rule remainder (RS-H69G2)** — `src/Allegiance.Server.Rust/src/server/live/docking.rs`
+  adds the H43 host callbacks the dock kernel raises: `RefundHardware` and the
+  `RestockOnDock`/`RefillAndRestock` core (successor upgrade, pool resets and the
+  wallet differential, C# `src/Allegiance.Server/Server.Docking.cs` 1789–2037),
+  the capture side counter (C# `Server.Combat.cs` 1516–1560) and `PerformRelaunch`
+  (carrier landing: restock, native fallback launch pose, autopilot re-task).
+  `server/live/support.rs` owns the alliance-aware repair gate, the resupply
+  latch (`TryStartAmmoResupply`, C# `Core/Sim/Ship.cs` 8594–8698) and the plan
+  goto the shared H45 steer law flies. `server/live/navigation.rs` enables the
+  automatic ripcord request (native `Igc/shipIGC.cpp` 2064–2078). The graph
+  publishes per-ship wallets, base-capture counters and the host discovery latch
+  (`src/Allegiance.Server.Rust/src/server/live/sight.rs`, C#
+  `Server/DiscoveryLatch.cs`); alliance groups/pairs feed the sweep, damage and
+  repair friendly gates. Public C# raw-bit scenarios:
+  `tools/rs-process-oracle/live_world.py` (`live-dock-restock`, `live-board-refund`,
+  `live-capture`, `live-carrier-relaunch`, `live-wingman-resupply`,
+  `live-repair-allied`, `live-alliance-visibility`, `live-auto-ripcord`); parity:
+  `docs/parity/rs-h69g2-live-rules.csv`; receipt:
+  `docs/reports/RS_H69G2_LIVE_RULES_FAMILIES.md`. H49 purchase/loadout, session
+  peers, launchers/missiles/probes/chaff and ordinary Games activation stay with
+  RS-H69F/H69H/RS-H42B.
+
 - **Rust process continuation (RS-H69C, partial)** — dynamic mission/research
   Brotli producers in `src/Allegiance.Server.Rust/src/server/briefing.rs`,
   an opt-in fixture H61/H62/H63 projection in

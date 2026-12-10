@@ -4,7 +4,7 @@
 //! H45/H41; the support owner supplies the post-navigation repair controls.
 use super::*;
 use crate::sim::{
-    jobs_support::{Support, repair},
+    jobs_support::{Support, carrier, repair, resupply},
     orders::{
         legacy, native, navigation,
         slots::{Reference, Slots, Type},
@@ -115,9 +115,52 @@ impl State {
             })
         }
     }
+    /// The plan slot's goto target as a travel goal (`SetCommand(c_cmdPlan,
+    /// pstation, c_cidGoto)`, clintlib.cpp:3711-3712) — the resupply trip's
+    /// destination the shared H45 steer law flies to.
+    pub(super) fn plan_goal(&self, index: usize) -> Option<native::Target> {
+        let actor = &self.actors[index];
+        let plan = actor.support.slots.commands[crate::sim::orders::slots::PLAN];
+        let target = plan.target?;
+        if plan.id != crate::sim::orders::slots::GOTO {
+            return None;
+        }
+        if target.kind == Type::Station {
+            let station = self
+                .static_models
+                .iter()
+                .find(|s| s.identity == target.handle)?;
+            return Some(native::Target {
+                key: (native::Kind::Station as i32 + 1) * 65536 + i32::from(station.wire_id as u16),
+                cluster: station.sector,
+                kind: native::Kind::Station,
+                position: station.position,
+                radius: station.radius,
+                velocity: Vector::ZERO,
+                present: station.live,
+                ..Default::default()
+            });
+        }
+        let ship = self.ships.ship(target.handle)?;
+        Some(native::Target {
+            key: (native::Kind::Ship as i32 + 1) * 65536 + i32::from(target.wire_id as u16),
+            cluster: ship.sector?,
+            kind: native::Kind::Ship,
+            position: ship.position,
+            velocity: ship.equipment.kinematics.velocity,
+            radius: ship.radius(),
+            present: true,
+            ..Default::default()
+        })
+    }
     pub(super) fn repair_plot(&mut self, index: usize, event: stages::Event) {
         let actor = &self.actors[index];
         if !actor.support.job.has_repair_order() {
+            return;
+        }
+        // Ship.TickOrder.cs:136-141: a getting-ammo wingman is on its resupply
+        // goto and skips this plot (native shipIGC.cpp:2752-2762).
+        if actor.support.slots.getting_ammo {
             return;
         }
         let Some(ship) = self.ships.ship(actor.identity) else {
@@ -164,7 +207,9 @@ impl State {
                     dead: s.dead(),
                     docked: s.station.is_some(),
                     sector: s.sector,
-                    friendly: ship.side.is_some() && s.side == ship.side,
+                    // C# Ship.IsFriendlySide (shipIGC.cpp:1223-1224): own side
+                    // or an ally — the same `AreSidesFriendly` rule the sweep uses.
+                    friendly: sides_friendly(&self.sides, &self.allied_pairs, ship.side, s.side),
                     live: s.live,
                     present: true,
                     position: s.position,
@@ -196,7 +241,7 @@ impl State {
                     dead: !s.live,
                     docked: false,
                     sector: Some(s.sector),
-                    friendly: ship.side.is_some() && ship.side == s.side,
+                    friendly: sides_friendly(&self.sides, &self.allied_pairs, ship.side, s.side),
                     live: s.live,
                     present: s.live && s.sector == event.sector,
                     position: s.position,
@@ -274,5 +319,188 @@ impl State {
         let ship = self.ships.ship_mut(identity).unwrap();
         ship.equipment.inputs.controls = output.controls;
         ship.equipment.state_m = output.state;
+    }
+    /// `Ship.TryStartAmmoResupply`'s target scan (`Ship.cs:8594-8651`,
+    /// `FindResupplyTarget` :8666-8698) over the live sector: friendly
+    /// c_sabmReload stations, land-on-carrier hulls' same-side carriers, and
+    /// the host's cross-cluster reload-station fallback.
+    fn resupply_facts(
+        &self,
+        index: usize,
+        sector: i16,
+        position: Vector,
+    ) -> Option<(
+        Vec<resupply::StationFact>,
+        Vec<resupply::CarrierFact>,
+        Option<Reference>,
+    )> {
+        let actor = &self.actors[index];
+        let ship = self.ships.ship(actor.identity)?;
+        let side = ship.side;
+        let stations: Vec<resupply::StationFact> = self
+            .ships
+            .stations
+            .iter()
+            .filter(|s| s.sector == sector && !s.dead && s.resolved)
+            .filter(|s| sides_friendly(&self.sides, &self.allied_pairs, side, Some(s.side)))
+            .filter(|s| s.capabilities & carrier::SABM_RELOAD != 0)
+            .filter_map(|s| {
+                Some(resupply::StationFact {
+                    reference: Reference {
+                        handle: s.id,
+                        kind: Type::Station,
+                        wire_id: self
+                            .static_models
+                            .iter()
+                            .find(|m| m.identity == s.id)?
+                            .wire_id,
+                    },
+                    friendly: true,
+                    reload: true,
+                    position: s.position,
+                })
+            })
+            .collect();
+        let carriers: Vec<resupply::CarrierFact> = self
+            .ships
+            .members(sector)
+            .iter()
+            .filter_map(|&id| self.ships.ship(id))
+            .filter(|s| s.id != actor.identity && s.live && s.side == side)
+            .filter(|s| s.equipment.hull.habm_capabilities.0 & carrier::HABM_CARRIER != 0)
+            .map(|s| resupply::CarrierFact {
+                handle: s.id,
+                same_side: true,
+                dead: s.dead(),
+                carrier: true,
+                position: s.position,
+            })
+            .collect();
+        // FindNearestFriendlyStationAnyCluster(c_sabmReload) (Ship.cs:8697):
+        // the host's cross-cluster fallback for the station leg.
+        let fallback = self
+            .ships
+            .stations
+            .iter()
+            .filter(|s| !s.dead && s.resolved && s.capabilities & carrier::SABM_RELOAD != 0)
+            .filter(|s| sides_friendly(&self.sides, &self.allied_pairs, side, Some(s.side)))
+            .min_by(|a, b| {
+                (a.position - position)
+                    .length_squared()
+                    .total_cmp(&(b.position - position).length_squared())
+            })
+            .and_then(|s| {
+                Some(Reference {
+                    handle: s.id,
+                    kind: Type::Station,
+                    wire_id: self
+                        .static_models
+                        .iter()
+                        .find(|m| m.identity == s.id)?
+                        .wire_id,
+                })
+            });
+        Some((stations, carriers, fallback))
+    }
+    /// The host's resupply trigger (Ship.cs:4015, the launcher reload failure):
+    /// `TryStartAmmoResupply` over the live sector, the graph's command entry.
+    pub(super) fn resupply_start(&mut self, wire: i16, _now: f64) -> bool {
+        let Some(index) = self.actors.iter().position(|a| a.wire_id == wire) else {
+            return false;
+        };
+        let Some(ship) = self.ships.ship(self.actors[index].identity) else {
+            return false;
+        };
+        let Some(sector) = ship.sector else {
+            return false;
+        };
+        let position = ship.position;
+        let pilot = ship.pilot_type;
+        let dead = ship.dead();
+        let docked = ship.station.is_some();
+        let parent = ship.parent.is_some();
+        let land = ship.equipment.hull.habm_capabilities.0 & carrier::HABM_LAND_ON_CARRIER != 0;
+        let fraction = ship.fraction;
+        let last_update = ship.equipment.last_update;
+        let (stations, carriers, fallback) = self.resupply_facts(index, sector, position).unwrap();
+        let gate = self.npc_resupply;
+        let actor = &mut self.actors[index];
+        actor.support.slots.npc = pilot < 10;
+        actor.support.slots.pilot = pilot;
+        actor.support.slots.fraction = fraction;
+        actor.support.slots.last_update = last_update;
+        let own = actor.identity;
+        let started = resupply::try_start(
+            &mut actor.support.job,
+            &mut actor.support.slots,
+            resupply::Facts {
+                gate,
+                npc: pilot < 10,
+                pilot,
+                dead,
+                docked,
+                parent,
+                land_on_carrier: land,
+                own,
+                position,
+                stations: &stations,
+                carriers: &carriers,
+                fallback,
+            },
+            &mut (),
+        );
+        !matches!(started, resupply::Started::None)
+    }
+    /// `Ship.TickOrder.cs:59-74` — the pre-plot getting-ammo clear, run before
+    /// this tick's plot as C# does (Ship.PreplotMoveCore).
+    pub(super) fn resupply_preplot(&mut self, index: usize) {
+        let actor = &self.actors[index];
+        if !actor.support.slots.getting_ammo {
+            return;
+        }
+        let Some(ship) = self.ships.ship(actor.identity) else {
+            return;
+        };
+        let health = actor
+            .support
+            .job
+            .ammo_carrier
+            .and_then(|id| self.ships.ship(id))
+            .map(|c| resupply::CarrierHealth {
+                dead: c.dead(),
+                gone: c.station.is_some() || c.sector.is_none(),
+                side_changed: c.side != ship.side,
+            });
+        let ammo = f32::from(ship.equipment.ammo);
+        let parent = ship.parent.is_some();
+        let docked = ship.station.is_some();
+        if docked {
+            // Docked ships returned at the top of OnUpdate: the latch survives
+            // a docked mid-resupply (Ship.TickOrder.cs:53-58).
+            return;
+        }
+        let actor = &mut self.actors[index];
+        resupply::preplot_clear(
+            &mut actor.support.job,
+            &mut actor.support.slots,
+            ammo,
+            parent,
+            false,
+            health,
+            &mut (),
+        );
+    }
+    /// shipIGC.cpp:2752-2754,2830-2833 — the resupply goto's afterburner bit.
+    pub(super) fn resupply_afterburner(&mut self, index: usize) {
+        let actor = &self.actors[index];
+        let ammo = actor.support.slots.getting_ammo;
+        let Some(ship) = self.ships.ship_mut(actor.identity) else {
+            return;
+        };
+        ship.equipment.state_m = resupply::resupply_afterburner(
+            ammo,
+            ship.equipment.inputs.controls.throttle,
+            ship.equipment.state_m,
+        );
     }
 }

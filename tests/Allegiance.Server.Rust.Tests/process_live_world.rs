@@ -200,6 +200,14 @@ differential! {
     csharp_dead_ship_fuel_pack_loot_drop => "live-loot-fuel",
     csharp_flag_secure_at_own_station => "live-flag-secure",
     csharp_flag_not_secured_at_foreign_station => "live-flag-secure-refused",
+    csharp_peer_dock_restock_refills_pools => "live-dock-restock",
+    csharp_board_refund_and_turret_seat => "live-board-refund",
+    csharp_capture_base_counter => "live-capture",
+    csharp_carrier_landing_restock_and_relaunch_pose => "live-carrier-relaunch",
+    csharp_wingman_ammo_resupply_latch => "live-wingman-resupply",
+    csharp_allied_wingman_repair => "live-repair-allied",
+    csharp_allied_visibility_and_export_latch => "live-alliance-visibility",
+    csharp_automatic_ripcord_request => "live-auto-ripcord",
 }
 
 #[test]

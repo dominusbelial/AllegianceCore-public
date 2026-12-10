@@ -109,6 +109,9 @@ impl State {
         let Some(index) = self.actors.iter().position(|a| a.wire_id == e.object) else {
             return;
         };
+        // Ship.TickOrder.cs:59-74 / Ship.cs:1713-1720: the pre-plot getting-ammo
+        // clear runs before this tick's plot.
+        self.resupply_preplot(index);
         let actor = &self.actors[index];
         let Some(ship) = self.ships.ship(actor.identity) else {
             return;
@@ -122,7 +125,7 @@ impl State {
         }
         let id = actor.identity;
         let sector = ship.sector.unwrap_or(-1);
-        let mut target = self.repair_goal(index);
+        let mut target = self.repair_goal(index).or_else(|| self.plan_goal(index));
         if target.is_none() {
             target = self.jobs.goal(&self.ships, id);
             if let Some(t) = &mut target
@@ -214,15 +217,13 @@ impl State {
         scratch.clusters.clear();
         scratch
             .clusters
-            .extend(self.ships.sectors.iter().map(|(id, _)| {
-                native::Cluster {
-                    id: *id,
-                    friendly: !self
-                        .ships
-                        .stations
-                        .iter()
-                        .any(|s| s.sector == *id && !s.dead && Some(s.side) != ship.side),
-                }
+            .extend(self.ships.sectors.iter().map(|(id, _)| native::Cluster {
+                id: *id,
+                friendly: !self.ships.stations.iter().any(|s| {
+                    s.sector == *id
+                        && !s.dead
+                        && !sides_friendly(&self.sides, &self.allied_pairs, ship.side, Some(s.side))
+                }),
             }));
         let ga = self
             .economy
@@ -230,6 +231,7 @@ impl State {
             .map_or([1.0; 4], |s| [s.ga[1], s.ga[0], s.ga[2], s.ga[3]]);
         let npc = ship.pilot_type < 10;
         let autopilot = actor.autopilot;
+        let unparented = ship.parent.is_none();
         let ready = self.jobs.mining_controls(&mut self.ships, id, e.time, ga);
         if !ready {
             self.actors[index].navigation.plot(
@@ -250,7 +252,13 @@ impl State {
                     ripcord_obstacles: &scratch.obstacles,
                     clusters: &scratch.clusters,
                     view: 0,
-                    allow_ripcord: false,
+                    // Native PlotShipMove's automatic request leg
+                    // (`shipIGC.cpp:2064-2078`): an autopiloted, unparented ship
+                    // with a cross-cluster goal asks for a ripcord when its H45
+                    // goal resolves a reachable, safe anchor. C# runs the same
+                    // leg for every NPC plot (`Ship.cs:7415-7490`, called from
+                    // ApplyNpcAutopilot's cross-cluster branches).
+                    allow_ripcord: (npc || autopilot) && unparented,
                 },
                 &mut scratch.navigation,
                 &mut Site {
@@ -289,6 +297,9 @@ impl State {
             }
         }
         self.repair_plot(index, e);
+        // shipIGC.cpp:2752-2754,2830-2833 — the resupply goto burns the
+        // afterburner once the plotted throttle is full.
+        self.resupply_afterburner(index);
         self.jobs.builder_controls(&mut self.ships, id);
         if let Some(ship) = self.ships.ship(id)
             && let Some(sm) = mission

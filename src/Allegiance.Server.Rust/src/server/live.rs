@@ -87,6 +87,18 @@ pub enum Effect {
     Contact(crate::collision::contacts::Event),
     Job(jobs_econ::Event),
     Dock(dock::Event),
+    /// A wallet credit/charge (`PlayerWallet.Money`, `PlayerWallet.cs:50`);
+    /// positive `delta` = refund/credit, negative = restock cost.
+    Wallet {
+        ship: u64,
+        delta: i32,
+    },
+    /// `CFSShip::CaptureStation`'s side counter (`fsship.cpp:617`).
+    Capture {
+        ship: u64,
+        station: u64,
+        side: i16,
+    },
 }
 
 #[derive(Clone, Copy)]
@@ -170,6 +182,33 @@ pub struct State {
     object_ids: crate::world::ids::WireIds,
     pub treasures: treasure::Treasures,
     pub mines: Vec<mines::Mine>,
+    /// Per-side base-capture counters (`Side.BaseCaptures`, the P752 port of
+    /// native `pside->AddBaseCapture()`, `fsship.cpp:617`), aligned with `sides`.
+    pub base_captures: Vec<i32>,
+    /// Explicit allied side pairs — C# `Mission.AlliedSidePairs`
+    /// (`Model/Mission.cs:533`) combined with the live groups; the same public
+    /// override C# `AreSidesFriendly` reads (`Igc/igc.h:4297-4305`).
+    pub allied_pairs: Vec<(i16, i16)>,
+    /// `Mission.AllowAlliedViz` (`Model/Mission.cs:260`), the native
+    /// `bAllowAlliedViz` gate of the sweep's allied legs (`FedSrv.CPP:10893-10895`).
+    pub allied_viz: bool,
+    /// The graph-side peer wallets (`PlayerWallet.Money`, `PlayerWallet.cs:50`,
+    /// the wire `int`). Session peers are RS-H69F's; this lane publishes the
+    /// value the host rules charge and credit (`Server.Docking.cs:1793-1911`),
+    /// keyed by the ship's mission identity so wire reuse cannot leak a balance.
+    pub wallets: BTreeMap<u64, i32>,
+    /// `Mission.NpcWingmanAmmoResupply` (`Ship.cs:8594`; native
+    /// `clintlib.cpp:3697` gate of the wingman resupply latch).
+    pub npc_resupply: bool,
+    /// The host's discovery/export latch (`Server/DiscoveryLatch.cs`, the
+    /// once-per-(side, object) `ShowObject` export, `FedSrv.CPP:10766-10775`).
+    pub exports: crate::visibility::latch::DiscoveryLatch,
+    /// Reused per-tick scan of the previous `SeenBySide` bits of every
+    /// visibility body, with the (kind, object id) each body exports under.
+    export_bodies: Vec<(usize, u8, i16)>,
+    export_current: Vec<(usize, u8, i16)>,
+    export_index: Vec<usize>,
+    seen_before: Vec<bool>,
     static_models: Vec<sight::StaticModel>,
     next_identity: u64,
     next_model_order: u64,
@@ -219,6 +258,34 @@ impl State {
                 .iter()
                 .any(|s| s.identity == id && s.live)
     }
+}
+
+/// C# `Mission.AreSidesFriendly` (`Igc/igc.h:4297-4305`, `Model/Mission.cs:545-557`):
+/// same side, the explicit host/test pair override, or both sides carrying the
+/// same non-`NA` `Side.AllyGroup`.
+pub(super) fn sides_friendly(
+    sides: &[SideInfo],
+    pairs: &[(i16, i16)],
+    a: Option<i16>,
+    b: Option<i16>,
+) -> bool {
+    let (Some(a), Some(b)) = (a, b) else {
+        return false;
+    };
+    if a == b || pairs.contains(&(a, b)) || pairs.contains(&(b, a)) {
+        return true;
+    }
+    let mut ga = None;
+    let mut gb = None;
+    for s in sides {
+        if s.id == a {
+            ga = s.ally_group;
+        }
+        if s.id == b {
+            gb = s.ally_group;
+        }
+    }
+    ga.is_some() && ga == gb
 }
 
 pub struct LiveWorld {
@@ -306,6 +373,16 @@ impl LiveWorld {
             ),
             treasures: treasure::boot(boot, now),
             mines: Vec::new(),
+            base_captures: vec![0; boot.sides.len()],
+            allied_pairs: Vec::new(),
+            allied_viz: false,
+            wallets: BTreeMap::new(),
+            npc_resupply: false,
+            exports: crate::visibility::latch::DiscoveryLatch::new(),
+            export_bodies: Vec::new(),
+            export_current: Vec::new(),
+            export_index: Vec::new(),
+            seen_before: Vec::new(),
             static_models: Vec::new(),
             next_identity: 1,
             next_model_order: 1,
@@ -415,6 +492,7 @@ impl LiveWorld {
             host.loot.clear();
         }
         state.ships.started = stages.stage == Stage::Started;
+        state.capture_seen();
         stages.update(
             now,
             &mut |mission: &mut stages::Mission, event: stages::Event| {
@@ -505,6 +583,13 @@ impl LiveWorld {
                             state.rescue_pass(event, &mut docking[si]);
                         }
                     }
+                    "carrierLanding" => {
+                        // C# Sector.Update's ResolveCarrierLandings pass
+                        // (Model/Sector.cs:1242-1244) → the host's PerformRelaunch.
+                        if let Some(si) = sector {
+                            state.carrier_landings(event.sector, &mut docking[si]);
+                        }
+                    }
                     "mining" => {
                         state.mining(event, job_scratch);
                         state.publish(mission, event.sector, transit);
@@ -542,7 +627,13 @@ impl LiveWorld {
                     _ => {}
                 }
             },
-        )
+        )?;
+        // `Server.Broadcast.SweepCrossSideDiscoveryExports` (Server.cs:605):
+        // every rise of a side's `SeenBySide` in this tick's sweeps becomes one
+        // discovery export, latched once per (recipient, kind, object) —
+        // native's once-per-object `ShowObject` (FedSrv.CPP:10766-10775).
+        state.latch_rises();
+        Ok(())
     }
 
     pub fn projectile_count(&self) -> usize {
@@ -575,5 +666,116 @@ impl LiveWorld {
         self.state
             .ship_mut(wire)
             .is_some_and(|s| s.equipment.mount_part(&part, amount, mount, 240))
+    }
+    /// The graph-side peer wallet (`LiveShip.Wallet`, `PlayerWallet.cs:50`).
+    /// Session admission is RS-H69F's; fixtures hand the ship its wallet and
+    /// the host rules (`RefundHardware`, `RestockOnDock`) charge it.
+    pub fn set_wallet(&mut self, wire: i16, money: i32) -> bool {
+        let Some(index) = self.state.actors.iter().position(|a| a.wire_id == wire) else {
+            return false;
+        };
+        let identity = self.state.actors[index].identity;
+        self.state.wallets.insert(identity, money);
+        true
+    }
+    /// `PerformBoard`'s carrier gate (`FedSrv.CPP:2340`): a peer-owned carrier.
+    /// `_peerShips` membership is the port's player/bot distinction.
+    pub fn set_peer(&mut self, wire: i16, peer: bool) -> bool {
+        self.state.ship_mut(wire).is_some_and(|s| {
+            s.peer = peer;
+            true
+        })
+    }
+    /// `CHANGE_ALLIANCE`'s group write (`FedSrv/fsmission.cpp:5638-5811`, P190)
+    /// as the graph-side pair the C# `AlliedSidePairs` override also carries.
+    pub fn set_alliance(&mut self, a: i16, b: i16) {
+        if a == b || self.state.allied_pairs.contains(&(a, b)) {
+            return;
+        }
+        self.state.allied_pairs.push((a, b));
+        // The native group itself: both sides join one fresh group, so every
+        // `AreSidesFriendly` reader (dock, repair, ripcord, sweep) sees it.
+        let group = self
+            .state
+            .sides
+            .iter()
+            .filter_map(|s| s.ally_group)
+            .max()
+            .map_or(0, |g| g.wrapping_add(1));
+        for side in &mut self.state.sides {
+            if side.id == a || side.id == b {
+                side.ally_group = Some(group);
+            }
+        }
+        for side in &mut self.state.jobs.sides {
+            if side.id == a || side.id == b {
+                side.ally = Some(i16::from(group));
+            }
+        }
+    }
+    /// `Mission.AllowAlliedViz` (`Model/Mission.cs:260`).
+    pub fn set_allied_viz(&mut self, enabled: bool) {
+        self.state.allied_viz = enabled;
+    }
+    /// `Mission.NpcWingmanAmmoResupply` (`Ship.cs:8594` gate).
+    pub fn set_npc_resupply(&mut self, enabled: bool) {
+        self.state.npc_resupply = enabled;
+    }
+    /// `PerformBoard` (`Server.Docking.cs:92-231`) through H43's kernel.
+    pub fn board(&mut self, boarder: i16, carrier: i16, now: f64) -> bool {
+        let (Some(boarder), Some(carrier)) = (
+            self.state.actor(boarder).map(|a| a.identity),
+            self.state.actor(carrier).map(|a| a.identity),
+        ) else {
+            return false;
+        };
+        self.state.ships.mission_time = now;
+        self.state
+            .with_docking(|world, site| world.board(boarder, carrier, now, site))
+    }
+    /// `DockWithStationEvent` arrival (`Server.Docking.cs:4245`, Sector.cs:4941).
+    pub fn dock_at(&mut self, ship: i16, station: i16, now: f64) -> bool {
+        let Some(ship) = self.state.actor(ship).map(|a| a.identity) else {
+            return false;
+        };
+        let Some(station) = self.state.station_identity(station) else {
+            return false;
+        };
+        self.state.ships.mission_time = now;
+        self.state
+            .with_docking(|world, site| world.dock_at(ship, station, now, site))
+    }
+    /// `CaptureStationEvent`'s host half (`Server.Combat.cs:1516-1560`,
+    /// fsship.cpp:600-629): the capturing side's base-capture counter. The
+    /// sim-side re-side and the damage fudge are H43's kernel (Model/Sector.cs:
+    /// 4898-4917), not this lane's home.
+    pub fn capture(&mut self, ship: i16, station: i16, now: f64) -> bool {
+        let (Some(ship), Some(station)) = (
+            self.state.actor(ship).map(|a| a.identity),
+            self.state.station_identity(station),
+        ) else {
+            return false;
+        };
+        self.state.ships.mission_time = now;
+        self.state.with_docking(|world, site| {
+            dock::Site::capture(site, world, ship, station);
+            true
+        })
+    }
+    /// `Ricord`-free graph entry for the host's resupply trigger.
+    pub fn resupply(&mut self, wire: i16, now: f64) -> bool {
+        self.state.resupply_start(wire, now)
+    }
+    /// `PerformRelaunch` (`Server.Docking.cs:1443-1566`): the carrier-landing
+    /// host body — restock, launch pose and the autopilot re-task.
+    pub fn relaunch(&mut self, lander: i16, carrier: i16, now: f64) -> bool {
+        let (Some(lander), Some(carrier)) = (
+            self.state.actor(lander).map(|a| a.identity),
+            self.state.actor(carrier).map(|a| a.identity),
+        ) else {
+            return false;
+        };
+        self.state.ships.mission_time = now;
+        self.state.relaunch(lander, carrier)
     }
 }

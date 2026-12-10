@@ -5,6 +5,8 @@ using Allegiance.Core;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
+using Allegiance.Core.Transport;
+using Allegiance.Server;
 
 namespace RsProcessOracle;
 
@@ -19,6 +21,8 @@ internal sealed partial class LiveWorldProbe : IIgcSite
     readonly JsonArray damage = [];
     bool observeDamage;
     bool observeKills;
+    bool observeExports;
+    bool observeState;
     readonly JsonArray kills=[];
     public void KillShipEvent(double now,IShipIgc ship,IModelIgc? launcher,float amount,Vector3 p1,Vector3 p2) {
         short? credit=launcher is Ship source ? source.Id : launcher is Station station ? station.StationId : null;
@@ -32,6 +36,13 @@ internal sealed partial class LiveWorldProbe : IIgcSite
     public void DamageShipEvent(double now,IShipIgc ship,IModelIgc? launcher,byte type,float amount,float leakage,Vector3 p1,Vector3 p2) => damage.Add(new JsonObject { ["ship"]=((Ship)ship).Id,["amount"]=F(amount),["time"]=D(now) });
     Mission mission = null!;
     readonly List<Ship> ships = [];
+    // RS-H69G2 — the graph-side peer wallets, one per fixture peer ship, held
+    // in the production LiveShip records the rules read through LiveOf.
+    readonly Dictionary<short, PlayerWallet> wallets = [];
+    readonly Dictionary<short, object> lives = [];
+    object? peerMap;
+    object latch = null!;
+    readonly Dictionary<(short Side, short Id, byte Kind), bool> seenBefore = [];
     readonly Allegiance.Server.Server rules = new();
     public void BucketCompleted(IBucketIgc bucket,double now) => Program.Call(rules,"OnBucketCompleted",bucket,now);
     readonly object host = Activator.CreateInstance(typeof(Allegiance.Server.Server).Assembly.GetType("Allegiance.Server.ServerHost")!,nonPublic:true)!;
@@ -39,6 +50,11 @@ internal sealed partial class LiveWorldProbe : IIgcSite
     public bool DockWithStationEvent(IShipIgc ship,IStationIgc station) => (bool)Program.Call(host,"DockWithStationEvent",ship,station)!;
     public bool HitTreasureEvent(double now,IShipIgc ship,ITreasureIgc treasure) => (bool)Program.Call(host,"HitTreasureEvent",now,ship,treasure)!;
     public void HitWarpEvent(IShipIgc ship,IWarpIgc warp) => Program.Call(host,"HitWarpEvent",ship,warp);
+    // Server.Lifecycle.cs:1008-1009,1579-1599 — the NPC ripcord request,
+    // continuation test and teleport all go through the same production host.
+    public void RequestRipcord(IShipIgc ship,IClusterIgc cluster) => Program.Call(rules,"OnNpcRequestRipcord",(Ship)ship,(Sector)cluster);
+    public bool ContinueRipcord(IShipIgc ship,IModelIgc? model) => (bool)Program.Call(host,"ContinueRipcord",ship,model)!;
+    public bool UseRipcord(IShipIgc ship,IModelIgc? model) => (bool)Program.Call(host,"UseRipcord",ship,model)!;
     static uint F(float value) => BitConverter.SingleToUInt32Bits(value);
     static string D(double value) => $"{BitConverter.DoubleToUInt64Bits(value):x16}";
     static JsonArray V(Vector3 value) => new(F(value.X), F(value.Y), F(value.Z));
@@ -53,6 +69,83 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             ["position"] = V(projectile.Position), ["velocity"] = V(projectile.Velocity), ["lifespan"] = F(projectile.InitialLifespan)
         });
     }
+    /// One production `LiveShip` per fixture peer ship, in the real
+    /// `_peerShips` map (`Server.Lifecycle.cs:44`), so `LiveOf`,
+    /// `RestockOnDock` and `PerformBoard`'s player gate read the same record.
+    void RegisterPeer(Ship ship)
+    {
+        var wallet = new PlayerWallet();
+        wallets[ship.Id] = wallet;
+        var liveType = typeof(Allegiance.Server.Server).GetNestedType("LiveShip", Program.F)!;
+        if (peerMap is null)
+        {
+            var mapType = typeof(Dictionary<,>).MakeGenericType(typeof(ConnectionId), liveType);
+            peerMap = Activator.CreateInstance(mapType)!;
+            Program.Set(rules, "_peerShips", peerMap);
+        }
+        var live = Activator.CreateInstance(liveType, ship, ship.Sector, new PlayerScore(), wallet, 0.0, 0u)!;
+        lives[ship.Id] = live;
+        peerMap!.GetType().GetMethod("Add")!.Invoke(peerMap,
+            [new ConnectionId(unchecked((uint)(9000 + ship.Id))), live]);
+    }
+
+    /// The host discovery latch (`Server/DiscoveryLatch.cs`) applied to the
+    /// sweep's own rise edges — `SweepCrossSideDiscoveryExports`' loop.
+    void CaptureSeen()
+    {
+        seenBefore.Clear();
+        foreach (var sector in mission.Sectors)
+        {
+            foreach (var model in sector.Models.OfType<ISideVisible>())
+                foreach (var side in mission.Sides)
+                    seenBefore[(side.Id, ((Model)model).Id, KindOf(model))] = model.SeenBySide(side.Id);
+            foreach (var station in sector.StationRuntimes)
+                foreach (var side in mission.Sides)
+                    seenBefore[(side.Id, station.StationId, 1)] = station.SeenBySide(side.Id);
+            foreach (var warp in sector.Warps)
+                foreach (var side in mission.Sides)
+                    seenBefore[(side.Id, warp.Warp.WarpId, 7)] = warp.SeenBySide(side.Id);
+            foreach (var rock in sector.Mineable)
+                foreach (var side in mission.Sides)
+                    seenBefore[(side.Id, rock.Data.AsteroidId, 5)] = rock.SeenBySide(side.Id);
+        }
+    }
+    static byte KindOf(object model) => model switch
+    {
+        Ship => 0,
+        Allegiance.Core.Sim.Mine => 3,
+        Allegiance.Core.Sim.Probe => 4,
+        Treasure => 8,
+        _ => 0,
+    };
+    void LatchRises()
+    {
+        var add = latch.GetType().GetMethod("Add", Program.F)!;
+        foreach (var sector in mission.Sectors)
+        {
+            foreach (var model in sector.Models.OfType<ISideVisible>())
+                foreach (var side in mission.Sides)
+                    Rise(add, side.Id, ((Model)model).Id, KindOf(model), model.SeenBySide(side.Id));
+            foreach (var station in sector.StationRuntimes)
+                foreach (var side in mission.Sides)
+                    Rise(add, side.Id, station.StationId, 1, station.SeenBySide(side.Id));
+            foreach (var warp in sector.Warps)
+                foreach (var side in mission.Sides)
+                    Rise(add, side.Id, warp.Warp.WarpId, 7, warp.SeenBySide(side.Id));
+            foreach (var rock in sector.Mineable)
+                foreach (var side in mission.Sides)
+                    Rise(add, side.Id, rock.Data.AsteroidId, 5, rock.SeenBySide(side.Id));
+        }
+    }
+    void Rise(System.Reflection.MethodInfo add, short side, short id, byte kind, bool seen)
+    {
+        var key = (side, id, kind);
+        seenBefore.TryGetValue(key, out var before);
+        if (!seen || before) return;
+        if (Environment.GetEnvironmentVariable("LIVE_LATCH_DEBUG") == "1") Console.Error.WriteLine($"[latch] side={side} id={id} kind={kind}");
+        add.Invoke(latch, [((ConnectionId: new ConnectionId(unchecked((uint)side)), Kind: kind, Id: id))]);
+    }
+
     JsonObject Snapshot()
     {
         var rows = new JsonArray();
@@ -65,7 +158,14 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                 ["turns"] = new JsonArray(F(((float[])Program.Get(ship,"_turnRates")!)[0]),F(((float[])Program.Get(ship,"_turnRates")!)[1]),F(((float[])Program.Get(ship,"_turnRates")!)[2])),
                 ["energy"] = F(ship.Energy), ["ammo"] = ship.Ammo, ["fuel"] = F(ship.Fuel),
                 ["shield"] = F(ship.ShieldFraction), ["cloak"] = F(ship.Cloaking), ["fraction"] = F(ship.Fraction),
-                ["clock"] = D(ship.LastUpdate), ["seen"] = new JsonArray(ship.SeenBySide(0),ship.SeenBySide(1)), ["ore"] = F(ship.Ore)
+                ["clock"] = D(ship.LastUpdate), ["seen"] = new JsonArray(ship.SeenBySide(0),ship.SeenBySide(1)), ["ore"] = F(ship.Ore),
+                ["wallet"] = wallets.TryGetValue(ship.Id, out var wallet) ? wallet.Money : 0,
+                ["parent"] = ship.ParentShip?.Id,
+                ["turret"] = ship.TurretId,
+                ["gettingAmmo"] = (bool)Program.Get(ship, "_isGettingAmmo")!,
+                ["state"] = observeState ? ship.StateM : 0,
+                ["ripcord"] = observeState ? ship.RipcordModel?.ClusterId : null,
+                ["plan"] = ship.PlanTarget?.StationId
             });
         }
         var snapshot = new JsonObject {
@@ -96,8 +196,14 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             }).ToArray()),
             ["projectiles"] = mission.Sectors.Sum(s=>s.Models.OfType<Projectile>().Count()),
             ["money"] = new JsonArray(mission.Sides.Select(s=>JsonValue.Create(s.Money)).ToArray<JsonNode?>()),
+            ["baseCaptures"] = new JsonArray(mission.Sides.Select(s=>JsonValue.Create(F(s.BaseCaptures))).ToArray<JsonNode?>()),
             ["sideFlags"] = new JsonArray(mission.Sides.Select(s=>(JsonNode)new JsonArray(s.Flags,s.Artifacts)).ToArray())
         };
+        if(observeExports)
+        {
+            snapshot["exports"]=(int)latch.GetType().GetProperty("Count", Program.F)!.GetValue(latch)!;
+            snapshot["exportObjects"]=(int)latch.GetType().GetProperty("ObjectCount", Program.F)!.GetValue(latch)!;
+        }
         if(observeDamage) snapshot["damage"]=damage.DeepClone();
         if(observeKills) snapshot["kills"]=kills.DeepClone();
         return snapshot;
@@ -111,7 +217,9 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                 ship.SideId=row["side"]?.GetValue<short>();
                 ship.InitClock(now);
                 ship.Ore=row["ore"]?.GetValue<float>() ?? 0;
-                foreach (var part in row["parts"]!.AsArray()) ship.MountPart(core.PartTypes[part!.GetValue<short>()],1,0,240);
+                foreach (var part in row["parts"]!.AsArray())
+                    if(part is JsonArray mounted) ship.MountPart(core.PartTypes[mounted[0]!.GetValue<short>()],1,mounted[1]!.GetValue<byte>(),240);
+                    else ship.MountPart(core.PartTypes[part!.GetValue<short>()],1,0,240);
                 if(row["fraction"] is {} fraction) ship.SetFraction(fraction.GetValue<float>());
                 if(row["energy"] is {} energy) ship.Energy=energy.GetValue<float>();
                 if(row["shield"] is {} shield) ship.SetShieldFraction(shield.GetValue<float>());
@@ -120,6 +228,11 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                 if(row["offer"] is JsonArray offer) ship.PendingTreasureOffer=(offer[0]!.GetValue<short>(),offer[1]!.GetValue<short>());
                 if(row["flag"] is {} flag) ship.Flag=flag.GetValue<short>();
                 ships.Add(ship);
+                if((row["wallet"] is {} money || (row["peer"]?.GetValue<bool>() ?? false)))
+                {
+                    RegisterPeer(ship);
+                    if(row["wallet"] is {} amount) wallets[ship.Id].Money=amount.GetValue<int>();
+                }
     }
     public static int Run(string path)
     {
@@ -131,7 +244,7 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             string directory = Path.GetDirectoryName(Path.GetFullPath(path))!;
             var core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(directory,root["core"]!.GetValue<string>())));
             var map = MissionMap.Load(IgcReader.ParseFile(Path.Combine(directory,root["map"]!.GetValue<string>())));
-            var probe = new LiveWorldProbe { observeDamage=root["observeDamage"]?.GetValue<bool>() ?? false,observeKills=root["observeKills"]?.GetValue<bool>() ?? false };
+            var probe = new LiveWorldProbe { observeDamage=root["observeDamage"]?.GetValue<bool>() ?? false,observeKills=root["observeKills"]?.GetValue<bool>() ?? false,observeExports=root["observeExports"]?.GetValue<bool>() ?? false,observeState=root["observeState"]?.GetValue<bool>() ?? false };
             var specs = new List<SideSpec> { new(0,"Gold",0),new(1,"Blue",1) };
             if(root["sideCount"]?.GetValue<int>()==3) specs.Add(new(2,"Green",0));
             var mission = probe.mission = Mission.Assemble(core,map,specs,probe,
@@ -141,6 +254,12 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             probe.host.GetType().GetProperty("WarpExitRandom",Program.F)!.SetValue(probe.host,mission.Random);
             // Server.Lifecycle.cs:78,923-931: `_rand` and the warp-exit stream
             // are the simulation RNG; the probe pins both to the mission one.
+            // Server.BroadcastTestSeams.cs:186 — the shipped test send sink, so
+            // per-peer notifies raised by production host methods (dock, flag,
+            // capture) are captured instead of reaching an absent transport.
+            Program.Set(probe.rules,"_testSendCapture",(Action<ConnectionId,byte[]>)((_,_)=>{ }));
+            // The real host methods raise per-peer notifies; absorb them.
+            probe.host.GetType().GetProperty("Transport", Program.F)!.SetValue(probe.host, new NullTransport());
             Program.Set(probe.rules,"_rand",mission.Random);
             Program.Set(probe.rules,"_config",new Allegiance.Server.ServerConfig());
             Program.Set(probe.rules,"_host",probe.host);
@@ -152,6 +271,23 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             probe.host.GetType().GetField("ShipDocked")!.SetValue(probe.host,
                 docked.CreateDelegate(Expression.GetDelegateType(typeof(Ship),typeof(short?),typeof(void)),probe.rules));
             Program.Set(probe.host,"RescueDestination",(Func<Ship,bool>)(ship=>Program.Call(probe.rules,"FindFriendlyStation",ship) is not null));
+            // Server.Lifecycle.cs:962,1001,1008 — the real host hooks the graph
+            // composes: carrier relaunch, station capture and the NPC ripcord.
+            Program.Set(probe.host,"CarrierLanding",(Action<Ship,Ship,float>)((carrier,lander,_)=>Program.Call(probe.rules,"PerformRelaunch",lander,carrier)));
+            Program.Set(probe.host,"StationCaptured",(Action<Ship,Station>)((ship,station)=>Program.Call(probe.rules,"BroadcastStationCapture",ship,station)));
+            Program.Set(probe.host,"RipcordUsed",(Action<Ship,Model>)((ship,_)=>Program.Call(probe.rules,"PerformRipcordTeleport",ship)));
+            Program.Set(probe.host,"RequestRipcordReceived",(Action<Ship,Sector?>)((ship,sector)=>Program.Call(probe.rules,"OnNpcRequestRipcord",ship,sector)));
+            probe.latch = Activator.CreateInstance(typeof(Allegiance.Server.Server).Assembly.GetType("Allegiance.Server.DiscoveryLatch")!)!;
+            // CHANGE_ALLIANCE's real group write (FedSrv/fsmission.cpp:5638-5811,
+            // Side.AllyGroup) plus the explicit host/test pair override.
+            foreach(var pair in root["alliances"]?.AsArray() ?? [])
+            {
+                mission.AlliedSidePairs.Add((pair![0]!.GetValue<short>(),pair[1]!.GetValue<short>()));
+                foreach(var side in mission.Sides.Where(s=>s.Id==pair![0]!.GetValue<short>()||s.Id==pair[1]!.GetValue<short>()))
+                    side.AllyGroup=0;
+            }
+            mission.AllowAlliedViz = root["alliedViz"]?.GetValue<bool>() ?? false;
+            mission.NpcWingmanAmmoResupply = root["npcResupply"]?.GetValue<bool>() ?? false;
             mission.Stage = (MissionStage)(root["missionStage"]?.GetValue<int>() ?? 2);
             mission.AllowEmptyTeams=root["allowEmptyTeams"]?.GetValue<bool>() ?? false;
             mission.ApplyStartingMoneyAndInitialPayday(0);
@@ -185,6 +321,32 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                         if(action["station"]?.GetValue<bool>() ?? false) nanite.SetRepairOrder(null,mission.GetStations().Single(s=>s.StationId==target));
                         else nanite.SetRepairOrder(probe.ships.Single(s=>s.Id==target));
                         break;
+                    case "board":
+                        var boarder=probe.ships.Single(s=>s.Id==action["ship"]!.GetValue<short>());
+                        var boardCarrier=probe.ships.Single(s=>s.Id==action["carrier"]!.GetValue<short>());
+                        if(!(bool)Program.Call(probe.rules,"PerformBoard",boarder,boardCarrier)!) throw new InvalidDataException("board refused");
+                        break;
+                    case "dock":
+                        // The real dock callback: ServerHost.DockWithStationEvent
+                        // (ChangeStation + OnShipDocked's restock/flag legs).
+                        var docker=probe.ships.Single(s=>s.Id==action["ship"]!.GetValue<short>());
+                        var dockStation=new DockStation(mission.GetStations().Single(s=>s.StationId==action["station"]!.GetValue<short>()).Data);
+                        if(!(bool)Program.Call(probe.host,"DockWithStationEvent",docker,dockStation)!) throw new InvalidDataException("dock refused");
+                        break;
+                    case "capture":
+                        var captor=probe.ships.Single(s=>s.Id==action["ship"]!.GetValue<short>());
+                        var capturedStation=mission.GetStations().Single(s=>s.StationId==action["station"]!.GetValue<short>());
+                        Program.Call(probe.host,"CaptureStationEvent",captor,capturedStation);
+                        break;
+                    case "relaunch":
+                        var lander=probe.ships.Single(s=>s.Id==action["lander"]!.GetValue<short>());
+                        var carrier=probe.ships.Single(s=>s.Id==action["carrier"]!.GetValue<short>());
+                        Program.Call(probe.rules,"PerformRelaunch",lander,carrier);
+                        break;
+                    case "resupply":
+                        var resupplied=probe.ships.Single(s=>s.Id==action["ship"]!.GetValue<short>());
+                        Program.Call(resupplied,"TryStartAmmoResupply",mission.LastUpdate);
+                        break;
                     case "build":
                         var builder=probe.ships.Single(s=>s.Id==action["ship"]!.GetValue<short>());
                         var rock=mission.GetAsteroids().Single(s=>s.Data.AsteroidId==action["rock"]!.GetValue<short>());
@@ -217,7 +379,9 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                     ship.StateM=control["state"]!.GetValue<int>();
                 }
                 Program.Set(probe.rules,"_simNow",BitConverter.UInt64BitsToDouble(Convert.ToUInt64(tick!["nowBits"]!.GetValue<string>(),16)));
+                probe.CaptureSeen();
                 mission.Update(BitConverter.UInt64BitsToDouble(Convert.ToUInt64(tick!["nowBits"]!.GetValue<string>(),16)));
+                probe.LatchRises();
                 Program.Set(probe.rules,"_simNow",mission.LastUpdate);
                 foreach(var sector in mission.Sectors)
                     foreach(var (rescuee,rescuer) in sector.DrainRescues()) Program.Call(probe.rules,"PerformRescue",rescuee,rescuer);

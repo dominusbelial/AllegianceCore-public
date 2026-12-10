@@ -194,6 +194,76 @@ pub(super) fn boot(state: &mut State, boot: &BootWorld<'_>) {
     }
 }
 impl State {
+    fn export_body(&self, body: usize, kind: u8, id: i16) -> (usize, u8, i16) {
+        (body, kind, id)
+    }
+    /// Enumerate every visibility body with its (kind, object id) export key:
+    /// ships 0, stations 1, mines 3, rocks 5, warps 7, treasures 8 — the native
+    /// object types `ShowObject` keys on (`FedSrv.CPP:10766-10775`).
+    fn export_bodies_into(&self, bodies: &mut Vec<(usize, u8, i16)>) {
+        bodies.clear();
+        for actor in &self.actors {
+            bodies.push(self.export_body(actor.visibility, 0, actor.wire_id));
+        }
+        for mine in self.mines.iter().filter(|m| m.value.live) {
+            bodies.push(self.export_body(mine.visibility, 3, mine.wire));
+        }
+        for (si, sector) in self.treasures.mission.sectors.iter().enumerate() {
+            for (ti, t) in sector.treasures.iter().enumerate() {
+                if t.alive {
+                    bodies.push(self.export_body(
+                        self.treasures.visibility[si][ti],
+                        8,
+                        t.data.object_id,
+                    ));
+                }
+            }
+        }
+        for model in self.static_models.iter().filter(|s| s.live) {
+            let kind = match model.kind {
+                StaticKind::Station => 1,
+                StaticKind::Warp => 7,
+                StaticKind::Rock => 5,
+            };
+            bodies.push(self.export_body(model.visibility, kind, model.wire_id));
+        }
+    }
+    pub(super) fn capture_seen(&mut self) {
+        let mut bodies = std::mem::take(&mut self.export_bodies);
+        self.export_bodies_into(&mut bodies);
+        self.seen_before.clear();
+        self.export_index.clear();
+        self.export_index.resize(self.visibility.len(), usize::MAX);
+        for (i, &(body, _, _)) in bodies.iter().enumerate() {
+            self.export_index[body] = i;
+            for side in &self.sides {
+                self.seen_before
+                    .push(self.visibility[body].seen_by_side(side.id));
+            }
+        }
+        self.export_bodies = bodies;
+    }
+    /// `Server.Broadcast.SweepCrossSideDiscoveryExports` (Server.cs:605): every
+    /// rise of a side's `SeenBySide` this tick becomes one discovery export,
+    /// latched once per (recipient, kind, object) — native's once-per-object
+    /// `ShowObject` (`FedSrv.CPP:10766-10775`). A body created inside the tick
+    /// (a constructed station) has no snapshot entry and starts unseen.
+    pub(super) fn latch_rises(&mut self) {
+        let count = self.sides.len();
+        let mut current = std::mem::take(&mut self.export_current);
+        self.export_bodies_into(&mut current);
+        for &(body, kind, id) in &current {
+            let previous = self.export_index.get(body).copied().unwrap_or(usize::MAX);
+            for (slot, side) in self.sides.iter().enumerate() {
+                let before = previous != usize::MAX && self.seen_before[previous * count + slot];
+                if before || !self.visibility[body].seen_by_side(side.id) {
+                    continue;
+                }
+                self.exports.add(slot as u32, kind, id);
+            }
+        }
+        self.export_current = current;
+    }
     pub(super) fn resolve_visibility(&mut self, sector: i16, scratch: &mut Scratch) {
         for side in &mut self.sides {
             side.signature_resistance = self.economy.side(side.id).map_or(1.0, |s| s.ga[12]);
@@ -319,8 +389,8 @@ impl State {
             sector,
             &scratch.participants,
             &self.sides,
-            &[],
-            false,
+            &self.allied_pairs,
+            self.allied_viz,
             &scratch.occluders,
             &mut self.visibility,
             &scratch.detached,

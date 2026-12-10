@@ -419,6 +419,8 @@ impl fire::ShotSink for Shots<'_> {
 }
 struct DamageSite<'a> {
     ships: &'a dock::World,
+    sides: &'a [SideInfo],
+    pairs: &'a [(i16, i16)],
     retired: &'a BTreeMap<u64, RetiredSource>,
     experience: &'a BTreeMap<u64, f32>,
     effects: &'a mut Vec<Effect>,
@@ -426,6 +428,12 @@ struct DamageSite<'a> {
     repair: &'a mut Option<(u64, f32)>,
 }
 impl fire::DamageSite for DamageSite<'_> {
+    /// Mission friendly-fire gate's alliance term (`Ship.ReceiveDamage`,
+    /// shipIGC.cpp:1223-1224): `AreSidesFriendly` over the live groups/pairs.
+    fn allied(&self, a: Option<i16>, b: Option<i16>) -> bool {
+        sides_friendly(self.sides, self.pairs, a, b)
+    }
+
     fn repaired(&mut self, launcher: fire::Dealer, fraction: f32) {
         *self.repair = Some((launcher.id, fraction));
     }
@@ -476,7 +484,13 @@ fn dealer(
         experience: fire::experience_multiplier(experience.get(&id).copied().unwrap_or(0.0)),
     })
 }
-impl fire::StationDamageSite for DamageSite<'_> {}
+impl fire::StationDamageSite for DamageSite<'_> {
+    /// StationDamageSite's own allied gate (stationIGC.cpp:150-170 uses the
+    /// same mission rule).
+    fn allied(&self, a: Option<i16>, b: Option<i16>) -> bool {
+        sides_friendly(self.sides, self.pairs, a, b)
+    }
+}
 
 impl State {
     /// IGC sector removal, distinct from the still-uncomposed host's H51
@@ -530,6 +544,8 @@ impl State {
                 rules,
                 &mut DamageSite {
                     ships: &self.ships,
+                    sides: &self.sides,
+                    pairs: &self.allied_pairs,
                     retired: &self.retired_sources,
                     experience: &self.experience,
                     effects: &mut self.effects,
@@ -571,6 +587,8 @@ impl State {
                     rules,
                     &mut DamageSite {
                         ships: &self.ships,
+                        sides: &self.sides,
+                        pairs: &self.allied_pairs,
                         retired: &self.retired_sources,
                         experience: &self.experience,
                         effects: &mut self.effects,

@@ -1,0 +1,125 @@
+{
+  "core": "live/wallet.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        5010,
+        0,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        101,
+        102
+      ],
+      "peer": true,
+      "wallet": 100,
+      "ammo": 0,
+      "fuel": 0,
+      "energy": 0,
+      "fraction": 0.5,
+      "shield": 0.5
+    }
+  ],
+  "ticks": [
+    {
+      "nowBits": "3fa999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fb999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fc3333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3fc999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd0000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd3333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd6666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fdccccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe0000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe199999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe3333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe4cccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe6666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe8000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3feb333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3feccccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3fee666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff0000000000000",
+      "controls": []
+    }
+  ],
+  "actions": [
+    {
+      "kind": "dock",
+      "ship": 900,
+      "station": 100,
+      "now": 10
+    }
+  ]
+}

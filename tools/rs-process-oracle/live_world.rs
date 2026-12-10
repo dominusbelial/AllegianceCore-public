@@ -73,6 +73,12 @@ fn add_ship(world: &mut LiveWorld, s: &Value, now: f64) {
             offer[1].as_i64().unwrap() as i16,
         ));
     }
+    if let Some(money) = s["wallet"].as_i64() {
+        assert!(world.set_wallet(wire, money as i32));
+    }
+    if s["peer"].as_bool().unwrap_or(false) {
+        assert!(world.set_peer(wire, true));
+    }
     if let Some(flag) = s["flag"].as_i64() {
         world
             .state
@@ -84,7 +90,15 @@ fn add_ship(world: &mut LiveWorld, s: &Value, now: f64) {
             .flag = Some(flag as i16);
     }
     for p in s["parts"].as_array().unwrap() {
-        assert!(world.mount(wire, p.as_i64().unwrap() as i16, 0, 1));
+        // A two-element array names the mount ([part, mount]); a scalar is mount 0.
+        let (part, mount) = match p.as_array() {
+            Some(pair) => (
+                pair[0].as_i64().unwrap() as i16,
+                pair[1].as_u64().unwrap() as u8,
+            ),
+            None => (p.as_i64().unwrap() as i16, 0),
+        };
+        assert!(world.mount(wire, part, mount, 1));
     }
     {
         let ship = world.state.ship_mut(wire).unwrap();
@@ -150,6 +164,15 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
         world.load_weapon_geometry(&root.join(art)).unwrap();
     }
     world.state.native_goto = input["nativeGoto"].as_bool().unwrap_or(false);
+    for pair in input["alliances"].as_array().into_iter().flatten() {
+        world.set_alliance(
+            pair[0].as_i64().unwrap() as i16,
+            pair[1].as_i64().unwrap() as i16,
+        );
+    }
+    world.set_allied_viz(input["alliedViz"].as_bool().unwrap_or(false));
+    world.set_npc_resupply(input["npcResupply"].as_bool().unwrap_or(false));
+    world.set_friendly_fire(input["friendlyFire"].as_bool().unwrap_or(false));
     world.stages.native_ship_phases = input["nativePhases"].as_bool().unwrap_or(false);
     for sector in input["inactiveSectors"].as_array().into_iter().flatten() {
         world
@@ -232,7 +255,7 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
     }
     (world, input)
 }
-pub fn snapshot(world: &LiveWorld) -> Value {
+pub fn snapshot(world: &LiveWorld, observe: bool) -> Value {
     let ships = world.state.actors.iter().filter_map(|a| {
         let s = world.state.ships.ship(a.identity)?;
         let e = &s.equipment;
@@ -244,7 +267,14 @@ pub fn snapshot(world: &LiveWorld) -> Value {
             "fuel":e.fuel.to_bits(),"shield":e.shield_fraction.to_bits(),"cloak":e.cloaking.to_bits(),
             "fraction":s.fraction.to_bits(),"clock":format!("{:016x}",e.last_update.to_bits()),
             "seen":([0,1].map(|side|world.state.visibility[a.visibility].seen_by_side(side))),
-            "ore":world.state.jobs.job(a.identity).unwrap().ore.to_bits()}))
+            "ore":world.state.jobs.job(a.identity).unwrap().ore.to_bits(),
+            "wallet":world.state.wallets.get(&a.identity).copied().unwrap_or(0),
+            "parent":s.parent.and_then(|id|world.state.wire_for_identity(id)),
+            "turret":s.turret,
+            "gettingAmmo":a.support.slots.getting_ammo,
+            "state":if observe {e.state_m} else {0},
+            "ripcord":if observe {flight.ripcord.map(|a| a.sector)} else {None},
+            "plan":a.support.slots.commands[allegiance_server::sim::orders::slots::PLAN].target.map(|r|r.wire_id)}))
     }).collect::<Vec<_>>();
     let shots = world.state.effects.iter().filter_map(|e| {
         if let Effect::Shot { ship, shot, wire, .. } = e {
@@ -288,6 +318,8 @@ pub fn snapshot(world: &LiveWorld) -> Value {
     }).collect::<Vec<_>>();
     json!({"mines":mines,"mineEvents":mine_events,"treasures":treasures,"treasurePending":world.state.treasures.mission.sectors.iter().map(|s|format!("{:016x}",s.pending.to_bits())).collect::<Vec<_>>(),"warps":world.state.static_views().filter(|s|s.kind==7 && s.live).map(|s|json!({"id":s.wire_id,"sector":s.sector,"seen":&s.seen[..2],"eye":&s.eye[..2]})).collect::<Vec<_>>(),"research":research,"ships":ships,"stations":stations,"rocks":rocks,"shots":shots,"projectiles":world.projectile_count(),
         "money":world.state.economy.cfg.sides[..world.state.economy.cfg.side_count].iter().map(|s|s.money).collect::<Vec<_>>(),
+        // C# Side.BaseCaptures (P752, fsship.cpp:617) in the mission's side order.
+        "baseCaptures":world.state.base_captures.iter().map(|c|(*c as f32).to_bits()).collect::<Vec<_>>(),
         // C# Side.Flags/Side.Artifacts, in the mission's side order.
         "sideFlags":world.state.counters.iter().map(|c|[c.flags,c.artifacts]).collect::<Vec<_>>()})
 }
@@ -322,6 +354,30 @@ pub fn trace(path: &Path) -> Value {
                     action["station"].as_bool().unwrap_or(false),
                     action["target"].as_i64().unwrap() as i16
                 ))
+            )),
+            "board" => assert!(world.board(
+                action["ship"].as_i64().unwrap() as i16,
+                action["carrier"].as_i64().unwrap() as i16,
+                action["now"].as_f64().unwrap_or(0.0)
+            )),
+            "dock" => assert!(world.dock_at(
+                action["ship"].as_i64().unwrap() as i16,
+                action["station"].as_i64().unwrap() as i16,
+                action["now"].as_f64().unwrap_or(0.0)
+            )),
+            "capture" => assert!(world.capture(
+                action["ship"].as_i64().unwrap() as i16,
+                action["station"].as_i64().unwrap() as i16,
+                action["now"].as_f64().unwrap_or(0.0)
+            )),
+            "relaunch" => assert!(world.relaunch(
+                action["lander"].as_i64().unwrap() as i16,
+                action["carrier"].as_i64().unwrap() as i16,
+                action["now"].as_f64().unwrap_or(0.0)
+            )),
+            "resupply" => assert!(world.resupply(
+                action["ship"].as_i64().unwrap() as i16,
+                action["now"].as_f64().unwrap_or(0.0)
             )),
             "build" => assert!(world.start_build(
                 action["ship"].as_i64().unwrap() as i16,
@@ -496,13 +552,19 @@ pub fn trace(path: &Path) -> Value {
                 }
             }
         }
-        let mut row = snapshot(&world);
+        let mut row = snapshot(&world, input["observeState"].as_bool().unwrap_or(false));
         if let Some(relay) = &mut relay {
             row["hitRelay"] = relay.snapshot(&world, &session, rows.len() as u32);
             row["outputBindings"] = relay.bindings();
         }
         if let Some(t) = &mut teams {
             row["teams"] = t.snapshot(&world);
+        }
+        if input["observeExports"].as_bool().unwrap_or(false) {
+            // The host discovery latch (Server/DiscoveryLatch.cs): exports raised
+            // once per (side, object) by the sweep's rise edges.
+            row["exports"] = json!(world.state.exports.count());
+            row["exportObjects"] = json!(world.state.exports.object_count());
         }
         if input["observeDamage"].as_bool().unwrap_or(false) {
             row["damage"] = json!(world.state.effects.iter().filter_map(|event| {
