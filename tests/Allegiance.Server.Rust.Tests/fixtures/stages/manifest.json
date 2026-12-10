@@ -11,7 +11,7 @@
     "tools/rs-stage-oracle/allocations.c": "cfc7b3d38abaa4f90b042746f09c36332fac27c605452b0dcef983c4d4e09ae6",
     "tools/rs-stage-oracle/baseline/baseline.csproj": "4d6638851c7e3097225e8d78e397917961b99c6ac2a8341d8a3662c172860252",
     "tools/rs-stage-oracle/bench.py": "de57b760204e4e33e138da7033ca0c99807eaf41a652fe200d25e9bbab68a14c",
-    "tools/rs-stage-oracle/check.py": "ec5b4ca883ee011dda48956d07d5f71f7c5919bc93c6bc818c573c723f8e82bf",
+    "tools/rs-stage-oracle/check.py": "2fcefcefac18ca48ef47431f80d9025e39045dba0cd18f133e8fb3bb6084baf9",
     "tools/rs-stage-oracle/core/core.csproj": "722abee39c0f6661e85a1219f7b4d42c09f257744f3cd1c006c455540ea62d85",
     "tools/rs-stage-oracle/corpus.py": "b9d4c2d33f368208b1c6aac9362a92f7b8a482be7fcd7069898298c18b759411",
     "tools/rs-stage-oracle/driver.rs": "f0f20aaf7a1ade52743431b2c19bf1a42a9dfa22656a11ca30b0e8700abdad23",

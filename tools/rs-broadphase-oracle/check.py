@@ -108,7 +108,7 @@ name="broadphase-mutant"
 path="main.rs"
 [dependencies]
 allegiance-server={{path="{CRATE}"}}
-serde_json={{version="=1.0.154",default-features=false,features=["std","raw_value"]}}
+serde_json={{version="=1.0.157",default-features=false,features=["std","raw_value"]}}
 [profile.release]
 opt-level=3
 lto="thin"
