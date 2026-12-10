@@ -155,6 +155,13 @@ def write():
     (art/'nanite.igc').write_bytes(igc(nanite))
     lethal_blast=copy.deepcopy(burnout);lethal_blast.append((29,fragile))
     (art/'lethal-blast.igc').write_bytes(igc(lethal_blast))
+    # The loot core adds the two reload-pack rows the kill-drop ammo/fuel legs
+    # resolve by part id (Server.Combat.cs:2287-2311).
+    pack_ammo=bytearray.fromhex(eq.part('pack',111,pack_type=0))
+    pack_fuel=bytearray.fromhex(eq.part('pack',112,pack_type=1))
+    loot_core=copy.deepcopy(lethal)
+    loot_core.extend([(30,pack_ammo),(30,pack_fuel)])
+    (art/'loot.igc').write_bytes(igc(loot_core))
     for name,caps in [('no-restart',0x21),('station-rescue',0x2004)]:
         variant=copy.deepcopy(rescue_core)
         for kind,row in variant:
@@ -229,6 +236,25 @@ def write():
     contact_kill['ships']=[dict(id=900,hull=3,side=1,sector=0,position=[4965,0,0],velocity=[500,0,0],parts=[])]
     contact_kill['ticks']=[dict(nowBits=struct.pack('>d',(i+1)*.05).hex(),controls=[]) for i in range(40)]
     (FIXTURES/'live-lethal-station-contact.json').write_text(json.dumps(contact_kill,indent=2)+'\n')
+
+    # H47 remainder: the root-ship loot block rolls inside the host kill callback
+    # (Server.Combat.cs:2228-2351) — parts, ammo, fuel and the carried flag.
+    # The seeds are chosen so each case also proves one consumable leg.
+    for name,seed in [('live-loot-kill',1),('live-loot-ammo',2),('live-loot-fuel',3)]:
+        loot_kill=dict(core='live/loot.igc',map='live/map.igc',seed=seed,now=0,observeKills=True,
+            ships=[dict(id=900,hull=0,side=0,sector=0,position=[0,0,0],velocity=[0,0,0],parts=[105]),
+                   dict(id=901,hull=3,side=1,sector=0,position=[0,0,-65],velocity=[0,0,0],parts=[101,102],ammo=7,fuel=20,flag=0)],
+            ticks=[dict(nowBits=struct.pack('>d',(i+1)*.05).hex(),
+                        controls=[dict(id=900,state=32768 if i<8 else 0,values=[0,0,0,-1])]) for i in range(60)])
+        (FIXTURES/(name+'.json')).write_text(json.dumps(loot_kill,indent=2)+'\n')
+    # The own-side secure leg (Server.Combat.cs:3087-3121) and its refusal at a
+    # foreign-side station.
+    for name,sector,position,velocity in [('live-flag-secure',0,[5010,0,0],[-10,0,0]),
+                                          ('live-flag-secure-refused',1,[-5010,0,0],[10,0,0])]:
+        secure=dict(core='live/core.igc',map='live/map.igc',seed=123,now=0,
+            ships=[dict(id=900,hull=0,side=0,sector=sector,position=position,velocity=velocity,parts=[],flag=1)],
+            ticks=[dict(nowBits=struct.pack('>d',(i+1)*.05).hex(),controls=[]) for i in range(60)])
+        (FIXTURES/(name+'.json')).write_text(json.dumps(secure,indent=2)+'\n')
 
     def pickup(code,payload,amount=0,position=(0,0,0),velocity=(0,0,0),lifespan=120):
         return dict(sector=0,position=position,velocity=velocity,code=code,payload=payload,amount=amount,lifespan=lifespan)

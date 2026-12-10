@@ -15,6 +15,7 @@ mod navigation;
 pub mod research;
 mod sight;
 pub use sight::StaticView;
+mod loot;
 mod mines;
 mod ships;
 mod support;
@@ -129,6 +130,9 @@ pub struct State {
     pub damage_clock: fire::DamageClock,
     pub economy: crate::rules::economy::Economy,
     pub research: Vec<research::Research>,
+    /// Per-side flag/artifact counters (C# `Side.Flags`/`Side.Artifacts`,
+    /// sideigc.h:542-557), aligned with `sides`.
+    pub counters: Vec<crate::sim::treasure::SideCounters>,
     pub random: NetRandom,
     object_ids: crate::world::ids::WireIds,
     pub treasures: treasure::Treasures,
@@ -249,6 +253,7 @@ impl LiveWorld {
             damage_clock: fire::DamageClock::new(now),
             economy: economy::boot(boot),
             research: research::boot(boot)?,
+            counters: vec![crate::sim::treasure::SideCounters::default(); boot.sides.len()],
             random,
             object_ids: crate::world::ids::WireIds::new(
                 boot.population.as_ref().map_or(71000, |p| p.next_object_id),

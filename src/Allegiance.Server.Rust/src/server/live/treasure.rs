@@ -72,7 +72,7 @@ pub(super) fn boot(boot: &BootWorld<'_>, now: f64) -> Treasures {
         visibility: vec![Vec::new(); boot.sectors.len()],
     }
 }
-fn insert(mission: &mut t::Mission, sector: usize, data: t::TreasureData, now: f64) {
+pub(super) fn insert(mission: &mut t::Mission, sector: usize, data: t::TreasureData, now: f64) {
     let index = mission.sectors[sector].treasures.len();
     mission.sectors[sector]
         .treasures
@@ -101,6 +101,20 @@ impl LiveWorld {
     }
 }
 impl State {
+    /// A drop created by the kill callback: the canonical H24 allocator owns
+    /// the wire ID (Mission.NextObjectId, Mission.cs:786-798) and the instant
+    /// visibility refresh runs before any other owner observes it.
+    pub(super) fn place_treasure(&mut self, sector: usize, mut treasure: t::Treasure) {
+        treasure.data.object_id = self.object_ids.allocate();
+        self.object_ids.retain(treasure.data.object_id);
+        let index = self.treasures.mission.sectors[sector].treasures.len();
+        self.treasures.mission.sectors[sector]
+            .treasures
+            .push(treasure);
+        self.treasures.mission.all.push((sector, index));
+        self.treasure_visibility();
+    }
+
     /// P1031 refresh at creation, then the same H50 state participates in the
     /// regular sweep. C# Sector.cs:5140-5233; native treasureIGC.cpp:167-177.
     pub(super) fn treasure_visibility(&mut self) {

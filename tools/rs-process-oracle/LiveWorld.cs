@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using System.Reflection;
 using System.Text.Json.Nodes;
 using Allegiance.Core;
@@ -22,6 +23,9 @@ internal sealed class LiveWorldProbe : IIgcSite
     public void KillShipEvent(double now,IShipIgc ship,IModelIgc? launcher,float amount,Vector3 p1,Vector3 p2) {
         short? credit=launcher is Ship source ? source.Id : launcher is Station station ? station.StationId : null;
         var victim=(Ship)ship;
+        // Server.Combat.cs:1830-1833: the real host rolls the root ship's loot
+        // block inside KillShipEvent, before any death path clears its parts.
+        if(victim.ParentShip is null) Program.Call(rules,"DropKillShipLoot",victim,now);
         kills.Add(new JsonObject { ["victim"]=victim.Id,["credit"]=credit,["amount"]=F(amount),["time"]=D(now),["offer"]=victim.PendingTreasureOffer is {} offer ? new JsonArray(offer.PartTypeId,offer.Amount) : null });
     }
     public void DamageShipEvent(double now,IShipIgc ship,IModelIgc? launcher,byte type,float amount,float leakage,Vector3 p1,Vector3 p2) => damage.Add(new JsonObject { ["ship"]=((Ship)ship).Id,["amount"]=F(amount),["time"]=D(now) });
@@ -90,7 +94,8 @@ internal sealed class LiveWorldProbe : IIgcSite
                 ["seen"]=new JsonArray(s.SeenBySide(0),s.SeenBySide(1)),["eye"]=new JsonArray(s.GetCurrentEye(0),s.GetCurrentEye(1)),["id"]=s.Data.AsteroidId,["fraction"]=F(s.Fraction),["ore"]=F(s.OreRemaining)
             }).ToArray()),
             ["projectiles"] = mission.Sectors.Sum(s=>s.Models.OfType<Projectile>().Count()),
-            ["money"] = new JsonArray(mission.Sides.Select(s=>JsonValue.Create(s.Money)).ToArray<JsonNode?>())
+            ["money"] = new JsonArray(mission.Sides.Select(s=>JsonValue.Create(s.Money)).ToArray<JsonNode?>()),
+            ["sideFlags"] = new JsonArray(mission.Sides.Select(s=>(JsonNode)new JsonArray(s.Flags,s.Artifacts)).ToArray())
         };
         if(observeDamage) snapshot["damage"]=damage.DeepClone();
         if(observeKills) snapshot["kills"]=kills.DeepClone();
@@ -112,6 +117,7 @@ internal sealed class LiveWorldProbe : IIgcSite
                 if(row["ammo"] is {} ammo) ship.Ammo=ammo.GetValue<short>();
                 if(row["fuel"] is {} fuel) ship.SetFuel(fuel.GetValue<float>());
                 if(row["offer"] is JsonArray offer) ship.PendingTreasureOffer=(offer[0]!.GetValue<short>(),offer[1]!.GetValue<short>());
+                if(row["flag"] is {} flag) ship.Flag=flag.GetValue<short>();
                 ships.Add(ship);
     }
     public static int Run(string path)
@@ -130,9 +136,18 @@ internal sealed class LiveWorldProbe : IIgcSite
             mission.NativeGotoPlanEnabled=root["nativeGoto"]?.GetValue<bool>() ?? false;
             mission.NativeShipPhasesEnabled=root["nativePhases"]?.GetValue<bool>() ?? false;
             probe.host.GetType().GetProperty("WarpExitRandom",Program.F)!.SetValue(probe.host,mission.Random);
+            // Server.Lifecycle.cs:78,923-931: `_rand` and the warp-exit stream
+            // are the simulation RNG; the probe pins both to the mission one.
+            Program.Set(probe.rules,"_rand",mission.Random);
             Program.Set(probe.rules,"_config",new Allegiance.Server.ServerConfig());
             Program.Set(probe.rules,"_host",probe.host);
             Program.Set(probe.rules,"_missions",new List<Mission>{mission});
+            // Server.Lifecycle.cs:959: the host's dock hook is the private
+            // OnShipDocked (flag secure + restock); wire the real delegate so
+            // DockWithStationEvent raises it exactly like production.
+            var docked=typeof(Allegiance.Server.Server).GetMethod("OnShipDocked",BindingFlags.Instance|BindingFlags.NonPublic)!;
+            probe.host.GetType().GetField("ShipDocked")!.SetValue(probe.host,
+                docked.CreateDelegate(Expression.GetDelegateType(typeof(Ship),typeof(short?),typeof(void)),probe.rules));
             Program.Set(probe.host,"RescueDestination",(Func<Ship,bool>)(ship=>Program.Call(probe.rules,"FindFriendlyStation",ship) is not null));
             mission.Stage = MissionStage.Started;
             mission.ApplyStartingMoneyAndInitialPayday(0);

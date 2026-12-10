@@ -71,6 +71,24 @@ list in **reverse**.
   `docs/reports/RS_H69D_LIVE_WORLD.md`. Ordinary Games, claimed-game creation,
   session flight ingress and automatic match completion remain gated.
 
+- **Rust live loot and flag secure (RS-H69G, partial)** —
+  `src/Allegiance.Server.Rust/src/server/live/loot.rs` rolls the root-ship
+  dead-drop loot block inside the live kill callback (H47 part/ammo/fuel/flag
+  drops, native `FedSrv/FedSrv.CPP:11686-11762`, C#
+  `src/Allegiance.Server/Server.Combat.cs` 2228–2351): one 1-in-5 roll per
+  mounted part, per remaining ammo and fuel pool, then the carried-flag
+  jettison, with the drops placed through the shared H24 `WireIds` allocator.
+  `src/Allegiance.Server.Rust/src/server/live/docking.rs` secures a carried flag
+  at the carrier's own-side station through the dock callback (`secure_flag_at`,
+  native `FedSrv.CPP:13111-13159`, C# `Server.Combat.cs` 3087–3121), with the
+  per-side flag/artifact counters held beside the graph in
+  `src/Allegiance.Server.Rust/src/server/live.rs`. Public C# raw-bit scenarios:
+  `tools/rs-process-oracle/live_world.py` (`live-loot-*`, `live-flag-secure*`);
+  parity: `docs/parity/rs-h69g-live-rules.csv`; receipt:
+  `docs/reports/RS_H69G_LIVE_RULES_FAMILIES.md`. The host death/eject/scoring
+  path, peer wallets, treasure acknowledges, launcher magazines and the remaining
+  H42–H50 families stay with RS-H69F/H69G follow-ups and are still gated.
+
 - **Rust process continuation (RS-H69C, partial)** — dynamic mission/research
   Brotli producers in `src/Allegiance.Server.Rust/src/server/briefing.rs`,
   an opt-in fixture H61/H62/H63 projection in

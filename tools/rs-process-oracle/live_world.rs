@@ -67,6 +67,16 @@ fn add_ship(world: &mut LiveWorld, s: &Value, now: f64) {
             offer[1].as_i64().unwrap() as i16,
         ));
     }
+    if let Some(flag) = s["flag"].as_i64() {
+        world
+            .state
+            .actors
+            .iter_mut()
+            .find(|a| a.wire_id == wire)
+            .unwrap()
+            .treasure
+            .flag = Some(flag as i16);
+    }
     for p in s["parts"].as_array().unwrap() {
         assert!(world.mount(wire, p.as_i64().unwrap() as i16, 0, 1));
     }
@@ -220,7 +230,9 @@ pub fn snapshot(world: &LiveWorld) -> Value {
         _=>None
     }).collect::<Vec<_>>();
     json!({"mines":mines,"mineEvents":mine_events,"treasures":treasures,"treasurePending":world.state.treasures.mission.sectors.iter().map(|s|format!("{:016x}",s.pending.to_bits())).collect::<Vec<_>>(),"warps":world.state.static_views().filter(|s|s.kind==7 && s.live).map(|s|json!({"id":s.wire_id,"sector":s.sector,"seen":&s.seen[..2],"eye":&s.eye[..2]})).collect::<Vec<_>>(),"research":research,"ships":ships,"stations":stations,"rocks":rocks,"shots":shots,"projectiles":world.projectile_count(),
-        "money":world.state.economy.cfg.sides[..world.state.economy.cfg.side_count].iter().map(|s|s.money).collect::<Vec<_>>()})
+        "money":world.state.economy.cfg.sides[..world.state.economy.cfg.side_count].iter().map(|s|s.money).collect::<Vec<_>>(),
+        // C# Side.Flags/Side.Artifacts, in the mission's side order.
+        "sideFlags":world.state.counters.iter().map(|c|[c.flags,c.artifacts]).collect::<Vec<_>>()})
 }
 pub fn trace(path: &Path) -> Value {
     let (mut world, input) = load(path);

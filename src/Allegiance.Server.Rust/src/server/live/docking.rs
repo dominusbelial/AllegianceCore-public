@@ -34,7 +34,45 @@ impl State {
     }
     pub(super) fn dock(&mut self, event: stages::Event, scratch: &mut dock::Scratch) {
         self.ships.mission_time = event.time;
+        let first = self.effects.len();
         self.with_docking(|world, site| world.docks(event.sector, event.time, scratch, site));
+        // Server.Combat.cs:3087-3121: `OnShipDocked`'s flag leg, raised by the
+        // host's dock callback right after the latch. Flag secure touches only
+        // the carrier and the side counters, so it runs once per successful
+        // dock of this pass in the sector's own order.
+        let docks = self.effects[first..].to_vec();
+        for effect in docks {
+            if let Effect::Dock(dock::Event::Dock { ship, station }) = effect {
+                self.secure_flag_at(ship, station);
+            }
+        }
+    }
+    /// Native `pside == psideOld` gate plus the artifact-sentinel branch
+    /// (`FedSrv.CPP:13111-13137`); H47's `secure_flag` owns both counters.
+    fn secure_flag_at(&mut self, ship: u64, station: u64) {
+        let Some(ship_side) = self.ships.ship(ship).and_then(|s| s.side) else {
+            return;
+        };
+        let Some(station_side) = self.ships.station(station).map(|s| s.side) else {
+            return;
+        };
+        let Some(index) = self.actors.iter().position(|a| a.identity == ship) else {
+            return;
+        };
+        let carried = self.actors[index].treasure.flag;
+        let Some(side) = self.sides.iter().position(|s| s.id == ship_side) else {
+            return;
+        };
+        if crate::sim::treasure::secure_flag(
+            carried,
+            Some(ship_side),
+            Some(station_side),
+            &mut self.counters[side],
+        )
+        .is_some()
+        {
+            self.actors[index].treasure.flag = None;
+        }
     }
     pub(super) fn contact_rescue(&mut self, a: u64, b: u64, scratch: &mut dock::Scratch) -> bool {
         self.with_docking(|world, site| scratch.contact_rescue(world, a, b, site))

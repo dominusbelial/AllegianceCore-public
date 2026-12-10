@@ -565,6 +565,12 @@ impl State {
         } else {
             fire::DamageResult::None
         };
+        if result == fire::DamageResult::Killed {
+            // Server.Combat.cs:1830-1833: the host kill callback rolls the
+            // root-ship loot block before any later death path clears it. The
+            // host's own death/eject/scoring path stays RS-H69F's.
+            self.kill_drops(target, hit.time);
+        }
         if let Some((source, fraction)) = repair {
             // H41 has already clipped restoration and applied the P299 bonus.
             // No later callback occurs in its repair branch before returning.

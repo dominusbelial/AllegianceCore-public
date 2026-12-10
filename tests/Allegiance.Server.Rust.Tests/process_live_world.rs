@@ -195,6 +195,11 @@ differential! {
     csharp_mine_blast_strength_and_removal => "live-mine-blast",
     csharp_mine_expiry_before_blast_group => "live-mine-expiry-blast-order",
     csharp_mine_recycled_launcher_identity => "live-mine-recycled-launcher",
+    csharp_dead_ship_part_loot_drop => "live-loot-kill",
+    csharp_dead_ship_ammo_pack_loot_drop => "live-loot-ammo",
+    csharp_dead_ship_fuel_pack_loot_drop => "live-loot-fuel",
+    csharp_flag_secure_at_own_station => "live-flag-secure",
+    csharp_flag_not_secured_at_foreign_station => "live-flag-secure-refused",
 }
 
 #[test]

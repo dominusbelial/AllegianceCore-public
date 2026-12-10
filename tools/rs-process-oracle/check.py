@@ -238,7 +238,7 @@ def main():
     manifest=HERE/'manifest.json'
     if args.write:manifest.write_text(json.dumps(owned(),indent=2)+'\n')
     else:assert json.loads(manifest.read_text())==owned(),'owned-source manifest differs'
-    print('PROCESS_ORACLE_PASS transports=3 separate+mixed TCP/WS same-seat services/drain clocks=2 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=3 live-world=62 live-controls=20',flush=True)
+    print('PROCESS_ORACLE_PASS transports=3 separate+mixed TCP/WS same-seat services/drain clocks=2 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=3 live-world=67 live-controls=24',flush=True)
 
 
 if __name__=='__main__':main()

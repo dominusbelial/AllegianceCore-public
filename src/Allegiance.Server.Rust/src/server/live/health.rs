@@ -151,6 +151,7 @@ impl State {
         };
         if e.stage == "bounds" {
             let actor = &mut self.actors[index];
+            let before = actor.health.fraction;
             actor.health.fraction = ship.fraction;
             let mut shield = ship.equipment.shield_fraction;
             let fc = &self.core.base.constants.float_constants;
@@ -179,6 +180,12 @@ impl State {
             let ship = self.ships.ship_mut(id).unwrap();
             ship.fraction = actor.health.fraction;
             ship.equipment.shield_fraction = shield;
+            // C# Ship.ReceiveDamage raises KillShipEvent for the out-of-bounds
+            // death too (Sector.cs:1040-1055), so the host's root-ship loot
+            // block runs before the bounds pass leaves this ship.
+            if before > 0.0 && actor.health.fraction <= 0.0 {
+                self.kill_drops(id, e.time);
+            }
         } else if self.crowding && self.crowding_cost > 0.0 && ship.pilot_type >= 10 && !ship.dead()
         {
             self.actors[index].warning |= 2;
