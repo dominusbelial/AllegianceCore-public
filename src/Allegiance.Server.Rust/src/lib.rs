@@ -1,4 +1,4 @@
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "perf-count-alloc"), forbid(unsafe_code))]
 
 //! Dedicated-server architecture boundaries from RUST_SERVER_PLAN.md §5.
 //! RS-H17 implements operator configuration; RS-H18–H23 implement cold data
@@ -10,6 +10,7 @@ pub mod collision;
 pub mod config;
 pub mod data;
 pub mod net;
+pub mod perf;
 pub mod rules;
 pub mod server;
 pub mod service;

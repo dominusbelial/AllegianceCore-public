@@ -83,6 +83,27 @@ list in **reverse**.
 
 - **Rust external consumer harness (RS-H70)** — opt-in URI endpoint selection for browser transport companion, WS proof, dual-style HUD snapshots and same-seat reconnect faults; bounded real-process Rust/C# launcher, capability gaps and generated V3/V4 wrappers in `tools/rs-clients/README.md`. The fixed `join_serve` endpoint currently serves TCP join/logon only; no production source or client assembly change. Receipt: `docs/reports/RS_H70_EXTERNAL_CONSUMERS.md`; parity: `docs/parity/rs-h70-external-consumers.csv`.
 
+- **Rust budget instrumentation (RS-H71)** — tick scope matching C# `TickWork`
+  (pass cost, no cadence sleep), per-stage exclusive/inclusive wall with nested
+  scopes charged once, work counters, queue depths and pose ages in
+  `src/Allegiance.Server.Rust/src/perf.rs` and
+  `src/Allegiance.Server.Rust/src/perf/`. Whole-window process and cgroup v2 CPU,
+  RSS and throttling, player-seconds, and the C# 10 s samples CSV come from Linux
+  files (`perf/linux.rs`, `perf/samples.rs`); a missing file is reported as
+  `absent`. C#-shaped `[tickprof]`/`[gcprof]` lines and the P600 CSV reuse
+  `service::metrics` types/formats (C# `TickProfiler.cs:224-347,451-548`,
+  `Server.Lifecycle.cs:1796`); the managed-GC fields Rust
+  cannot produce are named in `perf::window::FIELD_MAP`. Per-thread allocation
+  counts need the opt-in `perf-count-alloc` cargo feature
+  (`perf/alloc.rs`); the default build keeps `forbid(unsafe_code)` and adds no
+  dependency. Independent parser, V0 b123/b124 equality and a double-count
+  negative control: `tools/rs-perf-oracle/check.py`; tests
+  `tests/Allegiance.Server.Rust.Tests/perf.rs` and
+  `tests/Allegiance.Server.Rust.Tests/perf_alloc.rs`; parity
+  `docs/parity/rs-h71-perf.csv`; receipt
+  `docs/reports/RS_H71_BUDGET_INSTRUMENTATION.md`. Wiring into the process stays
+  a later session; no production backend or client change.
+
 
 - **Rust showcase and skirmish policy (RS-H58)** — C# preset scope/caps,
   research briefing and loop views, income pacing, harness/unlock grants,

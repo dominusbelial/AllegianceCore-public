@@ -1,0 +1,18 @@
+{
+  "period_ms": 50,
+  "windows": 12,
+  "window_ticks": 100,
+  "players": 400,
+  "stages": [
+    {"name": "step:drain", "exclusive_us": [480, 520, 500], "children": []},
+    {"name": "step:update", "exclusive_us": [900], "children": [
+      {"name": "step:update/sector", "exclusive_us": [1500, 1600, 1400], "children": []}
+    ]},
+    {"name": "step:collision", "exclusive_us": [2200, 2400], "children": [
+      {"name": "step:collision/pairs", "exclusive_us": [800], "children": []}
+    ]},
+    {"name": "step:visibility", "exclusive_us": [1300, 1200, 1400, 1100], "children": []},
+    {"name": "step:broadcast", "exclusive_us": [1100, 1300], "children": []}
+  ],
+  "overhead_us": [300, 400]
+}

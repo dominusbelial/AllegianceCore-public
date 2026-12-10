@@ -1,0 +1,122 @@
+2026-12-10T07:00:02.016762402Z [tickprof] window 5s ticks=100 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=20.14ms p95=24.84ms max=43.45ms
+2026-12-10T07:00:02.017633777Z [gcprof] window 5s ticks=100 pause=32.8ms (0.328ms/tick, 1.6% of tick-wall) gc gen0=4 gen1=0 gen2=0 alloc=130.2MB (1332.8KB/tick) heapAfterGc=206.6MB worstPause=8.56ms
+2026-12-10T07:00:02.017676128Z [tidi] scale=1 cost=21.2ms mode=auto
+2026-12-10T07:00:07.046248186Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=19.67ms p95=25.98ms max=28.67ms
+2026-12-10T07:00:07.046971304Z [gcprof] window 5s ticks=101 pause=78.2ms (0.774ms/tick, 3.9% of tick-wall) gc gen0=10 gen1=1 gen2=1 alloc=142.4MB (1443.4KB/tick) heapAfterGc=207.7MB worstPause=8.55ms
+2026-12-10T07:00:07.046994689Z [tidi] scale=1 cost=20.1ms mode=auto
+2026-12-10T07:00:12.004668668Z [tickprof] window 5s ticks=100 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=24.09ms p95=31.56ms max=34.55ms
+2026-12-10T07:00:12.005022172Z [gcprof] window 5s ticks=100 pause=56.1ms (0.561ms/tick, 2.3% of tick-wall) gc gen0=7 gen1=0 gen2=0 alloc=179.6MB (1838.8KB/tick) heapAfterGc=211.8MB worstPause=9.12ms
+2026-12-10T07:00:12.005053412Z [tidi] scale=1 cost=25.7ms mode=auto
+2026-12-10T07:00:17.013911867Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.17ms p95=31.67ms max=38.07ms
+2026-12-10T07:00:17.014455227Z [gcprof] window 5s ticks=101 pause=41.2ms (0.408ms/tick, 1.6% of tick-wall) gc gen0=5 gen1=1 gen2=0 alloc=179.2MB (1817.2KB/tick) heapAfterGc=203.7MB worstPause=9.45ms
+2026-12-10T07:00:17.014565350Z [tidi] scale=1 cost=25.4ms mode=auto
+2026-12-10T07:00:22.022307677Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.93ms p95=33.43ms max=38.81ms
+2026-12-10T07:00:22.023079039Z [gcprof] window 5s ticks=101 pause=78.7ms (0.779ms/tick, 3.0% of tick-wall) gc gen0=10 gen1=1 gen2=0 alloc=153.3MB (1553.8KB/tick) heapAfterGc=203.8MB worstPause=8.76ms
+2026-12-10T07:00:22.023101472Z [tidi] scale=1 cost=26.4ms mode=auto
+2026-12-10T07:00:27.030344604Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.82ms p95=32.63ms max=39.35ms
+2026-12-10T07:00:27.030919074Z [gcprof] window 5s ticks=101 pause=88.4ms (0.875ms/tick, 3.4% of tick-wall) gc gen0=11 gen1=1 gen2=0 alloc=155.2MB (1573.6KB/tick) heapAfterGc=203.8MB worstPause=8.64ms
+2026-12-10T07:00:27.030954994Z [tidi] scale=1 cost=25.2ms mode=auto
+2026-12-10T07:00:32.035425956Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=26.71ms p95=34.36ms max=36.18ms
+2026-12-10T07:00:32.036145798Z [gcprof] window 5s ticks=101 pause=93.7ms (0.928ms/tick, 3.5% of tick-wall) gc gen0=12 gen1=1 gen2=0 alloc=166.1MB (1684.3KB/tick) heapAfterGc=204.7MB worstPause=8.32ms
+2026-12-10T07:00:32.036550711Z [tidi] scale=1 cost=25.7ms mode=auto
+2026-12-10T07:00:37.001881082Z [tickprof] window 5s ticks=100 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=26.51ms p95=34.86ms max=36.98ms
+2026-12-10T07:00:37.002701388Z [gcprof] window 5s ticks=100 pause=92.8ms (0.928ms/tick, 3.5% of tick-wall) gc gen0=12 gen1=1 gen2=0 alloc=157.4MB (1611.6KB/tick) heapAfterGc=204.5MB worstPause=8.31ms
+2026-12-10T07:00:37.002744531Z [tidi] scale=1 cost=28ms mode=auto
+2026-12-10T07:00:42.014642422Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=27.85ms p95=35.64ms max=42.68ms
+2026-12-10T07:00:42.015451887Z [gcprof] window 5s ticks=101 pause=87.7ms (0.869ms/tick, 3.1% of tick-wall) gc gen0=11 gen1=1 gen2=0 alloc=158.7MB (1608.9KB/tick) heapAfterGc=203.0MB worstPause=8.95ms
+2026-12-10T07:00:42.015524768Z [tidi] scale=1 cost=25.5ms mode=auto
+2026-12-10T07:00:47.029103669Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.45ms p95=33.00ms max=34.30ms
+2026-12-10T07:00:47.029848720Z [gcprof] window 5s ticks=101 pause=90.6ms (0.897ms/tick, 3.5% of tick-wall) gc gen0=12 gen1=1 gen2=0 alloc=172.7MB (1750.5KB/tick) heapAfterGc=204.9MB worstPause=8.16ms
+2026-12-10T07:00:47.029876914Z [tidi] scale=1 cost=25.8ms mode=auto
+2026-12-10T07:00:47.046559086Z [overrun] tick cost 50.55 ms exceeded period 50 ms by 0.55 ms (sim continues at full rate)
+2026-12-10T07:00:52.032255481Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.23ms p95=32.67ms max=39.94ms
+2026-12-10T07:00:52.033156223Z [gcprof] window 5s ticks=101 pause=94.8ms (0.938ms/tick, 3.7% of tick-wall) gc gen0=12 gen1=1 gen2=0 alloc=167.7MB (1700.4KB/tick) heapAfterGc=203.8MB worstPause=8.45ms
+2026-12-10T07:00:52.033184758Z [tidi] scale=1 cost=24.9ms mode=auto
+2026-12-10T07:00:57.046510850Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=24.29ms p95=31.92ms max=39.03ms
+2026-12-10T07:00:57.047042498Z [gcprof] window 5s ticks=101 pause=86.1ms (0.852ms/tick, 3.5% of tick-wall) gc gen0=11 gen1=1 gen2=0 alloc=153.7MB (1558.1KB/tick) heapAfterGc=203.2MB worstPause=8.17ms
+2026-12-10T07:00:57.047086072Z [tidi] scale=1 cost=26ms mode=auto
+2026-12-10T07:01:02.012628303Z [tickprof] window 5s ticks=100 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=24.28ms p95=31.58ms max=37.85ms
+2026-12-10T07:01:02.013261066Z [gcprof] window 5s ticks=100 pause=109.2ms (1.092ms/tick, 4.5% of tick-wall) gc gen0=14 gen1=1 gen2=0 alloc=143.7MB (1471.4KB/tick) heapAfterGc=203.5MB worstPause=10.58ms
+2026-12-10T07:01:02.013325310Z [tidi] scale=1 cost=27.1ms mode=auto
+2026-12-10T07:01:07.012984680Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.79ms p95=33.22ms max=37.11ms
+2026-12-10T07:01:07.023452087Z [gcprof] window 5s ticks=101 pause=87.2ms (0.863ms/tick, 3.3% of tick-wall) gc gen0=11 gen1=4 gen2=0 alloc=189.0MB (1916.2KB/tick) heapAfterGc=202.7MB worstPause=8.48ms
+2026-12-10T07:01:07.023498517Z [tidi] scale=1 cost=25.1ms mode=auto
+2026-12-10T07:01:12.025462002Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=24.52ms p95=31.77ms max=35.76ms
+2026-12-10T07:01:12.026237190Z [gcprof] window 5s ticks=101 pause=100.7ms (0.997ms/tick, 4.1% of tick-wall) gc gen0=13 gen1=5 gen2=0 alloc=161.4MB (1636.7KB/tick) heapAfterGc=203.3MB worstPause=8.64ms
+2026-12-10T07:01:12.026281586Z [tidi] scale=1 cost=24ms mode=auto
+2026-12-10T07:01:17.036337376Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=22.56ms p95=28.61ms max=35.15ms
+2026-12-10T07:01:17.036817464Z [gcprof] window 5s ticks=101 pause=110.2ms (1.092ms/tick, 4.8% of tick-wall) gc gen0=15 gen1=4 gen2=0 alloc=148.2MB (1502.3KB/tick) heapAfterGc=202.6MB worstPause=8.37ms
+2026-12-10T07:01:17.036850237Z [tidi] scale=1 cost=21.1ms mode=auto
+2026-12-10T07:01:22.002070115Z [tickprof] window 5s ticks=100 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=22.47ms p95=29.79ms max=35.88ms
+2026-12-10T07:01:22.002630318Z [gcprof] window 5s ticks=100 pause=99.9ms (0.999ms/tick, 4.4% of tick-wall) gc gen0=13 gen1=2 gen2=0 alloc=138.6MB (1419.1KB/tick) heapAfterGc=202.2MB worstPause=8.83ms
+2026-12-10T07:01:22.002671838Z [tidi] scale=1 cost=23.3ms mode=auto
+2026-12-10T07:01:27.022773389Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=23.30ms p95=30.55ms max=32.33ms
+2026-12-10T07:01:27.023303003Z [gcprof] window 5s ticks=101 pause=99.9ms (0.989ms/tick, 4.2% of tick-wall) gc gen0=13 gen1=3 gen2=0 alloc=151.7MB (1537.8KB/tick) heapAfterGc=202.3MB worstPause=8.07ms
+2026-12-10T07:01:27.023345706Z [tidi] scale=1 cost=23.3ms mode=auto
+2026-12-10T07:01:32.023226765Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=23.43ms p95=30.73ms max=32.93ms
+2026-12-10T07:01:32.023950474Z [gcprof] window 5s ticks=101 pause=117.8ms (1.167ms/tick, 5.0% of tick-wall) gc gen0=16 gen1=2 gen2=0 alloc=152.2MB (1543.3KB/tick) heapAfterGc=202.9MB worstPause=7.90ms
+2026-12-10T07:01:32.023978278Z [tidi] scale=1 cost=22.8ms mode=auto
+2026-12-10T07:01:37.034140343Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=22.94ms p95=29.46ms max=34.86ms
+2026-12-10T07:01:37.034946802Z [gcprof] window 5s ticks=101 pause=129.8ms (1.285ms/tick, 5.6% of tick-wall) gc gen0=17 gen1=3 gen2=0 alloc=142.0MB (1439.6KB/tick) heapAfterGc=202.8MB worstPause=8.43ms
+2026-12-10T07:01:37.034976549Z [tidi] scale=1 cost=22ms mode=auto
+2026-12-10T07:01:42.049966689Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=23.04ms p95=30.10ms max=35.75ms
+2026-12-10T07:01:42.050632937Z [gcprof] window 5s ticks=101 pause=91.5ms (0.906ms/tick, 3.9% of tick-wall) gc gen0=12 gen1=2 gen2=0 alloc=146.0MB (1480.1KB/tick) heapAfterGc=203.9MB worstPause=8.15ms
+2026-12-10T07:01:42.050690618Z [tidi] scale=1 cost=22.6ms mode=auto
+2026-12-10T07:01:47.004455940Z [tickprof] window 5s ticks=100 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=23.66ms p95=31.10ms max=35.60ms
+2026-12-10T07:01:47.005478578Z [gcprof] window 5s ticks=100 pause=92.0ms (0.920ms/tick, 3.9% of tick-wall) gc gen0=12 gen1=4 gen2=0 alloc=178.1MB (1823.8KB/tick) heapAfterGc=202.4MB worstPause=8.24ms
+2026-12-10T07:01:47.005501873Z [tidi] scale=1 cost=24.6ms mode=auto
+2026-12-10T07:01:52.010880760Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.38ms p95=35.95ms max=43.14ms
+2026-12-10T07:01:52.011364455Z [gcprof] window 5s ticks=101 pause=82.5ms (0.817ms/tick, 3.2% of tick-wall) gc gen0=10 gen1=5 gen2=0 alloc=160.9MB (1631.2KB/tick) heapAfterGc=202.6MB worstPause=9.40ms
+2026-12-10T07:01:52.011404743Z [tidi] scale=1 cost=26.3ms mode=auto
+2026-12-10T07:01:57.021520268Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=26.19ms p95=34.12ms max=42.24ms
+2026-12-10T07:01:57.022406422Z [gcprof] window 5s ticks=101 pause=68.1ms (0.674ms/tick, 2.6% of tick-wall) gc gen0=8 gen1=0 gen2=0 alloc=184.3MB (1868.4KB/tick) heapAfterGc=207.9MB worstPause=9.00ms
+2026-12-10T07:01:57.022453142Z [tidi] scale=1 cost=25.9ms mode=auto
+2026-12-10T07:02:02.032197409Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.59ms p95=34.31ms max=41.78ms
+2026-12-10T07:02:02.032676856Z [gcprof] window 5s ticks=101 pause=75.9ms (0.751ms/tick, 2.9% of tick-wall) gc gen0=10 gen1=2 gen2=0 alloc=155.0MB (1571.9KB/tick) heapAfterGc=202.9MB worstPause=8.29ms
+2026-12-10T07:02:02.032721042Z [tidi] scale=1 cost=27.5ms mode=auto
+2026-12-10T07:02:07.046627606Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=27.77ms p95=35.21ms max=39.14ms
+2026-12-10T07:02:07.046992492Z [gcprof] window 5s ticks=101 pause=90.3ms (0.894ms/tick, 3.2% of tick-wall) gc gen0=11 gen1=4 gen2=0 alloc=159.5MB (1616.7KB/tick) heapAfterGc=202.9MB worstPause=8.79ms
+2026-12-10T07:02:07.047027910Z [tidi] scale=1 cost=30.4ms mode=auto
+2026-12-10T07:02:12.046375908Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=29.07ms p95=37.93ms max=42.43ms
+2026-12-10T07:02:12.046712659Z [gcprof] window 5s ticks=101 pause=82.5ms (0.817ms/tick, 2.8% of tick-wall) gc gen0=10 gen1=5 gen2=0 alloc=178.3MB (1807.4KB/tick) heapAfterGc=202.4MB worstPause=9.36ms
+2026-12-10T07:02:12.046740643Z [tidi] scale=1 cost=28.9ms mode=auto
+2026-12-10T07:02:17.009510414Z [tickprof] window 5s ticks=100 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=26.55ms p95=33.45ms max=37.14ms
+2026-12-10T07:02:17.009891581Z [gcprof] window 5s ticks=100 pause=73.7ms (0.737ms/tick, 2.8% of tick-wall) gc gen0=9 gen1=5 gen2=0 alloc=165.4MB (1693.8KB/tick) heapAfterGc=202.8MB worstPause=8.71ms
+2026-12-10T07:02:17.009925466Z [tidi] scale=1 cost=26.2ms mode=auto
+2026-12-10T07:02:22.016589128Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.90ms p95=33.29ms max=38.02ms
+2026-12-10T07:02:22.017157948Z [gcprof] window 5s ticks=101 pause=81.8ms (0.810ms/tick, 3.1% of tick-wall) gc gen0=10 gen1=4 gen2=0 alloc=150.3MB (1524.1KB/tick) heapAfterGc=202.8MB worstPause=8.69ms
+2026-12-10T07:02:22.017184589Z [tidi] scale=1 cost=26.8ms mode=auto
+2026-12-10T07:02:27.030836942Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.73ms p95=32.55ms max=43.28ms
+2026-12-10T07:02:27.031319375Z [gcprof] window 5s ticks=101 pause=98.8ms (0.978ms/tick, 3.8% of tick-wall) gc gen0=12 gen1=4 gen2=0 alloc=159.4MB (1616.2KB/tick) heapAfterGc=202.9MB worstPause=8.97ms
+2026-12-10T07:02:27.031356717Z [tidi] scale=1 cost=25.6ms mode=auto
+2026-12-10T07:02:32.039300494Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=24.77ms p95=31.53ms max=37.79ms
+2026-12-10T07:02:32.039932756Z [gcprof] window 5s ticks=101 pause=93.0ms (0.921ms/tick, 3.7% of tick-wall) gc gen0=12 gen1=4 gen2=0 alloc=164.5MB (1668.1KB/tick) heapAfterGc=203.1MB worstPause=8.41ms
+2026-12-10T07:02:32.039972092Z [tidi] scale=1 cost=24.3ms mode=auto
+2026-12-10T07:02:37.000489909Z [tickprof] window 5s ticks=100 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=25.99ms p95=32.40ms max=41.32ms
+2026-12-10T07:02:37.001035624Z [gcprof] window 5s ticks=100 pause=81.5ms (0.815ms/tick, 3.1% of tick-wall) gc gen0=10 gen1=4 gen2=0 alloc=153.5MB (1571.9KB/tick) heapAfterGc=203.3MB worstPause=8.87ms
+2026-12-10T07:02:37.001135517Z [tidi] scale=1 cost=28.1ms mode=auto
+2026-12-10T07:02:42.005906029Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=29.85ms p95=38.26ms max=44.27ms
+2026-12-10T07:02:42.006468085Z [gcprof] window 5s ticks=101 pause=78.0ms (0.773ms/tick, 2.6% of tick-wall) gc gen0=9 gen1=5 gen2=0 alloc=192.4MB (1951.0KB/tick) heapAfterGc=202.9MB worstPause=9.28ms
+2026-12-10T07:02:42.006504987Z [tidi] scale=1 cost=28.5ms mode=auto
+2026-12-10T07:02:47.009444598Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=26.71ms p95=34.40ms max=37.75ms
+2026-12-10T07:02:47.010168428Z [gcprof] window 5s ticks=101 pause=80.0ms (0.792ms/tick, 3.0% of tick-wall) gc gen0=10 gen1=5 gen2=0 alloc=162.3MB (1645.0KB/tick) heapAfterGc=202.4MB worstPause=8.51ms
+2026-12-10T07:02:47.010208646Z [tidi] scale=1 cost=26.3ms mode=auto
+2026-12-10T07:02:52.019401948Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=26.08ms p95=34.86ms max=39.21ms
+2026-12-10T07:02:52.020388846Z [gcprof] window 5s ticks=101 pause=81.4ms (0.806ms/tick, 3.1% of tick-wall) gc gen0=10 gen1=2 gen2=0 alloc=158.6MB (1608.3KB/tick) heapAfterGc=204.0MB worstPause=9.41ms
+2026-12-10T07:02:52.020412692Z [tidi] scale=1 cost=26.5ms mode=auto
+2026-12-10T07:02:57.026136727Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=27.36ms p95=34.32ms max=38.08ms
+2026-12-10T07:02:57.026870585Z [gcprof] window 5s ticks=101 pause=78.1ms (0.774ms/tick, 2.8% of tick-wall) gc gen0=9 gen1=3 gen2=0 alloc=173.4MB (1758.5KB/tick) heapAfterGc=203.4MB worstPause=9.15ms
+2026-12-10T07:02:57.026916134Z [tidi] scale=1 cost=29.8ms mode=auto
+2026-12-10T07:03:02.029507342Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=26.86ms p95=35.51ms max=44.56ms
+2026-12-10T07:03:02.030048859Z [gcprof] window 5s ticks=101 pause=67.1ms (0.665ms/tick, 2.5% of tick-wall) gc gen0=8 gen1=4 gen2=0 alloc=180.9MB (1833.7KB/tick) heapAfterGc=202.6MB worstPause=8.90ms
+2026-12-10T07:03:02.030096521Z [tidi] scale=1 cost=25.6ms mode=auto
+2026-12-10T07:03:07.034766558Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=26.87ms p95=34.20ms max=38.97ms
+2026-12-10T07:03:07.035480899Z [gcprof] window 5s ticks=101 pause=74.8ms (0.741ms/tick, 2.8% of tick-wall) gc gen0=9 gen1=1 gen2=0 alloc=163.9MB (1661.8KB/tick) heapAfterGc=203.6MB worstPause=8.87ms
+2026-12-10T07:03:07.035532930Z [tidi] scale=1 cost=28.7ms mode=auto
+2026-12-10T07:03:12.043530370Z [tickprof] window 5s ticks=101 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=27.83ms p95=35.12ms max=44.66ms
+2026-12-10T07:03:12.043846060Z [gcprof] window 5s ticks=101 pause=61.7ms (0.611ms/tick, 2.2% of tick-wall) gc gen0=7 gen1=3 gen2=0 alloc=172.7MB (1751.4KB/tick) heapAfterGc=205.7MB worstPause=9.64ms
+2026-12-10T07:03:12.043871209Z [tidi] scale=1 cost=26.9ms mode=auto
+2026-12-10T07:03:17.006994052Z [tickprof] window 5s ticks=100 [broadcast.parallelBuild=true (maxPar=15); transport=pool (16 workers); shipUpdateModel=native; sim.timeScale=1] tick-wall mean=27.30ms p95=34.72ms max=38.56ms
+2026-12-10T07:03:17.007464722Z [gcprof] window 5s ticks=100 pause=34.3ms (0.343ms/tick, 1.3% of tick-wall) gc gen0=4 gen1=2 gen2=0 alloc=160.5MB (1643.6KB/tick) heapAfterGc=203.9MB worstPause=9.01ms
+2026-12-10T07:03:17.007498798Z [tidi] scale=1 cost=29.6ms mode=auto
+2026-12-10T07:53:16.444060545Z [gameover-timing] mission #-1 winner=0 peers=411 elapsedMs=5.8

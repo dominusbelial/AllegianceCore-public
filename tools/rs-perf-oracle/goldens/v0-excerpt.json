@@ -1,0 +1,12 @@
+{
+  "aix": 451.7438274662765,
+  "players": 411.0,
+  "players_source": "samples (nearest within 10s, all busy windows)",
+  "quality": 1.0,
+  "headroom": 1.2080942313500453,
+  "median_p95_ms": 33.11,
+  "windows": 40,
+  "busy_windows": 40,
+  "good_windows": 40,
+  "dilation_windows": 40
+}

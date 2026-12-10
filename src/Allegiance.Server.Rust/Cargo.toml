@@ -54,6 +54,9 @@ webpki-roots = { version = "=1.0.12", default-features = false, optional = true 
 [features]
 # RS-H67B — the HTTPS fetcher for signed-update staging (off by default).
 update-https = ["dep:ureq", "dep:rustls", "dep:webpki-roots"]
+# RS-H71 — opt-in counting global allocator for the budget plane. Default off:
+# the production build compiles no unsafe allocator shim at all.
+perf-count-alloc = []
 
 [dev-dependencies]
 rs-journal = { version = "=0.1.0", path = "../../tools/rs-journal" }
@@ -695,3 +698,18 @@ path = "../../tools/rs-process-oracle/briefing.rs"
 [[test]]
 name = "process_briefing"
 path = "../../tests/Allegiance.Server.Rust.Tests/process_briefing.rs"
+
+# RS-H71 — budget instrumentation (owned targets only).
+[[test]]
+name = "perf"
+path = "../../tests/Allegiance.Server.Rust.Tests/perf.rs"
+
+[[test]]
+name = "perf_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/perf_alloc.rs"
+required-features = ["perf-count-alloc"]
+
+# RS-H71 — the deterministic 20 Hz synthetic window driver (oracle arm).
+[[example]]
+name = "perf_synthetic"
+path = "../../tools/rs-perf-oracle/synthetic.rs"

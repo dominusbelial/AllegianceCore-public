@@ -1,0 +1,264 @@
+2026-12-10T00:00:05Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:05Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:8,8580:9,8600:9,8680:8,8720:8,8800:8,8820:8,8880:9,8900:8,8980:8,9020:8,9120:9
+2026-12-10T00:00:05Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:05Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:05Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  (   17%)
+2026-12-10T00:00:05Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:05Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:05Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:05Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:05Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=404.0MB worstPause=0.00ms
+2026-12-10T00:00:05Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:05Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:05Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:05Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:05Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:05Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:05Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:05Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7512.0 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=404.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:05Z [threads] sim=2000.0ms
+2026-12-10T00:00:05Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:05Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:05Z [counters] step:drain.frames=899
+2026-12-10T00:00:10Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:10Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:8,8580:8,8600:8,8680:9,8720:9,8800:8,8820:8,8880:8,8900:9,8980:8,9020:9,9120:8
+2026-12-10T00:00:10Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:10Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:10Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  ( 17.1%)
+2026-12-10T00:00:10Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:10Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:10Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:10Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:10Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=408.0MB worstPause=0.00ms
+2026-12-10T00:00:10Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:10Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:10Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:10Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:10Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:10Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:10Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:10Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7501.5 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=408.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:10Z [threads] sim=4000.0ms
+2026-12-10T00:00:10Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:10Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:10Z [counters] step:drain.frames=900
+2026-12-10T00:00:15Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:15Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:9,8580:8,8600:8,8680:8,8720:8,8800:9,8820:9,8880:8,8900:8,8980:9,9020:8,9120:8
+2026-12-10T00:00:15Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:15Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:15Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  (   17%)
+2026-12-10T00:00:15Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:15Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:15Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:15Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:15Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=412.0MB worstPause=0.00ms
+2026-12-10T00:00:15Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:15Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:15Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:15Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:15Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:15Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:15Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:15Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7498.5 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=412.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:15Z [threads] sim=6000.0ms
+2026-12-10T00:00:15Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:15Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:15Z [counters] step:drain.frames=901
+2026-12-10T00:00:20Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:20Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:8,8580:9,8600:9,8680:8,8720:8,8800:8,8820:8,8880:9,8900:8,8980:8,9020:8,9120:9
+2026-12-10T00:00:20Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:20Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:20Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  (   17%)
+2026-12-10T00:00:20Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:20Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:20Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:20Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:20Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=416.0MB worstPause=0.00ms
+2026-12-10T00:00:20Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:20Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:20Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:20Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:20Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:20Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:20Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:20Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7500.0 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=416.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:20Z [threads] sim=8000.0ms
+2026-12-10T00:00:20Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:20Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:20Z [counters] step:drain.frames=899
+2026-12-10T00:00:25Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:25Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:8,8580:8,8600:8,8680:9,8720:9,8800:8,8820:8,8880:8,8900:9,8980:8,9020:9,9120:8
+2026-12-10T00:00:25Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:25Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:25Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  ( 17.1%)
+2026-12-10T00:00:25Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:25Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:25Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:25Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:25Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=420.0MB worstPause=0.00ms
+2026-12-10T00:00:25Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:25Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:25Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:25Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:25Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:25Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:25Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:25Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7501.5 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=420.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:25Z [threads] sim=10000.0ms
+2026-12-10T00:00:25Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:25Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:25Z [counters] step:drain.frames=900
+2026-12-10T00:00:30Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:30Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:9,8580:8,8600:8,8680:8,8720:8,8800:9,8820:9,8880:8,8900:8,8980:9,9020:8,9120:8
+2026-12-10T00:00:30Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:30Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:30Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  (   17%)
+2026-12-10T00:00:30Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:30Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:30Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:30Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:30Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=424.0MB worstPause=0.00ms
+2026-12-10T00:00:30Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:30Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:30Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:30Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:30Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:30Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:30Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:30Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7498.5 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=424.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:30Z [threads] sim=12000.0ms
+2026-12-10T00:00:30Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:30Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:30Z [counters] step:drain.frames=901
+2026-12-10T00:00:35Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:35Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:8,8580:9,8600:9,8680:8,8720:8,8800:8,8820:8,8880:9,8900:8,8980:8,9020:8,9120:9
+2026-12-10T00:00:35Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:35Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:35Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  (   17%)
+2026-12-10T00:00:35Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:35Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:35Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:35Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:35Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=428.0MB worstPause=0.00ms
+2026-12-10T00:00:35Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:35Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:35Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:35Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:35Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:35Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:35Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:35Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7500.0 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=428.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:35Z [threads] sim=14000.0ms
+2026-12-10T00:00:35Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:35Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:35Z [counters] step:drain.frames=899
+2026-12-10T00:00:40Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:40Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:8,8580:8,8600:8,8680:9,8720:9,8800:8,8820:8,8880:8,8900:9,8980:8,9020:9,9120:8
+2026-12-10T00:00:40Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:40Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:40Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  ( 17.1%)
+2026-12-10T00:00:40Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:40Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:40Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:40Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:40Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=432.0MB worstPause=0.00ms
+2026-12-10T00:00:40Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:40Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:40Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:40Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:40Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:40Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:40Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:40Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7501.5 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=432.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:40Z [threads] sim=16000.0ms
+2026-12-10T00:00:40Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:40Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:40Z [counters] step:drain.frames=900
+2026-12-10T00:00:45Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:45Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:9,8580:8,8600:8,8680:8,8720:8,8800:9,8820:9,8880:8,8900:8,8980:9,9020:8,9120:8
+2026-12-10T00:00:45Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:45Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:45Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  (   17%)
+2026-12-10T00:00:45Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:45Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:45Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:45Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:45Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=436.0MB worstPause=0.00ms
+2026-12-10T00:00:45Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:45Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:45Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:45Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:45Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:45Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:45Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:45Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7498.5 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=436.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:45Z [threads] sim=18000.0ms
+2026-12-10T00:00:45Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:45Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:45Z [counters] step:drain.frames=901
+2026-12-10T00:00:50Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:50Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:8,8580:9,8600:9,8680:8,8720:8,8800:8,8820:8,8880:9,8900:8,8980:8,9020:8,9120:9
+2026-12-10T00:00:50Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:50Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:50Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  (   17%)
+2026-12-10T00:00:50Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:50Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:50Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:50Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:50Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=440.0MB worstPause=0.00ms
+2026-12-10T00:00:50Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:50Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:50Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:50Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:50Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:50Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:50Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:50Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7500.0 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=440.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:50Z [threads] sim=20000.0ms
+2026-12-10T00:00:50Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:50Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:50Z [counters] step:drain.frames=899
+2026-12-10T00:00:55Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:00:55Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:8,8580:8,8600:8,8680:9,8720:9,8800:8,8820:8,8880:8,8900:9,8980:8,9020:9,9120:8
+2026-12-10T00:00:55Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:00:55Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:00:55Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  ( 17.1%)
+2026-12-10T00:00:55Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:00:55Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:00:55Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:00:55Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:00:55Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=444.0MB worstPause=0.00ms
+2026-12-10T00:00:55Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:00:55Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:00:55Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:00:55Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:00:55Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:00:55Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:00:55Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:00:55Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7501.5 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=444.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:00:55Z [threads] sim=22000.0ms
+2026-12-10T00:00:55Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:00:55Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:00:55Z [counters] step:drain.frames=900
+2026-12-10T00:01:00Z [tickprof] window 5s ticks=100 [synthetic-20hz] tick-wall mean=8.80ms p95=9.12ms max=9.12ms
+2026-12-10T00:01:00Z [tick-quantiles] ticks=100 p50Ms=8.800 p95Ms=9.120 p99Ms=9.120 histogramUs=8500:9,8580:8,8600:8,8680:8,8720:8,8800:9,8820:9,8880:8,8900:8,8980:9,9020:8,9120:8
+2026-12-10T00:01:00Z   step:collision                     mean    3.10  p95    3.20  max    3.20ms  ( 35.2%)
+2026-12-10T00:01:00Z   step:update                        mean    2.40  p95    2.50  max    2.50ms  ( 27.3%)
+2026-12-10T00:01:00Z   step:update/sector                 mean    1.50  p95    1.60  max    1.60ms  (   17%)
+2026-12-10T00:01:00Z   step:visibility                    mean    1.25  p95    1.40  max    1.40ms  ( 14.2%)
+2026-12-10T00:01:00Z   step:broadcast                     mean    1.20  p95    1.30  max    1.30ms  ( 13.6%)
+2026-12-10T00:01:00Z   step:collision/pairs               mean    0.80  p95    0.80  max    0.80ms  (  9.1%)
+2026-12-10T00:01:00Z   step:drain                         mean    0.50  p95    0.52  max    0.52ms  (  5.7%)
+2026-12-10T00:01:00Z [gcprof] window 5s ticks=100 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=absentMB (absentKB/tick) heapAfterGc=448.0MB worstPause=0.00ms
+2026-12-10T00:01:00Z   [stage] step:collision                     exclusive mean 2.30ms p95 2.40ms max 2.40ms  inclusive mean 3.10ms
+2026-12-10T00:01:00Z   [stage] step:update                        exclusive mean 0.90ms p95 0.90ms max 0.90ms  inclusive mean 2.40ms
+2026-12-10T00:01:00Z   [stage] step:update/sector                 exclusive mean 1.50ms p95 1.60ms max 1.60ms  inclusive mean 1.50ms
+2026-12-10T00:01:00Z   [stage] step:visibility                    exclusive mean 1.25ms p95 1.40ms max 1.40ms  inclusive mean 1.25ms
+2026-12-10T00:01:00Z   [stage] step:broadcast                     exclusive mean 1.20ms p95 1.30ms max 1.30ms  inclusive mean 1.20ms
+2026-12-10T00:01:00Z   [stage] step:collision/pairs               exclusive mean 0.80ms p95 0.80ms max 0.80ms  inclusive mean 0.80ms
+2026-12-10T00:01:00Z   [stage] step:drain                         exclusive mean 0.50ms p95 0.52ms max 0.52ms  inclusive mean 0.50ms
+2026-12-10T00:01:00Z [budget] window=5s ticks=100 periodMs=50 playerSeconds=2000.000 playersPerBusyCore=266.667 procCpuMs=7500.0 procCpuPct=150.0 cgroupCpuMs=7498.5 cgroupThrottledMs=0.0 mainThreadCpuMs=5000.0 rssMb=448.0 threads=3 unattributedMeanMs=0.35 absent=[none]
+2026-12-10T00:01:00Z [threads] sim=24000.0ms
+2026-12-10T00:01:00Z [queues] send[depthMax=12,bytesMax=1200,depthLast=12]
+2026-12-10T00:01:00Z [pose-age] viewer[n=100,p50=0.3s,p95=0.6s,max=0.6s]
+2026-12-10T00:01:00Z [counters] step:drain.frames=901
