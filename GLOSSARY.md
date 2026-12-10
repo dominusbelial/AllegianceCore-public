@@ -20,6 +20,8 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust external consumer harness (RS-H70)** — opt-in URI endpoint selection for browser transport companion, WS proof, dual-style HUD snapshots and same-seat reconnect faults; bounded real-process Rust/C# launcher, capability gaps and generated V3/V4 wrappers in `tools/rs-clients/README.md`. The fixed `join_serve` endpoint currently serves TCP join/logon only; no production source or client assembly change. Receipt: `docs/reports/RS_H70_EXTERNAL_CONSUMERS.md`; parity: `docs/parity/rs-h70-external-consumers.csv`.
+
 
 - **Rust showcase and skirmish policy (RS-H58)** — C# preset scope/caps,
   research briefing and loop views, income pacing, harness/unlock grants,

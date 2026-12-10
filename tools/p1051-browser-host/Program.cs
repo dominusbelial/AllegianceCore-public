@@ -23,6 +23,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 
+if (RsClients.EndpointOptions.Requested(args))
+{
+    Environment.ExitCode = await ExternalBrowserProbe.Run(args);
+    return;
+}
+
 var options = BattleOptions.Parse(args);
 string art = Path.GetFullPath(options.Artwork), assets = Path.GetFullPath(options.Assets), scratch = Path.GetFullPath(options.Scratch);
 Directory.CreateDirectory(scratch);

@@ -48,6 +48,8 @@ using HudProof;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
+if (RsClients.EndpointOptions.Requested(args)) return EndpointHudProof.Run(args);
+
 if (args is ["--render-snapshot", var snapshotSkin, var mode, var clientBin])
 {
     RenderSnapshotProof.Run(snapshotSkin, mode, clientBin);

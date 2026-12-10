@@ -34,6 +34,8 @@ internal static class Program
 
     private static int Main(string[] args)
     {
+        if (RsClients.EndpointOptions.Requested(args)) return ExternalReconnect.Run(args).GetAwaiter().GetResult();
+
         int bots = Option(args, "--bots", 8);
         int rounds = Option(args, "--rounds", 2);
         double grace = DoubleOption(args, "--grace", 5);

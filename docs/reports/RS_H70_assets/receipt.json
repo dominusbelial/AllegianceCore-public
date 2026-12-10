@@ -1,0 +1,123 @@
+{
+  "task": "RS-H70",
+  "base": "e5dfc468",
+  "workingTreeOnly": true,
+  "clientAssemblies": {
+    "before": {
+      "src/Allegiance.ClientCore/bin/Debug/net10.0/Allegiance.ClientCore.dll": "dd1cf2ff4edb49690f8b299648e8e8f281f2f68a93bc5c8e5cff1fb9c2491415",
+      "src/Allegiance.ClientCore.Browser/bin/Debug/net10.0/Allegiance.ClientCore.Browser.dll": "f52cb4981aa047c97fccecc81a8583e8534288255d57d13b09b2bb618e27ff2a",
+      "src/Allegiance.ClientCore.Browser/bin/Debug/net10.0/Allegiance.ClientCore.Game.Browser.dll": "243bd0c8cb546943b02f2bd2b664a830ef3e76b01f60ea979512c994def26fbc",
+      "src/Allegiance.ClientCore.Game/bin/Debug/net10.0/Allegiance.ClientCore.Game.dll": "948250368694b32f706ce5309b30a06b5d8ca178503f42315af40302848d69cb",
+      "src/Allegiance.ClientCore.Game/bin/Debug/net10.0/Allegiance.ClientCore.dll": "dd1cf2ff4edb49690f8b299648e8e8f281f2f68a93bc5c8e5cff1fb9c2491415",
+      "src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Allegiance.ClientCore.Game.dll": "948250368694b32f706ce5309b30a06b5d8ca178503f42315af40302848d69cb",
+      "src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.dll": "8ec78d85617de648273db2dd4f94af7f5ef8048aa39d12c499d376c1c1975c6b",
+      "src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Allegiance.ClientCore.Vr.dll": "c11f95a659342e03eda2e00ac474e6623f1d2f08153cf6343f5af2482b4a019a",
+      "src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Allegiance.ClientCore.dll": "dd1cf2ff4edb49690f8b299648e8e8f281f2f68a93bc5c8e5cff1fb9c2491415"
+    },
+    "after": {
+      "src/Allegiance.ClientCore/bin/Debug/net10.0/Allegiance.ClientCore.dll": "dd1cf2ff4edb49690f8b299648e8e8f281f2f68a93bc5c8e5cff1fb9c2491415",
+      "src/Allegiance.ClientCore.Browser/bin/Debug/net10.0/Allegiance.ClientCore.Browser.dll": "f52cb4981aa047c97fccecc81a8583e8534288255d57d13b09b2bb618e27ff2a",
+      "src/Allegiance.ClientCore.Browser/bin/Debug/net10.0/Allegiance.ClientCore.Game.Browser.dll": "243bd0c8cb546943b02f2bd2b664a830ef3e76b01f60ea979512c994def26fbc",
+      "src/Allegiance.ClientCore.Game/bin/Debug/net10.0/Allegiance.ClientCore.Game.dll": "948250368694b32f706ce5309b30a06b5d8ca178503f42315af40302848d69cb",
+      "src/Allegiance.ClientCore.Game/bin/Debug/net10.0/Allegiance.ClientCore.dll": "dd1cf2ff4edb49690f8b299648e8e8f281f2f68a93bc5c8e5cff1fb9c2491415",
+      "src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Allegiance.ClientCore.Game.dll": "948250368694b32f706ce5309b30a06b5d8ca178503f42315af40302848d69cb",
+      "src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.dll": "8ec78d85617de648273db2dd4f94af7f5ef8048aa39d12c499d376c1c1975c6b",
+      "src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Allegiance.ClientCore.Vr.dll": "c11f95a659342e03eda2e00ac474e6623f1d2f08153cf6343f5af2482b4a019a",
+      "src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Allegiance.ClientCore.dll": "dd1cf2ff4edb49690f8b299648e8e8f281f2f68a93bc5c8e5cff1fb9c2491415"
+    },
+    "loadedConsumerCopies": {
+      "tools/p1051-browser-host/bin/Debug/net10.0/Allegiance.ClientCore.dll": "dd1cf2ff4edb49690f8b299648e8e8f281f2f68a93bc5c8e5cff1fb9c2491415",
+      "tools/hud2-proof/bin/Debug/net10.0/Allegiance.ClientCore.Game.dll": "948250368694b32f706ce5309b30a06b5d8ca178503f42315af40302848d69cb",
+      "tools/hud2-proof/bin/Debug/net10.0/Allegiance.ClientCore.dll": "dd1cf2ff4edb49690f8b299648e8e8f281f2f68a93bc5c8e5cff1fb9c2491415",
+      "tools/reconnect-fault/bin/Debug/net10.0/Allegiance.ClientCore.dll": "dd1cf2ff4edb49690f8b299648e8e8f281f2f68a93bc5c8e5cff1fb9c2491415"
+    },
+    "equal": true
+  },
+  "shortConsumers": {
+    "tcpLogonTools": 4,
+    "tcpJoinMessagesPerArm": 382,
+    "hudStyles": [
+      "Classic",
+      "Modern"
+    ],
+    "hudPixels": [
+      960,
+      540
+    ],
+    "hudScene": "docked",
+    "hudRendererDrawsPerCapture": 1,
+    "normalizedClockFields": {
+      "SET_CLUSTER": "bytes 14..17",
+      "SHIP_STATUS": "bytes 20..23"
+    }
+  },
+  "rustEndpointGaps": {
+    "ws": "No HTTP Upgrade/subprotocol/binary WS listener",
+    "udp": "No datagram listener/handshake/output scheduling",
+    "discovery": "No LAN responder or lobby registration in join_serve",
+    "reconnect": "EOF removes seat without session::resume; actual client received a different ship ID",
+    "fullGame": "Flight/fire/rotation owners not integrated in this endpoint"
+  },
+  "defaults": {
+    "browser": "PASS real verified listing, desktop + keeper joins, minimum-version refusal; no Chromium run",
+    "webSocket": "PASS canonical identity, join, ping, replay refusal; managed Debug C# apphost (not AOT certification)",
+    "reconnect": "PASS 2 bots, 1 fault round, same seats",
+    "hudGolden": "FAIL 11583 changed pixels in flight/800x480/s1/dark/Classic; 0 semantic differences; identical failure from original tool source"
+  },
+  "newChecks": {
+    "parserCases": 20,
+    "launcherCases": 4,
+    "serialRepeats": 3,
+    "generatedSyntaxAndHelp": 6,
+    "v3v4Executed": false
+  },
+  "verification": {
+    "cargoFmt": "PASS",
+    "cargoClippy": "PASS warnings denied",
+    "cargoTests": [
+      {
+        "run": 1,
+        "passed": 654,
+        "failed": 0,
+        "resultBlocks": 104
+      },
+      {
+        "run": 2,
+        "passed": 654,
+        "failed": 0,
+        "resultBlocks": 104
+      },
+      {
+        "run": 3,
+        "passed": 654,
+        "failed": 0,
+        "resultBlocks": 104
+      }
+    ],
+    "cargoDeny": "unavailable",
+    "joinOracle": "PASS write then strict: 12 scripts, 86 rows, 5532 packets; 2 compiled controls caught",
+    "joinLive": "PASS 376 messages byte-equal",
+    "eventsOracle": "PASS 121 tapes",
+    "solutionBuild": "PASS 0 warnings / 0 errors; NuGetAudit=false",
+    "toolsBuild": "PASS all 213 tool projects; writable temporary NuGet root + existing fallback"
+  },
+  "ledger": {
+    "rows": 590,
+    "fields": 11,
+    "newRows": 7,
+    "commit": "PENDING",
+    "owner": "RS-H70",
+    "includesClassifierAudit": true,
+    "parityRows": 9,
+    "lineEndings": "LF"
+  },
+  "finishedUtc": "2026-12-09T23:55:53Z",
+  "hygiene": {
+    "productionSourceChanges": false,
+    "existingOracleChanges": false,
+    "mcpDriverChanges": false,
+    "newMedia": false,
+    "dependenciesAdded": false,
+    "commitsOrPushes": false
+  }
+}

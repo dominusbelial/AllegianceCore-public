@@ -6,6 +6,12 @@ using System.Text.Json;
 using Allegiance.Core.Identity;
 using Allegiance.Core.Wire;
 
+if (RsClients.EndpointOptions.Requested(args))
+{
+    Environment.ExitCode = await RsClients.EndpointProbe.Run(args, "ws-proof");
+    return;
+}
+
 // Minimal proof client only. No production ITransport/factory/browser join path.
 if (args.Length == 2 && args[0] == "--embedded")
 {

@@ -4,4 +4,9 @@
     <ProjectReference Include="../../src/Allegiance.Core/Allegiance.Core.csproj" />
     <ProjectReference Include="../../src/Allegiance.Server/Allegiance.Server.csproj" />
   </ItemGroup>
+  <!-- RS-H70: opt-in proof adapters share one endpoint contract. -->
+  <ItemGroup>
+    <Compile Include="../rs-clients/EndpointOptions.cs" Link="RsClients/EndpointOptions.cs" />
+    <Compile Include="../rs-clients/EndpointProbe.cs" Link="RsClients/EndpointProbe.cs" />
+  </ItemGroup>
 </Project>

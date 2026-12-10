@@ -1,0 +1,16 @@
+{
+  "world": "synthetic-world.json",
+  "config": {
+    "maps": [
+      { "file": "XXV_simple", "friendly": "25AnniSimple", "teams": 2 },
+      { "file": "xxv_special", "friendly": "25AnniSpecial", "teams": 2 }
+    ],
+    "mission": {
+      "cookie": 1,
+      "stage": 2,
+      "over": false,
+      "password": "",
+      "maxPlayersPerTeam": 1
+    }
+  }
+}
