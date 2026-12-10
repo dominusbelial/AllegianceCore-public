@@ -1,0 +1,993 @@
+//! Single process/tick owner. C# Server.cs:208-271, Server.Broadcast.cs:100-215,
+//! Server.Lifecycle.cs:2271-2302,2331-2657,2861-2945. Session and wire rules
+//! remain in H34/H53/H57; publication is H60 and shutdown is H65.
+use super::{
+    bootstrap::{Bootstrap, flag, number},
+    credentials::Credentials,
+    io::{Command, Network},
+    lifecycle::Signals,
+    services::{Directory, Log, Logging, Updates},
+};
+use crate::{
+    broadcast::publisher::{Category, Offer, Options, Publisher, SendFailure},
+    net::ingress,
+    service::{
+        admin::{self, Admin, AdminCheatsConfig, SecretSources, console},
+        metrics,
+    },
+    session::{
+        join::{Packet, engine::JoinSession},
+        logon::{admission::Request, ping::PingThrottle},
+        resume::{
+            self,
+            engine::{Outcome, Rejoin},
+        },
+    },
+    tick::{self, Owner},
+    wire::{frame, messages_001_035, messages_036_069},
+};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    io::{self, Read, Write},
+    sync::{Arc, Mutex, mpsc},
+    thread,
+    time::{Duration, Instant},
+};
+
+type Routes = Arc<Mutex<BTreeMap<u32, u32>>>;
+struct Connection {
+    logical: u32,
+    accepted: i64,
+    authenticated: bool,
+}
+/// Public process state is intentionally small: B's family replay can drive the
+/// same dispatch and tick methods without creating a second server executable.
+pub struct Process {
+    pub join: JoinSession,
+    pub resume: resume::ResumeSession,
+    pub credentials: Credentials,
+    connections: BTreeMap<u32, Connection>,
+    tokens: BTreeMap<u32, u32>,
+    ready_known: BTreeSet<u32>,
+    routes: Routes,
+    pub admin: Admin<super::lobby::Http>,
+    ping: PingThrottle,
+    log: Log,
+    pub metrics: metrics::Metrics,
+    out: Vec<Packet>,
+    close_after_publish: Vec<(u32, u32)>,
+    booted: Vec<u32>,
+    time_scale: Option<f32>,
+    output: Option<super::output::Output>,
+    emissions: super::output::Emissions,
+    identity: crate::service::identity::bind::Config,
+    research_briefings: Vec<(i16, Vec<u8>)>,
+}
+impl Process {
+    fn new(boot: &Bootstrap, routes: Routes, log: Log) -> Result<Self, super::StartupError> {
+        let v = &boot.settings.values;
+        let cheats = AdminCheatsConfig {
+            enabled: flag(v, "liveSettings.adminCheats.enabled", false),
+            allow_names: super::bootstrap::at(v, "liveSettings.adminCheats.allowNames")
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|v| v.as_str().map(str::to_owned))
+                .collect(),
+            secret: super::bootstrap::at(v, "liveSettings.adminCheats.secret")
+                .as_str()
+                .map(str::to_owned),
+        };
+        let secrets = SecretSources {
+            admin_secret: cheats.secret.clone(),
+            harness_secret: super::bootstrap::at(v, "liveSettings.testHarness.secret")
+                .as_str()
+                .map(str::to_owned),
+            ..Default::default()
+        };
+        let mut resume = resume::ResumeSession::new(resume::Config {
+            grace_enabled: flag(v, "reconnect.enabled", false),
+            grace_seconds: number(v, "reconnect.graceSeconds", 30.),
+            ..Default::default()
+        });
+        for mission in &boot.join.missions {
+            resume.add_mission(
+                resume::Mission {
+                    cookie: mission.cookie,
+                    epoch: 1,
+                    stage: mission.stage,
+                    owner_side: None,
+                },
+                mission
+                    .sides
+                    .iter()
+                    .map(|side| resume::Side {
+                        id: side.id,
+                        leader: None,
+                        auto_accept: true,
+                        active: true,
+                    })
+                    .collect(),
+            );
+        }
+        Ok(Self {
+            join: JoinSession::new(boot.join.clone()),
+            resume,
+            credentials: Credentials::new(boot.settings.limits),
+            connections: BTreeMap::new(),
+            tokens: BTreeMap::new(),
+            ready_known: BTreeSet::new(),
+            routes,
+            admin: Admin::new(
+                0,
+                secrets,
+                cheats,
+                admin::cheats::GuessLimits {
+                    enabled: false,
+                    max_failures_per_connection: boot.settings.limits.max_failures_per_connection,
+                },
+            ),
+            ping: PingThrottle::new(1000),
+            log,
+            metrics: metrics::Metrics::default(),
+            out: Vec::new(),
+            close_after_publish: Vec::new(),
+            booted: Vec::new(),
+            time_scale: None,
+            output: if !boot.periodic_output || boot.join.missions.is_empty() {
+                None
+            } else {
+                Some(super::output::Output::new(&boot.settings, &boot.join)?)
+            },
+            emissions: super::output::Emissions::default(),
+            identity: boot.join.logon.identity.clone(),
+            research_briefings: boot.research_briefings.clone(),
+        })
+    }
+    fn freeze_out(&mut self) {
+        if self.out.is_empty() {
+            return;
+        }
+        let mut packets = std::mem::take(&mut self.out);
+        if self.research_briefings.is_empty() {
+            for packet in packets.drain(..) {
+                self.freeze_packet(packet);
+            }
+            self.out = packets;
+            return;
+        }
+        // SendSideTechToPeer publishes the selected-plan view immediately
+        // after its last BUCKET_STATUS (or CREATE_BUCKETS for an empty side),
+        // before SET_BRIEFING_TEXT. C# Server.Lobby.cs:4600-4631. H53 retains
+        // its fixed API; the process supplies the H58 codec at this boundary.
+        let seats = self.join.snapshot().seats;
+        let mut pending = BTreeMap::<u32, usize>::new();
+        for packet in packets.drain(..) {
+            let recipient = packet.recipient;
+            for message in &packet.messages {
+                match message.get(2..4) {
+                    Some([191, 0]) => {
+                        if let Some(side) =
+                            seats.iter().find(|s| s.peer == recipient).and_then(|seat| {
+                                self.join
+                                    .config()
+                                    .world
+                                    .sides
+                                    .iter()
+                                    .find(|side| side.id == seat.side_id)
+                            })
+                        {
+                            pending.insert(recipient, side.buckets.len());
+                        }
+                    }
+                    Some([65, 0]) => {
+                        if let Some(count) = pending.get_mut(&recipient) {
+                            *count = count.saturating_sub(1);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            self.freeze_packet(packet);
+            if pending.get(&recipient) == Some(&0) {
+                pending.remove(&recipient);
+                if let Some(message) = seats
+                    .iter()
+                    .find(|s| s.peer == recipient)
+                    .and_then(|seat| {
+                        self.research_briefings
+                            .iter()
+                            .find(|(side, _)| *side == seat.side_id)
+                    })
+                    .map(|(_, message)| message.clone())
+                {
+                    self.freeze_packet(Packet::single(recipient, message));
+                }
+            }
+        }
+        self.out = packets;
+    }
+    fn freeze_packet(&mut self, packet: Packet) {
+        use crate::broadcast::events::Offers;
+        if let Some(output) = &mut self.output {
+            for message in &packet.messages {
+                output.acknowledge(packet.recipient, message);
+            }
+        }
+        let messages = packet
+            .messages
+            .iter()
+            .map(Vec::as_slice)
+            .collect::<Vec<_>>();
+        if let Ok(length) = frame::packed_len(&messages) {
+            let mut bytes = vec![0; length];
+            if frame::pack_into(&messages, &mut bytes).is_ok() {
+                self.emissions.offer(packet.recipient, &bytes, 0, true);
+            }
+        }
+    }
+    fn project(&mut self, before: bool, tick: u32, now: f64) {
+        self.freeze_out();
+        if let Some(output) = &mut self.output {
+            let connections = &self.connections;
+            output.refresh(self.join.config(), &self.join.snapshot(), |peer| {
+                connections.values().any(|c| c.logical == peer)
+            });
+            if before {
+                output.before(tick, now, &mut self.emissions);
+            } else {
+                output.after(tick, now, &mut self.emissions);
+            }
+        }
+    }
+    fn joined(&mut self, physical: u32, network: &Network, now: i64) {
+        self.connections.insert(
+            physical,
+            Connection {
+                logical: physical,
+                accepted: now,
+                authenticated: false,
+            },
+        );
+        self.routes
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(physical, physical);
+        if let Some(meta) = network
+            .metadata
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&physical)
+        {
+            self.credentials.joined(physical, meta.address);
+            if meta.web_socket {
+                self.resume.accepted(physical, now);
+            }
+        }
+        self.join.peer_joined(physical, utc_ms());
+    }
+    fn disconnected(&mut self, physical: u32, requested: bool, now: i64) {
+        let Some(conn) = self.connections.remove(&physical) else {
+            return;
+        };
+        let id = conn.logical;
+        if requested {
+            // LOGOFF's echo must reach the transport before its route goes
+            // away. C# Server.Lifecycle.cs:2340-2341, AfterQueuedSends.
+            self.close_after_publish.push((id, physical));
+        } else {
+            self.routes
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .remove(&id);
+        }
+        if let Some(output) = &mut self.output {
+            output.retire_peer(id);
+        }
+        self.credentials.left(id);
+        self.ping.forget_peer(id);
+        let (_, receipt) = self.resume.disconnect(id, requested, 5, now);
+        if receipt.outcome != Outcome::Parked {
+            self.out.extend(self.join.leave(id, requested));
+            self.tokens.remove(&id);
+            self.ready_known.remove(&id);
+        } else {
+            self.log.line(format!(
+                "[reconnect] ship {} parked",
+                receipt.ship.unwrap_or(-1)
+            ));
+        }
+    }
+    fn dispatch(&mut self, physical: u32, bytes: &[u8], network: &Network, now: i64) {
+        let Some(id) = self.connections.get(&physical).map(|c| c.logical) else {
+            return;
+        };
+        let Ok(packet) = frame::Frame::unpack(bytes) else {
+            return;
+        };
+        self.metrics.capture(false, bytes);
+        for message in packet.messages() {
+            if message.len() < 4 {
+                continue;
+            }
+            let fmid = u16::from_le_bytes([message[2], message[3]]);
+            match fmid {
+                1 => {
+                    let Ok(req) = messages_001_035::LogonRequest::decode(message) else {
+                        continue;
+                    };
+                    let mut request = Request {
+                        peer: id,
+                        character_name: req.body.character_name.as_deref().map(latin1),
+                        zone_ticket: req.body.zone_ticket.as_deref().map(<[u8]>::to_vec),
+                        mission_password: req.body.mission_password.as_deref().map(latin1),
+                        crc_file_list: req.body.crc_file_list,
+                        client_version: req.client_version.as_deref().map(latin1),
+                        time: req.body.time,
+                        dw_cookie: req.body.dw_cookie,
+                        fedsrv_ver: req.body.fedsrv_ver,
+                    };
+                    let token = req.resume_token;
+                    if self
+                        .connections
+                        .get(&physical)
+                        .is_some_and(|c| c.authenticated)
+                    {
+                        continue;
+                    }
+                    // H34's immutable Request keeps the caller's spelling. The
+                    // process supplies the canonical signed callsign to both
+                    // H34 and H53, matching Server.Identity.cs:115. Verification
+                    // here is read-only; H34 alone consumes the replay cache.
+                    if self.identity.identity.is_some()
+                        && request
+                            .character_name
+                            .as_deref()
+                            .is_none_or(|name| !crate::session::logon::policy::illegal_name(name))
+                        && request
+                            .zone_ticket
+                            .as_deref()
+                            .is_some_and(|ticket| !ticket.is_empty())
+                    {
+                        let mut projection = crate::service::identity::bind::IdentityBinder {
+                            config: self.identity.clone(),
+                            ..Default::default()
+                        };
+                        if let (
+                            crate::service::identity::bind::Verdict::Verified,
+                            _,
+                            Some(claims),
+                        ) = projection.bind(id, request.zone_ticket.as_deref(), utc_ms())
+                        {
+                            request.character_name = Some(claims.callsign);
+                        }
+                    }
+                    let name = request.character_name.clone().unwrap_or_default();
+                    let cookie = if request.dw_cookie == u32::MAX {
+                        self.join
+                            .config()
+                            .missions
+                            .first()
+                            .map_or(u32::MAX, |m| m.cookie)
+                    } else {
+                        request.dw_cookie
+                    };
+                    if let Some(lease) = self
+                        .resume
+                        .leases
+                        .iter()
+                        .find(|l| l.cookie == cookie && l.name.eq_ignore_ascii_case(&name))
+                        .cloned()
+                    {
+                        let (packets, receipt) = self.resume.rejoin(
+                            &Rejoin {
+                                peer: lease.conn,
+                                cookie,
+                                name: name.clone(),
+                                token,
+                                claimed_account: None,
+                                time: request.time,
+                            },
+                            now,
+                        );
+                        if receipt.outcome == Outcome::Resumed {
+                            // Logical seat identities survive socket replacement. Only
+                            // the routing table changes; no ship ID is reassigned.
+                            self.routes
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner())
+                                .remove(&id);
+                            self.routes
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner())
+                                .insert(lease.conn, physical);
+                            if let Some(meta) = network
+                                .metadata
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner())
+                                .get(&physical)
+                            {
+                                self.credentials.left(id);
+                                self.credentials.joined(lease.conn, meta.address);
+                            }
+                            if let Some(conn) = self.connections.get_mut(&physical) {
+                                conn.logical = lease.conn;
+                                conn.authenticated = true;
+                            }
+                            self.resume.pending.remove(&physical);
+                            self.out.extend(
+                                packets
+                                    .into_iter()
+                                    .map(|p| Packet::new(p.recipient, p.messages)),
+                            );
+                            self.ready_known.insert(lease.conn);
+                            let mut burst = self.join.replay_join(lease.conn, utc_ms());
+                            // C# Server.Lobby.cs:5320-5324 includes the restored
+                            // false ready flag too. H53's fresh seats have no
+                            // ready entry; H57's resumed seats do.
+                            let ready = self
+                                .resume
+                                .peers
+                                .iter()
+                                .flatten()
+                                .filter(|p| self.ready_known.contains(&p.conn))
+                                .map(|p| {
+                                    let mut bytes = vec![0u8; 8];
+                                    let msg = messages_036_069::PlayerReady {
+                                        f_ready: p.ready,
+                                        ship_id: p.ship,
+                                    };
+                                    msg.encode(&mut bytes).expect("PLAYER_READY fits");
+                                    bytes
+                                })
+                                .collect::<Vec<_>>();
+                            if let Some(packet) = burst.iter_mut().rev().find(|p| {
+                                p.messages.iter().any(|m| {
+                                    m.len() >= 4
+                                        && matches!(u16::from_le_bytes([m[2], m[3]]), 121 | 123)
+                                })
+                            }) {
+                                packet.messages.extend(ready);
+                            }
+                            self.out.extend(burst);
+                            let _ = network.tx.try_send(Command::Authenticate(physical));
+                            self.log.line(format!(
+                                "[reconnect] resumed ship {}",
+                                receipt.ship.unwrap_or(-1)
+                            ));
+                            continue;
+                        }
+                        if receipt.outcome == Outcome::Refused {
+                            // Do not let a wrong-token connection get the parked name
+                            // as a fresh seat. H34 owns the refusal flag/bytes.
+                            let outcome = self.join.logon(utc_ms(), &request);
+                            self.out.extend(outcome.packets);
+                            continue;
+                        }
+                    }
+                    let result = self.join.logon(utc_ms(), &request);
+                    self.out.extend(result.packets);
+                    if result.validated {
+                        self.tokens.insert(id, token);
+                        self.resume.logon_ok(id);
+                        if let Some(conn) = self.connections.get_mut(&physical) {
+                            conn.authenticated = true;
+                        }
+                        let _ = network.tx.try_send(Command::Authenticate(physical));
+                    }
+                }
+                3 => {
+                    self.disconnected(physical, true, now);
+                    break;
+                }
+                39 => {
+                    if let Ok(position) = messages_036_069::PositionReq::decode(message) {
+                        self.join.position(id, position.body.side_id);
+                    }
+                }
+                35 => {
+                    if self
+                        .connections
+                        .get(&physical)
+                        .is_some_and(|c| c.authenticated)
+                        && let Ok(mut ping) = crate::wire::messages::Ping::decode(message)
+                        && self.ping.should_answer(id, now)
+                    {
+                        ping.time_server = now as u32;
+                        let mut bytes = vec![0; 16];
+                        if let Ok(len) = ping.encode(&mut bytes) {
+                            bytes.truncate(len);
+                            self.out.push(Packet::single(id, bytes));
+                        }
+                    }
+                }
+                21 => self.chat(id, message, now),
+                _ => {}
+            }
+        }
+    }
+    fn chat(&mut self, id: u32, message: &[u8], now: i64) {
+        let Ok(chat) = messages_001_035::ChatMessage::decode(message) else {
+            return;
+        };
+        let Some(bytes) = chat.message.as_deref() else {
+            return;
+        };
+        let text = latin1(bytes);
+        let peers = self.admin_peers();
+        let missions = self.admin_missions();
+        let world = admin::World {
+            peers: &peers,
+            missions: &missions,
+            local_training: false,
+        };
+        let Some(peer) = world.peer(id) else { return };
+        let (_, effects) =
+            self.credentials
+                .chat(&mut self.admin, peer, &world, &text, now as f64 / 1000.);
+        self.effects(effects);
+    }
+    fn effects(&mut self, effects: admin::Effects) {
+        self.booted.extend(effects.booted);
+        self.time_scale = effects.timescale.or(self.time_scale);
+        for logical in effects.closes {
+            if let Some(physical) = self
+                .routes
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .get(&logical)
+                .copied()
+            {
+                self.close_after_publish.push((logical, physical));
+            }
+        }
+        for line in effects.console {
+            self.log.line(line);
+        }
+        for frame in effects.frames {
+            if let Ok(packet) = frame::Frame::unpack(&frame.bytes) {
+                self.out.push(Packet::new(
+                    frame.peer,
+                    packet.messages().map(<[u8]>::to_vec).collect(),
+                ));
+            }
+        }
+    }
+    fn admin_peers(&self) -> Vec<admin::Peer> {
+        self.join
+            .snapshot()
+            .seats
+            .into_iter()
+            .map(|s| admin::Peer {
+                id: s.peer,
+                name: s.name,
+                ship_id: s.ship_id,
+                side_id: s.side_id,
+                side_name: self
+                    .join
+                    .config()
+                    .world
+                    .sides
+                    .iter()
+                    .find(|side| side.id == s.side_id)
+                    .map(|s| s.name.clone())
+                    .unwrap_or_default(),
+                station_id: (s.station_id >= 0).then_some(s.station_id),
+                mission: Some(0),
+                sector_id: Some(s.sector_id),
+                sector_name: self
+                    .join
+                    .config()
+                    .world
+                    .sectors
+                    .iter()
+                    .find(|sector| sector.id == s.sector_id)
+                    .map(|s| s.name.clone())
+                    .unwrap_or_default(),
+                ..Default::default()
+            })
+            .collect()
+    }
+    fn admin_missions(&self) -> Vec<admin::Mission> {
+        self.join
+            .config()
+            .missions
+            .iter()
+            .map(|m| admin::Mission {
+                name: "RS-H53 join".into(),
+                stage: match m.stage {
+                    0 => "NotStarted",
+                    1 => "Starting",
+                    2 => "Started",
+                    _ => "Over",
+                }
+                .into(),
+                not_started: m.stage == 0,
+                sides: m
+                    .sides
+                    .iter()
+                    .map(|s| admin::Side {
+                        id: s.id,
+                        name: s.name.clone(),
+                    })
+                    .collect(),
+                sectors: self
+                    .join
+                    .config()
+                    .world
+                    .sectors
+                    .iter()
+                    .map(|s| admin::Sector {
+                        id: s.id,
+                        name: s.name.clone(),
+                    })
+                    .collect(),
+            })
+            .collect()
+    }
+    fn advance(
+        &mut self,
+        network: &Network,
+        now: i64,
+        owner: &Owner<'_>,
+        console: &mpsc::Receiver<String>,
+    ) {
+        self.out.extend(self.join.advance(utc_ms()));
+        for s in self.join.snapshot().seats {
+            if !self.resume.ships.contains_key(&s.ship_id) {
+                let token = self.tokens.get(&s.peer).copied().unwrap_or(0);
+                self.resume.seat(
+                    resume::Seat {
+                        peer: s.peer,
+                        ship: s.ship_id,
+                        name: s.name,
+                        side: s.side_id,
+                        sector: s.sector_id,
+                        station: (s.station_id >= 0).then_some(s.station_id),
+                        hull: s.hull_id,
+                        token,
+                        ready: false,
+                        account: self.join.logon_session().binder().peers.get(&s.peer).map(
+                            |identity| resume::Account {
+                                account: identity.claims.sub.clone(),
+                            },
+                        ),
+                        wallet: i64::from(s.money),
+                        value: 0,
+                        controls_neutral: true,
+                    },
+                    now,
+                );
+            }
+        }
+        let before = self
+            .resume
+            .leases
+            .iter()
+            .map(|l| (l.conn, l.ship))
+            .collect::<Vec<_>>();
+        let _ = self.resume.advance(now);
+        for (peer, ship) in before {
+            if !self.resume.ships.contains_key(&ship) {
+                self.out.extend(self.join.leave(peer, false));
+                self.tokens.remove(&peer);
+                self.ready_known.remove(&peer);
+            }
+        }
+        let deadline = self.join.config().logon.pre_logon_timeout_ms;
+        let timed_out = self
+            .connections
+            .iter()
+            .filter(|(_, c)| !c.authenticated && deadline > 0 && now - c.accepted >= deadline)
+            .map(|(p, _)| *p)
+            .collect::<Vec<_>>();
+        for physical in timed_out {
+            self.disconnected(physical, false, now);
+            let _ = network.tx.try_send(Command::Close(physical));
+        }
+        for line in console.try_iter().take(64) {
+            self.admin.console.request(&line);
+        }
+        let peers = self.admin_peers();
+        let missions = self.admin_missions();
+        let world = admin::World {
+            peers: &peers,
+            missions: &missions,
+            local_training: false,
+        };
+        let effects = self.admin.process(
+            &world,
+            &console::Status {
+                connections: self.connections.len(),
+                ticks: owner.ticks as u64,
+                overruns: owner.overruns as u64,
+                ..Default::default()
+            },
+            now,
+        );
+        self.effects(effects);
+        for line in self.admin.skills_print() {
+            self.log.line(line);
+        }
+        network
+            .listing
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .players = self.resume.peer_count() as i32;
+    }
+}
+// H34/H33's shared admission clock is UTC (IdentityBinder::bind). Transport,
+// H57 grace and the tick owner retain their independent monotonic clocks.
+fn utc_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as i64)
+}
+fn latin1(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| char::from(*byte)).collect()
+}
+
+/// Stdin is command input only. EOF flushes the last bounded command and ends
+/// this worker; it NEVER requests a drain (C# Server.Console.cs:49-72).
+fn console_reader() -> mpsc::Receiver<String> {
+    let (tx, rx) = mpsc::sync_channel(64);
+    thread::spawn(move || {
+        let mut input = io::stdin().lock();
+        let mut byte = [0u8; 1];
+        let mut line = Vec::with_capacity(1024);
+        let mut discarded = false;
+        loop {
+            match input.read(&mut byte) {
+                Ok(0) | Err(_) => {
+                    if !line.is_empty() && !discarded {
+                        let _ = tx.try_send(String::from_utf8_lossy(&line).into_owned());
+                    }
+                    return;
+                }
+                Ok(_) => {
+                    if byte[0] == b'\n' {
+                        if !discarded {
+                            let _ = tx.try_send(
+                                String::from_utf8_lossy(&line)
+                                    .trim_end_matches('\r')
+                                    .to_owned(),
+                            );
+                        }
+                        line.clear();
+                        discarded = false;
+                    } else if line.len() < 4096 {
+                        line.push(byte[0]);
+                    } else {
+                        discarded = true;
+                    }
+                }
+            }
+        }
+    });
+    rx
+}
+
+pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupError> {
+    let logging = Logging::start(flag(&boot.settings.values, "consoleVerbose", false))?;
+    let log = logging.log.clone();
+    let mut ingress = ingress::Ingress::<()>::new(ingress::Settings::default());
+    let mut network = Network::start(boot.settings.clone(), ingress.producer())?;
+    {
+        let mut listing = network.listing.lock().unwrap_or_else(|e| e.into_inner());
+        listing.name = boot.settings.values["games"][0]["name"]
+            .as_str()
+            .unwrap_or("")
+            .into();
+        listing.map = boot.settings.values["games"][0]["map"]
+            .as_str()
+            .unwrap_or("")
+            .into();
+        listing.version = boot.join.world.core_version.to_string();
+    }
+    let routes: Routes = Arc::new(Mutex::new(BTreeMap::new()));
+    let sink_routes = routes.clone();
+    let tx = network.tx.clone();
+    let publisher = Publisher::new(
+        Box::new(move |offer: &Offer<'_>| {
+            let physical = sink_routes
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .get(&offer.delivery.peer)
+                .copied();
+            if let Some(peer) = physical {
+                tx.send(Command::Send {
+                    peer,
+                    bytes: offer.bytes.to_vec(),
+                    guaranteed: offer.delivery.guaranteed,
+                    key: offer.delivery.key,
+                })
+                .map_err(|_| SendFailure("socket owner stopped".into()))?;
+            }
+            Ok(())
+        }),
+        Options::default(),
+    );
+    let mut process = Process::new(&boot, routes, log.clone())?;
+    let mut directory =
+        Directory::start(&boot, &network, log.clone()).map_err(super::StartupError)?;
+    let updates = Updates::start(&boot.settings, log.clone())?;
+    let mut owner = Owner::new(boot.settings.updates_per_second);
+    let mut worlds = super::world::boot(&mut owner, &boot.cold)?;
+    let commands = console_reader();
+    let start = Instant::now();
+    let period = Duration::from_secs_f64(owner.period);
+    let mut next = Instant::now();
+    // One readiness record per enabled listener, after all binds succeeded.
+    // No health sidecar/HTTP service or fallback endpoint is introduced.
+    println!("port={}", network.tcp_port);
+    if let Some(port) = network.ws_port {
+        println!("ws_port={port}");
+    }
+    if let Some(port) = network.udp_port {
+        println!("udp_port={port}");
+    }
+    if let Some(port) = network.discovery_port {
+        println!("discovery_port={port}");
+    }
+    io::stdout().flush()?;
+    loop {
+        if let Some(trigger) = signals.trigger() {
+            process
+                .admin
+                .drain
+                .request(trigger, start.elapsed().as_millis() as i64);
+            break;
+        }
+        if network.is_finished() {
+            return Err(super::StartupError(
+                "socket owner stopped unexpectedly".into(),
+            ));
+        }
+        let now = Instant::now();
+        if now < next {
+            thread::sleep((next - now).min(Duration::from_millis(5)));
+            continue;
+        }
+        let tick_start = Instant::now();
+        let ms = start.elapsed().as_millis() as i64;
+        owner.step(&mut |owner, event| {
+            if event == tick::Event::Step("drain") {
+                ingress.drain(ingress::Limits::default(), |ingress, event| {
+                    match event {
+                        ingress::Event::Joined { peer, .. } => process.joined(peer, &network, ms),
+                        ingress::Event::Packet { peer, body, .. } => {
+                            process.dispatch(peer, body, &network, ms)
+                        }
+                        ingress::Event::Left { peer } => {
+                            process.disconnected(peer, false, ms);
+                            ingress.producer().remove_peer_accounting(peer);
+                            network
+                                .metadata
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner())
+                                .remove(&peer);
+                        }
+                        ingress::Event::SessionLost => {}
+                    }
+                    Ok::<(), ()>(())
+                });
+            }
+            if event == tick::Event::Step("preLogonTimeouts") {
+                process.project(true, owner.ticks as u32, owner.now);
+            }
+            if let tick::Event::Mission(key) = event
+                && let Some(world) = worlds.iter_mut().find(|world| world.key == key)
+            {
+                world
+                    .stages
+                    .update(owner.now, &mut |_: &mut crate::sim::stages::Mission, _| {})
+                    .map_err(|_| tick::CallbackError)?;
+            }
+            if event == tick::Event::Advanced {
+                process.advance(&network, ms, owner, &commands);
+            }
+            if event == tick::Event::Encode {
+                for logical in std::mem::take(&mut process.booted) {
+                    let physical = process
+                        .routes
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .get(&logical)
+                        .copied();
+                    if let Some(physical) = physical {
+                        process.disconnected(physical, true, ms);
+                    }
+                }
+                if let Some(scale) = process.time_scale.take() {
+                    owner.time_scale = f64::from(scale);
+                }
+                let mut builder = publisher.begin(owner.ticks).expect("live publisher");
+                process.project(false, owner.ticks as u32, owner.now);
+                for offer in process.emissions.0.drain(..) {
+                    builder.queue_frozen(
+                        offer.peer,
+                        &offer.bytes,
+                        offer.key,
+                        offer.guaranteed,
+                        Category::Other,
+                    );
+                }
+                for (logical, physical) in process.close_after_publish.drain(..) {
+                    let routes = process.routes.clone();
+                    let tx = network.tx.clone();
+                    builder.add_after_publish(move || {
+                        let _ = tx.send(Command::Close(physical));
+                        routes
+                            .lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .remove(&logical);
+                    });
+                }
+                builder.complete();
+            }
+            Ok(())
+        });
+        if let Some(directory) = directory.as_mut() {
+            let mut per_side = [0; 6];
+            for peer in process.resume.peers.iter().flatten() {
+                if let Some(side) = process
+                    .resume
+                    .ships
+                    .get(&peer.ship)
+                    .and_then(|ship| ship.side)
+                    .filter(|side| (0..6).contains(side))
+                {
+                    per_side[side as usize] += 1;
+                }
+            }
+            while let Some(claim) = directory.take_claimed() {
+                // H69C still refuses uncomposed live worlds. Never advertise a
+                // cookie for a mission that was not actually instantiated.
+                log.line(format!(
+                    "[provision] '{}' refused: process world/simulation adapters are incomplete",
+                    claim.game_name
+                ));
+                directory.complete(claim.id, None);
+            }
+            let capacity = boot.settings.fixture
+                && process.join.config().missions.len()
+                    < number(&boot.settings.values, "maxGames", 99.) as usize
+                && super::bootstrap::text(&boot.settings.values, "showcase.techMode", "unlocked")
+                    != "research";
+            directory.tick(ms, process.resume.peer_count() as i32, per_side, capacity);
+        }
+        if tick_start.elapsed() > period {
+            owner.overruns += 1;
+            next = Instant::now();
+        } else {
+            next += period;
+        }
+    }
+    // C# Shutdown: guaranteed publication barrier -> directory DELETE ->
+    // transport cleanup -> final receipt. Stdin EOF has no route to this path.
+    publisher.flush();
+    if let Some(directory) = directory.take()
+        && let Some(client) = directory.finish()
+    {
+        process.admin.set_directory(client);
+    }
+    let peers = process.connections.keys().copied().collect::<Vec<_>>();
+    let mut effects = admin::Effects::default();
+    process.admin.drain.run(
+        &peers,
+        owner.ticks as u64,
+        owner.overruns as u64,
+        &mut effects,
+    );
+    network.shutdown()?;
+    owner.shutdown(&mut |_, _| Ok(()));
+    for line in process.admin.drain.log {
+        log.line(line);
+    }
+    for line in effects.console {
+        log.line(line);
+    }
+    updates.finish();
+    logging.finish();
+    Ok(admin::drain::EXIT_CODE)
+}

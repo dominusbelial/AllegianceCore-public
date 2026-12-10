@@ -45,6 +45,42 @@ list in **reverse**.
   stays H71; no production backend is enabled.
 
 
+- **Rust process continuation (RS-H69C, partial)** — dynamic mission/research
+  Brotli producers in `src/Allegiance.Server.Rust/src/server/briefing.rs`,
+  an opt-in fixture H61/H62/H63 projection in
+  `src/Allegiance.Server.Rust/src/server/output.rs`, and the H64 HTTP/H33
+  enrollment worker in `src/Allegiance.Server.Rust/src/server/lobby.rs`.
+  C# `src/Allegiance.Core/Wire/MissionBriefingInfo.cs` (lines 60–69),
+  `src/Allegiance.Core/Wire/ResearchBriefing.cs` (lines 26–35),
+  `src/Allegiance.Server/Server.Identity.cs` (lines 78–119) and
+  `src/Allegiance.Server/LobbyHeartbeat.cs` (lines 202–224 and 348–446) own these
+  port policies; native briefing inputs are `WinTrek/teamscreen.cpp:636-793`
+  and mission provisioning is `lobby/client.cpp:390-465`. Exact JSON/client
+  decode and fake-lobby proofs: `tools/rs-process-oracle/briefings.py`,
+  `tools/rs-process-oracle/provisioning.py`; selected-plan facts through the
+  actual process and both HUD styles: `tools/rs-process-oracle/research.py`.
+  Current refusal inventory:
+  `tools/rs-process-oracle/refused-settings.csv`. Normal games, valid claimed
+  world creation and private-world UDP output parity remain incomplete.
+  Receipt: `docs/reports/RS_H69C_PROCESS_COMPLETION.md`; no backend switch.
+
+- **Rust process composition (RS-H69A, partial)** — explicit `main` process fixtures,
+  H19/H23 cold load, H24/H36 tick ownership, H26 ingress, TCP/WS/ADU2/LAN socket
+  owner, H53/H57 same-seat reconnect, H60 publication and H65 signal drain in
+  `src/Allegiance.Server.Rust/src/server.rs` and
+  `src/Allegiance.Server.Rust/src/server/`. Logical seat IDs survive replacement
+  physical sockets; one additive H53 accessor replays the retained seat. C#
+  `Server.Lifecycle.cs`, `Server.Console.cs:58-72` and `Server.ReconnectGrace.cs`
+  are the wiring authority. Native serial loop: `FedSrv/FedSrv.CPP:4237-4254,8245-8278`;
+  grace/WS/ADU2/POSIX signals are C# port design. Public synthetic process proof:
+  `tools/rs-process-oracle/README.md`; opt-in consumer launcher:
+  `tools/rs-clients/process_launch.py`; tests
+  `tests/Allegiance.Server.Rust.Tests/process.rs`; parity
+  `docs/parity/rs-h69-process.csv`; receipt
+  `docs/reports/RS_H69A_PROCESS_COMPOSITION.md`. Live world/rule/visibility/event
+  adapters are incomplete and normal configured games are refused; no production
+  backend or Docker service switch is enabled.
+
 - **Rust external consumer harness (RS-H70)** — opt-in URI endpoint selection for browser transport companion, WS proof, dual-style HUD snapshots and same-seat reconnect faults; bounded real-process Rust/C# launcher, capability gaps and generated V3/V4 wrappers in `tools/rs-clients/README.md`. The fixed `join_serve` endpoint currently serves TCP join/logon only; no production source or client assembly change. Receipt: `docs/reports/RS_H70_EXTERNAL_CONSUMERS.md`; parity: `docs/parity/rs-h70-external-consumers.csv`.
 
 

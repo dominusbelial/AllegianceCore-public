@@ -31,6 +31,8 @@ name = "journal_framing"
 path = "../../tests/Allegiance.Server.Rust.Tests/journal_framing.rs"
 
 [dependencies]
+signal-hook = { version = "=0.4.6", default-features = false }
+brotli = { version = "=9.1.5", default-features = false, features = ["std"] }
 base64 = { version = "=0.23.1", default-features = false, features = ["alloc"] }
 icu_collator = { version = "=2.4.1", default-features = false, features = ["compiled_data"] }
 der = { version = "=0.8.3", default-features = false, features = ["oid"] }
@@ -679,3 +681,17 @@ path = "../../tests/Allegiance.Server.Rust.Tests/metrics_alloc.rs"
 [[example]]
 name = "metrics_oracle"
 path = "../../tools/rs-metrics-oracle/main.rs"
+
+# RS-H69 process composition (owned target only).
+[[test]]
+name = "process"
+path = "../../tests/Allegiance.Server.Rust.Tests/process.rs"
+
+# RS-H69C dynamic briefing producer versus unchanged C# serializers/decoders.
+[[example]]
+name = "process_briefing"
+path = "../../tools/rs-process-oracle/briefing.rs"
+
+[[test]]
+name = "process_briefing"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_briefing.rs"

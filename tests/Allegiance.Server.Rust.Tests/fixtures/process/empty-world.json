@@ -1,0 +1,14 @@
+{
+  "seed": 70,
+  "staticCore": "RS-H70-synthetic",
+  "coreVersion": 1,
+  "params": "",
+  "clusterInfo": "",
+  "rankInfo": "",
+  "gameState": "",
+  "treasureSets": null,
+  "sides": [],
+  "hulls": [],
+  "npcs": [],
+  "sectors": []
+}

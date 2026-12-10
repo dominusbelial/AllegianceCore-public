@@ -122,3 +122,15 @@ append the V3/V4 owner's scenario/rotation commands and `quit`. The six scripts
 are consumer entry points, not a claim that the long acceptance gates ran.
 The browser wrapper is explicitly the transport companion; the existing actual
 Chromium/lobby proof remains a separate acceptance prerequisite once H69 serves it.
+
+RS-H69 adds an opt-in `launch.py --backend process` backend for the actual
+`allegiance-server --process-fixture` executable. The original `rust` backend
+still starts `join_serve`; its fixtures, defaults and options retain their
+behavior. Build `main` first with `process_launch.py`, or use that new launcher
+directly to select `--transport tcp|ws|udp`. It accepts the same `{server_endpoint}`
+consumer argument substitution and populated local H53 `--world` input.
+
+`process_smoke.py --world <local-probe.json>` compares those endpoints with the
+production C# server through the existing consumers and H70 normalization,
+including Classic/Modern captures and the real reconnect-fault adapter. Gaps
+remain failed observations in its receipt; this does not certify H69B gameplay.

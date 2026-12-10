@@ -1,0 +1,442 @@
+{
+  "loaded": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/servers/register",
+        "body": {
+          "name": "RS-H69 process",
+          "address": "server.invalid",
+          "port": "<bound-port>",
+          "playerCount": 0,
+          "maxPlayers": 4,
+          "missionName": "RS-H69 process",
+          "coreFile": "core.igc",
+          "version": "1",
+          "players": null,
+          "publishPlayers": false,
+          "token": null,
+          "game": {
+            "allowDevelopments": true,
+            "lives": 32767,
+            "scoresCount": true,
+            "objectModelCreated": true,
+            "inProgress": true,
+            "goalConquest": false,
+            "goalDeathmatch": false,
+            "goalProsperity": false,
+            "goalCountdown": false,
+            "goalArtifacts": false,
+            "goalFlags": false,
+            "goalTerritory": false,
+            "minRank": -1,
+            "maxRank": 1000,
+            "allowFriendlyFire": false,
+            "allowAlliedViz": false,
+            "numPlayers": 0,
+            "numNoatPlayers": 0,
+            "teams": 2,
+            "maxPlayersPerGame": 4,
+            "minPlayersPerTeam": 1,
+            "maxPlayersPerTeam": 2,
+            "startTimeOffsetMs": 0,
+            "countdownStarted": false,
+            "squadGame": false,
+            "ejectPods": true,
+            "invulnerableStations": false,
+            "anySlotsAvailable": true,
+            "guaranteedSlotsAvailable": true,
+            "squadIds": null,
+            "limitedLives": false,
+            "msArena": true
+          },
+          "identityServerId": "synthetic-enrolled-server",
+          "identityServerSecret": "synthetic-enrollment-proof",
+          "minClientVersion": null,
+          "missions": [
+            {
+              "cookie": 1,
+              "name": "RS-H69 process",
+              "playerCount": 0,
+              "game": {
+                "allowDevelopments": true,
+                "lives": 32767,
+                "scoresCount": true,
+                "objectModelCreated": true,
+                "inProgress": true,
+                "goalConquest": false,
+                "goalDeathmatch": false,
+                "goalProsperity": false,
+                "goalCountdown": false,
+                "goalArtifacts": false,
+                "goalFlags": false,
+                "goalTerritory": false,
+                "minRank": -1,
+                "maxRank": 1000,
+                "allowFriendlyFire": false,
+                "allowAlliedViz": false,
+                "numPlayers": 0,
+                "numNoatPlayers": 0,
+                "teams": 2,
+                "maxPlayersPerGame": 4,
+                "minPlayersPerTeam": 1,
+                "maxPlayersPerTeam": 2,
+                "startTimeOffsetMs": 0,
+                "countdownStarted": false,
+                "squadGame": false,
+                "ejectPods": true,
+                "invulnerableStations": false,
+                "anySlotsAvailable": true,
+                "guaranteedSlotsAvailable": true,
+                "squadIds": null,
+                "limitedLives": false,
+                "msArena": true
+              },
+              "passwordRequired": false
+            }
+          ],
+          "currentGames": 1,
+          "maxGames": 2,
+          "location": "",
+          "lobbyProtocolVersion": 1
+        },
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/games/synthetic-request/claim",
+        "body": {
+          "serverId": "process-1",
+          "token": "synthetic-process-token"
+        },
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/games/synthetic-request/ready",
+        "body": {
+          "serverId": "process-1",
+          "token": "synthetic-process-token",
+          "cookie": null
+        },
+        "status": 503
+      },
+      {
+        "method": "POST",
+        "path": "/api/games/synthetic-request/ready",
+        "body": {
+          "serverId": "process-1",
+          "token": "synthetic-process-token",
+          "cookie": null
+        },
+        "status": 200
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/servers/process-1?token=synthetic-process-token",
+        "body": null,
+        "status": 200
+      }
+    ],
+    "claimPoll": {
+      "method": "GET",
+      "path": "/api/games",
+      "body": null,
+      "status": 200
+    },
+    "callsignRequests": [
+      {
+        "method": "GET",
+        "path": "/api/identity/callsigns",
+        "body": null,
+        "status": 404
+      }
+    ],
+    "enrollment": {
+      "serverId": "synthetic-enrolled-server",
+      "serverSecret": "synthetic-enrollment-proof"
+    },
+    "mode": "0600",
+    "canonicalCallsign": "CanonicalPilot",
+    "tokenReplay": "refused",
+    "exit": 0
+  },
+  "grant": {
+    "requests": [
+      {
+        "method": "POST",
+        "path": "/api/identity/device",
+        "body": {
+          "purpose": "server",
+          "name": "RS-H69 process"
+        },
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/servers/register",
+        "body": {
+          "name": "RS-H69 process",
+          "address": "server.invalid",
+          "port": "<bound-port>",
+          "playerCount": 0,
+          "maxPlayers": 4,
+          "missionName": "RS-H69 process",
+          "coreFile": "core.igc",
+          "version": "1",
+          "players": null,
+          "publishPlayers": false,
+          "token": null,
+          "game": {
+            "allowDevelopments": true,
+            "lives": 32767,
+            "scoresCount": true,
+            "objectModelCreated": true,
+            "inProgress": true,
+            "goalConquest": false,
+            "goalDeathmatch": false,
+            "goalProsperity": false,
+            "goalCountdown": false,
+            "goalArtifacts": false,
+            "goalFlags": false,
+            "goalTerritory": false,
+            "minRank": -1,
+            "maxRank": 1000,
+            "allowFriendlyFire": false,
+            "allowAlliedViz": false,
+            "numPlayers": 0,
+            "numNoatPlayers": 0,
+            "teams": 2,
+            "maxPlayersPerGame": 4,
+            "minPlayersPerTeam": 1,
+            "maxPlayersPerTeam": 2,
+            "startTimeOffsetMs": 0,
+            "countdownStarted": false,
+            "squadGame": false,
+            "ejectPods": true,
+            "invulnerableStations": false,
+            "anySlotsAvailable": true,
+            "guaranteedSlotsAvailable": true,
+            "squadIds": null,
+            "limitedLives": false,
+            "msArena": true
+          },
+          "minClientVersion": null,
+          "missions": [
+            {
+              "cookie": 1,
+              "name": "RS-H69 process",
+              "playerCount": 0,
+              "game": {
+                "allowDevelopments": true,
+                "lives": 32767,
+                "scoresCount": true,
+                "objectModelCreated": true,
+                "inProgress": true,
+                "goalConquest": false,
+                "goalDeathmatch": false,
+                "goalProsperity": false,
+                "goalCountdown": false,
+                "goalArtifacts": false,
+                "goalFlags": false,
+                "goalTerritory": false,
+                "minRank": -1,
+                "maxRank": 1000,
+                "allowFriendlyFire": false,
+                "allowAlliedViz": false,
+                "numPlayers": 0,
+                "numNoatPlayers": 0,
+                "teams": 2,
+                "maxPlayersPerGame": 4,
+                "minPlayersPerTeam": 1,
+                "maxPlayersPerTeam": 2,
+                "startTimeOffsetMs": 0,
+                "countdownStarted": false,
+                "squadGame": false,
+                "ejectPods": true,
+                "invulnerableStations": false,
+                "anySlotsAvailable": true,
+                "guaranteedSlotsAvailable": true,
+                "squadIds": null,
+                "limitedLives": false,
+                "msArena": true
+              },
+              "passwordRequired": false
+            }
+          ],
+          "currentGames": 1,
+          "maxGames": 2,
+          "location": "",
+          "lobbyProtocolVersion": 1
+        },
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/games/synthetic-request/claim",
+        "body": {
+          "serverId": "process-1",
+          "token": "synthetic-process-token"
+        },
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/games/synthetic-request/ready",
+        "body": {
+          "serverId": "process-1",
+          "token": "synthetic-process-token",
+          "cookie": null
+        },
+        "status": 503
+      },
+      {
+        "method": "POST",
+        "path": "/api/games/synthetic-request/ready",
+        "body": {
+          "serverId": "process-1",
+          "token": "synthetic-process-token",
+          "cookie": null
+        },
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/identity/device/poll",
+        "body": {
+          "deviceCode": "synthetic-device"
+        },
+        "status": 200
+      },
+      {
+        "method": "POST",
+        "path": "/api/servers/register",
+        "body": {
+          "name": "RS-H69 process",
+          "address": "server.invalid",
+          "port": "<bound-port>",
+          "playerCount": 0,
+          "maxPlayers": 4,
+          "missionName": "RS-H69 process",
+          "coreFile": "core.igc",
+          "version": "1",
+          "players": null,
+          "publishPlayers": false,
+          "token": "synthetic-process-token",
+          "game": {
+            "allowDevelopments": true,
+            "lives": 32767,
+            "scoresCount": true,
+            "objectModelCreated": true,
+            "inProgress": true,
+            "goalConquest": false,
+            "goalDeathmatch": false,
+            "goalProsperity": false,
+            "goalCountdown": false,
+            "goalArtifacts": false,
+            "goalFlags": false,
+            "goalTerritory": false,
+            "minRank": -1,
+            "maxRank": 1000,
+            "allowFriendlyFire": false,
+            "allowAlliedViz": false,
+            "numPlayers": 0,
+            "numNoatPlayers": 0,
+            "teams": 2,
+            "maxPlayersPerGame": 4,
+            "minPlayersPerTeam": 1,
+            "maxPlayersPerTeam": 2,
+            "startTimeOffsetMs": 0,
+            "countdownStarted": false,
+            "squadGame": false,
+            "ejectPods": true,
+            "invulnerableStations": false,
+            "anySlotsAvailable": true,
+            "guaranteedSlotsAvailable": true,
+            "squadIds": null,
+            "limitedLives": false,
+            "msArena": true
+          },
+          "identityServerId": "synthetic-enrolled-server",
+          "identityServerSecret": "synthetic-enrollment-proof",
+          "minClientVersion": null,
+          "missions": [
+            {
+              "cookie": 1,
+              "name": "RS-H69 process",
+              "playerCount": 0,
+              "game": {
+                "allowDevelopments": true,
+                "lives": 32767,
+                "scoresCount": true,
+                "objectModelCreated": true,
+                "inProgress": true,
+                "goalConquest": false,
+                "goalDeathmatch": false,
+                "goalProsperity": false,
+                "goalCountdown": false,
+                "goalArtifacts": false,
+                "goalFlags": false,
+                "goalTerritory": false,
+                "minRank": -1,
+                "maxRank": 1000,
+                "allowFriendlyFire": false,
+                "allowAlliedViz": false,
+                "numPlayers": 0,
+                "numNoatPlayers": 0,
+                "teams": 2,
+                "maxPlayersPerGame": 4,
+                "minPlayersPerTeam": 1,
+                "maxPlayersPerTeam": 2,
+                "startTimeOffsetMs": 0,
+                "countdownStarted": false,
+                "squadGame": false,
+                "ejectPods": true,
+                "invulnerableStations": false,
+                "anySlotsAvailable": true,
+                "guaranteedSlotsAvailable": true,
+                "squadIds": null,
+                "limitedLives": false,
+                "msArena": true
+              },
+              "passwordRequired": false
+            }
+          ],
+          "currentGames": 1,
+          "maxGames": 2,
+          "location": "",
+          "lobbyProtocolVersion": 1
+        },
+        "status": 200
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/servers/process-1?token=synthetic-process-token",
+        "body": null,
+        "status": 200
+      }
+    ],
+    "claimPoll": {
+      "method": "GET",
+      "path": "/api/games",
+      "body": null,
+      "status": 200
+    },
+    "callsignRequests": [
+      {
+        "method": "GET",
+        "path": "/api/identity/callsigns",
+        "body": null,
+        "status": 404
+      }
+    ],
+    "enrollment": {
+      "serverId": "synthetic-enrolled-server",
+      "serverSecret": "synthetic-enrollment-proof"
+    },
+    "mode": "0600",
+    "canonicalCallsign": "CanonicalPilot",
+    "tokenReplay": "refused",
+    "exit": 0
+  }
+}

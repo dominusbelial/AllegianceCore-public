@@ -1,0 +1,14 @@
+{
+  "world": "empty-world.json",
+  "server": {
+    "port": 0,
+    "bindAddress": "127.0.0.1",
+    "discovery": {
+      "enabled": false
+    }
+  },
+  "config": {
+    "maps": [],
+    "mission": null
+  }
+}

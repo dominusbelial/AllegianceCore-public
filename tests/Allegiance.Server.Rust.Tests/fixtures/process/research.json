@@ -1,0 +1,75 @@
+{
+  "world": "world.json",
+  "server": {
+    "artPath": "art",
+    "staticCore": "core.igc",
+    "port": 0,
+    "bindAddress": "127.0.0.1",
+    "updatesPerSecond": 20,
+    "maxGames": 1,
+    "discovery": {
+      "enabled": false
+    },
+    "transport": {
+      "mode": "thread-per-peer"
+    },
+    "reconnect": {
+      "enabled": true,
+      "graceSeconds": 5
+    },
+    "games": [
+      {
+        "name": "RS-H69 process",
+        "map": "map.igc",
+        "teams": 2,
+        "civIds": [
+          0,
+          1
+        ],
+        "sideNames": [
+          "Gold",
+          "Blue"
+        ],
+        "initialMinersPerTeam": 0,
+        "maxPlayersPerTeam": 2
+      }
+    ]
+  },
+  "config": {
+    "maps": [],
+    "reservedShipIds": [],
+    "mission": {
+      "cookie": 1,
+      "stage": 2,
+      "maxPlayersPerTeam": 2
+    }
+  },
+  "coldBoot": true,
+  "researchBriefings": [
+    {
+      "epoch": "0000000000000000000000000000069c",
+      "sideId": 0,
+      "plan": {
+        "schemaVersion": 1,
+        "core": "core",
+        "coreVersion": 1,
+        "civId": 0,
+        "name": "Selected process plan <&> Caf\u00e9",
+        "steps": []
+      },
+      "settings": {
+        "allowDevelopments": true,
+        "allowShipyardPath": true,
+        "allowExpansionPath": true,
+        "allowTacticalPath": true,
+        "allowSupremacyPath": true,
+        "initialMinersPerTeam": 0
+      },
+      "incomeMultiplier": 1,
+      "techMode": "unlocked",
+      "researchTimeScale": 1,
+      "loop": false,
+      "completedDevelopments": []
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+path,setting_id,owner,reason
+ServerConfig.Identity.AllowAnonymous,ServerConfig.Identity.AllowAnonymous,RS-H33/H34; RS-H69C composition,explicit fixture identity combination refusal
+ServerConfig.Reconnect.Enabled with ServerConfig.Identity,ServerConfig.Reconnect.Enabled with ServerConfig.Identity,RS-H33/H57; RS-H69C composition,explicit fixture identity combination refusal
+alwaysRefuseDuplicateLogons,ServerConfig.AlwaysRefuseDuplicateLogons,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+artPath,ServerConfig.ApplyCli.--art,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+artPath,ServerConfig.ApplyCli.--artpath,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+artPath,ServerConfig.ArtPath,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+benchmarkSeed,ServerConfig.BenchmarkSeed,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+bindAddress,ServerConfig.BindAddress,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+botAuthenticationSecret,ServerConfig.BotAuthenticationSecret,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+bots,ServerConfig.Bots,RS-H45/H46; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+bots.civStrategy,BotsConfig.CivStrategy,RS-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+bots.civStrategyCoverageShare,BotsConfig.CivStrategyCoverageShare,RS-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast,ServerConfig.Broadcast,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.encodeOnce,BroadcastConfig.EncodeOnce,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.engagementRange,BroadcastConfig.EngagementRange,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.fireAudienceCull,BroadcastConfig.FireAudienceCull,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.gunfireBatch,BroadcastConfig.GunfireBatch,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.immutableSnapshot,BroadcastConfig.ImmutableSnapshot,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.interestTiers,BroadcastConfig.InterestTiers,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.maxDegreeOfParallelism,BroadcastConfig.MaxDegreeOfParallelism,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.midDistanceRange,BroadcastConfig.MidDistanceRange,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.minUpdateHz,BroadcastConfig.MinUpdateHz,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.parallelBuild,BroadcastConfig.ParallelBuild,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.pendingStreamIndex,BroadcastConfig.PendingStreamIndex,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.promotionEpsilon,BroadcastConfig.PromotionEpsilon,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.shipStatusChangeGate,BroadcastConfig.ShipStatusChangeGate,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.shipUpdateModel,BroadcastConfig.ShipUpdateModel,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.tier1Hz,BroadcastConfig.Tier1Hz,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+broadcast.tier2Hz,BroadcastConfig.Tier2Hz,RS-H60-H63/H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+capturePath,ServerConfig.ApplyCli.--capture,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+capturePath,ServerConfig.ApplyCli.--capturefile,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+capturePath,ServerConfig.CapturePath,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+consoleVerbose,ServerConfig.ApplyCli.--consoleverbose,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+consoleVerbose,ServerConfig.ApplyCli.--verbose,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+consoleVerbose,ServerConfig.ConsoleVerbose,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+credentialGuessLimits,ServerConfig.CredentialGuessLimits,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+credentialGuessLimits.baseLockoutSeconds,CredentialGuessLimitsConfig.BaseLockoutSeconds,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+credentialGuessLimits.enabled,CredentialGuessLimitsConfig.Enabled,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+credentialGuessLimits.failuresPerWindow,CredentialGuessLimitsConfig.FailuresPerWindow,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+credentialGuessLimits.maxFailuresPerConnection,CredentialGuessLimitsConfig.MaxFailuresPerConnection,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+credentialGuessLimits.maxLockoutSeconds,CredentialGuessLimitsConfig.MaxLockoutSeconds,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+credentialGuessLimits.maxTrackedAddresses,CredentialGuessLimitsConfig.MaxTrackedAddresses,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+credentialGuessLimits.windowSeconds,CredentialGuessLimitsConfig.WindowSeconds,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+discovery,ServerConfig.Discovery,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+discovery.enabled,DiscoveryConfig.Enabled,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+discovery.multicastGroup,DiscoveryConfig.MulticastGroup,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+discovery.port,DiscoveryConfig.Port,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+discovery.rateLimitPerSecond,DiscoveryConfig.RateLimitPerSecond,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS,environment.ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_ARTWORK_PATH,environment.ALLEGIANCE_ARTWORK_PATH,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BENCHMARK_METRICS,environment.ALLEGIANCE_BENCHMARK_METRICS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BOTS_CIV_STRATEGY,environment.ALLEGIANCE_BOTS_CIV_STRATEGY,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BROADCAST_ENCODE_ONCE,environment.ALLEGIANCE_BROADCAST_ENCODE_ONCE,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL,environment.ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BROADCAST_GUNFIRE_BATCH,environment.ALLEGIANCE_BROADCAST_GUNFIRE_BATCH,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BROADCAST_MAX_PARALLELISM,environment.ALLEGIANCE_BROADCAST_MAX_PARALLELISM,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BROADCAST_PARALLEL_BUILD,environment.ALLEGIANCE_BROADCAST_PARALLEL_BUILD,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX,environment.ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BROADCAST_SHIP_STATUS_CHANGE_GATE,environment.ALLEGIANCE_BROADCAST_SHIP_STATUS_CHANGE_GATE,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BROADCAST_SNAPSHOT,environment.ALLEGIANCE_BROADCAST_SNAPSHOT,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BROADCAST_TELEMETRY,environment.ALLEGIANCE_BROADCAST_TELEMETRY,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_BROADCAST_TIERS,environment.ALLEGIANCE_BROADCAST_TIERS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_EXPECTED_PLAYERS,environment.ALLEGIANCE_EXPECTED_PLAYERS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_GAME_ALLOW_ALLIED_VIZ,environment.ALLEGIANCE_GAME_ALLOW_ALLIED_VIZ,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_GAME_ALLOW_FRIENDLY_FIRE,environment.ALLEGIANCE_GAME_ALLOW_FRIENDLY_FIRE,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_GAME_GOALS,environment.ALLEGIANCE_GAME_GOALS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_HOST_PROFILE,environment.ALLEGIANCE_HOST_PROFILE,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_INBOUND_JOURNAL,environment.ALLEGIANCE_INBOUND_JOURNAL,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_MINIMUM_CLIENT_VERSION,environment.ALLEGIANCE_MINIMUM_CLIENT_VERSION,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_RECEIVE_DECOUPLE,environment.ALLEGIANCE_RECEIVE_DECOUPLE,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_SHIP_UPDATE_MODEL,environment.ALLEGIANCE_SHIP_UPDATE_MODEL,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER,environment.ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_SIM_NATIVE_GOTOPLAN,environment.ALLEGIANCE_SIM_NATIVE_GOTOPLAN,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_SIZING_PROFILE,environment.ALLEGIANCE_SIZING_PROFILE,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_SLOW_TICK_MS,environment.ALLEGIANCE_SLOW_TICK_MS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TICK_PROFILER,environment.ALLEGIANCE_TICK_PROFILER,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TICK_PROFILER_INTERVAL,environment.ALLEGIANCE_TICK_PROFILER_INTERVAL,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_COST,environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_COST,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_MAX,environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_MAX,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_PROFILE,environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_PROFILE,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_REFILL,environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_REFILL,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_DATA_FRAME_TIMEOUT_SECONDS,environment.ALLEGIANCE_TRANSPORT_DATA_FRAME_TIMEOUT_SECONDS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_HUMAN_GRACE_SECONDS,environment.ALLEGIANCE_TRANSPORT_HUMAN_GRACE_SECONDS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_IDLE_TIMEOUT_SECONDS,environment.ALLEGIANCE_TRANSPORT_IDLE_TIMEOUT_SECONDS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_MAX_CONNECTIONS,environment.ALLEGIANCE_TRANSPORT_MAX_CONNECTIONS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_MAX_FRAME_BYTES,environment.ALLEGIANCE_TRANSPORT_MAX_FRAME_BYTES,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_MAX_PENDING_HANDSHAKE,environment.ALLEGIANCE_TRANSPORT_MAX_PENDING_HANDSHAKE,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_MAX_PER_IP,environment.ALLEGIANCE_TRANSPORT_MAX_PER_IP,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_MODE,environment.ALLEGIANCE_TRANSPORT_MODE,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_POOL_WORKERS,environment.ALLEGIANCE_TRANSPORT_POOL_WORKERS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_PRELOGON_TIMEOUT_SECONDS,environment.ALLEGIANCE_TRANSPORT_PRELOGON_TIMEOUT_SECONDS,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_PROTOCOL,environment.ALLEGIANCE_TRANSPORT_PROTOCOL,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT,environment.ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+environment.ALLEGIANCE_TRANSPORT_UDP_PORT,environment.ALLEGIANCE_TRANSPORT_UDP_PORT,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+expectedFileListCrc,ServerConfig.ExpectedFileListCrc,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+expectedPlayers,ServerConfig.ApplyCli.--expected-players,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+expectedPlayers,ServerConfig.ApplyCli.--expectedplayers,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+expectedPlayers,ServerConfig.ExpectedPlayers,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games,ServerConfig.Games,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowAlliedRip,GameConfig.AllowAlliedRip,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowAlliedViz,GameConfig.AllowAlliedViz,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowAlliedViz,ServerConfig.ApplyCli.--allied-viz,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowAlliedViz,ServerConfig.ApplyCli.--alliedviz,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowAlliedViz,ServerConfig.ApplyCli.--allowalliedviz,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowDefections,GameConfig.AllowDefections,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowDevelopments,GameConfig.AllowDevelopments,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowEmptyTeams,GameConfig.AllowEmptyTeams,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowExpansionPath,GameConfig.AllowExpansionPath,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowFriendlyFire,GameConfig.AllowFriendlyFire,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowFriendlyFire,ServerConfig.ApplyCli.--allowfriendlyfire,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowFriendlyFire,ServerConfig.ApplyCli.--friendly-fire,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowFriendlyFire,ServerConfig.ApplyCli.--friendlyfire,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowShipyardPath,GameConfig.AllowShipyardPath,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowSupremacyPath,GameConfig.AllowSupremacyPath,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].allowTacticalPath,GameConfig.AllowTacticalPath,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].autoRestart,GameConfig.AutoRestart,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].autoStart,GameConfig.AutoStart,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].civIds,GameConfig.CivIds,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].civIds,ServerConfig.ApplyCli.--civs,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].civRotation,GameConfig.CivRotation,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].civSeed,GameConfig.CivSeed,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].civSeed,ServerConfig.ApplyCli.--civ-seed,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].civSeed,ServerConfig.ApplyCli.--civseed,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].gameLengthSeconds,GameConfig.GameLengthSeconds,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].goals,GameConfig.Goals,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].goals,ServerConfig.ApplyCli.--goal,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].goals,ServerConfig.ApplyCli.--goals,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].goals.artifacts,MissionGoals.Artifacts,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].goals.conquestPercentage,MissionGoals.ConquestPercentage,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].goals.flags,MissionGoals.Flags,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].goals.gameLengthSeconds,MissionGoals.GameLengthSeconds,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].goals.teamKills,MissionGoals.TeamKills,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].goals.teamMoney,MissionGoals.TeamMoney,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].goals.territoryPercentage,MissionGoals.TerritoryPercentage,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].homeSwap,GameConfig.HomeSwap,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].initialMinersPerTeam,GameConfig.InitialMinersPerTeam,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].lives,GameConfig.Lives,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].lockTeamSettings,GameConfig.LockTeamSettings,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].map,GameConfig.Map,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen,GameConfig.MapGen,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.artifactsGame,MapGenConfig.ArtifactsGame,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.flagsGame,MapGenConfig.FlagsGame,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.he3Density,MapGenConfig.He3Density,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.mapSize,MapGenConfig.MapSize,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.neutralSectorAsteroids,MapGenConfig.NeutralSectorAsteroids,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.neutralSectorMineableAsteroids,MapGenConfig.NeutralSectorMineableAsteroids,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.neutralSectorSpecialAsteroids,MapGenConfig.NeutralSectorSpecialAsteroids,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.neutralSectorTreasures,MapGenConfig.NeutralSectorTreasures,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.playerSectorAsteroids,MapGenConfig.PlayerSectorAsteroids,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.playerSectorMineableAsteroids,MapGenConfig.PlayerSectorMineableAsteroids,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.playerSectorSpecialAsteroids,MapGenConfig.PlayerSectorSpecialAsteroids,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.playerSectorTreasures,MapGenConfig.PlayerSectorTreasures,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.seed,MapGenConfig.Seed,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.seed,ServerConfig.ApplyCli.--map-seed,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.seed,ServerConfig.ApplyCli.--mapseed,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].mapGen.type,MapGenConfig.Type,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].maxPlayersPerTeam,GameConfig.MaxPlayersPerTeam,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].maxTeamImbalance,GameConfig.MaxTeamImbalance,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].minPlayersPerTeam,GameConfig.MinPlayersPerTeam,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].minimumPlayersPerTeam,GameConfig.MinimumPlayersPerTeam,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].name,GameConfig.Name,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].npcWingmanAmmoResupply,GameConfig.NpcWingmanAmmoResupply,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].password,GameConfig.Password,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].researchPlanDirectory,GameConfig.ResearchPlanDirectory,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].researchPlans,GameConfig.ResearchPlans,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].restartCountdownSeconds,GameConfig.RestartCountdownSeconds,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].showHomeSector,GameConfig.ShowHomeSector,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].showMap,GameConfig.ShowMap,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].sideInvitations,GameConfig.SideInvitations,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].sideNames,GameConfig.SideNames,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].skirmishPreset,GameConfig.SkirmishPreset,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].squadGame,GameConfig.SquadGame,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].startCountdownSeconds,GameConfig.StartCountdownSeconds,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].teams,GameConfig.Teams,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].techBitOverrides,GameConfig.TechBitOverrides,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].techBitOverrides[].bit,TechBitOverrideConfig.Bit,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].techBitOverrides[].setting,TechBitOverrideConfig.Setting,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].techBitOverrides[].side,TechBitOverrideConfig.Side,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].treasure,GameConfig.Treasure,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].treasure.allowDevelopments,TreasureParameters.AllowDevelopments,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].treasure.neutralRegenerateSet,TreasureParameters.NeutralRegenerateSet,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].treasure.neutralSectorTreasureRate,TreasureParameters.NeutralSectorTreasureRate,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].treasure.neutralStartSet,TreasureParameters.NeutralStartSet,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].treasure.playerRegenerateSet,TreasureParameters.PlayerRegenerateSet,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].treasure.playerSectorTreasureRate,TreasureParameters.PlayerSectorTreasureRate,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+games[].treasure.playerStartSet,TreasureParameters.PlayerStartSet,RS-H21-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+hostProfile,ServerConfig.ApplyCli.--host-profile,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+hostProfile,ServerConfig.ApplyCli.--hostprofile,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+hostProfile,ServerConfig.HostProfile,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+identity,ServerConfig.Identity,RS-H33/H34; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+identity.allowAnonymous,ServerIdentityConfig.AllowAnonymous,RS-H33/H34; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+identity.audience,ServerIdentityConfig.Audience,RS-H33/H34; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+identity.issuer,ServerConfig.ApplyCli.--identity-issuer,RS-H33/H34; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+identity.issuer,ServerConfig.ApplyCli.--identityissuer,RS-H33/H34; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+identity.issuer,ServerIdentityConfig.Issuer,RS-H33/H34; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+identity.publicKeyFile,ServerIdentityConfig.PublicKeyFile,RS-H33/H34; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+journal,ServerConfig.Journal,RS-H18/H26; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+journal.enabled,JournalConfig.Enabled,RS-H18/H26; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+journal.path,JournalConfig.Path,RS-H18/H26; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings,ServerConfig.LiveSettings,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.adminCheats,LiveSettingsConfig.AdminCheats,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.adminCheats.allowNames,AdminCheatsConfig.AllowNames,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.adminCheats.enabled,AdminCheatsConfig.Enabled,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.adminCheats.secret,AdminCheatsConfig.Secret,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.autoNextMatch,LiveSettingsConfig.AutoNextMatch,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.autoNextMatch.enabled,AutoNextMatchConfig.Enabled,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.autoNextMatch.intermissionSeconds,AutoNextMatchConfig.IntermissionSeconds,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.debugMode,LiveSettingsConfig.DebugMode,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.lifepodEnduranceSeconds,LiveSettingsConfig.LifepodEnduranceSeconds,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.seenWarpRouting,LiveSettingsConfig.SeenWarpRouting,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.testHarness,LiveSettingsConfig.TestHarness,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.testHarness.characterNamePrefix,TestHarnessConfig.CharacterNamePrefix,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.testHarness.enabled,TestHarnessConfig.Enabled,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.testHarness.ignoreTechGate,TestHarnessConfig.IgnoreTechGate,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.testHarness.money,TestHarnessConfig.Money,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.testHarness.secret,TestHarnessConfig.Secret,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.testUnlock,LiveSettingsConfig.TestUnlock,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.testUnlock.allTech,TestUnlockConfig.AllTech,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.testUnlock.enabled,TestUnlockConfig.Enabled,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.testUnlock.money,TestUnlockConfig.Money,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.timeDilation,LiveSettingsConfig.TimeDilation,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.timeDilationAlpha,LiveSettingsConfig.TimeDilationAlpha,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.timeDilationControlIntervalSeconds,LiveSettingsConfig.TimeDilationControlIntervalSeconds,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.timeDilationDeadband,LiveSettingsConfig.TimeDilationDeadband,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.timeDilationEngageRatio,LiveSettingsConfig.TimeDilationEngageRatio,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.timeDilationMaxChangePerSecond,LiveSettingsConfig.TimeDilationMaxChangePerSecond,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.timeDilationReleaseRatio,LiveSettingsConfig.TimeDilationReleaseRatio,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+liveSettings.timeScale,LiveSettingsConfig.TimeScale,RS-H58/H65; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+lobby,ServerConfig.Lobby,RS-H32/H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+lobby.displayName,LobbyConfig.DisplayName,RS-H32/H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+lobby.enrollmentFile,LobbyConfig.EnrollmentFile,RS-H32/H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+lobby.heartbeatIntervalSeconds,LobbyConfig.HeartbeatIntervalSeconds,RS-H32/H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+lobby.location,LobbyConfig.Location,RS-H32/H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+lobby.minimumClientVersion,LobbyConfig.MinimumClientVersion,RS-H32/H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+lobby.publicAddress,LobbyConfig.PublicAddress,RS-H32/H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+lobby.publishPlayerNames,LobbyConfig.PublishPlayerNames,RS-H32/H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+lobby.url,LobbyConfig.Url,RS-H32/H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+maxGames,ServerConfig.MaxGames,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+minimumClientVersion,ServerConfig.MinimumClientVersion,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+moderatorAccounts,ServerConfig.ModeratorAccounts,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+playLog,ServerConfig.PlayLog,RS-H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+playLog.botNames,PlayLogConfig.BotNames,RS-H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+playLog.enabled,PlayLogConfig.Enabled,RS-H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+playLog.maxFileBytes,PlayLogConfig.MaxFileBytes,RS-H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+playLog.path,PlayLogConfig.Path,RS-H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+playLog.queueCapacity,PlayLogConfig.QueueCapacity,RS-H64; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+port,ServerConfig.Port,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+profiler,ServerConfig.Profiler,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+profiler.broadcastBudget,ProfilerConfig.BroadcastBudget,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+profiler.csvPath,ProfilerConfig.CsvPath,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+profiler.enabled,ProfilerConfig.Enabled,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+profiler.reportIntervalSeconds,ProfilerConfig.ReportIntervalSeconds,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+profiler.schedulingMetrics,ProfilerConfig.SchedulingMetrics,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+profiler.slowTickCapture,ProfilerConfig.SlowTickCapture,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+profiler.slowTickMs,ProfilerConfig.SlowTickMs,RS-H66; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+receive,ServerConfig.Receive,RS-H26; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+receive.decouple,ReceiveConfig.Decouple,RS-H26; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+receive.measure,ReceiveConfig.Measure,RS-H26; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+reconnect,ServerConfig.Reconnect,RS-H57; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+reconnect.enabled,ReconnectConfig.Enabled,RS-H57; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+reconnect.graceSeconds,ReconnectConfig.GraceSeconds,RS-H57; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+requireFileList,ServerConfig.RequireFileList,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase,ServerConfig.Showcase,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.finaleTimeoutSeconds,ShowcaseConfig.FinaleTimeoutSeconds,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.goalRotation,ShowcaseConfig.GoalRotation,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.goalRotation.entries,GoalRotationConfig.Entries,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.goalRotation.entries[].goals,GoalRotationEntry.Goals,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.goalRotation.entries[].name,GoalRotationEntry.Name,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.goalRotation.mode,GoalRotationConfig.Mode,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.incomeMultiplier,ShowcaseConfig.IncomeMultiplier,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.loopResearchPlans,ShowcaseConfig.LoopResearchPlans,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.mapRotation,ShowcaseConfig.MapRotation,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.mapRotation.entries,MapRotationConfig.Entries,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.mapRotation.entries[].map,MapRotationEntry.Map,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.mapRotation.entries[].mapGen,MapRotationEntry.MapGen,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.mapRotation.mode,MapRotationConfig.Mode,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.mapRotation.seed,MapRotationConfig.Seed,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.matchCapSeconds,ShowcaseConfig.MatchCapSeconds,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.researchTimeScale,ShowcaseConfig.ResearchTimeScale,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.stationKillsDecideDeadline,ShowcaseConfig.StationKillsDecideDeadline,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+showcase.techMode,ShowcaseConfig.TechMode,RS-H58; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+sideSelectAutoSeatSeconds,ServerConfig.SideSelectAutoSeatSeconds,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+sim,ServerConfig.Sim,RS-H35-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+sim.crowdingPenalty,SimConfig.CrowdingPenalty,RS-H35-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+sim.nativeBroadcastOrder,SimConfig.NativeBroadcastOrder,RS-H35-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+sim.nativeCollisionQueue,SimConfig.NativeCollisionQueue,RS-H35-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+sim.nativeGotoPlan,SimConfig.NativeGotoPlan,RS-H35-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+sim.nativeShipPhases,SimConfig.NativeShipPhases,RS-H35-H59; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+staticCore,ServerConfig.ApplyCli.--staticcore,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+staticCore,ServerConfig.StaticCore,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+staticCoreEncrypted,ServerConfig.StaticCoreEncrypted,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport,ServerConfig.Transport,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.chatBudgetCost,TransportConfig.ChatBudgetCost,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.chatBudgetMax,TransportConfig.ChatBudgetMax,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.chatBudgetProfile,TransportConfig.ChatBudgetProfile,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.chatBudgetRefillPerTick,TransportConfig.ChatBudgetRefillPerTick,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.dataFrameReadTimeoutSeconds,TransportConfig.DataFrameReadTimeoutSeconds,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.dataLinkIdleTimeoutSeconds,TransportConfig.DataLinkIdleTimeoutSeconds,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.humanGraceSeconds,TransportConfig.HumanGraceSeconds,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.maxConnections,TransportConfig.MaxConnections,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.maxConnectionsPerIp,TransportConfig.MaxConnectionsPerIp,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.maxFrameBytes,TransportConfig.MaxFrameBytes,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.maxPendingHandshake,TransportConfig.MaxPendingHandshake,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.mode,TransportConfig.Mode,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.poolWorkers,TransportConfig.PoolWorkers,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.preLogonTimeoutSeconds,TransportConfig.PreLogonTimeoutSeconds,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.protocol,TransportConfig.Protocol,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.reliableOneShot,TransportConfig.ReliableOneShot,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.tcpBatchWrites,TransportConfig.TcpBatchWrites,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+transport.udpPort,TransportConfig.UdpPort,RS-H25/H27-H29; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+updates,ServerConfig.Updates,RS-H67/H68; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+updates.enabled,UpdatesConfig.Enabled,RS-H67/H68; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+updates.feedUrl,UpdatesConfig.FeedUrl,RS-H67/H68; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+updates.publicKeyPem,UpdatesConfig.PublicKeyPem,RS-H67/H68; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+updatesPerSecond,ServerConfig.UpdatesPerSecond,RS-H67/H68; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+warpReEntryGuard,ServerConfig.ApplyCli.--warpreentryguard,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+warpReEntryGuard,ServerConfig.WarpReEntryGuard,RS-H17 resolution; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket,ServerConfig.WebSocket,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.allowLoopbackDevelopment,WebSocketConfig.AllowLoopbackDevelopment,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.allowedOrigins,WebSocketConfig.AllowedOrigins,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.authenticationTimeoutSeconds,WebSocketConfig.AuthenticationTimeoutSeconds,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.bindAddress,WebSocketConfig.BindAddress,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.enabled,WebSocketConfig.Enabled,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.fragmentProgressTimeoutSeconds,WebSocketConfig.FragmentProgressTimeoutSeconds,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.handshakeAttemptsPerIpPerWindow,WebSocketConfig.HandshakeAttemptsPerIpPerWindow,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.handshakeAttemptsPerWindow,WebSocketConfig.HandshakeAttemptsPerWindow,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.handshakeTimeoutSeconds,WebSocketConfig.HandshakeTimeoutSeconds,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.handshakeWindowSeconds,WebSocketConfig.HandshakeWindowSeconds,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.idleTimeoutSeconds,WebSocketConfig.IdleTimeoutSeconds,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.knownProxies,WebSocketConfig.KnownProxies,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.maxConnections,WebSocketConfig.MaxConnections,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.maxConnectionsPerIp,WebSocketConfig.MaxConnectionsPerIp,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.maxFragments,WebSocketConfig.MaxFragments,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.maxGuaranteedAgeSeconds,WebSocketConfig.MaxGuaranteedAgeSeconds,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.maxPendingHandshakes,WebSocketConfig.MaxPendingHandshakes,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.maxQueuedBytes,WebSocketConfig.MaxQueuedBytes,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.maxQueuedEntries,WebSocketConfig.MaxQueuedEntries,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.maxTrackedSources,WebSocketConfig.MaxTrackedSources,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.messageTimeoutSeconds,WebSocketConfig.MessageTimeoutSeconds,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.path,WebSocketConfig.Path,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.port,WebSocketConfig.Port,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.preLogonMaxMessageBytes,WebSocketConfig.PreLogonMaxMessageBytes,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.publicUrl,WebSocketConfig.PublicUrl,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+webSocket.sendTimeoutSeconds,WebSocketConfig.SendTimeoutSeconds,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
+researchBriefings with same-side NPCs,ServerConfig.Games.ResearchPlans,RS-H58/H69C composition,explicit selected-plan fixture needs NPC production-identity adapter

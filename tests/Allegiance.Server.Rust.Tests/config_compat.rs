@@ -156,8 +156,12 @@ fn binary_prints_redacted_config_and_startup_names_unsupported_modes() {
         .unwrap();
     assert_eq!(started.status.code(), Some(1));
     let stderr = String::from_utf8(started.stderr).unwrap();
-    assert!(stderr.contains("ServerConfig.Port"));
-    assert!(stderr.contains("Rust runtime is not implemented"));
+    assert!(stderr.contains("ServerConfig.Games"));
+    assert!(
+        stderr.contains(
+            "refused at startup (RS-H69 process world/simulation adapters are incomplete"
+        )
+    );
 }
 
 #[test]

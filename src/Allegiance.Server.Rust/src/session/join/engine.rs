@@ -825,6 +825,36 @@ impl JoinSession {
         }
     }
 
+    /// RS-H69 process accessor for H57's accepted same-seat resume. Reads the
+    /// retained seat and reuses the existing join encoder; it never allocates a
+    /// ship, re-elects a leader, announces a join or grants starting money.
+    /// C# Server.ReconnectGrace.cs:340-350 calls CompleteJoinAndLaunch likewise.
+    pub fn replay_join(&mut self, peer: u32, now_ms: i64) -> Vec<Packet> {
+        // Join cookies are connection-scoped in C#; a replacement socket starts
+        // at zero even though this logical seat remains registered.
+        if let Some(seat) = self.seats.get_mut(&peer) {
+            seat.cookie_counter = 0;
+        }
+        let Some(seat) = self.seats.get(&peer).cloned() else {
+            return Vec::new();
+        };
+        let Some(home) = self
+            .config
+            .world
+            .sectors
+            .iter()
+            .find(|sector| sector.id == seat.view.sector_id)
+            .cloned()
+        else {
+            return Vec::new();
+        };
+        self.player_info_latch
+            .retain(|(recipient, _)| *recipient != peer);
+        let mut packets = Vec::new();
+        self.complete_join_and_launch(peer, &seat, seat.view.hull_id, &home, &mut packets, now_ms);
+        packets
+    }
+
     /// A graceful LOGOFF or abrupt disconnect (RS-H34's release), plus the
     /// join plane's own seat cleanup and the old-player memory native keeps
     /// for a re-join (`SaveAsOldPlayer`, `fsmission.cpp:2624-2631`).

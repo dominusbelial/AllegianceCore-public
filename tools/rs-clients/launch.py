@@ -49,6 +49,11 @@ def wait_port(process, port, timeout):
 @contextmanager
 def endpoint(backend='rust', fixture=None, world=None, timeout=15, log=None):
     """Yield a URI; temporary config and exact owned process are cleaned on every exit."""
+    if backend == 'process':
+        from process_launch import process_endpoint
+        with process_endpoint(fixture, world, timeout, log) as uri:
+            yield uri
+        return
     with tempfile.TemporaryDirectory(prefix='rs-h70-', dir=ROOT / '.scratch') as directory:
         scratch = Path(directory)
         fixture = Path(fixture or HERE / 'fixtures/logon.json').resolve()
@@ -116,7 +121,7 @@ def endpoint(backend='rust', fixture=None, world=None, timeout=15, log=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--backend', choices=['rust', 'csharp'], default='rust')
+    parser.add_argument('--backend', choices=['rust', 'csharp', 'process'], default='rust')
     parser.add_argument('--fixture', type=Path, default=HERE / 'fixtures/logon.json')
     parser.add_argument('--world', type=Path, help='Local H53 probe world for the join template; never publish private worlds')
     parser.add_argument('--ready-timeout', type=float, default=15)
@@ -133,6 +138,9 @@ def main():
     signal.signal(signal.SIGTERM, stop_signal)
     signal.signal(signal.SIGINT, stop_signal)
     (ROOT / '.scratch').mkdir(exist_ok=True)
+    if args.backend == 'process':
+        from process_launch import ensure_process_built
+        ensure_process_built()
     with endpoint(args.backend, args.fixture, args.world, args.ready_timeout) as uri:
         print(f'ENDPOINT_READY backend={args.backend} {uri}', flush=True)
         consumer = subprocess.Popen([part.replace('{server_endpoint}', uri) for part in command], cwd=ROOT)

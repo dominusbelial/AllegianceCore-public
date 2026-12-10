@@ -1,0 +1,35 @@
+{
+  "artPath": "art",
+  "staticCore": "core.igc",
+  "port": 0,
+  "bindAddress": "127.0.0.1",
+  "updatesPerSecond": 20,
+  "maxGames": 1,
+  "discovery": {
+    "enabled": false
+  },
+  "transport": {
+    "mode": "thread-per-peer"
+  },
+  "reconnect": {
+    "enabled": true,
+    "graceSeconds": 5
+  },
+  "games": [
+    {
+      "name": "RS-H69 process",
+      "map": "map.igc",
+      "teams": 2,
+      "civIds": [
+        0,
+        1
+      ],
+      "sideNames": [
+        "Gold",
+        "Blue"
+      ],
+      "initialMinersPerTeam": 0,
+      "maxPlayersPerTeam": 2
+    }
+  ]
+}
