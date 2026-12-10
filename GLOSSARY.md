@@ -88,6 +88,25 @@ list in **reverse**.
   `docs/reports/RS_H69G_LIVE_RULES_FAMILIES.md`. The host death/eject/scoring
   path, peer wallets, treasure acknowledges, launcher magazines and the remaining
   H42–H50 families stay with RS-H69F/H69G follow-ups and are still gated.
+- **Rust session flight path (RS-H69F, fixture only)** —
+  `src/Allegiance.Server.Rust/src/server/live/registry.rs` gives H24 a
+  generation-safe projection of the canonical H43 entities and object allocator;
+  H53 retains the separate native server ship-ID sequence.
+  `src/Allegiance.Server.Rust/src/server/live/session.rs` composes H56 flight
+  ingress, H57 retained-seat state and live inventory; `projection.rs` feeds
+  H61/H62/H63. `weapons.rs` supplies H20 muzzles and H41 gunner/target inputs.
+  `death.rs` invokes H51 at real H41 lethal callbacks; `teams.rs` projects
+  H54 membership and ownership. C# `Server.Dispatch.cs:420-537`,
+  `Server.Lobby.cs:4970-5108,5269-5278`, `Server.Combat.cs:1788-2185` and
+  native `FedSrv/FedSrv.CPP:4851-4864,11637-12085` are the wiring authority.
+  Public paired proofs: `tools/rs-process-oracle/session_world.py` and
+  `tools/rs-process-oracle/session_process.py`; focused tests:
+  `tests/Allegiance.Server.Rust.Tests/process_session_world.rs`; receipt:
+  `docs/reports/RS_H69F_SESSION_FLIGHT_PATH.md`; parity:
+  `docs/parity/rs-h69f-session-flight.csv`. The explicit `sessionFlight`
+  fixture launches admitted ships once through the existing launch owner.
+  Started defections requiring side reset, H69G families, ordinary Games
+  and match completion remain gated; this is not full-server certification.
 
 - **Rust process continuation (RS-H69C, partial)** — dynamic mission/research
   Brotli producers in `src/Allegiance.Server.Rust/src/server/briefing.rs`,

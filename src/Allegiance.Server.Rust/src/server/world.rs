@@ -18,6 +18,7 @@ use std::{fs, path::Path, sync::Arc};
 
 pub struct ColdWorld {
     pub core: Arc<StaticCore>,
+    pub art_path: std::path::PathBuf,
     pub map: MissionMap,
     pub options: BootOptions,
     pub native_ship_phases: bool,
@@ -71,6 +72,7 @@ impl ColdWorld {
                 }
                 Ok(Self {
                     core: Arc::clone(&core),
+                    art_path: art.clone(),
                     map,
                     options,
                     native_ship_phases: flag(&config.values,"sim.nativeShipPhases",false),
@@ -87,6 +89,8 @@ impl ColdWorld {
 pub struct RuntimeWorld {
     pub key: WorldKey,
     pub live: super::live::LiveWorld,
+    pub registry: super::live::registry::Projection,
+    pub session: super::live::session::Session,
 }
 pub fn boot<'a>(
     owner: &mut Owner<'a>,
@@ -122,6 +126,7 @@ pub fn boot<'a>(
                 owner.now,
                 random,
             )?;
+            live.load_weapon_geometry(&input.art_path)?;
             // C# Server.Lifecycle.cs:1648-1655 resolves the flags once per incarnation.
             live.stages.native_ship_phases = input.native_ship_phases;
             live.state.native_goto = input.native_goto;
@@ -129,7 +134,16 @@ pub fn boot<'a>(
             live.state.crowding = input.crowding;
             live.state.treasures.mission.params.player_regen_set = input.treasure_regen_sets[0];
             live.state.treasures.mission.params.neutral_regen_set = input.treasure_regen_sets[1];
-            Ok(RuntimeWorld { key, live })
+            let registry = super::live::registry::Projection::adopt(
+                &mut live,
+                owner.world_mut(key).expect("booted incarnation"),
+            );
+            Ok(RuntimeWorld {
+                key,
+                live,
+                registry,
+                session: Default::default(),
+            })
         })
         .collect()
 }

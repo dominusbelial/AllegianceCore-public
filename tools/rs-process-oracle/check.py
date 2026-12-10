@@ -230,15 +230,15 @@ def main():
     # execution waits independently through the run wrapper in the caller.
     if not args.skip_controls:
         controls()
-    for proof in ('briefings.py','provisioning.py','research.py','live_world.py'):
+    for proof in ('briefings.py','provisioning.py','research.py','live_world.py','session_world.py','session_process.py'):
         # Each real exchange/endpoint has an inner deadline. Waiting for the
         # shared .NET tier lock must not consume a child proof's run deadline.
-        output=run([sys.executable,HERE/proof,*(['--write'] if args.write else []),*(['--skip-controls'] if args.skip_controls and proof=='live_world.py' else [])])
+        output=run([sys.executable,HERE/proof,*(['--write'] if args.write else []),*(['--skip-controls'] if args.skip_controls and proof in ('live_world.py','session_world.py') else [])])
         print(output.decode(),end='',flush=True)
     manifest=HERE/'manifest.json'
     if args.write:manifest.write_text(json.dumps(owned(),indent=2)+'\n')
     else:assert json.loads(manifest.read_text())==owned(),'owned-source manifest differs'
-    print('PROCESS_ORACLE_PASS transports=3 separate+mixed TCP/WS same-seat services/drain clocks=2 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=3 live-world=67 live-controls=24',flush=True)
+    print('PROCESS_ORACLE_PASS transports=3 separate+mixed TCP/WS same-seat services/drain clocks=2 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=3 live-world=67 live-controls=24 session-flight=TCP+WS/130s session-world=16',flush=True)
 
 
 if __name__=='__main__':main()

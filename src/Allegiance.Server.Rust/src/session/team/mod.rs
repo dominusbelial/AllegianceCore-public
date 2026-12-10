@@ -90,19 +90,19 @@ pub struct Identity {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-struct TeamSeat {
-    peer: u32,
-    name: String,
-    ship_id: i16,
-    side_id: i16,
-    sector_id: i16,
-    station_id: i16,
-    hull_id: i16,
-    money: i32,
-    score: Score,
-    position_bits: [u32; 3],
-    wing_id: i16,
-    ready: bool,
+pub struct TeamSeat {
+    pub peer: u32,
+    pub name: String,
+    pub ship_id: i16,
+    pub side_id: i16,
+    pub sector_id: i16,
+    pub station_id: i16,
+    pub hull_id: i16,
+    pub money: i32,
+    pub score: Score,
+    pub position_bits: [u32; 3],
+    pub wing_id: i16,
+    pub ready: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -254,6 +254,19 @@ impl TeamSession {
         }
     }
 
+    /// H69F adoption accessors: physical seat metadata is projected from the
+    /// host's one live graph; the team owner keeps its side/ready decisions.
+    /// These expose storage only and change no H54 rule or packet builder.
+    pub fn live_seat_slots_mut(&mut self) -> Option<&mut Vec<Option<TeamSeat>>> {
+        self.team.as_mut().map(|team| &mut team.seats)
+    }
+    pub fn live_side_leaders_mut(&mut self) -> impl Iterator<Item = (i16, &mut Option<i16>)> {
+        self.team.iter_mut().flat_map(|team| {
+            team.sides
+                .iter_mut()
+                .map(|side| (side.id, &mut side.leader_ship_id))
+        })
+    }
     pub fn join(&self) -> &JoinSession {
         &self.join
     }

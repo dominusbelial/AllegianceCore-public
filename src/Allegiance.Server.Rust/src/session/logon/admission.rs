@@ -892,6 +892,13 @@ impl Session {
         out
     }
 
+    /// H69F lends H24's server-wide counter and current live-ship
+    /// reservations at the logon boundary; admission still allocates only
+    /// after validation. No session rule or allocation loop changes.
+    pub fn ship_allocation_mut(&mut self) -> (&mut i32, &mut Vec<i16>) {
+        (&mut self.next_ship_id, &mut self.config.reserved_ship_ids)
+    }
+
     /// `AllocateShipId` (`Server.Docking.cs:2252-2263`): skip ids still held by
     /// a seated ship or a pending reservation.
     fn allocate_ship_id(&mut self) -> i16 {

@@ -72,6 +72,7 @@ pub struct Bootstrap {
     pub cold: Vec<super::world::ColdWorld>,
     pub core: Option<std::sync::Arc<crate::data::catalog::StaticCore>>,
     pub periodic_output: bool,
+    pub session_flight: bool,
     /// Selected-plan facts for the explicit process proof. The ordinary live
     /// plan selector remains part of the world adapter, not this fixture seam.
     pub research_briefings: Vec<(i16, Vec<u8>)>,
@@ -178,7 +179,9 @@ impl Bootstrap {
             join,
             cold,
             core,
-            periodic_output: flag(&root, "periodicOutput", false),
+            periodic_output: flag(&root, "periodicOutput", false)
+                || flag(&root, "sessionFlight", false),
+            session_flight: flag(&root, "sessionFlight", false),
             research_briefings,
         })
     }
@@ -210,6 +213,7 @@ impl Bootstrap {
             cold: Vec::new(),
             core: None,
             periodic_output: false,
+            session_flight: false,
             research_briefings: Vec::new(),
         })
     }

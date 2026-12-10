@@ -10,7 +10,7 @@ namespace RsProcessOracle;
 
 /// <summary>Independent public-fixture probe of the production Mission.Update
 /// graph. No arithmetic or simulation body is implemented by this driver.</summary>
-internal sealed class LiveWorldProbe : IIgcSite
+internal sealed partial class LiveWorldProbe : IIgcSite
 {
     readonly JsonArray shots = [];
     readonly JsonArray mineEvents=[];
@@ -27,6 +27,7 @@ internal sealed class LiveWorldProbe : IIgcSite
         // block inside KillShipEvent, before any death path clears its parts.
         if(victim.ParentShip is null) Program.Call(rules,"DropKillShipLoot",victim,now);
         kills.Add(new JsonObject { ["victim"]=victim.Id,["credit"]=credit,["amount"]=F(amount),["time"]=D(now),["offer"]=victim.PendingTreasureOffer is {} offer ? new JsonArray(offer.PartTypeId,offer.Amount) : null });
+        if(composeHostDeath) Program.Call(rules,"BroadcastKillShip",now,ship,launcher,amount,p1,p2);
     }
     public void DamageShipEvent(double now,IShipIgc ship,IModelIgc? launcher,byte type,float amount,float leakage,Vector3 p1,Vector3 p2) => damage.Add(new JsonObject { ["ship"]=((Ship)ship).Id,["amount"]=F(amount),["time"]=D(now) });
     Mission mission = null!;
@@ -131,7 +132,9 @@ internal sealed class LiveWorldProbe : IIgcSite
             var core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(directory,root["core"]!.GetValue<string>())));
             var map = MissionMap.Load(IgcReader.ParseFile(Path.Combine(directory,root["map"]!.GetValue<string>())));
             var probe = new LiveWorldProbe { observeDamage=root["observeDamage"]?.GetValue<bool>() ?? false,observeKills=root["observeKills"]?.GetValue<bool>() ?? false };
-            var mission = probe.mission = Mission.Assemble(core,map,[new(0,"Gold",0),new(1,"Blue",1)],probe,
+            var specs = new List<SideSpec> { new(0,"Gold",0),new(1,"Blue",1) };
+            if(root["sideCount"]?.GetValue<int>()==3) specs.Add(new(2,"Green",0));
+            var mission = probe.mission = Mission.Assemble(core,map,specs,probe,
                 initialTime:0, random:new Random(root["seed"]!.GetValue<int>()), research:new ResearchSettings { InitialMinersPerTeam=0 });
             mission.NativeGotoPlanEnabled=root["nativeGoto"]?.GetValue<bool>() ?? false;
             mission.NativeShipPhasesEnabled=root["nativePhases"]?.GetValue<bool>() ?? false;
@@ -149,10 +152,13 @@ internal sealed class LiveWorldProbe : IIgcSite
             probe.host.GetType().GetField("ShipDocked")!.SetValue(probe.host,
                 docked.CreateDelegate(Expression.GetDelegateType(typeof(Ship),typeof(short?),typeof(void)),probe.rules));
             Program.Set(probe.host,"RescueDestination",(Func<Ship,bool>)(ship=>Program.Call(probe.rules,"FindFriendlyStation",ship) is not null));
-            mission.Stage = MissionStage.Started;
+            mission.Stage = (MissionStage)(root["missionStage"]?.GetValue<int>() ?? 2);
+            mission.AllowEmptyTeams=root["allowEmptyTeams"]?.GetValue<bool>() ?? false;
             mission.ApplyStartingMoneyAndInitialPayday(0);
             foreach(var sector in root["inactiveSectors"]?.AsArray() ?? []) mission.Sectors.Single(s=>s.Id==sector!.GetValue<short>()).Active=false;
+            if(root["objectCounter"] is {} objectCounter) Program.Set(mission,"_nextObjectId",objectCounter.GetValue<int>());
             foreach (var row in root["ships"]!.AsArray()) probe.AddShip(row!,0);
+            probe.SetupWeaponInputs(root,directory);
             if(root["treasureRate"] is {} rate) mission.TreasureParameters=new TreasureParameters { PlayerSectorTreasureRate=rate.GetValue<float>(),NeutralSectorTreasureRate=rate.GetValue<float>() };
             foreach(var row in root["treasures"]?.AsArray() ?? []) {
                 var sector=mission.Sectors.Single(s=>s.Id==row!["sector"]!.GetValue<short>());
@@ -187,14 +193,22 @@ internal sealed class LiveWorldProbe : IIgcSite
                     default: throw new InvalidDataException("Unknown fixture action");
                 }
             }
+            if(root["session"]?.GetValue<bool>() ?? false) probe.AttachSessions(root);
+            probe.SetupDeath(root);
+            probe.SetupTeams(root);
             var output = new JsonArray();
             foreach (var tick in root["ticks"]!.AsArray())
             {
+                probe.deathPackets.Clear();
+                probe.teamPackets.Clear();
+                probe.hitRelay.Clear();
                 probe.shots.Clear();
                 probe.mineEvents.Clear();
                 probe.damage.Clear();
                 probe.kills.Clear();
+                if(root["session"]?.GetValue<bool>() ?? false) probe.SessionStep(tick!);
                 foreach(var row in tick!["spawn"]?.AsArray() ?? []) probe.AddShip(row!,mission.LastUpdate);
+                if(root["session"]?.GetValue<bool>() ?? false) probe.SessionPackets(tick!);
                 foreach (var control in tick!["controls"]!.AsArray())
                 {
                     var ship = probe.ships.Single(s=>s.Id==control!["id"]!.GetValue<short>() && mission.Sectors.Any(sector=>sector.Models.Contains(s)));
@@ -202,6 +216,7 @@ internal sealed class LiveWorldProbe : IIgcSite
                     ship.Controls=new(values[0]!.GetValue<float>(),values[1]!.GetValue<float>(),values[2]!.GetValue<float>(),values[3]!.GetValue<float>());
                     ship.StateM=control["state"]!.GetValue<int>();
                 }
+                Program.Set(probe.rules,"_simNow",BitConverter.UInt64BitsToDouble(Convert.ToUInt64(tick!["nowBits"]!.GetValue<string>(),16)));
                 mission.Update(BitConverter.UInt64BitsToDouble(Convert.ToUInt64(tick!["nowBits"]!.GetValue<string>(),16)));
                 Program.Set(probe.rules,"_simNow",mission.LastUpdate);
                 foreach(var sector in mission.Sectors)
@@ -210,8 +225,15 @@ internal sealed class LiveWorldProbe : IIgcSite
                     foreach(var (rescuee,station) in sector.DrainStationRescues()) Program.Call(probe.rules,"PerformStationRescue",rescuee,station);
                 foreach(var sector in mission.Sectors)
                     foreach(var (ship,treasure) in sector.DrainTreasurePickups()) Program.Call(probe.rules,"PerformTreasurePickup",ship,treasure);
-                output.Add(probe.Snapshot());
+                var snapshot=probe.Snapshot();
+                if(probe.composeRelay || root["bindingProof"]?.GetValue<bool>()==true) {snapshot["hitRelay"]=probe.hitRelay.DeepClone();snapshot["outputBindings"]=probe.SessionBindings();}
+                if(root["session"]?.GetValue<bool>() ?? false) { snapshot["bindings"]=probe.SessionBindings();snapshot["allocator"]=(int)Program.Get(mission,"_nextObjectId")!;snapshot["wire"]=probe.SessionWire((uint)output.Count);snapshot["registry"]=probe.RegistrySnapshot();
+                    snapshot["loadouts"]=new JsonArray(probe.ships.Where(s=>mission.Sectors.Any(sec=>sec.Models.Contains(s))).Select(s=>(JsonNode)JsonValue.Create(Program.Hex(new Allegiance.Core.Wire.BuyLoadoutAck {HullId=s.HullType.HullId,Parts=s.ExportInventoryForAck()}.Encode()))!).ToArray());
+                    if(probe.composeHostDeath) probe.DeathSnapshot(snapshot);
+                    if(probe.composeTeams) probe.TeamsSnapshot(snapshot); }
+                output.Add(snapshot);
             }
+            probe.deathTransport?.Shutdown();
             stdout.WriteLine(output.ToJsonString());
             return 0;
         }

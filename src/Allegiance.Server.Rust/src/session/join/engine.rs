@@ -241,6 +241,22 @@ impl JoinSession {
         &self.config
     }
 
+    /// H69F composes the existing admission allocator with H24 live ships.
+    pub fn logon_session_mut(&mut self) -> &mut LogonSession {
+        &mut self.logon
+    }
+
+    /// H69F refreshes the existing seat projection from its live entity. This
+    /// accessor changes no admission, side selection or replay ordering rule.
+    pub fn seat_view_mut(&mut self, peer: u32) -> Option<&mut SeatView> {
+        self.seats.get_mut(&peer).map(|seat| &mut seat.view)
+    }
+
+    /// H69F keeps H53's join/replay ownership projection coherent with H54.
+    pub fn ownership_projection_mut(&mut self) -> (&mut BTreeMap<i16, i16>, &mut Option<i16>) {
+        (&mut self.side_leaders, &mut self.mission_owner_side)
+    }
+
     pub fn logon_session(&self) -> &LogonSession {
         &self.logon
     }

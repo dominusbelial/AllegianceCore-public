@@ -76,6 +76,8 @@ impl LiveWorld {
         ship.side = side;
         ship.sector = Some(sector);
         ship.position = position;
+        // Ship.cs:244-286; native shipIGC.cpp:1408, igc.h:96.
+        ship.endurance = f64::from(self.state.core.base.constants.float_constants[31].value());
         self.state.ships.register(ship);
         self.state.object_ids.retain(wire);
         let visibility = self.state.visibility.len();
@@ -94,6 +96,7 @@ impl LiveWorld {
             autopilot: false,
             warning: 0,
             last_mine_explosion: 0.0,
+            killing_hit: Default::default(),
             treasure: Default::default(),
             support: support::SupportState {
                 behaviour: 0x22,
@@ -195,6 +198,10 @@ impl State {
         let Some(index) = self.actors.iter().position(|a| a.wire_id == e.object) else {
             return;
         };
+        if e.stage == "weapons" {
+            self.fire_weapons(mission, index, e, sector);
+            return;
+        }
         let actor = &mut self.actors[index];
         let Some(model) = mission.model_mut(actor.handle) else {
             return;
@@ -220,57 +227,6 @@ impl State {
             }
             "mounts" => eq.advance_flight_mounts(dt),
             "cloak" => eq.update_cloak(dt),
-            "weapons" => {
-                actor.mounts.clear();
-                let ga = ship
-                    .side
-                    .and_then(|id| self.economy.side(id))
-                    .map_or([1.0; 25], |s| s.ga);
-                for part in &eq.parts {
-                    let Some(data) = self.core.base.parts.get(part.part_id) else {
-                        continue;
-                    };
-                    let PartTail::Weapon(ty) = &data.type_ else {
-                        continue;
-                    };
-                    let Some(projectile) = self.core.projectiles.get(ty.projectile_type_id) else {
-                        continue;
-                    };
-                    actor.mounts.push(fire::Mount {
-                        mount: part.mount_id,
-                        projectile: fire::ProjectileType::from(projectile),
-                        dispersion: ty.dispersion.value(),
-                        muzzle: Vector::ZERO,
-                        carrier_position: model.position,
-                        gunner: None,
-                        gunner_firing: false,
-                        target: None,
-                        speed_ammo: ga[14],
-                        lifespan_energy: ga[15],
-                    });
-                }
-                let mut shots = combat::Shots {
-                    launcher: actor.identity,
-                    sector,
-                    order: &mut self.next_model_order,
-                    tail: &mut self
-                        .model_tails
-                        .iter_mut()
-                        .find(|s| s.0 == e.sector)
-                        .unwrap()
-                        .1,
-                    next: &mut self.next_identity,
-                    object_ids: &mut self.object_ids,
-                    effects: &mut self.effects,
-                };
-                actor.weapon_scratch.update(
-                    eq,
-                    &actor.mounts,
-                    e.time,
-                    &mut self.random,
-                    &mut shots,
-                );
-            }
             "shield" => eq.update_shield(dt),
             "afterburner" => {
                 eq.update_afterburner(dt, true);

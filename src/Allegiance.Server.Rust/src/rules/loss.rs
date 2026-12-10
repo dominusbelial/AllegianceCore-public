@@ -2184,6 +2184,12 @@ impl Loss {
         self.scores[peer].deaths = deaths;
     }
 
+    /// H69F transfers the existing mission and server RNG streams across the
+    /// synchronous host callback. No seed or rule is changed.
+    pub fn randoms_mut(&mut self) -> (&mut NetRandom, &mut NetRandom) {
+        (&mut self.mission_rng, &mut self.server_rng)
+    }
+
     /// The captured messages in send order (the driver's dump reads them
     /// directly; the dump is not a steady-state path).
     pub fn messages(&self) -> &[Option<Message>; MAX_MESSAGES] {

@@ -8,9 +8,10 @@ relative to that fixture. Scripts containing frozen broadcast/export/pose
 feeds are refused.
 
 This is an incomplete process composition. Normal configured games are
-refused before listeners bind. The cold world, join projection and H36 models
-are not yet one live entity/rule/visibility/event world; ordinary flight,
-combat, economy and rotation are not certified. H69D adds the tested simulation graph described below; session integration and complete rules remain open.
+refused before listeners bind. RS-H69F's explicit `sessionFlight: true` fixture composes admitted seats with
+one canonical live graph, the existing H56 control validator and H51 host
+death decisions. Ordinary games, complete rules, periodic-output parity and
+rotation remain incomplete.
 The report lists every remaining boundary; H69B's later coverage audit must
 not be mistaken for implementing it.
 
@@ -221,3 +222,29 @@ rotation / update permission are incomplete. Ordinary Games and valid claimed
 world creation remain refused. These graph tapes do not satisfy the two-minute
 TCP/WS flight/fire smoke or RS-H69E periodic parity. See
 [the H69D report](../../docs/reports/RS_H69D_LIVE_WORLD.md) for actual run results.
+
+## RS-H69F session flight fixture
+
+`session_world.py` compares public synthetic scenarios against production C#
+raw bits, actual 47-byte server poses, loadout messages, allocator/membership,
+opaque output ownership, persistent kill bonus and retired-launcher credit,
+H51 output and scores. Its expected files live in `goldens/live-session-*.json.gz`;
+scratch contains observations only. Compiled negative controls exercise the
+adapter boundaries. H54 setup deliberately performs preflight team edits before
+resuming the shared Started simulation; it does not implement a Started side
+reset. The explicit process fixture refuses Started defections and H51 catalogs
+beyond its fixed capacities before binding listeners.
+
+`session_process.py` runs two peers using the unchanged shipped TCP and WebSocket
+transports and wire codecs against actual `main`, then against C#. Each arm runs
+for 130 seconds (including 120 seconds of observed shots from each peer
+before they engage), accepts real control/fire packets, and requires movement,
+ejection and respawn. Ticks, entities and per-client message counts are
+**diagnostic**, since periodic output parity belongs to H69E. Fixture setup calls
+each arm's existing launch owner once after admission; it scripts no motion,
+damage, death or outgoing frames. Values of `--seconds` below 130 are development
+runs and cannot print the certification pass marker.
+
+Both new proofs are included in `check.py --write` and strict `check.py`.
+Only actual .NET executions hold the shared test-tier lock; compilation and
+mutants run outside it. No C# production or client source seam was added.

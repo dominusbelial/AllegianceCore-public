@@ -47,6 +47,7 @@ pub(super) struct JobSite<'a> {
     pub(super) economy: &'a mut Economy,
     pub(super) effects: &'a mut Vec<Effect>,
     pub(super) next_station_wire: &'a mut i32,
+    pub(super) object_ids: &'a mut crate::world::ids::WireIds,
 }
 impl jobs_econ::Site for JobSite<'_> {
     fn event(&mut self, _: &mut jobs_econ::Jobs, _: &mut dock::World, event: jobs_econ::Event) {
@@ -78,6 +79,7 @@ impl jobs_econ::Site for JobSite<'_> {
         *self.next_station_wire = self.next_station_wire.wrapping_add(1);
         if let Some(model) = self.models.iter_mut().find(|m| m.identity == rock) {
             model.live = false;
+            self.object_ids.release(model.wire_id);
         }
         let visibility = self.visibility.len();
         let mut vis = SideVisibility::new(true);
@@ -152,6 +154,7 @@ impl jobs_econ::Site for JobSite<'_> {
             vis.set_side_visibility(side, side == effect.side || ships || stations);
         }
         self.visibility.push(vis);
+        self.object_ids.retain(wire);
         self.models.push(sight::StaticModel {
             identity: station,
             wire_id: wire,
@@ -199,6 +202,7 @@ impl State {
             economy: &mut self.economy,
             effects: &mut self.effects,
             next_station_wire: &mut self.next_station_wire,
+            object_ids: &mut self.object_ids,
         };
         self.jobs
             .preplot(&mut self.ships, ship, e.time, scratch, &mut site);
@@ -217,6 +221,7 @@ impl State {
             economy: &mut self.economy,
             effects: &mut self.effects,
             next_station_wire: &mut self.next_station_wire,
+            object_ids: &mut self.object_ids,
         };
         self.jobs.mining_tick(
             &mut self.ships,
@@ -242,6 +247,7 @@ impl State {
             economy: &mut self.economy,
             effects: &mut self.effects,
             next_station_wire: &mut self.next_station_wire,
+            object_ids: &mut self.object_ids,
         };
         self.jobs
             .effects_tick(&mut self.ships, e.sector, e.time, scratch, &mut site);
@@ -305,6 +311,7 @@ impl LiveWorld {
             economy: &mut state.economy,
             effects: &mut state.effects,
             next_station_wire: &mut state.next_station_wire,
+            object_ids: &mut state.object_ids,
         };
         state
             .jobs

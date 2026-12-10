@@ -8,18 +8,24 @@
 //! This graph is exercised by explicit process fixtures. Ordinary configured
 //! games remain refused until the remaining adapter families are composed.
 mod combat;
+pub mod death;
 mod docking;
 mod economy;
 mod health;
 mod navigation;
+pub mod projection;
+pub mod registry;
 pub mod research;
+pub mod session;
 mod sight;
 pub use sight::StaticView;
 mod loot;
 mod mines;
 mod ships;
 mod support;
+pub mod teams;
 mod treasure;
+pub mod weapons;
 
 use super::bootstrap::StartupError;
 use crate::{
@@ -61,6 +67,21 @@ pub enum Effect {
         p1: Vector,
         p2: Vector,
     },
+    HostPacket {
+        index: usize,
+    },
+    VictimDamaged {
+        attacker: u64,
+        victim: u64,
+        amount: f32,
+    },
+    HullHit {
+        source: Option<u64>,
+        impact: fire::Impact,
+        normal: Vector,
+        radius: f32,
+        absorbed: bool,
+    },
     Impact(fire::Impact),
     Explosion(fire::Explosion),
     Contact(crate::collision::contacts::Event),
@@ -73,6 +94,7 @@ struct RetiredSource {
     wire: i16,
     dealer: fire::Dealer,
     repair: crate::sim::jobs_support::repair::Credit,
+    host: death::Retired,
 }
 impl RetiredSource {
     fn from_ship(
@@ -83,6 +105,7 @@ impl RetiredSource {
         Self {
             wire,
             repair,
+            host: death::Retired::from_ship(ship),
             dealer: fire::Dealer {
                 id: ship.id,
                 mission: ship.mission.expect("world ship"),
@@ -111,12 +134,21 @@ pub struct Actor {
     pub treasure: crate::sim::treasure::ShipAward,
     pub support: support::SupportState,
     pub last_mine_explosion: f64,
+    pub killing_hit: death::HitSource,
 }
 
 /// One identity namespace per incarnation, shared by every object kind. Wire
 /// IDs may collide across kinds and be recycled without aliasing old callbacks.
 pub struct State {
     pub key: WorldKey,
+    pub host: Option<death::Host>,
+    pub owner_side: Option<i16>,
+    pub civilizations: Vec<(i16, i16)>,
+    pending_hit: Option<(u8, i16, u8)>,
+    round_source: Option<u64>,
+    blast_source: Option<i16>,
+    weapon_geometry: weapons::Geometry,
+    weapon_targets: BTreeMap<u64, u64>,
     pub core: Arc<StaticCore>,
     active_sector: i16,
     pub ships: dock::World,
@@ -126,6 +158,7 @@ pub struct State {
     pub visibility: Vec<SideVisibility>,
     pub sides: Vec<SideInfo>,
     pub effects: Vec<Effect>,
+    pub experience: BTreeMap<u64, f32>,
     blast: Option<fire::BlastQueue>,
     pub damage_clock: fire::DamageClock,
     pub economy: crate::rules::economy::Economy,
@@ -232,6 +265,18 @@ impl LiveWorld {
         ships.mission_time = now;
         let mut state = State {
             key,
+            host: None,
+            owner_side: None,
+            pending_hit: None,
+            round_source: None,
+            blast_source: None,
+            weapon_geometry: Default::default(),
+            weapon_targets: BTreeMap::new(),
+            civilizations: boot
+                .sides
+                .iter()
+                .map(|s| (s.id, s.civilization.civilization_id))
+                .collect(),
             core,
             active_sector: -1,
             ships,
@@ -249,6 +294,7 @@ impl LiveWorld {
                 })
                 .collect(),
             effects: Vec::with_capacity(128),
+            experience: BTreeMap::new(),
             blast: Some(fire::BlastQueue::new(32)),
             damage_clock: fire::DamageClock::new(now),
             economy: economy::boot(boot),
@@ -364,6 +410,10 @@ impl LiveWorld {
             mine_scratch,
         } = self;
         state.effects.clear();
+        if let Some(host) = &mut state.host {
+            host.packets.clear();
+            host.loot.clear();
+        }
         state.ships.started = stages.stage == Stage::Started;
         stages.update(
             now,
@@ -384,7 +434,9 @@ impl LiveWorld {
                             a.warning = 0;
                         }
                     }
-                    "bounds" | "crowding" => state.environmental_damage(event),
+                    "bounds" | "crowding" if state.environmental_damage(event) => {
+                        state.publish(mission, event.sector, transit);
+                    }
                     "damageClock" => state.damage_clock.update(event.time),
                     "prepare" => {
                         if let Some(si) = sector {
@@ -408,6 +460,10 @@ impl LiveWorld {
                     }
                     "aleph" | "ripcord" => {
                         state.transit_phase(mission, event, transit, navigation);
+                    }
+                    "oxygen" => {
+                        state.oxygen_death(event);
+                        state.publish(mission, event.sector, transit);
                     }
                     "energy" | "mounts" | "cloak" | "weapons" | "shield" | "afterburner" => {
                         if let Some(si) = sector {

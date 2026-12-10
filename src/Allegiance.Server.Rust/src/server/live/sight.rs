@@ -52,6 +52,7 @@ fn push(state: &mut State, mut body: StaticModel) {
     let mut vis = SideVisibility::new(true);
     vis.discovery_hook = body.kind == StaticKind::Warp;
     state.visibility.push(vis);
+    state.object_ids.retain(body.wire_id);
     state.static_models.push(body);
 }
 pub(super) fn boot(state: &mut State, boot: &BootWorld<'_>) {

@@ -44,6 +44,7 @@ struct Connection {
 /// same dispatch and tick methods without creating a second server executable.
 pub struct Process {
     pub join: JoinSession,
+    teams: super::live::teams::Teams,
     pub resume: resume::ResumeSession,
     pub credentials: Credentials,
     connections: BTreeMap<u32, Connection>,
@@ -59,6 +60,7 @@ pub struct Process {
     booted: Vec<u32>,
     time_scale: Option<f32>,
     output: Option<super::output::Output>,
+    session_flight: bool,
     emissions: super::output::Emissions,
     identity: crate::service::identity::bind::Config,
     research_briefings: Vec<(i16, Vec<u8>)>,
@@ -112,6 +114,7 @@ impl Process {
         }
         Ok(Self {
             join: JoinSession::new(boot.join.clone()),
+            teams: Default::default(),
             resume,
             credentials: Credentials::new(boot.settings.limits),
             connections: BTreeMap::new(),
@@ -139,6 +142,7 @@ impl Process {
             } else {
                 Some(super::output::Output::new(&boot.settings, &boot.join)?)
             },
+            session_flight: boot.session_flight,
             emissions: super::output::Emissions::default(),
             identity: boot.join.logon.identity.clone(),
             research_briefings: boot.research_briefings.clone(),
@@ -226,13 +230,29 @@ impl Process {
             }
         }
     }
-    fn project(&mut self, before: bool, tick: u32, now: f64) {
+    fn project(
+        &mut self,
+        before: bool,
+        tick: u32,
+        now: f64,
+        worlds: &[super::world::RuntimeWorld],
+    ) {
         self.freeze_out();
         if let Some(output) = &mut self.output {
             let connections = &self.connections;
             output.refresh(self.join.config(), &self.join.snapshot(), |peer| {
                 connections.values().any(|c| c.logical == peer)
             });
+            if self.session_flight
+                && let Some(world) = worlds
+                    .iter()
+                    .find(|w| w.key.cookie == self.join.snapshot().cookie)
+            {
+                output.refresh_live(&world.live, &world.session, tick, now);
+                if !before {
+                    output.live_effects(&world.live, tick, now, &mut self.emissions);
+                }
+            }
             if before {
                 output.before(tick, now, &mut self.emissions);
             } else {
@@ -288,7 +308,9 @@ impl Process {
         self.ping.forget_peer(id);
         let (_, receipt) = self.resume.disconnect(id, requested, 5, now);
         if receipt.outcome != Outcome::Parked {
-            self.out.extend(self.join.leave(id, requested));
+            let h53 = self.join.leave(id, requested);
+            self.out
+                .extend(self.teams.departed(id, requested).unwrap_or(h53));
             self.tokens.remove(&id);
             self.ready_known.remove(&id);
         } else {
@@ -298,7 +320,14 @@ impl Process {
             ));
         }
     }
-    fn dispatch(&mut self, physical: u32, bytes: &[u8], network: &Network, now: i64) {
+    fn dispatch(
+        &mut self,
+        physical: u32,
+        bytes: &[u8],
+        network: &Network,
+        now: i64,
+        worlds: &mut [super::world::RuntimeWorld],
+    ) {
         let Some(id) = self.connections.get(&physical).map(|c| c.logical) else {
             return;
         };
@@ -479,6 +508,26 @@ impl Process {
                 3 => {
                     self.disconnected(physical, true, now);
                     break;
+                }
+                39 | 41 | 123
+                    if self.session_flight
+                        && self
+                            .connections
+                            .get(&physical)
+                            .is_some_and(|c| c.authenticated)
+                        && self.join.snapshot().seats.iter().any(|s| s.peer == id) =>
+                {
+                    let cookie = self.join.snapshot().cookie;
+                    if let Some(world) = worlds.iter_mut().find(|w| w.key.cookie == cookie) {
+                        self.out.extend(self.teams.message(
+                            &mut self.join,
+                            &mut world.live,
+                            id,
+                            message,
+                            false,
+                            &world.session,
+                        ));
+                    }
                 }
                 39 => {
                     if let Ok(position) = messages_036_069::PositionReq::decode(message) {
@@ -669,7 +718,9 @@ impl Process {
         let _ = self.resume.advance(now);
         for (peer, ship) in before {
             if !self.resume.ships.contains_key(&ship) {
-                self.out.extend(self.join.leave(peer, false));
+                let h53 = self.join.leave(peer, false);
+                self.out
+                    .extend(self.teams.departed(peer, false).unwrap_or(h53));
                 self.tokens.remove(&peer);
                 self.ready_known.remove(&peer);
             }
@@ -778,6 +829,56 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
         .and_then(|v| v.as_f64())
         .unwrap_or(1.0);
     let mut worlds = super::world::boot(&mut owner, &boot.cold)?;
+    if boot.session_flight {
+        if worlds.len() != 1
+            || boot.join.missions.len() != 1
+            || worlds[0].key.cookie != boot.join.missions[0].cookie
+        {
+            return Err(super::StartupError(
+                "sessionFlight fixture requires one matching cold/live mission".into(),
+            ));
+        }
+        let world = &mut worlds[0];
+        let max_peers = boot.join.missions[0].max_players_per_team.max(0) as usize
+            * boot.join.missions[0].sides.len();
+        if max_peers > crate::rules::loss::MAX_PEERS
+            || world.live.state.actors.len() + max_peers > crate::rules::loss::MAX_SHIPS
+            || world.live.state.core.base.hulls.rows().len() > crate::rules::loss::MAX_HULLS
+            || world.live.state.ships.stations.len() > crate::rules::loss::MAX_STATIONS
+        {
+            return Err(super::StartupError(
+                "sessionFlight fixture exceeds the H51 bounded registry".into(),
+            ));
+        }
+        if boot
+            .join
+            .missions
+            .iter()
+            .any(|m| m.stage != 0 && m.allow_defections)
+        {
+            return Err(super::StartupError(
+                "sessionFlight fixture Started defections require the H43 side-reset adapter"
+                    .into(),
+            ));
+        }
+        world.live.stages.stage = match boot.join.missions[0].stage {
+            0 => crate::world::Stage::NotStarted,
+            1 => crate::world::Stage::Starting,
+            2 => crate::world::Stage::Started,
+            _ => crate::world::Stage::Over,
+        };
+        world.live.state.ships.started = world.live.stages.stage == crate::world::Stage::Started;
+        world.session.fixture_launch = true;
+        world.live.state.host = Some(super::live::death::Host::new(20261207, 32767));
+        world.live.state.host.as_mut().unwrap().side_names.extend(
+            boot.join
+                .world
+                .sides
+                .iter()
+                .map(|s| (s.id, s.name.as_bytes().to_vec())),
+        );
+    }
+
     let logging = Logging::start(flag(&boot.settings.values, "consoleVerbose", false))?;
     let log = logging.log.clone();
     let mut ingress = ingress::Ingress::<()>::new(ingress::Settings::default());
@@ -818,6 +919,9 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
         Options::default(),
     );
     let mut process = Process::new(&boot, routes, log.clone())?;
+    if process.session_flight {
+        *process.join.logon_session_mut().ship_allocation_mut().0 = owner.ship_ids.counter();
+    }
     let mut directory =
         Directory::start(&boot, &network, log.clone()).map_err(super::StartupError)?;
     let updates = Updates::start(&boot.settings, log.clone())?;
@@ -864,7 +968,57 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                     match event {
                         ingress::Event::Joined { peer, .. } => process.joined(peer, &network, ms),
                         ingress::Event::Packet { peer, body, .. } => {
-                            process.dispatch(peer, body, &network, ms)
+                            if process.session_flight {
+                                let mut reserved =
+                                    process.join.config().logon.reserved_ship_ids.clone();
+                                for world in &worlds {
+                                    reserved.extend(
+                                        world
+                                            .live
+                                            .entities()
+                                            .filter(|e| {
+                                                e.kind == super::live::registry::ObjectKind::Ship
+                                                    && e.sector.is_some()
+                                            })
+                                            .map(|e| e.wire),
+                                    );
+                                }
+                                let (_, ids) =
+                                    process.join.logon_session_mut().ship_allocation_mut();
+                                *ids = reserved;
+                            }
+                            process.dispatch(peer, body, &network, ms, &mut worlds);
+                            if process.session_flight
+                                && let Some(conn) =
+                                    process.connections.get(&peer).filter(|c| c.authenticated)
+                            {
+                                let logical = conn.logical;
+                                for world in &mut worlds {
+                                    world.session.replay_notices(
+                                        &mut world.live,
+                                        logical,
+                                        &mut process.out,
+                                        owner.ticks as u32,
+                                    );
+                                    world.session.packet(
+                                        &mut world.live,
+                                        logical,
+                                        body,
+                                        owner.now,
+                                        owner.ticks as u32,
+                                        ms,
+                                    );
+                                    for (recipient, bytes) in world.session.packets.drain(..) {
+                                        if let Ok(frame) = frame::Frame::unpack(&bytes) {
+                                            process.out.push(Packet::new(
+                                                recipient,
+                                                frame.messages().map(<[u8]>::to_vec).collect(),
+                                            ));
+                                        }
+                                    }
+                                    world.session.receipts.clear();
+                                }
+                            }
                         }
                         ingress::Event::Left { peer } => {
                             process.disconnected(peer, false, ms);
@@ -881,7 +1035,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                 });
             }
             if event == tick::Event::Step("preLogonTimeouts") {
-                process.project(true, owner.ticks as u32, owner.now);
+                process.project(true, owner.ticks as u32, owner.now, &worlds);
             }
             if let tick::Event::Mission(key) = event
                 && let Some(world) = worlds.iter_mut().find(|world| world.key == key)
@@ -890,6 +1044,20 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                     .live
                     .update(owner.now)
                     .map_err(|_| tick::CallbackError)?;
+                world.registry.refresh(
+                    &mut world.live,
+                    owner.world_mut(key).expect("active incarnation"),
+                );
+                if process.session_flight {
+                    super::session_projection::refresh(
+                        &mut process.join,
+                        &mut process.resume,
+                        world,
+                    );
+                    process
+                        .teams
+                        .synchronize(&mut process.join, &mut world.live, &world.session);
+                }
             }
             if let tick::Event::Step(stage @ ("rescues" | "stationRescues" | "treasurePickups")) =
                 event
@@ -900,6 +1068,49 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             }
             if event == tick::Event::Advanced {
                 process.advance(&network, ms, owner, &commands);
+                if process.session_flight {
+                    let snapshot = process.join.snapshot();
+                    for world in &mut worlds {
+                        if world.key.cookie == snapshot.cookie {
+                            process.teams.synchronize(
+                                &mut process.join,
+                                &mut world.live,
+                                &world.session,
+                            );
+                            world.session.flight.tick = owner.ticks as u32;
+                            world
+                                .session
+                                .synchronize(
+                                    &mut world.live,
+                                    process.join.config(),
+                                    &snapshot,
+                                    |peer| process.connections.values().any(|c| c.logical == peer),
+                                )
+                                .map_err(|_| tick::CallbackError)?;
+                            for (recipient, bytes) in world.session.packets.drain(..) {
+                                let frame =
+                                    frame::Frame::unpack(&bytes).expect("live session output");
+                                process.out.push(Packet::new(
+                                    recipient,
+                                    frame.messages().map(<[u8]>::to_vec).collect(),
+                                ));
+                            }
+                            world.registry.refresh(
+                                &mut world.live,
+                                owner.world_mut(world.key).expect("active incarnation"),
+                            );
+                            world.registry.session_peers(
+                                &world.session,
+                                owner.world_mut(world.key).expect("active incarnation"),
+                            );
+                            super::session_projection::ownership(
+                                &process.join,
+                                &mut process.resume,
+                                &world.live,
+                            );
+                        }
+                    }
+                }
             }
             if event == tick::Event::Encode {
                 for logical in std::mem::take(&mut process.booted) {
@@ -917,7 +1128,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                     owner.time_scale = f64::from(scale);
                 }
                 let mut builder = publisher.begin(owner.ticks).expect("live publisher");
-                process.project(false, owner.ticks as u32, owner.now);
+                process.project(false, owner.ticks as u32, owner.now, &worlds);
                 for offer in process.emissions.0.drain(..) {
                     builder.queue_frozen(
                         offer.peer,
@@ -977,6 +1188,31 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
         } else {
             next += period;
         }
+    }
+    if process.session_flight {
+        use super::live::registry::ObjectKind;
+        let entities = worlds
+            .iter()
+            .flat_map(|w| w.live.entities())
+            .filter(|e| {
+                matches!(
+                    e.kind,
+                    ObjectKind::Ship
+                        | ObjectKind::Projectile
+                        | ObjectKind::Mine
+                        | ObjectKind::Treasure
+                )
+            })
+            .count();
+        let ships = worlds
+            .iter()
+            .flat_map(|w| w.live.entities())
+            .filter(|e| e.kind == ObjectKind::Ship)
+            .count();
+        println!(
+            "[session-fixture] ticks={} entities={} ships={}",
+            owner.ticks, entities, ships
+        );
     }
     // C# Shutdown: guaranteed publication barrier -> directory DELETE ->
     // transport cleanup -> final receipt. Stdin EOF has no route to this path.

@@ -720,3 +720,7 @@ path = "../../tools/rs-process-oracle/live_main.rs"
 [[test]]
 name = "process_live_world"
 path = "../../tests/Allegiance.Server.Rust.Tests/process_live_world.rs"
+
+[[test]]
+name = "process_session_world"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_session_world.rs"

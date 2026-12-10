@@ -344,6 +344,111 @@ impl Output {
         );
         self.acknowledged.clear();
     }
+    /// H69F supplies committed live values to the fixed projection owners.
+    pub fn refresh_live(
+        &mut self,
+        live: &super::live::LiveWorld,
+        session: &super::live::session::Session,
+        tick: u32,
+        now: f64,
+    ) {
+        super::live::projection::refresh(
+            live,
+            &mut self.world,
+            &mut self.exports,
+            tick,
+            now,
+            Some(session),
+        );
+    }
+    pub fn live_effects(
+        &mut self,
+        live: &super::live::LiveWorld,
+        tick: u32,
+        now: f64,
+        out: &mut dyn Offers,
+    ) {
+        self.events.begin(&self.world, tick);
+        for effect in &live.state.effects {
+            match effect {
+                super::live::Effect::HostPacket { index } => {
+                    if let Some((peer, bytes)) =
+                        live.state.host.as_ref().and_then(|h| h.packets.get(*index))
+                    {
+                        self.events.send(*peer, bytes, 0, true, out);
+                    }
+                }
+                super::live::Effect::VictimDamaged {
+                    attacker,
+                    victim,
+                    amount,
+                } => {
+                    if let (Some(a), Some(v)) = (
+                        live.state.wire_for_identity(*attacker),
+                        live.state.wire_for_identity(*victim),
+                    ) {
+                        self.events.victim_damage(&self.world, v, a, *amount, out);
+                    }
+                }
+                super::live::Effect::HullHit {
+                    source,
+                    impact,
+                    normal,
+                    radius,
+                    absorbed,
+                } => {
+                    if let (Some(index), Some(target)) = (
+                        source.and_then(|id| {
+                            self.world.ships.iter().position(|s| s.view.identity == id)
+                        }),
+                        live.state.wire_for_identity(impact.target),
+                    ) {
+                        self.events.hit(
+                            &self.world,
+                            events::Hit {
+                                source: events::Source::Ship(index),
+                                mission: live.state.key.cookie,
+                                target,
+                                sector: self.world.ships[index].view.sector,
+                                source_id: self.world.ships[index].view.pose.id,
+                                shield: *absorbed,
+                                radius: *radius,
+                                position: impact.position1.0,
+                                normal: normal.0,
+                            },
+                            now,
+                            out,
+                        );
+                    }
+                }
+                _ => {}
+            }
+            if let super::live::Effect::Shot { ship, shot, .. } = effect
+                && let Some(index) = self
+                    .world
+                    .ships
+                    .iter()
+                    .position(|s| s.view.identity == *ship)
+            {
+                self.events.shot(
+                    &self.world,
+                    events::Shot {
+                        source: events::Source::Ship(index),
+                        mission: live.state.key.cookie,
+                        sector: self.world.ships[index].view.sector,
+                        type_id: shot.projectile.id,
+                        position: shot.position.0,
+                        forward: shot.forward.0,
+                        velocity: shot.velocity.0,
+                        lifespan: shot.lifespan,
+                        type_lifespan: shot.projectile.lifespan,
+                    },
+                    now,
+                    out,
+                );
+            }
+        }
+    }
     pub fn before(&mut self, tick: u32, now: f64, out: &mut dyn Offers) {
         self.events.begin(&self.world, tick);
         let mut schedule = std::mem::take(&mut self.schedule);

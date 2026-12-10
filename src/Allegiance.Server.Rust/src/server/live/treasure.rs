@@ -17,6 +17,7 @@ pub struct Treasures {
     scratch: Vec<Scratch>,
     queued: Vec<(u64, usize, usize)>,
     pub visibility: Vec<Vec<usize>>,
+    pub identities: Vec<Vec<u64>>,
 }
 pub(super) fn boot(boot: &BootWorld<'_>, now: f64) -> Treasures {
     let mut mission = t::Mission::new(
@@ -70,6 +71,7 @@ pub(super) fn boot(boot: &BootWorld<'_>, now: f64) -> Treasures {
             .collect(),
         queued: Vec::new(),
         visibility: vec![Vec::new(); boot.sectors.len()],
+        identities: vec![Vec::new(); boot.sectors.len()],
     }
 }
 pub(super) fn insert(mission: &mut t::Mission, sector: usize, data: t::TreasureData, now: f64) {
@@ -182,6 +184,11 @@ impl State {
                         visibility.set_last_spotter(side.id, 1, station.wire_id);
                     }
                 }
+                self.treasures.identities[si].push(self.next_identity);
+                self.next_identity = self
+                    .next_identity
+                    .checked_add(1)
+                    .expect("world identity exhausted");
                 self.treasures.visibility[si].push(self.visibility.len());
                 self.visibility.push(visibility);
             }

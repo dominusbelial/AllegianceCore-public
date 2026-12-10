@@ -218,6 +218,14 @@ impl<'a> World<'a> {
         }
         self.arenas[h.kind as usize].get(h.entity)
     }
+    /// H69F updates the H24 compatibility projection without replacing the
+    /// generation-qualified handle. Allocation remains with the live owner.
+    pub fn get_mut(&mut self, h: WorldHandle) -> Option<&mut Entity> {
+        if self.disposed || h.world != self.key {
+            return None;
+        }
+        self.arenas[h.kind as usize].get_mut(h.entity)
+    }
     pub fn find(&self, kind: Kind, id: i16) -> Option<WorldHandle> {
         self.members(kind)
             .find(|&(_, e, _)| e.id == id)

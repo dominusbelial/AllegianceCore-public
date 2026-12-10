@@ -175,6 +175,8 @@ def write():
         ticks=[dict(nowBits=struct.pack('>d',(i+1)*.05).hex(), controls=[dict(id=900,state=32768 if i<20 else 0,values=[0,0,0,-1]),
                                           dict(id=902,state=32768,values=[.1,0,0,1])]) for i in range(40)])
     (FIXTURES/'live-world.json').write_text(json.dumps(script,indent=2)+'\n')
+    import session_corpus
+    session_corpus.write(script,FIXTURES)
     for name in ('bounds','crowded'):
         danger=copy.deepcopy(script)
         danger['core']='live/'+name+'.igc'

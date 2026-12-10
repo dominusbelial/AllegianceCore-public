@@ -212,6 +212,10 @@ impl Sector {
                     .iter_mut()
                     .find(|s| s.fire.get(round.object).is_some())
                 {
+                    // Exact selected round, before the synchronous H41 hit.
+                    // C# Sector.cs:2472-2474 records its source part, not credit.
+                    state.round_source = batch.fire.get(round.object).and_then(|p| p.launcher);
+                    state.pending_hit = batch.fire.get(round.object).map(|p| (1, p.source_part, 0));
                     batch.fire.resolve_hit(
                         round.object,
                         target,
@@ -220,6 +224,8 @@ impl Sector {
                         now,
                         state,
                     );
+                    state.pending_hit = None;
+                    state.round_source = None;
                 }
             }
         }
@@ -320,6 +326,14 @@ impl Sector {
         );
         state.random = rng;
     }
+    pub(super) fn registry_rounds(&self) -> impl Iterator<Item = (u64, i16)> + '_ {
+        self.rounds.iter().flat_map(|r| {
+            r.wires
+                .iter()
+                .copied()
+                .filter(|(id, _)| r.fire.get(*id).is_some())
+        })
+    }
     pub fn projectile_count(&self) -> usize {
         self.rounds
             .iter()
@@ -406,6 +420,7 @@ impl fire::ShotSink for Shots<'_> {
 struct DamageSite<'a> {
     ships: &'a dock::World,
     retired: &'a BTreeMap<u64, RetiredSource>,
+    experience: &'a BTreeMap<u64, f32>,
     effects: &'a mut Vec<Effect>,
     offer: Option<&'a mut Option<(i16, i16)>>,
     repair: &'a mut Option<(u64, f32)>,
@@ -436,16 +451,21 @@ impl fire::DamageSite for DamageSite<'_> {
     }
 
     fn dealer(&self, id: u64) -> Option<fire::Dealer> {
-        dealer(self.ships, self.retired, id)
+        dealer(self.ships, self.retired, self.experience, id)
     }
 }
 fn dealer(
     world: &dock::World,
     retired: &BTreeMap<u64, RetiredSource>,
+    experience: &BTreeMap<u64, f32>,
     id: u64,
 ) -> Option<fire::Dealer> {
     let Some(s) = world.ship(id) else {
-        return retired.get(&id).map(|s| s.dealer);
+        return retired.get(&id).map(|s| {
+            let mut d = s.dealer;
+            d.experience = fire::experience_multiplier(experience.get(&id).copied().unwrap_or(0.0));
+            d
+        });
     };
     Some(fire::Dealer {
         id,
@@ -453,7 +473,7 @@ fn dealer(
         side: s.side,
         kind: fire::DealerKind::Ship,
         player: s.peer,
-        experience: 1.0,
+        experience: fire::experience_multiplier(experience.get(&id).copied().unwrap_or(0.0)),
     })
 }
 impl fire::StationDamageSite for DamageSite<'_> {}
@@ -462,7 +482,7 @@ impl State {
     /// IGC sector removal, distinct from the still-uncomposed host's H51
     /// kill/eject/loot callback. C# Sector.cs:2523,3098,3379-3380,3615,4167;
     /// native projectileIGC.cpp:230 and shipIGC.cpp:1211-1334.
-    fn retire_damage_target(&mut self, target: u64) {
+    pub(super) fn retire_damage_target(&mut self, target: u64) {
         if let Some(ship) = self.ships.ship(target).filter(|s| s.dead()) {
             let actor = self.actors.iter().find(|a| a.identity == target).unwrap();
             self.retired_sources.insert(
@@ -476,6 +496,7 @@ impl State {
     /// Called at the contact, with no queued damage task. The next impact reads
     /// the changed fraction/membership before applying its own result.
     pub fn receive(&mut self, target: u64, hit: fire::Hit) -> fire::DamageResult {
+        let source = self.pending_hit.take();
         let mut repair = None;
         let rules = fire::DamageRules {
             matrix: Some(&self.matrix),
@@ -510,6 +531,7 @@ impl State {
                 &mut DamageSite {
                     ships: &self.ships,
                     retired: &self.retired_sources,
+                    experience: &self.experience,
                     effects: &mut self.effects,
                     offer: Some(&mut actor.treasure.pending_offer),
                     repair: &mut repair,
@@ -518,6 +540,17 @@ impl State {
             let ship = self.ships.ship_mut(target).unwrap();
             ship.fraction = health.fraction;
             ship.equipment.shield_fraction = shield;
+            if result == fire::DamageResult::Killed {
+                let (kind, source, weapon_kind) =
+                    source.unwrap_or((if hit.damage_type & 0x1f == 0 { 5 } else { 0 }, -1, 0));
+                actor.killing_hit = super::death::HitSource {
+                    kind,
+                    source,
+                    weapon_kind,
+                    damage_type: hit.damage_type,
+                    time: hit.time,
+                };
+            }
             result
         } else if let Some(index) = self
             .static_models
@@ -539,6 +572,7 @@ impl State {
                     &mut DamageSite {
                         ships: &self.ships,
                         retired: &self.retired_sources,
+                        experience: &self.experience,
                         effects: &mut self.effects,
                         offer: None,
                         repair: &mut repair,
@@ -548,6 +582,7 @@ impl State {
             };
             if result == fire::DamageResult::Killed {
                 s.live = false;
+                self.object_ids.release(s.wire_id);
             }
             if let StaticHealth::Rock(h) = s.health
                 && let Some(rock) = self.jobs.rock_mut(target)
@@ -585,6 +620,9 @@ impl State {
             result,
             hit,
         });
+        if result == fire::DamageResult::Killed && self.ships.ship(target).is_some() {
+            self.host_death(target);
+        }
         result
     }
 }
@@ -593,7 +631,7 @@ impl fire::CombatSite for State {
         self.retire_damage_target(target);
     }
     fn dealer(&self, id: u64) -> Option<fire::Dealer> {
-        dealer(&self.ships, &self.retired_sources, id)
+        dealer(&self.ships, &self.retired_sources, &self.experience, id)
     }
     fn live(&self, target: u64) -> bool {
         self.live(target)
@@ -603,10 +641,35 @@ impl fire::CombatSite for State {
     }
     fn damage_guns(&self, launcher: Option<u64>) -> f32 {
         launcher
-            .and_then(|id| dealer(&self.ships, &self.retired_sources, id))
+            .and_then(|id| dealer(&self.ships, &self.retired_sources, &self.experience, id))
             .and_then(|s| s.side)
             .and_then(|id| self.economy.side(id))
             .map_or(1.0, |s| s.ga[21])
+    }
+    fn victim_damaged(&mut self, attacker: u64, victim: u64, amount: f32) {
+        self.effects.push(Effect::VictimDamaged {
+            attacker,
+            victim,
+            amount,
+        });
+    }
+    fn collision_radius(&self, id: u64, frozen: f32) -> f32 {
+        self.ships.ship(id).map_or(frozen, |s| s.radius())
+    }
+    fn projectile_hit(
+        &mut self,
+        impact: fire::Impact,
+        normal: Vector,
+        radius: f32,
+        absorbed: bool,
+    ) {
+        self.effects.push(Effect::HullHit {
+            source: self.round_source,
+            impact,
+            normal,
+            radius,
+            absorbed,
+        });
     }
     fn impact(&mut self, e: fire::Impact) {
         self.effects.push(Effect::Impact(e));
@@ -616,11 +679,22 @@ impl fire::CombatSite for State {
         // Keep H41's recipient and pending buffers warm across explosions.
         // A nested invocation borrows independent scratch, as the owner requires.
         let mut blast = self.blast.take().unwrap_or_default();
+        let previous = self.blast_source.replace(e.source_part);
         blast.resolve(e, self);
+        self.blast_source = previous;
         self.blast = Some(blast);
     }
 }
 impl fire::ExplosionSite for State {
+    fn current_launcher(&self, supplied: Option<fire::Dealer>) -> Option<fire::Dealer> {
+        supplied.and_then(|d| {
+            if d.kind == fire::DealerKind::Ship {
+                dealer(&self.ships, &self.retired_sources, &self.experience, d.id).or(Some(d))
+            } else {
+                Some(d)
+            }
+        })
+    }
     fn snapshot(
         &mut self,
         targets: &mut Vec<fire::ExplosionTarget>,
@@ -676,6 +750,7 @@ impl fire::ExplosionSite for State {
         self.live(id)
     }
     fn damage(&mut self, id: u64, hit: fire::Hit, _: &mut VecDeque<fire::Explosion>) {
+        self.pending_hit = self.blast_source.map(|part| (4, part, 1));
         self.receive(id, hit);
         self.retire_damage_target(id);
     }
@@ -765,6 +840,7 @@ impl contacts::Sink for ContactSite<'_> {
             economy: &mut self.state.economy,
             effects: &mut self.state.effects,
             next_station_wire: &mut self.state.next_station_wire,
+            object_ids: &mut self.state.object_ids,
         };
         self.state
             .jobs
@@ -815,7 +891,12 @@ impl contacts::Sink for ContactSite<'_> {
             position2: p2,
             // C# Sector.cs:3365-3369 passes the other SHIP. Rocks/stations
             // have no dealer here and pass NULL (:3089,3597-3601).
-            launcher: dealer(&self.state.ships, &self.state.retired_sources, source),
+            launcher: dealer(
+                &self.state.ships,
+                &self.state.retired_sources,
+                &self.state.experience,
+                source,
+            ),
         };
         let result = self.state.receive(id, hit);
         if result == fire::DamageResult::Killed {

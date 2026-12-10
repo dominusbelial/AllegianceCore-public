@@ -11,6 +11,12 @@ use allegiance_server::{
     sim::motion::{Controls, Vector},
     tick::Owner,
 };
+#[path = "session_input.rs"]
+mod session_input;
+#[path = "session_output.rs"]
+mod session_output;
+#[path = "session_teams.rs"]
+mod session_teams;
 use serde_json::{Value, json};
 use std::{path::Path, sync::Arc};
 
@@ -106,8 +112,23 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
     let core = Arc::new(StaticCore::load(&File::parse(&core_raw, false).unwrap()).unwrap());
     let map_raw = std::fs::read(root.join(input["map"].as_str().unwrap())).unwrap();
     let map = MissionMap::load(&File::parse(&map_raw, false).unwrap()).unwrap();
+    let count = input["sideCount"].as_i64().unwrap_or(2) as i32;
     let options = BootOptions {
-        civ_ids: vec![0, 1],
+        teams: count,
+        civ_ids: if count == 3 {
+            vec![0, 1, 0]
+        } else {
+            vec![0, 1]
+        },
+        side_names: if count == 3 {
+            vec![
+                Some("Gold".into()),
+                Some("Blue".into()),
+                Some("Green".into()),
+            ]
+        } else {
+            vec![Some("Gold".into()), Some("Blue".into())]
+        },
         spawn_count: 0,
         initial_population: false,
         replace_stations: false,
@@ -125,6 +146,9 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
         allegiance_server::data::net_random::NetRandom::new(input["seed"].as_i64().unwrap() as i32),
     )
     .unwrap();
+    if let Some(art) = input["weaponArt"].as_str() {
+        world.load_weapon_geometry(&root.join(art)).unwrap();
+    }
     world.state.native_goto = input["nativeGoto"].as_bool().unwrap_or(false);
     world.stages.native_ship_phases = input["nativePhases"].as_bool().unwrap_or(false);
     for sector in input["inactiveSectors"].as_array().into_iter().flatten() {
@@ -135,6 +159,9 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
             .find(|s| s.id == sector.as_i64().unwrap() as i16)
             .unwrap()
             .active = false;
+    }
+    if let Some(n) = input["objectCounter"].as_i64() {
+        world.set_object_counter(n as i32);
     }
     for ship in input["ships"].as_array().unwrap() {
         add_ship(&mut world, ship, 0.0);
@@ -172,6 +199,36 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
     if let Some(rate) = input["treasureRate"].as_f64() {
         world.state.treasures.mission.params.player_sector_rate = rate as f32;
         world.state.treasures.mission.params.neutral_sector_rate = rate as f32;
+    }
+    for row in input["weaponTargets"].as_array().into_iter().flatten() {
+        assert!(world.set_weapon_target(
+            row["ship"].as_i64().unwrap() as i16,
+            Some(row["target"].as_i64().unwrap() as i16)
+        ));
+    }
+    for row in input["gunners"].as_array().into_iter().flatten() {
+        let carrier = world
+            .state
+            .actor(row["carrier"].as_i64().unwrap() as i16)
+            .unwrap()
+            .identity;
+        let gunner = world
+            .state
+            .actor(row["gunner"].as_i64().unwrap() as i16)
+            .unwrap()
+            .identity;
+        world
+            .state
+            .ships
+            .ship_mut(carrier)
+            .unwrap()
+            .gunners
+            .push((0, gunner));
+        let child = world.state.ships.ship_mut(gunner).unwrap();
+        child.parent = Some(carrier);
+        child.turret = Some(0);
+        child.equipment.kinematics.orientation =
+            allegiance_server::sim::dock::face_forward(vector(&row["forward"]));
     }
     (world, input)
 }
@@ -275,12 +332,138 @@ pub fn trace(path: &Path) -> Value {
             other => panic!("unknown fixture action {other}"),
         }
     }
+    if input["hostDeath"].as_bool().unwrap_or(false) {
+        world.state.host = Some(allegiance_server::server::live::death::Host::new(
+            input["serverSeed"].as_i64().unwrap_or(20261207) as i32,
+            input["lives"].as_i64().unwrap_or(32767) as i16,
+        ));
+        world.state.host.as_mut().unwrap().side_names.extend([
+            (0, b"Gold".to_vec()),
+            (1, b"Blue".to_vec()),
+            (2, b"Green".to_vec()),
+        ]);
+    }
+    let mut session = allegiance_server::server::live::session::Session::default();
+    for a in input["attach"].as_array().into_iter().flatten() {
+        assert!(session.attach(
+            &mut world,
+            a["peer"].as_u64().unwrap() as u32,
+            a["ship"].as_i64().unwrap() as i16,
+            1
+        ));
+    }
+    let registry_core = Arc::clone(&world.state.core);
+    let registry_map_raw =
+        std::fs::read(path.parent().unwrap().join(input["map"].as_str().unwrap())).unwrap();
+    let registry_map = MissionMap::load(&File::parse(&registry_map_raw, false).unwrap()).unwrap();
+    let count = input["sideCount"].as_i64().unwrap_or(2) as i32;
+    let registry_options = BootOptions {
+        teams: count,
+        civ_ids: if count == 3 {
+            vec![0, 1, 0]
+        } else {
+            vec![0, 1]
+        },
+        side_names: if count == 3 {
+            vec![
+                Some("Gold".into()),
+                Some("Blue".into()),
+                Some("Green".into()),
+            ]
+        } else {
+            vec![Some("Gold".into()), Some("Blue".into())]
+        },
+        spawn_count: 0,
+        initial_population: false,
+        replace_stations: false,
+        ..Default::default()
+    };
+    let mut registry_owner = Owner::new(20);
+    let mut registry_projection = if input["session"].as_bool().unwrap_or(false) {
+        let key = registry_owner
+            .bring_up(population::boot(&registry_core, &registry_map, &registry_options).unwrap());
+        registry_owner
+            .world_mut(key)
+            .unwrap()
+            .object_ids
+            .set_counter(world.object_counter());
+        Some(
+            allegiance_server::server::live::registry::Projection::adopt(
+                &mut world,
+                registry_owner.world_mut(key).unwrap(),
+            ),
+        )
+    } else {
+        None
+    };
+    let mut relay = session_output::Relay::new(path.parent().unwrap(), &input);
+    let mut teams = session_teams::Fixture::new(path.parent().unwrap(), &input);
+    if let Some(t) = &mut teams {
+        t.teams.synchronize(&mut t.join, &mut world, &session);
+    }
     let mut rows = Vec::new();
     for t in input["ticks"].as_array().unwrap() {
+        if let Some(t) = &mut teams {
+            t.packets.clear();
+        }
+        if let Some(host) = &mut world.state.host {
+            host.packets.clear();
+        }
         world.state.effects.clear();
+        for p in t["detach"].as_array().into_iter().flatten() {
+            session.detach(p.as_u64().unwrap() as u32);
+        }
+        for id in t["retire"].as_array().into_iter().flatten() {
+            assert!(world.retire_ship(id.as_i64().unwrap() as i16));
+        }
+        if let Some(n) = t["objectCounter"].as_i64() {
+            world.set_object_counter(n as i32);
+        }
         for ship in t["spawn"].as_array().into_iter().flatten() {
             let now = world.stages.last_update;
             add_ship(&mut world, ship, now);
+        }
+        session_input::place(&mut world, t);
+        for a in t["attach"].as_array().into_iter().flatten() {
+            if let Some(t) = &mut teams {
+                t.admit(
+                    &mut world,
+                    a["peer"].as_u64().unwrap() as u32,
+                    a["ship"].as_i64().unwrap() as i16,
+                    &session,
+                );
+            }
+            assert!(session.attach(
+                &mut world,
+                a["peer"].as_u64().unwrap() as u32,
+                a["ship"].as_i64().unwrap() as i16,
+                1
+            ));
+        }
+        for p in t["packets"].as_array().into_iter().flatten() {
+            let raw = p["hex"].as_str().unwrap();
+            let bytes: Vec<_> = (0..raw.len())
+                .step_by(2)
+                .map(|i| u8::from_str_radix(&raw[i..i + 2], 16).unwrap())
+                .collect();
+            if let Some(t) = &mut teams {
+                t.packet(
+                    &mut world,
+                    p["peer"].as_u64().unwrap() as u32,
+                    &bytes,
+                    p["bot"].as_bool().unwrap_or(false),
+                    &session,
+                );
+            }
+            let now = world.stages.last_update;
+            session.packet(
+                &mut world,
+                p["peer"].as_u64().unwrap() as u32,
+                &bytes,
+                now,
+                rows.len() as u32,
+                (now * 1000.0) as i64,
+            );
         }
         for c in t["controls"].as_array().unwrap() {
             let v = &c["values"];
@@ -302,7 +485,25 @@ pub fn trace(path: &Path) -> Value {
         world.host_phase("rescues", now);
         world.host_phase("stationRescues", now);
         world.host_phase("treasurePickups", now);
+        if let Some(projection) = &mut registry_projection {
+            let outer = registry_owner.world_mut(world.state.key).unwrap();
+            projection.refresh(&mut world, outer);
+            for actor in &session.flight.actors {
+                if let Some(peer) = actor.peer
+                    && let Some(key) = session.binding(peer)
+                {
+                    projection.bind_peer(key, peer, outer);
+                }
+            }
+        }
         let mut row = snapshot(&world);
+        if let Some(relay) = &mut relay {
+            row["hitRelay"] = relay.snapshot(&world, &session, rows.len() as u32);
+            row["outputBindings"] = relay.bindings();
+        }
+        if let Some(t) = &mut teams {
+            row["teams"] = t.snapshot(&world);
+        }
         if input["observeDamage"].as_bool().unwrap_or(false) {
             row["damage"] = json!(world.state.effects.iter().filter_map(|event| {
                 if let Effect::Damage { target, hit, .. } = event {
@@ -317,6 +518,84 @@ pub fn trace(path: &Path) -> Value {
                     Some(json!({"victim":world.state.wire_for_identity(*victim).unwrap(),"credit":credit,"amount":hit.amount.to_bits(),"time":format!("{:016x}",hit.time.to_bits()),"offer":offer.map(|(a,b)|[a,b])}))
                 } else {None}
             }).collect::<Vec<_>>());
+        }
+        if input["session"].as_bool().unwrap_or(false) {
+            row["allocator"] = json!(world.object_counter());
+            row["loadouts"] = json!(
+                world
+                    .state
+                    .actors
+                    .iter()
+                    .filter(|a| world.state.ships.ship(a.identity).is_some())
+                    .map(
+                        |a| allegiance_server::server::live::session::Session::loadout(
+                            &world, a.wire_id
+                        )
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect::<String>()
+                    )
+                    .collect::<Vec<_>>()
+            );
+            let outer = registry_owner.world(world.state.key).unwrap();
+            let mut registry:Vec<_>=[(allegiance_server::world::Kind::Ship,0),(allegiance_server::world::Kind::Station,1),(allegiance_server::world::Kind::Rock,5),(allegiance_server::world::Kind::Mine,6),(allegiance_server::world::Kind::Warp,7),(allegiance_server::world::Kind::Treasure,8)].into_iter().flat_map(|(kind,code)|outer.members(kind).map(move |(_,entity,_)|json!({"kind":code,"wire":entity.id,"sector":entity.sector.map(|i|outer.sectors[i].id),"peer":entity.peer}))).collect();
+            registry.extend(
+                world
+                    .entities()
+                    .filter(|e| {
+                        e.kind == allegiance_server::server::live::registry::ObjectKind::Projectile
+                    })
+                    .map(|e| json!({"kind":2,"wire":e.wire,"sector":e.sector,"peer":null})),
+            );
+            registry.sort_by_key(|r| (r["kind"].as_i64().unwrap(), r["wire"].as_i64().unwrap()));
+            row["registry"] = json!(registry);
+
+            if let Some(host) = &world.state.host {
+                row["killBonus"]=json!(world.state.actors.iter().filter(|a|world.state.ships.ship(a.identity).is_some()).map(|a|json!({"ship":a.wire_id,"value":world.state.experience.get(&a.identity).copied().unwrap_or(0.0).to_bits()})).collect::<Vec<_>>());
+                row["killingHit"]=json!(world.state.actors.iter().filter(|a|a.killing_hit.kind!=0 && world.state.ships.ship(a.identity).is_some()).map(|a|json!({"ship":a.wire_id,"kind":a.killing_hit.kind,"type":a.killing_hit.damage_type,"time":format!("{:016x}",a.killing_hit.time.to_bits()),"source":a.killing_hit.source,"weaponKind":a.killing_hit.weapon_kind})).collect::<Vec<_>>());
+                row["aftermath"]=json!(host.packets.iter().map(|(peer,bytes)|json!({"peer":peer,"hex":bytes.iter().map(|b|format!("{b:02x}")).collect::<String>()})).collect::<Vec<_>>());
+                row["sideScores"]=json!(world.state.sides.iter().map(|s| {let c=host.sides.get(&s.id).copied().unwrap_or(allegiance_server::rules::loss::SideCounters {active:true,..Default::default()});json!({"side":s.id,"active":c.active,"kills":c.kills,"deaths":c.deaths,"ejections":c.ejections})}).collect::<Vec<_>>());
+                row["scores"]=json!(host.peers.iter().map(|p|{let score=host.scores.get(&p.id).copied().unwrap_or_default();json!({"peer":p.id,"kills":score.kills,"deaths":score.deaths,"ejections":score.ejections,"assists":score.assists,"rescues":score.rescues,"playerKills":score.player_kills.to_bits(),"minerKills":score.miner_kills.to_bits(),"builderKills":score.builder_kills.to_bits(),"layerKills":score.layer_kills.to_bits(),"carrierKills":score.carrier_kills.to_bits(),"baseKills":score.base_kills.to_bits(),"baseCaptures":score.base_captures.to_bits(),"combatRating":score.combat_rating.to_bits()})}).collect::<Vec<_>>());
+            }
+
+            let mut views = allegiance_server::broadcast::events::World {
+                ships: world
+                    .state
+                    .actors
+                    .iter()
+                    .filter(|a| world.state.ships.ship(a.identity).is_some())
+                    .map(|a| allegiance_server::broadcast::events::Ship::new(a.wire_id, a.identity))
+                    .collect(),
+                ..Default::default()
+            };
+            allegiance_server::server::live::projection::refresh(
+                &world,
+                &mut views,
+                &mut Default::default(),
+                rows.len() as u32,
+                now,
+                None,
+            );
+            row["wire"] = json!(
+                views
+                    .ships
+                    .iter()
+                    .map(|s| {
+                        let msg = allegiance_server::wire::messages_167_200::ShipReset {
+                            ship: allegiance_server::server::live::projection::record(&s.view.pose),
+                            cookie: 0,
+                        };
+                        let mut bytes = [0u8; 52];
+                        msg.encode(&mut bytes).unwrap();
+                        bytes[4..51]
+                            .iter()
+                            .map(|b| format!("{b:02x}"))
+                            .collect::<String>()
+                    })
+                    .collect::<Vec<_>>()
+            );
+
+            row["bindings"]=json!(session.flight.actors.iter().filter_map(|a|a.peer.map(|peer|json!({"peer":peer,"ship":session.binding(peer).and_then(|k|world.resolve_entity(k)).map(|e|e.wire)}))).collect::<Vec<_>>());
         }
         rows.push(row);
     }

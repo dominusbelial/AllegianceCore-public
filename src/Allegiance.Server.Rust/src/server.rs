@@ -16,6 +16,7 @@ pub mod lobby;
 pub mod output;
 pub mod process;
 pub mod services;
+pub mod session_projection;
 pub mod world;
 
 pub use bootstrap::{Bootstrap, Settings, StartupError};

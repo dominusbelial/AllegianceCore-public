@@ -137,9 +137,9 @@ impl State {
         }
         self.crowding_cost = cost;
     }
-    pub(super) fn environmental_damage(&mut self, e: stages::Event) {
+    pub(super) fn environmental_damage(&mut self, e: stages::Event) -> bool {
         let Some(index) = self.actors.iter().position(|a| a.wire_id == e.object) else {
-            return;
+            return false;
         };
         let id = self.actors[index].identity;
         let Some(ship) = self
@@ -147,7 +147,7 @@ impl State {
             .ship(id)
             .filter(|s| s.station.is_none() && s.parent.is_none())
         else {
-            return;
+            return false;
         };
         if e.stage == "bounds" {
             let actor = &mut self.actors[index];
@@ -155,6 +155,7 @@ impl State {
             actor.health.fraction = ship.fraction;
             let mut shield = ship.equipment.shield_fraction;
             let fc = &self.core.base.constants.float_constants;
+            let first_effect = self.effects.len();
             let warning = fire::out_of_bounds(
                 &mut actor.health,
                 &mut shield,
@@ -186,6 +187,20 @@ impl State {
             if before > 0.0 && actor.health.fraction <= 0.0 {
                 self.kill_drops(id, e.time);
             }
+            let killed = self.effects[first_effect..]
+                .iter()
+                .any(|e| matches!(e,Effect::Kill{victim,..} if *victim==id));
+            if killed {
+                self.actors[index].killing_hit = super::death::HitSource {
+                    kind: 6,
+                    damage_type: fire::COLLISION_DAMAGE,
+                    time: e.time,
+                    source: -1,
+                    weapon_kind: 0,
+                };
+                self.host_death(id);
+                return self.host.is_some();
+            }
         } else if self.crowding && self.crowding_cost > 0.0 && ship.pilot_type >= 10 && !ship.dead()
         {
             self.actors[index].warning |= 2;
@@ -205,7 +220,9 @@ impl State {
                 e.time,
                 ship.position,
             );
-            self.receive(id, hit);
+            self.pending_hit = Some((8, -1, 0));
+            return self.receive(id, hit) == fire::DamageResult::Killed && self.host.is_some();
         }
+        false
     }
 }

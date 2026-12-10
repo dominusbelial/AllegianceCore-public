@@ -12252,3 +12252,21 @@ Claude review (2026-12-09 22:30 local): the same class on the idle workstation, 
 overlapped Claude's full Rust gates on the same host; `Enabled_overhead_stays_under_one_percent_of_the_p95_tick` is
 **load-sensitive with a thin margin** (~0.8–0.9 % vs 1 %), not an RS-H66 regression (RS-H66 changed no C#). Judge it on
 an idle host; the Release-only allocation observation stays open.
+
+## RS-H69F Fast gate — 2026-12-10
+
+One locked Fast tier reported 17,633 results and remained red. No C# production,
+client, HUD or training source changed. Evidence: `.scratch/rs-h69f/fast-tier.log`
+and `.scratch/rs-h69f/fast-results/summary.json`; receipt:
+`docs/reports/RS_H69F_SESSION_FLIGHT_PATH.md`.
+
+| Observation | Classification |
+|---|---|
+| `Hud12bReviewFixTests.HUD_formatted_readouts_allocate_nothing_in_steady_state`: 8,032 B | Existing allocation-under-load signature; not claimed cleared. |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct`, 1920/default, Classic and Modern | Existing software-GL hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161`; no golden changed. |
+| `LivePositionRequestTests.Empty_side_request_auto_accepts` | Existing missing early auto-accept receipt family. |
+| `ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts` | Existing empty probe-export receipt family. |
+| ClientCore abort: `TcpTransport.Send` → `ConnectionSession.SendPing` → `KeepAliveLoop`, `not connected`; 116 cases missing | Same keepalive crash signature already open above; no claim of complete Fast coverage. |
+| `P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names`, 19.154 s; `P942ResearchOrderingTests.Generated_research_never_waits_for_a_drone_or_utility_base_while_a_development_is_buyable` (civ 201), 15.640 s | Passed assertions but exceeded the unchanged calibrated 10-second limit. |
+
+No isolated reruns or threshold changes were used to turn this sweep green.
