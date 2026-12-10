@@ -23,6 +23,10 @@ name = "allegiance-server"
 path = "src/main.rs"
 
 [[test]]
+name = "admin"
+path = "../../tests/Allegiance.Server.Rust.Tests/admin.rs"
+
+[[test]]
 name = "journal_framing"
 path = "../../tests/Allegiance.Server.Rust.Tests/journal_framing.rs"
 

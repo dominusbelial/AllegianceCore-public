@@ -1,0 +1,334 @@
+{
+ "requests": [],
+ "rows": [
+  {
+   "op": "console",
+   "step": 0,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 1,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 2,
+   "console": [
+    "[console] players=0 (id=ship/user id)"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 3,
+   "console": [
+    "[console] status connections=0 players=0 seated=0 missions=1 uptime=<t>s ticks=0 overruns=0 packetsOut=0 bytesOut=0 timeouts=0",
+    "[console] game='RS-H65 admin' stage=NotStarted"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 4,
+   "console": [
+    "[console] chat=on capacity=200"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 5,
+   "console": [
+    "[console] chat history=0 retained=0 enabled=True"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 6,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 7,
+   "console": [
+    "[console] alerts=off"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 8,
+   "console": [
+    "[console] alerts=on"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 9,
+   "console": [
+    "[console] override-tech game=0 side=0 bit=3 on accepted"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 10,
+   "console": [
+    "[console] override-tech game=0 side=6 bit=3 on refused"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 11,
+   "console": [
+    "[console] override-tech game=0 side=0 bit=400 on refused"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 12,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 13,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 14,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 15,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "skills",
+   "step": 16,
+   "console": [
+    "[skills] match 1 side 0 snapshot",
+    "[skills] match 1 side 0: flight 0 warp 0 autopilot 0 targeting 0 guns 0 missiles 0 chaff 0 booster 0 cloak 0 probes 0 scouting 0 mines 0 ship-damage 0 station-damage 0 station-kills 0 nanite-ship 0 nanite-station 0 order-goto 0 order-attack 0 order-build 0 order-repair 0 drone-build 0 drone-mine 0 eject 0 pod-rescue 0 dock 0 relaunch 0 purchase 0 research 0 chat 0 voice 0 ship-kills 0",
+    "[skills] match 1 side 0 coverage 0/32",
+    "[skills] match 1 side 0 damage-types: ",
+    "[skills] match 1 side 1 snapshot",
+    "[skills] match 1 side 1: flight 0 warp 0 autopilot 0 targeting 0 guns 0 missiles 0 chaff 0 booster 0 cloak 0 probes 0 scouting 0 mines 0 ship-damage 0 station-damage 0 station-kills 0 nanite-ship 0 nanite-station 0 order-goto 0 order-attack 0 order-build 0 order-repair 0 drone-build 0 drone-mine 0 eject 0 pod-rescue 0 dock 0 relaunch 0 purchase 0 research 0 chat 0 voice 0 ship-kills 0",
+    "[skills] match 1 side 1 coverage 0/32",
+    "[skills] match 1 side 1 damage-types: "
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 17,
+   "console": [
+    "[console] no player id=42"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 18,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 19,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 20,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "console",
+   "step": 21,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  }
+ ],
+ "owned": {
+  "src/Allegiance.Server.Rust/src/service/admin.rs": "d3710115e8c1c93e647ca2e93b6ba02ff6fab605d4bfa4de84228e7e6f66ac03",
+  "src/Allegiance.Server.Rust/src/service/admin/console.rs": "f2ef352905338ac58cad15324135826e780574b70c0545aed8f17cab9a3ab935",
+  "src/Allegiance.Server.Rust/src/service/admin/cheats.rs": "f519c56dfe53b887967dff7a2665b0d477b1b476f1884fc8c991ba51dbb54f66",
+  "src/Allegiance.Server.Rust/src/service/admin/spectate.rs": "5c627f80c8366b14adb3c7a87fc76b86981291ea13f151703be37f4ac0df53c5",
+  "src/Allegiance.Server.Rust/src/service/admin/skills.rs": "15d9a631ba39436a9a8cfa1d079505e451fc5dce01992eb1569fe3318bc947ea",
+  "src/Allegiance.Server.Rust/src/service/admin/drain.rs": "0272b3efc32fac90befc87ac7055fef4f693cabccb3feaaa15b620f3ecfa17e0",
+  "src/Allegiance.Server.Rust/examples/admin_oracle.rs": "cfeb8e7feb324bdc5012295b2d332128c968af6e1f283d70ce2dfc4e2f8c25e1",
+  "src/Allegiance.Server.Rust/examples/admin_serve.rs": "a2f05afe684fed53c69afe803c3eabc4834a4c8980109ce8e3d2e7832acd7fbd",
+  "tools/rs-admin-oracle/Program.cs": "63f3dccf0604821b739b4478dac6c9181a2bad54396bd68d5bf4fc3974f3fd0d",
+  "tools/rs-admin-oracle/fake_lobby.py": "d77e404f9115987a83cf07c9a0c4762606fbe211718319aef5777b9dd43a4b34",
+  "tools/rs-admin-oracle/scenarios.json": "bac03e0dc0d594279654a0e024814959776320172633081d807f51f789be9fff"
+ }
+}

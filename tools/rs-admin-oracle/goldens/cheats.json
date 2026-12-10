@@ -1,0 +1,661 @@
+{
+ "requests": [],
+ "rows": [
+  {
+   "op": "join",
+   "step": 0,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "logon",
+   "step": 1,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "position",
+   "step": 2,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "join",
+   "step": 3,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "logon",
+   "step": 4,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "position",
+   "step": 5,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "advance",
+   "step": 6,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1053,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": 1051
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  },
+  {
+   "op": "chat",
+   "step": 7,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1053,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": 1051
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": true,
+     "replyHex": []
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 8,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1053,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": 1051
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": true,
+     "replyHex": []
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 9,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1053,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": 1051
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": true,
+     "replyHex": []
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 10,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": false,
+     "replyHex": [
+      "5c0017001c004000a21f000007000000a21fffff000000000000000072656c6f636174653a20736869702038303938202d3e20736563746f72203130363120285175616f617229206174202831302e302c32302e302c33302e302900"
+     ]
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 11,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": false,
+     "replyHex": [
+      "5b0017001c003f00a21f000007000000a21fffff000000000000000072656c6f636174653a20736869702038303938202d3e20736563746f72203130363120285175616f61722920617420282d352e302c322e352c33302e302900"
+     ]
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 12,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": false,
+     "replyHex": [
+      "8b0017001c006f00a21f000007000000a21fffff000000000000000072656c6f636174653a20736869702038303939206973206e6f742061207368697020796f7520636f6e74726f6c206f72206c61756e6368656420286e6f7420796f7572206f776e2c20616e64206e6f7420616e204d43502d6861726e65737320626f7429202d207265667573656400"
+     ]
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 13,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": false,
+     "replyHex": [
+      "430017001c002700a21f000007000000a21fffff000000000000000072656c6f636174653a206e6f20736563746f7220393920696e2074686973206d697373696f6e00"
+     ]
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 14,
+   "console": [
+    "[timescale] MANUAL OVERRIDE -> sim.timeScale = 0.5 (auto time dilation suspended)"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 0.5,
+    "chatOutcome": {
+     "relayed": false,
+     "replyHex": [
+      "7b0017001c005f00a21f000007000000a21fffff000000000000000073696d2e74696d655363616c65203d20302e352028776f726c642072756e732061742035302025207370656564293b206175746f2074696d652064696c6174696f6e2073757370656e64656420286d616e75616c206f766572726964652900"
+     ]
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 15,
+   "console": [
+    "[timescale] MANUAL OVERRIDE -> sim.timeScale = 1 (auto time dilation suspended)"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": false,
+     "replyHex": [
+      "7a0017001c005e00a21f000007000000a21fffff000000000000000073696d2e74696d655363616c65203d20312028776f726c642072756e73206174203130302025207370656564293b206175746f2074696d652064696c6174696f6e2073757370656e64656420286d616e75616c206f766572726964652900"
+     ]
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 16,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": false,
+     "replyHex": [
+      "510017001c003500a21f000007000000a21fffff000000000000000074696d657363616c653a2065787065637465642061206e756d62657220696e205b302e312c315d202d20676f7420276e6f70652700"
+     ]
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 17,
+   "console": [
+    "[egress-by-type-table] no completed window; enable profiler and wait one report interval"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": false,
+     "replyHex": []
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 18,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": true,
+     "replyHex": []
+    }
+   }
+  },
+  {
+   "op": "chat",
+   "step": 19,
+   "console": [],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 1,
+    "chatOutcome": {
+     "relayed": false,
+     "replyHex": []
+    }
+   }
+  },
+  {
+   "op": "console",
+   "step": 20,
+   "console": [
+    "[console] players=2 (id=ship/user id)",
+    "[player] id=8098 peer=100 name='Admin' game='RS-H65 admin' team='Alpha' sector='Quaoar' state=flying",
+    "[player] id=8099 peer=101 name='Mallory' game='RS-H65 admin' team='Bravo' sector='Quaoar' state=docked"
+   ],
+   "packets": [],
+   "state": {
+    "seats": [
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 100,
+      "sectorId": 1061,
+      "shipId": 8098,
+      "sideId": 0,
+      "stationId": null
+     },
+     {
+      "aboard": false,
+      "dead": false,
+      "peer": 101,
+      "sectorId": 1061,
+      "shipId": 8099,
+      "sideId": 1,
+      "stationId": 1052
+     }
+    ],
+    "spectate": {},
+    "authenticated": [
+     100
+    ],
+    "timescale": 1,
+    "chatOutcome": null
+   }
+  }
+ ],
+ "owned": {
+  "src/Allegiance.Server.Rust/src/service/admin.rs": "d3710115e8c1c93e647ca2e93b6ba02ff6fab605d4bfa4de84228e7e6f66ac03",
+  "src/Allegiance.Server.Rust/src/service/admin/console.rs": "f2ef352905338ac58cad15324135826e780574b70c0545aed8f17cab9a3ab935",
+  "src/Allegiance.Server.Rust/src/service/admin/cheats.rs": "f519c56dfe53b887967dff7a2665b0d477b1b476f1884fc8c991ba51dbb54f66",
+  "src/Allegiance.Server.Rust/src/service/admin/spectate.rs": "5c627f80c8366b14adb3c7a87fc76b86981291ea13f151703be37f4ac0df53c5",
+  "src/Allegiance.Server.Rust/src/service/admin/skills.rs": "15d9a631ba39436a9a8cfa1d079505e451fc5dce01992eb1569fe3318bc947ea",
+  "src/Allegiance.Server.Rust/src/service/admin/drain.rs": "0272b3efc32fac90befc87ac7055fef4f693cabccb3feaaa15b620f3ecfa17e0",
+  "src/Allegiance.Server.Rust/examples/admin_oracle.rs": "cfeb8e7feb324bdc5012295b2d332128c968af6e1f283d70ce2dfc4e2f8c25e1",
+  "src/Allegiance.Server.Rust/examples/admin_serve.rs": "a2f05afe684fed53c69afe803c3eabc4834a4c8980109ce8e3d2e7832acd7fbd",
+  "tools/rs-admin-oracle/Program.cs": "63f3dccf0604821b739b4478dac6c9181a2bad54396bd68d5bf4fc3974f3fd0d",
+  "tools/rs-admin-oracle/fake_lobby.py": "d77e404f9115987a83cf07c9a0c4762606fbe211718319aef5777b9dd43a4b34",
+  "tools/rs-admin-oracle/scenarios.json": "bac03e0dc0d594279654a0e024814959776320172633081d807f51f789be9fff"
+ }
+}

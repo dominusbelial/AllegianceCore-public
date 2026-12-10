@@ -1,0 +1,735 @@
+{
+ "scenarios": {
+  "console_basic": {
+   "lobby": false,
+   "config": {
+    "gameName": "RS-H65 admin",
+    "map": "XXV_simple.igc",
+    "teams": 2,
+    "civIds": [
+     1,
+     3
+    ],
+    "sideNames": [
+     "Alpha",
+     "Bravo"
+    ],
+    "adminCheats": {
+     "enabled": false
+    }
+   },
+   "world": {
+    "t0Ms": 1796839200000,
+    "missions": [
+     {
+      "name": "RS-H65 admin",
+      "stage": "NotStarted",
+      "notStarted": true,
+      "sides": [
+       {
+        "id": 0,
+        "name": "Alpha"
+       },
+       {
+        "id": 1,
+        "name": "Bravo"
+       }
+      ],
+      "sectors": [
+       {
+        "id": 1053,
+        "name": "Ceto"
+       },
+       {
+        "id": 1061,
+        "name": "Quaoar"
+       }
+      ]
+     }
+    ],
+    "peers": [],
+    "homes": {
+     "0": {
+      "sectorId": 1053,
+      "sectorName": "Ceto",
+      "stationId": 1051
+     },
+     "1": {
+      "sectorId": 1061,
+      "sectorName": "Quaoar",
+      "stationId": 1052
+     }
+    }
+   },
+   "steps": [
+    {
+     "op": "console",
+     "line": "help",
+     "nowMs": 100
+    },
+    {
+     "op": "console",
+     "line": "bogus command",
+     "nowMs": 200
+    },
+    {
+     "op": "console",
+     "line": "players",
+     "nowMs": 300
+    },
+    {
+     "op": "console",
+     "line": "status",
+     "nowMs": 2500
+    },
+    {
+     "op": "console",
+     "line": "chat on",
+     "nowMs": 400
+    },
+    {
+     "op": "console",
+     "line": "chat 5",
+     "nowMs": 500
+    },
+    {
+     "op": "console",
+     "line": "chat 0",
+     "nowMs": 600
+    },
+    {
+     "op": "console",
+     "line": "alerts off",
+     "nowMs": 700
+    },
+    {
+     "op": "console",
+     "line": "alerts on",
+     "nowMs": 800
+    },
+    {
+     "op": "console",
+     "line": "override-tech 0 0 3 on",
+     "nowMs": 900
+    },
+    {
+     "op": "console",
+     "line": "override-tech 0 6 3 on",
+     "nowMs": 1000
+    },
+    {
+     "op": "console",
+     "line": "override-tech 0 0 400 on",
+     "nowMs": 1100
+    },
+    {
+     "op": "console",
+     "line": "override-tech 1 0 0 on",
+     "nowMs": 1200
+    },
+    {
+     "op": "console",
+     "line": "override-tech 0 zero 0 on",
+     "nowMs": 1300
+    },
+    {
+     "op": "console",
+     "line": "override-tech",
+     "nowMs": 1400
+    },
+    {
+     "op": "console",
+     "line": "skills",
+     "nowMs": 1500
+    },
+    {
+     "op": "skills",
+     "nowMs": 1500
+    },
+    {
+     "op": "console",
+     "line": "boot 42",
+     "nowMs": 1600
+    },
+    {
+     "op": "console",
+     "line": "",
+     "nowMs": 1700
+    },
+    {
+     "op": "console",
+     "line": "say",
+     "nowMs": 1800
+    },
+    {
+     "op": "console",
+     "line": "whisper 5",
+     "nowMs": 1900
+    },
+    {
+     "op": "console",
+     "line": "help extra",
+     "nowMs": 2000
+    }
+   ]
+  },
+  "console_seated": {
+   "lobby": false,
+   "config": {
+    "gameName": "RS-H65 admin",
+    "map": "XXV_simple.igc",
+    "teams": 2,
+    "civIds": [
+     1,
+     3
+    ],
+    "sideNames": [
+     "Alpha",
+     "Bravo"
+    ],
+    "adminCheats": {
+     "enabled": false
+    }
+   },
+   "world": {
+    "t0Ms": 1796839200000,
+    "missions": [
+     {
+      "name": "RS-H65 admin",
+      "stage": "NotStarted",
+      "notStarted": true,
+      "sides": [
+       {
+        "id": 0,
+        "name": "Alpha"
+       },
+       {
+        "id": 1,
+        "name": "Bravo"
+       }
+      ],
+      "sectors": [
+       {
+        "id": 1053,
+        "name": "Ceto"
+       },
+       {
+        "id": 1061,
+        "name": "Quaoar"
+       }
+      ]
+     }
+    ],
+    "peers": [
+     {
+      "id": 100,
+      "name": "Cmdr Smith",
+      "shipId": 8098,
+      "sideId": 0,
+      "sideName": "Alpha",
+      "mission": 0,
+      "pending": true
+     },
+     {
+      "id": 101,
+      "name": "Wing Nut",
+      "shipId": 8099,
+      "sideId": 1,
+      "sideName": "Bravo",
+      "mission": 0,
+      "pending": true
+     }
+    ],
+    "homes": {
+     "0": {
+      "sectorId": 1053,
+      "sectorName": "Ceto",
+      "stationId": 1051
+     },
+     "1": {
+      "sectorId": 1061,
+      "sectorName": "Quaoar",
+      "stationId": 1052
+     }
+    }
+   },
+   "steps": [
+    {
+     "op": "join",
+     "peer": 100,
+     "nowMs": 100
+    },
+    {
+     "op": "logon",
+     "peer": 100,
+     "name": "Cmdr Smith",
+     "nowMs": 110
+    },
+    {
+     "op": "position",
+     "peer": 100,
+     "sideId": 0,
+     "nowMs": 120
+    },
+    {
+     "op": "join",
+     "peer": 101,
+     "nowMs": 130
+    },
+    {
+     "op": "logon",
+     "peer": 101,
+     "name": "Wing Nut",
+     "nowMs": 140
+    },
+    {
+     "op": "position",
+     "peer": 101,
+     "sideId": 1,
+     "nowMs": 150
+    },
+    {
+     "op": "advance",
+     "nowMs": 200
+    },
+    {
+     "op": "console",
+     "line": "players",
+     "nowMs": 300
+    },
+    {
+     "op": "console",
+     "line": "status",
+     "nowMs": 2500
+    },
+    {
+     "op": "console",
+     "line": "say all hands to stations",
+     "nowMs": 400
+    },
+    {
+     "op": "console",
+     "line": "whisper $ship:101 psst",
+     "nowMs": 500
+    },
+    {
+     "op": "console",
+     "line": "whisper 999 nobody",
+     "nowMs": 600
+    },
+    {
+     "op": "console",
+     "line": "chat on",
+     "nowMs": 700
+    },
+    {
+     "op": "console",
+     "line": "chat 20",
+     "nowMs": 800
+    },
+    {
+     "op": "console",
+     "line": "boot $ship:101",
+     "nowMs": 900
+    },
+    {
+     "op": "console",
+     "line": "players",
+     "nowMs": 1000
+    }
+   ]
+  },
+  "cheats": {
+   "lobby": false,
+   "config": {
+    "gameName": "RS-H65 admin",
+    "map": "XXV_simple.igc",
+    "teams": 2,
+    "civIds": [
+     1,
+     3
+    ],
+    "sideNames": [
+     "Alpha",
+     "Bravo"
+    ],
+    "adminCheats": {
+     "enabled": true,
+     "allowNames": [
+      "Admin",
+      "mcp-*"
+     ],
+     "secret": "synthetic-secret"
+    }
+   },
+   "world": {
+    "t0Ms": 1796839200000,
+    "missions": [
+     {
+      "name": "RS-H65 admin",
+      "stage": "NotStarted",
+      "notStarted": true,
+      "sides": [
+       {
+        "id": 0,
+        "name": "Alpha"
+       },
+       {
+        "id": 1,
+        "name": "Bravo"
+       }
+      ],
+      "sectors": [
+       {
+        "id": 1053,
+        "name": "Ceto"
+       },
+       {
+        "id": 1061,
+        "name": "Quaoar"
+       }
+      ]
+     }
+    ],
+    "peers": [
+     {
+      "id": 100,
+      "name": "Admin",
+      "shipId": 8098,
+      "sideId": 0,
+      "sideName": "Alpha",
+      "mission": 0,
+      "pending": true
+     },
+     {
+      "id": 101,
+      "name": "Mallory",
+      "shipId": 8099,
+      "sideId": 1,
+      "sideName": "Bravo",
+      "mission": 0,
+      "pending": true
+     }
+    ],
+    "homes": {
+     "0": {
+      "sectorId": 1053,
+      "sectorName": "Ceto",
+      "stationId": 1051
+     },
+     "1": {
+      "sectorId": 1061,
+      "sectorName": "Quaoar",
+      "stationId": 1052
+     }
+    }
+   },
+   "steps": [
+    {
+     "op": "join",
+     "peer": 100,
+     "nowMs": 100
+    },
+    {
+     "op": "logon",
+     "peer": 100,
+     "name": "Admin",
+     "nowMs": 110
+    },
+    {
+     "op": "position",
+     "peer": 100,
+     "sideId": 0,
+     "nowMs": 120
+    },
+    {
+     "op": "join",
+     "peer": 101,
+     "nowMs": 130
+    },
+    {
+     "op": "logon",
+     "peer": 101,
+     "name": "Mallory",
+     "nowMs": 140
+    },
+    {
+     "op": "position",
+     "peer": 101,
+     "sideId": 1,
+     "nowMs": 150
+    },
+    {
+     "op": "advance",
+     "nowMs": 200
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "relocate $ship:100 1061 10 20 30",
+     "nowMs": 300
+    },
+    {
+     "op": "chat",
+     "peer": 101,
+     "message": "relocate $ship:100 1061 10 20 30",
+     "nowMs": 400
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "wrong-secret relocate $ship:100 1061 10 20 30",
+     "nowMs": 500
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "synthetic-secret relocate $ship:100 1061 10 20 30",
+     "nowMs": 600
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "relocate $ship:100 1061 -5 2.5 30 0 1 0",
+     "nowMs": 700
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "relocate $ship:101 1053 1 1 1",
+     "nowMs": 800
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "relocate $ship:100 99 1053 1 1",
+     "nowMs": 900
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "timescale 0.5",
+     "nowMs": 1000
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "timescale 5",
+     "nowMs": 1100
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "timescale nope",
+     "nowMs": 1200
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "egress",
+     "nowMs": 1300
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "gimme shields",
+     "nowMs": 1400
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "synthetic-secret",
+     "nowMs": 1500
+    },
+    {
+     "op": "console",
+     "line": "players",
+     "nowMs": 1600
+    }
+   ]
+  },
+  "spectate_drain": {
+   "lobby": true,
+   "config": {
+    "gameName": "RS-H65 admin",
+    "map": "XXV_simple.igc",
+    "teams": 2,
+    "civIds": [
+     1,
+     3
+    ],
+    "sideNames": [
+     "Alpha",
+     "Bravo"
+    ],
+    "adminCheats": {
+     "enabled": true,
+     "allowNames": [
+      "Admin"
+     ],
+     "secret": "synthetic-secret"
+    }
+   },
+   "world": {
+    "t0Ms": 1796839200000,
+    "missions": [
+     {
+      "name": "RS-H65 admin",
+      "stage": "NotStarted",
+      "notStarted": true,
+      "sides": [
+       {
+        "id": 0,
+        "name": "Alpha"
+       },
+       {
+        "id": 1,
+        "name": "Bravo"
+       }
+      ],
+      "sectors": [
+       {
+        "id": 1053,
+        "name": "Ceto"
+       },
+       {
+        "id": 1061,
+        "name": "Quaoar"
+       }
+      ]
+     }
+    ],
+    "peers": [
+     {
+      "id": 100,
+      "name": "Admin",
+      "shipId": 8098,
+      "sideId": 0,
+      "sideName": "Alpha",
+      "mission": 0,
+      "pending": true
+     },
+     {
+      "id": 101,
+      "name": "Mallory",
+      "shipId": 8099,
+      "sideId": 1,
+      "sideName": "Bravo",
+      "mission": 0,
+      "pending": true
+     }
+    ],
+    "homes": {
+     "0": {
+      "sectorId": 1053,
+      "sectorName": "Ceto",
+      "stationId": 1051
+     },
+     "1": {
+      "sectorId": 1061,
+      "sectorName": "Quaoar",
+      "stationId": 1052
+     }
+    }
+   },
+   "steps": [
+    {
+     "op": "join",
+     "peer": 100,
+     "nowMs": 100
+    },
+    {
+     "op": "logon",
+     "peer": 100,
+     "name": "Admin",
+     "nowMs": 110
+    },
+    {
+     "op": "position",
+     "peer": 100,
+     "sideId": 0,
+     "nowMs": 120
+    },
+    {
+     "op": "join",
+     "peer": 101,
+     "nowMs": 130
+    },
+    {
+     "op": "logon",
+     "peer": 101,
+     "name": "Mallory",
+     "nowMs": 140
+    },
+    {
+     "op": "position",
+     "peer": 101,
+     "sideId": 1,
+     "nowMs": 150
+    },
+    {
+     "op": "advance",
+     "nowMs": 200
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "synthetic-secret",
+     "nowMs": 300
+    },
+    {
+     "op": "chat",
+     "peer": 100,
+     "message": "synthetic-secret relocate $ship:100 1053 0 0 0",
+     "nowMs": 350
+    },
+    {
+     "op": "view",
+     "peer": 101,
+     "sector": 1061,
+     "nowMs": 400
+    },
+    {
+     "op": "view",
+     "peer": 100,
+     "sector": 999,
+     "nowMs": 500
+    },
+    {
+     "op": "view",
+     "peer": 100,
+     "sector": 1061,
+     "nowMs": 600
+    },
+    {
+     "op": "view",
+     "peer": 100,
+     "sector": -1,
+     "nowMs": 700
+    },
+    {
+     "op": "view",
+     "peer": 100,
+     "sector": 1061,
+     "nowMs": 800
+    },
+    {
+     "op": "shutdown",
+     "nowMs": 900
+    }
+   ]
+  }
+ },
+ "mutants": [
+  {
+   "name": "apply-unauthorized",
+   "scenario": "cheats",
+   "description": "a relocate the cheat gate refused for a non-privileged sender is applied anyway"
+  },
+  {
+   "name": "skip-delete",
+   "scenario": "spectate_drain",
+   "description": "the SIGTERM drain skips the directory deregistration DELETE"
+  }
+ ]
+}

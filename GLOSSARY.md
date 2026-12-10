@@ -4956,6 +4956,29 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   clock. Receipt `docs/reports/RS_H64_LOBBY_SIDE_EFFECTS.md`,
   parity `docs/parity/rs-h64-lobby-side-effects.csv`.
 
+- **Rust admin and process (RS-H65)** — the server's admin surface and lifecycle in
+  `src/Allegiance.Server.Rust/src/service/admin.rs` (submodules `console`, `cheats`,
+  `spectate`, `skills`, `drain`, declared by one line in
+  `src/Allegiance.Server.Rust/src/service.rs`): the stdin console
+  (`help`/`players`/`boot`/`say`/`whisper`/`status`/`chat`/`alerts`/`skills`/`override-tech`,
+  the bounded queue, the chat ring, the secret redaction — C# `Server.Console.cs`, P913), the
+  admin-cheat gate with the fixed-time shared secret, the wrong-bearer guess counting and the
+  `relocate`/`timescale`/`egress` tokens (`Server.AdminCheats.cs`, P554/P602/P612/P661/P1022;
+  native `FedSrv/FedSrv.CPP:2814`), the admin spectator free camera (`Server.Spectate.cs`,
+  P612), the skills-telemetry request latch and its row format (`Server.Skills.cs`, SC-1) and
+  the process lifecycle: SIGINT/SIGTERM (and — an RS-H65 port design — stdin EOF) start the
+  orderly drain (the directory deregistration DELETE through the RS-H64 client first, then
+  peer cleanup, then the `[shutdown] clean:` receipt, exit code 0), with an injected drain
+  deadline and no sleeping. Differential against the unchanged C# server on recorded stdin and
+  chat-command scripts (console text, ordered outgoing packets as raw hex, fake-lobby requests,
+  state) with two named negative controls (an unauthorized cheat applied, a SIGTERM that skips
+  the directory DELETE): `tools/rs-admin-oracle/` (`check.py`, `live.py`, `fake_lobby.py`);
+  the real-process proof drives `examples/admin_serve` (real stdin + real SIGTERM) against the
+  production `Server.RunAsync` process for the same script; tests
+  `tests/Allegiance.Server.Rust.Tests/admin.rs`; receipt
+  `docs/reports/RS_H65_ADMIN_PROCESS.md`, parity
+  `docs/parity/rs-h65-admin.csv`.
+
 - **Rust broadcast publisher — frozen snapshot publication (RS-H60)** — the per-tick publication
   plane in `src/Allegiance.Server.Rust/src/broadcast/publisher.rs` (one additive
   `pub mod publisher;` line in `broadcast.rs`), porting the C# `BroadcastPublisher` design
