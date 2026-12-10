@@ -8,7 +8,7 @@
   "src/Allegiance.Server.Rust/src/server/listing.rs": "38ea42b313e0166c6321debda797774064faeede379f60d7c891bdf5d19849dc",
   "src/Allegiance.Server.Rust/src/server/live/combat.rs": "ae74b9d9d6d0b73bd0016f9e82edfdfee80460f9d88e331eeccee52a91d6af0e",
   "src/Allegiance.Server.Rust/src/server/live/death.rs": "77b2a5b2cf42b09a1d0d9d8e5f4cd3c11d04222eaa5feb6aeb41cc601c5f446c",
-  "src/Allegiance.Server.Rust/src/server/live/docking.rs": "d962ea0c4ce14981ec0be6dde16ba23d36b9c3e153f1826146dd62ba6bb6de5a",
+  "src/Allegiance.Server.Rust/src/server/live/docking.rs": "e3cbc8a300ed4a6591de374708e8c9554b64cce00bdffe9a5364b55d5a4b0d50",
   "src/Allegiance.Server.Rust/src/server/live/economy.rs": "58c36c0affd22793e28d726b29615b387dd80dfd61fd10f520439c7701dcfd96",
   "src/Allegiance.Server.Rust/src/server/live/health.rs": "4fabcb6183c214f2b27593e79ef266bc1416540404ece090baed2eb7dc47a981",
   "src/Allegiance.Server.Rust/src/server/live/loot.rs": "2a66bb9b2e10284ace5565602e8e24791770b6d962033cea9fdadfa9a72451bf",

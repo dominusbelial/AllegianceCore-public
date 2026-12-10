@@ -439,6 +439,7 @@ impl State {
                 economy: &mut self.economy,
                 effects: &mut self.effects,
                 next_station_wire: &mut self.next_station_wire,
+                object_ids: &mut self.object_ids,
             },
             wallets: &mut self.wallets,
             core: &self.core,
