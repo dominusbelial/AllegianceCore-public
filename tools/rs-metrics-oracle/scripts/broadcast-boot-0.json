@@ -1,0 +1,39 @@
+{
+  "kind": "broadcast",
+  "profiler": false,
+  "steps": [
+    {
+      "op": "boot",
+      "enabled": false
+    },
+    {
+      "op": "boot",
+      "enabled": true
+    },
+    {
+      "op": "flag",
+      "configured": false,
+      "environment": null
+    },
+    {
+      "op": "flag",
+      "configured": true,
+      "environment": ""
+    },
+    {
+      "op": "flag",
+      "configured": false,
+      "environment": " TRUE "
+    },
+    {
+      "op": "flag",
+      "configured": true,
+      "environment": "0"
+    },
+    {
+      "op": "flag",
+      "configured": false,
+      "environment": "yes"
+    }
+  ]
+}

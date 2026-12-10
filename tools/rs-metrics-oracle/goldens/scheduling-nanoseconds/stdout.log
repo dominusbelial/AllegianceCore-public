@@ -1,0 +1,6 @@
+[thread-pool] scope=process windowSecs=0.000 threads=4 pendingItems=0 completedPerSecond=10000000 probeSamples=0 probeMeanMs=0 probeP95UpperMs=0 probeMaxMs=0 probePendingMs=0
+[udp-receive] windowSecs=0.000 asyncSamples=0 syncReceives=0 completionToWorkerMeanMs=0 completionToWorkerP95UpperMs=0 completionToWorkerMaxMs=0 kernelArrivalToCompletion=unavailable schedulingProxy=thread-pool-probe
+[thread-pool] scope=process windowSecs=1.000 threads=4 pendingItems=0 completedPerSecond=1 probeSamples=0 probeMeanMs=0 probeP95UpperMs=0 probeMaxMs=0 probePendingMs=0
+[udp-receive] windowSecs=1.000 asyncSamples=0 syncReceives=0 completionToWorkerMeanMs=0 completionToWorkerP95UpperMs=0 completionToWorkerMaxMs=0 kernelArrivalToCompletion=unavailable schedulingProxy=thread-pool-probe
+[thread-pool] scope=process windowSecs=0.000 threads=4 pendingItems=0 completedPerSecond=10000000 probeSamples=1 probeMeanMs=0 probeP95UpperMs=0 probeMaxMs=0 probePendingMs=0
+[udp-receive] windowSecs=0.000 asyncSamples=0 syncReceives=0 completionToWorkerMeanMs=0 completionToWorkerP95UpperMs=0 completionToWorkerMaxMs=0 kernelArrivalToCompletion=unavailable schedulingProxy=thread-pool-probe

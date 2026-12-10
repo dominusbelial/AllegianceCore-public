@@ -1,0 +1,29 @@
+{
+  "kind": "scheduling",
+  "ns": 0,
+  "steps": [
+    {
+      "op": "drain",
+      "ns": 160,
+      "completed": 1
+    },
+    {
+      "op": "sample",
+      "ns": 1000000000
+    },
+    {
+      "op": "drain",
+      "ns": 1000000160,
+      "completed": 2
+    },
+    {
+      "op": "complete",
+      "ns": 1000000210
+    },
+    {
+      "op": "drain",
+      "ns": 1000000310,
+      "completed": 3
+    }
+  ]
+}

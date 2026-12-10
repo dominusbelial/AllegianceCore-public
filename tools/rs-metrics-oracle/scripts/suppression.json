@@ -1,0 +1,56 @@
+{
+  "kind": "console",
+  "steps": [
+    {
+      "op": "rate",
+      "peer": 7,
+      "fmid": 999,
+      "count": 206,
+      "ms": 0
+    },
+    {
+      "op": "rate",
+      "peer": 8,
+      "count": 6,
+      "ms": 1
+    },
+    {
+      "op": "rate",
+      "peer": 7,
+      "count": 6,
+      "ms": 4999
+    },
+    {
+      "op": "rate",
+      "peer": 7,
+      "count": 1,
+      "ms": 5000
+    },
+    {
+      "op": "remove",
+      "peer": 7
+    },
+    {
+      "op": "rate",
+      "peer": 7,
+      "count": 1,
+      "ms": 5000
+    },
+    {
+      "op": "trap",
+      "source": "7",
+      "player": "Pilot\n\u001b",
+      "ship": 9,
+      "count": 11,
+      "ms": 6000
+    },
+    {
+      "op": "trap",
+      "source": "7",
+      "player": "Pilot",
+      "ship": 9,
+      "count": 1,
+      "ms": 7000
+    }
+  ]
+}

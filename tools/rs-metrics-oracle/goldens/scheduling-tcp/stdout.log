@@ -1,0 +1,4 @@
+[thread-pool] scope=process windowSecs=1.800 threads=2 pendingItems=32 completedPerSecond=22.222 probeSamples=0 probeMeanMs=0 probeP95UpperMs=0 probeMaxMs=0 probePendingMs=800
+[thread-pool] scope=process windowSecs=0.250 threads=4 pendingItems=1 completedPerSecond=40 probeSamples=1 probeMeanMs=900 probeP95UpperMs=900 probeMaxMs=900 probePendingMs=50
+[thread-pool] scope=process windowSecs=0.150 threads=4 pendingItems=0 completedPerSecond=33.333 probeSamples=1 probeMeanMs=100 probeP95UpperMs=100 probeMaxMs=100 probePendingMs=0
+[thread-pool] scope=process windowSecs=1.800 threads=4 pendingItems=0 completedPerSecond=2.778 probeSamples=0 probeMeanMs=0 probeP95UpperMs=0 probeMaxMs=0 probePendingMs=0

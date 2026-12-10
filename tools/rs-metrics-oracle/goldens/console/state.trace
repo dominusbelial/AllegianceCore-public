@@ -1,0 +1,11 @@
+console|100|0|0
+console|106|9|0
+console|8301|8201|3
+console|0|0|0
+console|2|1|1
+sanitize|a\u000A\u000D\u001B\u200B\u202Etest
+sanitize|abc…
+sanitize|�…
+sanitize|x\u00ADy\uFEFF
+sanitize|
+sanitize|

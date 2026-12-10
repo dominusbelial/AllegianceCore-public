@@ -1,0 +1,169 @@
+{
+  "kind": "profiler",
+  "unix": 1796864400,
+  "ms": 0,
+  "runtime": {
+    "allocated": 0,
+    "pause": 0,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "heap": 8388608,
+    "pauses": []
+  },
+  "config": {
+    "csv": true,
+    "interval": 5,
+    "slow": 20,
+    "slowCapture": true,
+    "label": "pool sim.timeScale=1"
+  },
+  "steps": [
+    {
+      "op": "tick",
+      "ms": 0,
+      "unix": 1796864401,
+      "wall": 10,
+      "buckets": [
+        {
+          "name": "step:sim",
+          "ms": 2,
+          "allocated": 4096
+        },
+        {
+          "name": "step:broadcast",
+          "ms": 3,
+          "allocated": 8192
+        },
+        {
+          "name": "step:sim",
+          "ms": 0.25
+        }
+      ],
+      "sectors": [
+        [
+          4,
+          100,
+          20
+        ],
+        [
+          2,
+          60,
+          10
+        ]
+      ],
+      "endRuntime": {
+        "allocated": 102400,
+        "pause": 0,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "heap": 8388608,
+        "pauses": []
+      }
+    },
+    {
+      "op": "tick",
+      "ms": 50,
+      "unix": 1796864405,
+      "wall": 25,
+      "buckets": [
+        {
+          "name": "step:sim",
+          "ms": 8.5,
+          "allocated": 1048576
+        },
+        {
+          "name": "step:broadcast",
+          "ms": 8.5,
+          "allocated": 524288
+        },
+        {
+          "name": "Sector.Update",
+          "ms": 1.23456
+        },
+        {
+          "name": "zero",
+          "ms": 0
+        }
+      ],
+      "workers": [
+        1,
+        2.5,
+        1
+      ],
+      "endRuntime": {
+        "allocated": 2097152,
+        "pause": 2.5,
+        "gc": [
+          1,
+          0,
+          0
+        ],
+        "heap": 8388608,
+        "pauses": [
+          0.5,
+          2
+        ]
+      }
+    },
+    {
+      "op": "label",
+      "value": ""
+    },
+    {
+      "op": "tick",
+      "ms": 100,
+      "unix": 1796864406,
+      "wall": 20,
+      "buckets": [],
+      "endRuntime": {
+        "allocated": 2098176,
+        "pause": 2.5,
+        "gc": [
+          1,
+          0,
+          0
+        ],
+        "heap": 8388608,
+        "pauses": []
+      }
+    },
+    {
+      "op": "report",
+      "ms": 140,
+      "unix": 1796864410,
+      "runtime": {
+        "allocated": 3145728,
+        "pause": 3,
+        "gc": [
+          2,
+          1,
+          0
+        ],
+        "heap": 8388608,
+        "pauses": []
+      }
+    },
+    {
+      "op": "report",
+      "ms": 140,
+      "unix": 1796864410,
+      "runtime": {
+        "allocated": 3145728,
+        "pause": 3,
+        "gc": [
+          2,
+          1,
+          0
+        ],
+        "heap": 8388608,
+        "pauses": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+[civ-strategy] {"kind":"research","match":7,"cookie":66,"side":0,"civ":0,"tech":10,"sim":1.125}
+[research-done] side 0 civ 0 '' tech 10 'Tech A' at sim-t 1.125
+[civ-strategy] {"kind":"research","match":7,"cookie":66,"side":0,"civ":0,"tech":11,"sim":5.5555}
+[research-done] side 0 civ 0 '' tech 11 'Tech B' at sim-t 5.556
+[research] match 7 side 0 civ 0: 2 developments, first at 1.125, last at 5.556

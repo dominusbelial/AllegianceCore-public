@@ -1,0 +1,19 @@
+read|3|False|-1|
+frame|Send|08005a005a00000000000000
+frame|Receive|00ff10007f
+frame|Receive|
+read|0|False|-1|
+read|0|True|0|leftover 1 trailing byte(s) after last frame
+read|0|True|0|leftover 3 trailing byte(s) after last frame
+read|0|True|0|unknown direction marker 0xFF at offset 0
+read|0|True|0|implausible packet length -1 at offset 0
+read|0|True|0|implausible packet length 67108865 at offset 0
+read|0|True|0|frame at offset 0 declares 3-byte packet, only 2 bytes remain (truncated capture)
+read|1|True|5|leftover 1 trailing byte(s) after last frame
+frame|Send|
+read|0|True|0|unknown direction marker 0x00 at offset 0
+read|2|False|-1|
+frame|Send|
+frame|Receive|
+read|1|False|-1|
+frame|Send|

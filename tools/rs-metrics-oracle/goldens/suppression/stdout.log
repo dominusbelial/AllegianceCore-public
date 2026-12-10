@@ -1,0 +1,23 @@
+[wire] from 7: unsupported fmid 999 — ignored at headless milestone
+[wire] from 7: unsupported fmid 999 — ignored at headless milestone
+[wire] from 7: unsupported fmid 999 — ignored at headless milestone
+[wire] from 7: unsupported fmid 999 — ignored at headless milestone
+[wire] from 7: unsupported fmid 999 — ignored at headless milestone
+[wire] from 7: 100 more unsupported-fmid messages suppressed (P315 rate limit)
+[wire] from 7: 200 more unsupported-fmid messages suppressed (P315 rate limit)
+[wire] from 8: unsupported fmid 999 — ignored at headless milestone
+[wire] from 8: unsupported fmid 999 — ignored at headless milestone
+[wire] from 8: unsupported fmid 999 — ignored at headless milestone
+[wire] from 8: unsupported fmid 999 — ignored at headless milestone
+[wire] from 8: unsupported fmid 999 — ignored at headless milestone
+[wire] from 7: unsupported fmid 999 — ignored at headless milestone
+[wire] from 7: unsupported fmid 999 — ignored at headless milestone
+[traphack] kind=boot check="false" site=FedSrv.CPP:7814 player="Pilot\u000A\u001B" ship=9 conn=7 action=log-and-ignore (native boots; this port does not disconnect)
+[traphack] kind=boot check="false" site=FedSrv.CPP:7814 player="Pilot\u000A\u001B" ship=9 conn=7 action=log-and-ignore (native boots; this port does not disconnect)
+[traphack] kind=boot check="false" site=FedSrv.CPP:7814 player="Pilot\u000A\u001B" ship=9 conn=7 action=log-and-ignore (native boots; this port does not disconnect)
+[traphack] kind=boot check="false" site=FedSrv.CPP:7814 player="Pilot\u000A\u001B" ship=9 conn=7 action=log-and-ignore (native boots; this port does not disconnect)
+[traphack] kind=boot check="false" site=FedSrv.CPP:7814 player="Pilot\u000A\u001B" ship=9 conn=7 action=log-and-ignore (native boots; this port does not disconnect)
+[traphack] kind=boot check="false" site=FedSrv.CPP:7814 player="Pilot\u000A\u001B" ship=9 conn=7 action=log-and-ignore (native boots; this port does not disconnect)
+[traphack] kind=boot check="false" site=FedSrv.CPP:7814 player="Pilot\u000A\u001B" ship=9 conn=7 action=log-and-ignore (native boots; this port does not disconnect)
+[traphack] kind=boot check="false" site=FedSrv.CPP:7814 player="Pilot\u000A\u001B" ship=9 conn=7 action=log-and-ignore (native boots; this port does not disconnect)
+[traphack] kind=boot check="false" site=FedSrv.CPP:7814 player="Pilot" ship=9 conn=7 action=log-and-ignore (native boots; this port does not disconnect)

@@ -667,3 +667,15 @@ path = "../../tests/Allegiance.Server.Rust.Tests/strategy.rs"
 [[test]]
 name = "strategy_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/strategy_alloc.rs"
+
+[[test]]
+name = "metrics"
+path = "../../tests/Allegiance.Server.Rust.Tests/metrics.rs"
+
+[[test]]
+name = "metrics_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/metrics_alloc.rs"
+
+[[example]]
+name = "metrics_oracle"
+path = "../../tools/rs-metrics-oracle/main.rs"

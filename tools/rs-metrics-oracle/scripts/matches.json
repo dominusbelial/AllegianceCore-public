@@ -1,0 +1,56 @@
+{
+  "kind": "matches",
+  "worldSides": 2,
+  "cap": 900,
+  "steps": [
+    {
+      "op": "match",
+      "match": 1,
+      "seed": 66,
+      "goals": " goals=conquest",
+      "homes": " homeSwap=False homes=1050,1051",
+      "map": " map=synthetic mapSeed=66 rotation=cycle#0"
+    },
+    {
+      "op": "armed",
+      "epoch": "00000000000000000000000000000066",
+      "side": 0,
+      "deadline": 100.125,
+      "timeout": 900
+    },
+    {
+      "op": "deadline",
+      "winner": 0,
+      "criterion": "kills",
+      "values": "side=0 kills=3 deaths=1; side=1 kills=1 deaths=3",
+      "epoch": "00000000000000000000000000000066",
+      "side": 0
+    },
+    {
+      "op": "cap",
+      "winner": 0,
+      "criterion": "kills",
+      "values": "side=0 kills=3 deaths=1; side=1 kills=1 deaths=3",
+      "elapsed": 900.001
+    },
+    {
+      "op": "over",
+      "winner": 0,
+      "peers": 2,
+      "packetBytes": 144
+    },
+    {
+      "op": "match",
+      "match": 2,
+      "seed": 67,
+      "homes": " homeSwap=True homes=1051,1050",
+      "map": " map=synthetic mapSeed=67 rotation=cycle#0"
+    },
+    {
+      "op": "over",
+      "winner": null,
+      "peers": 2,
+      "packetBytes": 144
+    }
+  ]
+}

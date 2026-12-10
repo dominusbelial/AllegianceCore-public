@@ -1,0 +1,5 @@
+flag|False
+flag|True
+flag|True
+flag|False
+flag-error|ALLEGIANCE_BROADCAST_TELEMETRY must be 0/1 or false/true

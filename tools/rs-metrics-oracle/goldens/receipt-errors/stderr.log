@@ -1,0 +1,2 @@
+[playlog] write failures=1; dropped=1
+[playlog] write failures=100; dropped=100

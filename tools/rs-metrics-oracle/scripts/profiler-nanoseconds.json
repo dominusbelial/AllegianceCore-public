@@ -1,0 +1,50 @@
+{
+  "kind": "profiler",
+  "ns": 0,
+  "unix": 1796864400,
+  "runtime": {
+    "allocated": 0,
+    "pause": 0,
+    "gc": [
+      0,
+      0,
+      0
+    ],
+    "heap": 8388608,
+    "pauses": []
+  },
+  "config": {
+    "csv": true,
+    "interval": 5
+  },
+  "steps": [
+    {
+      "op": "tick",
+      "ns": 0,
+      "unix": 1796864401,
+      "wallNs": 1234560,
+      "buckets": [
+        {
+          "name": "step:raw",
+          "ms": 1.23456
+        }
+      ]
+    },
+    {
+      "op": "tick",
+      "ns": 10000000,
+      "unix": 1796864402,
+      "wallNs": 1234500,
+      "buckets": [
+        {
+          "name": "step:raw",
+          "ms": 0.00015
+        }
+      ]
+    },
+    {
+      "op": "report",
+      "unix": 1796864405
+    }
+  ]
+}

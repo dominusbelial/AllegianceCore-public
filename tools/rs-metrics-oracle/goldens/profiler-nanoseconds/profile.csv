@@ -1,0 +1,3 @@
+# P600 tick profiler — one row per bucket per report window.
+window_start_unix,window_seconds,bucket,count,mean_ms,p95_ms,max_ms,total_ms
+1796864400,5,step:raw,2,0.6174,1.2346,1.2346,1.2347

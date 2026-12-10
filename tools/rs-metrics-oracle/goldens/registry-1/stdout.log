@@ -1,0 +1,55 @@
+[broadcast-budget] windowSecs=5.000 peers=162 bytes=1944 bps=389 perPeerBps=2 msgs=162
+[bb-category] bytes=heavy=0 light=0 keyed=0 chat=0 other=1944 pct=0.0/0.0/0.0/0.0/100.0
+[bb-trend] seconds=[-4,-3,-2,-1,0] heavy=[0,0,0,0,0] light=[0,0,0,0,0] keyed=[0,0,0,0,0] chat=[0,0,0,0,0] other=[0,0,0,0,1944]
+[bb-lane] ordered=bytes=1944 msgs=162 ids=1 attributedBytes=1944 pct=100.0 keyed=bytes=0 msgs=0 pct=0.0
+[bb-other] fmid=90(SHIPSTATUS) bytes=1944 msgs=162 pct=100.0
+[bb-keyed] bytes=0 msgs=0
+[bb-age] visiblePairs=0 ships=0 neverPosed=0 samples=0 p50=0ms p95=0ms max=0ms older1s=0 older3s=0 simMs=5000
+[bb-age-why] older3s=0 docked=0 dead=0 lifepod=0 parented=0 otherSector=0 viewerNotSwept=0 stationary=0 starved=0 subjectUnknown=0 newPair=0 unserved=0
+[bb-age-why] neverPosed=0 docked=0 dead=0 lifepod=0 parented=0 otherSector=0 viewerNotSwept=0 stationary=0 starved=0 subjectUnknown=0 newPair=0 unserved=0
+[bb-queue] queuedBytesTotal=0 queuedBytesMax=0 orderedPendingMax=0 streamPendingMax=0 oldestGuaranteedMs=0 coalescedSnapshots=0 droppedStreamFrames=0
+[bb-top] peer=7 ship=- side=- bytes=12 pct=0.6 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=44 ship=- side=- bytes=12 pct=0.6 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=81 ship=- side=- bytes=12 pct=0.6 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=118 ship=- side=- bytes=12 pct=0.6 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=155 ship=- side=- bytes=12 pct=0.6 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=192 ship=- side=- bytes=12 pct=0.6 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=229 ship=- side=- bytes=12 pct=0.6 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=266 ship=- side=- bytes=12 pct=0.6 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=303 ship=- side=- bytes=12 pct=0.6 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=340 ship=- side=- bytes=12 pct=0.6 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[broadcast-budget] windowSecs=5.000 peers=108 bytes=1296 bps=259 perPeerBps=2 msgs=108
+[bb-category] bytes=heavy=0 light=0 keyed=0 chat=0 other=1296 pct=0.0/0.0/0.0/0.0/100.0
+[bb-trend] seconds=[-4,-3,-2,-1,0] heavy=[0,0,0,0,0] light=[0,0,0,0,0] keyed=[0,0,0,0,0] chat=[0,0,0,0,0] other=[0,0,0,0,1296]
+[bb-lane] ordered=bytes=1296 msgs=108 ids=1 attributedBytes=1944 pct=100.0 keyed=bytes=0 msgs=0 pct=0.0
+[bb-other] fmid=90(SHIPSTATUS) bytes=1944 msgs=162 pct=150.0
+[bb-keyed] bytes=0 msgs=0
+[bb-age] visiblePairs=0 ships=0 neverPosed=0 samples=0 p50=0ms p95=0ms max=0ms older1s=0 older3s=0 simMs=5000
+[bb-age-why] older3s=0 docked=0 dead=0 lifepod=0 parented=0 otherSector=0 viewerNotSwept=0 stationary=0 starved=0 subjectUnknown=0 newPair=0 unserved=0
+[bb-age-why] neverPosed=0 docked=0 dead=0 lifepod=0 parented=0 otherSector=0 viewerNotSwept=0 stationary=0 starved=0 subjectUnknown=0 newPair=0 unserved=0
+[bb-queue] queuedBytesTotal=0 queuedBytesMax=0 orderedPendingMax=0 streamPendingMax=0 oldestGuaranteedMs=0 coalescedSnapshots=0 droppedStreamFrames=0
+[bb-top] peer=44 ship=- side=- bytes=12 pct=0.9 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=81 ship=- side=- bytes=12 pct=0.9 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=118 ship=- side=- bytes=12 pct=0.9 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=192 ship=- side=- bytes=12 pct=0.9 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=229 ship=- side=- bytes=12 pct=0.9 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=303 ship=- side=- bytes=12 pct=0.9 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=340 ship=- side=- bytes=12 pct=0.9 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=414 ship=- side=- bytes=12 pct=0.9 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=451 ship=- side=- bytes=12 pct=0.9 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=525 ship=- side=- bytes=12 pct=0.9 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[broadcast-budget] windowSecs=5.000 peers=5 bytes=60 bps=12 perPeerBps=2 msgs=5
+[bb-category] bytes=heavy=0 light=0 keyed=0 chat=0 other=60 pct=0.0/0.0/0.0/0.0/100.0
+[bb-trend] seconds=[-4,-3,-2,-1,0] heavy=[0,0,0,0,0] light=[0,0,0,0,0] keyed=[0,0,0,0,0] chat=[0,0,0,0,0] other=[0,0,0,0,60]
+[bb-lane] ordered=bytes=60 msgs=5 ids=0 attributedBytes=0 pct=100.0 keyed=bytes=0 msgs=0 pct=0.0
+[bb-other] 
+[bb-keyed] bytes=0 msgs=0
+[bb-age] visiblePairs=0 ships=0 neverPosed=0 samples=0 p50=0ms p95=0ms max=0ms older1s=0 older3s=0 simMs=5000
+[bb-age-why] older3s=0 docked=0 dead=0 lifepod=0 parented=0 otherSector=0 viewerNotSwept=0 stationary=0 starved=0 subjectUnknown=0 newPair=0 unserved=0
+[bb-age-why] neverPosed=0 docked=0 dead=0 lifepod=0 parented=0 otherSector=0 viewerNotSwept=0 stationary=0 starved=0 subjectUnknown=0 newPair=0 unserved=0
+[bb-queue] queuedBytesTotal=0 queuedBytesMax=0 orderedPendingMax=0 streamPendingMax=0 oldestGuaranteedMs=0 coalescedSnapshots=0 droppedStreamFrames=0
+[bb-top] peer=7 ship=- side=- bytes=12 pct=20.0 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=31 ship=- side=- bytes=12 pct=20.0 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=4001 ship=- side=- bytes=12 pct=20.0 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=5011 ship=- side=- bytes=12 pct=20.0 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms
+[bb-top] peer=4294967295 ship=- side=- bytes=12 pct=20.0 heavy=0 light=0 keyed=0 chat=0 other=12 msgs=1 ageShips=0 neverPosed=0 sweptAgoMs=-1 samples=0 p50=0ms p95=0ms max=0ms

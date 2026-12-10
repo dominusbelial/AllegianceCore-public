@@ -1,0 +1,446 @@
+{
+  "kind": "windows",
+  "steps": [
+    {
+      "op": "send",
+      "seconds": 5,
+      "enqueuedBytes": 1000,
+      "writtenBytes": 20,
+      "queuedBytes": 980,
+      "queueGrowthBytes": 980,
+      "collapsed": true,
+      "counters": {
+        "timeouts": 1,
+        "packets": 25,
+        "bytes": 1000,
+        "timeoutsPerSecond": 0.2,
+        "packetsPerSecond": 5,
+        "bytesPerSecond": 200
+      },
+      "peers": [
+        {
+          "peer": 7,
+          "enqueuedBytes": 1000,
+          "writtenBytes": 20,
+          "queuedBytes": 980,
+          "noProgressMs": 4000,
+          "inflightBytes": 30,
+          "supersededFrames": 8,
+          "pollBlocked": 2
+        },
+        {
+          "peer": 8,
+          "enqueuedBytes": 0,
+          "writtenBytes": 0,
+          "queuedBytes": 0,
+          "noProgressMs": 0,
+          "inflightBytes": 0,
+          "supersededFrames": 0,
+          "pollBlocked": 0
+        }
+      ],
+      "workers": [
+        {
+          "state": "Writing",
+          "writeCalls": 5,
+          "busyWriteMs": 3000.1234,
+          "longestWriteMs": 1500.0001,
+          "currentWriteMs": 1000
+        },
+        {
+          "state": "Idle",
+          "writeCalls": 0,
+          "busyWriteMs": 0,
+          "longestWriteMs": 0,
+          "currentWriteMs": 0
+        }
+      ],
+      "reliable": {
+        "parked": 4,
+        "parkedLane": 3,
+        "shed": [
+          0,
+          0,
+          3,
+          1
+        ],
+        "coalesced": [
+          0,
+          7,
+          9,
+          0
+        ]
+      }
+    },
+    {
+      "op": "egress",
+      "seconds": 5,
+      "rows": [
+        {
+          "fmid": 90,
+          "offeredBytes": 1000,
+          "offeredMessages": 4,
+          "sentBytes": 600,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": true,
+          "stream": true
+        },
+        {
+          "fmid": 78,
+          "offeredBytes": 1100,
+          "offeredMessages": 4,
+          "sentBytes": 650,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": false,
+          "stream": false
+        },
+        {
+          "fmid": 176,
+          "offeredBytes": 1200,
+          "offeredMessages": 4,
+          "sentBytes": 700,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": true,
+          "stream": false
+        },
+        {
+          "fmid": 175,
+          "offeredBytes": 1300,
+          "offeredMessages": 4,
+          "sentBytes": 750,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": false,
+          "stream": true
+        },
+        {
+          "fmid": 26,
+          "offeredBytes": 1400,
+          "offeredMessages": 4,
+          "sentBytes": 800,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": true,
+          "stream": false
+        },
+        {
+          "fmid": 57,
+          "offeredBytes": 1500,
+          "offeredMessages": 4,
+          "sentBytes": 850,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": false,
+          "stream": false
+        },
+        {
+          "fmid": 179,
+          "offeredBytes": 1600,
+          "offeredMessages": 4,
+          "sentBytes": 900,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": true,
+          "stream": true
+        },
+        {
+          "fmid": 92,
+          "offeredBytes": 1700,
+          "offeredMessages": 4,
+          "sentBytes": 950,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": false,
+          "stream": false
+        },
+        {
+          "fmid": 991,
+          "offeredBytes": 1800,
+          "offeredMessages": 4,
+          "sentBytes": 1000,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": true,
+          "stream": false
+        },
+        {
+          "fmid": 853,
+          "offeredBytes": 1900,
+          "offeredMessages": 4,
+          "sentBytes": 1050,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": false,
+          "stream": true
+        },
+        {
+          "fmid": 211,
+          "offeredBytes": 2000,
+          "offeredMessages": 4,
+          "sentBytes": 1100,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": true,
+          "stream": false
+        },
+        {
+          "fmid": 214,
+          "offeredBytes": 2100,
+          "offeredMessages": 4,
+          "sentBytes": 1150,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": false,
+          "stream": false
+        },
+        {
+          "fmid": 65536,
+          "offeredBytes": 2200,
+          "offeredMessages": 4,
+          "sentBytes": 1200,
+          "sentMessages": 3,
+          "coalescedBytes": 100,
+          "coalescedFrames": 2,
+          "droppedBytes": 10,
+          "droppedFrames": 1,
+          "harness": true,
+          "stream": true
+        }
+      ]
+    },
+    {
+      "op": "transport",
+      "seconds": 5,
+      "protocols": [
+        {
+          "protocol": "tcp",
+          "sends": 20,
+          "bytes": 1000,
+          "drops": 0,
+          "droppedBytes": 0,
+          "queueBytesHighWater": 2000,
+          "queueEntriesHighWater": 30,
+          "disconnects": {
+            "Shutdown": 1,
+            "IdleTimeout": 2
+          }
+        },
+        {
+          "protocol": "ws",
+          "sends": 21,
+          "bytes": 1200,
+          "drops": 1,
+          "droppedBytes": 50,
+          "queueBytesHighWater": 2000,
+          "queueEntriesHighWater": 30,
+          "disconnects": {
+            "Shutdown": 1,
+            "IdleTimeout": 2
+          }
+        },
+        {
+          "protocol": "udp",
+          "sends": 22,
+          "bytes": 1400,
+          "drops": 2,
+          "droppedBytes": 100,
+          "queueBytesHighWater": 2000,
+          "queueEntriesHighWater": 30,
+          "disconnects": {
+            "Shutdown": 1,
+            "IdleTimeout": 2
+          }
+        }
+      ]
+    },
+    {
+      "op": "payload",
+      "bytes": 800,
+      "packets": 20,
+      "enqueued": 1000,
+      "written": 20,
+      "peers": 2,
+      "seconds": 5,
+      "gc": [
+        2,
+        1,
+        0
+      ],
+      "allocated": 1048576,
+      "logDrops": 3
+    },
+    {
+      "op": "payload",
+      "bytes": 0,
+      "packets": 0,
+      "enqueued": 500,
+      "written": 40,
+      "peers": 2,
+      "seconds": 5,
+      "gc": [
+        3,
+        1,
+        0
+      ],
+      "allocated": 1572864,
+      "logDrops": 5
+    },
+    {
+      "op": "tidi",
+      "scale": 0.875,
+      "cost": 0.05555,
+      "mode": "auto"
+    },
+    {
+      "op": "queue",
+      "peers": 2,
+      "ordered": 4,
+      "stream": 2,
+      "maxBytes": 1000,
+      "totalBytes": 1500,
+      "oldest": 500
+    },
+    {
+      "op": "queue",
+      "peers": 0
+    },
+    {
+      "op": "health",
+      "buffered": 0,
+      "drained": 0,
+      "deferred": 10,
+      "wouldBlock": 2
+    },
+    {
+      "op": "health",
+      "buffered": 2,
+      "drained": 20,
+      "deferred": 10,
+      "wouldBlock": 2
+    },
+    {
+      "op": "health",
+      "buffered": 2,
+      "drained": 25,
+      "deferred": 13,
+      "wouldBlock": 2
+    },
+    {
+      "op": "snapshot",
+      "built": 3,
+      "buildTicks": 12345600,
+      "buildAllocated": 100,
+      "publishTicks": 7500000,
+      "published": 2,
+      "coalesced": 1,
+      "dropped": 4,
+      "failures": 1,
+      "containers": 2,
+      "heavy": 60,
+      "single": 10,
+      "light": 30,
+      "relative": 60,
+      "publishAllocated": 1024
+    },
+    {
+      "op": "snapshot"
+    },
+    {
+      "op": "reconnect",
+      "enabled": true,
+      "parked": 10,
+      "resumed": 6,
+      "expired": 1,
+      "refused": 2,
+      "current": 3
+    },
+    {
+      "op": "reconnect",
+      "enabled": false
+    },
+    {
+      "op": "fire",
+      "sent": 100,
+      "never": 2,
+      "initial": 2,
+      "refresh": 3,
+      "hidden": 4,
+      "culled": 50
+    },
+    {
+      "op": "fire"
+    },
+    {
+      "op": "table",
+      "empty": true
+    },
+    {
+      "op": "table",
+      "ticks": 17968644001234567,
+      "seconds": 5.25,
+      "rows": [
+        {
+          "fmid": 90,
+          "offeredBytes": 24,
+          "offeredMessages": 2,
+          "sentBytes": 12,
+          "sentMessages": 1,
+          "coalescedBytes": 12,
+          "coalescedMessages": 1,
+          "coalescedFrames": 1,
+          "droppedBytes": 0,
+          "droppedMessages": 0,
+          "droppedFrames": 0
+        },
+        {
+          "fmid": 65536,
+          "harness": true,
+          "stream": true,
+          "offeredBytes": 9,
+          "offeredMessages": 0,
+          "sentBytes": 9,
+          "sentMessages": 0
+        }
+      ]
+    }
+  ]
+}

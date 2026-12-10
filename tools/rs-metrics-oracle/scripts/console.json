@@ -1,0 +1,147 @@
+{
+  "kind": "console",
+  "steps": [
+    {
+      "op": "gated",
+      "count": 100,
+      "text": "disabled"
+    },
+    {
+      "op": "counts"
+    },
+    {
+      "op": "verbose",
+      "value": true
+    },
+    {
+      "op": "gated",
+      "text": "[projectile] synthetic"
+    },
+    {
+      "op": "gated",
+      "text": "[projectile-hit] synthetic"
+    },
+    {
+      "op": "gated",
+      "text": "[xexport] synthetic"
+    },
+    {
+      "op": "gated",
+      "text": "[teamloadout] synthetic"
+    },
+    {
+      "op": "gated",
+      "text": "[lead] synthetic"
+    },
+    {
+      "op": "gated",
+      "text": "[orderchange] synthetic"
+    },
+    {
+      "op": "drain"
+    },
+    {
+      "op": "err",
+      "text": "separate stderr\n"
+    },
+    {
+      "op": "install"
+    },
+    {
+      "op": "out",
+      "text": "partial "
+    },
+    {
+      "op": "err",
+      "text": "same sink\n"
+    },
+    {
+      "op": "out",
+      "text": "CR\r\n"
+    },
+    {
+      "op": "char",
+      "text": "\r"
+    },
+    {
+      "op": "char",
+      "text": "x"
+    },
+    {
+      "op": "flush"
+    },
+    {
+      "op": "drain"
+    },
+    {
+      "op": "counts"
+    },
+    {
+      "op": "gated",
+      "text": "bounded",
+      "count": 8195
+    },
+    {
+      "op": "counts"
+    },
+    {
+      "op": "reset"
+    },
+    {
+      "op": "counts"
+    },
+    {
+      "op": "verbose",
+      "value": true
+    },
+    {
+      "op": "gated",
+      "text": "one"
+    },
+    {
+      "op": "complete"
+    },
+    {
+      "op": "gated",
+      "text": "after close"
+    },
+    {
+      "op": "counts"
+    },
+    {
+      "op": "drain"
+    },
+    {
+      "op": "uninstall"
+    },
+    {
+      "op": "sanitize",
+      "text": "a\n\r\u001b\u200b\u202etest",
+      "max": 128
+    },
+    {
+      "op": "sanitize",
+      "text": "abcdef",
+      "max": 3
+    },
+    {
+      "op": "sanitize",
+      "text": "\ud83d\udef0abc",
+      "max": 1
+    },
+    {
+      "op": "sanitize",
+      "text": "x\u00ady\ufeff",
+      "max": 128
+    },
+    {
+      "op": "sanitize",
+      "text": "",
+      "max": 0
+    },
+    {
+      "op": "sanitize",
+      "text": null
+    }
+  ]
+}

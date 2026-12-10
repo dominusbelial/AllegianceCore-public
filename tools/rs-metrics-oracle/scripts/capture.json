@@ -1,0 +1,68 @@
+{
+  "kind": "capture",
+  "steps": [
+    {
+      "op": "append",
+      "sent": true,
+      "hex": "08005a005a00000000000000"
+    },
+    {
+      "op": "append",
+      "sent": false,
+      "hex": "00ff10007f"
+    },
+    {
+      "op": "append",
+      "hex": ""
+    },
+    {
+      "op": "read"
+    },
+    {
+      "op": "read",
+      "hex": ""
+    },
+    {
+      "op": "read",
+      "hex": "53"
+    },
+    {
+      "op": "read",
+      "hex": "530000"
+    },
+    {
+      "op": "read",
+      "hex": "ff00000000"
+    },
+    {
+      "op": "read",
+      "hex": "53ffffffff"
+    },
+    {
+      "op": "read",
+      "hex": "5301000004"
+    },
+    {
+      "op": "read",
+      "hex": "53030000000102"
+    },
+    {
+      "op": "read",
+      "hex": "5300000000ff"
+    },
+    {
+      "op": "read",
+      "hex": "005300000000"
+    },
+    {
+      "op": "read",
+      "hex": "53000000005200000000"
+    },
+    {
+      "op": "read",
+      "hex": "005300000000ff",
+      "start": 1,
+      "count": 5
+    }
+  ]
+}

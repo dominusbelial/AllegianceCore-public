@@ -20,6 +20,31 @@ list in **reverse**.
 
 ## Top-level layout
 
+
+- **Rust capture, counters and parsers (RS-H66)** — C# port telemetry policy in
+  `src/Allegiance.Server.Rust/src/service/metrics.rs` and
+  `src/Allegiance.Server.Rust/src/service/metrics/`: outside-CRC S/R capture,
+  injected clocks/runtime observations, lazy bounded console output, P600/P619/P838
+  profiler and GC windows, P907 scheduling, P983/P990 broadcast rings/CSV,
+  H62 age and H60/H63 publication/fire counters, P942 research, SC1 skills,
+  P699b/P699c pod receipts, P745/P825 finale/matchup formatting and P1071 monthly
+  receipt rotation (H64 entry bytes; full 100ns UTC tokens). CLR peer-enumeration
+  ties are preserved by
+  `src/Allegiance.Server.Rust/src/service/metrics/broadcast/registry.rs`;
+  raw Stopwatch samples retain TimeSpan quantization. Disabled ticks allocate
+  nothing and invoke
+  no external sampler. Strict original-C#/Rust artifact comparison, unchanged
+  consumer parsers and compiled column/suppression controls:
+  `tools/rs-metrics-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/metrics.rs` and
+  `tests/Allegiance.Server.Rust.Tests/metrics_alloc.rs`; parity
+  `docs/parity/rs-h66-metrics.csv`; report
+  `docs/reports/RS_H66_CAPTURE_COUNTERS_PARSERS.md`. Native had no CSV/JSONL
+  telemetry; counter names cite `FedSrv/counters.h:10-21`, trap output
+  `FedSrv/FedSrv.CPP:2749-2798`. Main wiring stays H69 and budget instrumentation
+  stays H71; no production backend is enabled.
+
+
 - **Rust external consumer harness (RS-H70)** — opt-in URI endpoint selection for browser transport companion, WS proof, dual-style HUD snapshots and same-seat reconnect faults; bounded real-process Rust/C# launcher, capability gaps and generated V3/V4 wrappers in `tools/rs-clients/README.md`. The fixed `join_serve` endpoint currently serves TCP join/logon only; no production source or client assembly change. Receipt: `docs/reports/RS_H70_EXTERNAL_CONSUMERS.md`; parity: `docs/parity/rs-h70-external-consumers.csv`.
 
 

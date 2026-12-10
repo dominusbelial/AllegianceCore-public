@@ -1,0 +1,265 @@
+{
+  "kind": "receipts",
+  "unix": 1796864400,
+  "match": 7,
+  "sides": [
+    1,
+    0
+  ],
+  "subjects": [
+    {
+      "id": 1,
+      "sector": 0,
+      "hull": 2,
+      "lifepod": true,
+      "length": 10,
+      "pos": [
+        200,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 2,
+      "sector": 1,
+      "hull": 2,
+      "lifepod": true,
+      "pos": [
+        300,
+        0,
+        0
+      ]
+    }
+  ],
+  "home": {
+    "id": 10,
+    "sector": 0,
+    "type": 1,
+    "model": "base<&>",
+    "radius": 100
+  },
+  "steps": [
+    {
+      "op": "researchSummary"
+    },
+    {
+      "op": "research",
+      "tech": 10,
+      "name": "Tech <A>",
+      "sim": 1.125
+    },
+    {
+      "op": "research",
+      "tech": 11,
+      "name": "Tech B",
+      "sim": 5.5555
+    },
+    {
+      "op": "researchSummary"
+    },
+    {
+      "op": "skill",
+      "side": 0,
+      "skill": 0,
+      "count": 50
+    },
+    {
+      "op": "skill",
+      "side": 1,
+      "skill": 4,
+      "count": 1000
+    },
+    {
+      "op": "skill",
+      "side": null,
+      "skill": 0,
+      "count": 10
+    },
+    {
+      "op": "skill",
+      "side": 9,
+      "skill": 0,
+      "count": 10
+    },
+    {
+      "op": "damage",
+      "side": 0,
+      "station": false,
+      "type": 0,
+      "count": 2
+    },
+    {
+      "op": "damage",
+      "side": 0,
+      "station": true,
+      "type": 255,
+      "count": 3
+    },
+    {
+      "op": "skills"
+    },
+    {
+      "op": "skills",
+      "final": true
+    },
+    {
+      "op": "skill",
+      "side": 0,
+      "skill": 0
+    },
+    {
+      "op": "skills",
+      "final": true
+    },
+    {
+      "op": "skills"
+    },
+    {
+      "op": "begin",
+      "ship": 1,
+      "sim": 10,
+      "deadline": 110
+    },
+    {
+      "op": "pod",
+      "ship": 1,
+      "sim": 12,
+      "pos": [
+        110,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "pod",
+      "ship": 1,
+      "sim": 13,
+      "pos": [
+        100,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "pod",
+      "ship": 1,
+      "sim": 15,
+      "sector": 1,
+      "pos": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "pod",
+      "ship": 1,
+      "sim": 17,
+      "sector": 0,
+      "pos": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "pod",
+      "ship": 1,
+      "sim": 20,
+      "outcome": "docked"
+    },
+    {
+      "op": "pod",
+      "ship": 1,
+      "sim": 21,
+      "outcome": "docked"
+    },
+    {
+      "op": "begin",
+      "ship": 2,
+      "sim": 22
+    },
+    {
+      "op": "pod",
+      "ship": 2,
+      "sim": 30,
+      "outcome": "oxygen"
+    },
+    {
+      "op": "podWindow",
+      "sim": 70
+    },
+    {
+      "op": "podWindow",
+      "sim": 71
+    },
+    {
+      "op": "playlog",
+      "maxBytes": 1024,
+      "entries": [
+        {
+          "id": "nov",
+          "start": "2026-11-01T00:00:00Z",
+          "end": "2026-11-02T00:00:00Z",
+          "winner": 0,
+          "startTicks": 17934912000000000,
+          "endTicks": 17935776000000000
+        },
+        {
+          "id": "dec",
+          "start": "2026-12-01T00:00:00Z",
+          "end": "2026-12-02T00:00:00Z",
+          "winner": 1,
+          "startTicks": 17960832000000000,
+          "endTicks": 17961696000000000
+        },
+        {
+          "type": "session",
+          "id": "session",
+          "start": "2026-12-01T15:23:41.123Z",
+          "end": "2026-12-01T15:24:41.248Z",
+          "startExtraTicks": 4567,
+          "endExtraTicks": 1234,
+          "seconds": 60.125,
+          "callsign": "public-synthetic<&>",
+          "kind": "guest",
+          "client": "browser",
+          "kills": 2,
+          "deaths": 1,
+          "ejects": 1,
+          "launched": true,
+          "startTicks": 17961386211234567,
+          "endTicks": 17961386812481234
+        },
+        {
+          "id": "cap-0xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "start": "2026-12-01T00:00:00Z",
+          "end": "2026-12-03T00:00:00Z",
+          "startTicks": 17960832000000000,
+          "endTicks": 17962560000000000
+        },
+        {
+          "id": "cap-1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "start": "2026-12-01T00:00:00Z",
+          "end": "2026-12-03T00:00:00Z",
+          "startTicks": 17960832000000000,
+          "endTicks": 17962560000000000
+        },
+        {
+          "id": "cap-2xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "start": "2026-12-01T00:00:00Z",
+          "end": "2026-12-03T00:00:00Z",
+          "startTicks": 17960832000000000,
+          "endTicks": 17962560000000000
+        },
+        {
+          "id": "old",
+          "start": "2025-01-01T00:00:00Z",
+          "end": "2025-01-02T00:00:00Z",
+          "startTicks": 17356896000000000,
+          "endTicks": 17357760000000000
+        }
+      ]
+    }
+  ]
+}

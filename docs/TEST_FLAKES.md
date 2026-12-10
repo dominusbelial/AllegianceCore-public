@@ -12221,3 +12221,34 @@ unchanged. Evidence: `docs/reports/RS_H45_assets/fast.json` and
   time inside that cap; partial results are in
   `docs/reports/RS_H45_assets/training.json`. No proof driver, lesson, assertion
   or timeout changed.
+
+## RS-H66 qualification — 2026-12-10
+
+The unchanged C# `BroadcastTelemetryTests.cs` file contains separate
+`BroadcastTelemetryUnitTests` and `BroadcastTelemetryFixtureTests` classes.
+Units passed **11/11 ×3**. Final isolated Debug fixture runs, under the shared
+test-tier lock with artwork and after the tools build finished, each reported
+**6 passed / 1 failed / 0 skipped** (starts 02:45:40/46/51 UTC).
+`Enabled_overhead_stays_under_one_percent_of_the_p95_tick` exceeded its existing
+1% ceiling: incremental cost **0.0492/0.0485/0.0508 ms**, baseline p95
+**3.925/4.112/4.101 ms**, share **1.253/1.178/1.238%**.
+Earlier Debug attempts also failed this same assertion (1.069%, 1.173%).
+
+A separate Release investigation reported **5 passed / 2 failed**: performance
+share **2.461%** (0.0343 ms / 1.395 ms), and
+`Off_mode_records_nothing_and_on_mode_allocates_nothing_extra` observed
+off/on/on-again **21,280/29,240/15,536 bytes**. The unchanged test seam discards
+its telemetry instance when disabled (`Server.BroadcastTestSeams.cs:441-442`);
+this is an observation, not a proven explanation of the allocation result.
+No C# production source, test seam, assertion, threshold or golden was changed.
+The C# fixture gate remains red; these are baseline failures, not a waiver.
+Run receipts and the other named classes' three passing repetitions are
+summarized in `reports/RS_H66_CAPTURE_COUNTERS_PARSERS.md`; raw outputs are
+`.scratch/rs-h66/BroadcastTelemetryFixtureTests-final-{1,2,3}.log` and
+`.scratch/rs-h66/BroadcastTelemetryFixtureTests-release-1.log`.
+
+Claude review (2026-12-09 22:30 local): the same class on the idle workstation, Debug, artwork, shared lock —
+**7/7 passed ×3**, overhead share **0.898 / 0.749 / 0.788 %** (offP95 3.75–4.45 ms, 0.033 ms/tick). The lane-codex runs
+overlapped Claude's full Rust gates on the same host; `Enabled_overhead_stays_under_one_percent_of_the_p95_tick` is
+**load-sensitive with a thin margin** (~0.8–0.9 % vs 1 %), not an RS-H66 regression (RS-H66 changed no C#). Judge it on
+an idle host; the Release-only allocation observation stays open.

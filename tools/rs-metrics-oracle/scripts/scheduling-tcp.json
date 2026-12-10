@@ -1,0 +1,98 @@
+{
+  "kind": "scheduling",
+  "ms": 0,
+  "steps": [
+    {
+      "op": "sample",
+      "ms": 1000
+    },
+    {
+      "op": "sample",
+      "ms": 1000
+    },
+    {
+      "op": "drain",
+      "ms": 1800,
+      "threads": 2,
+      "pending": 32,
+      "completed": 40,
+      "sync": 3
+    },
+    {
+      "op": "complete",
+      "ms": 1900
+    },
+    {
+      "op": "sample",
+      "ms": 2000
+    },
+    {
+      "op": "delay",
+      "ticks": -3
+    },
+    {
+      "op": "delay",
+      "ticks": 0
+    },
+    {
+      "op": "delay",
+      "ticks": 500
+    },
+    {
+      "op": "delay",
+      "ticks": 1000
+    },
+    {
+      "op": "delay",
+      "ticks": 1001
+    },
+    {
+      "op": "delay",
+      "ticks": 8000000
+    },
+    {
+      "op": "delay",
+      "ticks": 99000000
+    },
+    {
+      "op": "drain",
+      "ms": 2050,
+      "threads": 4,
+      "pending": 1,
+      "completed": 50
+    },
+    {
+      "op": "complete",
+      "ms": 2100
+    },
+    {
+      "op": "sample",
+      "ms": 2101
+    },
+    {
+      "op": "drain",
+      "ms": 2200,
+      "threads": 4,
+      "pending": 0,
+      "completed": 55
+    },
+    {
+      "op": "sample",
+      "ms": 3200
+    },
+    {
+      "op": "dispose"
+    },
+    {
+      "op": "complete",
+      "ms": 3300
+    },
+    {
+      "op": "drain",
+      "ms": 4000,
+      "threads": 4,
+      "completed": 60
+    }
+  ],
+  "udp": false
+}

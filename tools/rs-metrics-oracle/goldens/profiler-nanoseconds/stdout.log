@@ -1,0 +1,4 @@
+[tickprof] window 5s ticks=2 tick-wall mean=1.23ms p95=1.23ms max=1.23ms
+[tick-quantiles] ticks=2 p50Ms=1.235 p95Ms=1.235 p99Ms=1.235 histogramUs=1234:2
+  step:raw                           mean    0.62  p95    1.23  max    1.23ms  (   50%)
+[gcprof] window 5s ticks=2 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=0.0MB (0.0KB/tick) heapAfterGc=8.0MB worstPause=0.00ms

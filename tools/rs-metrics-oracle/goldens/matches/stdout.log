@@ -1,0 +1,7 @@
+[matchup] mission #0 match=1 seed=66 goals=conquest side0=0:(none) side1=0:(none) homeSwap=False homes=1050,1051 map=synthetic mapSeed=66 rotation=cycle#0 cap=900
+[finale] research showcase epoch=00000000000000000000000000000066 armedBy=0: bounded finale armed; deadline=100.125; timeout=900s; legal loadouts only, native station damage may be unavailable
+[finale] deadline winner side=0 by=kills values=side=0 kills=3 deaths=1; side=1 kills=1 deaths=3 epoch=00000000000000000000000000000066 armedBy=0
+[finale] cap winner side=0 by=kills values=side=0 kills=3 deaths=1; side=1 kills=1 deaths=3 elapsed=900.001
+[gameover] mission #0 -> Stage Over, iSideWinner=0, 2 peer(s), result packet 144 bytes; match=1 seed=66 goals=conquest side0=0:(none) side1=0:(none) homeSwap=False homes=1050,1051 map=synthetic mapSeed=66 rotation=cycle#0 cap=900
+[matchup] mission #0 match=2 seed=67 side0=0:(none) side1=0:(none) homeSwap=True homes=1051,1050 map=synthetic mapSeed=67 rotation=cycle#0 cap=900
+[gameover] mission #0 -> Stage Over, iSideWinner=NA(draw), 2 peer(s), result packet 144 bytes; match=2 seed=67 side0=0:(none) side1=0:(none) homeSwap=True homes=1051,1050 map=synthetic mapSeed=67 rotation=cycle#0 cap=900

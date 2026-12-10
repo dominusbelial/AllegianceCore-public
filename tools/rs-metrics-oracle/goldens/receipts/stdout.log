@@ -1,0 +1,35 @@
+[research] match 7 side 0 civ 0: 0 developments, first at none, last at none
+[research-done] side 0 civ 0 '' tech 10 'Tech <A>' at sim-t 1.125
+[research-done] side 0 civ 0 '' tech 11 'Tech B' at sim-t 5.556
+[research] match 7 side 0 civ 0: 2 developments, first at 1.125, last at 5.556
+[skills] match 7 side 0 snapshot
+[skills] match 7 side 0: flight 50 warp 0 autopilot 0 targeting 0 guns 0 missiles 0 chaff 0 booster 0 cloak 0 probes 0 scouting 0 mines 0 ship-damage 0 station-damage 0 station-kills 0 nanite-ship 0 nanite-station 0 order-goto 0 order-attack 0 order-build 0 order-repair 0 drone-build 0 drone-mine 0 eject 0 pod-rescue 0 dock 0 relaunch 0 purchase 0 research 0 chat 0 voice 0 ship-kills 0
+[skills] match 7 side 0 coverage 1/32
+[skills] match 7 side 0 damage-types: ship-0 2 station-255 3
+[skills] match 7 side 1 snapshot
+[skills] match 7 side 1: flight 0 warp 0 autopilot 0 targeting 0 guns 1000 missiles 0 chaff 0 booster 0 cloak 0 probes 0 scouting 0 mines 0 ship-damage 0 station-damage 0 station-kills 0 nanite-ship 0 nanite-station 0 order-goto 0 order-attack 0 order-build 0 order-repair 0 drone-build 0 drone-mine 0 eject 0 pod-rescue 0 dock 0 relaunch 0 purchase 0 research 0 chat 0 voice 0 ship-kills 0
+[skills] match 7 side 1 coverage 1/32
+[skills] match 7 side 1 damage-types: 
+[skills] match 7 side 0 final
+[skills] match 7 side 0: flight 50 warp 0 autopilot 0 targeting 0 guns 0 missiles 0 chaff 0 booster 0 cloak 0 probes 0 scouting 0 mines 0 ship-damage 0 station-damage 0 station-kills 0 nanite-ship 0 nanite-station 0 order-goto 0 order-attack 0 order-build 0 order-repair 0 drone-build 0 drone-mine 0 eject 0 pod-rescue 0 dock 0 relaunch 0 purchase 0 research 0 chat 0 voice 0 ship-kills 0
+[skills] match 7 side 0 coverage 1/32
+[skills] match 7 side 0 damage-types: ship-0 2 station-255 3
+[skills] match 7 side 1 final
+[skills] match 7 side 1: flight 0 warp 0 autopilot 0 targeting 0 guns 1000 missiles 0 chaff 0 booster 0 cloak 0 probes 0 scouting 0 mines 0 ship-damage 0 station-damage 0 station-kills 0 nanite-ship 0 nanite-station 0 order-goto 0 order-attack 0 order-build 0 order-repair 0 drone-build 0 drone-mine 0 eject 0 pod-rescue 0 dock 0 relaunch 0 purchase 0 research 0 chat 0 voice 0 ship-kills 0
+[skills] match 7 side 1 coverage 1/32
+[skills] match 7 side 1 damage-types: 
+[skills] match 7 side 0 snapshot
+[skills] match 7 side 0: flight 50 warp 0 autopilot 0 targeting 0 guns 0 missiles 0 chaff 0 booster 0 cloak 0 probes 0 scouting 0 mines 0 ship-damage 0 station-damage 0 station-kills 0 nanite-ship 0 nanite-station 0 order-goto 0 order-attack 0 order-build 0 order-repair 0 drone-build 0 drone-mine 0 eject 0 pod-rescue 0 dock 0 relaunch 0 purchase 0 research 0 chat 0 voice 0 ship-kills 0
+[skills] match 7 side 0 coverage 1/32
+[skills] match 7 side 0 damage-types: ship-0 2 station-255 3
+[skills] match 7 side 1 snapshot
+[skills] match 7 side 1: flight 0 warp 0 autopilot 0 targeting 0 guns 1000 missiles 0 chaff 0 booster 0 cloak 0 probes 0 scouting 0 mines 0 ship-damage 0 station-damage 0 station-kills 0 nanite-ship 0 nanite-station 0 order-goto 0 order-attack 0 order-build 0 order-repair 0 drone-build 0 drone-mine 0 eject 0 pod-rescue 0 dock 0 relaunch 0 purchase 0 research 0 chat 0 voice 0 ship-kills 0
+[skills] match 7 side 1 coverage 1/32
+[skills] match 7 side 1 damage-types: 
+[pod-trip] eject ship=1 side=0 sector=0 at=10.00 oxygen=100.00 home=0 station=10
+[pod-trip] {"Ship":1,"Side":0,"Outcome":"docked","EjectSector":0,"EjectAt":10,"HomeSector":0,"Station":10,"Route":[{"Sector":0,"At":10},{"Sector":1,"At":15},{"Sector":0,"At":17}],"HomeAt":12,"RadiusAt":13,"BayAt":null,"ApproachAt":12,"EndAt":20,"EndSector":0,"EndPosition":[10,0,0],"Seconds":10,"OxygenAllowance":100,"WaitedAtBay":6,"PodHull":2,"PodCapabilities":4,"StationType":1,"StationModel":"base\u003C\u0026\u003E","StationRadius":100,"StationPosition":[0,0,0],"StationForward":[0,0,1],"StationUp":[0,1,-0],"EndVelocity":[0,0,0],"EndForward":[-0,-0,-1],"EndUp":[0,1,0],"EndTurnRates":[0,0,0]}
+[pod-trip] eject ship=2 side=0 sector=1 at=22.00 oxygen=0.00 home= station=
+[pod-trip] {"Ship":2,"Side":0,"Outcome":"oxygen","EjectSector":1,"EjectAt":22,"HomeSector":null,"Station":null,"Route":[{"Sector":1,"At":22}],"HomeAt":null,"RadiusAt":null,"BayAt":null,"ApproachAt":null,"EndAt":30,"EndSector":1,"EndPosition":[300,0,0],"Seconds":8,"OxygenAllowance":0,"WaitedAtBay":0,"PodHull":2,"PodCapabilities":4,"StationType":null,"StationModel":null,"StationRadius":null,"StationPosition":null,"StationForward":null,"StationUp":null,"EndVelocity":[0,0,0],"EndForward":[-0,-0,-1],"EndUp":[0,1,0],"EndTurnRates":[0,0,0]}
+[pod-trip] window at=70.00 docked=1 rescued=0 oxygen=1 oxygen-home=0 other=0 active=0 median-trip-s=8.00 p95-trip-s=10.00 oxygen-allowance-s=0.00 waited-at-bay-s=6.00
+[pod-trip] window at=71.00 docked=0 rescued=0 oxygen=0 oxygen-home=0 other=0 active=0 median-trip-s=0.00 p95-trip-s=0.00 oxygen-allowance-s=0.00 waited-at-bay-s=0.00
+[playlog] written=3 dropped=4 writeFailures=0

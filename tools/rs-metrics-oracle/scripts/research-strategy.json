@@ -1,0 +1,27 @@
+{
+  "kind": "receipts",
+  "match": 7,
+  "sides": [
+    0,
+    1
+  ],
+  "cookie": 66,
+  "strategy": true,
+  "steps": [
+    {
+      "op": "research",
+      "tech": 10,
+      "name": "Tech A",
+      "sim": 1.125
+    },
+    {
+      "op": "research",
+      "tech": 11,
+      "name": "Tech B",
+      "sim": 5.5555
+    },
+    {
+      "op": "researchSummary"
+    }
+  ]
+}

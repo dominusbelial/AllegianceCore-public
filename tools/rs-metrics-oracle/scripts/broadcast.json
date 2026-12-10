@@ -1,0 +1,460 @@
+{
+  "kind": "broadcast",
+  "subjects": [
+    {
+      "id": 1,
+      "sector": 0,
+      "side": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 2,
+      "sector": 0,
+      "side": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ],
+      "docked": true
+    },
+    {
+      "id": 3,
+      "sector": 0,
+      "side": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ],
+      "dead": true
+    },
+    {
+      "id": 4,
+      "sector": 0,
+      "side": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ],
+      "lifepod": true
+    },
+    {
+      "id": 5,
+      "sector": 0,
+      "side": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ],
+      "parented": true
+    },
+    {
+      "id": 6,
+      "sector": 1,
+      "side": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 7,
+      "sector": 0,
+      "side": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 8,
+      "sector": 0,
+      "side": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 9,
+      "sector": 0,
+      "side": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 10,
+      "sector": 0,
+      "side": 0,
+      "pos": [
+        0,
+        0,
+        0
+      ],
+      "vel": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "peers": [
+    {
+      "id": 1,
+      "ship": 1,
+      "sector": 0,
+      "tracked": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        99
+      ]
+    },
+    {
+      "id": 2,
+      "ship": 1,
+      "sector": 0,
+      "tracked": [
+        8,
+        9
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "op": "advance",
+      "second": 100
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "080015001500000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "080016001600000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "080017001700000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "080018001800000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "080019001900000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "08001a001a00000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "08001b001b00000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "08001c001c00000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "08001d001d00000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "08001e001e00000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "08005a005a00000008001a001a00000008005a005a00000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "01000200"
+    },
+    {
+      "op": "send",
+      "peer": 2,
+      "hex": "0800d007d007000000000000"
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "bytes": 100,
+      "key": 2,
+      "category": 1,
+      "split": 30
+    },
+    {
+      "op": "send",
+      "peer": 2,
+      "bytes": 50,
+      "key": 12
+    },
+    {
+      "op": "send",
+      "peer": 2,
+      "hex": "080039003900000000000000",
+      "key": -1
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "0800d500d500000000000000",
+      "category": 4
+    },
+    {
+      "op": "stamp",
+      "peer": 1,
+      "ship": 2,
+      "sim": 1000,
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "stamp",
+      "peer": 1,
+      "ship": 3,
+      "sim": 1000,
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "stamp",
+      "peer": 1,
+      "ship": 4,
+      "sim": 1000,
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "stamp",
+      "peer": 1,
+      "ship": 5,
+      "sim": 1000,
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "stamp",
+      "peer": 1,
+      "ship": 6,
+      "sim": 1000,
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "stamp",
+      "peer": 1,
+      "ship": 7,
+      "sim": 1000,
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "stamp",
+      "peer": 1,
+      "ship": 8,
+      "sim": 1000,
+      "pos": [
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "stamp",
+      "peer": 1,
+      "ship": 99,
+      "sim": 1000,
+      "pos": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "op": "stamp",
+      "peer": 2,
+      "ship": 8,
+      "sim": 6000
+    },
+    {
+      "op": "sweep",
+      "peer": 1,
+      "sim": 6000
+    },
+    {
+      "op": "sweep",
+      "peer": 1,
+      "sim": 10000
+    },
+    {
+      "op": "sweep",
+      "peer": 2,
+      "sim": 10000
+    },
+    {
+      "op": "report",
+      "now": 100,
+      "sim": 10000,
+      "unix": 1796864400,
+      "seconds": 5,
+      "queues": {
+        "coalesced": 7,
+        "dropped": 2,
+        "totalBytes": 200,
+        "maxBytes": 150,
+        "ordered": 3,
+        "stream": 2,
+        "oldest": 100
+      }
+    },
+    {
+      "op": "advance",
+      "second": 101
+    },
+    {
+      "op": "retirePeer",
+      "peer": 2
+    },
+    {
+      "op": "report",
+      "now": 101,
+      "sim": 11000,
+      "unix": 1796864401,
+      "seconds": 1
+    },
+    {
+      "op": "advance",
+      "second": 106
+    },
+    {
+      "op": "report",
+      "now": 106,
+      "sim": 12000,
+      "unix": 1796864406,
+      "seconds": 5
+    },
+    {
+      "op": "retireShips",
+      "keep": [
+        8
+      ]
+    },
+    {
+      "op": "reset"
+    },
+    {
+      "op": "advance",
+      "second": 110
+    },
+    {
+      "op": "send",
+      "peer": 1,
+      "hex": "08005a005a00000000000000"
+    },
+    {
+      "op": "report",
+      "now": 110,
+      "sim": 10,
+      "unix": 1796864410,
+      "seconds": 4
+    }
+  ]
+}
