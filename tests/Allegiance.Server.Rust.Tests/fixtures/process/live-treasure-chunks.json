@@ -1,0 +1,62 @@
+{
+  "core": "live/treasure.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 2,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        101,
+        102
+      ],
+      "energy": 10,
+      "ammo": 3,
+      "fuel": 20,
+      "fraction": 0.5,
+      "shield": 0.2
+    }
+  ],
+  "treasures": [
+    {
+      "sector": 0,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "code": 4,
+      "payload": 500,
+      "amount": 500,
+      "lifespan": 0.6
+    }
+  ],
+  "ticks": [
+    {
+      "nowBits": "3ff0000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff4000000000000",
+      "controls": []
+    }
+  ]
+}

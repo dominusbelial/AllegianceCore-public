@@ -1,0 +1,1849 @@
+{
+  "core": "live/signatures.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": []
+    },
+    {
+      "id": 901,
+      "hull": 0,
+      "side": 1,
+      "sector": 0,
+      "position": [
+        400,
+        0,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        101,
+        102,
+        103,
+        104
+      ]
+    }
+  ],
+  "ticks": [
+    {
+      "nowBits": "3fa999999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fb999999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fc3333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fc999999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fd0000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fd3333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fd6666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fd999999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fdccccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fe0000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fe199999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fe3333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fe4cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fe6666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fe8000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fe999999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3feb333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3feccccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fee666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff0000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 35840,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff0cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff199999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff2666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff3333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff4000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff4cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff599999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff6666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff7333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff8000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff8cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ff999999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ffa666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ffb333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ffc000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ffccccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ffd99999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3ffe666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fff333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4000000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4000666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4000cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4001333333333333",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400199999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4002000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4002666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4002cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4003333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400399999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4004000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4004666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4004cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4005333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400599999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4006000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4006666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4006cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4007333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400799999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4008000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4008666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4008cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4009333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400999999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400a000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400a666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400acccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400b333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400b99999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400c000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400c666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400ccccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400d333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400d99999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400e000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400e666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400ecccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400f333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "400f99999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4010000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4010333333333333",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4010666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "401099999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4010cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4011000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4011333333333333",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4011666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "401199999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4011cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4012000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4012333333333333",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4012666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "401299999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4012cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4013000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4013333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4013666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "401399999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4013cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4014000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4014333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4014666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "401499999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4014cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4015000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4015333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4015666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "401599999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4015cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4016000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4016333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4016666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "401699999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4016cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4017000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4017333333333334",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4017666666666667",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "401799999999999a",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4017cccccccccccd",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4018000000000000",
+      "controls": [
+        {
+          "id": 901,
+          "state": 1024,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    }
+  ]
+}

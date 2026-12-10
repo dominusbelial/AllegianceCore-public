@@ -1,0 +1,1011 @@
+{
+  "core": "live/treasure.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [],
+  "treasures": [],
+  "ticks": [
+    {
+      "nowBits": "3fe0000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff0000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff8000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4000000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4004000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4008000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "400c000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4010000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4012000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4014000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4016000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4018000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "401a000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "401c000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "401e000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4020000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4021000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4022000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4023000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4024000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4025000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4026000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4027000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4028000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4029000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "402a000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "402b000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "402c000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "402d000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "402e000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "402f000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4030000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4030800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4031000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4031800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4032000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4032800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4033000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4033800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4034000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4034800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4035000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4035800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4036000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4036800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4037000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4037800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4038000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4038800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4039000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4039800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403a000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403a800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403b000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403b800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403c000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403c800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403d000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403d800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403e000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403e800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403f000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "403f800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4040000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4040400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4040800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4040c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4041000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4041400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4041800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4041c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4042000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4042400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4042800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4042c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4043000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4043400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4043800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4043c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4044000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4044400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4044800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4044c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4045000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4045400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4045800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4045c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4046000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4046400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4046800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4046c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4047000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4047400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4047800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4047c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4048000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4048400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4048800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4048c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4049000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4049400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4049800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4049c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404a000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404a400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404a800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404ac00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404b000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404b400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404b800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404bc00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404c000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404c400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404c800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404cc00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404d000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404d400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404d800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404dc00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404e000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404e400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404e800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404ec00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404f000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404f400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404f800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "404fc00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4050000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4050200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4050400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4050600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4050800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4050a00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4050c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4050e00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4051000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4051200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4051400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4051600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4051800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4051a00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4051c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4051e00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4052000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4052200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4052400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4052600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4052800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4052a00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4052c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4052e00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4053000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4053200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4053400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4053600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4053800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4053a00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4053c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4053e00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4054000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4054200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4054400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4054600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4054800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4054a00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4054c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4054e00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4055000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4055200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4055400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4055600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4055800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4055a00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4055c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4055e00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4056000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4056200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4056400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4056600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4056800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4056a00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4056c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4056e00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4057000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4057200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4057400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4057600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4057800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4057a00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4057c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4057e00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4058000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4058200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4058400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4058600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4058800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4058a00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4058c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4058e00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4059000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4059200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4059400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4059600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4059800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4059a00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4059c00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "4059e00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405a000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405a200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405a400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405a600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405a800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405aa00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405ac00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405ae00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405b000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405b200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405b400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405b600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405b800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405ba00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405bc00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405be00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405c000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405c200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405c400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405c600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405c800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405ca00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405cc00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405ce00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405d000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405d200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405d400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405d600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405d800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405da00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405dc00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405de00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405e000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405e200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405e400000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405e600000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405e800000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405ea00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405ec00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405ee00000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405f000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405f200000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "405f400000000000",
+      "controls": []
+    }
+  ],
+  "treasureRate": 0.016666666666666666
+}

@@ -1,0 +1,136 @@
+{
+  "core": "live/treasure.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 5464,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        0,
+        0,
+        5000
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        101
+      ]
+    }
+  ],
+  "treasures": [],
+  "ticks": [
+    {
+      "nowBits": "4024000000000000",
+      "controls": [
+        {
+          "id": 5464,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "403e000000000000",
+      "controls": [
+        {
+          "id": 5464,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "404e000000000000",
+      "controls": [
+        {
+          "id": 5464,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "404e800000000000",
+      "controls": [
+        {
+          "id": 5464,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "4056800000000000",
+      "controls": [
+        {
+          "id": 5464,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "405e000000000000",
+      "controls": [
+        {
+          "id": 5464,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "405e400000000000",
+      "controls": [
+        {
+          "id": 5464,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    }
+  ],
+  "treasureRate": 0.016666666666666666
+}

@@ -11,6 +11,7 @@ pub mod credentials;
 mod io;
 mod lifecycle;
 mod listing;
+pub mod live;
 pub mod lobby;
 pub mod output;
 pub mod process;

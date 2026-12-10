@@ -45,6 +45,32 @@ list in **reverse**.
   stays H71; no production backend is enabled.
 
 
+- **Rust live world graph (RS-H69D, partial)** — `src/Allegiance.Server.Rust/src/server/live.rs` and its
+  adapters under `src/Allegiance.Server.Rust/src/server/live/` drive H35–H41,
+  H42 mines and H43–H50 synchronously from H36. H43 holds ship equipment and ordered
+  membership; world identities are distinct from reusable wire IDs. Retired
+  launcher metadata preserves old projectile references after constructor
+  consumption and wire-ID reuse. Consecutive projectile registration groups
+  preserve expiry order around late ships; H42 supplies global contact sorting.
+  The mission RNG continues after H23 population. H47 treasure drift, expiry,
+  scans, regeneration and deferred awards live in
+  `src/Allegiance.Server.Rust/src/server/live/treasure.rs`; H24 WireIds reserves
+  shared object IDs across ships, rounds, mines and treasures within the live graph.
+  `src/Allegiance.Server.Rust/src/server/live/mines.rs` composes H42 expiry,
+  dwell attrition, worst-hit application, blast destruction and H50 mine sight;
+  wire-only spark seeds preserve opaque launcher identities across ID reuse.
+  `src/Allegiance.Server.Rust/src/server/live/support.rs` composes H46B nanite
+  repair over H45 steering and H41 damage, including clipped/doubled credit;
+  native warp routing includes personal scanner knowledge before a side sweep. C#
+  `src/Allegiance.Server/Server.Lifecycle.cs` (lines 953–1008),
+  `src/Allegiance.Server/Server.Broadcast.cs` (lines 161–215) and
+  `src/Allegiance.Core/Model/Sector.cs` (lines 1027–1282) own call placement.
+  Public C# raw-bit world comparisons: `tools/rs-process-oracle/live_world.py`;
+  focused tests: `tests/Allegiance.Server.Rust.Tests/process_live_world.rs`;
+  parity: `docs/parity/rs-h69d-live-world.csv`; receipt:
+  `docs/reports/RS_H69D_LIVE_WORLD.md`. Ordinary Games, claimed-game creation,
+  session flight ingress and automatic match completion remain gated.
+
 - **Rust process continuation (RS-H69C, partial)** — dynamic mission/research
   Brotli producers in `src/Allegiance.Server.Rust/src/server/briefing.rs`,
   an opt-in fixture H61/H62/H63 projection in

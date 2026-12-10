@@ -1,0 +1,518 @@
+//! RS-H69D synchronous world composition. The H36 mission owns phase clocks;
+//! H43 owns ships/equipment and ordered sector membership. Other owners borrow
+//! that state at their C# call sites, never a second simulated ship collection.
+//!
+//! Server.Broadcast.cs:161-192 calls Mission.Update before host rule phases;
+//! Server.Lifecycle.cs:953-1007 wires synchronous economy/combat callbacks.
+//! Native: Igc/missionigc.cpp:3127-3185, clusterIGC.cpp:97-357.
+//! This graph is exercised by explicit process fixtures. Ordinary configured
+//! games remain refused until the remaining adapter families are composed.
+mod combat;
+mod docking;
+mod economy;
+mod health;
+mod navigation;
+pub mod research;
+mod sight;
+pub use sight::StaticView;
+mod mines;
+mod ships;
+mod support;
+mod treasure;
+
+use super::bootstrap::StartupError;
+use crate::{
+    data::{catalog::StaticCore, file_map::BootWorld, net_random::NetRandom},
+    sim::{dock, fire, jobs_econ, motion::Vector, stages},
+    visibility::{state::SideVisibility, sweep::SideInfo},
+    world::{Stage, WorldKey, arena::Handle},
+};
+use std::{collections::BTreeMap, sync::Arc};
+
+/// Events are produced by real owner callbacks, in order, for the future output
+/// adapter. They are observations of committed state, never scripted inputs.
+#[derive(Clone, Copy, Debug)]
+pub enum Effect {
+    Shot {
+        ship: u64,
+        projectile: u64,
+        wire: i16,
+        shot: fire::Shot,
+    },
+    Damage {
+        target: u64,
+        result: fire::DamageResult,
+        hit: fire::Hit,
+    },
+    Kill {
+        victim: u64,
+        credit: Option<fire::Dealer>,
+        hit: fire::Hit,
+        offer: Option<(i16, i16)>,
+    },
+    MineDestroyed {
+        mine: u64,
+        fraction: f32,
+    },
+    MineHit {
+        mine: u64,
+        ship: u64,
+        p1: Vector,
+        p2: Vector,
+    },
+    Impact(fire::Impact),
+    Explosion(fire::Explosion),
+    Contact(crate::collision::contacts::Event),
+    Job(jobs_econ::Event),
+    Dock(dock::Event),
+}
+
+#[derive(Clone, Copy)]
+struct RetiredSource {
+    wire: i16,
+    dealer: fire::Dealer,
+    repair: crate::sim::jobs_support::repair::Credit,
+}
+impl RetiredSource {
+    fn from_ship(
+        wire: i16,
+        ship: &dock::Ship,
+        repair: crate::sim::jobs_support::repair::Credit,
+    ) -> Self {
+        Self {
+            wire,
+            repair,
+            dealer: fire::Dealer {
+                id: ship.id,
+                mission: ship.mission.expect("world ship"),
+                side: ship.side,
+                kind: fire::DealerKind::Ship,
+                player: ship.peer,
+                experience: 1.0,
+            },
+        }
+    }
+}
+
+pub struct Actor {
+    pub wire_id: i16,
+    pub identity: u64,
+    pub handle: Handle,
+    model_order: u64,
+    pub health: fire::Health,
+    pub visibility: usize,
+    stats: crate::sim::motion::HullStats,
+    weapon_scratch: fire::WeaponScratch,
+    mounts: Vec<fire::Mount>,
+    pub navigation: crate::sim::orders::navigation::Navigation,
+    pub autopilot: bool,
+    pub warning: u8,
+    pub treasure: crate::sim::treasure::ShipAward,
+    pub support: support::SupportState,
+    pub last_mine_explosion: f64,
+}
+
+/// One identity namespace per incarnation, shared by every object kind. Wire
+/// IDs may collide across kinds and be recycled without aliasing old callbacks.
+pub struct State {
+    pub key: WorldKey,
+    pub core: Arc<StaticCore>,
+    active_sector: i16,
+    pub ships: dock::World,
+    pub actors: Vec<Actor>,
+    retired_sources: BTreeMap<u64, RetiredSource>,
+    pub jobs: jobs_econ::Jobs,
+    pub visibility: Vec<SideVisibility>,
+    pub sides: Vec<SideInfo>,
+    pub effects: Vec<Effect>,
+    blast: Option<fire::BlastQueue>,
+    pub damage_clock: fire::DamageClock,
+    pub economy: crate::rules::economy::Economy,
+    pub research: Vec<research::Research>,
+    pub random: NetRandom,
+    object_ids: crate::world::ids::WireIds,
+    pub treasures: treasure::Treasures,
+    pub mines: Vec<mines::Mine>,
+    static_models: Vec<sight::StaticModel>,
+    next_identity: u64,
+    next_model_order: u64,
+    model_tails: Vec<(i16, u64)>,
+    next_station_wire: i32,
+    matrix: [[f32; 20]; 20],
+    friendly_fire: bool,
+    pub native_goto: bool,
+    pub crowding: bool,
+    crowding_cost: f32,
+}
+impl State {
+    fn allocate_identity(&mut self) -> u64 {
+        let id = self.next_identity;
+        self.next_identity = id.checked_add(1).expect("world identity exhausted");
+        id
+    }
+    fn allocate_model_order(&mut self) -> u64 {
+        let order = self.next_model_order;
+        self.next_model_order = order
+            .checked_add(1)
+            .expect("model registration order exhausted");
+        order
+    }
+    pub fn actor(&self, wire: i16) -> Option<&Actor> {
+        self.actors.iter().find(|a| a.wire_id == wire)
+    }
+    pub fn wire_for_identity(&self, id: u64) -> Option<i16> {
+        self.actors
+            .iter()
+            .find(|a| a.identity == id)
+            .map(|a| a.wire_id)
+            .or_else(|| self.retired_sources.get(&id).map(|s| s.wire))
+    }
+    pub fn ship(&self, wire: i16) -> Option<&dock::Ship> {
+        self.ships.ship(self.actor(wire)?.identity)
+    }
+    pub fn ship_mut(&mut self, wire: i16) -> Option<&mut dock::Ship> {
+        let id = self.actor(wire)?.identity;
+        self.ships.ship_mut(id)
+    }
+    fn live(&self, id: u64) -> bool {
+        self.mines.iter().any(|m| m.identity == id && m.value.live)
+            || self.ships.ship(id).is_some_and(|s| s.live && !s.dead())
+            || self
+                .static_models
+                .iter()
+                .any(|s| s.identity == id && s.live)
+    }
+}
+
+pub struct LiveWorld {
+    pub stages: stages::Mission,
+    pub state: State,
+    sectors: Vec<combat::Sector>,
+    sight: Vec<sight::Scratch>,
+    job_scratch: jobs_econ::Scratch,
+    pub transit: crate::sim::transit::Transit,
+    navigation: navigation::Scratch,
+    docking: Vec<dock::Scratch>,
+    mine_scratch: Vec<mines::Scratch>,
+}
+impl LiveWorld {
+    /// Cold values come exclusively from the configured H19/H23 boot. Native
+    /// import order is retained; dynamic actor IDs are assigned after H24 boot.
+    /// The caller transfers its post-population mission RNG; never reseed it.
+    pub fn from_boot(
+        key: WorldKey,
+        boot: &BootWorld<'_>,
+        core: Arc<StaticCore>,
+        now: f64,
+        random: NetRandom,
+    ) -> Result<Self, StartupError> {
+        let mut stages = stages::Mission::new(now, boot.initial_spawns.len() + 16);
+        stages.sides = boot.sides.iter().map(|s| s.id).collect();
+        stages.sectors = boot
+            .sectors
+            .iter()
+            .map(|s| {
+                // Server sectors start active, including imported maps whose
+                // exported flag is false. C# Sector.cs:215-226,369-380;
+                // native missionigc.cpp:4053; clusterIGC.cpp:492-496.
+                stages::Sector::new(s.data.cluster_id, now, 128)
+            })
+            .collect();
+        stages.stage = Stage::Started;
+        let matrix = core
+            .base
+            .constants
+            .damage_constants
+            .map(|r| r.map(|v| v.value()));
+        let mut ships = dock::World::default();
+        ships.mission_time = now;
+        let mut state = State {
+            key,
+            core,
+            active_sector: -1,
+            ships,
+            actors: Vec::with_capacity(boot.initial_spawns.len() + 16),
+            retired_sources: BTreeMap::new(),
+            jobs: jobs_econ::Jobs::new(),
+            visibility: Vec::new(),
+            sides: boot
+                .sides
+                .iter()
+                .map(|s| SideInfo {
+                    id: s.id,
+                    ally_group: None,
+                    signature_resistance: s.civilization.gas_base_attributes[12].value(),
+                })
+                .collect(),
+            effects: Vec::with_capacity(128),
+            blast: Some(fire::BlastQueue::new(32)),
+            damage_clock: fire::DamageClock::new(now),
+            economy: economy::boot(boot),
+            research: research::boot(boot)?,
+            random,
+            object_ids: crate::world::ids::WireIds::new(
+                boot.population.as_ref().map_or(71000, |p| p.next_object_id),
+            ),
+            treasures: treasure::boot(boot, now),
+            mines: Vec::new(),
+            static_models: Vec::new(),
+            next_identity: 1,
+            next_model_order: 1,
+            model_tails: boot
+                .sectors
+                .iter()
+                .map(|s| (s.data.cluster_id, 0))
+                .collect(),
+            next_station_wire: boot.population.as_ref().map_or(9187, |p| p.next_station_id),
+            matrix,
+            friendly_fire: false,
+            native_goto: false,
+            crowding: true,
+            crowding_cost: 0.0,
+        };
+        state.ships.sectors = boot
+            .sectors
+            .iter()
+            .map(|s| (s.data.cluster_id, Vec::new()))
+            .collect();
+        sight::boot(&mut state, boot);
+        for sector in &state.treasures.mission.sectors {
+            for treasure in &sector.treasures {
+                state.object_ids.retain(treasure.data.object_id);
+            }
+        }
+        state.jobs.sides = boot
+            .sides
+            .iter()
+            .map(|s| jobs_econ::Side {
+                id: s.id,
+                ally: None,
+            })
+            .collect();
+        state.economy.initial_payday(now);
+        stages.payday_interval = state.economy.cfg.payday_interval;
+        stages.next_payday = state.economy.next_payday();
+        let transit = navigation::boot(&state, boot);
+        let sectors = (0..stages.sectors.len())
+            .map(|_| combat::Sector::new())
+            .collect();
+        let sight = (0..stages.sectors.len())
+            .map(|_| Default::default())
+            .collect();
+        let docking = (0..stages.sectors.len())
+            .map(|_| dock::Scratch::default())
+            .collect();
+        let mut live = Self {
+            stages,
+            state,
+            sectors,
+            sight,
+            job_scratch: Default::default(),
+            transit,
+            navigation: Default::default(),
+            docking,
+            mine_scratch: (0..boot.sectors.len())
+                .map(|_| Default::default())
+                .collect(),
+        };
+        for spawn in &boot.initial_spawns {
+            let side = boot.sides.iter().find(|s| s.id == spawn.side_id);
+            let ga = side.map(|s| &s.civilization.gas_base_attributes);
+            let id = live.insert_ship(
+                spawn.id,
+                spawn.hull_id,
+                Some(spawn.side_id),
+                boot.sectors[spawn.sector].data.cluster_id,
+                Vector(spawn.position.map(|v| v.value())),
+                now,
+                ga,
+            )?;
+            let station = spawn.station_id.and_then(|wire| {
+                live.state
+                    .static_models
+                    .iter()
+                    .find(|s| s.wire_id == wire && s.kind == sight::StaticKind::Station)
+                    .map(|s| s.identity)
+            });
+            let ship = live.state.ships.ship_mut(id).unwrap();
+            ship.station = station;
+            ship.pilot_type = spawn.pilot_type;
+            live.state.actors.last_mut().unwrap().autopilot = spawn.autopilot;
+            live.transit.flight_mut(id).unwrap().npc = spawn.pilot_type < 10;
+        }
+        live.state.treasure_visibility();
+        Ok(live)
+    }
+
+    /// H36 is the sole clock/chunk owner. All hooks run synchronously; effects
+    /// are appended only after each owner has applied its mutation.
+    pub fn update(&mut self, now: f64) -> Result<(), stages::ClockError> {
+        let Self {
+            stages,
+            state,
+            sectors,
+            sight,
+            job_scratch,
+            transit,
+            navigation,
+            docking,
+            mine_scratch,
+        } = self;
+        state.effects.clear();
+        state.ships.started = stages.stage == Stage::Started;
+        stages.update(
+            now,
+            &mut |mission: &mut stages::Mission, event: stages::Event| {
+                let sector = mission.sectors.iter().position(|s| s.id == event.sector);
+                state.active_sector = event.sector;
+                match event.stage {
+                    "side" => state.research_tick(event.object, event.time),
+                    "model" => {
+                        if let Some(si) = sector {
+                            sectors[si].before_model(state, mission, event);
+                        }
+                        if let Some(a) = state.actors.iter_mut().find(|a| a.wire_id == event.object)
+                            && mission
+                                .model(a.handle)
+                                .is_some_and(|m| event.time > m.last_update)
+                        {
+                            a.warning = 0;
+                        }
+                    }
+                    "bounds" | "crowding" => state.environmental_damage(event),
+                    "damageClock" => state.damage_clock.update(event.time),
+                    "prepare" => {
+                        if let Some(si) = sector {
+                            sectors[si].begin_models();
+                        }
+                        state.prepare(mission, event.sector);
+                        state.prepare_cost(event.delta as f32);
+                        state.refresh_station_attributes(event.sector);
+                        for (id, clock) in &mut transit.sectors {
+                            if let Some(sector) = mission.sectors.iter().find(|s| s.id == *id) {
+                                *clock = sector.last_update;
+                            }
+                        }
+                    }
+                    "preplot" if mission.native_ship_phases => state.preplot(event, job_scratch),
+                    "validatePlan" if !mission.native_ship_phases => {
+                        state.preplot(event, job_scratch)
+                    }
+                    "plot" => {
+                        state.plot(mission, event, transit, navigation);
+                    }
+                    "aleph" | "ripcord" => {
+                        state.transit_phase(mission, event, transit, navigation);
+                    }
+                    "energy" | "mounts" | "cloak" | "weapons" | "shield" | "afterburner" => {
+                        if let Some(si) = sector {
+                            state.ship_phase(mission, event, &mut sectors[si]);
+                        }
+                    }
+                    "modelBoundary" => {
+                        if let Some(si) = sector {
+                            sectors[si].after_models(state, mission, event);
+                            state.treasure_models(si, event.time);
+                        }
+                    }
+                    "combat" => {
+                        if let Some(si) = sector {
+                            sectors[si].combat(state, event.time, event.delta as f32);
+                            state.publish(mission, event.sector, transit);
+                        }
+                    }
+                    "asteroidCollisions" => {
+                        if let Some(si) = sector {
+                            docking[si].begin_tick();
+                            sectors[si].contacts(
+                                state,
+                                event.time - event.delta,
+                                event.time,
+                                &mut docking[si],
+                            );
+                            state.publish(mission, event.sector, transit);
+                        }
+                    }
+                    "dock" => {
+                        if let Some(si) = sector {
+                            state.dock(event, &mut docking[si]);
+                        }
+                        state.publish(mission, event.sector, transit);
+                    }
+                    "rescue" | "stationRescue" => {
+                        if let Some(si) = sector {
+                            state.rescue_pass(event, &mut docking[si]);
+                        }
+                    }
+                    "mining" => {
+                        state.mining(event, job_scratch);
+                        state.publish(mission, event.sector, transit);
+                    }
+                    "building" => {
+                        state.building(event, job_scratch);
+                        state.publish(mission, event.sector, transit);
+                    }
+                    "mines" => {
+                        if let Some(si) = sector.filter(|&si| mission.sectors[si].active) {
+                            state.mine_contacts(event, &mut mine_scratch[si]);
+                        }
+                    }
+                    "treasure" => {
+                        if let Some(si) = sector {
+                            state.treasure_scan(si, event);
+                        }
+                    }
+                    "stationRegen" => state.regenerate_stations(event.sector, event.delta as f32),
+                    "visibility" => {
+                        if let Some(si) = sector {
+                            state.resolve_visibility(event.sector, &mut sight[si]);
+                        }
+                    }
+                    "payday" => {
+                        state.payday(event.time);
+                        state.treasure_regenerate(
+                            event.time,
+                            mission.payday_interval + event.time - mission.next_payday,
+                            &mission.sectors,
+                            sectors,
+                        );
+                        state.treasure_visibility();
+                    }
+                    _ => {}
+                }
+            },
+        )
+    }
+
+    pub fn projectile_count(&self) -> usize {
+        self.sectors
+            .iter()
+            .map(combat::Sector::projectile_count)
+            .sum()
+    }
+
+    pub fn set_friendly_fire(&mut self, enabled: bool) {
+        self.state.friendly_fire = enabled;
+    }
+    pub fn controls(
+        &mut self,
+        wire: i16,
+        controls: crate::sim::motion::Controls,
+        buttons: i32,
+    ) -> bool {
+        let Some(ship) = self.state.ship_mut(wire) else {
+            return false;
+        };
+        ship.equipment.inputs.controls = controls;
+        ship.equipment.state_m = buttons;
+        true
+    }
+    pub fn mount(&mut self, wire: i16, part: i16, mount: u8, amount: i32) -> bool {
+        let Some(part) = self.state.core.base.parts.get(part).cloned() else {
+            return false;
+        };
+        self.state
+            .ship_mut(wire)
+            .is_some_and(|s| s.equipment.mount_part(&part, amount, mount, 240))
+    }
+}

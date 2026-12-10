@@ -1,0 +1,228 @@
+{
+  "core": "live/heavy.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        101
+      ]
+    },
+    {
+      "id": 901,
+      "hull": 0,
+      "side": 1,
+      "sector": 0,
+      "position": [
+        0,
+        0,
+        -80
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": []
+    }
+  ],
+  "ticks": [
+    {
+      "nowBits": "3fa999999999999a",
+      "controls": [
+        {
+          "id": 900,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fb999999999999a",
+      "controls": [
+        {
+          "id": 900,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fc3333333333334",
+      "controls": [
+        {
+          "id": 900,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fc999999999999a",
+      "controls": [
+        {
+          "id": 900,
+          "state": 0,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fd0000000000000",
+      "controls": [
+        {
+          "id": 900,
+          "state": 0,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "id": 902,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ],
+      "spawn": [
+        {
+          "id": 902,
+          "hull": 0,
+          "side": 0,
+          "sector": 0,
+          "position": [
+            0,
+            0,
+            -65
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "parts": [
+            105
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fd3333333333334",
+      "controls": [
+        {
+          "id": 900,
+          "state": 0,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "id": 902,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fd6666666666667",
+      "controls": [
+        {
+          "id": 900,
+          "state": 0,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "id": 902,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "nowBits": "3fd999999999999a",
+      "controls": [
+        {
+          "id": 900,
+          "state": 0,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "id": 902,
+          "state": 32768,
+          "values": [
+            0,
+            0,
+            0,
+            -1
+          ]
+        }
+      ]
+    }
+  ],
+  "observeDamage": true
+}

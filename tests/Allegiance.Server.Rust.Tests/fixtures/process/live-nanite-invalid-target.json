@@ -1,0 +1,62 @@
+{
+  "core": "live/nanite.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "nativePhases": true,
+  "nativeGoto": true,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [
+        106
+      ],
+      "pilot": 2,
+      "ore": 12
+    },
+    {
+      "id": 901,
+      "hull": 4,
+      "side": 1,
+      "sector": 0,
+      "position": [
+        0,
+        0,
+        -100
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [],
+      "fraction": 0.2
+    }
+  ],
+  "actions": [
+    {
+      "kind": "repair",
+      "ship": 900,
+      "target": 901
+    }
+  ],
+  "ticks": [
+    {
+      "nowBits": "3fa999999999999a",
+      "controls": []
+    }
+  ]
+}

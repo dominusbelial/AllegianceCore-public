@@ -712,3 +712,11 @@ path = "../../tests/Allegiance.Server.Rust.Tests/perf_alloc.rs"
 [[example]]
 name = "perf_synthetic"
 path = "../../tools/rs-perf-oracle/synthetic.rs"
+
+[[example]]
+name = "process_live_world"
+path = "../../tools/rs-process-oracle/live_main.rs"
+
+[[test]]
+name = "process_live_world"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_live_world.rs"

@@ -344,3 +344,6 @@ webSocket.preLogonMaxMessageBytes,WebSocketConfig.PreLogonMaxMessageBytes,RS-H30
 webSocket.publicUrl,WebSocketConfig.PublicUrl,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
 webSocket.sendTimeoutSeconds,WebSocketConfig.SendTimeoutSeconds,RS-H30/H31; RS-H69C composition,normal startup: conservative H17 activation gate; configured games refused before bind
 researchBriefings with same-side NPCs,ServerConfig.Games.ResearchPlans,RS-H58/H69C composition,explicit selected-plan fixture needs NPC production-identity adapter
+ServerConfig.Sim.NativeCollisionQueue,ServerConfig.Sim.NativeCollisionQueue,RS-H39/H42; RS-H69D composition,explicit cold-world fixture: synchronous swept queue and deployable adapters incomplete; refused before bind
+ServerConfig.Games live world,ServerConfig.Games,RS-H42/H43/H46B/H47/H51/H54/H58/H59; RS-H69D composition,ordinary Games remain refused: session flight graph and complete rules not composed
+ServerConfig.Lobby claimed game world,ServerConfig.Lobby,RS-H64/H69D composition,valid claims retain failure completion until same complete configured-game world is available

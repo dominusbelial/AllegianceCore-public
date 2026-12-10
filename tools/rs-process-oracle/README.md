@@ -1,4 +1,4 @@
-# RS-H69C process proof (partial composition)
+# RS-H69 process proof (partial composition)
 
 `allegiance-server --process-fixture <fixture.json>` starts the actual main
 binary. The fixture supplies a frozen join-world projection and an optional
@@ -10,7 +10,7 @@ feeds are refused.
 This is an incomplete process composition. Normal configured games are
 refused before listeners bind. The cold world, join projection and H36 models
 are not yet one live entity/rule/visibility/event world; ordinary flight,
-combat, economy and rotation are not certified. H69C leaves that wiring open.
+combat, economy and rotation are not certified. H69D adds the tested simulation graph described below; session integration and complete rules remain open.
 The report lists every remaining boundary; H69B's later coverage audit must
 not be mistaken for implementing it.
 
@@ -146,3 +146,78 @@ owners are in `refused-settings.csv`.
 
 H69C receipt: [process completion](../../docs/reports/RS_H69C_PROCESS_COMPLETION.md).
 H69A's report and parity rows are retained unchanged.
+
+
+## RS-H69D live simulation graph
+
+`server/world.rs` now constructs `server/live.rs` from the H19/H23 boot. Main's
+H24 mission callback calls its H36 stages. H43 retains ship equipment and ordered
+membership; adapters synchronously call the existing movement, equipment,
+weapon/damage, contact, transit/navigation, mining/construction, treasury,
+research, treasure and visibility owners. Rescue recognition remains in sector phases;
+H24's `rescues` and `stationRescues` phases perform placement. Its
+`treasurePickups` phase applies H47 awards to those same ships and H48 treasury. Cold world
+validation finishes before listener binding. Native collision queue mode names
+its uncomposed adapters in a startup refusal.
+
+The independent `LiveWorld.cs` probe constructs the same public binary core/map
+using production C# `Mission.Assemble`. Actual `Mission.Update`, `ServerHost`
+dock/warp callbacks, research completion and host rescue routines produce the
+reference state. No C# production seam, simulation arithmetic, scripted frame
+feed or expected-state input is added. `live_corpus.py` explicitly regenerates
+synthetic inputs offline; times and scalar observations use raw IEEE bits.
+
+```
+python3 tools/rs-process-oracle/live_world.py --write
+python3 tools/rs-process-oracle/live_world.py
+cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --test process_live_world
+```
+
+Strict mode requires the public gzip references under `goldens/`. The checker
+compares both live arms and the persistent C# references, including resources,
+health, shot wire IDs, visibility, ore, stations, treasury, buckets and global attributes.
+Consecutive projectile groups preserve registration order around late ships;
+H42 sorts contacts across all groups. The expiry cases cover legacy and native
+ship phases. A nonlethal simultaneous-hit case records actual ordered C# damage
+callbacks. Treasure tapes cover drift/expiry, powerups/offers/cash, competing
+pickers, flag gates, multi-chunk queued references and payday regeneration.
+Shot and treasure wire IDs share H24's allocator; H47 generated IDs are
+provisional until canonical allocation before publication. The live graph reuses
+H24's WireIds owner; the H24 entity-registry/session handoff remains open.
+Cold boot transfers the post-population mission RNG into the graph.
+
+Lethal gun, expiry-blast and physical-contact cases compare actual sector
+removal, best-damage dealer callbacks, buffered-offer clearing, the distinct
+bounds callback and station income after destruction. The C# kill callback is
+an observer here; H51 host death/ejection/scoring remains uncomposed.
+
+H46B repair orders use the canonical H43 resources, H45 navigation and H41
+negative-power shots. Tapes cover both phase modes, turning, clipped healing,
+station targets, hostile-target clearing, the bomber repair-credit bonus and
+cross-sector travel. Native routing uses H45's personal scanner/LOS before the
+first H50 side sweep. Full wingman, carrier and resupply jobs remain open.
+
+Twenty compiled mutants cover energy, miner timing, ore sale, round scheduling,
+contact order/credit, source retirement, kill credit, treasure model/award/ID
+ownership, rescue placement, repair plotting/credit, personal warp scanning,
+mine contact admission, wire spark seeds, model expiry order and imported
+sector activity.
+Each must produce a named
+first divergence. Build/mutant work occurs outside the shared .NET execution
+lease. Main's strict checker includes this proof and recursively pins only owned
+adapter sources; no shared owner, Cargo, index, ledger or glossary is pinned.
+
+H42 mine tapes exercise strict expiry, moving-ship dwell, worst-hit fields and
+reverse ship cue order, blast destruction, expiry before later projectile groups,
+recycled launcher IDs, native ship phases, inactive sectors and imported maps with exported inactive
+flags. Server sectors start active as C# and native initialization require. Deployment is a
+fixture input to the real mine owner; launcher inventory/control dispatch remains
+gated. Mines also join H50 sight and H47 regeneration obstacles.
+
+This is partial composition: the frozen H53/H57 join/output projection still
+needs to share live actors and dispatch flight and rule commands. Full launcher,
+death/drop/flag-secure/scoring, AI/team/strategy/finale adapters and automatic publication /
+rotation / update permission are incomplete. Ordinary Games and valid claimed
+world creation remain refused. These graph tapes do not satisfy the two-minute
+TCP/WS flight/fire smoke or RS-H69E periodic parity. See
+[the H69D report](../../docs/reports/RS_H69D_LIVE_WORLD.md) for actual run results.

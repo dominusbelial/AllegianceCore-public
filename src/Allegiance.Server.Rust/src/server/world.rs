@@ -8,9 +8,9 @@ use crate::{
         catalog::{MissionMap, StaticCore},
         file_map::BootOptions,
         igc::File,
-        population,
+        net_random::NetRandom,
+        population, topology,
     },
-    sim::stages,
     tick::Owner,
     world::{Stage, WorldKey},
 };
@@ -20,6 +20,11 @@ pub struct ColdWorld {
     pub core: Arc<StaticCore>,
     pub map: MissionMap,
     pub options: BootOptions,
+    pub native_ship_phases: bool,
+    pub native_goto: bool,
+    pub friendly_fire: bool,
+    pub crowding: bool,
+    pub treasure_regen_sets: [i16; 2],
 }
 impl ColdWorld {
     pub fn core(config: &ResolvedConfig, root: &Path) -> Result<Arc<StaticCore>, StartupError> {
@@ -61,10 +66,18 @@ impl ColdWorld {
                 };
                 let options = BootOptions::from_resolved(config, index, 1, 20261207, None)
                     .map_err(|e| StartupError(e.to_string()))?;
+                if flag(&config.values, "sim.nativeCollisionQueue", false) {
+                    return Err(StartupError("unsupported ServerConfig.Sim.NativeCollisionQueue: live H39/H42 queue adapters are incomplete".into()));
+                }
                 Ok(Self {
                     core: Arc::clone(&core),
                     map,
                     options,
+                    native_ship_phases: flag(&config.values,"sim.nativeShipPhases",false),
+                    native_goto: config.effective.get("sim.nativeGotoPlan").and_then(|v|v.as_bool()).unwrap_or(true),
+                    crowding: text(&config.values,"sim.crowdingPenalty","native")!="off",
+                    friendly_fire: game["allowFriendlyFire"].as_bool().unwrap_or(false),
+                    treasure_regen_sets:[game["treasure"]["playerRegenerateSet"].as_i64().unwrap_or(1) as i16,game["treasure"]["neutralRegenerateSet"].as_i64().unwrap_or(1) as i16],
                 })
             })
             .collect()
@@ -73,7 +86,7 @@ impl ColdWorld {
 
 pub struct RuntimeWorld {
     pub key: WorldKey,
-    pub stages: stages::Mission,
+    pub live: super::live::LiveWorld,
 }
 pub fn boot<'a>(
     owner: &mut Owner<'a>,
@@ -81,21 +94,42 @@ pub fn boot<'a>(
 ) -> Result<Vec<RuntimeWorld>, StartupError> {
     cold.iter()
         .map(|input| {
-            let boot = population::boot(&input.core, &input.map, &input.options)
-                .map_err(|e| StartupError(e.to_string()))?;
-            let mut stages = stages::Mission::new(owner.now, 128);
-            stages.sides = boot.sides.iter().map(|s| s.id).collect();
-            stages.sectors = boot
-                .sectors
-                .iter()
-                .map(|s| stages::Sector::new(s.data.cluster_id, owner.now, 128))
-                .collect();
+            // H23's mission stream survives cold population into live updates.
+            // C# Server.Lifecycle.cs:1580-1586,1658-1684; native missionigc.cpp:3269-3294.
+            let mut random = NetRandom::new(input.options.population.mission_seed);
+            let seed = topology::select_seed(
+                input.options.population.rotation_seed,
+                input.options.population.seed,
+                Some(&mut random),
+                || unreachable!("mission stream"),
+            );
+            let mut map_random = NetRandom::new(seed);
+            let boot = population::boot_with(
+                &input.core,
+                &input.map,
+                &input.options,
+                &mut map_random,
+                &mut random,
+            )
+            .map_err(|e| StartupError(e.to_string()))?;
             let key = owner.bring_up(boot);
-            // The proof's mission is already started. Normal configured games are
-            // still refused until all session/rule planes share this live world.
             owner.world_mut(key).unwrap().stage = Stage::Started;
-            stages.stage = Stage::Started;
-            Ok(RuntimeWorld { key, stages })
+            let world = owner.world(key).expect("just booted world");
+            let mut live = super::live::LiveWorld::from_boot(
+                key,
+                &world.boot,
+                Arc::clone(&input.core),
+                owner.now,
+                random,
+            )?;
+            // C# Server.Lifecycle.cs:1648-1655 resolves the flags once per incarnation.
+            live.stages.native_ship_phases = input.native_ship_phases;
+            live.state.native_goto = input.native_goto;
+            live.set_friendly_fire(input.friendly_fire);
+            live.state.crowding = input.crowding;
+            live.state.treasures.mission.params.player_regen_set = input.treasure_regen_sets[0];
+            live.state.treasures.mission.params.neutral_regen_set = input.treasure_regen_sets[1];
+            Ok(RuntimeWorld { key, live })
         })
         .collect()
 }

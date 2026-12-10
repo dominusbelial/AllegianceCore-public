@@ -768,6 +768,16 @@ fn console_reader() -> mpsc::Receiver<String> {
 }
 
 pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupError> {
+    // Cold adapters/capacity checks complete before any listener binds.
+    // C# Server.Lifecycle.cs:87-91 assembles missions before StartNetworking.
+    let mut owner = Owner::new(boot.settings.updates_per_second);
+    owner.time_scale = boot
+        .settings
+        .effective
+        .get("liveSettings.timeScale")
+        .and_then(|v| v.as_f64())
+        .unwrap_or(1.0);
+    let mut worlds = super::world::boot(&mut owner, &boot.cold)?;
     let logging = Logging::start(flag(&boot.settings.values, "consoleVerbose", false))?;
     let log = logging.log.clone();
     let mut ingress = ingress::Ingress::<()>::new(ingress::Settings::default());
@@ -811,8 +821,6 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
     let mut directory =
         Directory::start(&boot, &network, log.clone()).map_err(super::StartupError)?;
     let updates = Updates::start(&boot.settings, log.clone())?;
-    let mut owner = Owner::new(boot.settings.updates_per_second);
-    let mut worlds = super::world::boot(&mut owner, &boot.cold)?;
     let commands = console_reader();
     let start = Instant::now();
     let period = Duration::from_secs_f64(owner.period);
@@ -879,9 +887,16 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                 && let Some(world) = worlds.iter_mut().find(|world| world.key == key)
             {
                 world
-                    .stages
-                    .update(owner.now, &mut |_: &mut crate::sim::stages::Mission, _| {})
+                    .live
+                    .update(owner.now)
                     .map_err(|_| tick::CallbackError)?;
+            }
+            if let tick::Event::Step(stage @ ("rescues" | "stationRescues" | "treasurePickups")) =
+                event
+            {
+                for world in &mut worlds {
+                    world.live.host_phase(stage, owner.now);
+                }
             }
             if event == tick::Event::Advanced {
                 process.advance(&network, ms, owner, &commands);

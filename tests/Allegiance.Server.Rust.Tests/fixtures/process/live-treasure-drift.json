@@ -1,0 +1,73 @@
+{
+  "core": "live/treasure.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [],
+  "treasures": [
+    {
+      "sector": 0,
+      "position": [
+        100,
+        100,
+        0
+      ],
+      "velocity": [
+        30,
+        -10,
+        5
+      ],
+      "code": 4,
+      "payload": 500,
+      "amount": 500,
+      "lifespan": 0.5
+    },
+    {
+      "sector": 0,
+      "position": [
+        600,
+        100,
+        0
+      ],
+      "velocity": [
+        15,
+        5,
+        -10
+      ],
+      "code": 5,
+      "payload": -2,
+      "amount": 0,
+      "lifespan": 120
+    }
+  ],
+  "ticks": [
+    {
+      "nowBits": "3f847ae147ae147b",
+      "controls": []
+    },
+    {
+      "nowBits": "3fb999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fc3333333333333",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe0000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff4cccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "400c000000000000",
+      "controls": []
+    }
+  ]
+}
