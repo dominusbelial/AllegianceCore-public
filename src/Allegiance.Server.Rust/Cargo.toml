@@ -707,7 +707,6 @@ path = "../../tests/Allegiance.Server.Rust.Tests/perf.rs"
 [[test]]
 name = "perf_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/perf_alloc.rs"
-required-features = ["perf-count-alloc"]
 
 # RS-H71 — the deterministic 20 Hz synthetic window driver (oracle arm).
 [[example]]

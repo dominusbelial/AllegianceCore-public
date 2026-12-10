@@ -19,7 +19,7 @@
   "tests/Allegiance.Server.Rust.Tests/fixtures/perf/v0-excerpt.csv": "58a112217583cbf63d3f9ba2f84369cb1f59e425e311961194b930497b278567",
   "tests/Allegiance.Server.Rust.Tests/fixtures/perf/v0-excerpt.log": "98c6a3dffbffa3d30d2ea4ae8f6d00e14516bd69937b8429c8219652fe6dfb51",
   "tests/Allegiance.Server.Rust.Tests/perf.rs": "a07e5c3850355ac2aa1060bd39d51623768c70ef7980caf6f7735a71e92ab70a",
-  "tests/Allegiance.Server.Rust.Tests/perf_alloc.rs": "216553af27642ae1771e40086efe3da3488e2ab9c7afc806746480d6b05dee06",
+  "tests/Allegiance.Server.Rust.Tests/perf_alloc.rs": "006768177ea32e53532a46efd9fd45661a751841599347ad315ba25c3dd7e8ac",
   "tools/rs-perf-oracle/check.py": "4394369f2cfa56b3172f8353213f1e2a15572a20c919d98127e538045dc19c0b",
   "tools/rs-perf-oracle/goldens/synthetic/profile.csv": "c6fb724409e2929a4b1889c2345535a368a065eae153a064fdce5c77d7d19dfa",
   "tools/rs-perf-oracle/goldens/synthetic/samples.csv": "c89c3e03c6957bb7cea80a59bd0b3874b0c0bae97d307662aefd573f42de973a",

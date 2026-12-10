@@ -1,6 +1,11 @@
 //! RS-H71 counting global allocator (`perf-count-alloc`): allocation counts and
 //! bytes per thread, and the zero-allocation tick contract measured with the
 //! real counter installed at the crate root.
+//!
+//! Gated by `cfg` instead of `required-features`: the oracles' mutant-crate copiers drop each
+//! `[[test]]` block as a header plus two lines, so a third `required-features` line would be
+//! orphaned (and collide with RS-H67B's) in their copied manifests.
+#![cfg(feature = "perf-count-alloc")]
 use allegiance_server::perf::alloc::{self, Counting};
 use allegiance_server::perf::window::{Config, Perf};
 use allegiance_server::service::metrics::Output;
