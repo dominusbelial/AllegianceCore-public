@@ -653,3 +653,17 @@ path = "../../tests/Allegiance.Server.Rust.Tests/events.rs"
 [[test]]
 name = "events_alloc"
 path = "../../tests/Allegiance.Server.Rust.Tests/events_alloc.rs"
+
+# RS-H59 — civ strategy and telemetry differential (Rust arm; owned target).
+[[example]]
+name = "strategy_oracle"
+path = "../../tools/rs-strategy-oracle/main.rs"
+
+# RS-H59 — civ strategy and telemetry (owned targets only).
+[[test]]
+name = "strategy"
+path = "../../tests/Allegiance.Server.Rust.Tests/strategy.rs"
+
+[[test]]
+name = "strategy_alloc"
+path = "../../tests/Allegiance.Server.Rust.Tests/strategy_alloc.rs"

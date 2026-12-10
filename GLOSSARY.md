@@ -39,6 +39,24 @@ list in **reverse**.
   `docs/reports/RS_H58_SHOWCASE_SKIRMISH.md`; parity:
   `docs/parity/rs-h58-showcase.csv`. No production backend is enabled.
 
+- **Rust civ strategy and research telemetry (RS-H59)** — C# civ profile and
+  portfolio loading/validation (profile identity fingerprint, routes, economy),
+  the seeded plan selection (two `u32` indices of the canonical portfolio
+  input's SHA-256, no RNG), the execution plan (income/builds/research order),
+  bounded coverage receipts and `[research-done]`/`[research]` attribution in
+  `src/Allegiance.Server.Rust/src/rules/strategy.rs` and
+  `src/Allegiance.Server.Rust/src/rules/strategy/`. These are C# port policies
+  (P942 research attribution, P999/P1000 profiles and portfolios, P1001
+  execution plans); native supplies only the decoded civ/tech parameters
+  (`Igc/igc.h` civ/tech fields) through the research graph, and the native AI
+  (`Wopr`/drones) and the MCP commander stay out of this module. Independent
+  production C#/Rust proof with compiled controls:
+  `tools/rs-strategy-oracle/README.md`; tests
+  `tests/Allegiance.Server.Rust.Tests/strategy.rs` and
+  `tests/Allegiance.Server.Rust.Tests/strategy_alloc.rs`. Receipt:
+  `docs/reports/RS_H59_CIV_STRATEGY.md`; parity:
+  `docs/parity/rs-h59-strategy.csv`. No production backend is enabled.
+
 
 - **Rust victory and game over (RS-H52A)** — native/C# conquest and territory,
   prosperity/artifacts and flags/kills, inactive-side/alliance selection, countdown
