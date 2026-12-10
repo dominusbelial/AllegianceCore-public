@@ -132,7 +132,16 @@ def run_process(command, work: Path, requests: Path, label: str):
     }
 
 
+def ensure_built():
+    """Build both arms, so the live proof passes on a fresh checkout (Claude, RS-H65 gate fix 2026-12-09)."""
+    subprocess.run(["cargo", "build", "--release", "--locked", "--quiet", "--example", "admin_serve"],
+                   cwd=ROOT / "src" / "Allegiance.Server.Rust", env=env(), check=True)
+    subprocess.run(["dotnet", "build", str(HERE / "rs-admin-oracle.csproj"), "-nologo", "-v", "q", "-c", "Release",
+                    "-p:NuGetAudit=false"], cwd=ROOT, env=env(), check=True, stdout=subprocess.DEVNULL)
+
+
 def main():
+    ensure_built()
     SCRATCH.mkdir(parents=True, exist_ok=True)
     work_rust = SCRATCH / "rust"
     work_csharp = SCRATCH / "csharp"

@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 from urllib.parse import urlsplit
 
-from launch import ROOT, HERE, endpoint
+from launch import ROOT, HERE, endpoint, ensure_built
 
 TOOLS = ['p1051-browser-host', 'p1048-ws-proof', 'hud2-proof', 'reconnect-fault']
 # The same H53 per-run clock fields, and no other normalization.
@@ -45,6 +45,7 @@ def main():
     parser.add_argument('--world', type=Path, help='H53 local probe world; enables the full join/HUD comparison')
     parser.add_argument('--out', type=Path, default=ROOT / '.scratch/rs-h70/smoke')
     args = parser.parse_args()
+    ensure_built(TOOLS)
     args.out.mkdir(parents=True, exist_ok=True)
     receipts = []
     # This is a .NET consumer test run; wait for the shared tier lock ourselves.

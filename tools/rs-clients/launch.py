@@ -17,6 +17,17 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 RUST = ROOT / 'src/Allegiance.Server.Rust/target/debug/examples/join_serve'
 CSHARP = HERE / 'bin/Debug/net10.0/rs-clients.dll'
+CONSUMERS = ('p1051-browser-host', 'p1048-ws-proof', 'hud2-proof', 'reconnect-fault')
+
+
+def ensure_built(consumers=()):
+    """Build what the harness runs, so it passes on a fresh checkout (Claude, RS-H70 gate fix 2026-12-09)."""
+    env = dict(os.environ, PATH=str(Path.home() / '.cargo/bin') + os.pathsep + os.environ.get('PATH', ''))
+    subprocess.run(['cargo', 'build', '--locked', '--quiet', '--example', 'join_serve'],
+                   cwd=ROOT / 'src/Allegiance.Server.Rust', env=env, check=True)
+    for project in [HERE / 'rs-clients.csproj', *(ROOT / f'tools/{c}/{c}.csproj' for c in consumers)]:
+        subprocess.run(['dotnet', 'build', str(project), '-nologo', '-v', 'q', '-c', 'Debug', '-p:NuGetAudit=false'],
+                       cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
 
 
 def wait_port(process, port, timeout):

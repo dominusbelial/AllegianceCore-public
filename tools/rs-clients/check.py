@@ -15,6 +15,7 @@ from generate import SCRIPTS
 
 
 def main():
+    launch.ensure_built()
     with open('/tmp/allegiance-test-tiers.lock', 'w') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         subprocess.run(['dotnet', str(launch.CSHARP), 'self-test'], check=True)
