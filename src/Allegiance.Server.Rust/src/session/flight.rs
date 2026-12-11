@@ -373,6 +373,22 @@ impl FlightSession {
             &mut (Controls::default(), 0),
         )
     }
+    /// H69H composition accessor: retain H56's packet-local scripted controls
+    /// while host-owned purchase handlers run between individual messages.
+    /// This forwards to the unchanged dispatcher and exposes no rule decision.
+    #[allow(clippy::too_many_arguments)]
+    pub fn message_in_packet(
+        &mut self,
+        peer: u32,
+        bytes: &[u8],
+        world: &mut dock::World,
+        transit: &mut transit::Transit,
+        site: &mut impl Site,
+        scripted: &mut bool,
+        saved: &mut (Controls, i32),
+    ) -> Outcome {
+        self.message_inner(peer, bytes, world, transit, site, scripted, saved)
+    }
     #[allow(clippy::too_many_arguments)]
     fn message_inner(
         &mut self,

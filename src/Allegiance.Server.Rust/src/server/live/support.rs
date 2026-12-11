@@ -17,6 +17,7 @@ pub struct SupportState {
     pub slots: Slots,
     pub credit: repair::Credit,
     pub behaviour: i32,
+    pub combat: crate::sim::orders::combat::Combat,
     pub(super) dodge: Vec<native::Obstacle>,
 }
 impl LiveWorld {

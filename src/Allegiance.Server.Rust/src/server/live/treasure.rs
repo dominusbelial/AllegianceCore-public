@@ -82,6 +82,37 @@ pub(super) fn insert(mission: &mut t::Mission, sector: usize, data: t::TreasureD
     mission.all.push((sector, index));
 }
 impl LiveWorld {
+    /// The site's HitTreasureEvent boundary (ServerHost.cs:1556-1579), also
+    /// callable by the synthetic host-callback corpus. Proximity eligibility
+    /// stays in H47's scanner; the site itself only checks the flag refusal.
+    pub fn recognize_treasure(&mut self, ship: i16, treasure: i16) -> bool {
+        let Some(actor) = self.state.actor(ship) else {
+            return false;
+        };
+        let Some(ship) = self.state.ships.ship(actor.identity) else {
+            return false;
+        };
+        for (si, sector) in self.state.treasures.mission.sectors.iter().enumerate() {
+            if let Some(ti) = sector
+                .treasures
+                .iter()
+                .position(|t| t.alive && t.data.object_id == treasure)
+            {
+                let t = &sector.treasures[ti];
+                if !t::hit_gate(
+                    actor.treasure.flag,
+                    ship.side,
+                    t.data.code,
+                    t.data.treasure_id,
+                ) {
+                    return false;
+                }
+                self.state.treasures.queued.push((actor.identity, si, ti));
+                return true;
+            }
+        }
+        false
+    }
     /// A real directly placed treasure, as used by drops and public fixtures.
     /// H24 allocates its wire ID from the shared live-model namespace.
     pub fn insert_treasure(
@@ -103,6 +134,74 @@ impl LiveWorld {
     }
 }
 impl State {
+    pub(super) fn decline_part(&mut self, ship: u64, part: i16, amount: i16, now: f64) {
+        let Some(ship) = self.ships.ship(ship) else {
+            return;
+        };
+        let Some(sector) = ship.sector else {
+            return;
+        };
+        let Some(si) = self.ships.sectors.iter().position(|s| s.0 == sector) else {
+            return;
+        };
+        let treasure = t::drop_treasure(
+            part,
+            t::CODE_PART,
+            amount,
+            ship.position,
+            ship.equipment.kinematics.velocity,
+            ship.equipment.hull.length.value(),
+            25.0,
+            120.0,
+            si,
+            sector,
+            now,
+            (now * 1000.0) as u32,
+            0,
+            &mut self.random,
+        );
+        self.place_treasure(si, treasure);
+        let ti = self.treasures.mission.sectors[si].treasures.len() - 1;
+        let t = &self.treasures.mission.sectors[si].treasures[ti];
+        let d = &t.data;
+        let mut message = [0; 48];
+        crate::wire::messages_001_035::TreasureSpawn {
+            p0: d.p0,
+            v0: d.v0,
+            lifespan: d.lifespan,
+            time0: d.time0,
+            object_id: d.object_id,
+            treasure_id: d.treasure_id,
+            cluster_id: d.cluster_id,
+            amount: d.amount,
+            treasure_code: d.code,
+            create_now: d.create_now,
+        }
+        .encode(&mut message)
+        .expect("declined TREASURE");
+        let visibility = &self.visibility[self.treasures.visibility[si][ti]];
+        let recipients: Vec<_> = self
+            .peer_economy
+            .bindings
+            .iter()
+            .filter_map(|&(id, peer)| {
+                if self.peer_economy.parked.contains(&peer) {
+                    return None;
+                }
+                self.ships
+                    .ship(id)
+                    .filter(|s| {
+                        s.sector == Some(sector)
+                            && s.side
+                                .is_some_and(|side| side >= 0 && visibility.seen_by_side(side))
+                    })
+                    .map(|_| peer)
+            })
+            .collect();
+        for peer in recipients {
+            self.peer_send(peer, &message);
+        }
+    }
     /// A drop created by the kill callback: the canonical H24 allocator owns
     /// the wire ID (Mission.NextObjectId, Mission.cs:786-798) and the instant
     /// visibility refresh runs before any other owner observes it.
@@ -379,7 +478,8 @@ impl State {
         owner.pickups.clear();
     }
     pub(super) fn treasure_drain(&mut self) {
-        for (id, si, ti) in self.treasures.queued.drain(..) {
+        let mut queued = std::mem::take(&mut self.treasures.queued);
+        for (id, si, ti) in queued.drain(..) {
             let Some(actor) = self.actors.iter_mut().find(|a| a.identity == id) else {
                 continue;
             };
@@ -408,17 +508,53 @@ impl State {
             eq.energy = resources.energy;
             eq.set_fuel(resources.fuel);
             eq.set_ammo(i32::from(resources.ammo));
-            if let t::Award::Cash { amount } = award {
-                // No session peers are registered yet. This is C#'s real
-                // non-peer GiveSideMoney branch, not an invented player wallet.
-                if let Some(side) = ship.side {
-                    self.economy.give_side_money(side, i64::from(amount));
-                }
-            }
+            let wire = treasure.data.object_id;
+            let sector_id = treasure.data.cluster_id;
+            let amount = treasure.data.amount;
             if treasure.alive {
                 self.object_ids.release(treasure.data.object_id);
             }
             treasure.alive = false;
+            match award {
+                t::Award::Cash { amount } => self.award_cash(id, amount),
+                t::Award::Part {
+                    part_id,
+                    amount,
+                    offered: true,
+                } => {
+                    self.acquire(id, t::CODE_PART, part_id, amount);
+                }
+                t::Award::Powerup { bits } => self.acquire(id, t::CODE_POWERUP, bits, amount),
+                t::Award::Flag { side } => {
+                    let mut gain = [0; 12];
+                    crate::wire::messages_113_166::GainFlag {
+                        sideid_flag: side,
+                        shipid_recipient: self.wire_for_identity(id).expect("flag carrier"),
+                        b_is_treasure_docked: false,
+                        parttypeid_docked: 0,
+                    }
+                    .encode(&mut gain)
+                    .expect("GAIN_FLAG");
+                    self.mission_send(&gain);
+                }
+                _ => {}
+            }
+            let mut destroyed = [0; 8];
+            crate::wire::messages_001_035::DestroyTreasure {
+                treasure_id: wire,
+                sector_id,
+            }
+            .encode(&mut destroyed)
+            .expect("DESTROY_TREASURE");
+            if self.ships.started {
+                self.mission_send(&destroyed);
+            }
+            match award {
+                t::Award::Cash { amount } => self.acquire(id, t::CODE_CASH, amount, amount),
+                t::Award::Flag { side } => self.acquire(id, t::CODE_FLAG, side, amount),
+                _ => {}
+            }
         }
+        self.treasures.queued = queued;
     }
 }

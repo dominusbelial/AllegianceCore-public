@@ -22,17 +22,66 @@ impl LiveWorld {
         now: f64,
         ga: Option<&[F32; 25]>,
     ) -> Result<u64, StartupError> {
-        if self.state.actor(wire).is_some() {
+        self.state.insert_ship(
+            &mut self.stages,
+            &mut self.transit,
+            wire,
+            hull,
+            side,
+            sector,
+            position,
+            now,
+            ga,
+        )
+    }
+
+    /// Retire stage membership and all derived histories together. Old opaque
+    /// identities never resolve to a newly inserted actor with the same wire ID.
+    pub fn retire_ship(&mut self, wire: i16) -> bool {
+        let Some(index) = self.state.actors.iter().position(|a| a.wire_id == wire) else {
+            return false;
+        };
+        self.state.retain_ai_target(index);
+        let actor = self.state.actors.remove(index);
+        if let Some(ship) = self.state.ships.ship(actor.identity) {
+            self.state.retired_sources.insert(
+                actor.identity,
+                RetiredSource::from_ship(actor.wire_id, ship, actor.support.credit),
+            );
+        }
+        self.stages.destroy(actor.handle);
+        self.state.object_ids.release(actor.wire_id);
+        self.state.server_ship_ids.release(actor.wire_id);
+        self.state.jobs.retire_job(actor.identity);
+        self.state.ships.retire(actor.identity);
+        self.transit.retire(actor.identity);
+        true
+    }
+}
+
+impl State {
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn insert_ship(
+        &mut self,
+        mission: &mut stages::Mission,
+        transit: &mut crate::sim::transit::Transit,
+        wire: i16,
+        hull: i16,
+        side: Option<i16>,
+        sector: i16,
+        position: Vector,
+        now: f64,
+        ga: Option<&[F32; 25]>,
+    ) -> Result<u64, StartupError> {
+        if self.actor(wire).is_some() {
             return Err(StartupError("duplicate live ship wire ID".into()));
         }
-        let si = self
-            .stages
+        let si = mission
             .sectors
             .iter()
             .position(|s| s.id == sector)
             .ok_or_else(|| StartupError("live ship sector is absent from boot".into()))?;
         let hull = self
-            .state
             .core
             .base
             .hulls
@@ -40,13 +89,13 @@ impl LiveWorld {
             .cloned()
             .ok_or_else(|| StartupError("live ship hull is absent from core".into()))?;
         let stats = HullStats::from_side(&hull, ga);
-        let env = equipment::Env::new(&self.state.core.base.constants.float_constants, ga);
+        let env = equipment::Env::new(&self.core.base.constants.float_constants, ga);
         let mut equipment = equipment::Ship::new(hull, env, now);
         equipment.inputs.controls = Controls {
             throttle: -1.0,
             ..Default::default()
         };
-        let identity = self.state.allocate_identity();
+        let identity = self.allocate_identity();
         let mut model = stages::Model::new(wire, now);
         model.position = position;
         model.ship = Some(stages::ShipMotion {
@@ -55,10 +104,9 @@ impl LiveWorld {
             afterburner: equipment.afterburner,
             fuel: equipment.fuel,
         });
-        let handle = self.stages.insert(model, si);
-        let model_order = self.state.allocate_model_order();
-        self.state
-            .model_tails
+        let handle = mission.insert(model, si);
+        let model_order = self.allocate_model_order();
+        self.model_tails
             .iter_mut()
             .find(|s| s.0 == sector)
             .unwrap()
@@ -72,18 +120,20 @@ impl LiveWorld {
             track: fire::DamageTrack::new(now, 8),
         };
         let mut ship = dock::Ship::new(identity, equipment);
-        ship.mission = Some(self.state.key.incarnation);
+        ship.mission = Some(self.key.incarnation);
         ship.side = side;
         ship.sector = Some(sector);
         ship.position = position;
         // Ship.cs:244-286; native shipIGC.cpp:1408, igc.h:96.
-        ship.endurance = f64::from(self.state.core.base.constants.float_constants[31].value());
-        self.state.ships.register(ship);
-        self.state.object_ids.retain(wire);
-        let visibility = self.state.visibility.len();
-        self.state.visibility.push(SideVisibility::new(false));
-        self.state.actors.push(Actor {
+        ship.endurance = f64::from(self.core.base.constants.float_constants[31].value());
+        self.ships.register(ship);
+        self.object_ids.retain(wire);
+        self.server_ship_ids.retain(wire);
+        let visibility = self.visibility.len();
+        self.visibility.push(SideVisibility::new(false));
+        self.actors.push(Actor {
             wire_id: wire,
+            name: String::new(),
             identity,
             handle,
             model_order,
@@ -104,42 +154,17 @@ impl LiveWorld {
             },
         });
         let mut job = jobs_econ::Job::new(identity);
-        job.capacity = self.state.core.base.constants.float_constants[7].value()
-            * ga.map_or(1.0, |g| g[19].value());
+        job.capacity =
+            self.core.base.constants.float_constants[7].value() * ga.map_or(1.0, |g| g[19].value());
         job.rate = ga.map_or(1.0, |g| g[17].value());
-        job.value = self.state.core.base.constants.float_constants[8].value()
-            * ga.map_or(1.0, |g| g[18].value());
-        self.state.jobs.register(job);
-        self.transit
-            .register(crate::sim::transit::Flight::new(identity));
-        self.transit
-            .bind_identity(crate::sim::transit::AnchorKind::Ship, identity, wire);
+        job.value =
+            self.core.base.constants.float_constants[8].value() * ga.map_or(1.0, |g| g[18].value());
+        self.jobs.register(job);
+        transit.register(crate::sim::transit::Flight::new(identity));
+        transit.bind_identity(crate::sim::transit::AnchorKind::Ship, identity, wire);
         Ok(identity)
     }
 
-    /// Retire stage membership and all derived histories together. Old opaque
-    /// identities never resolve to a newly inserted actor with the same wire ID.
-    pub fn retire_ship(&mut self, wire: i16) -> bool {
-        let Some(index) = self.state.actors.iter().position(|a| a.wire_id == wire) else {
-            return false;
-        };
-        let actor = self.state.actors.remove(index);
-        if let Some(ship) = self.state.ships.ship(actor.identity) {
-            self.state.retired_sources.insert(
-                actor.identity,
-                RetiredSource::from_ship(actor.wire_id, ship, actor.support.credit),
-            );
-        }
-        self.stages.destroy(actor.handle);
-        self.state.object_ids.release(actor.wire_id);
-        self.state.jobs.retire_job(actor.identity);
-        self.state.ships.retire(actor.identity);
-        self.transit.retire(actor.identity);
-        true
-    }
-}
-
-impl State {
     pub(super) fn prepare(&mut self, mission: &mut stages::Mission, sector: i16) {
         self.ships.mission_time = mission.last_update;
         for actor in &mut self.actors {
@@ -284,6 +309,7 @@ impl State {
                         );
                     }
                     self.object_ids.release(actor.wire_id);
+                    self.server_ship_ids.release(actor.wire_id);
                 }
                 mission.destroy(actor.handle);
                 transit.retire(actor.identity);

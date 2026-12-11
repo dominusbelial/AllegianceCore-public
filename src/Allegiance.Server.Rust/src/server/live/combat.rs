@@ -610,8 +610,17 @@ impl State {
     /// kill/eject/loot callback. C# Sector.cs:2523,3098,3379-3380,3615,4167;
     /// native projectileIGC.cpp:230 and shipIGC.cpp:1211-1334.
     pub(super) fn retire_damage_target(&mut self, target: u64) {
-        if let Some(ship) = self.ships.ship(target).filter(|s| s.dead()) {
-            let actor = self.actors.iter().find(|a| a.identity == target).unwrap();
+        if self.ships.ship(target).is_some_and(|s| s.dead()) {
+            let index = self
+                .actors
+                .iter()
+                .position(|a| a.identity == target)
+                .unwrap();
+            // Ship.NpcUpdates.cs:123-159,225-242: the next plot reads the
+            // referenced dead object's pose before releasing its attack.
+            self.retain_ai_target(index);
+            let ship = self.ships.ship(target).unwrap();
+            let actor = &self.actors[index];
             self.retired_sources.insert(
                 target,
                 RetiredSource::from_ship(actor.wire_id, ship, actor.support.credit),
@@ -1070,7 +1079,10 @@ impl contacts::Sink for ContactSite<'_> {
                         .any(|e| e.builder == ship && e.rock == rock && !e.terminated))
         });
         let mut site = super::economy::JobSite {
+            wallets: &mut self.state.wallets,
+            peers: &mut self.state.peer_economy,
             core: &self.state.core,
+            purchase: &self.state.purchase,
             actors: &self.state.actors,
             models: &mut self.state.static_models,
             visibility: &mut self.state.visibility,

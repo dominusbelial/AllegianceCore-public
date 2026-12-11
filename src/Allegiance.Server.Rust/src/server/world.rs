@@ -126,6 +126,7 @@ pub fn boot<'a>(
                 owner.now,
                 random,
             )?;
+            live.set_server_ship_allocator(owner.ship_ids.counter(), &[]);
             live.load_weapon_geometry(&input.art_path)?;
             // C# Server.Lifecycle.cs:1648-1655 resolves the flags once per incarnation.
             live.stages.native_ship_phases = input.native_ship_phases;

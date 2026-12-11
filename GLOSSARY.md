@@ -147,6 +147,31 @@ list in **reverse**.
   peers, launchers/missiles/probes/chaff and ordinary Games activation stay with
   RS-H69F/H69H/RS-H42B.
 
+- **Rust host purchases and peer economy (RS-H69H, partial)** —
+  `src/Allegiance.Server.Rust/src/server/live/purchases.rs` composes H49
+  selection with real hulls, wallets, free hardware and passenger/dock state.
+  `src/Allegiance.Server.Rust/src/server/live/peer_economy.rs` keeps H47 rewards,
+  H48 payouts and reconnect-retained wallets on the same session identity;
+  `src/Allegiance.Server.Rust/src/server/live/production.rs` consumes H49
+  completions into canonical NPCs, shared server ship IDs, announcements and
+  H53 join projections. `src/Allegiance.Server.Rust/src/server/live/npc_upgrades.rs`
+  reuses H49 successor selectors at dock, development and construction callbacks.
+  Native anchors: `FedSrv/FedSrv.CPP:6153-6256,11234-11639,13589-13641`,
+  `Igc/common.cpp:2462-2484`; C# owners: `src/Allegiance.Server/Server.ShipCommands.cs`,
+  `src/Allegiance.Server/Server.Docking.cs`, `src/Allegiance.Server/Server.Economy.cs`.
+  Public proofs: `tools/rs-process-oracle/economy_world.py` and
+  `tools/rs-process-oracle/production_world.py`; focused tests:
+  `tests/Allegiance.Server.Rust.Tests/process_economy.rs`; parity:
+  `docs/parity/rs-h69h-host-economy.csv`; report:
+  `docs/reports/RS_H69H_ORDINARY_GAMES.md`. The live census crosses H48's tape
+  bound through unchanged payout calls. `src/Allegiance.Server.Rust/src/server/live/ai.rs`
+  supplies local wingman facts to H45/H46; `tools/rs-process-oracle/automation_world.py`
+  proves that path plus NPC auto-launch and docked stay/launch dispatch. Native
+  `Igc/shipIGC.h:2436-2459`, `Igc/shipIGC.cpp:2463-2678` and
+  `FedSrv/FedSrv.CPP:7288-7305`; terminal referenced targets follow C#
+  `src/Allegiance.Core/Model/Sector.cs` lines 605–611. General AI, strategy, finale
+  and ordinary Games activation remain incomplete.
+
 - **Rust process continuation (RS-H69C, partial)** — dynamic mission/research
   Brotli producers in `src/Allegiance.Server.Rust/src/server/briefing.rs`,
   an opt-in fixture H61/H62/H63 projection in

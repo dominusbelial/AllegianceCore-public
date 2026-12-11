@@ -9,7 +9,7 @@ use crate::{
 };
 
 pub struct Research {
-    pub engine: Production,
+    pub engine: Box<Production>,
     pub side: i16,
 }
 fn includes(have: &[u8; 50], need: &[u8; 50]) -> bool {
@@ -29,7 +29,7 @@ fn capacity(actual: usize, max: usize, name: &str) -> Result<(), StartupError> {
         Ok(())
     }
 }
-fn core(cfg: &mut ProductionConfig, core: &StaticCore) -> Result<(), StartupError> {
+pub(super) fn core(cfg: &mut ProductionConfig, core: &StaticCore) -> Result<(), StartupError> {
     capacity(core.base.hulls.rows().len(), p::MAX_HULLS, "hulls")?;
     capacity(core.base.parts.rows().len(), p::MAX_PART_TYPES, "parts")?;
     capacity(core.drones.rows().len(), p::MAX_DRONE_TYPES, "drones")?;
@@ -199,18 +199,18 @@ pub(super) fn boot(boot: &BootWorld<'_>) -> Result<Vec<Research>, StartupError> 
                 .stations
                 .get(station.data.station_type_id)
                 .expect("resolved station type");
-            union(&mut building, &ty.ttbm_local.0);
-            capacity(
-                cfg.owned_station_count + 1,
-                p::MAX_OWNED_STATIONS,
-                "owned stations per side",
-            )?;
-            cfg.owned_stations[cfg.owned_station_count] = p::OwnedStation {
-                side: side.id,
-                station_id: station.data.station_id,
-                station_type_id: ty.station_type_id,
-            };
-            cfg.owned_station_count += 1;
+            union(&mut building, &ty.ttbm_effects.0);
+            // H49's tape storage is an input scratch view. The host upgrades
+            // every canonical station through station_successor_view, so a
+            // large mission need not fit its historical 16-row tape registry.
+            if cfg.owned_station_count < p::MAX_OWNED_STATIONS {
+                cfg.owned_stations[cfg.owned_station_count] = p::OwnedStation {
+                    side: side.id,
+                    station_id: station.data.station_id,
+                    station_type_id: ty.station_type_id,
+                };
+                cfg.owned_station_count += 1;
+            }
         }
         cfg.sides[0] = p::SideState {
             id: side.id,
@@ -275,7 +275,7 @@ pub(super) fn boot(boot: &BootWorld<'_>) -> Result<Vec<Research>, StartupError> 
                 }
             }
         }
-        let mut engine = Production::new(cfg);
+        let mut engine = Box::new(Production::new(cfg));
         engine.set_started(true);
         result.push(Research {
             engine,
@@ -283,20 +283,4 @@ pub(super) fn boot(boot: &BootWorld<'_>) -> Result<Vec<Research>, StartupError> 
         });
     }
     Ok(result)
-}
-impl State {
-    pub(super) fn research_tick(&mut self, side: i16, now: f64) {
-        let Some(research) = self.research.iter_mut().find(|s| s.side == side) else {
-            return;
-        };
-        let Some(economy) = self.economy.side_mut(side) else {
-            return;
-        };
-        research.engine.clear_messages();
-        research.engine.set_side_money(0, economy.money);
-        research.engine.tick_side(0, now);
-        economy.money = research.engine.side_money(side).unwrap();
-        economy.ga = *research.engine.side_ga(side).unwrap();
-        economy.dev_techs = *research.engine.side_dev_techs(side).unwrap();
-    }
 }

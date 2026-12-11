@@ -13,6 +13,8 @@ use allegiance_server::{
 };
 #[path = "launcher_input.rs"]
 mod launcher_input;
+#[path = "production_input.rs"]
+mod production_input;
 #[path = "session_input.rs"]
 mod session_input;
 #[path = "session_output.rs"]
@@ -57,6 +59,28 @@ fn add_ship(world: &mut LiveWorld, s: &Value, now: f64) {
         world.state.ship_mut(wire).unwrap().pilot_type = pilot as u8;
         let id = world.state.actor(wire).unwrap().identity;
         world.transit.flight_mut(id).unwrap().npc = pilot < 10;
+    }
+    if let Some(name) = s["name"].as_str() {
+        world
+            .state
+            .actors
+            .iter_mut()
+            .find(|a| a.wire_id == wire)
+            .unwrap()
+            .name = name.to_owned();
+    }
+    if let Some(drone) = s["drone"].as_i64() {
+        let id = world.state.actor(wire).unwrap().identity;
+        world.state.production.npcs.insert(
+            id,
+            allegiance_server::server::live::production::Npc {
+                wire,
+                drone: drone as i16,
+                builder: None,
+                waits: false,
+                laid: None,
+            },
+        );
     }
     if let Some(ore) = s["ore"].as_f64() {
         let id = world.state.actor(wire).unwrap().identity;
@@ -103,6 +127,28 @@ fn add_ship(world: &mut LiveWorld, s: &Value, now: f64) {
         assert!(world.mount(wire, part, mount, 1));
     }
     launcher_input::mount(world, wire, &s["inventory"]);
+    if let Some(wire_station) = s["station"].as_i64() {
+        let id = world.state.actor(wire).unwrap().identity;
+        let station = world
+            .state
+            .ships
+            .stations
+            .iter()
+            .find(|st| {
+                world
+                    .state
+                    .static_views()
+                    .any(|v| v.identity == st.id && v.wire_id == wire_station as i16)
+            })
+            .unwrap()
+            .id;
+        world
+            .state
+            .ships
+            .ship_mut(id)
+            .unwrap()
+            .set_station(Some(station), now);
+    }
     {
         let ship = world.state.ship_mut(wire).unwrap();
         if let Some(v) = s["fraction"].as_f64() {
@@ -130,7 +176,7 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
     let map_raw = std::fs::read(root.join(input["map"].as_str().unwrap())).unwrap();
     let map = MissionMap::load(&File::parse(&map_raw, false).unwrap()).unwrap();
     let count = input["sideCount"].as_i64().unwrap_or(2) as i32;
-    let options = BootOptions {
+    let mut options = BootOptions {
         teams: count,
         civ_ids: if count == 3 {
             vec![0, 1, 0]
@@ -152,6 +198,10 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
         civ_seed: input["seed"].as_i64().unwrap() as i32,
         ..Default::default()
     };
+    if let Some(count) = input["initialMiners"].as_i64() {
+        options.initial_population = true;
+        options.research.initial_miners_per_team = count as i32;
+    }
     let boot = population::boot(&core, &map, &options).unwrap();
     let mut owner = Owner::new(20);
     let key = owner.bring_up(boot);
@@ -163,6 +213,7 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
         allegiance_server::data::net_random::NetRandom::new(input["seed"].as_i64().unwrap() as i32),
     )
     .unwrap();
+    world.set_server_ship_allocator(owner.ship_ids.counter(), &[]);
     if let Some(art) = input["weaponArt"].as_str() {
         world.load_weapon_geometry(&root.join(art)).unwrap();
     }
@@ -461,13 +512,68 @@ pub fn trace(path: &Path) -> Value {
         None
     };
     let mut relay = session_output::Relay::new(path.parent().unwrap(), &input);
+    if input["peerEconomy"].as_bool().unwrap_or(false) {
+        for ship in input["ships"].as_array().unwrap() {
+            let wire = ship["id"].as_i64().unwrap() as i16;
+            if ship["freeSpawn"].as_bool().unwrap_or(false) {
+                let id = world.state.actor(wire).unwrap().identity;
+                let parts =
+                    allegiance_server::server::live::session::Session::loadout(&world, wire);
+                let ack = allegiance_server::wire::messages_001_035::BuyLoadoutAck::decode(&parts)
+                    .unwrap();
+                world.state.peer_economy.free.insert(
+                    id,
+                    ack.parts()
+                        .map(|p| (p.part_id, p.amount, p.mount_id))
+                        .collect(),
+                );
+            }
+        }
+        for pair in input["autoDonate"].as_array().into_iter().flatten() {
+            assert!(world.set_auto_donate(
+                pair[0].as_i64().unwrap() as i16,
+                Some(pair[1].as_i64().unwrap() as i16)
+            ));
+        }
+    }
     let mut teams = session_teams::Fixture::new(path.parent().unwrap(), &input);
+    production_input::setup(&mut world, &input);
+    production_input::fund(
+        &mut world,
+        &input,
+        input["observeProduction"].as_bool().unwrap_or(false),
+    );
     if let Some(t) = &mut teams {
         t.teams.synchronize(&mut t.join, &mut world, &session);
     }
     let mut rows = Vec::new();
+    if input["automation"].as_bool().unwrap_or(false) {
+        session.project_npcs(&world);
+        for row in input["npcPolicies"].as_array().into_iter().flatten() {
+            let wire = row["ship"].as_i64().unwrap() as i16;
+            let actor = session
+                .flight
+                .actors
+                .iter_mut()
+                .find(|a| a.wire_id == wire)
+                .unwrap();
+            actor.npc.stay_docked = row["stay"].as_bool().unwrap_or(false);
+            actor.npc.accepted.id = row["accepted"].as_i64().unwrap_or(-1) as i16;
+        }
+    }
+    let mut production_join =
+        allegiance_server::session::join::JoinSession::new(Default::default());
     let mut killing_sources = Vec::new();
     for t in input["ticks"].as_array().unwrap() {
+        for row in t["peerConnected"].as_array().into_iter().flatten() {
+            session.set_connected(
+                &mut world,
+                row[0].as_u64().unwrap() as u32,
+                row[1].as_bool().unwrap(),
+            );
+        }
+        session.packets.clear();
+        world.state.peer_economy.packets.clear();
         if let Some(t) = &mut teams {
             t.packets.clear();
         }
@@ -476,7 +582,7 @@ pub fn trace(path: &Path) -> Value {
         }
         world.state.effects.clear();
         for p in t["detach"].as_array().into_iter().flatten() {
-            session.detach(p.as_u64().unwrap() as u32);
+            session.release(&mut world, p.as_u64().unwrap() as u32);
         }
         for id in t["retire"].as_array().into_iter().flatten() {
             assert!(world.retire_ship(id.as_i64().unwrap() as i16));
@@ -489,6 +595,7 @@ pub fn trace(path: &Path) -> Value {
             add_ship(&mut world, ship, now);
         }
         session_input::place(&mut world, t);
+
         for a in t["attach"].as_array().into_iter().flatten() {
             if let Some(t) = &mut teams {
                 t.admit(
@@ -541,17 +648,102 @@ pub fn trace(path: &Path) -> Value {
                 c["state"].as_i64().unwrap() as i32
             ));
         }
+        production_input::fund(
+            &mut world,
+            t,
+            input["observeProduction"].as_bool().unwrap_or(false),
+        );
         let mut launcher_results = launcher_input::step(&mut world, t);
         launcher_input::armament_step(&mut world, t, &mut launcher_results);
+        for action in t["hostActions"].as_array().into_iter().flatten() {
+            let ship = action["ship"].as_i64().unwrap() as i16;
+            match action["kind"].as_str().unwrap() {
+                "killStation" => {
+                    let wire = action["station"].as_i64().unwrap() as i16;
+                    let target = world
+                        .state
+                        .static_views()
+                        .find(|s| s.kind == 1 && s.wire_id == wire)
+                        .unwrap()
+                        .identity;
+                    assert_eq!(
+                        world.state.receive(
+                            target,
+                            allegiance_server::sim::fire::Hit {
+                                damage_type: 0,
+                                amount: 1000000.0,
+                                time: world.stages.last_update,
+                                position1: Vector::ZERO,
+                                position2: Vector::ZERO,
+                                launcher: None,
+                            }
+                        ),
+                        allegiance_server::sim::fire::DamageResult::Killed
+                    );
+                }
+                "dock" => assert!(
+                    world.dock_at(
+                        ship,
+                        action["station"].as_i64().unwrap() as i16,
+                        world.stages.last_update
+                    ),
+                    "dock pose {:?} station {:?} time {} launch {}",
+                    world.state.ship(ship).unwrap().position,
+                    world.state.ship(ship).unwrap().station,
+                    world.stages.last_update,
+                    world.state.ship(ship).unwrap().last_launch
+                ),
+                "board" => assert!(world.board(
+                    ship,
+                    action["carrier"].as_i64().unwrap() as i16,
+                    world.stages.last_update
+                )),
+                "removePart" => {
+                    let mount = action["mount"].as_u64().unwrap() as u8;
+                    let et = action["et"].as_i64().unwrap() as i16;
+                    let identity = world.state.actor(ship).unwrap().identity;
+                    let equipment = &mut world.state.ships.ship_mut(identity).unwrap().equipment;
+                    let kind = equipment
+                        .parts
+                        .iter()
+                        .find(|p| p.equipment as i16 == et && p.mount_id == mount)
+                        .unwrap()
+                        .equipment;
+                    let part = equipment.try_remove_part(kind, mount).unwrap();
+                    if let Some(free) = world.state.peer_economy.free.get_mut(&identity) {
+                        free.retain(|&(p, _, m)| p != part.part_id || m != mount);
+                    }
+                }
+                _ => panic!("host action"),
+            }
+        }
         world
             .update(f64::from_bits(
                 u64::from_str_radix(t["nowBits"].as_str().unwrap(), 16).unwrap(),
             ))
             .unwrap();
         let now = world.stages.last_update;
+        for hit in t["hitTreasures"].as_array().into_iter().flatten() {
+            let wire = world
+                .state
+                .treasures
+                .mission
+                .sectors
+                .iter()
+                .flat_map(|s| s.treasures.iter())
+                .filter(|t| t.alive)
+                .nth(hit["index"].as_u64().unwrap() as usize)
+                .unwrap()
+                .data
+                .object_id;
+            assert!(world.recognize_treasure(hit["ship"].as_i64().unwrap() as i16, wire));
+        }
         world.host_phase("rescues", now);
         world.host_phase("stationRescues", now);
         world.host_phase("treasurePickups", now);
+        if input["automation"].as_bool().unwrap_or(false) {
+            session.auto_launch(&mut world, now);
+        }
         if let Some(projection) = &mut registry_projection {
             let outer = registry_owner.world_mut(world.state.key).unwrap();
             projection.refresh(&mut world, outer);
@@ -564,6 +756,34 @@ pub fn trace(path: &Path) -> Value {
             }
         }
         let mut row = snapshot(&world, input["observeState"].as_bool().unwrap_or(false));
+        if input["automation"].as_bool().unwrap_or(false) {
+            row["automationState"]=json!(world.state.actors.iter().filter(|a|world.state.ships.ship(a.identity).is_some_and(|s|s.pilot_type<10)).map(|a|json!({"ship":a.wire_id,"attack":a.support.job.attack.and_then(|id|world.state.wire_for_identity(id)),"acceptedAttack":a.support.job.accepted_attack.and_then(|id|world.state.wire_for_identity(id)),"stay":session.flight.actors.iter().find(|r|r.ship==a.identity).is_some_and(|r|r.npc.stay_docked)})).collect::<Vec<_>>());
+            row["automationPackets"]=json!(session.packets.iter().chain(&world.state.peer_economy.packets).filter(|(_,b)|u16::from_le_bytes([b[2],b[3]])==23).map(|(p,b)|json!({"peer":p,"hex":b.iter().map(|x|format!("{x:02x}")).collect::<String>()})).collect::<Vec<_>>());
+        }
+        if input["observeProduction"].as_bool().unwrap_or(false) {
+            allegiance_server::server::session_projection::npcs(&mut production_join, &mut world);
+            row["productionJoin"]=json!(production_join.config().world.npcs.iter().map(|n|json!({"ship":n.id,"hull":n.hull_id,"side":n.side_id,"sector":n.sector_id,"station":n.station_id,"info":n.player_info.iter().map(|b|format!("{b:02x}")).collect::<String>()})).collect::<Vec<_>>());
+            row["production"] = production_input::snapshot(&world);
+            row["serverCounter"] = json!(world.server_ship_counter());
+            row["productionPackets"]=json!(session.packets.iter().chain(&world.state.peer_economy.packets).filter(|(_,b)|matches!(u16::from_le_bytes([b[2],b[3]]),8|10|23|65|75|76|993)).map(|(p,b)|json!({"peer":p,"hex":b.iter().map(|x|format!("{x:02x}")).collect::<String>()})).collect::<Vec<_>>());
+        }
+        if input["peerEconomy"].as_bool().unwrap_or(false) {
+            let packets=session.packets.iter().chain(&world.state.peer_economy.packets).filter(|(_,b)|matches!(u16::from_le_bytes([b[2],b[3]]),5|7|28|30|60|61|94|114|156|162|164)).map(|(peer,bytes)|json!({"peer":peer,"hex":bytes.iter().map(|b|format!("{b:02x}")).collect::<String>()})).collect::<Vec<_>>();
+            row["economyPackets"] = json!(packets);
+            row["paidHull"] = json!(
+                world
+                    .state
+                    .actors
+                    .iter()
+                    .filter_map(|a| world
+                        .state
+                        .ships
+                        .ship(a.identity)
+                        .map(|s| json!({"ship":a.wire_id,"value":s.refundable_hull})))
+                    .collect::<Vec<_>>()
+            );
+            row["desired"]=json!(session.bindings().map(|(peer,key)|json!({"peer":peer,"parts":world.state.peer_economy.desired.get(&key.identity).cloned().unwrap_or_default().into_iter().map(|(p,_,_)|p).collect::<Vec<_>>()})).collect::<Vec<_>>());
+        }
         if input["observeMissileSources"].as_bool().unwrap_or(false) {
             for effect in &world.state.effects {
                 if let Effect::KillingSource { victim, source } = effect {

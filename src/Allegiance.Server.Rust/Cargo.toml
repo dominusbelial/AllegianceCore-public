@@ -728,3 +728,7 @@ path = "../../tests/Allegiance.Server.Rust.Tests/process_session_world.rs"
 [[test]]
 name = "process_launchers"
 path = "../../tests/Allegiance.Server.Rust.Tests/process_launchers.rs"
+
+[[test]]
+name = "process_economy"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_economy.rs"

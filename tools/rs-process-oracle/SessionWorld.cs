@@ -5,6 +5,7 @@ using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Transport;
 using Allegiance.Core.Wire;
+using Allegiance.Server;
 
 namespace RsProcessOracle;
 internal sealed partial class LiveWorldProbe
@@ -102,7 +103,18 @@ internal sealed partial class LiveWorldProbe
             if(composeTeams && ship.SideId is {} side) mission.Sides.Single(s=>s.Id==side).LeaderShipId ??= ship.Id;
         }
         if(sessionPeers.Count==0) return;
+        var retained=new Dictionary<Ship,PlayerWallet>();
+        if(composePeerEconomy)
+            foreach(var live in ((System.Collections.IDictionary)Program.Get(rules,"_peerShips")!).Values)
+                retained[(Ship)live!.GetType().GetProperty("Ship")!.GetValue(live)!]=(PlayerWallet)live.GetType().GetProperty("Wallet")!.GetValue(live)!;
         Program.Call(rules,"TestSeedPeers",sessionPeers.Select(p=>(new ConnectionId(p.Peer),p.Ship,p.Ship.Sector!)).ToList());
+        if(composePeerEconomy)
+            foreach(var (peer,ship) in sessionPeers)
+            {
+                var live=((System.Collections.IDictionary)Program.Get(rules,"_peerShips")!)[new ConnectionId(peer)]!;
+                if(retained.TryGetValue(ship,out var wallet))live.GetType().GetProperty("Wallet")!.SetValue(live,wallet);
+                wallets[ship.Id]=(PlayerWallet)live.GetType().GetProperty("Wallet")!.GetValue(live)!;
+            }
         foreach(var (peer,_) in sessionPeers)
         {
             var receipt=Program.Call(rules,"EnsurePeerUpdate",new ConnectionId(peer))!;
@@ -123,9 +135,10 @@ internal sealed partial class LiveWorldProbe
     {
         if(tick["attach"] is not null || tick["detach"] is not null) AttachSessions(tick);
 
+
         foreach(var row in tick["placeTreasures"]?.AsArray() ?? []) {
             var sector=mission.Sectors.Single(s=>s.Id==0);
-            var data=new DataTreasureIGC(row!["position"]!.AsArray().Select(v=>v!.GetValue<float>()).ToArray(),new float[3],row["lifespan"]!.GetValue<float>(),0,mission.NextObjectId(),500,0,1,(TreasureCode)4,true);
+            var data=new DataTreasureIGC(row!["position"]!.AsArray().Select(v=>v!.GetValue<float>()).ToArray(),new float[3],row["lifespan"]!.GetValue<float>(),0,mission.NextObjectId(),row["payload"]?.GetValue<short>() ?? 500,0,row["amount"]?.GetValue<short>() ?? 1,(TreasureCode)(row["code"]?.GetValue<byte>() ?? 4),true);
             var treasure=new Treasure(data.ObjectId,sector,data,mission.LastUpdate,mission);sector.Add(treasure);sector.RefreshTreasureVisibility(treasure);
         }
         foreach(var row in tick["placeMines"]?.AsArray() ?? []) {

@@ -64,6 +64,7 @@ pub struct Process {
     emissions: super::output::Emissions,
     identity: crate::service::identity::bind::Config,
     research_briefings: Vec<(i16, Vec<u8>)>,
+    fixed_ship_reservations: Vec<i16>,
 }
 impl Process {
     fn new(boot: &Bootstrap, routes: Routes, log: Log) -> Result<Self, super::StartupError> {
@@ -146,6 +147,7 @@ impl Process {
             emissions: super::output::Emissions::default(),
             identity: boot.join.logon.identity.clone(),
             research_briefings: boot.research_briefings.clone(),
+            fixed_ship_reservations: boot.join.logon.reserved_ship_ids.clone(),
         })
     }
     fn freeze_out(&mut self) {
@@ -994,6 +996,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                             {
                                 let logical = conn.logical;
                                 for world in &mut worlds {
+                                    world.session.set_connected(&mut world.live, logical, true);
                                     world.session.replay_notices(
                                         &mut world.live,
                                         logical,
@@ -1008,6 +1011,18 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                                         owner.ticks as u32,
                                         ms,
                                     );
+                                    if frame::Frame::unpack(body).is_ok_and(|f| {
+                                        f.messages().any(|m| {
+                                            frame::Header::read(m)
+                                                .is_some_and(|h| matches!(h.fmid, 4 | 64))
+                                        })
+                                    }) {
+                                        super::session_projection::refresh(
+                                            &mut process.join,
+                                            &mut process.resume,
+                                            world,
+                                        );
+                                    }
                                     for (recipient, bytes) in world.session.packets.drain(..) {
                                         if let Ok(frame) = frame::Frame::unpack(&bytes) {
                                             process.out.push(Packet::new(
@@ -1035,15 +1050,55 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                 });
             }
             if event == tick::Event::Step("preLogonTimeouts") {
+                let mut reserved = process.fixed_ship_reservations.clone();
+                reserved.extend(
+                    worlds
+                        .iter()
+                        .flat_map(|w| w.live.state.actors.iter().map(|a| a.wire_id)),
+                );
+                *process.join.logon_session_mut().ship_allocation_mut().1 = reserved;
                 process.project(true, owner.ticks as u32, owner.now, &worlds);
+                for world in &mut worlds {
+                    let economy = &mut world.live.state.peer_economy;
+                    let peers: Vec<_> = economy.bindings.iter().map(|&(_, peer)| peer).collect();
+                    for peer in peers {
+                        let active = process
+                            .connections
+                            .values()
+                            .any(|c| c.authenticated && c.logical == peer);
+                        economy.connection(peer, active);
+                    }
+                }
             }
-            if let tick::Event::Mission(key) = event
-                && let Some(world) = worlds.iter_mut().find(|world| world.key == key)
-            {
+            if let tick::Event::Mission(key) = event {
+                // Server.AllocateShipId walks every mission plus seated and
+                // pending peers (Server.Docking.cs:2252-2284). H34 keeps the
+                // scalar; H24 supplies the same collision-skip law to H49.
+                let seats = process.join.snapshot();
+                let mut reserved: Vec<_> = seats
+                    .seats
+                    .iter()
+                    .map(|s| s.ship_id)
+                    .chain(seats.pending.iter().map(|s| s.ship_id))
+                    .collect();
+                reserved.extend(
+                    worlds
+                        .iter()
+                        .filter(|w| w.key != key)
+                        .flat_map(|w| w.live.state.actors.iter().map(|a| a.wire_id)),
+                );
+                let next = *process.join.logon_session_mut().ship_allocation_mut().0;
+                let Some(world) = worlds.iter_mut().find(|world| world.key == key) else {
+                    return Ok(());
+                };
+                world.live.set_server_ship_allocator(next, &reserved);
                 world
                     .live
                     .update(owner.now)
                     .map_err(|_| tick::CallbackError)?;
+                let next = world.live.server_ship_counter();
+                *process.join.logon_session_mut().ship_allocation_mut().0 = next;
+                owner.ship_ids.set_counter(next);
                 world.registry.refresh(
                     &mut world.live,
                     owner.world_mut(key).expect("active incarnation"),
@@ -1064,6 +1119,30 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             {
                 for world in &mut worlds {
                     world.live.host_phase(stage, owner.now);
+                    if process.session_flight {
+                        super::session_projection::refresh(
+                            &mut process.join,
+                            &mut process.resume,
+                            world,
+                        );
+                    }
+                    for (recipient, bytes) in world.live.state.peer_economy.packets.drain(..) {
+                        let frame = frame::Frame::unpack(&bytes).expect("host economy frame");
+                        process.out.push(Packet::new(
+                            recipient,
+                            frame.messages().map(<[u8]>::to_vec).collect(),
+                        ));
+                    }
+                }
+            }
+            if event == tick::Event::Step("npcAutoLaunch") {
+                for world in &mut worlds {
+                    world.session.auto_launch(&mut world.live, owner.now);
+                    super::session_projection::refresh(
+                        &mut process.join,
+                        &mut process.resume,
+                        world,
+                    );
                 }
             }
             if event == tick::Event::Advanced {

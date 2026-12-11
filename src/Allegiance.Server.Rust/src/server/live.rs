@@ -13,12 +13,17 @@ mod docking;
 mod economy;
 mod health;
 mod navigation;
+mod npc_upgrades;
+pub mod peer_economy;
+pub mod production;
 pub mod projection;
+mod purchases;
 pub mod registry;
 pub mod research;
 pub mod session;
 mod sight;
 pub use sight::StaticView;
+mod ai;
 pub mod launchers;
 mod loot;
 mod mines;
@@ -137,6 +142,7 @@ impl RetiredSource {
 
 pub struct Actor {
     pub wire_id: i16,
+    pub name: String,
     pub identity: u64,
     pub handle: Handle,
     model_order: u64,
@@ -170,6 +176,7 @@ pub struct State {
     active_sector: i16,
     pub ships: dock::World,
     pub actors: Vec<Actor>,
+    retired_ai: BTreeMap<u64, ai::RetiredTarget>,
     retired_sources: BTreeMap<u64, RetiredSource>,
     pub jobs: jobs_econ::Jobs,
     pub visibility: Vec<SideVisibility>,
@@ -185,6 +192,8 @@ pub struct State {
     pub counters: Vec<crate::sim::treasure::SideCounters>,
     pub random: NetRandom,
     object_ids: crate::world::ids::WireIds,
+    server_ship_ids: crate::world::ids::WireIds,
+    server_reservations: Vec<i16>,
     pub treasures: treasure::Treasures,
     pub mines: Vec<mines::Mine>,
     /// Per-side base-capture counters (`Side.BaseCaptures`, the P752 port of
@@ -202,6 +211,9 @@ pub struct State {
     /// value the host rules charge and credit (`Server.Docking.cs:1793-1911`),
     /// keyed by the ship's mission identity so wire reuse cannot leak a balance.
     pub wallets: BTreeMap<u64, i32>,
+    pub peer_economy: peer_economy::Peers,
+    purchase: purchases::Host,
+    pub production: production::Host,
     /// `Mission.NpcWingmanAmmoResupply` (`Ship.cs:8594`; native
     /// `clintlib.cpp:3697` gate of the wingman resupply latch).
     pub npc_resupply: bool,
@@ -369,6 +381,7 @@ impl LiveWorld {
             active_sector: -1,
             ships,
             actors: Vec::with_capacity(boot.initial_spawns.len() + 16),
+            retired_ai: BTreeMap::new(),
             retired_sources: BTreeMap::new(),
             jobs: jobs_econ::Jobs::new(),
             visibility: Vec::new(),
@@ -392,12 +405,17 @@ impl LiveWorld {
             object_ids: crate::world::ids::WireIds::new(
                 boot.population.as_ref().map_or(71000, |p| p.next_object_id),
             ),
+            server_ship_ids: crate::world::ids::WireIds::new(1),
+            server_reservations: Vec::new(),
             treasures: treasure::boot(boot, now),
             mines: Vec::new(),
             base_captures: vec![0; boot.sides.len()],
             allied_pairs: Vec::new(),
             allied_viz: false,
             wallets: BTreeMap::new(),
+            peer_economy: Default::default(),
+            purchase: purchases::boot(boot.core)?,
+            production: Default::default(),
             npc_resupply: false,
             exports: crate::visibility::latch::DiscoveryLatch::new(),
             export_bodies: Vec::new(),
@@ -451,6 +469,19 @@ impl LiveWorld {
                 ally: None,
             })
             .collect();
+        // Ship.cs:2743-2751 / native common.cpp:474-741: H46's search
+        // traverses the actual directed warp graph, in mission order.
+        state.jobs.edges = boot
+            .warps
+            .iter()
+            .filter(|w| w.active)
+            .filter_map(|w| {
+                Some(jobs_econ::Edge {
+                    from: w.data.cluster_id,
+                    to: boot.sectors[w.destination?].data.cluster_id,
+                })
+            })
+            .collect();
         state.economy.initial_payday(now);
         stages.payday_interval = state.economy.cfg.payday_interval;
         stages.next_payday = state.economy.next_payday();
@@ -499,6 +530,18 @@ impl LiveWorld {
             let ship = live.state.ships.ship_mut(id).unwrap();
             ship.station = station;
             ship.pilot_type = spawn.pilot_type;
+            ship.last_dock = now;
+            production::preferred(ship, boot.core);
+            live.state.production.npcs.insert(
+                id,
+                production::Npc {
+                    wire: spawn.id,
+                    drone: spawn.drone_type_id,
+                    builder: None,
+                    waits: false,
+                    laid: None,
+                },
+            );
             live.state.actors.last_mut().unwrap().autopilot = spawn.autopilot;
             live.transit.flight_mut(id).unwrap().npc = spawn.pilot_type < 10;
         }
@@ -520,6 +563,7 @@ impl LiveWorld {
             docking,
             mine_scratch,
         } = self;
+        state.economy_peers();
         state.effects.clear();
         if let Some(host) = &mut state.host {
             host.packets.clear();
@@ -533,7 +577,7 @@ impl LiveWorld {
                 let sector = mission.sectors.iter().position(|s| s.id == event.sector);
                 state.active_sector = event.sector;
                 match event.stage {
-                    "side" => state.research_tick(event.object, event.time),
+                    "side" => state.advance_research(mission, transit, event.object, event.time),
                     "model" => {
                         if let Some(si) = sector {
                             sectors[si].before_model(state, mission, event);

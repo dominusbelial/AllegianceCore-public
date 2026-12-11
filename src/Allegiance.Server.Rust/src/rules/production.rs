@@ -624,6 +624,58 @@ impl Production {
         &self.spawned[..self.spawn_count]
     }
 
+    /// H69H composition accessor: consume the tape owner's completed spawn
+    /// records after the host registers their canonical H43 entities.
+    pub fn spawned_storage_mut(&mut self) -> (&mut [SpawnedShip; MAX_SPAWNED], &mut usize) {
+        (&mut self.spawned, &mut self.spawn_count)
+    }
+
+    /// H69H composition accessor for the station projection; private rule
+    /// bodies continue to read this same registry.
+    pub fn owned_station_storage_mut(
+        &mut self,
+    ) -> (&mut [OwnedStation; MAX_OWNED_STATIONS], &mut usize) {
+        (&mut self.owned, &mut self.owned_count)
+    }
+
+    /// H69H composition accessor for the existing successor selector.
+    pub fn station_successor_view(&self, id: i16, dev: &[u8; TECH_BYTES]) -> StationTypeInfo {
+        self.station_successor(id, dev)
+    }
+    /// H69H read-only catalog projection for the host's NPC upgrade callback.
+    pub fn hull_successor_view(
+        &self,
+        id: i16,
+        local: &[u8; TECH_BYTES],
+        side: &[u8; TECH_BYTES],
+    ) -> Option<HullInfo> {
+        self.cfg
+            .core
+            .hull(id)
+            .copied()
+            .map(|h| self.hull_successor(h, local, side))
+    }
+    /// H69H read-only catalog projection, including virtual launcher parts.
+    pub fn part_successor_view(
+        &self,
+        id: i16,
+        local: &[u8; TECH_BYTES],
+        side: &[u8; TECH_BYTES],
+    ) -> Option<PartInfo> {
+        self.cfg
+            .core
+            .part(id)
+            .copied()
+            .map(|p| self.part_successor(p, local, side))
+    }
+
+    /// H69H composition accessor: invalidate the cached side view after the
+    /// host refreshes station membership, then invoke the existing rule body.
+    pub fn reconcile_live_side(&mut self, si: usize) {
+        self.adj_seen[si] = false;
+        self.adjust_buckets_if_techs_changed(si);
+    }
+
     /// The owned-station registry (the P845-updatable station types).
     pub fn owned_stations(&self) -> &[OwnedStation] {
         &self.owned[..self.owned_count]

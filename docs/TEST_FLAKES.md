@@ -12270,3 +12270,25 @@ and `.scratch/rs-h69f/fast-results/summary.json`; receipt:
 | `P750NativeAsteroidTypesTests.Research_showcase_rocks_carry_native_models_and_no_rock_names`, 19.154 s; `P942ResearchOrderingTests.Generated_research_never_waits_for_a_drone_or_utility_base_while_a_development_is_buyable` (civ 201), 15.640 s | Passed assertions but exceeded the unchanged calibrated 10-second limit. |
 
 No isolated reruns or threshold changes were used to turn this sweep green.
+
+## RS-H69H Fast qualification (2026-12-11 UTC)
+
+The one required Fast run executed 17,749 cases in 642.7 seconds and stayed red:
+six assertion failures, seven not executed and six calibrated timing overruns.
+No C# production/test source, renderer golden or timing threshold changed in this lane.
+Evidence: `.scratch/rs-h69h/fast-results/summary.json` and
+`.scratch/rs-h69h/isolation-summary.txt`.
+
+| Case | Sweep observation | Three fresh isolated processes |
+|---|---|---|
+| `SwapPartTests.SwapPart_swaps_two_occupied_slots_sectorwide_moves_and_silent_noop` | Prior SWAP_PART remained queued at the silent-noop assertion | pass / pass / pass |
+| `LiveCombatWireTests.Moving_target_streams_its_falling_hull_over_the_wire` | Neither hull drop nor kill observed | pass / pass / pass |
+| `ExplosionPropagationTests.Two_armed_mines_do_not_blast_cascade_a_moving_cross_side_ship_wears_only_the_field_it_crosses` | `field A must be worn by the crossing` | pass / pass / pass; new observation here, cause not established |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | Expected one receipt, received two | pass / pass / pass |
+| P1091 1920/default Classic and Modern | Existing hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | Prior persistent software-GL characterization above applies; no new isolation claimed |
+
+The six timing offenders passed their assertions: P814 turret preference,
+SC2 support selection (civs 3 and 25), P796 varied loadout (civ 35), P999
+strategy reachability (civ 5), and P750 asteroid models. Their 14.3–24.2 second
+executions exceeded the calibrated 13.76 second limit. Isolation does not turn
+this sweep into a green Fast gate.

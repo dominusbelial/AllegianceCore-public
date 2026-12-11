@@ -240,6 +240,13 @@ impl JoinSession {
     pub fn config(&self) -> &Config {
         &self.config
     }
+    /// H69H refreshes live NPC membership and its existing identity latch.
+    /// Admission, join ordering and encoders keep reading this same world.
+    pub fn live_world_projection_mut(
+        &mut self,
+    ) -> (&mut World, &mut std::collections::BTreeSet<(u32, i16)>) {
+        (&mut self.config.world, &mut self.player_info_latch)
+    }
 
     /// H69F composes the existing admission allocator with H24 live ships.
     pub fn logon_session_mut(&mut self) -> &mut LogonSession {

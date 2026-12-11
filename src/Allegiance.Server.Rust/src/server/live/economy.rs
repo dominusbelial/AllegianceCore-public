@@ -41,6 +41,9 @@ pub(super) fn boot(boot: &BootWorld<'_>) -> Economy {
 }
 pub(super) struct JobSite<'a> {
     pub(super) core: &'a StaticCore,
+    pub(super) purchase: &'a purchases::Host,
+    pub(super) wallets: &'a mut BTreeMap<u64, i32>,
+    pub(super) peers: &'a mut peer_economy::Peers,
     pub(super) actors: &'a [Actor],
     pub(super) models: &'a mut Vec<sight::StaticModel>,
     pub(super) visibility: &'a mut Vec<SideVisibility>,
@@ -49,12 +52,107 @@ pub(super) struct JobSite<'a> {
     pub(super) next_station_wire: &'a mut i32,
     pub(super) object_ids: &'a mut crate::world::ids::WireIds,
 }
+impl JobSite<'_> {
+    pub(super) fn send(&mut self, peer: u32, message: &[u8]) {
+        let mut bytes = vec![0; message.len() + 4];
+        crate::wire::frame::pack_into(&[message], &mut bytes).expect("host callback packet");
+        self.peers.packets.push((peer, bytes));
+    }
+    pub(super) fn money(&mut self, world: &dock::World, ship: u64, delta: i32) {
+        let Some(side) = world.ship(ship).and_then(|s| s.side) else {
+            return;
+        };
+        let wire = self
+            .actors
+            .iter()
+            .find(|a| a.identity == ship)
+            .unwrap()
+            .wire_id;
+        let mut message = [0; 12];
+        crate::wire::messages_036_069::MoneyChange {
+            d_money: delta,
+            sid_to: wire,
+            sid_from: -1,
+        }
+        .encode(&mut message)
+        .unwrap();
+        let peers: Vec<_> = self
+            .peers
+            .bindings
+            .iter()
+            .filter_map(|&(id, p)| {
+                world
+                    .ship(id)
+                    .filter(|s| s.side == Some(side) && !self.peers.parked.contains(&p))
+                    .map(|_| p)
+            })
+            .collect();
+        for peer in peers {
+            self.send(peer, &message);
+        }
+    }
+}
 impl jobs_econ::Site for JobSite<'_> {
+    fn station_type(
+        &mut self,
+        requested: jobs_econ::building::StationType,
+        side: i16,
+    ) -> jobs_econ::building::StationType {
+        let dev = self
+            .economy
+            .side(side)
+            .map(|s| s.dev_techs)
+            .unwrap_or([0; 50]);
+        let next = self
+            .purchase
+            .selector
+            .station_successor_view(requested.id, &dev)
+            .id;
+        self.core
+            .stations
+            .get(next)
+            .map(|s| jobs_econ::building::StationType {
+                id: next,
+                build_mask: s.aabm_build.0,
+                radius: s.radius.value(),
+                capabilities: s.sabm_capabilities.0,
+            })
+            .unwrap_or(requested)
+    }
     fn event(&mut self, _: &mut jobs_econ::Jobs, _: &mut dock::World, event: jobs_econ::Event) {
         self.effects.push(Effect::Job(event));
     }
     fn credit(&mut self, side: i16, money: i64) {
+        self.economy.clear_messages();
+        for p in &mut self.economy.cfg.players[..self.economy.cfg.player_count] {
+            if let Some(&(id, _)) = self
+                .peers
+                .bindings
+                .iter()
+                .find(|&&(_, peer)| peer == p.conn)
+            {
+                p.wallet = self.wallets.get(&id).copied().unwrap_or(0);
+            }
+        }
         self.economy.give_side_money(side, money);
+        peer_economy::wide_payout(self.economy, self.peers, self.wallets, side);
+        for p in &self.economy.cfg.players[..self.economy.cfg.player_count] {
+            if let Some(&(id, _)) = self
+                .peers
+                .bindings
+                .iter()
+                .find(|&&(_, peer)| peer == p.conn)
+            {
+                self.wallets.insert(id, p.wallet);
+            }
+        }
+        self.peers.packets.extend(
+            self.economy
+                .messages()
+                .iter()
+                .map(|m| (m.conn, m.bytes[..m.len].to_vec())),
+        );
+        self.economy.clear_messages();
     }
     fn station_created(
         &mut self,
@@ -187,15 +285,43 @@ impl jobs_econ::Site for JobSite<'_> {
             .side_mut(effect.side)
             .expect("world side")
             .station_income += i64::from(ty.income);
+        let techs = self.economy.side(effect.side).unwrap().dev_techs;
+        for base in self.models.iter().filter(|m| {
+            m.live && m.kind == sight::StaticKind::Station && m.side == Some(effect.side)
+        }) {
+            let ships: Vec<_> = world
+                .ships
+                .iter()
+                .filter(|s| s.station == Some(base.identity) && s.pilot_type < 10)
+                .map(|s| s.id)
+                .collect();
+            for ship in ships {
+                npc_upgrades::at_station(
+                    world,
+                    self.core,
+                    &self.purchase.selector,
+                    ship,
+                    base.station_type.unwrap(),
+                    &techs,
+                    world.mission_time,
+                );
+            }
+        }
     }
 }
 impl State {
     pub(super) fn preplot(&mut self, e: stages::Event, scratch: &mut jobs_econ::Scratch) {
+        if let Some(index) = self.actors.iter().position(|a| a.wire_id == e.object) {
+            self.wingman_default(index);
+        }
         let Some(ship) = self.actor(e.object).map(|s| s.identity) else {
             return;
         };
         let mut site = JobSite {
             core: &self.core,
+            purchase: &self.purchase,
+            wallets: &mut self.wallets,
+            peers: &mut self.peer_economy,
             actors: &self.actors,
             models: &mut self.static_models,
             visibility: &mut self.visibility,
@@ -215,6 +341,9 @@ impl State {
         self.jobs.next_station = self.next_identity;
         let mut site = JobSite {
             core: &self.core,
+            purchase: &self.purchase,
+            wallets: &mut self.wallets,
+            peers: &mut self.peer_economy,
             actors: &self.actors,
             models: &mut self.static_models,
             visibility: &mut self.visibility,
@@ -241,6 +370,9 @@ impl State {
         self.jobs.next_station = self.next_identity;
         let mut site = JobSite {
             core: &self.core,
+            purchase: &self.purchase,
+            wallets: &mut self.wallets,
+            peers: &mut self.peer_economy,
             actors: &self.actors,
             models: &mut self.static_models,
             visibility: &mut self.visibility,
@@ -254,6 +386,7 @@ impl State {
         self.next_identity = self.jobs.next_station;
     }
     pub(super) fn payday(&mut self, now: f64) {
+        self.economy_peers();
         // Mission.StationIncomeFor reads current runtime membership, including
         // the preceding combat removals (Mission.cs:1182,1247-1255; native
         // FedSrv/fsmission.cpp:2538-2546), rather than boot-time station facts.
@@ -269,6 +402,18 @@ impl State {
                 .sum();
         }
         self.economy.tick(now);
+        if self.peer_economy.wide_players.len() > crate::rules::economy::MAX_PLAYERS {
+            let sides: Vec<_> = self.economy.events().iter().map(|e| e.side).collect();
+            for side in sides {
+                peer_economy::wide_payout(
+                    &mut self.economy,
+                    &mut self.peer_economy,
+                    &mut self.wallets,
+                    side,
+                );
+            }
+        }
+        self.economy_commit();
     }
 }
 impl LiveWorld {
@@ -305,6 +450,9 @@ impl LiveWorld {
         });
         let mut site = JobSite {
             core: &state.core,
+            purchase: &state.purchase,
+            wallets: &mut state.wallets,
+            peers: &mut state.peer_economy,
             actors: &state.actors,
             models: &mut state.static_models,
             visibility: &mut state.visibility,

@@ -124,6 +124,7 @@ impl State {
             return;
         }
         let id = actor.identity;
+        let before = ship.equipment.inputs.controls;
         let sector = ship.sector.unwrap_or(-1);
         let mut target = self.repair_goal(index).or_else(|| self.plan_goal(index));
         if target.is_none() {
@@ -296,6 +297,7 @@ impl State {
                 }
             }
         }
+        self.wingman_plot(index, e, &scratch.obstacles, before);
         self.repair_plot(index, e);
         // shipIGC.cpp:2752-2754,2830-2833 — the resupply goto burns the
         // afterburner once the plotted throttle is full.

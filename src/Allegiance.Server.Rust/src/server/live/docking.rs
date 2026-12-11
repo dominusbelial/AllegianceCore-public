@@ -10,79 +10,35 @@
 //! native `CFSShip::CaptureStation`, fsship.cpp:600-629) and the allied-dock
 //! gate (`Sector.IsAlliedSide`, Model/Sector.cs:980-998).
 use super::*;
-use crate::data::core_parts::{Equipment, PartTail};
+use crate::data::core_parts::PartTail;
 use crate::sim::jobs_support::carrier as carrier_support;
 pub(super) struct Site<'a> {
     jobs: &'a mut jobs_econ::Jobs,
     jobs_site: economy::JobSite<'a>,
-    wallets: &'a mut std::collections::BTreeMap<u64, i32>,
     core: &'a StaticCore,
     research: &'a [research::Research],
     sides: &'a [SideInfo],
+    civilizations: &'a [(i16, i16)],
+    purchase: &'a purchases::Host,
     pairs: &'a [(i16, i16)],
     base_captures: &'a mut Vec<i32>,
 }
-/// `PartValue` (Server.Docking.cs:1782-1784): packs are free, an expendable
-/// launcher is quantity × unit price, everything else the flat price.
-fn part_value(part: &crate::data::core_parts::Part, amount: i32) -> i64 {
-    match part.equipment_type {
-        Equipment::Pack => 0,
-        Equipment::Magazine | Equipment::Dispenser | Equipment::ChaffLauncher => {
-            part.price as i64 * i64::from(amount)
-        }
-        _ => i64::from(part.price),
-    }
-}
 /// `RefundableShipValue` (Server.Docking.cs:1789-1791) over the graph's hull
-/// value and mounted/cargo hardware. The graph carries no `FreeSpawn` bit
-/// (that mark is written by the H49 purchase path), so every part counts.
-fn ship_value(world: &dock::World, core: &StaticCore, ship: u64) -> i64 {
+/// value and mounted/cargo hardware, excluding the host's FreeSpawn marks.
+fn ship_value(world: &dock::World, core: &StaticCore, ship: u64, free: &[(i16, i16, u8)]) -> i64 {
     let Some(s) = world.ship(ship) else {
         return 0;
     };
     let mut total = i64::from(s.refundable_hull);
-    for part in &s.equipment.parts {
-        if let Some(t) = core.base.parts.get(part.part_id) {
-            total += part_value(t, i32::from(part.amount));
-        }
-    }
-    for cargo in s.equipment.cargo.iter().flatten() {
-        if let Some(t) = core.base.parts.get(cargo.part_id) {
-            total += part_value(t, i32::from(cargo.amount));
+    for part in session::Session::inventory(&s.equipment) {
+        if !free
+            .iter()
+            .any(|&(id, _, mount)| id == part.part_id && mount == part.mount_id)
+        {
+            total += purchases::value(core, part.part_id, part.amount);
         }
     }
     total
-}
-/// `SuccessorUpgrade.PartSuccessor` (Model/SuccessorUpgrade.cs:67-88; native
-/// `Station::GetSuccessor`, stationIGC.h:398-433): advance the whole chain,
-/// keeping the furthest buyable successor; the base not buyable → unchanged.
-fn part_successor(
-    core: &StaticCore,
-    part: &crate::data::core_parts::Part,
-    side_techs: &[u8; crate::rules::production::TECH_BYTES],
-) -> i16 {
-    use crate::rules::production::{TECH_BYTES, required_techs_buyable};
-    let none = [0u8; TECH_BYTES];
-    if !required_techs_buyable(&part.ttbm_required.0, &none, side_techs) {
-        return part.part_id;
-    }
-    let mut result = part.part_id;
-    let mut next = part.successor_part_id;
-    let mut guard = 0;
-    while next >= 0 && next != part.part_id {
-        guard += 1;
-        if guard > 32768 {
-            break;
-        }
-        let Some(cand) = core.base.parts.get(next) else {
-            break;
-        };
-        if required_techs_buyable(&cand.ttbm_required.0, &none, side_techs) {
-            result = cand.part_id;
-        }
-        next = cand.successor_part_id;
-    }
-    result
 }
 /// One `PartState` of a target part, keeping the original mount/fraction —
 /// the observable of `Ship.ReplacePartType` (Ship.cs:4610-4650).
@@ -151,7 +107,45 @@ fn replaced_state(
     state
 }
 impl dock::Site for Site<'_> {
-    fn event(&mut self, _: &mut dock::World, event: dock::Event) {
+    /// PerformLeave restores the side civilization's lifepod, independent of
+    /// the outgoing hull (Server.Docking.cs:263-270; FedSrv.CPP:2301-2302).
+    fn lifepod(&self, side: Option<i16>) -> Option<&crate::data::core_parts::Hull> {
+        let civ = self.civilizations.iter().find(|(s, _)| Some(*s) == side)?.1;
+        self.core
+            .base
+            .hulls
+            .get(self.core.civilizations.get(civ)?.lifepod)
+    }
+    fn event(&mut self, world: &mut dock::World, event: dock::Event) {
+        if let dock::Event::Leave { ship, .. } = event
+            && let (Some(wire), Some(side)) = (
+                self.jobs_site
+                    .actors
+                    .iter()
+                    .find(|a| a.identity == ship)
+                    .map(|a| a.wire_id),
+                world.ship(ship).and_then(|s| s.side),
+            )
+        {
+            let mut bytes = [0; 6];
+            crate::wire::messages_070_112::LeaveShip { sid_child: wire }
+                .encode(&mut bytes)
+                .unwrap();
+            let recipients: Vec<_> = self
+                .jobs_site
+                .peers
+                .bindings
+                .iter()
+                .filter_map(|&(id, p)| {
+                    (!self.jobs_site.peers.parked.contains(&p)
+                        && world.ship(id).is_some_and(|s| s.side == Some(side)))
+                    .then_some(p)
+                })
+                .collect();
+            for p in recipients {
+                self.jobs_site.send(p, &bytes);
+            }
+        }
         self.jobs_site.effects.push(Effect::Dock(event));
     }
     /// `Sector.IsAlliedSide` (Model/Sector.cs:980-998): the live `Side.AllyGroup`
@@ -163,7 +157,7 @@ impl dock::Site for Site<'_> {
         sides_friendly(self.sides, self.pairs, Some(a), Some(b))
     }
     /// `RefundHardware` (Server.Docking.cs:1793-1805; native GetValue,
-    /// shipIGC.h:396-406). The kernel already cleared the peer's hardware; the
+    /// shipIGC.h:396-406). The kernel clears hardware after this callback; the
     /// host owns the value and the side-wide MONEY_CHANGE.
     fn refund(&mut self, world: &mut dock::World, ship: u64) {
         let Some(s) = world.ship(ship) else {
@@ -172,20 +166,39 @@ impl dock::Site for Site<'_> {
         if !s.peer {
             return; // `LiveOf(ship) is null` → no wallet to credit
         }
-        let value = ship_value(world, self.core, ship);
-        let money = *self.wallets.get(&ship).unwrap_or(&0);
+        if self
+            .jobs_site
+            .peers
+            .bindings
+            .iter()
+            .any(|&(id, p)| id == ship && self.jobs_site.peers.parked.contains(&p))
+        {
+            return;
+        }
+        let free = self
+            .jobs_site
+            .peers
+            .free
+            .get(&ship)
+            .cloned()
+            .unwrap_or_default();
+        let value = ship_value(world, self.core, ship, &free);
+        self.jobs_site.peers.free.remove(&ship);
+        let money = *self.jobs_site.wallets.get(&ship).unwrap_or(&0);
         // The wire wallet is int32: discard only the unrepresentable excess.
         let room = (i64::from(i32::MAX) - i64::from(money)).max(0);
         let refund = value.clamp(0, i64::from(i32::MAX)).min(room) as i32;
         if refund == 0 {
             return;
         }
-        self.wallets
+        self.jobs_site
+            .wallets
             .insert(ship, money.checked_add(refund).expect("wallet overflow"));
         self.jobs_site.effects.push(Effect::Wallet {
             ship,
             delta: refund,
         });
+        self.jobs_site.money(world, ship, refund);
     }
     /// `RestockOnDock` (Server.Docking.cs:1889-1911): peer-piloted only (the
     /// host walks `_peerShips`), an own/allied station dock, the P441-style
@@ -200,29 +213,79 @@ impl dock::Site for Site<'_> {
         if !s.peer {
             return;
         }
+        if self
+            .jobs_site
+            .peers
+            .bindings
+            .iter()
+            .any(|&(id, p)| id == ship && self.jobs_site.peers.parked.contains(&p))
+        {
+            return;
+        }
         let Some(side) = s.side else {
             return;
         };
         if !self.sides.iter().any(|x| x.id == side) {
             return;
         }
-        let old = ship_value(world, self.core, ship);
-        let techs = self
+        let free = self
+            .jobs_site
+            .peers
+            .free
+            .get(&ship)
+            .cloned()
+            .unwrap_or_default();
+        let old = ship_value(world, self.core, ship, &free);
+        let mut techs = self
             .research
             .iter()
             .find(|r| r.side == side)
             .and_then(|r| r.engine.side_dev_techs(side))
             .copied()
             .unwrap_or([0u8; crate::rules::production::TECH_BYTES]);
-        refill(world, self.core, ship, &techs);
-        let cost = ship_value(world, self.core, ship) - old;
+        for station in self
+            .jobs_site
+            .models
+            .iter()
+            .filter(|m| m.live && m.kind == sight::StaticKind::Station && m.side == Some(side))
+        {
+            if let Some(ty) = station
+                .station_type
+                .and_then(|id| self.core.stations.get(id))
+            {
+                for (dst, src) in techs.iter_mut().zip(ty.ttbm_effects.0) {
+                    *dst |= src;
+                }
+            }
+        }
+        let money = *self.jobs_site.wallets.get(&ship).unwrap_or(&0);
+        refill(
+            world,
+            self.core,
+            &self.purchase.selector,
+            ship,
+            &techs,
+            self.jobs_site.peers,
+            money,
+        );
+        let free = self
+            .jobs_site
+            .peers
+            .free
+            .get(&ship)
+            .cloned()
+            .unwrap_or_default();
+        let cost = ship_value(world, self.core, ship, &free) - old;
         if cost > 0 {
-            let money = *self.wallets.get(&ship).unwrap_or(&0);
-            self.wallets.insert(ship, (i64::from(money) - cost) as i32);
+            let money = *self.jobs_site.wallets.get(&ship).unwrap_or(&0);
+            self.jobs_site
+                .wallets
+                .insert(ship, (i64::from(money) - cost) as i32);
             self.jobs_site.effects.push(Effect::Wallet {
                 ship,
                 delta: -(cost as i32),
             });
+            self.jobs_site.money(world, ship, -(cost as i32));
         }
     }
     /// `CaptureStationEvent` → `CFSShip::CaptureStation`'s side counter
@@ -241,16 +304,83 @@ impl dock::Site for Site<'_> {
         });
     }
     fn dock_complete(&mut self, world: &mut dock::World, ship: u64, station: u64, _: Option<bool>) {
+        if let Some(s) = world.ship(ship).filter(|s| s.pilot_type < 10) {
+            let techs = s
+                .side
+                .and_then(|side| self.jobs_site.economy.side(side))
+                .map(|s| s.dev_techs)
+                .unwrap_or([0; 50]);
+            if let Some(ty) = self
+                .jobs_site
+                .models
+                .iter()
+                .find(|m| m.identity == station)
+                .and_then(|m| m.station_type)
+            {
+                npc_upgrades::at_station(
+                    world,
+                    self.core,
+                    &self.purchase.selector,
+                    ship,
+                    ty,
+                    &techs,
+                    world.mission_time,
+                );
+            }
+        }
         self.jobs
             .dock_sale(world, ship, station, &mut self.jobs_site);
+        if let Some(peer) = self
+            .jobs_site
+            .peers
+            .bindings
+            .iter()
+            .find(|&&(id, _)| id == ship)
+            .map(|&(_, p)| p)
+            .filter(|p| !self.jobs_site.peers.parked.contains(p))
+        {
+            let wire = self
+                .jobs_site
+                .models
+                .iter()
+                .find(|m| m.identity == station)
+                .unwrap()
+                .wire_id;
+            let mut notify = [0; 6];
+            crate::wire::messages_036_069::DockedNotify { station_id: wire }
+                .encode(&mut notify)
+                .unwrap();
+            self.jobs_site.send(peer, &notify);
+            let s = world.ship(ship).unwrap();
+            let parts: Vec<_> = session::Session::inventory(&s.equipment)
+                .into_iter()
+                .filter(|p| (p.mount_id as i8) >= 0)
+                .collect();
+            let ack = crate::wire::messages_001_035::BuyLoadoutAck::from_parts(
+                s.equipment.hull.hull_id,
+                &parts,
+                true,
+                false,
+            );
+            let mut bytes = vec![0; 11 + parts.len() * 6];
+            let n = ack.encode(&mut bytes).unwrap();
+            bytes.truncate(n);
+            self.jobs_site.send(peer, &bytes);
+        }
     }
 }
 /// The `RefillAndRestock` core (Server.Docking.cs:1922-2037; native
 /// `RefillPart` walk + the pool resets, FedSrv.CPP:12589-12621,12855-12861).
-/// The desired-loadout re-buy leg is driven by `Wallet.DesiredLoadout`, which
-/// only `BUY_LOADOUT` writes (H49's purchase dispatch, not this lane): the
-/// graph wallet carries no desired list, exactly C#'s empty-wallet case.
-fn refill(world: &mut dock::World, core: &StaticCore, ship: u64, techs: &[u8; 50]) {
+/// Saved launcher types are the same host wallet state written by BUY_LOADOUT.
+fn refill(
+    world: &mut dock::World,
+    core: &StaticCore,
+    selector: &crate::rules::production::Production,
+    ship: u64,
+    techs: &[u8; 50],
+    peers: &mut peer_economy::Peers,
+    money: i32,
+) {
     let Some(s) = world.ship(ship) else {
         return;
     };
@@ -258,11 +388,89 @@ fn refill(world: &mut dock::World, core: &StaticCore, ship: u64, techs: &[u8; 50
         .equipment
         .parts
         .iter()
-        .map(|p| match core.base.parts.get(p.part_id) {
-            Some(t) => part_successor(core, t, techs),
-            None => p.part_id,
+        .map(|p| {
+            selector
+                .part_successor_view(p.part_id, &[0; 50], techs)
+                .map_or(p.part_id, |p| p.id)
         })
         .collect();
+    let mut free = peers.free.get(&ship).cloned().unwrap_or_default();
+    let old_value = ship_value(world, core, ship, &free);
+    let held: Vec<_> = session::Session::inventory(&s.equipment)
+        .iter()
+        .map(|p| p.part_id)
+        .collect();
+    let rebuys: Vec<_> = peers
+        .desired
+        .get(&ship)
+        .into_iter()
+        .flatten()
+        .filter_map(|&(id, _, _)| {
+            let mut cursor = id;
+            for _ in 0..32768 {
+                if held.contains(&cursor) {
+                    return None;
+                }
+                let Some(row) = purchases::part_info(core, cursor) else {
+                    break;
+                };
+                if row.successor < 0 || row.successor == cursor {
+                    break;
+                }
+                cursor = row.successor;
+            }
+            Some(
+                selector
+                    .part_successor_view(id, &[0; 50], techs)
+                    .map_or(id, |p| p.id),
+            )
+        })
+        .collect();
+    let amount_for = |id: i16, amount: i16| {
+        if let Some(kind) = crate::sim::launcher::Type::resolve(core, id) {
+            amount.clamp(0, kind.capacity(&s.equipment))
+        } else if let Some(part) = core.base.parts.get(id) {
+            s.equipment.clamp_part_amount(part, i32::from(amount))
+        } else {
+            amount
+        }
+    };
+    let projected = i64::from(s.refundable_hull)
+        + targets
+            .iter()
+            .zip(&s.equipment.parts)
+            .map(|(&target, old)| {
+                if target == old.part_id
+                    && free
+                        .iter()
+                        .any(|&(id, _, m)| id == old.part_id && m == old.mount_id)
+                {
+                    return 0;
+                }
+                let amount =
+                    if purchases::part_info(core, old.part_id).is_some_and(|p| p.price == 0) {
+                        i16::MAX
+                    } else {
+                        old.amount
+                    };
+                purchases::value(core, target, amount_for(target, amount))
+            })
+            .sum::<i64>()
+        + rebuys
+            .iter()
+            .map(|&id| purchases::value(core, id, amount_for(id, i16::MAX)))
+            .sum::<i64>()
+        + session::Session::inventory(&s.equipment)
+            .iter()
+            .filter(|p| (p.mount_id as i8) < 0)
+            .filter(|p| {
+                !free
+                    .iter()
+                    .any(|&(id, _, m)| id == p.part_id && m == p.mount_id)
+            })
+            .map(|p| purchases::value(core, p.part_id, p.amount))
+            .sum::<i64>();
+    let afford = projected - old_value <= i64::from(money);
     let last_update = s.equipment.last_update;
     for i in (0..targets.len()).rev() {
         let Some(part) = world.ship_mut(ship) else {
@@ -271,16 +479,23 @@ fn refill(world: &mut dock::World, core: &StaticCore, ship: u64, techs: &[u8; 50
         let old = &part.equipment.parts[i];
         // Free-amount parts (price 0) reset to the clamp ceiling; a paid part
         // keeps its mounted amount (FedSrv.CPP:12605-12607).
-        let current = core.base.parts.get(old.part_id).cloned();
-        let new_amount = match current {
-            Some(t) if t.price == 0 => part.equipment.clamp_part_amount(&t, i32::from(i16::MAX)),
-            _ => old.amount,
+        let refill_free = purchases::part_info(core, old.part_id).is_some_and(|t| t.price == 0);
+        let new_amount = if refill_free {
+            if let Some(kind) = old.launcher_type {
+                kind.capacity(&part.equipment)
+            } else if let Some(t) = core.base.parts.get(old.part_id) {
+                part.equipment.clamp_part_amount(t, i32::from(i16::MAX))
+            } else {
+                old.amount
+            }
+        } else {
+            old.amount
         };
         if targets[i] == old.part_id {
             part.equipment.parts[i].amount = new_amount;
             continue;
         }
-        let Some(target) = core.base.parts.get(targets[i]).cloned() else {
+        let Some(target) = purchases::part_info(core, targets[i]) else {
             part.equipment.parts[i].amount = new_amount;
             continue;
         };
@@ -288,15 +503,71 @@ fn refill(world: &mut dock::World, core: &StaticCore, ship: u64, techs: &[u8; 50
         let signed = mount as i8 as i32;
         if !crate::sim::equipment::can_mount_part(
             &part.equipment.hull,
-            target.part_mask.0,
-            target.equipment(),
+            target.part_mask,
+            old.equipment,
             signed,
         ) {
             part.equipment.parts[i].amount = new_amount;
             continue; // successor cannot mount here → kept base, amount reset
         }
-        let state = replaced_state(&target, &part.equipment.parts[i], new_amount, last_update);
+        let old = &part.equipment.parts[i];
+        free.retain(|&(id, _, m)| id != old.part_id || m != old.mount_id);
+        let state = if let Some(target) = core.base.parts.get(target.id) {
+            let amount = part.equipment.clamp_part_amount(
+                target,
+                if refill_free {
+                    i32::from(i16::MAX)
+                } else {
+                    i32::from(old.amount)
+                },
+            );
+            replaced_state(target, old, amount, last_update)
+        } else {
+            // ReplacePartType constructs fresh runtime and keeps only mount
+            // and fraction (Ship.cs:4431-4465). It clears FreeSpawn.
+            let mut fresh = old.clone();
+            let kind = crate::sim::launcher::Type::resolve(core, target.id).unwrap();
+            fresh.part_id = target.id;
+            fresh.amount = if refill_free {
+                kind.capacity(&part.equipment)
+            } else {
+                new_amount.clamp(0, kind.capacity(&part.equipment))
+            };
+            fresh.launcher_type = Some(kind);
+            fresh.time_loaded = 0.0;
+            fresh
+        };
         part.equipment.parts[i] = state;
+    }
+    peers.free.insert(ship, free);
+    for id in rebuys {
+        let Some(info) = purchases::part_info(core, id) else {
+            continue;
+        };
+        if info.price > 0 && !afford {
+            continue;
+        }
+        let equipment = world.ship_mut(ship).unwrap();
+        let Some(kind) = crate::sim::launcher::Type::resolve(core, id) else {
+            continue;
+        };
+        if equipment
+            .equipment
+            .parts
+            .iter()
+            .any(|p| p.equipment == kind.equipment() && p.mount_id == 0)
+            || !crate::sim::equipment::can_mount_part(
+                &equipment.equipment.hull,
+                info.part_mask,
+                kind.equipment(),
+                0,
+            )
+        {
+            continue;
+        }
+        equipment
+            .equipment
+            .mount_launcher(core, id, i32::from(i16::MAX), 0, 255);
     }
     let Some(s) = world.ship_mut(ship) else {
         return;
@@ -315,10 +586,14 @@ impl State {
         &mut self,
         action: impl FnOnce(&mut dock::World, &mut Site<'_>) -> R,
     ) -> R {
+        self.economy_peers();
         let mut site = Site {
             jobs: &mut self.jobs,
             jobs_site: economy::JobSite {
                 core: &self.core,
+                purchase: &self.purchase,
+                wallets: &mut self.wallets,
+                peers: &mut self.peer_economy,
                 actors: &self.actors,
                 models: &mut self.static_models,
                 visibility: &mut self.visibility,
@@ -327,10 +602,11 @@ impl State {
                 next_station_wire: &mut self.next_station_wire,
                 object_ids: &mut self.object_ids,
             },
-            wallets: &mut self.wallets,
             core: &self.core,
             research: &self.research,
             sides: &self.sides,
+            civilizations: &self.civilizations,
+            purchase: &self.purchase,
             pairs: &self.allied_pairs,
             base_captures: &mut self.base_captures,
         };
@@ -428,14 +704,18 @@ impl State {
         }
         relaunched
     }
-    fn with_docking_rng<R>(
+    pub(super) fn with_docking_rng<R>(
         &mut self,
         action: impl FnOnce(&mut dock::World, &mut NetRandom, &mut Site<'_>) -> R,
     ) -> R {
+        self.economy_peers();
         let mut site = Site {
             jobs: &mut self.jobs,
             jobs_site: economy::JobSite {
                 core: &self.core,
+                purchase: &self.purchase,
+                wallets: &mut self.wallets,
+                peers: &mut self.peer_economy,
                 actors: &self.actors,
                 models: &mut self.static_models,
                 visibility: &mut self.visibility,
@@ -444,10 +724,11 @@ impl State {
                 next_station_wire: &mut self.next_station_wire,
                 object_ids: &mut self.object_ids,
             },
-            wallets: &mut self.wallets,
             core: &self.core,
             research: &self.research,
             sides: &self.sides,
+            civilizations: &self.civilizations,
+            purchase: &self.purchase,
             pairs: &self.allied_pairs,
             base_captures: &mut self.base_captures,
         };

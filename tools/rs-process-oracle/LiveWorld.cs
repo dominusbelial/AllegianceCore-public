@@ -44,10 +44,24 @@ internal sealed partial class LiveWorldProbe : IIgcSite
     object latch = null!;
     readonly Dictionary<(short Side, short Id, byte Kind), bool> seenBefore = [];
     readonly Allegiance.Server.Server rules = new();
-    public void BucketCompleted(IBucketIgc bucket,double now) => Program.Call(rules,"OnBucketCompleted",bucket,now);
+    public void BucketCompleted(IBucketIgc bucket,double now)
+    {
+        var side=((Bucket)bucket).Side;
+        var before=side?.DevelopmentTechs;
+        Program.Call(rules,"OnBucketCompleted",bucket,now);
+        // Production's CompleteDevelopment calls this host callback through
+        // mission.Site as ServerHost. This observer is the IIgcSite, so wire
+        // that same concrete owner here (Server.Economy.cs:1138-1140).
+        if(side is not null && before is {} previous && previous!=side.DevelopmentTechs)
+            Program.Call(host,"UpgradeDrones",side);
+    }
     readonly object host = Activator.CreateInstance(typeof(Allegiance.Server.Server).Assembly.GetType("Allegiance.Server.ServerHost")!,nonPublic:true)!;
     public bool RescueShipEvent(IShipIgc ship,IShipIgc? rescuer) => (bool)Program.Call(host,"RescueShipEvent",ship,rescuer)!;
     public bool DockWithStationEvent(IShipIgc ship,IStationIgc station) => (bool)Program.Call(host,"DockWithStationEvent",ship,station)!;
+    public bool ChangeStation(IShipIgc ship,IStationIgc? oldStation,IStationIgc? newStation)
+        => (bool)Program.Call(host,"ChangeStation",ship,oldStation,newStation)!;
+    public void BuildStation(IAsteroidIgc asteroid,ISideIgc side,IStationTypeIgc type,double now,bool[] seen)
+        => Program.Call(host,"BuildStation",asteroid,side,type,now,seen);
     public bool HitTreasureEvent(double now,IShipIgc ship,ITreasureIgc treasure) => (bool)Program.Call(host,"HitTreasureEvent",now,ship,treasure)!;
     public void HitWarpEvent(IShipIgc ship,IWarpIgc warp) => Program.Call(host,"HitWarpEvent",ship,warp);
     // Server.Lifecycle.cs:1008-1009,1579-1599 — the NPC ripcord request,
@@ -164,7 +178,7 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                 ["energy"] = F(ship.Energy), ["ammo"] = ship.Ammo, ["fuel"] = F(ship.Fuel),
                 ["shield"] = F(ship.ShieldFraction), ["cloak"] = F(ship.Cloaking), ["fraction"] = F(ship.Fraction),
                 ["clock"] = D(ship.LastUpdate), ["seen"] = new JsonArray(ship.SeenBySide(0),ship.SeenBySide(1)), ["ore"] = F(ship.Ore),
-                ["wallet"] = wallets.TryGetValue(ship.Id, out var wallet) ? wallet.Money : 0,
+                ["wallet"] = StoredWallet(ship),
                 ["parent"] = ship.ParentShip?.Id,
                 ["turret"] = ship.TurretId,
                 ["gettingAmmo"] = (bool)Program.Get(ship, "_isGettingAmmo")!,
@@ -217,9 +231,10 @@ internal sealed partial class LiveWorldProbe : IIgcSite
     {
         var core=mission.Core;
                 var ship = new Ship(row!["id"]!.GetValue<short>(),core.HullTypes[row["hull"]!.GetValue<short>()],
-                    ReadV(row["position"]!),ReadV(row["velocity"]!),Orientation.Identity) { PilotType = row["pilot"]?.GetValue<byte>() ?? 10, IsNpc=(row["pilot"]?.GetValue<byte>() ?? 10)<10 };
+                    ReadV(row["position"]!),ReadV(row["velocity"]!),Orientation.Identity) { PilotType = row["pilot"]?.GetValue<byte>() ?? 10, IsNpc=(row["pilot"]?.GetValue<byte>() ?? 10)<10, DroneTypeId=row["drone"]?.GetValue<short>() ?? -1 };
                 mission.PlaceShip(ship,row["sector"]!.GetValue<short>());
                 ship.SideId=row["side"]?.GetValue<short>();
+                if(row["name"] is {} name)ship.Name=name.GetValue<string>();
                 ship.InitClock(now);
                 ship.Ore=row["ore"]?.GetValue<float>() ?? 0;
                 foreach (var part in row["parts"]!.AsArray())
@@ -234,6 +249,7 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                 if(row["offer"] is JsonArray offer) ship.PendingTreasureOffer=(offer[0]!.GetValue<short>(),offer[1]!.GetValue<short>());
                 if(row["flag"] is {} flag) ship.Flag=flag.GetValue<short>();
                 ships.Add(ship);
+                if(row["station"] is {} station)ship.StationId=station.GetValue<short>();
                 if((row["wallet"] is {} money || (row["peer"]?.GetValue<bool>() ?? false)))
                 {
                     RegisterPeer(ship);
@@ -254,7 +270,7 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             var specs = new List<SideSpec> { new(0,"Gold",0),new(1,"Blue",1) };
             if(root["sideCount"]?.GetValue<int>()==3) specs.Add(new(2,"Green",0));
             var mission = probe.mission = Mission.Assemble(core,map,specs,probe,
-                initialTime:0, random:new Random(root["seed"]!.GetValue<int>()), research:new ResearchSettings { InitialMinersPerTeam=0 });
+                initialTime:0, random:new Random(root["seed"]!.GetValue<int>()), research:new ResearchSettings { InitialMinersPerTeam=root["initialMiners"]?.GetValue<int>() ?? 0 });
             mission.NativeGotoPlanEnabled=root["nativeGoto"]?.GetValue<bool>() ?? false;
             mission.NativeShipPhasesEnabled=root["nativePhases"]?.GetValue<bool>() ?? false;
             probe.host.GetType().GetProperty("WarpExitRandom",Program.F)!.SetValue(probe.host,mission.Random);
@@ -297,6 +313,12 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             mission.Stage = (MissionStage)(root["missionStage"]?.GetValue<int>() ?? 2);
             mission.AllowEmptyTeams=root["allowEmptyTeams"]?.GetValue<bool>() ?? false;
             mission.ApplyStartingMoneyAndInitialPayday(0);
+            if(root["initialMiners"] is not null)
+            {
+                probe.SetupProduction(root);
+                Program.Call(probe.rules,"SpawnInitialMiners",mission);
+                probe.ProductionObserved();
+            }
             foreach(var sector in root["inactiveSectors"]?.AsArray() ?? []) mission.Sectors.Single(s=>s.Id==sector!.GetValue<short>()).Active=false;
             if(root["objectCounter"] is {} objectCounter) Program.Set(mission,"_nextObjectId",objectCounter.GetValue<int>());
             foreach (var row in root["ships"]!.AsArray()) probe.AddShip(row!,0);
@@ -366,11 +388,18 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             }
             if(root["session"]?.GetValue<bool>() ?? false) probe.AttachSessions(root);
             probe.SetupDeath(root);
+            probe.SetupPeerEconomy(root);
+            if(root["initialMiners"] is null)probe.SetupProduction(root);
+            probe.ApplyProductionFunding(root);
+            probe.SetupNpcPolicies(root);
             probe.SetupTeams(root);
             var output = new JsonArray();
             foreach (var tick in root["ticks"]!.AsArray())
             {
                 probe.deathPackets.Clear();
+                probe.economyPackets.Clear();
+                probe.productionPackets.Clear();
+                probe.automationPackets.Clear();
                 probe.teamPackets.Clear();
                 probe.hitRelay.Clear();
                 probe.shots.Clear();
@@ -378,8 +407,10 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                 probe.damage.Clear();
                 probe.kills.Clear();
                 if(root["session"]?.GetValue<bool>() ?? false) probe.SessionStep(tick!);
+                probe.FixturePeerConnections(tick!);
                 foreach(var row in tick!["spawn"]?.AsArray() ?? []) probe.AddShip(row!,mission.LastUpdate);
                 if(root["session"]?.GetValue<bool>() ?? false) probe.SessionPackets(tick!);
+                probe.ApplyProductionFunding(tick!);
                 foreach (var control in tick!["controls"]!.AsArray())
                 {
                     var ship = probe.ships.Single(s=>s.Id==control!["id"]!.GetValue<short>() && mission.Sectors.Any(sector=>sector.Models.Contains(s)));
@@ -390,10 +421,12 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                 if(probe.observeLaunchers && tick!["objectCounter"] is {} counter) Program.Set(mission,"_nextObjectId",counter.GetValue<int>());
                 probe.InventoryStep(tick!);
                 probe.ArmamentStep(tick!);
+                probe.EconomyHostActions(tick!);
                 Program.Set(probe.rules,"_simNow",BitConverter.UInt64BitsToDouble(Convert.ToUInt64(tick!["nowBits"]!.GetValue<string>(),16)));
                 probe.CaptureSeen();
                 mission.Update(BitConverter.UInt64BitsToDouble(Convert.ToUInt64(tick!["nowBits"]!.GetValue<string>(),16)));
                 probe.LatchRises();
+                probe.ProductionObserved();
                 Program.Set(probe.rules,"_simNow",mission.LastUpdate);
                 foreach(var sector in mission.Sectors)
                     foreach(var (rescuee,rescuer) in sector.DrainRescues()) Program.Call(probe.rules,"PerformRescue",rescuee,rescuer);
@@ -401,7 +434,17 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                     foreach(var (rescuee,station) in sector.DrainStationRescues()) Program.Call(probe.rules,"PerformStationRescue",rescuee,station);
                 foreach(var sector in mission.Sectors)
                     foreach(var (ship,treasure) in sector.DrainTreasurePickups()) Program.Call(probe.rules,"PerformTreasurePickup",ship,treasure);
+                probe.RecognizeFixtureTreasures(tick);
+                if(root["automation"]?.GetValue<bool>() ?? false)Program.Call(probe.rules,"RunNpcAutoLaunch",mission.LastUpdate);
                 var snapshot=probe.Snapshot();
+                if(probe.composeAutomation) {
+                    snapshot["automationPackets"]=probe.automationPackets.DeepClone();
+                    snapshot["automationState"]=new JsonArray(probe.ships.Where(s=>s.IsNpc && mission.Sectors.Any(sec=>sec.Models.Contains(s))).Select(s=>(JsonNode)new JsonObject {
+                        ["ship"]=s.Id,["attack"]=s.AttackTarget?.Id,["acceptedAttack"]=(Program.Get(s,"_acceptedWingmanAttackTarget") as Ship)?.Id,["stay"]=s.StayDocked
+                    }).ToArray());
+                }
+                if(probe.composePeerEconomy)probe.PeerEconomySnapshot(snapshot);
+                if(probe.observeProduction)probe.ProductionSnapshot(snapshot);
                 if(probe.observeLaunchers) probe.LauncherSnapshot(snapshot);
                 if(probe.composeRelay || root["bindingProof"]?.GetValue<bool>()==true) {snapshot["hitRelay"]=probe.hitRelay.DeepClone();snapshot["outputBindings"]=probe.SessionBindings();}
                 if(root["session"]?.GetValue<bool>() ?? false) { snapshot["bindings"]=probe.SessionBindings();snapshot["allocator"]=(int)Program.Get(mission,"_nextObjectId")!;snapshot["wire"]=probe.SessionWire((uint)output.Count);snapshot["registry"]=probe.RegistrySnapshot();

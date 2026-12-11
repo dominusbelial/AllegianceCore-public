@@ -15,7 +15,32 @@ pub fn ownership(join: &JoinSession, resume: &mut ResumeSession, live: &super::l
         }
     }
 }
-pub fn refresh(join: &mut JoinSession, resume: &mut ResumeSession, world: &RuntimeWorld) {
+pub fn npcs(join: &mut JoinSession, live: &mut super::live::LiveWorld) {
+    let views = live.state.production_views();
+    let known: Vec<_> = live
+        .state
+        .production
+        .npcs
+        .values()
+        .map(|n| n.wire)
+        .collect();
+    let fresh = std::mem::take(&mut live.state.production.fresh);
+    let (world, latch) = join.live_world_projection_mut();
+    world.npcs.retain(|n| !known.contains(&n.id));
+    world.npcs.extend(views);
+    // A newly allocated incarnation drops stale per-wire latches before its
+    // creation announcement is recorded for the active mission peers.
+    latch.retain(|(_, id)| !fresh.contains(id));
+    for &id in &fresh {
+        for &(_, peer) in &live.state.peer_economy.bindings {
+            if !live.state.peer_economy.parked.contains(&peer) {
+                latch.insert((peer, id));
+            }
+        }
+    }
+}
+pub fn refresh(join: &mut JoinSession, resume: &mut ResumeSession, world: &mut RuntimeWorld) {
+    npcs(join, &mut world.live);
     ownership(join, resume, &world.live);
     for actor in &world.session.flight.actors {
         let Some(peer) = actor.peer else {
@@ -38,6 +63,13 @@ pub fn refresh(join: &mut JoinSession, resume: &mut ResumeSession, world: &Runti
             view.sector_id = ship.sector.unwrap_or(-1);
             view.station_id = station.unwrap_or(-1);
             view.hull_id = ship.equipment.hull.hull_id;
+            view.money = world
+                .live
+                .state
+                .wallets
+                .get(&actor.ship)
+                .copied()
+                .unwrap_or(0);
             view.position_bits = ship.position.0.map(f32::to_bits);
             if let Some(score) = world
                 .live
@@ -53,6 +85,15 @@ pub fn refresh(join: &mut JoinSession, resume: &mut ResumeSession, world: &Runti
             }
         }
         if let Some(view) = resume.ships.get_mut(&wire) {
+            view.wallet = i64::from(
+                world
+                    .live
+                    .state
+                    .wallets
+                    .get(&actor.ship)
+                    .copied()
+                    .unwrap_or(0),
+            );
             view.side = ship.side;
             view.sector = ship.sector;
             view.station = station;

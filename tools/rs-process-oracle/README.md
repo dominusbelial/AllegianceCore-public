@@ -1,5 +1,21 @@
 # RS-H69 process proof (partial composition)
 
+RS-H69H adds `economy_world.py` (40 public input scenarios),
+`production_world.py` (20), and `automation_world.py` (12). They execute production C# and the canonical Rust
+live graph, compare every snapshot's raw fields and selected packet bytes,
+assert branch reachability and compile negative controls. References are
+deterministic gzip files under `goldens/`; `.scratch/` contains observations
+only. The top-level checker runs all three proofs in write and strict modes.
+`process_economy.rs` uses those same persistent references without .NET.
+The cases cover wallet/treasure/purchase/dock/passenger composition and real
+NPC creation, preferred loadouts, IDs, station/NPC upgrades, creation packets
+and H53 NPC projections. A 67-peer census crosses the H48 tape bound through
+unchanged per-source payout calls. Automation cases cover NPC cooldown/forced
+launch, docked stay/launch commands, local wingman selection, aim, fire,
+Latin-1 chatter and retired target references. General AI, remaining dispatch,
+strategy, finale and ordinary-game startup remain incomplete. See
+`docs/reports/RS_H69H_ORDINARY_GAMES.md`.
+
 `allegiance-server --process-fixture <fixture.json>` starts the actual main
 binary. The fixture supplies a frozen join-world projection and an optional
 `server` object resolved by H17. `coldBoot: true` also loads the original core
@@ -72,8 +88,8 @@ scratch directories.
 
 The source manifest pins only this oracle's files, the new process-owned
 Rust files/tests and its public fixtures. It does not pin shared Cargo/index,
-ledger or glossary files, C# production sources, or the one additive H53
-`replay_join` accessor. Signal handling is the pinned `signal-hook` flag API
+ledger or glossary files, C# production sources, or the additive H49/H56/H53
+accessors documented in the report. Signal handling is the pinned `signal-hook` flag API
 with default features off; both Rust crate entrypoints forbid unsafe code.
 
 Detailed run results and native/C#/H69A design attribution:

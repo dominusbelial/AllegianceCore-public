@@ -1,8 +1,9 @@
 //! H53/H57 seats reach H56's flight validator and the canonical H43 equipment.
 //! C# Server.Dispatch.cs:420-537, Server.Lobby.cs:4970-5108,
 //! Server.ReconnectGrace.cs:421-449; native FedSrv.CPP:4851-4864.
-//! Only SHIP_UPDATE is admitted here; the other H56 command families retain
-//! their existing process gates. No flight arithmetic or wire codec is copied.
+//! Purchases and TREASURE_ACK share the same authenticated identity. H56 owns
+//! flight/treasure validation; H49 owns loadout selection. Other command
+//! families retain their process gates.
 use super::{registry::Key, *};
 use crate::{
     session::{
@@ -22,6 +23,75 @@ pub struct Session {
     pub fixture_launch: bool,
 }
 impl Session {
+    /// H56 command slots for ownerless ships share the canonical incarnation.
+    pub fn project_npcs(&mut self, world: &LiveWorld) {
+        let retired: Vec<_> = self
+            .flight
+            .actors
+            .iter()
+            .filter(|a| a.peer.is_none() && world.state.ships.ship(a.ship).is_none())
+            .map(|a| a.ship)
+            .collect();
+        for id in retired {
+            self.flight.retire(id);
+        }
+        for actor in &world.state.actors {
+            let Some(ship) = world
+                .state
+                .ships
+                .ship(actor.identity)
+                .filter(|s| s.pilot_type < 10)
+            else {
+                continue;
+            };
+            if self.flight.actors.iter().any(|a| a.ship == actor.identity) {
+                continue;
+            }
+            let mut receipt = flight::Actor::new(actor.identity, actor.wire_id, None);
+            receipt.orders.npc = true;
+            receipt.orders.pilot = ship.pilot_type;
+            self.flight.register(receipt);
+        }
+    }
+    /// Native clusterIGC.cpp:116-140; Server.Docking.cs:2680-2708. The host
+    /// decides when a docked NPC may launch; H43 owns the complete transition.
+    pub fn auto_launch(&mut self, world: &mut LiveWorld, now: f64) {
+        self.project_npcs(world);
+        let speed = world.state.core.base.constants.float_constants[4].value();
+        let candidates: Vec<_> = world
+            .stages
+            .sectors
+            .iter()
+            .flat_map(|s| world.state.ships.members(s.id).iter().copied())
+            .collect();
+        for id in candidates {
+            let Some(ship) = world.state.ships.ship(id) else {
+                continue;
+            };
+            if ship.pilot_type >= 10 || ship.station.is_none() || ship.parent.is_some() {
+                continue;
+            }
+            let receipt = self.flight.actors.iter().find(|a| a.ship == id);
+            if receipt.is_some_and(|a| a.npc.stay_docked) {
+                continue;
+            }
+            let command = receipt
+                .map(|a| a.npc.accepted.id)
+                .filter(|&id| id != -1)
+                .or_else(|| world.state.jobs.job(id).map(|j| j.accepted_command))
+                .unwrap_or(-1);
+            let forced = matches!(command, orders::slots::GOTO | orders::slots::BUILD);
+            if now - ship.last_dock < 10.0 && !forced {
+                continue;
+            }
+            if let Some(receipt) = self.flight.actors.iter_mut().find(|a| a.ship == id) {
+                receipt.npc.stay_docked = false;
+            }
+            world.state.with_docking_rng(|ships, rng, site| {
+                ships.undock(id, None, now, speed, rng, site);
+            });
+        }
+    }
     pub fn binding(&self, peer: u32) -> Option<Key> {
         self.bindings
             .iter()
@@ -48,6 +118,10 @@ impl Session {
             return false;
         };
         ship.peer = true;
+        world.state.peer_economy.bindings.push((key.identity, peer));
+        world.state.peer_economy.joined(peer);
+        world.state.peer_economy.wires.insert(key.identity, wire);
+        world.state.wallets.entry(key.identity).or_insert(0);
         if let Some(host) = world.state.host.as_mut() {
             host.bind(peer, key.identity, cookie);
         }
@@ -63,6 +137,29 @@ impl Session {
         }
         self.bindings.retain(|(p, _)| *p != peer);
     }
+    pub fn release(&mut self, world: &mut LiveWorld, peer: u32) {
+        if let Some(key) = self.binding(peer) {
+            world.state.peer_economy.wires.remove(&key.identity);
+        }
+        self.detach(peer);
+        world.state.peer_economy.departed(peer);
+        world
+            .state
+            .peer_economy
+            .bindings
+            .retain(|&(_, p)| p != peer);
+    }
+    /// H57's parked LiveShip retains its wallet but leaves the active peer map
+    /// (Server.ReconnectGrace.cs:65-68). H48/H47 resolve only active peers.
+    pub fn set_connected(&self, world: &mut LiveWorld, peer: u32, connected: bool) {
+        if self.binding(peer).is_none() {
+            return;
+        }
+        world.state.peer_economy.connection(peer, connected);
+    }
+    pub fn bindings(&self) -> impl Iterator<Item = (u32, Key)> + '_ {
+        self.bindings.iter().copied()
+    }
     pub fn synchronize(
         &mut self,
         world: &mut LiveWorld,
@@ -77,7 +174,7 @@ impl Session {
             .copied()
             .collect();
         for (peer, key) in removed {
-            self.detach(peer);
+            self.release(world, peer);
             if let Some(host) = &mut world.state.host {
                 host.unbind(peer);
             }
@@ -122,6 +219,12 @@ impl Session {
                         }
                     }
                 }
+                let free = Self::inventory(&world.state.ship(seat.ship_id).unwrap().equipment)
+                    .into_iter()
+                    .map(|p| (p.part_id, p.amount, p.mount_id))
+                    .collect();
+                let identity = world.state.actor(seat.ship_id).unwrap().identity;
+                world.state.peer_economy.free.insert(identity, free);
                 let station = world
                     .state
                     .static_models
@@ -152,6 +255,15 @@ impl Session {
                     self.launch_fixture(world, seat.peer, self.flight.tick)?;
                 }
             }
+            if let Some(actor) = world
+                .state
+                .actors
+                .iter_mut()
+                .find(|a| a.wire_id == seat.ship_id)
+            {
+                actor.name.clone_from(&seat.name);
+            }
+            self.set_connected(world, seat.peer, connected(seat.peer));
             if !connected(seat.peer)
                 && let Some(key) = self.binding(seat.peer)
                 && let Some(s) = world.state.ships.ship_mut(key.identity)
@@ -163,6 +275,7 @@ impl Session {
                 s.equipment.state_m = 0;
             }
         }
+        self.project_npcs(world);
         Ok(())
     }
     /// Explicit process-fixture setup, not an H49 purchase/launch handler.
@@ -258,6 +371,14 @@ impl Session {
     /// native load.cpp:535-538, igc.h:1687-1690. H09 owns quantization/encoding.
     pub fn loadout(world: &LiveWorld, wire: i16) -> Vec<u8> {
         let eq = &world.state.ship(wire).expect("live inventory").equipment;
+        let parts = Self::inventory(eq);
+        let ack = a::BuyLoadoutAck::from_parts(eq.hull.hull_id, &parts, false, false);
+        let mut bytes = vec![0; a::BuyLoadoutAck::FIXED_SIZE + 2 + parts.len() * 6];
+        let n = ack.encode(&mut bytes).expect("live loadout");
+        bytes.truncate(n);
+        bytes
+    }
+    pub(super) fn inventory(eq: &crate::sim::equipment::Ship) -> Vec<a::ExpandedPartData> {
         let part = |p: &crate::sim::equipment::PartState, mount_id| a::ExpandedPartData {
             part_id: p.part_id,
             amount: p.amount,
@@ -271,11 +392,7 @@ impl Session {
                 parts.push(part(p, (-(i as i8 + 1)) as u8));
             }
         }
-        let ack = a::BuyLoadoutAck::from_parts(eq.hull.hull_id, &parts, false, false);
-        let mut bytes = vec![0; a::BuyLoadoutAck::FIXED_SIZE + 2 + parts.len() * 6];
-        let n = ack.encode(&mut bytes).expect("live loadout");
-        bytes.truncate(n);
-        bytes
+        parts
     }
     /// H57 retained-seat replay is encoded from the canonical live ship, not
     /// the fresh H53 spawn template. Packet/message order remains H53's.
@@ -322,6 +439,9 @@ impl Session {
         tick: u32,
         ms: i64,
     ) {
+        if world.state.peer_economy.parked.contains(&peer) {
+            return;
+        }
         let Some(key) = self.binding(peer) else {
             return;
         };
@@ -344,6 +464,13 @@ impl Session {
         let Ok(packet) = frame::Frame::unpack(bytes) else {
             return;
         };
+        if packet
+            .messages()
+            .any(|m| frame::Header::read(m).is_some_and(|h| matches!(h.fmid, 4 | 64 | 93 | 163)))
+        {
+            self.command_packet(world, peer, bytes, now, tick, ms);
+            return;
+        }
         let messages: Vec<_> = packet
             .messages()
             .filter(|m| frame::Header::read(m).is_some_and(|h| h.fmid == 24))
@@ -359,6 +486,9 @@ impl Session {
         let mut site = FlightSite {
             packets: &mut self.packets,
             receipts: &mut self.receipts,
+            treasure: None,
+            npc_launches: None,
+            parked: &world.state.peer_economy.parked,
         };
         self.flight.packet(
             peer,
@@ -368,18 +498,147 @@ impl Session {
             &mut site,
         );
     }
+    #[allow(clippy::too_many_arguments)]
+    fn command_packet(
+        &mut self,
+        world: &mut LiveWorld,
+        peer: u32,
+        bytes: &[u8],
+        now: f64,
+        tick: u32,
+        ms: i64,
+    ) {
+        let Some(key) = self.binding(peer) else {
+            return;
+        };
+        self.project_npcs(world);
+        self.flight.now = now;
+        self.flight.tick = tick;
+        self.flight.now_ms = ms;
+        let mut scripted = false;
+        let mut saved = (crate::sim::motion::Controls::default(), 0);
+        let mut declines = Vec::new();
+        let mut npc_launches = Vec::new();
+        for message in frame::Frame::unpack(bytes).unwrap().messages() {
+            let fmid = frame::Header::read(message).unwrap().fmid;
+            if fmid == 64 {
+                if let Ok(request) = crate::wire::messages_036_069::BucketDonate::decode(message) {
+                    world.donate_bucket(peer, key.identity, request);
+                    self.packets.append(&mut world.state.peer_economy.packets);
+                }
+                continue;
+            }
+            if fmid == 4 {
+                if let Ok(request) = a::BuyLoadoutRequest::decode(message) {
+                    let ghost = self.flight.actor(peer).is_some_and(|a| a.ghost);
+                    let launch = world.buy(peer, key.identity, request, ghost);
+                    self.packets.append(&mut world.state.peer_economy.packets);
+                    if launch {
+                        let speed = world.state.core.base.constants.float_constants[4].value();
+                        world.state.with_docking_rng(|ships, rng, site| {
+                            ships.undock(key.identity, None, now, speed, rng, site)
+                        });
+                        let cookie = self
+                            .flight
+                            .authorized_reposition(key.identity)
+                            .expect("purchase launch cookie");
+                        if let Some(host) = &mut world.state.host {
+                            host.bind(peer, key.identity, cookie);
+                        }
+                        let wire = world.state.wire_for_identity(key.identity).unwrap();
+                        let message = Self::cluster(world, wire, tick, cookie);
+                        let mut bytes = vec![0; message.len() + 4];
+                        frame::pack_into(&[&message], &mut bytes).unwrap();
+                        self.packets.push((peer, bytes));
+                    }
+                }
+                continue;
+            }
+            if fmid == 93 {
+                // Incremental H56 admission: only the complete docked-drone
+                // stay/launch branch is composed here (FedSrv.CPP:7288-7305;
+                // Server.ShipCommands.cs:1205-1245). Other order jobs stay gated.
+                let Ok(request) = b::OrderChange::decode(message) else {
+                    continue;
+                };
+                if matches!(
+                    request.command_id as i16,
+                    orders::slots::BUILD | orders::slots::PICKUP
+                ) {
+                    continue;
+                }
+                let Some(target) = world
+                    .state
+                    .actor(request.ship_id)
+                    .and_then(|a| world.state.ships.ship(a.identity))
+                else {
+                    continue;
+                };
+                let sender = world.state.ships.ship(key.identity).unwrap();
+                if target.pilot_type >= 10 || target.station.is_none() || target.side != sender.side
+                {
+                    continue;
+                }
+            } else if !matches!(fmid, 24 | 163) {
+                continue;
+            }
+            let mut site = FlightSite {
+                packets: &mut self.packets,
+                receipts: &mut self.receipts,
+                parked: &world.state.peer_economy.parked,
+                npc_launches: Some(&mut npc_launches),
+                treasure: Some(TreasureSite {
+                    core: &world.state.core,
+                    actors: &mut world.state.actors,
+                    bindings: &world.state.peer_economy.bindings,
+                    declines: &mut declines,
+                }),
+            };
+            self.flight.message_in_packet(
+                peer,
+                message,
+                &mut world.state.ships,
+                &mut world.transit,
+                &mut site,
+                &mut scripted,
+                &mut saved,
+            );
+            for (id, part, amount, now) in declines.drain(..) {
+                world.state.decline_part(id, part, amount, now);
+            }
+            for (id, now) in npc_launches.drain(..) {
+                let speed = world.state.core.base.constants.float_constants[4].value();
+                world.state.with_docking_rng(|ships, rng, site| {
+                    ships.undock(id, None, now, speed, rng, site)
+                });
+            }
+            self.packets.append(&mut world.state.peer_economy.packets);
+        }
+    }
 }
 struct FlightSite<'a> {
     packets: &'a mut Vec<(u32, Vec<u8>)>,
     receipts: &'a mut Vec<(u32, flight::Outcome)>,
+    treasure: Option<TreasureSite<'a>>,
+    parked: &'a std::collections::BTreeSet<u32>,
+    npc_launches: Option<&'a mut Vec<(u64, f64)>>,
+}
+struct TreasureSite<'a> {
+    core: &'a StaticCore,
+    actors: &'a mut [Actor],
+    bindings: &'a [(u64, u32)],
+    declines: &'a mut Vec<(u64, i16, i16, f64)>,
 }
 impl dock::Site for FlightSite<'_> {}
 impl transit::Site for FlightSite<'_> {}
-// H56's Site also describes command/economy families. Session::packet's
-// FMID filter makes these methods unreachable; unsupported messages never
-// reach this adapter and cannot claim success or mutate another owner.
+// H56's Site also describes the remaining command/economy families. Admission
+// below covers flight, treasure and docked NPC stay/launch; other callbacks
+// remain unreachable behind the message/branch filters.
 impl flight::Site for FlightSite<'_> {
     fn send(&mut self, _peer: u32, _packet: &[u8]) {
+        if self.parked.contains(&_peer) {
+            return;
+        }
         self.packets.push((_peer, _packet.to_vec()));
     }
     fn trap(&mut self, _peer: u32, _ship: i16, _trap: flight::Trap) {}
@@ -415,10 +674,17 @@ impl flight::Site for FlightSite<'_> {
         unreachable!("non-flight callback behind SHIP_UPDATE filter")
     }
     fn take_treasure_offer(&mut self, _ship: u64) -> Option<(i16, i16)> {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        self.treasure
+            .as_mut()?
+            .actors
+            .iter_mut()
+            .find(|a| a.identity == _ship)?
+            .treasure
+            .pending_offer
+            .take()
     }
     fn part_type(&self, _id: i16) -> Option<&crate::data::core_parts::Part> {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        self.treasure.as_ref()?.core.base.parts.get(_id)
     }
     fn launcher_treasure_ack(
         &mut self,
@@ -429,7 +695,83 @@ impl flight::Site for FlightSite<'_> {
         _mount: u8,
         _now: f64,
     ) -> bool {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        let Some(ctx) = self.treasure.as_mut() else {
+            return false;
+        };
+        let Some(kind) = crate::sim::launcher::Type::resolve(ctx.core, _part) else {
+            return false;
+        };
+        let Some(ship) = _world.ship_mut(_ship) else {
+            return false;
+        };
+        let capacity = kind.capacity(&ship.equipment);
+        let amount = _amount.clamp(0, capacity);
+        if _mount == crate::wire::messages_113_166::TreasureAck::MOUNT_NA {
+            ctx.declines.push((_ship, _part, amount, _now));
+            return true;
+        }
+        if !crate::sim::equipment::can_mount_part(
+            &ship.equipment.hull,
+            kind.part_mask,
+            kind.equipment(),
+            i32::from(_mount as i8),
+        ) {
+            return false;
+        }
+        let cargo = (_mount as i8) < 0;
+        let existing = if cargo {
+            ship.equipment.cargo[(-i32::from(_mount as i8) - 1) as usize].as_mut()
+        } else {
+            ship.equipment
+                .parts
+                .iter_mut()
+                .find(|p| p.equipment == kind.equipment() && p.mount_id == _mount)
+        };
+        let granted = if let Some(existing) = existing {
+            if existing.part_id != _part {
+                return false;
+            }
+            let total = (i32::from(existing.amount) + i32::from(amount))
+                .clamp(0, i32::from(capacity)) as i16;
+            let granted = (i32::from(total) - i32::from(existing.amount)).max(0) as i16;
+            existing.amount = total;
+            granted
+        } else {
+            if !ship
+                .equipment
+                .mount_launcher(ctx.core, _part, i32::from(amount), _mount, 0)
+            {
+                return false;
+            }
+            amount
+        };
+        let mut message = [0; 12];
+        crate::wire::messages_113_166::AddPart {
+            ship_id: ctx
+                .actors
+                .iter()
+                .find(|a| a.identity == _ship)
+                .expect("ack ship")
+                .wire_id,
+            part_id: _part,
+            amount: granted,
+            mount_id: _mount,
+        }
+        .encode(&mut message)
+        .expect("ADD_PART");
+        let mut packet = vec![0; message.len() + 4];
+        frame::pack_into(&[&message], &mut packet).expect("ADD_PART packet");
+        // Same-sector audience, in connection order (FedSrv.CPP:6117-6120).
+        let sector = _world.ship(_ship).and_then(|s| s.sector);
+        for &(identity, peer) in ctx.bindings {
+            if self.parked.contains(&peer) {
+                continue;
+            }
+            if _world.ship(identity).is_some_and(|s| s.sector == sector) {
+                self.packets.push((peer, packet.clone()));
+            }
+        }
+        true
     }
     fn decline_treasure(
         &mut self,
@@ -439,10 +781,14 @@ impl flight::Site for FlightSite<'_> {
         _amount: i16,
         _now: f64,
     ) -> bool {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        let Some(ctx) = self.treasure.as_mut() else {
+            return false;
+        };
+        ctx.declines.push((_ship, _part, _amount, _now));
+        true
     }
     fn inventory_changed(&mut self, _world: &mut dock::World, _ship: u64) {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        // H56/H40 mutate the canonical equipment directly.
     }
     fn suicide(&mut self, _world: &mut dock::World, _ship: u64) -> bool {
         unreachable!("non-flight callback behind SHIP_UPDATE filter")
@@ -465,7 +811,10 @@ impl flight::Site for FlightSite<'_> {
         unreachable!("non-flight callback behind SHIP_UPDATE filter")
     }
     fn launch_npc(&mut self, _world: &mut dock::World, _ship: u64, _now: f64) {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        self.npc_launches
+            .as_mut()
+            .expect("admitted docked NPC order")
+            .push((_ship, _now));
     }
     fn npc_state_changed(
         &mut self,
@@ -473,10 +822,11 @@ impl flight::Site for FlightSite<'_> {
         _ship: u64,
         _state: flight::NpcCommands,
     ) {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        // H56 keeps the authoritative stay/queued/accepted receipt; the host
+        // auto-launch pass consumes that same receipt before calling H43.
     }
     fn voice_event(&mut self, _ship: u64) {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        // Voice text/ID is already in the H56 reply; H59 telemetry is pending.
     }
     fn pickup_target(&mut self, _world: &mut dock::World, _target: u64, _sender: u64) {
         unreachable!("non-flight callback behind SHIP_UPDATE filter")
