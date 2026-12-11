@@ -184,6 +184,20 @@ def scripts():
                   {'op': 'drain', 'nowMs': 200000}, {'op': 'drain', 'nowMs': 200000},
                   {'op': 'drain', 'nowMs': 200000}, {'op': 'snapshot', 'nowMs': 200000}],
     }
+    battery['seed-draw-divergence'] = {
+        # RS-F06 — the rotation stream's second draw and the civ stream's first
+        # draw diverge between `Random.Next()` and `Next(Int32.MaxValue)`: with
+        # rotation seed 249 the successor-seed draw (match 2) differs, and with
+        # civ seed 106 the civ-seed draw (match 2) differs. Before the fix the
+        # C# and Rust traces disagree at `matchup.civSeed`/`matchup.map`;
+        # after it they are byte-identical.
+        'serverSeed': 20261213, 'packetIds': PACKET_IDS,
+        'mapRotation': {'mode': 'cycle', 'seed': 249,
+                        'entries': [{'map': 'm2xspiderw.igc'}, {'map': 'XXV_simple.igc'}]},
+        'games': two_game([{"civSeed": 106}]),
+        'autoNextMatch': {'enabled': True, 'intermissionSeconds': 30},
+        'peers': peers(), 'latches': latches(), 'steps': rotation_steps(),
+    }
     battery['map-one-entry'] = {
         'expectError': True, 'serverSeed': 1, 'packetIds': PACKET_IDS,
         'mapRotation': {'mode': 'cycle', 'seed': 1,
@@ -339,7 +353,7 @@ def main():
             ]),
             ('successor-seed-from-wrong-draw', ['map-cycle-goal-cycle', 'many-peers'], [
                 ('src/rules/rotation/select.rs',
-                 'let drawn_seed = stream\n            .next_max(i32::MAX)\n            .expect("Int32.MaxValue is a legal maximum");',
+                 'let drawn_seed = stream.next_i32();',
                  'let drawn_seed = stream.next_max(len).expect("entry count") + 100;'),
             ]),
         ]

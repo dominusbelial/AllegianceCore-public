@@ -569,12 +569,12 @@ impl Rotation {
         &self.cfg
     }
 
-    /// `NextCivSeed` (`Server.Lifecycle.cs:1427-1439`).
+    /// `NextCivSeed` (`Server.Lifecycle.cs:1427-1439`): the stream draw is
+    /// `Rng.Next(stream, TapeSites.CivSeedDraw)` — `Random.Next()`, one raw
+    /// subtractive sample (RS-F06), not `Next(Int32.MaxValue)`.
     fn next_civ_seed(&mut self) -> Result<i32, SelectionError> {
         if let Some(stream) = &mut self.civ_seed_stream {
-            return Ok(stream
-                .next_max(i32::MAX)
-                .expect("Int32.MaxValue is a legal maximum"));
+            return Ok(stream.next_i32());
         }
         let seed = self.cfg.civ_seed.ok_or(SelectionError::MissingCivSeed)?;
         self.civ_seed_stream = Some(NetRandom::new(seed));
@@ -706,9 +706,10 @@ impl Rotation {
             }
         };
         // Consume one seed on every match, including file and pinned entries.
-        let drawn_seed = stream
-            .next_max(i32::MAX)
-            .expect("Int32.MaxValue is a legal maximum");
+        // RS-F06: `MapRotationConfig.cs:120` draws with `Rng.Next(state.Stream,
+        // TapeSites.RotationSeedDraw)` — `Random.Next()`, one raw subtractive
+        // sample, not `Next(Int32.MaxValue)` through a double.
+        let drawn_seed = stream.next_i32();
         let entry = &rotation.entries[index as usize];
         let map_seed = entry
             .map_gen

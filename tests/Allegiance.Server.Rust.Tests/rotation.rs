@@ -122,7 +122,10 @@ fn cycle_rotation_advances_and_consumes_one_seed_draw_every_match() {
         assert_eq!(selection.rotation_match, match_number as i64);
         assert_eq!(selection.rotation_seed, 424242);
         // The seed draw happens on EVERY match, even for a cycle/file entry.
-        let expected = stream.next_max(i32::MAX).unwrap();
+        // RS-F06: `MapRotationConfig.cs:120` draws with `Rng.Next(stream,
+        // TapeSites.RotationSeedDraw)` — `Random.Next()`, one raw subtractive
+        // sample, NOT `Next(Int32.MaxValue)` through a double.
+        let expected = stream.next_i32();
         assert_eq!(selection.map_seed, Some(expected));
         assert!(
             selection
@@ -134,6 +137,62 @@ fn cycle_rotation_advances_and_consumes_one_seed_draw_every_match() {
         // one draw per match.
         assert_eq!(selection.home_match, match_number as i32);
     }
+}
+
+/// RS-F06 — both successor-seed draws are `Random.Next()` (one raw subtractive
+/// sample), not `Next(Int32.MaxValue)` which round-trips the sample through a
+/// double: the civ-seed stream (`Server.Lifecycle.cs:1427-1439`,
+/// `Rng.Next(stream, TapeSites.CivSeedDraw)`) and the rotation successor-seed
+/// draw (`MapRotationConfig.cs:120`, `Rng.Next(stream,
+/// TapeSites.RotationSeedDraw)`). The two functions agree on many samples but
+/// diverge by one on some; find a seed whose second draw diverges and prove
+/// the rotation emits the `Next()` value on both streams.
+#[test]
+fn seed_draws_are_next_not_next_int32_max() {
+    // Find a seed whose second raw draw differs between the two functions.
+    let seed = (1i32..)
+        .find(|&seed| {
+            let mut raw = NetRandom::new(seed);
+            let mut scaled = NetRandom::new(seed);
+            raw.next_i32();
+            scaled.next_max(i32::MAX).unwrap();
+            raw.next_i32() != scaled.next_max(i32::MAX).unwrap()
+        })
+        .expect("a diverging seed exists");
+
+    // The `Next()` sequence and the `Next(Int32.MaxValue)` sequence of the
+    // same stream, drawn in lockstep.
+    let mut raw = NetRandom::new(seed);
+    let draw1 = raw.next_i32();
+    let draw2 = raw.next_i32();
+    let mut scaled = NetRandom::new(seed);
+    scaled.next_max(i32::MAX).unwrap();
+    let scaled2 = scaled.next_max(i32::MAX).unwrap();
+    assert_ne!(draw2, scaled2, "the test seed must expose the divergence");
+
+    let mut config = cfg(Some(cycle_rotation(seed, 2)), None);
+    config.civ_seed = Some(seed);
+    let mut rotation = Rotation::new(config);
+
+    // Match 1: the configured civ seed (no draw yet); rotation draw 1.
+    let first = rotation.advance_match().expect("selection");
+    assert_eq!(first.civ_seed, seed);
+    assert_eq!(first.map_seed, Some(draw1));
+
+    // Match 2: civ stream draw 1; successor-seed draw 2 — the diverging draw.
+    let second = rotation.advance_match().expect("selection");
+    assert_eq!(second.civ_seed, draw1);
+    assert_eq!(
+        second.map_seed,
+        Some(draw2),
+        "successor seed must be Next()"
+    );
+    assert_ne!(second.map_seed, Some(scaled2));
+
+    // Match 3: civ stream draw 2 — the same divergence on the civ side.
+    let third = rotation.advance_match().expect("selection");
+    assert_eq!(third.civ_seed, draw2, "civ seed must be Next()");
+    assert_ne!(third.civ_seed, scaled2);
 }
 
 #[test]

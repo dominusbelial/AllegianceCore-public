@@ -581,6 +581,12 @@ list in **reverse**.
   two compiled negative controls: `tools/rs-rotation-oracle/`. Receipt:
   `docs/reports/RS_H52B_RESTART_ROTATION.md`. No production backend is enabled.
 
+- **Rotation seed draws (RS-F06)** — both rotation seed draws (the civ-seed stream,
+  `Server.Lifecycle.cs:1427-1439`, and the rotation successor seed, `MapRotationConfig.cs:120`)
+  are `Random.Next()` — one raw subtractive sample — not `Next(Int32.MaxValue)` through a
+  double; the `seed-draw-divergence` rotation-oracle scenario pins a seed where the two differ.
+  Receipt: `docs/reports/RS_F06_ROTATION_SEED_DRAWS.md`.
+
 - **Rust visibility and discovery (RS-H50)** — the cross-side visibility sweep: per-model
   per-viewer-side `SeenBySide`/`GetCurrentEye` flags with the predictable (static) latch and
   the per-side last-spotter record, the own-side rule, the P856 allied instance and
