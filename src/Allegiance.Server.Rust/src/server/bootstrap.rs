@@ -167,7 +167,7 @@ impl Bootstrap {
             });
         }
         join.side_select_auto_seat_seconds = number(c, "sideSelectAutoSeatSeconds", 0.);
-        join.quick_play_balance = flag(c, "quickPlayBalance", false);
+        join.quick_play_balance = flag(c, "quickPlayBalance", flag(&settings.values, "quickPlayBalance", false));
         join.logon.reserved_ship_ids = c["reservedShipIds"]
             .as_array()
             .into_iter()
@@ -199,17 +199,16 @@ impl Bootstrap {
             ));
         }
         let settings = Settings::from_resolved(config, false)?;
-        let unsupported = refused
-            .into_iter()
-            .filter(|id| !supported_id(id))
-            .collect::<Vec<_>>();
-        if !unsupported.is_empty() {
+        // H17 evaluates the generated manifest status, including supported CLI
+        // aliases; keep the runtime policy in the reviewed config data.
+        if !refused.is_empty() {
             return Err(error(format!(
                 "unsupported setting {}: refused at startup (runtime consumer is not composed)",
-                unsupported.join("; ")
+                refused.join("; ")
             )));
         }
         let mut join = engine::Config::default();
+        join.quick_play_balance = flag(&settings.values, "quickPlayBalance", false);
         configure_admission(&settings, &mut join);
         Ok(Self {
             settings,
@@ -323,18 +322,6 @@ fn configure_admission(settings: &Settings, join: &mut engine::Config) {
         .and_then(Value::as_i64)
         .unwrap_or(60)
         * 1000;
-}
-fn supported_id(id: &str) -> bool {
-    matches!(
-        id,
-        "ServerConfig.ApplyCli.--port"
-            | "ServerConfig.ApplyCli.--rate"
-            | "ServerConfig.ApplyCli.--ups"
-            | "ServerConfig.ApplyCli.--updatespersec"
-            | "ServerConfig.ApplyCli.--reconnect"
-            | "ServerConfig.ApplyCli.--reconnectgrace"
-            | "ServerConfig.ApplyCli.--reconnectgraceseconds"
-    )
 }
 impl Settings {
     fn from_resolved(mut config: ResolvedConfig, fixture: bool) -> Result<Self, StartupError> {

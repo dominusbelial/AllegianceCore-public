@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ledgerRows": 353,
+  "ledgerRows": 354,
   "oracleSha": "85ec8623",
   "settings": [
     {
@@ -282,56 +282,56 @@
       "id": "ServerConfig.ApplyCli.--port",
       "kind": "override-label",
       "path": "port",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1657",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:325; src/Allegiance.Server.Rust/src/server/io.rs:100"
     },
     {
       "id": "ServerConfig.ApplyCli.--rate",
       "kind": "override-label",
       "path": "updatesPerSecond",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1663",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:326; src/Allegiance.Server.Rust/src/server/process.rs:826"
     },
     {
       "id": "ServerConfig.ApplyCli.--reconnect",
       "kind": "override-label",
       "path": "reconnect.enabled",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1748",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:92"
     },
     {
       "id": "ServerConfig.ApplyCli.--reconnectgrace",
       "kind": "override-label",
       "path": "reconnect.graceSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1767",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:93"
     },
     {
       "id": "ServerConfig.ApplyCli.--reconnectgraceseconds",
       "kind": "override-label",
       "path": "reconnect.graceSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1768",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:93"
     },
     {
       "id": "ServerConfig.ApplyCli.--staticcore",
@@ -348,23 +348,23 @@
       "id": "ServerConfig.ApplyCli.--updatespersec",
       "kind": "override-label",
       "path": "updatesPerSecond",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1661",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:326; src/Allegiance.Server.Rust/src/server/process.rs:826"
     },
     {
       "id": "ServerConfig.ApplyCli.--ups",
       "kind": "override-label",
       "path": "updatesPerSecond",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1662",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:326; src/Allegiance.Server.Rust/src/server/process.rs:826"
     },
     {
       "id": "ServerConfig.ApplyCli.--verbose",
@@ -4019,6 +4019,17 @@
       "source": "src/Allegiance.Server/ServerConfig.cs:1303",
       "consumer": "RS-H02",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "ServerConfig.QuickPlayBalance",
+      "kind": "property",
+      "path": "quickPlayBalance",
+      "status": "supported",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:1401",
+      "consumer": "RS-H53",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:168; src/Allegiance.Server.Rust/src/session/join/engine.rs:79"
     }
   ]
 }

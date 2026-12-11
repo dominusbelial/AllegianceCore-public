@@ -352,3 +352,4 @@ property,WebSocketConfig,SendTimeoutSeconds,public double SendTimeoutSeconds { g
 property,JournalConfig,Enabled,public bool Enabled { get; set; },src/Allegiance.Server/ServerConfig.cs:1152,,,supported,RS-H17,RS-H02,RS-H02 tick-input journal recorder (default off); H17 emits the per-setting manifest
 property,JournalConfig,Path,public string? Path { get; set; },src/Allegiance.Server/ServerConfig.cs:1154,,,supported,RS-H17,RS-H02,RS-H02 journal tape path; null = inbound-journal.alj in the working directory
 property,ServerConfig,Journal,public JournalConfig? Journal { get; set; },src/Allegiance.Server/ServerConfig.cs:1303,,,supported,RS-H17,RS-H02,RS-H02 opt-in tick-input journal section (see tools/rs-oracle/journal/README.md)
+property,ServerConfig,QuickPlayBalance,public bool QuickPlayBalance { get; set; },src/Allegiance.Server/ServerConfig.cs:1401,,,supported,RS-H17,RS-H53,P1132 opt-in quick-play side policy; RS-F03 ledger catch-up

@@ -102,8 +102,27 @@ fn sensitivity_names_the_changed_setting() {
 #[test]
 fn manifest_covers_every_ledger_row_and_refuses_runtime_modes() {
     let m: Value = serde_json::from_str(MANIFEST).unwrap();
-    assert_eq!(m["ledgerRows"], 353);
-    assert_eq!(m["settings"].as_array().unwrap().len(), 353);
+    // The first three ledger columns are kind/owner/name identifiers; quoted
+    // declarations and notes occur only in later columns.
+    let ledger = include_str!("../../docs/plans/rust-server/ledger/config.csv");
+    let ledger_ids = ledger
+        .lines()
+        .skip(1)
+        .map(|line| {
+            let mut fields = line.splitn(4, ',');
+            fields.next().unwrap();
+            format!("{}.{}", fields.next().unwrap(), fields.next().unwrap())
+        })
+        .collect::<Vec<_>>();
+    let settings = m["settings"].as_array().unwrap();
+    let manifest_ids = settings
+        .iter()
+        .map(|row| row["id"].as_str().unwrap().to_owned())
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(m["ledgerRows"], ledger_ids.len());
+    assert_eq!(settings.len(), ledger_ids.len());
+    assert_eq!(manifest_ids.len(), settings.len(), "duplicate manifest ids");
+    assert_eq!(manifest_ids, ledger_ids.into_iter().collect());
     let case = json!({"args":[],"env":{},"cpus":8});
     let config = resolve(&inputs(&case, &fixtures().join("absent"))).unwrap();
     let refused = config.refused_settings();
@@ -111,6 +130,59 @@ fn manifest_covers_every_ledger_row_and_refuses_runtime_modes() {
     assert!(refused.contains(&"SimConfig.NativeGotoPlan".into()));
     assert!(refused.contains(&"DiscoveryConfig.Enabled".into()));
     assert!(refused.contains(&"CredentialGuessLimitsConfig.Enabled".into()));
+}
+
+#[test]
+fn supported_status_is_driven_by_reviewed_consumer_data() {
+    let manifest: Value = serde_json::from_str(MANIFEST).unwrap();
+    let supported: Value =
+        serde_json::from_str(include_str!("../../tools/rs-oracle/config/supported.json")).unwrap();
+    for row in manifest["settings"].as_array().unwrap() {
+        let id = row["id"].as_str().unwrap();
+        assert_eq!(
+            row["status"] == "supported",
+            id.starts_with("Program.") || supported.get(id).is_some(),
+            "unexpected runtime status: {id}"
+        );
+    }
+}
+
+#[test]
+fn quick_play_balance_is_accepted_and_fixture_flag_reaches_join() {
+    use allegiance_server::{config::resolve_text, server::bootstrap::Bootstrap};
+    let dir = std::env::temp_dir().join(format!("rs-f03-quick-play-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let input = inputs(&json!({"args":[],"env":{},"cpus":8}), &dir);
+    let world = root().join("tests/Allegiance.Server.Rust.Tests/fixtures/process/empty-world.json");
+    for enabled in [false, true] {
+        let server = json!({
+            "port":0,"bindAddress":"127.0.0.1","discovery":{"enabled":false},
+            "quickPlayBalance":enabled
+        });
+        let resolved = resolve_text(&input, &server.to_string(), &[]).unwrap();
+        assert_eq!(resolved.values["quickPlayBalance"], enabled);
+        assert!(
+            !resolved
+                .refused_settings()
+                .contains(&"ServerConfig.QuickPlayBalance".into())
+        );
+        // Production path: the resolved ServerConfig reaches the join engine.
+        let boot = Bootstrap::resolved(resolve_text(&input, &server.to_string(), &[]).unwrap()).unwrap();
+        assert_eq!(boot.join.quick_play_balance, enabled);
+        let fixture = dir.join("fixture.json");
+        // Existing bootstrap consumes the explicit fixture's config flag.
+        // Its ServerConfig projection is a separate acceptance assertion above.
+        std::fs::write(
+            &fixture,
+            json!({"server":server,"world":world,"config":{"quickPlayBalance":enabled}})
+                .to_string(),
+        )
+        .unwrap();
+        let boot = Bootstrap::fixture(&fixture, &input).unwrap();
+        assert_eq!(boot.settings.values["quickPlayBalance"], enabled);
+        assert_eq!(boot.join.quick_play_balance, enabled);
+    }
+    std::fs::remove_dir_all(dir).unwrap();
 }
 #[test]
 fn leniency_keeps_quoted_comment_markers_and_escapes() {

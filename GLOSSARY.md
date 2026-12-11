@@ -2085,6 +2085,13 @@ list in **reverse**.
   liveness checks: `tests/Allegiance.ClientCore.Tests/P1085BackfillRecoveryTests.cs`.
   Report: `docs/reports/BACKFILL_PROBE_RECOVERY_P1085.md`. Port orchestration only.
 
+- **Rust config coverage and runtime status (RS-F03)** —
+  `tools/rs-oracle/config/check.py` compares writable DTO schema properties and
+  append-only `docs/plans/rust-server/ledger/config.csv` in both directions before
+  .NET runs; `tools/rs-oracle/config/build_manifest.py` shares the nested paths
+  and generates the complete manifest. Reviewed consumer IDs and citations live
+  in `tools/rs-oracle/config/supported.json`; bootstrap uses that manifest status.
+  Receipt: `docs/reports/RS_F03_CONFIG_LEDGER.md`.
 - **Boot / config** — arg parsing and config load/override (`--config`,
   `--key value`, `--map-seed`). `src/Allegiance.Server/Program.cs`,
   `src/Allegiance.Server/ServerConfig.cs` (`ServerConfigLoader.ApplyCli`).

@@ -1,0 +1,10 @@
+{
+  "ServerConfig.ApplyCli.--port": "src/Allegiance.Server.Rust/src/server/bootstrap.rs:325; src/Allegiance.Server.Rust/src/server/io.rs:100",
+  "ServerConfig.ApplyCli.--rate": "src/Allegiance.Server.Rust/src/server/bootstrap.rs:326; src/Allegiance.Server.Rust/src/server/process.rs:826",
+  "ServerConfig.ApplyCli.--ups": "src/Allegiance.Server.Rust/src/server/bootstrap.rs:326; src/Allegiance.Server.Rust/src/server/process.rs:826",
+  "ServerConfig.ApplyCli.--updatespersec": "src/Allegiance.Server.Rust/src/server/bootstrap.rs:326; src/Allegiance.Server.Rust/src/server/process.rs:826",
+  "ServerConfig.ApplyCli.--reconnect": "src/Allegiance.Server.Rust/src/server/process.rs:92",
+  "ServerConfig.ApplyCli.--reconnectgrace": "src/Allegiance.Server.Rust/src/server/process.rs:93",
+  "ServerConfig.ApplyCli.--reconnectgraceseconds": "src/Allegiance.Server.Rust/src/server/process.rs:93",
+  "ServerConfig.QuickPlayBalance": "src/Allegiance.Server.Rust/src/server/bootstrap.rs:168; src/Allegiance.Server.Rust/src/session/join/engine.rs:79"
+}

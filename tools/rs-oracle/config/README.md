@@ -1,7 +1,7 @@
 # RS-H17 resolved-config contract v1
 
 The C# server remains the behavior oracle and runnable fallback. Rust parses and
-resolves config here; no Rust game/listener backend is implemented yet.
+resolves config here; ordinary configured games remain refused by the process bootstrap.
 
 Build the JIT-only oracle with `dotnet build tools/rs-oracle/config-dump/config-dump.csproj`
 (or `tools/build-tools.sh`, which discovers the sibling wrapper project).
@@ -51,16 +51,29 @@ updating Rust expectations. The parser's two linear comment/trailing-comma passe
 preserve quoted markers and escapes; schema member folding preserves last-write
 order across case variants. Dictionaries in this DTO graph have numeric keys.
 
-`manifest.v1.json` has one stable `owner_class.name` ID for **each of 353 ledger
-rows**. `build_manifest.py` regenerates it from the frozen ledger. One CLI grammar
-row is supported, three client/reference locator env rows are inert, and the
-remaining rows are refused at startup until their runtime consumers are ported.
-Resolution coverage is separate from runtime support. The binary evaluates each
-refusal using raw values (including nested arrays) and effective defaults, names
-every active unimplemented setting, and exits unsuccessfully. Nonempty strings
-such as a password equal to `off` still count as values; only explicit manifest
-`switch` activations interpret false-like env tokens. Even with no active row,
-the absent Rust runtime fails closed. `--print-config` resolves and exits without
+`manifest.v1.json` has one stable `owner_class.name` ID for each ledger row.
+`build_manifest.py` regenerates it from `config.csv`; the checker and Rust test
+derive the count from that ledger and require unique, complete manifest IDs.
+Before any .NET execution, `check.py` compares all writable reflected schema
+properties with ledger properties in both directions. It shares the builder's
+nested path mapping (`games[]`, `showcase`, etc.), rejects duplicate properties
+and unknown schema types, and repeats the comparison against the live C# schema.
+A missing `quickPlayBalance` row therefore fails even if goldens are refreshed.
+
+`bindings.json` records environment-to-effective-path resolution. The sibling
+`supported.json` records reviewed runtime-supported setting IDs and Rust consumer
+citations. It includes the seven CLI aliases formerly special-cased in bootstrap
+and `ServerConfig.QuickPlayBalance`. Add entries only after opening the consumer;
+unknown IDs and empty citations fail generation. Program's shared CLI grammar
+remains supported; three client/reference locator env rows remain inert. All
+other settings remain `refused-at-startup`. Bootstrap uses the generated status
+through `ResolvedConfig.refused_settings()`, with no second supported-ID list.
+Resolution coverage is separate from runtime support. Refusal checks use raw
+values (including nested arrays) and effective defaults. Nonempty strings such
+as a password equal to `off` still count as values; only explicit manifest
+`switch` activations interpret false-like env tokens. Process-specific refusal
+gates (including ordinary Games) still apply independently of manifest status.
+`--print-config` resolves and exits without
 activating runtime consumers; it is the deployment comparison interface.
 
 From the repo root:
@@ -69,11 +82,13 @@ From the repo root:
 python3 tools/rs-oracle/config/check.py           # build and fail on drift
 python3 tools/rs-oracle/config/check.py --write   # intentional oracle refresh
 python3 tools/rs-oracle/config/fixtures.py        # intentional input matrix refresh
-cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked
+TMPDIR=/tmp cargo test --manifest-path src/Allegiance.Server.Rust/Cargo.toml --locked --test config_compat
 python3 tools/rs-oracle/config/classify_wip.py --from 074ce44c --to WIP
 ```
 
-`check.py` checks the schema, manifest, all C# outcomes and SHA256SUMS. It does not
+`check.py` leases `/tmp/allegiance-test-tiers.lock` for each .NET execution.
+It checks schema/ledger coverage, manifest, all C# outcomes and SHA256SUMS
+(including the supported-setting data). It does not
 modify files without `--write`. Public Compose placeholders and the Linux example's home-directory artwork
 placeholder are replaced only as recorded in cases.json; other input copies are literal. The input builder also
 extracts Compose's server env defaults. Rust's fixture test compares exact dump

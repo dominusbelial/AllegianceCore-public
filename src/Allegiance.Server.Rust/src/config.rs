@@ -94,7 +94,7 @@ impl ResolvedConfig {
         canonical(&json!({"schemaVersion":1,"settings":settings})) + "\n"
     }
 
-    /// Driven by all 353 ledger rows. Config dumping is permitted without
+    /// Driven by every config ledger row. Config dumping is permitted without
     /// enabling a backend; starting a runtime fails closed until its owners
     /// implement each mode. Never use redacted values for this decision.
     pub fn refused_settings(&self) -> Vec<String> {
