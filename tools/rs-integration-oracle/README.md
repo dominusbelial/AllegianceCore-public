@@ -34,9 +34,85 @@ are normalized:
 | Wire | `SET_CLUSTER.Ship.Time`, `PING.TimeServer`, `SINGLE_SHIP_UPDATE.Ship.Time`, `SHIP_STATUS.StateTime`, `HEAVY_SHIPS_UPDATE.Time`, `GAME_OVER_PLAYERS.PlayerScore.timePlayed` |
 | HTTP listing | OS-assigned `port` and `udpPort` |
 | Shutdown | completed tick and overrun counts |
+| Order | the joining peer's own `SHIP_STATUS(90)` and `SINGLE_SHIP_UPDATE(78)` when both are produced in the same tick (below) |
+
+The transcripts are made repeatable at the fixture, not by loosening the
+comparison. The integration fixtures pin two production knobs, explicitly and
+never as defaults:
+
+* `server.broadcast.immutableSnapshot = false` (the inline send path). With the
+  default immutable-snapshot publisher, a tick's deliveries are enqueued to
+  each peer's writer from a separate publisher thread, and that writer merges
+  the ordered and stream lanes in a wake-timing-dependent order: five runs of
+  one family produced three different merges of the same packets. Inline sends
+  run on the simulation thread and keep the per-peer writer caught up frame by
+  frame.
+* `server.broadcast.minUpdateHz = 0` (the tick-based deviation-ranked budget,
+  the boot line's "ranked budget only"). The default 2 Hz viewer-pose cadence
+  is driven by wall-clock time (`UpdateCadenceNow`), so a tape's periodic
+  pattern phase changed run to run; on this host five `admin-console` runs
+  produced three different merges, and one `economy-production` pair differed
+  by a whole cadence phase.
+
+Payload bytes are unchanged (`broadcast.encodeOnce` requires the snapshot; both
+paths serialise the same captured values), so nothing the oracle compares
+changes — only the timing artifacts disappear. Both knobs are pre-P887
+production paths and are pinned explicitly here, never relied on as defaults.
+
+The C# *reference* and the C# side of the C#-vs-Rust finding are the server's
+own produced stream, not the client-merged arrival order. Each C# observation
+enables the production `--capture` (`CaptureStream`: direction byte, length,
+packet) and stores every sent frame in the order the sending side handed it to
+the transport, bounded at the client's final barrier reply (`PING`
+`TimeClient=69001`; the capture keeps writing until SIGTERM, so the teardown
+tail is excluded). The golden compares that sequence byte-for-byte, with the
+console, HTTP, staged-file and RNG channels, and the finding compares it with
+the Rust transcript. The client-received transcript is still recorded and
+checked for completeness/deadlines; its packet order is the per-peer writer's
+merge of the ordered and stream lanes, which has no defined order
+(`src/Allegiance.Core/Transport/TcpTransport.cs:1801-1806`), so it is never a
+reference. No packet is dropped, merged or content-normalised; the reference
+window ends where the client declares its session over.
+
+The serve loop also holds the simulation until the client's first data frame
+has arrived (`Program.cs`, "RS-F05 sync point"), so every tape starts at a
+fixed simulation tick. Without it the boot/connect jitter offsets the
+game-length clock and the periodic cadence relative to the transcript
+(`matchplay-rotation` differed by two ticks — ten packets — between runs).
+
+One ordering exception survives and is canonicalised in both compared views
+(produced stream and client-received transcript). The C# per-peer transport
+keeps two send lanes:
+`coalesceKey==0` ordered traffic is always drained first, and the
+`coalesceKey!=0` stream lane only when the ordered lane is empty
+(`src/Allegiance.Core/Transport/TcpTransport.cs:1801-1806`, drained in that
+order at `:2277-2279`). The joining peer's own `SHIP_STATUS(90)` rides the
+ordered lane — the join burst (`src/Allegiance.Server/Server.Lobby.cs:5403-5408`)
+is repeated by the change-gate sweep (`src/Allegiance.Server/Server.Broadcast.cs:452,903-912`,
+mark from `src/Allegiance.Server/Server.ShipStatusGate.cs:210-217`) in the same
+tick's broadcast pass — while its own `SINGLE_SHIP_UPDATE(78)` rides the
+stream lane on `CoalesceOwnShip`
+(`src/Allegiance.Server/Server.Broadcast.cs:86,881`). They are enqueued
+back-to-back in that one pass, so whichever enqueue the writer thread observes
+first reaches the socket first; both orders are real wire orders. Native queues
+the per-frame status block before the ship updates and flushes one guaranteed
+outbox per recipient (`FedSrv/FedSrv.CPP:3691-3719` then `:4187`), so **status
+then pose** is the canonical, native order.
+
+`contract.canonical_own_status_pose` swaps only an **adjacent** single-message
+pair that names the connection's own ship (`SHIP_STATUS.ShipId`,
+`SINGLE_SHIP_UPDATE.OidTarget`), and only when the pose comes first. Anything
+between the two — which is the cross-tick case, since every tick in these tapes
+also carries the per-side stream (`STATIONS_UPDATE`, warnings,
+`ASTEROIDS_UPDATE`, `HEAVY_SHIPS_UPDATE`) — disables the swap. Nothing else is
+reordered: another adjacent pair, a teammate ship's pair, the same pair
+separated by a tick's traffic, and every repeated frame still diverge (see
+`test_contract.py`, `JoinPairContract`).
 
 Positions, velocities, controls, RNG return values, IDs, money, packet/message
-counts, order and repeated frames are exact. No stream/message is filtered.
+counts and repeated frames are exact, in both the produced reference and the
+client-received transcript; the transcript's only order exception is the
+documented same-tick pair above. No stream/message is filtered.
 The explicit stdout comparison covers responses to commands plus shutdown,
 profiler and updater lines; complete boot/diagnostic stdout is also retained
 in ignored scratch. No performance tolerance or full entropy certification
@@ -47,10 +123,16 @@ a full C# transcript non-repeatable; strict mode exposes that drift.
 adds logging around the original `NetRandom` public operations, preserving its
 original arithmetic. It labels mission, map, civ, goals, rotation and server
 streams; all ten stream names, including unused zero counts, appear per family.
+Its observed-vs-clean byte comparison is printed as a diagnostic
+(`observerEffect` in each `FAMILY_RESULT`) but does not gate: the instrumented
+copy only logs at boot, while the Rust transport's own ordered/stream merge can
+put one stream frame on the wire differently between two processes. The RNG
+instrumentation is guarded by the compiled extra-mission-draw control, which
+requires identical outgoing bytes for its mutant.
 Combat, treasure and launch use the existing mission stream. The ephemeral
-copy preserves all external Cargo lock versions/checksums and retains
-`forbid(unsafe_code)`. Its complete outgoing transcript must match unmodified
-main before its RNG counts can support parity.
+copy preserves all external Cargo lock versions/checksums, retains
+`forbid(unsafe_code)` and is rebuilt with `--locked`; its extra draw is the
+control below.
 
 The existing C# recorder emits an OS research-epoch GUID without advancing the
 PRNG (`Determinism/TapeSeam.cs:263–271`). That record is retained separately in

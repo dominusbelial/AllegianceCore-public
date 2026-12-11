@@ -2,6 +2,10 @@
 
 Clock origins and ephemeral listener ports are the only variable fields.
 No packet, message, repeated event, stream or RNG operation is discarded.
+One order-only exception exists: `canonical_own_status_pose` puts an adjacent
+own-ship SHIP_STATUS(90)/SINGLE_SHIP_UPDATE(78) pair into native's
+status-then-pose order (two transport lanes, no defined cross-lane order; see
+its docstring and the README). Everything else is compared byte-for-byte.
 """
 import copy
 import itertools
@@ -60,10 +64,70 @@ def normalize_packet(raw):
     return packet.hex()
 
 
+OWN_STATUS_FMID = 90
+OWN_POSE_FMID = 78
+
+
+def _single_frame(packet):
+    raw = bytes.fromhex(packet)
+    frames = list(messages(raw))
+    return (raw, frames[0]) if len(frames) == 1 else (raw, None)
+
+
+def canonical_own_status_pose(packets, ship):
+    """Put an own-ship SHIP_STATUS/SINGLE_SHIP_UPDATE pair into native order.
+
+    The port's transport keeps two per-peer send lanes
+    (TcpTransport.cs:1801-1806: coalesceKey==0 ordered traffic is always
+    drained first, the coalesceKey!=0 stream lane only when the ordered lane
+    is empty, popped at :2277-2279). A SHIP_STATUS(90) and a
+    SINGLE_SHIP_UPDATE(78) for the SAME own ship are produced back to back in
+    one BroadcastShipStates pass (pose Server.Broadcast.cs:881, status
+    :903-912), so whichever enqueue the writer thread observes first reaches
+    the socket first: a real wire order either way, varying run to run. Native
+    queues the per-frame status block before the ship updates and flushes one
+    guaranteed outbox per recipient (FedSrv.CPP:3691-3719 then :4187), so
+    status-then-pose is the canonical order.
+
+    Scope is exactly that pair: adjacent single-message packets naming the
+    connection's own ship (SHIP_STATUS.ShipId, SINGLE_SHIP_UPDATE.OidTarget).
+    Anything between them disables the swap, which is the cross-tick case: in
+    these tapes every tick also carries the per-side stream (STATIONS_UPDATE,
+    warnings, ASTEROIDS_UPDATE, HEAVY_SHIPS_UPDATE), so a status from one tick
+    and a pose from another are never adjacent. No other message is reordered,
+    merged or dropped.
+    """
+    if not isinstance(ship, int):
+        return packets
+    kinds = {}
+    for index, packet in enumerate(packets):
+        raw, frame = _single_frame(packet)
+        if frame is None:
+            continue
+        offset, size, fmid = frame
+        body = raw[offset + 4:offset + size]
+        if fmid == OWN_STATUS_FMID and size == 24 and len(body) >= 2:
+            if struct.unpack_from('<h', body)[0] == ship:
+                kinds[index] = OWN_STATUS_FMID
+        elif fmid == OWN_POSE_FMID and size == 56 and len(body) >= 4:
+            if struct.unpack_from('<h', body, 2)[0] == ship:
+                kinds[index] = OWN_POSE_FMID
+    result = list(packets)
+    index = 0
+    while index + 1 < len(result):
+        if kinds.get(index) == OWN_POSE_FMID and kinds.get(index + 1) == OWN_STATUS_FMID:
+            result[index], result[index + 1] = result[index + 1], result[index]
+            index += 2
+        else:
+            index += 1
+    return result
+
+
 def normalize(value):
     result = copy.deepcopy(value)
     for connection in result['connections']:
         connection['packets'] = [normalize_packet(packet) for packet in connection['packets']]
+        connection['packets'] = canonical_own_status_pose(connection['packets'], connection.get('ship'))
     for request in result['requests']:
         if isinstance(request.get('body'), dict):
             for key in ('port', 'udpPort'):

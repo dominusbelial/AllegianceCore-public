@@ -169,7 +169,9 @@ internal sealed class TranscriptClient(Uri uri) : ITransportSite, IDisposable
                 _ = await Wait(GameOverPlayers.Fmid);
                 // Continue to the complete fresh incarnation's join boundary.
                 _ = await Wait(MissionStageMessage.Fmid, predicate: message => MissionStageMessage.Decode(message).Stage == 0);
-                return;
+                // RS-F05: the session-end barrier also closes this tape, so the
+                // captured reference has a fixed end rather than a teardown tail.
+                break;
             case "admin-console":
             case "metrics-output":
             case "update-staging":

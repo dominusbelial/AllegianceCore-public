@@ -74,6 +74,20 @@ internal static class Program
         if (server.WebSocketPort > 0) Console.WriteLine($"ws_port={server.WebSocketPort}");
         if (server.GetType().GetProperty("UdpListenerPort", ProcessProgram.F)!.GetValue(server) is ushort port)
             Console.WriteLine($"udp_port={port}");
+        // RS-F05 sync point: hold the simulation until the client's first data
+        // frame has arrived, so the tape starts at a fixed simulation tick.
+        // Otherwise the boot/connect jitter offsets the game-length clock and
+        // the periodic cadence (matchplay-rotation differed by two ticks
+        // between runs, moving its rotation 10 packets). Tapes with no
+        // simulation-clock event opt out (fixture "syncToClient": false).
+        if (fixture["syncToClient"]?.GetValue<bool>() == true)
+        {
+            var host = server.GetType().GetProperty("Host", ProcessProgram.F)!.GetValue(server)!;
+            var received = host.GetType().GetProperty("PacketsReceived", ProcessProgram.F)!;
+            for (int waited = 0; waited < 5000 && !stop.IsCancellationRequested
+                && (long)received.GetValue(host)! == 0; waited += 5)
+                Thread.Sleep(5);
+        }
         while (!stop.IsCancellationRequested)
         {
             if (flight?.FreezeAfterRotation != true) { server.TickSim(); flight?.AfterTick(); }

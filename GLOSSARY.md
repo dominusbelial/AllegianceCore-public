@@ -36,6 +36,22 @@ list in **reverse**.
   receipt: `docs/reports/RS_H69B_COVERAGE_INTEGRATION.md`. Ownership is separate
   from process reachability and full-server parity acceptance.
 
+- **Integration replay reproducibility (RS-F05)** — `tools/rs-integration-oracle/contract.py`
+  canonicalises only the adjacent own-ship `SHIP_STATUS(90)`/`SINGLE_SHIP_UPDATE(78)`
+  pair produced in the same tick (the fixture also pins
+  `broadcast.immutableSnapshot=false` and `broadcast.minUpdateHz=0` so the
+  received order is the producer order and the cadence is tick-based, and the C# reference is the server's captured produced stream,
+  `src/Allegiance.Core/Wire/CaptureStream.cs`, compared in send order). The C# per-peer transport keeps an ordered lane and a coalesced
+  stream lane (`src/Allegiance.Core/Transport/TcpTransport.cs`, lanes at lines
+  1801-1806, drained in that order at 2277-2279), so the join-burst status
+  (`src/Allegiance.Server/Server.Lobby.cs` at 5403-5408, repeated by the change
+  gate at `src/Allegiance.Server/Server.Broadcast.cs` 903-912) and the own pose
+  (`:881`) have no defined cross-lane order; native queues status before the
+  per-frame update (`FedSrv/FedSrv.CPP:3691-3719`, `:4187`). Every other
+  message, order and byte stays exact; controls in
+  `tools/rs-integration-oracle/test_contract.py`; receipt:
+  `docs/reports/RS_F05_INTEGRATION_REPRODUCIBILITY.md`.
+
 
 - **Rust live periodic output and countdown process scenario (RS-H69E)** —
   `src/Allegiance.Server.Rust/src/server/output.rs` composes H61/H62/H63 by
