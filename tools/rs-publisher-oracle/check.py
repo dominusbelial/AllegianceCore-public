@@ -28,6 +28,9 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rs-oracle'))
+from mutant_manifest import filter_cargo_manifest  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 CRATE = ROOT / 'src/Allegiance.Server.Rust'
 ORACLE = ROOT / 'tools/rs-publisher-oracle/bin/Debug/net10.0/rs-publisher-oracle.dll'
@@ -116,19 +119,18 @@ def mutant_crate(name, patch):
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(CRATE, target, ignore=shutil.ignore_patterns('target'))
     # The scratch copy leaves the real workspace: drop the rs-journal member
-    # and dev-dependency (the publisher oracle needs neither).
+    # and dev-dependency (the publisher oracle needs neither).  The filter drops
+    # `[dev-dependencies]` by table, so a second dev-dependency key cannot
+    # break the copy.
     cargo = target / 'Cargo.toml'
-    cargo_text = cargo.read_text()
-    cargo_text = cargo_text.replace('members = [".", "../../tools/rs-journal"]', 'members = ["."]')
-    cargo_text = cargo_text.replace('default-members = [".", "../../tools/rs-journal"]',
-                                    'default-members = ["."]')
-    cargo_text = cargo_text.replace('[dev-dependencies]\n'
-                                    'rs-journal = { version = "=0.1.0", path = "../../tools/rs-journal" }\n\n',
-                                    '')
-    # The scratch copy sits one level deeper, so every relative target path
-    # (examples/tests) gains one ../ segment.
-    cargo_text = cargo_text.replace('"../../', '"../../../')
-    cargo.write_text(cargo_text)
+    cargo.write_text(filter_cargo_manifest(
+        cargo.read_text(), drop_blocks=(),
+        replacements=[('members = [".", "../../tools/rs-journal"]', 'members = ["."]'),
+                      ('default-members = [".", "../../tools/rs-journal"]',
+                       'default-members = ["."]'),
+                      # The scratch copy sits one level deeper, so every
+                      # relative target path (examples) gains one ../ segment.
+                      ('"../../', '"../../../')]))
     # The crate's include_str! paths are relative to the crate directory too.
     config = target / 'src/config.rs'
     config_text = config.read_text()

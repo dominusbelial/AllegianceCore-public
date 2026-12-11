@@ -206,6 +206,15 @@ list in **reverse**.
   `docs/reports/RS_H71_BUDGET_INSTRUMENTATION.md`. Wiring into the process stays
   a later session; no production backend or client change.
 
+- **Rust oracle mutant copiers (RS-F02)** — every `mutant_crate()` in the
+  `tools/rs-*-oracle/check.py` family builds its disposable copy's manifest
+  through `tools/rs-oracle/mutant_manifest.py`: each `[[test]]`/`[[example]]`
+  block is dropped from its header to the next table header (blank and comment
+  lines kept, any number of keys), `[dev-dependencies]` is dropped by table, and
+  an oracle's own example target is re-emitted with `path = "main.rs"`.
+  Regression test `tools/rs-oracle/tests/test_mutant_manifest.py` runs without
+  cargo. Receipt: `docs/reports/RS_F02_MUTANT_COPIERS.md`.
+
 
 - **Rust showcase and skirmish policy (RS-H58)** — C# preset scope/caps,
   research briefing and loop views, income pacing, harness/unlock grants,

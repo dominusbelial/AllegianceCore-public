@@ -27,7 +27,11 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rs-oracle'))
+from mutant_manifest import filter_cargo_manifest  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKSPACE = ROOT / '.scratch/rs-h33-workspace'
@@ -140,24 +144,10 @@ def mutant_crate(temp, source_rel, replacements):
     target = Path(temp)
     shutil.copytree(CRATE / 'src', target / 'src')
     shutil.copytree(CRATE / 'examples', target / 'examples')
-    lines = (CRATE / 'Cargo.toml').read_text().splitlines()
-    kept, skip, in_dev = [], 0, False
-    for line in lines:
-        if line.strip() == '[[test]]':
-            skip = 2
-            continue
-        if skip:
-            skip -= 1
-            continue
-        if line.strip() == '[dev-dependencies]':
-            in_dev = True
-            continue
-        if in_dev and line.startswith('['):
-            in_dev = False
-        if in_dev:
-            continue
-        kept.append(line.replace('members = [".", "../../tools/rs-journal"]', 'members = ["."]'))
-    (target / 'Cargo.toml').write_text('\n'.join(kept) + '\n')
+    (target / 'Cargo.toml').write_text(filter_cargo_manifest(
+        (CRATE / 'Cargo.toml').read_text(),
+        drop_blocks=('[[test]]',),
+        replacements=[('members = [".", "../../tools/rs-journal"]', 'members = ["."]')]))
     source = target / 'src' / source_rel
     text = source.read_text()
     for old, new in replacements:

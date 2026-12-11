@@ -79,7 +79,7 @@
     "tools/rs-ws-oracle/Client.cs": "c3aba1570507b7a352957b49d10eca88895d13ff0cd7b5344eac04aff808dba1",
     "tools/rs-ws-oracle/Peer.cs": "139fabdbe24eb38b3497b9e7446859d86690ea9382107a9f8a0dcd84912a747a",
     "tools/rs-ws-oracle/Program.cs": "a07b63649e51d3045c0fd771261ed975d257565ff695c551e55e87a92e6000e6",
-    "tools/rs-ws-oracle/check.py": "8cd65ce0802249b27b3d101c098c3e5bafecc2a77f16f74e77ce0977575c05c4",
+    "tools/rs-ws-oracle/check.py": "bb4d4612c4c0612b5ba46718f7cbf6eb50f5445387d0e4f65d8894a123afac42",
     "tools/rs-ws-oracle/make_scripts.py": "61ab661370b80a2954ab154e6926de78a711da139b66da172741eed4805324d8"
   },
   "unchangedClient": {

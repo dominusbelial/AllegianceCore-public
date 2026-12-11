@@ -29,6 +29,9 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rs-oracle'))
+from mutant_manifest import filter_cargo_manifest  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 CRATE = ROOT / 'src/Allegiance.Server.Rust'
 ORACLE = ROOT / 'tools/rs-export-oracle/bin/Debug/net10.0/rs-export-oracle.dll'
@@ -119,16 +122,16 @@ def mutant_crate(name, patch):
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(CRATE, target, ignore=shutil.ignore_patterns('target'))
     cargo = target / 'Cargo.toml'
-    text = cargo.read_text()
-    text = text.replace('members = [".", "../../tools/rs-journal"]', 'members = ["."]')
-    text = text.replace('default-members = [".", "../../tools/rs-journal"]',
-                        'default-members = ["."]')
-    text = text.replace('[dev-dependencies]\n'
-                        'rs-journal = { version = "=0.1.0", path = "../../tools/rs-journal" }\n\n', '')
     # The scratch copy sits one level deeper: every relative target path gains
-    # one ../ segment, and the crate's include_str! paths gain one too.
-    text = text.replace('"../../', '"../../../')
-    cargo.write_text(text)
+    # one ../ segment, and the crate's include_str! paths gain one too.  The
+    # filter drops `[dev-dependencies]` by table (rs-journal is not copied), so
+    # a second dev-dependency key cannot break the copy.
+    cargo.write_text(filter_cargo_manifest(
+        cargo.read_text(), drop_blocks=(),
+        replacements=[('members = [".", "../../tools/rs-journal"]', 'members = ["."]'),
+                      ('default-members = [".", "../../tools/rs-journal"]',
+                       'default-members = ["."]'),
+                      ('"../../', '"../../../')]))
     config = target / 'src/config.rs'
     config_text = config.read_text()
     config_text = config_text.replace('"../../../tools/', '"../../../../tools/')

@@ -21,6 +21,10 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'rs-oracle'))
+from mutant_manifest import filter_cargo_manifest  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 WORKSPACE = ROOT / '.scratch/rs-h55-workspace'
@@ -583,26 +587,11 @@ def mutant_crate(temp, replacements):
     shutil.copytree(CRATE / 'src', root / 'src')
     shutil.copytree(CRATE / 'examples', root / 'examples')
     shutil.copytree(ROOT / 'tools/rs-oracle/config', Path(temp) / 'tools/rs-oracle/config')
-    lines = (CRATE / 'Cargo.toml').read_text().splitlines()
-    kept, skip, in_dev = [], 0, False
-    for line in lines:
-        if line.strip() in ('[[test]]', '[[example]]'):
-            skip = 2
-            continue
-        if skip:
-            skip -= 1
-            continue
-        if line.strip() == '[dev-dependencies]':
-            in_dev = True
-            continue
-        if in_dev and line.startswith('['):
-            in_dev = False
-        if in_dev:
-            continue
-        kept.append(line.replace('members = [".", "../../tools/rs-journal"]', 'members = ["."]')
-                    .replace('path = "../../src/Allegiance.Server.Rust/examples/',
-                             'path = "examples/'))
-    (root / 'Cargo.toml').write_text('\n'.join(kept) + '\n')
+    (root / 'Cargo.toml').write_text(filter_cargo_manifest(
+        (CRATE / 'Cargo.toml').read_text(),
+        replacements=[('members = [".", "../../tools/rs-journal"]', 'members = ["."]'),
+                      ('path = "../../src/Allegiance.Server.Rust/examples/',
+                       'path = "examples/')]))
     for relative, old, new in replacements:
         source = root / relative
         text = source.read_text()

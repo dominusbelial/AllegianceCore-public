@@ -64,7 +64,7 @@
     "tools/rs-directory-oracle/DiscoveryOracle.cs": "017f12e06a9df438be25104f27d14aa715954311da86c19136dc0b9222673f6f",
     "tools/rs-directory-oracle/LatchOracle.cs": "1134c256432795fe3aa48e15beb6419e8cbeeec42c0a6c1f690cd573803acc32",
     "tools/rs-directory-oracle/Program.cs": "c2d3e9c50c10b57ac1a5b20280167c46d96612d9bbc162666c4fabc333554648",
-    "tools/rs-directory-oracle/check.py": "f881991417a4c40c2027c7a900915f6823d7acf2878e5bdcf62904c9d5e4adcb",
+    "tools/rs-directory-oracle/check.py": "df349bf78367fb72e27da55f34dbb72698983b60005d4deffe3d8c76c77c87e1",
     "tools/rs-directory-oracle/make_scripts.py": "0eea82887f790f38d5707fa27d53d00d197903200fafb3ce6d0ca0e2c3f90427"
   }
 }
