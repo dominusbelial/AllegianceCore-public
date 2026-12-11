@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "seed": 20261207,
+  "streams": [
+    "mission",
+    "warp",
+    "map",
+    "civ",
+    "goals",
+    "cadence",
+    "timescale",
+    "cookie",
+    "rotation",
+    "server"
+  ],
+  "aliases": {
+    "combat": "mission",
+    "treasure": "mission",
+    "launch": "mission",
+    "civSeed": "civ",
+    "warpExit": "mission"
+  },
+  "families": [
+    {
+      "name": "logon-identity",
+      "fixture": "process.json",
+      "owner": "RS-H34",
+      "native": "FedSrv/FedSrv.CPP:6076-6082",
+      "input": "wrong protocol version; require refusal ACK"
+    },
+    {
+      "name": "join-team",
+      "fixture": "process.json",
+      "owner": "RS-H53/RS-H54",
+      "native": "FedSrv/fsmission.cpp:4575-4721",
+      "input": "logon, position side 0, player ready"
+    },
+    {
+      "name": "social-chat",
+      "fixture": "process.json",
+      "owner": "RS-H55",
+      "native": "FedSrv/FedSrv.CPP:4922-5054",
+      "input": "everyone chat with a public literal; require relay"
+    },
+    {
+      "name": "flight-motion",
+      "fixture": "session-process.json",
+      "owner": "RS-H35/RS-H56/RS-H69F",
+      "native": "Igc/shipIGC.cpp:3090-3297",
+      "input": "legacy timestamp-zero throttle input after canonical launch"
+    },
+    {
+      "name": "fire-combat",
+      "fixture": "session-process.json",
+      "owner": "RS-H41/RS-H63/RS-H69F",
+      "native": "Igc/weaponIGC.cpp:427-592",
+      "input": "held primary fire; require actual projectile output"
+    },
+    {
+      "name": "economy-production",
+      "fixture": "session-process.json",
+      "owner": "RS-H48/RS-H49/RS-H69H",
+      "native": "FedSrv/FedSrv.CPP:7213-7262",
+      "input": "wait for a real payday, self-donate one credit and invest one credit in the first published bucket",
+      "overrides": {
+        "sessionFlight": false
+      }
+    },
+    {
+      "name": "docking-transit",
+      "fixture": "session-process.json",
+      "owner": "RS-H43/RS-H44/RS-H69F",
+      "native": "FedSrv/FedSrv.CPP:7002-7084",
+      "input": "undock and cancel ripcord; require a new SET_CLUSTER cookie",
+      "overrides": {
+        "sessionFlight": false
+      }
+    },
+    {
+      "name": "visibility-broadcast",
+      "fixture": "process.json",
+      "owner": "RS-H61/RS-H62/RS-H63/RS-H69E",
+      "native": "FedSrv/FedSrv.CPP:10749-10778",
+      "input": "require periodic warning and asteroids through the real socket",
+      "overrides": {
+        "periodicOutput": true
+      }
+    },
+    {
+      "name": "matchplay-rotation",
+      "fixture": "normal-game.json",
+      "owner": "RS-H52/RS-H52B/RS-H69E",
+      "native": "FedSrv/fsmission.cpp:3066-3454",
+      "input": "two-second countdown, GAME_OVER, results and fresh NotStarted incarnation",
+      "duration": 2
+    },
+    {
+      "name": "admin-console",
+      "fixture": "process.json",
+      "owner": "RS-H65/RS-H69",
+      "native": "AllSrvUI/PagePlayers.cpp:94-120",
+      "input": "bounded console script followed by EOF; peer remains usable",
+      "console": "help\nplayers\nchat on\nalerts off\nchat 1\n"
+    },
+    {
+      "name": "metrics-output",
+      "fixture": "process.json",
+      "owner": "RS-H66/RS-H69",
+      "native": "FedSrv/counters.h:10-21",
+      "input": "request live SC1 skill counters through stdin; compare every emitted counter line",
+      "console": "skills\n",
+      "consoleUntil": "[skills] match "
+    },
+    {
+      "name": "update-staging",
+      "fixture": "normal-game.json",
+      "owner": "RS-H67/RS-H69",
+      "native": "AutoUpdate/AutoUpdate.cpp:325-356",
+      "input": "enable update feed and reach countdown permission; retain feature refusal if unavailable",
+      "duration": 2,
+      "server": {
+        "updates": {
+          "enabled": true,
+          "feedUrl": "http://127.0.0.1:1/feed/",
+          "publicKeyPem": "synthetic-unused-key"
+        }
+      }
+    }
+  ]
+}

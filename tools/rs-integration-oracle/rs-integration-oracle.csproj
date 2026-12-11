@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>RsIntegrationOracle.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/Allegiance.Server/Allegiance.Server.csproj" />
+    <!-- Reuse fixture setup and the shipped-client probe without editing H69A. -->
+    <Compile Include="../rs-process-oracle/*.cs" LinkBase="ProcessReference" />
+  </ItemGroup>
+</Project>

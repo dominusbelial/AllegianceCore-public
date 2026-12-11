@@ -20,6 +20,22 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust responsibility coverage and family replay (RS-H69B)** —
+  `tools/rs-oracle/coverage/check.py` joins a Roslyn inventory of tracked Server
+  and Core declarations with explicit module/session assignments in
+  `tools/rs-oracle/coverage/manifest.v1.json.gz`; Core is a conservative superset
+  of reached rules. Settings, CLI/environment inputs, console verbs, H66
+  parsers, consumers and wire directions have independent inventory checks.
+  `tools/rs-oracle/coverage/show.py` prints readable ownership/exclusion rows.
+  `tools/rs-integration-oracle/check.py` drives short public family tapes through
+  main and production C#, retaining complete ordered frames, fake-lobby calls,
+  console responses and per-stream seeded draw counts; the observation copy
+  and extra-draw control never edit production sources. Contracts:
+  `tests/Allegiance.Server.Rust.Tests/integration_contracts.rs`; inputs:
+  `tests/Allegiance.Server.Rust.Tests/fixtures/integration/families.json`;
+  receipt: `docs/reports/RS_H69B_COVERAGE_INTEGRATION.md`. Ownership is separate
+  from process reachability and full-server parity acceptance.
+
 
 - **Rust live periodic output and countdown process scenario (RS-H69E)** —
   `src/Allegiance.Server.Rust/src/server/output.rs` composes H61/H62/H63 by

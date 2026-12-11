@@ -736,3 +736,8 @@ path = "../../tests/Allegiance.Server.Rust.Tests/process_economy.rs"
 [[test]]
 name = "process_periodic"
 path = "../../tests/Allegiance.Server.Rust.Tests/process_periodic.rs"
+
+# RS-H69B — audit and differential rejection contracts (owned target only).
+[[test]]
+name = "integration_contracts"
+path = "../../tests/Allegiance.Server.Rust.Tests/integration_contracts.rs"
