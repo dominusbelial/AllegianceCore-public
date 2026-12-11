@@ -19,7 +19,7 @@
     "tools/rs-jobs-econ-oracle/bench.py": "da3fc14f109c3b5fd64b4d19c0b0a6759d3aee9c1b9af876ce029de97f9fd7e2",
     "tools/rs-jobs-econ-oracle/bench.rs": "bd548e39841a38009e752b1749ab7a552fe2c3372076f3eb42643cd2a0b04a40",
     "tools/rs-jobs-econ-oracle/chain.rs": "5137b8537055470937ac5a8e9fa2b91f3b462fd943cea16ca4d3f48f5d4a7cbd",
-    "tools/rs-jobs-econ-oracle/check.py": "eff8b92d129c14300fbf9f63df060afa5bec83c188cfb4ed1818acd6965b9d06",
+    "tools/rs-jobs-econ-oracle/check.py": "a2003c58e452ff554da87ef50872534dc2dd1a52bd560344e0e7dc7311b9929b",
     "tools/rs-jobs-econ-oracle/core/core.csproj": "1a1f09ec243d5da3d6597913b4f8447d01ad63e3223f5a568390d9cb87587745",
     "tools/rs-jobs-econ-oracle/corpus.py": "ae5014431e987ee9658f7ec4aaf9061beb29e29b4d1bcdd28f18471fab7dbc1b",
     "tools/rs-jobs-econ-oracle/econ.rs": "c3e6db86b102b70ec65fa73b05fbff5fc04b28df7f5385d869384ec8030be1f3",

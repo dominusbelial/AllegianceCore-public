@@ -99,5 +99,5 @@ def main():
    manifest=dict(schema='rs-h46a-jobs-econ/1',ownedSources=owned(),goldens={p.name:sha(p.read_bytes())for p in sorted(FIXTURES.iterdir())if p.name!='manifest.json'})
    if a.write:(FIXTURES/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
    assert manifest==json.loads((FIXTURES/'manifest.json').read_text()),'owned manifest drift'
- receipt['endedUtc']=clock();(SCRATCH/'last-check.json').write_text(json.dumps(receipt,indent=2)+'\n');(OUT/('proof-write.json'if a.write else'proof.json')).write_text(json.dumps(receipt,indent=2)+'\n');print('jobs oracle: ordered events and raw bits equal; pristine Core equal',flush=True)
+ receipt['endedUtc']=clock();(SCRATCH/'last-check.json').write_text(json.dumps(receipt,indent=2)+'\n');(OUT/'proof-write.json'if a.write else SCRATCH/'proof.json').write_text(json.dumps(receipt,indent=2)+'\n');print('jobs oracle: ordered events and raw bits equal; pristine Core equal',flush=True)
 if __name__=='__main__':main()
