@@ -72,7 +72,12 @@ def check(env,script,compare,difference,run):
         mutated=mutated.replace('use super::motion::','use allegiance_server::sim::motion::')
         assert 'use allegiance_server::data::core_parts::' in mutated and 'use allegiance_server::sim::motion::' in mutated
         (crate/'equipment.rs').write_text(mutated)
-        (crate/'lib.rs').write_text('#![forbid(unsafe_code)]\npub mod equipment;\n')
+        # RS-H42B: equipment.rs uses `super::launcher::Type` and calls `apply_launcher_reload`, an inherent
+        # `impl equipment::Ship` in sim/launcher.rs; the mutant crate compiles its own copy beside equipment.rs.
+        launcher=(ROOT/'src/Allegiance.Server.Rust/src/sim/launcher.rs').read_text().replace('use crate::data::','use allegiance_server::data::')
+        assert 'crate::' not in launcher.replace('allegiance_server::',''), 'launcher.rs gained a crate-internal path'
+        (crate/'launcher.rs').write_text(launcher)
+        (crate/'lib.rs').write_text('#![forbid(unsafe_code)]\npub mod equipment;\npub mod launcher;\n')
         (crate/'main.rs').write_text((HERE/'main.rs').read_text())
         (crate/'driver.rs').write_text(driver)
         (crate/'Cargo.toml').write_text('''[workspace]

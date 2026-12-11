@@ -1,7 +1,7 @@
 {
   "schema": "rs-h40-equipment-goldens/1",
   "ownedSources": {
-    "src/Allegiance.Server.Rust/src/sim/equipment.rs": "64c172748772e6c69e53471bb21b66c28dc0e739d3c34339fdf94ca6bafdabe3",
+    "src/Allegiance.Server.Rust/src/sim/equipment.rs": "f49c978bdf5e9a293bc5cf6c3ba209133ce190388760f544ba03692a3c074aba",
     "tests/Allegiance.Server.Rust.Tests/equipment.rs": "41d6411e612658eb8a88c75314d4ef3516b38e77f2cb287864a3aa2479be193f",
     "tests/Allegiance.Server.Rust.Tests/equipment_alloc.rs": "606202741cdb9e3dccc82b1af411fc2541020101fd6eef54f9c0845caab5283c",
     "tools/rs-equipment-oracle/Program.cs": "097523fe5daecb5d2cf4b8fc2f36fa50ca6275870bfb23101545ebb030375d45",
@@ -12,7 +12,7 @@
     "tools/rs-equipment-oracle/corpus.py": "f27f522db753ad696b34082d66dd76386ea0bc2eec55c7e763292392854245e1",
     "tools/rs-equipment-oracle/driver.rs": "90495268130e502ae36ea53341e19b18b9ed708dc789f6eb6680c1ccd85a36c1",
     "tools/rs-equipment-oracle/main.rs": "3312425592a474a576b1d71e3ad4a5588ea2e0fa5921730ff8f839c500b098e4",
-    "tools/rs-equipment-oracle/mutants.py": "e13c0ef6121605a516c9ae10d85f973767ce52a9e799f25b7546049abb035b47",
+    "tools/rs-equipment-oracle/mutants.py": "e8d971ab7920d9e99e72062da319fbee9a06c2c10c9a07e1eecb3cf8de3d8d5e",
     "tools/rs-equipment-oracle/rs-equipment-oracle.csproj": "551953bac8a843829195fe67cf3e1f5faf5904a8078218e1d2c85e8b02e594e0"
   },
   "goldens": {

@@ -7,7 +7,7 @@
     "src/Allegiance.Server.Rust/src/session/flight/production.rs": "1d41c0ba82c1caa76624bb840716e1705b445a0e1897da148c1f04e75729b507",
     "src/Allegiance.Server.Rust/src/session/flight/trap.rs": "44ce37008586e36ca7b2293201f856e5483fab024cd2feec04a7e106b5137537",
     "src/Allegiance.Server.Rust/src/session/flight/treasure.rs": "2863ef1fda58840dff741d6a2a27256954a8dddbc571e03e9585d15ad76f96d5",
-    "src/Allegiance.Server.Rust/src/session/flight.rs": "04506b9c0d90ceec5deee2b70e6bbe39c96dd3ef782dfc18665d4a7983525340",
+    "src/Allegiance.Server.Rust/src/session/flight.rs": "28fd607c713bf22763bd5634507f970d7c6f6298ce49a3f0540015c320abf5f3",
     "tests/Allegiance.Server.Rust.Tests/flight.rs": "3aff93ed19025e1743715b53fa2eaf1e3f4ff513009d4dbdebb2ac922751461e",
     "tools/rs-flight-oracle/Bench.cs": "a411866c4ba1c611e9c95ca11d30e7ae6f64878ed05065f2a29e9cbdad69fdc1",
     "tools/rs-flight-oracle/Flight.cs": "a5ef58b6b4ea9913cc0aa811a0b051278a6eab4902565a97a98dd7d71b2e6523",

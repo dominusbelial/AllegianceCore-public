@@ -3,7 +3,7 @@
   "ownedSources": {
     "src/Allegiance.Server.Rust/src/visibility/latch.rs": "16fe4f6104d40eba9fcba4239b7db34ed4cfafed6b837ada3df5d26224bed2da",
     "src/Allegiance.Server.Rust/src/visibility/math.rs": "692bb8531419f9c6e2b25ee3caf7fb69f10097b04f2196a171e83656e6be3feb",
-    "src/Allegiance.Server.Rust/src/visibility/state.rs": "05c338eede38216d263cf0d932796ea87b4f9f050a0e45e5f93667f8d8bac7e3",
+    "src/Allegiance.Server.Rust/src/visibility/state.rs": "134e9da34749f46a853cd6afba4bc865177b022abc8b12420fe61c43568702d6",
     "src/Allegiance.Server.Rust/src/visibility/sweep.rs": "c7e3407a72b41ab3d7d4deb6c4d73c7c0a4f699a417651a301fa65d24946f73f",
     "tests/Allegiance.Server.Rust.Tests/visibility.rs": "3f86cd9a3ac83892bc98279a912059953d4291c2ee9bbbf0fcaf30963f2243d5",
     "tests/Allegiance.Server.Rust.Tests/visibility_alloc.rs": "5a36ff02eb192bbe586cce69835b3e48844e34d678911f2b243e18541b5a4ff4",
