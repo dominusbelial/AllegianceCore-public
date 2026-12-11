@@ -393,15 +393,19 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             probe.ApplyProductionFunding(root);
             probe.SetupNpcPolicies(root);
             probe.SetupTeams(root);
+            probe.SetupCommands(root);
             probe.SetupPeriodic(root);
             var output = new JsonArray();
             foreach (var tick in root["ticks"]!.AsArray())
             {
+                if(probe.startedTeams) Program.Set(probe.rules,"_loopIterations",(long)output.Count);
                 probe.deathPackets.Clear();
                 probe.economyPackets.Clear();
                 probe.productionPackets.Clear();
                 probe.automationPackets.Clear();
                 probe.teamPackets.Clear();
+                probe.sidePackets.Clear();
+                probe.commandPackets.Clear();
                 probe.hitRelay.Clear();
                 probe.shots.Clear();
                 probe.mineEvents.Clear();
@@ -438,6 +442,15 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                 probe.RecognizeFixtureTreasures(tick);
                 if(root["automation"]?.GetValue<bool>() ?? false)Program.Call(probe.rules,"RunNpcAutoLaunch",mission.LastUpdate);
                 var snapshot=probe.Snapshot();
+                if(root["observeTravel"]?.GetValue<bool>() ?? false)
+                    snapshot["travelState"]=new JsonArray(probe.ships.Where(s=>s.IsNpc && mission.Sectors.Any(sec=>sec.Models.Contains(s))).Select(s=>(JsonNode)new JsonObject {
+                        ["ship"]=s.Id,["goto"]=s.GotoWaypoint is { } g ? new JsonObject {
+                            ["cluster"]=g.ClusterId,["kind"]=(int)g.Kind,["position"]=V(g.Position) } : null,
+                        ["behaviour"]=s.WingmanBehaviour,["cooldown"]=(int)Program.Get(s,"_wingmanCheckCooldown")!
+                    }).ToArray());
+                if(root["observePickup"]?.GetValue<bool>() ?? false)
+                    snapshot["pickupState"]=new JsonArray(probe.ships.Where(s=>mission.Sectors.Any(sec=>sec.Models.Contains(s))).Select(s=>(JsonNode)new JsonObject { ["ship"]=s.Id,["target"]=s.PickupTarget?.Id }).ToArray());
+                if(probe.composeCommands) snapshot["commandPackets"]=probe.commandPackets.DeepClone();
                 if(probe.composeAutomation) {
                     snapshot["automationPackets"]=probe.automationPackets.DeepClone();
                     snapshot["automationState"]=new JsonArray(probe.ships.Where(s=>s.IsNpc && mission.Sectors.Any(sec=>sec.Models.Contains(s))).Select(s=>(JsonNode)new JsonObject {

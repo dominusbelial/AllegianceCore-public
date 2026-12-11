@@ -162,23 +162,15 @@ impl State {
         );
         self.place_treasure(si, treasure);
         let ti = self.treasures.mission.sectors[si].treasures.len() - 1;
-        let t = &self.treasures.mission.sectors[si].treasures[ti];
-        let d = &t.data;
-        let mut message = [0; 48];
-        crate::wire::messages_001_035::TreasureSpawn {
-            p0: d.p0,
-            v0: d.v0,
-            lifespan: d.lifespan,
-            time0: d.time0,
-            object_id: d.object_id,
-            treasure_id: d.treasure_id,
-            cluster_id: d.cluster_id,
-            amount: d.amount,
-            treasure_code: d.code,
-            create_now: d.create_now,
-        }
-        .encode(&mut message)
-        .expect("declined TREASURE");
+        self.announce_treasure(si, ti);
+    }
+    /// Server.Docking.cs:509-520: creation goes only to same-sector peers
+    /// whose side sees this treasure, in the live peer registry order.
+    pub(super) fn announce_treasure(&mut self, si: usize, ti: usize) {
+        let sector = self.treasures.mission.sectors[si].treasures[ti]
+            .data
+            .cluster_id;
+        let message = treasure_message(&self.treasures.mission.sectors[si].treasures[ti].data);
         let visibility = &self.visibility[self.treasures.visibility[si][ti]];
         let recipients: Vec<_> = self
             .peer_economy
@@ -293,10 +285,8 @@ impl State {
             }
         }
     }
-    pub(super) fn treasure_regenerate(
+    pub(super) fn treasure_obstacles(
         &mut self,
-        now: f64,
-        elapsed: f64,
         sectors: &[stages::Sector],
         combat: &[combat::Sector],
     ) {
@@ -348,6 +338,15 @@ impl State {
                 });
             }
         }
+    }
+    pub(super) fn treasure_regenerate(
+        &mut self,
+        now: f64,
+        elapsed: f64,
+        sectors: &[stages::Sector],
+        combat: &[combat::Sector],
+    ) {
+        self.treasure_obstacles(sectors, combat);
         let sets: Vec<_> = self
             .core
             .treasure_sets
@@ -557,4 +556,25 @@ impl State {
         }
         self.treasures.queued = queued;
     }
+}
+
+/// Original trajectory on every late export, Treasure.cs:47-51; native
+/// treasureIGC.cpp:268-277. The H47 constructor has normalized its epoch.
+pub(super) fn treasure_message(d: &t::TreasureData) -> [u8; 48] {
+    let mut message = [0; 48];
+    crate::wire::messages_001_035::TreasureSpawn {
+        p0: d.p0,
+        v0: d.v0,
+        lifespan: d.lifespan,
+        time0: d.time0,
+        object_id: d.object_id,
+        treasure_id: d.treasure_id,
+        cluster_id: d.cluster_id,
+        amount: d.amount,
+        treasure_code: d.code,
+        create_now: false,
+    }
+    .encode(&mut message)
+    .expect("TREASURE trajectory");
+    message
 }

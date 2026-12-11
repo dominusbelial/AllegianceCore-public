@@ -741,3 +741,7 @@ path = "../../tests/Allegiance.Server.Rust.Tests/process_periodic.rs"
 [[test]]
 name = "integration_contracts"
 path = "../../tests/Allegiance.Server.Rust.Tests/integration_contracts.rs"
+
+[[test]]
+name = "process_continuation"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_continuation.rs"

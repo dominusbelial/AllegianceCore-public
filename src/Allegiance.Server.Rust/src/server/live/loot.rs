@@ -166,7 +166,7 @@ impl State {
     /// Server.Combat.cs:2362-2371: `p.x² + p.y² + p.z²/lm² > (1.5·radius)²`
     /// with float constants 0 (`LensMultiplier`) and 1 (`RadiusUniverse`);
     /// missing or non-positive constants answer "inside".
-    fn outside_universe(&self, p: Vector) -> bool {
+    pub(super) fn outside_universe(&self, p: Vector) -> bool {
         let fc = &self.core.base.constants.float_constants;
         if fc.len() <= 1 {
             return false;

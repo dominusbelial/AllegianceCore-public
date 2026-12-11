@@ -48,6 +48,7 @@ struct Site<'a> {
     economy: &'a crate::rules::economy::Economy,
     rocks: &'a [crate::visibility::math::SightBody],
     personal: bool,
+    completed: bool,
 }
 impl transit::Site for Site<'_> {
     fn can_see_warp(&self, world: &dock::World, ship: u64, warp: transit::Warp) -> bool {
@@ -94,11 +95,82 @@ impl transit::Site for Site<'_> {
         )
     }
 }
-impl navigation::Site for Site<'_> {}
+impl navigation::Site for Site<'_> {
+    fn completed(&mut self, _world: &mut dock::World, _ship: u64) {
+        self.completed = true;
+    }
+}
 fn key(kind: native::Kind, wire: i16) -> i32 {
     (kind as i32 + 1) * 65536 + i32::from(wire as u16)
 }
+#[derive(Clone, Copy)]
+enum PickupPlan {
+    Hold,
+    Goal {
+        goal: crate::sim::jobs_support::resupply::PickupGoal,
+        target: native::Target,
+    },
+}
 impl State {
+    // Ship.cs:6710-6735, native common.cpp:1430-1446. None means no
+    // pickup order; Hold is the native invalid-target hold for this tick.
+    fn pickup_goal(&mut self, index: usize) -> Option<PickupPlan> {
+        use crate::sim::jobs_support::resupply;
+        let actor = &self.actors[index];
+        let target = actor.support.job.pickup?;
+        let ship = self.ships.ship(actor.identity)?;
+        let pod = self.ships.ship(target);
+        let wire = self.wire_for_identity(target).unwrap_or(-1);
+        let radius = pod.map_or(0.0, |p| p.radius());
+        let cluster = pod.and_then(|p| p.sector).unwrap_or(-1);
+        let facts = pod.map(|pod| resupply::Pod {
+            valid: !pod.dead()
+                && pod.station.is_none()
+                && pod.sector.is_some()
+                && (self.native_goto || (pod.sector == ship.sector && pod.has(dock::LIFE_POD))),
+            position: pod.position,
+            velocity: pod.equipment.kinematics.velocity,
+            ship_length: ship.equipment.hull.length.value(),
+            pod_length: pod.equipment.hull.length.value(),
+        });
+        let (position, speed) = (ship.position, ship.equipment.hull.speed.value());
+        let support = &mut self.actors[index].support;
+        Some(
+            match resupply::pickup_tick(
+                &mut support.job,
+                &mut support.slots,
+                position,
+                speed,
+                facts,
+            ) {
+                None => PickupPlan::Hold,
+                Some(goal) => {
+                    let pod = facts.unwrap();
+                    PickupPlan::Goal {
+                        goal,
+                        target: native::Target {
+                            key: key(native::Kind::Ship, wire),
+                            kind: native::Kind::Ship,
+                            // Ship.NativeGotoPlan.cs:196-201: the live pod's
+                            // cluster and Enter objective, including remote pods.
+                            cluster,
+                            position: if self.native_goto {
+                                pod.position
+                            } else {
+                                goal.position
+                            },
+                            velocity: pod.velocity,
+                            pickup: true,
+                            objective: native::Objective::Enter,
+                            radius,
+                            present: true,
+                            ..Default::default()
+                        },
+                    }
+                }
+            },
+        )
+    }
     pub(super) fn plot(
         &mut self,
         mission: &mut stages::Mission,
@@ -112,6 +184,7 @@ impl State {
         // Ship.TickOrder.cs:59-74 / Ship.cs:1713-1720: the pre-plot getting-ammo
         // clear runs before this tick's plot.
         self.resupply_preplot(index);
+        self.wingman_travel(index, e.time, &transit.warps);
         let actor = &self.actors[index];
         let Some(ship) = self.ships.ship(actor.identity) else {
             return;
@@ -126,7 +199,18 @@ impl State {
         let id = actor.identity;
         let before = ship.equipment.inputs.controls;
         let sector = ship.sector.unwrap_or(-1);
-        let mut target = self.repair_goal(index).or_else(|| self.plan_goal(index));
+        let goto = actor.support.job.goto;
+        let mut target = goto
+            .map(|g| native::Target {
+                key: key(native::Kind::Point, -1),
+                kind: native::Kind::Point,
+                cluster: g.cluster,
+                position: g.position,
+                present: true,
+                ..Default::default()
+            })
+            .or_else(|| self.repair_goal(index))
+            .or_else(|| self.plan_goal(index));
         if target.is_none() {
             target = self.jobs.goal(&self.ships, id);
             if let Some(t) = &mut target
@@ -138,6 +222,28 @@ impl State {
                 t.key = key(t.kind, model.wire_id);
             }
         }
+        // Ship.cs:6692-6735 / common.cpp:1430-1446: pickup is the last
+        // goal branch. The owner supplies the intercept and invalid-pod clear.
+        let pickup = if target.is_none()
+            && self.actors[index]
+                .support
+                .job
+                .active_wingman_target()
+                .is_none()
+            && self.actors[index].support.job.defend.is_none()
+        {
+            self.pickup_goal(index)
+        } else {
+            None
+        };
+        if !self.native_goto && matches!(pickup, Some(PickupPlan::Hold)) {
+            return;
+        }
+        if let Some(PickupPlan::Goal { target: next, .. }) = pickup {
+            target = Some(next);
+        }
+        let actor = &self.actors[index];
+        let ship = self.ships.ship(id).unwrap();
         scratch.sight.clear();
         scratch.sight.extend(
             self.static_models
@@ -153,7 +259,9 @@ impl State {
             let Some(other) = self.ships.ship(other) else {
                 continue;
             };
-            if self.native_goto && (!other.flying() || other.parent.is_some()) {
+            // Sector.cs:785-800 / Ship.cs:7093: both planners enumerate the
+            // physical ship candidates, excluding docked and boarded bodies.
+            if !other.flying() || other.parent.is_some() {
                 continue;
             }
             let Some(meta) = self.actors.iter().find(|a| a.identity == other.id) else {
@@ -185,7 +293,7 @@ impl State {
                 position: other.position,
                 velocity: other.equipment.kinematics.velocity,
                 radius: other.radius(),
-                ignore,
+                ignore: ignore || actor.support.job.pickup == Some(other.id),
             });
         }
         for model in self.static_models.iter().filter(|s| {
@@ -235,18 +343,35 @@ impl State {
         let unparented = ship.parent.is_none();
         let ready = self.jobs.mining_controls(&mut self.ships, id, e.time, ga);
         if !ready {
+            let mut site = Site {
+                models: &self.static_models,
+                visibility: &self.visibility,
+                economy: &self.economy,
+                rocks: &scratch.sight,
+                personal: self.native_goto,
+                completed: false,
+            };
             self.actors[index].navigation.plot(
                 &mut self.ships,
                 id,
                 transit,
                 navigation::Input {
+                    // Ship.NativeGotoPlan.cs:40-98 runs the inactive native
+                    // planner after TryNativeTarget clears an invalid pod.
                     native: self.native_goto,
                     npc,
                     autopilot,
                     ga,
                     now: e.time,
                     target,
-                    completion: navigation::Completion::Other,
+                    completion: goto.map_or(navigation::Completion::Other, |g| match g.kind {
+                        crate::sim::jobs_support::GotoKind::Cluster => {
+                            navigation::Completion::Cluster
+                        }
+                        crate::sim::jobs_support::GotoKind::Waypoint => {
+                            navigation::Completion::Waypoint
+                        }
+                    }),
                     bays: &[],
                     legacy_dock: None,
                     obstacles: &scratch.obstacles,
@@ -262,14 +387,29 @@ impl State {
                     allow_ripcord: (npc || autopilot) && unparented,
                 },
                 &mut scratch.navigation,
-                &mut Site {
-                    models: &self.static_models,
-                    visibility: &self.visibility,
-                    economy: &self.economy,
-                    rocks: &scratch.sight,
-                    personal: self.native_goto,
-                },
+                &mut site,
             );
+            if site.completed && goto.is_some() {
+                // Ship.cs:6444-6449,6499-6503: arriving consumes the typed goto.
+                self.actors[index].support.job.goto = None;
+                self.actors[index].support.slots.plan_changed();
+            }
+            if !self.native_goto
+                && let Some(PickupPlan::Goal { goal, .. }) = pickup
+            {
+                let ship = self.ships.ship(id).unwrap();
+                let mover = navigation::mover(ship, ga);
+                if legacy::dodge_goal(&mover, &scratch.obstacles).is_none() {
+                    self.ships.ship_mut(id).unwrap().equipment.inputs.controls = legacy::steer(
+                        &mover,
+                        goal.position,
+                        goal.arrival_radius,
+                        goal.brake_start,
+                        false,
+                        before,
+                    );
+                }
+            }
             // Ship.cs:6582-6609 supplies the miner/constructor arrival envelope
             // to the shared H45 steer law; its generic waypoint defaults are 60/420.
             if !self.native_goto
@@ -337,6 +477,7 @@ impl State {
             economy: &self.economy,
             rocks: &scratch.sight,
             personal: self.native_goto,
+            completed: false,
         };
         if e.stage == "aleph" {
             transit.aleph_pass(

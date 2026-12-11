@@ -8,6 +8,7 @@
 //! This graph is exercised by explicit process fixtures. Ordinary configured
 //! games remain refused until the remaining adapter families are composed.
 mod combat;
+mod commands;
 pub mod death;
 mod docking;
 mod economy;
@@ -29,6 +30,7 @@ pub mod launchers;
 mod loot;
 mod mines;
 mod ships;
+mod side_change;
 mod support;
 pub mod teams;
 mod treasure;
@@ -167,6 +169,7 @@ pub struct State {
     pub key: WorldKey,
     pub host: Option<death::Host>,
     pub owner_side: Option<i16>,
+    pub ship_status_change_gate: bool,
     pub civilizations: Vec<(i16, i16)>,
     pending_hit: Option<(u8, i16, u8)>,
     round_source: Option<u64>,
@@ -368,6 +371,7 @@ impl LiveWorld {
             key,
             host: None,
             owner_side: None,
+            ship_status_change_gate: false,
             pending_hit: None,
             round_source: None,
             blast_source: None,

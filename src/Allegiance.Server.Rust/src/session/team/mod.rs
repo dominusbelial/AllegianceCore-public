@@ -260,6 +260,11 @@ impl TeamSession {
     pub fn live_seat_slots_mut(&mut self) -> Option<&mut Vec<Option<TeamSeat>>> {
         self.team.as_mut().map(|team| &mut team.seats)
     }
+    /// H69I projects the tick owner's current mission stage without replaying
+    /// adoption or replacing H54's membership/permission decisions.
+    pub fn live_stage_mut(&mut self) -> Option<&mut i32> {
+        self.team.as_mut().map(|team| &mut team.stage)
+    }
     pub fn live_side_leaders_mut(&mut self) -> impl Iterator<Item = (i16, &mut Option<i16>)> {
         self.team.iter_mut().flat_map(|team| {
             team.sides

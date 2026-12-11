@@ -41,6 +41,9 @@ impl Teams {
             live.state.owner_side = input.mission_owner_side;
             return;
         };
+        if let Some(stage) = owner.live_stage_mut() {
+            *stage = input.stage;
+        }
         let mut added = Vec::new();
         if let Some(slots) = owner.live_seat_slots_mut() {
             for view in &input.seats {
@@ -109,6 +112,7 @@ impl Teams {
         );
         *owner_side = snapshot.mission_owner_side;
     }
+    #[allow(clippy::too_many_arguments)]
     pub fn message(
         &mut self,
         join: &mut JoinSession,
@@ -116,7 +120,8 @@ impl Teams {
         peer: u32,
         bytes: &[u8],
         bot_authenticated: bool,
-        session: &super::session::Session,
+        session: &mut super::session::Session,
+        tick: u32,
     ) -> Vec<Packet> {
         if self.owner.is_none() {
             let cfg = join.config();
@@ -141,17 +146,55 @@ impl Teams {
         if bot_authenticated {
             owner.authorize_bot(peer);
         }
-        let packets = match crate::wire::frame::Header::read(bytes).map(|h| h.fmid) {
+        let before = owner.snapshot();
+        let mut packets = match crate::wire::frame::Header::read(bytes).map(|h| h.fmid) {
             Some(39) => crate::wire::messages_036_069::PositionReq::decode(bytes)
                 .map_or_else(|_| Vec::new(), |u| owner.position(peer, u.body.side_id)),
             Some(41) => crate::wire::messages_036_069::PositionAck::decode(bytes).map_or_else(
                 |_| Vec::new(),
                 |u| owner.position_ack(peer, u.ship_id, u.side_id, u.f_accepted),
             ),
+            Some(52) => crate::wire::messages_036_069::AutoAccept::decode(bytes).map_or_else(
+                |_| Vec::new(),
+                |u| {
+                    if owner
+                        .snapshot()
+                        .seats
+                        .iter()
+                        .any(|s| s.peer == peer && s.side_id == u.side_id)
+                    {
+                        owner.auto_accept(peer, u.f_auto_accept)
+                    } else {
+                        Vec::new()
+                    }
+                },
+            ),
             Some(123) => crate::wire::messages_113_166::SetMissionOwner::decode(bytes)
                 .map_or_else(|_| Vec::new(), |u| owner.set_mission_owner(peer, u.side_id)),
             _ => Vec::new(),
         };
+        let after = owner.snapshot();
+        if matches!(before.stage, 1 | 2) {
+            for row in &after.seats {
+                if let Some(old) = before.seats.iter().find(|s| s.peer == row.peer)
+                    && old.side_id != row.side_id
+                    && let Some(key) = session.binding(row.peer)
+                    && key.world == live.state.key
+                    && live.state.ships.ship(key.identity).is_some()
+                {
+                    live.side_change(
+                        key.identity,
+                        old.side_id,
+                        row.side_id,
+                        &after,
+                        join,
+                        session,
+                        tick,
+                        &mut packets,
+                    );
+                }
+            }
+        }
         Self::project(owner, join, live, session);
         packets
     }

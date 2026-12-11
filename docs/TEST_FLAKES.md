@@ -4,6 +4,35 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## RS-H69I — unchanged Fast observations (2026-12-11 UTC)
+
+One Fast sweep: **17,761 cases; 17,750 passed / 4 failed / 7 not executed**,
+656.096 s of test execution. All nine infrastructure checks pass; ten passing
+cases exceed the calibrated 12.733 s Fast limit. The sweep remains **red**.
+This lane changes Rust host composition and owned oracle probes; no C#
+production/client code, assertion, renderer golden, timeout or tier changed.
+
+- The existing P1091 1920/default Classic and Modern software-GL hash
+  discrepancies recur (`C100F69A43C7A4E8` / `1093B39B5B9BA161`).
+- `P1097SectorTextureTests.Required_lookup_joins_the_inflight_read_before_using_platform_fallback`
+  fails `entered.Wait(2000)` at line 118 in the sweep. The unchanged method
+  passes **3× alone (1/0 each)**. This records a new observation, not a cause.
+- `DockedStationUpdateLiveTests.Docked_player_receives_own_station_update_when_own_station_has_no_scanner`
+  receives 240 instead of 156 at line 291. The unchanged method passes
+  **3× alone (1/0 each)**; prior cadence observations for this family remain
+  recorded below. No equivalence between those signatures is inferred.
+
+Report: `docs/reports/RS_H69I_ORDINARY_GAMES_2.md`. Local receipts:
+`.scratch/rs-h69i/fast/summary.json`, `isolation-summary.json` and
+`station-isolation-summary.json`; isolated executions finish 15:31:48Z.
+
+The final RS-H69I process strict run also observes a reverse TCP→WS→UDP
+mismatch: C# connection 0 omits keyed streams 3 and 4; Rust retains packets
+57 and 179. The identical write run passes, and the unchanged reverse-order
+service check passes **3× alone**. This records an intermittent observation;
+no timing cause is inferred and no transport/wire assertion is weakened.
+Receipts: `.scratch/rs-h69i/strict-service-failure/`, `service-isolation-summary.json`.
+
 ## RS-H37 — broadphase qualification (2026-12-07)
 
 One unchanged Fast sweep: **17,696 tests; 17,684 passed, 5 failed, 7 not

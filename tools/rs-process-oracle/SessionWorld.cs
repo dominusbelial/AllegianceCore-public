@@ -19,6 +19,9 @@ internal sealed partial class LiveWorldProbe
         public void OnReceive(ConnectionId id,ReadOnlySpan<byte> bytes) {}
         public void OnSessionLost() {}
     }
+    // The ordinary host wires this delegate at Server.Lifecycle.cs:962.
+    public bool LandOnCarrierEvent(IShipIgc carrier,IShipIgc lander,float collision)
+        => (bool)Program.Call(host,"LandOnCarrierEvent",carrier,lander,collision)!;
     readonly JsonArray deathPackets=[];
     readonly JsonArray hitRelay=[];
     bool composeRelay;
@@ -30,13 +33,31 @@ internal sealed partial class LiveWorldProbe
     }
     readonly JsonArray teamPackets=[];
     bool composeTeams;
+    bool startedTeams;
+    readonly JsonArray sidePackets=[];
+    public void TreasureGeneratedEvent(Treasure treasure) {
+        if(startedTeams) Program.Call(host,"TreasureGeneratedEvent",treasure);
+    }
     void SetupTeams(JsonNode root) {
+        startedTeams=root["startedTeams"]?.GetValue<bool>() ?? false;
         composeTeams=root["teams"]?.GetValue<bool>() ?? false;
         if(!composeTeams)return;
+        if(startedTeams) Program.Set(host,"TreasureGenerated",(Action<Treasure>)(t=>Program.Call(rules,"BroadcastGeneratedTreasure",t)));
+        if(startedTeams) Program.Set(rules,"_config",new Allegiance.Server.ServerConfig { Games=[new Allegiance.Server.GameConfig { Teams=2, MaxPlayersPerTeam=100 }] });
+        if(startedTeams) Program.Set(rules,"_broadcastShipStatusChangeGate",root["statusGate"]?.GetValue<bool>() ?? false);
+        if(startedTeams) Program.Set(rules,"_testSendCapture",(Action<ConnectionId,byte[]>)((peer,bytes)=> {
+            sidePackets.Add(new JsonObject {["peer"]=peer.Value,["hex"]=Program.Hex(bytes)});
+            foreach(var message in FedPacket.Unpack(bytes))
+                if(FedMessageHeader.Read(message).Fmid is 40 or 42 or 52 or 121 or 123 or 124 or 125 or 126 or 191)
+                    teamPackets.Add(new JsonObject {["peer"]=peer.Value,["hex"]=Program.Hex(message)});
+            if(FedPacket.Unpack(bytes).Any(m=>FedMessageHeader.Read(m).Fmid is 5 or 7 or 28 or 30 or 60 or 61 or 94 or 114 or 156 or 162 or 164))
+                economyPackets.Add(new JsonObject {["peer"]=peer.Value,["hex"]=Program.Hex(bytes)});
+        }));
         mission.MissionOwnerSideId=0;
         foreach(var side in mission.Sides) side.LeaderShipId=sessionPeers.FirstOrDefault(p=>p.Ship.SideId==side.Id).Ship?.Id;
     }
     void TeamsSnapshot(JsonObject snapshot) {
+        if(startedTeams) snapshot["sidePackets"]=sidePackets.DeepClone();
         snapshot["teams"]=new JsonObject { ["liveSides"]=new JsonArray(ships.Where(s=>mission.Sectors.Any(sec=>sec.Models.Contains(s))).Select(s=>(JsonNode)new JsonObject {["id"]=s.Id,["side"]=s.SideId}).ToArray()), ["owner"]=mission.MissionOwnerSideId,["resumeOwner"]=mission.MissionOwnerSideId,
             ["resumeLeaders"]=new JsonArray(mission.Sides.Select(s=>(JsonNode)new JsonObject {["side"]=s.Id,["leader"]=s.LeaderShipId}).ToArray()),
             ["leaders"]=new JsonArray(mission.Sides.Select(s=>(JsonNode)new JsonObject {["side"]=s.Id,["leader"]=s.LeaderShipId}).ToArray()),
@@ -84,6 +105,14 @@ internal sealed partial class LiveWorldProbe
                 return File.Exists(file) ? Allegiance.Core.Collision.CvhReader.Parse(File.ReadAllText(file)) : null;
             });
             typeof(Mission).GetProperty("WeaponMuzzles")!.SetValue(mission,cache);
+        }
+        if(root["landingArt"] is {} landingArt) {
+            string path=Path.Combine(directory,landingArt.GetValue<string>());
+            var cache=new HullLandingBayCache(name=> {
+                string file=Path.Combine(path,name+".cvh");
+                return File.Exists(file) ? CvhReader.Parse(File.ReadAllText(file)) : null;
+            });
+            foreach(var sector in mission.Sectors) sector.LandingBays=cache;
         }
         foreach(var row in root["weaponTargets"]?.AsArray() ?? []) ships.Single(s=>s.Id==row!["ship"]!.GetValue<short>()).CommandTarget=ships.Single(s=>s.Id==row!["target"]!.GetValue<short>());
         foreach(var row in root["gunners"]?.AsArray() ?? []) {
@@ -149,11 +178,11 @@ internal sealed partial class LiveWorldProbe
         foreach(var packet in tick["packets"]?.AsArray() ?? []) {
             var peer=new ConnectionId(packet!["peer"]!.GetValue<uint>());
             var bytes=Convert.FromHexString(packet["hex"]!.GetValue<string>());
-            bool team=composeTeams && FedPacket.Unpack(bytes).Any(m=>FedMessageHeader.Read(m).Fmid is 39 or 41 or 123);
-            if(team) mission.Stage=MissionStage.NotStarted; // explicit preflight fixture transition
+            bool team=composeTeams && FedPacket.Unpack(bytes).Any(m=>FedMessageHeader.Read(m).Fmid is 39 or 41 or 52 or 123);
+            if(team && !startedTeams) mission.Stage=MissionStage.NotStarted; // explicit preflight fixture transition
             if(packet["bot"]?.GetValue<bool>() ?? false) ((HashSet<ConnectionId>)Program.Get(rules,"_botAuthenticated")!).Add(peer);
             Program.Call(rules,"TestProcessDatagram",peer,bytes);
-            if(team) mission.Stage=MissionStage.Started;
+            if(team && !startedTeams) mission.Stage=MissionStage.Started;
         }
     }
     JsonArray RegistrySnapshot() {

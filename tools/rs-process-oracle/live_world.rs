@@ -213,10 +213,26 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
         allegiance_server::data::net_random::NetRandom::new(input["seed"].as_i64().unwrap() as i32),
     )
     .unwrap();
+    if let Some(stage) = input["missionStage"].as_u64() {
+        world.stages.stage = match stage {
+            0 => allegiance_server::world::Stage::NotStarted,
+            1 => allegiance_server::world::Stage::Starting,
+            2 => allegiance_server::world::Stage::Started,
+            _ => allegiance_server::world::Stage::Over,
+        };
+        world.state.ships.started = stage == 2;
+        world.state.economy.set_started(stage == 2);
+    }
     world.set_server_ship_allocator(owner.ship_ids.counter(), &[]);
+    if let Some(art) = input["landingArt"].as_str() {
+        world
+            .load_weapon_geometry(&path.parent().unwrap().join(art))
+            .unwrap();
+    }
     if let Some(art) = input["weaponArt"].as_str() {
         world.load_weapon_geometry(&root.join(art)).unwrap();
     }
+    world.state.ship_status_change_gate = input["statusGate"].as_bool().unwrap_or(false);
     world.state.native_goto = input["nativeGoto"].as_bool().unwrap_or(false);
     for pair in input["alliances"].as_array().into_iter().flatten() {
         world.set_alliance(
@@ -312,6 +328,7 @@ pub fn load(path: &Path) -> (LiveWorld, Value) {
 pub fn snapshot(world: &LiveWorld, observe: bool) -> Value {
     let ships = world.state.actors.iter().filter_map(|a| {
         let s = world.state.ships.ship(a.identity)?;
+        s.sector?;
         let e = &s.equipment;
         let flight=world.transit.flight(a.identity).unwrap();
         Some(json!({"lastMine":format!("{:016x}",a.last_mine_explosion.to_bits()),"repair":a.support.credit.total.to_bits(),"repairTarget":a.support.job.repair.and_then(|id|world.state.wire_for_identity(id)),"repairStation":a.support.job.repair_station.and_then(|id|world.state.static_views().find(|s|s.identity==id).map(|s|s.wire_id)),"flag":a.treasure.flag,"offer":a.treasure.pending_offer.map(|(part,amount)|[part,amount]),"signature":world.state.ship_signature(a.wire_id).unwrap().to_bits(),"warnings":a.warning,"station":s.station.and_then(|id|world.state.static_views().find(|s|s.identity==id).map(|s|s.wire_id)),"id":a.wire_id,"sector":s.sector,"warpState":flight.warp_state as u8,
@@ -467,6 +484,16 @@ pub fn trace(path: &Path) -> Value {
             1
         ));
     }
+    // SetupPeerEconomy seeds these input wallets after the root setup actions
+    // in the independent C# probe as well (PeerEconomyWorld.cs:39-40).
+    if input["startedTeams"].as_bool().unwrap_or(false) {
+        for row in input["ships"].as_array().unwrap() {
+            world.set_wallet(
+                row["id"].as_i64().unwrap() as i16,
+                row["wallet"].as_i64().unwrap_or(0) as i32,
+            );
+        }
+    }
     let registry_core = Arc::clone(&world.state.core);
     let registry_map_raw =
         std::fs::read(path.parent().unwrap().join(input["map"].as_str().unwrap())).unwrap();
@@ -561,6 +588,33 @@ pub fn trace(path: &Path) -> Value {
             actor.npc.accepted.id = row["accepted"].as_i64().unwrap_or(-1) as i16;
         }
     }
+    for row in input["wingmanAttacks"].as_array().into_iter().flatten() {
+        let wire = row["ship"].as_i64().unwrap() as i16;
+        assert!(world.set_wingman_attack(wire, row["target"].as_i64().unwrap() as i16));
+        world
+            .state
+            .actors
+            .iter_mut()
+            .find(|a| a.wire_id == wire)
+            .unwrap()
+            .support
+            .behaviour = row["behaviour"].as_i64().unwrap_or(0x22) as i32;
+    }
+    for row in input["pickupGoto"].as_array().into_iter().flatten() {
+        let wire = row["ship"].as_i64().unwrap() as i16;
+        let actor = world
+            .state
+            .actors
+            .iter_mut()
+            .find(|a| a.wire_id == wire)
+            .unwrap();
+        actor.support.job.goto = Some(allegiance_server::sim::jobs_support::Goto {
+            kind: allegiance_server::sim::jobs_support::GotoKind::Waypoint,
+            cluster: row["cluster"].as_i64().unwrap() as i16,
+            position: vector(&row["position"]),
+        });
+        actor.support.slots.plan_changed();
+    }
     let mut production_join =
         allegiance_server::session::join::JoinSession::new(Default::default());
     let mut killing_sources = Vec::new();
@@ -576,6 +630,7 @@ pub fn trace(path: &Path) -> Value {
         world.state.peer_economy.packets.clear();
         if let Some(t) = &mut teams {
             t.packets.clear();
+            t.wire_packets.clear();
         }
         if let Some(host) = &mut world.state.host {
             host.packets.clear();
@@ -624,7 +679,8 @@ pub fn trace(path: &Path) -> Value {
                     p["peer"].as_u64().unwrap() as u32,
                     &bytes,
                     p["bot"].as_bool().unwrap_or(false),
-                    &session,
+                    &mut session,
+                    rows.len() as u32,
                 );
             }
             let now = world.stages.last_update;
@@ -756,8 +812,14 @@ pub fn trace(path: &Path) -> Value {
             }
         }
         let mut row = snapshot(&world, input["observeState"].as_bool().unwrap_or(false));
+        if input["observeTravel"].as_bool().unwrap_or(false) {
+            row["travelState"] = json!(world.state.actors.iter().filter(|a|world.state.ships.ship(a.identity).is_some_and(|s|s.pilot_type<10 && s.sector.is_some())).map(|a|json!({
+                "ship":a.wire_id, "goto":a.support.job.goto.map(|g|json!({"cluster":g.cluster,"kind":if g.kind==allegiance_server::sim::jobs_support::GotoKind::Cluster {1}else{0},"position":g.position.0.map(f32::to_bits)})),
+                "behaviour":a.support.behaviour,"cooldown":a.support.slots.check_cooldown
+            })).collect::<Vec<_>>());
+        }
         if input["automation"].as_bool().unwrap_or(false) {
-            row["automationState"]=json!(world.state.actors.iter().filter(|a|world.state.ships.ship(a.identity).is_some_and(|s|s.pilot_type<10)).map(|a|json!({"ship":a.wire_id,"attack":a.support.job.attack.and_then(|id|world.state.wire_for_identity(id)),"acceptedAttack":a.support.job.accepted_attack.and_then(|id|world.state.wire_for_identity(id)),"stay":session.flight.actors.iter().find(|r|r.ship==a.identity).is_some_and(|r|r.npc.stay_docked)})).collect::<Vec<_>>());
+            row["automationState"]=json!(world.state.actors.iter().filter(|a|world.state.ships.ship(a.identity).is_some_and(|s|s.pilot_type<10 && s.sector.is_some())).map(|a|json!({"ship":a.wire_id,"attack":a.support.job.attack.and_then(|id|world.state.wire_for_identity(id)),"acceptedAttack":a.support.job.accepted_attack.and_then(|id|world.state.wire_for_identity(id)),"stay":session.flight.actors.iter().find(|r|r.ship==a.identity).is_some_and(|r|r.npc.stay_docked)})).collect::<Vec<_>>());
             row["automationPackets"]=json!(session.packets.iter().chain(&world.state.peer_economy.packets).filter(|(_,b)|u16::from_le_bytes([b[2],b[3]])==23).map(|(p,b)|json!({"peer":p,"hex":b.iter().map(|x|format!("{x:02x}")).collect::<String>()})).collect::<Vec<_>>());
         }
         if input["observeProduction"].as_bool().unwrap_or(false) {
@@ -767,8 +829,33 @@ pub fn trace(path: &Path) -> Value {
             row["serverCounter"] = json!(world.server_ship_counter());
             row["productionPackets"]=json!(session.packets.iter().chain(&world.state.peer_economy.packets).filter(|(_,b)|matches!(u16::from_le_bytes([b[2],b[3]]),8|10|23|65|75|76|993)).map(|(p,b)|json!({"peer":p,"hex":b.iter().map(|x|format!("{x:02x}")).collect::<String>()})).collect::<Vec<_>>());
         }
+        if input["observePickup"].as_bool().unwrap_or(false) {
+            row["pickupState"] = json!(world.state.actors.iter().filter(|a|world.state.ships.ship(a.identity).is_some()).map(|a|json!({"ship":a.wire_id,"target":a.support.job.pickup.and_then(|id|world.state.wire_for_identity(id))})).collect::<Vec<_>>());
+        }
+        if input["commands"].as_bool().unwrap_or(false) {
+            row["commandPackets"] = json!(session.packets.iter().chain(&world.state.peer_economy.packets)
+                .map(|(peer, bytes)| json!({"peer":peer,"hex":bytes.iter().map(|b|format!("{b:02x}")).collect::<String>()})).collect::<Vec<_>>());
+        }
         if input["peerEconomy"].as_bool().unwrap_or(false) {
             let packets=session.packets.iter().chain(&world.state.peer_economy.packets).filter(|(_,b)|matches!(u16::from_le_bytes([b[2],b[3]]),5|7|28|30|60|61|94|114|156|162|164)).map(|(peer,bytes)|json!({"peer":peer,"hex":bytes.iter().map(|b|format!("{b:02x}")).collect::<String>()})).collect::<Vec<_>>();
+            let mut packets = packets;
+            if let Some(t) = teams.as_ref().filter(|t| t.started) {
+                let mut side: Vec<_> = t
+                    .wire_packets
+                    .iter()
+                    .filter(|v| {
+                        let raw = v["hex"].as_str().unwrap();
+                        let fmid = u16::from_le_bytes([
+                            u8::from_str_radix(&raw[4..6], 16).unwrap(),
+                            u8::from_str_radix(&raw[6..8], 16).unwrap(),
+                        ]);
+                        matches!(fmid, 5 | 7 | 28 | 30 | 60 | 61 | 94 | 114 | 156 | 162 | 164)
+                    })
+                    .cloned()
+                    .collect();
+                side.append(&mut packets);
+                packets = side;
+            }
             row["economyPackets"] = json!(packets);
             row["paidHull"] = json!(
                 world
@@ -779,6 +866,7 @@ pub fn trace(path: &Path) -> Value {
                         .state
                         .ships
                         .ship(a.identity)
+                        .filter(|s| s.sector.is_some())
                         .map(|s| json!({"ship":a.wire_id,"value":s.refundable_hull})))
                     .collect::<Vec<_>>()
             );
@@ -809,6 +897,9 @@ pub fn trace(path: &Path) -> Value {
             }
         }
         if let Some(t) = &mut teams {
+            if t.started {
+                row["sidePackets"] = json!(t.wire_packets);
+            }
             row["teams"] = t.snapshot(&world);
         }
         if input["observeExports"].as_bool().unwrap_or(false) {
@@ -839,7 +930,11 @@ pub fn trace(path: &Path) -> Value {
                     .state
                     .actors
                     .iter()
-                    .filter(|a| world.state.ships.ship(a.identity).is_some())
+                    .filter(|a| world
+                        .state
+                        .ships
+                        .ship(a.identity)
+                        .is_some_and(|s| s.sector.is_some()))
                     .map(
                         |a| allegiance_server::server::live::session::Session::loadout(
                             &world, a.wire_id
@@ -864,8 +959,8 @@ pub fn trace(path: &Path) -> Value {
             row["registry"] = json!(registry);
 
             if let Some(host) = &world.state.host {
-                row["killBonus"]=json!(world.state.actors.iter().filter(|a|world.state.ships.ship(a.identity).is_some()).map(|a|json!({"ship":a.wire_id,"value":world.state.experience.get(&a.identity).copied().unwrap_or(0.0).to_bits()})).collect::<Vec<_>>());
-                row["killingHit"]=json!(world.state.actors.iter().filter(|a|a.killing_hit.kind!=0 && world.state.ships.ship(a.identity).is_some()).map(|a|json!({"ship":a.wire_id,"kind":a.killing_hit.kind,"type":a.killing_hit.damage_type,"time":format!("{:016x}",a.killing_hit.time.to_bits()),"source":a.killing_hit.source,"weaponKind":a.killing_hit.weapon_kind})).collect::<Vec<_>>());
+                row["killBonus"]=json!(world.state.actors.iter().filter(|a|world.state.ships.ship(a.identity).is_some_and(|s| s.sector.is_some())).map(|a|json!({"ship":a.wire_id,"value":world.state.experience.get(&a.identity).copied().unwrap_or(0.0).to_bits()})).collect::<Vec<_>>());
+                row["killingHit"]=json!(world.state.actors.iter().filter(|a|a.killing_hit.kind!=0 && world.state.ships.ship(a.identity).is_some_and(|s| s.sector.is_some())).map(|a|json!({"ship":a.wire_id,"kind":a.killing_hit.kind,"type":a.killing_hit.damage_type,"time":format!("{:016x}",a.killing_hit.time.to_bits()),"source":a.killing_hit.source,"weaponKind":a.killing_hit.weapon_kind})).collect::<Vec<_>>());
                 row["aftermath"]=json!(host.packets.iter().map(|(peer,bytes)|json!({"peer":peer,"hex":bytes.iter().map(|b|format!("{b:02x}")).collect::<String>()})).collect::<Vec<_>>());
                 row["sideScores"]=json!(world.state.sides.iter().map(|s| {let c=host.sides.get(&s.id).copied().unwrap_or(allegiance_server::rules::loss::SideCounters {active:true,..Default::default()});json!({"side":s.id,"active":c.active,"kills":c.kills,"deaths":c.deaths,"ejections":c.ejections})}).collect::<Vec<_>>());
                 row["scores"]=json!(host.peers.iter().map(|p|{let score=host.scores.get(&p.id).copied().unwrap_or_default();json!({"peer":p.id,"kills":score.kills,"deaths":score.deaths,"ejections":score.ejections,"assists":score.assists,"rescues":score.rescues,"playerKills":score.player_kills.to_bits(),"minerKills":score.miner_kills.to_bits(),"builderKills":score.builder_kills.to_bits(),"layerKills":score.layer_kills.to_bits(),"carrierKills":score.carrier_kills.to_bits(),"baseKills":score.base_kills.to_bits(),"baseCaptures":score.base_captures.to_bits(),"combatRating":score.combat_rating.to_bits()})}).collect::<Vec<_>>());
@@ -876,7 +971,13 @@ pub fn trace(path: &Path) -> Value {
                     .state
                     .actors
                     .iter()
-                    .filter(|a| world.state.ships.ship(a.identity).is_some())
+                    .filter(|a| {
+                        world
+                            .state
+                            .ships
+                            .ship(a.identity)
+                            .is_some_and(|s| s.sector.is_some())
+                    })
                     .map(|a| allegiance_server::broadcast::events::Ship::new(a.wire_id, a.identity))
                     .collect(),
                 ..Default::default()

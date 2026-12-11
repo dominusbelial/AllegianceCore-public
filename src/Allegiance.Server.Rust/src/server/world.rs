@@ -1,5 +1,7 @@
 //! Cold loading and the serial H24/H36 clock boundary.
 //! C# Server.Lifecycle.cs:87-91,1507-1684; Mission.Update/Sector.Update;
+//! status-gate projection: Server.ShipStatusGate.cs:109-122,367 and
+//! Server.SideDeparture.cs:61-64 (the same setting on boot and rotation).
 //! native Igc/missionigc.cpp:3127-3185,3269-3294.
 use super::bootstrap::{StartupError, flag, text};
 use crate::{
@@ -25,6 +27,7 @@ pub struct ColdWorld {
     pub native_goto: bool,
     pub friendly_fire: bool,
     pub crowding: bool,
+    pub ship_status_change_gate: bool,
     pub treasure_regen_sets: [i16; 2],
 }
 impl ColdWorld {
@@ -77,6 +80,7 @@ impl ColdWorld {
                     options,
                     native_ship_phases: flag(&config.values,"sim.nativeShipPhases",false),
                     native_goto: config.effective.get("sim.nativeGotoPlan").and_then(|v|v.as_bool()).unwrap_or(true),
+                    ship_status_change_gate: flag(&config.values,"broadcast.shipStatusChangeGate",true),
                     crowding: text(&config.values,"sim.crowdingPenalty","native")!="off",
                     friendly_fire: game["allowFriendlyFire"].as_bool().unwrap_or(false),
                     treasure_regen_sets:[game["treasure"]["playerRegenerateSet"].as_i64().unwrap_or(1) as i16,game["treasure"]["neutralRegenerateSet"].as_i64().unwrap_or(1) as i16],
@@ -133,6 +137,7 @@ pub fn boot<'a>(
             live.state.native_goto = input.native_goto;
             live.set_friendly_fire(input.friendly_fire);
             live.state.crowding = input.crowding;
+            live.state.ship_status_change_gate = input.ship_status_change_gate;
             live.state.treasures.mission.params.player_regen_set = input.treasure_regen_sets[0];
             live.state.treasures.mission.params.neutral_regen_set = input.treasure_regen_sets[1];
             let registry = super::live::registry::Projection::adopt(
@@ -204,6 +209,7 @@ pub fn rotate<'a>(
     live.state.ships.started = false;
     live.state.native_goto = input.native_goto;
     live.state.crowding = input.crowding;
+    live.state.ship_status_change_gate = input.ship_status_change_gate;
     live.set_friendly_fire(input.friendly_fire);
     live.state.host = Some(super::live::death::Host::new(20261207, 32767));
     let registry = super::live::registry::Projection::adopt(

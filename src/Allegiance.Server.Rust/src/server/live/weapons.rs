@@ -6,7 +6,7 @@ use crate::data::{
     core_parts::{Hull, PartTail},
     cvh,
 };
-use std::path::Path;
+use std::{cell::OnceCell, path::Path};
 
 #[derive(Default)]
 struct Asset {
@@ -14,6 +14,7 @@ struct Asset {
     frames: Vec<(String, [f32; 3], [f32; 3])>,
     present: bool,
     offsets: Option<Vec<Vector>>,
+    bay: OnceCell<Option<cvh::Bay>>,
 }
 #[derive(Default)]
 pub struct Geometry {
@@ -40,6 +41,7 @@ impl Geometry {
                             .collect(),
                         present: true,
                         offsets: None,
+                        bay: OnceCell::new(),
                     }
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => Asset::default(),
@@ -52,6 +54,39 @@ impl Geometry {
             out.assets.insert(hull.model_name.0, asset);
         }
         Ok(out)
+    }
+    /// HullLandingBayCache.Bay (Collision/HullLandingBayCache.cs:49-63).
+    /// The first request chooses scale for a model, exactly like the C# cache;
+    /// native hullTypeIGC.cpp:158-212 reconstructs its named garage planes.
+    pub(super) fn bay(&self, hull: &Hull) -> Option<&cvh::Bay> {
+        let asset = self.assets.get(&hull.model_name.0)?;
+        asset
+            .bay
+            .get_or_init(|| {
+                if !asset.present {
+                    return None;
+                }
+                let file = cvh::File {
+                    radius: asset.radius,
+                    ellipse_equation: [0.; 3],
+                    ellipse_radius_multiplier: 0.,
+                    hulls: Vec::new(),
+                    vertices: Vec::new(),
+                    adjacencies: Vec::new(),
+                    frames: asset
+                        .frames
+                        .iter()
+                        .map(|(name, position, forward)| cvh::Frame {
+                            name,
+                            position: *position,
+                            forward: *forward,
+                        })
+                        .collect(),
+                };
+                let bay = cvh::Bay::hull(&file, hull.length.value());
+                (!bay.lands.is_empty()).then_some(bay)
+            })
+            .as_ref()
     }
     fn offsets(&mut self, hull: &Hull) -> &[Vector] {
         let asset = self.assets.entry(hull.model_name.0).or_default();

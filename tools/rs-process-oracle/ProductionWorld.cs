@@ -62,6 +62,13 @@ internal sealed partial class LiveWorldProbe
             ship.StayDocked=row!["stay"]?.GetValue<bool>() ?? false;
             ship.AcceptedCommandId=row["accepted"]?.GetValue<short>() ?? -1;
         }
+        foreach(var row in root["wingmanAttacks"]?.AsArray() ?? [])
+        {
+            var ship=ships.Single(s=>s.Id==row!["ship"]!.GetValue<short>());
+            var target=ships.Single(s=>s.Id==row!["target"]!.GetValue<short>());
+            Program.Call(ship,"SetWingmanAttackOrder",target);
+            ship.WingmanBehaviour=row!["behaviour"]?.GetValue<int>() ?? 0x22;
+        }
     }
     bool composeAutomation;
     readonly JsonArray automationPackets=[];

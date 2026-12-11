@@ -213,6 +213,28 @@ list in **reverse**.
   `src/Allegiance.Core/Model/Sector.cs` lines 605–611. General AI, strategy, finale
   and ordinary Games activation remain incomplete.
 
+- **Rust Started side reset and travel continuation (RS-H69I, partial)** —
+  `src/Allegiance.Server.Rust/src/server/live/side_change.rs` composes H43 reset,
+  H48 refund, H54 approval and H56 fresh-cookie dock snapshots on one identity.
+  `src/Allegiance.Server.Rust/src/server/live/docking.rs` detects public CVH
+  carrier bays and relaunches synchronously. `src/Allegiance.Server.Rust/src/server/live/ai.rs`
+  supplies H55 cross-cluster ship chase, reacquisition and ship priority facts;
+  `src/Allegiance.Server.Rust/src/server/live/commands.rs` resolves H56 view
+  targets from canonical visibility. Pickup uses H56 admission, H46 interception,
+  H51 rescue score/packet receipts and H43 placement, with physical dodge views
+  excluding logical docked/boarded actors. Native: `FedSrv/fsmission.cpp:720-921`,
+  `Igc/shipIGC.cpp:2707-2790,4386-4436`, `FedSrv/FedSrv.CPP:6420-6457,13107`.
+  C# owners: `src/Allegiance.Server/Server.Lobby.cs`,
+  `src/Allegiance.Server/Server.Docking.cs`, `src/Allegiance.Core/Sim/Ship.NpcUpdates.cs`.
+  Proofs: `tools/rs-process-oracle/side_world.py`,
+  `tools/rs-process-oracle/continuation_world.py`, `tools/rs-process-oracle/commands_world.py`
+  and `tools/rs-process-oracle/travel_world.py`, plus
+  `tools/rs-process-oracle/pickup_world.py`; tests:
+  `tests/Allegiance.Server.Rust.Tests/process_continuation.rs`; parity:
+  `docs/parity/rs-h69i-continuation.csv`; report:
+  `docs/reports/RS_H69I_ORDINARY_GAMES_2.md`. Defend/retreat, remaining command
+  jobs, live strategy/finale and ordinary configured Games remain incomplete.
+
 - **Rust process continuation (RS-H69C, partial)** — dynamic mission/research
   Brotli producers in `src/Allegiance.Server.Rust/src/server/briefing.rs`,
   an opt-in fixture H61/H62/H63 projection in

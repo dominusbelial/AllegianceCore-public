@@ -82,6 +82,11 @@ impl Host {
             });
         }
     }
+    pub(super) fn flag_station(&mut self, count: usize) -> usize {
+        self.server_random
+            .next_max(count as i32)
+            .expect("nonempty pedestal candidates") as usize
+    }
     pub fn unbind(&mut self, peer: u32) {
         self.peers.retain(|p| p.id != peer);
     }

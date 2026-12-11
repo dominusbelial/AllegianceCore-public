@@ -57,6 +57,27 @@ impl Session {
     /// decides when a docked NPC may launch; H43 owns the complete transition.
     pub fn auto_launch(&mut self, world: &mut LiveWorld, now: f64) {
         self.project_npcs(world);
+        // ServerHost.cs:1355-1361 completes a docked NPC's accepted order,
+        // except a paused retreat. The H56 receipt must observe that same
+        // H43 callback before this pass tests its force-launch permission.
+        for effect in &world.state.effects {
+            if let Effect::Dock(dock::Event::Dock { ship, .. }) = effect
+                && !world
+                    .state
+                    .actors
+                    .iter()
+                    .any(|a| a.identity == *ship && a.support.slots.running_away)
+                && let Some(receipt) = self
+                    .flight
+                    .actors
+                    .iter_mut()
+                    .find(|a| a.ship == *ship && a.peer.is_none())
+            {
+                receipt.npc.accepted = orders::slots::Command::default();
+                receipt.orders.commands[orders::slots::ACCEPTED] =
+                    orders::slots::Command::default();
+            }
+        }
         let speed = world.state.core.base.constants.float_constants[4].value();
         let candidates: Vec<_> = world
             .stages
@@ -178,8 +199,15 @@ impl Session {
             if let Some(host) = &mut world.state.host {
                 host.unbind(peer);
             }
-            if let Some(entry) = world.resolve_entity(key) {
-                world.retire_ship(entry.wire);
+            if key.world == world.state.key
+                && let Some(wire) = world
+                    .state
+                    .actors
+                    .iter()
+                    .find(|a| a.identity == key.identity)
+                    .map(|a| a.wire_id)
+            {
+                world.retire_ship(wire);
             }
         }
         for seat in &snapshot.seats {
@@ -334,7 +362,7 @@ impl Session {
         self.packets.push((peer, frame));
         Ok(())
     }
-    fn cluster(world: &LiveWorld, wire: i16, tick: u32, cookie: u8) -> Vec<u8> {
+    pub(super) fn cluster(world: &LiveWorld, wire: i16, tick: u32, cookie: u8) -> Vec<u8> {
         let mut views = crate::broadcast::events::World {
             ships: vec![crate::broadcast::events::Ship::new(
                 wire,
@@ -464,10 +492,9 @@ impl Session {
         let Ok(packet) = frame::Frame::unpack(bytes) else {
             return;
         };
-        if packet
-            .messages()
-            .any(|m| frame::Header::read(m).is_some_and(|h| matches!(h.fmid, 4 | 64 | 93 | 163)))
-        {
+        if packet.messages().any(|m| {
+            frame::Header::read(m).is_some_and(|h| matches!(h.fmid, 4 | 64 | 93 | 104 | 163))
+        }) {
             self.command_packet(world, peer, bytes, now, tick, ms);
             return;
         }
@@ -488,6 +515,7 @@ impl Session {
             receipts: &mut self.receipts,
             treasure: None,
             npc_launches: None,
+            view: None,
             parked: &world.state.peer_economy.parked,
         };
         self.flight.packet(
@@ -521,6 +549,11 @@ impl Session {
         let mut npc_launches = Vec::new();
         for message in frame::Frame::unpack(bytes).unwrap().messages() {
             let fmid = frame::Header::read(message).unwrap().fmid;
+            if fmid == 104
+                && let Ok(request) = b::ViewClusterRequest::decode(message)
+            {
+                world.prepare_view(key.identity, request);
+            }
             if fmid == 64 {
                 if let Ok(request) = crate::wire::messages_036_069::BucketDonate::decode(message) {
                     world.donate_bucket(peer, key.identity, request);
@@ -556,30 +589,32 @@ impl Session {
             }
             if fmid == 93 {
                 // Incremental H56 admission: only the complete docked-drone
-                // stay/launch branch is composed here (FedSrv.CPP:7288-7305;
-                // Server.ShipCommands.cs:1205-1245). Other order jobs stay gated.
+                // stay/launch and pickup branches are composed here
+                // (FedSrv.CPP:7288-7305; shipIGC.h:1661-1678;
+                // Server.ShipCommands.cs:1148-1179,1205-1245). Other jobs stay gated.
                 let Ok(request) = b::OrderChange::decode(message) else {
                     continue;
                 };
-                if matches!(
-                    request.command_id as i16,
-                    orders::slots::BUILD | orders::slots::PICKUP
-                ) {
+                if request.command_id as i16 == orders::slots::BUILD {
                     continue;
                 }
-                let Some(target) = world
-                    .state
-                    .actor(request.ship_id)
-                    .and_then(|a| world.state.ships.ship(a.identity))
-                else {
-                    continue;
-                };
-                let sender = world.state.ships.ship(key.identity).unwrap();
-                if target.pilot_type >= 10 || target.station.is_none() || target.side != sender.side
-                {
-                    continue;
+                if request.command_id as i16 != orders::slots::PICKUP {
+                    let Some(target) = world
+                        .state
+                        .actor(request.ship_id)
+                        .and_then(|a| world.state.ships.ship(a.identity))
+                    else {
+                        continue;
+                    };
+                    let sender = world.state.ships.ship(key.identity).unwrap();
+                    if target.pilot_type >= 10
+                        || target.station.is_none()
+                        || target.side != sender.side
+                    {
+                        continue;
+                    }
                 }
-            } else if !matches!(fmid, 24 | 163) {
+            } else if !matches!(fmid, 24 | 104 | 163) {
                 continue;
             }
             let mut site = FlightSite {
@@ -587,6 +622,14 @@ impl Session {
                 receipts: &mut self.receipts,
                 parked: &world.state.peer_economy.parked,
                 npc_launches: Some(&mut npc_launches),
+                view: Some(super::commands::ViewFacts {
+                    statics: &world.state.static_models,
+                    mines: &world.state.mines,
+                    armament: &world.state.armament,
+                    treasures: &world.state.treasures,
+                    visibility: &world.state.visibility,
+                    sectors: &world.stages.sectors,
+                }),
                 treasure: Some(TreasureSite {
                     core: &world.state.core,
                     actors: &mut world.state.actors,
@@ -622,6 +665,7 @@ struct FlightSite<'a> {
     treasure: Option<TreasureSite<'a>>,
     parked: &'a std::collections::BTreeSet<u32>,
     npc_launches: Option<&'a mut Vec<(u64, f64)>>,
+    view: Option<super::commands::ViewFacts<'a>>,
 }
 struct TreasureSite<'a> {
     core: &'a StaticCore,
@@ -662,10 +706,13 @@ impl flight::Site for FlightSite<'_> {
         _kind: i16,
         _id: i16,
     ) -> Option<flight::ViewTarget> {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        let facts = self.view.as_ref()?;
+        facts.target(self.treasure.as_ref()?.actors, _world, _viewer, _kind, _id)
     }
     fn sector_exists(&self, _sector: i16) -> bool {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        self.view
+            .as_ref()
+            .is_some_and(|v| v.sectors.iter().any(|s| s.id == _sector))
     }
     fn fire_missile(&mut self, _world: &mut dock::World, _ship: u64, _lock: f32) -> bool {
         unreachable!("non-flight callback behind SHIP_UPDATE filter")
@@ -829,7 +876,35 @@ impl flight::Site for FlightSite<'_> {
         // Voice text/ID is already in the H56 reply; H59 telemetry is pending.
     }
     fn pickup_target(&mut self, _world: &mut dock::World, _target: u64, _sender: u64) {
-        unreachable!("non-flight callback behind SHIP_UPDATE filter")
+        // Server.ShipCommands.cs:1148-1179; Ship.cs:2405-2415.
+        // H56 owns capability/side/liveness and queued player replies.
+        let Some(ctx) = self.treasure.as_mut() else {
+            return;
+        };
+        let Some(wire) = ctx
+            .actors
+            .iter()
+            .find(|a| a.identity == _sender)
+            .map(|a| a.wire_id)
+        else {
+            return;
+        };
+        let Some(actor) = ctx.actors.iter_mut().find(|a| a.identity == _target) else {
+            return;
+        };
+        let changed = actor.support.job.pickup != Some(_sender);
+        crate::sim::jobs_support::resupply::set_pickup(
+            &mut actor.support.job,
+            &mut actor.support.slots,
+            Some(orders::slots::Reference {
+                handle: _sender,
+                kind: orders::slots::Type::Ship,
+                wire_id: wire,
+            }),
+        );
+        if changed {
+            actor.navigation.reset();
+        }
     }
     fn command_target(
         &self,

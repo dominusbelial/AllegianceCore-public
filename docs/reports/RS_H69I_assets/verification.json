@@ -1,0 +1,600 @@
+{
+  "generatedAt": "2026-12-11T19:09:06Z",
+  "base": "153a52d2 Fix gate 13 fmt/clippy in RS-F03 quickPlayBalance wiring; repin process",
+  "source": "WORKTREE; no commits/pushes/stash",
+  "ownedManifest": {
+    "path": "tools/rs-process-oracle/manifest.json",
+    "sha256": "f9c4d2af1e5bf3ad1da28a77c884e7b988145dfaed0d967ba0dd1555604fd8b0",
+    "paths": 439
+  },
+  "scope": {
+    "brief0": "done",
+    "brief1": "partial",
+    "brief2": "not done",
+    "brief3": "not done",
+    "brief4": "not done",
+    "brief5": "not done",
+    "brief6": "done",
+    "newScenarios": 57,
+    "newSnapshots": 4450,
+    "newCompiledControls": 21
+  },
+  "rust": {
+    "denyAvailable": false,
+    "runs": [
+      {
+        "step": "fmt",
+        "exit": 0,
+        "start": "2026-12-11T18:21:35.673586+00:00",
+        "end": "2026-12-11T18:21:38.173998+00:00",
+        "seconds": 2.5,
+        "passed": 0,
+        "failed": 0
+      },
+      {
+        "step": "clippy-default",
+        "exit": 0,
+        "start": "2026-12-11T18:21:38.174162+00:00",
+        "end": "2026-12-11T18:21:49.310844+00:00",
+        "seconds": 11.1,
+        "passed": 0,
+        "failed": 0
+      },
+      {
+        "step": "clippy-all",
+        "exit": 0,
+        "start": "2026-12-11T18:21:49.311253+00:00",
+        "end": "2026-12-11T18:22:06.272343+00:00",
+        "seconds": 17.0,
+        "passed": 0,
+        "failed": 0
+      },
+      {
+        "step": "focused-1",
+        "exit": 0,
+        "start": "2026-12-11T18:22:06.272778+00:00",
+        "end": "2026-12-11T18:22:10.408039+00:00",
+        "seconds": 4.1,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "step": "focused-2",
+        "exit": 0,
+        "start": "2026-12-11T18:22:10.408360+00:00",
+        "end": "2026-12-11T18:22:12.983183+00:00",
+        "seconds": 2.6,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "step": "focused-3",
+        "exit": 0,
+        "start": "2026-12-11T18:22:12.983515+00:00",
+        "end": "2026-12-11T18:22:15.688310+00:00",
+        "seconds": 2.7,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "step": "workspace-1",
+        "exit": 0,
+        "start": "2026-12-11T18:22:15.688630+00:00",
+        "end": "2026-12-11T18:26:17.974086+00:00",
+        "seconds": 242.3,
+        "passed": 888,
+        "failed": 0
+      },
+      {
+        "step": "workspace-2",
+        "exit": 0,
+        "start": "2026-12-11T18:26:17.974460+00:00",
+        "end": "2026-12-11T18:29:27.267947+00:00",
+        "seconds": 189.3,
+        "passed": 888,
+        "failed": 0
+      },
+      {
+        "step": "workspace-3",
+        "exit": 0,
+        "start": "2026-12-11T18:29:27.268215+00:00",
+        "end": "2026-12-11T18:32:02.803380+00:00",
+        "seconds": 155.5,
+        "passed": 888,
+        "failed": 0
+      }
+    ]
+  },
+  "process": [
+    {
+      "step": "pickup-process-write",
+      "exit": 0,
+      "start": "2026-12-11T18:13:12.231476+00:00",
+      "end": "2026-12-11T18:55:16.147682+00:00",
+      "seconds": 2523.9
+    },
+    {
+      "step": "pickup-process-strict",
+      "exit": 1,
+      "start": "2026-12-11T18:56:37.747491+00:00",
+      "end": "2026-12-11T18:57:06.109764+00:00",
+      "seconds": 28.4
+    }
+  ],
+  "freshObservationDirectories": [
+    [
+      ".scratch/rs-h69",
+      ".scratch/rs-h69-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h69c",
+      ".scratch/rs-h69c-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h69d",
+      ".scratch/rs-h69d-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h42b",
+      ".scratch/rs-h42b-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h69f",
+      ".scratch/rs-h69f-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h69h",
+      ".scratch/rs-h69h-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h69e",
+      ".scratch/rs-h69e-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h69i/side-world",
+      ".scratch/rs-h69i/side-world-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h69i/continuation-world",
+      ".scratch/rs-h69i/continuation-world-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h69i/commands-world",
+      ".scratch/rs-h69i/commands-world-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h69i/travel-world",
+      ".scratch/rs-h69i/travel-world-pickup-write-observations"
+    ],
+    [
+      ".scratch/rs-h69i/pickup-world",
+      ".scratch/rs-h69i/pickup-world-pickup-write-observations"
+    ]
+  ],
+  "solution": {
+    "errors": 0,
+    "warnings": 0,
+    "NuGetAudit": false
+  },
+  "tools": {
+    "projects": 218,
+    "result": "all built after pickup",
+    "shaderCache": "task-local temporary NuGet cache"
+  },
+  "legacyInitial": [
+    {
+      "step": "clients-check",
+      "exit": 0,
+      "start": "2026-12-11T14:40:22.121922+00:00",
+      "end": "2026-12-11T14:40:24.239365+00:00",
+      "seconds": 2.1
+    },
+    {
+      "step": "clients-smoke",
+      "exit": 0,
+      "start": "2026-12-11T14:40:24.240667+00:00",
+      "end": "2026-12-11T14:40:36.275242+00:00",
+      "seconds": 12.0
+    },
+    {
+      "step": "admin-check",
+      "exit": 0,
+      "start": "2026-12-11T14:40:36.276468+00:00",
+      "end": "2026-12-11T14:42:19.637646+00:00",
+      "seconds": 103.4
+    },
+    {
+      "step": "admin-live",
+      "exit": 0,
+      "start": "2026-12-11T14:42:19.639080+00:00",
+      "end": "2026-12-11T14:42:27.418004+00:00",
+      "seconds": 7.8
+    },
+    {
+      "step": "join-write",
+      "exit": 0,
+      "start": "2026-12-11T14:42:27.993035+00:00",
+      "end": "2026-12-11T14:43:30.204170+00:00",
+      "seconds": 62.2
+    },
+    {
+      "step": "join-check",
+      "exit": 0,
+      "start": "2026-12-11T14:43:35.916881+00:00",
+      "end": "2026-12-11T14:44:39.150939+00:00",
+      "seconds": 63.2
+    },
+    {
+      "step": "join-live",
+      "exit": 0,
+      "start": "2026-12-11T14:44:39.152291+00:00",
+      "end": "2026-12-11T14:44:48.645211+00:00",
+      "seconds": 9.5
+    },
+    {
+      "step": "events-check",
+      "exit": 0,
+      "start": "2026-12-11T14:44:48.646654+00:00",
+      "end": "2026-12-11T14:47:15.249191+00:00",
+      "seconds": 146.6
+    },
+    {
+      "step": "events-live",
+      "exit": 1,
+      "start": "2026-12-11T14:47:25.600006+00:00",
+      "end": "2026-12-11T14:47:38.604341+00:00",
+      "seconds": 13.0
+    },
+    {
+      "step": "resume-check",
+      "exit": 0,
+      "start": "2026-12-11T14:47:38.605988+00:00",
+      "end": "2026-12-11T14:49:03.540386+00:00",
+      "seconds": 84.9
+    },
+    {
+      "step": "directory-check",
+      "exit": 0,
+      "start": "2026-12-11T14:49:03.542063+00:00",
+      "end": "2026-12-11T14:50:02.742585+00:00",
+      "seconds": 59.2
+    },
+    {
+      "step": "directory-live",
+      "exit": 0,
+      "start": "2026-12-11T14:50:02.744711+00:00",
+      "end": "2026-12-11T14:50:24.236448+00:00",
+      "seconds": 21.5
+    },
+    {
+      "step": "metrics-check",
+      "exit": 0,
+      "start": "2026-12-11T14:50:24.238350+00:00",
+      "end": "2026-12-11T14:52:06.882301+00:00",
+      "seconds": 102.6
+    },
+    {
+      "step": "config-check",
+      "exit": 0,
+      "start": "2026-12-11T14:52:06.883940+00:00",
+      "end": "2026-12-11T14:52:33.364392+00:00",
+      "seconds": 26.5
+    }
+  ],
+  "legacyFinal": {
+    "clients-check": 0,
+    "clients-smoke": 0,
+    "admin-check": 0,
+    "admin-live": 0,
+    "join-write": 0,
+    "join-check": 0,
+    "join-live": 0,
+    "events-check": 0,
+    "events-live": 0,
+    "resume-check": 0,
+    "directory-check": 0,
+    "directory-live": 0,
+    "metrics-check": 0,
+    "config-check": 0
+  },
+  "eventsLiveFinal": "PASS real TCP: 34 frames through H60/H27; 2 unchanged clients, 2 sides; all 4 flight/fire inputs audited",
+  "fast": {
+    "outcomes": {
+      "Passed": 17750,
+      "NotExecuted": 7,
+      "Failed": 4
+    },
+    "seconds": 656.0959115540609,
+    "infrastructure": {
+      "tier": "Fast",
+      "count": 9,
+      "seconds": 0.1542554940097034,
+      "exitCode": 0,
+      "timingGuardPassed": true
+    },
+    "timingOffenders": 10,
+    "result": "red; unchanged tests; see TEST_FLAKES.md"
+  },
+  "textureIsolation": [
+    {
+      "run": 1,
+      "exit": 0,
+      "start": "2026-12-11T15:24:19Z",
+      "end": "2026-12-11T15:31:33Z"
+    },
+    {
+      "run": 2,
+      "exit": 0,
+      "start": "2026-12-11T15:31:33Z",
+      "end": "2026-12-11T15:31:38Z"
+    },
+    {
+      "run": 3,
+      "exit": 0,
+      "start": "2026-12-11T15:31:38Z",
+      "end": "2026-12-11T15:31:46Z"
+    }
+  ],
+  "stationIsolation": [
+    {
+      "run": 1,
+      "exit": 0,
+      "start": "2026-12-11T15:31:22Z",
+      "end": "2026-12-11T15:31:36Z"
+    },
+    {
+      "run": 2,
+      "exit": 0,
+      "start": "2026-12-11T15:31:36Z",
+      "end": "2026-12-11T15:31:41Z"
+    },
+    {
+      "run": 3,
+      "exit": 0,
+      "start": "2026-12-11T15:31:41Z",
+      "end": "2026-12-11T15:31:48Z"
+    }
+  ],
+  "ordinaryStartup": {
+    "start": "2026-12-11T15:22:43Z",
+    "end": "2026-12-11T15:22:43Z",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "server failed: unsupported setting ServerConfig.Games: refused at startup (RS-H69 process world/simulation adapters are incomplete; use the C# backend)\n"
+  },
+  "hygiene": {
+    "changed": 29,
+    "new": 134,
+    "ledgerRows": 19,
+    "evidenceBytes": 776245,
+    "violations": []
+  },
+  "phase": "final pickup source; full process validation incomplete at time cap",
+  "prePickupProcess": [
+    {
+      "step": "process-write",
+      "exit": 0,
+      "start": "2026-12-11T16:08:00.609382+00:00",
+      "end": "2026-12-11T17:07:25.235672+00:00",
+      "seconds": 3564.6
+    },
+    {
+      "step": "process-strict",
+      "exit": 0,
+      "start": "2026-12-11T17:07:43.498128+00:00",
+      "end": "2026-12-11T17:32:03.902308+00:00",
+      "seconds": 1460.4
+    }
+  ],
+  "completedProcessMarkers": {
+    "write": [
+      "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+      "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+      "PROCESS_BRIEFINGS_PASS scenarios=10 decompressed-identical=10 compressed-identical=10",
+      "PROCESS_PROVISIONING_PASS scenarios=2 valid-world-creation=not-composed",
+      "PROCESS_RESEARCH_PASS transports=3 consumers=3 codecs=992+996 live-plan-selection=not-composed",
+      "PROCESS_LIVE_WORLD_PASS scenarios=75 snapshots=6691",
+      "PROCESS_LAUNCHERS_PASS scenarios=32 snapshots=2362",
+      "PROCESS_SESSION_WORLD_PASS scenarios=16 snapshots=1080",
+      "PROCESS_ECONOMY_WORLD_PASS scenarios=40 snapshots=1190",
+      "PROCESS_PRODUCTION_WORLD_PASS scenarios=20 snapshots=1475",
+      "PROCESS_AUTOMATION_WORLD_PASS scenarios=12 snapshots=1380",
+      "PROCESS_SIDE_WORLD_PASS scenarios=14 snapshots=140",
+      "PROCESS_CONTINUATION_WORLD_PASS scenarios=9 snapshots=480",
+      "PROCESS_COMMANDS_WORLD_PASS scenarios=17 snapshots=510",
+      "PROCESS_TRAVEL_WORLD_PASS scenarios=4 snapshots=1280",
+      "PROCESS_PICKUP_WORLD_PASS scenarios=13 snapshots=2040",
+      "PROCESS_PERIODIC_WORLD_PASS scenarios=9 packets=12926",
+      "PROCESS_SESSION_FLIGHT_PASS seconds=130 transports=TCP+WS paired=C# fixture-only",
+      "PROCESS_NORMAL_GAME_PASS duration=150 transports=TCP+WS+UDP C#-self=2 critical-bytes=exact migration-packets=exact clocks=GAME_OVER_PLAYERS.TimePlayed+replay-ticks rotation=1 on_game_over=1 fixture-only",
+      "PROCESS_ORACLE_PASS transports=3 separate+mixed+reverse TCP/WS same-seat services/drain clocks=4 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=4 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12 side-change=14 continuation=9 commands=17 travel=4 pickup=13 periodic-world=9 normal-game=TCP+WS+UDP/150s"
+    ],
+    "strict": [
+      "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain"
+    ]
+  },
+  "completedControls": {
+    "write": [
+      "NEGATIVE_CONTROL eof-drains caught scenario=stdin-dev-null step=logon field=process.alive",
+      "NEGATIVE_CONTROL new-seat-on-resume caught scenario=tcp step=reconnect field=shipId/sameSeat",
+      "NEGATIVE_CONTROL missing-periodic-warning caught scenario=periodic-world-adapter step=post-join field=SHIP_WARNING_UPDATE(218)",
+      "NEGATIVE_CONTROL missing-periodic-asteroids caught scenario=periodic-world-adapter step=post-join field=ASTEROIDS_UPDATE(179)",
+      "NEGATIVE_CONTROL live-exported-active-flag caught scenario=live-mine-exported-map first_divergence=world[0].mines[0].eye[0]",
+      "NEGATIVE_CONTROL live-dropped-mine-pass caught scenario=live-mine-moving first_divergence=world[19].mineEvents[0]",
+      "NEGATIVE_CONTROL live-opaque-mine-spark-seed caught scenario=live-mine-worst first_divergence=world[19].mineEvents[0].p2[0]",
+      "NEGATIVE_CONTROL live-late-mine-expiry caught scenario=live-mine-expiry-blast-order first_divergence=world[19].mineEvents[0].fraction",
+      "NEGATIVE_CONTROL live-dropped-energy caught scenario=live-world first_divergence=world[3].ships[0].energy",
+      "NEGATIVE_CONTROL live-early-miner-plan caught scenario=live-miner first_divergence=world[0].ships[0].basis[0][0]",
+      "NEGATIVE_CONTROL live-dropped-dock-sale caught scenario=live-dock first_divergence=world[0].money[0]",
+      "NEGATIVE_CONTROL live-post-model-rounds caught scenario=live-burnout-order first_divergence=world[19].ships[1].shield",
+      "NEGATIVE_CONTROL live-reversed-global-contacts caught scenario=live-global-contact-order first_divergence=world[6].damage[0].amount",
+      "NEGATIVE_CONTROL live-lost-retired-launcher caught scenario=live-recycled-launcher first_divergence=world[611].projectiles",
+      "NEGATIVE_CONTROL live-dropped-repair-plot caught scenario=live-nanite-legacy first_divergence=world[0].ships[0].turns[1]",
+      "NEGATIVE_CONTROL live-lost-nanite-bonus caught scenario=live-nanite-bomber first_divergence=world[8].ships[0].repair",
+      "NEGATIVE_CONTROL live-lost-personal-warp-scan caught scenario=live-nanite-warp-native first_divergence=world[0].ships[0].position[0]",
+      "NEGATIVE_CONTROL live-uncredited-ship-contact caught scenario=live-friendly-contact-immunity first_divergence=world[0].ships[0].fraction",
+      "NEGATIVE_CONTROL live-last-hitter-credit caught scenario=live-kill-credit first_divergence=world[10].kills[0].credit",
+      "NEGATIVE_CONTROL live-dropped-sector-retirement caught scenario=live-lethal-global-contact first_divergence=world[6].ships[1].ammo",
+      "NEGATIVE_CONTROL live-dropped-treasure-drain caught scenario=live-treasure-awards first_divergence=world[0].money[0]",
+      "NEGATIVE_CONTROL live-frozen-treasure-model caught scenario=live-treasure-drift first_divergence=world[0].treasures[0].clock.bytes[0]",
+      "NEGATIVE_CONTROL live-treasure-private-ids caught scenario=live-treasure-fire-regen first_divergence=world[2].treasures[0].id",
+      "NEGATIVE_CONTROL live-dropped-rescue-drain caught scenario=live-rescue first_divergence=world[3].ships[0].station",
+      "NEGATIVE_CONTROL live-loot-no-parts caught scenario=live-loot-kill first_divergence=world[5].treasures[0].amount",
+      "NEGATIVE_CONTROL live-loot-no-flag caught scenario=live-loot-kill first_divergence=world[5].treasures[1]",
+      "NEGATIVE_CONTROL live-secure-kept-flag caught scenario=live-flag-secure first_divergence=world[0].ships[0].flag",
+      "NEGATIVE_CONTROL live-secure-no-counter caught scenario=live-flag-secure first_divergence=world[0].sideFlags[0][0]",
+      "NEGATIVE_CONTROL live-refund-lost caught scenario=live-board-refund first_divergence=world[0].ships[0].wallet",
+      "NEGATIVE_CONTROL live-restock-lost caught scenario=live-dock-restock first_divergence=world[0].ships[0].fraction",
+      "NEGATIVE_CONTROL live-capture-lost caught scenario=live-capture first_divergence=world[0].baseCaptures[1]",
+      "NEGATIVE_CONTROL live-resupply-lost caught scenario=live-wingman-resupply first_divergence=world[0].ships[0].basis[0][0]",
+      "NEGATIVE_CONTROL live-alliance-blind caught scenario=live-repair-allied first_divergence=world[0].ships[0].repairTarget",
+      "NEGATIVE_CONTROL live-ripcord-off caught scenario=live-auto-ripcord first_divergence=world[0].ships[0].basis[0][0]",
+      "NEGATIVE_CONTROL launcher-no-missile caught scenario=live-missile-held-impact first_divergence=world[20].armament[0].lock",
+      "NEGATIVE_CONTROL launcher-no-target-refusal caught scenario=live-missile-lock-friendly first_divergence=world[10].armament[0].parts[0].amount",
+      "NEGATIVE_CONTROL launcher-no-probe-sight caught scenario=live-probe-held-sight first_divergence=world[0].rocks[0].eye[0]",
+      "NEGATIVE_CONTROL launcher-no-chaff-decoy caught scenario=live-chaff-decoy first_divergence=world[30].missiles[0].forward[1]",
+      "NEGATIVE_CONTROL launcher-stale-capture-armor caught scenario=live-missile-station-capture first_divergence=world[27].stations[1].armor",
+      "NEGATIVE_CONTROL launcher-gun-labeled-missile-blast caught scenario=live-missile-expiry-blast first_divergence=world[6].killingSources[0].weaponKind",
+      "NEGATIVE_CONTROL session-dropped-ingress caught scenario=live-session-controls first_divergence=world[0].ships[0].basis[0][0]",
+      "NEGATIVE_CONTROL session-wire-rebind caught scenario=live-session-reuse first_divergence=world[11].ships[1].basis[0][0]",
+      "NEGATIVE_CONTROL session-registry-counter caught scenario=live-session-reuse first_divergence=world[0].allocator",
+      "NEGATIVE_CONTROL session-live-wire-pose caught scenario=live-session-controls first_divergence=world[0].wire[0].bytes[43]",
+      "NEGATIVE_CONTROL session-live-inventory caught scenario=live-session-controls first_divergence=world[0].loadouts[0].bytes[0]",
+      "NEGATIVE_CONTROL session-registry-peer caught scenario=live-session-controls first_divergence=world[0].registry[0].peer",
+      "NEGATIVE_CONTROL session-host-death caught scenario=live-session-eject first_divergence=world[6].aftermath[0]",
+      "NEGATIVE_CONTROL session-pending-hit caught scenario=live-session-eject first_divergence=world[6].killingHit[0].source",
+      "NEGATIVE_CONTROL session-muzzle caught scenario=live-session-muzzle first_divergence=world[2].shots[0].position[0]",
+      "NEGATIVE_CONTROL session-gunner caught scenario=live-session-gunner first_divergence=world[2].allocator",
+      "NEGATIVE_CONTROL session-target caught scenario=live-session-target first_divergence=world[2].shots[0].lifespan",
+      "NEGATIVE_CONTROL session-resume-owner caught scenario=live-session-teams first_divergence=world[0].teams.resumeOwner",
+      "NEGATIVE_CONTROL session-teams-owner caught scenario=live-session-teams first_divergence=world[0].teams.owner",
+      "NEGATIVE_CONTROL session-teams-side caught scenario=live-session-teams first_divergence=world[2].teams.liveSides[1].side",
+      "NEGATIVE_CONTROL session-blast-source caught scenario=live-session-blast first_divergence=world[6].killingHit[0].source",
+      "NEGATIVE_CONTROL session-crowding-source caught scenario=live-session-crowding first_divergence=world[0].killingHit[0]",
+      "NEGATIVE_CONTROL session-hit-relay caught scenario=live-session-relay first_divergence=world[6].hitRelay[0].hex.bytes[0]",
+      "NEGATIVE_CONTROL session-retired-credit caught scenario=live-session-retired-credit first_divergence=world[6].aftermath[0].hex.bytes[6]",
+      "NEGATIVE_CONTROL session-lost-experience caught scenario=live-session-bonus first_divergence=world[6].killBonus[0].value",
+      "NEGATIVE_CONTROL session-frozen-blast-launcher caught scenario=live-session-bonus first_divergence=world[6].kills[1].amount",
+      "NEGATIVE_CONTROL session-team-wire-rebind caught scenario=live-session-stale-team first_divergence=world[5].teams.liveSides[1].side",
+      "NEGATIVE_CONTROL session-output-wire-rebind caught scenario=live-session-stale-team first_divergence=world[4].outputBindings[0].ship",
+      "NEGATIVE_CONTROL session-side-out caught scenario=live-session-sideout first_divergence=world[7].aftermath[10]",
+      "NEGATIVE_CONTROL peer-cash-lost caught scenario=live-peer-cash first_divergence=world[0].ships[0].wallet",
+      "NEGATIVE_CONTROL peer-ack-lost caught scenario=live-peer-part-accept first_divergence=world[1].economyPackets[0]",
+      "NEGATIVE_CONTROL peer-decline-lost caught scenario=live-peer-part-decline first_divergence=world[1].allocator",
+      "NEGATIVE_CONTROL purchase-free-lost caught scenario=live-purchase-free-kit first_divergence=world[0].economyPackets[0].hex.bytes[8]",
+      "NEGATIVE_CONTROL purchase-wallet-lost caught scenario=live-purchase-hull first_divergence=world[0].ships[0].wallet",
+      "NEGATIVE_CONTROL purchase-passenger-lost caught scenario=live-purchase-passenger-hull first_divergence=world[1].economyPackets[2].hex.bytes[0]",
+      "NEGATIVE_CONTROL purchase-desired-lost caught scenario=live-purchase-desired-restock first_divergence=world[159].armament[0].parts[0]",
+      "NEGATIVE_CONTROL purchase-free-refund caught scenario=live-purchase-passenger-hull first_divergence=world[0].economyPackets[0]",
+      "NEGATIVE_CONTROL peer-wide-share caught scenario=live-peer-wide first_divergence=world[0].economyPackets[0].hex.bytes[4]",
+      "NEGATIVE_CONTROL peer-wide-credit caught scenario=live-peer-wide-donate first_divergence=world[0].economyPackets[0].hex.bytes[2]",
+      "NEGATIVE_CONTROL peer-reactivate-order caught scenario=live-peer-wide-transition first_divergence=world[39].economyPackets[0].peer",
+      "NEGATIVE_CONTROL production-record-lost caught scenario=live-production-wingman first_divergence=world[20].loadouts[3]",
+      "NEGATIVE_CONTROL production-object-sequence caught scenario=live-production-wingman first_divergence=world[20].allocator",
+      "NEGATIVE_CONTROL production-preferred-lost caught scenario=live-production-wingman first_divergence=world[20].loadouts[3].bytes[0]",
+      "NEGATIVE_CONTROL production-publication-lost caught scenario=live-production-audience first_divergence=world[0].productionPackets[0]",
+      "NEGATIVE_CONTROL production-upgrade-lost caught scenario=live-production-stations first_divergence=world[20].stations[0].type",
+      "NEGATIVE_CONTROL production-announcement-lost caught scenario=live-production-wingman first_divergence=world[20].productionPackets[0].hex.bytes[0]",
+      "NEGATIVE_CONTROL production-join-lost caught scenario=live-production-builder first_divergence=world[20].productionJoin[0]",
+      "NEGATIVE_CONTROL production-eager-npc-lost caught scenario=live-production-npc-upgrade first_divergence=world[20].loadouts[0].bytes[0]",
+      "NEGATIVE_CONTROL production-dock-npc-lost caught scenario=live-production-npc-dock first_divergence=world[22].loadouts[3].bytes[0]",
+      "NEGATIVE_CONTROL production-build-npc-lost caught scenario=live-production-build-upgrade first_divergence=world[599].loadouts[0].bytes[0]",
+      "NEGATIVE_CONTROL production-peer-investment-lost caught scenario=live-production-peer-donate first_divergence=world[0].economyPackets[0]",
+      "NEGATIVE_CONTROL production-dead-home caught scenario=live-production-lost-home first_divergence=world[20].productionJoin[0].station",
+      "NEGATIVE_CONTROL auto-launch-lost caught scenario=live-auto-cooldown first_divergence=world[199].productionJoin[0].station",
+      "NEGATIVE_CONTROL auto-launch-stay-lost caught scenario=live-auto-stay first_divergence=world[199].automationState[0].stay",
+      "NEGATIVE_CONTROL auto-launch-player caught scenario=live-auto-cooldown first_divergence=world[0].ships[2].basis[0][0]",
+      "NEGATIVE_CONTROL auto-wingman-selection-lost caught scenario=live-auto-wingman first_divergence=world[0].automationPackets[0]",
+      "NEGATIVE_CONTROL auto-wingman-aim-lost caught scenario=live-auto-wingman first_divergence=world[1].ships[0].state",
+      "NEGATIVE_CONTROL auto-wingman-nearest-lost caught scenario=live-auto-wingman-nearest first_divergence=world[0].automationState[0].acceptedAttack",
+      "NEGATIVE_CONTROL auto-wingman-reference-lost caught scenario=live-auto-wingman-retired first_divergence=world[5].automationState[0].acceptedAttack",
+      "NEGATIVE_CONTROL auto-wingman-death-reference-lost caught scenario=live-auto-wingman first_divergence=world[37].ships[0].turns[1]",
+      "NEGATIVE_CONTROL auto-wingman-chat-lost caught scenario=live-auto-wingman first_divergence=world[0].automationPackets[0]",
+      "NEGATIVE_CONTROL auto-wingman-encoding-lost caught scenario=live-auto-wingman-name first_divergence=world[0].automationPackets[0].hex.bytes[39]",
+      "NEGATIVE_CONTROL auto-order-launch-lost caught scenario=live-auto-order-launch first_divergence=world[0].productionJoin[0].station",
+      "NEGATIVE_CONTROL auto-order-stay-lost caught scenario=live-auto-order-stay first_divergence=world[0].automationPackets[0]",
+      "NEGATIVE_CONTROL side-reset-lost caught scenario=live-side-started-prices first_divergence=world[0].economyPackets[2].hex.bytes[0]",
+      "NEGATIVE_CONTROL side-refund-lost caught scenario=live-side-started-prices first_divergence=world[0].economyPackets[0].hex.bytes[0]",
+      "NEGATIVE_CONTROL side-dock-pose-lost caught scenario=live-side-started first_divergence=world[0].economyPackets[1].hex.bytes[19]",
+      "NEGATIVE_CONTROL side-snapshot-lost caught scenario=live-side-started first_divergence=world[0].sidePackets[20].hex.bytes[0]",
+      "NEGATIVE_CONTROL side-flag-lost caught scenario=live-side-started-flag first_divergence=world[0].allocator",
+      "NEGATIVE_CONTROL side-donors-lost caught scenario=live-side-started-donors first_divergence=world[0].ships[0].wallet",
+      "NEGATIVE_CONTROL side-stage-lost caught scenario=live-side-started first_divergence=world[0].economyPackets[0]",
+      "NEGATIVE_CONTROL continuation-carrier-bay-lost caught scenario=live-carrier-bay-inside first_divergence=world[0].ships[0].ammo",
+      "NEGATIVE_CONTROL continuation-completed-goto-lost caught scenario=live-auto-long-travel first_divergence=world[160].productionJoin[0].station",
+      "NEGATIVE_CONTROL command-view-lost caught scenario=live-command-view-ship first_divergence=world[0].commandPackets[0].hex.bytes[5]",
+      "NEGATIVE_CONTROL command-dock-observer-lost caught scenario=live-command-view-flying first_divergence=world[0].commandPackets[0].hex.bytes[8]",
+      "NEGATIVE_CONTROL command-hidden-view-lost caught scenario=live-command-view-missile first_divergence=world[1].commandPackets[0].hex.bytes[5]",
+      "NEGATIVE_CONTROL travel-lost caught scenario=live-travel-chase first_divergence=world[0].automationState[0].acceptedAttack",
+      "NEGATIVE_CONTROL travel-priority-lost caught scenario=live-travel-priority-accept first_divergence=world[202].automationPackets[0]",
+      "NEGATIVE_CONTROL pickup-admission-lost caught scenario=live-pickup-basic first_divergence=world[0].pickupState[1].target",
+      "NEGATIVE_CONTROL pickup-fast-lost caught scenario=live-pickup-basic first_divergence=world[0].wire[1].bytes[7]",
+      "NEGATIVE_CONTROL pickup-clear-lost caught scenario=live-pickup-remote first_divergence=world[0].pickupState[1].target",
+      "NEGATIVE_CONTROL pickup-native-enter-lost caught scenario=live-pickup-native first_divergence=world[122].ships[1].position[2]",
+      "NEGATIVE_CONTROL pickup-notice-lost caught scenario=live-pickup-basic first_divergence=world[133].commandPackets[0]",
+      "NEGATIVE_CONTROL pickup-score-lost caught scenario=live-pickup-peer first_divergence=world[0].scores[1].rescues",
+      "NEGATIVE_CONTROL pickup-priority-lost caught scenario=live-pickup-priority first_divergence=world[0].pickupState[1].target"
+    ],
+    "strict": []
+  },
+  "standalonePickup": [
+    "NEGATIVE_CONTROL pickup-admission-lost caught scenario=live-pickup-basic first_divergence=world[0].pickupState[1].target",
+    "NEGATIVE_CONTROL pickup-fast-lost caught scenario=live-pickup-basic first_divergence=world[0].wire[1].bytes[7]",
+    "NEGATIVE_CONTROL pickup-clear-lost caught scenario=live-pickup-remote first_divergence=world[0].pickupState[1].target",
+    "NEGATIVE_CONTROL pickup-native-enter-lost caught scenario=live-pickup-native first_divergence=world[122].ships[1].position[2]",
+    "NEGATIVE_CONTROL pickup-notice-lost caught scenario=live-pickup-basic first_divergence=world[133].commandPackets[0]",
+    "NEGATIVE_CONTROL pickup-score-lost caught scenario=live-pickup-peer first_divergence=world[0].scores[1].rescues",
+    "NEGATIVE_CONTROL pickup-priority-lost caught scenario=live-pickup-priority first_divergence=world[0].pickupState[1].target",
+    "PROCESS_PICKUP_WORLD_PASS scenarios=13 snapshots=2040"
+  ],
+  "strictFailure": {
+    "exit": 1,
+    "field": "services.sessions.udp.connections[0].streams.3: missing",
+    "order": "tcp-ws-udp",
+    "absentIn": "csharp",
+    "rustPackets": [
+      "0c003900080004001400f0f02957c82b",
+      "1500b30008000d00090000000000000000000000f03c798b54"
+    ],
+    "isolations": [
+      {
+        "run": 1,
+        "start": "2026-12-11T18:58:20.236610+00:00",
+        "end": "2026-12-11T18:59:56.166907+00:00",
+        "exit": 0
+      },
+      {
+        "run": 2,
+        "start": "2026-12-11T18:59:56.166966+00:00",
+        "end": "2026-12-11T19:01:16.015424+00:00",
+        "exit": 0
+      },
+      {
+        "run": 3,
+        "start": "2026-12-11T19:01:16.015487+00:00",
+        "end": "2026-12-11T19:02:09.871840+00:00",
+        "exit": 0
+      }
+    ]
+  },
+  "strictRetry": {
+    "step": "strict-retry",
+    "startObservedAt": "2026-12-11T19:04:06Z",
+    "stopSignalSentAt": "2026-12-11T19:07:43Z",
+    "toolObservedExit": 1,
+    "status": "interrupted before the five-hour cap; no completed strict receipt"
+  },
+  "strictRetryPassMarkers": [
+    "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+    "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain"
+  ],
+  "compilerCache": {
+    "preservedAt": "2026-12-11T18:42:44Z",
+    "cache": ".scratch/rs-h69i/pickup-compiled-target",
+    "content": "compiled Cargo artifacts only; all observation JSON moved aside; cargo build and every compiled control still run",
+    "strictCacheReadyAt": "2026-12-11T18:55:16Z"
+  },
+  "strictRetryCompletedControls": [
+    "NEGATIVE_CONTROL eof-drains caught scenario=stdin-dev-null step=logon field=process.alive"
+  ]
+}

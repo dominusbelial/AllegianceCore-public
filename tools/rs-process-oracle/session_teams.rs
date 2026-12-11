@@ -17,6 +17,8 @@ pub struct Fixture {
     pub join: JoinSession,
     pub teams: Teams,
     pub packets: Vec<Value>,
+    pub wire_packets: Vec<Value>,
+    pub started: bool,
     resume: allegiance_server::session::resume::ResumeSession,
 }
 impl Fixture {
@@ -35,6 +37,11 @@ impl Fixture {
         )
         .unwrap();
         boot.join.missions[0].stage = 0;
+        boot.join.missions[0].allow_defections = true;
+        if input["startedTeams"].as_bool().unwrap_or(false) {
+            boot.join.missions[0].max_players_per_team = 100;
+            boot.join.missions[0].max_team_imbalance = 1;
+        }
         let mut join = JoinSession::new(boot.join);
         for row in input["attach"].as_array().unwrap() {
             let peer = row["peer"].as_u64().unwrap() as u32;
@@ -72,6 +79,10 @@ impl Fixture {
             leaders.entry(row.side_id).or_insert(row.ship_id);
         }
         *owner = Some(0);
+        if input["startedTeams"].as_bool().unwrap_or(false) {
+            join.match_reset_projection_mut().0[0].stage =
+                input["missionStage"].as_i64().unwrap_or(2) as i32;
+        }
         let mut resume = allegiance_server::session::resume::ResumeSession::new(Default::default());
         resume.add_mission(
             allegiance_server::session::resume::Mission {
@@ -96,6 +107,8 @@ impl Fixture {
             join,
             teams: Default::default(),
             packets: Vec::new(),
+            wire_packets: Vec::new(),
+            started: input["startedTeams"].as_bool().unwrap_or(false),
         })
     }
     pub fn admit(
@@ -135,19 +148,27 @@ impl Fixture {
         peer: u32,
         bytes: &[u8],
         bot: bool,
-        session: &allegiance_server::server::live::session::Session,
+        session: &mut allegiance_server::server::live::session::Session,
+        tick: u32,
     ) {
         let frame = frame::Frame::unpack(bytes).unwrap();
         for message in frame.messages() {
-            for packet in self
-                .teams
-                .message(&mut self.join, world, peer, message, bot, session)
+            for packet in
+                self.teams
+                    .message(&mut self.join, world, peer, message, bot, session, tick)
             {
+                if self.started {
+                    let mut bytes =
+                        vec![0; packet.messages.iter().map(Vec::len).sum::<usize>() + 4];
+                    let messages: Vec<_> = packet.messages.iter().map(Vec::as_slice).collect();
+                    frame::pack_into(&messages, &mut bytes).unwrap();
+                    self.wire_packets.push(json!({"peer":packet.recipient,"hex":bytes.iter().map(|b|format!("{b:02x}")).collect::<String>()}));
+                }
                 for message in packet.messages {
-                    if matches!(
-                        frame::Header::read(&message).unwrap().fmid,
-                        40 | 42 | 121 | 123 | 124 | 125 | 126 | 191
-                    ) {
+                    let fmid = frame::Header::read(&message).unwrap().fmid;
+                    if matches!(fmid, 40 | 42 | 121 | 123 | 124 | 125 | 126 | 191)
+                        || self.started && fmid == 52
+                    {
                         self.packets.push(json!({"peer":packet.recipient,"hex":message.iter().map(|b|format!("{b:02x}")).collect::<String>()}));
                     }
                 }
@@ -161,6 +182,6 @@ impl Fixture {
             world,
         );
         let snapshot = self.join.snapshot();
-        json!({"liveSides":world.state.actors.iter().filter_map(|a|world.state.ships.ship(a.identity).map(|ship|json!({"id":a.wire_id,"side":ship.side}))).collect::<Vec<_>>(),"resumeOwner":self.resume.missions[&1].owner_side,"resumeLeaders":self.resume.sides.values().map(|s|json!({"side":s.id,"leader":s.leader})).collect::<Vec<_>>(),"owner":world.state.owner_side,"leaders":snapshot.sides.iter().map(|s|json!({"side":s.id,"leader":s.leader_ship_id})).collect::<Vec<_>>(),"ships":snapshot.seats.iter().map(|s|json!({"peer":s.peer,"ship":s.ship_id,"side":s.side_id})).collect::<Vec<_>>(),"packets":self.packets})
+        json!({"liveSides":world.state.actors.iter().filter_map(|a|world.state.ships.ship(a.identity).filter(|s|s.sector.is_some()).map(|ship|json!({"id":a.wire_id,"side":ship.side}))).collect::<Vec<_>>(),"resumeOwner":self.resume.missions[&1].owner_side,"resumeLeaders":self.resume.sides.values().map(|s|json!({"side":s.id,"leader":s.leader})).collect::<Vec<_>>(),"owner":world.state.owner_side,"leaders":snapshot.sides.iter().map(|s|json!({"side":s.id,"leader":s.leader_ship_id})).collect::<Vec<_>>(),"ships":snapshot.seats.iter().map(|s|json!({"peer":s.peer,"ship":s.ship_id,"side":s.side_id})).collect::<Vec<_>>(),"packets":self.packets})
     }
 }

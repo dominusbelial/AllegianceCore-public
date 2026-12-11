@@ -628,6 +628,7 @@ impl Process {
         network: &Network,
         now: i64,
         worlds: &mut [super::world::RuntimeWorld],
+        tick: u32,
     ) {
         let Some(id) = self.connections.get(&physical).map(|c| c.logical) else {
             return;
@@ -813,7 +814,7 @@ impl Process {
                     self.disconnected(physical, true, now);
                     break;
                 }
-                39 | 41 | 123
+                39 | 41 | 52 | 123
                     if self.session_flight
                         && self
                             .connections
@@ -829,7 +830,8 @@ impl Process {
                             id,
                             message,
                             false,
-                            &world.session,
+                            &mut world.session,
+                            tick,
                         ));
                     }
                 }
@@ -1311,7 +1313,14 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                                     process.join.logon_session_mut().ship_allocation_mut();
                                 *ids = reserved;
                             }
-                            process.dispatch(peer, body, &network, ms, &mut worlds);
+                            process.dispatch(
+                                peer,
+                                body,
+                                &network,
+                                ms,
+                                &mut worlds,
+                                owner.ticks as u32,
+                            );
                             if process.session_flight
                                 && let Some(conn) =
                                     process.connections.get(&peer).filter(|c| c.authenticated)

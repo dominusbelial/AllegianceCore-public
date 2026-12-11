@@ -290,3 +290,27 @@ Ordinary Games, H56 launcher wire dispatch, complete periodic output and match
 activation remain outside this continuation. See the appended RS-H42B section
 in [the continuation report](../../docs/reports/RS_H69G_LIVE_RULES_FAMILIES.md)
 and [its parity rows](../../docs/parity/rs-h42b-launchers.csv).
+
+## RS-H69I continuation
+
+`side_world.py` compares fourteen Started/Starting side transitions, including
+hardware valuation, passengers, donation chains, pending approval and flag/artifact
+returns. `continuation_world.py` compares eight automatic carrier-bay cases with
+synthetic public CVH art and a 400-tick travel tape. `commands_world.py` compares
+seventeen view scenarios against canonical target visibility, including a flying
+viewer and observer dock-departure packets. `travel_world.py` compares four cross-cluster
+ship chase and priority cases, including actual warp transfer and reacquisition.
+Each requires compiled negative controls and persistent C# references in `goldens/`.
+All four run in both full write and strict checks. Scratch contains observations
+only; `process_continuation.rs` independently replays the saved C# tapes.
+
+These are incremental host proofs. Defend/retreat, static priority targets,
+fire/build/suicide dispatch, full strategy/finale and ordinary Games
+activation remain uncomposed. See [the report](../../docs/reports/RS_H69I_ORDINARY_GAMES_2.md).
+
+
+`pickup_world.py` adds thirteen pickup cases: legacy/native moving interception,
+actual H43 rescue, invalid/docked/remote pods, missing capabilities, side refusal,
+repeated requests, player queued replies and a higher-priority waypoint. Seven
+compiled controls enforce admission, full-speed interception, invalid-target clear
+goal priority, rescue notices and score credit. Pickup uses the same H56 receipt and canonical H43 identities.

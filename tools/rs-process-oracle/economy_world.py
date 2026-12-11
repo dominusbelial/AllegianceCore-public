@@ -62,7 +62,7 @@ def reachable(case,trace):
 def controls():
     cases=(
         ('peer-cash-lost','self.wallets.insert(receiver, t::credit_wallet(old, amount));','self.wallets.insert(receiver, old);','peer_economy.rs','live-peer-cash','wallet'),
-        ('peer-ack-lost','if !matches!(fmid, 24 | 163) {','if !matches!(fmid, 24) {','session.rs','live-peer-part-accept',''),
+        ('peer-ack-lost','if !matches!(fmid, 24 | 104 | 163) {','if !matches!(fmid, 24 | 104) {','session.rs','live-peer-part-accept',''),
         ('peer-decline-lost','self.place_treasure(si, treasure);','let _ = treasure; return;','treasure.rs','live-peer-part-decline',''),
         ('purchase-free-lost','.position(|(i, h)| !used[i] && h.0 == p.part_id && p.amount <= h.1)','.position(|(_, _)| false)','purchases.rs','live-purchase-free-kit',''),
         ('purchase-wallet-lost','state.wallets.insert(id, (i64::from(money) - cost) as i32);','state.wallets.insert(id,money);','purchases.rs','live-purchase-hull','wallet'),

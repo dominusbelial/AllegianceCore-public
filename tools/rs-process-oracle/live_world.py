@@ -40,7 +40,7 @@ def controls():
         ('live-refund-lost','fn refund(&mut self, world: &mut dock::World, ship: u64) {','fn refund(&mut self, world: &mut dock::World, ship: u64) {\n        return; // deliberate lost RefundHardware credit','server/live/docking.rs','live-board-refund','wallet'),
         ('live-restock-lost','s.fraction = 1.0;','// deliberate lost restock hull reset','server/live/docking.rs','live-dock-restock','fraction'),
         ('live-capture-lost','self.base_captures[index] += 1;','// deliberate lost side base-capture counter','server/live/docking.rs','live-capture','baseCaptures'),
-        ('live-resupply-lost','let mut target = self.repair_goal(index).or_else(|| self.plan_goal(index));','let mut target = self.repair_goal(index); // deliberate lost resupply goto','server/live/navigation.rs','live-wingman-resupply','ships'),
+        ('live-resupply-lost','.or_else(|| self.plan_goal(index))','/* deliberate lost resupply goto */','server/live/navigation.rs','live-wingman-resupply','ships'),
         ('live-alliance-blind','sides_friendly(&self.sides, &self.allied_pairs, ship.side, s.side),\n                    live: s.live,\n                    present: true,','ship.side.is_some() && s.side == ship.side, // deliberate strict same-side\n                    live: s.live,\n                    present: true,','server/live/support.rs','live-repair-allied','repairTarget'),
         ('live-ripcord-off','allow_ripcord: (npc || autopilot) && unparented,','allow_ripcord: false, // deliberate lost automatic ripcord request','server/live/navigation.rs','live-auto-ripcord','ships'),
     ):

@@ -163,7 +163,10 @@ impl LiveWorld {
         };
         let ships = self.state.actors.iter().filter_map(move |a| {
             let s = self.state.ships.ship(a.identity)?;
-            Some(entry(a.identity, ObjectKind::Ship, a.wire_id, s.sector))
+            // Reset(false) retains the session's object reference while the
+            // team-lobby ship is absent from the mission model registry.
+            let sector = s.sector?;
+            Some(entry(a.identity, ObjectKind::Ship, a.wire_id, Some(sector)))
         });
         let statics = self
             .state

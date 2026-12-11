@@ -6,7 +6,56 @@ use crate::sim::{
     jobs_support::wingman,
     motion::Controls,
     orders::{combat, legacy, native, navigation, slots},
+    transit,
 };
+
+impl LiveWorld {
+    /// Ship.NpcUpdates.cs:26-42; native shipIGC.cpp:2463-2678.
+    /// Resolve the command's incarnation once, then retain it across warp legs.
+    pub fn set_wingman_attack(&mut self, wire: i16, target: i16) -> bool {
+        let Some(index) = self.state.actors.iter().position(|a| a.wire_id == wire) else {
+            return false;
+        };
+        let Some(ship) = self.state.ships.ship(self.state.actors[index].identity) else {
+            return false;
+        };
+        if !matches!(ship.pilot_type, 2 | 7) {
+            return false;
+        }
+        let Some(target) = self.state.actor(target) else {
+            return false;
+        };
+        let reference = slots::Reference {
+            handle: target.identity,
+            kind: slots::Type::Ship,
+            wire_id: target.wire_id,
+        };
+        let actor = &mut self.state.actors[index];
+        actor.support.slots.npc = true;
+        actor.support.slots.pilot = ship.pilot_type;
+        actor.support.slots.fraction = ship.fraction;
+        actor.support.slots.last_update = ship.equipment.last_update;
+        wingman::set_attack_order(
+            &mut actor.support.job,
+            &mut actor.support.slots,
+            reference,
+            &mut (),
+        );
+        actor.navigation.reset();
+        if let Some(job) = self.state.jobs.job_mut(actor.identity) {
+            job.plan = None;
+            job.plan_command = -1;
+            job.accepted = None;
+            job.accepted_command = -1;
+            job.mining_target = None;
+            job.layer_target = None;
+            job.builder_target = None;
+            job.lay = None;
+            job.goto = false;
+        }
+        true
+    }
+}
 
 /// Terminal facts held by a surviving command reference. Membership retirement
 /// does not retarget the native object reference to a reused wire ID.
@@ -19,6 +68,115 @@ pub(super) struct RetiredTarget {
 }
 
 impl State {
+    /// Ship.TickOrder.cs:96-97, Ship.NpcUpdates.cs:133-183; native
+    /// shipIGC.cpp:2707-2790. H55 owns the chase/reacquisition decisions.
+    pub(super) fn wingman_travel(&mut self, index: usize, now: f64, warps: &[transit::Warp]) {
+        let actor = &self.actors[index];
+        let Some(ship) = self.ships.ship(actor.identity) else {
+            return;
+        };
+        if !matches!(ship.pilot_type, 2 | 7)
+            || !ship.flying()
+            || ship.parent.is_some()
+            || actor.support.slots.running_away
+        {
+            return;
+        }
+        let Some(own) = self.wingman_own(index) else {
+            return;
+        };
+        let active = actor
+            .support
+            .job
+            .active_wingman_target()
+            .and_then(|id| self.wingman_seen(&own, id));
+        let accepted = actor
+            .support
+            .job
+            .accepted_attack
+            .and_then(|id| self.wingman_seen(&own, id));
+        let reacquire = accepted.as_ref().is_some_and(|t| {
+            self.wingman_visible(&own, t)
+                && wingman::is_wingman_enemy(
+                    &own,
+                    t,
+                    sides_friendly(&self.sides, &self.allied_pairs, own.side, t.side),
+                )
+        });
+        let reference = accepted.map(|t| slots::Reference {
+            handle: t.handle,
+            kind: slots::Type::Ship,
+            wire_id: self.wire_for_identity(t.handle).unwrap(),
+        });
+        // Ship.NpcUpdates.cs:119-124: native registration order, ships first.
+        // Static-target travel/priority remains gated until its own host proof.
+        let priority = if actor.support.behaviour & 0xc0 != 0
+            && actor.support.slots.time_ran_away + 10.0 <= now
+        {
+            let ga = ship
+                .side
+                .and_then(|s| self.economy.side(s))
+                .map_or([1.0; 25], |s| s.ga);
+            let mover = navigation::mover(ship, [ga[1], ga[0], ga[2], ga[3]]);
+            self.ships
+                .members(ship.sector.unwrap())
+                .iter()
+                .filter(|&&id| id != ship.id)
+                .find_map(|&id| {
+                    let t = self.wingman_seen(&own, id)?;
+                    let target = combat::Target {
+                        id,
+                        position: t.position,
+                        velocity: self.wingman_velocity(id),
+                        radius: t.radius,
+                        local: t.present,
+                        enemy: wingman::is_wingman_enemy(
+                            &own,
+                            &t,
+                            sides_friendly(&self.sides, &self.allied_pairs, own.side, t.side),
+                        ),
+                        visible: self.wingman_visible(&own, &t),
+                        accepted: false,
+                        investigate: false,
+                    };
+                    combat::priority(&mover, target, actor.support.behaviour).then_some((
+                        id,
+                        slots::Reference {
+                            handle: id,
+                            kind: slots::Type::Ship,
+                            wire_id: self.wire_for_identity(id).unwrap(),
+                        },
+                    ))
+                })
+        } else {
+            None
+        };
+        let support = &mut self.actors[index].support;
+        support.slots.last_update = ship.equipment.last_update;
+        let previous = support.job.goto;
+        let result = wingman::travel_tick(
+            &mut support.job,
+            &mut support.slots,
+            &mut support.behaviour,
+            &mut (),
+            &own,
+            active.as_ref(),
+            reference,
+            reacquire,
+            warps,
+            priority,
+            now,
+        );
+        if previous != support.job.goto {
+            self.actors[index].navigation.reset();
+        }
+        if let Some(id) = result.priority {
+            let text = format!("Attacking {}", self.wire_for_identity(id).unwrap());
+            let encoded =
+                crate::session::social::wire::chat_message(-1, 5, 0, 1337, 0, false, 0, 0, &text);
+            self.side_send(own.side.unwrap(), &encoded);
+        }
+    }
     pub(super) fn retain_ai_target(&mut self, index: usize) {
         let actor = &self.actors[index];
         if !self.actors.iter().any(|a| {

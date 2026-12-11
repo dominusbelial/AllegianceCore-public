@@ -46,8 +46,8 @@ def controls():
         ('auto-wingman-nearest-lost','if d < distance {','if best.is_none() {','live-auto-wingman-nearest','ai.rs'),
         ('auto-wingman-reference-lost','self.state.retain_ai_target(index);','let _ = index;','live-auto-wingman-retired','ships.rs'),
         ('auto-wingman-death-reference-lost','self.retain_ai_target(index);','let _ = index;','live-auto-wingman','combat.rs'),
-        ('auto-wingman-chat-lost','self.side_send(own.side.unwrap(), &encoded);','let _ = encoded;','live-auto-wingman','ai.rs'),
-        ('auto-wingman-encoding-lost','chat_message(-1, 5, 0, 1337, 0, false, 0, 0, &text)','chat_message(-1, 5, 0, 1337, 0, false, 0, 0, &text.replace(\'é\', "?"))','live-auto-wingman-name','ai.rs'),
+        ('auto-wingman-chat-lost','self.side_send(own.side.unwrap(), &encoded);\n    }\n    pub(super) fn wingman_plot(','let _ = encoded;\n    }\n    pub(super) fn wingman_plot(','live-auto-wingman','ai.rs'),
+        ('auto-wingman-encoding-lost','let text = format!("Attacking {}", self.actor_name(id));','let text = format!("Attacking {}", self.actor_name(id)).replace(\'é\', "?");','live-auto-wingman-name','ai.rs'),
         ('auto-order-launch-lost','ships.undock(id, None, now, speed, rng, site)\n                });','let _ = (id,now,speed,rng,site);\n                });','live-auto-order-launch','session.rs'),
         ('auto-order-stay-lost','self.flight.message_in_packet(','if fmid == 93 { continue; }\n            self.flight.message_in_packet(','live-auto-order-stay','session.rs'),
     ):

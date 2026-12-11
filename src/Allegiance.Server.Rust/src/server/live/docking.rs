@@ -13,6 +13,9 @@ use super::*;
 use crate::data::core_parts::PartTail;
 use crate::sim::jobs_support::carrier as carrier_support;
 pub(super) struct Site<'a> {
+    geometry: &'a weapons::Geometry,
+    landing_rng: Option<NetRandom>,
+    rescue_scores: &'a mut Option<death::Host>,
     jobs: &'a mut jobs_econ::Jobs,
     jobs_site: economy::JobSite<'a>,
     core: &'a StaticCore,
@@ -39,6 +42,21 @@ fn ship_value(world: &dock::World, core: &StaticCore, ship: u64, free: &[(i16, i
         }
     }
     total
+}
+/// ShipFullValue on side departure includes free spawn hardware; native
+/// fsmission.cpp:1042-1068 and Server.Lifecycle.cs:2750-2759.
+pub(super) fn full_ship_value(world: &dock::World, core: &StaticCore, ship: u64) -> i64 {
+    let Some(s) = world.ship(ship) else {
+        return 0;
+    };
+    if s.parent.is_some() {
+        return 0;
+    }
+    i64::from(s.equipment.hull.price)
+        + session::Session::inventory(&s.equipment)
+            .iter()
+            .map(|p| purchases::value(core, p.part_id, p.amount))
+            .sum::<i64>()
 }
 /// One `PartState` of a target part, keeping the original mount/fraction —
 /// the observable of `Ship.ReplacePartType` (Ship.cs:4610-4650).
@@ -116,7 +134,41 @@ impl dock::Site for Site<'_> {
             .hulls
             .get(self.core.civilizations.get(civ)?.lifepod)
     }
+    /// Sector.cs:1902-1904 delegates InGarage to the cached H20 bay and H43
+    /// swept-sphere law (native shipIGC.cpp:4386-4436). No asset means no bay.
+    fn carrier_inside(&self, world: &dock::World, lander: u64, carrier: u64) -> bool {
+        let (Some(lander), Some(carrier)) = (world.ship(lander), world.ship(carrier)) else {
+            return false;
+        };
+        let Some(bay) = self.geometry.bay(&carrier.equipment.hull) else {
+            return false;
+        };
+        dock::geometry::carrier_inside(
+            bay,
+            carrier.position,
+            carrier.equipment.kinematics.velocity,
+            carrier.equipment.kinematics.orientation,
+            lander.position,
+            lander.equipment.kinematics.velocity,
+            lander.radius(),
+            0.0,
+        )
+    }
     fn event(&mut self, world: &mut dock::World, event: dock::Event) {
+        // Sector.cs:1914-1917 runs the host synchronously: a relaunch moves
+        // this lander before the next pair tests its bay. Temporarily lending
+        // the inline RNG prevents the kernel's own Landing event recursing.
+        if let dock::Event::Landing { lander, carrier } = event
+            && let Some(mut rng) = self.landing_rng.take()
+        {
+            let geometry = self.geometry;
+            let bay = world
+                .ship(carrier)
+                .and_then(|s| geometry.bay(&s.equipment.hull));
+            let speed = self.core.base.constants.float_constants[4].value();
+            world.relaunch(lander, carrier, bay, speed, &mut rng, self);
+            self.landing_rng = Some(rng);
+        }
         if let dock::Event::Leave { ship, .. } = event
             && let (Some(wire), Some(side)) = (
                 self.jobs_site
@@ -147,6 +199,59 @@ impl dock::Site for Site<'_> {
             }
         }
         self.jobs_site.effects.push(Effect::Dock(event));
+    }
+    /// H51 owns rescue scores and PLAYER_RESCUED; H43 owns placement after
+    /// this callback. Server.Docking.cs:791-821; native FedSrv.CPP:13039-13075.
+    fn rescued(&mut self, world: &mut dock::World, pod: u64, rescuer: Option<u64>) {
+        use crate::rules::loss::{Loss, LossConfig};
+        let Some(rescuer) = rescuer else {
+            return;
+        };
+        let ids = [pod, rescuer];
+        let mut cfg = LossConfig::empty();
+        cfg.ship_count = 2;
+        for (i, id) in ids.iter().enumerate() {
+            let Some(actor) = self.jobs_site.actors.iter().find(|a| a.identity == *id) else {
+                return;
+            };
+            cfg.ships[i].id = actor.wire_id;
+            cfg.ships[i].side = world.ship(*id).and_then(|s| s.side).unwrap_or(-1);
+        }
+        for &(id, peer) in &self.jobs_site.peers.bindings {
+            if let Some(i) = ids.iter().position(|&ship| ship == id)
+                && !self.jobs_site.peers.parked.contains(&peer)
+            {
+                cfg.ships[i].owner = cfg.peer_count as i16;
+                let out = &mut cfg.peers[cfg.peer_count];
+                out.conn = peer;
+                out.ship = i as i16;
+                out.side = cfg.ships[i].side;
+                cfg.peer_count += 1;
+            }
+        }
+        if cfg.peer_count == 0 {
+            return;
+        }
+        // Only score/packet facts are lent to H51. No station projection:
+        // the already-running H43 transition performs the canonical placement.
+        let mut owner = Loss::new(cfg);
+        if let Some(host) = self.rescue_scores.as_ref() {
+            for (i, peer) in owner.cfg.peers[..owner.cfg.peer_count].iter().enumerate() {
+                owner.scores[i] = host.scores.get(&peer.conn).copied().unwrap_or_default();
+            }
+        }
+        owner.perform_rescue(0, 1);
+        if let Some(host) = self.rescue_scores.as_mut() {
+            for (i, peer) in owner.cfg.peers[..owner.cfg.peer_count].iter().enumerate() {
+                host.scores.insert(peer.conn, owner.scores[i]);
+            }
+        }
+        for message in owner.messages()[..owner.msg_count()].iter().flatten() {
+            self.jobs_site
+                .peers
+                .packets
+                .push((message.conn, message.bytes[..message.len].to_vec()));
+        }
     }
     /// `Sector.IsAlliedSide` (Model/Sector.cs:980-998): the live `Side.AllyGroup`
     /// plus the explicit override pair — never a second rule of its own.
@@ -304,6 +409,41 @@ impl dock::Site for Site<'_> {
         });
     }
     fn dock_complete(&mut self, world: &mut dock::World, ship: u64, station: u64, _: Option<bool>) {
+        // Server.Combat.cs:3036-3051,3178-3186; native FedSrv.CPP:13107.
+        // Tell every other flying observer in this sector before the dock ack.
+        if let Some(s) = world.ship(ship)
+            && let Some(wire) = self
+                .jobs_site
+                .actors
+                .iter()
+                .find(|a| a.identity == ship)
+                .map(|a| a.wire_id)
+        {
+            let mut bytes = [0; 12];
+            crate::wire::messages_001_035::ShipDelete {
+                ship_id: wire,
+                sdr: 3,
+            }
+            .encode(&mut bytes)
+            .unwrap();
+            let targets: Vec<_> = self
+                .jobs_site
+                .peers
+                .bindings
+                .iter()
+                .filter_map(|&(id, peer)| {
+                    (id != ship
+                        && !self.jobs_site.peers.parked.contains(&peer)
+                        && world.ship(id).is_some_and(|other| {
+                            other.sector == s.sector && other.station.is_none()
+                        }))
+                    .then_some(peer)
+                })
+                .collect();
+            for peer in targets {
+                self.jobs_site.send(peer, &bytes);
+            }
+        }
         if let Some(s) = world.ship(ship).filter(|s| s.pilot_type < 10) {
             let techs = s
                 .side
@@ -588,6 +728,9 @@ impl State {
     ) -> R {
         self.economy_peers();
         let mut site = Site {
+            rescue_scores: &mut self.host,
+            geometry: &self.weapon_geometry,
+            landing_rng: None,
             jobs: &mut self.jobs,
             jobs_site: economy::JobSite {
                 core: &self.core,
@@ -662,13 +805,16 @@ impl State {
     }
     /// `PerformRelaunch`'s host body for one detected landing
     /// (Server.Docking.cs:1443-1566; FedSrv.CPP:12814-13031): the restock core,
-    /// the bay pose (no bay resolver is attached on the graph, so the native
-    /// fallback branch runs, :12971-12976) and the autopilot re-task.
+    /// cached bay pose (or native fallback, :12971-12976) and autopilot re-task.
     pub(super) fn relaunch(&mut self, lander: u64, carrier: u64) -> bool {
         let speed = self.core.base.constants.float_constants[4].value();
         let first = self.effects.len();
         let launched = self.with_docking_rng(|world, rng, site| {
-            world.relaunch(lander, carrier, None, speed, rng, site)
+            let geometry = site.geometry;
+            let bay = world
+                .ship(carrier)
+                .and_then(|s| geometry.bay(&s.equipment.hull));
+            world.relaunch(lander, carrier, bay, speed, rng, site)
         });
         if !launched {
             return false;
@@ -676,7 +822,13 @@ impl State {
         let relaunched = self.effects[first..]
             .iter()
             .any(|e| matches!(e, Effect::Dock(dock::Event::Relaunch { .. })));
-        if relaunched && let Some(index) = self.actors.iter().position(|a| a.identity == lander) {
+        if relaunched {
+            self.relaunch_retask(lander, carrier);
+        }
+        relaunched
+    }
+    fn relaunch_retask(&mut self, lander: u64, carrier: u64) {
+        if let Some(index) = self.actors.iter().position(|a| a.identity == lander) {
             let carrier_ref = self.actors.iter().find(|a| a.identity == carrier).map(|a| {
                 crate::sim::orders::slots::Reference {
                     handle: a.identity,
@@ -702,7 +854,6 @@ impl State {
                 );
             }
         }
-        relaunched
     }
     pub(super) fn with_docking_rng<R>(
         &mut self,
@@ -710,6 +861,9 @@ impl State {
     ) -> R {
         self.economy_peers();
         let mut site = Site {
+            rescue_scores: &mut self.host,
+            geometry: &self.weapon_geometry,
+            landing_rng: None,
             jobs: &mut self.jobs,
             jobs_site: economy::JobSite {
                 core: &self.core,
@@ -738,16 +892,23 @@ impl State {
     /// then the host body per landing, in the sector's own pair order.
     pub(super) fn carrier_landings(&mut self, sector: i16, scratch: &mut dock::Scratch) {
         let first = self.effects.len();
-        self.with_docking(|world, site| scratch.carrier_landings(world, sector, site));
+        let random = self.random.clone();
+        self.random = self.with_docking(|world, site| {
+            site.landing_rng = Some(random);
+            scratch.carrier_landings(world, sector, site);
+            site.landing_rng.take().expect("carrier RNG returned")
+        });
         let landings: Vec<(u64, u64)> = self.effects[first..]
             .iter()
             .filter_map(|e| match e {
-                Effect::Dock(dock::Event::Landing { lander, carrier }) => Some((*lander, *carrier)),
+                Effect::Dock(dock::Event::Relaunch {
+                    lander, carrier, ..
+                }) => Some((*lander, *carrier)),
                 _ => None,
             })
             .collect();
         for (lander, carrier) in landings {
-            self.relaunch(lander, carrier);
+            self.relaunch_retask(lander, carrier);
         }
     }
     pub(super) fn contact_rescue(&mut self, a: u64, b: u64, scratch: &mut dock::Scratch) -> bool {
