@@ -100,6 +100,9 @@ fn replaced_state(
         mount_id: old.mount_id,
         mounted_fraction: old.mounted_fraction,
         time_loaded: 0.0,
+        // `part` is a core part-table row; launcher rows are the separate H19
+        // table that RS-H42B's `mount_launcher` resolves, never a `Part` here.
+        launcher_type: None,
         weapon: None,
         weapon_type: None,
         shield_type: None,
