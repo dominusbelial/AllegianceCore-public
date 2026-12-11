@@ -11,6 +11,8 @@ use allegiance_server::{
     sim::motion::{Controls, Vector},
     tick::Owner,
 };
+#[path = "launcher_input.rs"]
+mod launcher_input;
 #[path = "session_input.rs"]
 mod session_input;
 #[path = "session_output.rs"]
@@ -100,6 +102,7 @@ fn add_ship(world: &mut LiveWorld, s: &Value, now: f64) {
         };
         assert!(world.mount(wire, part, mount, 1));
     }
+    launcher_input::mount(world, wire, &s["inventory"]);
     {
         let ship = world.state.ship_mut(wire).unwrap();
         if let Some(v) = s["fraction"].as_f64() {
@@ -325,6 +328,11 @@ pub fn snapshot(world: &LiveWorld, observe: bool) -> Value {
 }
 pub fn trace(path: &Path) -> Value {
     let (mut world, input) = load(path);
+    if let Some(art) = input["launcherArt"].as_str() {
+        world
+            .load_weapon_geometry(&path.parent().unwrap().join(art))
+            .unwrap();
+    }
     for funding in input["funding"].as_array().into_iter().flatten() {
         let side = funding["side"].as_i64().unwrap() as i16;
         let research = world
@@ -458,6 +466,7 @@ pub fn trace(path: &Path) -> Value {
         t.teams.synchronize(&mut t.join, &mut world, &session);
     }
     let mut rows = Vec::new();
+    let mut killing_sources = Vec::new();
     for t in input["ticks"].as_array().unwrap() {
         if let Some(t) = &mut teams {
             t.packets.clear();
@@ -532,6 +541,8 @@ pub fn trace(path: &Path) -> Value {
                 c["state"].as_i64().unwrap() as i32
             ));
         }
+        let mut launcher_results = launcher_input::step(&mut world, t);
+        launcher_input::armament_step(&mut world, t, &mut launcher_results);
         world
             .update(f64::from_bits(
                 u64::from_str_radix(t["nowBits"].as_str().unwrap(), 16).unwrap(),
@@ -553,6 +564,21 @@ pub fn trace(path: &Path) -> Value {
             }
         }
         let mut row = snapshot(&world, input["observeState"].as_bool().unwrap_or(false));
+        if input["observeMissileSources"].as_bool().unwrap_or(false) {
+            for effect in &world.state.effects {
+                if let Effect::KillingSource { victim, source } = effect {
+                    killing_sources.push(json!({"victim":world.state.wire_for_identity(*victim).unwrap(),"kind":source.kind,"source":source.source,
+                        "weaponKind":source.weapon_kind,"type":source.damage_type,"time":format!("{:016x}",source.time.to_bits())}));
+                }
+            }
+            killing_sources.sort_by_key(|s| s["victim"].as_i64().unwrap());
+            row["killingSources"] = json!(killing_sources);
+        }
+        if input["observeLaunchers"].as_bool().unwrap_or(false) {
+            row["armament"] = launcher_input::snapshot(&world);
+            row["launcherResults"] = launcher_results;
+            launcher_input::bodies(&world, &mut row);
+        }
         if let Some(relay) = &mut relay {
             row["hitRelay"] = relay.snapshot(&world, &session, rows.len() as u32);
             row["outputBindings"] = relay.bindings();

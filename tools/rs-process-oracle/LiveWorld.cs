@@ -62,6 +62,11 @@ internal sealed partial class LiveWorldProbe : IIgcSite
     public void ProjectileCreatedEvent(Projectile projectile)
     {
         var ship = (Ship)projectile.Launcher!;
+        if(projectile.OriginProbe is {} probe) {
+            shots.Add(new JsonObject { ["id"]=projectile.Id,["ship"]=ship.Id,["part"]=projectile.SourcePartId,["mount"]=0,
+                ["born"]=D(projectile.LastUpdate),["scheduled"]=D((double)Program.Get(probe,"_nextFire")!),["position"]=V(projectile.Position),["velocity"]=V(projectile.Velocity),["lifespan"]=F(projectile.InitialLifespan) });
+            return;
+        }
         var weapon = ship.Weapons.Single(w => w.SourcePartId == projectile.SourcePartId);
         shots.Add(new JsonObject {
             ["id"]=projectile.Id,["ship"] = ship.Id, ["part"] = projectile.SourcePartId, ["mount"] = weapon.MountId,
@@ -218,8 +223,9 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                 ship.InitClock(now);
                 ship.Ore=row["ore"]?.GetValue<float>() ?? 0;
                 foreach (var part in row["parts"]!.AsArray())
-                    if(part is JsonArray mounted) ship.MountPart(core.PartTypes[mounted[0]!.GetValue<short>()],1,mounted[1]!.GetValue<byte>(),240);
-                    else ship.MountPart(core.PartTypes[part!.GetValue<short>()],1,0,240);
+                    if(part is JsonArray mounted) ship.MountPart(ResolvePart(mounted[0]!.GetValue<short>()),1,mounted[1]!.GetValue<byte>(),240);
+                    else ship.MountPart(ResolvePart(part!.GetValue<short>()),1,0,240);
+                MountInventory(ship,row);
                 if(row["fraction"] is {} fraction) ship.SetFraction(fraction.GetValue<float>());
                 if(row["energy"] is {} energy) ship.Energy=energy.GetValue<float>();
                 if(row["shield"] is {} shield) ship.SetShieldFraction(shield.GetValue<float>());
@@ -294,6 +300,9 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             foreach(var sector in root["inactiveSectors"]?.AsArray() ?? []) mission.Sectors.Single(s=>s.Id==sector!.GetValue<short>()).Active=false;
             if(root["objectCounter"] is {} objectCounter) Program.Set(mission,"_nextObjectId",objectCounter.GetValue<int>());
             foreach (var row in root["ships"]!.AsArray()) probe.AddShip(row!,0);
+            probe.observeLaunchers=root["observeLaunchers"]?.GetValue<bool>() ?? false;
+            probe.observeMissileSources=root["observeMissileSources"]?.GetValue<bool>() ?? false;
+            probe.SetupLauncherGeometry(root,directory);
             probe.SetupWeaponInputs(root,directory);
             if(root["treasureRate"] is {} rate) mission.TreasureParameters=new TreasureParameters { PlayerSectorTreasureRate=rate.GetValue<float>(),NeutralSectorTreasureRate=rate.GetValue<float>() };
             foreach(var row in root["treasures"]?.AsArray() ?? []) {
@@ -378,6 +387,9 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                     ship.Controls=new(values[0]!.GetValue<float>(),values[1]!.GetValue<float>(),values[2]!.GetValue<float>(),values[3]!.GetValue<float>());
                     ship.StateM=control["state"]!.GetValue<int>();
                 }
+                if(probe.observeLaunchers && tick!["objectCounter"] is {} counter) Program.Set(mission,"_nextObjectId",counter.GetValue<int>());
+                probe.InventoryStep(tick!);
+                probe.ArmamentStep(tick!);
                 Program.Set(probe.rules,"_simNow",BitConverter.UInt64BitsToDouble(Convert.ToUInt64(tick!["nowBits"]!.GetValue<string>(),16)));
                 probe.CaptureSeen();
                 mission.Update(BitConverter.UInt64BitsToDouble(Convert.ToUInt64(tick!["nowBits"]!.GetValue<string>(),16)));
@@ -390,6 +402,7 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                 foreach(var sector in mission.Sectors)
                     foreach(var (ship,treasure) in sector.DrainTreasurePickups()) Program.Call(probe.rules,"PerformTreasurePickup",ship,treasure);
                 var snapshot=probe.Snapshot();
+                if(probe.observeLaunchers) probe.LauncherSnapshot(snapshot);
                 if(probe.composeRelay || root["bindingProof"]?.GetValue<bool>()==true) {snapshot["hitRelay"]=probe.hitRelay.DeepClone();snapshot["outputBindings"]=probe.SessionBindings();}
                 if(root["session"]?.GetValue<bool>() ?? false) { snapshot["bindings"]=probe.SessionBindings();snapshot["allocator"]=(int)Program.Get(mission,"_nextObjectId")!;snapshot["wire"]=probe.SessionWire((uint)output.Count);snapshot["registry"]=probe.RegistrySnapshot();
                     snapshot["loadouts"]=new JsonArray(probe.ships.Where(s=>mission.Sectors.Any(sec=>sec.Models.Contains(s))).Select(s=>(JsonNode)JsonValue.Create(Program.Hex(new Allegiance.Core.Wire.BuyLoadoutAck {HullId=s.HullType.HullId,Parts=s.ExportInventoryForAck()}.Encode()))!).ToArray());

@@ -1,0 +1,100 @@
+{
+  "core": "live/launchers.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        0,
+        1000,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [],
+      "inventory": [
+        {
+          "part": 290,
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": 901,
+      "hull": 0,
+      "side": 1,
+      "sector": 0,
+      "position": [
+        0,
+        1000,
+        -700
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": []
+    }
+  ],
+  "observeLaunchers": true,
+  "actions": [],
+  "funding": [],
+  "weaponTargets": [
+    {
+      "ship": 900,
+      "target": 901
+    }
+  ],
+  "observeDamage": true,
+  "ticks": [
+    {"nowBits":"3fa999999999999a","controls":[{"id":900,"values":[0,0,0,-1],"state":0}],"inventory":[]},
+    {"nowBits":"3fb999999999999a","controls":[{"id":900,"values":[0,0,0,-1],"state":0}],"inventory":[]},
+    {"nowBits":"3fc3333333333334","controls":[{"id":900,"values":[0,0,0,-1],"state":0}],"inventory":[]},
+    {"nowBits":"3fc999999999999a","controls":[{"id":900,"values":[0,0,0,-1],"state":0}],"inventory":[]},
+    {"nowBits":"3fd0000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":0}],"inventory":[]},
+    {"nowBits":"3fd3333333333334","controls":[{"id":900,"values":[0,0,0,-1],"state":0}],"inventory":[]},
+    {"nowBits":"3fd6666666666667","controls":[{"id":900,"values":[0,0,0,-1],"state":0}],"inventory":[]},
+    {"nowBits":"3fd999999999999a","controls":[{"id":900,"values":[0,0,0,-1],"state":0}],"inventory":[]},
+    {"nowBits":"3fdccccccccccccd","controls":[{"id":900,"values":[0,0,0,-1],"state":0}],"inventory":[]},
+    {"nowBits":"3fe0000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":0}],"inventory":[]},
+    {"nowBits":"3fe199999999999a","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3fe3333333333334","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3fe4cccccccccccd","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3fe6666666666667","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3fe8000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3fe999999999999a","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3feb333333333334","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3feccccccccccccd","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3fee666666666667","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff0000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff0cccccccccccd","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff199999999999a","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff2666666666667","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff3333333333334","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff4000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff4cccccccccccd","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff599999999999a","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff6666666666667","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff7333333333334","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff8000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff8cccccccccccd","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff999999999999a","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ffa666666666667","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ffb333333333334","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ffc000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ffccccccccccccd","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ffd99999999999a","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ffe666666666667","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3fff333333333334","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"4000000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]}
+  ]
+}

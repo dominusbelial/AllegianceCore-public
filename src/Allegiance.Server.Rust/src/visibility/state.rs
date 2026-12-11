@@ -59,6 +59,11 @@ impl SideVisibility {
         self.current_eye.get(&side).copied().unwrap_or(false)
     }
 
+    /// C# SideVisibilityState.HasState: targeting initializes a side lazily.
+    pub fn has_state(&self, side: i16) -> bool {
+        self.visible.contains_key(&side)
+    }
+
     pub fn last_spotter_for(&self, side: i16) -> (i16, i16) {
         self.last_spotter.get(&side).copied().unwrap_or(NA_SPOTTER)
     }

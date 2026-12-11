@@ -323,6 +323,30 @@ impl State {
                 carries_flag: false,
             });
         }
+        for model in self
+            .armament
+            .iter()
+            .filter(|m| m.value.live() && m.sector == sector)
+        {
+            if let crate::sim::expendable::Body::Probe(p) = model.value {
+                scratch.participants.push(Participant {
+                    body: model.visibility,
+                    side: model.side,
+                    position: p.position,
+                    radius: p.kind.base.radius,
+                    scanner_range: p.kind.scanner
+                        * model
+                            .side
+                            .and_then(|s| self.economy.side(s))
+                            .map_or(1.0, |s| s.ga[11]),
+                    signature: p.kind.base.signature,
+                    ot: 4,
+                    oid: model.wire,
+                    is_scanner: true,
+                    carries_flag: false,
+                });
+            }
+        }
         for (si, treasures) in self.treasures.mission.sectors.iter().enumerate() {
             for (ti, t) in treasures
                 .treasures
@@ -474,12 +498,10 @@ pub(super) fn signature(core: &StaticCore, ship: &crate::sim::equipment::Ship) -
                     | Equipment::ChaffLauncher
             )
         {
-            parts += f64::from(
-                core.base
-                    .parts
-                    .get(part.part_id)
-                    .map_or(0.0, |p| p.signature.value()),
-            );
+            parts += f64::from(core.base.parts.get(part.part_id).map_or_else(
+                || part.launcher_type.map_or(0.0, |p| p.signature),
+                |p| p.signature.value(),
+            ));
         }
     }
     let active_part = |equipment: Equipment, active: bool| {

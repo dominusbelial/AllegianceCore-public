@@ -21,6 +21,23 @@ list in **reverse**.
 ## Top-level layout
 
 
+- **Rust launcher inventory and live armament (RS-H42B)** —
+  `src/Allegiance.Server.Rust/src/sim/launcher.rs` extends H40 equipment with
+  decoded launcher subtypes, mount/load deadlines, capacity and cargo reload;
+  `src/Allegiance.Server.Rust/src/server/live/launchers.rs` composes the existing
+  H42 missile/probe/chaff laws in the shared H36/H43 graph. Held dispenser,
+  magazine lock/fire, early-request duds, probe sight/emission, chaff retargeting,
+  global combat order, queued secondary blasts and paired warp bombs share
+  canonical identities and H24 wire allocation. Dead armament and visibility
+  slots are recycled; referenced retired wire identities cannot rebind.
+  Independent production C# snapshots and compiled controls:
+  `tools/rs-process-oracle/launcher_world.py`; focused tests:
+  `tests/Allegiance.Server.Rust.Tests/process_launchers.rs`; native/C# provenance:
+  `docs/parity/rs-h42b-launchers.csv`; continuation receipt:
+  `docs/reports/RS_H69G_LIVE_RULES_FAMILIES.md`. Ordinary Games and H56 launcher
+  packet dispatch remain gated; no client, dependency or backend switch.
+
+
 - **Rust capture, counters and parsers (RS-H66)** — C# port telemetry policy in
   `src/Allegiance.Server.Rust/src/service/metrics.rs` and
   `src/Allegiance.Server.Rust/src/service/metrics/`: outside-CRC S/R capture,

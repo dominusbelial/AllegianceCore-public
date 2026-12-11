@@ -9,7 +9,7 @@ pub struct Mine {
     pub identity: u64,
     pub visibility: usize,
     pub value: ex::Mine,
-    order: u64,
+    pub(super) order: u64,
 }
 pub(super) struct Scratch {
     ships: Vec<u64>,

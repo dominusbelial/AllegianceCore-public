@@ -102,6 +102,8 @@ impl Sector {
     fn update_rounds(&mut self, state: &mut State, now: f64, before: u64) {
         while self.round_cursor < self.rounds.len() && self.rounds[self.round_cursor].order < before
         {
+            state.launcher_models(now, self.rounds[self.round_cursor].order);
+            self.flush_probe_shots(state, now);
             state.mine_models(now, self.rounds[self.round_cursor].order);
             let batch = &mut self.rounds[self.round_cursor];
             if now > batch.updated {
@@ -111,6 +113,8 @@ impl Sector {
             }
             self.round_cursor += 1;
         }
+        state.launcher_models(now, before);
+        self.flush_probe_shots(state, now);
         state.mine_models(now, before);
     }
     pub fn treasure_obstacles(&self, out: &mut Vec<crate::sim::treasure::Placed>) {
@@ -160,6 +164,57 @@ impl Sector {
             append_rounds(&self.rounds[batch].fire, &mut self.bodies);
             batch += 1;
         }
+        for m in state
+            .armament
+            .iter()
+            .filter(|m| m.sector == sector && m.value.live())
+        {
+            let body = match m.value {
+                crate::sim::expendable::Body::Missile(v) => Some(Body::new(
+                    m.identity,
+                    Kind::Missile,
+                    v.position,
+                    v.velocity,
+                    v.kind.base.radius,
+                )),
+                crate::sim::expendable::Body::Probe(v) => Some(Body::new(
+                    m.identity,
+                    Kind::Probe,
+                    v.position,
+                    Vector::ZERO,
+                    v.kind.base.radius,
+                )),
+                _ => None,
+            };
+            if let Some(body) = body {
+                self.bodies.push(body);
+            }
+        }
+        // The C# detector enumerates the common _models registration order.
+        self.bodies.sort_unstable_by_key(|b| {
+            (
+                state
+                    .actors
+                    .iter()
+                    .find(|a| a.identity == b.object)
+                    .map(|a| a.model_order)
+                    .or_else(|| {
+                        state
+                            .armament
+                            .iter()
+                            .find(|m| m.identity == b.object)
+                            .map(|m| m.order)
+                    })
+                    .or_else(|| {
+                        self.rounds
+                            .iter()
+                            .find(|r| r.fire.get(b.object).is_some())
+                            .map(|r| r.order)
+                    })
+                    .unwrap_or(0),
+                b.object,
+            )
+        });
         self.rocks.clear();
         self.stations.clear();
         for body in state
@@ -200,6 +255,15 @@ impl Sector {
                     &self.formation.colliders[hit.a],
                     &self.formation.colliders[hit.b],
                 );
+                if a.kind == Kind::Missile || b.kind == Kind::Missile {
+                    let (missile, target) = if a.kind == Kind::Missile {
+                        (a, b)
+                    } else {
+                        (b, a)
+                    };
+                    state.missile_contact(missile, target, hit.time, now);
+                    continue;
+                }
                 let (round, target) = if a.kind == Kind::Projectile {
                     (a, b)
                 } else if b.kind == Kind::Projectile {
@@ -326,6 +390,51 @@ impl Sector {
         );
         state.random = rng;
     }
+    fn flush_probe_shots(&mut self, state: &mut State, now: f64) {
+        use fire::ShotSink;
+        let mut shots = std::mem::take(&mut state.probe_shots);
+        if !shots.is_empty() {
+            // Historical probe rounds were absent from the C# model snapshot
+            // captured at chunk start. Their first update is the NEXT chunk.
+            let order = state.allocate_model_order();
+            state
+                .model_tails
+                .iter_mut()
+                .find(|s| s.0 == state.active_sector)
+                .unwrap()
+                .1 = order;
+            self.rounds.push(Rounds {
+                order,
+                updated: now,
+                fire: fire::FireSystem::new(shots.len(), 0),
+                wires: Vec::with_capacity(shots.len()),
+            });
+        }
+        for (probe, launcher, shot) in shots.drain(..) {
+            let launcher = launcher.unwrap_or(probe);
+            let tail = &mut state
+                .model_tails
+                .iter_mut()
+                .find(|s| s.0 == state.active_sector)
+                .unwrap()
+                .1;
+            let identity = state.next_identity;
+            Shots {
+                launcher,
+                sector: self,
+                order: &mut state.next_model_order,
+                tail,
+                next: &mut state.next_identity,
+                object_ids: &mut state.object_ids,
+                effects: &mut state.effects,
+            }
+            .spawn(shot);
+            if let Some(p) = self.rounds.last_mut().unwrap().fire.get_mut(identity) {
+                p.origin_probe = Some(probe);
+            }
+        }
+        state.probe_shots = shots;
+    }
     pub(super) fn registry_rounds(&self) -> impl Iterator<Item = (u64, i16)> + '_ {
         self.rounds.iter().flat_map(|r| {
             r.wires
@@ -426,6 +535,7 @@ struct DamageSite<'a> {
     effects: &'a mut Vec<Effect>,
     offer: Option<&'a mut Option<(i16, i16)>>,
     repair: &'a mut Option<(u64, f32)>,
+    notified: &'a mut Option<fire::DamageEvent>,
 }
 impl fire::DamageSite for DamageSite<'_> {
     /// Mission friendly-fire gate's alliance term (`Ship.ReceiveDamage`,
@@ -434,6 +544,9 @@ impl fire::DamageSite for DamageSite<'_> {
         sides_friendly(self.sides, self.pairs, a, b)
     }
 
+    fn damaged(&mut self, event: fire::DamageEvent, _: &mut fire::Health, _: &mut f32) {
+        *self.notified = Some(event);
+    }
     fn repaired(&mut self, launcher: fire::Dealer, fraction: f32) {
         *self.repair = Some((launcher.id, fraction));
     }
@@ -462,7 +575,7 @@ impl fire::DamageSite for DamageSite<'_> {
         dealer(self.ships, self.retired, self.experience, id)
     }
 }
-fn dealer(
+pub(super) fn dealer(
     world: &dock::World,
     retired: &BTreeMap<u64, RetiredSource>,
     experience: &BTreeMap<u64, f32>,
@@ -510,8 +623,12 @@ impl State {
     /// Called at the contact, with no queued damage task. The next impact reads
     /// the changed fraction/membership before applying its own result.
     pub fn receive(&mut self, target: u64, hit: fire::Hit) -> fire::DamageResult {
+        if let Some(result) = self.receive_armament(target, hit) {
+            return result;
+        }
         let source = self.pending_hit.take();
         let mut repair = None;
+        let mut notified = None;
         let rules = fire::DamageRules {
             matrix: Some(&self.matrix),
             shield_down: self.core.base.constants.float_constants[5].value(),
@@ -551,6 +668,7 @@ impl State {
                     effects: &mut self.effects,
                     offer: Some(&mut actor.treasure.pending_offer),
                     repair: &mut repair,
+                    notified: &mut notified,
                 },
             );
             let ship = self.ships.ship_mut(target).unwrap();
@@ -566,6 +684,10 @@ impl State {
                     damage_type: hit.damage_type,
                     time: hit.time,
                 };
+                self.effects.push(Effect::KillingSource {
+                    victim: target,
+                    source: actor.killing_hit,
+                });
             }
             result
         } else if let Some(index) = self
@@ -594,6 +716,7 @@ impl State {
                         effects: &mut self.effects,
                         offer: None,
                         repair: &mut repair,
+                        notified: &mut notified,
                     },
                 ),
                 StaticHealth::None => fire::DamageResult::None,
@@ -633,11 +756,15 @@ impl State {
                 source.repair.add(fraction);
             }
         }
-        self.effects.push(Effect::Damage {
-            target,
-            result,
-            hit,
-        });
+        // Ship.ReceiveDamage raises DamageShipEvent only on the H41 damaged
+        // callback, after immunity/repair and outside its lethal branch.
+        if let Some(event) = notified {
+            self.effects.push(Effect::Damage {
+                target: event.victim.id,
+                result,
+                hit: event.hit,
+            });
+        }
         if result == fire::DamageResult::Killed && self.ships.ship(target).is_some() {
             self.host_death(target);
         }
@@ -693,14 +820,39 @@ impl fire::CombatSite for State {
         self.effects.push(Effect::Impact(e));
     }
     fn explosion(&mut self, e: fire::Explosion) {
+        self.resolve_explosion(e, 1);
+    }
+}
+impl State {
+    pub(super) fn resolve_explosion(&mut self, e: fire::Explosion, weapon_kind: u8) {
         self.effects.push(Effect::Explosion(e));
-        // Keep H41's recipient and pending buffers warm across explosions.
-        // A nested invocation borrows independent scratch, as the owner requires.
+        // Sector.cs:4073-4090 queues secondary missile blasts after the
+        // current walk, retaining ONE capped recipient snapshot for the batch.
+        self.secondary_blasts.push_back((e, weapon_kind));
+        if self.resolving_blast {
+            return;
+        }
+        self.resolving_blast = true;
+        let mut targets = std::mem::take(&mut self.blast_targets);
+        let mut mines = std::mem::take(&mut self.blast_mines);
+        targets.clear();
+        mines.clear();
+        fire::ExplosionSite::snapshot(self, &mut targets, &mut mines);
+        targets.truncate(500);
+        mines.truncate(500);
+        self.blast_targets = targets;
+        self.blast_mines = mines;
+        self.blast_snapshot_ready = true;
         let mut blast = self.blast.take().unwrap_or_default();
-        let previous = self.blast_source.replace(e.source_part);
-        blast.resolve(e, self);
+        let previous = self.blast_source;
+        while let Some((next, weapon_kind)) = self.secondary_blasts.pop_front() {
+            self.blast_source = Some((next.source_part, weapon_kind));
+            blast.resolve(next, self);
+        }
         self.blast_source = previous;
         self.blast = Some(blast);
+        self.blast_snapshot_ready = false;
+        self.resolving_blast = false;
     }
 }
 impl fire::ExplosionSite for State {
@@ -718,6 +870,11 @@ impl fire::ExplosionSite for State {
         targets: &mut Vec<fire::ExplosionTarget>,
         mines: &mut Vec<fire::ExplosionTarget>,
     ) {
+        if self.blast_snapshot_ready {
+            targets.extend_from_slice(&self.blast_targets);
+            mines.extend_from_slice(&self.blast_mines);
+            return;
+        }
         for &id in self.ships.members(self.active_sector) {
             if let Some(s) = self
                 .ships
@@ -746,6 +903,42 @@ impl fire::ExplosionSite for State {
                 state_time: mine.value.last_update,
             });
         }
+        // Sector.cs:4124-4126: dynamic probes and missiles also receive blasts.
+        for m in self
+            .armament
+            .iter()
+            .filter(|m| m.sector == self.active_sector && m.value.live())
+        {
+            let (position, velocity, radius, clock) = match m.value {
+                crate::sim::expendable::Body::Missile(v) => {
+                    (v.position, v.velocity, v.kind.base.radius, v.last_update)
+                }
+                crate::sim::expendable::Body::Probe(v) => {
+                    (v.position, Vector::ZERO, v.kind.base.radius, v.last_update)
+                }
+                _ => continue,
+            };
+            targets.push(fire::ExplosionTarget {
+                id: m.identity,
+                position,
+                velocity,
+                radius,
+                state_time: clock,
+            });
+        }
+        targets.sort_unstable_by_key(|t| {
+            self.actors
+                .iter()
+                .find(|a| a.identity == t.id)
+                .map(|a| a.model_order)
+                .or_else(|| {
+                    self.armament
+                        .iter()
+                        .find(|m| m.identity == t.id)
+                        .map(|m| m.order)
+                })
+                .unwrap_or(0)
+        });
         // Sector.cs:4127-4141 appends stations before asteroids, including a
         // station built after the imported rocks. H41 owns the shared 500 cap.
         for kind in [StaticKind::Station, StaticKind::Rock] {
@@ -764,11 +957,37 @@ impl fire::ExplosionSite for State {
             }
         }
     }
+    fn current(&self, old: fire::ExplosionTarget) -> fire::ExplosionTarget {
+        if let Some(s) = self.ships.ship(old.id) {
+            return fire::ExplosionTarget {
+                id: old.id,
+                position: s.position,
+                velocity: s.equipment.kinematics.velocity,
+                radius: s.radius(),
+                state_time: s.equipment.last_update,
+            };
+        }
+        if let Some(m) = self.armament.iter().find(|m| m.identity == old.id) {
+            let (velocity, radius) = match m.value {
+                crate::sim::expendable::Body::Missile(v) => (v.velocity, v.kind.base.radius),
+                crate::sim::expendable::Body::Probe(v) => (Vector::ZERO, v.kind.base.radius),
+                _ => return old,
+            };
+            return fire::ExplosionTarget {
+                id: old.id,
+                position: m.position(),
+                velocity,
+                radius,
+                state_time: m.clock(),
+            };
+        }
+        old
+    }
     fn live(&self, id: u64) -> bool {
         self.live(id)
     }
     fn damage(&mut self, id: u64, hit: fire::Hit, _: &mut VecDeque<fire::Explosion>) {
-        self.pending_hit = self.blast_source.map(|part| (4, part, 1));
+        self.pending_hit = self.blast_source.map(|(part, kind)| (4, part, kind));
         self.receive(id, hit);
         self.retire_damage_target(id);
     }

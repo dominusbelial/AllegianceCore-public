@@ -1,0 +1,62 @@
+{
+  "core": "live/launchers.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": null,
+      "sector": 0,
+      "position": [
+        0,
+        1000,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [],
+      "inventory": [
+        {
+          "part": 290,
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": 901,
+      "hull": 0,
+      "side": 1,
+      "sector": 0,
+      "position": [
+        0,
+        1000,
+        -200
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": []
+    }
+  ],
+  "observeLaunchers": true,
+  "actions": [],
+  "funding": [],
+  "weaponTargets": [
+    {
+      "ship": 900,
+      "target": 901
+    }
+  ],
+  "observeDamage": true,
+  "ticks": [
+    {"nowBits":"3fb999999999999a","controls":[],"inventory":[],"armament":[{"op":"missile","ship":900,"now":0.1,"client":true,"lock":1}]},
+    {"nowBits":"3fe0000000000000","controls":[],"inventory":[]}
+  ]
+}

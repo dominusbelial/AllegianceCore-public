@@ -14,10 +14,8 @@
 //! mass at `Igc/shipIGC.cpp:1468,1496`) the C# behaviour is the oracle and
 //! the CSV says so.
 //!
-//! Scope note: launcher subtypes (magazine/dispenser/chaff) have no H19
-//! decoded row (`data::core_parts::Part` decodes weapon/shield/cloak/
-//! afterburner/pack only), so launcher mount/load timers are not reachable
-//! here. The RS-H35 motion boundary owns the afterburner prediction ramp;
+//! Launcher rows resolve through `sim::launcher` (RS-H42B).
+//! The RS-H35 motion boundary owns the afterburner prediction ramp;
 //! this module owns the fuel-consuming pass (`Ship.cs:9782`).
 
 use super::motion::{self, Afterburner, Controls, Inputs, Kinematics};
@@ -119,9 +117,9 @@ pub struct PartState {
     pub mount_id: u8,
     /// `MountedPart._mountedFraction` — the sub-byte float accumulator.
     pub mounted_fraction: f32,
-    /// `MountedPart.TimeLoaded` (launcher deadline; always 0 in this slice —
-    /// no decoded launcher row).
+    /// `MountedPart.TimeLoaded` (launcher deadline).
     pub time_loaded: f64,
+    pub launcher_type: Option<super::launcher::Type>,
     /// Realized weapon, present exactly for the Weapon subtype (C#
     /// `MountedPart.FunctionalWeapon`; the corpus always resolves the
     /// projectile, so realization never fails here).
@@ -217,6 +215,8 @@ pub struct Ship {
     pub time_reload_fuel: f64,
     /// `Ship.StateM` — the control word the legs read.
     pub state_m: i32,
+    /// Normalized magazine lock (Igc/magazineigc.cpp:104-178).
+    pub missile_lock: f32,
     /// `Model.LastUpdate` — holds the PREVIOUS tick's clock during a tick;
     /// C# `Model.Update` stamps it only after `OnUpdate` returns
     /// (`Model.cs:119-125`), and `Weapon` reads it mid-tick.
@@ -252,6 +252,7 @@ impl Ship {
             time_reload_ammo: 0.0,
             time_reload_fuel: 0.0,
             state_m: 0,
+            missile_lock: 0.0,
             last_update: time,
             kinematics: Kinematics::default(),
             inputs: Inputs {
@@ -278,9 +279,9 @@ impl Ship {
         self.hull.max_energy.value() * self.env.ga[3]
     }
 
-    /// `Ship.ClampPartAmount` (`Ship.cs:447-483`) — launcher branch absent
-    /// (no decoded launcher row); native `packigc.h:102-123`,
-    /// `launchertypeigc.h:130-145`.
+    /// `Ship.ClampPartAmount` (`Ship.cs:447-483`) for ordinary part rows;
+    /// the separate decoded launcher table uses `launcher::Type::capacity`.
+    /// Native `packigc.h:102-123`, `launchertypeigc.h:130-145`.
     pub fn clamp_part_amount(&self, part: &Part, amount: i32) -> i16 {
         let max = match &part.type_ {
             PartTail::Pack(p) if p.pack_type == PACK_AMMO => self.hull.max_ammo as i32,
@@ -384,6 +385,7 @@ impl Ship {
                 mount_id: 0,
                 mounted_fraction: Self::fraction_from_byte(fraction_byte),
                 time_loaded: 0.0,
+                launcher_type: None,
                 weapon: None,
                 weapon_type: sub.weapon_type,
                 shield_type: sub.shield_type,
@@ -425,6 +427,7 @@ impl Ship {
             mount_id,
             mounted_fraction,
             time_loaded: 0.0,
+            launcher_type: None,
             weapon,
             weapon_type: sub.weapon_type,
             shield_type: sub.shield_type,
@@ -468,6 +471,9 @@ impl Ship {
         }
         self.parts[idx].mounted_fraction = 0.0;
         self.parts[idx].mount_id = mount_id;
+        if let Some(kind) = self.parts[idx].launcher_type {
+            self.parts[idx].time_loaded = kind.deadline(self.last_update, self.env.mount_rate);
+        }
         if self.parts[idx].equipment == Equipment::Afterburner
             && mount_id == 0
             && let Some(ab) = self.afterburner.as_mut()
@@ -630,8 +636,8 @@ impl Ship {
 
     /// `Ship.TryApplyReloadEntry` (P192, `Ship.cs:3728-3802`) — one
     /// `RELOAD(129)`-style cargo transfer (FedSrv.CPP:6529-6643). The
-    /// launcher branch is absent (no decoded launcher row); a non-pack cargo
-    /// item is the native `bBoot` refusal.
+    /// launcher branch delegates to `launcher::apply_launcher_reload`; cargo
+    /// that is neither pack nor launcher is the native `bBoot` refusal.
     pub fn apply_reload_entry(&mut self, mount: i8, transfer: i16) -> bool {
         let mount = mount as i32;
         if mount >= 0 || mount < -(CARGO_CAPACITY as i32) {
@@ -641,6 +647,9 @@ impl Ship {
         let Some(part) = self.cargo[slot].clone() else {
             return false; // GetMountedPart(NA, mount) null → boot
         };
+        if part.launcher_type.is_some() {
+            return self.apply_launcher_reload(slot, transfer);
+        }
         let Some(pack_type) = part.pack_type else {
             return false; // neither pack nor launcher → boot
         };
@@ -692,6 +701,9 @@ impl Ship {
         for p in self.parts.iter_mut() {
             if p.equipment == et && p.mount_id == 0 {
                 p.mounted_fraction = 0.0;
+                if let Some(kind) = p.launcher_type {
+                    p.time_loaded = kind.deadline(self.last_update, self.env.mount_rate);
+                }
                 if et == Equipment::Afterburner
                     && let Some(ab) = self.afterburner.as_mut()
                 {

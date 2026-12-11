@@ -1,0 +1,63 @@
+{
+  "core": "live/launchers.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        0,
+        1000,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [],
+      "inventory": [
+        {
+          "part": 290,
+          "amount": 32767
+        },
+        {
+          "part": 291,
+          "amount": 2,
+          "fraction": 120
+        },
+        {
+          "part": 293,
+          "amount": 2,
+          "fraction": 0
+        },
+        {
+          "part": 290,
+          "amount": 3,
+          "mount": -1
+        },
+        {
+          "part": 290,
+          "amount": 3,
+          "mount": -5
+        }
+      ]
+    }
+  ],
+  "observeLaunchers": true,
+  "actions": [],
+  "funding": [],
+  "ticks": [
+    {"nowBits":"0000000000000000","controls":[],"inventory":[]},
+    {"nowBits":"3fb999999999999a","controls":[],"inventory":[{"ship":900,"op":"reload","mount":-1,"amount":1}]},
+    {"nowBits":"3fc999999999999a","controls":[],"inventory":[{"ship":900,"op":"reload","mount":-5,"amount":3}]},
+    {"nowBits":"3fd3333333333333","controls":[],"inventory":[{"ship":900,"op":"reload","mount":-1,"amount":0}]},
+    {"nowBits":"3fd999999999999a","controls":[],"inventory":[{"ship":900,"op":"mount","part":294,"amount":1,"mount":-5},{"ship":900,"op":"reload","mount":-5,"amount":-1}]},
+    {"nowBits":"4004000000000000","controls":[],"inventory":[]},
+    {"nowBits":"4008cccccccccccd","controls":[],"inventory":[]}
+  ]
+}

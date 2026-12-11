@@ -1,0 +1,77 @@
+{
+  "core": "live/launchers.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        0,
+        1000,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [],
+      "inventory": [
+        {
+          "part": 290,
+          "amount": 2,
+          "fraction": 120
+        },
+        {
+          "part": 290,
+          "amount": 3,
+          "mount": -1
+        }
+      ]
+    },
+    {
+      "id": 901,
+      "hull": 0,
+      "side": 1,
+      "sector": 0,
+      "position": [
+        0,
+        1000,
+        -200
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": []
+    }
+  ],
+  "observeLaunchers": true,
+  "actions": [],
+  "funding": [],
+  "weaponTargets": [
+    {
+      "ship": 900,
+      "target": 901
+    }
+  ],
+  "observeDamage": true,
+  "ticks": [
+    {"nowBits":"0000000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3fe0000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"3ff0000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"4000000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"4008000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"400800346dc5d639","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"4010000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"401000346dc5d639","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"4014000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"4018000000000000","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]},
+    {"nowBits":"401c666666666666","controls":[{"id":900,"values":[0,0,0,-1],"state":65536}],"inventory":[]}
+  ]
+}

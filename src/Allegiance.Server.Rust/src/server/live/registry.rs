@@ -17,6 +17,9 @@ pub enum ObjectKind {
     Rock,
     Warp,
     Projectile,
+    Missile,
+    Probe,
+    Chaff,
     Mine,
     Treasure,
 }
@@ -35,10 +38,11 @@ impl Entry {
             ObjectKind::Rock => Kind::Rock,
             ObjectKind::Warp => Kind::Warp,
             ObjectKind::Mine => Kind::Mine,
+            ObjectKind::Probe => Kind::Probe,
             ObjectKind::Treasure => Kind::Treasure,
             // H24 predates projectiles. They resolve through this canonical
             // view rather than being mislabeled as a different H24 kind.
-            ObjectKind::Projectile => return None,
+            ObjectKind::Projectile | ObjectKind::Missile | ObjectKind::Chaff => return None,
         })
     }
 }
@@ -215,11 +219,30 @@ impl LiveWorld {
                 )
             })
         });
+        let armament = self
+            .state
+            .armament
+            .iter()
+            .filter(|m| m.value.live())
+            .map(move |m| {
+                entry(
+                    m.identity,
+                    match m.value {
+                        crate::sim::expendable::Body::Missile(_) => ObjectKind::Missile,
+                        crate::sim::expendable::Body::Probe(_) => ObjectKind::Probe,
+                        crate::sim::expendable::Body::Chaff(_) => ObjectKind::Chaff,
+                        crate::sim::expendable::Body::Mine(_) => ObjectKind::Mine,
+                    },
+                    m.wire,
+                    Some(m.sector),
+                )
+            });
         ships
             .chain(statics)
             .chain(mines)
             .chain(treasures)
             .chain(rounds)
+            .chain(armament)
     }
     pub fn resolve_entity(&self, key: Key) -> Option<Entry> {
         if key.world != self.state.key {

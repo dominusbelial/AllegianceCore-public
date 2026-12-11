@@ -1,0 +1,65 @@
+{
+  "core": "live/launchers.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        0,
+        1000,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [],
+      "inventory": [
+        {
+          "part": 292,
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": 901,
+      "hull": 0,
+      "side": 1,
+      "sector": 0,
+      "position": [
+        0,
+        1000,
+        -200
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": []
+    }
+  ],
+  "observeLaunchers": true,
+  "actions": [],
+  "funding": [],
+  "weaponTargets": [
+    {
+      "ship": 900,
+      "target": 901
+    }
+  ],
+  "observeDamage": true,
+  "ticks": [
+    {"nowBits":"3fb999999999999a","controls":[],"inventory":[],"armament":[{"op":"dispenser","ship":900,"et":3,"now":0.1},{"op":"dispenser","ship":900,"et":3,"now":0.1}]},
+    {"nowBits":"3fe3333333333333","controls":[],"inventory":[],"armament":[{"op":"dispenser","ship":900,"et":3,"now":0.6}]},
+    {"nowBits":"3fe333482be8bc17","controls":[],"inventory":[],"armament":[{"op":"dispenser","ship":900,"et":3,"now":0.60001}]},
+    {"nowBits":"3ff0000000000000","controls":[],"inventory":[]},
+    {"nowBits":"4000000000000000","controls":[],"inventory":[]}
+  ]
+}

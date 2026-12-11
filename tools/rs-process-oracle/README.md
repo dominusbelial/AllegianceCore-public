@@ -248,3 +248,29 @@ runs and cannot print the certification pass marker.
 Both new proofs are included in `check.py --write` and strict `check.py`.
 Only actual .NET executions hold the shared test-tier lock; compilation and
 mutants run outside it. No C# production or client source seam was added.
+
+## RS-H42B launcher continuation
+
+`launcher_world.py --write` regenerates 32 public C# snapshot tapes; strict
+`launcher_world.py` compares both live arms and those gzip references, then
+requires compiled controls for missile admission, target refusal, probe sight
+and chaff retargeting, plus stale post-capture armor pools and missile-blast source labels. The main checker
+runs this proof as well.
+
+`launcher_corpus.py` explicitly regenerates the synthetic launcher cores,
+CVH frames and inputs. Production C# `Mission.Update`, `Ship.MountPart`, cargo
+reload and fire methods produce the observations; no expected state or C#
+production seam is supplied. `--skip-controls` and `--case` are development
+options. Acceptance uses every scenario and all controls. The 33 focused Rust
+checks include a generation-safe registry/retired-decoy wire-ID reuse case.
+
+The shared graph now drives H36's dispenser, missile-lock and missile-fire
+legs, H42 guidance/expiry/probe weapons/chaff, H50 probe sight, combined missile
+and projectile contacts, FIFO secondary blasts and paired warp bombs. The
+only fixed-owner addition is a read-only `SideVisibility.has_state` query for
+C#'s lazy targeting visibility initialization; the manifest excludes that
+shared file. Launcher inventory and the new sim module are owned and pinned.
+Ordinary Games, H56 launcher wire dispatch, complete periodic output and match
+activation remain outside this continuation. See the appended RS-H42B section
+in [the continuation report](../../docs/reports/RS_H69G_LIVE_RULES_FAMILIES.md)
+and [its parity rows](../../docs/parity/rs-h42b-launchers.csv).

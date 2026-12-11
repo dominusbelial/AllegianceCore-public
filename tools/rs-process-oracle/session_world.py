@@ -38,7 +38,7 @@ def controls():
         ('session-resume-owner','mission.owner_side = live.state.owner_side;','mission.owner_side = None;','../session_projection.rs','live-session-teams','teams.resumeOwner'),
         ('session-teams-owner','live.state.owner_side = snapshot.mission_owner_side;','live.state.owner_side = None;','teams.rs','live-session-teams','teams'),
         ('session-teams-side','ship.side = Some(row.side_id);','let _ = ship;','teams.rs','live-session-teams',''),
-        ('session-blast-source','(4, part, 1)','(4, -1, 0)','combat.rs','live-session-blast','killingHit'),
+        ('session-blast-source','(4, part, kind)','(4, -1, 0)','combat.rs','live-session-blast','killingHit'),
         ('session-crowding-source','Some((8, -1, 0))','Some((0, -1, 0))','health.rs','live-session-crowding','killingHit'),
         ('session-hit-relay','self.events.victim_damage(&self.world, v, a, *amount, out);','let _ = (v,a,amount);','../output.rs','live-session-relay','hitRelay'),
         ('session-retired-credit','let Some(source) = state.retired_sources.get(&identity) else {','let Some(source) = None::<&RetiredSource> else {','death.rs','live-session-retired-credit','aftermath'),

@@ -1,0 +1,43 @@
+{
+  "core": "live/launchers.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        0,
+        1000,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": [],
+      "inventory": [
+        {
+          "part": 293,
+          "amount": 0
+        },
+        {
+          "part": 290,
+          "amount": 1,
+          "mount": -1
+        }
+      ]
+    }
+  ],
+  "observeLaunchers": true,
+  "actions": [],
+  "funding": [],
+  "ticks": [
+    {"nowBits":"3fb999999999999a","controls":[],"inventory":[{"ship":900,"op":"auto","et":0},{"ship":900,"op":"auto","et":0}]},
+    {"nowBits":"3fc999999999999a","controls":[],"inventory":[]}
+  ]
+}

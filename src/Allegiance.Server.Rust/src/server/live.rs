@@ -19,6 +19,7 @@ pub mod research;
 pub mod session;
 mod sight;
 pub use sight::StaticView;
+pub mod launchers;
 mod loot;
 mod mines;
 mod ships;
@@ -56,6 +57,10 @@ pub enum Effect {
         credit: Option<fire::Dealer>,
         hit: fire::Hit,
         offer: Option<(i16, i16)>,
+    },
+    KillingSource {
+        victim: u64,
+        source: death::HitSource,
     },
     MineDestroyed {
         mine: u64,
@@ -158,7 +163,7 @@ pub struct State {
     pub civilizations: Vec<(i16, i16)>,
     pending_hit: Option<(u8, i16, u8)>,
     round_source: Option<u64>,
-    blast_source: Option<i16>,
+    blast_source: Option<(i16, u8)>,
     weapon_geometry: weapons::Geometry,
     weapon_targets: BTreeMap<u64, u64>,
     pub core: Arc<StaticCore>,
@@ -209,6 +214,19 @@ pub struct State {
     export_current: Vec<(usize, u8, i16)>,
     export_index: Vec<usize>,
     seen_before: Vec<bool>,
+    pub armament: Vec<launchers::Model>,
+    pub warp_bombs: Vec<launchers::WarpBomb>,
+    probe_shots: Vec<(u64, Option<u64>, fire::Shot)>,
+    probe_viewer: Option<i16>,
+    launcher_geometry: launchers::Geometry,
+    launcher_sight: sight::Scratch,
+    retired_armament: BTreeMap<u64, i16>,
+    armament_visibility_free: Vec<usize>,
+    resolving_blast: bool,
+    blast_snapshot_ready: bool,
+    blast_targets: Vec<fire::ExplosionTarget>,
+    blast_mines: Vec<fire::ExplosionTarget>,
+    secondary_blasts: std::collections::VecDeque<(fire::Explosion, u8)>,
     static_models: Vec<sight::StaticModel>,
     next_identity: u64,
     next_model_order: u64,
@@ -251,7 +269,10 @@ impl State {
         self.ships.ship_mut(id)
     }
     fn live(&self, id: u64) -> bool {
-        self.mines.iter().any(|m| m.identity == id && m.value.live)
+        self.armament
+            .iter()
+            .any(|m| m.identity == id && m.value.live())
+            || self.mines.iter().any(|m| m.identity == id && m.value.live)
             || self.ships.ship(id).is_some_and(|s| s.live && !s.dead())
             || self
                 .static_models
@@ -383,6 +404,19 @@ impl LiveWorld {
             export_current: Vec::new(),
             export_index: Vec::new(),
             seen_before: Vec::new(),
+            armament: Vec::new(),
+            warp_bombs: Vec::new(),
+            probe_shots: Vec::new(),
+            probe_viewer: None,
+            launcher_geometry: Default::default(),
+            launcher_sight: Default::default(),
+            retired_armament: BTreeMap::new(),
+            armament_visibility_free: Vec::new(),
+            resolving_blast: false,
+            blast_snapshot_ready: false,
+            blast_targets: Vec::new(),
+            blast_mines: Vec::new(),
+            secondary_blasts: std::collections::VecDeque::new(),
             static_models: Vec::new(),
             next_identity: 1,
             next_model_order: 1,
@@ -493,7 +527,7 @@ impl LiveWorld {
         }
         state.ships.started = stages.stage == Stage::Started;
         state.capture_seen();
-        stages.update(
+        let result = stages.update(
             now,
             &mut |mission: &mut stages::Mission, event: stages::Event| {
                 let sector = mission.sectors.iter().position(|s| s.id == event.sector);
@@ -538,7 +572,11 @@ impl LiveWorld {
                     }
                     "aleph" | "ripcord" => {
                         state.transit_phase(mission, event, transit, navigation);
+                        if event.stage == "aleph" {
+                            state.armament_aleph(event, &transit.warps);
+                        }
                     }
+                    "warpBombs" => state.detonate_warp_bombs(event, &transit.warps),
                     "oxygen" => {
                         state.oxygen_death(event);
                         state.publish(mission, event.sector, transit);
@@ -547,6 +585,13 @@ impl LiveWorld {
                         if let Some(si) = sector {
                             state.ship_phase(mission, event, &mut sectors[si]);
                         }
+                    }
+                    "dispensers" | "missileLock" | "missileFire" => {
+                        let ripcord = state
+                            .actor(event.object)
+                            .and_then(|a| transit.flight(a.identity))
+                            .is_some_and(|f| f.ripcord.is_some());
+                        state.armament_phase(event, ripcord);
                     }
                     "modelBoundary" => {
                         if let Some(si) = sector {
@@ -627,13 +672,17 @@ impl LiveWorld {
                     _ => {}
                 }
             },
-        )?;
+        );
         // `Server.Broadcast.SweepCrossSideDiscoveryExports` (Server.cs:605):
         // every rise of a side's `SeenBySide` in this tick's sweeps becomes one
         // discovery export, latched once per (recipient, kind, object) —
         // native's once-per-object `ShowObject` (FedSrv.CPP:10766-10775).
-        state.latch_rises();
-        Ok(())
+        // Latched before armament compaction so a body retired this tick still exports.
+        if result.is_ok() {
+            state.latch_rises();
+        }
+        state.compact_armament();
+        result
     }
 
     pub fn projectile_count(&self) -> usize {
@@ -660,12 +709,14 @@ impl LiveWorld {
         true
     }
     pub fn mount(&mut self, wire: i16, part: i16, mount: u8, amount: i32) -> bool {
-        let Some(part) = self.state.core.base.parts.get(part).cloned() else {
-            return false;
-        };
-        self.state
-            .ship_mut(wire)
-            .is_some_and(|s| s.equipment.mount_part(&part, amount, mount, 240))
+        let core = Arc::clone(&self.state.core);
+        self.state.ship_mut(wire).is_some_and(|s| {
+            if let Some(data) = core.base.parts.get(part) {
+                s.equipment.mount_part(data, amount, mount, 240)
+            } else {
+                s.equipment.mount_launcher(&core, part, amount, mount, 240)
+            }
+        })
     }
     /// The graph-side peer wallet (`LiveShip.Wallet`, `PlayerWallet.cs:50`).
     /// Session admission is RS-H69F's; fixtures hand the ship its wallet and

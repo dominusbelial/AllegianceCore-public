@@ -96,6 +96,7 @@ impl LiveWorld {
     /// models/frames preserve H20's positive-zero fallback.
     pub fn load_weapon_geometry(&mut self, root: &Path) -> Result<(), StartupError> {
         self.state.weapon_geometry = Geometry::load(&self.state.core, root)?;
+        self.state.launcher_geometry = super::launchers::Geometry::load(&self.state.core, root)?;
         Ok(())
     }
     pub fn set_weapon_target(&mut self, wire: i16, target: Option<i16>) -> bool {
