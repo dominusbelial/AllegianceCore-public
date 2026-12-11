@@ -715,6 +715,14 @@ list in **reverse**.
   `src/Allegiance.Server.Rust/examples/compact_bench.rs`. Receipt:
   `docs/reports/RS_H09_COMPACT_PRIMITIVES.md`; wire ids 78 and 176 are closed in
   `docs/plans/rust-server/ledger/wire-accounting.csv`. Other per-ID schemas remain RS-H10+.
+- **Compact orientation f32 evaluation order (RS-F04)** — the non-trace
+  radicand in `src/Allegiance.Server.Rust/src/wire/compact.rs` preserves
+  `((1 + mii) - mjj) - mkk` from `Quant.cs:238-239` and native
+  `zlib/quaternion.cpp:64-65`. C# generated travel regression and optional
+  112,288-basis encode/decode sweep use
+  `tests/Allegiance.Server.Rust.Tests/wire_compact.rs`; audit and reproduction:
+  `docs/reports/RS_F04_COMPACT_ORIENTATION.md`; parity:
+  `docs/parity/rs-f04-compact-orientation.csv`.
 - **Rust wire ids 1–35 (RS-H10)** — every message of ids 1–35 except 26 (`EXPORT`, RS-H11), both
   directions where C# has both, as `schema!`/`schema_record!` declarations in
   `src/Allegiance.Server.Rust/src/wire/messages_001_035.rs`: the optional `LOGONREQ` tails

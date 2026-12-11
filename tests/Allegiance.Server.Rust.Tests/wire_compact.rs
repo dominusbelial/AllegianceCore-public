@@ -147,6 +147,69 @@ fn record_layout_matches_the_declared_csharp_layout() {
 }
 
 #[test]
+fn nontrace_orientation_preserves_csharp_f32_evaluation_order() {
+    let corpus = corpus();
+    let row = corpus["compact"]["record"]["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["case"] == "orientation-nontrace-f32-order")
+        .expect("RS-F04 C# generated travel regression");
+    let basis: [f32; 9] = floats(&row["input"]["basis_bits"]).try_into().unwrap();
+    assert_eq!(
+        basis.map(f32::to_bits),
+        [
+            3183864044, 3212546338, 3189892242, 3183572999, 1043018058, 3212524644, 1065199313,
+            3181618112, 3185521801
+        ]
+    );
+    assert_eq!(
+        OrientationQ::from_basis(basis).raw().as_slice(),
+        unhex(row["slotHex"].as_str().unwrap()),
+        "C# generated orientation bytes"
+    );
+}
+
+/// Optional large corpus generated through the schema oracle's RecordRow
+/// (shipped C# encode/decode). Each 80-byte row is LE basis bits, slot bytes,
+/// decoded basis bits. The RS-F04 report records the deterministic generator.
+#[test]
+fn orientation_sweep_matches_shipped_csharp_when_supplied() {
+    let Some(path) = std::env::var_os("RS_F04_ORIENTATION_SWEEP") else {
+        return;
+    };
+    let data = fs::read(path).expect("C# schema orientation sweep");
+    assert_eq!(data.len() % 80, 0, "complete sweep rows");
+    let count = data.len() / 80;
+    assert!(
+        count >= 100_000 + 4 * 3,
+        "random bases and four boundary families"
+    );
+    let mut encode_mismatches = 0;
+    let mut decode_mismatches = 0;
+    let mut first = None;
+    for (index, row) in data.chunks_exact(80).enumerate() {
+        let bits = |offset| u32::from_le_bytes(row[offset..offset + 4].try_into().unwrap());
+        let basis = std::array::from_fn(|i| f32::from_bits(bits(4 * i)));
+        let expected: [u8; 8] = row[36..44].try_into().unwrap();
+        let actual = OrientationQ::from_basis(basis).raw();
+        if actual != expected {
+            encode_mismatches += 1;
+            first.get_or_insert((index, expected, actual));
+        }
+        let decoded = OrientationQ::from_raw(expected).basis().map(f32::to_bits);
+        let expected_decoded: [u32; 9] = std::array::from_fn(|i| bits(44 + 4 * i));
+        if decoded != expected_decoded {
+            decode_mismatches += 1;
+        }
+    }
+    println!(
+        "RS_F04_SWEEP rows={count} encode_mismatches={encode_mismatches} decode_mismatches={decode_mismatches} first={first:?}"
+    );
+    assert_eq!((encode_mismatches, decode_mismatches), (0, 0));
+}
+
+#[test]
 fn every_primitive_boundary_row_matches_csharp_bytes_and_values() {
     let corpus = corpus();
     let rows = corpus["compact"]["record"]["rows"].as_array().unwrap();

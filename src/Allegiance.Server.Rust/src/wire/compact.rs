@@ -683,12 +683,14 @@ fn to_quaternion(basis: [f32; 9]) -> [f32; 4] {
             (0, 1, 2)
         };
         let c = |row: usize, col: usize| basis[3 * row + col];
-        let diagonal = c(i, i) - c(j, j) - c(k, k);
         let dojk = c(j, k) - c(k, j);
+        // Preserve the left-to-right f32 operations: Quant.cs:238-239,
+        // native zlib/quaternion.cpp:64-65. Adding 1 after the subtractions
+        // can move the quantized quaternion by one wire unit.
         let mut scale = if dojk >= 0.0 {
-            (1.0 + diagonal).sqrt()
+            (((1.0 + c(i, i)) - c(j, j)) - c(k, k)).sqrt()
         } else {
-            -(1.0 + diagonal).sqrt()
+            -(((1.0 + c(i, i)) - c(j, j)) - c(k, k)).sqrt()
         };
         let mut vector = [0f32; 3];
         vector[i] = scale * 0.5;

@@ -1,0 +1,2 @@
+area,native_item,native_cite,port_status,port_cite_or_reason,weight,classification,reachability,evidence
+wire,CompactOrientation non-trace radicand f32 order: ((1 + mii) - mjj) - mkk,zlib/quaternion.cpp:64-65; src/Allegiance.Core/Wire/Compact/Quant.cs:238-239,implemented,src/Allegiance.Server.Rust/src/wire/compact.rs:691-693,1,native rule,production,C# generated orientation-nontrace-f32-order; 112288-basis schema oracle sweep: 50 encode mismatches before; 0 encode/decode mismatches after; docs/reports/RS_F04_COMPACT_ORIENTATION.md

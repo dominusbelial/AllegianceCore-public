@@ -969,6 +969,11 @@ public static class Program
         Orient("orientation-roll45-yaw123", "roll45-yaw123");
         Orient("orientation-zero-basis", "zero");               // degenerate → all-zero slot
         Orient("orientation-nan-basis", "nan");
+        // RS-F04: real travel basis exposing the non-trace f32 radicand order.
+        uint[] travelBits = [3183864044u, 3212546338u, 3189892242u,
+            3183572999u, 1043018058u, 3212524644u, 1065199313u, 3181618112u, 3185521801u];
+        rows.Add(RecordRow("orientation-nontrace-f32-order", "CompactOrientation",
+            Close(baseline, basis: travelBits.Select(BitConverter.UInt32BitsToSingle).ToArray()), 16, 8));
 
         // ── CompactPosition (6 B @10, relative to the viewer) ──────────────
         void Position(string name, float[] position)
