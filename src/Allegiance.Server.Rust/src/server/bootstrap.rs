@@ -167,7 +167,11 @@ impl Bootstrap {
             });
         }
         join.side_select_auto_seat_seconds = number(c, "sideSelectAutoSeatSeconds", 0.);
-        join.quick_play_balance = flag(c, "quickPlayBalance", flag(&settings.values, "quickPlayBalance", false));
+        join.quick_play_balance = flag(
+            c,
+            "quickPlayBalance",
+            flag(&settings.values, "quickPlayBalance", false),
+        );
         join.logon.reserved_ship_ids = c["reservedShipIds"]
             .as_array()
             .into_iter()
@@ -207,8 +211,10 @@ impl Bootstrap {
                 refused.join("; ")
             )));
         }
-        let mut join = engine::Config::default();
-        join.quick_play_balance = flag(&settings.values, "quickPlayBalance", false);
+        let mut join = engine::Config {
+            quick_play_balance: flag(&settings.values, "quickPlayBalance", false),
+            ..Default::default()
+        };
         configure_admission(&settings, &mut join);
         Ok(Self {
             settings,

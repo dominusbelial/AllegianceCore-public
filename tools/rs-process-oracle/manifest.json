@@ -1,6 +1,6 @@
 {
   "src/Allegiance.Server.Rust/src/main.rs": "e1adc87ca99421791b50bb8d22da7cb87ea3a09c9ba6eb24c49ffa92266cefcc",
-  "src/Allegiance.Server.Rust/src/server/bootstrap.rs": "00c5c9736a409cfc833e73dd2ea8eab49bbe3608dcd6117950175dc494417b5c",
+  "src/Allegiance.Server.Rust/src/server/bootstrap.rs": "f7ecbdfb5dabcb25576706354a26933d9303f9ede5524835521f97461176386f",
   "src/Allegiance.Server.Rust/src/server/briefing.rs": "2bf8b5f52f64c5214de202ad777bd1fab81996ba50ea0faeb26f2d6bae206755",
   "src/Allegiance.Server.Rust/src/server/credentials.rs": "2c7de07e7c471b7769f4a258533df1d79373163c54d2b8efa636b3a77f61bed1",
   "src/Allegiance.Server.Rust/src/server/io.rs": "27d2dec4204e8ee52621572a6110cbabefbd73e0313bacddaa014aa76ec6ad8e",
