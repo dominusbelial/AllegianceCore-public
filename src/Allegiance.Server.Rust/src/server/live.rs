@@ -15,6 +15,7 @@ mod health;
 mod navigation;
 mod npc_upgrades;
 pub mod peer_economy;
+mod periodic;
 pub mod production;
 pub mod projection;
 mod purchases;
@@ -547,6 +548,16 @@ impl LiveWorld {
         }
         live.state.treasure_visibility();
         Ok(live)
+    }
+
+    /// C# Mission.SeedStartingVisibility:415-460 runs one real scanner pass
+    /// before a fresh join, even while NotStarted. Native clusterIGC.cpp:347-357.
+    pub fn seed_starting_visibility(&mut self) {
+        for (index, sector) in self.stages.sectors.iter().enumerate() {
+            self.state
+                .resolve_visibility(sector.id, &mut self.sight[index]);
+        }
+        self.state.treasure_visibility();
     }
 
     /// H36 is the sole clock/chunk owner. All hooks run synchronously; effects

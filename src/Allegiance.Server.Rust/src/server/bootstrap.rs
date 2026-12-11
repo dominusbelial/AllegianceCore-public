@@ -73,6 +73,8 @@ pub struct Bootstrap {
     pub core: Option<std::sync::Arc<crate::data::catalog::StaticCore>>,
     pub periodic_output: bool,
     pub session_flight: bool,
+    pub normal_game: bool,
+    pub freeze_after_rotation: bool,
     /// Selected-plan facts for the explicit process proof. The ordinary live
     /// plan selector remains part of the world adapter, not this fixture seam.
     pub research_briefings: Vec<(i16, Vec<u8>)>,
@@ -179,9 +181,11 @@ impl Bootstrap {
             join,
             cold,
             core,
-            periodic_output: flag(&root, "periodicOutput", false)
+            periodic_output: flag(&root, "periodicOutput", true)
                 || flag(&root, "sessionFlight", false),
             session_flight: flag(&root, "sessionFlight", false),
+            normal_game: flag(&root, "normalGameScenario", false),
+            freeze_after_rotation: flag(&root, "freezeAfterRotation", false),
             research_briefings,
         })
     }
@@ -214,6 +218,8 @@ impl Bootstrap {
             core: None,
             periodic_output: false,
             session_flight: false,
+            normal_game: false,
+            freeze_after_rotation: false,
             research_briefings: Vec::new(),
         })
     }

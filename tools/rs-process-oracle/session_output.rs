@@ -15,11 +15,13 @@ use std::path::Path;
 pub struct Relay {
     output: Output,
     config: Config,
+    periodic: bool,
 }
 impl Relay {
     pub fn new(root: &Path, input: &Value) -> Option<Self> {
         if !input["relay"].as_bool().unwrap_or(false)
             && !input["bindingProof"].as_bool().unwrap_or(false)
+            && !input["periodic"].as_bool().unwrap_or(false)
         {
             return None;
         }
@@ -38,6 +40,7 @@ impl Relay {
         Some(Self {
             output,
             config: boot.join,
+            periodic: input["periodic"].as_bool().unwrap_or(false),
         })
     }
     pub fn bindings(&self) -> Value {
@@ -90,15 +93,24 @@ impl Relay {
         );
         self.output
             .refresh_live(world, session, tick, world.stages.last_update);
-        let mut sink = Capture(Vec::new());
+        let mut sink = Capture(Vec::new(), self.periodic);
+        if self.periodic {
+            self.output.after(tick, world.stages.last_update, &mut sink);
+            sink.0.sort_by_key(|v| v["peer"].as_u64().unwrap());
+            return json!(sink.0);
+        }
         self.output
             .live_effects(world, tick, world.stages.last_update, &mut sink);
         json!(sink.0)
     }
 }
-struct Capture(Vec<Value>);
+struct Capture(Vec<Value>, bool);
 impl Offers for Capture {
-    fn offer(&mut self, peer: u32, bytes: &[u8], _: i32, _: bool) {
+    fn offer(&mut self, peer: u32, bytes: &[u8], key: i32, guaranteed: bool) {
+        if self.1 {
+            self.0.push(json!({"peer":peer,"key":key,"guaranteed":guaranteed,"hex":bytes.iter().map(|b|format!("{b:02x}")).collect::<String>()}));
+            return;
+        }
         for message in frame::Frame::unpack(bytes).unwrap().messages() {
             if matches!(frame::Header::read(message).unwrap().fmid, 213 | 217) {
                 self.0.push(json!({"peer":peer,"hex":message.iter().map(|b|format!("{b:02x}")).collect::<String>()}));

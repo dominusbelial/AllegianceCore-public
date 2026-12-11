@@ -63,6 +63,9 @@ pub fn refresh(
         view.view.seen_sides = (0..6).fold(0, |mask, side| {
             mask | (u64::from(live.state.visibility[actor.visibility].seen_by_side(side)) << side)
         });
+        // ShipDetection.IsDetectedByEnemy (Core/Sim/ShipDetection.cs:57-91),
+        // native fsship.cpp:263-318: docked ships have left the scanner net.
+        view.detected = detected(live, actor.identity);
         view.hull_id = eq.hull.hull_id;
         view.cloaking = eq.cloaking;
         view.warning = actor.warning;
@@ -113,6 +116,27 @@ pub fn refresh(
     }
     // H53 projected peers retain seat identity while flight supplies current
     // physical sector. Session side/owner projection is composed separately.
+    let links: Vec<_> = output
+        .ships
+        .iter()
+        .map(|view| {
+            let ship = live.state.ships.ship(view.view.identity);
+            let parent = ship
+                .and_then(|s| s.parent)
+                .and_then(|id| output.ships.iter().position(|v| v.view.identity == id));
+            let target = live
+                .state
+                .weapon_targets
+                .get(&view.view.identity)
+                .and_then(|id| output.ships.iter().position(|v| v.view.identity == *id));
+            (parent, target, ship.is_some_and(|s| s.turret.is_some()))
+        })
+        .collect();
+    for (view, (parent, target, turret)) in output.ships.iter_mut().zip(links) {
+        view.view.parent = parent;
+        view.view.target = target;
+        view.view.turret = turret;
+    }
     for peer in &mut output.peers {
         peer.sector = output.ships[peer.ship].view.sector;
         peer.roster_sector = peer.sector;
@@ -134,6 +158,10 @@ pub fn refresh(
         view.side = ship.side;
         view.sector = ship.sector.unwrap_or(-1) as usize;
         view.hull_id = ship.equipment.hull.hull_id;
+        view.station_id = output.ships[index].station_id;
+        view.parent_id = ship.parent.and_then(|id| live.state.wire_for_identity(id));
+        view.turret = ship.turret.is_some();
+        view.alive = !ship.dead();
         view.kill_bonus = live
             .state
             .experience
@@ -158,6 +186,111 @@ pub fn refresh(
         peer.sector = exports.ships[peer.ship].sector;
         peer.side = exports.ships[peer.ship].side;
     }
+    // H50 owns the current eye and spotter as well as the seen bit. Rebuilding
+    // visibility from the cold join flags loses OBJECT_SPOTTED's scanner
+    // identity and leaves H63's health/ore batches frozen at boot.
+    // C# Server.Broadcast.cs:2193-2242,2660-2692,2842-2872;
+    // native FedSrv.CPP:11051-11062, fsship.cpp:817-915.
+    for station in &mut output.stations {
+        if let Some(model) = live
+            .state
+            .static_models
+            .iter()
+            .find(|s| s.wire_id == station.id && s.kind == super::sight::StaticKind::Station)
+        {
+            station.side = model.side.unwrap_or(-1);
+            station.sector = model.sector;
+            station.dead = !model.live;
+            station.seen = seen_mask(&live.state.visibility[model.visibility]);
+            if let super::sight::Health::Station(health) = model.health {
+                station.hull = health.armor;
+                station.shield = health.shield;
+            }
+        }
+    }
+    for rock in &mut output.asteroids {
+        if let Some(model) = live
+            .state
+            .static_models
+            .iter()
+            .find(|s| s.wire_id == rock.id && s.kind == super::sight::StaticKind::Rock)
+        {
+            rock.seen = seen_mask(&live.state.visibility[model.visibility]);
+            if let super::sight::Health::Rock(health) = model.health {
+                rock.fraction = health.fraction;
+            }
+            rock.ore = live.state.jobs.rock(model.identity).map_or(0.0, |r| r.ore);
+        }
+    }
+    for station in &mut exports.stations {
+        if let Some(model) = live.state.static_models.iter().find(|s| {
+            s.wire_id == station.data.station_id && s.kind == super::sight::StaticKind::Station
+        }) {
+            station.vis = live.state.visibility[model.visibility].clone();
+            station.data.side_id = model.side.unwrap_or(-1);
+            station.data.position = model.position.0;
+            station.data.cluster_id = model.sector;
+            station.data.station_type_id =
+                model.station_type.unwrap_or(station.data.station_type_id);
+        }
+    }
+    for rock in &mut exports.asteroids {
+        if let Some(model) = live.state.static_models.iter().find(|s| {
+            s.wire_id == rock.data.asteroid_id && s.kind == super::sight::StaticKind::Rock
+        }) {
+            rock.vis = live.state.visibility[model.visibility].clone();
+        }
+    }
+    for warp in &mut exports.warps {
+        if let Some(model) =
+            live.state.static_models.iter().find(|s| {
+                s.wire_id == warp.data.warp_id && s.kind == super::sight::StaticKind::Warp
+            })
+        {
+            warp.vis = live.state.visibility[model.visibility].clone();
+        }
+    }
+    super::periodic::refresh(live, output, exports, tick);
+}
+
+fn seen_mask(visibility: &crate::visibility::state::SideVisibility) -> u64 {
+    (0..6).fold(0, |mask, side| {
+        mask | (u64::from(visibility.seen_by_side(side)) << side)
+    })
+}
+
+fn detected(live: &LiveWorld, mut identity: u64) -> bool {
+    for _ in 0..16 {
+        let Some(ship) = live.state.ships.ship(identity) else {
+            return false;
+        };
+        let Some(own) = ship.side else { return false };
+        if ship.station.is_some() {
+            return false;
+        }
+        if let Some(parent) = ship.parent {
+            if parent == identity {
+                return false;
+            }
+            identity = parent;
+            continue;
+        }
+        let Some(actor) = live.state.actors.iter().find(|a| a.identity == identity) else {
+            return false;
+        };
+        let group = live
+            .state
+            .sides
+            .iter()
+            .find(|s| s.id == own)
+            .and_then(|s| s.ally_group);
+        return live.state.sides.iter().any(|s| {
+            s.id != own
+                && !(group.is_some() && s.ally_group == group)
+                && live.state.visibility[actor.visibility].seen_by_side(s.id)
+        });
+    }
+    false
 }
 
 /// Canonical 47-byte server pose using only H09 field codecs. H53's launch

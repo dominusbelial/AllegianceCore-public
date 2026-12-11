@@ -393,6 +393,7 @@ internal sealed partial class LiveWorldProbe : IIgcSite
             probe.ApplyProductionFunding(root);
             probe.SetupNpcPolicies(root);
             probe.SetupTeams(root);
+            probe.SetupPeriodic(root);
             var output = new JsonArray();
             foreach (var tick in root["ticks"]!.AsArray())
             {
@@ -451,6 +452,7 @@ internal sealed partial class LiveWorldProbe : IIgcSite
                     snapshot["loadouts"]=new JsonArray(probe.ships.Where(s=>mission.Sectors.Any(sec=>sec.Models.Contains(s))).Select(s=>(JsonNode)JsonValue.Create(Program.Hex(new Allegiance.Core.Wire.BuyLoadoutAck {HullId=s.HullType.HullId,Parts=s.ExportInventoryForAck()}.Encode()))!).ToArray());
                     if(probe.composeHostDeath) probe.DeathSnapshot(snapshot);
                     if(probe.composeTeams) probe.TeamsSnapshot(snapshot); }
+                if(probe.composePeriodic) snapshot["periodic"]=probe.PeriodicSnapshot((uint)output.Count);
                 output.Add(snapshot);
             }
             probe.deathTransport?.Shutdown();

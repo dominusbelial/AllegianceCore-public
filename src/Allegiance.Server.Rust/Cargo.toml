@@ -732,3 +732,7 @@ path = "../../tests/Allegiance.Server.Rust.Tests/process_launchers.rs"
 [[test]]
 name = "process_economy"
 path = "../../tests/Allegiance.Server.Rust.Tests/process_economy.rs"
+
+[[test]]
+name = "process_periodic"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_periodic.rs"

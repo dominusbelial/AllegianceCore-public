@@ -67,6 +67,7 @@ internal static class Program
         if (args.Length == 2 && args[0] == "live-world") return LiveWorldProbe.Run(args[1]);
         if (args.Length == 2 && args[0] is "briefings" or "briefings-decode") return Briefings.Run(args[1], args[0] == "briefings-decode");
         if (args.FirstOrDefault() == "flight-client") return FlightClient.Run(args[1..]).GetAwaiter().GetResult();
+        if (args.FirstOrDefault() == "normal-client") return FlightClient.RunNormal(args[1..]).GetAwaiter().GetResult();
         if (args.FirstOrDefault() == "client") return Client.Run(args[1..]).GetAwaiter().GetResult();
         if (args.Length != 2 || args[0] is not ("serve" or "probe")) throw new ArgumentException("serve|probe <operator-config>");
         ConfigPath = args[1];
@@ -79,10 +80,9 @@ internal static class Program
         }
         using var server = Boot(args[1]);
         foreach (var mission in server.Missions) mission.Stage = MissionStage.Started;
-        // Match the H70 join observation boundary. The regular production
-        // SimPass continues running; no scripted frames are injected.
+        // Keep production's H60 publisher enabled. Its snapshot boundary is
+        // part of the periodic-output contract, including UDP interleaving.
         var flight=SessionProcess.Create(server,args[1]);
-        if(flight is null) Set(server, "_broadcastPublisher", null);
         using var stop = new CancellationTokenSource();
         using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, signal => { signal.Cancel = true; stop.Cancel(); });
         using var terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, signal => { signal.Cancel = true; stop.Cancel(); });
@@ -91,7 +91,11 @@ internal static class Program
         if (server.WebSocketPort > 0) Console.WriteLine($"ws_port={server.WebSocketPort}");
         var udp = server.GetType().GetProperty("UdpListenerPort", F)!.GetValue(server);
         if (udp is ushort port) Console.WriteLine($"udp_port={port}");
-        while (!stop.IsCancellationRequested) { server.TickSim(); flight?.AfterTick(); Thread.Sleep(50); }
+        while (!stop.IsCancellationRequested)
+        {
+            if(flight?.FreezeAfterRotation!=true) {server.TickSim();flight?.AfterTick();}
+            Thread.Sleep(50);
+        }
         flight?.Receipt();
         server.Shutdown();
         return 0;

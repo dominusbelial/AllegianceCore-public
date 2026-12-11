@@ -32,6 +32,10 @@ def crc(data):
 
 def normalize(observation):
     result={key:observation[key] for key in ('transport','ship','resumed','sameSeat')}
+    if observation['transport']=='udp':
+        import udp_join
+        result['connections']=[udp_join.connection(packets) for packets in observation['connections']]
+        return result
     result['connections']=[]
     for connection in observation['connections']:
         packets=[]
@@ -199,6 +203,26 @@ def controls():
     assert caught,'periodic-drop mutant survived'
     print('NEGATIVE_CONTROL missing-periodic-warning caught scenario=periodic-world-adapter step=post-join field=SHIP_WARNING_UPDATE(218)',flush=True)
 
+    # Independent second periodic family: every received byte is compared to
+    # production C#, after admission to the same public synthetic live world.
+    positive={}
+    for backend in ('rust','csharp'):
+        with open('/tmp/allegiance-test-tiers.lock','a') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
+            with endpoint(backend,fixture,work) as server:
+                result=work/(backend+'-asteroids-positive.json')
+                run(['dotnet',CS,'client',server.uri(),result,'--periodic-asteroids'],timeout=20)
+                positive[backend]=json.loads(result.read_text())
+    assert positive['rust']==positive['csharp'],'periodic ASTEROIDS_UPDATE baseline differs'
+    binary=mutant('missing-periodic-asteroids','self.events.asteroids(&self.world, out);','// deliberate dropped ASTEROIDS_UPDATE(179)',file_name='server/output.rs')
+    caught=False
+    try:
+        with endpoint('rust',fixture,work,binary=binary) as server:
+            control_client(['dotnet',CS,'client',server.uri(),work/'asteroids-mutant.json','--periodic-asteroids'],timeout=20)
+    except RuntimeError:caught=True
+    assert caught,'asteroid periodic-drop mutant survived'
+    print('NEGATIVE_CONTROL missing-periodic-asteroids caught scenario=periodic-world-adapter step=post-join field=ASTEROIDS_UPDATE(179)',flush=True)
+
 
 
 def main():
@@ -217,8 +241,11 @@ def main():
             print(f'{scheme}: main == production C# ordered packets; '+('fresh-join' if scheme=='udp' else 'sameSeat=true')+'; /dev/null; SIGTERM exit=0',flush=True)
         fcntl.flock(lock,fcntl.LOCK_UN)
     import services
-    assert services.main()==0,'process service/mixed-transport composition differs'
-    results['services']=json.loads((services.WORK/'normalized.json').read_text())
+    results['services']={}
+    for order in (('udp','tcp','ws'),('tcp','ws','udp')):
+        assert services.main(order)==0,'process service/mixed-transport composition differs'
+        label='-'.join(order)
+        results['services'][label]=json.loads((services.WORK/('normalized-'+label+'.json')).read_text())
     golden=HERE/'goldens/process.json'
     encoded=json.dumps(results,indent=2)+'\n'
     if args.write:
@@ -230,7 +257,7 @@ def main():
     # execution waits independently through the run wrapper in the caller.
     if not args.skip_controls:
         controls()
-    for proof in ('briefings.py','provisioning.py','research.py','live_world.py','launcher_world.py','session_world.py','economy_world.py','production_world.py','automation_world.py','session_process.py'):
+    for proof in ('briefings.py','provisioning.py','research.py','live_world.py','launcher_world.py','session_world.py','economy_world.py','production_world.py','automation_world.py','periodic_world.py','session_process.py','normal_game.py'):
         # Each real exchange/endpoint has an inner deadline. Waiting for the
         # shared .NET tier lock must not consume a child proof's run deadline.
         output=run([sys.executable,HERE/proof,*(['--write'] if args.write else []),*(['--skip-controls'] if args.skip_controls and proof in ('live_world.py','launcher_world.py','session_world.py','economy_world.py','production_world.py','automation_world.py') else [])])
@@ -238,7 +265,7 @@ def main():
     manifest=HERE/'manifest.json'
     if args.write:manifest.write_text(json.dumps(owned(),indent=2)+'\n')
     else:assert json.loads(manifest.read_text())==owned(),'owned-source manifest differs'
-    print('PROCESS_ORACLE_PASS transports=3 separate+mixed TCP/WS same-seat services/drain clocks=2 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=3 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12',flush=True)
+    print('PROCESS_ORACLE_PASS transports=3 separate+mixed+reverse TCP/WS same-seat services/drain clocks=4 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=4 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12 periodic-world=9 normal-game=TCP+WS+UDP/150s',flush=True)
 
 
 if __name__=='__main__':main()

@@ -637,6 +637,12 @@ impl Owner {
                             udp_event(socket, p.endpoint, id, event, &mut Vec::new())
                         },
                     );
+                    // C# UdpTransport.Enqueue signals the sender on each offer
+                    // (UdpTransport.cs:200-202). Give that sender its turn here,
+                    // before later keyed periodic traffic joins a large burst.
+                    p.scheduler.tick(now, &mut |event: us::Event<'_>| {
+                        udp_event(socket, p.endpoint, id, event, &mut Vec::new())
+                    });
                 }
             }
             Command::Authenticate(peer) => {

@@ -13,6 +13,7 @@ mod lifecycle;
 mod listing;
 pub mod live;
 pub mod lobby;
+mod matchplay;
 pub mod output;
 pub mod process;
 pub mod services;

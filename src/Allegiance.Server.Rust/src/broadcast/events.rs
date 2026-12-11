@@ -398,6 +398,24 @@ impl Events {
         }
         true
     }
+    /// H69E's H61 mine-discovery adapter needs the same H63-owned source
+    /// history as gunfire. C# SendCrossSideMineExport calls EnsureEmissionPose
+    /// before the mine export (Server.Broadcast.cs:2144-2153).
+    pub fn ensure_source_pose(
+        &mut self,
+        world: &World,
+        peer: u32,
+        source: usize,
+        now: f64,
+        out: &mut dyn Offers,
+    ) {
+        self.sync(world);
+        if let Some(index) = self.states.iter().position(|s| s.peer.id == peer)
+            && Self::source_visible(world, self.states[index].peer, source)
+        {
+            self.ensure_pose(world, index, source, now, out);
+        }
+    }
     fn offer_message(&mut self, peer: u32, key: i32, out: &mut dyn Offers) {
         self.scratch.resize(self.message.len() + 4, 0);
         let len =

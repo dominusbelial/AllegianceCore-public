@@ -240,6 +240,21 @@ impl JoinSession {
     pub fn config(&self) -> &Config {
         &self.config
     }
+    /// H69E lends the existing match projection and departed-player archives
+    /// to H52B's reset boundary (Server.Lobby.cs:695-709). No join rule runs.
+    pub fn match_reset_projection_mut(
+        &mut self,
+    ) -> (
+        &mut [Mission],
+        &mut BTreeMap<String, Score>,
+        &mut BTreeMap<String, i16>,
+    ) {
+        (
+            &mut self.config.missions,
+            &mut self.old_scores,
+            &mut self.old_last_side,
+        )
+    }
     /// H69H refreshes live NPC membership and its existing identity latch.
     /// Admission, join ordering and encoders keep reading this same world.
     pub fn live_world_projection_mut(
@@ -861,6 +876,37 @@ impl JoinSession {
         let Some(seat) = self.seats.get(&peer).cloned() else {
             return Vec::new();
         };
+        let Some(home) = self
+            .config
+            .world
+            .sectors
+            .iter()
+            .find(|sector| sector.id == seat.view.sector_id)
+            .cloned()
+        else {
+            return Vec::new();
+        };
+        self.player_info_latch
+            .retain(|(recipient, _)| *recipient != peer);
+        let mut packets = Vec::new();
+        self.complete_join_and_launch(peer, &seat, seat.view.hull_id, &home, &mut packets, now_ms);
+        packets
+    }
+
+    /// H69E exposes the existing join encoder for H52B's retained physical
+    /// connection. Unlike H57 socket replacement, its H56 cookie survives.
+    /// C# Server.Lobby.cs:5633-5640 uses NextCookie(EnsurePeerUpdate(from)).
+    pub fn replay_retained_connection(
+        &mut self,
+        peer: u32,
+        now_ms: i64,
+        cookie_counter: u8,
+    ) -> Vec<Packet> {
+        let Some(seat) = self.seats.get_mut(&peer) else {
+            return Vec::new();
+        };
+        seat.cookie_counter = cookie_counter;
+        let seat = seat.clone();
         let Some(home) = self
             .config
             .world

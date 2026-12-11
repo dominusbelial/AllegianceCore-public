@@ -82,7 +82,12 @@ def main():
                     observed[backend]=normalize(json.loads(result.read_text()))
             diff=difference(observed['csharp'],observed['rust'])
             assert diff is None,f'scenario=selected-research-{transport} step=join field={diff}'
-            messages=list(packet_messages(observed['rust']['connections'][0]))
+            # The complete comparison above includes every UDP stream. These
+            # adjacency checks concern the reliable join lane: ADU2 permits a
+            # keyed periodic packet between two reliable briefing messages.
+            connection=observed['rust']['connections'][0]
+            if isinstance(connection,dict):connection=connection['ordered']
+            messages=list(packet_messages(connection))
             ids=[fmid for fmid,_ in messages]
             assert ids.count(992)==ids.count(996)==1
             selected=ids.index(992)

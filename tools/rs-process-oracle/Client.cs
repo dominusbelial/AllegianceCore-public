@@ -97,6 +97,15 @@ internal sealed class Client : ITransportSite, IDisposable
         using var first = new Client(uri);
         short ship = await first.Join();
         var joined = first.Snapshot(EnterGame.Fmid);
+        if (args.Contains("--periodic-asteroids"))
+        {
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var asteroids = await first.Wait(AsteroidsUpdate.Fmid, deadline.Token);
+            File.WriteAllText(args[1], JsonSerializer.Serialize(new { transport=uri.Scheme,ship,
+                asteroids=Program.Hex(asteroids) })+"\n");
+            await first.Logoff();
+            return 0;
+        }
         if (args.Contains("--periodic"))
         {
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));

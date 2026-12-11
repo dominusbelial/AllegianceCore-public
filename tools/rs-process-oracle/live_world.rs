@@ -800,8 +800,13 @@ pub fn trace(path: &Path) -> Value {
             launcher_input::bodies(&world, &mut row);
         }
         if let Some(relay) = &mut relay {
-            row["hitRelay"] = relay.snapshot(&world, &session, rows.len() as u32);
-            row["outputBindings"] = relay.bindings();
+            let packets = relay.snapshot(&world, &session, rows.len() as u32);
+            if input["periodic"].as_bool().unwrap_or(false) {
+                row["periodic"] = packets;
+            } else {
+                row["hitRelay"] = packets;
+                row["outputBindings"] = relay.bindings();
+            }
         }
         if let Some(t) = &mut teams {
             row["teams"] = t.snapshot(&world);

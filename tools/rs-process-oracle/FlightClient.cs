@@ -9,7 +9,7 @@ namespace RsProcessOracle;
 // Public synthetic pilot driver; shipped transports, CRC and codecs are used
 // unchanged. Native reports retain the last authoritative position/velocity;
 // the authored aim and controls are inputs, never an injected damage result.
-internal sealed class FlightClient : ITransportSite,IDisposable
+internal sealed partial class FlightClient : ITransportSite,IDisposable
 {
     readonly object gate=new();
     readonly ITransport transport;
@@ -32,7 +32,8 @@ internal sealed class FlightClient : ITransportSite,IDisposable
         transport=uri.Scheme switch {
             "tcp"=>new TcpTransport(this),
             "ws"=>new WebSocketTransport(this,WebSocketEndpoint.FromConfiguration(uri.AbsoluteUri),"http://localhost"),
-            _=>throw new ArgumentException("TCP and WS required"),
+            "udp"=>new UdpTransport(this),
+            _=>throw new ArgumentException("TCP, WS or UDP required"),
         };
     }
     public void OnPeerJoined(ConnectionId id,string name) {}
@@ -55,10 +56,12 @@ internal sealed class FlightClient : ITransportSite,IDisposable
         try {
             var messages=FedPacket.Unpack(bytes);
             lock(gate) {
+                ObserveNormalPacket(bytes,messages);
                 frames++;
                 foreach(var message in messages) {
                     ushort fmid=FedMessageHeader.Read(message).Fmid;
                     counts[fmid]=counts.GetValueOrDefault(fmid)+1;
+                    ObserveNormal(message);
                     switch(fmid) {
                         case LogonAck.Fmid:
                             var ack=LogonAck.Decode(message);if(!ack.FValidated)throw new InvalidOperationException(ack.CharNameOrFailureReason);ship=ack.ShipID;break;

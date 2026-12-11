@@ -270,10 +270,14 @@ impl Updates {
         }
     }
     pub fn finish(self) {
+        let _ = self.finish_counted();
+    }
+    pub fn finish_counted(self) -> u64 {
         drop(self.tx);
         if let Some(thread) = self.thread {
             let _ = thread.join();
         }
+        self.completed.load(std::sync::atomic::Ordering::Acquire)
     }
 }
 
@@ -288,6 +292,63 @@ pub struct MatchEnd<'a> {
     pub tick: i64,
 }
 impl MatchEnd<'_> {
+    /// The live countdown owner supplies the decision and final score inputs.
+    /// Publication is complete before the successor world is installed.
+    pub fn countdown(
+        &self,
+        game: &mut crate::rules::matchplay::Match,
+        now: f64,
+        mut rotate: impl FnMut(),
+    ) -> bool {
+        use crate::{broadcast::publisher::Category, rules::matchplay::Output, wire::frame};
+        if !game.countdown(now, false).expired {
+            return false;
+        }
+        let mut builder = Some(
+            self.publisher
+                .begin(self.tick)
+                .expect("countdown result boundary"),
+        );
+        let peers: Vec<_> = game
+            .players
+            .iter()
+            .filter(|p| p.connected && p.in_scope)
+            .map(|p| p.connection)
+            .collect();
+        game.resolve_countdown(now, false, &mut |output: Output<'_>| match output {
+            Output::StageChanged(stage) => {
+                let bytes = crate::rules::rotation::migrate::mission_stage(stage as i32);
+                let mut packet = vec![0; bytes.len() + 4];
+                frame::pack_into(&[&bytes], &mut packet).expect("stage packet");
+                for &peer in &peers {
+                    builder.as_mut().expect("stage before result").queue_frozen(
+                        peer,
+                        &packet,
+                        0,
+                        true,
+                        Category::Other,
+                    );
+                }
+            }
+            Output::Publish { connection, packet } => {
+                builder
+                    .as_mut()
+                    .expect("result before rotation")
+                    .queue_frozen(connection, packet, 0, true, Category::Other);
+            }
+            Output::RotationMayStart => {
+                builder.take().expect("one result").complete();
+                self.publisher.flush();
+                rotate();
+            }
+            Output::UpdateCheckMayStart => self.updates.on_output(&Output::UpdateCheckMayStart),
+            _ => {}
+        });
+        if let Some(builder) = builder {
+            builder.complete();
+        }
+        true
+    }
     pub fn declare(
         &self,
         game: &mut crate::rules::matchplay::Match,

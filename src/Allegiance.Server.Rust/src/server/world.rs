@@ -148,3 +148,72 @@ pub fn boot<'a>(
         })
         .collect()
 }
+
+/// Rebuild an incarnation through H23 after H52B has selected the next match.
+/// The old world is quiescent and its peer projections have been retired.
+/// C# Server.Lobby.cs:713-770; native fsmission.cpp:3490-3527.
+pub fn rotate<'a>(
+    owner: &mut Owner<'a>,
+    old: &RuntimeWorld,
+    input: &'a ColdWorld,
+    selection: &crate::rules::rotation::Selection,
+) -> Result<RuntimeWorld, StartupError> {
+    let mut random = old.live.state.random.clone();
+    let seed = match selection.map_seed {
+        Some(seed) => seed,
+        None => random.next_max(i32::MAX).expect("positive map seed range"),
+    };
+    let mut map_random = NetRandom::new(seed);
+    // The normal-game fixture is a fixed map/civ/home policy. H23 can retain
+    // the same immutable configuration while H52B advances its own selection
+    // counters and the mission RNG continues. Varying-config rotation needs
+    // a retained configuration arena, outside this fixed-fixture boundary.
+    if selection.swapped
+        || selection
+            .civ_ids
+            .iter()
+            .map(|&id| i32::from(id))
+            .collect::<Vec<_>>()
+            != input.options.civ_ids
+    {
+        return Err(StartupError(
+            "normal-game rotation changed its fixed civ/home configuration".into(),
+        ));
+    }
+    let boot = population::boot_with(
+        &input.core,
+        &input.map,
+        &input.options,
+        &mut map_random,
+        &mut random,
+    )
+    .map_err(|e| StartupError(e.to_string()))?;
+    let key = owner
+        .rotate(old.key, boot)
+        .ok_or_else(|| StartupError("H24 rotation still has live peer projections".into()))?;
+    let mut live = super::live::LiveWorld::from_boot(
+        key,
+        &owner.world(key).expect("successor").boot,
+        Arc::clone(&input.core),
+        owner.now,
+        random,
+    )?;
+    live.load_weapon_geometry(&input.art_path)?;
+    live.stages.native_ship_phases = input.native_ship_phases;
+    live.stages.stage = Stage::NotStarted;
+    live.state.ships.started = false;
+    live.state.native_goto = input.native_goto;
+    live.state.crowding = input.crowding;
+    live.set_friendly_fire(input.friendly_fire);
+    live.state.host = Some(super::live::death::Host::new(20261207, 32767));
+    let registry = super::live::registry::Projection::adopt(
+        &mut live,
+        owner.world_mut(key).expect("successor"),
+    );
+    Ok(RuntimeWorld {
+        key,
+        live,
+        registry,
+        session: Default::default(),
+    })
+}

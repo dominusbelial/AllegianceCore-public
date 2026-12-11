@@ -288,6 +288,301 @@ impl Process {
         }
         self.join.peer_joined(physical, utc_ms());
     }
+    fn flush_match_events(
+        &mut self,
+        world: &super::world::RuntimeWorld,
+        tick: u32,
+        now: f64,
+        publisher: &Publisher,
+    ) {
+        self.freeze_out();
+        if let Some(output) = &mut self.output {
+            let connections = &self.connections;
+            output.refresh(self.join.config(), &self.join.snapshot(), |peer| {
+                connections.values().any(|c| c.logical == peer)
+            });
+            output.refresh_live(&world.live, &world.session, tick, now);
+            output.live_effects(&world.live, tick, now, &mut self.emissions);
+            output.finish_combat(&mut self.emissions);
+        }
+        let mut builder = publisher.begin(i64::from(tick)).expect("pre-result events");
+        for offer in self.emissions.0.drain(..) {
+            builder.queue_frozen(
+                offer.peer,
+                &offer.bytes,
+                offer.key,
+                offer.guaranteed,
+                Category::Other,
+            );
+        }
+        builder.complete();
+        publisher.flush();
+    }
+    /// H52B chooses allocation, re-seat order, leadership and lobby messages;
+    /// H53 reuses its existing full join encoder for each new canonical ship.
+    fn rotate_match<'a>(
+        &mut self,
+        boot: &'a Bootstrap,
+        owner: &mut Owner<'a>,
+        worlds: &mut [super::world::RuntimeWorld],
+        game: &mut super::matchplay::Game,
+        now_ms: i64,
+    ) -> Result<(), super::StartupError> {
+        use crate::rules::rotation::{self as r, migrate::FreshSide};
+        let old = self.join.snapshot();
+        let seats: Vec<_> = old
+            .seats
+            .iter()
+            .filter(|s| {
+                self.connections
+                    .values()
+                    .any(|c| c.authenticated && c.logical == s.peer)
+            })
+            .cloned()
+            .collect();
+        let old_sides = old.sides.iter().map(|s| (s.id, s.leader_ship_id)).collect();
+        let poses: BTreeMap<_, _> = seats
+            .iter()
+            .filter_map(|seat| {
+                worlds[0]
+                    .session
+                    .flight
+                    .actor(seat.peer)
+                    .map(|actor| (seat.peer, actor.pose))
+            })
+            .collect();
+        let selection = game
+            .rotation
+            .advance_match()
+            .map_err(|e| super::StartupError(e.message()))?;
+        let handles: Vec<_> = owner
+            .world(worlds[0].key)
+            .expect("finished world")
+            .members(crate::world::Kind::Ship)
+            .map(|(h, _, _)| h)
+            .collect();
+        for h in handles {
+            let entity = owner.world_mut(worlds[0].key).unwrap().get_mut(h).unwrap();
+            entity.peer = None;
+            let (id, in_sector) = (entity.id, entity.sector.is_some());
+            // H69F inserted compatibility models through World rather than
+            // Owner::insert_entity. Adopt that ship-ID lease before H24's
+            // ordinary retirement balances it (tick.rs:259-263).
+            if in_sector && !owner.ship_ids.is_live(id) {
+                owner.ship_ids.retain(id);
+            }
+        }
+        let fresh = super::world::rotate(owner, &worlds[0], &boot.cold[0], &selection)?;
+        worlds[0] = fresh;
+        let config = self.join.config().clone();
+        let fresh_sides = config
+            .world
+            .sides
+            .iter()
+            .map(|s| FreshSide {
+                id: s.id,
+                home_station: config
+                    .world
+                    .home_sector(s.id)
+                    .and_then(|home| config.world.dock_station(home, s.id))
+                    .map(|st| st.station_id),
+            })
+            .collect();
+        let next = *self.join.logon_session_mut().ship_allocation_mut().0;
+        let mut migration = r::Migration::new(r::MigrationInput {
+            seats: seats
+                .iter()
+                .map(|s| r::PeerSeat {
+                    conn: s.peer,
+                    ship_id: s.ship_id,
+                    side_id: Some(s.side_id),
+                    ready: self.ready_known.contains(&s.peer).then(|| {
+                        self.resume
+                            .peers
+                            .iter()
+                            .flatten()
+                            .find(|p| p.conn == s.peer)
+                            .is_some_and(|p| p.ready)
+                    }),
+                    request_name: Some(s.name.clone()),
+                    name: s.name.clone(),
+                    mission: 0,
+                })
+                .collect(),
+            old_mission: 0,
+            old_sides,
+            old_owner_side: old.mission_owner_side,
+            fresh_sides,
+            next_ship_id: next,
+            live_ids: seats.iter().map(|s| s.ship_id).collect(),
+            initial_miners: 0,
+            auto_next_match: false,
+            timed_auto_seat: false,
+            batch: usize::MAX,
+            countdown_target: None,
+            now: owner.now,
+        });
+        let outcome = migration.drain_to_completion(1024);
+        let (missions, scores, last_sides) = self.join.match_reset_projection_mut();
+        missions[0].stage = 0;
+        missions[0].over = false;
+        scores.clear();
+        last_sides.clear();
+        self.join.live_world_projection_mut().1.clear();
+        let (leaders, owner_side) = self.join.ownership_projection_mut();
+        leaders.clear();
+        *owner_side = outcome.owner_side;
+        for peer in &outcome.prepared {
+            if peer.is_old_leader {
+                leaders.insert(peer.side_id, peer.new_ship_id);
+            }
+        }
+        self.resume.rotate();
+        for peer in &outcome.prepared {
+            let home = config
+                .world
+                .home_sector(peer.side_id)
+                .ok_or_else(|| super::StartupError("migration home sector absent".into()))?;
+            let station = config
+                .world
+                .dock_station(home, peer.side_id)
+                .map_or(-1, |s| s.station_id);
+            let seat = self
+                .join
+                .seat_view_mut(peer.conn)
+                .expect("retained migrant");
+            seat.ship_id = peer.new_ship_id;
+            seat.side_id = peer.side_id;
+            seat.sector_id = home.id;
+            seat.station_id = station;
+            seat.money = 0;
+            seat.score = Default::default();
+            // AssignMigratedShip replaces dictionary values, so the global
+            // peer count stays constant across this prep pass (Server.cs:1282).
+            let count = seats.len();
+            seat.position_bits = [
+                720. * (1. + (count % 12) as f32),
+                730.,
+                920. + (count / 12) as f32 * 720.,
+            ]
+            .map(f32::to_bits);
+            let seat = seat.clone();
+            if let Some(admission) = self
+                .join
+                .logon_session_mut()
+                .seated_projection_mut(peer.conn)
+            {
+                admission.ship_id = peer.new_ship_id;
+                admission.side_id = peer.side_id;
+            }
+            self.resume.seat(
+                resume::Seat {
+                    peer: peer.conn,
+                    ship: peer.new_ship_id,
+                    name: seat.name,
+                    side: peer.side_id,
+                    sector: home.id,
+                    station: (station >= 0).then_some(station),
+                    hull: seat.hull_id,
+                    token: self.tokens.get(&peer.conn).copied().unwrap_or(0),
+                    ready: peer.ready.unwrap_or(false),
+                    account: None,
+                    wallet: 0,
+                    value: 0,
+                    controls_neutral: true,
+                },
+                now_ms,
+            );
+        }
+        *self.join.logon_session_mut().ship_allocation_mut().0 = outcome.next_ship_id;
+        owner.ship_ids.set_counter(outcome.next_ship_id);
+        self.teams = Default::default();
+        let world = &mut worlds[0];
+        world.live.state.host.as_mut().unwrap().side_names.extend(
+            config
+                .world
+                .sides
+                .iter()
+                .map(|s| (s.id, s.name.as_bytes().to_vec())),
+        );
+        world.session.synchronize(
+            &mut world.live,
+            self.join.config(),
+            &self.join.snapshot(),
+            |peer| self.connections.values().any(|c| c.logical == peer),
+        )?;
+        // The physical connection survives H52B. Retain its input receipt and
+        // let H56 invalidate the old ship's pose before the fresh join burst.
+        // C# Server.Lobby.cs:5633-5640; native fsship.h:313-321.
+        for (&peer, &pose) in &poses {
+            let index = world.session.flight.peer_index(peer).unwrap();
+            let actor = &mut world.session.flight.actors[index];
+            actor.pose = pose;
+            let identity = actor.ship;
+            let cookie = world
+                .session
+                .flight
+                .authorized_reposition(identity)
+                .unwrap();
+            world
+                .live
+                .state
+                .host
+                .as_mut()
+                .unwrap()
+                .bind(peer, identity, cookie);
+        }
+        world.session.packets.clear();
+        world.live.seed_starting_visibility();
+        super::session_projection::refresh(&mut self.join, &mut self.resume, world);
+        world
+            .registry
+            .refresh(&mut world.live, owner.world_mut(world.key).unwrap());
+        world
+            .registry
+            .session_peers(&world.session, owner.world_mut(world.key).unwrap());
+        self.output = Some(super::output::Output::new(
+            &boot.settings,
+            self.join.config(),
+        )?);
+        self.output.as_mut().unwrap().rotation_join();
+        for peer in &outcome.prepared {
+            let mut burst = self.join.replay_retained_connection(
+                peer.conn,
+                utc_ms(),
+                poses.get(&peer.conn).map_or(0, |pose| pose.cookie),
+            );
+            let lobby = outcome.packets.iter().find(|p| {
+                p.recipient == peer.conn
+                    && p.messages
+                        .first()
+                        .is_some_and(|m| m.get(2..4) == Some(&121u16.to_le_bytes()))
+            });
+            if let Some(lobby) = lobby {
+                let packet = burst
+                    .iter_mut()
+                    .find(|p| {
+                        p.messages
+                            .first()
+                            .is_some_and(|m| m.get(2..4) == Some(&121u16.to_le_bytes()))
+                    })
+                    .expect("H53 lobby snapshot");
+                packet.messages.clone_from(&lobby.messages);
+            }
+            self.out.extend(burst);
+        }
+        game.rotations += 1;
+        game.matcher.stage = crate::world::Stage::NotStarted;
+        self.log.line(format!("[matchup] {}", selection.receipt));
+        self.log.line(format!(
+            "[normal-fixture] rotation={} cookie={} incarnation={} peers={} stage=NotStarted",
+            game.rotations,
+            world.key.cookie,
+            world.key.incarnation,
+            outcome.prepared.len()
+        ));
+        Ok(())
+    }
     fn disconnected(&mut self, physical: u32, requested: bool, now: i64) {
         let Some(conn) = self.connections.remove(&physical) else {
             return;
@@ -303,12 +598,16 @@ impl Process {
                 .unwrap_or_else(|e| e.into_inner())
                 .remove(&id);
         }
-        if let Some(output) = &mut self.output {
-            output.retire_peer(id);
-        }
         self.credentials.left(id);
         self.ping.forget_peer(id);
         let (_, receipt) = self.resume.disconnect(id, requested, 5, now);
+        if let Some(output) = &mut self.output {
+            if receipt.outcome == Outcome::Parked {
+                output.park_peer(id);
+            } else {
+                output.retire_peer(id);
+            }
+        }
         if receipt.outcome != Outcome::Parked {
             let h53 = self.join.leave(id, requested);
             self.out
@@ -452,6 +751,9 @@ impl Process {
                                     .map(|p| Packet::new(p.recipient, p.messages)),
                             );
                             self.ready_known.insert(lease.conn);
+                            if let Some(output) = &mut self.output {
+                                output.resume_peer(lease.conn);
+                            }
                             let mut burst = self.join.replay_join(lease.conn, utc_ms());
                             // C# Server.Lobby.cs:5320-5324 includes the restored
                             // false ready flag too. H53's fresh seats have no
@@ -831,7 +1133,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
         .and_then(|v| v.as_f64())
         .unwrap_or(1.0);
     let mut worlds = super::world::boot(&mut owner, &boot.cold)?;
-    if boot.session_flight {
+    if !worlds.is_empty() {
         if worlds.len() != 1
             || boot.join.missions.len() != 1
             || worlds[0].key.cookie != boot.join.missions[0].cookie
@@ -870,7 +1172,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             _ => crate::world::Stage::Over,
         };
         world.live.state.ships.started = world.live.stages.stage == crate::world::Stage::Started;
-        world.session.fixture_launch = true;
+        world.session.fixture_launch = boot.session_flight;
         world.live.state.host = Some(super::live::death::Host::new(20261207, 32767));
         world.live.state.host.as_mut().unwrap().side_names.extend(
             boot.join
@@ -881,6 +1183,16 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
         );
     }
 
+    let mut game = if boot.normal_game {
+        if worlds.len() != 1 {
+            return Err(super::StartupError(
+                "normalGameScenario requires one cold world".into(),
+            ));
+        }
+        Some(super::matchplay::Game::new(&boot, &worlds[0])?)
+    } else {
+        None
+    };
     let logging = Logging::start(flag(&boot.settings.values, "consoleVerbose", false))?;
     let log = logging.log.clone();
     let mut ingress = ingress::Ingress::<()>::new(ingress::Settings::default());
@@ -921,6 +1233,10 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
         Options::default(),
     );
     let mut process = Process::new(&boot, routes, log.clone())?;
+    // Every cold world projects its canonical live session and periodic state.
+    // The explicit sessionFlight fixture only adds the one-time launch input.
+    // C# Server.Lifecycle.cs:953-1008; Server.Broadcast.cs:405-550.
+    process.session_flight = !worlds.is_empty();
     if process.session_flight {
         *process.join.logon_session_mut().ship_allocation_mut().0 = owner.ship_ids.counter();
     }
@@ -956,6 +1272,12 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             return Err(super::StartupError(
                 "socket owner stopped unexpectedly".into(),
             ));
+        }
+        // Test-only terminal boundary: the public scenario drains the complete
+        // rotation tick across independent transport lanes before SIGTERM.
+        if boot.freeze_after_rotation && game.as_ref().is_some_and(|g| g.rotations != 0) {
+            thread::sleep(Duration::from_millis(5));
+            continue;
         }
         let now = Instant::now();
         if now < next {
@@ -1145,6 +1467,45 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                     );
                 }
             }
+            if event == tick::Event::Step("periodicRules")
+                && let Some(game) = game.as_mut()
+            {
+                game.refresh(&worlds[0], &process.join, owner.now, |peer| {
+                    process.connections.values().any(|c| c.logical == peer)
+                });
+                if game.matcher.countdown(owner.now, false).expired {
+                    process.flush_match_events(
+                        &worlds[0],
+                        owner.ticks as u32,
+                        owner.now,
+                        &publisher,
+                    );
+                    let mut matcher = game.matcher.clone();
+                    let mut failure = None;
+                    let declared = super::services::MatchEnd {
+                        publisher: &publisher,
+                        updates: &updates,
+                        tick: owner.ticks,
+                    }
+                    .countdown(&mut matcher, owner.now, || {
+                        if let Err(error) =
+                            process.rotate_match(&boot, owner, &mut worlds, game, ms)
+                        {
+                            failure = Some(error);
+                        }
+                    });
+                    if let Some(error) = failure {
+                        process
+                            .log
+                            .line(format!("[normal-fixture] rotation failed: {error}"));
+                        return Err(tick::CallbackError);
+                    }
+                    if declared {
+                        matcher.stage = crate::world::Stage::NotStarted;
+                        game.matcher = matcher;
+                    }
+                }
+            }
             if event == tick::Event::Advanced {
                 process.advance(&network, ms, owner, &commands);
                 if process.session_flight {
@@ -1317,7 +1678,13 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
     for line in effects.console {
         log.line(line);
     }
-    updates.finish();
+    let update_checks = updates.finish_counted();
+    if let Some(game) = game {
+        println!(
+            "[normal-fixture] rotations={} updateChecks={} stage={:?}",
+            game.rotations, update_checks, game.matcher.stage
+        );
+    }
     logging.finish();
     Ok(admin::drain::EXIT_CODE)
 }

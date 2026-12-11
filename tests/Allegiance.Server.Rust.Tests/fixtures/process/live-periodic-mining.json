@@ -1,0 +1,216 @@
+{
+  "core": "live/core.igc",
+  "map": "live/map.igc",
+  "seed": 123,
+  "now": 0,
+  "ships": [
+    {
+      "id": 900,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        1040,
+        0,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": []
+    },
+    {
+      "id": 901,
+      "hull": 0,
+      "side": 0,
+      "sector": 0,
+      "position": [
+        1000,
+        40,
+        0
+      ],
+      "velocity": [
+        0,
+        0,
+        0
+      ],
+      "parts": []
+    }
+  ],
+  "ticks": [
+    {
+      "nowBits": "3fa999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fb999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fc3333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3fc999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd0000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd3333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd6666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3fd999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fdccccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe0000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe199999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe3333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe4cccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe6666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe8000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3fe999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3feb333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3feccccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3fee666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff0000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff0cccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff199999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff2666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff3333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff4000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff4cccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff599999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff6666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff7333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff8000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff8cccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3ff999999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3ffa666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3ffb333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "3ffc000000000000",
+      "controls": []
+    },
+    {
+      "nowBits": "3ffccccccccccccd",
+      "controls": []
+    },
+    {
+      "nowBits": "3ffd99999999999a",
+      "controls": []
+    },
+    {
+      "nowBits": "3ffe666666666667",
+      "controls": []
+    },
+    {
+      "nowBits": "3fff333333333334",
+      "controls": []
+    },
+    {
+      "nowBits": "4000000000000000",
+      "controls": []
+    }
+  ],
+  "periodic": true,
+  "session": true,
+  "attach": [
+    {
+      "peer": 41,
+      "ship": 900
+    },
+    {
+      "peer": 42,
+      "ship": 901
+    }
+  ]
+}

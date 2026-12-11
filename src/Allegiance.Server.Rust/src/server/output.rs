@@ -34,11 +34,34 @@ pub struct Output {
     generation: u64,
     joined: Vec<u32>,
     acknowledged: Vec<(u32, Vec<u8>)>,
+    resuming: Vec<u32>,
+    rotation_join: bool,
 }
 struct ExportSink<'a>(&'a mut dyn Offers);
 impl export::Offers for ExportSink<'_> {
     fn offer(&mut self, peer: u32, bytes: &[u8], _: Category) {
         self.0.offer(peer, bytes, 0, true);
+    }
+}
+struct MineSink<'a> {
+    events: &'a mut Events,
+    world: &'a events::World,
+    now: f64,
+    out: &'a mut dyn Offers,
+}
+impl export::Offers for MineSink<'_> {
+    fn offer(&mut self, peer: u32, bytes: &[u8], _: Category) {
+        if let Ok(mine) = crate::wire::export::MineExport::decode(&bytes[..bytes.len() - 4])
+            && let Some(source) = self
+                .world
+                .ships
+                .iter()
+                .position(|s| s.view.pose.id == mine.payload.launcher_id)
+        {
+            self.events
+                .ensure_source_pose(self.world, peer, source, self.now, self.out);
+        }
+        self.out.offer(peer, bytes, 0, true);
     }
 }
 fn visibility(seen: [bool; 6]) -> SideVisibility {
@@ -150,6 +173,8 @@ impl Output {
             generation: 0,
             joined: Vec::new(),
             acknowledged: Vec::new(),
+            resuming: Vec::new(),
+            rotation_join: false,
         })
     }
     fn identity(&mut self, ship: i16) -> u64 {
@@ -267,9 +292,14 @@ impl Output {
                 }
                 self.acknowledged.push((peer, message.to_vec()));
             }
-            90 => self.acknowledged.push((peer, message.to_vec())),
+            90 if !self.rotation_join => self.acknowledged.push((peer, message.to_vec())),
             _ => {}
         }
+    }
+    /// Rotation skips the ordinary join's status-history commit/dump.
+    /// C# Server.Lobby.cs:5410-5419; fresh histories send on the first pass.
+    pub fn rotation_join(&mut self) {
+        self.rotation_join = true;
     }
     fn prime_discovery(&mut self) {
         if self.joined.is_empty() {
@@ -285,7 +315,9 @@ impl Output {
         for &peer in &self.joined {
             if let Some(p) = world.peers.iter().find(|p| p.conn == peer).copied() {
                 if let Some(side) = p.side {
-                    self.events.dirty_side(side);
+                    if !self.resuming.contains(&peer) {
+                        self.events.dirty_side(side);
+                    }
                     let visible = world
                         .stations
                         .iter()
@@ -296,12 +328,29 @@ impl Output {
                         .sweep_station_identities(&mut world, side, &[peer], &visible, &mut Discard)
                         .expect("join stations");
                 }
-                self.sweeper
-                    .send_status_dump_to_joiner(&world, peer, p.ship, &mut Discard)
-                    .expect("join status");
+                if !self.rotation_join {
+                    self.sweeper
+                        .send_status_dump_to_joiner(&world, peer, p.ship, &mut Discard)
+                        .expect("join status");
+                }
             }
         }
         self.joined.clear();
+        self.resuming.clear();
+        self.rotation_join = false;
+    }
+    /// C# parks the whole LiveShip, including LastBroadcast; the new physical
+    /// connection replays discovery but does not create a new first own pose
+    /// or a TryJoinSide object-sync dirty edge (ReconnectGrace.cs:304-350).
+    pub fn park_peer(&mut self, peer: u32) {
+        self.acknowledged.retain(|(p, _)| *p != peer);
+        self.states.retire_peer(peer);
+        self.sweeper.on_peer_removed(peer);
+    }
+    pub fn resume_peer(&mut self, peer: u32) {
+        if !self.resuming.contains(&peer) {
+            self.resuming.push(peer);
+        }
     }
     pub fn retire_peer(&mut self, peer: u32) {
         self.acknowledged.retain(|(p, _)| *p != peer);
@@ -319,6 +368,22 @@ impl Output {
         self.sweeper
             .sweep_ship_exports(&self.exports, &mut ExportSink(out))
             .expect("validated exports");
+        if phase == Phase::After {
+            self.sweeper
+                .sweep_mine_exports(
+                    &self.exports,
+                    &mut MineSink {
+                        events: &mut self.events,
+                        world: &self.world,
+                        now,
+                        out,
+                    },
+                )
+                .expect("validated mine exports");
+            self.sweeper
+                .sweep_discovery_exports(&self.exports, &mut ExportSink(out))
+                .expect("validated discovery");
+        }
         self.sweeper
             .sweep_ship_statuses(&self.exports, &mut ExportSink(out))
             .expect("validated statuses");
@@ -462,14 +527,30 @@ impl Output {
         });
         self.schedule = schedule;
     }
+    pub fn finish_combat(&mut self, out: &mut dyn Offers) {
+        self.events.complete_gunfire(out);
+    }
     pub fn after(&mut self, tick: u32, now: f64, out: &mut dyn Offers) {
         self.events.complete_gunfire(out);
         self.events.set_tick(tick);
         self.prefix(tick, now, Phase::After, out);
         self.exports.tick = tick as i64;
-        self.sweeper
-            .sweep_discovery_exports(&self.exports, &mut ExportSink(out))
-            .expect("validated discovery");
+        if !self.schedule.includes(1, Phase::After) {
+            self.sweeper
+                .sweep_mine_exports(
+                    &self.exports,
+                    &mut MineSink {
+                        events: &mut self.events,
+                        world: &self.world,
+                        now,
+                        out,
+                    },
+                )
+                .expect("validated mine exports");
+            self.sweeper
+                .sweep_discovery_exports(&self.exports, &mut ExportSink(out))
+                .expect("validated discovery");
+        }
         let exports = &mut self.exports;
         let sweeper = &mut self.sweeper;
         self.events

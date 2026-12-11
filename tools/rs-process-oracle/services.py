@@ -61,8 +61,8 @@ def wait(predicate,seconds=10):
         time.sleep(.01)
 
 
-def observe(backend):
-    work=WORK/backend;work.mkdir(parents=True,exist_ok=True);lobby=Lobby()
+def observe(backend,order=('udp','tcp','ws')):
+    work=WORK/('-'.join(order))/backend;work.mkdir(parents=True,exist_ok=True);lobby=Lobby()
     try:
         fixture=runtime_fixture(work,lobby=lobby.url)
         value=json.loads(fixture.read_text());port=free_port(True)
@@ -78,11 +78,9 @@ def observe(backend):
             server.process.stdin.write('help\nplayers\n');server.process.stdin.close()
             wait(lambda:any(line.startswith('usage: ') for line in server.lines))
             sessions={}
-            # UDP fresh join first, then retain its seat across TCP and WS.
-            # The reverse order additionally reaches C#'s H62/H63 periodic
-            # output before UDP LOGON; that known composition gap is reported,
-            # never stripped from the observation or normalized away.
-            for transport in ('udp','tcp','ws'):
+            # Both fresh UDP and the TCP/WS -> UDP retained-seat order. Keyed
+            # UDP streams can precede LOGON; the comparison retains them.
+            for transport in order:
                 output=work/(transport+'-client.json')
                 # Retain the same parked pilot across transport changes. A
                 # requested LOGOFF would deactivate the now-empty started side
@@ -103,15 +101,15 @@ def observe(backend):
     finally:lobby.close()
 
 
-def main():
+def main(order=('udp','tcp','ws')):
     result={};errors=[]
     with open('/tmp/allegiance-test-tiers.lock','a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         for backend in ('rust','csharp'):
-            try:result[backend]=observe(backend);print(f'{backend}: POST, stdin commands/EOF, TCP/WS join+resume, UDP join, LAN reply, SIGINT, DELETE, exit=0',flush=True)
+            try:result[backend]=observe(backend,order);print(f'{backend}: order={"->".join(order)} POST, stdin commands/EOF, TCP/WS join+resume, UDP join, LAN reply, SIGINT, DELETE, exit=0',flush=True)
             except Exception as error:errors.append(backend+': '+str(error));print('GAP '+errors[-1],flush=True)
     WORK.mkdir(parents=True,exist_ok=True)
-    (WORK/'observations.json').write_text(json.dumps(result,indent=2)+'\n')
+    (WORK/('observations-'+'-'.join(order)+'.json')).write_text(json.dumps(result,indent=2)+'\n')
     if len(result)==2:
         # Port fields are endpoint identities assigned by the OS, explicitly
         # named, not arbitrary wildcard normalization of payload fields.
@@ -125,7 +123,7 @@ def main():
         diff=difference(result['csharp'],result['rust'],'services')
         if diff:errors.append(diff);print('SERVICE_COMPOSITION_GAP field='+diff,flush=True)
         else:print('PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain',flush=True)
-        (WORK/'normalized.json').write_text(json.dumps(result['rust'],indent=2)+'\n')
+        (WORK/('normalized-'+'-'.join(order)+'.json')).write_text(json.dumps(result['rust'],indent=2)+'\n')
     return int(bool(errors))
 
 

@@ -21,6 +21,31 @@ list in **reverse**.
 ## Top-level layout
 
 
+- **Rust live periodic output and countdown process scenario (RS-H69E)** —
+  `src/Allegiance.Server.Rust/src/server/output.rs` composes H61/H62/H63 by
+  default; `src/Allegiance.Server.Rust/src/server/live/projection.rs` and
+  `src/Allegiance.Server.Rust/src/server/live/periodic.rs` project committed
+  ship/static/armament/pickup state. Parked own-pose history survives physical
+  reconnects; mine discovery orders H63 source identity/status/pose before H61.
+  `src/Allegiance.Server.Rust/src/server/matchplay.rs` drives H52 countdown and
+  H52B fixed-map/civ/home rotation in the explicit `normalGameScenario` fixture,
+  with H60 publication before the real H67 permission. Retained connections
+  advance the H56 cookie across rotation; socket resumes restart it. The public
+  fixture's `freezeAfterRotation` bounds a complete final-tick transport drain. C# `Server.Broadcast.cs`
+  405–550, `Server.Periodic.cs` 33–69, `Server.Lobby.cs` 650–785 and 1030–1234;
+  native `FedSrv/FedSrv.CPP:4237-4254,11051-11062`,
+  `FedSrv/fsmission.cpp:3066-3454,3490-3527`. Proofs:
+  `tools/rs-process-oracle/periodic_world.py`,
+  `tools/rs-process-oracle/normal_game.py`; UDP variance/accounting:
+  `tools/rs-process-oracle/periodic_compare.py` and
+  `tools/rs-process-oracle/udp_join.py`; focused tests:
+  `tests/Allegiance.Server.Rust.Tests/process_periodic.rs`; receipt:
+  `docs/reports/RS_H69E_PERIODIC_SCENARIO.md`; provenance:
+  `docs/parity/rs-h69e-periodic-scenario.csv`. Ordinary Games activation,
+  varying-config rotation, general finale/AI and full-server certification
+  retain their gates.
+
+
 - **Rust launcher inventory and live armament (RS-H42B)** —
   `src/Allegiance.Server.Rust/src/sim/launcher.rs` extends H40 equipment with
   decoded launcher subtypes, mount/load deadlines, capacity and cargo reload;

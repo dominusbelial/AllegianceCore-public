@@ -12292,3 +12292,40 @@ SC2 support selection (civs 3 and 25), P796 varied loadout (civ 35), P999
 strategy reachability (civ 5), and P750 asteroid models. Their 14.3–24.2 second
 executions exceeded the calibrated 13.76 second limit. Isolation does not turn
 this sweep into a green Fast gate.
+
+
+## RS-H69E Fast qualification (2026-12-11 UTC)
+
+One locked Fast run executed **17,749 cases in 693.1 seconds**: **17,738 passed,
+4 failed, 7 not executed**, plus **9 calibrated timing overruns**. Infrastructure
+checks and both quarantine groups passed. The full sweep remains red; no C#
+production/test source, renderer reference or timing threshold changed here.
+Evidence: `TestResults/tiers-20261211T062455.734702Z/fast/summary.json`,
+`.scratch/rs-h69e/fast.log` and `.scratch/rs-h69e/fast-isolation.log`.
+
+| Existing case | Full sweep observation | Isolation |
+| --- | --- | --- |
+| P1091 1920/default Classic and Modern | Hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161`, matching the prior software-GL characterization | No new renderer isolation claimed |
+| `P974SessionOwnershipTests.Dispose_drains_a_stalled_reconnect_and_closes_its_late_socket` | `Dispose returned before the connector ended` (6 s); same previously ledgered case | pass / pass / pass |
+| `BS1BenchmarkSharingTests.Timeout_retains_payload_and_retries_without_waiting_forever` | 6.106 s versus the existing 1.5–5 s range; same previously ledgered case | pass / pass / pass |
+
+All nine timing offenders passed their assertions: P942 research commander
+(civ 5), P832b prosperity trace, P796 varied loadout (civs 25 and 35), P814
+turret preference, SC2 support selection (civs 25 and 3), P1000 civ profile
+(civ 3), and P999 strategy reachability (civ 5). Their 16.77–32.13 seconds
+exceeded the calibrated 16.363 second limit. No new causal diagnosis is claimed.
+
+
+The unchanged external `reconnect-fault` consumer also showed an ACK/replay
+observation window: one complete consumer repeat was **13/14**, with all twelve
+transport/HUD comparisons passing. Twenty paired fresh processes then yielded
+**Rust 18/20 and C# 19/20**; each failure said `Reconnect replaced the
+server-assigned seat`, while both server receipts parked and resumed ship 8098.
+Evidence: `.scratch/rs-h69e/external-final.log`,
+`.scratch/rs-h69e/reconnect-repeat/summary.json` and per-process server logs.
+`ConnectionSession.cs:1512-1522` increments resume success after LOGONACK;
+`tools/reconnect-fault/ExternalReconnect.cs:43-45` immediately checks the world,
+without waiting for its replayed JOINED_MISSION. This is an observed timing
+window on both backends, not a demonstrated server seat replacement. The
+consumer and client remain unchanged. The next full comparison passed **14/14** (`.scratch/rs-h69e/external-final2.log`);
+passing a later run does not erase this observation.
