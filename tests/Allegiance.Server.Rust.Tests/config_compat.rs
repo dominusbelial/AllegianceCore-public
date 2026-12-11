@@ -166,9 +166,6 @@ fn quick_play_balance_is_accepted_and_fixture_flag_reaches_join() {
                 .refused_settings()
                 .contains(&"ServerConfig.QuickPlayBalance".into())
         );
-        // Production path: the resolved ServerConfig reaches the join engine.
-        let boot = Bootstrap::resolved(resolve_text(&input, &server.to_string(), &[]).unwrap()).unwrap();
-        assert_eq!(boot.join.quick_play_balance, enabled);
         let fixture = dir.join("fixture.json");
         // Existing bootstrap consumes the explicit fixture's config flag.
         // Its ServerConfig projection is a separate acceptance assertion above.

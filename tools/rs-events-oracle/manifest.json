@@ -4,7 +4,7 @@
   "src/Allegiance.Server.Rust/src/broadcast/events/periodic.rs": "5b0529e3a2ba1c702f10e233f67b614bc387dab73ca8290f833b54e6216696da",
   "src/Allegiance.Server.Rust/src/broadcast/events/schedule.rs": "6c2664ec624e0be2b8dfe2f36af7c0e950d86e37994444259062978ff7a46c0b",
   "src/Allegiance.Server.Rust/src/broadcast/events/ships.rs": "ec8fa9ae3eaf91ac4a72abbf5bd2d4670e35f93230dc973b75a8e0d336268f89",
-  "src/Allegiance.Server.Rust/src/broadcast/events.rs": "b745e2e3c2f335a437866d3e0a4822078d3ad52a519421f59d05b996f0f4d3b3",
+  "src/Allegiance.Server.Rust/src/broadcast/events.rs": "79c1563d5fbea6a39849ef99147fa52362ac485892400eb94e43851840121854",
   "tests/Allegiance.Server.Rust.Tests/events.rs": "744556cc797202537bd9f00b04953f0fab38ec717db54a3b169a20e3a603c102",
   "tests/Allegiance.Server.Rust.Tests/events_alloc.rs": "ccdbdeec3c3706c4b1f304475d71e602e38df282559a0433f2c3855ca307abd0",
   "tools/rs-events-oracle/Benchmark.cs": "4a034eaee6ae1f1d9d1bfea45f71f3e4c353d464205c8a87171ee7003e8cadae",
