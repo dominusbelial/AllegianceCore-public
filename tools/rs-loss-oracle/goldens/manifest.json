@@ -1,7 +1,7 @@
 {
   "schema": "rs-h51-loss-goldens/1",
   "ownedSources": {
-    "src/Allegiance.Server.Rust/src/rules/loss.rs": "3e9379e68b9e08612c72b0e39e409d6fa4a0aedfb3400426d781552600da9e0e",
+    "src/Allegiance.Server.Rust/src/rules/loss.rs": "dda69047d97b4d96294dbddc00939200b3b4aedd0325f42394eff38efa4d4654",
     "tools/rs-loss-oracle/Program.cs": "ccabf8ad878454fea08c6d7702d725efcd94b36365a87452713cd6ae95e22047",
     "tools/rs-loss-oracle/check.py": "568a16d502b26b350a000bf19249df6c0531cbb22802ce88271745ef691d2957",
     "tools/rs-loss-oracle/corpus.py": "a425f592186441e64e72986fb9f22784d06b7f8b4137ced8d52af1fa8e61c950",
