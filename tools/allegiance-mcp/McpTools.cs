@@ -644,6 +644,13 @@ internal static partial class McpTools
             return Err("spawn_scenario preset conquest requires games[].goals.conquestPercentage > 0 on the server");
         if (preset == "kills" && mgr.Probe.World.Mission?.Goals.IsDeathMatchGame != true)
             return Err("spawn_scenario preset kills requires games[].goals.teamKills > 0 on the server");
+        // P1133 — economy-free deathmatch (kill goal only + no mineable He3 in the
+        // probe's known world). One fighter per pilot, no support/economy seats, no
+        // staging hold. A deathmatch WITH an economy keeps today's composition.
+        bool economyFree = mgr.TryProbeEconomyFree(6000, out var economyObservation, out string economyWhy);
+        if (economyFree)
+            Console.WriteLine($"[deathmatch] spawn composition: fighters only ({economyObservation.KnownAsteroids} known asteroids, "
+                + $"{economyObservation.MineableAsteroids} mineable) — {economyWhy}");
         var finaleSettings = preset is "flags" or "artifacts" or "conquest" or "kills" ? new ShowcaseFinale.Settings(AfterMinutes: 0)
             : ReadFinaleSettings(args, preset == "showcase");
         var finaleNames = new List<string>();
@@ -657,6 +664,9 @@ internal static partial class McpTools
         if (loadoutMode is not (null or "best" or "varied"))
             return Err($"spawn_scenario: `loadout_mode` must be 'best' or 'varied', got '{loadoutMode}'");
         bool variety = loadoutMode is not null ? loadoutMode == "varied" : preset == "showcase";
+        // P1133 — a fighter-only deathmatch buys the best legal fighter: the variety
+        // rotation (spread across every hull/part) is the showcase's and is off here.
+        if (economyFree) variety = false;
         long loadoutSeed = OptInt(args, "loadout_seed") ?? LoadoutVariety.DefaultSeed;
         if (args.ContainsKey("loadout_seed") && TryInt(args["loadout_seed"]) is { } sd && sd <= 0)
             return Err("spawn_scenario: `loadout_seed` must be a positive integer");
@@ -691,8 +701,8 @@ internal static partial class McpTools
             if ((args.ContainsKey("count_a") && countA is < 1 or > 200)
                 || (args.ContainsKey("count_b") && countB is < 1 or > 200))
                 return Err("showcase count_a/count_b must be between 1 and 200");
-            fleetA = Showcase.ComposeShowcaseFleetCount(core, countA).ToList();
-            fleetB = Showcase.ComposeShowcaseFleetCount(core, countB).ToList();
+            fleetA = economyFree ? Showcase.ComposeFighterFleet(core, countA).ToList() : Showcase.ComposeShowcaseFleetCount(core, countA).ToList();
+            fleetB = economyFree ? Showcase.ComposeFighterFleet(core, countB).ToList() : Showcase.ComposeShowcaseFleetCount(core, countB).ToList();
         }
         else
         {
@@ -727,7 +737,7 @@ internal static partial class McpTools
         for (int i = 2; i < participatingSides.Length; i++)
             fleets[sides[i]] = ResolveSideFleet(sideSpecs![i], args, core, showcase, i.ToString());
 
-        if (showcase)
+        if (showcase && !economyFree)
             foreach (short side in participatingSides)
                 fleets[side] = mgr.CivFleet(side, fleets[side].Sum(e => e.Count), fleets[side]).ToList();
         fleetA = fleets[sideA]; fleetB = fleets[sideB];
@@ -736,6 +746,10 @@ internal static partial class McpTools
         // P795 — march (home launch → alephs → staging → converge) is the only
         // battle start; the arena alternative was removed.
         bool staging = OptBool(args, "staging", def: targetSector is not null);
+        // P1133 — an economy-free deathmatch keeps the caller's staging choice; the
+        // per-bot drive skips the staging hold only on a warp-less map (Brawl), where
+        // there is no aleph to stage behind. Multi-sector maps keep the ordinary
+        // wing-crossing discipline so the fleets actually meet.
         int totalA = fleetA.Sum(e => e.Count);
         int totalB = fleetB.Sum(e => e.Count);
 
@@ -747,7 +761,7 @@ internal static partial class McpTools
 
         // Lay minefields (native layer drones) BEFORE the fleets meet.
         var minefieldReports = new List<object>();
-        if (!mgr.PlanOnly && (mgr.Partition is null || mgr.Partition.Index == 0) && args.TryGetValue("minefields", out var mfj) && mfj.ValueKind == JsonValueKind.Object)
+        if (!mgr.PlanOnly && !economyFree && (mgr.Partition is null || mgr.Partition.Index == 0) && args.TryGetValue("minefields", out var mfj) && mfj.ValueKind == JsonValueKind.Object)
             minefieldReports = LayMinefields(mfj, mgr, targetSector, sideA, sideB, core, participatingSides);
 
         var spawnSlots = new List<SpawnBatch.Slot>();
@@ -812,10 +826,12 @@ internal static partial class McpTools
             var slot = slots[si];
             int ordinal = supportOrdinals.GetValueOrDefault(slot.Side);
             supportOrdinals[slot.Side] = ordinal + 1;
-            string pilotRole = (mgr.CivSupportSlot(slot.Side, ordinal, slots.Count(s => s.Side == slot.Side), slot.Role)
-                ?? BotManager.SupportSlot(ordinal, slots.Count(s => s.Side == slot.Side), supportConfig.Share))
-                ? "support" : slot.Role.ToString();
-            if (ordinal == 1 && mgr.Probe.World.Mission?.Goals.IsConquestGame == true) pilotRole = "boarder";
+            string pilotRole = economyFree
+                ? nameof(Showcase.HullRole.Fighter)
+                : (mgr.CivSupportSlot(slot.Side, ordinal, slots.Count(s => s.Side == slot.Side), slot.Role)
+                    ?? BotManager.SupportSlot(ordinal, slots.Count(s => s.Side == slot.Side), supportConfig.Share))
+                    ? "support" : slot.Role.ToString();
+            if (!economyFree && ordinal == 1 && mgr.Probe.World.Mission?.Goals.IsConquestGame == true) pilotRole = "boarder";
             // P637 — per-role target: a BOMBER's own objective is the ENEMY
             // HOME sector (its garrison), not the fighter rendezvous; every
             // other role converges on the rendezvous.
@@ -851,7 +867,8 @@ internal static partial class McpTools
                     slot.LauncherId, slot.LauncherName, useStaging: staging,
                     wingmanBehaviour: slot.Wingman, routePath: routePath, routeIndex: routeIndex,
                     role: pilotRole, reportFailure: false, loadoutVariety: variety,
-                    departure: homeSlot is not null ? mgr.CreateDeparture(homeSlot) : null);
+                    departure: homeSlot is not null ? mgr.CreateDeparture(homeSlot) : null,
+                    economyFree: economyFree);
                 mgr.RegisterCivSlot(spawned.Name, ordinal, sideCount);
                 return spawned;
             }, Priority: homeSlot?.Priority == true));

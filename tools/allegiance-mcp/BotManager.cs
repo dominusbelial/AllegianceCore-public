@@ -477,12 +477,13 @@ internal sealed partial class BotManager : IDisposable
     public SpawnResult SpawnBot(short hullId, string hullName, short? side, IReadOnlyList<ExpandedPartData> parts, string behavior, short? targetSector = null, short? launcherPartId = null, string? launcherRequestName = null,
         bool useStaging = false,
         short wingmanBehaviour = Showcase.DefaultScenarioWingman,
-        IReadOnlyList<short>? routePath = null, int routeIndex = -1, string? role = null, bool reportFailure = true, bool loadoutVariety = false, HomeDeparture? departure = null)
+        IReadOnlyList<short>? routePath = null, int routeIndex = -1, string? role = null, bool reportFailure = true, bool loadoutVariety = false, HomeDeparture? departure = null,
+        bool economyFree = false)
     {
         try
         {
             return SpawnBotCore(hullId, hullName, side, parts, behavior, targetSector, launcherPartId, launcherRequestName,
-                useStaging, wingmanBehaviour, routePath, routeIndex, role, loadoutVariety, departure);
+                useStaging, wingmanBehaviour, routePath, routeIndex, role, loadoutVariety, departure, economyFree);
         }
         catch (Exception ex)
         {
@@ -494,7 +495,8 @@ internal sealed partial class BotManager : IDisposable
     private SpawnResult SpawnBotCore(short hullId, string hullName, short? side, IReadOnlyList<ExpandedPartData> parts, string behavior, short? targetSector = null, short? launcherPartId = null, string? launcherRequestName = null,
         bool useStaging = false,
         short wingmanBehaviour = Showcase.DefaultScenarioWingman,
-        IReadOnlyList<short>? routePath = null, int routeIndex = -1, string? role = null, bool loadoutVariety = false, HomeDeparture? departure = null)
+        IReadOnlyList<short>? routePath = null, int routeIndex = -1, string? role = null, bool loadoutVariety = false, HomeDeparture? departure = null,
+        bool economyFree = false)
     {
         if (!ServerReady)
             throw new InvalidOperationException("spawn_bot: server probe not connected/validated — cannot spawn");
@@ -544,8 +546,11 @@ internal sealed partial class BotManager : IDisposable
             // and warp geometry while it transits clusters the probe never sees.
             Showcase.HullRole? techRole = Enum.TryParse<Showcase.HullRole>(role, true, out var parsedRole) ? parsedRole : null;
             if (string.Equals(role, "boarder", StringComparison.OrdinalIgnoreCase)) techRole = Showcase.HullRole.Fighter;
+            // P1133 — an economy-free deathmatch buys one job per pilot: fighter.
+            // The defensive-mine and aleph-field duties (and the medevac scout pick
+            // inside SeatCombatClient) are economy/objective duties, not combat.
             bool defensiveMines = false;
-            if (techRole == Showcase.HullRole.Fighter)
+            if (techRole == Showcase.HullRole.Fighter && !economyFree)
             {
                 lock (_gate)
                 {
@@ -562,7 +567,7 @@ internal sealed partial class BotManager : IDisposable
             // bit 17 = Rixian) — checked live in the drives/dispensers, never
             // assumed here.
             bool alephFieldDuty = false;
-            if (techRole is Showcase.HullRole.Fighter or Showcase.HullRole.Scout)
+            if (!economyFree && (techRole == Showcase.HullRole.Fighter || techRole == Showcase.HullRole.Scout))
             {
                 lock (_gate)
                 {
@@ -575,7 +580,8 @@ internal sealed partial class BotManager : IDisposable
                 botId, role, out bool medevacScout, out bool canBuyRescueProbe,
                 techRole, selected => { hullId = selected.HullId; hullName = selected.HullName; finalParts = selected.Parts.ToList(); }, support: string.Equals(role, "support", StringComparison.OrdinalIgnoreCase), defensiveMines: defensiveMines,
                 alephFieldMines: alephFieldDuty,
-                loadoutVariety: loadoutVariety, preferTurretBomber: techRole == Showcase.HullRole.Bomber && GunnerPolicy.Effective.Enable, departure: departure));
+                loadoutVariety: loadoutVariety, preferTurretBomber: techRole == Showcase.HullRole.Bomber && GunnerPolicy.Effective.Enable, departure: departure,
+                economyFree: economyFree));
             if (departure?.BoughtDocked != true) DiagnoseProbeLaunch(name, shipId, actualSide);
 
             bot = new ActiveBot(name, hullId, hullName, actualSide, chosenSide, behavior, NextSeed())
@@ -757,7 +763,8 @@ internal sealed partial class BotManager : IDisposable
         int botId, string? roleName, out bool medevacScout, out bool canBuyRescueProbe,
         Showcase.HullRole? techRole = null, Action<TechLoadoutSelector.Selection>? onSelected = null, bool support = false, bool defensiveMines = false,
         bool alephFieldMines = false,
-        bool loadoutVariety = false, bool preferTurretBomber = false, HomeDeparture? departure = null)
+        bool loadoutVariety = false, bool preferTurretBomber = false, HomeDeparture? departure = null,
+        bool economyFree = false)
     {
         bool pickedMedevac = false, pickedCanBuy = false;
         using var ownership = new PendingOwnership(DisposePeer);
@@ -812,11 +819,17 @@ internal sealed partial class BotManager : IDisposable
                         else LogNoMedevacScout(ownSide, s.Civ);
                     }
                 }
-                selected = PickTechLoadout(s, techRole ?? Showcase.HullRole.Fighter, support: support,
-                    defensiveMines: defensiveMines, medevacScout: pickedMedevac, alephFieldMines: alephFieldMines,
-                    varied: loadoutVariety, varietySeed: LoadoutVarietySeed + botId * 1_000_003,
+                // P1133 — in the economy-free deathmatch the initial purchase is the
+                // same best-fighter buy every relaunch makes: no support seat, no
+                // mine/aleph duty, no medevac scout and no variety rotation.
+                selected = PickTechLoadout(s, economyFree ? Showcase.HullRole.Fighter : techRole ?? Showcase.HullRole.Fighter,
+                    support: support && !economyFree,
+                    defensiveMines: defensiveMines && !economyFree, medevacScout: pickedMedevac && !economyFree,
+                    alephFieldMines: alephFieldMines && !economyFree,
+                    varied: loadoutVariety && !economyFree, varietySeed: LoadoutVarietySeed + botId * 1_000_003,
                     preferTurretBomber: preferTurretBomber,
-                    boarding: ConquestGame(cs) && string.Equals(roleName, "boarder", StringComparison.OrdinalIgnoreCase));
+                    boarding: !economyFree && ConquestGame(cs) && string.Equals(roleName, "boarder", StringComparison.OrdinalIgnoreCase),
+                    economyFree: economyFree);
                 return selected is not null;
             }, 15000)) throw new InvalidOperationException($"spawn_bot: '{name}' has no observed legal affordable loadout for role {techRole}");
             hullId = selected!.HullId; parts = selected.Parts;
@@ -3012,8 +3025,13 @@ bool isThreat =
         if (!TryCsPose(cs, bot.ShipId, out var myPos, out _)) return;
         short myCluster = CsSector(cs);
 
-        MaybeCivRipcord(bot, cs, now);
-        if (TryDriveSupport(bot, now)) return;
+        // P1133 — economy-free deathmatch: no ripcord (expansion) and no repair-
+        // support duty; every pilot fights.
+        if (!bot.EconomyFree)
+        {
+            MaybeCivRipcord(bot, cs, now);
+            if (TryDriveSupport(bot, now)) return;
+        }
 
         // P431 — outside a temporary defence engagement, the commanded ship-target
         // wins over the coordinated choice. Defence preserves the order for resumption. While
@@ -3048,6 +3066,11 @@ bool isThreat =
             }
             return;
         }
+
+        // P1133 — every pilot, not only a planned hunter, leaves an enemy home
+        // envelope it is holding with no fight on offer: no spawn camping at the
+        // base that repairs and re-arms the enemy's respawns.
+        if (bot.EconomyFree && TryWithdrawFromEnemyHome(bot, cs, myCluster, KillContacts(bot) ?? [], now)) return;
 
         // The requested role can be locked while this life flies a temporary
         // fighter/scout. Research finales can additionally assign a verified legal
@@ -5083,18 +5106,28 @@ bool isThreat =
             return;
         }
 
+        // P1133 — refresh this life's observed economy mode before any strategy
+        // branch reads it (1 Hz per bot, own world only).
+        _ = BotEconomyFree(bot, now);
+
         MaybeUseDispensers(bot, cs, now);
 
-        if (HasFinaleDestination(bot) && bot.Finale is { } strikeRun
-            && strikeRun.Plans.TryGetValue(bot.Side, out var strikePlan) && bot.TargetSector != strikePlan.Sector)
-            OrderFinaleWingBot(bot, strikeRun, strikePlan, now);
-        if (TryDriveResearchFinaleRefit(bot, cs, now)) return;
-        AdvanceResearchSiegeDuty(bot, cs);
-        // P877 — aleph-field duty: a duty bot with a field-grade mine flies to
-        // the enemy's arrival aleph (or a threatened home aleph) and stations
-        // there while MaybeUseDispensers lays the field. Yields to transit,
-        // live engagements outside drop range, and every higher-priority duty.
-        if (TryDriveAlephField(bot, cs, now, CsSector(cs))) return;
+        // P1133 — an economy-free deathmatch runs no finale, siege, aleph-field or
+        // research-refit duty: those target stations/alephs the match does not pay
+        // for and park pilots away from the kill goal.
+        if (!bot.EconomyFree)
+        {
+            if (HasFinaleDestination(bot) && bot.Finale is { } strikeRun
+                && strikeRun.Plans.TryGetValue(bot.Side, out var strikePlan) && bot.TargetSector != strikePlan.Sector)
+                OrderFinaleWingBot(bot, strikeRun, strikePlan, now);
+            if (TryDriveResearchFinaleRefit(bot, cs, now)) return;
+            AdvanceResearchSiegeDuty(bot, cs);
+            // P877 — aleph-field duty: a duty bot with a field-grade mine flies to
+            // the enemy's arrival aleph (or a threatened home aleph) and stations
+            // there while MaybeUseDispensers lays the field. Yields to transit,
+            // live engagements outside drop range, and every higher-priority duty.
+            if (TryDriveAlephField(bot, cs, now, CsSector(cs))) return;
+        }
 
         short defenseSector = CsSector(cs);
         if (defenseSector >= 0) RecordCombatSectorTransition(bot, cs, defenseSector, now);
@@ -5116,15 +5149,24 @@ bool isThreat =
         // P798 — scouts explore the opening before the fleet commits anywhere.
         // (After the aleph exit-clear: a scout that just transited must clear
         // the warp volume first or it bounces back into the aleph.)
-        if (TryDriveExploration(bot, cs, now)) return;
-        MaybeCivRipcord(bot, cs, now);
-        if (TryDriveSupport(bot, now)) return;
+        // P1133 — an economy-free deathmatch has nothing to discover (Brawl has no
+        // alephs at all): no exploration, ripcord, support or escort duty that would
+        // wait on a path/aleph the map does not contain.
+        if (!bot.EconomyFree)
+        {
+            if (TryDriveExploration(bot, cs, now)) return;
+            MaybeCivRipcord(bot, cs, now);
+            if (TryDriveSupport(bot, now)) return;
+        }
         ReleaseUnscorableKillOrder(bot, cs);
         if (DriveCommanderOrder(bot, now)) return;
-        if (TryDriveFinaleEscort(bot, now)) return;
-        // P801 — a finale bomber holds at the staging point until the volley is
-        // assembled; only the shared go time releases the group.
-        if (HoldFinaleStrike(bot, now)) return;
+        if (!bot.EconomyFree)
+        {
+            if (TryDriveFinaleEscort(bot, now)) return;
+            // P801 — a finale bomber holds at the staging point until the volley is
+            // assembled; only the shared go time releases the group.
+            if (HoldFinaleStrike(bot, now)) return;
+        }
         if (defenseSector >= 0 && TryDriveDefense(bot, defenseSector, now)) return;
         // Fight what hits us or a friendly ship while travelling, without
         // manufacturing a station-defence incident in an empty battle sector.
@@ -5184,7 +5226,10 @@ bool isThreat =
         //    warp's transit sphere until the side is assembled (or the timeout),
         //    then the WHOLE side advances together through the final warp — so no
         //    side trickles into the other's settled position one ship at a time.
-        if (bot.UseStaging)
+        // P1133 — an economy-free deathmatch on a WARP-LESS map (Brawl) launches
+        // straight into combat: no staging hold behind an aleph that does not exist.
+        // A multi-sector map keeps the ordinary wing-crossing discipline.
+        if (bot.UseStaging && !(bot.EconomyFree && WarpLessMap(bot)))
         {
             if (bot.StagingSector < 0)
             {
@@ -5462,6 +5507,11 @@ bool isThreat =
         /// the idle window while not docked (a bot stuck at home holding shows
         /// idle=true so it can be counted live).</summary>
         public required bool Idle { get; init; }
+        /// <summary>P1133 — this life is a LIFEPOD (ejected after a death, or docked
+        /// in its pod): the death leg of the respawn cycle, so a live receipt can
+        /// count deaths (pod entries) and relaunches (new non-pod ship) without
+        /// peeking at server internals.</summary>
+        public bool Pod { get; init; }
     }
 
     private static bool BotWorldReady(ActiveBot bot)
@@ -5584,7 +5634,7 @@ bool isThreat =
                             State = bot.DefenseSector is not null || bot.DefendingInPlace ? "defending" : "active",
                             DefenseSector = bot.DefenseSector ?? (bot.DefendingInPlace ? sector : null),
                             StagingSector = bot.StagingSector, StagePhase = bot.StagePhase,
-                            Velocity = [vel.X, vel.Y, vel.Z], Speed = speed, Idle = idle, AiDecisions = Interlocked.Read(ref bot.AiDecisions),
+                            Velocity = [vel.X, vel.Y, vel.Z], Speed = speed, Idle = idle, Pod = bot.IsPod || bot.PodDocked, AiDecisions = Interlocked.Read(ref bot.AiDecisions),
                         });
                         continue;
                     }
@@ -5604,7 +5654,7 @@ bool isThreat =
                         State = bot.DefenseSector is not null || bot.DefendingInPlace ? "defending" : "active",
                         DefenseSector = bot.DefenseSector,
                         StagingSector = bot.StagingSector, StagePhase = bot.StagePhase,
-                        Velocity = [0, 0, 0], Speed = 0, Idle = idle2, AiDecisions = Interlocked.Read(ref bot.AiDecisions),
+                        Velocity = [0, 0, 0], Speed = 0, Idle = idle2, Pod = bot.IsPod || bot.PodDocked, AiDecisions = Interlocked.Read(ref bot.AiDecisions),
                     });
                 }
                 catch { /* one bot's bad state never breaks list_active_bots */ }

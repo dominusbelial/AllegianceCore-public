@@ -46,6 +46,8 @@
     <InternalsVisibleTo Include="p896-strike-proof" />
     <InternalsVisibleTo Include="p959-strike-proof" />
     <InternalsVisibleTo Include="p925-home-geometry" />
+    <!-- P1133 — the deathmatch match runner drives the real server + bots. -->
+    <InternalsVisibleTo Include="p1133-deathmatch" />
   </ItemGroup>
 
   <ItemGroup>

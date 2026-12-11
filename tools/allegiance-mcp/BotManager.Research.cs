@@ -87,8 +87,30 @@ internal sealed partial class BotManager
                 if (probeBriefing is not null)
                 {
                     ReadyResearchPeer(Probe);
+                    // P1133 — no economy, no research programme. A kill-only match with
+                    // no mineable He3 in the known world cannot pay for the plan's
+                    // miners, constructors or stations; keeping the commander would only
+                    // buy dead drones and park pilots waiting on a bucket. Observed from
+                    // the probe's own world (real wire state), once per pass.
+                    EconomyObservation economy;
+                    lock (Probe.Gate) economy = ObserveEconomy(Probe.World);
+                    bool economyFree = EconomyFreeDeathmatch(economy, out string economyWhy);
+                    if (economyFree)
+                        lock (_researchGate)
+                        {
+                            bool had = _research.Count > 0 || _researchTactics.Count > 0;
+                            foreach (var commander in _research.Values) commander.ReleaseReservations();
+                            _research.Clear();
+                            ClearResearchTactics();
+                            if (had || _economyFreeResearchLog != probeBriefing.Epoch)
+                            {
+                                _economyFreeResearchLog = probeBriefing.Epoch;
+                                Console.WriteLine($"[deathmatch] research disabled for this mission: {economyWhy}");
+                            }
+                        }
                     foreach (var side in ValidSides().Where(s => !HumanCommands(s) && (!HasMultipleEnemies || MultiSideActive(s))).OrderBy(s => s == ProbeSide ? 1 : 0))
                     {
+                        if (economyFree) break;
                         if (_loopCts.IsCancellationRequested) break;
                         ConnectionSession peer;
                         try { peer = EnsureCommander(side); }

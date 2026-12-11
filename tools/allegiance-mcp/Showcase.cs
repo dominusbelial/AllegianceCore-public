@@ -132,6 +132,18 @@ internal static class Showcase
         return ComposeShowcaseFleetCount(core, 15 * Math.Max(1, sizeScale));
     }
 
+    /// <summary>P1133 — economy-free deathmatch composition: every pilot flies the
+    /// side's best affordable FIGHTER. The representative fighter hull is only the
+    /// role seed (P557: the seated client's real dock selects the hardware), and the
+    /// dock purchase is forced to the fighter duty while the mode holds. No scouts,
+    /// bombers, support seats or economy drones — one pilot, one fighter.</summary>
+    public static IReadOnlyList<FleetEntry> ComposeFighterFleet(StaticCore core, int perSide)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(perSide, 1);
+        if (RepresentativeHullOfRole(core, HullRole.Fighter) is not { } fighter) return Array.Empty<FleetEntry>();
+        return [new FleetEntry(fighter.HullId, fighter.Name, perSide, 0)];
+    }
+
     public static IReadOnlyList<FleetEntry> ComposeShowcaseFleetCount(StaticCore core, int perSide)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(perSide, 1);

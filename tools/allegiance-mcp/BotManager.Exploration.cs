@@ -790,6 +790,21 @@ internal sealed partial class BotManager
             }
         }
         if (_openingStartedAt < 0) _openingStartedAt = now;
+        // P1133 — no exploration in an economy-free deathmatch: there is nothing to
+        // mine, build or take, and Brawl has no alephs at all. Clear any explorer
+        // flag assigned before the mode was observable so nothing sweeps or waits on
+        // a path/aleph that does not exist; the spawn-time target stays the fight.
+        if (ProbeEconomyFree(now))
+        {
+            foreach (var bot in bots)
+            {
+                bot.IsExplorer = false;
+                bot.ExploreLane = null;
+                bot.ReconTarget = null;
+                bot.SweepSector = -1;
+            }
+            return;
+        }
         if (now >= _nextIntelScan)
         {
             _nextIntelScan = now + ScoutOpening.ScanIntervalSeconds;

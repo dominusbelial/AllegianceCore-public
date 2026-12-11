@@ -84,10 +84,15 @@ internal sealed partial class BotManager
     internal static TechLoadoutSelector.Selection? PickTechLoadout(LoadoutShop shop, Showcase.HullRole role,
         DataStationTypeIGC? target = null, bool allowRoleFallback = true, bool support = false, bool defensiveMines = false,
         bool medevacScout = false, bool varied = false, long varietySeed = LoadoutVariety.DefaultSeed,
-        bool preferTurretBomber = false, bool boarding = false, bool alephFieldMines = false, bool preserveFinaleFit = false)
+        bool preferTurretBomber = false, bool boarding = false, bool alephFieldMines = false, bool preserveFinaleFit = false,
+        bool economyFree = false)
     {
         var core = Catalog.RepresentativeCore();
-        if (CivExecutionPlan.TryRead(shop.Plan, out double coverageShare, out _)
+        // P1133 — an economy-free deathmatch buys the best legal FIGHTER loadout the
+        // side can afford: the civ plan's coverage rotation (support/turret duties)
+        // and every role exception are skipped so one pilot = one fighter.
+        if (economyFree) role = Showcase.HullRole.Fighter;
+        if (!economyFree && CivExecutionPlan.TryRead(shop.Plan, out double coverageShare, out _)
             && !boarding && !medevacScout && !defensiveMines && !alephFieldMines
             && !preserveFinaleFit
             && PickCivLoadout(shop, role, target, coverageShare, support) is { } strategic) return strategic;
@@ -211,13 +216,17 @@ internal sealed partial class BotManager
                 DataStationTypeIGC? target = null;
                 if (bot.FinaleBomberActive && bot.Finale is { } run && run.Plans.TryGetValue(bot.Side, out var plan))
                     target = Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId];
-                if (!Enum.TryParse<Showcase.HullRole>(bot.Role, true, out var role)) role = Showcase.HullRole.Fighter;
-                selected = PickTechLoadout(shop, role, target, allowRoleFallback: !bot.FinaleBomberActive, support: IsSupport(bot),
-                    defensiveMines: bot.DefensiveMineDuty, medevacScout: bot.MedevacScout, alephFieldMines: bot.AlephFieldDuty,
-                    varied: bot.Variety, varietySeed: bot.VarietySeed,
-                    preferTurretBomber: role == Showcase.HullRole.Bomber && !bot.FinaleBomberActive,
-                    boarding: ConquestGame(cs) && bot.Role.Equals("boarder", StringComparison.OrdinalIgnoreCase),
-                    preserveFinaleFit: bot.FinaleBomberActive);
+                bool economyFree = bot.EconomyFree;
+                Showcase.HullRole role = Showcase.HullRole.Fighter;
+                if (Enum.TryParse<Showcase.HullRole>(bot.Role, true, out var parsedRole)) role = parsedRole;
+                selected = PickTechLoadout(shop, economyFree ? Showcase.HullRole.Fighter : role, target,
+                    allowRoleFallback: !bot.FinaleBomberActive, support: !economyFree && IsSupport(bot),
+                    defensiveMines: !economyFree && bot.DefensiveMineDuty, medevacScout: !economyFree && bot.MedevacScout,
+                    alephFieldMines: !economyFree && bot.AlephFieldDuty,
+                    varied: !economyFree && bot.Variety, varietySeed: bot.VarietySeed,
+                    preferTurretBomber: !economyFree && role == Showcase.HullRole.Bomber && !bot.FinaleBomberActive,
+                    boarding: !economyFree && ConquestGame(cs) && bot.Role.Equals("boarder", StringComparison.OrdinalIgnoreCase),
+                    preserveFinaleFit: bot.FinaleBomberActive, economyFree: economyFree);
                 if (selected is null && bot.FinaleBomberActive && target is { } station
                     && (cs.World.ResearchBriefing?.TechMode == "research" || ConquestGame(cs)))
                 {

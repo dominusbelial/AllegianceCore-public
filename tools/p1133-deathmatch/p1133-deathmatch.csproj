@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>p1133-deathmatch</AssemblyName>
+    <RootNamespace>P1133Deathmatch</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- P1133 — one real local match per run: the real C# server in-process plus
+         real MCP bots over loopback TCP (the P832f/P660 pattern). -->
+    <ProjectReference Include="..\..\tools\allegiance-mcp\allegiance-mcp.csproj" />
+    <ProjectReference Include="..\..\src\Allegiance.Server\Allegiance.Server.csproj" />
+  </ItemGroup>
+</Project>

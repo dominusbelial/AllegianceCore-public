@@ -61,6 +61,22 @@ internal sealed partial class BotManager
     }
     private void RefreshCivDuty(ActiveBot bot, Allegiance.ClientCore.Session.ConnectionSession peer)
     {
+        // P1133 — economy-free deathmatch: one pilot, one fighter. The civ-plan
+        // duty roster (support/bomber/scout/coverage seats) is an economy/objective
+        // plan and must not re-assign a pilot away from the kill goal.
+        // Reflection-built managers in the bot regression tests have no harness clock
+        // (field initializers never run); they are never a live match.
+        if (_clock is not null && BotEconomyFree(bot, Now()))
+        {
+            if (!bot.Role.Equals("fighter", StringComparison.OrdinalIgnoreCase))
+            {
+                bot.Role = "fighter";
+                bot.CivDutyPlan = null; bot.CivCoverageDuty = null;
+                bot.DefensiveMineDuty = false; bot.AlephFieldDuty = false; bot.MedevacScout = false;
+                Console.WriteLine($"[deathmatch] {bot.Name}: fighter role (economy-free deathmatch)");
+            }
+            return;
+        }
         var brief = peer.World.ResearchBriefing;
         if (bot.CivFleetOrdinal < 0 || brief is null || bot.CivDutyPlan == brief.Epoch + "/" + brief.Plan.Name
             || !CivExecutionPlan.TryRead(brief.Plan, out _, out int opening)) return;

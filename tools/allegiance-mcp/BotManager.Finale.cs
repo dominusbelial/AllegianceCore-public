@@ -948,6 +948,9 @@ internal sealed partial class BotManager
 
     private void UpdateFinales(double now)
     {
+        // P1133 — no station-siege finale in an economy-free deathmatch: the kill
+        // goal decides and a bomber finale would park pilots on a base strike.
+        if (ProbeEconomyFree(now)) return;
         RegisterPendingFinales(now);
         RearmRotatedFinales(now);
         FinaleRun[] runs;

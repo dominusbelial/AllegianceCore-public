@@ -229,10 +229,11 @@ internal sealed partial class BotManager
         if (target is null)
         {
             if (bot.FlagAnchor is not null) targets = KillContacts(bot) ?? [];
-            // Keep the normal exploration/clash march when no contact exists.
-            // With unfavorable local odds, regroup at our observed home instead
-            // of falling through into an unsafe ordinary nearest-target fight.
             short cur = CsSector(cs);
+            // P1133 — no camping the enemy's respawn envelope: inside an enemy home
+            // station's standoff with no fight on offer, hunters leave instead of
+            // holding over the launch bay (the brief's "enemy station's guns" case).
+            if (TryWithdrawFromEnemyHome(bot, cs, cur, targets, now)) return true;
             if (targets.Any(t => t.Sector == cur && t.Friends < t.Enemies + (KillDanger(enemyScore, cs.World.Mission!.Goals.TeamKills) ? 1 : 0)))
             {
                 DataStationIGC home;

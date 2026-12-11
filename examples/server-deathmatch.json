@@ -1,0 +1,43 @@
+{
+  "artPath": "/artwork",
+  "staticCore": "PCore001.igc",
+  "port": 6073,
+  "updatesPerSecond": 20,
+  "games": [
+    {
+      "name": "Bot Deathmatch",
+      "mapGen": {
+        "type": "Brawl",
+        "seed": 1133,
+        "playerSectorAsteroids": 8,
+        "playerSectorMineableAsteroids": 0,
+        "playerSectorSpecialAsteroids": 8,
+        "neutralSectorAsteroids": 8,
+        "neutralSectorMineableAsteroids": 0,
+        "neutralSectorSpecialAsteroids": 8
+      },
+      "teams": 2,
+      "civIds": [ -1, -1 ],
+      "sideNames": [ "Alpha", "Bravo" ],
+      "autoStart": true,
+      "maxTeamImbalance": 32767,
+      "maxPlayersPerTeam": 32,
+      "allowDevelopments": true,
+      "initialMinersPerTeam": 0,
+      "goals": {
+        "teamKills": 40,
+        "gameLengthSeconds": 0
+      },
+      "lives": 32767
+    }
+  ],
+  "showcase": {
+    "techMode": "research",
+    "incomeMultiplier": 5000,
+    "researchTimeScale": 8,
+    "matchCapSeconds": 0
+  },
+  "liveSettings": {
+    "timeDilation": "off"
+  }
+}
