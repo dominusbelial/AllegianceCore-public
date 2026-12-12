@@ -11,15 +11,20 @@ CASES=('live-session-controls','live-session-native','live-session-reuse','live-
 WORK=ROOT/'.scratch/rs-h69f/session-world'
 def controls():
     cases=(
-        ('session-dropped-ingress',"""        self.flight.packet(
+        ('session-dropped-ingress',"""        self.flight.message_in_packet(
             peer,
-            &encoded,
+            message,
             &mut world.state.ships,
             &mut world.transit,
             &mut site,
-        );""",'        let _ = (&mut site, encoded);','session.rs','live-session-controls','ships'),
+            &mut context.scripted,
+            &mut context.saved,
+        );""","""        if fmid != 24 {
+            self.flight.message_in_packet(peer, message, &mut world.state.ships,
+                &mut world.transit, &mut site, &mut context.scripted, &mut context.saved);
+        }""",'session.rs','live-session-controls','ships'),
         ('session-wire-rebind',"""        if world.resolve_entity(key).is_none() {
-            return;
+            return false;
         }""","""        if world.resolve_entity(key).is_none() {
             if let Some(actor)=world.state.actor(self.flight.actor(peer).unwrap().wire_id) {
                 let index=self.flight.peer_index(peer).unwrap();

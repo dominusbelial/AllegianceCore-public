@@ -21,6 +21,26 @@ list in **reverse**.
 ## Top-level layout
 
 
+- **Rust wire-order dispatch and retained replay (RS-F11)** —
+  `src/Allegiance.Server.Rust/src/server/process.rs` routes each inbound message
+  once, interleaving host and live handlers in wire order; the drain has no
+  second session pass. `src/Allegiance.Server.Rust/src/server/live/session.rs`
+  retains frame-local scripted flight context and projects only a dedicated
+  newly constructed resume list for the selected mission. H57 expiry output is delivered once while
+  H53/H54 membership and publication state are retired.
+  `src/Allegiance.Server.Rust/src/server/output.rs` uses H63's published teammate identity
+  receipts for the purchase batch callback's final owner/known-teammate loadout
+  notification, before the next message. Native
+  `FedSrv/FedSrv.CPP:4830-4864,4549-4566` and
+  `FedSrv/fsmission.cpp:3943-3974,4122-4250`; C# `Server.Dispatch.cs:26-55`,
+  `Server.ShipCommands.cs:3150-3158`, `Server.ReconnectGrace.cs:327-353,370-392`, `Server.ShipStatusGate.cs:407-472`.
+  Proofs: `tools/rs-process-oracle/dispatch.py`,
+  `tools/rs-process-oracle/dispatch_order.py`,
+  `tests/Allegiance.Server.Rust.Tests/process_order.rs`;
+  receipt: `docs/reports/RS_F11_DISPATCH_ORDER.md`;
+  provenance: `docs/parity/rs-f11-dispatch-order.csv`.
+
+
 - **Rust process dispatch parity (RS-F07)** — `src/Allegiance.Server.Rust/src/server/output.rs`
   preserves the repeated own join status and native raw status/pose order;
   `src/Allegiance.Server.Rust/src/server/process.rs` composes H55 for fixture

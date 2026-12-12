@@ -48,8 +48,8 @@ def controls():
         ('auto-wingman-death-reference-lost','self.retain_ai_target(index);','let _ = index;','live-auto-wingman','combat.rs'),
         ('auto-wingman-chat-lost','self.side_send(own.side.unwrap(), &encoded);\n    }\n    pub(super) fn wingman_plot(','let _ = encoded;\n    }\n    pub(super) fn wingman_plot(','live-auto-wingman','ai.rs'),
         ('auto-wingman-encoding-lost','let text = format!("Attacking {}", self.actor_name(id));','let text = format!("Attacking {}", self.actor_name(id)).replace(\'é\', "?");','live-auto-wingman-name','ai.rs'),
-        ('auto-order-launch-lost','ships.undock(id, None, now, speed, rng, site)\n                });','let _ = (id,now,speed,rng,site);\n                });','live-auto-order-launch','session.rs'),
-        ('auto-order-stay-lost','self.flight.message_in_packet(','if fmid == 93 { continue; }\n            self.flight.message_in_packet(','live-auto-order-stay','session.rs'),
+        ('auto-order-launch-lost','|ships, rng, site| ships.undock(id, None, now, speed, rng, site)','|ships, rng, site| { let _ = (id, now, speed, rng, site); }','live-auto-order-launch','session.rs'),
+        ('auto-order-stay-lost','self.flight.message_in_packet(','if fmid == 93 { return false; }\n        self.flight.message_in_packet(','live-auto-order-stay','session.rs'),
     ):
         binary=mutant(name,old,new,file_name='server/live/'+file,live_example=True)
         actual=json.loads(run([binary,FIXTURES/(case+'.json')],timeout=30))

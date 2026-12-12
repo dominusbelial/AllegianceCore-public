@@ -364,10 +364,22 @@ impl Output {
         self.resuming.clear();
         self.rotation_join = false;
     }
+    pub fn teammate_exported(&self, peer: u32, identity: u64) -> bool {
+        self.states.teammate_exported(peer, identity)
+    }
+    fn retire_subject(&mut self, peer: u32) {
+        // C# Lifecycle.cs:2470 frees both recipient and departed-subject keys.
+        // Native fsmission.cpp:4303-4323 requires a fresh known-ship copy.
+        if let Some(p) = self.world.peers.iter().find(|p| p.id == peer) {
+            self.states
+                .retire_ship(self.world.ships[p.ship].view.identity);
+        }
+    }
     /// C# parks the whole LiveShip, including LastBroadcast; the new physical
     /// connection replays discovery but does not create a new first own pose
     /// or a TryJoinSide object-sync dirty edge (ReconnectGrace.cs:304-350).
     pub fn park_peer(&mut self, peer: u32) {
+        self.retire_subject(peer);
         self.acknowledged.retain(|(p, _)| *p != peer);
         self.states.retire_peer(peer);
         self.sweeper.on_peer_removed(peer);
@@ -378,6 +390,7 @@ impl Output {
         }
     }
     pub fn retire_peer(&mut self, peer: u32) {
+        self.retire_subject(peer);
         self.acknowledged.retain(|(p, _)| *p != peer);
         self.states.retire_peer(peer);
         self.poses.projector_mut().retire_peer(peer);
@@ -454,6 +467,97 @@ impl Output {
             now,
             Some(session),
         );
+    }
+    /// C# ShipStatusGate.cs:136-185: the joiner's own-side copy includes
+    /// detection and boarded state; native fsship.cpp:237-335, FedSrv.CPP:2454.
+    fn current_resume_status(&self, peer: u32, message: &mut [u8]) {
+        use crate::wire::messages_070_112::ShipStatus;
+        let Ok(mut status) = ShipStatus::decode(message) else {
+            return;
+        };
+        let Some(viewer) = self.exports.peers.iter().find(|p| p.conn == peer) else {
+            return;
+        };
+        let Some((index, ship)) = self
+            .exports
+            .ships
+            .iter()
+            .enumerate()
+            .find(|(_, s)| s.id == status.ship_id)
+        else {
+            return;
+        };
+        if ship.side != viewer.side {
+            return;
+        }
+        status.bitfield = (status.bitfield & !128)
+            | if self.world.ships[index].detected {
+                128
+            } else {
+                0
+            };
+        if self.exports.peer_of_ship(index).is_some()
+            && let Some(parent) = ship.parent_id
+        {
+            status.hull_id = -1;
+            status.parent_id = parent;
+            status.bitfield = (status.bitfield & !63) | u8::from(ship.turret);
+        }
+        status.state_time = 0;
+        status.encode(message).expect("canonical retained status");
+    }
+    /// Complete only the newly built retained replay list. H53 supplies the
+    /// native burst order; H61 supplies the full current known-ship dump.
+    /// C# ShipStatusGate.cs:407-472; native fsmission.cpp:4303-4323.
+    pub fn resume_status_dump(
+        &mut self,
+        peer: u32,
+        mut replay: Vec<crate::session::join::Packet>,
+    ) -> Vec<crate::session::join::Packet> {
+        use crate::{
+            session::join::{Packet, burst},
+            wire::{frame, messages_070_112::ShipStatus},
+        };
+        let Some(recipient) = self.exports.peers.iter().find(|p| p.conn == peer).copied() else {
+            return replay;
+        };
+        let own = self.exports.ships[recipient.ship].id;
+        let mut world = self.exports.clone();
+        // C# permits the join dump in every phase except Over. This clone is
+        // a one-shot join view, not the periodic sweep's Started gate.
+        world.stage_started = self.stage != burst::STAGE_OVER;
+        let mut dump = Emissions::default();
+        self.sweeper
+            .send_status_dump_to_joiner(&world, peer, recipient.ship, &mut ExportSink(&mut dump))
+            .expect("retained status dump");
+        // Replace H53's limited NPC dump in this fresh list only. Nothing in
+        // the process's queued output is inspected or changed.
+        for packet in replay.iter_mut().filter(|p| p.recipient == peer) {
+            packet
+                .messages
+                .retain(|m| !ShipStatus::decode(m).is_ok_and(|s| s.ship_id != own));
+            for message in &mut packet.messages {
+                self.current_resume_status(peer, message);
+            }
+        }
+        replay.retain(|p| !p.messages.is_empty());
+        if let Some(index) = replay.iter().position(|p| {
+            p.recipient == peer
+                && p.messages
+                    .iter()
+                    .any(|m| ShipStatus::decode(m).is_ok_and(|s| s.ship_id == own))
+        }) {
+            let packets = dump.0.into_iter().map(|p| {
+                let packet = frame::Frame::unpack(&p.bytes).expect("H61 status packet");
+                let mut messages: Vec<_> = packet.messages().map(<[u8]>::to_vec).collect();
+                for message in &mut messages {
+                    self.current_resume_status(peer, message);
+                }
+                Packet::new(p.peer, messages)
+            });
+            replay.splice(index + 1..index + 1, packets);
+        }
+        replay
     }
     pub fn live_effects(
         &mut self,

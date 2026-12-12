@@ -357,3 +357,29 @@ counts, bytes, all other ordering and existing UDP lane rules stay exact.
 `test_periodic_compare.py` rejects non-own, retired-own and non-adjacent
 reorders, repeated packets, corrupt CRCs and changed packet boundaries.
 Rust's raw status-before-pose assertion remains in `process_dispatch.rs`.
+
+## RS-F11 ordered dispatch and resume
+
+`python3 tools/rs-process-oracle/dispatch.py --write` and then the same command
+without `--write` retain the ten real TCP/tick scenarios and add seven production
+router tapes. The library-only Rust test module
+`tests/Allegiance.Server.Rust.Tests/process_order.rs` calls the private production
+router; `DispatchOrder.cs` calls production C# `TestProcessDatagram`. No test API
+is added to the server executable.
+
+The tapes keep every causal packet, including purchase ACK flags, launch
+`SET_CLUSTER`, the final purchase `LOADOUT_CHANGE`, readiness, resume notices and
+expiry departures. They compare one batch, separate frames in one drain, and
+publication boundaries with advancing tick/clock inputs. Periodic mission updates
+are exercised separately by the ten real-process scenarios. Only the existing
+SET_CLUSTER/SHIP_STATUS clock normalization is used; replacement physical
+connection 51 maps to retained logical seat 41. State comparisons include seats,
+leaders, mission ownership, parked-seat count and input cookies. A warmed viewer
+case checks the purchase notification's known-teammate audience. An extra unbound
+Rust world must leave all primary-mission C# observations unchanged.
+
+Seven compiled RS-F11 controls rewrite an ACK, replay the spawn-template loadout,
+omit the resume status dump, project an unrelated mission, dispatch a live
+message twice, lose a correction cookie, and retain expired membership. All must diverge from production C#. The new persistent reference is
+`goldens/dispatch-order.json`; existing committed goldens keep their own strict
+checks. Report: [RS-F11 dispatch order](../../docs/reports/RS_F11_DISPATCH_ORDER.md).

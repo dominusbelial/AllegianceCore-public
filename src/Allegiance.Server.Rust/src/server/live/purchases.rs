@@ -131,14 +131,10 @@ impl LiveWorld {
         id: u64,
         request: a::BuyLoadoutRequest<'_>,
         ghost: bool,
-    ) -> bool {
+    ) -> Option<bool> {
         let state = &mut self.state;
-        if state.core.base.hulls.get(request.hull_id()).is_none() {
-            return false;
-        }
-        let Some(ship) = state.ships.ship(id) else {
-            return false;
-        };
+        state.core.base.hulls.get(request.hull_id())?;
+        let ship = state.ships.ship(id)?;
         let old = slots(ship);
         let old_hull = ship.equipment.hull.hull_id;
         let old_fixed = i16::from(ship.equipment.hull.max_fixed_weapons);
@@ -211,7 +207,7 @@ impl LiveWorld {
         );
         if outcome != p::BuyOutcome::Ack {
             refuse(state);
-            return false;
+            return None;
         }
         let hull_id = selector.cfg.players[0].hull_id;
         let capacity_ship = crate::sim::equipment::Ship::new(
@@ -348,7 +344,7 @@ impl LiveWorld {
         let money = state.wallets.get(&id).copied().unwrap_or(0);
         if cost > i64::from(money) || money < 0 || i64::from(money) - cost > i64::from(i32::MAX) {
             refuse(state);
-            return false;
+            return None;
         }
         let core = Arc::clone(&state.core);
         let ship = state.ships.ship_mut(id).unwrap();
@@ -411,7 +407,7 @@ impl LiveWorld {
         self.boot_purchase_passengers(id, old_fixed, hull_changed);
         self.state
             .peer_send(peer, &ack(hull_id, &actual, bought, request.launch()));
-        request.launch()
+        Some(request.launch())
     }
     /// C# BootPassengersAfterPurchase (Server.ShipCommands.cs:3212-3253),
     /// native shipIGC.cpp:1379-1399 and FedSrv.CPP:6214-6245. H43 owns leave.

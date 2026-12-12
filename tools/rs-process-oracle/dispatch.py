@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RS-F07 exact dispatch scenarios and compiled rejection controls.
+"""RS-F07/RS-F11 exact dispatch scenarios and compiled rejection controls.
 
 Uses the H69B authored clients and RNG observer with a symmetric, explicit
 session window: every frame through the final PING 69001, inclusive. Raw wire
@@ -218,16 +218,18 @@ def main():
         rust_test_control('dead-hull-station', 'server/live/production.rs',
             '.filter(|m| m.live && m.side == Some(side))', '.filter(|m| m.side == Some(side))',
             'destroyed_stations_cannot_enable_hull_investment')
+    import dispatch_order
+    dispatch_order.check(write=args.write, controls=not args.no_controls)
+    # Source receipts cover only the existing process oracle's private files.
+    receipt_spec = importlib.util.spec_from_file_location('dispatch_process_receipt', Path(__file__).with_name('check.py'))
+    receipt = importlib.util.module_from_spec(receipt_spec)
+    receipt_spec.loader.exec_module(receipt)
     if args.write:
-        # Register only this oracle's existing private source inventory. The
-        # original strict replay still checks every preexisting golden/control;
-        # this new scenario never writes or replaces those references.
-        receipt_spec = importlib.util.spec_from_file_location('dispatch_process_receipt', Path(__file__).with_name('check.py'))
-        receipt = importlib.util.module_from_spec(receipt_spec)
-        receipt_spec.loader.exec_module(receipt)
         (receipt.HERE/'manifest.json').write_text(json.dumps(receipt.owned(), indent=2)+'\n')
         print('DISPATCH_MANIFEST_REFRESH private-source-receipt; existing goldens untouched', flush=True)
-    print('DISPATCH_PARITY_PASS scenarios=10 raw-order=exact controls=' + ('0' if args.no_controls else '12'), flush=True)
+    else:
+        assert json.loads((receipt.HERE/'manifest.json').read_text()) == receipt.owned(), 'private process source receipt drift'
+    print('DISPATCH_PARITY_PASS scenarios=17 raw-order=exact controls=' + ('0' if args.no_controls else '19'), flush=True)
 
 
 if __name__ == '__main__':
