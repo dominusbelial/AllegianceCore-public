@@ -96,6 +96,41 @@ class MigrationComparisonTests(unittest.TestCase):
         joined=(combined+struct.pack('<I',crc(combined))).hex()
         self.assertNotEqual(replay_contract([self.packets[0],self.packets[2]],'udp'),replay_contract([joined],'udp'))
 
+    @staticmethod
+    def own_packet(fmid,ship):
+        data=bytearray({90:24,78:56,95:20}[fmid])
+        struct.pack_into('<HH',data,0,len(data),fmid)
+        struct.pack_into('<h',data,6 if fmid==78 else 4,ship)
+        return (data+struct.pack('<I',crc(data))).hex()
+
+    def test_adjacent_own_pair_is_canonical_on_both_stream_transports(self):
+        status,pose=[self.own_packet(fmid,8097) for fmid in (90,78)]
+        joined=self.own_packet(95,8097)
+        for transport in ('tcp','ws'):
+            expected=replay_contract([joined,status,pose],transport,8096)
+            self.assertEqual(expected,replay_contract([joined,pose,status],transport,8096))
+            self.assertEqual(len(expected),3)
+
+    def test_non_adjacent_and_non_own_pair_reorders_still_fail(self):
+        status,pose=[self.own_packet(fmid,8097) for fmid in (90,78)]
+        joined=self.own_packet(95,8097)
+        for transport in ('tcp','ws'):
+            for left,right in (
+                ([status,pose],[pose,status]),  # another ship, no announcement
+                ([joined,status,self.packets[0],pose],[joined,pose,self.packets[0],status]),
+            ):
+                self.assertNotEqual(replay_contract(left,transport,8096),replay_contract(right,transport,8096))
+
+    def test_replaced_ship_pair_and_repeated_packets_remain_exact(self):
+        joined=self.own_packet(95,8097)
+        old_status,old_pose=[self.own_packet(fmid,8096) for fmid in (90,78)]
+        status,pose=[self.own_packet(fmid,8097) for fmid in (90,78)]
+        for transport in ('tcp','ws'):
+            self.assertNotEqual(replay_contract([joined,old_status,old_pose],transport,8096),
+                replay_contract([joined,old_pose,old_status],transport,8096))
+            self.assertNotEqual(replay_contract([joined,status,pose],transport,8096),
+                replay_contract([joined,status,pose,pose],transport,8096))
+
 
 if __name__ == '__main__':
     unittest.main()

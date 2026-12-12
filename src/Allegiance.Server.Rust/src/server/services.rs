@@ -105,6 +105,7 @@ impl Directory {
             None
         };
         let listing = super::listing::Listing::new(boot)?;
+        let sync_to_client = boot.sync_to_client;
         let mut client = Client::new(
             DirectorySettings {
                 url,
@@ -139,6 +140,15 @@ impl Directory {
             .name("server-directory".into())
             .spawn(move || {
                 let mut client = client;
+                // C# LobbyHeartbeat.RunAsync registers independently of the
+                // first simulation pass (LobbyHeartbeat.cs:202-224). A fixture
+                // clock hold must not hold readiness/enrollment hostage.
+                if sync_to_client {
+                    client.tick(0, true);
+                    for line in client.log.drain(..) {
+                        log.line(line);
+                    }
+                }
                 while let Ok(command) = rx.recv() {
                     match command {
                         DirectoryCommand::Stop => break,
@@ -315,20 +325,17 @@ impl MatchEnd<'_> {
             .filter(|p| p.connected && p.in_scope)
             .map(|p| p.connection)
             .collect();
+        let mut stage_packet = None;
         game.resolve_countdown(now, false, &mut |output: Output<'_>| match output {
             Output::StageChanged(stage) => {
                 let bytes = crate::rules::rotation::migrate::mission_stage(stage as i32);
                 let mut packet = vec![0; bytes.len() + 4];
                 frame::pack_into(&[&bytes], &mut packet).expect("stage packet");
-                for &peer in &peers {
-                    builder.as_mut().expect("stage before result").queue_frozen(
-                        peer,
-                        &packet,
-                        0,
-                        true,
-                        Category::Other,
-                    );
-                }
+                // StageChanged is the rule's immediate state observation,
+                // not C#'s send point: DeclareGameOver sends the frozen result
+                // before rotation announces Over (Lobby.cs:602-614,650-659;
+                // native fsmission.cpp:3427-3429,3490).
+                stage_packet = Some(packet);
             }
             Output::Publish { connection, packet } => {
                 builder
@@ -337,6 +344,17 @@ impl MatchEnd<'_> {
                     .queue_frozen(connection, packet, 0, true, Category::Other);
             }
             Output::RotationMayStart => {
+                if let Some(packet) = stage_packet.take() {
+                    for &peer in &peers {
+                        builder.as_mut().expect("result before reset").queue_frozen(
+                            peer,
+                            &packet,
+                            0,
+                            true,
+                            Category::Other,
+                        );
+                    }
+                }
                 builder.take().expect("one result").complete();
                 self.publisher.flush();
                 rotate();

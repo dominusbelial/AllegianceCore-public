@@ -92,6 +92,9 @@
       "owner": "RS-H52/RS-H52B/RS-H69E",
       "native": "FedSrv/fsmission.cpp:3066-3454",
       "input": "two-second countdown, GAME_OVER, results and fresh NotStarted incarnation",
+      "overrides": {
+        "freezeAfterRotation": false
+      },
       "duration": 2
     },
     {

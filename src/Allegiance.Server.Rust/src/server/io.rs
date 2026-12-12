@@ -19,6 +19,7 @@ use std::{
     net::{IpAddr, SocketAddr, SocketAddrV6, TcpListener, TcpStream, UdpSocket},
     sync::{
         Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
         mpsc::{self, Receiver, SyncSender},
     },
     thread::{self, JoinHandle},
@@ -50,6 +51,7 @@ pub struct Listing {
     pub version: String,
 }
 pub struct Network {
+    pub data_received: Arc<AtomicBool>,
     pub tx: SyncSender<Command>,
     pub metadata: Arc<Mutex<BTreeMap<u32, Metadata>>>,
     pub listing: Arc<Mutex<Listing>>,
@@ -77,6 +79,7 @@ struct Datagram {
     scheduler: us::Peer,
 }
 struct Owner {
+    data_received: Arc<AtomicBool>,
     settings: Settings,
     tcp: TcpListener,
     ws: Option<ws_upgrade::Server>,
@@ -154,7 +157,9 @@ impl Network {
         let (tx, rx) = mpsc::sync_channel(8192);
         let metadata = Arc::new(Mutex::new(BTreeMap::new()));
         let listing = Arc::new(Mutex::new(Listing::default()));
+        let data_received = Arc::new(AtomicBool::new(false));
         let mut owner = Owner {
+            data_received: data_received.clone(),
             settings,
             tcp,
             ws,
@@ -185,6 +190,7 @@ impl Network {
                 .spawn(move || owner.run(tcp_port, udp_port))?,
         );
         Ok(Self {
+            data_received,
             tx,
             metadata,
             listing,
@@ -257,7 +263,23 @@ impl Owner {
                 match self.rx.try_recv() {
                     Ok(Command::Stop) | Err(mpsc::TryRecvError::Disconnected) => return Ok(()),
                     Err(mpsc::TryRecvError::Empty) => break,
-                    Ok(command) => self.command(command, now),
+                    Ok(command) => {
+                        self.command(command, now);
+                        // Inline publication wakes the C# sender per offer
+                        // (TcpTransport.cs:1967-2050,2277-2279). Give each
+                        // offered frame its send turn before later ordered
+                        // traffic can overtake a ready stream frame. Keep the
+                        // fixed writer's coalescing/backpressure laws intact.
+                        // Native Messages.cpp:529-543; FedSrv.CPP:3691-3719.
+                        if !super::bootstrap::flag(
+                            &self.settings.values,
+                            "broadcast.immutableSnapshot",
+                            true,
+                        ) {
+                            self.tcp_turn(now)?;
+                            self.ws_turn(now)?;
+                        }
+                    }
                 }
             }
             self.accept_tcp(now)?;
@@ -357,11 +379,12 @@ impl Owner {
                                 break;
                             };
                             self.tcp_peers[i].id = Some(id);
-                        } else if let Some(id) = old
-                            && self.producer.receive_owned(id, body, |_| ()).is_err()
-                        {
-                            closed = true;
-                            break;
+                        } else if let Some(id) = old {
+                            self.data_received.store(true, Ordering::Release);
+                            if self.producer.receive_owned(id, body, |_| ()).is_err() {
+                                closed = true;
+                                break;
+                            }
                         }
                     }
                 }
@@ -442,6 +465,7 @@ impl Owner {
                 let turn = p.socket.read_ready(
                     || now,
                     |body| {
+                        self.data_received.store(true, Ordering::Release);
                         if self.producer.receive_borrowed(p.id, body, |_| ()).is_err() {
                             rejected = true;
                         }
@@ -561,6 +585,7 @@ impl Owner {
                         .find(|p| p.scheduler.id == inner)
                         .and_then(|p| p.outer)
                     {
+                        self.data_received.store(true, Ordering::Release);
                         let _ = self.producer.receive_owned(id, body, |_| ());
                     }
                 }

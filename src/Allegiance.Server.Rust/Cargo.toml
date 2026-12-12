@@ -757,3 +757,8 @@ path = "../../tools/rs-process-oracle/configured_policy_main.rs"
 [[test]]
 name = "process_configured"
 path = "../../tests/Allegiance.Server.Rust.Tests/process_configured.rs"
+
+# RS-F07 — dispatch adapter and raw join-order regressions.
+[[test]]
+name = "process_dispatch"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_dispatch.rs"

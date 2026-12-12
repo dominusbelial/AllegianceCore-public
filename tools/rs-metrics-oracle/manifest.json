@@ -7,7 +7,7 @@
   "src/Allegiance.Server.Rust/src/service/metrics/console.rs": "d867cb63c40ebb1d477bb005ba053666feb7a2f469c23b2549fa54b2abadf60f",
   "src/Allegiance.Server.Rust/src/service/metrics/json.rs": "bee9cb576691d0c14829c9162a6846d406faed243f9920ac792b960922e365e5",
   "src/Allegiance.Server.Rust/src/service/metrics/profiler.rs": "fe9835e56dd00d2e05f2bfaac8b54fe5b9d8e59c8672600646702e5f4e82bcd2",
-  "src/Allegiance.Server.Rust/src/service/metrics/receipts.rs": "21334dcc7b0c04eab1d4e86b41664d8102dbbd79dac9ef78d66fe44e1e36b09c",
+  "src/Allegiance.Server.Rust/src/service/metrics/receipts.rs": "6bd4b996041c9788e0d07685d543aeb179db664b29caf3745a52df0f97ddd0cc",
   "src/Allegiance.Server.Rust/src/service/metrics/rotated.rs": "065dd487ab2f8aabc0f74784ac94b0223d4b25a03431364c5af0c899827a8f25",
   "src/Allegiance.Server.Rust/src/service/metrics/scheduling.rs": "a1795fab032831a011796087511896179bc3c6691b10cbedcc8bade0195ba59b",
   "src/Allegiance.Server.Rust/src/service/metrics/windows.rs": "f514e40eaa5cd9290cc031ad01acc051f89623ceca1ff7fa85db2c2cd6fe30ad",

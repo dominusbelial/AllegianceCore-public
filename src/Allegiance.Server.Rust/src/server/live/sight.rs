@@ -25,6 +25,7 @@ pub(super) enum Health {
 pub(super) struct StaticModel {
     pub identity: u64,
     pub wire_id: i16,
+    pub name: Option<String>,
     pub kind: StaticKind,
     pub sector: i16,
     pub side: Option<i16>,
@@ -45,6 +46,7 @@ pub(super) struct Scratch {
     occluders: Vec<SightBody>,
     detached: Vec<(usize, i16)>,
     pairs: Vec<(usize, Option<usize>)>,
+    skill_eyes: Vec<(usize, i16, bool)>,
 }
 fn push(state: &mut State, mut body: StaticModel) {
     body.identity = state.allocate_identity();
@@ -72,6 +74,7 @@ pub(super) fn boot(state: &mut State, boot: &BootWorld<'_>) {
             StaticModel {
                 identity: 0,
                 wire_id: data.station_id,
+                name: Some(data.name.text()),
                 kind: StaticKind::Station,
                 sector: data.cluster_id,
                 side: Some(data.side_id),
@@ -124,6 +127,7 @@ pub(super) fn boot(state: &mut State, boot: &BootWorld<'_>) {
             StaticModel {
                 identity: 0,
                 wire_id: data.warp_id,
+                name: None,
                 kind: StaticKind::Warp,
                 sector: data.cluster_id,
                 side: None,
@@ -156,6 +160,7 @@ pub(super) fn boot(state: &mut State, boot: &BootWorld<'_>) {
                 StaticModel {
                     identity: 0,
                     wire_id: data.asteroid_id,
+                    name: None,
                     kind: StaticKind::Rock,
                     sector: data.cluster_id,
                     side: None,
@@ -409,6 +414,20 @@ impl State {
                 scratch.pairs.push((body.visibility, partner));
             }
         }
+        // SC1 observes direct scanner eye rises, not the predictable discovery
+        // latch or allied sharing (Core/Model/Sector.cs:5643,5223-5224).
+        scratch.skill_eyes.clear();
+        for p in &scratch.participants {
+            for side in &self.sides {
+                if p.side != Some(side.id) {
+                    scratch.skill_eyes.push((
+                        p.body,
+                        side.id,
+                        self.visibility[p.body].get_current_eye(side.id),
+                    ));
+                }
+            }
+        }
         scratch.resolution.resolve(
             sector,
             &scratch.participants,
@@ -420,6 +439,19 @@ impl State {
             &scratch.detached,
             &scratch.pairs,
         );
+        for &(body, side, before) in &scratch.skill_eyes {
+            let vis = &self.visibility[body];
+            let spotter = vis.last_spotter_for(side);
+            if !before
+                && vis.get_current_eye(side)
+                && scratch
+                    .participants
+                    .iter()
+                    .any(|p| p.ot == spotter.0 && p.oid == spotter.1 && p.side == Some(side))
+            {
+                self.skills.record(Some(side), 10);
+            }
+        }
     }
 }
 

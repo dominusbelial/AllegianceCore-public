@@ -109,6 +109,13 @@ reordered: another adjacent pair, a teammate ship's pair, the same pair
 separated by a tick's traffic, and every repeated frame still diverge (see
 `test_contract.py`, `JoinPairContract`).
 
+RS-F07 follows each `JOINED_MISSION(95)` announcement's ship ID from that
+packet onward, including replacement own ships after rotation; retired and
+unannounced ships keep exact order. The client recorder closes at the final
+PING 69001 packet, inclusive, on both backends. The rotation tape explicitly
+sets `freezeAfterRotation=false` so ingress can answer that final barrier.
+All frames before it remain compared, including real divergences.
+
 Positions, velocities, controls, RNG return values, IDs, money, packet/message
 counts and repeated frames are exact, in both the produced reference and the
 client-received transcript; the transcript's only order exception is the

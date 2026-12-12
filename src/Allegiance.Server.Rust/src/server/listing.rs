@@ -22,6 +22,14 @@ impl Listing {
                 MissionParams::decode_params(&boot.join.world.params).map_err(|e| e.to_string())?;
             joiners = params.bit(MissionParams::BIT_ALLOW_JOINERS);
             for (index, mission) in boot.join.missions.iter().enumerate() {
+                // C# publishes its constructor snapshot before a process fixture
+                // changes the live stage (Lifecycle.cs:1696;
+                // Broadcast.cs:27-42). Ordinary boot also starts NotStarted.
+                let stage = if boot.sync_to_client {
+                    0
+                } else {
+                    mission.stage
+                };
                 let b = &params.body;
                 let teams = if b.n_teams > 0 {
                     b.n_teams
@@ -37,7 +45,7 @@ impl Listing {
                 };
                 for side in &mission.sides {
                     if (0..6).contains(&side.id) {
-                        can_join[side.id as usize] = mission.stage == 0
+                        can_join[side.id as usize] = stage == 0
                             || boot
                                 .join
                                 .world
@@ -58,7 +66,7 @@ impl Listing {
                     game: GameParams {
                         allow_developments: params.bit(MissionParams::BIT_ALLOW_DEVELOPMENTS),
                         lives: i32::from(b.i_lives),
-                        in_progress: matches!(mission.stage, 1 | 2),
+                        in_progress: matches!(stage, 1 | 2),
                         goal_conquest: b.conquest_percentage != 0,
                         goal_territory: b.territory_percentage != 100,
                         goal_deathmatch: b.goal_team_kills != 0,
@@ -72,8 +80,8 @@ impl Listing {
                         max_players_per_game: max_players,
                         min_players_per_team: i16::from(b.n_min_players_per_team),
                         max_players_per_team: per_team,
-                        countdown_started: mission.stage == 1
-                            || (mission.stage == 0 && params.bit(MissionParams::BIT_AUTO_RESTART)),
+                        countdown_started: stage == 1
+                            || (stage == 0 && params.bit(MissionParams::BIT_AUTO_RESTART)),
                         squad_game: mission.squad_game,
                         invulnerable_stations: params.bit(MissionParams::BIT_INVULNERABLE_STATIONS),
                         ..Default::default()

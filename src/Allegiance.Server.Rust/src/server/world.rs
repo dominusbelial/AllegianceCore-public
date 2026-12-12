@@ -201,7 +201,9 @@ pub fn rotate<'a>(
     let mut random = old.live.state.random.clone();
     let seed = match selection.map_seed {
         Some(seed) => seed,
-        None => random.next_max(i32::MAX).expect("positive map seed range"),
+        // Random.Next(), not Next(Int32.MaxValue): the typed draw and
+        // occasional last-bit difference are observable (Lifecycle.cs:1662).
+        None => random.next_i32(),
     };
     let mut map_random = NetRandom::new(seed);
     // The normal-game fixture is a fixed map/civ/home policy. H23 can retain

@@ -95,22 +95,28 @@ def canonical_own_status_pose(packets, ship):
     these tapes every tick also carries the per-side stream (STATIONS_UPDATE,
     warnings, ASTEROIDS_UPDATE, HEAVY_SHIPS_UPDATE), so a status from one tick
     and a pose from another are never adjacent. No other message is reordered,
-    merged or dropped.
+    merged or dropped. JOINED_MISSION (95, shipID at offset 4) announces the
+    current own ship, including replacement incarnations after rotation
+    (JoinedMission.cs:30-42; native Messages.h:660-665). Earlier identities
+    cease to qualify immediately; an unannounced teammate never qualifies.
     """
-    if not isinstance(ship, int):
-        return packets
+    own = ship if isinstance(ship, int) else None
     kinds = {}
     for index, packet in enumerate(packets):
-        raw, frame = _single_frame(packet)
-        if frame is None:
+        raw = bytes.fromhex(packet)
+        frames = list(messages(raw))
+        for offset, size, fmid in frames:
+            if fmid == 95 and size == 20:
+                own = struct.unpack_from('<h', raw, offset + 4)[0]
+        if len(frames) != 1 or own is None:
             continue
-        offset, size, fmid = frame
+        offset, size, fmid = frames[0]
         body = raw[offset + 4:offset + size]
         if fmid == OWN_STATUS_FMID and size == 24 and len(body) >= 2:
-            if struct.unpack_from('<h', body)[0] == ship:
+            if struct.unpack_from('<h', body)[0] == own:
                 kinds[index] = OWN_STATUS_FMID
         elif fmid == OWN_POSE_FMID and size == 56 and len(body) >= 4:
-            if struct.unpack_from('<h', body, 2)[0] == ship:
+            if struct.unpack_from('<h', body, 2)[0] == own:
                 kinds[index] = OWN_POSE_FMID
     result = list(packets)
     index = 0

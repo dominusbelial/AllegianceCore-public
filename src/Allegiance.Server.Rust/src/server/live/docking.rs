@@ -13,6 +13,7 @@ use super::*;
 use crate::data::core_parts::PartTail;
 use crate::sim::jobs_support::carrier as carrier_support;
 pub(super) struct Site<'a> {
+    skills: &'a mut crate::service::metrics::receipts::Skills,
     geometry: &'a weapons::Geometry,
     landing_rng: Option<NetRandom>,
     rescue_scores: &'a mut Option<death::Host>,
@@ -155,6 +156,17 @@ impl dock::Site for Site<'_> {
         )
     }
     fn event(&mut self, world: &mut dock::World, event: dock::Event) {
+        // SC1 observes committed transitions, including NPC launches.
+        // Core/Sim/Station.cs:141; ServerHost.cs:1459 (port telemetry).
+        match event {
+            dock::Event::Launch { ship, .. } => self
+                .skills
+                .record(world.ship(ship).and_then(|s| s.side), 26),
+            dock::Event::Dock { ship, .. } => self
+                .skills
+                .record(world.ship(ship).and_then(|s| s.side), 25),
+            _ => {}
+        }
         // Sector.cs:1914-1917 runs the host synchronously: a relaunch moves
         // this lander before the next pair tests its bay. Temporarily lending
         // the inline RNG prevents the kernel's own Landing event recursing.
@@ -728,6 +740,7 @@ impl State {
     ) -> R {
         self.economy_peers();
         let mut site = Site {
+            skills: &mut self.skills,
             rescue_scores: &mut self.host,
             geometry: &self.weapon_geometry,
             landing_rng: None,
@@ -861,6 +874,7 @@ impl State {
     ) -> R {
         self.economy_peers();
         let mut site = Site {
+            skills: &mut self.skills,
             rescue_scores: &mut self.host,
             geometry: &self.weapon_geometry,
             landing_rng: None,

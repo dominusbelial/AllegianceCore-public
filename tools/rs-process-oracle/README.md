@@ -346,3 +346,14 @@ actual H43 rescue, invalid/docked/remote pods, missing capabilities, side refusa
 repeated requests, player queued replies and a higher-priority waypoint. Seven
 compiled controls enforce admission, full-speed interception, invalid-target clear
 goal priority, rescue notices and score credit. Pickup uses the same H56 receipt and canonical H43 identities.
+
+## RS-F07 migration observation
+
+`normal_game.replay_contract` reuses the integration oracle's
+`canonical_own_status_pose` on both backends before transport comparisons.
+Only adjacent single-message own `SHIP_STATUS(90)` / `SINGLE_SHIP_UPDATE(78)`
+pairs qualify, following announced `JOINED_MISSION(95)` replacements. Packet
+counts, bytes, all other ordering and existing UDP lane rules stay exact.
+`test_periodic_compare.py` rejects non-own, retired-own and non-adjacent
+reorders, repeated packets, corrupt CRCs and changed packet boundaries.
+Rust's raw status-before-pose assertion remains in `process_dispatch.rs`.

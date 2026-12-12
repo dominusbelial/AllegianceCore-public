@@ -16,6 +16,7 @@ internal sealed class TranscriptClient(Uri uri) : ITransportSite, IDisposable
     private ITransport transport = null!;
     private Exception? failure;
     private bool lost;
+    private bool recordingClosed;
     private short ship;
     private byte cookie;
     private ushort awaitingFmid;
@@ -33,11 +34,18 @@ internal sealed class TranscriptClient(Uri uri) : ITransportSite, IDisposable
             var messages = FedPacket.Unpack(bytes);
             lock (gate)
             {
+                if (recordingClosed) return;
                 packets.Add(bytes.ToArray());
                 foreach (var message in messages)
                     switch (FedMessageHeader.Read(message).Fmid)
                     {
                         case LogonAck.Fmid: ship = LogonAck.Decode(message).ShipID; break;
+                        // Keep the barrier packet itself, then close the same
+                        // observation window on both backends. Later callbacks
+                        // must not append a scheduler-dependent teardown tail.
+                        case Ping.Fmid:
+                            if (Ping.Decode(message).TimeClient == 69001) recordingClosed = true;
+                            break;
                         case SetCluster.Fmid:
                             var set = SetCluster.Decode(message); cookie = set.Cookie; pose = set.Ship; break;
                         case ShipReset.Fmid:

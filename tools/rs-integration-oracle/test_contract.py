@@ -38,6 +38,10 @@ def join_transcript(packets, ship=SHIP):
 MID_TICK = packet(57, b'\x01\x02')          # a per-tick stream message
 
 
+def joined(ship):
+    return packet(95, struct.pack('<h', ship) + bytes(14))
+
+
 class JoinPairContract(unittest.TestCase):
     """The only order-insensitive surface: adjacent own-ship status/pose pairs."""
 
@@ -78,6 +82,35 @@ class JoinPairContract(unittest.TestCase):
     def test_canonicaliser_ignores_a_transcript_without_a_ship(self):
         packets = [own_status(), own_pose()]
         self.assertEqual(canonical_own_status_pose(packets, None), packets)
+
+    def test_rotation_follows_only_the_announced_replacement(self):
+        head = [own_status(), own_pose(), joined(SHIP + 1)]
+        status, pose = own_status(SHIP + 1), own_pose(SHIP + 1)
+        self.assertEqual(normalize(join_transcript(head + [status, pose])),
+            normalize(join_transcript(head + [pose, status])))
+        # The retired ship and a different teammate retain exact ordering.
+        for other in (SHIP, SHIP + 2):
+            status, pose = own_status(other), own_pose(other)
+            self.assertNotEqual(normalize(join_transcript(head + [status, pose])),
+                normalize(join_transcript(head + [pose, status])))
+
+    def test_replacement_never_normalizes_a_non_adjacent_pair(self):
+        head = [joined(SHIP + 1)]
+        status, pose = own_status(SHIP + 1), own_pose(SHIP + 1)
+        self.assertNotEqual(normalize(join_transcript(head + [status, MID_TICK, pose])),
+            normalize(join_transcript(head + [pose, MID_TICK, status])))
+
+    def test_future_announcement_cannot_authorize_an_earlier_pair(self):
+        status, pose = own_status(SHIP + 1), own_pose(SHIP + 1)
+        self.assertNotEqual(normalize(join_transcript([status, pose, joined(SHIP + 1)])),
+            normalize(join_transcript([pose, status, joined(SHIP + 1)])))
+
+    def test_identity_announcement_in_a_multi_message_packet(self):
+        data = bytes.fromhex(MID_TICK)[:-4] + bytes.fromhex(joined(SHIP + 1))[:-4]
+        announcement = (data + struct.pack('<I', crc(data))).hex()
+        status, pose = own_status(SHIP + 1), own_pose(SHIP + 1)
+        self.assertEqual(canonical_own_status_pose([announcement, pose, status], None),
+            [announcement, status, pose])
 
 
 class ExactContract(unittest.TestCase):

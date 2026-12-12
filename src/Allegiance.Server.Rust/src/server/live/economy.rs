@@ -256,6 +256,9 @@ impl jobs_econ::Site for JobSite<'_> {
         self.models.push(sight::StaticModel {
             identity: station,
             wire_id: wire,
+            // BuildStationRecord preserves the build-time name across type
+            // upgrades (Sector.cs:6091; native FedSrv.CPP:11387).
+            name: Some(ty.name.text()),
             kind: sight::StaticKind::Station,
             sector: effect.sector,
             side: Some(effect.side),
