@@ -21,6 +21,7 @@ pub struct Session {
     pub receipts: Vec<(u32, flight::Outcome)>,
     bindings: Vec<(u32, Key)>,
     pub fixture_launch: bool,
+    pending_fixture_launches: Vec<u32>,
 }
 impl Session {
     /// H56 command slots for ownerless ships share the canonical incarnation.
@@ -280,7 +281,7 @@ impl Session {
                     return Err(StartupError("session entity binding refused".into()));
                 }
                 if self.fixture_launch {
-                    self.launch_fixture(world, seat.peer, self.flight.tick)?;
+                    self.pending_fixture_launches.push(seat.peer);
                 }
             }
             if let Some(actor) = world
@@ -348,6 +349,12 @@ impl Session {
         ) {
             return Err(StartupError("fixture launch station unavailable".into()));
         }
+        // The fixture invokes Station.Launch's normal SC1 observation too.
+        // Core/Sim/Station.cs:141; no counter is recorded on a failed launch.
+        world.state.skills.record(
+            world.state.ships.ship(key.identity).and_then(|s| s.side),
+            26,
+        );
         let cookie = self
             .flight
             .authorized_reposition(key.identity)
@@ -360,6 +367,19 @@ impl Session {
         let mut frame = vec![0; message.len() + 4];
         crate::wire::frame::pack_into(&[&message], &mut frame).expect("fixture SET_CLUSTER");
         self.packets.push((peer, frame));
+        Ok(())
+    }
+    /// The paired C# fixture invokes PerformUndock after TickSim returns
+    /// (tools/rs-process-oracle/SessionProcess.cs:27-35), so the first docked
+    /// status/pose must finish publication before this one-time input.
+    pub fn launch_pending_fixture(
+        &mut self,
+        world: &mut LiveWorld,
+        tick: u32,
+    ) -> Result<(), StartupError> {
+        for peer in std::mem::take(&mut self.pending_fixture_launches) {
+            self.launch_fixture(world, peer, tick)?;
+        }
         Ok(())
     }
     pub(super) fn cluster(world: &LiveWorld, wire: i16, tick: u32, cookie: u8) -> Vec<u8> {
@@ -467,6 +487,20 @@ impl Session {
         tick: u32,
         ms: i64,
     ) {
+        self.packet_with_budget(world, peer, bytes, now, tick, ms, &mut |_| true);
+    }
+    /// Process relay charging uses the same H55 budget as chat/readiness.
+    #[allow(clippy::too_many_arguments)]
+    pub fn packet_with_budget(
+        &mut self,
+        world: &mut LiveWorld,
+        peer: u32,
+        bytes: &[u8],
+        now: f64,
+        tick: u32,
+        ms: i64,
+        charge: &mut impl FnMut(u32) -> bool,
+    ) {
         if world.state.peer_economy.parked.contains(&peer) {
             return;
         }
@@ -493,9 +527,10 @@ impl Session {
             return;
         };
         if packet.messages().any(|m| {
-            frame::Header::read(m).is_some_and(|h| matches!(h.fmid, 4 | 64 | 93 | 104 | 163))
+            frame::Header::read(m)
+                .is_some_and(|h| matches!(h.fmid, 4 | 48 | 64 | 67 | 93 | 104 | 163 | 184))
         }) {
-            self.command_packet(world, peer, bytes, now, tick, ms);
+            self.command_packet(world, peer, bytes, now, tick, ms, charge);
             return;
         }
         let messages: Vec<_> = packet
@@ -535,6 +570,7 @@ impl Session {
         now: f64,
         tick: u32,
         ms: i64,
+        charge: &mut impl FnMut(u32) -> bool,
     ) {
         let Some(key) = self.binding(peer) else {
             return;
@@ -549,6 +585,22 @@ impl Session {
         let mut npc_launches = Vec::new();
         for message in frame::Frame::unpack(bytes).unwrap().messages() {
             let fmid = frame::Header::read(message).unwrap().fmid;
+            // Server.Dispatch.cs:916-958; native FedSrv.CPP:7031-7135.
+            if fmid == 48 {
+                if let Ok(request) = crate::wire::messages_036_069::DockedClient::decode(message) {
+                    self.dock_request(world, peer, request.station_id, now, tick);
+                    self.packets.append(&mut world.state.peer_economy.packets);
+                }
+                continue;
+            }
+            // Server.Economy.cs:312-407; native FedSrv.CPP:7213-7262.
+            if fmid == 67 {
+                if let Ok(request) = crate::wire::messages_036_069::PlayerDonate::decode(message) {
+                    world.donate_player(peer, key.identity, request, charge);
+                    self.packets.append(&mut world.state.peer_economy.packets);
+                }
+                continue;
+            }
             if fmid == 104
                 && let Ok(request) = b::ViewClusterRequest::decode(message)
             {
@@ -615,7 +667,12 @@ impl Session {
                     }
                 }
             } else if !matches!(fmid, 24 | 104 | 163) {
-                continue;
+                // Keep the existing flight-intent gate (and its compiled
+                // part-ack control) while admitting the newly routed request.
+                let is_ripcord_request = fmid == 184;
+                if !is_ripcord_request {
+                    continue;
+                }
             }
             let mut site = FlightSite {
                 packets: &mut self.packets,

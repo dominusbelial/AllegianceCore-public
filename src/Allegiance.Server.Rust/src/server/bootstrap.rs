@@ -75,6 +75,8 @@ pub struct Bootstrap {
     pub session_flight: bool,
     pub normal_game: bool,
     pub freeze_after_rotation: bool,
+    /// Test-only replay clock: start simulation at the first inbound data frame.
+    pub sync_to_client: bool,
     /// Selected-plan facts for the explicit process proof. The ordinary live
     /// plan selector remains part of the world adapter, not this fixture seam.
     pub research_briefings: Vec<(i16, Vec<u8>)>,
@@ -190,6 +192,7 @@ impl Bootstrap {
             session_flight: flag(&root, "sessionFlight", false),
             normal_game: flag(&root, "normalGameScenario", false),
             freeze_after_rotation: flag(&root, "freezeAfterRotation", false),
+            sync_to_client: flag(&root, "syncToClient", false),
             research_briefings,
         })
     }
@@ -223,6 +226,7 @@ impl Bootstrap {
             session_flight: false,
             normal_game: false,
             freeze_after_rotation: false,
+            sync_to_client: false,
             research_briefings: Vec::new(),
         })
     }

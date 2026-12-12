@@ -117,10 +117,7 @@ impl WorldBuilder {
         // .Next(...)))` does (`Server.Lifecycle.cs:1659-1662`).
         let seed = match selection.map_seed {
             Some(seed) => seed,
-            None => self
-                .mission_rng
-                .next_max(i32::MAX)
-                .map_err(|_| BootError::invalid("map seed draw"))?,
+            None => self.mission_rng.next_i32(),
         };
         params.seed = Some(seed);
         params.mission_seed = 0;

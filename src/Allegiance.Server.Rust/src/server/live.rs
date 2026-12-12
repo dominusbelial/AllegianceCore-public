@@ -13,8 +13,10 @@ pub mod death;
 mod docking;
 mod economy;
 mod health;
+mod ingress;
 mod navigation;
 mod npc_upgrades;
+mod objectives;
 pub mod peer_economy;
 mod periodic;
 pub mod production;
@@ -166,7 +168,9 @@ pub struct Actor {
 /// One identity namespace per incarnation, shared by every object kind. Wire
 /// IDs may collide across kinds and be recycled without aliasing old callbacks.
 pub struct State {
+    objectives: Option<objectives::Adapter>,
     pub key: WorldKey,
+    pub skills: crate::service::metrics::receipts::Skills,
     pub host: Option<death::Host>,
     pub owner_side: Option<i16>,
     pub ship_status_change_gate: bool,
@@ -368,7 +372,14 @@ impl LiveWorld {
         let mut ships = dock::World::default();
         ships.mission_time = now;
         let mut state = State {
+            objectives: None,
             key,
+            // SC1 starts one mission counter set at assembly, before players
+            // or the first simulation pass (Server.Lifecycle.cs:1591).
+            skills: crate::service::metrics::receipts::Skills::new(
+                1,
+                &boot.sides.iter().map(|s| s.id).collect::<Vec<_>>(),
+            ),
             host: None,
             owner_side: None,
             ship_status_change_gate: false,

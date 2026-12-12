@@ -93,7 +93,83 @@ impl LiveWorld {
         engine.cfg.players[0].side = side;
         engine.cfg.players[0].wallet = self.state.wallets.get(&id).copied().unwrap_or(0);
         engine.clear_messages();
-        engine.bucket_donate(0, request.i_bucket, request.money_given);
+        if let Some(bucket) = engine.cfg.buckets[..engine.cfg.bucket_count]
+            .iter_mut()
+            .find(|b| b.id == request.i_bucket && b.item_type == 0)
+        {
+            // H49's research tape handles dev/drone/station buckets. The
+            // published hull bucket uses H48's existing generic investment
+            // law with real Side.AnyStationBuilds facts (Side.cs:244-245,
+            // 285-294; native sideigc.h:265-280, FedSrv.CPP:7137-7211).
+            use crate::rules::economy as e;
+            let mut techs = engine.cfg.sides[0].dev_techs;
+            for (t, b) in techs.iter_mut().zip(engine.cfg.sides[0].building_techs) {
+                *t |= b;
+            }
+            let can_buy = self
+                .state
+                .core
+                .base
+                .hulls
+                .get(bucket.item_id)
+                .is_some_and(|h| {
+                    self.state
+                        .static_models
+                        .iter()
+                        .filter(|m| m.live && m.side == Some(side))
+                        .filter_map(|m| {
+                            m.station_type.and_then(|t| self.state.core.stations.get(t))
+                        })
+                        .any(|st| {
+                            p::required_techs_buyable(&h.ttbm_required.0, &st.ttbm_local.0, &techs)
+                        })
+                });
+            let economy = &mut self.state.economy;
+            economy.clear_messages();
+            economy.set_started(self.stages.stage == Stage::Started);
+            economy.cfg.players[0] = e::Player {
+                conn: u32::MAX,
+                ship_id: engine.cfg.players[0].ship_id,
+                side,
+                wallet: engine.cfg.players[0].wallet,
+                donate_to: -1,
+            };
+            economy.cfg.player_count = 1;
+            let old_bucket_count = economy.cfg.bucket_count;
+            let old_bucket = economy.cfg.buckets[0];
+            economy.cfg.bucket_count = 1;
+            let input = &mut economy.cfg.buckets[0];
+            input.id = bucket.id;
+            input.side = side;
+            input.dev_id = -1;
+            input.price = bucket.price;
+            input.time_to_build = bucket.time_to_build;
+            input.can_buy = can_buy;
+            input.invested_money = bucket.invested_money;
+            input.invested_ms = bucket.invested_ms;
+            economy.bucket_donate(0, request.i_bucket, request.money_given);
+            bucket.invested_money = economy.cfg.buckets[0].invested_money;
+            engine.cfg.players[0].wallet = economy.cfg.players[0].wallet;
+            let messages: Vec<_> = economy
+                .messages()
+                .iter()
+                .map(|m| m.bytes[..m.len - 4].to_vec())
+                .collect();
+            economy.clear_messages();
+            economy.cfg.bucket_count = old_bucket_count;
+            economy.cfg.buckets[0] = old_bucket;
+            for relay in messages {
+                if relay.get(2..4) == Some(&60u16.to_le_bytes())
+                    && i16::from_le_bytes([relay[10], relay[11]]) == -1
+                {
+                    self.state.peer_send(peer, &relay);
+                } else {
+                    self.state.side_send(side, &relay);
+                }
+            }
+        } else {
+            engine.bucket_donate(0, request.i_bucket, request.money_given);
+        }
         self.state.wallets.insert(id, engine.cfg.players[0].wallet);
         for packet in engine.messages() {
             let message = &packet.bytes[..packet.len - 4];

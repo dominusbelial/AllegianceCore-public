@@ -84,6 +84,35 @@ impl Skills {
     pub fn count(&self, side: i16, skill: usize) -> i64 {
         self.sides[&side].counts[skill]
     }
+    /// Read-only facts for H65's existing requested-skills row writer. Queries
+    /// neither finalize nor reset counters (SkillTelemetry.cs:98-116).
+    pub fn snapshot(&self) -> crate::service::admin::skills::MissionSkills {
+        use crate::service::admin::skills::{MissionSkills, SideSkills};
+        MissionSkills {
+            match_number: self.match_id,
+            sides: self
+                .sides
+                .iter()
+                .map(|(&side, c)| SideSkills {
+                    side,
+                    counts: c.counts,
+                    damage: c
+                        .damage
+                        .iter()
+                        .enumerate()
+                        .flat_map(|(target, buckets)| {
+                            buckets
+                                .iter()
+                                .enumerate()
+                                .filter_map(move |(kind, &count)| {
+                                    (count != 0).then_some((target as u8, kind as u8, count))
+                                })
+                        })
+                        .collect(),
+                })
+                .collect(),
+        }
+    }
     pub fn write(&mut self, out: &mut String, final_report: bool) {
         if final_report && self.completed {
             return;

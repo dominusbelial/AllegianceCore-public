@@ -156,7 +156,9 @@ impl Process {
             identity: boot.join.logon.identity.clone(),
             research_briefings: boot.research_briefings.clone(),
             fixed_ship_reservations: boot.join.logon.reserved_ship_ids.clone(),
-            social: (!boot.settings.fixture && !boot.join.missions.is_empty()).then(|| {
+            // Dispatch uses H55 for fixture and ordinary admissions alike.
+            // Server.Dispatch.cs:609,1925; native FedSrv.CPP:4922-5054,6989-7025.
+            social: (!boot.join.missions.is_empty()).then(|| {
                 super::configured::social::Social::new(
                     &boot.settings,
                     &JoinSession::new(boot.join.clone()),
@@ -256,6 +258,27 @@ impl Process {
             }
         }
     }
+    /// Inline SendPeer publishes ingress responses during Drain, before the
+    /// simulation and its periodic suffix (Broadcast.cs:129,463;
+    /// BroadcastSnapshot.cs:42-54). Native Messages.cpp:529-543.
+    fn publish_inline(&mut self, publisher: &Publisher, tick: i64) {
+        self.freeze_out();
+        if self.emissions.0.is_empty() {
+            return;
+        }
+        let mut builder = publisher.begin(tick).expect("inline publication");
+        for offer in self.emissions.0.drain(..) {
+            builder.queue_frozen(
+                offer.peer,
+                &offer.bytes,
+                offer.key,
+                offer.guaranteed,
+                Category::Other,
+            );
+        }
+        builder.complete();
+        publisher.flush();
+    }
     fn project(
         &mut self,
         before: bool,
@@ -276,7 +299,16 @@ impl Process {
             {
                 output.refresh_live(&world.live, &world.session, tick, now);
                 if !before {
-                    output.live_effects(&world.live, tick, now, &mut self.emissions);
+                    // Combat happened before Owner increments its tick. C#
+                    // freezes GunfireBatch.Tick at BeginGunfireTick, before
+                    // TickIndex++ (Server.GunfireBatch.cs:120-125;
+                    // Server.Broadcast.cs:183,259-261; port batch policy).
+                    output.live_effects(
+                        &world.live,
+                        tick.saturating_sub(1),
+                        now,
+                        &mut self.emissions,
+                    );
                 }
             }
             if before {
@@ -285,6 +317,7 @@ impl Process {
                 output.after(tick, now, &mut self.emissions);
             }
         }
+        self.emissions.native_own_status_order();
     }
     fn joined(&mut self, physical: u32, network: &Network, now: i64) {
         self.connections.insert(
@@ -353,6 +386,13 @@ impl Process {
         now_ms: i64,
     ) -> Result<(), super::StartupError> {
         use crate::rules::rotation::{self as r, migrate::FreshSide};
+        // CompleteMatch finalizes the old mission's SC1 receipt exactly once
+        // (Server.Lobby.cs:572; SkillTelemetry.cs:98-116; port telemetry).
+        let mut skills = String::new();
+        worlds[0].live.state.skills.write(&mut skills, true);
+        for line in skills.lines() {
+            self.log.line(line);
+        }
         let old = self.join.snapshot();
         let seats: Vec<_> = old
             .seats
@@ -396,7 +436,8 @@ impl Process {
                 owner.ship_ids.retain(id);
             }
         }
-        let fresh = super::world::rotate(owner, &worlds[0], &boot.cold[0], &selection)?;
+        let mut fresh = super::world::rotate(owner, &worlds[0], &boot.cold[0], &selection)?;
+        fresh.live.state.skills.match_id = worlds[0].live.state.skills.match_id + 1;
         worlds[0] = fresh;
         let config = self.join.config().clone();
         let fresh_sides = config
@@ -968,19 +1009,23 @@ impl Process {
                     }
                     self.out.extend(packets);
                 }
-                23 if self.social.is_some() => self.chat(id, message, now),
-                21 => self.chat(id, message, now),
+                23 if self.social.is_some() => self.chat(id, message, now, worlds),
+                21 => self.chat(id, message, now, worlds),
                 _ => {}
             }
         }
     }
-    fn chat(&mut self, id: u32, message: &[u8], now: i64) {
+    fn chat(
+        &mut self,
+        id: u32,
+        message: &[u8],
+        now: i64,
+        worlds: &mut [super::world::RuntimeWorld],
+    ) {
         let Ok(chat) = messages_001_035::ChatMessage::decode(message) else {
             return;
         };
-        let Some(bytes) = chat.message.as_deref() else {
-            return;
-        };
+        let bytes = chat.message.as_deref().unwrap_or_default();
         let text = latin1(bytes);
         let peers = self.admin_peers();
         let missions = self.admin_missions();
@@ -998,7 +1043,7 @@ impl Process {
             social.synchronize(&self.join, |peer| {
                 self.connections.values().any(|c| c.logical == peer)
             });
-            self.out.extend(social.owner.chat(
+            let mut packets = social.owner.chat(
                 id,
                 &crate::session::social::Chat {
                     target: chat.chat_target,
@@ -1010,7 +1055,36 @@ impl Process {
                     oid_target: chat.oid_target,
                     ot_target: chat.ot_target,
                 },
-            ));
+            );
+            // A voice-only message may have no CB_ZTS item. H55 owns routing,
+            // capping and sender stamping; preserve the original nullable blob
+            // at the host codec boundary (ChatMessage.cs:103-106;
+            // Dispatch.cs:665-683; native Messages.h:214-223).
+            if chat.message.is_none() {
+                for packet in &mut packets {
+                    for message in &mut packet.messages {
+                        if let Ok(mut relay) = messages_001_035::ChatMessage::decode(message) {
+                            relay.message = None;
+                            let mut bytes = vec![0; messages_001_035::ChatMessage::FIXED_SIZE];
+                            relay.encode(&mut bytes).expect("nullable chat relay");
+                            *message = bytes;
+                        }
+                    }
+                }
+            }
+            // SC1 records one successful relay, regardless of audience size
+            // (Server.Dispatch.cs:659-662; port telemetry).
+            if !packets.is_empty()
+                && let Some(world) = worlds
+                    .iter_mut()
+                    .find(|w| w.key.cookie == self.join.snapshot().cookie)
+            {
+                world.live.state.skills.record(
+                    Some(peer.side_id),
+                    if chat.voice_over >= 0 { 30 } else { 29 },
+                );
+            }
+            self.out.extend(packets);
         }
     }
     fn effects(&mut self, effects: admin::Effects) {
@@ -1111,13 +1185,53 @@ impl Process {
             })
             .collect()
     }
-    fn advance(
+    // Console commands and skill snapshots precede Drain/mission updates,
+    // exactly Server.Broadcast.cs:102-103 and Server.Skills.cs:11-15.
+    fn console_pass(
         &mut self,
-        network: &Network,
         now: i64,
         owner: &Owner<'_>,
         console: &mpsc::Receiver<String>,
+        worlds: &[super::world::RuntimeWorld],
     ) {
+        for line in console.try_iter().take(64) {
+            self.admin.console.request(&line);
+        }
+        let peers = self.admin_peers();
+        let missions = self.admin_missions();
+        let world = admin::World {
+            peers: &peers,
+            missions: &missions,
+            local_training: false,
+        };
+        let effects = self.admin.process(
+            &world,
+            &console::Status {
+                connections: self.connections.len(),
+                ticks: owner.ticks as u64,
+                overruns: owner.overruns as u64,
+                ..Default::default()
+            },
+            now,
+        );
+        self.effects(effects);
+        // Server.Skills.cs:11-15 reads each live Mission.Skills on request.
+        // Take/restore uses H65's existing latch on this single owner thread;
+        // the sparse snapshot allocates only for a requested query.
+        if self.admin.skills.take() {
+            self.admin.set_skill_rows(
+                worlds
+                    .iter()
+                    .map(|w| w.live.state.skills.snapshot())
+                    .collect(),
+            );
+            self.admin.skills.request();
+            for line in self.admin.skills_print() {
+                self.log.line(line);
+            }
+        }
+    }
+    fn advance(&mut self, network: &Network, now: i64) {
         self.out.extend(self.join.advance(utc_ms()));
         for s in self.join.snapshot().seats {
             if !self.resume.ships.contains_key(&s.ship_id) {
@@ -1172,30 +1286,6 @@ impl Process {
         for physical in timed_out {
             self.disconnected(physical, false, now);
             let _ = network.tx.try_send(Command::Close(physical));
-        }
-        for line in console.try_iter().take(64) {
-            self.admin.console.request(&line);
-        }
-        let peers = self.admin_peers();
-        let missions = self.admin_missions();
-        let world = admin::World {
-            peers: &peers,
-            missions: &missions,
-            local_training: false,
-        };
-        let effects = self.admin.process(
-            &world,
-            &console::Status {
-                connections: self.connections.len(),
-                ticks: owner.ticks as u64,
-                overruns: owner.overruns as u64,
-                ..Default::default()
-            },
-            now,
-        );
-        self.effects(effects);
-        for line in self.admin.skills_print() {
-            self.log.line(line);
         }
         network
             .listing
@@ -1306,6 +1396,22 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             _ => crate::world::Stage::Over,
         };
         world.live.state.ships.started = world.live.stages.stage == crate::world::Stage::Started;
+        if boot.settings.fixture {
+            // The C# process fixture changes Stage after Boot, so its first
+            // Started Update lazily anchors payday at period + interval
+            // (Mission.cs:1172-1173), rather than the standalone live driver's
+            // explicit start at zero. No peers exist at this cold boundary.
+            world.live.state.economy.initial_payday(owner.period);
+            world.live.state.economy.clear_messages();
+            // Marking a fixture Started bypasses CompleteStartCountdown's
+            // initial distribution (Server.Lobby.cs:2259-2279). Its booted
+            // Side.Money is zero, so the first payday contains income alone.
+            let economy = &mut world.live.state.economy;
+            for side in &mut economy.cfg.sides[..economy.cfg.side_count] {
+                side.money = 0;
+            }
+            world.live.stages.next_payday = world.live.state.economy.next_payday();
+        }
         if !boot.settings.fixture {
             owner
                 .world_mut(world.key)
@@ -1338,6 +1444,12 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
     } else {
         None
     };
+    if let Some(game) = &game {
+        // Timeout suppresses the same-tick payday before the host declares
+        // the result (Mission.cs:1171-1174; native fsmission.cpp:2508-2516).
+        worlds[0].live.stages.countdown_duration = game.matcher.goals.duration;
+        worlds[0].live.stages.countdown_start = game.matcher.countdown_start;
+    }
     let logging = Logging::start(flag(&boot.settings.values, "consoleVerbose", false))?;
     let log = logging.log.clone();
     let mut ingress = ingress::Ingress::<()>::new(ingress::Settings::default());
@@ -1441,6 +1553,18 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             thread::sleep(Duration::from_millis(5));
             continue;
         }
+        // Match the integration fixture's existing C# clock hold. No ordinary
+        // config can enable this explicit process-fixture observation seam.
+        if boot.sync_to_client
+            && !network
+                .data_received
+                .load(std::sync::atomic::Ordering::Acquire)
+            && start.elapsed() < Duration::from_secs(5)
+        {
+            next = Instant::now();
+            thread::sleep(Duration::from_millis(1));
+            continue;
+        }
         let now = Instant::now();
         if now < next {
             thread::sleep((next - now).min(Duration::from_millis(5)));
@@ -1448,6 +1572,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
         }
         let tick_start = Instant::now();
         let ms = start.elapsed().as_millis() as i64;
+        process.console_pass(ms, &owner, &commands, &worlds);
         owner.step(&mut |owner, event| {
             if event == tick::Event::Step("drain") {
                 ingress.drain(ingress::Limits::default(), |ingress, event| {
@@ -1494,18 +1619,24 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                                         &mut process.out,
                                         owner.ticks as u32,
                                     );
-                                    world.session.packet(
+                                    world.session.packet_with_budget(
                                         &mut world.live,
                                         logical,
                                         body,
                                         owner.now,
                                         owner.ticks as u32,
                                         ms,
+                                        &mut |peer| {
+                                            process
+                                                .social
+                                                .as_mut()
+                                                .is_none_or(|s| s.owner.charge_flight_relay(peer))
+                                        },
                                     );
                                     if frame::Frame::unpack(body).is_ok_and(|f| {
                                         f.messages().any(|m| {
                                             frame::Header::read(m)
-                                                .is_some_and(|h| matches!(h.fmid, 4 | 64))
+                                                .is_some_and(|h| matches!(h.fmid, 4 | 48 | 64 | 67))
                                         })
                                     }) {
                                         super::session_projection::refresh(
@@ -1524,6 +1655,9 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                                     }
                                     world.session.receipts.clear();
                                 }
+                            }
+                            if !flag(&boot.settings.values, "broadcast.immutableSnapshot", true) {
+                                process.publish_inline(&publisher, owner.ticks);
                             }
                         }
                         ingress::Event::Left { peer } => {
@@ -1626,6 +1760,19 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                     }
                 }
             }
+            if event == tick::Event::Step("lastBaseObjectives") {
+                for world in &mut worlds {
+                    world.live.objective_packets(owner.now);
+                    for (recipient, bytes) in world.live.state.peer_economy.packets.drain(..) {
+                        if let Ok(frame) = frame::Frame::unpack(&bytes) {
+                            process.out.push(Packet::new(
+                                recipient,
+                                frame.messages().map(<[u8]>::to_vec).collect(),
+                            ));
+                        }
+                    }
+                }
+            }
             if event == tick::Event::Step("npcAutoLaunch") {
                 for world in &mut worlds {
                     world.session.auto_launch(&mut world.live, owner.now);
@@ -1643,25 +1790,30 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                     process.connections.values().any(|c| c.logical == peer)
                 });
                 process.out.extend(social.advance(owner.now));
-                let stage = social.owner.stage();
-                process.join.match_reset_projection_mut().0[0].stage = stage;
-                for world in &mut worlds {
-                    world.live.stages.stage = match stage {
-                        0 => crate::world::Stage::NotStarted,
-                        1 => crate::world::Stage::Starting,
-                        2 => crate::world::Stage::Started,
-                        _ => crate::world::Stage::Over,
-                    };
-                    world.live.state.ships.started = stage == 2;
-                    owner
-                        .world_mut(world.key)
-                        .expect("configured stage owner")
-                        .stage = world.live.stages.stage;
-                    if let Some(m) = process.resume.missions.get_mut(&world.key.cookie) {
-                        m.stage = stage;
-                    }
-                    if let Some(g) = &mut game {
-                        g.matcher.stage = world.live.stages.stage;
+                // Ordinary starts belong to H55. Explicit process fixtures
+                // retain their H52/scripted stage owner, while still sharing
+                // H55's debt/refill and readiness handlers.
+                if !boot.settings.fixture {
+                    let stage = social.owner.stage();
+                    process.join.match_reset_projection_mut().0[0].stage = stage;
+                    for world in &mut worlds {
+                        world.live.stages.stage = match stage {
+                            0 => crate::world::Stage::NotStarted,
+                            1 => crate::world::Stage::Starting,
+                            2 => crate::world::Stage::Started,
+                            _ => crate::world::Stage::Over,
+                        };
+                        world.live.state.ships.started = stage == 2;
+                        owner
+                            .world_mut(world.key)
+                            .expect("configured stage owner")
+                            .stage = world.live.stages.stage;
+                        if let Some(m) = process.resume.missions.get_mut(&world.key.cookie) {
+                            m.stage = stage;
+                        }
+                        if let Some(g) = &mut game {
+                            g.matcher.stage = world.live.stages.stage;
+                        }
                     }
                 }
             }
@@ -1711,7 +1863,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             }
             if event == tick::Event::Advanced {
                 process.current_time_scale = owner.time_scale;
-                process.advance(&network, ms, owner, &commands);
+                process.advance(&network, ms);
                 if process.session_flight {
                     let snapshot = process.join.snapshot();
                     for world in &mut worlds {
@@ -1797,6 +1949,23 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             }
             Ok(())
         });
+        if boot.session_flight {
+            publisher.flush();
+            for world in &mut worlds {
+                world
+                    .session
+                    .launch_pending_fixture(&mut world.live, owner.ticks as u32)?;
+                super::session_projection::refresh(&mut process.join, &mut process.resume, world);
+                for (recipient, bytes) in world.session.packets.drain(..) {
+                    let frame = frame::Frame::unpack(&bytes).expect("fixture launch frame");
+                    process.out.push(Packet::new(
+                        recipient,
+                        frame.messages().map(<[u8]>::to_vec).collect(),
+                    ));
+                }
+            }
+            process.publish_inline(&publisher, owner.ticks);
+        }
         if let Some(directory) = directory.as_mut() {
             let mut per_side = [0; 6];
             for peer in process.resume.peers.iter().flatten() {

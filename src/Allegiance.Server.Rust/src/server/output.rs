@@ -420,6 +420,12 @@ impl Output {
             .capture(&self.world, tick, now, now, |_| true)
             .expect("valid frozen poses");
         let cluster = &self.cluster;
+        let mut join_status = Acknowledged {
+            known: &mut self.acknowledged,
+            out,
+            pose: None,
+            world: &self.world,
+        };
         self.states.project(
             &self.world,
             &self.poses,
@@ -427,11 +433,9 @@ impl Output {
             |_| true,
             |_| in_flight,
             |_| (!cluster.is_empty()).then_some(cluster.as_slice()),
-            &mut Acknowledged {
-                known: &mut self.acknowledged,
-                out,
-            },
+            &mut join_status,
         );
+        join_status.flush_pose();
         self.acknowledged.clear();
     }
     /// H69F supplies committed live values to the fixed projection owners.
@@ -603,6 +607,27 @@ impl Output {
 /// Packet boundaries, coalesce keys and reliability are preserved through H60.
 #[derive(Default)]
 pub struct Emissions(pub Vec<Emission>);
+impl Emissions {
+    /// The process keeps native's per-frame own status before own pose even
+    /// after undock/reposition (FedSrv.CPP:3691-3719,4187). H63's standalone
+    /// projector retains the C# producer API (Broadcast.cs:881,903-912).
+    /// Only an adjacent pair for the same recipient/own ship can move.
+    pub fn native_own_status_order(&mut self) {
+        for i in 1..self.0.len() {
+            let (pose, status) = (&self.0[i - 1], &self.0[i]);
+            if pose.peer == status.peer
+                && pose.key == pose::OWN_KEY
+                && pose.bytes.len() == 60
+                && status.bytes.len() == 28
+                && pose.bytes.get(2..4) == Some(&78u16.to_le_bytes())
+                && status.bytes.get(2..4) == Some(&90u16.to_le_bytes())
+                && pose.bytes.get(6..8) == status.bytes.get(4..6)
+            {
+                self.0.swap(i - 1, i);
+            }
+        }
+    }
+}
 pub struct Emission {
     pub peer: u32,
     pub bytes: Vec<u8>,
@@ -627,6 +652,15 @@ impl export::Offers for Discard {
 struct Acknowledged<'a> {
     known: &'a mut Vec<(u32, Vec<u8>)>,
     out: &'a mut dyn Offers,
+    pose: Option<(u32, Vec<u8>, i32, bool)>,
+    world: &'a events::World,
+}
+impl Acknowledged<'_> {
+    fn flush_pose(&mut self) {
+        if let Some((peer, bytes, key, guaranteed)) = self.pose.take() {
+            self.out.offer(peer, &bytes, key, guaranteed);
+        }
+    }
 }
 impl Offers for Acknowledged<'_> {
     fn offer(&mut self, peer: u32, bytes: &[u8], key: i32, guaranteed: bool) {
@@ -635,6 +669,22 @@ impl Offers for Acknowledged<'_> {
             if let Some(message) = messages.next()
                 && messages.next().is_none()
             {
+                // The join status and the first change-gate status are both
+                // sent (Server.Lobby.cs:5403-5408; Broadcast.cs:903-912).
+                // Keep native's status-before-pose order at this adapter,
+                // without changing H63's standalone projection contract.
+                // Native FedSrv.CPP:3691-3719,4187.
+                if key == pose::OWN_KEY
+                    && self.known.iter().any(|(p, known)| {
+                        *p == peer
+                            && known.get(2..4) == Some(&90u16.to_le_bytes())
+                            && known.get(4..6) == message.get(6..8)
+                    })
+                {
+                    self.flush_pose();
+                    self.pose = Some((peer, bytes.to_vec(), key, guaranteed));
+                    return;
+                }
                 let matching = self.known.iter().position(|(p, known)| {
                     if *p != peer || known.len() != message.len() {
                         return false;
@@ -649,10 +699,28 @@ impl Offers for Acknowledged<'_> {
                 });
                 if let Some(index) = matching {
                     self.known.remove(index);
+                    if message.get(2..4) == Some(&90u16.to_le_bytes())
+                        && self.world.peers.iter().any(|p| {
+                            p.id == peer
+                                && message.get(4..6)
+                                    == Some(
+                                        self.world.ships[p.ship]
+                                            .view
+                                            .pose
+                                            .id
+                                            .to_le_bytes()
+                                            .as_slice(),
+                                    )
+                        })
+                    {
+                        self.out.offer(peer, bytes, key, guaranteed);
+                        self.flush_pose();
+                    }
                     return;
                 }
             }
         }
+        self.flush_pose();
         self.out.offer(peer, bytes, key, guaranteed);
     }
 }
