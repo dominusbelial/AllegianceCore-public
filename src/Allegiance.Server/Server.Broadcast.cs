@@ -641,10 +641,15 @@ public sealed partial class Server
                         : ""));
             }
         });
-        // P600 — close the tick's wall-time reference and roll the profiler window.
-        TickProfiler.EndTick();
+        // P1135 — the window-boundary work at the end of the pass is part of the
+        // tick: time it as an explicit stage and close the profiler's wall clock
+        // AFTER it, so the profiler's tick total reconciles with TickWork's
+        // Stopwatch (which has always covered this block). P600 — close the tick's
+        // wall-time reference and roll the profiler window.
         if (Interlocked.Exchange(ref _updateAgeReportRequested, 0) != 0)
-            EmitUpdateAgeWindow();
+            using (TickProfiler.Enter("step:updateAgeWindow"))
+                EmitUpdateAgeWindow();
+        TickProfiler.EndTick();
     }
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -1551,6 +1556,8 @@ public sealed partial class Server
             {
                 if (ReferenceEquals(tv.Value.Ship, ship)) continue;   // own ship, handled above
                 short teammateId = tv.Value.Ship.Id;
+                // P1135 — cost counters for the deferred settled-teammate walk.
+                TickProfiler.Count("teammate.pairs");
 
                 // P62 teamexport (one-shot per (recipient, mate))
                 bool exported = _teammateExportSent.Contains((conn, teammateId))
@@ -1584,6 +1591,7 @@ public sealed partial class Server
                     if (teammateStatusDue)
                     {
                         (r.Packets ??= new()).Add((PackStatus(teammateId, tv.Value), 0, false));
+                        TickProfiler.Count("teammate.statusPackets");
                         if (ConsoleLog.Verbose) (r.VerboseLogs ??= new()).Add($"[teamshipstatus] peer {conn} <- ship {teammateId} sector {tv.Value.Sector.Id}" +
                             (tv.Value.Ship.StationId is not null ? $" DOCKED@{tv.Value.Ship.StationId}" : " flying"));
                         (r.TeammateStatusTick ??= new())[teammateId] = tickIndex;
@@ -3057,10 +3065,20 @@ public sealed partial class Server
             // sector (concentrated-fight) case this yields no speedup — documented in
             // docs/reports/P603_PARALLEL_BROADCAST_BUILD.md; broadcastShipStates (the
             // dominant O(N²) bucket) is the per-peer-parallel one.
+            // P1135 — partition by the sector each peer's body actually SERVES,
+            // not by the peer's own sector. An admin spectator seated in sector A
+            // while viewing sector B has its work run against sector B
+            // (`BroadcastSectorFor`), so grouping it under A put it on a DIFFERENT
+            // worker than B's own peers while both mutated B's shared ranking lists
+            // (`_shipRankings` Heavy/Light/Candidates) and every B ship's
+            // `Deviation` — a real data race. Resolving the sector here keeps the
+            // one-worker-per-sector invariant the parallelism rests on; peers
+            // sharing a resolved sector stay in `_peerShips` order within the group.
             var bySector = new Dictionary<Sector, List<KeyValuePair<ConnectionId, LiveShip>>>();
             foreach (var kv in peers)
             {
-                if (!bySector.TryGetValue(kv.Value.Sector, out var list)) { list = new(); bySector[kv.Value.Sector] = list; }
+                var sector = BroadcastSectorFor(kv.Key, kv.Value.Sector);
+                if (!bySector.TryGetValue(sector, out var list)) { list = new(); bySector[sector] = list; }
                 list.Add(kv);
             }
             var po = new ParallelOptions { MaxDegreeOfParallelism = _broadcastMaxParallelism };
@@ -3594,6 +3612,9 @@ public sealed partial class Server
     /// </summary>
     private void BroadcastMissileTrackWarning()
     {
+        // P1135 — one gather per pass (not one walk per peer). Legacy scan kept
+        // behind the test seam as the byte-identity oracle.
+        if (!TestLegacyMissileTrackScan) ResetMissileWarningGather();
         foreach (var kv in _peerShips)
         {
             var ship = kv.Value.Ship;
@@ -3612,15 +3633,29 @@ public sealed partial class Server
             // gunner is watching. A missile homing on the source is in it.
             if (source.Sector is { } sector)
             {
-                for (int i = 0; i < sector.Models.Count; i++)
+                if (TestLegacyMissileTrackScan)
                 {
-                    var model = sector.Models[i];
-                    if (model is Missile mis && mis.Target == source)
+                    for (int i = 0; i < sector.Models.Count; i++)
                     {
-                        tracked = true;
-                        if (mis.LockFraction > bestLock)
-                            bestLock = mis.LockFraction;
+                        var model = sector.Models[i];
+                        if (model is Missile mis && mis.Target == source)
+                        {
+                            tracked = true;
+                            if (mis.LockFraction > bestLock)
+                                bestLock = mis.LockFraction;
+                        }
                     }
+                }
+                else
+                {
+                    var targets = MissileWarningTargetsFor(sector);
+                    for (int k = 0; k < targets.Count; k++)
+                        if (ReferenceEquals(targets[k].Target, source))
+                        {
+                            tracked = true;
+                            bestLock = targets[k].BestLock;
+                            break;
+                        }
                 }
             }
 
@@ -3628,7 +3663,63 @@ public sealed partial class Server
             if (tracked)
                 ConsoleLog.Write($"[missiletrack] peer {kv.Key} ship {ship.Id} (source {source.Id}) TRACKED by in-sector missile(s) bestLock {bestLock:F3} -> MISSILE_TRACK_WARNING(208)");
         }
+        if (!TestLegacyMissileTrackScan) ResetMissileWarningGather();
     }
+
+    // ── P1135 — the per-pass incoming-missile gather (fields/helpers) ─────────
+
+    /// <summary>
+    /// P1135 — per-pass incoming-missile index: the sector's missiles grouped by
+    /// target, with the best lock fraction homing on it (0 when only zero-lock
+    /// missiles track it). Built once per pass per sector — so the per-peer send
+    /// reads a tiny list instead of walking every sector model for every peer —
+    /// and reset at the end of the pass so no retired world's ships stay reachable.
+    /// Missile targets are compared by reference, exactly as the old walk's
+    /// <c>mis.Target == source</c>; a missile in ANOTHER cluster never counts
+    /// (lists are per sector = the port's cluster, trekigc.cpp:5028-5050).
+    /// </summary>
+    private readonly List<Sector> _missileWarningSectors = new();
+    private readonly List<List<(Model Target, float BestLock)>> _missileWarningTargetLists = new();
+
+    /// <summary>P1135 — the gathered target list for one sector (built lazily once
+    /// per pass; the inner lists are reused buffers, so nothing is allocated after
+    /// the first pass in a sector).</summary>
+    private List<(Model Target, float BestLock)> MissileWarningTargetsFor(Sector sector)
+    {
+        for (int s = 0; s < _missileWarningSectors.Count; s++)
+            if (ReferenceEquals(_missileWarningSectors[s], sector))
+                return _missileWarningTargetLists[s];
+        List<(Model Target, float BestLock)> list;
+        if (_missileWarningTargetLists.Count > _missileWarningSectors.Count)
+            list = _missileWarningTargetLists[_missileWarningSectors.Count];
+        else
+            _missileWarningTargetLists.Add(list = new());
+        list.Clear();
+        for (int i = 0; i < sector.Models.Count; i++)
+        {
+            if (sector.Models[i] is not Missile { Target: { } target } mis) continue;
+            int k = 0;
+            for (; k < list.Count; k++)
+                if (ReferenceEquals(list[k].Target, target)) break;
+            if (k == list.Count) list.Add((target, 0f));   // presence tracked separately from the lock
+            if (mis.LockFraction > list[k].BestLock)       // strict > from 0, as the walk did
+                list[k] = (target, mis.LockFraction);
+        }
+        _missileWarningSectors.Add(sector);
+        return list;
+    }
+
+    /// <summary>P1135 — drop the pass's gathered sectors/targets (releasing every
+    /// Sector/Model reference while keeping the buffer capacity for reuse).</summary>
+    private void ResetMissileWarningGather()
+    {
+        _missileWarningSectors.Clear();
+        for (int i = 0; i < _missileWarningTargetLists.Count; i++) _missileWarningTargetLists[i].Clear();
+    }
+
+    /// <summary>P1135 test seam — force the former per-peer sector-model walk so a
+    /// fixture can compare both paths' wire bytes in one process. Inert otherwise.</summary>
+    internal bool TestLegacyMissileTrackScan;
 
     /// <summary>
     /// P255 — per-tick, OWNER-ONLY mining-target stream: for each seated peer,

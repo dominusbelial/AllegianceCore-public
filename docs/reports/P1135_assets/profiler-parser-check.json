@@ -1,0 +1,29 @@
+{
+ "log": "prof.log",
+ "csv": "prof.csv",
+ "parse_log_windows": [
+  {
+   "seconds": 5.0,
+   "ticks": 1389,
+   "mean": 3.18,
+   "p95": 3.19,
+   "max": 6.52
+  }
+ ],
+ "parse_log_buckets_per_window": [
+  2
+ ],
+ "read_profile_csv_rows": 2,
+ "read_profile_csv_header": [
+  "window_start_unix",
+  "window_seconds",
+  "bucket",
+  "count",
+  "mean_ms",
+  "p95_ms",
+  "max_ms",
+  "total_ms"
+ ],
+ "allegiance_index_tick_matches": 1,
+ "counters_line_present": true
+}

@@ -1,0 +1,5 @@
+[tickprof] window 5s ticks=1389 tick-wall mean=3.18ms p95=3.19ms max=6.52ms
+  step:probe                         mean    2.09  p95    2.07  max    5.04ms  ( 65.7%)
+  vis.scan                           mean    1.08  p95    1.07  max    4.45ms  ( 34.1%)
+[gcprof] window 5s ticks=1389 pause=0.0ms (0.000ms/tick, 0.0% of tick-wall) gc gen0=0 gen1=0 gen2=0 alloc=0.1MB (0.1KB/tick) heapAfterGc=0.0MB worstPause=0.00ms
+  [counters] window 5s ticks=1389 test.counter=9723, vis.scannerTests=15279

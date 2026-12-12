@@ -1,3 +1,5 @@
+using Allegiance.Core.Profiling;
+
 namespace Allegiance.Core.Collision;
 
 /// <summary>
@@ -73,16 +75,22 @@ public static class BroadPhase
             if (entry.Min <= probe && entry.Max > probe) covering++;
         if (covering >= Math.Max(2, (n * 3 + 3) / 4))
         {
+            long visits = 0, candidates = 0;            // P1135 — pair visits/candidates
             for (int i = 0; i < n; i++)
             {
                 var a = colliders[i];
                 for (int j = i + 1; j < n; j++)
                 {
+                    visits++;
                     var b = colliders[j];
                     if ((pairFilter is null || pairFilter(a, b)) && Overlap(a, b))
+                    {
+                        candidates++;
                         yield return (i, j);
+                    }
                 }
             }
+            CountPasses(visits, candidates);
             yield break;
         }
 
@@ -95,6 +103,7 @@ public static class BroadPhase
         // second indices preserves the exact oracle stream while avoiding a
         // large tuple comparison sort in dense launch clusters.
         var pairs = new List<int>?[n];
+        long sweepVisits = 0, sweepCandidates = 0;      // P1135 — pair visits/candidates
         for (int si = 0; si < n; si++)
         {
             float curMin = sweep[si].Min;
@@ -112,6 +121,7 @@ public static class BroadPhase
             if (kept < active.Count) active.RemoveRange(kept, active.Count - kept);
 
             // Test every still-active box on the two remaining axes.
+            sweepVisits += active.Count;
             foreach (var (aj, _) in active)
             {
                 var b = colliders[aj];
@@ -122,6 +132,7 @@ public static class BroadPhase
                 {
                     int i = Math.Min(curIdx, aj), j = Math.Max(curIdx, aj);
                     (pairs[i] ??= []).Add(j);
+                    sweepCandidates++;
                 }
             }
 
@@ -135,6 +146,19 @@ public static class BroadPhase
             seconds.Sort();
             foreach (int j in seconds) yield return (i, j);
         }
+        CountPasses(sweepVisits, sweepCandidates);
+    }
+
+    /// <summary>
+    /// P1135 — record this broad-phase pass's diagnostic counters (candidate pair
+    /// visits vs the pairs it emitted) for the deferred station broad-phase work.
+    /// One null check when the profiler is off; no allocation and no per-pair call.
+    /// </summary>
+    private static void CountPasses(long visits, long candidates)
+    {
+        if (TickProfiler.Instance is null) return;
+        TickProfiler.Count("broadphase.pairVisits", visits);
+        TickProfiler.Count("broadphase.candidatePairs", candidates);
     }
 
     /// <summary>

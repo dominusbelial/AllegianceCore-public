@@ -3401,6 +3401,20 @@ public sealed partial class Sector : IClusterIgc
         ship2.Velocity = newVelocity2;            // shipIGC.cpp:1164
     }
 
+    /// <summary>P1135 — the station pass's cached broad-phase pair filter (a
+    /// category predicate, allocation-free after the first sector tick) plus the
+    /// candidate-pair visits it observes, counted for the profiler's
+    /// <c>station.broadPairVisits</c> counter. Behaviour is the identical predicate
+    /// the inline static lambda applied.</summary>
+    private Func<Collider, Collider, bool>? _stationPairFilter;
+    private long _stationPairVisits;
+
+    private bool StationPairCandidate(Collider a, Collider b)
+    {
+        _stationPairVisits++;
+        return (a.Data is Ship && b.Data is Station) || (b.Data is Ship && a.Data is Station);
+    }
+
     /// <summary>
     /// P466 — the <b>ship ↔ station elastic collision</b> pass, run once per
     /// sector tick (called from <see cref="Update"/> alongside
@@ -3499,8 +3513,17 @@ public sealed partial class Sector : IClusterIgc
         }
 
         IReadOnlyList<CollisionEvent> events;
-        using (TickProfiler.Enter("collision.station.detect")) events = detector.Detect(dt, static (a, b) =>
-            (a.Data is Ship && b.Data is Station) || (b.Data is Ship && a.Data is Station));
+        _stationPairVisits = 0;
+        var pairFilter = _stationPairFilter ??= StationPairCandidate;
+        using (TickProfiler.Enter("collision.station.detect")) events = detector.Detect(dt, pairFilter);
+        // P1135 — the station broad-phase/narrow-phase split the deferred station
+        // broad-phase work is judged on: candidate pair visits the broad phase
+        // examined vs narrow-phase hull tests it actually ran (geometry-deduped).
+        if (TickProfiler.Instance is not null)
+        {
+            TickProfiler.Count("station.broadPairVisits", _stationPairVisits);
+            TickProfiler.Count("station.narrowTests", detector.GeometricPairTests);
+        }
         using var dispatchScope = TickProfiler.Enter("collision.station.dispatch");
         foreach (var ev in events)
         {
@@ -5117,6 +5140,35 @@ public sealed partial class Sector : IClusterIgc
     }
 
     /// <summary>
+    /// P1135 — one scanner test in the visibility sweep (last-spotter short-circuit
+    /// or full scanner loop), with the diagnostics the deferred visibility-fallback
+    /// work needs: scanner tests, scanner MISSES (a full test that found nothing),
+    /// and the line-of-sight tests those scans reached (range gate passed, flag
+    /// carrier bypass excluded — the only cases in which the exact predicate runs
+    /// its asteroid-cone LOS test). Counters are a single null check when the
+    /// profiler is off and never change the returned predicate.
+    /// </summary>
+    private static bool VisibilityScan(
+        in VisibilityParticipant scanner, in VisibilityParticipant target, short clusterId,
+        IReadOnlyList<VisibilityMath.SightBody> occluders, bool targetCarriesFlag)
+    {
+        var scannerBody = new VisibilityMath.SightBody(scanner.Position, scanner.Radius);
+        var sight = new VisibilityMath.SightBody(target.Position, target.Radius);
+        bool hit = VisibilityMath.InScannerRange(
+            scannerBody, scanner.ScannerRange, clusterId, sight, target.Signature, clusterId,
+            occluders, targetCarriesFlag);
+        if (TickProfiler.Instance is not null)
+        {
+            TickProfiler.Count("vis.scannerTests");
+            if (!hit) TickProfiler.Count("vis.scannerMisses");
+            if (!targetCarriesFlag
+                && VisibilityMath.InDetectRange(scannerBody, scanner.ScannerRange, sight, target.Signature))
+                TickProfiler.Count("vis.losTests");
+        }
+        return hit;
+    }
+
+    /// <summary>
     /// P1031 — score ONE just-created treasure against this sector's scanner
     /// net <b>now</b>, so the creation broadcast can honour side visibility in
     /// the same tick. Native has no creation broadcast at all: a
@@ -5575,9 +5627,7 @@ public sealed partial class Sector : IClusterIgc
                         var (lot, loid) = t.Body.SideVisibility.LastSpotterFor(sideId);   // per side — P865b, native sv is per side
                         if (lot >= 0 && participantsById.TryGetValue((lot, loid), out var last))
                         {
-                            if (VisibilityMath.InScannerRange(
-                                    new VisibilityMath.SightBody(last.Position, last.Radius), last.ScannerRange, Id,
-                                    new VisibilityMath.SightBody(t.Position, t.Radius), t.Signature, Id, occluders, carriesFlag))
+                            if (VisibilityScan(last, t, Id, occluders, carriesFlag))
                             {
                                 seen = true;
                                 spotter = last;
@@ -5586,9 +5636,7 @@ public sealed partial class Sector : IClusterIgc
                         if (!seen)
                             foreach (var sc in scns)
                             {
-                                if (VisibilityMath.InScannerRange(
-                                        new VisibilityMath.SightBody(sc.Position, sc.Radius), sc.ScannerRange, Id,
-                                        new VisibilityMath.SightBody(t.Position, t.Radius), t.Signature, Id, occluders, carriesFlag))
+                                if (VisibilityScan(sc, t, Id, occluders, carriesFlag))
                                 {
                                     seen = true;
                                     spotter = sc;

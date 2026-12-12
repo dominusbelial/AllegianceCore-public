@@ -1,0 +1,49 @@
+{
+ "seconds": 714.9,
+ "projects": {
+  "Allegiance.ClientCore.Browser.Tests": {
+   "Passed": 69
+  },
+  "Allegiance.ClientCore.Game.Browser.Tests": {
+   "Passed": 567
+  },
+  "Allegiance.Lobby.Tests": {
+   "Passed": 332
+  },
+  "Allegiance.Update.Tests": {
+   "Passed": 55
+  },
+  "Allegiance.ClientCore.MonoGame.Tests": {
+   "Passed": 7119,
+   "NotExecuted": 4,
+   "Failed": 2
+  },
+  "Allegiance.ClientCore.Tests": {
+   "Passed": 2661
+  },
+  "Allegiance.Core.Tests": {
+   "Passed": 6955,
+   "NotExecuted": 3,
+   "Failed": 2
+  }
+ },
+ "timingOffenders": [
+  "Allegiance.ClientCore.MonoGame.Tests.P800HullProofGpuTests.Every_hull_of_the_real_core_renders_in_hangar_flight_and_target_pane",
+  "Allegiance.ClientCore.Tests.P942ResearchCommanderTests.Generated_commander_funds_buyable_research_before_optional_production(civ: 5)",
+  "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 3)",
+  "Allegiance.ClientCore.Tests.P704TechLoadoutTests.Roles_select_legal_deterministic_loadouts_at_start_middle_and_final_research(civ: 1)",
+  "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+  "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+  "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+  "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 25)",
+  "Allegiance.ClientCore.Tests.P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer",
+  "Allegiance.ClientCore.Tests.P832bProsperityTests.No_goal_decision_trace_matches_dispatch_base",
+  "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)"
+ ],
+ "calibration": {
+  "factor": 1.4347745358090185,
+  "referenceMs": 5.4091,
+  "nominalMs": 3.77,
+  "fastLimitSeconds": 14.347745358090185
+ }
+}

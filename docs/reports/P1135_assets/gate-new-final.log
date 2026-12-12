@@ -1,0 +1,60 @@
+=== ParallelBroadcastByteIdentityTests.Admin_spectator_of_another_sector_is_byte_identical_serial_vs_parallel_over_many_ticks run 1 ===
+Test Run Successful.
+     Passed: 1
+=== ParallelBroadcastByteIdentityTests.Admin_spectator_of_another_sector_is_byte_identical_serial_vs_parallel_over_many_ticks run 2 ===
+Test Run Successful.
+     Passed: 1
+=== ParallelBroadcastByteIdentityTests.Admin_spectator_of_another_sector_is_byte_identical_serial_vs_parallel_over_many_ticks run 3 ===
+Test Run Successful.
+     Passed: 1
+=== TcpTransportSendWorkerPoolTests.A_wake_raised_during_the_unlocked_scan_is_not_lost run 1 ===
+P1135-WAKE: wake→next scan 0.23 ms (a lost wake sleeps 50 ms)
+Test Run Successful.
+     Passed: 1
+=== TcpTransportSendWorkerPoolTests.A_wake_raised_during_the_unlocked_scan_is_not_lost run 2 ===
+P1135-WAKE: wake→next scan 0.19 ms (a lost wake sleeps 50 ms)
+Test Run Successful.
+     Passed: 1
+=== TcpTransportSendWorkerPoolTests.A_wake_raised_during_the_unlocked_scan_is_not_lost run 3 ===
+P1135-WAKE: wake→next scan 0.21 ms (a lost wake sleeps 50 ms)
+Test Run Successful.
+     Passed: 1
+=== TickProfilerTests.Update_age_window_work_is_inside_the_profiler_tick run 1 ===
+Test Run Successful.
+     Passed: 1
+=== TickProfilerTests.Update_age_window_work_is_inside_the_profiler_tick run 2 ===
+Test Run Successful.
+     Passed: 1
+=== TickProfilerTests.Update_age_window_work_is_inside_the_profiler_tick run 3 ===
+Test Run Successful.
+     Passed: 1
+=== TickProfilerTests.Diagnostic_counters_fold_into_one_report_line_and_leave_the_csv_schema_intact run 1 ===
+Test Run Successful.
+     Passed: 1
+=== TickProfilerTests.Diagnostic_counters_fold_into_one_report_line_and_leave_the_csv_schema_intact run 2 ===
+Test Run Successful.
+     Passed: 1
+=== TickProfilerTests.Diagnostic_counters_fold_into_one_report_line_and_leave_the_csv_schema_intact run 3 ===
+Test Run Successful.
+     Passed: 1
+=== TickProfilerTests.Deferred_optimisation_counters_fire_from_the_real_passes run 1 ===
+Test Run Successful.
+     Passed: 1
+=== TickProfilerTests.Deferred_optimisation_counters_fire_from_the_real_passes run 2 ===
+Test Run Successful.
+     Passed: 1
+=== TickProfilerTests.Deferred_optimisation_counters_fire_from_the_real_passes run 3 ===
+Test Run Successful.
+     Passed: 1
+=== MissileTrackWarningGatherTests run 1 ===
+P1135-MISSILETRACK: 114 peers — legacy 0.4708/0.3787 ms/pass, sector gather 0.1454/0.1195 ms/pass (mean over 1000 passes after 300 warm-up)
+Test Run Successful.
+     Passed: 2
+=== MissileTrackWarningGatherTests run 2 ===
+P1135-MISSILETRACK: 114 peers — legacy 0.2502/0.1845 ms/pass, sector gather 0.1399/0.0715 ms/pass (mean over 1000 passes after 300 warm-up)
+Test Run Successful.
+     Passed: 2
+=== MissileTrackWarningGatherTests run 3 ===
+P1135-MISSILETRACK: 114 peers — legacy 0.2022/0.1689 ms/pass, sector gather 0.1152/0.0701 ms/pass (mean over 1000 passes after 300 warm-up)
+Test Run Successful.
+     Passed: 2

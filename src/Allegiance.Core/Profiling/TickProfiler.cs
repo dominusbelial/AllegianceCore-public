@@ -132,6 +132,12 @@ public sealed class TickProfiler
     // Sector object/ship population (most recent sample per sector id).
     private readonly Dictionary<int, (int Objects, int Ships)> _sectorCounts = new();
 
+    // P1135 — named diagnostic counters (per-tick accumulation + window totals),
+    // e.g. teammate pairs visited, scanner misses, broad-phase pair visits.
+    // Counted only when the profiler is on; reported on one "[counters]" line.
+    private readonly Dictionary<string, long> _curCounters = new();
+    private readonly Dictionary<string, long> _winCounters = new();
+
     private readonly List<double> _tickWallList = new();   // whole-SimPass wall ms, one per tick
     private double _tickWallMax;
     private long _ticksInWindow;
@@ -320,6 +326,17 @@ public sealed class TickProfiler
             }
             _cur.Clear();
 
+            // P1135 — fold this tick's diagnostic counters into the window totals.
+            if (_curCounters.Count > 0)
+            {
+                foreach (var (counter, n) in _curCounters)
+                {
+                    _winCounters.TryGetValue(counter, out var total);
+                    _winCounters[counter] = total + n;
+                }
+                _curCounters.Clear();
+            }
+
             if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() - _windowStartUnix >= _reportIntervalSeconds)
                 Report();
         }
@@ -413,6 +430,27 @@ public sealed class TickProfiler
         var p = Instance;
         if (p is null) return;
         lock (p._lock) p._sectorCounts[sectorId] = (objects, ships);
+    }
+
+    /// <summary>
+    /// P1135 — accumulate <paramref name="delta"/> onto one named diagnostic
+    /// counter for this tick (folded into the window at <see cref="EndTick"/> and
+    /// printed on the report's <c>[counters]</c> line). For the deferred
+    /// optimisation work the counters judge — teammate pairs, scanner
+    /// misses/line-of-sight tests, broad-phase pair visits vs narrow tests. A
+    /// no-op (one null check) when the profiler is off, like every other entry
+    /// point, and thread-safe: builders that run on parallel broadcast workers
+    /// count from their own threads.
+    /// </summary>
+    public static void Count(string counter, long delta = 1)
+    {
+        var p = Instance;
+        if (p is null || delta == 0) return;
+        lock (p._lock)
+        {
+            p._curCounters.TryGetValue(counter, out var cur);
+            p._curCounters[counter] = cur + delta;
+        }
     }
 
     /// <summary>
@@ -517,6 +555,19 @@ public sealed class TickProfiler
                 string top = string.Join(", ", _allocByStep.OrderByDescending(kv => kv.Value).Take(5)
                     .Select(kv => $"{kv.Key}={kv.Value / 1048576.0:0.0}MB"));
                 Console.WriteLine($"  [gcprof] top-alloc steps (global counter, incl. parallel workers): {top}");
+            }
+
+            // P1135 — the window's diagnostic counters (teammate pairs, scanner
+            // misses / line-of-sight tests, broad-phase visits vs narrow tests).
+            // A dedicated line AFTER the anchored [tickprof]/[gcprof] lines and the
+            // bucket rows, so every existing report/CSV parser is untouched.
+            if (_winCounters.Count > 0)
+            {
+                string counters = string.Join(", ", _winCounters
+                    .OrderBy(kv => kv.Key, StringComparer.Ordinal)
+                    .Select(kv => $"{kv.Key}={kv.Value}"));
+                Console.WriteLine($"  [counters] window {seconds:0.##}s ticks={ticks} {counters}");
+                _winCounters.Clear();
             }
 
             // Contiguous endpoints include reporting work in the next window.

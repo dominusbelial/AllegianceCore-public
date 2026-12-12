@@ -1,0 +1,143 @@
+=== FullyQualifiedName~P994GunfireBatchTests.Record_build_has_no_steady_path_allocations run 1 ===
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 1.1173 Seconds
+=== FullyQualifiedName~P994GunfireBatchTests.Record_build_has_no_steady_path_allocations run 2 ===
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 1.2202 Seconds
+=== FullyQualifiedName~P994GunfireBatchTests.Record_build_has_no_steady_path_allocations run 3 ===
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 1.0892 Seconds
+=== FullyQualifiedName~MissionRotationLiveTests.Finished_mission_rotates run 1 ===
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 3.1952 Seconds
+=== FullyQualifiedName~MissionRotationLiveTests.Finished_mission_rotates run 2 ===
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 3.1271 Seconds
+=== FullyQualifiedName~MissionRotationLiveTests.Finished_mission_rotates run 3 ===
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 3.2605 Seconds
+=== FullyQualifiedName~UpdateCadenceTests run 1 ===
+Test Run Successful.
+Total tests: 12
+     Passed: 12
+ Total time: 2.0100 Seconds
+=== FullyQualifiedName~UpdateCadenceTests run 2 ===
+Test Run Successful.
+Total tests: 12
+     Passed: 12
+ Total time: 2.0492 Seconds
+=== FullyQualifiedName~UpdateCadenceTests run 3 ===
+Test Run Successful.
+Total tests: 12
+     Passed: 12
+ Total time: 2.0189 Seconds
+=== FullyQualifiedName~P1088RankedVisibilityTests run 1 ===
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 1.5017 Seconds
+=== FullyQualifiedName~P1088RankedVisibilityTests run 2 ===
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 1.6099 Seconds
+=== FullyQualifiedName~P1088RankedVisibilityTests run 3 ===
+Test Run Successful.
+Total tests: 4
+     Passed: 4
+ Total time: 1.4960 Seconds
+=== FullyQualifiedName~MissileBroadcastTests run 1 ===
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 1.7964 Seconds
+=== FullyQualifiedName~MissileBroadcastTests run 2 ===
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 1.7321 Seconds
+=== FullyQualifiedName~MissileBroadcastTests run 3 ===
+  Failed Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission [630 ms]
+  Error Message:
+   destroy position Vector3 { X = -2.9498124, Y = 1691.0198, Z = 113.607864 } must be ≈ launch + velocity·Lifespan (Vector3 { X = -2.9498124, Y = 304.60092, Z = 113.60878 } + 924.279m/s × 2s ⇒ 1848.558 m from launch); got 1386.4188 m
+  Stack Trace:
+--
+Test Run Failed.
+Total tests: 1
+     Failed: 1
+ Total time: 1.8077 Seconds
+=== FullyQualifiedName~TcpTransportSendWorkerPoolTests run 1 ===
+Test Run Successful.
+Total tests: 10
+     Passed: 10
+ Total time: 3.1493 Seconds
+=== FullyQualifiedName~TcpTransportSendWorkerPoolTests run 2 ===
+Test Run Successful.
+Total tests: 10
+     Passed: 10
+ Total time: 3.1646 Seconds
+=== FullyQualifiedName~TcpTransportSendWorkerPoolTests run 3 ===
+Test Run Successful.
+Total tests: 10
+     Passed: 10
+ Total time: 3.0894 Seconds
+=== FullyQualifiedName~P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct run 1 ===
+  Failed Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: "Classic", scale: "default") [243 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "RGBA 1920 Classic C100F69A43C7A4E8DE520F9"···
+--
+  Failed Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: "Modern", scale: "default") [355 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD"···
+--
+Test Run Failed.
+Total tests: 21
+     Passed: 19
+     Failed: 2
+ Total time: 7.4627 Seconds
+=== FullyQualifiedName~P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct run 2 ===
+  Failed Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: "Classic", scale: "default") [218 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "RGBA 1920 Classic C100F69A43C7A4E8DE520F9"···
+--
+  Failed Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: "Modern", scale: "default") [331 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD"···
+--
+Test Run Failed.
+Total tests: 21
+     Passed: 19
+     Failed: 2
+ Total time: 7.0158 Seconds
+=== FullyQualifiedName~P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct run 3 ===
+  Failed Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: "Classic", scale: "default") [216 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "RGBA 1920 Classic C100F69A43C7A4E8DE520F9"···
+--
+  Failed Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: "Modern", scale: "default") [322 ms]
+  Error Message:
+   Assert.Contains() Failure: Sub-string not found
+String:    "RGBA 1920 Modern 1093B39B5B9BA1616BF0C8AD"···
+--
+Test Run Failed.
+Total tests: 21
+     Passed: 19
+     Failed: 2
+ Total time: 6.9433 Seconds
