@@ -75,7 +75,7 @@
     "src/Allegiance.Server/Transport/WebSocketAdmission.cs": "6a98713bb8d33af3198360bf2ece7c8423cc517c78608ad3d96104d7f85b8477",
     "src/Allegiance.Server/Transport/WebSocketConfig.cs": "c16267c5b7f38a9e2021d458e126045769b813d4486548099619c7f26fdf5431",
     "src/Allegiance.Server/Transport/WebSocketSendQueue.cs": "a74913381fef3f92abc79e257c71a0d72c7ea095503ec88411a413b166153e69",
-    "src/Allegiance.Server/Transport/WebSocketServerTransport.cs": "e3e1d01765f3b64d28ab3ffd3cb361a66584fb5fd4f27d5fc9f56a0b3d764190",
+    "src/Allegiance.Server/Transport/WebSocketServerTransport.cs": "75e6d8149bdc62bddba39d420153f27aaa2444f342857c2c74cc4394bdf55b5c",
     "tools/rs-ws-oracle/Client.cs": "c3aba1570507b7a352957b49d10eca88895d13ff0cd7b5344eac04aff808dba1",
     "tools/rs-ws-oracle/Peer.cs": "2f3636e9c6df783c0b97edf1e48c521d499734a8a3afd2a1ab54234a0b49439b",
     "tools/rs-ws-oracle/Program.cs": "013a2c28115dad84229c57de2cb983bff4d0667d61ca8a4bd99087c651850b93",

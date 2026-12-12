@@ -12394,3 +12394,19 @@ inferred; no assertion, normalization, transport or production C# rule changed.
 The unchanged isolated 150-second repeat passes; the subsequent complete write and strict passes also succeed unchanged. Goldens are byte-identical to base. Counts and local
 capture paths: [observation](reports/RS_H69J_assets/normal-game-observation.json).
 Final outcomes: [RS-H69J report](reports/RS_H69J_ORDINARY_CONFIGURED_GAMES.md).
+
+## 2026-12-11 — RS-F09: WebSocket protocol-error close frame dropped by the request-end teardown (resolved)
+
+`frame-violations` failed 4/20 strict rs-ws-oracle runs before this change, always `.outcome` at step 6 (connection 2)
+or step 18 (connection 5): C# delivered `frames: []`/`closed: True` where the golden and the Rust port have the
+server's `1002` close frame. Cause: the managed stack rejects the authored frames itself
+(`ManagedWebSocket.CloseWithReceiveErrorAndThrowAsync`), writes the close frame into Kestrel's response path and
+throws; when the handler returns, `Http1Connection.OnRequestProcessingEnded` → `Http1OutputProducer.Dispose` →
+`_pipeWriter.Abort()` drops what the send loop has not written. The transport's own `Close` → `Socket.Abort()` was not
+the cause (disabling it left 24/400 misses), and no Kestrel flush in that path acknowledges the send (explicit
+transport-pipe flush 46/400, `CompleteAsync` 92/400). Resolution: the transport defers the hard teardown of a
+runtime-detected violation until the peer ends the connection (or `min(2 s, sendTimeoutSeconds)`), so the close frame is
+on the wire before Kestrel can abort the output. Before: probe 267/800 missing; after: 800/800 delivered, strict
+20/20 exit 0, regression `tests/Allegiance.Core.Tests/Transport/RSF09WebSocketProtocolCloseTests.cs` 20/20 (fails
+20/24 connections reverted). Evidence: `docs/reports/RS_F09_WS_PROTOCOL_CLOSE.md`; logs
+`~/allegiance-evidence/RS-F09/`.

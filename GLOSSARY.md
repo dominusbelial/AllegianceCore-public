@@ -5158,6 +5158,16 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   third compiled control (an extra upgrade-source attempt charge) must fail strict on `[1].source.attempts`. Goldens
   `tests/Allegiance.Server.Rust.Tests/fixtures/ws-upgrade/` are byte-identical. Report:
   `docs/reports/RS_F08_WS_ORACLE_SNAPSHOT.md`; flake ledger `docs/TEST_FLAKES.md` (RS-H39 resolved).
+- **WebSocket 1002 close-frame teardown (RS-F09)** — a frame the managed stack rejects itself triggers
+  `ManagedWebSocket.CloseWithReceiveErrorAndThrowAsync`, which writes the RFC 6455 `1002` close frame and throws
+  `WebSocketException` `Faulted`; that frame only sits in Kestrel's response path, and the request-end teardown
+  (`Http1OutputProducer.Dispose` → `_pipeWriter.Abort()`) drops whatever the send loop has not written. The transport
+  (`WebSocketServerTransport.cs`, `AwaitPeerClose`) therefore defers the hard teardown of such a peer until the peer
+  ends the connection (its answer to the close frame) or `min(2 s, sendTimeoutSeconds)` expires, so the frame and the
+  teardown are ordered instead of racing; the transport's own silent `ProtocolError` refusals (text, fragment count,
+  cap, fragment deadline) keep aborting at once and still send no frame. Proof: regression
+  `tests/Allegiance.Core.Tests/Transport/RSF09WebSocketProtocolCloseTests.cs` and the unchanged
+  `frame-violations` goldens; report `docs/reports/RS_F09_WS_PROTOCOL_CLOSE.md`.
 - **Rust directory and discovery (RS-H32)** — the service plane in
   `src/Allegiance.Server.Rust/src/service/directory.rs` with its own module index (`service.rs`):
   `discovery` is the UDP "Find Server" responder (`DiscoveryResponder.cs:1-218`,

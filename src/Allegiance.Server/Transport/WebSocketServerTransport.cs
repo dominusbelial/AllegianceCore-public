@@ -167,6 +167,7 @@ public sealed class WebSocketServerTransport : IServerTransport, IDisposable
         finally
         {
             Close(peer, DisconnectReason.ReadErrorOrEof);
+            if (peer.ProtocolClosePending) await AwaitPeerClose(peer, context.RequestAborted).ConfigureAwait(false);
             await Task.WhenAll(writer, monitor).ConfigureAwait(false);
             _peers.TryRemove(peer.Id, out _);
             _site.OnPeerLeft(peer.Id); // read callbacks ended; exactly once, and last
@@ -182,7 +183,7 @@ public sealed class WebSocketServerTransport : IServerTransport, IDisposable
         internal readonly CancellationTokenSource Stop = new();
         internal WebSocketSendQueue Queue = null!;
         internal readonly long Accepted = accepted;
-        internal bool Authenticated, Human, Closed, Flush, FragmentPending;
+        internal bool Authenticated, Human, Closed, Flush, FragmentPending, ProtocolClosePending;
         internal CancellationToken ReceiveDeadline;
         public void Dispose() { Queue.Ready.Dispose(); Stop.Dispose(); }
     }
@@ -230,7 +231,15 @@ public sealed class WebSocketServerTransport : IServerTransport, IDisposable
                 if (!IsPeerClosed(peer.Id)) _site.OnReceive(peer.Id, data.AsSpan(0, used));
             }
         }
-        catch (Exception e) when (e is WebSocketException or IOException or ObjectDisposedException) { }
+        catch (Exception e) when (e is WebSocketException or IOException or ObjectDisposedException)
+        {
+            // The managed stack answers a frame it rejects itself
+            // (CloseWithReceiveErrorAndThrowAsync) with an RFC 6455 1002 close
+            // frame and throws Faulted. That frame is only queued in Kestrel's
+            // response path; the hard teardown has to wait for the peer's end of
+            // stream instead of racing it (see AwaitPeerClose).
+            if (e is WebSocketException { WebSocketErrorCode: WebSocketError.Faulted }) peer.ProtocolClosePending = true;
+        }
         finally { ArrayPool<byte>.Shared.Return(data); }
     }
     private async Task WriteLoop(Peer peer)
@@ -302,8 +311,33 @@ public sealed class WebSocketServerTransport : IServerTransport, IDisposable
             if (peer.Flush && reason == DisconnectReason.ReadErrorOrEof) reason = DisconnectReason.Shutdown;
             _disconnects.AddOrUpdate(reason, 1, (_, n) => n + 1);
             Egress?.RecordTransportDisconnect("ws", reason, metricCause);
-            peer.Stop.Cancel(); peer.Socket.Abort();
+            peer.Stop.Cancel();
+            // A 1002 frame the managed stack wrote is still in Kestrel's output
+            // path; the handler defers the hard teardown until the peer answers it.
+            if (peer.ProtocolClosePending) return;
+            peer.Socket.Abort();
         }
+    }
+    /// <summary>
+    /// Wait for the peer to end the connection after the managed stack wrote its
+    /// 1002 close frame, then tear the socket down. Returning from the handler
+    /// makes Kestrel discard response output that has not reached the socket
+    /// (Http1OutputProducer.Dispose aborts the transport pipe), and no flush in
+    /// that path acknowledges the socket send; the peer's close answer can only
+    /// arrive after it has read the frame, so waiting for it orders the frame
+    /// before the teardown instead of racing it. A peer that never answers is
+    /// bounded by the same close deadline the flush path uses.
+    /// </summary>
+    private async Task AwaitPeerClose(Peer peer, CancellationToken peerEnded)
+    {
+        try
+        {
+            await Task.Delay(Timeout.Infinite, peerEnded)
+                .WaitAsync(TimeSpan.FromSeconds(Math.Min(2, _settings.SendTimeoutSeconds))).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) { }
+        catch (TimeoutException) { }
+        peer.Socket.Abort();
     }
     public IPAddress? PeerAddress(ConnectionId id) => _peers.GetValueOrDefault(id)?.Address;
     public bool IsPeerLoopback(ConnectionId id) => false; // includes direct loopback and trusted proxies
