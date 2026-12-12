@@ -886,7 +886,7 @@
     },
     {
       "Path": "src/Allegiance.Server/Server.BroadcastTestSeams.cs",
-      "Sha256": "c75103244e7b4d3902bcb26b386488d9260a851afe0955a4156fbea3c6becc38"
+      "Sha256": "ebcfc7ff9bbe940ec4d719799b0951d41d90aa6047f9417b00b731ab897b87e4"
     },
     {
       "Path": "src/Allegiance.Server/Server.Dispatch.cs",
