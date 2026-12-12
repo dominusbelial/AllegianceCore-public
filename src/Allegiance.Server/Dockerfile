@@ -34,9 +34,10 @@
 # different port, map the host port with `-p` accordingly.
 
 # ---- build stage -----------------------------------------------------------
-# SDK pinned to the exact documented dev version (10.0.403), not a floating
-# 10.0 tag, for reproducible builds.
-FROM mcr.microsoft.com/dotnet/sdk:10.0.403 AS build
+# SDK pinned to the exact documented dev version (10.0.405) — the first SDK
+# shipping the 10.0.16 ASP.NET Core runtime pack that fixes
+# GHSA-rqwp-67g9-2w53 — not a floating 10.0 tag, for reproducible builds.
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
 WORKDIR /src
 
 # Native AOT prerequisites (https://aka.ms/nativeaot-prerequisites): the SDK

@@ -8,8 +8,9 @@
 # by the ASPNETCORE_URLS env var below.
 
 # ---- build stage -----------------------------------------------------------
-# Same pinned SDK as Allegiance.Server (documented dev version 10.0.403).
-FROM mcr.microsoft.com/dotnet/sdk:10.0.403 AS build
+# Same pinned SDK as Allegiance.Server (documented dev version 10.0.405;
+# ships the patched 10.0.16 ASP.NET Core runtime — GHSA-rqwp-67g9-2w53).
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
 WORKDIR /src
 
 COPY Directory.Build.props .
@@ -33,8 +34,9 @@ RUN dotnet publish src/Allegiance.Lobby/Allegiance.Lobby.csproj \
 # ---- final stage -----------------------------------------------------------
 # ASP.NET Core runtime image (NOT the base runtime) — this project uses the Web
 # SDK (Sdk="Microsoft.NET.Sdk.Web"), so it needs Microsoft.AspNetCore.App at
-# runtime. Pinned to the 10.0.x patch shipping with the SDK above.
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.14 AS final
+# runtime. Pinned to the 10.0.x patch shipping with the SDK above; 10.0.16 is
+# the first patch outside GHSA-rqwp-67g9-2w53 (>=10.0.0, <10.0.16 affected).
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16 AS final
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app .

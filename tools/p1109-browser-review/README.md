@@ -1,6 +1,6 @@
 # Reproducing the P1109 measurements
 
-Run from the repository root in Bash on Linux. Use .NET SDK 10.0.404, original artwork in `ALLEGIANCE_ARTWORK_PATH`, readable compiled desktop XNB content, Python 3, Node and an unused pair of loopback ports for each proof host. Set `NPM` to a local npm project containing `playwright@1.65.1` and `@sparticuz/chromium@153.0.0`. If needed, install those packages in a scratch npm project. The Chromium distribution requires its Linux shared libraries. Point `LD_LIBRARY_PATH` at the unpacked libraries when using the serverless distribution. A readable NuGet fallback cache is optional. All result JSON, proof credentials and temporary files belong in the ignored scratch tree.
+Run from the repository root in Bash on Linux. Use .NET SDK 10.0.405, original artwork in `ALLEGIANCE_ARTWORK_PATH`, readable compiled desktop XNB content, Python 3, Node and an unused pair of loopback ports for each proof host. Set `NPM` to a local npm project containing `playwright@1.65.1` and `@sparticuz/chromium@153.0.0`. If needed, install those packages in a scratch npm project. The Chromium distribution requires its Linux shared libraries. Point `LD_LIBRARY_PATH` at the unpacked libraries when using the serverless distribution. A readable NuGet fallback cache is optional. All result JSON, proof credentials and temporary files belong in the ignored scratch tree.
 
 ## Publish and fly
 
