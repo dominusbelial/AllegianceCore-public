@@ -32,78 +32,88 @@ public sealed partial class Server
         var ranking = _shipRankings.GetValue(sector, static _ => new());
         var heavy = ranking.Heavy;
         var light = ranking.Light;
-        heavy.Clear(); light.Clear();
-        if (target is not null && ShipPoseVisible(self, target, admin)) heavy.Add(target);
         var all = sector.GetShipUpdateCandidates();
         ViewerPoseCadence? cadence = trackCadence ? _viewerPoseCadence[peer.Key] : null;
-        cadence?.Begin(all, self, sector, admin, now, TickProfiler.Instance is not null);
+        // P1135 — split the pose build's cost into its two deferred-optimisation
+        // targets: the cadence design/floor selection ("pose.cadence") and the
+        // native ranked selection ("pose.rank"). No-op scopes when profiling is off.
+        using (TickProfiler.Enter("pose.cadence"))
+            cadence?.Begin(all, self, sector, admin, now, TickProfiler.Instance is not null);
         // P990 — one sweep stamp per peer per tick (outside the per-ship loop).
         if (_broadcastTelemetry is { } sweepTelemetry) sweepTelemetry.MarkSweep(peer.Key, sweepTelemetry.SimNowMs);
-        if (all.Count <= 2)
+        using (TickProfiler.Enter("pose.rank"))
         {
-            if (cadence is null)
+            heavy.Clear(); light.Clear();
+            if (target is not null && ShipPoseVisible(self, target, admin)) heavy.Add(target);
+            if (all.Count <= 2)
             {
-                foreach (var ship in all)
-                    if (ship != self && ship != target && ShipPoseVisible(self, ship, admin))
-                        AddSmallHeavy(ship);
-            }
-            else
-            {
-                foreach (var ship in cadence.Visible)
-                    if (ship != target) AddSmallHeavy(ship);
-            }
+                if (cadence is null)
+                {
+                    foreach (var ship in all)
+                        if (ship != self && ship != target && ShipPoseVisible(self, ship, admin))
+                            AddSmallHeavy(ship);
+                }
+                else
+                {
+                    foreach (var ship in cadence.Visible)
+                        if (ship != target) AddSmallHeavy(ship);
+                }
 
-            void AddSmallHeavy(Ship ship)
-            {
-                heavy.Add(ship);
-                ship.Deviation = 0;
-            }
-        }
-        else
-        {
-            var others = ranking.Candidates;
-            others.Clear();
-            if (cadence is null)
-            {
-                foreach (var ship in all)
-                    if (ship != self && ship != target && ShipPoseVisible(self, ship, admin)) others.Add(ship);
+                void AddSmallHeavy(Ship ship)
+                {
+                    heavy.Add(ship);
+                    ship.Deviation = 0;
+                }
             }
             else
             {
-                foreach (var ship in cadence.Visible)
-                    if (ship != target) others.Add(ship);
+                var others = ranking.Candidates;
+                others.Clear();
+                if (cadence is null)
+                {
+                    foreach (var ship in all)
+                        if (ship != self && ship != target && ShipPoseVisible(self, ship, admin)) others.Add(ship);
+                }
+                else
+                {
+                    foreach (var ship in cadence.Visible)
+                        if (ship != target) others.Add(ship);
+                }
+                int targetSlot = target is not null ? 1 : 0;
+                int scaledHeavy = Math.Max(2,
+                    (int)Math.Ceiling(Math.Max(1, others.Count) / (double)DeadReckonExtrapolationTicks) + targetSlot);
+                int heavyCount = Math.Max(0, scaledHeavy - targetSlot);
+                int servedLimit = heavyCount + 2;
+                int i = 0;
+                foreach (var ship in ranking.Rank(servedLimit))
+                {
+                    if (i < heavyCount) { heavy.Add(ship); ship.Deviation = 0; }
+                    else if (i < servedLimit) { light.Add(CaptureLightUpdate(ship)); ship.Deviation += 0.70f; }
+                    else ship.Deviation += 1.00f;
+                    i++;
+                }
             }
-            int targetSlot = target is not null ? 1 : 0;
-            int scaledHeavy = Math.Max(2,
-                (int)Math.Ceiling(Math.Max(1, others.Count) / (double)DeadReckonExtrapolationTicks) + targetSlot);
-            int heavyCount = Math.Max(0, scaledHeavy - targetSlot);
-            int servedLimit = heavyCount + 2;
-            int i = 0;
-            foreach (var ship in ranking.Rank(servedLimit))
+            // P891: source telemetry has its own slot, outside the ranked remote
+            // budget. Native launch supplies SET_CLUSTER (fsship.cpp:918-929), then
+            // its local IGC predicts the parent between ranked HEAVY updates
+            // (clintlib/appmsg.cpp:805-814). Our renderer needs a fresh wire source.
+            if (parent is not null && !heavy.Contains(parent))
             {
-                if (i < heavyCount) { heavy.Add(ship); ship.Deviation = 0; }
-                else if (i < servedLimit) { light.Add(CaptureLightUpdate(ship)); ship.Deviation += 0.70f; }
-                else ship.Deviation += 1.00f;
-                i++;
+                // Only child peers inspect their already selected (bounded) lists;
+                // ordinary peers retain the exact ranked scan and quotas.
+                for (int i = 0; i < light.Count; i++)
+                    if (light[i].ShipId == parent.Id) { light.RemoveAt(i); break; }
+                heavy.Add(parent);
             }
-        }
-        // P891: source telemetry has its own slot, outside the ranked remote
-        // budget. Native launch supplies SET_CLUSTER (fsship.cpp:918-929), then
-        // its local IGC predicts the parent between ranked HEAVY updates
-        // (clintlib/appmsg.cpp:805-814). Our renderer needs a fresh wire source.
-        if (parent is not null && !heavy.Contains(parent))
-        {
-            // Only child peers inspect their already selected (bounded) lists;
-            // ordinary peers retain the exact ranked scan and quotas.
-            for (int i = 0; i < light.Count; i++)
-                if (light[i].ShipId == parent.Id) { light.RemoveAt(i); break; }
-            heavy.Add(parent);
         }
         if (cadence is not null)
         {
-            foreach (var ship in heavy) cadence.MarkPose(ship.Id, now);
-            foreach (var ship in cadence.SelectFloor(now, _minUpdateHz, Math.Max(1, _config.UpdatesPerSecond)))
-                heavy.Add(ship);
+            using (TickProfiler.Enter("pose.cadence"))
+            {
+                foreach (var ship in heavy) cadence.MarkPose(ship.Id, now);
+                foreach (var ship in cadence.SelectFloor(now, _minUpdateHz, Math.Max(1, _config.UpdatesPerSecond)))
+                    heavy.Add(ship);
+            }
         }
         var active = CollectActiveTurretRelay(sector, self, tick);
         var inactive = CollectInactiveTurretRelay(sector);

@@ -195,6 +195,7 @@ public sealed partial class Server
         {
             if (step is "shipStates") BroadcastShipStates(tickIndex);
             else if (step is "shipsUpdate") BroadcastShipsUpdate(tickIndex);
+            else if (step is "missileTrack") BroadcastMissileTrackWarning();
             // P369 — the cross-side EXPORT sweep (P775: no PLAYERINFO seeding
             // here anymore — PLAYERINFO goes only at the native moments).
             else if (step is "crossSideExports") SweepCrossSideExports();

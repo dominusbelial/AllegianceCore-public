@@ -409,4 +409,162 @@ public class ParallelBroadcastByteIdentityTests
         Assert.True(survivor.ShipAssignment is not null);
         foreach (var b in bots) b.Dispose();
     }
+
+    // ── P1135 — admin-spectator partition race ────────────────────────────────
+
+    private static T Field<T>(Srv server, string name) => (T)typeof(Srv)
+        .GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+        .GetValue(server)!;
+
+    /// <summary>
+    /// P1135 fixture — an admin spectator seated in sector A whose free camera
+    /// views sector B, while sector B holds its OWN peers (plus ordinary peers in A
+    /// and a third sector). The admin's per-peer body serves B
+    /// (<c>BroadcastSectorFor</c>), so partitioning by the peer's own sector put it
+    /// on a different worker than B's peers while both mutated B's shared ranking
+    /// lists and every B ship's <c>Deviation</c>.
+    /// </summary>
+    private static (List<(ConnectionId Conn, Ship Ship, Sector Sector)> Peers, ConnectionId Admin,
+        Sector Home, Sector Viewed) BuildSpectatorWorld(Srv server)
+    {
+        var mission = server.TestMission!;
+        var sectors = server.TestSectors;
+        var hull = mission.Core.HullTypes.Values.First();
+        var peers = new List<(ConnectionId, Ship, Sector)>();
+        short NextId() => _nextFakeShipId++;
+        Ship Place(Sector sector, short side, float x)
+        {
+            var ship = new Ship(NextId(), hull, new Vector3(x, 0, 0), Vector3.Zero, Orientation.Identity) { SideId = side };
+            mission.PlaceShip(ship, sector);
+            return ship;
+        }
+        var home = sectors[0];
+        var viewed = sectors[1];
+        var other = sectors[2];
+        var admin = new ConnectionId(900);
+        peers.Add((admin, Place(home, 0, 0), home));                       // admin seated in A
+        for (int i = 0; i < 5; i++)                                        // ordinary peers in A
+            peers.Add((new ConnectionId((uint)(901 + i)), Place(home, (short)(i % 2), 40 + i * 30), home));
+        for (int i = 0; i < 12; i++)                                       // B's own peers
+            peers.Add((new ConnectionId((uint)(950 + i)), Place(viewed, (short)(i % 2), -40 - i * 25), viewed));
+        for (int i = 0; i < 4; i++)                                        // a third parallel group
+            peers.Add((new ConnectionId((uint)(980 + i)), Place(other, 0, 200 + i * 20), other));
+        return (peers, admin, home, viewed);
+    }
+
+    /// <summary>Run the ship-update build for <paramref name="ticks"/> ticks in the
+    /// requested build mode, capturing every published frame per recipient. Both
+    /// modes replay from the identical pristine broadcast state AND identical ship
+    /// poses, so each tick's payload is comparable.</summary>
+    private static List<Dictionary<ConnectionId, List<byte[]>>> SpectatorRun(
+        Srv server, bool parallel, int ticks, List<(ConnectionId Conn, Ship Ship, Sector Sector)> peers,
+        ConnectionId admin, Sector viewed, Vector3[] origin)
+    {
+        var cameras = Field<Dictionary<ConnectionId, short>>(server, "_spectateSector");
+        var admins = Field<HashSet<ConnectionId>>(server, "_adminAuthenticated");
+        server.TestResetBroadcastState();
+        server.TestSeedPeers(peers);
+        admins.Add(admin);
+        cameras[admin] = viewed.Id;
+        for (int i = 0; i < peers.Count; i++)
+        {
+            peers[i].Ship.Position = origin[i];
+            peers[i].Ship.CommandTarget = peers[(i + 3) % peers.Count].Ship;
+        }
+
+        var frames = new List<Dictionary<ConnectionId, List<byte[]>>>();
+        for (uint tick = 0; tick < ticks; tick++)
+        {
+            foreach (var (_, ship, _) in peers) ship.Position += new Vector3(1.5f, 0.25f, 0.5f);
+            frames.Add(CollectPublishedTick(server, parallel, tick));
+        }
+        return frames;
+    }
+
+    private static Dictionary<ConnectionId, List<byte[]>> CollectPublishedTick(Srv server, bool parallel, uint tick)
+    {
+        var outp = new Dictionary<ConnectionId, List<byte[]>>();
+        var gate = new object();
+        server.TestPublicationCapture = (peer, bytes, key, guaranteed) =>
+        {
+            lock (gate)
+            {
+                if (!outp.TryGetValue(peer, out var list)) { list = new(); outp[peer] = list; }
+                list.Add(bytes);
+            }
+        };
+        server.BeginBroadcastSnapshot();
+        try { server.TestCollectBroadcast(tick, parallel, "shipsUpdate"); }
+        finally
+        {
+            server.CompleteBroadcastSnapshot();
+            server.FlushBroadcastSnapshots();
+            server.TestPublicationCapture = null;
+        }
+        return outp;
+    }
+
+    /// <summary>
+    /// P1135 — byte identity: with an admin spectator of sector B seated in sector
+    /// A while B has its own peers, the parallel per-sector build must emit exactly
+    /// the serial build's per-recipient payload stream over many ticks (the
+    /// ranking lists and the <c>Deviation</c> budget are shared, order-dependent
+    /// state inside a served sector). The fixture also proves the spectator path
+    /// really ran: the admin receives ships that only exist in the VIEWED sector.
+    /// </summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void Admin_spectator_of_another_sector_is_byte_identical_serial_vs_parallel_over_many_ticks()
+    {
+        Require.Artwork();
+        using var server = new Srv { SpawnInitialMinersAtBoot = false };
+        var config = UpdateCadenceTests.Config();
+        config.Broadcast!.MaxDegreeOfParallelism = 4;
+        config.LiveSettings.AdminCheats = new() { Enabled = true, AllowNames = ["seed-*"], Secret = "fixture" };
+        server.Boot(config);
+        var (peers, admin, home, viewed) = BuildSpectatorWorld(server);
+        foreach (var __m in server.Missions) __m.Stage = MissionStage.Started;
+
+        const int Ticks = 24;
+        var origin = peers.Select(p => p.Ship.Position).ToArray();
+        var serial = SpectatorRun(server, parallel: false, Ticks, peers, admin, viewed, origin);
+        var parallel = SpectatorRun(server, parallel: true, Ticks, peers, admin, viewed, origin);
+
+        for (int tick = 0; tick < Ticks; tick++)
+        {
+            var s = serial[tick];
+            var p = parallel[tick];
+            Assert.Equal(
+                s.Keys.OrderBy(k => k.Value).Select(k => k.Value),
+                p.Keys.OrderBy(k => k.Value).Select(k => k.Value));
+            foreach (var conn in s.Keys)
+            {
+                Assert.True(p.ContainsKey(conn),
+                    $"tick {tick}: peer {conn.Value} missing from the parallel capture");
+                Assert.True(s[conn].Count == p[conn].Count,
+                    $"tick {tick}: peer {conn.Value} serial {s[conn].Count} frames vs parallel {p[conn].Count}");
+                for (int f = 0; f < s[conn].Count; f++)
+                {
+                    int at = s[conn][f].AsSpan().CommonPrefixLength(p[conn][f]);
+                    bool equal = at == s[conn][f].Length && at == p[conn][f].Length;
+                    Assert.True(equal,
+                        $"tick {tick}: peer {conn.Value} frame {f} differs at byte {at}: " +
+                        $"serial={Convert.ToHexString(s[conn][f])} parallel={Convert.ToHexString(p[conn][f])}");
+                }
+            }
+        }
+
+        // The fixture exercises the spectator path: the admin's heavy update names
+        // ships of the sector it is VIEWING (B), not only its own sector (A).
+        var viewedIds = viewed.Models.OfType<Ship>().Select(s => s.Id).ToHashSet();
+        var adminHeavy = serial[^1][admin]
+            .SelectMany(FedPacket.Unpack)
+            .Where(m => (ushort)(m[2] | m[3] << 8) == HeavyShipsUpdate.Fmid)
+            .SelectMany(m => HeavyShipsUpdate.Decode(m).HeavyShipEntries)
+            .Select(e => e.ShipId)
+            .ToHashSet();
+        Assert.Contains(adminHeavy, viewedIds.Contains);
+        foreach (short id in home.Models.OfType<Ship>().Select(s => s.Id).Where(id => id != peers[0].Ship.Id))
+            Assert.False(adminHeavy.Contains(id), $"spectator heavy update leaked own-sector ship {id}");
+    }
 }

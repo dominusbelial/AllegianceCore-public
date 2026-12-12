@@ -1752,6 +1752,16 @@ public sealed class TcpTransport : IServerTransport, ISendPoolDiagnostics
     /// of how many peers connect.</summary>
     internal int PoolWorkerThreadCount() => _pool?.WorkerCount ?? 0;
 
+    /// <summary>P1135 test seam (InternalsVisibleTo): arm a hook that fires on a
+    /// send-pool worker's own thread at the top of its unlocked scan — the exact
+    /// window in which a bare <c>PulseAll</c> used to be lost. The hook receives
+    /// that worker's <c>Wake</c>. Pool mode only; null disarms.</summary>
+    internal void TestSetPoolScanHook(Action<Action>? hook)
+    {
+        if (_pool is not { } pool) throw new InvalidOperationException("send-pool mode is required");
+        foreach (var worker in pool._workers) worker.TestScanEntered = hook;
+    }
+
     /// <summary>P605 test seam: true when this transport runs its sends through
     /// the fixed worker pool rather than per-peer writer threads.</summary>
     internal bool IsPoolMode => _mode == TransportMode.Pool;
@@ -2779,6 +2789,13 @@ public sealed class TcpTransport : IServerTransport, ISendPoolDiagnostics
             private readonly object _sync = new();
             private Thread? _thread;
             private volatile bool _running = true;
+            // P1135 — a Wake that lands while the worker is scanning (outside the
+            // lock) sets this flag, so the sleep decision below re-scans instead of
+            // sleeping through queued work. Guarded by _sync.
+            private int _wakePending;
+            // P1135 test seam — fired on the worker's own thread at the top of the
+            // unlocked scan (the window in which a pulse is lost). Null in production.
+            internal Action<Action>? TestScanEntered;
             internal readonly SendWorkerDiagnostics Diagnostics = new();
 
             public void Assign(PeerSender peer)
@@ -2806,7 +2823,13 @@ public sealed class TcpTransport : IServerTransport, ISendPoolDiagnostics
 
             public void Wake()
             {
-                lock (_sync) { Monitor.PulseAll(_sync); }
+                // P1135 — the pulse alone can be lost: a Wake that arrives while the
+                // worker is scanning (outside _sync) finds no waiter, so Monitor.Wait
+                // below would then sleep the full idle interval even though work is
+                // queued. The pending flag is set under the same lock as the pulse
+                // and cleared under the lock that decides to sleep, so no wake is
+                // lost — the worker re-scans immediately instead of up to 50 ms later.
+                lock (_sync) { _wakePending = 1; Monitor.PulseAll(_sync); }
             }
 
             public void Start()
@@ -2836,6 +2859,7 @@ public sealed class TcpTransport : IServerTransport, ISendPoolDiagnostics
                     PeerSender[] snapshot;
                     lock (_sync)
                     {
+                        _wakePending = 0;      // consumed by the scan that follows
                         if (_peers.Length == 0)
                         {
                             Diagnostics.State(SendWorkerState.Idle);
@@ -2844,6 +2868,9 @@ public sealed class TcpTransport : IServerTransport, ISendPoolDiagnostics
                         }
                         snapshot = _peers;
                     }
+                    // P1135 test seam — outside the lock, inside the unlocked scan:
+                    // a Wake raised here must not be lost.
+                    TestScanEntered?.Invoke(Wake);
 
                     bool progressed = false;
                     bool anyBlocked = false;
@@ -2864,7 +2891,9 @@ public sealed class TcpTransport : IServerTransport, ISendPoolDiagnostics
                         continue;
                     }
                     Diagnostics.State(SendWorkerState.Idle);
-                    lock (_sync) { Monitor.Wait(_sync, 50); }       // idle: sleep until a Wake
+                    // P1135 — sleep only when no Wake arrived since the scan began;
+                    // a pending wake re-scans at once instead of waiting 50 ms.
+                    lock (_sync) { if (_wakePending == 0) Monitor.Wait(_sync, 50); }
                 }
             }
         }

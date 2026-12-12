@@ -510,4 +510,51 @@ public class TcpTransportSendWorkerPoolTests
         Assert.Contains("[boot] transport mode = thread-per-peer",
             BootOnce(new TrCfg { Mode = "thread-per-peer" }));
     }
+
+    /// <summary>
+    /// P1135 — a Wake that arrives while a worker is inside its UNLOCKED scan (the
+    /// pool's own enqueue→wake path) used to be lost: the pulse found no waiter, and
+    /// the worker then slept its full 50 ms idle interval even though work was
+    /// queued. The seam fires exactly inside that window, calls the worker's own
+    /// <c>Wake</c>, and measures how long the worker takes to re-enter the scan. On
+    /// the old code the next scan came ~50 ms later (the idle <c>Monitor.Wait</c>);
+    /// with the pending flag it is immediate.
+    /// </summary>
+    [Fact]
+    public async Task A_wake_raised_during_the_unlocked_scan_is_not_lost()
+    {
+        var site = new Site();
+        var host = new TcpTransport(site, TransportMode.Pool, poolWorkers: 1);
+        var first = new TaskCompletionSource<long>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var second = new TaskCompletionSource<long>(TaskCreationOptions.RunContinuationsAsynchronously);
+        try
+        {
+            host.Host(0, System.Net.IPAddress.Loopback);
+            var (_, client) = ConnectRawPeer(host, site, "WAKE");
+            using var _ = client;
+            Thread.Sleep(100);      // let the worker drain the greet frame and park idle
+
+            int scans = 0;
+            host.TestSetPoolScanHook(wake =>
+            {
+                long now = Stopwatch.GetTimestamp();
+                switch (Interlocked.Increment(ref scans))
+                {
+                    case 1: first.TrySetResult(now); wake(); break;   // enqueue-during-scan
+                    case 2: second.TrySetResult(now); break;
+                }
+            });
+            long t1 = await first.Task.WaitAsync(TimeSpan.FromSeconds(10));   // worker entered its scan
+            long t2 = await second.Task.WaitAsync(TimeSpan.FromSeconds(10));  // and re-scanned after the wake
+            double gapMs = (t2 - t1) * 1000.0 / Stopwatch.Frequency;
+            Console.WriteLine($"P1135-WAKE: wake→next scan {gapMs:F2} ms (a lost wake sleeps 50 ms)");
+            Assert.True(gapMs < 20.0,
+                $"a wake raised inside the unlocked scan cost {gapMs:F1} ms — the worker slept through it");
+        }
+        finally
+        {
+            host.TestSetPoolScanHook(null);
+            host.Shutdown();
+        }
+    }
 }

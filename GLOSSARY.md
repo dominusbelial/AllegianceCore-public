@@ -2019,7 +2019,10 @@ list in **reverse**.
 - **Tick profiler** — the feature-flagged per-window profiler for the server
   tick: `[tickprof]` per-bucket mean/p95/max lines, P619 `[slowtick]` capture,
   P838 `[gcprof]` per-window GC pause/collection/allocation line with per-step
-  allocation attribution. `src/Allegiance.Core/Profiling/TickProfiler.cs`;
+  allocation attribution, P1135 per-window `[counters]` (teammate pairs/status
+  packets, `pose.rank`/`pose.cadence` buckets, scanner misses vs line-of-sight
+  tests, station broad-phase visits vs narrow tests, `broadphase.*`).
+  `src/Allegiance.Core/Profiling/TickProfiler.cs`;
   env `ALLEGIANCE_TICK_PROFILER`, `ALLEGIANCE_TICK_PROFILER_INTERVAL`,
   `ALLEGIANCE_SLOW_TICK_MS`. Report: `docs/reports/P838_GC_PROFILE.md`.
 - **Broadcast byte / update-age telemetry (P983)** — the default-off `profiler.broadcastBudget`

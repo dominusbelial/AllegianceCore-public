@@ -1,0 +1,45 @@
+=== showcase never-parks run 1 ===
+  Passed Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds [7 m]
+  Standard Output Messages:
+ Idle 1.00s: {"Name":"mcp-b009-6982","ShipId":8105,"Velocity":[0,0,0],"Target":8104,"ServerPosition":[-4703.6533,1737.6128,259.9023],"ServerVelocity":[-2.0663599E-29,0,8.2654395E-29],"Controls":{"Yaw":0.20472442,"Pitch":0.05511811,"Roll":0,"Throttle":-1},"StateM":0,"StationId":null,"Dead":false,"LastUpdate":906.5499999997232,"Parent":null,"Ripcord":null,"Parts":[{"PartId":92,"Name":"EW Disruptor 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":21,"Name":"Sm Shield 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":150,"Name":"SRM Dumbfire 1","MountId":0,"Amount":2,"TimeLoaded":2.8999999999999977},{"PartId":59,"Name":"Prox Mine 1","MountId":0,"Amount":1,"TimeLoaded":2.8999999999999977},{"PartId":80,"Name":"Counter 1","MountId":0,"Amount":4,"TimeLoaded":2.8999999999999977}]}
+--
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 7.0170 Minutes
+=== showcase never-parks run 2 ===
+  Passed Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds [3 m 18 s]
+  Standard Output Messages:
+ Idle 1.00s: {"Name":"mcp-b017-4511","ShipId":8113,"Velocity":[0,0,0],"Target":8104,"ServerPosition":[-4854.008,2108.8152,93.08313],"ServerVelocity":[-0.10035754,0.25069603,0.28649616],"Controls":{"Yaw":0.047244094,"Pitch":-0.05511811,"Roll":0,"Throttle":-0.992126},"StateM":32768,"StationId":null,"Dead":false,"LastUpdate":370.65000000005,"Parent":null,"Ripcord":null,"Parts":[{"PartId":92,"Name":"EW Disruptor 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":33,"Name":"PW Gat Gun 1","MountId":1,"Amount":1,"TimeLoaded":0},{"PartId":21,"Name":"Sm Shield 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":23,"Name":"Booster 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":153,"Name":"MRM Seeker 1","MountId":0,"Amount":3,"TimeLoaded":372.55000000005},{"PartId":80,"Name":"Counter 1","MountId":0,"Amount":4,"TimeLoaded":227.00000000001737}]}
+--
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 3.3163 Minutes
+=== showcase never-parks run 3 ===
+  Passed Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds [3 m 10 s]
+  Standard Output Messages:
+ Idle 1.00s: {"Name":"mcp-b005-7111","ShipId":8101,"Velocity":[0,0,0],"Target":8114,"ServerPosition":[-4368.9385,2302.6035,97.17515],"ServerVelocity":[-3.8758934E-30,-3.8758934E-30,7.751787E-30],"Controls":{"Yaw":0.007874016,"Pitch":-0.015748031,"Roll":0,"Throttle":-1},"StateM":32768,"StationId":null,"Dead":false,"LastUpdate":232.70000000001866,"Parent":null,"Ripcord":null,"Parts":[{"PartId":92,"Name":"EW Disruptor 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":33,"Name":"PW Gat Gun 1","MountId":1,"Amount":1,"TimeLoaded":0},{"PartId":21,"Name":"Sm Shield 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":23,"Name":"Booster 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":150,"Name":"SRM Dumbfire 1","MountId":0,"Amount":3,"TimeLoaded":233.1000000000183},{"PartId":80,"Name":"Counter 1","MountId":0,"Amount":4,"TimeLoaded":1.850000000000001}]}
+--
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 3.1839 Minutes
+=== showcase never-parks run 4 ===
+  Passed Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds [2 m 58 s]
+  Standard Output Messages:
+ Idle 1.00s: {"Name":"mcp-b019-9291","ShipId":8115,"Velocity":[0,0,0],"Target":8116,"ServerPosition":[-3345.9436,1112.7258,132.76625],"ServerVelocity":[0,-3.0241578E-29,-9.450493E-31],"Controls":{"Yaw":0,"Pitch":0,"Roll":0,"Throttle":-1},"StateM":32768,"StationId":null,"Dead":false,"LastUpdate":378.9000000000519,"Parent":null,"Ripcord":null,"Parts":[{"PartId":92,"Name":"EW Disruptor 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":33,"Name":"PW Gat Gun 1","MountId":1,"Amount":1,"TimeLoaded":0},{"PartId":21,"Name":"Sm Shield 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":23,"Name":"Booster 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":150,"Name":"SRM Dumbfire 1","MountId":0,"Amount":3,"TimeLoaded":378.9000000000514},{"PartId":80,"Name":"Counter 1","MountId":0,"Amount":4,"TimeLoaded":5.549999999999988}]}
+--
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 2.9832 Minutes
+=== showcase never-parks run 5 ===
+  Passed Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds [3 m 51 s]
+  Standard Output Messages:
+ Idle 1.00s: {"Name":"mcp-b013-2931","ShipId":8109,"Velocity":[0,0,0],"Target":8110,"ServerPosition":[-3649.4578,3468.6006,136.56801],"ServerVelocity":[-3.6868637E-30,7.3737275E-30,-1.573062E-30],"Controls":{"Yaw":0,"Pitch":0,"Roll":0,"Throttle":-1},"StateM":32768,"StationId":null,"Dead":false,"LastUpdate":444.6500000000668,"Parent":null,"Ripcord":null,"Parts":[{"PartId":92,"Name":"EW Disruptor 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":33,"Name":"PW Gat Gun 1","MountId":1,"Amount":1,"TimeLoaded":0},{"PartId":21,"Name":"Sm Shield 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":23,"Name":"Booster 1","MountId":0,"Amount":1,"TimeLoaded":0},{"PartId":80,"Name":"Counter 1","MountId":0,"Amount":4,"TimeLoaded":3.7499999999999947}]}
+--
+Test Run Successful.
+Total tests: 1
+     Passed: 1
+ Total time: 3.8712 Minutes
