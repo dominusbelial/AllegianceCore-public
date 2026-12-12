@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Optional one-shot bundle exporter; no listener and no artwork in this image.
-FROM mcr.microsoft.com/dotnet/sdk:10.0.403 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
 WORKDIR /src
 COPY Directory.Build.props .
 COPY src/Allegiance.Core/ src/Allegiance.Core/

@@ -4802,6 +4802,19 @@ list in **reverse**.
   value facts. Its fixture checks indirect artwork, skip and GPU violations. Evidence:
   `docs/reports/CI_FAST_TIMING_P1049.md` (P1049b).
 - **`tools/build-tools.sh`** — builds every `tools/*/*.csproj` (as `ci.yml`).
+- **.NET 10.0.16 security baseline (P1136)** — every SDK pin is **10.0.405**, the first SDK that
+  ships the ASP.NET Core **10.0.16** runtime pack fixing GHSA-rqwp-67g9-2w53 / CVE-2026-136568
+  (ASP.NET Core DoS; affected `>= 10.0.0, < 10.0.16`): `.github/workflows/ci.yml`,
+  `release.yml`, `rust.yml` and the build stages of `src/Allegiance.Server/Dockerfile`,
+  `src/Allegiance.Lobby/Dockerfile`, `src/Allegiance.ClientCore.Browser/Dockerfile`,
+  `tools/vizfight/Dockerfile`. Runtime images are `aspnet:10.0.16`
+  (`src/Allegiance.Lobby/Dockerfile`; `tools/vizfight/Dockerfile`), the browser generation's
+  `Microsoft.AspNetCore.Components.WebAssembly`/`.DevServer` are 10.0.16
+  (`src/Allegiance.ClientCore.Browser/Allegiance.ClientCore.Browser.csproj`) and
+  `src/Allegiance.ClientCore.Game.Browser` pins the KNI-transitive `Microsoft.Extensions.Validation`
+  to 10.0.16, so a restore with the NuGet audit on reports no `NU1901`–`NU1904`. The Native AOT
+  server image still ends on `runtime-deps:10.0` (no managed runtime there). Receipt:
+  `P1136_REPORT.md`.
 - **`.github/workflows/ci.yml`** — CI: build solution, build tools, Fast tier,
   replay benchmark. `.github/workflows/guard.yml` — the publish guard.
 - **`docs/reports/P597_PRIVATE_PATHS_AND_CLEAN_CLONE.md`** — how the private

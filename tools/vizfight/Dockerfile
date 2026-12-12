@@ -21,7 +21,7 @@
 #     -e ALLEGIANCE_ARTWORK_PATH=/artwork vizfight \
 #     attach 127.0.0.1 6073 7799 15 15
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.400 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
 WORKDIR /src
 
 COPY Directory.Build.props .
@@ -45,7 +45,9 @@ COPY src/Allegiance.ClientCore/ src/Allegiance.ClientCore/
 RUN dotnet publish tools/vizfight/vizfight.csproj -c Release -o /app --no-restore \
     -p:PublishAot=false -p:SelfContained=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+# Pinned patch, not a floating 10.0 tag: the floating tag can still resolve to a
+# cached image that predates 10.0.16 (GHSA-rqwp-67g9-2w53, affected <10.0.16).
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16 AS final
 WORKDIR /app
 COPY --from=build /app .
 

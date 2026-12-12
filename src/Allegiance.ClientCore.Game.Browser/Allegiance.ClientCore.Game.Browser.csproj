@@ -20,6 +20,14 @@
     <PackageReference Include="nkast.Xna.Framework.Storage" Version="4.3.9001" />
     <PackageReference Include="nkast.Xna.Framework.XR" Version="4.3.9001" />
     <PackageReference Include="nkast.Kni.Platform.Blazor.GL" Version="4.3.9001" />
+    <!-- P1136 — GHSA-rqwp-67g9-2w53 / CVE-2026-136568. The KNI BlazorGL platform pulls
+         nkast.Wasm.* 10.0.3 → Microsoft.AspNetCore.Components(.Web) 10.0.10 →
+         Microsoft.Extensions.Validation 10.0.10, which is inside the affected
+         >=10.0.0, <10.0.16 range (NU1903 with the NuGet audit on). This project does not
+         consume the Blazor WebAssembly SDK packages itself, so the transitive graph is the
+         only source; pin the flagged package to the lowest fixed patch (10.0.16) instead
+         of moving the KNI/nkast packages. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
     <ProjectReference Include="../Allegiance.Core.Browser/Allegiance.Core.Browser.csproj" />
   </ItemGroup>
   <ItemGroup>
