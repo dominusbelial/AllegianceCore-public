@@ -522,6 +522,13 @@ impl SocialSession {
         }
     }
 
+    /// H69J refreshes the existing H54 seat projection after host admission.
+    /// This accessor preserves H55 budgets, readiness and countdown history.
+    pub fn refresh_live_seats(&mut self) {
+        self.ensure_adopted();
+        self.refresh_seats();
+    }
+
     fn seat(&self, peer: u32) -> Option<&Seat> {
         self.seats.get(&peer)
     }

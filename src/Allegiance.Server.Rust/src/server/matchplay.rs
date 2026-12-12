@@ -18,6 +18,14 @@ pub struct Game {
 }
 impl Game {
     pub fn new(boot: &Bootstrap, world: &RuntimeWorld) -> Result<Self, StartupError> {
+        Self::build(boot, world, false)
+    }
+    /// Ordinary assembly retains H52B's restart policy from the real config.
+    /// C# Lifecycle.cs:98-101,1696; Lobby.cs:781-785,2192-2197.
+    pub fn configured(boot: &Bootstrap, world: &RuntimeWorld) -> Result<Self, StartupError> {
+        Self::build(boot, world, true)
+    }
+    fn build(boot: &Bootstrap, world: &RuntimeWorld, ordinary: bool) -> Result<Self, StartupError> {
         let v = &boot.settings.values;
         let g = &v["games"][0];
         let goals = &g["goals"];
@@ -28,22 +36,23 @@ impl Game {
         ) as f32;
         // This public fixture closes the ordinary countdown path; other finale
         // policies keep their existing startup gate and separate family owners.
-        if !boot.session_flight
-            || duration <= 0.
-            || world.live.stages.stage != Stage::Started
-            || number(goals, "conquestPercentage", 0.) != 0.
-            || number(goals, "territoryPercentage", 100.) != 100.
-            || ["teamKills", "flags", "artifacts", "teamMoney"]
-                .iter()
-                .any(|k| number(goals, k, 0.) != 0.)
-            || flag(g, "autoRestart", false)
-            || flag(v, "liveSettings.autoNextMatch.enabled", false)
-            || !boot.join.world.npcs.is_empty()
-            || !world.live.state.actors.is_empty()
-            || !g["mapGen"].is_null()
-            || boot.cold[0].options.home_swap != "off"
-            || boot.cold[0].options.civ_rotation != "off"
-            || boot.cold[0].options.civ_ids.iter().any(|&id| id < 0)
+        if !ordinary
+            && (!boot.session_flight
+                || duration <= 0.
+                || world.live.stages.stage != Stage::Started
+                || number(goals, "conquestPercentage", 0.) != 0.
+                || number(goals, "territoryPercentage", 100.) != 100.
+                || ["teamKills", "flags", "artifacts", "teamMoney"]
+                    .iter()
+                    .any(|k| number(goals, k, 0.) != 0.)
+                || flag(g, "autoRestart", false)
+                || flag(v, "liveSettings.autoNextMatch.enabled", false)
+                || !boot.join.world.npcs.is_empty()
+                || !world.live.state.actors.is_empty()
+                || !g["mapGen"].is_null()
+                || boot.cold[0].options.home_swap != "off"
+                || boot.cold[0].options.civ_rotation != "off"
+                || boot.cold[0].options.civ_ids.iter().any(|&id| id < 0))
         {
             return Err(StartupError("normalGameScenario requires one Started countdown fixture, fixed map, zero NPCs and disabled auto-restart".into()));
         }
@@ -89,15 +98,24 @@ impl Game {
             auto_restart: false,
             restart_countdown_seconds: None,
             auto_next_match: r::AutoNextMatch {
-                enabled: false,
-                intermission_seconds: 0.,
+                enabled: ordinary && flag(v, "liveSettings.autoNextMatch.enabled", true),
+                intermission_seconds: if ordinary {
+                    number(v, "liveSettings.autoNextMatch.intermissionSeconds", 30.)
+                } else {
+                    0.
+                },
             },
-            initial_miners_per_team: 0,
+            initial_miners_per_team: if ordinary {
+                boot.cold[0].options.research.initial_miners_per_team.max(0) as usize
+            } else {
+                0
+            },
             debug_mode: false,
             match_cap_seconds: None,
             showcase_preset: false,
             allow_empty_teams: flag(g, "allowEmptyTeams", true),
         };
+        config.validate().map_err(|e| StartupError(e.message()))?;
         let mut rotation = r::Rotation::new(config);
         rotation
             .advance_match()
@@ -130,9 +148,18 @@ impl Game {
                 .map(|v| v.value())
                 .collect(),
         );
-        matcher.stage = Stage::Started;
+        matcher.stage = if ordinary {
+            Stage::NotStarted
+        } else {
+            Stage::Started
+        };
         matcher.goals.duration = duration;
-        matcher.policy.allow_empty = true;
+        matcher.policy.allow_empty = if ordinary {
+            flag(g, "allowEmptyTeams", true)
+        } else {
+            true
+        };
+        matcher.policy.start_allow_empty = matcher.policy.allow_empty;
         Ok(Self {
             matcher,
             rotation,

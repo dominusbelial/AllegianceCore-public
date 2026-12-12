@@ -1,3 +1,35 @@
+# RS-H69J current ordinary startup
+
+`--config <operator.json>` now reaches decoded H19/H23 boot and H53 admission
+for one bounded file-map game. The mission starts `NotStarted`, matching C#
+`Server.Lifecycle.cs:1696`. No process fixture, frozen world JSON or scripted
+outbound feed is involved. Both TCP and WS admission are compared with
+production C# by `configured.py` (12 public configs, complete ordered packets,
+compiled core/admission controls). `configured_policy.py` compares H55 budgets,
+ready/start clocks and H36 TiDi using production C# `TickSim`/controller calls
+and raw-bit snapshots; the comparison owns only those named packet families.
+
+Reviewed consumers and conditional activation are documented in
+`docs/reports/RS_H69J_ORDINARY_CONFIGURED_GAMES.md`. All remaining activation
+refusals remain in `refused-settings.csv`; unsupported active values also name
+an explicit ServerConfig path. Claims and general finale continuation remain
+separate work. The older fixture-only sections below describe their original
+scope and do not supersede this ordinary boot/admission qualification.
+
+```
+python3 tools/rs-process-oracle/configured.py --write
+python3 tools/rs-process-oracle/configured.py
+python3 tools/rs-process-oracle/configured_policy.py --write
+python3 tools/rs-process-oracle/configured_policy.py
+```
+
+The C# arm uses its existing public `SimulationRandom` input to freeze mission
+entropy from the public config's seed. No production C# source is changed.
+Its ordinary mode keeps production catalogs and `NotStarted` state intact.
+The same checks are included in the complete `check.py` write/strict gate.
+
+---
+
 # RS-H69 process proof (partial composition)
 
 RS-H69H adds `economy_world.py` (40 public input scenarios),

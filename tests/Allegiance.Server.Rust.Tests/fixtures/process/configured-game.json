@@ -1,0 +1,20 @@
+{
+  "artPath": "tests/Allegiance.Server.Rust.Tests/fixtures/process/art",
+  "staticCore": "core.igc",
+  "benchmarkSeed": 20261207,
+  "port": 0,
+  "bindAddress": "127.0.0.1",
+  "discovery": { "enabled": false },
+  "games": [
+    {
+      "name": "RS-H69J ordinary",
+      "map": "map.igc",
+      "teams": 2,
+      "civIds": [0, 1],
+      "civSeed": 69,
+      "sideNames": ["Gold", "Blue"],
+      "initialMinersPerTeam": 0,
+      "maxPlayersPerTeam": 2
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "overrides": {
+    "liveSettings": {
+      "autoNextMatch": {
+        "enabled": false,
+        "intermissionSeconds": 7
+      }
+    }
+  },
+  "steps": [
+    {
+      "op": "admit",
+      "peer": 1,
+      "side": 0,
+      "name": "Alpha"
+    }
+  ]
+}

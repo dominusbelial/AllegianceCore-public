@@ -1,0 +1,143 @@
+[
+  {
+    "name": "defaults",
+    "overrides": {}
+  },
+  {
+    "name": "balance",
+    "overrides": {
+      "quickPlayBalance": true
+    }
+  },
+  {
+    "name": "seed-zero",
+    "overrides": {
+      "benchmarkSeed": 0,
+      "games": [
+        {
+          "civSeed": 0,
+          "sideNames": [
+            "Amber",
+            "Azure"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "seed-negative",
+    "overrides": {
+      "benchmarkSeed": -1234,
+      "games": [
+        {
+          "civSeed": 17
+        }
+      ]
+    }
+  },
+  {
+    "name": "initial-miners",
+    "overrides": {
+      "games": [
+        {
+          "initialMinersPerTeam": 1
+        }
+      ]
+    }
+  },
+  {
+    "name": "native-phases",
+    "overrides": {
+      "sim": {
+        "nativeShipPhases": true,
+        "nativeBroadcastOrder": true
+      },
+      "broadcast": {
+        "shipStatusChangeGate": false,
+        "minUpdateHz": 4,
+        "interestTiers": true,
+        "tier1Hz": 7,
+        "tier2Hz": 3,
+        "promotionEpsilon": 123
+      }
+    }
+  },
+  {
+    "name": "ready-policy",
+    "overrides": {
+      "games": [
+        {
+          "minPlayersPerTeam": 2,
+          "minimumPlayersPerTeam": 2,
+          "maxPlayersPerTeam": 4,
+          "maxTeamImbalance": 32767,
+          "autoStart": false,
+          "startCountdownSeconds": 2
+        }
+      ],
+      "liveSettings": {
+        "autoNextMatch": {
+          "enabled": false,
+          "intermissionSeconds": 7
+        }
+      }
+    }
+  },
+  {
+    "name": "limited-lives",
+    "overrides": {
+      "games": [
+        {
+          "lives": 3,
+          "allowFriendlyFire": true,
+          "allowDefections": false
+        }
+      ]
+    }
+  },
+  {
+    "name": "reconnect",
+    "overrides": {
+      "reconnect": {
+        "enabled": true,
+        "graceSeconds": 3
+      }
+    }
+  },
+  {
+    "name": "fixed-scale",
+    "overrides": {
+      "liveSettings": {
+        "timeScale": 0.5
+      }
+    }
+  },
+  {
+    "name": "random-civs",
+    "overrides": {
+      "games": [
+        {
+          "civIds": [
+            null,
+            null
+          ],
+          "civSeed": 99
+        }
+      ]
+    }
+  },
+  {
+    "name": "latin-names",
+    "overrides": {
+      "games": [
+        {
+          "name": "RS-H69J Ñandú",
+          "sideNames": [
+            "Dorado ñ",
+            "Azul"
+          ]
+        }
+      ]
+    }
+  }
+]

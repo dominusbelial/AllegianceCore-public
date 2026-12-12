@@ -1,0 +1,1451 @@
+{
+  "lane": "RS-H69J",
+  "base": "6cd011bc",
+  "startedUtc": "2026-12-11T20:27:43Z",
+  "observedUtc": "2026-12-12T00:44:41Z",
+  "rustBeforeDiagnostic": [
+    {
+      "name": "fmt",
+      "start": "2026-12-11T21:19:22Z",
+      "end": "2026-12-11T21:19:25Z",
+      "exit": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ]
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-11T21:19:25Z",
+      "end": "2026-12-11T21:19:35Z",
+      "exit": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    },
+    {
+      "name": "clippy-all",
+      "start": "2026-12-11T21:19:35Z",
+      "end": "2026-12-11T21:19:44Z",
+      "exit": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    },
+    {
+      "name": "ordinary_boot_projects_real_core_and_not_started_admission-1",
+      "start": "2026-12-11T21:19:44Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "ordinary_boot_projects_real_core_and_not_started_admission",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "ordinary_boot_projects_real_core_and_not_started_admission-2",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "ordinary_boot_projects_real_core_and_not_started_admission",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "ordinary_boot_projects_real_core_and_not_started_admission-3",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "ordinary_boot_projects_real_core_and_not_started_admission",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "unsupported_active_modes_still_name_config_before_asset_loading-1",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "unsupported_active_modes_still_name_config_before_asset_loading",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "unsupported_active_modes_still_name_config_before_asset_loading-2",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "unsupported_active_modes_still_name_config_before_asset_loading",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "unsupported_active_modes_still_name_config_before_asset_loading-3",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "unsupported_active_modes_still_name_config_before_asset_loading",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "late_admission_keeps_configured_chat_debt_and_owner-1",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "late_admission_keeps_configured_chat_debt_and_owner",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "late_admission_keeps_configured_chat_debt_and_owner-2",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "late_admission_keeps_configured_chat_debt_and_owner",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "late_admission_keeps_configured_chat_debt_and_owner-3",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "late_admission_keeps_configured_chat_debt_and_owner",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "fixed_timescale_disables_auto_and_manual_override_survives_observation-1",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "fixed_timescale_disables_auto_and_manual_override_survives_observation",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "fixed_timescale_disables_auto_and_manual_override_survives_observation-2",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "fixed_timescale_disables_auto_and_manual_override_survives_observation",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "fixed_timescale_disables_auto_and_manual_override_survives_observation-3",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:48Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "fixed_timescale_disables_auto_and_manual_override_survives_observation",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override-1",
+      "start": "2026-12-11T21:19:48Z",
+      "end": "2026-12-11T21:19:49Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override-2",
+      "start": "2026-12-11T21:19:49Z",
+      "end": "2026-12-11T21:19:49Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override-3",
+      "start": "2026-12-11T21:19:49Z",
+      "end": "2026-12-11T21:19:49Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "binary_prints_redacted_config_and_startup_names_unsupported_modes-1",
+      "start": "2026-12-11T21:19:49Z",
+      "end": "2026-12-11T21:19:49Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "binary_prints_redacted_config_and_startup_names_unsupported_modes",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "binary_prints_redacted_config_and_startup_names_unsupported_modes-2",
+      "start": "2026-12-11T21:19:49Z",
+      "end": "2026-12-11T21:19:49Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "binary_prints_redacted_config_and_startup_names_unsupported_modes",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "binary_prints_redacted_config_and_startup_names_unsupported_modes-3",
+      "start": "2026-12-11T21:19:49Z",
+      "end": "2026-12-11T21:19:49Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "binary_prints_redacted_config_and_startup_names_unsupported_modes",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "workspace-1",
+      "start": "2026-12-11T21:19:49Z",
+      "end": "2026-12-11T21:23:03Z",
+      "exit": 0,
+      "passed": 895,
+      "failed": 0,
+      "ignored": 2,
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ]
+    },
+    {
+      "name": "workspace-2",
+      "start": "2026-12-11T21:23:03Z",
+      "end": "2026-12-11T21:26:22Z",
+      "exit": 0,
+      "passed": 895,
+      "failed": 0,
+      "ignored": 2,
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ]
+    },
+    {
+      "name": "workspace-3",
+      "start": "2026-12-11T21:26:22Z",
+      "end": "2026-12-11T21:29:36Z",
+      "exit": 0,
+      "passed": 895,
+      "failed": 0,
+      "ignored": 2,
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ]
+    },
+    {
+      "name": "deny",
+      "available": false,
+      "observed": "2026-12-11T21:29:36Z"
+    }
+  ],
+  "rust": [
+    {
+      "name": "fmt",
+      "start": "2026-12-11T22:27:53Z",
+      "end": "2026-12-11T22:27:54Z",
+      "exit": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "fmt",
+        "--all",
+        "--check"
+      ]
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-11T22:27:54Z",
+      "end": "2026-12-11T22:28:01Z",
+      "exit": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    },
+    {
+      "name": "clippy-all",
+      "start": "2026-12-11T22:28:01Z",
+      "end": "2026-12-11T22:28:08Z",
+      "exit": 0,
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ]
+    },
+    {
+      "name": "ordinary_boot_projects_real_core_and_not_started_admission-1",
+      "start": "2026-12-11T22:28:08Z",
+      "end": "2026-12-11T22:28:12Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "ordinary_boot_projects_real_core_and_not_started_admission",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "ordinary_boot_projects_real_core_and_not_started_admission-2",
+      "start": "2026-12-11T22:28:12Z",
+      "end": "2026-12-11T22:28:12Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "ordinary_boot_projects_real_core_and_not_started_admission",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "ordinary_boot_projects_real_core_and_not_started_admission-3",
+      "start": "2026-12-11T22:28:12Z",
+      "end": "2026-12-11T22:28:12Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "ordinary_boot_projects_real_core_and_not_started_admission",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "unsupported_active_modes_still_name_config_before_asset_loading-1",
+      "start": "2026-12-11T22:28:12Z",
+      "end": "2026-12-11T22:28:12Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "unsupported_active_modes_still_name_config_before_asset_loading",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "unsupported_active_modes_still_name_config_before_asset_loading-2",
+      "start": "2026-12-11T22:28:12Z",
+      "end": "2026-12-11T22:28:12Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "unsupported_active_modes_still_name_config_before_asset_loading",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "unsupported_active_modes_still_name_config_before_asset_loading-3",
+      "start": "2026-12-11T22:28:12Z",
+      "end": "2026-12-11T22:28:12Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "unsupported_active_modes_still_name_config_before_asset_loading",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "late_admission_keeps_configured_chat_debt_and_owner-1",
+      "start": "2026-12-11T22:28:12Z",
+      "end": "2026-12-11T22:28:12Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "late_admission_keeps_configured_chat_debt_and_owner",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "late_admission_keeps_configured_chat_debt_and_owner-2",
+      "start": "2026-12-11T22:28:12Z",
+      "end": "2026-12-11T22:28:12Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "late_admission_keeps_configured_chat_debt_and_owner",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "late_admission_keeps_configured_chat_debt_and_owner-3",
+      "start": "2026-12-11T22:28:12Z",
+      "end": "2026-12-11T22:28:13Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "late_admission_keeps_configured_chat_debt_and_owner",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "fixed_timescale_disables_auto_and_manual_override_survives_observation-1",
+      "start": "2026-12-11T22:28:13Z",
+      "end": "2026-12-11T22:28:13Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "fixed_timescale_disables_auto_and_manual_override_survives_observation",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "fixed_timescale_disables_auto_and_manual_override_survives_observation-2",
+      "start": "2026-12-11T22:28:13Z",
+      "end": "2026-12-11T22:28:13Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "fixed_timescale_disables_auto_and_manual_override_survives_observation",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "fixed_timescale_disables_auto_and_manual_override_survives_observation-3",
+      "start": "2026-12-11T22:28:13Z",
+      "end": "2026-12-11T22:28:13Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "process_configured",
+        "fixed_timescale_disables_auto_and_manual_override_survives_observation",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override-1",
+      "start": "2026-12-11T22:28:13Z",
+      "end": "2026-12-11T22:28:13Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override-2",
+      "start": "2026-12-11T22:28:13Z",
+      "end": "2026-12-11T22:28:13Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override-3",
+      "start": "2026-12-11T22:28:13Z",
+      "end": "2026-12-11T22:28:13Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "quick_play_balance_reaches_the_real_resolved_start_and_fixture_override",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "binary_prints_redacted_config_and_startup_names_unsupported_modes-1",
+      "start": "2026-12-11T22:28:13Z",
+      "end": "2026-12-11T22:28:13Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "binary_prints_redacted_config_and_startup_names_unsupported_modes",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "binary_prints_redacted_config_and_startup_names_unsupported_modes-2",
+      "start": "2026-12-11T22:28:13Z",
+      "end": "2026-12-11T22:28:13Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "binary_prints_redacted_config_and_startup_names_unsupported_modes",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "binary_prints_redacted_config_and_startup_names_unsupported_modes-3",
+      "start": "2026-12-11T22:28:13Z",
+      "end": "2026-12-11T22:28:13Z",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "--test",
+        "config_compat",
+        "binary_prints_redacted_config_and_startup_names_unsupported_modes",
+        "--",
+        "--exact"
+      ]
+    },
+    {
+      "name": "workspace-1",
+      "start": "2026-12-11T22:28:13Z",
+      "end": "2026-12-11T22:31:09Z",
+      "exit": 0,
+      "passed": 895,
+      "failed": 0,
+      "ignored": 2,
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ]
+    },
+    {
+      "name": "workspace-2",
+      "start": "2026-12-11T22:31:09Z",
+      "end": "2026-12-11T22:34:02Z",
+      "exit": 0,
+      "passed": 895,
+      "failed": 0,
+      "ignored": 2,
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ]
+    },
+    {
+      "name": "workspace-3",
+      "start": "2026-12-11T22:34:02Z",
+      "end": "2026-12-11T22:37:07Z",
+      "exit": 0,
+      "passed": 895,
+      "failed": 0,
+      "ignored": 2,
+      "command": [
+        "cargo",
+        "test",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ]
+    },
+    {
+      "name": "deny",
+      "available": false,
+      "observed": "2026-12-11T22:37:07Z"
+    }
+  ],
+  "dotnetAndLegacy": [
+    {
+      "name": "solution",
+      "start": "2026-12-11T21:13:34Z",
+      "end": "2026-12-11T21:16:03Z",
+      "exit": 0,
+      "command": [
+        "dotnet",
+        "build",
+        "AllegianceCore.slnx",
+        "-p:NuGetAudit=false",
+        "-v:q"
+      ]
+    },
+    {
+      "name": "build-tools",
+      "start": "2026-12-11T21:16:03Z",
+      "end": "2026-12-11T21:52:56Z",
+      "exit": 1,
+      "command": [
+        "bash",
+        "tools/build-tools.sh"
+      ]
+    },
+    {
+      "name": "config-write",
+      "start": "2026-12-11T21:52:56Z",
+      "end": "2026-12-11T21:53:22Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-oracle/config/check.py",
+        "--write"
+      ]
+    },
+    {
+      "name": "config-strict",
+      "start": "2026-12-11T21:53:22Z",
+      "end": "2026-12-11T21:53:48Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-oracle/config/check.py"
+      ]
+    },
+    {
+      "name": "clients-check",
+      "start": "2026-12-11T21:53:48Z",
+      "end": "2026-12-11T21:53:54Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-clients/check.py"
+      ]
+    },
+    {
+      "name": "clients-smoke",
+      "start": "2026-12-11T21:53:54Z",
+      "end": "2026-12-11T21:54:09Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-clients/smoke.py"
+      ]
+    },
+    {
+      "name": "admin-check",
+      "start": "2026-12-11T21:54:09Z",
+      "end": "2026-12-11T22:01:01Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-admin-oracle/check.py"
+      ]
+    },
+    {
+      "name": "admin-live",
+      "start": "2026-12-11T22:01:01Z",
+      "end": "2026-12-11T22:01:41Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-admin-oracle/live.py"
+      ]
+    },
+    {
+      "name": "join-write",
+      "start": "2026-12-11T22:01:41Z",
+      "end": "2026-12-11T22:04:08Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-join-oracle/check.py",
+        "--write"
+      ]
+    },
+    {
+      "name": "join-strict",
+      "start": "2026-12-11T22:04:08Z",
+      "end": "2026-12-11T22:24:19Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-join-oracle/check.py"
+      ]
+    },
+    {
+      "name": "join-live",
+      "start": "2026-12-11T22:24:19Z",
+      "end": "2026-12-11T22:24:21Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-join-oracle/live.py"
+      ]
+    },
+    {
+      "name": "events-check",
+      "start": "2026-12-11T22:24:21Z",
+      "end": "2026-12-11T22:31:05Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-events-oracle/check.py"
+      ]
+    },
+    {
+      "name": "events-live",
+      "start": "2026-12-11T22:31:05Z",
+      "end": "2026-12-11T22:42:15Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-events-oracle/live.py"
+      ]
+    },
+    {
+      "name": "resume-check",
+      "start": "2026-12-11T22:42:15Z",
+      "end": "2026-12-11T23:12:00Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-resume-oracle/check.py"
+      ]
+    },
+    {
+      "name": "directory-check",
+      "start": "2026-12-11T23:12:00Z",
+      "end": "2026-12-11T23:13:17Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-directory-oracle/check.py"
+      ]
+    },
+    {
+      "name": "directory-live",
+      "start": "2026-12-11T23:13:17Z",
+      "end": "2026-12-11T23:16:16Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-directory-oracle/live.py"
+      ]
+    },
+    {
+      "name": "metrics-check",
+      "start": "2026-12-11T23:16:16Z",
+      "end": "2026-12-11T23:18:55Z",
+      "exit": 0,
+      "command": [
+        "python3",
+        "tools/rs-metrics-oracle/check.py"
+      ]
+    }
+  ],
+  "toolsRetry": [
+    {
+      "name": "shader-cache-retry",
+      "start": "2026-12-11T21:54:23Z",
+      "end": "2026-12-11T21:56:52Z",
+      "exit": 0,
+      "command": [
+        "dotnet",
+        "build",
+        "tools/p1083-kni-shaders/p1083-kni-shaders.csproj",
+        "-p:NuGetAudit=false",
+        "-v:q"
+      ],
+      "cache": "/tmp/rs-h69j-nuget-packages"
+    },
+    {
+      "name": "build-tools-retry",
+      "start": "2026-12-11T21:56:52Z",
+      "end": "2026-12-11T22:20:35Z",
+      "exit": 0,
+      "command": [
+        "bash",
+        "tools/build-tools.sh"
+      ],
+      "cache": "/tmp/rs-h69j-nuget-packages"
+    }
+  ],
+  "process": [
+    {
+      "name": "write",
+      "start": "2026-12-11T22:43:33Z",
+      "end": "2026-12-12T00:06:18Z",
+      "exit": 0
+    },
+    {
+      "name": "strict",
+      "start": "2026-12-12T00:06:18Z",
+      "end": "2026-12-12T00:43:06Z",
+      "exit": 0
+    }
+  ],
+  "precedingFullWriteOutput": [
+    "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+    "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+    "PROCESS_CONFIGURED_PASS scenarios=12 transports=TCP+WS packets=724 boot=decoded-inputs stage=NotStarted controls=2",
+    "PROCESS_CONFIGURED_POLICY_PASS scenarios=6 snapshots=148 controls=4",
+    "PROCESS_BRIEFINGS_PASS scenarios=10 decompressed-identical=10 compressed-identical=10",
+    "PROCESS_PROVISIONING_PASS scenarios=2 valid-world-creation=not-composed",
+    "PROCESS_RESEARCH_PASS transports=3 consumers=3 codecs=992+996 live-plan-selection=not-composed",
+    "PROCESS_LIVE_WORLD_PASS scenarios=75 snapshots=6691",
+    "PROCESS_LAUNCHERS_PASS scenarios=32 snapshots=2362",
+    "PROCESS_SESSION_WORLD_PASS scenarios=16 snapshots=1080",
+    "PROCESS_ECONOMY_WORLD_PASS scenarios=40 snapshots=1190",
+    "PROCESS_PRODUCTION_WORLD_PASS scenarios=20 snapshots=1475",
+    "PROCESS_AUTOMATION_WORLD_PASS scenarios=12 snapshots=1380",
+    "PROCESS_SIDE_WORLD_PASS scenarios=14 snapshots=140",
+    "PROCESS_CONTINUATION_WORLD_PASS scenarios=9 snapshots=480",
+    "PROCESS_COMMANDS_WORLD_PASS scenarios=17 snapshots=510",
+    "PROCESS_TRAVEL_WORLD_PASS scenarios=4 snapshots=1280",
+    "PROCESS_PICKUP_WORLD_PASS scenarios=13 snapshots=2040",
+    "PROCESS_PERIODIC_WORLD_PASS scenarios=9 packets=12926",
+    "rust: PROCESS_FLIGHT_CLIENT_PASS",
+    "csharp: PROCESS_FLIGHT_CLIENT_PASS",
+    "PROCESS_SESSION_FLIGHT_PASS seconds=130 transports=TCP+WS paired=C# fixture-only",
+    "RuntimeError: python3 exit=1: csharp-1: PROCESS_NORMAL_CLIENT_PASS seconds=151.559",
+    "csharp-2: PROCESS_NORMAL_CLIENT_PASS seconds=151.883",
+    "rust: PROCESS_NORMAL_CLIENT_PASS seconds=149.892"
+  ],
+  "precedingFullWriteRuns": [
+    {
+      "name": "write",
+      "start": "2026-12-11T21:27:29Z",
+      "end": "2026-12-11T22:42:11Z",
+      "exit": 1
+    }
+  ],
+  "configuredStrictRuns": [
+    {
+      "name": "configured",
+      "start": "2026-12-11T23:10:07Z",
+      "end": "2026-12-11T23:11:17Z",
+      "exit": 0
+    },
+    {
+      "name": "configured-policy",
+      "start": "2026-12-11T23:11:17Z",
+      "end": "2026-12-11T23:11:42Z",
+      "exit": 0
+    }
+  ],
+  "configuredStrictOutput": [
+    "PROCESS_CONFIGURED_PASS scenarios=12 transports=TCP+WS packets=724 boot=decoded-inputs stage=NotStarted controls=2",
+    "PROCESS_CONFIGURED_POLICY_PASS scenarios=6 snapshots=148 controls=4"
+  ],
+  "normalIsolationOutput": [
+    "csharp-1: PROCESS_NORMAL_CLIENT_PASS seconds=151.942",
+    "csharp-2: PROCESS_NORMAL_CLIENT_PASS seconds=152.006",
+    "rust: PROCESS_NORMAL_CLIENT_PASS seconds=149.881",
+    "PROCESS_NORMAL_GAME_PASS duration=150 transports=TCP+WS+UDP C#-self=2 critical-bytes=exact migration-packets=exact clocks=GAME_OVER_PLAYERS.TimePlayed+replay-ticks rotation=1 on_game_over=1 fixture-only"
+  ],
+  "initialProcessOutput": [
+    "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+    "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+    "PROCESS_CONFIGURED_PASS scenarios=12 transports=TCP+WS packets=724 boot=decoded-inputs stage=NotStarted controls=2",
+    "PROCESS_CONFIGURED_POLICY_PASS scenarios=6 snapshots=148 controls=4",
+    "PROCESS_BRIEFINGS_PASS scenarios=10 decompressed-identical=10 compressed-identical=10"
+  ],
+  "processWriteOutput": [
+    "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+    "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+    "PROCESS_CONFIGURED_PASS scenarios=12 transports=TCP+WS packets=724 boot=decoded-inputs stage=NotStarted controls=2",
+    "PROCESS_CONFIGURED_POLICY_PASS scenarios=6 snapshots=148 controls=4",
+    "PROCESS_BRIEFINGS_PASS scenarios=10 decompressed-identical=10 compressed-identical=10",
+    "PROCESS_PROVISIONING_PASS scenarios=2 valid-world-creation=not-composed",
+    "PROCESS_RESEARCH_PASS transports=3 consumers=3 codecs=992+996 live-plan-selection=not-composed",
+    "PROCESS_LIVE_WORLD_PASS scenarios=75 snapshots=6691",
+    "PROCESS_LAUNCHERS_PASS scenarios=32 snapshots=2362",
+    "PROCESS_SESSION_WORLD_PASS scenarios=16 snapshots=1080",
+    "PROCESS_ECONOMY_WORLD_PASS scenarios=40 snapshots=1190",
+    "PROCESS_PRODUCTION_WORLD_PASS scenarios=20 snapshots=1475",
+    "PROCESS_AUTOMATION_WORLD_PASS scenarios=12 snapshots=1380",
+    "PROCESS_SIDE_WORLD_PASS scenarios=14 snapshots=140",
+    "PROCESS_CONTINUATION_WORLD_PASS scenarios=9 snapshots=480",
+    "PROCESS_COMMANDS_WORLD_PASS scenarios=17 snapshots=510",
+    "PROCESS_TRAVEL_WORLD_PASS scenarios=4 snapshots=1280",
+    "PROCESS_PICKUP_WORLD_PASS scenarios=13 snapshots=2040",
+    "PROCESS_PERIODIC_WORLD_PASS scenarios=9 packets=12926",
+    "rust: PROCESS_FLIGHT_CLIENT_PASS",
+    "csharp: PROCESS_FLIGHT_CLIENT_PASS",
+    "PROCESS_SESSION_FLIGHT_PASS seconds=130 transports=TCP+WS paired=C# fixture-only",
+    "csharp-1: PROCESS_NORMAL_CLIENT_PASS seconds=152.094",
+    "csharp-2: PROCESS_NORMAL_CLIENT_PASS seconds=152.090",
+    "rust: PROCESS_NORMAL_CLIENT_PASS seconds=149.827",
+    "PROCESS_NORMAL_GAME_PASS duration=150 transports=TCP+WS+UDP C#-self=2 critical-bytes=exact migration-packets=exact clocks=GAME_OVER_PLAYERS.TimePlayed+replay-ticks rotation=1 on_game_over=1 fixture-only",
+    "PROCESS_ORACLE_PASS configured=12 configured-policy=6 configured-controls=6 transports=3 separate+mixed+reverse TCP/WS same-seat services/drain clocks=4 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=4 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12 side-change=14 continuation=9 commands=17 travel=4 pickup=13 periodic-world=9 normal-game=TCP+WS+UDP/150s"
+  ],
+  "processStrictOutput": [
+    "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+    "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+    "PROCESS_CONFIGURED_PASS scenarios=12 transports=TCP+WS packets=724 boot=decoded-inputs stage=NotStarted controls=2",
+    "PROCESS_CONFIGURED_POLICY_PASS scenarios=6 snapshots=148 controls=4",
+    "PROCESS_BRIEFINGS_PASS scenarios=10 decompressed-identical=10 compressed-identical=10",
+    "PROCESS_PROVISIONING_PASS scenarios=2 valid-world-creation=not-composed",
+    "PROCESS_RESEARCH_PASS transports=3 consumers=3 codecs=992+996 live-plan-selection=not-composed",
+    "PROCESS_LIVE_WORLD_PASS scenarios=75 snapshots=6691",
+    "PROCESS_LAUNCHERS_PASS scenarios=32 snapshots=2362",
+    "PROCESS_SESSION_WORLD_PASS scenarios=16 snapshots=1080",
+    "PROCESS_ECONOMY_WORLD_PASS scenarios=40 snapshots=1190",
+    "PROCESS_PRODUCTION_WORLD_PASS scenarios=20 snapshots=1475",
+    "PROCESS_AUTOMATION_WORLD_PASS scenarios=12 snapshots=1380",
+    "PROCESS_SIDE_WORLD_PASS scenarios=14 snapshots=140",
+    "PROCESS_CONTINUATION_WORLD_PASS scenarios=9 snapshots=480",
+    "PROCESS_COMMANDS_WORLD_PASS scenarios=17 snapshots=510",
+    "PROCESS_TRAVEL_WORLD_PASS scenarios=4 snapshots=1280",
+    "PROCESS_PICKUP_WORLD_PASS scenarios=13 snapshots=2040",
+    "PROCESS_PERIODIC_WORLD_PASS scenarios=9 packets=12926",
+    "rust: PROCESS_FLIGHT_CLIENT_PASS",
+    "csharp: PROCESS_FLIGHT_CLIENT_PASS",
+    "PROCESS_SESSION_FLIGHT_PASS seconds=130 transports=TCP+WS paired=C# fixture-only",
+    "csharp-1: PROCESS_NORMAL_CLIENT_PASS seconds=151.782",
+    "csharp-2: PROCESS_NORMAL_CLIENT_PASS seconds=152.044",
+    "rust: PROCESS_NORMAL_CLIENT_PASS seconds=149.878",
+    "PROCESS_NORMAL_GAME_PASS duration=150 transports=TCP+WS+UDP C#-self=2 critical-bytes=exact migration-packets=exact clocks=GAME_OVER_PLAYERS.TimePlayed+replay-ticks rotation=1 on_game_over=1 fixture-only",
+    "PROCESS_ORACLE_PASS configured=12 configured-policy=6 configured-controls=6 transports=3 separate+mixed+reverse TCP/WS same-seat services/drain clocks=4 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=4 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12 side-change=14 continuation=9 commands=17 travel=4 pickup=13 periodic-world=9 normal-game=TCP+WS+UDP/150s"
+  ],
+  "newControlsOutput": {
+    "write.log": [
+      "NEGATIVE_CONTROL configured-mission-core caught configured.admission.connections[0][4].bytes[124]",
+      "NEGATIVE_CONTROL configured-world-empty caught ordinary admission/readiness",
+      "NEGATIVE_CONTROL configured-budget caught configured.policy[2].budgets[0].value",
+      "NEGATIVE_CONTROL configured-tidi caught configured.policy[21].controller.costBits",
+      "NEGATIVE_CONTROL configured-next-match caught configured.policy[0].nextMatch.enabled",
+      "NEGATIVE_CONTROL configured-ready caught configured.policy[3].packets[4]"
+    ],
+    "strict.log": [
+      "NEGATIVE_CONTROL configured-mission-core caught configured.admission.connections[0][4].bytes[124]",
+      "NEGATIVE_CONTROL configured-world-empty caught ordinary admission/readiness",
+      "NEGATIVE_CONTROL configured-budget caught configured.policy[2].budgets[0].value",
+      "NEGATIVE_CONTROL configured-tidi caught configured.policy[21].controller.costBits",
+      "NEGATIVE_CONTROL configured-next-match caught configured.policy[0].nextMatch.enabled",
+      "NEGATIVE_CONTROL configured-ready caught configured.policy[3].packets[4]"
+    ]
+  },
+  "legacyOutput": {
+    "admin-check": [
+      "PASS \u2014 4 scenarios, console text + packet hex + lobby requests + state equal across arms; both negative controls caught and named."
+    ],
+    "admin-live": [
+      "PASS \u2014 both real processes: SIGTERM -> register-then-DELETE drain, the same `[shutdown] clean:` receipt shape, the same console command output, exit code 0."
+    ],
+    "build-tools-retry": [
+      "build-tools: all 219 tool projects built"
+    ],
+    "clients-check": [
+      "ENDPOINT_OPTIONS_PASS 20 cases",
+      "RS_H70_CHECK_PASS parser=20 launcher=4 generated_help=6; no V3/V4 consumers run"
+    ],
+    "clients-smoke": [
+      "PASS 6 external-consumer checks"
+    ],
+    "config-strict": [
+      "config oracle: 109 fixtures, schema, manifest and SHA-256 receipts match"
+    ],
+    "config-write": [
+      "config oracle: 109 fixtures, schema, manifest and SHA-256 receipts match"
+    ],
+    "events-check": [
+      "PASS 121 tapes; per-recipient ordered bytes, stream keys and guarantees"
+    ],
+    "events-live": [
+      "PASS real TCP: 34 frames through H60/H27; 2 unchanged clients, 2 sides; all 4 flight/fire inputs audited"
+    ],
+    "metrics-check": [
+      "PASS 23 tapes; byte-exact stdout stderr capture JSONL CSV; no shared-file pins"
+    ]
+  },
+  "legacyFinalLines": {
+    "admin-check": [
+      "control apply-unauthorized: caught \u2014 mutant apply-unauthorized: rows: step 7: state field 'seats'",
+      "control skip-delete: caught \u2014 mutant skip-delete: requests: step 1: missing DELETE /api/servers/srv-1?token=tok-1 (request count 1 != 2)",
+      "PASS \u2014 4 scenarios, console text + packet hex + lobby requests + state equal across arms; both negative controls caught and named."
+    ],
+    "admin-live": [
+      "rust: {\"exit\": 0, \"receiptPattern\": \"[shutdown] clean: <ticks> ticks, <overruns> overruns\", \"usagePrinted\": true, \"afterTrigger\": {\"posts\": 0, \"deletes\": 1, \"deletePathShape\": true}}",
+      "csharp: {\"exit\": 0, \"receiptPattern\": \"[shutdown] clean: <ticks> ticks, <overruns> overruns\", \"usagePrinted\": true, \"afterTrigger\": {\"posts\": 0, \"deletes\": 1, \"deletePathShape\": true}}",
+      "PASS \u2014 both real processes: SIGTERM -> register-then-DELETE drain, the same `[shutdown] clean:` receipt shape, the same console command output, exit code 0."
+    ],
+    "build-tools-retry": [
+      "    0 Error(s)",
+      "Time Elapsed 00:00:04.71",
+      "build-tools: all 219 tool projects built"
+    ],
+    "build-tools": [
+      "Time Elapsed 00:00:07.56",
+      "build-tools: 1 project(s) failed:",
+      "  tools/p1083-kni-shaders/p1083-kni-shaders.csproj"
+    ],
+    "clients-check": [
+      "ENDPOINT_OPTIONS_PASS 20 cases",
+      "RS_H70_CHECK_PASS parser=20 launcher=4 generated_help=6; no V3/V4 consumers run"
+    ],
+    "clients-smoke": [
+      "GAP ws: external join_serve has no listener/handshake; actual client failed without TCP fallback",
+      "GAP udp: external join_serve has no listener/handshake; actual client failed without TCP fallback",
+      "PASS 6 external-consumer checks"
+    ],
+    "config-strict": [
+      "    0 Error(s)",
+      "Time Elapsed 00:00:01.54",
+      "config oracle: 109 fixtures, schema, manifest and SHA-256 receipts match"
+    ],
+    "config-write": [
+      "    0 Error(s)",
+      "Time Elapsed 00:00:02.31",
+      "config oracle: 109 fixtures, schema, manifest and SHA-256 receipts match"
+    ],
+    "directory-check": [
+      "negative control retry-delay: client-publish {'step': 7, 'op': 'setDirty'} field [7].state.nextDeadlineMs",
+      "negative control dropped-listing-field: client-publish {'step': 1, 'op': 'tick'} field [1].requests[0].bodyHex",
+      "H32 independent directory/discovery oracle clean (190 scripted rows)"
+    ],
+    "directory-live": [
+      "discovery probe: {\"found\":true,\"name\":\"RS-H32 Rust Discovery\",\"address\":\"127.0.0.1\",\"port\":6073,\"map\":\"PCore001.igc\",\"players\":3,\"maxPlayers\":16,\"version\":\"216\",\"udpPort\":6074,\"hostLink\":\"Unknown\",\"magic\":\"allegiance-disc\",\"version1\":1}",
+      "unchanged DiscoveryEngine found every advertised field",
+      "lobby log: lifecycle connect + disconnect lines present"
+    ],
+    "events-check": [
+      "schedule-order1-stage2-pose1-gate1-pool1-parallel1: 152 rows production C# == Rust == golden",
+      "station-consumed-rock-retirement: 24 rows production C# == Rust == golden",
+      "PASS 121 tapes; per-recipient ordered bytes, stream keys and guarantees"
+    ],
+    "events-live": [
+      "peer 1: 17 ordered event/dependency/status messages byte-equal to production C#",
+      "peer 2: 17 ordered event/dependency/status messages byte-equal to production C#",
+      "PASS real TCP: 34 frames through H60/H27; 2 unchanged clients, 2 sides; all 4 flight/fire inputs audited"
+    ],
+    "join-live": [
+      "csharp server frames: 2:LOGONACK, 11:STATIC_MAP_INFO, 211:SIDE_ROSTER, 10:PLAYERINFO, 10:PLAYERINFO, 38:MISSIONDEF, 95:JOINED_MISSION, 38:MISSIONDEF, 197:CHANGE_ALLIANCES, 26:EXPORT, 10:PLAYERINFO, 115:SET_MONEY, 191:CREATE_BUCKETS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 65:BUCKET_STATUS, 9:SET_BRIEFING_TEXT, 996:996, 13:RANK_INFO, 89:TREASURE_SETS, 200:CLUSTERINFO, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 26:EXPORT, 7:SET_CLUSTER, 37:MISSION_STAGE, 90:SHIP_STATUS, 90:SHIP_STATUS, 128:ENTER_GAME",
+      "join-sync streams byte-equal: 376 frames, 20 distinct ids, 376 messages",
+      "post-burst per-tick frames (broadcast plane, excluded): rust [3] csharp [90, 26, 3]"
+    ],
+    "join-strict": [
+      "negative control swapped-burst-pair: caught at single-join step {'step': 3, 'op': 'advance'} packet {'recipient': 11, 'fmid': 197} field [3].packets[2].messages[0].hex",
+      "negative control wrong-home-sector: caught at single-join step {'step': 3, 'op': 'advance'} packet None field [3].state.ships[0].sectorId",
+      "H53 independent mission join/roster oracle clean (86 scripted rows, 5532 per-recipient packets, 12 scripts)"
+    ],
+    "join-write": [
+      "negative control swapped-burst-pair: caught at single-join step {'step': 3, 'op': 'advance'} packet {'recipient': 11, 'fmid': 197} field [3].packets[2].messages[0].hex",
+      "negative control wrong-home-sector: caught at single-join step {'step': 3, 'op': 'advance'} packet None field [3].state.ships[0].sectorId",
+      "H53 independent mission join/roster oracle clean (86 scripted rows, 5532 per-recipient packets, 12 scripts)"
+    ],
+    "leases": [
+      "2026-12-11T23:11:05Z acquired rs-resume-oracle.dll",
+      "2026-12-11T23:11:05Z wait rs-resume-oracle.dll",
+      "2026-12-11T23:11:05Z acquired rs-resume-oracle.dll"
+    ],
+    "metrics-check": [
+      "suppression: 3 artifacts / 2471 bytes original C# == Rust == golden",
+      "windows: 3 artifacts / 5286 bytes original C# == Rust == golden",
+      "PASS 23 tapes; byte-exact stdout stderr capture JSONL CSV; no shared-file pins"
+    ],
+    "resume-check": [
+      "negative control lease-never-expires: caught at rejoin-after-expiry step 0 field [0].state.leases[0].expiresMs: 31000 != 9223372036854775807",
+      "negative control rejoin-skips-epoch-check: caught at stale-epoch-rotation step 4 field [4].outcome: 'stale-epoch' != 'refused'",
+      "H57 independent reconnect/departure oracle clean (65 scripted rows, 69 resume-plane packets, 12 scripts)"
+    ],
+    "shader-cache-retry": [
+      "    0 Warning(s)",
+      "    0 Error(s)",
+      "Time Elapsed 00:00:03.55"
+    ],
+    "solution": [
+      "    0 Warning(s)",
+      "    0 Error(s)",
+      "Time Elapsed 00:00:59.94"
+    ]
+  },
+  "earlierFailures": [
+    {
+      "gate": "full process write final normal-game fixture",
+      "exit": 1,
+      "reason": "C# references differ in UDP migration-lane presence only; second C# and Rust agree; cause not inferred.",
+      "receipt": "docs/reports/RS_H69J_assets/normal-game-observation.json"
+    },
+    {
+      "gate": "workspace before final source",
+      "passed": 894,
+      "failed": 1,
+      "reason": "Legacy gunfireBatch proof set raw but not effective config; proof input corrected; golden/assertions unchanged."
+    },
+    {
+      "gate": "first process --write",
+      "reason": "Inherited provisioning needed unbuilt rs-clients.dll; project built and full sequence restarted."
+    }
+  ],
+  "audit": {
+    "consumerEntries": 207,
+    "manifestSupported": 208,
+    "manifestRefused": 143,
+    "manifestInert": 3,
+    "removedRefusalRows": 200,
+    "retainedRefusalRows": 148,
+    "provenanceRows": 15,
+    "ownedLedgerRows": 8,
+    "ledgerOwner": "RS-H69J",
+    "commit": "PENDING",
+    "newDependencies": 0,
+    "externalAccessorRepins": []
+  },
+  "worktreeAudit": {
+    "sourceAllowlist": "PASS",
+    "changedFiles": 54,
+    "newDependencies": 0,
+    "forbiddenSharedPins": 0,
+    "oldGoldenChanges": 0,
+    "ledgerRecords": 731,
+    "ownedLedgerRows": 8,
+    "consumerCitations": 207,
+    "publicHygiene": "PASS",
+    "newMedia": 0,
+    "evidenceBytes": 157428
+  },
+  "goldens": {
+    "tools/rs-process-oracle/goldens/configured-policy.json.gz": "5c4ff976df9947d55cb56e5ac53eefeebcf1182fcae0d255ab0121555a5d4b6d",
+    "tools/rs-process-oracle/goldens/configured.json.gz": "b3a2c9b9946e3d4f82b6313e0818c8af03544a80a0db294cb1662eae338d6035"
+  }
+}

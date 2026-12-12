@@ -1,0 +1,58 @@
+{
+  "observedUtc": "2026-12-11T22:42:11Z",
+  "scenario": "legacy normal-game / 150 seconds / TCP+WS+UDP",
+  "failure": "C# self comparison differs beyond TimePlayed",
+  "firstDivergence": "normal.udp.migration.12: missing",
+  "migrationLanes": {
+    "csharp-1": {
+      "0": 29
+    },
+    "csharp-2": {
+      "0": 29,
+      "12": 1,
+      "3": 1,
+      "2": 1,
+      "9": 1,
+      "13": 1,
+      "8": 1
+    },
+    "rust": {
+      "0": 29,
+      "2": 1,
+      "3": 1,
+      "12": 1,
+      "9": 1,
+      "13": 1,
+      "8": 1
+    }
+  },
+  "allOtherComparedFields": "equal across both C# references and Rust",
+  "rawCaptures": ".scratch/rs-h69j/normal-self-difference/",
+  "assertionsAndNormalization": "unchanged",
+  "cause": "not inferred",
+  "isolation": {
+    "result": "PASS",
+    "observedUtc": "2026-12-11T22:53:39Z",
+    "output": "PROCESS_NORMAL_GAME_PASS duration=150 transports=TCP+WS+UDP C#-self=2 critical-bytes=exact migration-packets=exact clocks=GAME_OVER_PLAYERS.TimePlayed+replay-ticks rotation=1 on_game_over=1 fixture-only",
+    "rawCaptures": ".scratch/rs-h69j/normal-isolation/",
+    "goldens": "byte-identical to base"
+  },
+  "fullRerun": {
+    "complete": true,
+    "runs": [
+      {
+        "name": "write",
+        "start": "2026-12-11T22:43:33Z",
+        "end": "2026-12-12T00:06:18Z",
+        "exit": 0
+      },
+      {
+        "name": "strict",
+        "start": "2026-12-12T00:06:18Z",
+        "end": "2026-12-12T00:43:06Z",
+        "exit": 0
+      }
+    ],
+    "observedUtc": "2026-12-12T00:43:50Z"
+  }
+}

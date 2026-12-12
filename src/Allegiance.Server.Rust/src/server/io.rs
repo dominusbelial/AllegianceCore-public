@@ -37,7 +37,7 @@ pub enum Command {
         guaranteed: bool,
         key: i32,
     },
-    Authenticate(u32),
+    Authenticate(u32, bool),
     Close(u32),
     Stop,
 }
@@ -645,10 +645,15 @@ impl Owner {
                     });
                 }
             }
-            Command::Authenticate(peer) => {
+            Command::Authenticate(peer, human) => {
+                // C# Server.Dispatch.cs:344 and ReconnectGrace.cs:318 mark human
+                // send queues for transport.humanGraceSeconds.
+                if let Some(p) = self.tcp_peers.iter().find(|p| p.id == Some(peer)) {
+                    p.writer.sender().set_human(human);
+                }
                 if let Some(p) = self.ws_peers.iter_mut().find(|p| p.id == peer) {
                     p.socket.mark_authenticated(now);
-                    p.socket.set_human(true);
+                    p.socket.set_human(human);
                 }
             }
             Command::Close(peer) => {

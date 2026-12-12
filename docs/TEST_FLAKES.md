@@ -12358,3 +12358,15 @@ without waiting for its replayed JOINED_MISSION. This is an observed timing
 window on both backends, not a demonstrated server seat replacement. The
 consumer and client remain unchanged. The next full comparison passed **14/14** (`.scratch/rs-h69e/external-final2.log`);
 passing a later run does not erase this observation.
+
+## 2026-12-11 — RS-H69J C# normal-game UDP migration capture observation
+
+The required full process write reached the legacy 150-second normal-game
+fixture, then failed its C# self comparison at `normal.udp.migration.12: missing`.
+The first C# reference captured only lane 0 (29 packets); the second C# reference
+and Rust each captured lane 0 plus lanes 2/3/8/9/12/13 (one packet apiece).
+All remaining compared fields are equal across all three arms. Cause is not
+inferred; no assertion, normalization, transport or production C# rule changed.
+The unchanged isolated 150-second repeat passes; the subsequent complete write and strict passes also succeed unchanged. Goldens are byte-identical to base. Counts and local
+capture paths: [observation](reports/RS_H69J_assets/normal-game-observation.json).
+Final outcomes: [RS-H69J report](reports/RS_H69J_ORDINARY_CONFIGURED_GAMES.md).

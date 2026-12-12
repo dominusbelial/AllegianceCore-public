@@ -79,7 +79,11 @@ fn mask(seen: [bool; 6]) -> u64 {
 impl Output {
     pub fn new(settings: &Settings, config: &Config) -> Result<Self, super::StartupError> {
         let v = &settings.values;
-        let gate = flag(v, "broadcast.shipStatusChangeGate", true);
+        let gate = settings
+            .effective
+            .get("broadcast.shipStatusChangeGate")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true);
         let cookie = config.missions.first().map_or(1, |m| m.cookie);
         let mut world = events::World {
             missions: vec![cookie],
@@ -136,7 +140,11 @@ impl Output {
             }
         }
         let mut schedule = Schedule::default();
-        schedule.native = flag(v, "sim.nativeBroadcastOrder", false);
+        schedule.native = settings
+            .effective
+            .get("sim.nativeBroadcastOrder")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
         Ok(Self {
             world,
             exports,
@@ -145,19 +153,36 @@ impl Output {
                 ..Default::default()
             }),
             events: Events::new(events::Config {
-                batch: flag(v, "broadcast.gunfireBatch", true),
-                cull: flag(v, "broadcast.fireAudienceCull", false),
+                batch: settings
+                    .effective
+                    .get("broadcast.gunfireBatch")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(true),
+                cull: settings
+                    .effective
+                    .get("broadcast.fireAudienceCull")
+                    .and_then(|v| v.as_bool())
+                    .unwrap_or(false),
             }),
             states: ShipStates::new(gate),
             poses: PoseStage::new(
                 pose::Config {
-                    native: v["broadcast"]["shipUpdateModel"]
+                    native: settings.effective["broadcast.shipUpdateModel"]
                         .as_str()
                         .unwrap_or("native")
                         == "native",
                     tick_hz: settings.updates_per_second as i32,
-                    tiers: flag(v, "broadcast.interestTiers.enabled", false),
-                    min_hz: number(v, "broadcast.minShipUpdateHz", 2.),
+                    tiers: settings
+                        .effective
+                        .get("broadcast.interestTiers")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false),
+                    tier1_hz: number(v, "broadcast.tier1Hz", 5.),
+                    tier2_hz: number(v, "broadcast.tier2Hz", 2.),
+                    engagement: number(v, "broadcast.engagementRange", 1500.) as f32,
+                    mid_distance: number(v, "broadcast.midDistanceRange", 6000.) as f32,
+                    promotion_epsilon: number(v, "broadcast.promotionEpsilon", 200.) as f32,
+                    min_hz: number(v, "broadcast.minUpdateHz", 2.),
                     reuse_buffers: flag(v, "broadcast.reuseBuffers", true),
                     ..Default::default()
                 },

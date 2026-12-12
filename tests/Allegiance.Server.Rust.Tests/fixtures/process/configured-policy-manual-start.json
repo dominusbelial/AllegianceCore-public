@@ -1,0 +1,51 @@
+{
+  "overrides": {
+    "games": [
+      {
+        "autoStart": false
+      }
+    ]
+  },
+  "steps": [
+    {
+      "op": "admit",
+      "peer": 1,
+      "side": 0,
+      "name": "Alpha"
+    },
+    {
+      "op": "admit",
+      "peer": 2,
+      "side": 1,
+      "name": "Beta"
+    },
+    {
+      "op": "ready",
+      "peer": 1,
+      "value": true
+    },
+    {
+      "op": "ready",
+      "peer": 2,
+      "value": true
+    },
+    {
+      "op": "start",
+      "peer": 2
+    },
+    {
+      "op": "start",
+      "peer": 1
+    },
+    {
+      "op": "tick",
+      "nowMs": 15000,
+      "tickIndex": 20
+    },
+    {
+      "op": "tick",
+      "nowMs": 15001,
+      "tickIndex": 21
+    }
+  ]
+}

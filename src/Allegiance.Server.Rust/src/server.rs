@@ -7,13 +7,14 @@
 
 pub mod bootstrap;
 pub mod briefing;
+pub mod configured;
 pub mod credentials;
 mod io;
 mod lifecycle;
 mod listing;
 pub mod live;
 pub mod lobby;
-mod matchplay;
+pub mod matchplay;
 pub mod output;
 pub mod process;
 pub mod services;

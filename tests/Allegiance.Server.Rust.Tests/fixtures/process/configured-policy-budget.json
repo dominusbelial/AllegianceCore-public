@@ -1,0 +1,97 @@
+{
+  "overrides": {
+    "transport": {
+      "chatBudgetMax": 40,
+      "chatBudgetCost": 20,
+      "chatBudgetRefillPerTick": 5
+    }
+  },
+  "steps": [
+    {
+      "op": "admit",
+      "peer": 1,
+      "side": 0,
+      "name": "Alpha"
+    },
+    {
+      "op": "admit",
+      "peer": 2,
+      "side": 1,
+      "name": "Beta"
+    },
+    {
+      "op": "chat",
+      "text": "paid 0"
+    },
+    {
+      "op": "chat",
+      "text": "paid 1"
+    },
+    {
+      "op": "chat",
+      "text": "paid 2"
+    },
+    {
+      "op": "chat",
+      "text": "unpaid debt",
+      "target": 13
+    },
+    {
+      "op": "tick",
+      "nowMs": 50
+    },
+    {
+      "op": "tick",
+      "nowMs": 100
+    },
+    {
+      "op": "tick",
+      "nowMs": 150
+    },
+    {
+      "op": "tick",
+      "nowMs": 200
+    },
+    {
+      "op": "chat",
+      "text": "unpaid clear",
+      "target": 13
+    },
+    {
+      "op": "tick",
+      "nowMs": 250
+    },
+    {
+      "op": "tick",
+      "nowMs": 300
+    },
+    {
+      "op": "tick",
+      "nowMs": 350
+    },
+    {
+      "op": "tick",
+      "nowMs": 400
+    },
+    {
+      "op": "tick",
+      "nowMs": 450
+    },
+    {
+      "op": "tick",
+      "nowMs": 500
+    },
+    {
+      "op": "tick",
+      "nowMs": 550
+    },
+    {
+      "op": "tick",
+      "nowMs": 600
+    },
+    {
+      "op": "chat",
+      "text": "refilled"
+    }
+  ]
+}

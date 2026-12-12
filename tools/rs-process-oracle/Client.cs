@@ -14,6 +14,7 @@ internal sealed class Client : ITransportSite, IDisposable
     private Exception? _failure;
     private bool _lost;
     private readonly Uri _uri;
+    private bool _configured;
     internal Client(Uri uri)
     {
         _uri = uri;
@@ -47,7 +48,7 @@ internal sealed class Client : ITransportSite, IDisposable
         var ack = LogonAck.Decode(await Wait(LogonAck.Fmid, timeout.Token));
         if (!ack.FValidated) throw new InvalidOperationException(ack.CharNameOrFailureReason);
         if (!resumed) Send(new PositionReq { SideId = 0 });
-        await Wait(EnterGame.Fmid, timeout.Token);
+        await Wait(_configured ? GameState.Fmid : EnterGame.Fmid, timeout.Token);
         return ack.ShipID;
     }
     internal async Task EchoPing()
@@ -95,8 +96,9 @@ internal sealed class Client : ITransportSite, IDisposable
     {
         var uri = new Uri(args[0]);
         using var first = new Client(uri);
+        first._configured = args.Contains("--configured");
         short ship = await first.Join();
-        var joined = first.Snapshot(EnterGame.Fmid);
+        var joined = first.Snapshot(first._configured ? GameState.Fmid : EnterGame.Fmid);
         if (args.Contains("--periodic-asteroids"))
         {
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));

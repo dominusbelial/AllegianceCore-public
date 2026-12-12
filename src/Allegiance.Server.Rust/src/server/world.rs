@@ -48,8 +48,38 @@ impl ColdWorld {
         Ok(core)
     }
     pub fn load(config: &ResolvedConfig, root: &Path) -> Result<Vec<Self>, StartupError> {
+        Self::load_with(config, root, false)
+    }
+    /// Ordinary boot retains benchmark entropy and resolves the maps catalog.
+    /// Server.Lifecycle.cs:78,1427-1436,1503-1524,1550-1586.
+    pub fn load_configured(
+        config: &ResolvedConfig,
+        root: &Path,
+    ) -> Result<Vec<Self>, StartupError> {
+        Self::load_with(config, root, true)
+    }
+    fn load_with(
+        config: &ResolvedConfig,
+        root: &Path,
+        ordinary: bool,
+    ) -> Result<Vec<Self>, StartupError> {
         let core = Self::core(config, root)?;
         let art = root.join(text(&config.values, "artPath", ""));
+        let maps = crate::data::catalog_files::load_maps(&art.join("maps.txt"))?;
+        let entropy = || -> Result<i32, StartupError> {
+            use std::io::Read;
+            let mut bytes = [0; 4];
+            fs::File::open("/dev/urandom")?.read_exact(&mut bytes)?;
+            Ok(i32::from_ne_bytes(bytes) & i32::MAX)
+        };
+        let mission_seed = if ordinary {
+            config.values["benchmarkSeed"]
+                .as_i64()
+                .map(|v| v as i32)
+                .map_or_else(entropy, Ok)?
+        } else {
+            20261207
+        };
         config.values["games"]
             .as_array()
             .into_iter()
@@ -60,6 +90,7 @@ impl ColdWorld {
                 let map = if !game["mapGen"].is_null() {
                     MissionMap::default()
                 } else {
+                    let name = if ordinary {crate::data::catalog_files::resolve_map(&maps, name, game["teams"].as_i64().unwrap_or(2) as i32)} else {name.to_owned()};
                     let bytes = fs::read(art.join(name)).map_err(|_| {
                         StartupError("configured map unavailable under artPath".into())
                     })?;
@@ -68,8 +99,12 @@ impl ColdWorld {
                     )
                     .map_err(|e| StartupError(e.to_string()))?
                 };
-                let options = BootOptions::from_resolved(config, index, 1, 20261207, None)
+                let civ_seed = if ordinary {
+                    game["civSeed"].as_i64().map(|v|v as i32).map_or_else(entropy, Ok)?
+                } else {20261207};
+                let mut options = BootOptions::from_resolved(config, index, 1, civ_seed, None)
                     .map_err(|e| StartupError(e.to_string()))?;
+                if ordinary { options.population.mission_seed = mission_seed; }
                 if flag(&config.values, "sim.nativeCollisionQueue", false) {
                     return Err(StartupError("unsupported ServerConfig.Sim.NativeCollisionQueue: live H39/H42 queue adapters are incomplete".into()));
                 }
@@ -80,7 +115,7 @@ impl ColdWorld {
                     options,
                     native_ship_phases: flag(&config.values,"sim.nativeShipPhases",false),
                     native_goto: config.effective.get("sim.nativeGotoPlan").and_then(|v|v.as_bool()).unwrap_or(true),
-                    ship_status_change_gate: flag(&config.values,"broadcast.shipStatusChangeGate",true),
+                    ship_status_change_gate: config.effective.get("broadcast.shipStatusChangeGate").and_then(|v|v.as_bool()).unwrap_or(true),
                     crowding: text(&config.values,"sim.crowdingPenalty","native")!="off",
                     friendly_fire: game["allowFriendlyFire"].as_bool().unwrap_or(false),
                     treasure_regen_sets:[game["treasure"]["playerRegenerateSet"].as_i64().unwrap_or(1) as i16,game["treasure"]["neutralRegenerateSet"].as_i64().unwrap_or(1) as i16],

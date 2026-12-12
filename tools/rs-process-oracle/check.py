@@ -108,7 +108,7 @@ def paired(scheme):
     return observed['rust']
 
 
-def mutant(name,old,new,file_name="server/process.rs",*,live_example=False):
+def mutant(name,old,new,file_name="server/process.rs",*,live_example=False,driver_example=None):
     path=SCRATCH/'mutants'/name
     source=path/'src'
     source.mkdir(parents=True,exist_ok=True)
@@ -137,11 +137,14 @@ base64={{version="=0.23.1",default-features=false,features=["alloc"]}}
 name="process-mutant"
 path="src/main.rs"
 ''')
+    if driver_example:
+        with (path/'Cargo.toml').open('a') as output:
+            output.write('\n[[example]]\nname='+json.dumps(driver_example)+'\npath='+json.dumps(str(HERE/(driver_example.removeprefix('process_')+'_main.rs')))+'\n')
     if live_example:
         with (path/'Cargo.toml').open('a') as output:
             output.write('\n[[example]]\nname="process_live_world"\npath='+json.dumps(str(HERE/'live_main.rs'))+'\n')
-    run(['cargo','build','--offline','--manifest-path',path/'Cargo.toml','--target-dir',SCRATCH/'mutants/target',*(['--example','process_live_world'] if live_example else [])],timeout=300)
-    return SCRATCH/('mutants/target/debug/examples/process_live_world' if live_example else 'mutants/target/debug/process-mutant')
+    run(['cargo','build','--offline','--manifest-path',path/'Cargo.toml','--target-dir',SCRATCH/'mutants/target',*(['--example',driver_example] if driver_example else ['--example','process_live_world'] if live_example else [])],timeout=300)
+    return SCRATCH/(('mutants/target/debug/examples/'+driver_example) if driver_example else 'mutants/target/debug/examples/process_live_world' if live_example else 'mutants/target/debug/process-mutant')
 
 
 def control_client(argv,**kwargs):
@@ -257,7 +260,7 @@ def main():
     # execution waits independently through the run wrapper in the caller.
     if not args.skip_controls:
         controls()
-    for proof in ('briefings.py','provisioning.py','research.py','live_world.py','launcher_world.py','session_world.py','economy_world.py','production_world.py','automation_world.py','side_world.py','continuation_world.py','commands_world.py','travel_world.py','pickup_world.py','periodic_world.py','session_process.py','normal_game.py'):
+    for proof in ('configured.py','configured_policy.py','briefings.py','provisioning.py','research.py','live_world.py','launcher_world.py','session_world.py','economy_world.py','production_world.py','automation_world.py','side_world.py','continuation_world.py','commands_world.py','travel_world.py','pickup_world.py','periodic_world.py','session_process.py','normal_game.py'):
         # Each real exchange/endpoint has an inner deadline. Waiting for the
         # shared .NET tier lock must not consume a child proof's run deadline.
         output=run([sys.executable,HERE/proof,*(['--write'] if args.write else []),*(['--skip-controls'] if args.skip_controls and proof in ('live_world.py','launcher_world.py','session_world.py','economy_world.py','production_world.py','automation_world.py','side_world.py','continuation_world.py','commands_world.py','travel_world.py','pickup_world.py') else [])])
@@ -265,7 +268,7 @@ def main():
     manifest=HERE/'manifest.json'
     if args.write:manifest.write_text(json.dumps(owned(),indent=2)+'\n')
     else:assert json.loads(manifest.read_text())==owned(),'owned-source manifest differs'
-    print('PROCESS_ORACLE_PASS transports=3 separate+mixed+reverse TCP/WS same-seat services/drain clocks=4 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=4 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12 side-change=14 continuation=9 commands=17 travel=4 pickup=13 periodic-world=9 normal-game=TCP+WS+UDP/150s',flush=True)
+    print('PROCESS_ORACLE_PASS configured=12 configured-policy=6 configured-controls=6 transports=3 separate+mixed+reverse TCP/WS same-seat services/drain clocks=4 briefings=10 provisioning=2 research-transports=3 research-consumers=3 process-controls=4 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12 side-change=14 continuation=9 commands=17 travel=4 pickup=13 periodic-world=9 normal-game=TCP+WS+UDP/150s',flush=True)
 
 
 if __name__=='__main__':main()
