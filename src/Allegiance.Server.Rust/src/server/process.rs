@@ -61,6 +61,7 @@ pub struct Process {
     time_scale: Option<f32>,
     current_time_scale: f64,
     output: Option<super::output::Output>,
+    resume_output: Option<super::output::Output>,
     session_flight: bool,
     emissions: super::output::Emissions,
     identity: crate::service::identity::bind::Config,
@@ -150,6 +151,13 @@ impl Process {
                 None
             } else {
                 Some(super::output::Output::new(&boot.settings, &boot.join)?)
+            },
+            // Replay has a complete H61 model even when periodic fixture
+            // publication is disabled. It never schedules periodic output.
+            resume_output: if !boot.periodic_output && !boot.join.missions.is_empty() {
+                Some(super::output::Output::new(&boot.settings, &boot.join)?)
+            } else {
+                None
             },
             session_flight: boot.session_flight,
             emissions: super::output::Emissions::default(),
@@ -665,7 +673,13 @@ impl Process {
         }
         self.credentials.left(id);
         self.ping.forget_peer(id);
-        let (_, receipt) = self.resume.disconnect(id, requested, 5, now);
+        // Native Messages.h:797-798; C# Lifecycle.cs:2331-2341.
+        let reason = if requested {
+            resume::wire::QSR_QUIT
+        } else {
+            resume::wire::QSR_LINKDEAD
+        };
+        let (_, receipt) = self.resume.disconnect(id, requested, reason, now);
         if let Some(output) = &mut self.output {
             if receipt.outcome == Outcome::Parked {
                 output.park_peer(id);
@@ -718,6 +732,7 @@ impl Process {
         self.join.live_world_projection_mut().0.npcs = original;
         result
     }
+    #[allow(clippy::too_many_arguments)]
     fn dispatch(
         &mut self,
         physical: u32,
@@ -726,15 +741,17 @@ impl Process {
         now: i64,
         worlds: &mut [super::world::RuntimeWorld],
         tick: u32,
+        sim_now: f64,
     ) {
-        let Some(id) = self.connections.get(&physical).map(|c| c.logical) else {
-            return;
-        };
         let Ok(packet) = frame::Frame::unpack(bytes) else {
             return;
         };
         self.metrics.capture(false, bytes);
+        let mut context = super::live::session::PacketContext::default();
         for message in packet.messages() {
+            let Some(id) = self.connections.get(&physical).map(|c| c.logical) else {
+                break;
+            };
             if message.len() < 4 {
                 continue;
             }
@@ -880,6 +897,40 @@ impl Process {
                             }) {
                                 packet.messages.extend(ready);
                             }
+                            // Only this newly constructed resume list may be projected.
+                            // C# ReconnectGrace.cs:327-353; native fsmission.cpp:4122-4250.
+                            for world in worlds.iter_mut() {
+                                // As in project(), only the seat's mission owns this view.
+                                if world.key.cookie != self.join.snapshot().cookie {
+                                    continue;
+                                }
+                                world
+                                    .session
+                                    .set_connected(&mut world.live, lease.conn, true);
+                                burst = world.session.resume_notices(
+                                    &mut world.live,
+                                    lease.conn,
+                                    burst,
+                                    tick,
+                                );
+                                if let Some(output) =
+                                    self.output.as_mut().or(self.resume_output.as_mut())
+                                {
+                                    output.resume_peer(lease.conn);
+                                    let connections = &self.connections;
+                                    output.refresh(
+                                        self.join.config(),
+                                        &self.join.snapshot(),
+                                        |peer| {
+                                            connections
+                                                .values()
+                                                .any(|c| c.authenticated && c.logical == peer)
+                                        },
+                                    );
+                                    output.refresh_live(&world.live, &world.session, tick, sim_now);
+                                    burst = output.resume_status_dump(lease.conn, burst);
+                                }
+                            }
                             self.out.extend(burst);
                             let _ = network.tx.try_send(Command::Authenticate(
                                 physical,
@@ -1011,7 +1062,77 @@ impl Process {
                 }
                 23 if self.social.is_some() => self.chat(id, message, now, worlds),
                 21 => self.chat(id, message, now, worlds),
-                _ => {}
+                _ => {
+                    if self.session_flight
+                        && self
+                            .connections
+                            .get(&physical)
+                            .is_some_and(|c| c.authenticated)
+                    {
+                        for world in worlds.iter_mut() {
+                            world.session.set_connected(&mut world.live, id, true);
+                            let purchased = world.session.message_with_budget(
+                                &mut world.live,
+                                id,
+                                message,
+                                sim_now,
+                                tick,
+                                now,
+                                &mut |peer| {
+                                    self.social
+                                        .as_mut()
+                                        .is_none_or(|s| s.owner.charge_flight_relay(peer))
+                                },
+                                &mut context,
+                            );
+                            if matches!(fmid, 4 | 48 | 64 | 67) {
+                                super::session_projection::refresh(
+                                    &mut self.join,
+                                    &mut self.resume,
+                                    world,
+                                );
+                            }
+                            for (recipient, bytes) in world.session.packets.drain(..) {
+                                if let Ok(frame) = frame::Frame::unpack(&bytes) {
+                                    self.out.push(Packet::new(
+                                        recipient,
+                                        frame.messages().map(<[u8]>::to_vec).collect(),
+                                    ));
+                                }
+                            }
+                            if purchased {
+                                // Dispose the C# purchase batch before routing the next
+                                // inbound message (Ship.cs:412-429; fsship.cpp:694-735).
+                                self.freeze_out();
+                                let key = world.session.binding(id).unwrap();
+                                let ship = world.live.state.ships.ship(key.identity).unwrap();
+                                let notice = super::live::session::Session::purchase_notice(
+                                    &world.live,
+                                    key.identity,
+                                );
+                                for (recipient, other) in world.session.bindings() {
+                                    if self
+                                        .connections
+                                        .values()
+                                        .any(|c| c.authenticated && c.logical == recipient)
+                                        && (recipient == id
+                                            || (self.output.as_ref().is_some_and(|o| {
+                                                o.teammate_exported(recipient, key.identity)
+                                            }) && world
+                                                .live
+                                                .state
+                                                .ships
+                                                .ship(other.identity)
+                                                .is_some_and(|s| s.side == ship.side)))
+                                    {
+                                        self.out.push(Packet::single(recipient, notice.clone()));
+                                    }
+                                }
+                            }
+                            world.session.receipts.clear();
+                        }
+                    }
+                }
             }
         }
     }
@@ -1266,12 +1387,22 @@ impl Process {
             .iter()
             .map(|l| (l.conn, l.ship))
             .collect::<Vec<_>>();
-        let _ = self.resume.advance(now);
+        let (departures, _) = self.resume.advance(now);
+        self.out.extend(
+            departures
+                .into_iter()
+                .map(|p| Packet::new(p.recipient, p.messages)),
+        );
         for (peer, ship) in before {
-            if !self.resume.ships.contains_key(&ship) {
-                let h53 = self.join.leave(peer, false);
-                self.out
-                    .extend(self.teams.departed(peer, false).unwrap_or(h53));
+            if self.resume.ships.get(&ship).is_none_or(|s| !s.alive) {
+                // H57 already encoded the native retirement/departure above.
+                // Retire H53/H54 membership too, without a second announcement.
+                // ReconnectGrace.cs:370-392; native FedSrv.CPP:4549-4566.
+                self.join.leave(peer, false);
+                self.teams.departed(peer, false);
+                if let Some(output) = &mut self.output {
+                    output.retire_peer(peer);
+                }
                 self.tokens.remove(&peer);
                 self.ready_known.remove(&peer);
             }
@@ -1601,6 +1732,8 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                                     process.join.logon_session_mut().ship_allocation_mut();
                                 *ids = reserved;
                             }
+                            // One validated frame, one message router in wire order.
+                            // Native FedSrv.CPP:4851-4864; C# Dispatch.cs:420-537.
                             process.dispatch(
                                 peer,
                                 body,
@@ -1608,57 +1741,8 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                                 ms,
                                 &mut worlds,
                                 owner.ticks as u32,
+                                owner.now,
                             );
-                            if process.session_flight
-                                && let Some(conn) =
-                                    process.connections.get(&peer).filter(|c| c.authenticated)
-                            {
-                                let logical = conn.logical;
-                                for world in &mut worlds {
-                                    world.session.set_connected(&mut world.live, logical, true);
-                                    world.session.replay_notices(
-                                        &mut world.live,
-                                        logical,
-                                        &mut process.out,
-                                        owner.ticks as u32,
-                                    );
-                                    world.session.packet_with_budget(
-                                        &mut world.live,
-                                        logical,
-                                        body,
-                                        owner.now,
-                                        owner.ticks as u32,
-                                        ms,
-                                        &mut |peer| {
-                                            process
-                                                .social
-                                                .as_mut()
-                                                .is_none_or(|s| s.owner.charge_flight_relay(peer))
-                                        },
-                                    );
-                                    if frame::Frame::unpack(body).is_ok_and(|f| {
-                                        f.messages().any(|m| {
-                                            frame::Header::read(m)
-                                                .is_some_and(|h| matches!(h.fmid, 4 | 48 | 64 | 67))
-                                        })
-                                    }) {
-                                        super::session_projection::refresh(
-                                            &mut process.join,
-                                            &mut process.resume,
-                                            world,
-                                        );
-                                    }
-                                    for (recipient, bytes) in world.session.packets.drain(..) {
-                                        if let Ok(frame) = frame::Frame::unpack(&bytes) {
-                                            process.out.push(Packet::new(
-                                                recipient,
-                                                frame.messages().map(<[u8]>::to_vec).collect(),
-                                            ));
-                                        }
-                                    }
-                                    world.session.receipts.clear();
-                                }
-                            }
                             if !flag(&boot.settings.values, "broadcast.immutableSnapshot", true) {
                                 process.publish_inline(&publisher, owner.ticks);
                             }
@@ -2091,3 +2175,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
     logging.finish();
     Ok(admin::drain::EXIT_CODE)
 }
+
+#[cfg(test)]
+#[path = "../../../../tests/Allegiance.Server.Rust.Tests/process_order.rs"]
+mod order_tests;

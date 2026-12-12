@@ -14,6 +14,13 @@ use crate::{
     wire::{frame, messages_001_035 as a, messages_070_112 as b, schema::SchemaError},
 };
 
+/// C# Server.Dispatch.cs:420-537 keeps scripted echo state within one frame.
+#[derive(Default)]
+pub struct PacketContext {
+    scripted: bool,
+    saved: (crate::sim::motion::Controls, i32),
+}
+
 #[derive(Default)]
 pub struct Session {
     pub flight: FlightSession,
@@ -442,22 +449,23 @@ impl Session {
         }
         parts
     }
-    /// H57 retained-seat replay is encoded from the canonical live ship, not
-    /// the fresh H53 spawn template. Packet/message order remains H53's.
-    pub fn replay_notices(
+    /// Build only the dedicated H57 resume burst from the canonical live ship.
+    /// C# Server.ReconnectGrace.cs:327-353; Lobby.cs:5269-5278.
+    /// Native fsmission.cpp:3943-3974,4122-4250. Never accepts queued output.
+    pub fn resume_notices(
         &mut self,
         world: &mut LiveWorld,
         peer: u32,
-        packets: &mut [crate::session::join::Packet],
+        mut replay: Vec<crate::session::join::Packet>,
         tick: u32,
-    ) {
+    ) -> Vec<crate::session::join::Packet> {
         let Some(key) = self.binding(peer) else {
-            return;
+            return replay;
         };
         let Some(entry) = world.resolve_entity(key) else {
-            return;
+            return replay;
         };
-        for packet in packets.iter_mut().filter(|p| p.recipient == peer) {
+        for packet in replay.iter_mut().filter(|p| p.recipient == peer) {
             for message in &mut packet.messages {
                 if frame::Header::read(message).is_some_and(|h| h.fmid == 5) {
                     *message = Self::loadout(world, entry.wire);
@@ -475,6 +483,7 @@ impl Session {
                 }
             }
         }
+        replay
     }
     /// Preserve packet-local scripted echo semantics: H56 owns the entire
     /// ordered SHIP_UPDATE subset of one already-CRC-validated ingress packet.
@@ -501,11 +510,65 @@ impl Session {
         ms: i64,
         charge: &mut impl FnMut(u32) -> bool,
     ) {
-        if world.state.peer_economy.parked.contains(&peer) {
+        let Ok(packet) = frame::Frame::unpack(bytes) else {
             return;
+        };
+        let mut context = PacketContext::default();
+        for message in packet.messages() {
+            self.message_with_budget(world, peer, message, now, tick, ms, charge, &mut context);
+        }
+    }
+    /// Final purchase batch notification, after ACK and any launch cluster.
+    /// C# ShipCommands.cs:3038,3150-3191; Ship.cs:412-429;
+    /// Server.Combat.cs:523-611; native fsship.cpp:694-735.
+    pub fn purchase_notice(world: &LiveWorld, id: u64) -> Vec<u8> {
+        let wire = world.state.wire_for_identity(id).unwrap();
+        let ship = world.state.ships.ship(id).unwrap();
+        let inventory = Self::loadout(world, wire);
+        let mut passengers = Vec::new();
+        for child in &ship.children {
+            if let Some(child) = world.state.ships.ship(*child) {
+                passengers.extend_from_slice(
+                    &world
+                        .state
+                        .wire_for_identity(child.id)
+                        .unwrap()
+                        .to_le_bytes(),
+                );
+                passengers.push(child.turret.unwrap_or(-1) as u8);
+                passengers.push(0);
+            }
+        }
+        let message = b::LoadoutChangeBody {
+            sid_ship: wire,
+            loadout: Some(inventory[9..].into()),
+            passengers: Some(passengers.into()),
+        };
+        let mut bytes =
+            vec![0; 14 + inventory.len() - 9 + message.passengers.as_ref().unwrap().len()];
+        message.encode(&mut bytes).expect("purchase loadout change");
+        bytes
+    }
+    /// Single live-message route, interleaved with the process's host handlers.
+    /// Native FedSrv.CPP:4851-4864; C# Server.Dispatch.cs:420-537.
+    /// Returns whether the host must publish the final successful purchase.
+    #[allow(clippy::too_many_arguments)]
+    pub fn message_with_budget(
+        &mut self,
+        world: &mut LiveWorld,
+        peer: u32,
+        message: &[u8],
+        now: f64,
+        tick: u32,
+        ms: i64,
+        charge: &mut impl FnMut(u32) -> bool,
+        context: &mut PacketContext,
+    ) -> bool {
+        if world.state.peer_economy.parked.contains(&peer) {
+            return false;
         }
         let Some(key) = self.binding(peer) else {
-            return;
+            return false;
         };
         if let Some(cookie) = world
             .state
@@ -521,199 +584,156 @@ impl Session {
         }
 
         if world.resolve_entity(key).is_none() {
-            return;
+            return false;
         }
-        let Ok(packet) = frame::Frame::unpack(bytes) else {
-            return;
-        };
-        if packet.messages().any(|m| {
-            frame::Header::read(m)
-                .is_some_and(|h| matches!(h.fmid, 4 | 48 | 64 | 67 | 93 | 104 | 163 | 184))
-        }) {
-            self.command_packet(world, peer, bytes, now, tick, ms, charge);
-            return;
-        }
-        let messages: Vec<_> = packet
-            .messages()
-            .filter(|m| frame::Header::read(m).is_some_and(|h| h.fmid == 24))
-            .collect();
-        if messages.is_empty() {
-            return;
-        }
-        let mut encoded = vec![0; frame::packed_len(&messages).expect("validated subset")];
-        frame::pack_into(&messages, &mut encoded).expect("validated subset");
-        self.flight.now = now;
-        self.flight.tick = tick;
-        self.flight.now_ms = ms;
-        let mut site = FlightSite {
-            packets: &mut self.packets,
-            receipts: &mut self.receipts,
-            treasure: None,
-            npc_launches: None,
-            view: None,
-            parked: &world.state.peer_economy.parked,
-        };
-        self.flight.packet(
-            peer,
-            &encoded,
-            &mut world.state.ships,
-            &mut world.transit,
-            &mut site,
-        );
-    }
-    #[allow(clippy::too_many_arguments)]
-    fn command_packet(
-        &mut self,
-        world: &mut LiveWorld,
-        peer: u32,
-        bytes: &[u8],
-        now: f64,
-        tick: u32,
-        ms: i64,
-        charge: &mut impl FnMut(u32) -> bool,
-    ) {
-        let Some(key) = self.binding(peer) else {
-            return;
-        };
         self.project_npcs(world);
         self.flight.now = now;
         self.flight.tick = tick;
         self.flight.now_ms = ms;
-        let mut scripted = false;
-        let mut saved = (crate::sim::motion::Controls::default(), 0);
         let mut declines = Vec::new();
         let mut npc_launches = Vec::new();
-        for message in frame::Frame::unpack(bytes).unwrap().messages() {
-            let fmid = frame::Header::read(message).unwrap().fmid;
-            // Server.Dispatch.cs:916-958; native FedSrv.CPP:7031-7135.
-            if fmid == 48 {
-                if let Ok(request) = crate::wire::messages_036_069::DockedClient::decode(message) {
-                    self.dock_request(world, peer, request.station_id, now, tick);
-                    self.packets.append(&mut world.state.peer_economy.packets);
-                }
-                continue;
+        let Some(header) = frame::Header::read(message) else {
+            return false;
+        };
+        let fmid = header.fmid;
+        // Server.Dispatch.cs:916-958; native FedSrv.CPP:7031-7135.
+        if fmid == 48 {
+            if let Ok(request) = crate::wire::messages_036_069::DockedClient::decode(message) {
+                self.dock_request(world, peer, request.station_id, now, tick);
+                self.packets.append(&mut world.state.peer_economy.packets);
             }
-            // Server.Economy.cs:312-407; native FedSrv.CPP:7213-7262.
-            if fmid == 67 {
-                if let Ok(request) = crate::wire::messages_036_069::PlayerDonate::decode(message) {
-                    world.donate_player(peer, key.identity, request, charge);
-                    self.packets.append(&mut world.state.peer_economy.packets);
-                }
-                continue;
-            }
-            if fmid == 104
-                && let Ok(request) = b::ViewClusterRequest::decode(message)
-            {
-                world.prepare_view(key.identity, request);
-            }
-            if fmid == 64 {
-                if let Ok(request) = crate::wire::messages_036_069::BucketDonate::decode(message) {
-                    world.donate_bucket(peer, key.identity, request);
-                    self.packets.append(&mut world.state.peer_economy.packets);
-                }
-                continue;
-            }
-            if fmid == 4 {
-                if let Ok(request) = a::BuyLoadoutRequest::decode(message) {
-                    let ghost = self.flight.actor(peer).is_some_and(|a| a.ghost);
-                    let launch = world.buy(peer, key.identity, request, ghost);
-                    self.packets.append(&mut world.state.peer_economy.packets);
-                    if launch {
-                        let speed = world.state.core.base.constants.float_constants[4].value();
-                        world.state.with_docking_rng(|ships, rng, site| {
-                            ships.undock(key.identity, None, now, speed, rng, site)
-                        });
-                        let cookie = self
-                            .flight
-                            .authorized_reposition(key.identity)
-                            .expect("purchase launch cookie");
-                        if let Some(host) = &mut world.state.host {
-                            host.bind(peer, key.identity, cookie);
-                        }
-                        let wire = world.state.wire_for_identity(key.identity).unwrap();
-                        let message = Self::cluster(world, wire, tick, cookie);
-                        let mut bytes = vec![0; message.len() + 4];
-                        frame::pack_into(&[&message], &mut bytes).unwrap();
-                        self.packets.push((peer, bytes));
-                    }
-                }
-                continue;
-            }
-            if fmid == 93 {
-                // Incremental H56 admission: only the complete docked-drone
-                // stay/launch and pickup branches are composed here
-                // (FedSrv.CPP:7288-7305; shipIGC.h:1661-1678;
-                // Server.ShipCommands.cs:1148-1179,1205-1245). Other jobs stay gated.
-                let Ok(request) = b::OrderChange::decode(message) else {
-                    continue;
-                };
-                if request.command_id as i16 == orders::slots::BUILD {
-                    continue;
-                }
-                if request.command_id as i16 != orders::slots::PICKUP {
-                    let Some(target) = world
-                        .state
-                        .actor(request.ship_id)
-                        .and_then(|a| world.state.ships.ship(a.identity))
-                    else {
-                        continue;
-                    };
-                    let sender = world.state.ships.ship(key.identity).unwrap();
-                    if target.pilot_type >= 10
-                        || target.station.is_none()
-                        || target.side != sender.side
-                    {
-                        continue;
-                    }
-                }
-            } else if !matches!(fmid, 24 | 104 | 163) {
-                // Keep the existing flight-intent gate (and its compiled
-                // part-ack control) while admitting the newly routed request.
-                let is_ripcord_request = fmid == 184;
-                if !is_ripcord_request {
-                    continue;
-                }
-            }
-            let mut site = FlightSite {
-                packets: &mut self.packets,
-                receipts: &mut self.receipts,
-                parked: &world.state.peer_economy.parked,
-                npc_launches: Some(&mut npc_launches),
-                view: Some(super::commands::ViewFacts {
-                    statics: &world.state.static_models,
-                    mines: &world.state.mines,
-                    armament: &world.state.armament,
-                    treasures: &world.state.treasures,
-                    visibility: &world.state.visibility,
-                    sectors: &world.stages.sectors,
-                }),
-                treasure: Some(TreasureSite {
-                    core: &world.state.core,
-                    actors: &mut world.state.actors,
-                    bindings: &world.state.peer_economy.bindings,
-                    declines: &mut declines,
-                }),
-            };
-            self.flight.message_in_packet(
-                peer,
-                message,
-                &mut world.state.ships,
-                &mut world.transit,
-                &mut site,
-                &mut scripted,
-                &mut saved,
-            );
-            for (id, part, amount, now) in declines.drain(..) {
-                world.state.decline_part(id, part, amount, now);
-            }
-            for (id, now) in npc_launches.drain(..) {
-                let speed = world.state.core.base.constants.float_constants[4].value();
-                world.state.with_docking_rng(|ships, rng, site| {
-                    ships.undock(id, None, now, speed, rng, site)
-                });
-            }
-            self.packets.append(&mut world.state.peer_economy.packets);
+            return false;
         }
+        // Server.Economy.cs:312-407; native FedSrv.CPP:7213-7262.
+        if fmid == 67 {
+            if let Ok(request) = crate::wire::messages_036_069::PlayerDonate::decode(message) {
+                world.donate_player(peer, key.identity, request, charge);
+                self.packets.append(&mut world.state.peer_economy.packets);
+            }
+            return false;
+        }
+        if fmid == 104
+            && let Ok(request) = b::ViewClusterRequest::decode(message)
+        {
+            world.prepare_view(key.identity, request);
+        }
+        if fmid == 64 {
+            if let Ok(request) = crate::wire::messages_036_069::BucketDonate::decode(message) {
+                world.donate_bucket(peer, key.identity, request);
+                self.packets.append(&mut world.state.peer_economy.packets);
+            }
+            return false;
+        }
+        if fmid == 4 {
+            if let Ok(request) = a::BuyLoadoutRequest::decode(message) {
+                let ghost = self.flight.actor(peer).is_some_and(|a| a.ghost);
+                let launch = world.buy(peer, key.identity, request, ghost);
+                self.packets.append(&mut world.state.peer_economy.packets);
+                if launch == Some(true) {
+                    let speed = world.state.core.base.constants.float_constants[4].value();
+                    world.state.with_docking_rng(|ships, rng, site| {
+                        ships.undock(key.identity, None, now, speed, rng, site)
+                    });
+                    let cookie = self
+                        .flight
+                        .authorized_reposition(key.identity)
+                        .expect("purchase launch cookie");
+                    if let Some(host) = &mut world.state.host {
+                        host.bind(peer, key.identity, cookie);
+                    }
+                    let wire = world.state.wire_for_identity(key.identity).unwrap();
+                    let message = Self::cluster(world, wire, tick, cookie);
+                    let mut bytes = vec![0; message.len() + 4];
+                    frame::pack_into(&[&message], &mut bytes).unwrap();
+                    self.packets.push((peer, bytes));
+                }
+                return launch.is_some();
+            }
+            return false;
+        }
+        if fmid == 93 {
+            // Incremental H56 admission: only the complete docked-drone
+            // stay/launch and pickup branches are composed here
+            // (FedSrv.CPP:7288-7305; shipIGC.h:1661-1678;
+            // Server.ShipCommands.cs:1148-1179,1205-1245). Other jobs stay gated.
+            let Ok(request) = b::OrderChange::decode(message) else {
+                return false;
+            };
+            if request.command_id as i16 == orders::slots::BUILD {
+                return false;
+            }
+            if request.command_id as i16 != orders::slots::PICKUP {
+                let Some(target) = world
+                    .state
+                    .actor(request.ship_id)
+                    .and_then(|a| world.state.ships.ship(a.identity))
+                else {
+                    return false;
+                };
+                let sender = world.state.ships.ship(key.identity).unwrap();
+                if target.pilot_type >= 10 || target.station.is_none() || target.side != sender.side
+                {
+                    return false;
+                }
+            }
+        } else if !matches!(fmid, 24 | 104 | 163) {
+            // Keep the existing flight-intent gate (and its compiled
+            // part-ack control) while admitting the newly routed request.
+            let is_ripcord_request = fmid == 184;
+            if !is_ripcord_request {
+                return false;
+            }
+        }
+        let mut site = FlightSite {
+            packets: &mut self.packets,
+            receipts: &mut self.receipts,
+            parked: &world.state.peer_economy.parked,
+            npc_launches: Some(&mut npc_launches),
+            view: Some(super::commands::ViewFacts {
+                statics: &world.state.static_models,
+                mines: &world.state.mines,
+                armament: &world.state.armament,
+                treasures: &world.state.treasures,
+                visibility: &world.state.visibility,
+                sectors: &world.stages.sectors,
+            }),
+            treasure: Some(TreasureSite {
+                core: &world.state.core,
+                actors: &mut world.state.actors,
+                bindings: &world.state.peer_economy.bindings,
+                declines: &mut declines,
+            }),
+        };
+        self.flight.message_in_packet(
+            peer,
+            message,
+            &mut world.state.ships,
+            &mut world.transit,
+            &mut site,
+            &mut context.scripted,
+            &mut context.saved,
+        );
+        // C# Dispatch.cs:500-520,2579-2739 and Server.cs:412-425 share one receipt.
+        // H56 corrections advance that cookie too; commit it before the next
+        // message can observe H51's host projection (native fsship.h:313-321).
+        if let Some(host) = &mut world.state.host {
+            host.bind(
+                peer,
+                key.identity,
+                self.flight.actor(peer).unwrap().pose.cookie,
+            );
+        }
+        for (id, part, amount, now) in declines.drain(..) {
+            world.state.decline_part(id, part, amount, now);
+        }
+        for (id, now) in npc_launches.drain(..) {
+            let speed = world.state.core.base.constants.float_constants[4].value();
+            world
+                .state
+                .with_docking_rng(|ships, rng, site| ships.undock(id, None, now, speed, rng, site));
+        }
+        self.packets.append(&mut world.state.peer_economy.packets);
+        false
     }
 }
 struct FlightSite<'a> {

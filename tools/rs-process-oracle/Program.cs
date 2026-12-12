@@ -68,6 +68,7 @@ internal static class Program
             File.WriteAllText(args[2],ticket);
             return 0;
         }
+        if (args.Length == 2 && args[0] == "dispatch-order") return DispatchOrder.Run(args[1]);
         if (args.Length == 2 && args[0] == "configured-policy") return ConfiguredPolicy.Run(args[1]);
         if (args.Length == 2 && args[0] == "live-world") return LiveWorldProbe.Run(args[1]);
         if (args.Length == 2 && args[0] is "briefings" or "briefings-decode") return Briefings.Run(args[1], args[0] == "briefings-decode");
