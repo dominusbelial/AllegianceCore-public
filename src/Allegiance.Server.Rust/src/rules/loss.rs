@@ -1703,8 +1703,16 @@ impl Loss {
                 let nz = f.2 + dz * inv;
                 let l2 = nx * nx + ny * ny + nz * nz;
                 if l2 > 0.01 {
-                    let sq = l2.sqrt();
-                    f = (nx / sq, ny / sq, nz / sq);
+                    // The C# normalises with `fNew / MathF.Sqrt(l2)`, and its
+                    // `Vector3` (Allegiance.Core.Collision.Vector3.cs:44-48) —
+                    // like native `Vector::operator/(float)`
+                    // (zlib/vector.h:158-162) — DIVIDES BY THE RECIPROCAL:
+                    // `float divisor = 1f / s; component * divisor`. A true
+                    // division differs from that by one f32 ULP for some
+                    // inputs (RS-F12; fNew.x 0xbf7f24ca vs 0xbf7f24c9 at the
+                    // RS-F10 eject), so multiply by the reciprocal here.
+                    let inv_norm = 1.0f32 / l2.sqrt();
+                    f = (nx * inv_norm, ny * inv_norm, nz * inv_norm);
                 }
             }
         }
@@ -2751,5 +2759,149 @@ mod tests {
         assert!(engine.ships[0].ejected);
         assert_eq!(engine.scores[1].kills, 1);
         assert_eq!(engine.sides[0].ejections, 1);
+    }
+
+    /// RS-F12 — the eject direction's normalise is `Vector::operator/(float)`,
+    /// which multiplies by the reciprocal (zlib/vector.h:158-162; the C#
+    /// `Allegiance.Core.Collision.Vector3.operator /`, Vector3.cs:44-48), not a
+    /// true division. This is the RS-F10 failing case: `server_seed` 12052026,
+    /// three loot-roll samples (one part + ammo + fuel) before the eject's two
+    /// draws, p1 = (100,0,0) and the killer at the origin. The expected EJECT
+    /// bytes are the production C# server's (`tools/rs-loss-oracle` `ejectloot`
+    /// step 1, `tools/rs-trig-probe` recorded case); with the old
+    /// `nx / sq` the forward x would ship 0xbf7f24c9 instead of 0xbf7f24ca.
+    #[test]
+    fn eject_direction_reproduces_the_vector_reciprocal() {
+        let mut cfg = LossConfig::empty();
+        for (k, (id, lifepod)) in [(1, false), (2, true)].iter().enumerate() {
+            cfg.sides[k] = SideFact {
+                id: *id,
+                name: [0u8; 32],
+                name_len: 0,
+                lifepod_hull: 2,
+                ga_ship_max_armor: 1.0,
+                ga_station_max_armor: 1.0,
+                ga_station_max_shield: 1.0,
+                ga_station_shield_regen: 1.0,
+            };
+            cfg.hulls[k + 1] = HullFact {
+                id: (k + 1) as i16,
+                lifepod: *lifepod,
+                fighter: !*lifepod,
+                carrier: false,
+                miner: false,
+                builder: false,
+                length: 30.0,
+                defense_type: 0,
+                hit_points: 100.0,
+            };
+        }
+        cfg.side_count = 2;
+        cfg.hull_count = 3;
+        cfg.ships[0] = ShipFact {
+            id: 9100,
+            side: 1,
+            hull: 1,
+            sector: 0,
+            station: NA,
+            x: 100.0,
+            y: 0.0,
+            z: 0.0,
+            vx: 0.0,
+            vy: 0.0,
+            vz: 0.0,
+            owner: 0,
+            // One mounted part + ammo + fuel: exactly the tape's three
+            // loot-roll samples before the eject pair.
+            parts: vec![(9, 1)],
+            ammo: 40,
+            fuel: 20.0,
+            child: false,
+            parent: NA,
+            pilot_npc: false,
+        };
+        cfg.ships[1] = ShipFact {
+            id: 9000,
+            side: 2,
+            hull: 1,
+            sector: 0,
+            station: NA,
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+            vx: 0.0,
+            vy: 0.0,
+            vz: 0.0,
+            owner: 1,
+            parts: Vec::new(),
+            ammo: 0,
+            fuel: 0.0,
+            child: false,
+            parent: NA,
+            pilot_npc: false,
+        };
+        cfg.ship_count = 2;
+        cfg.peers[0] = PeerFact {
+            conn: 700,
+            ship: 0,
+            side: 1,
+            cookie: 0,
+            deaths: 0,
+        };
+        cfg.peers[1] = PeerFact {
+            conn: 701,
+            ship: 1,
+            side: 2,
+            cookie: 0,
+            deaths: 0,
+        };
+        cfg.peer_count = 2;
+        cfg.damage_constants[0] = 1.0f32.to_bits();
+        cfg.ammo_pack = true;
+        cfg.fuel_pack = true;
+        cfg.mission_seed = 20261204;
+        cfg.server_seed = 12052026;
+        cfg.rating_add = 28.0;
+        cfg.rating_divide = 29.0;
+        let mut engine = Loss::new(cfg);
+        let dr = engine.receive_damage(
+            0,
+            Launcher::Ship(1),
+            0,
+            500.0,
+            (100.0, 0.0, 0.0),
+            (0.0, 0.0, 0.0),
+        );
+        assert_eq!(dr, DamageResult::Killed);
+        assert_eq!(engine.server_draws, 3);
+        assert_eq!(engine.server_double_draws, 2);
+        let eject = engine
+            .messages()
+            .iter()
+            .flatten()
+            .find(|m| m.len >= 52 && u16::from_le_bytes([m.bytes[2], m.bytes[3]]) == 77)
+            .expect("the eject ships an EJECT (77) packet");
+        let f32_at = |off: usize| {
+            f32::from_bits(u32::from_le_bytes(
+                eject.bytes[off..off + 4].try_into().unwrap(),
+            ))
+        };
+        assert_eq!(eject.len, 52);
+        assert_eq!(i16::from_le_bytes([eject.bytes[4], eject.bytes[5]]), 9100);
+        // position (100, 0, 0), velocity and forward: the production C# bits.
+        let want = [
+            (8, 0x42c8_0000u32),
+            (12, 0x0000_0000),
+            (16, 0x0000_0000),
+            (20, 0x42c7_54be),
+            (24, 0xc0c5_cae5),
+            (28, 0x40ab_1447),
+            (32, 0xbf7f_24ca),
+            (36, 0x3d7d_2caa),
+            (40, 0xbd5a_fb3c),
+        ];
+        for (off, bits) in want {
+            assert_eq!(f32_at(off).to_bits(), bits, "EJECT field at byte {off}");
+        }
     }
 }

@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "rs-trig-probe"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "rs-trig-probe-rust"
+path = "main.rs"
+
+[profile.release]
+opt-level = 3
+debug = false

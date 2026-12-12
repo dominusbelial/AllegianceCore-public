@@ -401,3 +401,77 @@ def parts():
     return {"facts": _facts(), "extraStations": EXTRA,
             "players": players, "npcs": npcs, "boardings": [],
             "steps": steps}
+
+
+# ── RS-F12 eject-direction parity ─────────────────────────────────────────
+#
+# `Vector::operator/(float)` multiplies by the reciprocal (zlib/vector.h:158-162;
+# C# `Allegiance.Core.Collision.Vector3.operator /`, Vector3.cs:44-48:
+# `float divisor = 1f / s;`). `rules/loss.rs::eject_survivor` used a true
+# division, so an eject that follows loot rolls could ship a forward/velocity
+# one f32 ULP off the production C# server. These deaths place the eject's two
+# `_rand` NextDouble draws at the positions the RS-F12 probe found: three
+# loot rolls first (one per loot roll, which shifts the eject pair), then the
+# edge pair. Every loot roll consumes exactly one sample, so the sample index
+# of a death's eject pair is the sum of all prior loot rolls and eject pairs.
+
+def _loot_ship(ship_id, conn, side, pos, vel, parts, ammo=40, fuel=20.0):
+    return {"conn": conn, "shipId": ship_id, "side": side, "hull": 14,
+            "x": pos[0], "y": pos[1], "z": pos[2],
+            "vx": vel[0], "vy": vel[1], "vz": vel[2],
+            "parts": [{"part": 9, "mount": m, "amount": 1, "fraction": 240}
+                      for m in range(parts)],
+            "ammo": ammo, "fuel": fuel}
+
+
+def ejectloot():
+    """(e) RS-F12: ejects that follow a loot roll, at the probe-found edge
+    draw positions. Seeded `serverSeed` 12052026 (`_rand`).
+
+    Eject-pair sample positions and what the pre-fix division differs in
+    (probe `compare.py rng`, C# vs old: fpx 239041, fpy 207161, fpz 217235,
+    vpx 173433, vpy 156565, vpz 141051 of 1,000,000 cases):
+
+      1. samples 3,4   — the RS-F10 failing position (three loot rolls, then
+                         the eject pair): forward.x / velocity.x, 0xbf7f24ca vs
+                         0xbf7f24c9 (probe case 0, `recorded`);
+      2. samples 36,37 — probe case 18 (geometry 0): forward.x / velocity.x;
+      3. samples 72,73 — probe case 36 (geometry 0): forward.y / velocity.y;
+      4. samples 176,177 — probe case 88 (geometry 7: p1=(1000,1000,1000),
+                         look=(-1000,-999,1000), velocity=(300,-200,100)):
+                         forward.x/.z and velocity.x/.z.
+
+    The victims' loadouts put exactly the right number of loot rolls before
+    each eject (parts + ammo roll + fuel roll): 3, 31, 34 and 102 samples."""
+    killers = [
+        _loot_ship(9000, 700, 0, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 0,
+                   0, 0.0),
+        _loot_ship(9001, 702, 0, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 0,
+                   0, 0.0),
+        _loot_ship(9002, 704, 0, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), 0,
+                   0, 0.0),
+        _loot_ship(9003, 706, 0, (-1000.0, -999.0, 1000.0), (0.0, 0.0, 0.0),
+                   0, 0, 0.0),
+    ]
+    victims = [
+        _loot_ship(9100, 701, 1, (100.0, 0.0, 0.0), (0.0, 0.0, 0.0), 1),
+        _loot_ship(9101, 703, 1, (100.0, 0.0, 0.0), (0.0, 0.0, 0.0), 29),
+        _loot_ship(9102, 705, 1, (100.0, 0.0, 0.0), (0.0, 0.0, 0.0), 32),
+        _loot_ship(9103, 707, 1, (1000.0, 1000.0, 1000.0),
+                   (300.0, -200.0, 100.0), 100),
+    ]
+    steps = [
+        {"mode": "lives", "lives": 3},
+        # 1. three loot rolls, eject at samples 3,4 (the RS-F10 position).
+        _dmg(1.0, 9100, 9000, 500.0, p1=(100.0, 0.0, 0.0)),
+        # 2. 31 loot rolls, eject at samples 36,37 (forward.x edge).
+        _dmg(2.0, 9101, 9001, 500.0, p1=(100.0, 0.0, 0.0)),
+        # 3. 34 loot rolls, eject at samples 72,73 (forward.y edge).
+        _dmg(3.0, 9102, 9002, 500.0, p1=(100.0, 0.0, 0.0)),
+        # 4. 102 loot rolls, eject at samples 176,177 (forward.x/.z edge).
+        _dmg(4.0, 9103, 9003, 5000.0, p1=(1000.0, 1000.0, 1000.0)),
+        {"mode": "tick", "now": f64(4.5)},
+    ]
+    return {"facts": _facts(), "extraStations": [],
+            "players": killers + victims, "npcs": [], "boardings": [],
+            "steps": steps}

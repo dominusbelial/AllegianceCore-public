@@ -215,6 +215,19 @@ list in **reverse**.
   native `FedSrv/FedSrv.CPP:11637-12085`, `fsmission.cpp:5318-5427`, `Igc/igc.h:1452-1456`.
   Proof: `tools/rs-loss-oracle` (scale50/scale100/bigmap/parts goldens);
   receipt: `docs/reports/RS_F10_LOSS_CAPACITY.md`.
+- **Eject-direction bit parity (RS-F12)** — the eject heading/velocity must be the native
+  `Vector::operator/(float)` normalise, i.e. a multiply by `1/sqrt(l)`, not a per-component
+  division (`zlib/vector.h:158-162`; C# `src/Allegiance.Core/Collision/Vector3.cs` (`operator /`, 44-48)). Division and
+  reciprocal differ by one f32 ULP for ~20 % of draws, so an eject that follows a loot roll could
+  ship a forward/velocity one ULP off the C# server (`src/Allegiance.Server.Rust/src/rules/loss.rs` (`eject_survivor`));
+  `src/Allegiance.Server.Rust/src/sim/dock.rs` (`eject`) already normalises through `sim::motion::vector::Div`, which is reciprocal.
+  The exhaustive trig comparison (`.NET MathF.Sin/Cos` vs Rust `f32::sin/cos` over every f32 yaw in
+  `[0, 2π]`) shows zero mismatches, so `MathF` is not a source of divergence here. Proof:
+  `tools/rs-trig-probe` (per-intermediate differential probe, 10⁶ RNG-derived cases) and the
+  `ejectloot` loss-oracle tape (ejects at the RS-F10 and probe-found draw positions, plus the
+  compiled `eject-normalise-divided` mutant); receipt: `docs/reports/RS_F12_EJECT_TRIG_PARITY.md`.
+  Known follow-up of the same class: `src/Allegiance.Server.Rust/src/wire/extensions.rs` (`normalize3`) still divides per component
+  while C# `Vector3.Normalize` multiplies by the reciprocal.
 - **Rust session flight path (RS-H69F, fixture only)** —
   `src/Allegiance.Server.Rust/src/server/live/registry.rs` gives H24 a
   generation-safe projection of the canonical H43 entities and object allocator;
