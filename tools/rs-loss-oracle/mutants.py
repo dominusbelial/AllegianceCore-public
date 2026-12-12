@@ -62,10 +62,24 @@ SECTOR_ORDER_ANCHOR=('''        for sec in 0..self.cfg.sector_count {
             for &k in self.models.get(sec).map(|m| m.as_slice()).unwrap_or(&[]) {''','''        for sec in (0..self.cfg.sector_count).rev() {
             for &k in self.models.get(sec).map(|m| m.as_slice()).unwrap_or(&[]) {''')
 
+# Control 4 (RS-F12) — the eject direction's normalise must be native
+# `Vector::operator/(float)`, which divides by the reciprocal
+# (zlib/vector.h:158-162; C# Allegiance.Core.Collision.Vector3.cs:44-48).
+# A true division ships a forward/velocity one f32 ULP off the C# server for
+# some draws, so the mutant must be caught on the eject-after-loot tape.
+RECIPROCAL_TO_DIVISION=('''                    let inv_norm = 1.0f32 / l2.sqrt();
+                    f = (nx * inv_norm, ny * inv_norm, nz * inv_norm);''','''                    let inv_norm = 1.0f32 / l2.sqrt();
+                    let _ = inv_norm; // MUTANT: divide instead of the reciprocal
+                    let sq = l2.sqrt();
+                    f = (nx / sq, ny / sq, nz / sq);''')
 
-def check(env,script,storage_script,compare,difference,run):
+
+def check(env,script,storage_script,compare,difference,run,eject_script=None):
     path=SCRATCH/'mutant-input.json'
     expected=compare(script,path,env)
+    # RS-F12: the eject-after-loot tape is the reciprocal control's fixture.
+    eject_path=SCRATCH/'mutant-eject-input.json'
+    eject_expected=compare(eject_script,eject_path,env)
     # The storage control runs on the >16-sector tape: its elimination cascade
     # spans sectors, so the sector-order walk is observable.
     storage_path=SCRATCH/'mutant-storage-input.json'
@@ -79,6 +93,7 @@ def check(env,script,storage_script,compare,difference,run):
         ('kill-credit-to-ejected-pod',[CREDIT_NEUTER,CREDIT_TO_VICTIM],script,path,expected),
         ('lives-decrement-skipped', DEATH_SKIPS,script,path,expected),
         ('sector-order-reversed',[SECTOR_ORDER_ANCHOR],storage_script,storage_path,storage_expected),
+        ('eject-normalise-divided',[RECIPROCAL_TO_DIVISION],eject_script,eject_path,eject_expected),
     ]
     receipts=[]
     for name,edits,tape,tape_path,tape_expected in mutants:
@@ -135,11 +150,15 @@ codegen-units = 1
             # one a row later).
             assert diff['step'] == 3 and diff['kind'] == 'score', diff
             assert 'kills' in diff['field'], diff
+        elif name=='eject-normalise-divided':
+            # The first eject-after-loot step: the EJECT packet's forward x.
+            assert diff['step']==1 and diff['kind']=='msg', diff
+            assert 'c9247fbf' in diff['actual'] and 'ca247fbf' in diff['expected'], diff
         elif name=='lives-decrement-skipped':
             # The first divergence is the clean bot death step: the side
             # death counter stops moving from that step on.
             assert diff['step'] == 4 and diff['kind'] in ('side', 'score'), diff
-        else:
+        elif name=='sector-order-reversed':
             # The storage control: the elimination cascade's alert order flips
             # in the >16-sector tape (the first differing row is a packet row).
             assert diff['kind'] == 'msg', diff

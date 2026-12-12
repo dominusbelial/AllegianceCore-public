@@ -145,7 +145,10 @@ def main():
                   ('scale50',corpus.scale50,'facts.json',None),
                   ('scale100',corpus.scale100,'facts.json',None),
                   ('bigmap',corpus.bigmap,'facts-bigmap.json','m2xWE.igc'),
-                  ('parts',corpus.parts,'facts.json',None)]
+                  ('parts',corpus.parts,'facts.json',None),
+                  # RS-F12 — ejects that follow loot rolls at the probe-found
+                  # edge draw positions.
+                  ('ejectloot',corpus.ejectloot,'facts.json',None)]
         drifted=set()
         for name,tape,facts_file,map_name in fixtures:
             if (facts_file,map_name) not in drifted:
@@ -160,7 +163,7 @@ def main():
             row=dict(name=name,steps=len(script['steps']),sha256=sha(data));receipt['rows'].append(row);print(json.dumps(row),flush=True)
         if args.negative_controls:
             import mutants
-            receipt['negativeControls']=mutants.check(e,corpus.scripted(),corpus.bigmap(),compare,difference,run)
+            receipt['negativeControls']=mutants.check(e,corpus.scripted(),corpus.bigmap(),compare,difference,run,corpus.ejectloot())
         manifest={'schema':'rs-h51-loss-goldens/1','ownedSources':owned_sources(),
                   'goldens':{p.name:sha(p.read_bytes()) for p in sorted(GOLDENS.iterdir()) if p.name!='manifest.json'}}
         if args.write: (GOLDENS/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')

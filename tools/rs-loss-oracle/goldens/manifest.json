@@ -1,19 +1,20 @@
 {
   "schema": "rs-h51-loss-goldens/1",
   "ownedSources": {
-    "src/Allegiance.Server.Rust/src/rules/loss.rs": "d62f59346872c0bbdc31069372883341b3202daeb0a571b6ac1cbc62d432a1a2",
+    "src/Allegiance.Server.Rust/src/rules/loss.rs": "3c6fc0184c9efdfb6964034dee5e746ff2bc82227c50124d2163a2fc6cea6843",
     "tools/rs-loss-oracle/Program.cs": "594659dfbaac77e9c314246c562ddb58d6f0c614399294522d707413f1ba3275",
-    "tools/rs-loss-oracle/check.py": "af002792269cd5abf1ba285370adf452aa143f185830b834b8cbbfaec02ed581",
-    "tools/rs-loss-oracle/corpus.py": "fb4bcd70c17bfa2068133d473547a1b8690ef152a9b14bdd659cabfbbb84b2fe",
+    "tools/rs-loss-oracle/check.py": "5d0d54d82d95739b82ba5e62baac677f5f801930ba0b7bb871d9145be9cd6b8d",
+    "tools/rs-loss-oracle/corpus.py": "6a1e7e9030e41768c0303577a779c95f1e1ff5812a632c43a507fd6bdc7ca12d",
     "tools/rs-loss-oracle/driver.rs": "df7882779d47bef00cd011272bc52208fe787c90edd77ea608b97856738cc40a",
     "tools/rs-loss-oracle/facts-bigmap.json": "71a1117ef64d332bf75eef48f7970255a9a35d8f3cdaa06084728571d71f73ab",
     "tools/rs-loss-oracle/facts.json": "3932490eace7d7c4dd388cac9f720684af7bbfe8c23dc07ee668e8ea5d501d13",
     "tools/rs-loss-oracle/main.rs": "30079aa11b98b30c66644a4b90e3a38dcffe37c195d3f04bb4ca349012efb337",
-    "tools/rs-loss-oracle/mutants.py": "5f6ac99457735039c8ff841b1791b3e0e7f986b91c20ce9955bd800e7f3b3990",
+    "tools/rs-loss-oracle/mutants.py": "f4582242e5b20159ae37dace5da62c866d68c66b38f6f5f41f10f1d6f9e98144",
     "tools/rs-loss-oracle/rs-loss-oracle.csproj": "76bbc75d4f862a9c4abeb8100764d552c1064d59b6dbfb80e8d24f65b64e80b2"
   },
   "goldens": {
     "bigmap.trace.gz": "560aa4100a050547e4092eb07f796ad9dcaff922ffdfbcb122da3e1318b101e3",
+    "ejectloot.trace.gz": "4354e2d43ea1bcea5663231d0c68900156a686d6758d165208686d5633e0fed3",
     "live.trace.gz": "4427df9b4db9cb10f5cd0318633ad4a119f416c29e3b4a4a78995d5914b1ad32",
     "parts.trace.gz": "9a0de74220f4aab4457cf925396f314fd5efe44f9273139b072ff7817fdece96",
     "scale100.trace.gz": "31d364175d217206569810205e723566f6959bcfedd1dc8abcbea87a373f92cf",
