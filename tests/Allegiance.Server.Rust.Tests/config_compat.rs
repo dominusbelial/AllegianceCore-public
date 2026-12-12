@@ -1,4 +1,6 @@
-use allegiance_server::config::{Inputs, MANIFEST, canonical, parse_lenient, resolve};
+use allegiance_server::config::{
+    Inputs, MANIFEST, canonical, parse_lenient, resolve, resolve_text,
+};
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
@@ -130,6 +132,44 @@ fn manifest_covers_every_ledger_row_and_refuses_runtime_modes() {
     assert!(!refused.contains(&"LiveSettingsConfig.TimeDilation".into()));
     assert!(!refused.contains(&"DiscoveryConfig.Enabled".into()));
     assert!(!refused.contains(&"CredentialGuessLimitsConfig.Enabled".into()));
+}
+
+#[test]
+fn games_max_players_per_team_is_not_refused_by_the_loss_engine() {
+    // RS-F10: H51's storage is sized from the mission (players per team ×
+    // sides, the live actors + peers, the map's sectors), so the per-team cap
+    // is no longer refused by the loss engine. The only retained limit is the
+    // one the C# server itself enforces: the MISSIONDEF per-team byte
+    // (`Server.MissionParams.cs:114`, `(byte)Math.Clamp(..., 0, 255)`) with
+    // its 1..=200 validator (`MissionParamsMsg.cs:548-549`; native
+    // `unsigned char nMaxPlayersPerTeam`, Igc/igc.h:1212,1452-1456), which
+    // `server/process.rs` names as its startup gate.
+    let case = json!({"args":[],"env":{},"cpus":8});
+    for cap in [8, 50, 200] {
+        let server = json!({
+            "port": 0,
+            "bindAddress": "127.0.0.1",
+            "discovery": {"enabled": false},
+            "games": [{
+                "name": "scale", "map": "XXV_simple.igc", "teams": 2,
+                "maxPlayersPerTeam": cap
+            }]
+        });
+        let resolved = resolve_text(
+            &inputs(&case, &fixtures().join("absent")),
+            &server.to_string(),
+            &[],
+        )
+        .unwrap();
+        assert!(
+            !resolved
+                .refused_settings()
+                .contains(&"ServerConfig.Games.MaxPlayersPerTeam".into()),
+            "MaxPlayersPerTeam {cap} must not be refused by the loss engine"
+        );
+        // The consumer the citation names is the MISSIONDEF byte clamp.
+        assert_eq!(resolved.values["games"][0]["maxPlayersPerTeam"], cap);
+    }
 }
 
 #[test]

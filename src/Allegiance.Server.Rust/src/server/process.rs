@@ -1277,15 +1277,18 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             ));
         }
         let world = &mut worlds[0];
-        let max_peers = boot.join.missions[0].max_players_per_team.max(0) as usize
-            * boot.join.missions[0].sides.len();
-        if max_peers > crate::rules::loss::MAX_PEERS
-            || world.live.state.actors.len() + max_peers > crate::rules::loss::MAX_SHIPS
-            || world.live.state.core.base.hulls.rows().len() > crate::rules::loss::MAX_HULLS
-            || world.live.state.ships.stations.len() > crate::rules::loss::MAX_STATIONS
-        {
+        // RS-F10: H51's storage is sized from the mission (players per team ×
+        // sides, the live actors + peers, the map's sectors, the core's hull
+        // catalog, the live stations), so the old bounded-registry refusal is
+        // gone. The one limit kept is the one the C# server also enforces: the
+        // per-team cap is a MISSIONDEF byte and its validator refuses a value
+        // above 200 (`MissionParamsMsg.Validate`, Allegiance.Core/Wire/
+        // MissionParamsMsg.cs:548-549; native `nMaxPlayersPerTeam` is an
+        // `unsigned char` validated to 1..=200, Igc/igc.h:1212,1452-1456).
+        let max_peers = boot.join.missions[0].max_players_per_team;
+        if max_peers > 200 {
             return Err(super::StartupError(
-                "unsupported setting ServerConfig.Games.MaxPlayersPerTeam: exceeds the H51 bounded registry".into(),
+                "unsupported setting ServerConfig.Games.MaxPlayersPerTeam: exceeds the MISSIONDEF per-team cap (1..=200, MissionParamsMsg.cs:548; native igc.h:1452-1456)".into(),
             ));
         }
         if boot

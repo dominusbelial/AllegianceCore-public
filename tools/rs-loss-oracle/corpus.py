@@ -35,15 +35,19 @@ def f64(x):
     return "%016x" % struct.unpack("<Q", struct.pack("<d", float(x)))[0]
 
 
-def _facts():
+def _facts(name="facts.json"):
     """The frozen world facts (tools/rs-loss-oracle/facts.json — measured
     from the production C# and re-asserted fail-closed on every run) plus the
     boot world's two RNG seeds. The driver replaces Mission.Random and the
     server's _rand with counting System.Random instances seeded exactly
     these, so the draw streams (loot direction/rolls, eject direction) match
     the production world's seed-for-seed; the C# re-measures everything else
-    fail-closed."""
-    facts = json.loads((ROOT / "tools/rs-loss-oracle/facts.json").read_text())
+    fail-closed.
+
+    RS-F10: the scale fixtures keep the frozen XXV_simple world; the
+    more-than-16-sector fixture freezes its own map's facts in
+    `facts-bigmap.json` (booted with `RS_H51_MAP=m2xWE.igc`)."""
+    facts = json.loads((ROOT / "tools/rs-loss-oracle" / name).read_text())
     facts["missionSeed"] = 20261204   # XXV_simple.igc mission seed (measured)
     facts["serverSeed"] = 12052026    # Allegiance.Server _rand seed (measured)
     return facts
@@ -218,4 +222,182 @@ def live():
 
     return {"facts": _facts(), "extraStations": EXTRA[:0],
             "players": _players(), "npcs": NPCS, "boardings": BOARDINGS,
+            "steps": steps}
+
+
+# ── RS-F10 scale fixtures ─────────────────────────────────────────────────
+#
+# The H51 fixed capacities were 24 ships, 8 peers, 8 stations, 16 sectors and
+# 12 parts per ship. These tapes are at real mission scale and run through the
+# SAME production C# handlers as the RS-H51 tapes: the C# server sizes its
+# lists from the mission, so the byte-for-byte comparison is the proof that
+# the Rust engine now does too.
+
+MINER_HULL = 1    # a DataHullTypeIGC HabmMiner hull (facts.json carbon hull)
+BUILDER_HULL = 4  # a DataHullTypeIGC HabmBuilder hull
+
+
+def _fleet(per_side, ship_base=10000, conn_base=700, parts=1, sector=None):
+    """2 sides × `per_side` players, each with one mounted gun part (the loot
+    rolls read the per-ship part list). `sector` may be a callable mapping the
+    player index to a mission cluster id."""
+    players = []
+    for side in (0, 1):
+        for i in range(per_side):
+            k = side * per_side + i
+            p = {
+                "conn": conn_base + k,
+                "shipId": ship_base + k,
+                "side": side,
+                "hull": 14,
+                "x": 100.0 * side + 2.0 * i,
+                "y": 2.0 * (k % 10),
+                "z": -2.0 * (k % 7),
+                "vx": 0.0, "vy": 0.0, "vz": 0.0,
+                "parts": [{"part": 9, "mount": m, "amount": 1, "fraction": 240}
+                          for m in range(parts)],
+                "ammo": 40, "fuel": 20.0,
+            }
+            if sector is not None:
+                p["sector"] = sector(k)
+            players.append(p)
+    return players
+
+
+def _npc(ship_id, side, hull, x, y, z=0.0, sector=None):
+    out = {"conn": 0, "shipId": ship_id, "side": side, "hull": hull,
+           "x": x, "y": y, "z": z, "vx": 0.0, "vy": 0.0, "vz": 0.0,
+           "parts": [], "ammo": 0, "fuel": 0.0}
+    if sector is not None:
+        out["sector"] = sector
+    return out
+
+
+def scale50():
+    """(a) 2 sides × 50 players (>24 live ships) plus NPC miners/builders, with
+    a ship ejection, a pod's true death, NPC deaths and a station kill whose
+    docked pilots vacate. Side 0 owns the injected second restart base, so the
+    station kill never eliminates a side.
+
+    The EJECT is the tape's FIRST death: its server-RNG draws then sit at the
+    stream positions the frozen RS-H51 goldens already prove byte-identical
+    (the eject direction's `MathF.Sin`/`f32::sin` differ by 1 ULP for some
+    yaw draws — see the report's deferred H43 finding)."""
+    players = _fleet(50)
+    # The ejecting pilot carries no mounted parts/ammo/fuel: no loot draw can
+    # precede its eject-direction draws.
+    players[50]["parts"] = []
+    players[50]["ammo"] = 0
+    players[50]["fuel"] = 0.0
+    # The docked pilots (the station kill's VacateStation walk).
+    players[1]["dockStation"] = 1051
+    players[3]["dockStation"] = 1051
+    players[52]["dockStation"] = 1052
+    npcs = [
+        _npc(10100, 1, MINER_HULL, 150.0, 0.0),
+        _npc(10101, 1, BUILDER_HULL, 150.0, 5.0),
+        _npc(10102, 0, MINER_HULL, 0.0, 5.0),
+    ]
+    steps = [
+        {"mode": "lives", "lives": 3},
+        # The ejection (kill credit + assist + pod conversion). It is the first
+        # death, so its direction draws are the tape-proven ones.
+        _dmg(1.0, 10050, 10000, 500.0),
+        # The ejected pod's true death (lifepod hull -> respawn, no eject).
+        _dmg(1.5, 10050, 10001, 500.0),
+        # The NPC miner/builder deaths (no owner -> no respawn).
+        _dmg(2.0, 10100, 10000, 500.0),
+        _dmg(2.5, 10101, 10002, 500.0),
+        _dmg(3.0, 10102, 10051, 500.0),
+        # The station kill: side 0 keeps its injected restart base; the docked
+        # pilots vacate (cookie rotation + the ghost relocation search).
+        _destroy(1051, 10051, 6.0),
+        {"mode": "tick", "now": f64(6.5)},
+    ]
+    return {"facts": _facts(), "extraStations": EXTRA,
+            "players": players, "npcs": npcs, "boardings": [],
+            "steps": steps}
+
+
+def scale100():
+    """(b) 2 sides × 100 players (200 peers / 200 ships): an ejection that is
+    the tape's first death (the tape-proven direction draws), the pod's true
+    death, NPC deaths and a station kill."""
+    players = _fleet(100)
+    # Ship 10100 (side 1, the tape's first death) carries no loot loadout, so
+    # its eject-direction draws are the tape-proven stream positions.
+    players[100]["parts"] = []
+    players[100]["ammo"] = 0
+    players[100]["fuel"] = 0.0
+    players[4]["dockStation"] = 1051
+    npcs = [_npc(10200, 1, MINER_HULL, 200.0, 0.0)]
+    steps = [
+        {"mode": "lives", "lives": 3},
+        _dmg(1.0, 10100, 10000, 1500.0),
+        _dmg(1.5, 10100, 10001, 1500.0),
+        _dmg(2.0, 10200, 10050, 500.0),
+        {"mode": "tick", "now": f64(3.0)},
+    ]
+    return {"facts": _facts(), "extraStations": EXTRA,
+            "players": players, "npcs": npcs, "boardings": [],
+            "steps": steps}
+
+
+BIGMAP_SECTORS = [1050, 1051, 1052, 1053, 1054, 1055, 1056, 1057, 1058, 1059,
+                  1060, 1061, 1062, 1063, 1064, 1065, 1066, 1067, 1068, 1069,
+                  1070, 1071, 1072, 1073, 1074, 1075]
+
+
+def bigmap():
+    """(c) a map with more than 16 sectors (m2xWE.igc: 26 clusters, 4 restart
+    stations) and a side elimination whose ships sit in DIFFERENT sectors —
+    the sector-order × model-order walk and the per-sector audiences are then
+    directly observable. Both of side 1's restart stations die in one step, so
+    the DeactivateSide cascade runs over side 1's ships in sector order."""
+    players = _fleet(6, sector=lambda k: BIGMAP_SECTORS[(k * 5) % len(BIGMAP_SECTORS)])
+    players[0]["dockStation"] = 4290   # side 1's station (vacated by the kill)
+    npcs = [_npc(10300, 1, MINER_HULL, 300.0, 0.0, sector=1075),
+            _npc(10301, 0, BUILDER_HULL, 0.0, 0.0, sector=1060)]
+    steps = [
+        {"mode": "lives", "lives": 3},
+        # A kill and an eject in the ships' own sectors (the same-sector
+        # audiences differ per sector).
+        _dmg(1.0, 10300, 10000, 500.0),
+        _dmg(1.5, 10006, 10000, 60.0),
+        _dmg(2.0, 10006, 10001, 60.0),
+        _dmg(2.5, 10006, 10000, 1500.0),
+        # Both of side 1's restart stations in one step: the side-elimination
+        # cascade (sector order × model order).
+        {"mode": "bothdestroy",
+         "a": _destroy(4290, 10000, 3.0),
+         "b": _destroy(4291, 10000, 3.0)},
+        {"mode": "tick", "now": f64(3.5)},
+    ]
+    return {"facts": _facts("facts-bigmap.json"), "extraStations": [],
+            "players": players, "npcs": npcs, "boardings": [],
+            "steps": steps}
+
+
+def parts():
+    """(d) a ship with more than 12 mounted parts: the C# `Ship.MountPart`
+    allows up to the wire's 255-part cap (Ship.cs:3408-3421), and the loot leg
+    rolls once per mounted part, so the draw counts and the drop rows prove the
+    per-ship list is sized by the ship, not by a fixed H12. The victim is an
+    NPC (no owner), so its death is a real death and no eject direction draw
+    follows the 22 loot rolls."""
+    players = _players()
+    npcs = [_npc(10200, 1, 14, 100.0, 30.0)]
+    npcs[0]["parts"] = [{"part": 9, "mount": m, "amount": 1, "fraction": 240}
+                        for m in range(20)]
+    npcs[0]["ammo"] = 10
+    npcs[0]["fuel"] = 5.0
+    steps = [
+        {"mode": "lives", "lives": 3},
+        # 20 mounted parts + ammo + fuel: 22 server-RNG rolls and their
+        # mission-RNG treasure directions, then the real NPC death.
+        _dmg(1.0, 10200, 10000, 500.0),
+        {"mode": "tick", "now": f64(1.5)},
+    ]
+    return {"facts": _facts(), "extraStations": EXTRA,
+            "players": players, "npcs": npcs, "boardings": [],
             "steps": steps}

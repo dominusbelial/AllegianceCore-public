@@ -18,9 +18,9 @@ DRIVER_IMPORT_NEW='use loss_mutant::rules::loss::{'
 CREDIT_NEUTER=('''        if kill_credit {
             if let Launcher::Ship(attacker) = launcher {''','''        if false && kill_credit {
             if let Launcher::Ship(attacker) = launcher {''')
-CREDIT_TO_VICTIM=('''            if self.eject_survivor(victim, launcher, p1, p2) {
-                return;
-            }''','''            if self.eject_survivor(victim, launcher, p1, p2) {
+CREDIT_TO_VICTIM=('''            if self.eject_survivor(victim, launcher, p1, p2)? {
+                return Ok(());
+            }''','''            if self.eject_survivor(victim, launcher, p1, p2)? {
                 if kill_credit {
                     if let Some(o) = owner {
                         self.scores[o].kills += 1;
@@ -29,7 +29,7 @@ CREDIT_TO_VICTIM=('''            if self.eject_survivor(victim, launcher, p1, p2
                         self.sides[si].kills += 1;
                     }
                 }
-                return;
+                return Ok(());
             }''')
 
 # Control 2 — the true-death branch's death counters (FedSrv.CPP:12025-12032):
@@ -54,21 +54,34 @@ DEATH_SKIP_SIDE=('''        if self.ships[victim].side != NA
 
 DEATH_SKIPS = [DEATH_SKIP_PEER, DEATH_SKIP_SIDE]
 
+# Control 3 (RS-F10) — the mission-sized storage must keep the native iteration
+# order. `DeactivateSide` walks `mission.Sectors.SelectMany(s => s.Models)`
+# (Server.Lobby.cs:341-345, fsmission.cpp:5318-5427); reversing the sector walk
+# reorders the elimination cascade's alerts, which the >16-sector tape sees.
+SECTOR_ORDER_ANCHOR=('''        for sec in 0..self.cfg.sector_count {
+            for &k in self.models.get(sec).map(|m| m.as_slice()).unwrap_or(&[]) {''','''        for sec in (0..self.cfg.sector_count).rev() {
+            for &k in self.models.get(sec).map(|m| m.as_slice()).unwrap_or(&[]) {''')
 
-def check(env,script,compare,difference,run):
+
+def check(env,script,storage_script,compare,difference,run):
     path=SCRATCH/'mutant-input.json'
     expected=compare(script,path,env)
+    # The storage control runs on the >16-sector tape: its elimination cascade
+    # spans sectors, so the sector-order walk is observable.
+    storage_path=SCRATCH/'mutant-storage-input.json'
+    storage_expected=compare(storage_script,storage_path,env,map_name='m2xWE.igc')
     source=(ROOT/'src/Allegiance.Server.Rust/src/rules/loss.rs').read_text()
     driver=(HERE/'driver.rs').read_text()
     assert DRIVER_IMPORT_OLD in driver,'driver import anchor absent'
     driver=driver.replace('rules::loss::','rules::loss_mutant::loss::')
     driver=driver.replace('use allegiance_server::rules::loss_mutant::loss::{',DRIVER_IMPORT_NEW)
     mutants=[
-        ('kill-credit-to-ejected-pod',[CREDIT_NEUTER,CREDIT_TO_VICTIM]),
-        ('lives-decrement-skipped', DEATH_SKIPS),
+        ('kill-credit-to-ejected-pod',[CREDIT_NEUTER,CREDIT_TO_VICTIM],script,path,expected),
+        ('lives-decrement-skipped', DEATH_SKIPS,script,path,expected),
+        ('sector-order-reversed',[SECTOR_ORDER_ANCHOR],storage_script,storage_path,storage_expected),
     ]
     receipts=[]
-    for name,edits in mutants:
+    for name,edits,tape,tape_path,tape_expected in mutants:
         crate=SCRATCH/'mutants'/name
         crate.mkdir(parents=True,exist_ok=True)
         m=source
@@ -113,19 +126,24 @@ lto = "thin"
 codegen-units = 1
 ''')
         run('cargo','build','--offline','--manifest-path',crate/'Cargo.toml','--release',env=env)
-        actual=run(crate/'target/release/loss-mutant',path,env=env)
-        assert expected!=actual,f'mutant survived: {name}'
-        diff=difference(expected,actual)
+        actual=run(crate/'target/release/loss-mutant',tape_path,env=env)
+        assert tape_expected!=actual,f'mutant survived: {name}'
+        diff=difference(tape_expected,actual)
         if name=='kill-credit-to-ejected-pod':
             # The first divergence is the lethal blow's step: the killer
             # peer's score row loses the kill (the ejected victim's row gains
             # one a row later).
             assert diff['step'] == 3 and diff['kind'] == 'score', diff
             assert 'kills' in diff['field'], diff
-        else:
+        elif name=='lives-decrement-skipped':
             # The first divergence is the clean bot death step: the side
             # death counter stops moving from that step on.
             assert diff['step'] == 4 and diff['kind'] in ('side', 'score'), diff
+        else:
+            # The storage control: the elimination cascade's alert order flips
+            # in the >16-sector tape (the first differing row is a packet row).
+            assert diff['kind'] == 'msg', diff
+            assert diff['step'] == 5, diff
         row=dict(name=name,**diff);receipts.append(row)
         print('caught compiled mutant: '+json.dumps(row),flush=True)
     return receipts

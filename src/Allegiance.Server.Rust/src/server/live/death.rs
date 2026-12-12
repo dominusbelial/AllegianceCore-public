@@ -47,6 +47,7 @@ pub struct Peer {
     pub entity: u64,
     pub cookie: u8,
 }
+#[derive(Clone)]
 pub struct Host {
     pub peers: Vec<Peer>,
     pub scores: BTreeMap<u32, loss::Score>,
@@ -56,6 +57,13 @@ pub struct Host {
     pub lives: i16,
     pub side_names: BTreeMap<i16, Vec<u8>>,
     server_random: NetRandom,
+    /// The named death failures this host recovered from (RS-F10): each one is
+    /// logged loudly and the match keeps running.
+    pub failures: Vec<String>,
+    /// The test-only injected-failure seam (RS-F10 item 2): the next death
+    /// fails with a named error before any rule runs, so the panic-safe host
+    /// can be proven without corrupting a real world.
+    fail_next_death: bool,
 }
 impl Host {
     pub fn new(seed: i32, lives: i16) -> Self {
@@ -68,7 +76,14 @@ impl Host {
             lives,
             side_names: BTreeMap::new(),
             server_random: NetRandom::new(seed),
+            failures: Vec::new(),
+            fail_next_death: false,
         }
+    }
+    /// Test-only seam (the C# oracle's `TestSeedPeers`/`TestPublicationCapture`
+    /// shape): make the next handled death fail with a named error.
+    pub fn fail_next_death(&mut self, fail: bool) {
+        self.fail_next_death = fail;
     }
     pub fn bind(&mut self, peer: u32, entity: u64, cookie: u8) {
         if let Some(p) = self.peers.iter_mut().find(|p| p.id == peer) {
@@ -96,7 +111,14 @@ impl Host {
         victim: u64,
         credit: Option<fire::Dealer>,
         hit: fire::Hit,
-    ) {
+    ) -> Result<(), loss::LossError> {
+        if self.fail_next_death {
+            self.fail_next_death = false;
+            return Err(loss::LossError {
+                what: "injected death failure",
+                detail: "test-only seam (Host::fail_next_death)".into(),
+            });
+        }
         let mut cfg = LossConfig::empty();
         cfg.lives = self.lives;
         cfg.rating_add = state.core.base.constants.float_constants[28].value();
@@ -148,14 +170,6 @@ impl Host {
                 identities.push(actor.identity);
             }
         }
-        assert!(
-            identities.len() <= loss::MAX_SHIPS,
-            "fixture H51 ship capacity checked at admission"
-        );
-        assert!(
-            self.peers.len() <= loss::MAX_PEERS,
-            "fixture H51 peer capacity checked at admission"
-        );
         for &identity in &identities {
             let ship = state.ships.ship(identity).unwrap();
             let actor = state
@@ -194,12 +208,7 @@ impl Host {
             out.ammo = ship.equipment.ammo;
             out.fuel = ship.equipment.fuel;
             for part in &ship.equipment.parts {
-                assert!(
-                    out.part_count < loss::MAX_PARTS,
-                    "fixture H51 part capacity"
-                );
-                out.parts[out.part_count] = (part.part_id, part.amount);
-                out.part_count += 1;
+                out.parts.push((part.part_id, part.amount));
             }
             cfg.ship_count += 1;
         }
@@ -225,10 +234,6 @@ impl Host {
             let Some(source) = state.retired_sources.get(&identity) else {
                 continue;
             };
-            assert!(
-                cfg.ship_count < loss::MAX_SHIPS,
-                "fixture H51 referenced-source capacity"
-            );
             let fact = &source.host;
             let out = &mut cfg.ships[cfg.ship_count];
             out.id = source.wire;
@@ -343,7 +348,7 @@ impl Host {
             std::mem::swap(mission, &mut state.random);
             std::mem::swap(server, &mut self.server_random);
         }
-        owner.kill_ship(
+        let outcome = owner.kill_ship(
             target,
             launcher,
             hit.amount,
@@ -355,6 +360,10 @@ impl Host {
             std::mem::swap(mission, &mut state.random);
             std::mem::swap(server, &mut self.server_random);
         }
+        // A failed death applies nothing (its own effects are dropped) and the
+        // host keeps the match running: the next death is handled as if this
+        // one never happened.
+        outcome?;
         for (i, peer) in owner.cfg.peers[..owner.cfg.peer_count].iter().enumerate() {
             self.scores.insert(peer.conn, owner.scores[i]);
             if let Some(p) = self.peers.iter_mut().find(|p| p.id == peer.conn) {
@@ -370,15 +379,17 @@ impl Host {
         let mut eject = None;
         if owner.ships[target].ejected {
             for _ in 0..owner.server_draws {
-                eject_random.next_max(5).expect("H51 loot draw");
+                eject_random.next_max(5).map_err(|_| loss::LossError {
+                    what: "death: H51 loot draw bound is invalid",
+                    detail: "Next(5)".into(),
+                })?;
             }
-            let hull = state
-                .core
-                .base
-                .hulls
-                .get(owner.ships[target].hull)
-                .unwrap()
-                .clone();
+            let Some(hull) = state.core.base.hulls.get(owner.ships[target].hull).cloned() else {
+                return Err(loss::LossError {
+                    what: "death: eject hull is not in the core catalog",
+                    detail: format!("hull {}", owner.ships[target].hull),
+                });
+            };
             let look = match launcher {
                 loss::Launcher::Ship(i) => (owner.cfg.ships[i].sector
                     == owner.cfg.ships[target].sector)
@@ -399,32 +410,52 @@ impl Host {
                 hull: &hull,
                 eject: None,
             };
-            assert!(
-                state
-                    .ships
-                    .eject(victim, hit.position1, look, &mut eject_random, &mut site)
-            );
+            if !state
+                .ships
+                .eject(victim, hit.position1, look, &mut eject_random, &mut site)
+            {
+                return Err(loss::LossError {
+                    what: "death: H43 eject refused the pod conversion",
+                    detail: "dock::World::eject returned false".into(),
+                });
+            }
             eject = site.eject;
         }
-        for message in owner.messages()[..owner.msg_count()].iter().flatten() {
+        for message in owner.messages().iter().flatten() {
             let mut bytes = message.bytes[..message.len].to_vec();
             if let Some((position, velocity, forward)) = eject {
-                let frame = crate::wire::frame::Frame::unpack(&bytes).expect("H51 frame");
+                let frame =
+                    crate::wire::frame::Frame::unpack(&bytes).map_err(|_| loss::LossError {
+                        what: "death: captured H51 frame does not unpack",
+                        detail: format!("conn {}", message.conn),
+                    })?;
                 if let Some(raw) = frame
                     .messages()
                     .next()
                     .filter(|m| crate::wire::frame::Header::read(m).is_some_and(|h| h.fmid == 77))
                 {
                     let mut notice =
-                        crate::wire::messages_070_112::Eject::decode(raw).expect("H51 EJECT");
+                        crate::wire::messages_070_112::Eject::decode(raw).map_err(|_| {
+                            loss::LossError {
+                                what: "death: captured EJECT does not decode",
+                                detail: format!("conn {}", message.conn),
+                            }
+                        })?;
                     notice.body.position = position.0;
                     notice.body.velocity = velocity.0;
                     notice.body.forward = forward.0;
                     let mut msg = [0u8; 48];
-                    let n = notice.encode(&mut msg).expect("H43 EJECT");
+                    let n = notice.encode(&mut msg).map_err(|_| loss::LossError {
+                        what: "death: H43 EJECT re-encode failed",
+                        detail: format!("conn {}", message.conn),
+                    })?;
                     bytes.resize(n + 4, 0);
-                    crate::wire::frame::pack_into(&[&msg[..n]], &mut bytes)
-                        .expect("H43 eject frame");
+                    crate::wire::frame::pack_into(&[&msg[..n]], &mut bytes).map_err(|_| {
+                        loss::LossError {
+                            what: "death: H43 eject frame does not fit",
+                            detail: format!("conn {}", message.conn),
+                        }
+                    })?;
                 }
             }
             self.packets.push((message.conn, bytes));
@@ -452,7 +483,12 @@ impl Host {
                 ship.equipment.ammo = 0;
                 ship.equipment.fuel = 0.;
                 ship.equipment.energy = 0.;
-                let hull = state.core.base.hulls.get(next.hull).unwrap();
+                let Some(hull) = state.core.base.hulls.get(next.hull) else {
+                    return Err(loss::LossError {
+                        what: "death: next hull is not in the core catalog",
+                        detail: format!("ship {id} hull {}", next.hull),
+                    });
+                };
                 ship.change_hull(hull, hit.time);
                 if !next.ejected {
                     ship.position = Vector([next.x, next.y, next.z]);
@@ -464,7 +500,12 @@ impl Host {
                     .find(|s| s.kind == sight::StaticKind::Station && s.wire_id == next.station)
                     .map(|s| s.identity);
                 ship.set_station(station, hit.time);
-                let actor = state.actors.iter_mut().find(|a| a.identity == id).unwrap();
+                let Some(actor) = state.actors.iter_mut().find(|a| a.identity == id) else {
+                    return Err(loss::LossError {
+                        what: "death: dead ship has no actor record",
+                        detail: format!("ship {id}"),
+                    });
+                };
                 actor.health.fraction = next.fraction;
                 actor.health.max_hp = hull.hit_points.value();
                 actor.health.defense = hull.defense_type;
@@ -481,6 +522,7 @@ impl Host {
                 state.ships.move_to(id, next.sector, &mut NoSite);
             }
         }
+        Ok(())
     }
 }
 struct EjectSite<'a> {
@@ -538,10 +580,48 @@ impl State {
         });
         self.host_death(identity);
     }
+    /// The synchronous lethal callback into the H51 host rules.
+    ///
+    /// RS-F10: the host is restored on every exit path — a named failure or a
+    /// panic while handling ONE death is logged loudly and the match keeps
+    /// running, so later deaths still emit their KILL_SHIP/eject exactly as
+    /// the C# server does. (The old `take()`-then-panic path left `host` as
+    /// `None`, silently skipping every later death for the rest of the match.)
     pub(super) fn host_death(&mut self, victim: u64) {
-        let Some(mut host) = self.host.take() else {
+        let Some(host) = self.host.take() else {
             return;
         };
+        // The recovery copy: a panic drops the closure's host value, and the
+        // pre-death host (scores, cookies, RNG stream) must survive it.
+        let backup = host.clone();
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            self.apply_death(host, victim)
+        }));
+        let (mut host, error) = match outcome {
+            Ok(pair) => pair,
+            Err(payload) => {
+                let reason = panic_text(payload);
+                eprintln!(
+                    "[H51 death] ship {victim} panicked: {reason}; host restored, later deaths continue"
+                );
+                let mut host = backup;
+                host.failures
+                    .push(format!("death of ship {victim} panicked: {reason}"));
+                (host, None)
+            }
+        };
+        if let Some(error) = error {
+            host.failures
+                .push(format!("death of ship {victim}: {error}"));
+            eprintln!("[H51 death] ship {victim}: {error}; host restored, later deaths continue");
+        }
+        self.host = Some(host);
+    }
+
+    /// One death's host work, single-exit: the host value is always returned so
+    /// the caller can restore it (no `take()` across fallible code without a
+    /// recovery path).
+    fn apply_death(&mut self, mut host: Host, victim: u64) -> (Host, Option<loss::LossError>) {
         let event = self.effects.iter().rev().find_map(|e| {
             if let Effect::Kill {
                 victim: id,
@@ -557,7 +637,13 @@ impl State {
         });
         if let Some((credit, hit)) = event {
             let first = host.packets.len();
-            host.kill(self, victim, credit, hit);
+            if let Err(error) = host.kill(self, victim, credit, hit) {
+                // The failed death's own packets are dropped: the next death's
+                // output is exactly what the C# server would emit.
+                host.packets.truncate(first);
+                host.loot.truncate(first.min(host.loot.len()));
+                return (host, Some(error));
+            }
             let dead: Vec<_> = self
                 .actors
                 .iter()
@@ -570,6 +656,159 @@ impl State {
             self.effects
                 .extend((first..host.packets.len()).map(|index| Effect::HostPacket { index }));
         }
-        self.host = Some(host);
+        (host, None)
+    }
+}
+
+/// The panic payload as text (a string panic keeps its message; anything else
+/// is named by type, since `Any::type_id` is the stable identifier here).
+fn panic_text(payload: Box<dyn std::any::Any + Send>) -> String {
+    if let Some(text) = payload.downcast_ref::<&str>() {
+        (*text).to_owned()
+    } else if let Some(text) = payload.downcast_ref::<String>() {
+        text.clone()
+    } else {
+        "non-string panic payload".to_owned()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::data::catalog::{MissionMap, StaticCore};
+    use crate::data::file_map::BootOptions;
+    use crate::data::igc::File;
+    use crate::server::live::LiveWorld;
+    use crate::tick::Owner;
+    use std::path::PathBuf;
+    use std::sync::Arc;
+
+    fn fixture() -> PathBuf {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/Allegiance.Server.Rust.Tests/fixtures/process/live")
+    }
+
+    /// RS-F10 item 2: a failure in ONE death must not disable later deaths. The
+    /// test-only seam fails the first handled death (a named, logged error);
+    /// the second death in the same match still emits its KILL_SHIP and its
+    /// EJECT, exactly as the C# server does.
+    #[test]
+    fn one_failed_death_does_not_disable_later_deaths() {
+        let dir = fixture();
+        let core = Arc::new(
+            StaticCore::load(
+                &File::parse(&std::fs::read(dir.join("core.igc")).unwrap(), false).unwrap(),
+            )
+            .unwrap(),
+        );
+        let map = MissionMap::load(
+            &File::parse(&std::fs::read(dir.join("map.igc")).unwrap(), false).unwrap(),
+        )
+        .unwrap();
+        let options = BootOptions {
+            teams: 2,
+            civ_ids: vec![0, 1],
+            side_names: vec![Some("Gold".into()), Some("Blue".into())],
+            spawn_count: 0,
+            initial_population: false,
+            replace_stations: false,
+            civ_seed: 123,
+            ..Default::default()
+        };
+        let boot = crate::data::population::boot(&core, &map, &options).unwrap();
+        let mut owner = Owner::new(20);
+        let key = owner.bring_up(boot);
+        let mut world = LiveWorld::from_boot(
+            key,
+            &owner.world(key).unwrap().boot,
+            Arc::clone(&core),
+            0.0,
+            NetRandom::new(123),
+        )
+        .unwrap();
+        world.set_server_ship_allocator(0, &[]);
+        let sector = map.clusters[0].cluster_id;
+        let hull = core.base.hulls.rows()[0].hull_id;
+        let ga = core.civilizations.get(0).map(|c| &c.gas_base_attributes);
+        let victim = world
+            .insert_ship(900, hull, Some(0), sector, Vector::default(), 0.0, ga)
+            .unwrap();
+        let killer = world
+            .insert_ship(
+                901,
+                hull,
+                Some(1),
+                sector,
+                Vector::default(),
+                0.0,
+                core.civilizations.get(1).map(|c| &c.gas_base_attributes),
+            )
+            .unwrap();
+        world.state.host = Some(Host::new(123, 32767));
+        let host = world.state.host.as_mut().unwrap();
+        host.bind(700, victim, 0);
+        host.bind(701, killer, 0);
+        let identity_to_wire = |world: &LiveWorld, id: u64| world.state.wire_for_identity(id);
+        let victim_wire = identity_to_wire(&world, victim).unwrap();
+        let dealer = fire::Dealer {
+            id: killer,
+            mission: key.incarnation,
+            side: Some(1),
+            kind: fire::DealerKind::Ship,
+            player: true,
+            experience: 0.0,
+        };
+        let hit = fire::Hit {
+            damage_type: 0,
+            amount: 500.0,
+            time: 1.0,
+            position1: Vector::default(),
+            position2: Vector::default(),
+            launcher: Some(dealer),
+        };
+        let kill = |victim: u64| Effect::Kill {
+            victim,
+            credit: Some(dealer),
+            hit,
+            offer: None,
+        };
+        // 1. The injected failure: the death is skipped, logged and recovered.
+        world.state.effects.push(kill(victim));
+        world.state.host.as_mut().unwrap().fail_next_death(true);
+        world.state.host_death(victim);
+        let host = world
+            .state
+            .host
+            .as_ref()
+            .expect("host restored after failure");
+        assert!(
+            host.failures
+                .iter()
+                .any(|f| f.contains("injected death failure")),
+            "the failure must be logged loudly: {:?}",
+            host.failures
+        );
+        assert!(host.packets.is_empty(), "the failed death emitted nothing");
+        // 2. The next death in the same match still runs the real rules.
+        world.state.effects.push(kill(victim));
+        world.state.host_death(victim);
+        let host = world.state.host.as_ref().expect("host present");
+        let mut fmids = Vec::new();
+        for (_, bytes) in &host.packets {
+            let frame = crate::wire::frame::Frame::unpack(bytes).expect("captured frame");
+            for message in frame.messages() {
+                if let Some(header) = crate::wire::frame::Header::read(message) {
+                    fmids.push(header.fmid);
+                }
+            }
+        }
+        assert!(
+            fmids.contains(&105),
+            "the second death must emit KILL_SHIP (ship {victim_wire}): {fmids:?}"
+        );
+        assert!(
+            fmids.contains(&77),
+            "the second death must emit EJECT: {fmids:?}"
+        );
     }
 }

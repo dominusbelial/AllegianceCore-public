@@ -112,7 +112,7 @@
   "GameConfig.Goals": "src/Allegiance.Server.Rust/src/server/configured.rs:66",
   "GameConfig.Lives": "src/Allegiance.Server.Rust/src/server/configured.rs:120",
   "GameConfig.SquadGame": "src/Allegiance.Server.Rust/src/server/configured.rs:85",
-  "GameConfig.MaxPlayersPerTeam": "src/Allegiance.Server.Rust/src/server/configured.rs:118",
+  "GameConfig.MaxPlayersPerTeam": "src/Allegiance.Server.Rust/src/server/configured.rs:118; src/Allegiance.Server.Rust/src/server/process.rs:1289",
   "GameConfig.MaxTeamImbalance": "src/Allegiance.Server.Rust/src/server/configured.rs:119",
   "GameConfig.Password": "src/Allegiance.Server.Rust/src/server/configured.rs:79",
   "GameConfig.AllowFriendlyFire": "src/Allegiance.Server.Rust/src/server/configured.rs:93",
