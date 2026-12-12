@@ -46,9 +46,17 @@ pub fn run(script: &Value) -> String {
         String::new()
     };
     if bench {
+        // The trace dump is a proof artifact (it formats rows), not the loss
+        // path: a fresh engine runs the same step sequence with the dump off,
+        // so the counters isolate the handler calls (assembly is outside the
+        // counted window, exactly like the RS-H51 receipt).
+        let mut handlers = build(script);
         let (a0, b0) = crate::alloc_counts();
         let t0 = std::time::Instant::now();
-        run_steps(&mut engine, script, &mut out);
+        for step in script["steps"].as_array().unwrap() {
+            let _ = apply(&mut handlers, step);
+            handlers.clear_messages();
+        }
         let (a1, b1) = crate::alloc_counts();
         eprintln!(
             "BENCH steps={} elapsed_ns={} alloc_count={} alloc_bytes={}",
@@ -57,9 +65,8 @@ pub fn run(script: &Value) -> String {
             a1.saturating_sub(a0),
             b1.saturating_sub(b0)
         );
-    } else {
-        run_steps(&mut engine, script, &mut out);
     }
+    run_steps(&mut engine, script, &mut out);
     out
 }
 
@@ -67,7 +74,7 @@ fn run_steps(engine: &mut Loss, script: &Value, out: &mut String) {
     for (k, step) in script["steps"].as_array().unwrap().iter().enumerate() {
         let mode = step["mode"].as_str().unwrap();
         let outcome = apply(engine, step);
-        dump(out, k, mode, &outcome, engine);
+        dump(out, k, mode, outcome, engine);
     }
 }
 
@@ -128,9 +135,6 @@ pub fn build(script: &Value) -> Loss {
         }
     }
     for st in ordered.into_iter() {
-        if station_slot >= loss::MAX_STATIONS {
-            break;
-        }
         let (id, side, cluster, name, x, y, z, caps_src): (
             i16,
             i16,
@@ -208,14 +212,24 @@ pub fn build(script: &Value) -> Loss {
     let first_sector = facts["firstSector"].as_i64().unwrap() as i16;
     for (k, p) in script["players"].as_array().unwrap().iter().enumerate() {
         let mut f = ship_fact(p);
-        f.sector = first_sector;
+        // A scripted ship may name its own cluster (the scale fixtures spread
+        // ships over the map's sectors so the sector-order walks are covered).
+        f.sector = p
+            .get("sector")
+            .and_then(Value::as_i64)
+            .map(|id| id as i16)
+            .unwrap_or(first_sector);
         f.owner = k as i16;
         cfg.ships[k] = f;
         cfg.ship_count = k + 1;
     }
     for n in script["npcs"].as_array().unwrap().iter() {
         let mut f = ship_fact(n);
-        f.sector = first_sector;
+        f.sector = n
+            .get("sector")
+            .and_then(Value::as_i64)
+            .map(|id| id as i16)
+            .unwrap_or(first_sector);
         cfg.ships[cfg.ship_count] = f;
         cfg.ship_count += 1;
     }
@@ -273,14 +287,14 @@ fn name_bytes(s: &str) -> [u8; 32] {
 }
 
 fn ship_fact(p: &Value) -> ShipFact {
-    let mut parts = [(0i16, 0i16); loss::MAX_PARTS];
-    let mut part_count = 0;
+    // Every mounted part the script names: the mission-sized storage has no
+    // fixed per-ship capacity (the wire's `nParts` byte is the only cap).
+    let mut parts = Vec::new();
     for part in p["parts"].as_array().unwrap() {
-        parts[part_count] = (
+        parts.push((
             part["part"].as_i64().unwrap() as i16,
             part["amount"].as_i64().unwrap() as i16,
-        );
-        part_count += 1;
+        ));
     }
     ShipFact {
         id: p["shipId"].as_i64().unwrap() as i16,
@@ -299,7 +313,6 @@ fn ship_fact(p: &Value) -> ShipFact {
         vz: p["vz"].as_f64().unwrap() as f32,
         owner: loss::NA,
         parts,
-        part_count,
         ammo: p
             .get("ammo")
             .map(|a| a.as_i64().unwrap() as i16)
@@ -316,7 +329,7 @@ fn ship_fact(p: &Value) -> ShipFact {
     }
 }
 
-fn apply(engine: &mut Loss, step: &Value) -> String {
+fn apply(engine: &mut Loss, step: &Value) -> &'static str {
     let mode = step["mode"].as_str().unwrap();
     match mode {
         "damage" => {
@@ -336,10 +349,10 @@ fn apply(engine: &mut Loss, step: &Value) -> String {
                 vec3(&step["p2"]),
             );
             match result {
-                DamageResult::NoDamage => "nodamage".to_string(),
-                DamageResult::ShieldDamage => "shielddamage".to_string(),
-                DamageResult::HullDamage => "hulldamage".to_string(),
-                DamageResult::Killed => "killed".to_string(),
+                DamageResult::NoDamage => "nodamage",
+                DamageResult::ShieldDamage => "shielddamage",
+                DamageResult::HullDamage => "hulldamage",
+                DamageResult::Killed => "killed",
             }
         }
         "destroy" => {
@@ -357,16 +370,16 @@ fn apply(engine: &mut Loss, step: &Value) -> String {
                 step["amount"].as_f64().unwrap() as f32,
             );
             match result {
-                DamageResult::NoDamage => "nodamage".to_string(),
-                DamageResult::ShieldDamage => "shielddamage".to_string(),
-                DamageResult::HullDamage => "hulldamage".to_string(),
-                DamageResult::Killed => "killed".to_string(),
+                DamageResult::NoDamage => "nodamage",
+                DamageResult::ShieldDamage => "shielddamage",
+                DamageResult::HullDamage => "hulldamage",
+                DamageResult::Killed => "killed",
             }
         }
         "bothdestroy" => {
             apply(engine, &step["a"]);
             apply(engine, &step["b"]);
-            "both".to_string()
+            "both"
         }
         "capture" => {
             let station = engine
@@ -376,7 +389,7 @@ fn apply(engine: &mut Loss, step: &Value) -> String {
                 .ship_index(step["by"].as_i64().unwrap() as i16)
                 .unwrap();
             engine.capture_station(station, captor);
-            "captured".to_string()
+            "captured"
         }
         "rescue" => {
             let pod = engine
@@ -386,36 +399,36 @@ fn apply(engine: &mut Loss, step: &Value) -> String {
                 .ship_index(step["by"].as_i64().unwrap() as i16)
                 .unwrap();
             engine.perform_rescue(pod, rescuer);
-            "ok".to_string()
+            "ok"
         }
         "rescuestation" => {
             let pod = engine
                 .ship_index(step["pod"].as_i64().unwrap() as i16)
                 .unwrap();
             engine.perform_station_rescue(pod);
-            "ok".to_string()
+            "ok"
         }
         "depart" => {
             let side = engine
                 .side_index(step["side"].as_i64().unwrap() as i16)
                 .unwrap();
             engine.depart_side(side);
-            "ok".to_string()
+            "ok"
         }
-        "tick" => "tick".to_string(),
+        "tick" => "tick",
         // The unlist harness control (rotation suppression) has no engine
         // state — the engine models no mission rotation at all.
-        "unlist" => "ok".to_string(),
+        "unlist" => "ok",
         "lives" => {
             engine.set_lives(step["lives"].as_i64().unwrap() as i16);
-            "ok".to_string()
+            "ok"
         }
         "deathset" => {
             engine.set_deaths(
                 step["player"].as_i64().unwrap() as usize,
                 step["deaths"].as_i64().unwrap() as i32,
             );
-            "ok".to_string()
+            "ok"
         }
         other => panic!("unknown mode {other}"),
     }

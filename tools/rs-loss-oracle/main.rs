@@ -40,8 +40,27 @@ pub fn alloc_counts() -> (u64, u64) {
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     if args.len() < 2 {
-        eprintln!("usage: loss_oracle <script.json>");
+        eprintln!("usage: loss_oracle <script.json> [--map <map.igc>...]");
         std::process::exit(1);
+    }
+    // RS-F10 diagnostic: count a map's clusters/stations through the same
+    // MissionMap::load the boot uses, so a scale fixture can name a map with
+    // more sectors than the old fixed array allowed.
+    if args[1] == "--map" {
+        for path in &args[2..] {
+            let raw = std::fs::read(path).unwrap();
+            let file =
+                allegiance_server::data::igc::File::parse(&raw, false).expect("parseable map");
+            let map = allegiance_server::data::catalog::MissionMap::load(&file).expect("map loads");
+            println!(
+                "{} clusters={} stations={} asteroids={}",
+                path,
+                map.clusters.len(),
+                map.stations.len(),
+                map.asteroids.len()
+            );
+        }
+        return;
     }
     let script = std::fs::read(&args[1]).unwrap();
     let value: serde_json::Value = serde_json::from_slice(&script).unwrap();

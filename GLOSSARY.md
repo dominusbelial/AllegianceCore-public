@@ -202,6 +202,19 @@ list in **reverse**.
   `docs/reports/RS_H69G_LIVE_RULES_FAMILIES.md`. The host death/eject/scoring
   path, peer wallets, treasure acknowledges, launcher magazines and the remaining
   H42–H50 families stay with RS-H69F/H69G follow-ups and are still gated.
+- **Rust loss engine capacity and the death host (RS-F10)** —
+  `src/Allegiance.Server.Rust/src/rules/loss.rs` sizes every aftermath store from
+  the mission (sides, peers, actors + referenced retired launchers, the map's
+  sectors, stations, the core hull catalog, each ship's mounted parts, the
+  per-step packet pool) and logs a named failure instead of asserting on a
+  game-reachable path; `src/Allegiance.Server.Rust/src/server/live/death.rs`
+  restores the H51 host on every exit path, so one failed or panicking death
+  cannot disable later deaths. `src/Allegiance.Server.Rust/src/server/process.rs`
+  keeps only the C#/native MISSIONDEF per-team cap (1..=200). C#
+  `Server.Combat.cs:1788-2185`, `Server.Lobby.cs:330-405`, `MissionParamsMsg.cs:548`;
+  native `FedSrv/FedSrv.CPP:11637-12085`, `fsmission.cpp:5318-5427`, `Igc/igc.h:1452-1456`.
+  Proof: `tools/rs-loss-oracle` (scale50/scale100/bigmap/parts goldens);
+  receipt: `docs/reports/RS_F10_LOSS_CAPACITY.md`.
 - **Rust session flight path (RS-H69F, fixture only)** —
   `src/Allegiance.Server.Rust/src/server/live/registry.rs` gives H24 a
   generation-safe projection of the canonical H43 entities and object allocator;

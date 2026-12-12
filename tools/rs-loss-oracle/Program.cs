@@ -341,7 +341,12 @@ static Ship AssembleShip(Mission mission, Sector sector, JsonElement p)
     {
         SideId = (short)p.GetProperty("side").GetInt32(),
     };
-    mission.PlaceShip(ship, sector);
+    // A scripted ship may name its own cluster (the scale fixtures spread ships
+    // over the map's sectors so the sector-order walks are covered).
+    var where = p.TryGetProperty("sector", out var named)
+        ? mission.Sectors.FirstOrDefault(s => s.Id == named.GetInt16()) ?? sector
+        : sector;
+    mission.PlaceShip(ship, where);
     if (p.TryGetProperty("dockStation", out var dock) && dock.GetInt16() >= 0)
         ship.StationId = dock.GetInt16();
     foreach (var part in p.GetProperty("parts").EnumerateArray())
@@ -370,7 +375,13 @@ static Srv Boot(string art)
         [
             new()
             {
-                Name = "RS-H51 combat aftermath", Map = "XXV_simple.igc",
+                Name = "RS-H51 combat aftermath",
+                // RS-F10: the scale fixtures boot a map with more sectors than
+                // the old H51 fixed array (MAX_SECTORS 16) could hold; the
+                // default stays the frozen RS-H51 world.
+                Map = Environment.GetEnvironmentVariable("RS_H51_MAP") is { Length: > 0 } mapName
+                    ? mapName
+                    : "XXV_simple.igc",
                 Teams = int.TryParse(Environment.GetEnvironmentVariable("RS_H51_TEAMS"), out var t) ? t : 2,
                 CivIds = Environment.GetEnvironmentVariable("RS_H51_CIVS") is { } c
                     ? c.Split(',').Select(int.Parse).ToArray() : [1, 3],

@@ -1,18 +1,23 @@
 {
   "schema": "rs-h51-loss-goldens/1",
   "ownedSources": {
-    "src/Allegiance.Server.Rust/src/rules/loss.rs": "dda69047d97b4d96294dbddc00939200b3b4aedd0325f42394eff38efa4d4654",
-    "tools/rs-loss-oracle/Program.cs": "ccabf8ad878454fea08c6d7702d725efcd94b36365a87452713cd6ae95e22047",
-    "tools/rs-loss-oracle/check.py": "568a16d502b26b350a000bf19249df6c0531cbb22802ce88271745ef691d2957",
-    "tools/rs-loss-oracle/corpus.py": "a425f592186441e64e72986fb9f22784d06b7f8b4137ced8d52af1fa8e61c950",
-    "tools/rs-loss-oracle/driver.rs": "86b78c6853edc84e70033b374524930b8c624e0a363b5a7caa38ed5200f198ca",
+    "src/Allegiance.Server.Rust/src/rules/loss.rs": "d62f59346872c0bbdc31069372883341b3202daeb0a571b6ac1cbc62d432a1a2",
+    "tools/rs-loss-oracle/Program.cs": "594659dfbaac77e9c314246c562ddb58d6f0c614399294522d707413f1ba3275",
+    "tools/rs-loss-oracle/check.py": "af002792269cd5abf1ba285370adf452aa143f185830b834b8cbbfaec02ed581",
+    "tools/rs-loss-oracle/corpus.py": "fb4bcd70c17bfa2068133d473547a1b8690ef152a9b14bdd659cabfbbb84b2fe",
+    "tools/rs-loss-oracle/driver.rs": "df7882779d47bef00cd011272bc52208fe787c90edd77ea608b97856738cc40a",
+    "tools/rs-loss-oracle/facts-bigmap.json": "71a1117ef64d332bf75eef48f7970255a9a35d8f3cdaa06084728571d71f73ab",
     "tools/rs-loss-oracle/facts.json": "3932490eace7d7c4dd388cac9f720684af7bbfe8c23dc07ee668e8ea5d501d13",
-    "tools/rs-loss-oracle/main.rs": "5018c6a62b04f0c1aed8d800b347384ec2069ae18fb77b734f8a5e348d12cc28",
-    "tools/rs-loss-oracle/mutants.py": "c49d425d8482910502a306ab1dc29c7bc56073123c887b12066c4c3b88ada502",
+    "tools/rs-loss-oracle/main.rs": "30079aa11b98b30c66644a4b90e3a38dcffe37c195d3f04bb4ca349012efb337",
+    "tools/rs-loss-oracle/mutants.py": "5f6ac99457735039c8ff841b1791b3e0e7f986b91c20ce9955bd800e7f3b3990",
     "tools/rs-loss-oracle/rs-loss-oracle.csproj": "76bbc75d4f862a9c4abeb8100764d552c1064d59b6dbfb80e8d24f65b64e80b2"
   },
   "goldens": {
+    "bigmap.trace.gz": "560aa4100a050547e4092eb07f796ad9dcaff922ffdfbcb122da3e1318b101e3",
     "live.trace.gz": "4427df9b4db9cb10f5cd0318633ad4a119f416c29e3b4a4a78995d5914b1ad32",
+    "parts.trace.gz": "9a0de74220f4aab4457cf925396f314fd5efe44f9273139b072ff7817fdece96",
+    "scale100.trace.gz": "31d364175d217206569810205e723566f6959bcfedd1dc8abcbea87a373f92cf",
+    "scale50.trace.gz": "ea90e83988a3d0349c2d4ef498ef6bdb5e29c9fd3f4c7875b4bf77ed0fd16dfb",
     "scripted.trace.gz": "e05603b53cfe9a7bd6cf9718288df320670b392aa20b977ed0df0c2f9c047e61",
     "smoke.trace.gz": "5d3770b34c1a434059a83d5eb14994af579fc2950ab1d9135e30cd5f1984740b"
   }

@@ -2489,7 +2489,7 @@
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:206",
       "consumer": "RS-H17",
-      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:118"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:118; src/Allegiance.Server.Rust/src/server/process.rs:1289"
     },
     {
       "id": "GameConfig.Password",

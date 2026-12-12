@@ -91,24 +91,31 @@ def difference(expected,actual):
     return dict(field='row-count',expected=len(a),actual=len(b))
 
 
-def compare(script,path,e,binary=RS):
+def compare(script,path,e,binary=RS,map_name=None):
+    env = dict(e)
+    if map_name is not None:
+        env['RS_H51_MAP'] = map_name
     path.write_text(json.dumps(script,separators=(',',':'))+'\n')
-    cs=run('dotnet',CS,path,env=e)
-    rs=run(binary,path,env=e)
+    cs=run('dotnet',CS,path,env=env)
+    rs=run(binary,path,env=env)
     if cs!=rs:
         (SCRATCH/'expected.trace').write_bytes(cs);(SCRATCH/'actual.trace').write_bytes(rs)
         raise AssertionError(json.dumps(difference(cs,rs)))
     return cs
 
 
-def facts_drift(e):
-    """Re-measure the production world and require the frozen facts.json to
-    match byte-for-byte (the C# serializer is deterministic)."""
-    live=run('dotnet',CS,'facts',env=e)
-    frozen=(HERE/'facts.json').read_bytes()
+def facts_drift(e, facts_name='facts.json', map_name=None):
+    """Re-measure the production world and require the frozen facts file to
+    match byte-for-byte (the C# serializer is deterministic). RS-F10: each
+    fixture names the world it froze (the big-map fixture boots m2xWE.igc)."""
+    env = dict(e)
+    if map_name is not None:
+        env['RS_H51_MAP'] = map_name
+    live=run('dotnet',CS,'facts',env=env)
+    frozen=(HERE/facts_name).read_bytes()
     if live!=frozen:
-        (SCRATCH/'facts-live.json').write_bytes(live)
-        raise AssertionError('frozen facts.json drifted from the live production world; deliberate re-freeze required')
+        (SCRATCH/('facts-live-'+facts_name)).write_bytes(live)
+        raise AssertionError(f'frozen {facts_name} drifted from the live production world; deliberate re-freeze required')
 
 
 def owned_sources():
@@ -131,9 +138,21 @@ def main():
     with open('/tmp/allegiance-test-tiers.lock','a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         if not args.no_build: build(e)
-        facts_drift(e)
-        for name,script in [('smoke',corpus.smoke()),('scripted',corpus.scripted()),('live',corpus.live())]:
-            data=compare(script,SCRATCH/(name+'.json'),e)
+        # name, tape, frozen facts file, boot map (none = XXV_simple.igc)
+        fixtures=[('smoke',corpus.smoke,'facts.json',None),
+                  ('scripted',corpus.scripted,'facts.json',None),
+                  ('live',corpus.live,'facts.json',None),
+                  ('scale50',corpus.scale50,'facts.json',None),
+                  ('scale100',corpus.scale100,'facts.json',None),
+                  ('bigmap',corpus.bigmap,'facts-bigmap.json','m2xWE.igc'),
+                  ('parts',corpus.parts,'facts.json',None)]
+        drifted=set()
+        for name,tape,facts_file,map_name in fixtures:
+            if (facts_file,map_name) not in drifted:
+                facts_drift(e,facts_file,map_name)
+                drifted.add((facts_file,map_name))
+            script=tape()
+            data=compare(script,SCRATCH/(name+'.json'),e,map_name=map_name)
             golden=GOLDENS/(name+'.trace.gz')
             if args.write:
                 golden.write_bytes(gzip.compress(data,mtime=0))
@@ -141,7 +160,7 @@ def main():
             row=dict(name=name,steps=len(script['steps']),sha256=sha(data));receipt['rows'].append(row);print(json.dumps(row),flush=True)
         if args.negative_controls:
             import mutants
-            receipt['negativeControls']=mutants.check(e,corpus.scripted(),compare,difference,run)
+            receipt['negativeControls']=mutants.check(e,corpus.scripted(),corpus.bigmap(),compare,difference,run)
         manifest={'schema':'rs-h51-loss-goldens/1','ownedSources':owned_sources(),
                   'goldens':{p.name:sha(p.read_bytes()) for p in sorted(GOLDENS.iterdir()) if p.name!='manifest.json'}}
         if args.write: (GOLDENS/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')

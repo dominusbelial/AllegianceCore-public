@@ -50,26 +50,24 @@ use crate::wire::messages_113_166::EnterLifepod;
 use crate::wire::schema::SchemaError;
 
 use std::borrow::Cow;
+use std::ops::{Deref, DerefMut, Index, IndexMut};
+use std::ops::{Range, RangeFull, RangeTo};
 
-/// Fixed capacities — the engine grows at the world-assembly high-water mark
-/// and its steady-state paths allocate nothing (the `rules::economy` shape).
-pub const MAX_SIDES: usize = 6;
-pub const MAX_PEERS: usize = 8;
-pub const MAX_SHIPS: usize = 24;
-/// The frozen hull catalog capacity (the core carries ~450 hulls).
-pub const MAX_HULLS: usize = 512;
-pub const MAX_STATIONS: usize = 8;
-/// The mission's sector order (facts.sectors) — the DeactivateSide snapshot
-/// walks `mission.Sectors` in this order, each sector's model list in its own
-/// order (Ship.Models).
-pub const MAX_SECTORS: usize = 16;
-pub const MAX_PARTS: usize = 12;
-pub const MAX_TRACK: usize = 8;
-/// The per-step message pool — sized at the world-assembly high-water mark
-/// (a simultaneous double station elimination fans out hundreds of alerts).
-pub const MAX_MESSAGES: usize = 1024;
+/// The aftermath packet buffer bound — the wire's fixed message sizes plus the
+/// `FedPacket` framing head (the largest aftermath alert is a KILL_SHIP frame;
+/// the chat frames are smaller). Not a mission capacity: an oversized frame is
+/// a named, logged failure (`send_packed`), never a panic.
 pub const MAX_PACKET: usize = 160;
+/// The damage-matrix dimension (`DamageConstants[dmg][def]`, 20×20,
+/// missionigc.h:155) — a core constant, not a mission capacity.
 pub const DMG_MATRIX: usize = 20 * 20;
+/// Native `c_iDamageSlotCount` (Igc/igc.h:4928): a damage bucket keeps 8 five-
+/// second slots. The track bucket count is native, not a capacity choice.
+pub const MAX_TRACK: usize = 8;
+/// The nested aftermath-call frames that need a ship-list snapshot (the
+/// kill → side-elimination → kill cascade). Reserved at assembly; the engine
+/// allocates a local list only if a deeper nesting is ever introduced.
+const SCRATCH_FRAMES: usize = 4;
 
 pub const NA: i16 = -1;
 
@@ -208,7 +206,7 @@ pub struct SideFact {
 }
 
 /// One frozen script ship (world assembly).
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct ShipFact {
     pub id: i16,
     pub side: i16,
@@ -225,9 +223,10 @@ pub struct ShipFact {
     /// The owning peer index or `NA` — the port's player/bot proxy
     /// (`_peerShips` ownership, Server.Combat.cs:1846-1849).
     pub owner: i16,
-    /// Mounted part list (the loot rolls and `ClassifyVictim` read it).
-    pub parts: [(i16, i16); MAX_PARTS],
-    pub part_count: usize,
+    /// Mounted part list (the loot rolls and `ClassifyVictim` read it). Sized
+    /// per ship: the wire's `nParts` byte caps it at 255 (`Ship.MountPart`,
+    /// Ship.cs:3408-3421), never at a fixed H51 count.
+    pub parts: Vec<(i16, i16)>,
     pub ammo: i16,
     pub fuel: f32,
     /// The ship is a child/turret ship (`ParentShip != null`, shipIGC.h:2561).
@@ -242,7 +241,7 @@ pub struct ShipFact {
 }
 
 /// One frozen peer record.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct PeerFact {
     pub conn: u32,
     pub ship: i16,
@@ -312,7 +311,7 @@ pub struct StationState {
 }
 
 /// The mutable per-ship state.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct ShipState {
     pub id: i16,
     pub side: i16,
@@ -329,8 +328,8 @@ pub struct ShipState {
     /// not on the wire; kept so the orientation rule stays observable).
     pub facing: (f32, f32, f32),
     pub owner: i16,
-    pub parts: [(i16, i16); MAX_PARTS],
-    pub part_count: usize,
+    /// The mounted parts (per ship; the wire caps the count at 255).
+    pub parts: Vec<(i16, i16)>,
     pub ammo: i16,
     pub fuel: f32,
     pub child: bool,
@@ -354,21 +353,240 @@ pub struct ShipState {
     pub track_count: usize,
 }
 
-/// The frozen world configuration.
+/// Mission-sized heap slot storage (RS-F10). The old fixed arrays were an H51
+/// implementation choice, not native design: every count is the mission's own
+/// — players × sides, the map's sectors, the core's hull catalog, the live
+/// world's actors and stations, each ship's mounted parts. The adapters write
+/// slots in mission order (`cfg.ships[cfg.ship_count]`, `cfg.peers[..]`),
+/// which grows the backing vector on demand; the engine itself sizes from the
+/// written counts, so the steady-state paths keep indexing by slot and their
+/// iteration order (sector order, model order, side order) is unchanged.
+pub struct Slots<T>(Vec<T>);
+
+impl<T> Slots<T> {
+    pub const fn new() -> Self {
+        Self(Vec::new())
+    }
+    pub fn from_vec(values: Vec<T>) -> Self {
+        Self(values)
+    }
+    pub fn into_vec(self) -> Vec<T> {
+        self.0
+    }
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+    pub fn push(&mut self, value: T) {
+        self.0.push(value);
+    }
+    pub fn reserve(&mut self, additional: usize) {
+        self.0.reserve(additional);
+    }
+    pub fn as_slice(&self) -> &[T] {
+        &self.0
+    }
+    pub fn as_mut_slice(&mut self) -> &mut [T] {
+        &mut self.0
+    }
+    /// The writable slot, growing with the type's frozen default (never a
+    /// capacity failure: the mission's own size decides).
+    pub fn slot(&mut self, index: usize) -> &mut T
+    where
+        T: Default,
+    {
+        while self.0.len() <= index {
+            self.0.push(T::default());
+        }
+        &mut self.0[index]
+    }
+}
+
+impl<T> Default for Slots<T> {
+    fn default() -> Self {
+        Self(Vec::new())
+    }
+}
+
+impl<T: Clone> Clone for Slots<T> {
+    fn clone(&self) -> Self {
+        Self(self.0.clone())
+    }
+}
+
+impl<T: std::fmt::Debug> std::fmt::Debug for Slots<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl<T> Deref for Slots<T> {
+    type Target = [T];
+    fn deref(&self) -> &[T] {
+        &self.0
+    }
+}
+
+impl<T> DerefMut for Slots<T> {
+    fn deref_mut(&mut self) -> &mut [T] {
+        &mut self.0
+    }
+}
+
+impl<T> Index<usize> for Slots<T> {
+    type Output = T;
+    fn index(&self, index: usize) -> &T {
+        &self.0[index]
+    }
+}
+
+impl<T: Default> IndexMut<usize> for Slots<T> {
+    fn index_mut(&mut self, index: usize) -> &mut T {
+        self.slot(index)
+    }
+}
+
+impl<T> Index<RangeTo<usize>> for Slots<T> {
+    type Output = [T];
+    fn index(&self, range: RangeTo<usize>) -> &[T] {
+        &self.0[range]
+    }
+}
+
+impl<T> Index<Range<usize>> for Slots<T> {
+    type Output = [T];
+    fn index(&self, range: Range<usize>) -> &[T] {
+        &self.0[range]
+    }
+}
+
+impl<T> Index<RangeFull> for Slots<T> {
+    type Output = [T];
+    fn index(&self, range: RangeFull) -> &[T] {
+        &self.0[range]
+    }
+}
+
+impl<T> IndexMut<RangeTo<usize>> for Slots<T> {
+    fn index_mut(&mut self, range: RangeTo<usize>) -> &mut [T] {
+        &mut self.0[range]
+    }
+}
+
+impl<T> IndexMut<Range<usize>> for Slots<T> {
+    fn index_mut(&mut self, range: Range<usize>) -> &mut [T] {
+        &mut self.0[range]
+    }
+}
+
+impl<T> IndexMut<RangeFull> for Slots<T> {
+    fn index_mut(&mut self, range: RangeFull) -> &mut [T] {
+        &mut self.0[range]
+    }
+}
+
+impl Default for SideFact {
+    fn default() -> Self {
+        SideFact {
+            id: 0,
+            name: [0; 32],
+            name_len: 0,
+            lifepod_hull: 0,
+            ga_ship_max_armor: 1.0,
+            ga_station_max_armor: 1.0,
+            ga_station_max_shield: 1.0,
+            ga_station_shield_regen: 1.0,
+        }
+    }
+}
+
+impl Default for HullFact {
+    fn default() -> Self {
+        HullFact {
+            id: 0,
+            lifepod: false,
+            fighter: false,
+            carrier: false,
+            miner: false,
+            builder: false,
+            length: 0.0,
+            defense_type: 0,
+            hit_points: 0.0,
+        }
+    }
+}
+
+impl Default for StationFact {
+    fn default() -> Self {
+        StationFact {
+            id: 0,
+            side: 0,
+            type_id: 0,
+            cluster: 0,
+            name: [0; 32],
+            name_len: 0,
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+            restart: false,
+            rescue: false,
+            flag: false,
+            pedestal: false,
+            type_max_armor: 0.0,
+            type_max_shield: 0.0,
+            type_shield_regen: 0.0,
+            defense_armor: 0,
+            defense_shield: 0,
+            has_shield: false,
+            armor0: 1.0,
+            shield0: 1.0,
+            has_mission: true,
+        }
+    }
+}
+
+impl Default for ShipFact {
+    fn default() -> Self {
+        ShipFact {
+            id: 0,
+            side: 0,
+            hull: 0,
+            sector: 0,
+            station: NA,
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+            vx: 0.0,
+            vy: 0.0,
+            vz: 0.0,
+            owner: NA,
+            parts: Vec::new(),
+            ammo: 0,
+            fuel: 0.0,
+            child: false,
+            parent: NA,
+            pilot_npc: false,
+        }
+    }
+}
+
+/// The frozen world configuration — mission-sized storage (RS-F10).
 #[derive(Debug, Clone)]
 pub struct LossConfig {
-    pub sides: [SideFact; MAX_SIDES],
+    pub sides: Slots<SideFact>,
     pub side_count: usize,
-    pub hulls: [HullFact; MAX_HULLS],
+    pub hulls: Slots<HullFact>,
     pub hull_count: usize,
-    pub stations: [StationFact; MAX_STATIONS],
+    pub stations: Slots<StationFact>,
     pub station_count: usize,
-    pub ships: [ShipFact; MAX_SHIPS],
+    pub ships: Slots<ShipFact>,
     pub ship_count: usize,
-    pub peers: [PeerFact; MAX_PEERS],
+    pub peers: Slots<PeerFact>,
     pub peer_count: usize,
     /// The mission's sector ids in order (facts.sectors).
-    pub sectors: [i16; MAX_SECTORS],
+    pub sectors: Slots<i16>,
     pub sector_count: usize,
     /// The 20×20 damage matrix, row-major (`DamageConstants[dmg][def]`,
     /// missionigc.h:155), frozen as f32 bit patterns.
@@ -385,102 +603,24 @@ pub struct LossConfig {
     /// The combat-rating float constants (igc.h:92-93, fc[28]/fc[29]).
     pub rating_add: f32,
     pub rating_divide: f32,
-    /// The initial combat ratings (f32 bits).
-    pub combat_ratings: [u32; MAX_PEERS],
+    /// The initial combat ratings (f32 bits), one slot per peer.
+    pub combat_ratings: Slots<u32>,
 }
 
 impl LossConfig {
     pub fn empty() -> LossConfig {
         LossConfig {
-            sides: [const {
-                SideFact {
-                    id: 0,
-                    name: [0; 32],
-                    name_len: 0,
-                    lifepod_hull: 0,
-                    ga_ship_max_armor: 1.0,
-                    ga_station_max_armor: 1.0,
-                    ga_station_max_shield: 1.0,
-                    ga_station_shield_regen: 1.0,
-                }
-            }; MAX_SIDES],
+            sides: Slots::new(),
             side_count: 0,
-            hulls: [const {
-                HullFact {
-                    id: 0,
-                    lifepod: false,
-                    fighter: false,
-                    carrier: false,
-                    miner: false,
-                    builder: false,
-                    length: 0.0,
-                    defense_type: 0,
-                    hit_points: 0.0,
-                }
-            }; MAX_HULLS],
+            hulls: Slots::new(),
             hull_count: 0,
-            stations: [const {
-                StationFact {
-                    id: 0,
-                    side: 0,
-                    type_id: 0,
-                    cluster: 0,
-                    name: [0; 32],
-                    name_len: 0,
-                    x: 0.0,
-                    y: 0.0,
-                    z: 0.0,
-                    restart: false,
-                    rescue: false,
-                    flag: false,
-                    pedestal: false,
-                    type_max_armor: 0.0,
-                    type_max_shield: 0.0,
-                    type_shield_regen: 0.0,
-                    defense_armor: 0,
-                    defense_shield: 0,
-                    has_shield: false,
-                    armor0: 1.0,
-                    shield0: 1.0,
-                    has_mission: true,
-                }
-            }; MAX_STATIONS],
+            stations: Slots::new(),
             station_count: 0,
-            ships: [const {
-                ShipFact {
-                    id: 0,
-                    side: 0,
-                    hull: 0,
-                    sector: 0,
-                    station: NA,
-                    x: 0.0,
-                    y: 0.0,
-                    z: 0.0,
-                    vx: 0.0,
-                    vy: 0.0,
-                    vz: 0.0,
-                    owner: NA,
-                    parts: [(0, 0); MAX_PARTS],
-                    part_count: 0,
-                    ammo: 0,
-                    fuel: 0.0,
-                    child: false,
-                    parent: NA,
-                    pilot_npc: false,
-                }
-            }; MAX_SHIPS],
+            ships: Slots::new(),
             ship_count: 0,
-            peers: [const {
-                PeerFact {
-                    conn: 0,
-                    ship: 0,
-                    side: 0,
-                    cookie: 0,
-                    deaths: 0,
-                }
-            }; MAX_PEERS],
+            peers: Slots::new(),
             peer_count: 0,
-            sectors: [0; MAX_SECTORS],
+            sectors: Slots::new(),
             sector_count: 0,
             damage_constants: [0; DMG_MATRIX],
             ammo_pack: false,
@@ -490,17 +630,19 @@ impl LossConfig {
             server_seed: 0,
             rating_add: 0.0,
             rating_divide: 1.0,
-            combat_ratings: [0; MAX_PEERS],
+            combat_ratings: Slots::new(),
         }
     }
 
     pub fn hull(&self, id: i16) -> Option<&HullFact> {
-        self.hulls[..self.hull_count].iter().find(|h| h.id == id)
+        self.hulls[..self.hull_count.min(self.hulls.len())]
+            .iter()
+            .find(|h| h.id == id)
     }
 
     /// The sector-list slot of a cluster id (the mission's sector order).
     pub fn sector_of(&self, cluster: i16) -> usize {
-        self.sectors[..self.sector_count]
+        self.sectors[..self.sector_count.min(self.sectors.len())]
             .iter()
             .position(|&id| id == cluster)
             .unwrap_or(0)
@@ -525,14 +667,60 @@ pub struct SideOutFact {
     pub has_restart_base: bool,
 }
 
+/// A named aftermath failure: a game-reachable fault never aborts the tick.
+/// `what` names the operation and `detail` the frozen fact that was missing.
+#[derive(Debug, Clone)]
+pub struct LossError {
+    pub what: &'static str,
+    pub detail: String,
+}
+
+impl std::fmt::Display for LossError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.what, self.detail)
+    }
+}
+
+/// The stack text buffer for the aftermath chat lines (`format!` would heap-
+/// allocate on the tick path; the side/station names are frozen ASCII).
+struct Text {
+    buf: [u8; 256],
+    len: usize,
+}
+
+impl Text {
+    fn new() -> Text {
+        Text {
+            buf: [0; 256],
+            len: 0,
+        }
+    }
+    fn push_bytes(&mut self, bytes: &[u8]) {
+        let room = self.buf.len() - self.len;
+        let n = bytes.len().min(room);
+        self.buf[self.len..self.len + n].copy_from_slice(&bytes[..n]);
+        self.len += n;
+    }
+    fn as_str(&self) -> &str {
+        std::str::from_utf8(&self.buf[..self.len]).unwrap_or("")
+    }
+}
+
+impl std::fmt::Write for Text {
+    fn write_str(&mut self, s: &str) -> std::fmt::Result {
+        self.push_bytes(s.as_bytes());
+        Ok(())
+    }
+}
+
 /// The combat-aftermath engine.
 pub struct Loss {
     pub cfg: LossConfig,
-    pub ships: [ShipState; MAX_SHIPS],
-    pub stations: [StationState; MAX_STATIONS],
-    pub sides: [SideCounters; MAX_SIDES],
-    pub scores: [Score; MAX_PEERS],
-    pub cookies: [u8; MAX_PEERS],
+    pub ships: Vec<ShipState>,
+    pub stations: Vec<StationState>,
+    pub sides: Vec<SideCounters>,
+    pub scores: Vec<Score>,
+    pub cookies: Vec<u8>,
     /// The mission RNG (`Mission.Random`, Ship.cs:4755-4764 draws).
     mission_rng: NetRandom,
     /// The server RNG (`Server._rand`, Server.cs:234 — the loot rolls).
@@ -542,69 +730,58 @@ pub struct Loss {
     /// The server `_rand` NextDouble draws (the eject-direction stream,
     /// Server.RandomDirection).
     pub server_double_draws: u64,
-    msgs: [Option<Message>; MAX_MESSAGES],
-    msg_count: usize,
+    /// The per-step message pool — one step's fan-out, reserved at assembly.
+    /// Kept `Option`-shaped: the untouched H51 rescue adapter
+    /// (`server/live/docking.rs:249`) reads it with `iter().flatten()`, and a
+    /// slot is always `Some` (the pool only ever holds captured packets).
+    msgs: Vec<Option<Message>>,
     enc: [u8; MAX_PACKET],
     chat: [u8; 256],
     pkt: [u8; MAX_PACKET],
     /// The per-step loot drop counts, indexed by ship slot (the `loot` rows).
-    loot: [u16; MAX_SHIPS],
+    loot: Vec<u16>,
     /// The per-sector model lists (Sector._models ship slots, in list order —
     /// the DeactivateSide snapshot order and the MoveShipToSector remove/add
-    /// semantics).
-    models: [[usize; MAX_SHIPS]; MAX_SECTORS],
-    model_count: [usize; MAX_SECTORS],
+    /// semantics). Each list is reserved for the mission's ship count, so a
+    /// mid-match launch or sector move never reallocates.
+    models: Vec<Vec<usize>>,
+    /// The mission-order ship-list snapshots (`deactivate_side`,
+    /// `vacate_station`): the native rules read a snapshot taken before the
+    /// kills mutate the sector lists. Reserved at assembly, taken/released in
+    /// a strict stack discipline so the steady-state paths allocate nothing.
+    scratch: Vec<Vec<usize>>,
+    scratch_used: usize,
     /// The mission stage proxy — `Over` after a declared game over (the
     /// RS-H52 declaration is out of scope; the flag only gates the
     /// side-only-game-over idempotence, Server.Lobby.cs:369).
     pub over: bool,
+    /// The named aftermath failures accumulated in this engine (logged loudly
+    /// and never fatal): a capacity or frozen-fact fault logs here and the
+    /// tick continues, exactly like the C# server's own diagnostics.
+    failures: Vec<String>,
 }
 
 impl Loss {
+    /// Assemble the mission-sized storage from the frozen world facts. Every
+    /// count is the mission's own — sides, peers, actors + referenced retired
+    /// launchers (NPCs launched mid-match are in the live adapter's next
+    /// assembly), the map's sectors, stations, the core's hull catalog — so
+    /// the engine never reaches a capacity failure and its loops keep the
+    /// original slot order (sector order, model order, side order).
     pub fn new(cfg: LossConfig) -> Loss {
-        let mut ships = [const {
-            ShipState {
-                id: 0,
-                side: 0,
-                hull: 0,
-                sector: 0,
-                station: NA,
-                x: 0.0,
-                y: 0.0,
-                z: 0.0,
-                vx: 0.0,
-                vy: 0.0,
-                vz: 0.0,
-                facing: (0.0, 0.0, 0.0),
-                owner: NA,
-                parts: [(0, 0); MAX_PARTS],
-                part_count: 0,
-                ammo: 0,
-                fuel: 0.0,
-                child: false,
-                parent: NA,
-                pilot_npc: false,
-                experience: 0.0,
-                fraction: 1.0,
-                max_hit_points: 0.0,
-                dead: false,
-                ejected: false,
-                pod_at_station: false,
-                track: [(0, 0.0); MAX_TRACK],
-                track_count: 0,
-            }
-        }; MAX_SHIPS];
-        // The per-ship GA-scaled max hit points (EffectiveMaxHitPoints).
-        let mut max_hp = [0.0f32; MAX_SHIPS];
-        for (k, f) in cfg.ships[..cfg.ship_count].iter().enumerate() {
-            let ga = cfg.sides[..cfg.side_count]
+        let ship_n = cfg.ship_count;
+        let mut ships = Vec::with_capacity(ship_n);
+        for f in cfg.ships.as_slice().iter().take(ship_n) {
+            let ga = cfg
+                .sides
+                .as_slice()
                 .iter()
+                .take(cfg.side_count)
                 .find(|sd| sd.id == f.side)
                 .map(|sd| sd.ga_ship_max_armor)
                 .unwrap_or(1.0);
             let hp = cfg.hull(f.hull).map(|h| h.hit_points).unwrap_or(0.0);
-            max_hp[k] = hp * ga;
-            ships[k] = ShipState {
+            ships.push(ShipState {
                 id: f.id,
                 side: f.side,
                 hull: f.hull,
@@ -618,8 +795,7 @@ impl Loss {
                 vz: f.vz,
                 facing: (0.0, 0.0, 0.0),
                 owner: f.owner,
-                parts: f.parts,
-                part_count: f.part_count,
+                parts: f.parts.clone(),
                 ammo: f.ammo,
                 fuel: f.fuel,
                 child: f.child,
@@ -627,44 +803,21 @@ impl Loss {
                 pilot_npc: f.pilot_npc,
                 experience: 0.0,
                 fraction: 1.0,
-                max_hit_points: max_hp[k],
+                max_hit_points: hp * ga,
                 dead: false,
                 ejected: false,
                 pod_at_station: f.station != NA,
                 track: [(0, 0.0); MAX_TRACK],
                 track_count: 0,
-            };
+            });
         }
-        let mut stations = [const {
-            StationState {
-                id: 0,
-                has_mission: true,
-                side: 0,
-                type_id: 0,
-                cluster: 0,
-                name: [0; 32],
-                name_len: 0,
-                x: 0.0,
-                y: 0.0,
-                z: 0.0,
-                restart: false,
-                rescue: false,
-                flag: false,
-                pedestal: false,
-                max_armor: 0.0,
-                max_shield: 0.0,
-                shield_regen: 0.0,
-                defense_armor: 0,
-                defense_shield: 0,
-                has_shield: false,
-                armor: 1.0,
-                shield: 0.0,
-                alive: true,
-            }
-        }; MAX_STATIONS];
-        for (k, f) in cfg.stations[..cfg.station_count].iter().enumerate() {
-            let ga = cfg.sides[..cfg.side_count]
+        let mut stations = Vec::with_capacity(cfg.station_count);
+        for f in cfg.stations.as_slice().iter().take(cfg.station_count) {
+            let ga = cfg
+                .sides
+                .as_slice()
                 .iter()
+                .take(cfg.side_count)
                 .find(|sd| sd.id == f.side)
                 .map(|sd| {
                     (
@@ -674,7 +827,7 @@ impl Loss {
                     )
                 })
                 .unwrap_or((1.0, 1.0, 1.0));
-            stations[k] = StationState {
+            stations.push(StationState {
                 id: f.id,
                 has_mission: f.has_mission,
                 side: f.side,
@@ -698,20 +851,47 @@ impl Loss {
                 armor: f.armor0,
                 shield: f.shield0,
                 alive: true,
-            };
+            });
         }
-        let mut sides = [SideCounters::default(); MAX_SIDES];
-        for side in sides.iter_mut().take(cfg.side_count) {
-            side.active = true;
+        let mut sides = Vec::with_capacity(cfg.side_count);
+        for _ in 0..cfg.side_count {
+            sides.push(SideCounters {
+                active: true,
+                ..SideCounters::default()
+            });
         }
-        let mut scores = [Score::default(); MAX_PEERS];
-        for (k, score) in scores.iter_mut().enumerate().take(cfg.peer_count) {
-            score.combat_rating = f32::from_bits(cfg.combat_ratings[k]);
-            score.deaths = cfg.peers[k].deaths;
+        let mut scores = Vec::with_capacity(cfg.peer_count);
+        for (k, peer) in cfg.peers.as_slice().iter().take(cfg.peer_count).enumerate() {
+            scores.push(Score {
+                deaths: peer.deaths,
+                combat_rating: cfg
+                    .combat_ratings
+                    .as_slice()
+                    .get(k)
+                    .map(|bits| f32::from_bits(*bits))
+                    .unwrap_or(0.0),
+                ..Score::default()
+            });
         }
-        let mut cookies = [0u8; MAX_PEERS];
-        for (k, cookie) in cookies.iter_mut().enumerate().take(cfg.peer_count) {
-            *cookie = cfg.peers[k].cookie;
+        let mut cookies = Vec::with_capacity(cfg.peer_count);
+        for peer in cfg.peers.as_slice().iter().take(cfg.peer_count) {
+            cookies.push(peer.cookie);
+        }
+        // The per-step message pool: one death fans KILL_SHIP + SHIP_DELETE +
+        // the death blast + eject/lifepod to every peer, and a station kill
+        // adds its destroy/blast/chat fan-outs; a double elimination of two
+        // small sides is the largest scripted step. Growth is allowed
+        // mid-match (the native pool is unbounded) — this is just the
+        // steady-state reservation.
+        let message_capacity =
+            cfg.peer_count * (6 + cfg.station_count) + 4 * ship_n + 4 * cfg.station_count + 64;
+        let mut models = Vec::with_capacity(cfg.sector_count);
+        for _ in 0..cfg.sector_count {
+            models.push(Vec::with_capacity(ship_n));
+        }
+        let mut scratch = Vec::with_capacity(SCRATCH_FRAMES);
+        for _ in 0..SCRATCH_FRAMES {
+            scratch.push(Vec::with_capacity(ship_n));
         }
         let mission_seed = cfg.mission_seed;
         let server_seed = cfg.server_seed;
@@ -727,25 +907,63 @@ impl Loss {
             mission_draws: 0,
             server_draws: 0,
             server_double_draws: 0,
-            msgs: [const { None }; MAX_MESSAGES],
-            msg_count: 0,
+            msgs: Vec::with_capacity(message_capacity),
             enc: [0; MAX_PACKET],
             chat: [0; 256],
             pkt: [0; MAX_PACKET],
-            loot: [0; MAX_SHIPS],
-            models: [[0; MAX_SHIPS]; MAX_SECTORS],
-            model_count: [0; MAX_SECTORS],
+            loot: vec![0; ship_n],
+            models,
+            scratch,
+            scratch_used: 0,
             over: false,
+            failures: Vec::new(),
         };
         // Place every ship in its sector's model list, in placement order
         // (Sector.Add via Mission.PlaceShip).
         for k in 0..me.cfg.ship_count {
             let si = me.cfg.sector_of(me.ships[k].sector);
-            let n = me.model_count[si];
-            me.models[si][n] = k;
-            me.model_count[si] = n + 1;
+            if let Some(list) = me.models.get_mut(si) {
+                list.push(k);
+            }
         }
         me
+    }
+
+    /// Take the next snapshot buffer (a stack frame; released by
+    /// `release_scratch`). A deeper nesting than `SCRATCH_FRAMES` still works
+    /// — it allocates a local list instead of borrowing a frame.
+    fn take_scratch(&mut self) -> Vec<usize> {
+        match self.scratch.get_mut(self.scratch_used) {
+            Some(slot) => {
+                self.scratch_used += 1;
+                std::mem::take(slot)
+            }
+            None => Vec::new(),
+        }
+    }
+
+    fn release_scratch(&mut self, mut slot: Vec<usize>) {
+        if slot.capacity() == 0 {
+            return; // the fallback local list: nothing was borrowed
+        }
+        slot.clear();
+        self.scratch_used = self.scratch_used.saturating_sub(1);
+        if let Some(frame) = self.scratch.get_mut(self.scratch_used) {
+            *frame = slot;
+        }
+    }
+
+    /// Log a named aftermath failure loudly (the C# server's own diagnostics
+    /// shape) and keep the engine usable: the tick is never aborted.
+    pub fn fail(&mut self, error: LossError) {
+        eprintln!("[H51 loss] {error}");
+        self.failures.push(error.to_string());
+    }
+
+    /// The failures this engine logged, in order (the report's evidence and
+    /// the death-host log both read them).
+    pub fn failures(&self) -> &[String] {
+        &self.failures
     }
 
     /// `MoveShipToSector` (Server.Docking.cs:1649-1694): the exact-once
@@ -760,11 +978,12 @@ impl Loss {
             let cs = self.cfg.sector_of(current);
             self.model_remove(cs, ship);
         }
-        let n = self.model_count[target];
-        let present = self.models[target][..n].contains(&ship);
-        if !present {
-            self.models[target][n] = ship;
-            self.model_count[target] = n + 1;
+        let present = self
+            .models
+            .get(target)
+            .is_some_and(|list| list.contains(&ship));
+        if !present && let Some(list) = self.models.get_mut(target) {
+            list.push(ship);
         }
         self.ships[ship].sector = sector;
         // shipIGC.h:245-252 — every boarded child follows.
@@ -777,40 +996,41 @@ impl Loss {
     }
 
     fn model_remove(&mut self, sector_slot: usize, ship: usize) {
-        let n = self.model_count[sector_slot];
-        if let Some(pos) = self.models[sector_slot][..n]
-            .iter()
-            .position(|&k| k == ship)
-        {
-            for i in pos..n - 1 {
-                self.models[sector_slot][i] = self.models[sector_slot][i + 1];
-            }
-            self.model_count[sector_slot] = n - 1;
+        let Some(list) = self.models.get_mut(sector_slot) else {
+            return;
+        };
+        if let Some(pos) = list.iter().position(|&k| k == ship) {
+            list.remove(pos);
         }
     }
 
     // ── lookups ───────────────────────────────────────────────────────────
 
     pub fn side_index(&self, id: i16) -> Option<usize> {
-        self.cfg.sides[..self.cfg.side_count]
+        self.cfg
+            .sides
+            .as_slice()
             .iter()
+            .take(self.cfg.side_count)
             .position(|s| s.id == id)
     }
 
     pub fn ship_index(&self, id: i16) -> Option<usize> {
-        self.ships[..self.cfg.ship_count]
+        self.ships
             .iter()
+            .take(self.cfg.ship_count)
             .position(|s| s.id == id)
     }
 
     pub fn station_index(&self, id: i16) -> Option<usize> {
-        self.stations[..self.cfg.station_count]
+        self.stations
             .iter()
+            .take(self.cfg.station_count)
             .position(|s| s.id == id)
     }
 
     pub fn peer_of_ship(&self, ship: usize) -> Option<usize> {
-        let owner = self.ships[ship].owner;
+        let owner = self.ships.get(ship)?.owner;
         if owner == NA {
             None
         } else {
@@ -818,13 +1038,17 @@ impl Loss {
         }
     }
 
-    fn hull(&self, ship: usize) -> HullFact {
-        let id = self.ships[ship].hull;
-        *self.cfg.hull(id).expect("ship hull frozen in facts")
+    /// The victim's hull fact. A ship whose hull is not in the core's catalog
+    /// is a named failure in `kill_ship` (never a panic).
+    fn hull(&self, ship: usize) -> Option<HullFact> {
+        let id = self.ships.get(ship)?.hull;
+        self.cfg.hull(id).copied()
     }
 
     fn side_name(&self, si: usize) -> &[u8] {
-        let f = &self.cfg.sides[si];
+        let Some(f) = self.cfg.sides.as_slice().get(si) else {
+            return &[];
+        };
         &f.name[..f.name_len as usize]
     }
 
@@ -836,55 +1060,93 @@ impl Loss {
 
     // ── framing helpers (the rules::economy/production shape) ─────────────
 
-    fn send_packed(&mut self, conn: u32, len: usize) {
-        let n =
-            frame::pack_into(&[&self.enc[..len]], &mut self.pkt).expect("aftermath packet fits");
+    /// Encode one frame into the per-step message pool. A frame that does not
+    /// fit the aftermath buffer, or one whose encoded body has no message
+    /// head, is a named failure — never a panic on the tick path.
+    fn send_packed(&mut self, conn: u32, len: usize) -> Result<(), LossError> {
+        let n = frame::pack_into(&[&self.enc[..len]], &mut self.pkt).map_err(|_| LossError {
+            what: "aftermath frame exceeds MAX_PACKET",
+            detail: format!("conn {conn} body {len} bytes"),
+        })?;
         let mut rec = Message {
             conn,
             len: n,
             bytes: [0; MAX_PACKET],
         };
         rec.bytes[..n].copy_from_slice(&self.pkt[..n]);
-        let slot = self.msg_count;
-        self.msgs[slot] = Some(rec);
-        self.msg_count += 1;
+        self.msgs.push(Some(rec));
+        Ok(())
     }
 
-    fn send<M>(&mut self, conn: u32, msg: &M)
+    fn send<M>(&mut self, conn: u32, msg: &M) -> Result<(), LossError>
     where
         M: EncodableMsg,
     {
-        if let Ok(n) = msg.encode(&mut self.enc) {
-            self.send_packed(conn, n);
-        }
+        let n = msg.encode(&mut self.enc).map_err(|error| LossError {
+            what: "aftermath message encode failed",
+            detail: format!("conn {conn}: {error:?}"),
+        })?;
+        self.send_packed(conn, n)
     }
 
-    /// One peer's connection (NA-safe).
+    /// One peer's connection (NA-safe: an out-of-range peer index has none).
     fn conn_of(&self, peer: usize) -> u32 {
-        self.cfg.peers[peer].conn
+        self.cfg.peers.as_slice().get(peer).map_or(0, |p| p.conn)
     }
 
-    /// Collect the mission-wide audience, in `_peerShips` insertion order
-    /// (Server.Combat.cs:1974-1977, 2046-2048), into the caller's fixed
-    /// stack array (no heap on the aftermath path).
-    fn collect_mission_peers(&self, out: &mut [usize; MAX_PEERS]) -> usize {
-        let n = self.cfg.peer_count.min(MAX_PEERS);
-        for (i, slot) in out.iter_mut().enumerate().take(n) {
-            *slot = i;
-        }
-        n
-    }
-
-    /// Collect the same-sector audience (kv.Value.Ship.Sector == sector).
-    fn collect_sector_peers(&self, sector: i16, out: &mut [usize; MAX_PEERS]) -> usize {
-        let mut n = 0;
+    /// The mission-wide audience in `_peerShips` insertion order
+    /// (Server.Combat.cs:1974-1977, 2046-2048): every peer slot in order. No
+    /// collection buffer — the send loop reads the peer table directly, so
+    /// the order and the per-peer packets are exactly the old list's.
+    fn send_mission<M>(&mut self, msg: &M) -> Result<(), LossError>
+    where
+        M: EncodableMsg,
+    {
         for p in 0..self.cfg.peer_count {
-            if self.ships[self.cfg.peers[p].ship as usize].sector == sector {
-                out[n] = p;
-                n += 1;
+            let conn = self.conn_of(p);
+            self.send(conn, msg)?;
+        }
+        Ok(())
+    }
+
+    /// The same-sector audience (kv.Value.Ship.Sector == sector), in peer
+    /// order; the caller encodes once and fans the same bytes out.
+    fn send_sector<M>(&mut self, sector: i16, msg: M) -> Result<(), LossError>
+    where
+        M: EncodableMsg,
+    {
+        let mut targets = 0usize;
+        for p in 0..self.cfg.peer_count {
+            let ship = self
+                .cfg
+                .peers
+                .as_slice()
+                .get(p)
+                .map_or(0, |q| q.ship as usize);
+            if self.ships.get(ship).is_some_and(|s| s.sector == sector) {
+                targets += 1;
             }
         }
-        n
+        if targets == 0 {
+            return Ok(());
+        }
+        let n = msg.encode(&mut self.enc).map_err(|error| LossError {
+            what: "aftermath sector message encode failed",
+            detail: format!("{error:?}"),
+        })?;
+        for p in 0..self.cfg.peer_count {
+            let ship = self
+                .cfg
+                .peers
+                .as_slice()
+                .get(p)
+                .map_or(0, |q| q.ship as usize);
+            if self.ships.get(ship).is_some_and(|s| s.sector == sector) {
+                let conn = self.conn_of(p);
+                self.send_packed(conn, n)?;
+            }
+        }
+        Ok(())
     }
 
     // ── the RNG tape sites ────────────────────────────────────────────────
@@ -892,10 +1154,13 @@ impl Loss {
     /// `Rng.Next(_rand, site, 5)` — the loot roll (Server.cs `_rand`,
     /// Server.Combat.cs:2272,2295,2321): one server-RNG draw of Next(5)
     /// (System.Random semantics: `(int)(NextDouble()*5)`, net_random.rs).
-    fn loot_roll(&mut self) -> bool {
-        let v = self.server_rng.next_max(5).expect("valid draw bound");
+    fn loot_roll(&mut self) -> Result<bool, LossError> {
+        let v = self.server_rng.next_max(5).map_err(|_| LossError {
+            what: "loot_roll: server RNG bound is invalid",
+            detail: "Next(5)".into(),
+        })?;
         self.server_draws += 1;
-        v == 0
+        Ok(v == 0)
     }
 
     /// `Server.RandomDirection` (Server.cs:1591-1597, zlib/vector.cpp:37-49):
@@ -952,7 +1217,13 @@ impl Loss {
         if let Launcher::Ship(l) = launcher {
             amount *= experience_multiplier(self.ships[l].experience);
         }
-        let hull = self.hull(victim);
+        let Some(hull) = self.hull(victim) else {
+            self.fail(LossError {
+                what: "receive_damage: victim hull is not in the core catalog",
+                detail: format!("ship slot {victim}"),
+            });
+            return DamageResult::NoDamage;
+        };
         let dtm = self.damage_constant(dmg_type, hull.defense_type);
         let max_hp = self.ships[victim].max_hit_points;
         // No shield part on any tape ship (frozen): the no-shield branch routes
@@ -983,7 +1254,9 @@ impl Loss {
                 Some(d) => Launcher::Ship(d),
                 None => launcher,
             };
-            self.kill_ship(victim, credit, amount, p1, p2);
+            if let Err(error) = self.kill_ship(victim, credit, amount, p1, p2) {
+                self.fail(error);
+            }
             DamageResult::Killed
         } else {
             DamageResult::HullDamage
@@ -1048,11 +1321,17 @@ impl Loss {
         amount: f32,
         p1: (f32, f32, f32),
         p2: (f32, f32, f32),
-    ) {
+    ) -> Result<(), LossError> {
         // No dead-ship guard here: the C# direct KillShipEvent (the
         // DeactivateSide cascade) re-processes a dead ship that is still
         // listed in a sector's model list; the damage path's own once-only
         // gate is ReceiveDamage's `oldFraction > 0` check.
+        let Some(hull) = self.hull(victim) else {
+            return Err(LossError {
+                what: "kill_ship: victim hull is not in the core catalog",
+                detail: format!("ship slot {victim}"),
+            });
+        };
         let owner = self.peer_of_ship(victim);
         let (killer_type, killer_id, killer_side_id) = launcher.credit(&self.ships, &self.stations);
 
@@ -1060,11 +1339,11 @@ impl Loss {
         // root-ship guard (pshipParent == NULL, FedSrv.CPP:11644) BEFORE the
         // bKilled decision; then P998's part termination.
         if !self.ships[victim].child {
-            self.drop_kill_ship_loot(victim);
+            self.drop_kill_ship_loot(victim)?;
         }
 
         // ── P107: the bKilled gate (FedSrv.CPP:11770-11785) ──
-        let b_lifepod = self.hull(victim).lifepod;
+        let b_lifepod = hull.lifepod;
         let mut b_killed = owner.is_none() || b_lifepod || amount < 0.0;
         // The missing-eject-data death fallback (decided before KILL_SHIP so
         // the flags stay consistent, Server.Combat.cs:1864-1867).
@@ -1148,12 +1427,7 @@ impl Loss {
                 b_kill_credit: kill_credit,
                 b_death_credit: b_killed,
             };
-            let mut peers = [0usize; MAX_PEERS];
-            let n = self.collect_mission_peers(&mut peers);
-            for &peer in &peers[..n] {
-                let conn = self.conn_of(peer);
-                self.send(conn, &msg);
-            }
+            self.send_mission(&msg)?;
         }
 
         if !b_killed {
@@ -1166,8 +1440,8 @@ impl Loss {
             {
                 self.sides[si].ejections += 1; // sideigc.h:479-483
             }
-            if self.eject_survivor(victim, launcher, p1, p2) {
-                return;
+            if self.eject_survivor(victim, launcher, p1, p2)? {
+                return Ok(());
             }
         }
 
@@ -1183,34 +1457,27 @@ impl Loss {
 
         let sector = self.ships[victim].sector;
         // P263 — the death blast to the same-sector audience (appmsg.cpp:2853-2857).
-        let blast = if self.hull(victim).fighter {
+        let blast = if hull.fighter {
             ET_SMALL_SHIP
         } else {
             ET_BIG_SHIP
         };
-        let mut sector_peers = [0usize; MAX_PEERS];
-        let ns = self.collect_sector_peers(sector, &mut sector_peers);
-        if ns > 0 {
-            let boom = ExplosionEvent {
-                blast_type: blast,
-                cluster_id: sector,
-                scale: self.hull(victim).length,
-                position: [
-                    self.ships[victim].x,
-                    self.ships[victim].y,
-                    self.ships[victim].z,
-                ],
-                velocity: [
-                    self.ships[victim].vx,
-                    self.ships[victim].vy,
-                    self.ships[victim].vz,
-                ],
-            };
-            for &peer in &sector_peers[..ns] {
-                let conn = self.conn_of(peer);
-                self.send(conn, &boom);
-            }
-        }
+        let boom = ExplosionEvent {
+            blast_type: blast,
+            cluster_id: sector,
+            scale: hull.length,
+            position: [
+                self.ships[victim].x,
+                self.ships[victim].y,
+                self.ships[victim].z,
+            ],
+            velocity: [
+                self.ships[victim].vx,
+                self.ships[victim].vy,
+                self.ships[victim].vz,
+            ],
+        };
+        self.send_sector(sector, boom)?;
 
         // SHIP_DELETE(20) to the whole mission (AnnounceExit, fsship.cpp:196-223).
         let delete_reason = if amount == 0.0 {
@@ -1222,17 +1489,12 @@ impl Loss {
             ship_id: self.ships[victim].id,
             sdr: delete_reason,
         };
-        let mut peers = [0usize; MAX_PEERS];
-        let n = self.collect_mission_peers(&mut peers);
-        for &peer in &peers[..n] {
-            let conn = self.conn_of(peer);
-            self.send(conn, &delete);
-        }
+        self.send_mission(&delete)?;
         // ── P105/P455/P799: the death-respawn (FedSrv.CPP:12026-12074) ──
         let Some(o) = owner else {
             // A bot stays dead (FedSrv.CPP:12080-12085).
             self.finalize_dead_ship(victim);
-            return;
+            return Ok(());
         };
         let side_active = self.ships[victim].side != NA
             && self
@@ -1242,16 +1504,16 @@ impl Loss {
         if !side_active {
             // An eliminated side cannot respawn (Server.Combat.cs:2106-2112).
             self.finalize_dead_ship(victim);
-            return;
+            return Ok(());
         }
         let Some(dest) = self.find_friendly_station(victim) else {
             self.finalize_dead_ship(victim);
-            return;
+            return Ok(());
         };
         let side_hull = self.side_lifepod_hull(victim);
         let Some(lp) = self.cfg.hull(side_hull) else {
             self.finalize_dead_ship(victim);
-            return;
+            return Ok(());
         };
         let lp = *lp;
         // The lifepod respawn: move, hull-swap, fraction 1 (P653d), dock.
@@ -1269,21 +1531,25 @@ impl Loss {
             ship_id: self.ships[victim].id,
         };
         let conn = self.conn_of(o);
-        self.send(conn, &enter);
+        self.send(conn, &enter)?;
 
         // P799 — the ghost elimination (FedSrv.CPP:12068-12072).
         if self.is_ghost(o) && !self.side_has_non_ghost_players(self.ships[victim].side) {
-            let si = self
-                .side_index(self.ships[victim].side)
-                .expect("side frozen");
-            self.deactivate_side(si);
+            let Some(si) = self.side_index(self.ships[victim].side) else {
+                return Err(LossError {
+                    what: "kill_ship: ghost elimination on an unknown side",
+                    detail: format!("side {}", self.ships[victim].side),
+                });
+            };
+            self.deactivate_side(si)?;
         }
+        Ok(())
     }
 
     fn side_lifepod_hull(&self, victim: usize) -> i16 {
         let side = self.ships[victim].side;
         self.side_index(side)
-            .map(|si| self.cfg.sides[si].lifepod_hull)
+            .and_then(|si| self.cfg.sides.as_slice().get(si).map(|s| s.lifepod_hull))
             .unwrap_or(NA)
     }
 
@@ -1368,14 +1634,14 @@ impl Loss {
         launcher: Launcher,
         p1: (f32, f32, f32),
         _p2: (f32, f32, f32),
-    ) -> bool {
+    ) -> Result<bool, LossError> {
         let side = self.ships[victim].side;
         if side == NA || self.side_index(side).is_none() {
-            return false;
+            return Ok(false);
         }
         let lifepod_id = self.side_lifepod_hull(victim);
         let Some(pht) = self.cfg.hull(lifepod_id) else {
-            return false;
+            return Ok(false);
         };
         let pht = *pht;
 
@@ -1455,15 +1721,26 @@ impl Loss {
 
         // EJECT(77) to everyone flying in this sector (FedSrv.CPP:12011-12021).
         let sector = self.ships[victim].sector;
-        let mut targets = [0usize; MAX_PEERS];
-        let nt = self.collect_sector_peers(sector, &mut targets);
-        if nt > 0 {
+        let targets = (0..self.cfg.peer_count)
+            .filter(|p| {
+                let ship = self
+                    .cfg
+                    .peers
+                    .as_slice()
+                    .get(*p)
+                    .map_or(0, |q| q.ship as usize);
+                self.ships.get(ship).is_some_and(|s| s.sector == sector)
+            })
+            .count();
+        if targets > 0 {
             // P540b — the eject cookie rotates the ejecting peer's counter
             // (FedSrv.CPP:12019, NewCookie()).
             let mut cookie = 0u8;
-            if let Some(o) = self.peer_of_ship(victim) {
-                self.cookies[o] = self.cookies[o].wrapping_add(1);
-                cookie = self.cookies[o];
+            if let Some(o) = self.peer_of_ship(victim)
+                && let Some(slot) = self.cookies.get_mut(o)
+            {
+                *slot = slot.wrapping_add(1);
+                cookie = *slot;
             }
             let eject = Eject {
                 body: EjectBody {
@@ -1474,14 +1751,24 @@ impl Loss {
                     cookie,
                 },
             };
-            for &ti in &targets[..nt] {
-                let conn = self.conn_of(ti);
-                if let Ok(n) = eject.encode(&mut self.enc) {
-                    self.send_packed(conn, n);
+            let n = eject.encode(&mut self.enc).map_err(|error| LossError {
+                what: "eject_survivor: EJECT encode failed",
+                detail: format!("{error:?}"),
+            })?;
+            for p in 0..self.cfg.peer_count {
+                let ship = self
+                    .cfg
+                    .peers
+                    .as_slice()
+                    .get(p)
+                    .map_or(0, |q| q.ship as usize);
+                if self.ships.get(ship).is_some_and(|s| s.sector == sector) {
+                    let conn = self.conn_of(p);
+                    self.send_packed(conn, n)?;
                 }
             }
         }
-        true
+        Ok(true)
     }
 
     /// `AwardPartialKillShares` (Server.Combat.cs:2206-2233,
@@ -1518,7 +1805,9 @@ impl Loss {
 
     /// `ClassifyVictim` (Server.Combat.cs:1769-1776, igc.h:5675-5706).
     fn classify_victim(&self, victim: usize) -> i32 {
-        let h = self.hull(victim);
+        let Some(h) = self.hull(victim) else {
+            return 4; // the player class: an unknown hull is classified as one
+        };
         if h.carrier {
             3
         } else if h.miner {
@@ -1535,29 +1824,30 @@ impl Loss {
     /// hit dropping a treasure whose direction draws two mission-RNG doubles;
     /// ammo/fuel zero either way. The flag leg is out of scope (frozen: no
     /// tape ship carries a flag).
-    fn drop_kill_ship_loot(&mut self, victim: usize) {
+    fn drop_kill_ship_loot(&mut self, victim: usize) -> Result<(), LossError> {
         let mut drops = 0u16;
-        for _ in 0..self.ships[victim].part_count {
-            if self.loot_roll() {
+        for _ in 0..self.ships[victim].parts.len() {
+            if self.loot_roll()? {
                 let _ = self.random_direction();
                 drops += 1;
             }
         }
         let ammo = self.ships[victim].ammo;
         if ammo > 0 {
-            if self.cfg.ammo_pack && self.loot_roll() {
+            if self.cfg.ammo_pack && self.loot_roll()? {
                 let _ = self.random_direction();
                 drops += 1;
             }
             self.ships[victim].ammo = 0; // FedSrv.CPP:11711
         }
         let fuel = self.ships[victim].fuel;
-        if fuel > 0.0 && self.cfg.fuel_pack && self.loot_roll() {
+        if fuel > 0.0 && self.cfg.fuel_pack && self.loot_roll()? {
             let _ = self.random_direction();
             drops += 1;
         }
         self.ships[victim].fuel = 0.0; // FedSrv.CPP:11727 (either way)
         self.loot[victim] += drops;
+        Ok(())
     }
 
     // ── the rescue handlers (Server.Docking.cs) ───────────────────────────
@@ -1577,18 +1867,19 @@ impl Loss {
             ship_id_rescuer: self.ships[rescuer].id,
             ship_id_rescuee: self.ships[rescuee].id,
         };
-        let mut recipients = [0usize; MAX_PEERS];
-        let mut nr = 0;
         for p in 0..self.cfg.peer_count {
-            let ship = self.cfg.peers[p].ship as usize;
+            let ship = self
+                .cfg
+                .peers
+                .as_slice()
+                .get(p)
+                .map_or(0, |q| q.ship as usize);
             if ship == rescuee || ship == rescuer {
-                recipients[nr] = p;
-                nr += 1;
+                let conn = self.conn_of(p);
+                if let Err(error) = self.send(conn, &msg) {
+                    self.fail(error);
+                }
             }
-        }
-        for &peer in &recipients[..nr] {
-            let conn = self.conn_of(peer);
-            self.send(conn, &msg);
         }
         // The placement: nearest friendly station, else none.
         let Some(dest) = self.find_friendly_station(rescuee) else {
@@ -1690,7 +1981,9 @@ impl Loss {
                         if self.stations[station].armor <= 0.0 {
                             self.stations[station].armor = 0.0;
                             self.stations[station].shield = 0.0;
-                            self.kill_station(station, launcher);
+                            if let Err(error) = self.kill_station(station, launcher) {
+                                self.fail(error);
+                            }
                             return DamageResult::Killed;
                         }
                     }
@@ -1714,7 +2007,7 @@ impl Loss {
     /// (BroadcastStationDestroyed, Server.Combat.cs:1044-1125) +
     /// `NotifyStationVictory` (the SIM-0650 chat announce) +
     /// `SideLostRestartStation` (Sector.cs:2687-2704).
-    fn kill_station(&mut self, station: usize, launcher: Launcher) {
+    fn kill_station(&mut self, station: usize, launcher: Launcher) -> Result<(), LossError> {
         // RemoveStation first (the sector removes before the seam).
         self.stations[station].alive = false;
 
@@ -1739,7 +2032,7 @@ impl Loss {
         // 1. VacateStation (fsmission.cpp:4783-4850) — eject the docked ships;
         //    ghosts relocate to another restart base + TELEPORT_ACK. The
         //    station is already removed on this path.
-        self.vacate_station(station, false);
+        self.vacate_station(station, false)?;
 
         // 2. STATION_DESTROYED(59) to the WHOLE mission (FedSrv.CPP:12279).
         let launcher_id = match launcher {
@@ -1750,12 +2043,7 @@ impl Loss {
             station_id: self.cfg.stations[station].id,
             launcher: launcher_id,
         };
-        let mut peers = [0usize; MAX_PEERS];
-        let n = self.collect_mission_peers(&mut peers);
-        for &peer in &peers[..n] {
-            let conn = self.conn_of(peer);
-            self.send(conn, &msg);
-        }
+        self.send_mission(&msg)?;
 
         // P263 — the destruction blast (appmsg.cpp:525-528).
         let blast = if self.stations[station].flag {
@@ -1776,12 +2064,7 @@ impl Loss {
             ],
             velocity: [0.0, 0.0, 0.0],
         };
-        let mut peers = [0usize; MAX_PEERS];
-        let n = self.collect_mission_peers(&mut peers);
-        for &peer in &peers[..n] {
-            let conn = self.conn_of(peer);
-            self.send(conn, &boom);
-        }
+        self.send_mission(&boom)?;
 
         // SIM-0650 — the non-victory destruction announcement
         // (FedSrv.CPP:12376-12379): a SHIP launcher with a side and no
@@ -1795,13 +2078,14 @@ impl Loss {
                 let killer_name = self.side_name_of(killer_side);
                 let owner_name = self.side_name_of(owner_side);
                 let st_name = self.station_name(station);
-                let text = format!(
-                    "{} has destroyed {}'s {}.",
-                    String::from_utf8_lossy(killer_name),
-                    String::from_utf8_lossy(owner_name),
-                    String::from_utf8_lossy(st_name)
-                );
-                self.mission_chat(&text);
+                let mut text = Text::new();
+                text.push_bytes(killer_name);
+                text.push_bytes(b" has destroyed ");
+                text.push_bytes(owner_name);
+                text.push_bytes(b"'s ");
+                text.push_bytes(st_name);
+                text.push_bytes(b".");
+                self.mission_chat(text.as_str())?;
             }
         }
 
@@ -1809,8 +2093,9 @@ impl Loss {
         // (Sector.cs:2702 — a kill never re-sides).
         let owner_side = self.stations[station].side;
         if let Some(si) = self.side_index(owner_side) {
-            self.on_side_lost_restart_station(si);
+            self.on_side_lost_restart_station(si)?;
         }
+        Ok(())
     }
 
     fn station_name(&self, station: usize) -> &[u8] {
@@ -1819,21 +2104,26 @@ impl Loss {
     }
 
     /// `VacateStation` (Server.Combat.cs:1479-1514, fsmission.cpp:4783-4850).
-    fn vacate_station(&mut self, station: usize, station_present: bool) {
-        let sid = self.cfg.stations[station].id;
+    fn vacate_station(&mut self, station: usize, station_present: bool) -> Result<(), LossError> {
+        let sid = self
+            .cfg
+            .stations
+            .as_slice()
+            .get(station)
+            .map_or(NA, |s| s.id);
         let cluster = self.stations[station].cluster;
         let cx = self.stations[station].x;
         let cy = self.stations[station].y;
         let cz = self.stations[station].z;
-        let mut docked = [0usize; MAX_SHIPS];
-        let mut nd = 0;
+        let mut docked = self.take_scratch();
+        docked.clear();
         for k in 0..self.cfg.ship_count {
             if self.ships[k].station == sid && !self.ships[k].dead && self.ships[k].owner != NA {
-                docked[nd] = k;
-                nd += 1;
+                docked.push(k);
             }
         }
-        for &k in &docked[..nd] {
+        let mut error = None;
+        for &k in &docked {
             let Some(peer) = self.peer_of_ship(k) else {
                 continue;
             };
@@ -1850,7 +2140,9 @@ impl Loss {
                         b_new_hull: false,
                     };
                     let conn = self.conn_of(peer);
-                    self.send(conn, &ack);
+                    if let Err(failure) = self.send(conn, &ack) {
+                        error = Some(failure);
+                    }
                 }
                 continue;
             }
@@ -1885,6 +2177,11 @@ impl Loss {
                 }
             }
             self.cookies[peer] = self.cookies[peer].wrapping_add(1); // NextCookie (P518)
+        }
+        self.release_scratch(docked);
+        match error {
+            Some(failure) => Err(failure),
+            None => Ok(()),
         }
     }
 
@@ -1949,16 +2246,18 @@ impl Loss {
         // STATION_CAPTURE(58) to the WHOLE mission, sidOld read pre-reside
         // (fsship.cpp:625-629).
         let msg = StationCapture {
-            station_id: self.cfg.stations[station].id,
+            station_id: self
+                .cfg
+                .stations
+                .as_slice()
+                .get(station)
+                .map_or(NA, |s| s.id),
             sid_old: old_side,
             sid_new: cside,
             ship_id_credit: self.ships[captor].id,
         };
-        let mut peers = [0usize; MAX_PEERS];
-        let n = self.collect_mission_peers(&mut peers);
-        for &peer in &peers[..n] {
-            let conn = self.conn_of(peer);
-            self.send(conn, &msg);
+        if let Err(error) = self.send_mission(&msg) {
+            self.fail(error);
         }
         // Station.Capture — the damage fudge + heroic shield + re-side
         // (fsship.cpp:582-634).
@@ -1977,55 +2276,70 @@ impl Loss {
         // elimination check runs, then the old active owner's docked ships
         // vacate (fsship.cpp:686-695).
         if let Some(osi) = self.side_index(old_side) {
-            self.on_side_lost_restart_station(osi);
-            if self.sides[osi].active {
-                self.vacate_station(station, true);
+            if let Err(error) = self.on_side_lost_restart_station(osi) {
+                self.fail(error);
+            }
+            if self.sides[osi].active
+                && let Err(error) = self.vacate_station(station, true)
+            {
+                self.fail(error);
             }
         }
         // Sector.cs:2645 — the site's SideLostRestartStation (idempotent after
         // the recompute path; Server.Lobby.cs:281-284 gates on Active).
-        if let Some(osi) = self.side_index(old_side) {
-            self.on_side_lost_restart_station(osi);
+        if let Some(osi) = self.side_index(old_side)
+            && let Err(error) = self.on_side_lost_restart_station(osi)
+        {
+            self.fail(error);
         }
     }
 
     /// `OnSideLostRestartStation` (Server.Lobby.cs:272-303).
-    fn on_side_lost_restart_station(&mut self, si: usize) {
+    fn on_side_lost_restart_station(&mut self, si: usize) -> Result<(), LossError> {
         if !self.sides[si].active {
-            return;
+            return Ok(());
         }
-        let side_id = self.cfg.sides[si].id;
+        let Some(side_id) = self.cfg.sides.as_slice().get(si).map(|s| s.id) else {
+            return Err(LossError {
+                what: "on_side_lost_restart_station: side slot is not in the mission",
+                detail: format!("slot {si}"),
+            });
+        };
         let keeps = (0..self.cfg.station_count).any(|k| {
             self.stations[k].alive && self.stations[k].side == side_id && self.stations[k].restart
         });
         if keeps {
-            return;
+            return Ok(());
         }
-        self.deactivate_side(si);
+        self.deactivate_side(si)
     }
 
     /// `DeactivateSide` (Server.Lobby.cs:330-405, fsmission.cpp:5318-5427).
-    fn deactivate_side(&mut self, si: usize) {
-        let side_id = self.cfg.sides[si].id;
+    fn deactivate_side(&mut self, si: usize) -> Result<(), LossError> {
+        let Some(side_id) = self.cfg.sides.as_slice().get(si).map(|s| s.id) else {
+            return Err(LossError {
+                what: "deactivate_side: side slot is not in the mission",
+                detail: format!("slot {si}"),
+            });
+        };
         self.sides[si].active = false;
 
         // Snapshot the side's ships BEFORE any kill removes them — the
         // sector order × model order walk (Server.Lobby.cs:341-345:
         // mission.Sectors.SelectMany(s => s.Models).OfType<Ship>()).
-        let mut side_ships = [0usize; MAX_SHIPS];
-        let mut nss = 0;
+        let mut side_ships = self.take_scratch();
+        side_ships.clear();
         for sec in 0..self.cfg.sector_count {
-            for &k in &self.models[sec][..self.model_count[sec]] {
+            for &k in self.models.get(sec).map(|m| m.as_slice()).unwrap_or(&[]) {
                 if self.ships[k].side == side_id {
-                    side_ships[nss] = k;
-                    nss += 1;
+                    side_ships.push(k);
                 }
             }
         }
 
         // 1. Every ship: terminate parts + ammo/fuel 0 (fsmission.cpp:5344-5354).
-        for &k in &side_ships[..nss] {
-            self.ships[k].part_count = 0;
+        for &k in &side_ships {
+            self.ships[k].parts.clear();
             self.ships[k].ammo = 0;
             self.ships[k].fuel = 0.0;
         }
@@ -2035,15 +2349,18 @@ impl Loss {
         //    The C# test is `PilotType < PilotTypePlayer` (Ship.cs:1568 —
         //    every taped ship is a defaulted PilotTypePlayer creation, so this
         //    leg stays empty on the tapes; the field keeps the rule faithful).
-        for &k in &side_ships[..nss] {
-            if self.ships[k].pilot_npc {
-                self.kill_ship(
+        let mut error = None;
+        for &k in &side_ships {
+            if self.ships[k].pilot_npc
+                && let Err(failure) = self.kill_ship(
                     k,
                     Launcher::None,
                     1.0,
                     (self.ships[k].x, self.ships[k].y, self.ships[k].z),
                     (0.0, 0.0, 0.0),
-                );
+                )
+            {
+                error = Some(failure);
             }
         }
 
@@ -2052,22 +2369,25 @@ impl Loss {
         //    (parented) and docked/absent players just finalize (Reset +
         //    ShipStatusExit equivalent — no messages). No dead-ship skip: the
         //    C# walk re-processes a dead ship still listed in a sector.
-        for &k in &side_ships[..nss] {
+        for &k in &side_ships {
             if self.ships[k].pilot_npc {
                 continue;
             }
             if self.ships[k].sector != NA && !self.ships[k].child {
-                self.kill_ship(
+                if let Err(failure) = self.kill_ship(
                     k,
                     Launcher::None,
                     -1.0,
                     (self.ships[k].x, self.ships[k].y, self.ships[k].z),
                     (0.0, 0.0, 0.0),
-                );
+                ) {
+                    error = Some(failure);
+                }
             } else {
                 self.finalize_dead_ship(k);
             }
         }
+        self.release_scratch(side_ships);
 
         // 4. SIDE_INACTIVE(68) to the whole mission (fsmission.cpp:5371-5376).
         let msg = SideInactive {
@@ -2076,21 +2396,25 @@ impl Loss {
             b_change_aet: false,
             b_aet: false,
         };
-        let mut peers = [0usize; MAX_PEERS];
-        let n = self.collect_mission_peers(&mut peers);
-        for &peer in &peers[..n] {
-            let conn = self.conn_of(peer);
-            self.send(conn, &msg);
+        if let Err(failure) = self.send_mission(&msg) {
+            error = Some(failure);
         }
 
         // 5. "<Side name> is no more." to everyone (fsmission.cpp:5377).
-        let name = String::from_utf8_lossy(self.side_name(si)).into_owned();
-        let text = format!("{name} is no more.");
-        self.side_chat(&text);
+        let mut text = Text::new();
+        text.push_bytes(self.side_name(si));
+        text.push_bytes(b" is no more.");
+        if let Err(failure) = self.side_chat(text.as_str()) {
+            error = Some(failure);
+        }
 
         // 6. The win-by-elimination check is RS-H52 (GAME_OVER filtered); the
         //    side-only game over (step 7) is a victory artifact too — the
         //    `over` flag stays false (no mission rotation on this slice).
+        match error {
+            Some(failure) => Err(failure),
+            None => Ok(()),
+        }
     }
 
     /// The peer-departure side elimination
@@ -2098,23 +2422,30 @@ impl Loss {
     /// (the side has no players left by construction), the same
     /// SIDE_INACTIVE + chat pair.
     pub fn depart_side(&mut self, si: usize) {
+        if si >= self.sides.len() {
+            self.fail(LossError {
+                what: "depart_side: side slot is not in the mission",
+                detail: format!("slot {si}"),
+            });
+            return;
+        }
         if self.sides[si].active {
             self.sides[si].active = false;
             let msg = SideInactive {
-                side_id: self.cfg.sides[si].id,
+                side_id: self.cfg.sides.as_slice().get(si).map_or(NA, |s| s.id),
                 b_active: false,
                 b_change_aet: false,
                 b_aet: false,
             };
-            let mut peers = [0usize; MAX_PEERS];
-            let n = self.collect_mission_peers(&mut peers);
-            for &peer in &peers[..n] {
-                let conn = self.conn_of(peer);
-                self.send(conn, &msg);
+            if let Err(error) = self.send_mission(&msg) {
+                self.fail(error);
             }
-            let name = String::from_utf8_lossy(self.side_name(si)).into_owned();
-            let text = format!("{name} is no more.");
-            self.side_chat(&text);
+            let mut text = Text::new();
+            text.push_bytes(self.side_name(si));
+            text.push_bytes(b" is no more.");
+            if let Err(error) = self.side_chat(text.as_str()) {
+                self.fail(error);
+            }
         }
     }
 
@@ -2122,7 +2453,7 @@ impl Loss {
     /// `new ChatMessage { Message = ..., ChatTarget = Everyone }`) — the
     /// ChatData DEFAULTS (ChatMessage.cs:65: SidSender −1, VoiceOver −1) with
     /// OidRecipient/CommandID/OidTarget/OtTarget left at 0.
-    fn side_chat(&mut self, text: &str) {
+    fn side_chat(&mut self, text: &str) -> Result<(), LossError> {
         let msg = ChatMessage {
             sid_sender: -1,
             chat_target: CHAT_TARGET_EVERYONE,
@@ -2134,11 +2465,11 @@ impl Loss {
             ot_target: 0,
             message: Some(Cow::Borrowed(text.as_bytes())),
         };
-        self.encode_chat(&msg);
+        self.encode_chat(&msg)
     }
 
     /// `SendMissionChat` (Server.Combat.cs:1127-1140, FedSrv.CPP:12376-12379).
-    fn mission_chat(&mut self, text: &str) {
+    fn mission_chat(&mut self, text: &str) -> Result<(), LossError> {
         // SendMissionChat's explicit field set.
         let msg = ChatMessage {
             sid_sender: -1,
@@ -2151,27 +2482,31 @@ impl Loss {
             ot_target: -1,
             message: Some(Cow::Borrowed(text.as_bytes())),
         };
-        self.encode_chat(&msg);
+        self.encode_chat(&msg)
     }
 
     /// Encode one chat message and fan it out to every peer (the two chat
     /// call sites share the audience: the whole mission).
-    fn encode_chat<M: EncodableMsg>(&mut self, msg: &M) {
-        if let Ok(n) = msg.encode(&mut self.chat) {
-            let p = frame::pack_into(&[&self.chat[..n]], &mut self.pkt).expect("chat packet fits");
-            for peer in 0..self.cfg.peer_count {
-                let conn = self.cfg.peers[peer].conn;
-                let mut rec = Message {
-                    conn,
-                    len: p,
-                    bytes: [0; MAX_PACKET],
-                };
-                rec.bytes[..p].copy_from_slice(&self.pkt[..p]);
-                let slot = self.msg_count;
-                self.msgs[slot] = Some(rec);
-                self.msg_count += 1;
-            }
+    fn encode_chat<M: EncodableMsg>(&mut self, msg: &M) -> Result<(), LossError> {
+        let n = msg.encode(&mut self.chat).map_err(|error| LossError {
+            what: "aftermath chat encode failed",
+            detail: format!("{error:?}"),
+        })?;
+        let p = frame::pack_into(&[&self.chat[..n]], &mut self.pkt).map_err(|_| LossError {
+            what: "aftermath chat frame exceeds MAX_PACKET",
+            detail: format!("body {n} bytes"),
+        })?;
+        for peer in 0..self.cfg.peer_count {
+            let conn = self.conn_of(peer);
+            let mut rec = Message {
+                conn,
+                len: p,
+                bytes: [0; MAX_PACKET],
+            };
+            rec.bytes[..p].copy_from_slice(&self.pkt[..p]);
+            self.msgs.push(Some(rec));
         }
+        Ok(())
     }
 
     // ── harness controls ──────────────────────────────────────────────────
@@ -2181,7 +2516,9 @@ impl Loss {
     }
 
     pub fn set_deaths(&mut self, peer: usize, deaths: i32) {
-        self.scores[peer].deaths = deaths;
+        if let Some(score) = self.scores.get_mut(peer) {
+            score.deaths = deaths;
+        }
     }
 
     /// H69F transfers the existing mission and server RNG streams across the
@@ -2192,42 +2529,39 @@ impl Loss {
 
     /// The captured messages in send order (the driver's dump reads them
     /// directly; the dump is not a steady-state path).
-    pub fn messages(&self) -> &[Option<Message>; MAX_MESSAGES] {
+    pub fn messages(&self) -> &[Option<Message>] {
         &self.msgs
     }
 
     pub fn msg_count(&self) -> usize {
-        self.msg_count
+        self.msgs.len()
     }
 
     pub fn clear_messages(&mut self) {
-        for slot in self.msgs.iter_mut() {
-            *slot = None;
-        }
-        self.msg_count = 0;
+        self.msgs.clear();
     }
 
     pub fn reset_loot(&mut self) {
-        self.loot = [0; MAX_SHIPS];
+        self.loot.iter_mut().for_each(|slot| *slot = 0);
     }
 
-    pub fn loot_counts(&self) -> &[u16; MAX_SHIPS] {
+    pub fn loot_counts(&self) -> &[u16] {
         &self.loot
     }
 
     /// The last-base / side-out facts RS-H52 consumes.
-    pub fn side_out_facts(&self) -> [SideOutFact; MAX_SIDES] {
-        let mut out = [SideOutFact::default(); MAX_SIDES];
-        for (si, fact) in out.iter_mut().enumerate().take(self.cfg.side_count) {
-            let id = self.cfg.sides[si].id;
-            *fact = SideOutFact {
-                active: self.sides[si].active,
+    pub fn side_out_facts(&self) -> Vec<SideOutFact> {
+        let mut out = Vec::with_capacity(self.cfg.side_count);
+        for si in 0..self.cfg.side_count.min(self.cfg.sides.len()) {
+            let id = self.cfg.sides.as_slice()[si].id;
+            out.push(SideOutFact {
+                active: self.sides.get(si).is_some_and(|s| s.active),
                 has_restart_base: (0..self.cfg.station_count).any(|k| {
                     self.stations[k].alive
                         && self.stations[k].side == id
                         && self.stations[k].restart
                 }),
-            };
+            });
         }
         out
     }
@@ -2355,8 +2689,7 @@ mod tests {
             vy: 0.0,
             vz: 0.0,
             owner: 0,
-            parts: [(0, 0); MAX_PARTS],
-            part_count: 0,
+            parts: Vec::new(),
             ammo: 0,
             fuel: 0.0,
             child: false,
@@ -2376,8 +2709,7 @@ mod tests {
             vy: 0.0,
             vz: 0.0,
             owner: 1,
-            parts: [(0, 0); MAX_PARTS],
-            part_count: 0,
+            parts: Vec::new(),
             ammo: 0,
             fuel: 0.0,
             child: false,
