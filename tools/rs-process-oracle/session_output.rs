@@ -36,6 +36,9 @@ impl Relay {
         )
         .unwrap();
         boot.settings.values["broadcast"]["gunfireBatch"] = json!(false);
+        boot.settings
+            .effective
+            .insert("broadcast.gunfireBatch".into(), json!(false));
         let output = Output::new(&boot.settings, &boot.join).unwrap();
         Some(Self {
             output,

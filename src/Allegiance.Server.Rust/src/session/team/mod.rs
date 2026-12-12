@@ -265,6 +265,11 @@ impl TeamSession {
     pub fn live_stage_mut(&mut self) -> Option<&mut i32> {
         self.team.as_mut().map(|team| &mut team.stage)
     }
+    /// H69J projects the canonical host's existing mission-owner identity into
+    /// the pregame policy view without running ownership election twice.
+    pub fn live_owner_side_mut(&mut self) -> Option<&mut Option<i16>> {
+        self.team.as_mut().map(|team| &mut team.owner_side)
+    }
     pub fn live_side_leaders_mut(&mut self) -> impl Iterator<Item = (i16, &mut Option<i16>)> {
         self.team.iter_mut().flat_map(|team| {
             team.sides

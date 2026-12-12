@@ -59,12 +59,14 @@ pub struct Process {
     close_after_publish: Vec<(u32, u32)>,
     booted: Vec<u32>,
     time_scale: Option<f32>,
+    current_time_scale: f64,
     output: Option<super::output::Output>,
     session_flight: bool,
     emissions: super::output::Emissions,
     identity: crate::service::identity::bind::Config,
     research_briefings: Vec<(i16, Vec<u8>)>,
     fixed_ship_reservations: Vec<i16>,
+    social: Option<super::configured::social::Social>,
 }
 impl Process {
     fn new(boot: &Bootstrap, routes: Routes, log: Log) -> Result<Self, super::StartupError> {
@@ -138,6 +140,12 @@ impl Process {
             close_after_publish: Vec::new(),
             booted: Vec::new(),
             time_scale: None,
+            current_time_scale: boot
+                .settings
+                .effective
+                .get("liveSettings.timeScale")
+                .and_then(|v| v.as_f64())
+                .unwrap_or(1.),
             output: if !boot.periodic_output || boot.join.missions.is_empty() {
                 None
             } else {
@@ -148,6 +156,12 @@ impl Process {
             identity: boot.join.logon.identity.clone(),
             research_briefings: boot.research_briefings.clone(),
             fixed_ship_reservations: boot.join.logon.reserved_ship_ids.clone(),
+            social: (!boot.settings.fixture && !boot.join.missions.is_empty()).then(|| {
+                super::configured::social::Social::new(
+                    &boot.settings,
+                    &JoinSession::new(boot.join.clone()),
+                )
+            }),
         })
     }
     fn freeze_out(&mut self) {
@@ -213,7 +227,17 @@ impl Process {
         }
         self.out = packets;
     }
-    fn freeze_packet(&mut self, packet: Packet) {
+    fn freeze_packet(&mut self, mut packet: Packet) {
+        // SendTimescaleTo includes pending side-select peers, at the actual
+        // current scale (Server.Timescale.cs:298-309). H53 owns packet order.
+        for message in &mut packet.messages {
+            if message.get(2..4) == Some(&991u16.to_le_bytes()) && message.len() == 8 {
+                message[4..8].copy_from_slice(
+                    &((self.current_time_scale as f32 * 1000.).round_ties_even() as u32)
+                        .to_le_bytes(),
+                );
+            }
+        }
         use crate::broadcast::events::Offers;
         if let Some(output) = &mut self.output {
             for message in &packet.messages {
@@ -621,6 +645,38 @@ impl Process {
             ));
         }
     }
+    /// Admission supplies H53's existing ordered NPC input. Restore the
+    /// mission-registry projection immediately after the lobby welcome.
+    fn logon(
+        &mut self,
+        now: i64,
+        request: &Request,
+        worlds: &[super::world::RuntimeWorld],
+    ) -> crate::session::join::engine::LogonResult {
+        if self.social.is_none() {
+            return self.join.logon(now, request);
+        }
+        let original = self.join.config().world.npcs.clone();
+        if let Some(world) = worlds.first() {
+            let order = world
+                .live
+                .state
+                .lobby_ship_order(&world.live.stages.sectors);
+            self.join
+                .live_world_projection_mut()
+                .0
+                .npcs
+                .sort_by_key(|n| {
+                    order
+                        .iter()
+                        .position(|&id| id == n.id)
+                        .unwrap_or(usize::MAX)
+                });
+        }
+        let result = self.join.logon(now, request);
+        self.join.live_world_projection_mut().0.npcs = original;
+        result
+    }
     fn dispatch(
         &mut self,
         physical: u32,
@@ -784,7 +840,13 @@ impl Process {
                                 packet.messages.extend(ready);
                             }
                             self.out.extend(burst);
-                            let _ = network.tx.try_send(Command::Authenticate(physical));
+                            let _ = network.tx.try_send(Command::Authenticate(
+                                physical,
+                                request
+                                    .character_name
+                                    .as_ref()
+                                    .is_some_and(|n| !n.is_empty() && !n.starts_with("mcp-")),
+                            ));
                             self.log.line(format!(
                                 "[reconnect] resumed ship {}",
                                 receipt.ship.unwrap_or(-1)
@@ -794,12 +856,12 @@ impl Process {
                         if receipt.outcome == Outcome::Refused {
                             // Do not let a wrong-token connection get the parked name
                             // as a fresh seat. H34 owns the refusal flag/bytes.
-                            let outcome = self.join.logon(utc_ms(), &request);
+                            let outcome = self.logon(utc_ms(), &request, worlds);
                             self.out.extend(outcome.packets);
                             continue;
                         }
                     }
-                    let result = self.join.logon(utc_ms(), &request);
+                    let result = self.logon(utc_ms(), &request, worlds);
                     self.out.extend(result.packets);
                     if result.validated {
                         self.tokens.insert(id, token);
@@ -807,7 +869,13 @@ impl Process {
                         if let Some(conn) = self.connections.get_mut(&physical) {
                             conn.authenticated = true;
                         }
-                        let _ = network.tx.try_send(Command::Authenticate(physical));
+                        let _ = network.tx.try_send(Command::Authenticate(
+                            physical,
+                            request
+                                .character_name
+                                .as_ref()
+                                .is_some_and(|n| !n.is_empty() && !n.starts_with("mcp-")),
+                        ));
                     }
                 }
                 3 => {
@@ -856,6 +924,51 @@ impl Process {
                         }
                     }
                 }
+                45 | 47 | 157
+                    if self.social.is_some()
+                        && self
+                            .connections
+                            .get(&physical)
+                            .is_some_and(|c| c.authenticated) =>
+                {
+                    let social = self.social.as_mut().unwrap();
+                    social.synchronize(&self.join, |peer| {
+                        self.connections.values().any(|c| c.logical == peer)
+                    });
+                    let packets = social.message(
+                        id,
+                        message,
+                        worlds.first().map_or(0., |w| w.live.stages.last_update),
+                    );
+                    // H57 retains an explicitly accepted ready flag, including
+                    // false; never turn an absent fresh-seat flag into a replay.
+                    if fmid == 45
+                        && packets.iter().any(|p| {
+                            p.messages
+                                .iter()
+                                .any(|m| m.get(2..4) == Some(&45u16.to_le_bytes()))
+                        })
+                    {
+                        self.ready_known.insert(id);
+                        if let Some(peer) = self
+                            .resume
+                            .peers
+                            .iter_mut()
+                            .flatten()
+                            .find(|p| p.conn == id)
+                        {
+                            peer.ready = social
+                                .owner
+                                .state()
+                                .seats
+                                .iter()
+                                .find(|s| s.peer == id)
+                                .is_some_and(|s| s.ready);
+                        }
+                    }
+                    self.out.extend(packets);
+                }
+                23 if self.social.is_some() => self.chat(id, message, now),
                 21 => self.chat(id, message, now),
                 _ => {}
             }
@@ -877,10 +990,28 @@ impl Process {
             local_training: false,
         };
         let Some(peer) = world.peer(id) else { return };
-        let (_, effects) =
+        let (consumed, effects) =
             self.credentials
                 .chat(&mut self.admin, peer, &world, &text, now as f64 / 1000.);
         self.effects(effects);
+        if !consumed && let Some(social) = &mut self.social {
+            social.synchronize(&self.join, |peer| {
+                self.connections.values().any(|c| c.logical == peer)
+            });
+            self.out.extend(social.owner.chat(
+                id,
+                &crate::session::social::Chat {
+                    target: chat.chat_target,
+                    recipient: chat.oid_recipient,
+                    message: text,
+                    voice_over: chat.voice_over,
+                    command_id: i16::from(chat.command_id),
+                    object_model: chat.b_object_model,
+                    oid_target: chat.oid_target,
+                    ot_target: chat.ot_target,
+                },
+            ));
+        }
     }
     fn effects(&mut self, effects: admin::Effects) {
         self.booted.extend(effects.booted);
@@ -1141,7 +1272,8 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             || worlds[0].key.cookie != boot.join.missions[0].cookie
         {
             return Err(super::StartupError(
-                "sessionFlight fixture requires one matching cold/live mission".into(),
+                "unsupported setting ServerConfig.Games: requires one matching cold/live mission"
+                    .into(),
             ));
         }
         let world = &mut worlds[0];
@@ -1153,7 +1285,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             || world.live.state.ships.stations.len() > crate::rules::loss::MAX_STATIONS
         {
             return Err(super::StartupError(
-                "sessionFlight fixture exceeds the H51 bounded registry".into(),
+                "unsupported setting ServerConfig.Games.MaxPlayersPerTeam: exceeds the H51 bounded registry".into(),
             ));
         }
         if boot
@@ -1174,8 +1306,17 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             _ => crate::world::Stage::Over,
         };
         world.live.state.ships.started = world.live.stages.stage == crate::world::Stage::Started;
+        if !boot.settings.fixture {
+            owner
+                .world_mut(world.key)
+                .expect("configured mission")
+                .stage = world.live.stages.stage;
+        }
         world.session.fixture_launch = boot.session_flight;
-        world.live.state.host = Some(super::live::death::Host::new(20261207, 32767));
+        world.live.state.host = Some(super::live::death::Host::new(
+            boot.cold[0].options.population.mission_seed,
+            number(&boot.settings.values["games"][0], "lives", 32767.) as i16,
+        ));
         world.live.state.host.as_mut().unwrap().side_names.extend(
             boot.join
                 .world
@@ -1192,6 +1333,8 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             ));
         }
         Some(super::matchplay::Game::new(&boot, &worlds[0])?)
+    } else if !boot.settings.fixture && !worlds.is_empty() {
+        Some(super::matchplay::Game::configured(&boot, &worlds[0])?)
     } else {
         None
     };
@@ -1232,7 +1375,14 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             }
             Ok(())
         }),
-        Options::default(),
+        Options {
+            pending_stream_index: boot
+                .settings
+                .effective
+                .get("broadcast.pendingStreamIndex")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false),
+        },
     );
     let mut process = Process::new(&boot, routes, log.clone())?;
     // Every cold world projects its canonical live session and periodic state.
@@ -1247,6 +1397,16 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
     let updates = Updates::start(&boot.settings, log.clone())?;
     let commands = console_reader();
     let start = Instant::now();
+    let mut dilation = if boot.settings.fixture {
+        None
+    } else {
+        // Reuse the resolved config's existing normalized values; no second
+        // config parser or environment pass on the ticking path.
+        Some(super::configured::dilation::Dilation::from_settings(
+            &boot.settings,
+            owner.period,
+        ))
+    };
     let period = Duration::from_secs_f64(owner.period);
     let mut next = Instant::now();
     // One readiness record per enabled listener, after all binds succeeded.
@@ -1476,6 +1636,40 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                     );
                 }
             }
+            if event == tick::Event::Step("startCountdowns")
+                && let Some(social) = &mut process.social
+            {
+                social.synchronize(&process.join, |peer| {
+                    process.connections.values().any(|c| c.logical == peer)
+                });
+                process.out.extend(social.advance(owner.now));
+                let stage = social.owner.stage();
+                process.join.match_reset_projection_mut().0[0].stage = stage;
+                for world in &mut worlds {
+                    world.live.stages.stage = match stage {
+                        0 => crate::world::Stage::NotStarted,
+                        1 => crate::world::Stage::Starting,
+                        2 => crate::world::Stage::Started,
+                        _ => crate::world::Stage::Over,
+                    };
+                    world.live.state.ships.started = stage == 2;
+                    owner
+                        .world_mut(world.key)
+                        .expect("configured stage owner")
+                        .stage = world.live.stages.stage;
+                    if let Some(m) = process.resume.missions.get_mut(&world.key.cookie) {
+                        m.stage = stage;
+                    }
+                    if let Some(g) = &mut game {
+                        g.matcher.stage = world.live.stages.stage;
+                    }
+                }
+            }
+            if event == tick::Event::Step("countdownClock")
+                && let Some(social) = &process.social
+            {
+                process.out.extend(social.clock(owner.now));
+            }
             if event == tick::Event::Step("periodicRules")
                 && let Some(game) = game.as_mut()
             {
@@ -1516,6 +1710,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                 }
             }
             if event == tick::Event::Advanced {
+                process.current_time_scale = owner.time_scale;
                 process.advance(&network, ms, owner, &commands);
                 if process.session_flight {
                     let snapshot = process.join.snapshot();
@@ -1631,6 +1826,33 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                     != "research";
             directory.tick(ms, process.resume.peer_count() as i32, per_side, capacity);
         }
+        if let Some(dilation) = &mut dilation {
+            if (owner.time_scale - dilation.scale).abs() > 1e-9 {
+                dilation.manual(owner.time_scale);
+            }
+            if dilation.tick(
+                tick_start.elapsed().as_secs_f64(),
+                start.elapsed().as_millis(),
+                owner.paused,
+            ) {
+                owner.time_scale = dilation.scale;
+                let mut bytes = vec![0; 8];
+                crate::wire::extensions::TimescaleUpdate {
+                    scale_x1000: ((dilation.scale as f32) * 1000.).round_ties_even() as u32,
+                }
+                .encode(&mut bytes)
+                .expect("timescale");
+                let peers = process
+                    .connections
+                    .values()
+                    .filter(|c| c.authenticated)
+                    .map(|c| c.logical)
+                    .collect::<BTreeSet<_>>();
+                for peer in peers {
+                    process.out.push(Packet::single(peer, bytes.clone()));
+                }
+            }
+        }
         if tick_start.elapsed() > period {
             owner.overruns += 1;
             next = Instant::now();
@@ -1638,7 +1860,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             next += period;
         }
     }
-    if process.session_flight {
+    if boot.settings.fixture && process.session_flight {
         use super::live::registry::ObjectKind;
         let entities = worlds
             .iter()
@@ -1688,7 +1910,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
         log.line(line);
     }
     let update_checks = updates.finish_counted();
-    if let Some(game) = game {
+    if let Some(game) = game.filter(|_| boot.settings.fixture) {
         println!(
             "[normal-fixture] rotations={} updateChecks={} stage={:?}",
             game.rotations, update_checks, game.matcher.stage

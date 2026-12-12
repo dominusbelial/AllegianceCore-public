@@ -40,34 +40,34 @@
       "id": "ServerConfig.ApplyCli.--allowfriendlyfire",
       "kind": "override-label",
       "path": "games[].allowFriendlyFire",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1686",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:93"
     },
     {
       "id": "ServerConfig.ApplyCli.--art",
       "kind": "override-label",
       "path": "artPath",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1653",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:35"
     },
     {
       "id": "ServerConfig.ApplyCli.--artpath",
       "kind": "override-label",
       "path": "artPath",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1652",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:35"
     },
     {
       "id": "ServerConfig.ApplyCli.--capture",
@@ -95,34 +95,34 @@
       "id": "ServerConfig.ApplyCli.--civ-seed",
       "kind": "override-label",
       "path": "games[].civSeed",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1710",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:103"
     },
     {
       "id": "ServerConfig.ApplyCli.--civs",
       "kind": "override-label",
       "path": "games[].civIds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1702",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:70; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "ServerConfig.ApplyCli.--civseed",
       "kind": "override-label",
       "path": "games[].civSeed",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1709",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:103"
     },
     {
       "id": "Program.--config",
@@ -139,100 +139,100 @@
       "id": "ServerConfig.ApplyCli.--consoleverbose",
       "kind": "override-label",
       "path": "consoleVerbose",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1736",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:1341"
     },
     {
       "id": "ServerConfig.ApplyCli.--expected-players",
       "kind": "override-label",
       "path": "expectedPlayers",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1762",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:231; src/Allegiance.Server.Rust/src/server/configured/gate.rs:71"
     },
     {
       "id": "ServerConfig.ApplyCli.--expectedplayers",
       "kind": "override-label",
       "path": "expectedPlayers",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1761",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:231; src/Allegiance.Server.Rust/src/server/configured/gate.rs:71"
     },
     {
       "id": "ServerConfig.ApplyCli.--friendly-fire",
       "kind": "override-label",
       "path": "games[].allowFriendlyFire",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1684",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:93"
     },
     {
       "id": "ServerConfig.ApplyCli.--friendlyfire",
       "kind": "override-label",
       "path": "games[].allowFriendlyFire",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1685",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:93"
     },
     {
       "id": "ServerConfig.ApplyCli.--goal",
       "kind": "override-label",
       "path": "games[].goals",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1667",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:66"
     },
     {
       "id": "ServerConfig.ApplyCli.--goals",
       "kind": "override-label",
       "path": "games[].goals",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1672",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:66"
     },
     {
       "id": "ServerConfig.ApplyCli.--host-profile",
       "kind": "override-label",
       "path": "hostProfile",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1757",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:213; src/Allegiance.Server.Rust/src/server/configured/gate.rs:71"
     },
     {
       "id": "ServerConfig.ApplyCli.--hostprofile",
       "kind": "override-label",
       "path": "hostProfile",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1756",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:213; src/Allegiance.Server.Rust/src/server/configured/gate.rs:71"
     },
     {
       "id": "ServerConfig.ApplyCli.--identity-issuer",
@@ -287,7 +287,7 @@
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1657",
       "consumer": "RS-H17",
-      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:325; src/Allegiance.Server.Rust/src/server/io.rs:100"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:336"
     },
     {
       "id": "ServerConfig.ApplyCli.--rate",
@@ -298,7 +298,7 @@
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1663",
       "consumer": "RS-H17",
-      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:326; src/Allegiance.Server.Rust/src/server/process.rs:826"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:337"
     },
     {
       "id": "ServerConfig.ApplyCli.--reconnect",
@@ -309,7 +309,7 @@
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1748",
       "consumer": "RS-H17",
-      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:92"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:94"
     },
     {
       "id": "ServerConfig.ApplyCli.--reconnectgrace",
@@ -320,7 +320,7 @@
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1767",
       "consumer": "RS-H17",
-      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:93"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:95"
     },
     {
       "id": "ServerConfig.ApplyCli.--reconnectgraceseconds",
@@ -331,18 +331,18 @@
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1768",
       "consumer": "RS-H17",
-      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:93"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:95"
     },
     {
       "id": "ServerConfig.ApplyCli.--staticcore",
       "kind": "override-label",
       "path": "staticCore",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1655",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:36"
     },
     {
       "id": "ServerConfig.ApplyCli.--updatespersec",
@@ -353,7 +353,7 @@
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1661",
       "consumer": "RS-H17",
-      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:326; src/Allegiance.Server.Rust/src/server/process.rs:826"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:337"
     },
     {
       "id": "ServerConfig.ApplyCli.--ups",
@@ -364,18 +364,18 @@
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1662",
       "consumer": "RS-H17",
-      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:326; src/Allegiance.Server.Rust/src/server/process.rs:826"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:337"
     },
     {
       "id": "ServerConfig.ApplyCli.--verbose",
       "kind": "override-label",
       "path": "consoleVerbose",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1735",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:1341"
     },
     {
       "id": "ServerConfig.ApplyCli.--warpreentryguard",
@@ -392,12 +392,12 @@
       "id": "environment.ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:74",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:321",
       "effectivePaths": [
         "alwaysRefuseDuplicateLogons"
       ]
@@ -446,12 +446,12 @@
       "id": "environment.ALLEGIANCE_BROADCAST_ENCODE_ONCE",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_BROADCAST_ENCODE_ONCE",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.BroadcastSnapshot.cs:69",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:117; src/Allegiance.Server.Rust/src/server/process.rs:1360",
       "effectivePaths": [
         "broadcast.encodeOnce"
       ]
@@ -460,12 +460,12 @@
       "id": "environment.ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_BROADCAST_FIRE_AUDIENCE_CULL",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.FireAudience.cs:60",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:163",
       "effectivePaths": [
         "broadcast.fireAudienceCull"
       ]
@@ -474,12 +474,12 @@
       "id": "environment.ALLEGIANCE_BROADCAST_GUNFIRE_BATCH",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_BROADCAST_GUNFIRE_BATCH",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.GunfireBatch.cs:116",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:158",
       "effectivePaths": [
         "broadcast.gunfireBatch"
       ]
@@ -502,12 +502,12 @@
       "id": "environment.ALLEGIANCE_BROADCAST_PARALLEL_BUILD",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_BROADCAST_PARALLEL_BUILD",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1836",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:71; src/Allegiance.Server.Rust/src/server/process.rs:1360",
       "effectivePaths": [
         "broadcast.parallelBuild"
       ]
@@ -516,12 +516,12 @@
       "id": "environment.ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.BroadcastSnapshot.cs:71",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:1382",
       "effectivePaths": [
         "broadcast.pendingStreamIndex"
       ]
@@ -530,12 +530,12 @@
       "id": "environment.ALLEGIANCE_BROADCAST_SHIP_STATUS_CHANGE_GATE",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_BROADCAST_SHIP_STATUS_CHANGE_GATE",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.ShipStatusGate.cs:113",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:84",
       "effectivePaths": [
         "broadcast.shipStatusChangeGate"
       ]
@@ -544,12 +544,12 @@
       "id": "environment.ALLEGIANCE_BROADCAST_SNAPSHOT",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_BROADCAST_SNAPSHOT",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.BroadcastSnapshot.cs:67",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:108; src/Allegiance.Server.Rust/src/server/process.rs:1360",
       "effectivePaths": [
         "broadcast.immutableSnapshot"
       ]
@@ -572,12 +572,12 @@
       "id": "environment.ALLEGIANCE_BROADCAST_TIERS",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_BROADCAST_TIERS",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.BroadcastSnapshot.cs:65",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:177",
       "effectivePaths": [
         "broadcast.interestTiers"
       ]
@@ -586,12 +586,12 @@
       "id": "environment.ALLEGIANCE_EXPECTED_PLAYERS",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_EXPECTED_PLAYERS",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/PoolSizing.cs:252",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:231; src/Allegiance.Server.Rust/src/server/configured/gate.rs:71",
       "effectivePaths": [
         "expectedPlayers"
       ]
@@ -648,12 +648,12 @@
       "id": "environment.ALLEGIANCE_HOST_PROFILE",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_HOST_PROFILE",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/PoolSizing.cs:246",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:213; src/Allegiance.Server.Rust/src/server/configured/gate.rs:71",
       "effectivePaths": [
         "hostProfile"
       ]
@@ -702,12 +702,12 @@
       "id": "environment.ALLEGIANCE_SHIP_UPDATE_MODEL",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_SHIP_UPDATE_MODEL",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:2037",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:170",
       "effectivePaths": [
         "broadcast.shipUpdateModel"
       ]
@@ -716,12 +716,12 @@
       "id": "environment.ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.NativeBroadcastOrder.cs:27",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:145",
       "effectivePaths": [
         "sim.nativeBroadcastOrder"
       ]
@@ -730,12 +730,12 @@
       "id": "environment.ALLEGIANCE_SIM_NATIVE_GOTOPLAN",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_SIM_NATIVE_GOTOPLAN",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "switch",
       "sensitive": false,
       "source": "src/Allegiance.Server/SimConfig.cs:13",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:117",
       "effectivePaths": [
         "sim.nativeGotoPlan"
       ]
@@ -812,12 +812,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_COST",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_COST",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1986",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:41",
       "effectivePaths": [
         "transport.chatBudgetCost"
       ]
@@ -826,12 +826,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_MAX",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_MAX",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1984",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:40",
       "effectivePaths": [
         "transport.chatBudgetMax"
       ]
@@ -840,12 +840,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_PROFILE",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_PROFILE",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1975",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:382; src/Allegiance.Server.Rust/src/server/configured/social.rs:40",
       "effectivePaths": [
         "transport.chatBudgetProfile"
       ]
@@ -854,12 +854,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_REFILL",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_CHAT_BUDGET_REFILL",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1988",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:42",
       "effectivePaths": [
         "transport.chatBudgetRefillPerTick"
       ]
@@ -868,12 +868,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_DATA_FRAME_TIMEOUT_SECONDS",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_DATA_FRAME_TIMEOUT_SECONDS",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1955",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:46; src/Allegiance.Server.Rust/src/server/io.rs:99",
       "effectivePaths": [
         "transport.dataFrameReadTimeoutSeconds"
       ]
@@ -882,12 +882,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_HUMAN_GRACE_SECONDS",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_HUMAN_GRACE_SECONDS",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1915",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:477; src/Allegiance.Server.Rust/src/server/io.rs:99",
       "effectivePaths": [
         "transport.humanGraceSeconds"
       ]
@@ -896,12 +896,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_IDLE_TIMEOUT_SECONDS",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_IDLE_TIMEOUT_SECONDS",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1957",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:47; src/Allegiance.Server.Rust/src/server/io.rs:99",
       "effectivePaths": [
         "transport.dataLinkIdleTimeoutSeconds"
       ]
@@ -910,12 +910,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_MAX_CONNECTIONS",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_MAX_CONNECTIONS",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1947",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:42; src/Allegiance.Server.Rust/src/server/io.rs:99",
       "effectivePaths": [
         "transport.maxConnections"
       ]
@@ -924,12 +924,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_MAX_FRAME_BYTES",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_MAX_FRAME_BYTES",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1953",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:45; src/Allegiance.Server.Rust/src/server/io.rs:99",
       "effectivePaths": [
         "transport.maxFrameBytes"
       ]
@@ -938,12 +938,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_MAX_PENDING_HANDSHAKE",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_MAX_PENDING_HANDSHAKE",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1951",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:44; src/Allegiance.Server.Rust/src/server/io.rs:99",
       "effectivePaths": [
         "transport.maxPendingHandshake"
       ]
@@ -952,12 +952,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_MAX_PER_IP",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_MAX_PER_IP",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1949",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:43; src/Allegiance.Server.Rust/src/server/io.rs:99",
       "effectivePaths": [
         "transport.maxConnectionsPerIp"
       ]
@@ -966,12 +966,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_MODE",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_MODE",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1888",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:469; src/Allegiance.Server.Rust/src/server/io.rs:99",
       "effectivePaths": [
         "transport.mode"
       ]
@@ -994,12 +994,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_PRELOGON_TIMEOUT_SECONDS",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_PRELOGON_TIMEOUT_SECONDS",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Server.Lifecycle.cs:1959",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:325; src/Allegiance.Server.Rust/src/server/process.rs:1165",
       "effectivePaths": [
         "transport.preLogonTimeoutSeconds"
       ]
@@ -1008,12 +1008,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_PROTOCOL",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_PROTOCOL",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Core/Transport/TransportFactory.cs:12;src/Allegiance.Server/Server.Lifecycle.cs:976",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:361; src/Allegiance.Server.Rust/src/server/io.rs:99",
       "effectivePaths": [
         "transport.protocol"
       ]
@@ -1036,12 +1036,12 @@
       "id": "environment.ALLEGIANCE_TRANSPORT_UDP_PORT",
       "kind": "environment",
       "path": "environment.ALLEGIANCE_TRANSPORT_UDP_PORT",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Core/Transport/TransportFactory.cs:50;src/Allegiance.Server/Server.Lifecycle.cs:980",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:364; src/Allegiance.Server.Rust/src/server/io.rs:99",
       "effectivePaths": [
         "transport.udpPort"
       ]
@@ -1065,12 +1065,12 @@
       "id": "MissionGoals.TerritoryPercentage",
       "kind": "property",
       "path": "games[].goals.territoryPercentage",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Core/Model/MissionGoals.cs:10",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:124; src/Allegiance.Server.Rust/src/server/configured/gate.rs:159"
     },
     {
       "id": "MissionGoals.TeamKills",
@@ -1142,78 +1142,78 @@
       "id": "TreasureParameters.NeutralRegenerateSet",
       "kind": "property",
       "path": "games[].treasure.neutralRegenerateSet",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Core/Model/TreasureParameters.cs:10",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:121"
     },
     {
       "id": "TreasureParameters.PlayerStartSet",
       "kind": "property",
       "path": "games[].treasure.playerStartSet",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Core/Model/TreasureParameters.cs:11",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/population/options.rs:116; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "TreasureParameters.NeutralStartSet",
       "kind": "property",
       "path": "games[].treasure.neutralStartSet",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Core/Model/TreasureParameters.cs:12",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/population/options.rs:117; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "TreasureParameters.AllowDevelopments",
       "kind": "property",
       "path": "games[].treasure.allowDevelopments",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Core/Model/TreasureParameters.cs:13",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/population/options.rs:118; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "TreasureParameters.PlayerSectorTreasureRate",
       "kind": "property",
       "path": "games[].treasure.playerSectorTreasureRate",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Core/Model/TreasureParameters.cs:7",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/population/options.rs:120; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "TreasureParameters.NeutralSectorTreasureRate",
       "kind": "property",
       "path": "games[].treasure.neutralSectorTreasureRate",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Core/Model/TreasureParameters.cs:8",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/population/options.rs:123; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "TreasureParameters.PlayerRegenerateSet",
       "kind": "property",
       "path": "games[].treasure.playerRegenerateSet",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Core/Model/TreasureParameters.cs:9",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:121"
     },
     {
       "id": "BotsConfig.CivStrategy",
@@ -1241,78 +1241,78 @@
       "id": "CredentialGuessLimitsConfig.Enabled",
       "kind": "property",
       "path": "credentialGuessLimits.enabled",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/CredentialGuessGuard.cs:21",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:97; src/Allegiance.Server.Rust/src/server/credentials.rs:17"
     },
     {
       "id": "CredentialGuessLimitsConfig.MaxFailuresPerConnection",
       "kind": "property",
       "path": "credentialGuessLimits.maxFailuresPerConnection",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/CredentialGuessGuard.cs:27",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:458; src/Allegiance.Server.Rust/src/server/credentials.rs:17"
     },
     {
       "id": "CredentialGuessLimitsConfig.FailuresPerWindow",
       "kind": "property",
       "path": "credentialGuessLimits.failuresPerWindow",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/CredentialGuessGuard.cs:31",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:459; src/Allegiance.Server.Rust/src/server/credentials.rs:17"
     },
     {
       "id": "CredentialGuessLimitsConfig.WindowSeconds",
       "kind": "property",
       "path": "credentialGuessLimits.windowSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/CredentialGuessGuard.cs:34",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:460; src/Allegiance.Server.Rust/src/server/credentials.rs:17"
     },
     {
       "id": "CredentialGuessLimitsConfig.BaseLockoutSeconds",
       "kind": "property",
       "path": "credentialGuessLimits.baseLockoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/CredentialGuessGuard.cs:38",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:461; src/Allegiance.Server.Rust/src/server/credentials.rs:17"
     },
     {
       "id": "CredentialGuessLimitsConfig.MaxLockoutSeconds",
       "kind": "property",
       "path": "credentialGuessLimits.maxLockoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/CredentialGuessGuard.cs:42",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:462; src/Allegiance.Server.Rust/src/server/credentials.rs:17"
     },
     {
       "id": "CredentialGuessLimitsConfig.MaxTrackedAddresses",
       "kind": "property",
       "path": "credentialGuessLimits.maxTrackedAddresses",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/CredentialGuessGuard.cs:47",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:463; src/Allegiance.Server.Rust/src/server/credentials.rs:17"
     },
     {
       "id": "GoalRotationConfig.Mode",
@@ -1516,12 +1516,12 @@
       "id": "TransportConfig.Mode",
       "kind": "property",
       "path": "transport.mode",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1007",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:469; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "TransportConfig.PoolWorkers",
@@ -1538,56 +1538,56 @@
       "id": "TransportConfig.HumanGraceSeconds",
       "kind": "property",
       "path": "transport.humanGraceSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1024",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:477; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "TransportConfig.MaxConnections",
       "kind": "property",
       "path": "transport.maxConnections",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1029",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:42; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "TransportConfig.MaxConnectionsPerIp",
       "kind": "property",
       "path": "transport.maxConnectionsPerIp",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1036",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:43; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "TransportConfig.MaxPendingHandshake",
       "kind": "property",
       "path": "transport.maxPendingHandshake",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1041",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:44; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "TransportConfig.MaxFrameBytes",
       "kind": "property",
       "path": "transport.maxFrameBytes",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1048",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:45; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "TransportConfig.ReliableOneShot",
@@ -1604,78 +1604,78 @@
       "id": "TransportConfig.DataFrameReadTimeoutSeconds",
       "kind": "property",
       "path": "transport.dataFrameReadTimeoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1071",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:46; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "TransportConfig.DataLinkIdleTimeoutSeconds",
       "kind": "property",
       "path": "transport.dataLinkIdleTimeoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1080",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:47; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "TransportConfig.PreLogonTimeoutSeconds",
       "kind": "property",
       "path": "transport.preLogonTimeoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1092",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:325; src/Allegiance.Server.Rust/src/server/process.rs:1165"
     },
     {
       "id": "TransportConfig.ChatBudgetProfile",
       "kind": "property",
       "path": "transport.chatBudgetProfile",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1105",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:382; src/Allegiance.Server.Rust/src/server/configured/social.rs:40"
     },
     {
       "id": "TransportConfig.ChatBudgetMax",
       "kind": "property",
       "path": "transport.chatBudgetMax",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1112",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:40"
     },
     {
       "id": "TransportConfig.ChatBudgetCost",
       "kind": "property",
       "path": "transport.chatBudgetCost",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1118",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:41"
     },
     {
       "id": "TransportConfig.ChatBudgetRefillPerTick",
       "kind": "property",
       "path": "transport.chatBudgetRefillPerTick",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1125",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:42"
     },
     {
       "id": "ReceiveConfig.Decouple",
@@ -1725,12 +1725,12 @@
       "id": "GameConfig.AllowDevelopments",
       "kind": "property",
       "path": "games[].allowDevelopments",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:115",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:86; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "ServerConfig.RequireFileList",
@@ -1758,12 +1758,12 @@
       "id": "ServerConfig.AlwaysRefuseDuplicateLogons",
       "kind": "property",
       "path": "alwaysRefuseDuplicateLogons",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1168",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:321"
     },
     {
       "id": "ServerConfig.MinimumClientVersion",
@@ -1780,12 +1780,12 @@
       "id": "ShowcaseConfig.TechMode",
       "kind": "property",
       "path": "showcase.techMode",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:12",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:57"
     },
     {
       "id": "ServerConfig.ModeratorAccounts",
@@ -1802,56 +1802,56 @@
       "id": "ServerConfig.BenchmarkSeed",
       "kind": "property",
       "path": "benchmarkSeed",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1230",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:76"
     },
     {
       "id": "ServerConfig.HostProfile",
       "kind": "property",
       "path": "hostProfile",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1243",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:213; src/Allegiance.Server.Rust/src/server/configured/gate.rs:71"
     },
     {
       "id": "ServerConfig.ExpectedPlayers",
       "kind": "property",
       "path": "expectedPlayers",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1253",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:231; src/Allegiance.Server.Rust/src/server/configured/gate.rs:71"
     },
     {
       "id": "ServerConfig.Showcase",
       "kind": "property",
       "path": "showcase",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1254",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:57"
     },
     {
       "id": "ServerConfig.Bots",
       "kind": "property",
       "path": "bots",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1255",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:51"
     },
     {
       "id": "GameConfig.ShowMap",
@@ -1868,12 +1868,12 @@
       "id": "ServerConfig.Sim",
       "kind": "property",
       "path": "sim",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1281",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:116; src/Allegiance.Server.Rust/src/server/output.rs:143"
     },
     {
       "id": "ServerConfig.Receive",
@@ -1890,45 +1890,45 @@
       "id": "ServerConfig.ArtPath",
       "kind": "property",
       "path": "artPath",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1288",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:35"
     },
     {
       "id": "ServerConfig.StaticCore",
       "kind": "property",
       "path": "staticCore",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1292",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:36"
     },
     {
       "id": "ServerConfig.StaticCoreEncrypted",
       "kind": "property",
       "path": "staticCoreEncrypted",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1296",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:42"
     },
     {
       "id": "ShowcaseConfig.IncomeMultiplier",
       "kind": "property",
       "path": "showcase.incomeMultiplier",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:13",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:97"
     },
     {
       "id": "ServerConfig.BotAuthenticationSecret",
@@ -1945,45 +1945,45 @@
       "id": "ServerConfig.Port",
       "kind": "property",
       "path": "port",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1303",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:336"
     },
     {
       "id": "ServerConfig.MaxGames",
       "kind": "property",
       "path": "maxGames",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1309",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:145"
     },
     {
       "id": "ServerConfig.BindAddress",
       "kind": "property",
       "path": "bindAddress",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1317",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:333"
     },
     {
       "id": "ServerConfig.UpdatesPerSecond",
       "kind": "property",
       "path": "updatesPerSecond",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1320",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:337"
     },
     {
       "id": "ServerConfig.CapturePath",
@@ -2000,12 +2000,12 @@
       "id": "ServerConfig.ConsoleVerbose",
       "kind": "property",
       "path": "consoleVerbose",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1339",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:1341"
     },
     {
       "id": "ServerConfig.Lobby",
@@ -2044,34 +2044,34 @@
       "id": "ServerConfig.SideSelectAutoSeatSeconds",
       "kind": "property",
       "path": "sideSelectAutoSeatSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1375",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:551"
     },
     {
       "id": "ServerConfig.LiveSettings",
       "kind": "property",
       "path": "liveSettings",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1382",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:18; src/Allegiance.Server.Rust/src/server/matchplay.rs:100"
     },
     {
       "id": "ServerConfig.Games",
       "kind": "property",
       "path": "games",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1385",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:55"
     },
     {
       "id": "ServerConfig.Profiler",
@@ -2088,67 +2088,67 @@
       "id": "ServerConfig.Broadcast",
       "kind": "property",
       "path": "broadcast",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1398",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:80"
     },
     {
       "id": "ServerConfig.Transport",
       "kind": "property",
       "path": "transport",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1404",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:468"
     },
     {
       "id": "ServerConfig.WebSocket",
       "kind": "property",
       "path": "webSocket",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1407",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349"
     },
     {
       "id": "ServerConfig.Discovery",
       "kind": "property",
       "path": "discovery",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1416",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:369"
     },
     {
       "id": "ServerConfig.Reconnect",
       "kind": "property",
       "path": "reconnect",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1423",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:93"
     },
     {
       "id": "ServerConfig.CredentialGuessLimits",
       "kind": "property",
       "path": "credentialGuessLimits",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1433",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:456"
     },
     {
       "id": "ServerConfig.Updates",
@@ -2165,23 +2165,23 @@
       "id": "ReconnectConfig.Enabled",
       "kind": "property",
       "path": "reconnect.enabled",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1473",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:94"
     },
     {
       "id": "ReconnectConfig.GraceSeconds",
       "kind": "property",
       "path": "reconnect.graceSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1478",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:95"
     },
     {
       "id": "GameConfig.NpcWingmanAmmoResupply",
@@ -2220,23 +2220,23 @@
       "id": "ShowcaseConfig.ResearchTimeScale",
       "kind": "property",
       "path": "showcase.researchTimeScale",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:15",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:97"
     },
     {
       "id": "GameConfig.AllowShipyardPath",
       "kind": "property",
       "path": "games[].allowShipyardPath",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:150",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:87; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "UpdatesConfig.PublicKeyPem",
@@ -2253,89 +2253,89 @@
       "id": "GameConfig.AllowExpansionPath",
       "kind": "property",
       "path": "games[].allowExpansionPath",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:151",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:88; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "GameConfig.AllowTacticalPath",
       "kind": "property",
       "path": "games[].allowTacticalPath",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:152",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:89; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "DiscoveryConfig.Enabled",
       "kind": "property",
       "path": "discovery.enabled",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1526",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:370; src/Allegiance.Server.Rust/src/server/io.rs:141"
     },
     {
       "id": "GameConfig.AllowSupremacyPath",
       "kind": "property",
       "path": "games[].allowSupremacyPath",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:153",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:90; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "DiscoveryConfig.Port",
       "kind": "property",
       "path": "discovery.port",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1531",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:370; src/Allegiance.Server.Rust/src/server/io.rs:141"
     },
     {
       "id": "DiscoveryConfig.RateLimitPerSecond",
       "kind": "property",
       "path": "discovery.rateLimitPerSecond",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1536",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:497; src/Allegiance.Server.Rust/src/server/io.rs:141"
     },
     {
       "id": "GameConfig.InitialMinersPerTeam",
       "kind": "property",
       "path": "games[].initialMinersPerTeam",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:154",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:91; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "DiscoveryConfig.MulticastGroup",
       "kind": "property",
       "path": "discovery.multicastGroup",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1541",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:498; src/Allegiance.Server.Rust/src/server/io.rs:141"
     },
     {
       "id": "GameConfig.ResearchPlanDirectory",
@@ -2385,45 +2385,45 @@
       "id": "GameConfig.AllowFriendlyFire",
       "kind": "property",
       "path": "games[].allowFriendlyFire",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:175",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:93"
     },
     {
       "id": "TechBitOverrideConfig.Side",
       "kind": "property",
       "path": "games[].techBitOverrides[].side",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1786",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:93; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "TechBitOverrideConfig.Bit",
       "kind": "property",
       "path": "games[].techBitOverrides[].bit",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1787",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:93; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "TechBitOverrideConfig.Setting",
       "kind": "property",
       "path": "games[].techBitOverrides[].setting",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1788",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:93; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "GameConfig.AllowAlliedViz",
@@ -2440,23 +2440,23 @@
       "id": "GameConfig.Name",
       "kind": "property",
       "path": "games[].name",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:196",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:69"
     },
     {
       "id": "GameConfig.Map",
       "kind": "property",
       "path": "games[].map",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:199",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:89"
     },
     {
       "id": "ShowcaseConfig.MatchCapSeconds",
@@ -2473,45 +2473,45 @@
       "id": "GameConfig.Teams",
       "kind": "property",
       "path": "games[].teams",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:202",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:69; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "GameConfig.MaxPlayersPerTeam",
       "kind": "property",
       "path": "games[].maxPlayersPerTeam",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:206",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:118"
     },
     {
       "id": "GameConfig.Password",
       "kind": "property",
       "path": "games[].password",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": true,
       "source": "src/Allegiance.Server/ServerConfig.cs:209",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:79"
     },
     {
       "id": "GameConfig.MaxTeamImbalance",
       "kind": "property",
       "path": "games[].maxTeamImbalance",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:214",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:119"
     },
     {
       "id": "ShowcaseConfig.StationKillsDecideDeadline",
@@ -2528,12 +2528,12 @@
       "id": "GameConfig.MinPlayersPerTeam",
       "kind": "property",
       "path": "games[].minPlayersPerTeam",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:222",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:44"
     },
     {
       "id": "ShowcaseConfig.LoopResearchPlans",
@@ -2550,56 +2550,56 @@
       "id": "GameConfig.AllowDefections",
       "kind": "property",
       "path": "games[].allowDefections",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:230",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:536"
     },
     {
       "id": "GameConfig.CivIds",
       "kind": "property",
       "path": "games[].civIds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:235",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:70; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "GameConfig.CivSeed",
       "kind": "property",
       "path": "games[].civSeed",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:239",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:103"
     },
     {
       "id": "GameConfig.HomeSwap",
       "kind": "property",
       "path": "games[].homeSwap",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:244",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:83; src/Allegiance.Server.Rust/src/server/configured/gate.rs:171"
     },
     {
       "id": "GameConfig.CivRotation",
       "kind": "property",
       "path": "games[].civRotation",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:249",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:84; src/Allegiance.Server.Rust/src/server/configured/gate.rs:171"
     },
     {
       "id": "ShowcaseConfig.GoalRotation",
@@ -2616,12 +2616,12 @@
       "id": "GameConfig.SideNames",
       "kind": "property",
       "path": "games[].sideNames",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:252",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:79; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "ShowcaseConfig.MapRotation",
@@ -2649,12 +2649,12 @@
       "id": "GameConfig.Treasure",
       "kind": "property",
       "path": "games[].treasure",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:265",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/population/options.rs:66; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "GameConfig.AutoRestart",
@@ -2671,45 +2671,45 @@
       "id": "GameConfig.AutoStart",
       "kind": "property",
       "path": "games[].autoStart",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:290",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:43"
     },
     {
       "id": "GameConfig.StartCountdownSeconds",
       "kind": "property",
       "path": "games[].startCountdownSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:300",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:49"
     },
     {
       "id": "GameConfig.LockTeamSettings",
       "kind": "property",
       "path": "games[].lockTeamSettings",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:309",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:51"
     },
     {
       "id": "GameConfig.SquadGame",
       "kind": "property",
       "path": "games[].squadGame",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:322",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:85"
     },
     {
       "id": "GameConfig.SideInvitations",
@@ -2726,23 +2726,23 @@
       "id": "GameConfig.AllowEmptyTeams",
       "kind": "property",
       "path": "games[].allowEmptyTeams",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:342",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:89"
     },
     {
       "id": "GameConfig.MinimumPlayersPerTeam",
       "kind": "property",
       "path": "games[].minimumPlayersPerTeam",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:345",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:48"
     },
     {
       "id": "GameConfig.GameLengthSeconds",
@@ -2759,12 +2759,12 @@
       "id": "GameConfig.Lives",
       "kind": "property",
       "path": "games[].lives",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:365",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:120"
     },
     {
       "id": "GameConfig.RestartCountdownSeconds",
@@ -3023,23 +3023,23 @@
       "id": "AutoNextMatchConfig.Enabled",
       "kind": "property",
       "path": "liveSettings.autoNextMatch.enabled",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:470",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/matchplay.rs:49"
     },
     {
       "id": "AutoNextMatchConfig.IntermissionSeconds",
       "kind": "property",
       "path": "liveSettings.autoNextMatch.intermissionSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:472",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/matchplay.rs:103"
     },
     {
       "id": "LiveSettingsConfig.SeenWarpRouting",
@@ -3056,12 +3056,12 @@
       "id": "LiveSettingsConfig.AutoNextMatch",
       "kind": "property",
       "path": "liveSettings.autoNextMatch",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:487",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/matchplay.rs:100"
     },
     {
       "id": "LiveSettingsConfig.DebugMode",
@@ -3078,100 +3078,100 @@
       "id": "LiveSettingsConfig.TimeScale",
       "kind": "property",
       "path": "liveSettings.timeScale",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:513",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:19; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
     {
       "id": "LiveSettingsConfig.TimeDilation",
       "kind": "property",
       "path": "liveSettings.timeDilation",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:538",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:22; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
     {
       "id": "GameConfig.TechBitOverrides",
       "kind": "property",
       "path": "games[].techBitOverrides",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:54",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:93; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
     {
       "id": "LiveSettingsConfig.TimeDilationAlpha",
       "kind": "property",
       "path": "liveSettings.timeDilationAlpha",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:542",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:30; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
     {
       "id": "LiveSettingsConfig.TimeDilationEngageRatio",
       "kind": "property",
       "path": "liveSettings.timeDilationEngageRatio",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:546",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:31; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
     {
       "id": "LiveSettingsConfig.TimeDilationReleaseRatio",
       "kind": "property",
       "path": "liveSettings.timeDilationReleaseRatio",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:551",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:32; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
     {
       "id": "LiveSettingsConfig.TimeDilationDeadband",
       "kind": "property",
       "path": "liveSettings.timeDilationDeadband",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:555",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:33; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
     {
       "id": "LiveSettingsConfig.TimeDilationMaxChangePerSecond",
       "kind": "property",
       "path": "liveSettings.timeDilationMaxChangePerSecond",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:560",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:36; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
     {
       "id": "LiveSettingsConfig.TimeDilationControlIntervalSeconds",
       "kind": "property",
       "path": "liveSettings.timeDilationControlIntervalSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:565",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:39; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
     {
       "id": "LiveSettingsConfig.LifepodEnduranceSeconds",
@@ -3353,12 +3353,12 @@
       "id": "GameConfig.Goals",
       "kind": "property",
       "path": "games[].goals",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:76",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:66"
     },
     {
       "id": "ProfilerConfig.BroadcastBudget",
@@ -3441,155 +3441,155 @@
       "id": "BroadcastConfig.ImmutableSnapshot",
       "kind": "property",
       "path": "broadcast.immutableSnapshot",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:846",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:108; src/Allegiance.Server.Rust/src/server/process.rs:1360"
     },
     {
       "id": "BroadcastConfig.EncodeOnce",
       "kind": "property",
       "path": "broadcast.encodeOnce",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:851",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:117; src/Allegiance.Server.Rust/src/server/process.rs:1360"
     },
     {
       "id": "BroadcastConfig.PendingStreamIndex",
       "kind": "property",
       "path": "broadcast.pendingStreamIndex",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:857",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:1382"
     },
     {
       "id": "BroadcastConfig.ShipStatusChangeGate",
       "kind": "property",
       "path": "broadcast.shipStatusChangeGate",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:881",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:84"
     },
     {
       "id": "BroadcastConfig.GunfireBatch",
       "kind": "property",
       "path": "broadcast.gunfireBatch",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:887",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:158"
     },
     {
       "id": "BroadcastConfig.FireAudienceCull",
       "kind": "property",
       "path": "broadcast.fireAudienceCull",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:911",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:163"
     },
     {
       "id": "BroadcastConfig.InterestTiers",
       "kind": "property",
       "path": "broadcast.interestTiers",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:915",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:177"
     },
     {
       "id": "BroadcastConfig.Tier1Hz",
       "kind": "property",
       "path": "broadcast.tier1Hz",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:916",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:180"
     },
     {
       "id": "BroadcastConfig.Tier2Hz",
       "kind": "property",
       "path": "broadcast.tier2Hz",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:917",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:181"
     },
     {
       "id": "BroadcastConfig.EngagementRange",
       "kind": "property",
       "path": "broadcast.engagementRange",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:919",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:182"
     },
     {
       "id": "BroadcastConfig.MidDistanceRange",
       "kind": "property",
       "path": "broadcast.midDistanceRange",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:921",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:183"
     },
     {
       "id": "BroadcastConfig.PromotionEpsilon",
       "kind": "property",
       "path": "broadcast.promotionEpsilon",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:931",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:184"
     },
     {
       "id": "BroadcastConfig.MinUpdateHz",
       "kind": "property",
       "path": "broadcast.minUpdateHz",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:937",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:185"
     },
     {
       "id": "BroadcastConfig.ParallelBuild",
       "kind": "property",
       "path": "broadcast.parallelBuild",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:950",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:71; src/Allegiance.Server.Rust/src/server/process.rs:1360"
     },
     {
       "id": "BroadcastConfig.MaxDegreeOfParallelism",
@@ -3606,78 +3606,78 @@
       "id": "BroadcastConfig.ShipUpdateModel",
       "kind": "property",
       "path": "broadcast.shipUpdateModel",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:977",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:170"
     },
     {
       "id": "TransportConfig.TcpBatchWrites",
       "kind": "property",
       "path": "transport.tcpBatchWrites",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:993",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:481; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "TransportConfig.Protocol",
       "kind": "property",
       "path": "transport.protocol",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:996",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:361; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "TransportConfig.UdpPort",
       "kind": "property",
       "path": "transport.udpPort",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:998",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:364; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
     {
       "id": "SimConfig.NativeGotoPlan",
       "kind": "property",
       "path": "sim.nativeGotoPlan",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/SimConfig.cs:10",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:117"
     },
     {
       "id": "SimConfig.NativeBroadcastOrder",
       "kind": "property",
       "path": "sim.nativeBroadcastOrder",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/SimConfig.cs:21",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:145"
     },
     {
       "id": "SimConfig.NativeShipPhases",
       "kind": "property",
       "path": "sim.nativeShipPhases",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/SimConfig.cs:24",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:116"
     },
     {
       "id": "SimConfig.NativeCollisionQueue",
@@ -3694,298 +3694,298 @@
       "id": "SimConfig.CrowdingPenalty",
       "kind": "property",
       "path": "sim.crowdingPenalty",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/SimConfig.cs:30",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:119"
     },
     {
       "id": "WebSocketConfig.Enabled",
       "kind": "property",
       "path": "webSocket.enabled",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:14",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.PublicUrl",
       "kind": "property",
       "path": "webSocket.publicUrl",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:16",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.Port",
       "kind": "property",
       "path": "webSocket.port",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:19",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.BindAddress",
       "kind": "property",
       "path": "webSocket.bindAddress",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:20",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.Path",
       "kind": "property",
       "path": "webSocket.path",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:21",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.AllowedOrigins",
       "kind": "property",
       "path": "webSocket.allowedOrigins",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:22",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.KnownProxies",
       "kind": "property",
       "path": "webSocket.knownProxies",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:24",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.AllowLoopbackDevelopment",
       "kind": "property",
       "path": "webSocket.allowLoopbackDevelopment",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:25",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.MaxConnections",
       "kind": "property",
       "path": "webSocket.maxConnections",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:26",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.MaxConnectionsPerIp",
       "kind": "property",
       "path": "webSocket.maxConnectionsPerIp",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:27",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.MaxPendingHandshakes",
       "kind": "property",
       "path": "webSocket.maxPendingHandshakes",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:28",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.HandshakeAttemptsPerWindow",
       "kind": "property",
       "path": "webSocket.handshakeAttemptsPerWindow",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:29",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.HandshakeAttemptsPerIpPerWindow",
       "kind": "property",
       "path": "webSocket.handshakeAttemptsPerIpPerWindow",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:30",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.MaxTrackedSources",
       "kind": "property",
       "path": "webSocket.maxTrackedSources",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:31",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.HandshakeWindowSeconds",
       "kind": "property",
       "path": "webSocket.handshakeWindowSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:32",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.HandshakeTimeoutSeconds",
       "kind": "property",
       "path": "webSocket.handshakeTimeoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:33",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.AuthenticationTimeoutSeconds",
       "kind": "property",
       "path": "webSocket.authenticationTimeoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:34",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.FragmentProgressTimeoutSeconds",
       "kind": "property",
       "path": "webSocket.fragmentProgressTimeoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:35",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.MessageTimeoutSeconds",
       "kind": "property",
       "path": "webSocket.messageTimeoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:36",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.IdleTimeoutSeconds",
       "kind": "property",
       "path": "webSocket.idleTimeoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:37",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.PreLogonMaxMessageBytes",
       "kind": "property",
       "path": "webSocket.preLogonMaxMessageBytes",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:38",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.MaxFragments",
       "kind": "property",
       "path": "webSocket.maxFragments",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:39",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.MaxQueuedBytes",
       "kind": "property",
       "path": "webSocket.maxQueuedBytes",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:41",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.MaxQueuedEntries",
       "kind": "property",
       "path": "webSocket.maxQueuedEntries",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:42",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.MaxGuaranteedAgeSeconds",
       "kind": "property",
       "path": "webSocket.maxGuaranteedAgeSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:43",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "WebSocketConfig.SendTimeoutSeconds",
       "kind": "property",
       "path": "webSocket.sendTimeoutSeconds",
-      "status": "refused-at-startup",
+      "status": "supported",
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/Transport/WebSocketConfig.cs:44",
       "consumer": "RS-H17",
-      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349; src/Allegiance.Server.Rust/src/net/ws_upgrade.rs:80; src/Allegiance.Server.Rust/src/net/ws_peer.rs:88"
     },
     {
       "id": "JournalConfig.Enabled",
@@ -4029,7 +4029,7 @@
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1401",
       "consumer": "RS-H53",
-      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:168; src/Allegiance.Server.Rust/src/session/join/engine.rs:79"
+      "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:214"
     }
   ]
 }

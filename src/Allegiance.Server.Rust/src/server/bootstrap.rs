@@ -194,34 +194,32 @@ impl Bootstrap {
         })
     }
     pub fn resolved(config: ResolvedConfig) -> Result<Self, StartupError> {
-        let refused = config.refused_settings();
-        // Cold world -> runtime plane adapters have not yet been certified. Do
-        // not bind/advertise a default game while silently dropping its rules.
-        if !config.values["games"].as_array().is_none_or(Vec::is_empty) {
-            return Err(error(
-                "unsupported setting ServerConfig.Games: refused at startup (RS-H69 process world/simulation adapters are incomplete; use the C# backend)",
-            ));
-        }
-        let settings = Settings::from_resolved(config, false)?;
-        // H17 evaluates the generated manifest status, including supported CLI
-        // aliases; keep the runtime policy in the reviewed config data.
+        super::configured::gate::validate(&config)?;
+        let refused = super::configured::gate::refused(&config);
         if !refused.is_empty() {
             return Err(error(format!(
                 "unsupported setting {}: refused at startup (runtime consumer is not composed)",
                 refused.join("; ")
             )));
         }
-        let mut join = engine::Config {
-            quick_play_balance: flag(&settings.values, "quickPlayBalance", false),
-            ..Default::default()
+        // Server.Lifecycle.cs:87-91,1317-1340: cold assembly and immutable
+        // admission projection complete before any listener starts.
+        let cold = if config.values["games"].as_array().is_none_or(Vec::is_empty) {
+            Vec::new()
+        } else {
+            super::world::ColdWorld::load_configured(&config, &std::env::current_dir()?)?
         };
+        let core = cold.first().map(|w| std::sync::Arc::clone(&w.core));
+        let mut join = super::configured::join(&config, &cold)?;
+        join.quick_play_balance = flag(&config.values, "quickPlayBalance", false);
+        let settings = Settings::from_resolved(config, false)?;
         configure_admission(&settings, &mut join);
         Ok(Self {
             settings,
             join,
-            cold: Vec::new(),
-            core: None,
-            periodic_output: false,
+            cold,
+            core,
+            periodic_output: true,
             session_flight: false,
             normal_game: false,
             freeze_after_rotation: false,

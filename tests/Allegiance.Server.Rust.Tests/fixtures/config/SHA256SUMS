@@ -1,7 +1,7 @@
 13ffc526323b6956cd82cbc893c34a24a7038e56577139ab488e854a07eaeb71  tools/rs-oracle/config/schema.v1.json
-2372457ef06058829501f2751475eba4176b846afa3c2d9eb63cb39c340a2a16  tools/rs-oracle/config/manifest.v1.json
+ff0ff14d2425a36d555f1fd4f3a1704a4191521344bd735766cdd3917bdb3e37  tools/rs-oracle/config/manifest.v1.json
 d7bca38d64610e0f53455563d6f03953dfe74c0e432d1a5c4168182019383575  tools/rs-oracle/config/bindings.json
-87f5ae49887a26502d91813b6bde1f05d5d18e67711b4c273ba190fa1b3fc779  tools/rs-oracle/config/supported.json
+092abde4998b58b6b6cb6d72bb95cd23935c089686c52c0f9be0e266847d9960  tools/rs-oracle/config/supported.json
 3418b631172e943fea60c4aa8cc73814794157d733f8cea0a01ea589237248b7  tests/Allegiance.Server.Rust.Tests/fixtures/config/absent/AllegianceCore.slnx
 2dc069c9c93cd9bf5602094d8410537c11e4707faaf37e9863ea25a43737581a  tests/Allegiance.Server.Rust.Tests/fixtures/config/absent/expected.json
 44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a  tests/Allegiance.Server.Rust.Tests/fixtures/config/absent/server.json

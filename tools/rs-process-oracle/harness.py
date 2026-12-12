@@ -62,9 +62,12 @@ def runtime_fixture(work, *, fixture=None, transport='tcp', lobby=None):
 
 
 class Endpoint:
-    def __init__(self, backend, fixture, work, binary=None, stdin=None):
+    def __init__(self, backend, fixture, work, binary=None, stdin=None, configured=False):
         command = [str(binary or RS), '--process-fixture', str(fixture)] if backend == 'rust' else [
             'dotnet', str(CS), 'serve', str(work / 'server.json')]
+        if configured:
+            command = [str(binary or RS), '--config', str(fixture)] if backend == 'rust' else [
+                'dotnet', str(CS), 'serve-configured', str(fixture)]
         self.log = (work / f'{backend}.stderr.log').open('w')
         self.stdout_path = work / f'{backend}.stdout.log'
         self.process = subprocess.Popen(command, cwd=ROOT, env=environment(), stdin=stdin or subprocess.DEVNULL,
@@ -93,7 +96,7 @@ class Endpoint:
                 self.ports[key] = int(value)
         # All port announcements follow TCP readiness. The fixture tells us
         # which ones are mandatory, so a missing enabled listener is a failure.
-        config = json.loads(fixture.read_text())['server']
+        config = json.loads(fixture.read_text()) if configured else json.loads(fixture.read_text())['server']
         needed = set()
         if config.get('webSocket', {}).get('enabled'): needed.add('ws_port')
         if config.get('transport', {}).get('protocol') == 'udp': needed.add('udp_port')

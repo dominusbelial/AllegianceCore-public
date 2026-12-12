@@ -745,3 +745,15 @@ path = "../../tests/Allegiance.Server.Rust.Tests/integration_contracts.rs"
 [[test]]
 name = "process_continuation"
 path = "../../tests/Allegiance.Server.Rust.Tests/process_continuation.rs"
+
+[[example]]
+name = "process_configured"
+path = "../../tools/rs-process-oracle/configured_main.rs"
+
+[[example]]
+name = "process_configured_policy"
+path = "../../tools/rs-process-oracle/configured_policy_main.rs"
+
+[[test]]
+name = "process_configured"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_configured.rs"

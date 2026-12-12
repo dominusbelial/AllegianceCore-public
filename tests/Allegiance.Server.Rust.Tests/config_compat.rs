@@ -126,10 +126,10 @@ fn manifest_covers_every_ledger_row_and_refuses_runtime_modes() {
     let case = json!({"args":[],"env":{},"cpus":8});
     let config = resolve(&inputs(&case, &fixtures().join("absent"))).unwrap();
     let refused = config.refused_settings();
-    assert!(refused.contains(&"ServerConfig.Port".into()));
-    assert!(refused.contains(&"SimConfig.NativeGotoPlan".into()));
-    assert!(refused.contains(&"DiscoveryConfig.Enabled".into()));
-    assert!(refused.contains(&"CredentialGuessLimitsConfig.Enabled".into()));
+    assert!(!refused.contains(&"ServerConfig.Port".into()));
+    assert!(!refused.contains(&"LiveSettingsConfig.TimeDilation".into()));
+    assert!(!refused.contains(&"DiscoveryConfig.Enabled".into()));
+    assert!(!refused.contains(&"CredentialGuessLimitsConfig.Enabled".into()));
 }
 
 #[test]
@@ -148,7 +148,7 @@ fn supported_status_is_driven_by_reviewed_consumer_data() {
 }
 
 #[test]
-fn quick_play_balance_is_accepted_and_fixture_flag_reaches_join() {
+fn quick_play_balance_reaches_the_real_resolved_start_and_fixture_override() {
     use allegiance_server::{config::resolve_text, server::bootstrap::Bootstrap};
     let dir = std::env::temp_dir().join(format!("rs-f03-quick-play-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
@@ -165,6 +165,33 @@ fn quick_play_balance_is_accepted_and_fixture_flag_reaches_join() {
             !resolved
                 .refused_settings()
                 .contains(&"ServerConfig.QuickPlayBalance".into())
+        );
+        let ordinary: Value =
+            serde_json::from_slice(
+                &std::fs::read(root().join(
+                    "tests/Allegiance.Server.Rust.Tests/fixtures/process/configured-game.json",
+                ))
+                .unwrap(),
+            )
+            .unwrap();
+        let mut ordinary = ordinary;
+        ordinary["quickPlayBalance"] = json!(enabled);
+        ordinary["artPath"] = json!(
+            root()
+                .join(ordinary["artPath"].as_str().unwrap())
+                .to_string_lossy()
+        );
+        let ordinary_input = inputs(&json!({"args":[],"env":{},"cpus":8}), &root());
+        let resolved = resolve_text(&ordinary_input, &ordinary.to_string(), &[]).unwrap();
+        let boot = Bootstrap::resolved(resolved).unwrap();
+        assert!(!boot.settings.fixture);
+        assert_eq!(boot.join.quick_play_balance, enabled);
+        assert_eq!(boot.join.missions[0].stage, 0);
+        assert_eq!(boot.cold.len(), 1);
+        assert!(boot.periodic_output);
+        assert_eq!(
+            boot.join.world.core_version,
+            boot.core.as_ref().unwrap().version
         );
         let fixture = dir.join("fixture.json");
         // Existing bootstrap consumes the explicit fixture's config flag.
@@ -219,18 +246,19 @@ fn binary_prints_redacted_config_and_startup_names_unsupported_modes() {
     assert_eq!(dump["settings"]["moderatorAccounts"]["layer"], "file");
     assert_eq!(dump["settings"]["games[0].password"]["value"], "<redacted>");
     let started = std::process::Command::new(binary)
-        .current_dir(fixtures().join("env-boot"))
+        .current_dir(root())
         .env_clear()
+        .args([
+            "--config",
+            "tests/Allegiance.Server.Rust.Tests/fixtures/process/configured-refused.json",
+        ])
         .output()
         .unwrap();
     assert_eq!(started.status.code(), Some(1));
     let stderr = String::from_utf8(started.stderr).unwrap();
-    assert!(stderr.contains("ServerConfig.Games"));
-    assert!(
-        stderr.contains(
-            "refused at startup (RS-H69 process world/simulation adapters are incomplete"
-        )
-    );
+    assert!(stderr.contains("ServerConfig.Journal"), "{stderr}");
+    assert!(stderr.contains("refused at startup"), "{stderr}");
+    assert!(!String::from_utf8(started.stdout).unwrap().contains("port="));
 }
 
 #[test]

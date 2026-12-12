@@ -1,0 +1,289 @@
+{
+  "overrides": {
+    "liveSettings": {
+      "timeScale": 0.5
+    }
+  },
+  "steps": [
+    {
+      "op": "admit",
+      "peer": 1,
+      "side": 0,
+      "name": "Alpha"
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.2,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "cost",
+      "cost": 0.001,
+      "wall": 0.5
+    },
+    {
+      "op": "manual",
+      "scale": 0.4
+    },
+    {
+      "op": "cost",
+      "cost": 0.3,
+      "wall": 1.0
+    },
+    {
+      "op": "cost",
+      "cost": 0.3,
+      "wall": 1.0
+    },
+    {
+      "op": "cost",
+      "cost": 0.3,
+      "wall": 1.0
+    },
+    {
+      "op": "cost",
+      "cost": 0.3,
+      "wall": 1.0
+    }
+  ]
+}

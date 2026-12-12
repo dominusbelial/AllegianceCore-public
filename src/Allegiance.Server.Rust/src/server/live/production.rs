@@ -449,6 +449,26 @@ impl State {
     }
     /// Current GetShips/BuildPlayerInfo projection for H53's later join burst.
     /// Native fsmission.cpp:3958-3968; Server.Broadcast.cs:1919-1970.
+    /// SendSideRoster walks sectors and their model registration order, while
+    /// CompleteJoinAndLaunch walks the mission registry. C# Lobby.cs:5760-5762
+    /// versus 5080-5083; native fsmission.cpp:3958-3968 supplies the roster.
+    pub fn lobby_ship_order(&self, sectors: &[crate::sim::stages::Sector]) -> Vec<i16> {
+        let mut ordered = Vec::new();
+        for sector in sectors {
+            let mut actors = self
+                .actors
+                .iter()
+                .filter(|a| {
+                    self.ships
+                        .ship(a.identity)
+                        .is_some_and(|s| s.sector == Some(sector.id))
+                })
+                .collect::<Vec<_>>();
+            actors.sort_by_key(|a| a.model_order);
+            ordered.extend(actors.into_iter().map(|a| a.wire_id));
+        }
+        ordered
+    }
     pub fn production_views(&self) -> Vec<crate::session::join::world::Npc> {
         self.actors
             .iter()

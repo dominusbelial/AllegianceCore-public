@@ -1,0 +1,149 @@
+path,setting_id,owner,reason
+ServerConfig.Identity.AllowAnonymous,ServerConfig.Identity.AllowAnonymous,RS-H33/H34; RS-H69C composition,explicit fixture identity combination refusal
+ServerConfig.Reconnect.Enabled with ServerConfig.Identity,ServerConfig.Reconnect.Enabled with ServerConfig.Identity,RS-H33/H57; RS-H69C composition,explicit fixture identity combination refusal
+botAuthenticationSecret,ServerConfig.BotAuthenticationSecret,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+bots.civStrategy,BotsConfig.CivStrategy,RS-H59; RS-H69C composition,H59 strategy host activation remains outside RS-H69J; disabled strategy share is dormant
+bots.civStrategyCoverageShare,BotsConfig.CivStrategyCoverageShare,RS-H59; RS-H69C composition,H59 strategy host activation remains outside RS-H69J; disabled strategy share is dormant
+broadcast.maxDegreeOfParallelism,BroadcastConfig.MaxDegreeOfParallelism,RS-H60-H63/H66; RS-H69C composition,parallel/socket-pool activation is not composed; worker metadata is dormant in the supported serial modes
+capturePath,ServerConfig.ApplyCli.--capture,RS-H66; RS-H69C composition,H66 capture configuration is not certified on the ordinary process path
+capturePath,ServerConfig.ApplyCli.--capturefile,RS-H66; RS-H69C composition,H66 capture configuration is not certified on the ordinary process path
+capturePath,ServerConfig.CapturePath,RS-H66; RS-H69C composition,H66 capture configuration is not certified on the ordinary process path
+environment.ALLEGIANCE_ARTWORK_PATH,environment.ALLEGIANCE_ARTWORK_PATH,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+environment.ALLEGIANCE_BENCHMARK_METRICS,environment.ALLEGIANCE_BENCHMARK_METRICS,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+environment.ALLEGIANCE_BOTS_CIV_STRATEGY,environment.ALLEGIANCE_BOTS_CIV_STRATEGY,RS-H17 resolution; RS-H69C composition,H59 strategy host activation remains outside RS-H69J; disabled strategy share is dormant
+environment.ALLEGIANCE_BROADCAST_MAX_PARALLELISM,environment.ALLEGIANCE_BROADCAST_MAX_PARALLELISM,RS-H17 resolution; RS-H69C composition,parallel/socket-pool activation is not composed; worker metadata is dormant in the supported serial modes
+environment.ALLEGIANCE_BROADCAST_TELEMETRY,environment.ALLEGIANCE_BROADCAST_TELEMETRY,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+environment.ALLEGIANCE_GAME_ALLOW_ALLIED_VIZ,environment.ALLEGIANCE_GAME_ALLOW_ALLIED_VIZ,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+environment.ALLEGIANCE_GAME_ALLOW_FRIENDLY_FIRE,environment.ALLEGIANCE_GAME_ALLOW_FRIENDLY_FIRE,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+environment.ALLEGIANCE_GAME_GOALS,environment.ALLEGIANCE_GAME_GOALS,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+environment.ALLEGIANCE_INBOUND_JOURNAL,environment.ALLEGIANCE_INBOUND_JOURNAL,RS-H17 resolution; RS-H69C composition,journal/replay process activation is not composed; disabled journal metadata is dormant
+environment.ALLEGIANCE_MINIMUM_CLIENT_VERSION,environment.ALLEGIANCE_MINIMUM_CLIENT_VERSION,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+environment.ALLEGIANCE_RECEIVE_DECOUPLE,environment.ALLEGIANCE_RECEIVE_DECOUPLE,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+environment.ALLEGIANCE_SIZING_PROFILE,environment.ALLEGIANCE_SIZING_PROFILE,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+environment.ALLEGIANCE_SLOW_TICK_MS,environment.ALLEGIANCE_SLOW_TICK_MS,RS-H17 resolution; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+environment.ALLEGIANCE_TICK_PROFILER,environment.ALLEGIANCE_TICK_PROFILER,RS-H17 resolution; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+environment.ALLEGIANCE_TICK_PROFILER_INTERVAL,environment.ALLEGIANCE_TICK_PROFILER_INTERVAL,RS-H17 resolution; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+environment.ALLEGIANCE_TRANSPORT_POOL_WORKERS,environment.ALLEGIANCE_TRANSPORT_POOL_WORKERS,RS-H17 resolution; RS-H69C composition,parallel/socket-pool activation is not composed; worker metadata is dormant in the supported serial modes
+environment.ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT,environment.ALLEGIANCE_TRANSPORT_RELIABLE_ONESHOT,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+expectedFileListCrc,ServerConfig.ExpectedFileListCrc,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+games[].allowAlliedRip,GameConfig.AllowAlliedRip,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].allowAlliedViz,GameConfig.AllowAlliedViz,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].allowAlliedViz,ServerConfig.ApplyCli.--allied-viz,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].allowAlliedViz,ServerConfig.ApplyCli.--alliedviz,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].allowAlliedViz,ServerConfig.ApplyCli.--allowalliedviz,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].autoRestart,GameConfig.AutoRestart,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].gameLengthSeconds,GameConfig.GameLengthSeconds,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].goals.artifacts,MissionGoals.Artifacts,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].goals.conquestPercentage,MissionGoals.ConquestPercentage,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].goals.flags,MissionGoals.Flags,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].goals.gameLengthSeconds,MissionGoals.GameLengthSeconds,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].goals.teamKills,MissionGoals.TeamKills,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].goals.teamMoney,MissionGoals.TeamMoney,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen,GameConfig.MapGen,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.artifactsGame,MapGenConfig.ArtifactsGame,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.flagsGame,MapGenConfig.FlagsGame,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.he3Density,MapGenConfig.He3Density,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.mapSize,MapGenConfig.MapSize,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.neutralSectorAsteroids,MapGenConfig.NeutralSectorAsteroids,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.neutralSectorMineableAsteroids,MapGenConfig.NeutralSectorMineableAsteroids,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.neutralSectorSpecialAsteroids,MapGenConfig.NeutralSectorSpecialAsteroids,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.neutralSectorTreasures,MapGenConfig.NeutralSectorTreasures,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.playerSectorAsteroids,MapGenConfig.PlayerSectorAsteroids,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.playerSectorMineableAsteroids,MapGenConfig.PlayerSectorMineableAsteroids,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.playerSectorSpecialAsteroids,MapGenConfig.PlayerSectorSpecialAsteroids,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.playerSectorTreasures,MapGenConfig.PlayerSectorTreasures,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.seed,MapGenConfig.Seed,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.seed,ServerConfig.ApplyCli.--map-seed,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.seed,ServerConfig.ApplyCli.--mapseed,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].mapGen.type,MapGenConfig.Type,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].npcWingmanAmmoResupply,GameConfig.NpcWingmanAmmoResupply,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].researchPlanDirectory,GameConfig.ResearchPlanDirectory,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].researchPlans,GameConfig.ResearchPlans,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].restartCountdownSeconds,GameConfig.RestartCountdownSeconds,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].showHomeSector,GameConfig.ShowHomeSector,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].showMap,GameConfig.ShowMap,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].sideInvitations,GameConfig.SideInvitations,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+games[].skirmishPreset,GameConfig.SkirmishPreset,RS-H21-H59; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+identity,ServerConfig.Identity,RS-H33/H34; RS-H69C composition,authenticated ordinary admission/reserved-callsign combinations remain unqualified; explicit fixture support does not promote the setting
+identity.allowAnonymous,ServerIdentityConfig.AllowAnonymous,RS-H33/H34; RS-H69C composition,authenticated ordinary admission/reserved-callsign combinations remain unqualified; explicit fixture support does not promote the setting
+identity.audience,ServerIdentityConfig.Audience,RS-H33/H34; RS-H69C composition,authenticated ordinary admission/reserved-callsign combinations remain unqualified; explicit fixture support does not promote the setting
+identity.issuer,ServerConfig.ApplyCli.--identity-issuer,RS-H33/H34; RS-H69C composition,authenticated ordinary admission/reserved-callsign combinations remain unqualified; explicit fixture support does not promote the setting
+identity.issuer,ServerConfig.ApplyCli.--identityissuer,RS-H33/H34; RS-H69C composition,authenticated ordinary admission/reserved-callsign combinations remain unqualified; explicit fixture support does not promote the setting
+identity.issuer,ServerIdentityConfig.Issuer,RS-H33/H34; RS-H69C composition,authenticated ordinary admission/reserved-callsign combinations remain unqualified; explicit fixture support does not promote the setting
+identity.publicKeyFile,ServerIdentityConfig.PublicKeyFile,RS-H33/H34; RS-H69C composition,authenticated ordinary admission/reserved-callsign combinations remain unqualified; explicit fixture support does not promote the setting
+journal,ServerConfig.Journal,RS-H18/H26; RS-H69C composition,journal/replay process activation is not composed; disabled journal metadata is dormant
+journal.enabled,JournalConfig.Enabled,RS-H18/H26; RS-H69C composition,journal/replay process activation is not composed; disabled journal metadata is dormant
+journal.path,JournalConfig.Path,RS-H18/H26; RS-H69C composition,journal/replay process activation is not composed; disabled journal metadata is dormant
+liveSettings.adminCheats,LiveSettingsConfig.AdminCheats,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.adminCheats.allowNames,AdminCheatsConfig.AllowNames,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.adminCheats.enabled,AdminCheatsConfig.Enabled,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.adminCheats.secret,AdminCheatsConfig.Secret,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.debugMode,LiveSettingsConfig.DebugMode,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.lifepodEnduranceSeconds,LiveSettingsConfig.LifepodEnduranceSeconds,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.seenWarpRouting,LiveSettingsConfig.SeenWarpRouting,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.testHarness,LiveSettingsConfig.TestHarness,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.testHarness.characterNamePrefix,TestHarnessConfig.CharacterNamePrefix,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.testHarness.enabled,TestHarnessConfig.Enabled,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.testHarness.ignoreTechGate,TestHarnessConfig.IgnoreTechGate,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.testHarness.money,TestHarnessConfig.Money,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.testHarness.secret,TestHarnessConfig.Secret,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.testUnlock,LiveSettingsConfig.TestUnlock,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.testUnlock.allTech,TestUnlockConfig.AllTech,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.testUnlock.enabled,TestUnlockConfig.Enabled,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+liveSettings.testUnlock.money,TestUnlockConfig.Money,RS-H58/H65; RS-H69C composition,optional game mode lacks an ordinary resolved-config proof/host adapter; H69J retains the explicit startup refusal
+lobby,ServerConfig.Lobby,RS-H32/H64; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+lobby.displayName,LobbyConfig.DisplayName,RS-H32/H64; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+lobby.enrollmentFile,LobbyConfig.EnrollmentFile,RS-H32/H64; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+lobby.heartbeatIntervalSeconds,LobbyConfig.HeartbeatIntervalSeconds,RS-H32/H64; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+lobby.location,LobbyConfig.Location,RS-H32/H64; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+lobby.minimumClientVersion,LobbyConfig.MinimumClientVersion,RS-H32/H64; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+lobby.publicAddress,LobbyConfig.PublicAddress,RS-H32/H64; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+lobby.publishPlayerNames,LobbyConfig.PublishPlayerNames,RS-H32/H64; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+lobby.url,LobbyConfig.Url,RS-H32/H64; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+minimumClientVersion,ServerConfig.MinimumClientVersion,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+moderatorAccounts,ServerConfig.ModeratorAccounts,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+playLog,ServerConfig.PlayLog,RS-H64; RS-H69C composition,ordinary play-log writer activation is not composed; disabled writer metadata is dormant
+playLog.botNames,PlayLogConfig.BotNames,RS-H64; RS-H69C composition,ordinary play-log writer activation is not composed; disabled writer metadata is dormant
+playLog.enabled,PlayLogConfig.Enabled,RS-H64; RS-H69C composition,ordinary play-log writer activation is not composed; disabled writer metadata is dormant
+playLog.maxFileBytes,PlayLogConfig.MaxFileBytes,RS-H64; RS-H69C composition,ordinary play-log writer activation is not composed; disabled writer metadata is dormant
+playLog.path,PlayLogConfig.Path,RS-H64; RS-H69C composition,ordinary play-log writer activation is not composed; disabled writer metadata is dormant
+playLog.queueCapacity,PlayLogConfig.QueueCapacity,RS-H64; RS-H69C composition,ordinary play-log writer activation is not composed; disabled writer metadata is dormant
+profiler,ServerConfig.Profiler,RS-H66; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+profiler.broadcastBudget,ProfilerConfig.BroadcastBudget,RS-H66; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+profiler.csvPath,ProfilerConfig.CsvPath,RS-H66; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+profiler.enabled,ProfilerConfig.Enabled,RS-H66; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+profiler.reportIntervalSeconds,ProfilerConfig.ReportIntervalSeconds,RS-H66; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+profiler.schedulingMetrics,ProfilerConfig.SchedulingMetrics,RS-H66; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+profiler.slowTickCapture,ProfilerConfig.SlowTickCapture,RS-H66; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+profiler.slowTickMs,ProfilerConfig.SlowTickMs,RS-H66; RS-H69C composition,ordinary profiler activation is not certified; disabled profiler defaults are dormant
+receive,ServerConfig.Receive,RS-H26; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+receive.decouple,ReceiveConfig.Decouple,RS-H26; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+receive.measure,ReceiveConfig.Measure,RS-H26; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+requireFileList,ServerConfig.RequireFileList,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+showcase.finaleTimeoutSeconds,ShowcaseConfig.FinaleTimeoutSeconds,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.goalRotation,ShowcaseConfig.GoalRotation,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.goalRotation.entries,GoalRotationConfig.Entries,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.goalRotation.entries[].goals,GoalRotationEntry.Goals,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.goalRotation.entries[].name,GoalRotationEntry.Name,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.goalRotation.mode,GoalRotationConfig.Mode,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.loopResearchPlans,ShowcaseConfig.LoopResearchPlans,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.mapRotation,ShowcaseConfig.MapRotation,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.mapRotation.entries,MapRotationConfig.Entries,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.mapRotation.entries[].map,MapRotationEntry.Map,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.mapRotation.entries[].mapGen,MapRotationEntry.MapGen,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.mapRotation.mode,MapRotationConfig.Mode,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.mapRotation.seed,MapRotationConfig.Seed,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.matchCapSeconds,ShowcaseConfig.MatchCapSeconds,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+showcase.stationKillsDecideDeadline,ShowcaseConfig.StationKillsDecideDeadline,RS-H58; RS-H69C composition,showcase plans/rotations/finale remain separate host work; preset-only deadlines are dormant for ordinary unlocked games
+sim.nativeCollisionQueue,SimConfig.NativeCollisionQueue,RS-H35-H59; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+transport.poolWorkers,TransportConfig.PoolWorkers,RS-H25/H27-H29; RS-H69C composition,parallel/socket-pool activation is not composed; worker metadata is dormant in the supported serial modes
+transport.reliableOneShot,TransportConfig.ReliableOneShot,RS-H25/H27-H29; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+updates,ServerConfig.Updates,RS-H67/H68; RS-H69C composition,ordinary update configuration activation is not qualified by RS-H69J; the existing opt-in fixture worker is unchanged
+updates.enabled,UpdatesConfig.Enabled,RS-H67/H68; RS-H69C composition,ordinary update configuration activation is not qualified by RS-H69J; the existing opt-in fixture worker is unchanged
+updates.feedUrl,UpdatesConfig.FeedUrl,RS-H67/H68; RS-H69C composition,ordinary update configuration activation is not qualified by RS-H69J; the existing opt-in fixture worker is unchanged
+updates.publicKeyPem,UpdatesConfig.PublicKeyPem,RS-H67/H68; RS-H69C composition,ordinary update configuration activation is not qualified by RS-H69J; the existing opt-in fixture worker is unchanged
+warpReEntryGuard,ServerConfig.ApplyCli.--warpreentryguard,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+warpReEntryGuard,ServerConfig.WarpReEntryGuard,RS-H17 resolution; RS-H69C composition,optional setting is not qualified by the RS-H69J ordinary profile; explicit fixture consumers retain their independent gates
+researchBriefings with same-side NPCs,ServerConfig.Games.ResearchPlans,RS-H58/H69C composition,explicit selected-plan fixture needs NPC production-identity adapter
+ServerConfig.Sim.NativeCollisionQueue,ServerConfig.Sim.NativeCollisionQueue,RS-H39/H42; RS-H69D composition,explicit cold-world fixture: synchronous swept queue and deployable adapters incomplete; refused before bind
+ServerConfig.Lobby claimed game world,ServerConfig.Lobby,RS-H64/H69D composition,claimed-world cookie allocation and completion remain RS-H69K; ordinary configured boot does not enable claims

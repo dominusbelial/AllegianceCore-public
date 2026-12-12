@@ -20,6 +20,27 @@ list in **reverse**.
 
 ## Top-level layout
 
+
+- **Rust ordinary configured admission (RS-H69J)** —
+  `src/Allegiance.Server.Rust/src/server/configured.rs` builds H53 admission
+  catalogs and params from H19/H23 assets on `Bootstrap::resolved`.
+  `src/Allegiance.Server.Rust/src/server/configured/gate.rs` separates dormant
+  subsystem defaults from active unsupported modes; reviewed consumer citations
+  live in `tools/rs-oracle/config/supported.json`.
+  `src/Allegiance.Server.Rust/src/server/configured/social.rs` supplies H55's
+  pregame/budget inputs and H36's actual countdown-clock phase;
+  `src/Allegiance.Server.Rust/src/server/configured/dilation.rs` supplies H36
+  TiDi observations to the existing controller. C# `Server.Lifecycle.cs:1317-1340,1696`,
+  `Server.Lobby.cs:5080-5083,5760-5762` and `Server.Timescale.cs:96-159,239-269`;
+  native `Igc/missionigc.cpp:3269-3294`, `FedSrv/fsmission.cpp:3958-3968`.
+  Public boot and real TCP/WS proofs: `tools/rs-process-oracle/configured.py`;
+  policy snapshots/controls: `tools/rs-process-oracle/configured_policy.py`;
+  tests: `tests/Allegiance.Server.Rust.Tests/process_configured.rs`;
+  report: `docs/reports/RS_H69J_ORDINARY_CONFIGURED_GAMES.md`;
+  provenance: `docs/parity/rs-h69j-configured.csv`. One bounded file-map mission
+  starts NotStarted. Active unqualified settings, claims and general finale
+  continuation keep their separate gates; no production backend switch.
+
 - **Rust responsibility coverage and family replay (RS-H69B)** —
   `tools/rs-oracle/coverage/check.py` joins a Roslyn inventory of tracked Server
   and Core declarations with explicit module/session assignments in

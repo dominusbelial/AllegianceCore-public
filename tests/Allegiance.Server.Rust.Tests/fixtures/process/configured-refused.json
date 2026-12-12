@@ -1,0 +1,13 @@
+{
+  "journal": {
+    "enabled": true
+  },
+  "games": [
+    {
+      "name": "Refused before asset load",
+      "map": "unavailable.igc",
+      "teams": 2,
+      "maxPlayersPerTeam": 2
+    }
+  ]
+}

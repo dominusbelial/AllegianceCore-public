@@ -14,6 +14,7 @@ internal static class Program
 {
     internal const BindingFlags F = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
     internal static string? ConfigPath;
+    internal static bool Configured;
     internal static object? Get(object target, string name) => target.GetType().GetField(name, F)!.GetValue(target);
     internal static void Set(object target, string name, object? value) => target.GetType().GetField(name, F)!.SetValue(target, value);
     internal static object? Call(object target, string name, params object?[] args) => target.GetType().GetMethod(name, F)!.Invoke(target, args);
@@ -21,11 +22,14 @@ internal static class Program
     internal static string Print<T>(T value) => JsonSerializer.Serialize(value, new JsonSerializerOptions { WriteIndented = true });
     internal static Server Boot(string configPath)
     {
-        var server = new Server { SimulationRandom = new Random(20261207) };
+        // Existing public simulation RNG seam freezes entropy only. Ordinary
+        // mission assembly, catalogs and NotStarted state remain production.
+        var server = new Server { SimulationRandom = new Random(Configured
+            ? ServerConfigLoader.Load(configPath, []).BenchmarkSeed ?? 20261207 : 20261207) };
         server.Boot(ServerConfigLoader.Load(configPath, []));
         var fixturePath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(configPath))!, "fixture.json");
         var maps = File.Exists(fixturePath) ? JsonNode.Parse(File.ReadAllText(fixturePath))?["config"]?["maps"]?.AsArray() : null;
-        Set(server, "_staticMaps", maps?.Select(m => new Allegiance.Core.Wire.StaticMapRecord(
+        if (!Configured) Set(server, "_staticMaps", maps?.Select(m => new Allegiance.Core.Wire.StaticMapRecord(
             m!["file"]!.GetValue<string>(),m["friendly"]!.GetValue<string>(),m["teams"]!.GetValue<int>())).ToArray()
             ?? Array.Empty<Allegiance.Core.Wire.StaticMapRecord>());
         // Explicit uncompressed selected-plan facts. The unchanged production
@@ -64,14 +68,16 @@ internal static class Program
             File.WriteAllText(args[2],ticket);
             return 0;
         }
+        if (args.Length == 2 && args[0] == "configured-policy") return ConfiguredPolicy.Run(args[1]);
         if (args.Length == 2 && args[0] == "live-world") return LiveWorldProbe.Run(args[1]);
         if (args.Length == 2 && args[0] is "briefings" or "briefings-decode") return Briefings.Run(args[1], args[0] == "briefings-decode");
         if (args.FirstOrDefault() == "flight-client") return FlightClient.Run(args[1..]).GetAwaiter().GetResult();
         if (args.FirstOrDefault() == "normal-client") return FlightClient.RunNormal(args[1..]).GetAwaiter().GetResult();
         if (args.FirstOrDefault() == "client") return Client.Run(args[1..]).GetAwaiter().GetResult();
-        if (args.Length != 2 || args[0] is not ("serve" or "probe")) throw new ArgumentException("serve|probe <operator-config>");
+        if (args.Length != 2 || args[0] is not ("serve" or "probe" or "serve-configured" or "probe-configured")) throw new ArgumentException("serve|probe <operator-config>");
         ConfigPath = args[1];
-        if (args[0] == "probe")
+        Configured = args[0].EndsWith("-configured", StringComparison.Ordinal);
+        if (args[0] is "probe" or "probe-configured")
         {
             var stdout = Console.Out;
             Console.SetOut(TextWriter.Null);
@@ -79,7 +85,7 @@ internal static class Program
             finally { Console.SetOut(stdout); }
         }
         using var server = Boot(args[1]);
-        foreach (var mission in server.Missions) mission.Stage = MissionStage.Started;
+        if (!Configured) foreach (var mission in server.Missions) mission.Stage = MissionStage.Started;
         // Keep production's H60 publisher enabled. Its snapshot boundary is
         // part of the periodic-output contract, including UDP interleaving.
         var flight=SessionProcess.Create(server,args[1]);

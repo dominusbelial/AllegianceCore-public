@@ -285,7 +285,7 @@ internal static class Probe
             ["staticCore"] = System.IO.Path.GetFileNameWithoutExtension(config.StaticCore),
             ["coreVersion"] = mission.Core.Version,
             ["treasureSets"] = treasureSets,
-            ["seed"] = 20261207,
+            ["seed"] = Program.Configured ? config.BenchmarkSeed ?? 0 : 20261207,
         };
         var research = new JsonArray();
         foreach (var side in mission.Sides)
