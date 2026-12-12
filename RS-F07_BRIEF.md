@@ -74,3 +74,29 @@ check.py`, `tools/rs-oracle/config/check.py`; any oracle whose pin you refreshed
 take `--core` get `--core $ALLEGIANCE_ARTWORK_PATH/PCore001.igc` (`ALLEGIANCE_ARTWORK_PATH=/srv/corpus/Artwork`). Wait for
 `/tmp/allegiance-test-tiers.lock` before .NET test runs; never `flock` the oracle scripts. Every item needs actual run output
 in the report. No commits/pushes; no `git stash`.
+
+## Continuation (Claude review, 2026-12-12) — read this first if your report already exists
+
+Your first run is in this worktree (report `docs/reports/RS_F07_DISPATCH_PARITY.md`, evidence in `.scratch/rs-f07/`).
+Items 1-7 are ACCEPTED. The scope exceptions you requested for item 8 are APPROVED, limited to exactly these
+harness repairs, so the gate goes green:
+
+A. Legacy process oracle (`tools/rs-process-oracle/normal_game.py` and whatever compares `process.*.migration`): apply
+   the SAME adjacent own SHIP_STATUS(90)/SINGLE_SHIP_UPDATE(78) canonicalization the integration oracle already uses
+   (RS-F05 `canonical_own_status_pose`: only an adjacent pair, only the recipient's own ship, applied to BOTH sides,
+   never dropping or reordering anything else). Reuse that function rather than re-implementing it if practical. Add a
+   compiled/scripted negative control proving a non-adjacent or non-own reorder still fails. Rust keeps the native
+   90->78 order (item 1); do not change Rust output to satisfy C#.
+B. Integration oracle determinism: `TranscriptClient.cs` stops recording at the final PING 69001 barrier (inclusive) on
+   both backends; the rotation fixture is allowed to reach its final barrier; `contract.py` follows announced
+   replacement own ships (JOINED_MISSION identity) for the same adjacent own-pair rule. No other comparison loosened; no
+   finding hidden: a real divergence before the barrier must still be reported.
+C. Regenerate `tools/rs-integration-oracle/findings.json` (and its golden if the contract requires) with `--write` once,
+   then run the DEFAULT mode 3 times: all three must exit 0 with identical inventory (no drift). Report equal/findings
+   counts for each.
+D. Process oracle: full write once, then strict once; must exit 0. Repin only through each oracle's own `--write`.
+
+Do NOT touch `tools/rs-oracle/coverage` (the 153-settings drift is already fixed on integration by Claude). Ledger rows
+owner RS-F07, LF, 11 fields; update the report's item 8 row and Verification table with the actual new runs. Same
+rules: no commits, pushes or stash; time cap 3 h for this continuation; stop and report "not done" rather than widen
+anything beyond A-D.

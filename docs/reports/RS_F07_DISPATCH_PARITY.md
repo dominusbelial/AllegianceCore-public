@@ -1,8 +1,8 @@
 # RS-F07 dispatch parity
 
-Codex lane. Started **2026-12-12T03:17:56Z** (`date -u`). Base: `8366e267 RS-H69J: ordinary configured Games (resolved config → real NotStarted start)` (`git log --oneline -1 base/rs-f07`). No commits, pushes or stash. Ended **2026-12-12T06:59:16Z** (`date -u`), within the five-hour cap.
+Codex lane; no commits, pushes or stash. Base: **`8366e267 RS-H69J: ordinary configured Games (resolved config → real NotStarted start)`** (`git log --oneline -1 base/rs-f07`). Initial run: **2026-12-12T03:17:56Z–06:59:16Z**. Items 1–7 were accepted by the supplied continuation review. Approved continuation: **2026-12-12T13:02:53Z–2026-12-12T14:47:56Z**, real UTC `date` values, within the three-hour cap.
 
-Items 1–7 are implemented/confirmed with green targeted proofs. **Full acceptance is not achieved**: the unchanged harness/coverage gates and ledgered Fast failures remain below.
+Approved harness continuation: **not done**. A/B repairs and the full D process gates are complete; C reproducibility remains unfinished because the initial post-write third default drifted before the barrier. Broader repository gates also retain the failures below. All changes remain in the working tree; the preexisting user edit to `RS-F07_BRIEF.md` is preserved.
 
 ## Brief items
 
@@ -14,10 +14,70 @@ Items 1–7 are implemented/confirmed with green targeted proofs. **Full accepta
 | 4 Player donation | done | Economy complete-session replay equal; missing-67 compiled mutation rejected; atomic denial, unknown-target echo, self-transfer/hull investment and destroyed-station regressions pass. |
 | 5 Skill rows | done | Metrics/rotation complete-session replays equal; missing-row compiled mutation rejected; read-only live snapshot regression passes. |
 | 6 Successor map-seed draw | done | Both sites corrected; rotation complete-session replay equal; divergent-seed test passes and both scaled-draw compiled mutations rejected. H52B strict + controls pass. |
-| 7 Update refusal retained | done | Original write/default replay confirms refused-before-bind (`process.ready`: C# true, Rust false), owner RS-H67/RS-H69. Its other channel differences follow that refusal; no new update finding or dependency. |
-| 8 Rebaseline, ledger, glossary | not done | Closing equal counts (write/default 1/default 2): 3/2/2, out of 12 (base 1/12); inventory remains unstable. Legacy process strict fails on the migrated own pair. Seven ledger rows, glossary and parity checks pass. |
+| 7 Update refusal retained | done | The write and closing default inventories retain update-staging, owner RS-H67/RS-H69, `process.ready`: C# true / Rust false. No update gate, dependency or trust change. |
+| 8 Rebaseline, ledger, glossary | not done | Write: 11 equal / 1 finding. Initial defaults: 11/1, 11/1, 10/2 (last exit 1); quiet defaults: 11/1 each, all exit 0. Pre-barrier variance remains unresolved. Full process write/strict pass; ledger and glossary pass. |
 
-## Changes and provenance
+Items 1–6 refer to the accepted `.scratch/rs-f07/dispatch-write-closed.log` proof (10 complete scenarios, 12 compiled controls), plus the current complete integration families and raw TCP tests. The continuation changes only the approved A–D harness surfaces, docs and ledger.
+
+## Approved harness repair
+
+**A — migration:** `normal_game.replay_contract` calls the integration oracle's existing `canonical_own_status_pose` on BOTH backends. Only an adjacent single-message own status/pose pair qualifies. Existing bytes, multiplicities, CRC checks, packet boundaries and UDP lane rules remain exact. `test_periodic_compare.py`: **12 tests pass 3×**, including non-own, non-adjacent and retired-own reorders, extra packets and corrupt CRC rejection. The normal-game gate now runs those scripted controls itself. Rust retains native raw **90→78** order; its real TCP test passes without normalization.
+
+**B — bounded transcript:** `TranscriptClient.cs` records through final PING **69001 inclusive**, then ignores later callbacks under the recorder lock on both backends. Only the rotation integration fixture sets `freezeAfterRotation=false`, permitting its final barrier. The shared adjacent-pair function follows `JOINED_MISSION(95)` IDs from each announcement onward; retired and unannounced ships remain exact. **19 contract tests pass** through three focused cargo runs. All **30/30** current positive raw client windows (C#, observed Rust, clean Rust) end at the final PING. A changed pre-barrier status byte is still caught at packet 28 / FMID 90 / byte 8 (`pre-barrier-control.log`).
+
+Classification: **harness bugs** around a C# transport scheduling artifact. C# own pose/status: `Server.Broadcast.cs:881,903–912`; ordered/stream lanes: `TcpTransport.cs:1801–1806,2277–2279`. Own replacement identity: `JoinedMission.cs:30–42`, native `Inc/Messages.h:660–665`. Native status block precedes the pose: `FedSrv/FedSrv.CPP:3691–3719,4187`. No game rule or production C# seam changed.
+
+## Rebaseline evidence
+
+Evidence root: `.scratch/rs-f07-continuation/`; `checks.jsonl` records exact commands, starts, ends and exits. Continuation-entry default at existing HEAD `762446ef`: **12/12 families, 1 equal, 11 findings, 1 inventory-drift error**, exit 1 (`integration-before.log`). The oracle's own **single `--write`** leaves only the intentional update-staging finding.
+
+| Run | UTC start–end | Actual summary | Exit |
+|---|---|---|---|
+| integration-write | 13:06:25–13:11:11 | 12/12 families; equal 11; findings 1; errors 0 | 0 |
+| integration-default-1 | 13:11:12–13:14:36 | 12/12 families; equal 11; findings 1; errors 0 | 0 |
+| integration-default-2 | 13:14:36–13:17:27 | 12/12 families; equal 11; findings 1; errors 0 | 0 |
+| integration-default-3 | 13:17:27–13:22:32 | 12/12 families; equal 10; findings 2; errors 1 | 1 |
+| integration-quiet-1 | 14:38:01–14:41:42 | 12/12 families; equal 11; findings 1; errors 0 | 0 |
+| integration-quiet-2 | 14:41:42–14:44:06 | 12/12 families; equal 11; findings 1; errors 0 | 0 |
+| integration-quiet-3 | 14:44:06–14:46:41 | 12/12 families; equal 11; findings 1; errors 0 | 0 |
+
+The initial third default exposes a real pre-barrier divergence in **visibility-broadcast**: observed Rust sends 11 extra periodic frames beginning with **LAST_BASE_NOTICE(995)** at packet 43 before final PING (55 packets versus C# and clean Rust's 44). It remains in `integration-default-3-findings.json`; it was never normalized or written into the expected inventory. Its observer-effect diagnostic confirms the clean process differs from the observed process in this window. Quiet follow-up runs occur only after the other builds/tests finish; no cause beyond that observation is asserted. This is a retained reproducibility limitation even if the closing quiet triplet passes.
+
+Every completed integration run executes the compiled extra-mission-draw control: **31→32**, outgoing bytes identical. `findings.json` retains the expected update-staging refusal, **RS-H67/RS-H69**; its connection/console/feed/RNG/staged differences follow that before-bind refusal.
+
+The integration golden changes only **matchplay-rotation, 269→270 packets**. Applying the approved current-own pair rule to the old reference yields exactly the new 269-packet prefix; the sole appended packet is final PING 69001. The other **11 reference families are byte-identical** (`reference-window.log`).
+
+## Verification
+
+| Check | Actual continuation result |
+|---|---|
+| Rust fmt; default/all-feature Clippy, warnings denied | Pass / Pass / Pass. |
+| Workspace tests, TMPDIR=/tmp, isolated target, 3× | Pass 904/0/2, Pass 904/0/2, Pass 904/0/2 (passed/failed/ignored). |
+| Earlier shared-target workspace sweeps | Runs 1 and 3: 904 passed / 0 failed / 2 ignored, exit 0. Run 2: 904 assertions passed; rustdoc failed E0460/E0463 dependency-artifact mismatch, exit 101. Isolated reruns above avoid sharing build artifacts with oracle builds. |
+| Focused process_dispatch + integration_contracts, 3× | Pass / Pass / Pass; 11 Rust tests per run, including raw TCP order and the 19 scripted contract cases. |
+| cargo deny --locked check | Pass; existing unmatched getrandom skip warning only. |
+| dotnet build AllegianceCore.slnx | Pass; 0 warnings, 0 errors. |
+| tools/build-tools.sh | Pass; all 219 projects built, 0 warnings/errors. Final sweep reuses the first run's existing workspace NuGet cache with NuGetAudit=false. Earlier sweeps hit read-only cache/package paths; all 218 other projects and the cached shader-tool retry built with 0 warnings/errors. Config retry passes 109 fixtures. |
+| Fast tier | FAIL: 17,761 executions; 17,751 passed / 3 failed / 7 not executed; 14 timing overruns (calibrated 16.173s limit); all 9 infrastructure checks pass. Failures: P1091 1920/default Classic+Modern software-GL hashes (docs/TEST_FLAKES.md:11647) and ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live empty ExpandedPartData (docs/TEST_FLAKES.md:494). Summary: TestResults/tiers-20261212T132232.911212Z/summary.json. |
+| Integration write / defaults | Exact inventory/counts/exits above; before-barrier divergence preserved. |
+| Process full write / strict | process-write 13:06:40–13:59:01 UTC, exit 0; process-strict 13:59:02–14:38:01 UTC, exit 0. Both full runs include all standard compiled controls and the new scripted migration controls, 130-second TCP+WS flight and 150-second TCP+WS+UDP match/rotation. |
+| Coverage strict | **FAIL: coverage manifest drift: settings** (`coverage.log`); protected source/manifest untouched. |
+| Config oracle | Pass: 109 fixtures/schema/receipts. |
+| Join strict + live | Pass / Pass; 86 rows, 5,532 packets, 12 scripts, both compiled controls. |
+| Events strict + live | Pass / Pass; 121 tapes + controls; live 34 frames / 2 clients. |
+| Admin strict + live | Pass / Pass; 4 scenarios and both controls. |
+| Metrics strict + parsers + controls | Pass; 23 tapes, byte-exact stdout/stderr/capture/JSONL/CSV. |
+| Ledger / glossary / parity / whitespace / hygiene | 11 fields, LF, PENDING and RS-F07 on new rows; glossary 1,962 paths and parity scorecard pass; no new secret/email/home-path/media hits. Final diff whitespace check recorded separately. |
+
+## Pins and ledger
+
+New integration repins, only through its own `--write`: `TranscriptClient.cs`, `contract.py`, `test_contract.py`, `README.md`, and the owned integration `families.json` fixture. No shared file pin added. Process private repins, via full own --write only: README.md, normal_game.py, test_periodic_compare.py. The only changed process golden/fixture is normal-game.json (WS adjacent own pair order; TCP and UDP unchanged); canonicalizing the old reference yields exactly the new reference, with every other field unchanged. No shared pin added.
+
+The accepted first-pass fixed-owner exception remains the additive read-only SC1 snapshot in `service/metrics/receipts.rs`: private H66 counters are copied without finalizing/resetting or parsing a writer. Its own metrics `--write` refreshed exactly that pin; all 82 metrics goldens stayed byte-identical. No fixed-owner source or pin is changed by this continuation.
+
+`classify_changes.py --from base/rs-f07 --to WORKTREE --audit-clean` supplies the continuation audit row, reviewed with owner field 7 set to **RS-F07**. One curated harness row plus that audit row are appended; existing rows are preserved. Python csv validation confirms 11 fields, LF, and PENDING / RS-F07 on every new row. The F07 glossary bullet describes the barrier and shared migration contract.
+
+## Accepted implementation provenance
 
 The supplied base already routed 23 and 45 for ordinary configured Games. The missing path was fixture admission: its H55 owner was absent. Changes compose existing owners in the process/live adapters. No dependencies, C# production/client changes, wire or transport changes. The only fixed-owner edits are the expressly opened rotation draw and one read-only SC1 snapshot accessor.
 
@@ -37,66 +97,9 @@ The supplied base already routed 23 and 45 for ordinary configured Games. The mi
 
 Native citations and narrow test-only reachability are tracked in `docs/parity/rs-f07-dispatch.csv`. This does not certify a complete ordinary server, backend, hull production completion, active finales or update staging.
 
-## Replay contract and boundaries
+## Exact remaining list
 
-The new `tools/rs-process-oracle/dispatch.py` reuses the authored H69B clients and production C# oracle. It compares all packets through final PING 69001 inclusive on both sides, follows JOINED_MISSION ship identities across rotation for the existing adjacent own-status/pose rule, and checks raw join order separately. Its rotation scenario disables the existing freeze-after-rotation switch on both backends so the final barrier can complete. No existing comparison was loosened.
-
-**`dispatch-write-closed.log`: exit 0, 10 complete scenarios, exact raw order, 12 compiled controls.** The done rows refer to this proof; original acceptance remains item 8. The ninth regression destroys stations through the existing damage owner: before the membership fix, hull investment incorrectly changed wallet 10→9; afterward it stays 10. Its compiled mutant reproduces the failure. Existing part-ack and publication mutation anchors are preserved; no legacy controls changed.
-
-The original replay also exposed the gunfire batch's post-update Tick (5 versus C# 4). The process now passes the combat birth tick; the fire scenario compares it exactly and rejects a late-tick mutant.
-
-The full legacy process gate completed with **exit 1** at `process.ws.migration[24].bytes[0]`: C# migration receives adjacent own pose/status **78→90**, Rust sends required native **90→78**. Its two C# references agree. Applying only the integration oracle's existing adjacent-own-pair rule in a read-only diagnosis makes **all normalized fields equal**, including the other transports (`process-migration-order.json`, saved migration transcripts). The original comparison and goldens remain unchanged. Approval was requested for this additional excluded harness repair; it remains pending. Sending the wrong Rust order would contradict item 1's raw-order requirement.
-
-## Pins
-
-`tools/rs-metrics-oracle/manifest.json`: exactly the existing `service/metrics/receipts.rs` pin refreshed by its own `--write`. H65 requires `MissionSkills`; H66's counter/damage storage is private, so the additive accessor copies facts without finalizing/resetting them or parsing an output writer. Its 82 golden files are byte-identical; strict 23 tapes, parsers and both compiled controls pass (`metrics-write.log`, `metrics-strict.log`). No shared-file pin added. Neither successor seed file has another oracle pin requiring refresh.
-
-`python3 tools/rs-process-oracle/dispatch.py --write` passed all 10 scenarios/12 controls and refreshed its private receipt through the existing `owned()` inventory function: 463 paths, 17 changed entries including four new files (ingress, objectives, process_dispatch and dispatch.py). No shared-source pin added. **All 607 preexisting process fixture/golden files remain byte-identical**, as do the integration C# reference and source manifest. The separate legacy strict gate is blocked as described above. Exact private pin changes: `.scratch/rs-f07/process-private-repins.json`.
-
-## Remaining acceptance findings
-
-Closing original `--write`: **12/12 families, 3 equal, 9 findings, 0 errors**, exit 0. Base default was 1 equal / 11 findings / 0 errors, exit 0. The generated inventory below retains each owner verbatim. The extra-packet entries begin immediately after C#'s final PING 69001 while the Rust client keeps recording. The observation repair belongs to RS-F05/H69B; domain ownership below is the oracle's attribution.
-
-| Family | Generated owner | Remaining first divergence |
-|---|---|---|
-| admin-console | RS-H65/RS-H69 | Extra 995 at packet 44, immediately after the C# final barrier. |
-| docking-transit | RS-H69F | Extra 176 at packet 49, immediately after the C# final barrier. |
-| economy-production | RS-H48/RS-H49/RS-H69H | Extra 176 at packet 146, immediately after the C# final barrier. |
-| fire-combat | RS-H41/RS-H63/RS-H69F | Extra 176 at packet 65, immediately after the C# final barrier. |
-| join-team | RS-H53/RS-H54 | Extra 176 at packet 52, immediately after the C# final barrier. |
-| matchplay-rotation | RS-H52/RS-H52B/RS-H69E | Replacement own ship: C# 78/Rust 90 pair; contract follows original ship only. Both freeze and time out waiting for final 35. |
-| metrics-output | RS-H66/RS-H69 | Extra 995 at packet 44, immediately after the C# final barrier. |
-| update-staging | RS-H67/RS-H69 | Updates refused before bind; process.ready false (intentional gate). |
-| visibility-broadcast | RS-H61/RS-H62/RS-H63/RS-H69E | Extra 995 at packet 44, immediately after the C# final barrier. |
-
-The brief excludes the needed repairs: stop `TranscriptClient.cs` recording at that same barrier, permit the rotation fixture's final barrier, follow announced replacement own ships in `contract.py`, and apply the already accepted adjacent-own-pair rule to legacy `normal_game.py`. The separate coverage gate needs an own-oracle refresh of 153 inherited status facts; declarations/ownership are unchanged. Scope exceptions were requested and remain unapproved. Protected harness files and coverage source/manifest are untouched.
-
-Default 1: **2 equal / 10 findings / 1 error**, exit 1 (inventory drift).
-
-Default 2: **2 equal / 10 findings / 1 error**, exit 1 (inventory drift).
-
-Fresh inventory deltas: integration-default-closed-1: added ['flight-motion', 'social-chat'], omitted ['metrics-output'], changed entries none; integration-default-closed-2: added ['social-chat'], omitted none, changed entries none. Completed defaults retain the C# reference exactly; saved results/findings and logs use `integration-default-closed-{1,2}`.
-
-## Verification
-
-Evidence is retained under `.scratch/rs-f07/`; command start/end/exit records are in `checks.jsonl`. Artwork: `/srv/corpus/Artwork`; native corpus read-only. Temporary tool/cache installs stay outside tracked source.
-
-| Check | Actual result |
-|---|---|
-| Rust fmt; default/all-feature Clippy with warnings denied | Pass; final post-change rerun also exit 0. |
-| Workspace tests, `TMPDIR=/tmp` | **904 passed, 0 failed, 2 ignored**, 122 result blocks in each of three post-fix runs (`rust-tests-{1,2,3}.log`, `rust-closed-run.log`). Earlier sweeps also pass. |
-| New process_dispatch tests alone 3× | **9 passed, 0 failed** each (`dispatch-focus-final-{1,2,3}.log`), including real TCP raw order and absent-text voice. |
-| cargo-deny 0.19.0 (CI version) | Exit 0: advisories/bans/licenses/sources all OK (`deny-final.log`). Existing unmatched `getrandom =0.2.17` skip warning. Temporary CI-version install resolves the earlier missing-tool exit 101. |
-| Solution build | `dotnet build AllegianceCore.slnx -p:NuGetAudit=false`: 0 warnings, 0 errors (`solution.log`). |
-| `tools/build-tools.sh` | All 219 projects built, 0 warnings/errors (`tools.log`). |
-| Fast tier, twice | **FAIL both**; infrastructure PASS. First: 17,761 executions, 3 assertion failures (P1091 Classic/Modern and teammate side -2 versus 0), 8 timing overruns. Quiet: 17,761 executions, 5 assertions (same P1091 pair; wingman throttle 16 versus 32; NPC auto-launch missing return dock; miner cycle never began), 8 timing overruns; teammate passes. Existing families: `docs/TEST_FLAKES.md:1803,4216,9277,9441,12060,12094,12337`. All three core cases pass 3/3 alone (`isolate-fast-run.log`); their specific sweep cause remains unisolated. Logs `fast.log`, `fast-quiet.log`; latest summary `TestResults/tiers-20261212T063431.445415Z/summary.json`. No C# code, assertions or golden images changed. |
-| Config oracle | Pass, 109 fixtures/schema/receipts. |
-| Rotation oracle | Pass, 47 rows/228 packets/8 scripts, both compiled controls (`rotation-strict.log`). |
-| Join strict + live | Pass: 86 rows/5,532 packets/12 scripts, both compiled controls; live pass. Scratch-only missing goldens initialized by own `--write`. |
-| Events strict + live | Pass: 121 tapes + controls; live 34 frames/2 clients. |
-| Admin strict + live | Pass: 4 scenarios + 2 compiled controls; live pass. |
-| Coverage strict | **FAIL inherited settings drift**: 153 status fields only; ownership and inventory unchanged (`coverage-drift.json`). Both unchanged compiled Roslyn controls pass; protected manifest untouched. |
-| Integration write/default/default | Closing equal counts (write/default 1/default 2): 3/2/2, out of 12; write exit 0, completed defaults exit 1 (inventory drift). Extra-mission-draw compiled control catches 31→32 with outgoing bytes identical. |
-| Process strict | **FAIL** solely at the migrated WebSocket own-pair order above. All preceding legacy proofs passed, including 130-second TCP/WS flight; 150-second three-transport match reached results/rotation. New dispatch write passed 10 scenarios/12 compiled controls. |
-| Change ledger | Classifier `--from base/rs-f07 --to WORKTREE --audit-clean`: no watched paths changed, 28 outside-set files. Six classified adapter/proof rows plus generated audit row appended; Python CSV verifies all seven have 11 fields, `PENDING`, owner `RS-F07` in field 7, unchanged original prefix and LF (`ledger-validation.log`). |
-| Glossary links; parity scorecard; diff whitespace | Pass (1,962 glossary paths), rerun after documentation additions. WORKTREE hygiene scan: no new secret/email/home-path/media hits (`hygiene.json`); user-supplied brief left untracked. |
+- Integration reproducibility is not done: the initial third post-write default drifted before the barrier. The closing quiet triplet passes, but does not erase that unresolved observation variance. Owner: RS-H69B observation / RS-H61/RS-H62/RS-H63/RS-H69E generated family owner; a broader timing repair is outside the approved A–D changes.
+- Coverage strict: inherited settings-manifest drift; RS-H69B/integration owner. The brief explicitly forbids modifying tools/rs-oracle/coverage; no file there was changed.
+- Fast tier remains red; exact assertion/timing failures and existing flake links are recorded in Verification. No C# production/client tests or renderer goldens were edited.
+- Intentional update-staging activation refusal, owner RS-H67/RS-H69; unchanged and not a full-server parity claim.

@@ -32,7 +32,10 @@ list in **reverse**.
   `Server.Dispatch.cs:609,916-958,1925`, `Server.Economy.cs:312-407` and
   `Server.Skills.cs:11-15`; native `FedSrv/FedSrv.CPP:3691-3719,7031-7135,7213-7262`.
   Proofs: `tests/Allegiance.Server.Rust.Tests/process_dispatch.rs`,
-  `tools/rs-process-oracle/dispatch.py`; receipt:
+  `tools/rs-process-oracle/dispatch.py`; the integration recorder closes at
+  PING 69001, and `tools/rs-integration-oracle/contract.py` follows announced
+  replacement own ships for its adjacent status/pose rule, also reused by
+  `tools/rs-process-oracle/normal_game.py` for migration comparisons. Receipt:
   `docs/reports/RS_F07_DISPATCH_PARITY.md`; provenance:
   `docs/parity/rs-f07-dispatch.csv`. The existing update activation refusal stays.
 

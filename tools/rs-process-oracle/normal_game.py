@@ -2,17 +2,29 @@
 """Three real transports fly/fire to automatic countdown, result and rotation."""
 import argparse
 import fcntl
+import importlib.util
 import json
 import math
 import struct
+import sys
 from harness import ROOT, HERE, FIXTURES, CRATE, CS, run, runtime_fixture, endpoint, free_port
 from check import difference, crc, normalize
 from periodic_compare import KEYS, CLOCKS
 
 WORK=ROOT/'.scratch/rs-h69e/normal-game'
 
+# Reuse RS-F05's exact adjacent-own-pair rule on both backends. Loading by
+# path avoids confusing this oracle's check module with the integration one.
+_spec=importlib.util.spec_from_file_location('integration_contract',ROOT/'tools/rs-integration-oracle/contract.py')
+_contract=importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_contract)
 
-def replay_contract(packets, transport):
+
+def replay_contract(packets, transport, ship=None):
+    for raw in packets:
+        packet=bytes.fromhex(raw)
+        assert int.from_bytes(packet[-4:],'little')==crc(packet[:-4]), 'migration frame CRC'
+    packets=_contract.canonical_own_status_pose(packets,ship)
     if transport!='udp':
         return normalize(dict(transport=transport,ship=0,resumed=False,sameSeat=True,connections=[packets]))['connections'][0]
     lanes={}
@@ -83,7 +95,7 @@ def normalized(value, duration):
         # It is a fixed fresh world, independent of wall-clock flight inputs.
         migration=client['migrationPackets']
         assert migration, 'complete migrated join burst missing'
-        migration=replay_contract(migration,flight['transport'])
+        migration=replay_contract(migration,flight['transport'],client['joinedShips'][0])
         clients[flight['transport']]=dict(joinedShips=client['joinedShips'],stages=client['stages'],results=results,packets=packets,migration=migration)
     assert set(clients)=={'tcp','ws','udp'}
     return clients
@@ -94,6 +106,8 @@ def main():
     p.add_argument('--write',action='store_true')
     p.add_argument('--development-duration',type=float,help='short diagnosis only; cannot certify or write a golden')
     args=p.parse_args()
+    run([sys.executable,HERE/'test_periodic_compare.py'],timeout=30)
+    print('NEGATIVE_CONTROL migration-pair caught non-own/non-adjacent/retired-own reorder and repeated-packet controls',flush=True)
     duration=args.development_duration or 150
     assert 10<=duration<=150
     assert not (args.write and args.development_duration), 'development runs cannot refresh acceptance data'
