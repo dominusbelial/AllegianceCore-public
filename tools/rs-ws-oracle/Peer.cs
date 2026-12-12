@@ -53,11 +53,14 @@ internal static class PeerOracle
         public readonly ConcurrentQueue<(uint Id, string Name)> Joins = new();
         public readonly ConcurrentQueue<byte[]> Received = new();
         public int Left;
+        // Total messages delivered: the `recv` op waits for it instead of a
+        // fixed window when the server's answer to a frame is "nothing".
+        public int ReceivedCount;
         public void OnPeerJoined(ConnectionId id, string name) => Joins.Enqueue((id.Value, name));
         public void OnPeerLeft(ConnectionId id) => Interlocked.Increment(ref Left);
         public void OnSessionLost() { }
         public void OnReceive(ConnectionId from, ReadOnlySpan<byte> bytes)
-            => Received.Enqueue(bytes.ToArray());
+        { Interlocked.Increment(ref ReceivedCount); Received.Enqueue(bytes.ToArray()); }
     }
 
     private static WebSocketConfig Config(JsonElement settings)
@@ -125,6 +128,9 @@ internal static class PeerOracle
         private readonly Queues _queues;
         private readonly Dictionary<int, TcpClient> _clients = [];
         private readonly Dictionary<int, uint> _ids = [];
+        // Site deliveries seen before the current frame was written: the `recv`
+        // barrier uses it to tell "processed, no answer" from "not processed".
+        private readonly Dictionary<int, long> _frameBaseline = [];
         private readonly SemaphoreSlim _wait = new(0, 1);
         private readonly SemaphoreSlim _blocked = new(0, 1);
         private volatile bool _gate;
@@ -159,6 +165,34 @@ internal static class PeerOracle
                 if (sw.ElapsedMilliseconds > timeoutMs) throw new TimeoutException(what);
                 Thread.Sleep(1);
             }
+        }
+
+        /// <summary>Wait for an observable server-side event; fail loudly on timeout.</summary>
+        private void Observe(Func<bool> observed, string what, int step, string op, int timeoutMs = 12000)
+        {
+            var sw = Stopwatch.StartNew();
+            while (!observed())
+            {
+                if (sw.ElapsedMilliseconds > timeoutMs)
+                    throw new TimeoutException($"step {step} op {op}: server-side event '{what}' not observed within {timeoutMs} ms");
+                Thread.Sleep(1);
+            }
+        }
+
+        /// <summary>A complete server close frame is already in the received bytes.</summary>
+        private static bool HasCloseFrame(List<byte> bytes)
+        {
+            int at = 0;
+            while (at + 2 <= bytes.Count)
+            {
+                int first = bytes[at], length = bytes[at + 1] & 0x7F, header = 2;
+                if (length == 126 && at + 4 <= bytes.Count) { length = (bytes[at + 2] << 8) | bytes[at + 3]; header = 4; }
+                else if (length == 127 && at + 10 <= bytes.Count) { length = (int)BitConverter.ToUInt64([.. bytes.Skip(at + 2).Take(8)]); header = 10; }
+                if (at + header + length > bytes.Count) return false;
+                if ((first & 0x0F) == 8) return true;
+                at += header + length;
+            }
+            return false;
         }
 
         private Row Run(JsonElement action, int step)
@@ -206,6 +240,7 @@ internal static class PeerOracle
                     int chunk = action.TryGetProperty("chunk", out var c) ? c.GetInt32() : 0;
                     try
                     {
+                        _frameBaseline[connection] = _site.ReceivedCount;
                         NetworkStream stream = _clients[connection].GetStream();
                         if (chunk <= 0 || chunk >= body.Length) stream.Write(body);
                         else
@@ -225,6 +260,20 @@ internal static class PeerOracle
                     int timeout = action.TryGetProperty("timeoutMs", out var t) ? t.GetInt32() : 150;
                     var client = _clients[connection];
                     client.ReceiveTimeout = timeout;
+                    uint id = _ids[connection];
+                    long baseline = _frameBaseline.TryGetValue(connection, out long sent) ? sent : 0;
+                    object? peer = _queues.Peer(id);
+                    // A gated writer (BeforeWriteForTesting) cannot write during
+                    // this step, so "no answer" is already determined.
+                    bool gated = _gate;
+                    // The step's server side is done once the socket carries its
+                    // answer, a message reached the site (the answer is
+                    // "nothing"), or the peer retired/closed (nothing more can
+                    // come). The delivery baseline is the frame this step sent,
+                    // not the recv itself: a message may arrive during `frame`.
+                    Observe(() => gated || client.Client.Available > 0 || Program.IsClosed(client)
+                        || peer is null || Queues.Closed(peer) || _site.ReceivedCount > baseline,
+                        "server answer or frame processing", step, op);
                     var all = new List<byte>();
                     var buffer = new byte[4096];
                     try
@@ -235,6 +284,9 @@ internal static class PeerOracle
                             int n = stream.Read(buffer, 0, buffer.Length);
                             if (n == 0) { closed = true; break; }
                             all.AddRange(buffer.AsSpan(0, n).ToArray());
+                            // A server close frame ends the step: the transport's
+                            // later FIN is not step output, so do not wait for it.
+                            if (HasCloseFrame(all)) break;
                         }
                     }
                     catch (IOException) { }

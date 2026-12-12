@@ -12164,6 +12164,30 @@ mismatch is consistent with those samples preceding request processing; this is
 an inference from the driver and field, not a claimed fix or response-policy
 change. The five C# Fast failure families in the same session were already
 ledgered; their original full-sweep failures remain recorded.
+
+**Resolved by RS-F08 (2026-12-11, worktree `wt-rs-f08`):** the inference above was confirmed with `WSD_TRACE=1`
+(pre-fix: the C# `send` row sampled `source={attempts 0}` while the very next `response` row and the Rust row for the
+same step showed `attempts 1`) and 7 of 10 pre-fix strict runs failed on that first `send` row
+(`source.attempts`, or `header-limits` `physical.live`). `tools/rs-ws-oracle/Program.cs` no longer samples a window:
+every op waits for an observed server-side event (the response head peeked, the join callback for 101, each admission
+lease's release, handshake aborts after a stall) with a 12 s bound that throws instead of sampling early; the RS-H31
+peer `recv` got the same treatment (`Peer.cs`). No recorded value, field or comparison changed (goldens byte-identical).
+Proof: 20 consecutive strict `check.py` runs, 10 of them beside a bounded parallel oracle load, all exit 0. Report:
+`docs/reports/RS_F08_WS_ORACLE_SNAPSHOT.md`; logs `.scratch/rs-f08/`. The one production finding not fixed here (the
+transport's protocol-error abort can discard Kestrel's queued close frame under heavy peer concurrency) is recorded in
+that report for Claude.
+
+## RS-F08 RS-H31 peer `recv` sampling (2026-12-11, resolved)
+The first RS-F08 20-run proof lost run 6 at `frame-violations.script.json: [6].outcome` (step 6, connection 2, `recv`):
+C# had no close frame while Rust had it. Reproduced with 6 concurrent workers replaying the real C#+Rust peer pair: 12
+of 84 pairs differed on the `recv` rows of connections 2-5 (`closed` or `outcome`), sequential runs 0/25 — the same
+host-burst class as RS-H39, in the peer driver rather than the counters. Cause: `recv` read for a fixed 150 ms window
+and kept reading after the server's close frame, so the transport's later FIN could flip `closed`. Harness fix
+(`tools/rs-ws-oracle/Peer.cs`, no recorded value changed): `recv` waits for the step's server side (socket bytes, the
+frame's delivery to the site, the peer's retirement/close, or a gated writer) and stops at a complete server close
+frame. Under heavy peer concurrency (6 concurrent pairs) 3 of 84 `frame-violations` pairs still differ because the
+production transport can abort a protocol-error socket before Kestrel's queued 1002 close frame is flushed — a
+production race, out of RS-F08's scope, recorded in `docs/reports/RS_F08_WS_ORACLE_SNAPSHOT.md`.
 ## RS-H54 Fast receipt (2026-12-08T03:57:40Z)
 
 One unmodified Fast run on `TMPDIR=/tmp`: **17,749 executions; 17,744 passed;
