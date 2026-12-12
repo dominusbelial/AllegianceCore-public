@@ -82,7 +82,7 @@
     },
     {
       "Path": "src/Allegiance.Core/Model/Sector.cs",
-      "Sha256": "a449b6ce2ff290b269eddb610f52bbea72bdc512937c09dd463c6b97a23bae95"
+      "Sha256": "70dc2cebc2b010f1f958a60c3569c363542c1b960e3f797f60dfbe821352fac9"
     },
     {
       "Path": "src/Allegiance.Server/Server.Lifecycle.cs",
@@ -90,7 +90,7 @@
     },
     {
       "Path": "src/Allegiance.Server/Server.Broadcast.cs",
-      "Sha256": "f0f75a110bb480a7bd06e12743bc2573bd4b60abf9f699cc2612c0a788b4f6f0"
+      "Sha256": "058ac216ff662ba1f681b02ee71825cbb5fbebcb5f3e2e94d9eeed85cfd00596"
     },
     {
       "Path": "src/Allegiance.Server/Server.Docking.cs",

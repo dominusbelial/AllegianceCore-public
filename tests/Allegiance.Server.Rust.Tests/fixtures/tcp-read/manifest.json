@@ -114,7 +114,7 @@
     "src/Allegiance.Core/Transport/ConnectionId.cs": "a4373de713bd52eb849b887db7a9c1bbcb40a19ab2817667a5fb239d61aac57f",
     "src/Allegiance.Core/Transport/ITransport.cs": "2f9110dea8b0031721379267839690fd32ef55e8037ac63a6efd956571d70683",
     "src/Allegiance.Core/Transport/SourceAddressBudget.cs": "0ab0e31c03202d0d3e5d38c6c89854af25fff6bd54fe28c47c0648ad3e015bd6",
-    "src/Allegiance.Core/Transport/TcpTransport.cs": "d4ef1b96570c1f96da546b326b36080b1c38f699cdc43545a36f821b21229392",
+    "src/Allegiance.Core/Transport/TcpTransport.cs": "6aa28321edd7748cd78dcddefdddce142ce22223a88813050d8ea041b536b455",
     "src/Allegiance.Core/Wire/FedPacket.cs": "ed8ae9d826a7b0aed46e4011f9bba4b98fde0c466344c881a60f3b347477d4fe",
     "src/Allegiance.Core/Wire/LogonRequest.cs": "c0ac4241a95f48b1c602fc2aa334c1621b991b8a2618577bd1d2aa9ff12806d9",
     "tools/rs-tcp-oracle/Program.cs": "83fc6a0c3c2aa153d6932bdd307a0b3862d2519727a75c8084fda4e37c9152c5",

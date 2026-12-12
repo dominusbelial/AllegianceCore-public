@@ -229,7 +229,7 @@
     "src/Allegiance.Core/Transport/ConnectionId.cs": "a4373de713bd52eb849b887db7a9c1bbcb40a19ab2817667a5fb239d61aac57f",
     "src/Allegiance.Core/Transport/IServerTransport.cs": "bb91eef6de8169ffe0a020de043a132fd070b81568ca07abf86adee179d41d3d",
     "src/Allegiance.Core/Transport/ITransport.cs": "2f9110dea8b0031721379267839690fd32ef55e8037ac63a6efd956571d70683",
-    "src/Allegiance.Core/Transport/TcpTransport.cs": "d4ef1b96570c1f96da546b326b36080b1c38f699cdc43545a36f821b21229392",
+    "src/Allegiance.Core/Transport/TcpTransport.cs": "6aa28321edd7748cd78dcddefdddce142ce22223a88813050d8ea041b536b455",
     "src/Allegiance.Core/Transport/UdpTransport.ReceiveDelay.cs": "455508ccac8c8286746b50f97ee800eaa65e313fbc327fb922f06dbe607278e3",
     "src/Allegiance.Core/Transport/UdpTransport.Records.cs": "3b89f45154e97626fa8014c61851646bb595a2d313904fd3eb52a457cef0234d",
     "src/Allegiance.Core/Transport/UdpTransport.Scheduling.cs": "3542d5faa729075e1c68d691e0dc2a28c7a652857542b131430501c2730d3c92",

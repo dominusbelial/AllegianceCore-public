@@ -94,7 +94,7 @@
   "sources": {
     "src/Allegiance.Bot/Bot.cs": "d2fef320828990723ebf368f6f7453c4b7592e1ce7953c0ff2f685b187958deb",
     "src/Allegiance.Core/Transport/ITransport.cs": "2f9110dea8b0031721379267839690fd32ef55e8037ac63a6efd956571d70683",
-    "src/Allegiance.Core/Transport/TcpTransport.cs": "d4ef1b96570c1f96da546b326b36080b1c38f699cdc43545a36f821b21229392",
+    "src/Allegiance.Core/Transport/TcpTransport.cs": "6aa28321edd7748cd78dcddefdddce142ce22223a88813050d8ea041b536b455",
     "src/Allegiance.Core/Wire/FedPacket.cs": "ed8ae9d826a7b0aed46e4011f9bba4b98fde0c466344c881a60f3b347477d4fe",
     "src/Allegiance.Core/Wire/Ping.cs": "b9696af2e97fa66d3c6009bb9a2013f181aa87201619b47a813f78ed8bef9a47",
     "src/Allegiance.Server.Rust/examples/ingress.rs": "a7fdd965fe5edd67871dc302e380b4536f696712dcbe6976d155ef0c2f9a367c",

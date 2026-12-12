@@ -286,7 +286,7 @@
     "src/Allegiance.Bot/Bot.cs": "d2fef320828990723ebf368f6f7453c4b7592e1ce7953c0ff2f685b187958deb",
     "src/Allegiance.Core/Transport/EgressAccounting.Transports.cs": "5d0eb3201e7d6271744bfa23962435aa366814c4c38b53470989e0f3f33a7169",
     "src/Allegiance.Core/Transport/ServerTransportMux.cs": "0dcaa189b4d6fcffb17b9b236f09a11d682f9a06ab30a557cb9b8f4f54bc70e9",
-    "src/Allegiance.Core/Transport/TcpTransport.cs": "d4ef1b96570c1f96da546b326b36080b1c38f699cdc43545a36f821b21229392",
+    "src/Allegiance.Core/Transport/TcpTransport.cs": "6aa28321edd7748cd78dcddefdddce142ce22223a88813050d8ea041b536b455",
     "src/Allegiance.Server.Rust/examples/output.rs": "74aa8c2d974abab1d244113868275effee954f1f484578435fae4a8bfbb5de59",
     "src/Allegiance.Server.Rust/src/net/mux.rs": "23c1227dfae108803272c7dd16686cb782da43813a8223b9b0b5ce0bb7091f12",
     "src/Allegiance.Server.Rust/src/net/writer.rs": "eb13954bc3c4fdb9bc331b8f78256d8579ec996e0d26dc2bfe3338c3833fbb85",

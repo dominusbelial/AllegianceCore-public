@@ -195,7 +195,7 @@
     "src/Allegiance.Core/Transport/NatTraversalContracts.cs": "cc0d19a384f45b9236f2e73a5dbfcb8607f2d871551daf7f4e5d682ce1ebe76e",
     "src/Allegiance.Core/Transport/ServerTransportMux.cs": "0dcaa189b4d6fcffb17b9b236f09a11d682f9a06ab30a557cb9b8f4f54bc70e9",
     "src/Allegiance.Core/Transport/StunBinding.cs": "067db6bb74f356ac8bfd82653424cb8895a7ab5dcf4dfef9793f380d98e3c5eb",
-    "src/Allegiance.Core/Transport/TcpTransport.cs": "d4ef1b96570c1f96da546b326b36080b1c38f699cdc43545a36f821b21229392",
+    "src/Allegiance.Core/Transport/TcpTransport.cs": "6aa28321edd7748cd78dcddefdddce142ce22223a88813050d8ea041b536b455",
     "src/Allegiance.Core/Transport/TransportFactory.cs": "2147402adb91178d814e994b7b13f570eae7c19fbb69d952638ea41ea47c77e3",
     "src/Allegiance.Core/Transport/UdpTransport.ReceiveDelay.cs": "455508ccac8c8286746b50f97ee800eaa65e313fbc327fb922f06dbe607278e3",
     "src/Allegiance.Core/Transport/UdpTransport.Records.cs": "3b89f45154e97626fa8014c61851646bb595a2d313904fd3eb52a457cef0234d",
