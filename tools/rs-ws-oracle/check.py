@@ -70,6 +70,23 @@ def run(*args, env=None, timeout=300):
     return result.stdout
 
 
+def run_traced(*args, env=None, timeout=300):
+    """run() that also returns the driver's stderr (WSD_TRACE counter snapshots).
+
+    The trace is written to stderr only: it never changes a dump, and it names
+    the exact counters the driver sampled when a comparison fails.
+    """
+    result = subprocess.run(list(map(str, args)), cwd=ROOT, capture_output=True, env=env, timeout=timeout)
+    if result.returncode:
+        raise RuntimeError(f'{args[0]} failed: {result.stderr.decode(errors="replace")[:4000]}')
+    return result.stdout, result.stderr.decode(errors='replace')
+
+
+def trace_tail(trace, limit=8):
+    lines = [line for line in trace.splitlines() if line.startswith('trace ')]
+    return '\n'.join(lines[-limit:])
+
+
 # Report the decision-bearing field first, then bookkeeping, so a negative
 # control names the rule it broke rather than an alphabetical artifact.
 FIELD_ORDER = ['status', 'outcome', 'statusLine', 'headers', 'bodyHex', 'peerId',
@@ -333,13 +350,14 @@ def main():
         print('Waiting for shared .NET test lock', flush=True)
         fcntl.flock(lock, fcntl.LOCK_EX)
         for script in sorted(FIXTURES.glob('*.script.json')):
-            expected = run('dotnet', ORACLE, script)
+            expected, trace = run_traced('dotnet', ORACLE, script, env=dict(os.environ, WSD_TRACE='1'))
             actual = run(RUST, 'run', script)
             if expected != actual:
                 field = difference(json.loads(expected), json.loads(actual))
                 row = first_row(actual, field)
                 raise RuntimeError(f'{script.name}: {field} ({row}): C# and Rust bytes differ\n'
-                                   f'C#: {expected.decode()[:1200]}\nRust: {actual.decode()[:1200]}')
+                                   f'C#: {expected.decode()[:1200]}\nRust: {actual.decode()[:1200]}\n'
+                                   f'trace (last steps):\n{trace_tail(trace)}')
             golden = script.with_name(script.name.replace('.script.', '.golden.'))
             if args.write:
                 golden.write_bytes(expected)
@@ -390,6 +408,13 @@ def main():
             ('source-lease-not-released', 'accept-basic',
              [('        if let Some(lease) = connection.lease.take() {\n            self.sources.release(lease);\n        }',
                '        let _ = connection.lease.take();')]),
+            # A real counter difference with identical wire bytes: an extra
+            # upgrade-source attempt charge moves only `source.attempts`. This is
+            # the field the RS-F08 sampling race produced; the fixed driver must
+            # still report it as a strict failure.
+            ('attempt-charged-twice', 'accept-basic',
+             [('    outcome.charged = Some(source_budget_key(address));',
+               '    outcome.charged = Some(source_budget_key(address));\n    sources.attempts += 1;')]),
         ]
         observed = []
         # The scratch crate must sit exactly one directory under `.scratch`: the

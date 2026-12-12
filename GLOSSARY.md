@@ -5126,6 +5126,17 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `docs/reports/RS_H31_WS_PERFORMANCE.json`, parity `docs/parity/rs-h31-ws-peer.csv`. Every framing and
   queue rule is a C# port policy (`WebSocketServerTransport.cs:190-262,300`,
   `WebSocketSendQueue.cs:11-70`); native DirectPlay-era clients never speak HTTP/WS.
+- **WebSocket oracle counter sync (RS-F08)** — the independent C#/Rust differential driver
+  `tools/rs-ws-oracle/Program.cs` reads both admission layers' `attempts/live/pending/sources` only after an observable
+  server-side event instead of a fixed delay: a `send` that completes a request head waits for the peeked response head
+  and then the join callback (101) or the physical lease release (refusal), `close` waits for `OnPeerLeft` then the
+  source and physical lease releases, and a `stall` waits for handshake-deadline aborts. Each wait is bounded (12 s) and
+  fails the run with the step, connection, op and counters it observed. The Rust driver
+  `src/Allegiance.Server.Rust/examples/ws_upgrade.rs` is a single-threaded owner, so it needed no sampling change.
+  `tools/rs-ws-oracle/check.py` runs the C# driver with `WSD_TRACE=1` and appends the traced steps to a mismatch, and its
+  third compiled control (an extra upgrade-source attempt charge) must fail strict on `[1].source.attempts`. Goldens
+  `tests/Allegiance.Server.Rust.Tests/fixtures/ws-upgrade/` are byte-identical. Report:
+  `docs/reports/RS_F08_WS_ORACLE_SNAPSHOT.md`; flake ledger `docs/TEST_FLAKES.md` (RS-H39 resolved).
 - **Rust directory and discovery (RS-H32)** — the service plane in
   `src/Allegiance.Server.Rust/src/service/directory.rs` with its own module index (`service.rs`):
   `discovery` is the UDP "Find Server" responder (`DiscoveryResponder.cs:1-218`,

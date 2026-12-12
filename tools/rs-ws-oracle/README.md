@@ -21,6 +21,39 @@ python3 tools/rs-ws-oracle/check.py --no-build
 outcomes. `--write` refreshes the goldens and the manifest only after C#/Rust
 equality.
 
+## Deterministic counter sync (RS-F08)
+
+The admission counters are observed, never guessed. Every op waits for the
+server-side event that makes its `attempts/live/pending/sources` final, and the
+wait is bounded (`BarrierMs`, 12 s): a missing event **fails the run** with the
+step/connection/op and the counters it saw, instead of sampling early. There is
+no "two equal samples" window and no tolerance; the recorded values and the
+comparison are unchanged.
+
+| Op | Event waited for |
+|---|---|
+| `connect` | the physical admission `live` increment (or the refusal's socket close), as before |
+| `send` whose authored bytes complete a request head | the server's response head (peeked, never consumed), then: `101` → the `OnPeerJoined` callback (both leases are promoted before it); any other status → the physical lease release (the connection closes after a refusal) |
+| `send` of a partial head | nothing: a partial head changes no server-side state |
+| `response` | the join callback for a `101`; a refusal's lease release was already observed by the `send` |
+| `close` | `OnPeerLeft`, then the source lease release, then the physical lease release (the connection middleware releases it after the request pipeline returns) |
+| `stall` | for handshakes whose configured deadline expired during the stall, the aborts' lease releases |
+
+The RS-H31 peer suite's `recv` follows the same rule (`Peer.cs`): it waits for the server's answer on the
+socket, the frame's delivery to the site (the answer is "nothing"), the peer's retirement/close, or a gated
+writer (which cannot write during the step) — never for a fixed window — and it stops reading once the
+server's close frame is complete, so the transport's later FIN cannot flip the recorded `closed` flag.
+
+The Rust side needs no change: `net::ws_upgrade`'s driver is a single-threaded
+owner, so `accept_ready`/`read_ready` have applied every byte and every lease
+before it reads `physical_counters()`/`source_counters()`.
+
+`WSD_TRACE=1` prints one line per step to stderr, ending in `sync=<event(s)>`
+(e.g. `sync=response(101)+join(4+2ms)`), so a failure names the counters and the
+barrier that produced them. `check.py` runs the C# driver with the trace on and
+appends the last traced steps to a mismatch message; the trace never reaches the
+dump.
+
 ## Canonical rows
 
 One row per scripted action: `step`, `connection`, `op`, `outcome` (`accepted`,
@@ -70,7 +103,16 @@ lease release. Each must change a named field of a named script row:
 
 ```text
 negative control origin-case-insensitive: refusal-cases <row> field <path>
-negative control lease-not-released: accept-basic <row> field <path>
+negative control source-lease-not-released: accept-basic <row> field <path>
+```
+
+RS-F08 adds a third, counter-only control: an extra upgrade-source attempt
+charge (`sources.attempts += 1` after the charged attempt), so the wire bytes
+stay byte-equal and only `source.attempts` moves. It must fail strict with
+`<row>.source.attempts`, the field the sampling race produced:
+
+```text
+negative control attempt-charged-twice: accept-basic <row> field <row>.source.attempts
 ```
 
 ## Unchanged client

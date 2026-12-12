@@ -57,6 +57,16 @@
         "op": "close",
         "step": 3
       }
+    },
+    {
+      "control": "attempt-charged-twice",
+      "field": "[1].source.attempts",
+      "request": "accept-basic",
+      "step": {
+        "connection": 1,
+        "op": "send",
+        "step": 1
+      }
     }
   ],
   "oracleSha": "85ec8623",
@@ -72,8 +82,8 @@
     "src/Allegiance.Server/Transport/WebSocketConfig.cs": "c16267c5b7f38a9e2021d458e126045769b813d4486548099619c7f26fdf5431",
     "src/Allegiance.Server/Transport/WebSocketServerTransport.cs": "e3e1d01765f3b64d28ab3ffd3cb361a66584fb5fd4f27d5fc9f56a0b3d764190",
     "tools/rs-ws-oracle/Client.cs": "c3aba1570507b7a352957b49d10eca88895d13ff0cd7b5344eac04aff808dba1",
-    "tools/rs-ws-oracle/Program.cs": "a07b63649e51d3045c0fd771261ed975d257565ff695c551e55e87a92e6000e6",
-    "tools/rs-ws-oracle/check.py": "bb4d4612c4c0612b5ba46718f7cbf6eb50f5445387d0e4f65d8894a123afac42",
+    "tools/rs-ws-oracle/Program.cs": "013a2c28115dad84229c57de2cb983bff4d0667d61ca8a4bd99087c651850b93",
+    "tools/rs-ws-oracle/check.py": "927dd41f3ea2e2cd5bf1643881f614a55c6188ee3468ff1a0be01737e49eabf2",
     "tools/rs-ws-oracle/make_scripts.py": "61ab661370b80a2954ab154e6926de78a711da139b66da172741eed4805324d8"
   },
   "unchangedClient": {
