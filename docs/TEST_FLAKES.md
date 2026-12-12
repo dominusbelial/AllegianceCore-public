@@ -12394,3 +12394,12 @@ inferred; no assertion, normalization, transport or production C# rule changed.
 The unchanged isolated 150-second repeat passes; the subsequent complete write and strict passes also succeed unchanged. Goldens are byte-identical to base. Counts and local
 capture paths: [observation](reports/RS_H69J_assets/normal-game-observation.json).
 Final outcomes: [RS-H69J report](reports/RS_H69J_ORDINARY_CONFIGURED_GAMES.md).
+
+## 2026-12-12 — rs-events-oracle live.py "peer 1: event stream differs" (gate 18)
+
+Gate 18 (`8366e267c`) failed `tools/rs-events-oracle/live.py` with `AssertionError: peer 1: event stream differs`;
+the strict `check.py` passed. Claude's re-runs on lane-hermes (tree `74c9da646`): 1 failure in 36 runs, and that
+failure, like the gate's, was the first `live.py` run right after a fresh `check.py` build; the following 35 passed.
+The pre-RS-H69J base (`8f4c02bbf`) passed 10/10 plus every earlier gate. Cause not proven; suspected harness
+timing: `live.py` starts client A, sleeps a fixed 0.5 s, then starts client B, so a cold `dotnet` start can reorder
+the joins. No assertion or recorded value changed. A follow-up should replace the fixed sleep with an observed join.
