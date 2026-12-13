@@ -353,6 +353,11 @@ impl Session {
     pub fn config(&self) -> &Config {
         &self.config
     }
+    /// H69K publishes the first claimed mission's admission/catalog projection
+    /// while retaining connection guards, identity replay history and ship IDs.
+    pub fn claimed_config_mut(&mut self) -> &mut Config {
+        &mut self.config
+    }
     /// H52B replaces a seated ship without re-authenticating its connection.
     /// H69E updates this same H34 seat projection, preserving identity/guards.
     pub fn seated_projection_mut(&mut self, peer: u32) -> Option<&mut Seated> {

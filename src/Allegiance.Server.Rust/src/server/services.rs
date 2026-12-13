@@ -82,6 +82,7 @@ pub struct Directory {
     thread: Option<JoinHandle<Client<super::lobby::Http>>>,
     claimed: Receiver<crate::service::results::ClaimedGame>,
     completed: mpsc::Sender<crate::service::results::ReadyRequest>,
+    listings: mpsc::Sender<(super::listing::Listing, Option<String>, i64)>,
 }
 impl Directory {
     pub fn start(boot: &Bootstrap, network: &Network, log: Log) -> Result<Option<Self>, String> {
@@ -104,7 +105,7 @@ impl Directory {
         } else {
             None
         };
-        let listing = super::listing::Listing::new(boot)?;
+        let mut listing = super::listing::Listing::new(boot)?;
         let sync_to_client = boot.sync_to_client;
         let mut client = Client::new(
             DirectorySettings {
@@ -136,6 +137,8 @@ impl Directory {
         let (tx, rx) = mpsc::sync_channel(1);
         let (claims_tx, claimed) = mpsc::channel();
         let (completed, completed_rx) = mpsc::channel::<crate::service::results::ReadyRequest>();
+        let (listings, listings_rx) =
+            mpsc::channel::<(super::listing::Listing, Option<String>, i64)>();
         let thread = thread::Builder::new()
             .name("server-directory".into())
             .spawn(move || {
@@ -153,6 +156,13 @@ impl Directory {
                     match command {
                         DirectoryCommand::Stop => break,
                         DirectoryCommand::Tick(now, players, per_side, capacity) => {
+                            for (value, version, dirty) in listings_rx.try_iter() {
+                                listing = value;
+                                if let Some(version) = version {
+                                    client.payload.version = version;
+                                }
+                                client.set_dirty(Some(dirty));
+                            }
                             let (enrollment, force) = provisioning.enroll(now);
                             if let Some(enrollment) = enrollment {
                                 client.payload.identity_server_id = Some(enrollment.server_id);
@@ -191,6 +201,7 @@ impl Directory {
             thread: Some(thread),
             claimed,
             completed,
+            listings,
         }))
     }
     pub fn tick(&self, now: i64, players: i32, per_side: [i32; 6], capacity: bool) {
@@ -200,6 +211,16 @@ impl Directory {
     }
     pub fn take_claimed(&self) -> Option<crate::service::results::ClaimedGame> {
         self.claimed.try_recv().ok()
+    }
+    pub fn publish_missions(&self, boot: &Bootstrap, dirty: i64) -> Result<(), String> {
+        let listing = super::listing::Listing::new(boot)?;
+        self.listings
+            .send((
+                listing,
+                boot.core.as_ref().map(|core| core.version.to_string()),
+                dirty,
+            ))
+            .map_err(|e| e.to_string())
     }
     pub fn complete(&self, id: String, cookie: Option<u32>) {
         let _ = self

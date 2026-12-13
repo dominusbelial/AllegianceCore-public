@@ -7,6 +7,7 @@
 
 pub mod bootstrap;
 pub mod briefing;
+pub mod claimed;
 pub mod configured;
 pub mod credentials;
 mod io;

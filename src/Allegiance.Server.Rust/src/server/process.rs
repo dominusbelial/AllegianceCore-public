@@ -1476,17 +1476,13 @@ fn console_reader() -> mpsc::Receiver<String> {
     rx
 }
 
-pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupError> {
-    // Cold adapters/capacity checks complete before any listener binds.
-    // C# Server.Lifecycle.cs:87-91 assembles missions before StartNetworking.
-    let mut owner = Owner::new(boot.settings.updates_per_second);
-    owner.time_scale = boot
-        .settings
-        .effective
-        .get("liveSettings.timeScale")
-        .and_then(|v| v.as_f64())
-        .unwrap_or(1.0);
-    let mut worlds = super::world::boot(&mut owner, &boot.cold)?;
+// Ordinary and lobby-created worlds share every host/stage initialization.
+// C# Server.Lifecycle.cs:1580-1718; Server.Provisioning.cs:126-142.
+fn initialize_worlds(
+    owner: &mut Owner<'_>,
+    boot: &Bootstrap,
+    worlds: &mut [super::world::RuntimeWorld],
+) -> Result<(), super::StartupError> {
     if !worlds.is_empty() {
         if worlds.len() != 1
             || boot.join.missions.len() != 1
@@ -1566,15 +1562,66 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
         );
     }
 
+    Ok(())
+}
+
+type StagedClaim<'a> = (
+    Owner<'a>,
+    Vec<super::world::RuntimeWorld>,
+    super::matchplay::Game,
+    super::output::Output,
+);
+fn stage_claim<'a>(
+    current: &Owner<'a>,
+    boot: &'a Bootstrap,
+) -> Result<StagedClaim<'a>, super::StartupError> {
+    let mut staged = Owner::new(boot.settings.updates_per_second);
+    staged.set_cookie_counter(current.next_cookie());
+    staged.ship_ids.set_counter(current.ship_ids.counter());
+    staged.now = current.now;
+    staged.ticks = current.ticks;
+    staged.time_scale = current.time_scale;
+    staged.overruns = current.overruns;
+    staged.paused = current.paused;
+    let mut worlds = super::world::boot(&mut staged, &boot.cold)?;
+    initialize_worlds(&mut staged, boot, &mut worlds)?;
+    let game = super::matchplay::Game::configured(boot, &worlds[0])?;
+    worlds[0].live.stages.countdown_duration = game.matcher.goals.duration;
+    worlds[0].live.stages.countdown_start = game.matcher.countdown_start;
+    let output = super::output::Output::new(&boot.settings, &boot.join)?;
+    super::listing::Listing::new(boot).map_err(super::StartupError)?;
+    Ok((staged, worlds, game, output))
+}
+
+pub fn run(initial_boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupError> {
+    // A single retained cold assembly gives borrowed H23 inputs the same
+    // lifetime as Owner, without leaking a mission or changing fixed APIs.
+    let claimed_boot = std::cell::OnceCell::<Box<super::claimed::Retained>>::new();
+    let mut retained_next = &claimed_boot;
+    let mut claimed_scope: Option<(crate::world::WorldKey, f64)> = None;
+    let mut lobby_dirty = 0i64;
+    let mut boot = &initial_boot;
+    // Cold adapters/capacity checks complete before any listener binds.
+    // C# Server.Lifecycle.cs:87-91 assembles missions before StartNetworking.
+    let mut owner = Owner::new(boot.settings.updates_per_second);
+    owner.time_scale = boot
+        .settings
+        .effective
+        .get("liveSettings.timeScale")
+        .and_then(|v| v.as_f64())
+        .unwrap_or(1.0);
+    let mut worlds = super::world::boot(&mut owner, &boot.cold)?;
+    initialize_worlds(&mut owner, boot, &mut worlds)?;
+
     let mut game = if boot.normal_game {
         if worlds.len() != 1 {
             return Err(super::StartupError(
                 "normalGameScenario requires one cold world".into(),
             ));
         }
-        Some(super::matchplay::Game::new(&boot, &worlds[0])?)
+        Some(super::matchplay::Game::new(boot, &worlds[0])?)
     } else if !boot.settings.fixture && !worlds.is_empty() {
-        Some(super::matchplay::Game::configured(&boot, &worlds[0])?)
+        Some(super::matchplay::Game::configured(boot, &worlds[0])?)
     } else {
         None
     };
@@ -1630,7 +1677,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                 .unwrap_or(false),
         },
     );
-    let mut process = Process::new(&boot, routes, log.clone())?;
+    let mut process = Process::new(boot, routes, log.clone())?;
     // Every cold world projects its canonical live session and periodic state.
     // The explicit sessionFlight fixture only adds the one-time launch input.
     // C# Server.Lifecycle.cs:953-1008; Server.Broadcast.cs:405-550.
@@ -1639,7 +1686,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
         *process.join.logon_session_mut().ship_allocation_mut().0 = owner.ship_ids.counter();
     }
     let mut directory =
-        Directory::start(&boot, &network, log.clone()).map_err(super::StartupError)?;
+        Directory::start(boot, &network, log.clone()).map_err(super::StartupError)?;
     let updates = Updates::start(&boot.settings, log.clone())?;
     let commands = console_reader();
     let start = Instant::now();
@@ -1930,8 +1977,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                         tick: owner.ticks,
                     }
                     .countdown(&mut matcher, owner.now, || {
-                        if let Err(error) =
-                            process.rotate_match(&boot, owner, &mut worlds, game, ms)
+                        if let Err(error) = process.rotate_match(boot, owner, &mut worlds, game, ms)
                         {
                             failure = Some(error);
                         }
@@ -2066,16 +2112,181 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
                     per_side[side as usize] += 1;
                 }
             }
-            while let Some(claim) = directory.take_claimed() {
-                // H69C still refuses uncomposed live worlds. Never advertise a
-                // cookie for a mission that was not actually instantiated.
-                log.line(format!(
-                    "[provision] '{}' refused: process world/simulation adapters are incomplete",
-                    claim.game_name
-                ));
-                directory.complete(claim.id, None);
+            // PlayerCreated's no-show lifecycle belongs only to a claimed
+            // world, never an ordinary configured or authored fixture mission.
+            // C# Periodic.cs:80-124; native FedSrv.CPP:7871-7910.
+            if !owner.paused
+                && let Some((key, created_at)) = claimed_scope
+            {
+                let snapshot = process.join.snapshot();
+                if super::claimed::no_shows(
+                    created_at,
+                    owner.now,
+                    snapshot.pending.len(),
+                    process.resume.peer_count(),
+                ) {
+                    if let Some(world) = owner.world_mut(key) {
+                        world.disposed = true;
+                    }
+                    worlds.clear();
+                    game = None;
+                    process.output = None;
+                    process.resume_output = None;
+                    process.social = None;
+                    process.session_flight = false;
+                    process.teams = Default::default();
+                    process.resume.missions.remove(&key.cookie);
+                    process.resume.sides.clear();
+                    process.resume.ships.clear();
+                    process.resume.leases.clear();
+                    process.resume.caches = Default::default();
+                    process.resume.pending_join.clear();
+                    // These are mission projections. Physical connections,
+                    // guards, identity replay history and ship allocation stay.
+                    let admission = JoinSession::new(initial_boot.join.clone());
+                    *process.join.claimed_config_mut() = initial_boot.join.clone();
+                    *process.join.logon_session_mut().claimed_config_mut() =
+                        admission.logon_session().config().clone();
+                    let (_, scores, sides) = process.join.match_reset_projection_mut();
+                    scores.clear();
+                    sides.clear();
+                    let (leaders, owner_side) = process.join.ownership_projection_mut();
+                    leaders.clear();
+                    *owner_side = None;
+                    process.join.live_world_projection_mut().1.clear();
+                    boot = &initial_boot;
+                    claimed_scope = None;
+                    lobby_dirty = lobby_dirty.wrapping_add(1);
+                    directory
+                        .publish_missions(boot, lobby_dirty)
+                        .map_err(super::StartupError)?;
+                    {
+                        let mut listing = network.listing.lock().unwrap_or_else(|e| e.into_inner());
+                        listing.name.clear();
+                        listing.map.clear();
+                    }
+                    log.line(format!("[periodic] no one showed up for player-created mission (cookie {}), killing it (FedSrv.CPP:7906)",key.cookie));
+                }
             }
-            let capacity = boot.settings.fixture
+            while !owner.paused
+                && let Some(claim) = directory.take_claimed()
+            {
+                // C# Provisioning.cs:59-142 rechecks capacity, validates and
+                // assembles on the simulation owner before ready(cookie).
+                let prepared = if !worlds.is_empty() || !process.join.config().missions.is_empty() {
+                    Err(super::StartupError(
+                        "one canonical live mission is currently supported".into(),
+                    ))
+                } else if process.join.config().missions.len()
+                    >= number(&boot.settings.values, "maxGames", 99.) as usize
+                {
+                    Err(super::StartupError("server game limit reached".into()))
+                } else {
+                    super::claimed::prepare(&boot.settings, &claim)
+                };
+                match prepared {
+                    Err(error) => {
+                        log.line(format!(
+                            "[provision] request {} refused: {}",
+                            claim.id, error
+                        ));
+                        directory.complete(claim.id, None);
+                    }
+                    Ok(prepared) => {
+                        let cookie = owner.next_cookie().wrapping_add(1);
+                        let mut prepared = prepared;
+                        prepared.join.missions[0].cookie = cookie;
+                        let node = retained_next.get_or_init(|| {
+                            Box::new(super::claimed::Retained {
+                                boot: prepared,
+                                next: std::cell::OnceCell::new(),
+                            })
+                        });
+                        retained_next = &node.next;
+                        let retained = &node.boot;
+                        // Assemble against a private empty owner first. A bad
+                        // asset or host projection cannot leave a partial world
+                        // in the ticking owner or publish a ready cookie.
+                        let staged = stage_claim(&owner, retained);
+                        match staged {
+                            Err(error) => {
+                                log.line(format!(
+                                    "[provision] request {} refused: {}",
+                                    claim.id, error
+                                ));
+                                directory.complete(claim.id, None);
+                            }
+                            Ok((staged_owner, created, staged_game, staged_output)) => {
+                                owner = staged_owner;
+                                let admission = JoinSession::new(retained.join.clone());
+                                *process.join.claimed_config_mut() = retained.join.clone();
+                                *process.join.logon_session_mut().claimed_config_mut() =
+                                    admission.logon_session().config().clone();
+                                *process.join.logon_session_mut().ship_allocation_mut().0 =
+                                    owner.ship_ids.counter();
+                                process.resume.add_mission(
+                                    resume::Mission {
+                                        cookie,
+                                        epoch: 1,
+                                        stage: 0,
+                                        owner_side: None,
+                                    },
+                                    retained.join.missions[0]
+                                        .sides
+                                        .iter()
+                                        .map(|s| resume::Side {
+                                            id: s.id,
+                                            leader: None,
+                                            auto_accept: true,
+                                            active: true,
+                                        })
+                                        .collect(),
+                                );
+                                process.social = Some(super::configured::social::Social::new(
+                                    &retained.settings,
+                                    &process.join,
+                                ));
+                                game = Some(staged_game);
+                                process.output = Some(staged_output);
+                                process.session_flight = true;
+                                claimed_scope = Some((created[0].key, owner.now));
+                                worlds = created;
+                                boot = retained;
+                                dilation =
+                                    Some(super::configured::dilation::Dilation::from_settings(
+                                        &boot.settings,
+                                        owner.period,
+                                    ));
+                                lobby_dirty = lobby_dirty.wrapping_add(1);
+                                directory
+                                    .publish_missions(boot, lobby_dirty)
+                                    .map_err(super::StartupError)?;
+                                {
+                                    let mut listing =
+                                        network.listing.lock().unwrap_or_else(|e| e.into_inner());
+                                    listing.name = super::bootstrap::text(
+                                        &boot.settings.values["games"][0],
+                                        "name",
+                                        "",
+                                    );
+                                    listing.map = super::bootstrap::text(
+                                        &boot.settings.values["games"][0],
+                                        "map",
+                                        "",
+                                    );
+                                    listing.version = boot.join.world.core_version.to_string();
+                                }
+                                log.line(format!(
+                                    "[provision] request {} created: cookie={} stage=NotStarted",
+                                    claim.id, cookie
+                                ));
+                                directory.complete(claim.id, Some(cookie));
+                            }
+                        }
+                    }
+                }
+            }
+            let capacity = (boot.settings.fixture || worlds.is_empty())
                 && process.join.config().missions.len()
                     < number(&boot.settings.values, "maxGames", 99.) as usize
                 && super::bootstrap::text(&boot.settings.values, "showcase.techMode", "unlocked")
@@ -2116,7 +2327,7 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             next += period;
         }
     }
-    if boot.settings.fixture && process.session_flight {
+    if process.session_flight {
         use super::live::registry::ObjectKind;
         let entities = worlds
             .iter()
@@ -2137,8 +2348,22 @@ pub fn run(boot: Bootstrap, signals: &Signals) -> Result<i32, super::StartupErro
             .filter(|e| e.kind == ObjectKind::Ship)
             .count();
         println!(
-            "[session-fixture] ticks={} entities={} ships={}",
-            owner.ticks, entities, ships
+            "[{}] ticks={} entities={} ships={}",
+            if boot.settings.fixture {
+                "session-fixture"
+            } else {
+                "ordinary"
+            },
+            owner.ticks,
+            entities,
+            ships
+        );
+    }
+    if claimed_boot.get().is_some() {
+        println!(
+            "[claimed] missions={} nextCookie={}",
+            worlds.len(),
+            owner.next_cookie()
         );
     }
     // C# Shutdown: guaranteed publication barrier -> directory DELETE ->

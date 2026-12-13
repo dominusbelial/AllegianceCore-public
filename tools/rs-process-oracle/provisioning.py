@@ -20,8 +20,9 @@ WORK=ROOT/'.scratch/rs-h69c/provisioning'
 PROOF=dict(serverId='synthetic-enrolled-server',serverSecret='synthetic-enrollment-proof')
 
 class Lobby:
-    def __init__(self):
+    def __init__(self,claim=None,fail_ready=True):
         self.records=[];self.claimed=False;self.ready=0
+        self.claim=claim;self.fail_ready=fail_ready
         owner=self
         class Handler(BaseHTTPRequestHandler):
             protocol_version='HTTP/1.1'
@@ -40,7 +41,7 @@ class Lobby:
                 else:raw=self.rfile.read(int(self.headers.get('Content-Length','0')))
                 body=json.loads(raw) if raw else None
                 status=200;response={}
-                claim=dict(id='synthetic-request',serverId='process-1',core='core.igc',map='map.igc',gameName='Synthetic request',paramsWire='',state='Queued')
+                claim=(owner.claim|dict(state='Queued')) if owner.claim else dict(id='synthetic-request',serverId='process-1',core='core.igc',map='map.igc',gameName='Synthetic request',paramsWire='',state='Queued')
                 if self.path=='/api/identity/device':
                     response=dict(deviceCode='synthetic-device',userCode='SYNTHETIC',verificationUri='https://example.invalid/approve',expiresIn=300,interval=5)
                 elif self.path=='/api/identity/device/poll':response=dict(status='approved',**PROOF)
@@ -50,7 +51,7 @@ class Lobby:
                 elif self.path.endswith('/claim'):
                     owner.claimed=True;response=claim|dict(state='Claimed')
                 elif self.path.endswith('/ready'):
-                    owner.ready+=1;status=503 if owner.ready==1 else 200
+                    owner.ready+=1;status=503 if owner.fail_ready and owner.ready==1 else 200
                 elif self.command!='DELETE':status=404
                 owner.records.append(dict(method=self.command,path=self.path,body=body,status=status))
                 payload=json.dumps(response).encode()
@@ -132,6 +133,8 @@ def main():
     golden=HERE/'goldens/provisioning.json';encoded=json.dumps(results,indent=2)+'\n'
     if args.write:golden.write_text(encoded)
     else:assert golden.read_text()==encoded,'persistent provisioning golden differs'
-    print('PROCESS_PROVISIONING_PASS scenarios=2 valid-world-creation=not-composed',flush=True)
+    from claimed_games import check as check_claimed
+    check_claimed(args.write)
+    print('PROCESS_PROVISIONING_PASS scenarios=2 valid-world-creation=ordinary-cookie',flush=True)
 
 if __name__=='__main__':main()

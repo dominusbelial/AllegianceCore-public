@@ -68,6 +68,9 @@ internal static class Program
             File.WriteAllText(args[2],ticket);
             return 0;
         }
+        if (args.FirstOrDefault() == "claimed-probe") return ClaimedGames.Probe(args[1..]);
+        if (args.FirstOrDefault() == "claimed-request") return ClaimedGames.Request(args[1]);
+        if (args.FirstOrDefault() == "ordinary-client") return FlightClient.RunOrdinary(args[1..]).GetAwaiter().GetResult();
         if (args.Length == 2 && args[0] == "dispatch-order") return DispatchOrder.Run(args[1]);
         if (args.Length == 2 && args[0] == "configured-policy") return ConfiguredPolicy.Run(args[1]);
         if (args.Length == 2 && args[0] == "live-world") return LiveWorldProbe.Run(args[1]);
@@ -89,6 +92,7 @@ internal static class Program
         if (!Configured) foreach (var mission in server.Missions) mission.Stage = MissionStage.Started;
         // Keep production's H60 publisher enabled. Its snapshot boundary is
         // part of the periodic-output contract, including UDP interleaving.
+        bool claimedOnly=server.Missions.Count==0;
         var flight=SessionProcess.Create(server,args[1]);
         using var stop = new CancellationTokenSource();
         using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, signal => { signal.Cancel = true; stop.Cancel(); });
@@ -104,6 +108,8 @@ internal static class Program
             Thread.Sleep(50);
         }
         flight?.Receipt();
+        if(claimedOnly) Console.WriteLine($"[claimed] missions={server.Missions.Count} nextCookie={Get(server,"_nextMissionCookie")}");
+        if (Configured) Console.WriteLine($"[ordinary] ticks={Get(server,"_loopIterations")} entities={server.Missions.Sum(m=>m.Sectors.Sum(s=>s.Models.Count))} ships={server.Missions.Sum(m=>m.Sectors.Sum(s=>s.Models.OfType<Ship>().Count()))}");
         server.Shutdown();
         return 0;
     }
