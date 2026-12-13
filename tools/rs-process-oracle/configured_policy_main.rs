@@ -126,6 +126,10 @@ fn main() {
         let state = social.owner.state();
         join.match_reset_projection_mut().0[0].stage = state.stage;
         rows.push(json!({"step":i,"stage":state.stage,"nextMatch":{"enabled":next_match.enabled,"intermissionBits":next_match.intermission_seconds.to_bits()},"budgets":state.budgets.iter().map(|(p,b)|json!({"peer":p,"value":b})).collect::<Vec<_>>(),"seats":state.seats.iter().map(|s|json!({"peer":s.peer,"ready":s.ready})).collect::<Vec<_>>(),"sides":state.sides.iter().map(|s|json!({"id":s.id,"ready":s.ready,"force":s.force_ready,"leader":s.leader_ship_id})).collect::<Vec<_>>(),"scaleBits":dilation.scale.to_bits(),"controller":dilation.controller.as_ref().map(|c|json!({"costBits":c.smoothed_cost.to_bits(),"engaged":c.engaged,"manual":c.manual})),"packets":packets.iter().map(|p|{let slices=p.messages.iter().map(Vec::as_slice).collect::<Vec<_>>();let mut bytes=vec![0;frame::packed_len(&slices).unwrap()];frame::pack_into(&slices,&mut bytes).unwrap();json!({"peer":p.recipient,"hex":allegiance_server::session::join::world::to_hex(&bytes)})}).collect::<Vec<_>>() }));
+        if script["observeCountdown"].as_bool().unwrap_or(false) {
+            rows.last_mut().unwrap()["countdownStartBits"] =
+                json!(social.countdown_start.to_bits());
+        }
     }
     println!("{}", json!(rows));
 }

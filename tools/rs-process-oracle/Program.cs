@@ -59,6 +59,7 @@ internal static class Program
     }
     public static int Main(string[] args)
     {
+        if(args.Length==2&&args[0]=="finale-world")return FinaleWorld.Run(args[1]);
         if (args.Length == 3 && args[0] == "token")
         {
             using var key = System.Security.Cryptography.ECDsa.Create();

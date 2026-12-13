@@ -10,6 +10,7 @@ pub mod briefing;
 pub mod claimed;
 pub mod configured;
 pub mod credentials;
+mod finale_fixture;
 mod io;
 mod lifecycle;
 mod listing;

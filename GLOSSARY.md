@@ -20,6 +20,27 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust live victory and successor commit (RS-H69L)** —
+  `src/Allegiance.Server.Rust/src/server/matchplay.rs` projects real kill and
+  secured flag/artifact facts into H52;
+  `src/Allegiance.Server.Rust/src/server/live/victory.rs` freezes callback order
+  and score inputs before another same-tick victory can overwrite them; `src/Allegiance.Server.Rust/src/server/process/rotation.rs`
+  prepares H52B/H53 successor state before frozen result publication, installs
+  it once and then permits H67. Failures latch Over without repeating results.
+  The additive `src/Allegiance.Server.Rust/src/session/resume/engine.rs`
+  `migrate_seat` replaces a connection's record and retains its verified account;
+  parked seats retire before successor synchronization. Configured lives and
+  the seeded server RNG survive rotation; H55's absolute start target reaches
+  the match and live countdown models. C# `Server.Lobby.cs:602-618,713-800,1030-1234,2237-2241`,
+  `Server.Combat.cs:1718-1749,3123-3170`; native
+  `FedSrv/fsmission.cpp:3427-3454,3490-3527`, `FedSrv/FedSrv.CPP:13111-13158`.
+  Proofs: `tools/rs-process-oracle/finale_world.py`,
+  `tools/rs-process-oracle/finale_network.py`,
+  `tests/Allegiance.Server.Rust.Tests/process_finale.rs`; receipt:
+  `docs/reports/RS_H69L_LIVE_FINALE_AND_ROTATION.md`; provenance:
+  `docs/parity/rs-h69l-finale-rotation.csv`. Research/preset finale and varying
+  map/civilization rotation retain their admission gates.
+
 
 - **Rust wire-order dispatch and retained replay (RS-F11)** —
   `src/Allegiance.Server.Rust/src/server/process.rs` routes each inbound message

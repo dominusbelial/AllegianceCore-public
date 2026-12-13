@@ -295,6 +295,13 @@ impl Updates {
     pub fn completed(&self) -> u64 {
         self.completed.load(std::sync::atomic::Ordering::Acquire)
     }
+    /// Permission is queued once by the committed match transition. A full
+    /// worker queue is a reported failure, never a silently dropped match end.
+    pub fn on_game_over(&self) -> Result<(), super::StartupError> {
+        self.tx
+            .try_send(())
+            .map_err(|e| super::StartupError(format!("game-over update permission: {e}")))
+    }
     pub fn on_output(&self, output: &crate::rules::matchplay::Output<'_>) {
         if matches!(output, crate::rules::matchplay::Output::UpdateCheckMayStart) {
             let _ = self.tx.try_send(());

@@ -71,6 +71,7 @@ internal static class ConfiguredPolicy
                 var sides=new JsonArray(mission.Sides.Select(s=>(JsonNode)new JsonObject{["id"]=s.Id,["ready"]=s.Ready,["force"]=s.ForceReady,["leader"]=s.LeaderShipId}).ToArray());
                 var ctrl=(TimeDilationController?)Program.Get(server,"_tidiController");
                 rows.Add(new JsonObject{["step"]=step++,["stage"]=(int)mission.Stage,["nextMatch"]=new JsonObject{["enabled"]=next.Enabled,["intermissionBits"]=unchecked((ulong)BitConverter.DoubleToInt64Bits(next.IntermissionSeconds))},["budgets"]=budgets,["seats"]=seats,["sides"]=sides,["scaleBits"]=unchecked((ulong)BitConverter.DoubleToInt64Bits((double)Program.Get(server,"_timeScale")!)),["controller"]=ctrl is null?null:new JsonObject{["costBits"]=unchecked((ulong)BitConverter.DoubleToInt64Bits(ctrl.SmoothedCost)),["engaged"]=ctrl.Engaged,["manual"]=ctrl.ManualOverride},["packets"]=packets.DeepClone()});
+                if(root["observeCountdown"]?.GetValue<bool>()==true)rows.Last()!["countdownStartBits"]=unchecked((ulong)BitConverter.DoubleToInt64Bits(mission.CountdownStart));
             }
             stdout.Write(Program.Print(rows));return 0;
         }

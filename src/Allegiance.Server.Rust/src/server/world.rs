@@ -198,6 +198,77 @@ pub fn rotate<'a>(
     input: &'a ColdWorld,
     selection: &crate::rules::rotation::Selection,
 ) -> Result<RuntimeWorld, StartupError> {
+    prepare_rotation(owner, old, input, selection)?.commit(owner, old.key)
+}
+
+/// All fallible assembly, artwork and session work completes before the old
+/// world or its peer projections change (Server.Lobby.cs:713-770).
+pub struct PreparedRotation<'a> {
+    boot: crate::data::file_map::BootWorld<'a>,
+    pub world: RuntimeWorld,
+    pub next_ship_id: i32,
+}
+impl<'a> PreparedRotation<'a> {
+    /// The serial owner cannot change between prepare and commit. After these
+    /// guards, H24's rotate/adopt operations are infallible; no I/O occurs here.
+    pub fn commit(
+        mut self,
+        owner: &mut Owner<'a>,
+        old: WorldKey,
+    ) -> Result<RuntimeWorld, StartupError> {
+        if owner.shutdown || owner.world(old).is_none() {
+            return Err(StartupError("rotation owner changed before commit".into()));
+        }
+        let handles: Vec<_> = owner
+            .world(old)
+            .unwrap()
+            .members(crate::world::Kind::Ship)
+            .map(|(h, _, _)| h)
+            .collect();
+        for h in handles {
+            let entity = owner.world_mut(old).unwrap().get_mut(h).unwrap();
+            entity.peer = None;
+            let (id, in_sector) = (entity.id, entity.sector.is_some());
+            if in_sector && !owner.ship_ids.is_live(id) {
+                owner.ship_ids.retain(id);
+            }
+        }
+        let key = owner
+            .rotate(old, self.boot)
+            .expect("validated serial rotation");
+        assert_eq!(key, self.world.key, "single live mission incarnation");
+        self.world.registry = super::live::registry::Projection::adopt(
+            &mut self.world.live,
+            owner.world_mut(key).unwrap(),
+        );
+        self.world
+            .registry
+            .session_peers(&self.world.session, owner.world_mut(key).unwrap());
+        Ok(self.world)
+    }
+}
+
+pub fn prepare_rotation<'a>(
+    owner: &Owner<'a>,
+    old: &RuntimeWorld,
+    input: &'a ColdWorld,
+    selection: &crate::rules::rotation::Selection,
+) -> Result<PreparedRotation<'a>, StartupError> {
+    // Ordinary admission supports exactly one canonical live mission. Its
+    // successor is the next H24 incarnation; no other world can interleave.
+    if owner.shutdown || owner.missions().len() != 1 || owner.world(old.key).is_none() {
+        return Err(StartupError(
+            "rotation requires the canonical live mission".into(),
+        ));
+    }
+    let key = WorldKey {
+        cookie: old.key.cookie,
+        incarnation: old
+            .key
+            .incarnation
+            .checked_add(1)
+            .ok_or_else(|| StartupError("world incarnation exhausted".into()))?,
+    };
     let mut random = old.live.state.random.clone();
     let seed = match selection.map_seed {
         Some(seed) => seed,
@@ -222,7 +293,7 @@ pub fn rotate<'a>(
             "normal-game rotation changed its fixed civ/home configuration".into(),
         ));
     }
-    let boot = population::boot_with(
+    let mut boot = population::boot_with(
         &input.core,
         &input.map,
         &input.options,
@@ -230,16 +301,30 @@ pub fn rotate<'a>(
         &mut random,
     )
     .map_err(|e| StartupError(e.to_string()))?;
-    let key = owner
-        .rotate(old.key, boot)
-        .ok_or_else(|| StartupError("H24 rotation still has live peer projections".into()))?;
-    let mut live = super::live::LiveWorld::from_boot(
-        key,
-        &owner.world(key).expect("successor").boot,
-        Arc::clone(&input.core),
-        owner.now,
-        random,
-    )?;
+    // H24 assigns initial NPC ids at installation. Plan the same allocation
+    // against the post-retirement liveness without changing the live counter.
+    let retired: Vec<_> = owner
+        .world(old.key)
+        .unwrap()
+        .members(crate::world::Kind::Ship)
+        .filter(|(_, e, _)| e.sector.is_some())
+        .map(|(_, e, _)| e.id)
+        .collect();
+    let mut ids = crate::world::ids::WireIds::new(owner.ship_ids.counter());
+    for raw in 0..=u16::MAX {
+        let id = raw as i16;
+        if owner.ship_ids.is_live(id) && !retired.contains(&id) {
+            ids.retain(id);
+        }
+    }
+    for spawn in &mut boot.initial_spawns {
+        spawn.id = ids.allocate();
+        if spawn.station_id.is_none() {
+            ids.retain(spawn.id);
+        }
+    }
+    let mut live =
+        super::live::LiveWorld::from_boot(key, &boot, Arc::clone(&input.core), owner.now, random)?;
     live.load_weapon_geometry(&input.art_path)?;
     live.stages.native_ship_phases = input.native_ship_phases;
     live.stages.stage = Stage::NotStarted;
@@ -248,15 +333,22 @@ pub fn rotate<'a>(
     live.state.crowding = input.crowding;
     live.state.ship_status_change_gate = input.ship_status_change_gate;
     live.set_friendly_fire(input.friendly_fire);
-    live.state.host = Some(super::live::death::Host::new(20261207, 32767));
-    let registry = super::live::registry::Projection::adopt(
-        &mut live,
-        owner.world_mut(key).expect("successor"),
-    );
-    Ok(RuntimeWorld {
-        key,
-        live,
-        registry,
-        session: Default::default(),
+    // Same mission seed and lives as initial assembly (Lifecycle.cs:1564-1567,
+    // 1644-1648); rotation must not revert to fixture defaults.
+    live.state.host = Some(old.live.state.host.as_ref().map_or_else(
+        || super::live::death::Host::new(input.options.population.mission_seed, 32767),
+        super::live::death::Host::successor,
+    ));
+    live.state.treasures.mission.params.player_regen_set = input.treasure_regen_sets[0];
+    live.state.treasures.mission.params.neutral_regen_set = input.treasure_regen_sets[1];
+    Ok(PreparedRotation {
+        next_ship_id: ids.counter(),
+        boot,
+        world: RuntimeWorld {
+            key,
+            live,
+            registry: Default::default(),
+            session: Default::default(),
+        },
     })
 }

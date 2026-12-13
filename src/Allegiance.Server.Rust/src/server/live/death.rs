@@ -55,6 +55,7 @@ pub struct Host {
     pub packets: Vec<(u32, Vec<u8>)>,
     pub loot: Vec<(u64, u16)>,
     pub lives: i16,
+    pub secured: BTreeMap<u32, (i32, i32)>,
     pub side_names: BTreeMap<i16, Vec<u8>>,
     server_random: NetRandom,
     /// The named death failures this host recovered from (RS-F10): each one is
@@ -66,7 +67,20 @@ pub struct Host {
     fail_next_death: bool,
 }
 impl Host {
+    /// Server._rand survives AssembleMission; per-match scores and peers do
+    /// not (Lifecycle.cs:78; Lobby.cs:713-800,4300-4305). The retained stream
+    /// was seeded from the configured mission at boot.
+    pub fn successor(&self) -> Self {
+        Self::with_random(self.server_random.clone(), self.lives)
+    }
+    #[cfg(test)]
+    pub(crate) fn server_draw_for_test(&mut self) -> i32 {
+        self.server_random.next_i32()
+    }
     pub fn new(seed: i32, lives: i16) -> Self {
+        Self::with_random(NetRandom::new(seed), lives)
+    }
+    fn with_random(server_random: NetRandom, lives: i16) -> Self {
         Self {
             peers: Vec::new(),
             scores: BTreeMap::new(),
@@ -74,8 +88,9 @@ impl Host {
             packets: Vec::new(),
             loot: Vec::new(),
             lives,
+            secured: BTreeMap::new(),
             side_names: BTreeMap::new(),
-            server_random: NetRandom::new(seed),
+            server_random,
             failures: Vec::new(),
             fail_next_death: false,
         }
@@ -616,6 +631,7 @@ impl State {
             eprintln!("[H51 death] ship {victim}: {error}; host restored, later deaths continue");
         }
         self.host = Some(host);
+        self.record_victory(super::victory::Trigger::Kill);
     }
 
     /// One death's host work, single-exit: the host value is always returned so
