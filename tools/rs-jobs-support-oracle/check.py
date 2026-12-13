@@ -19,13 +19,19 @@ def run(*cmd):
  r=subprocess.run(list(map(str,cmd)),cwd=ROOT,env=env(),capture_output=True)
  if r.returncode:sys.stderr.write((r.stdout+r.stderr).decode(errors='replace'));raise RuntimeError('command failed: '+str(cmd[0]))
  return r.stdout
+def support_fields(cells):
+ names=['tick','event','ship','attack','attack_static','command','accepted','acceptedSlot.id','acceptedSlot.type','acceptedSlot.target','planSlot.id','planSlot.type','planSlot.target']
+ for prefix in ('goto','interrupted'):
+  at=len(names);names += [prefix+'.kind',prefix+'.cluster']
+  names += [prefix+'.position'] if cells[at+2]=='none' else [prefix+'.x',prefix+'.y',prefix+'.z']
+ return names+['repair','repair_station','pickup','defend','ammo_carrier','getting_ammo','check_cooldown','behaviour','time_ran_away','fraction_last_order','running_away','target_first_not_seen','controls.yaw','controls.pitch','controls.roll','controls.throttle','stateM']
 def difference(a,b):
  aa,bb=a.decode().splitlines(),b.decode().splitlines()
  for i,(x,y) in enumerate(zip(aa,bb)):
   if x==y:continue
   xx,yy=x.split('|'),y.split('|');j=next((j for j,(p,q) in enumerate(zip(xx,yy))if p!=q),min(len(xx),len(yy)))
   names={'support':['tick','event','ship','attack','attack_static','command','accepted','acceptedSlot.id','acceptedSlot.type','acceptedSlot.target','planSlot.id','planSlot.type','planSlot.target','goto.kind','goto.cluster','goto.x','goto.y','goto.z','interrupted.kind','interrupted.cluster','interrupted.x','interrupted.y','interrupted.z','repair','repair_station','pickup','defend','ammo_carrier','getting_ammo','check_cooldown','behaviour','time_ran_away','fraction_last_order','running_away','target_first_not_seen','controls.yaw','controls.pitch','controls.roll','controls.throttle','stateM'],'chat':['tick','event','ship','side','sound','text'],'credit':['tick','event','target','restored','total'],'cue':['tick','event','sound','stem'],'canland':['tick','event','result'],'rng':['tick','event','draws']}
-  fields=names.get(xx[1],[])
+  fields=support_fields(xx) if xx[1]=='support' else ['tick','event','ship','planStation','mine','mining','is_mining','departing','build','layer','lay','repair_ship','runaway_interval','has_previous','previous.station','previous.command','previous.mine','previous.build','previous.layer','previous.goto','previous.lay','previous.attack','previous.defend','previous.pickup','acceptedStation','acceptedCid','missile_lock'] if xx[1]=='jobs' else names.get(xx[1],[])
   return dict(row=i,tick=xx[0],event=xx[1],ship=xx[2] if len(xx)>2 else None,field=['tick','event'][j] if j<2 else fields[j] if j<len(fields) else f'column[{j}]',expected=xx[j] if j<len(xx) else '<end>',actual=yy[j] if j<len(yy) else '<end>',expectedRow=x,actualRow=y)
  return dict(field='row-count',expected=len(aa),actual=len(bb))
 def compare(script,path,binary=RS):
@@ -36,7 +42,7 @@ def compare(script,path,binary=RS):
  return cs
 def owned():
  paths=[p for p in HERE.rglob('*')if p.is_file()and not {'bin','obj','__pycache__','fixtures'}&set(p.relative_to(HERE).parts)]
- paths+=[CRATE/'src/sim/jobs_support.rs']+list((CRATE/'src/sim/jobs_support').glob('*.rs'))+[ROOT/'tests/Allegiance.Server.Rust.Tests/jobs_support.rs']
+ paths+=[CRATE/'src/sim/jobs_support.rs']+list((CRATE/'src/sim/jobs_support').glob('*.rs'))+[ROOT/'tests/Allegiance.Server.Rust.Tests/jobs_support.rs',ROOT/'tests/Allegiance.Server.Rust.Tests/process_defend_retreat.rs']
  return {str(p.relative_to(ROOT)):sha(p.read_bytes())for p in sorted(paths)}
 def main():
  p=argparse.ArgumentParser();p.add_argument('--write',action='store_true');p.add_argument('--no-build',action='store_true');p.add_argument('--negative-controls',action='store_true');p.add_argument('--suite');a=p.parse_args()
@@ -59,6 +65,9 @@ def main():
    script_file=FIXTURES/(name+'.script.json.gz')
    if a.write:script_file.write_bytes(gzip.compress(script_bytes,mtime=0))
    assert script_file.exists()and gzip.decompress(script_file.read_bytes())==script_bytes,name+' input drift'
+   if script.get('defendRetreat'):
+    import defend_retreat
+    defend_retreat.qualify(name,data)
    # The support slice draws no randomness: no single/draw row may appear.
    assert b'|single|' not in data and b'|draw|' not in data,name+' unexpected draw'
    if name=='live-chain':

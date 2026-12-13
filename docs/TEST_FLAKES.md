@@ -12434,3 +12434,26 @@ there were no timing offenders. No C# production, client, threshold or golden ch
 
 The Fast gate remains red. Raw logs are under `.scratch/rs-h69l/fast-results/`;
 [the lane report](reports/RS_H69L_LIVE_FINALE_AND_ROTATION.md) records the completed gates.
+
+## RS-H69N Fast recurrence — 2026-12-13 UTC-05:00
+
+The required locked Fast run (04:47:36–04:58:21) executed **17,769 cases in
+633.8 seconds: 17,758 passed, four failed, seven not executed**. Infrastructure
+(nine checks) and quarantine groups passed. The gate remains red; no client
+source, assertion, timing threshold or rendering reference changed.
+
+| Existing family | Full Fast observation | Fresh isolated follow-up |
+| --- | --- | --- |
+| P1066 `Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes` | Expected 0 B; observed 3,056 B | pass / pass / pass (05:00:12–05:00:15) |
+| Hud12b `HUD_formatted_readouts_allocate_nothing_in_steady_state` | Observed 2,784 B over 10,000 frames | pass / pass / pass (05:00:15–05:00:19) |
+| P1091 1920/default Classic and Modern | Existing `C100F69A43C7A4E8` / `1093B39B5B9BA161` software-GL signatures | Prior renderer characterization applies; no new isolation claimed |
+
+Four assertion-passing cases exceeded the calibrated **15.568-second** limit:
+P814b turret carrier (22.897 s), P796 varied loadout civ 35 (17.721 s),
+SC2 support selection civ 25 (23.407 s), and P999 strategy reachability civ 5
+(24.528 s). These families were previously ledgered; no new cause is inferred.
+All six isolated executions used fresh test hosts under the shared lock with
+the unchanged environment and assertions; they do not turn Fast green.
+Local evidence: `.scratch/rs-h69n/fast-results/summary.json` and
+`.scratch/rs-h69n/fast-isolation/`. The [lane report](reports/RS_H69N_DEFEND_RETREAT_AND_LAUNCHER_RECEIPTS.md)
+and its portable receipt retain the final outcomes.

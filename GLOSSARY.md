@@ -20,6 +20,23 @@ list in **reverse**.
 
 ## Top-level layout
 
+- **Rust defend/retreat jobs and launcher reload receipts (RS-H69N)** —
+  `src/Allegiance.Server.Rust/src/sim/jobs_support/defend.rs` owns the protected-ship
+  threat scan, strict switching/return bounds and 200-pass cooldown;
+  `src/Allegiance.Server.Rust/src/sim/jobs_support/retreat.rs` owns damage retreat,
+  ordered repair-destination BFS and saved task restoration/cancellation. Economy
+  and model/wire accepted orders retain their distinct C# lifetimes.
+  `src/Allegiance.Server.Rust/src/sim/launcher.rs` exposes ordered reload entries
+  and depleted equipment/mount receipts while preserving existing callers.
+  C# `Sim/Ship.cs:8314-8425,9167-9307`, `Server.Combat.cs:626-684`; native
+  `Igc/shipIGC.cpp:1709-1943,2370-2407,2680-2705`, `clintlib/clintlib.cpp:3564-3695`.
+  Proofs: `tools/rs-jobs-support-oracle/check.py`,
+  `tests/Allegiance.Server.Rust.Tests/process_defend_retreat.rs`,
+  `tests/Allegiance.Server.Rust.Tests/process_launcher_receipts.rs`; provenance:
+  `docs/parity/rs-h69n-defend-retreat-receipts.csv`; receipt:
+  `docs/reports/RS_H69N_DEFEND_RETREAT_AND_LAUNCHER_RECEIPTS.md`.
+  Host composition remains RS-H69M; these rule proofs claim test-only reachability.
+
 - **Rust live victory and successor commit (RS-H69L)** —
   `src/Allegiance.Server.Rust/src/server/matchplay.rs` projects real kill and
   secured flag/artifact facts into H52;

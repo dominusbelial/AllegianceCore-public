@@ -1,0 +1,775 @@
+{
+  "schema": "rs-h69n-verification/1",
+  "base": "1daca37b",
+  "started": "2026-12-13T02:24:31-05:00",
+  "ended": "2026-12-13T05:02:04-05:00",
+  "gates": [
+    {
+      "name": "solution",
+      "command": [
+        "dotnet",
+        "build",
+        "AllegianceCore.slnx",
+        "-p:NuGetAudit=false",
+        "-v:q"
+      ],
+      "started": "2026-12-13T02:29:56-05:00",
+      "ended": "2026-12-13T02:31:29-05:00",
+      "exit": 0
+    },
+    {
+      "name": "tools-final",
+      "command": [
+        "bash",
+        "tools/build-tools.sh"
+      ],
+      "started": "2026-12-13T03:29:47-05:00",
+      "ended": "2026-12-13T03:39:40-05:00",
+      "exit": 0
+    },
+    {
+      "name": "fmt",
+      "command": [
+        "cargo",
+        "fmt",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--all",
+        "--check"
+      ],
+      "started": "2026-12-13T03:01:09-05:00",
+      "ended": "2026-12-13T03:01:11-05:00",
+      "exit": 0
+    },
+    {
+      "name": "clippy-final",
+      "command": [
+        "cargo",
+        "clippy",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "started": "2026-12-13T03:01:11-05:00",
+      "ended": "2026-12-13T03:01:18-05:00",
+      "exit": 0
+    },
+    {
+      "name": "clippy-features-final",
+      "command": [
+        "cargo",
+        "clippy",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--all-targets",
+        "--all-features",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "started": "2026-12-13T03:01:18-05:00",
+      "ended": "2026-12-13T03:01:26-05:00",
+      "exit": 0
+    },
+    {
+      "name": "support-final-write",
+      "command": [
+        "python3",
+        "tools/rs-jobs-support-oracle/check.py",
+        "--write",
+        "--negative-controls"
+      ],
+      "started": "2026-12-13T03:06:32-05:00",
+      "ended": "2026-12-13T03:08:51-05:00",
+      "exit": 0
+    },
+    {
+      "name": "support-strict",
+      "command": [
+        "python3",
+        "tools/rs-jobs-support-oracle/check.py",
+        "--negative-controls"
+      ],
+      "started": "2026-12-13T03:08:51-05:00",
+      "ended": "2026-12-13T03:09:40-05:00",
+      "exit": 0
+    },
+    {
+      "name": "isolated-rust",
+      "command": [
+        "python3",
+        ".scratch/rs-h69n/isolated-rust.py"
+      ],
+      "started": "2026-12-13T03:09:40-05:00",
+      "ended": "2026-12-13T03:09:46-05:00",
+      "exit": 0
+    },
+    {
+      "name": "workspace-1",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ],
+      "started": "2026-12-13T03:09:46-05:00",
+      "ended": "2026-12-13T03:13:22-05:00",
+      "exit": 0
+    },
+    {
+      "name": "workspace-2",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ],
+      "started": "2026-12-13T03:13:22-05:00",
+      "ended": "2026-12-13T03:16:15-05:00",
+      "exit": 0
+    },
+    {
+      "name": "workspace-3",
+      "command": [
+        "cargo",
+        "test",
+        "--manifest-path",
+        "src/Allegiance.Server.Rust/Cargo.toml",
+        "--workspace",
+        "--locked",
+        "--no-fail-fast"
+      ],
+      "started": "2026-12-13T03:16:15-05:00",
+      "ended": "2026-12-13T03:18:59-05:00",
+      "exit": 0
+    },
+    {
+      "name": "process-write",
+      "command": [
+        "python3",
+        "tools/rs-process-oracle/check.py",
+        "--write"
+      ],
+      "started": "2026-12-13T02:42:34-05:00",
+      "ended": "2026-12-13T03:54:13-05:00",
+      "exit": 0
+    },
+    {
+      "name": "process-strict",
+      "command": [
+        "python3",
+        "tools/rs-process-oracle/check.py"
+      ],
+      "started": "2026-12-13T04:05:34-05:00",
+      "ended": "2026-12-13T04:47:36-05:00",
+      "exit": 0
+    }
+  ],
+  "legacy": [
+    {
+      "name": "clients-check",
+      "command": [
+        "python3",
+        "tools/rs-clients/check.py"
+      ],
+      "started": "2026-12-13T03:54:15-05:00",
+      "ended": "2026-12-13T03:55:11-05:00",
+      "exit": 0
+    },
+    {
+      "name": "clients-smoke",
+      "command": [
+        "python3",
+        "tools/rs-clients/smoke.py"
+      ],
+      "started": "2026-12-13T03:55:11-05:00",
+      "ended": "2026-12-13T03:55:23-05:00",
+      "exit": 0
+    },
+    {
+      "name": "admin-check",
+      "command": [
+        "python3",
+        "tools/rs-admin-oracle/check.py"
+      ],
+      "started": "2026-12-13T03:55:23-05:00",
+      "ended": "2026-12-13T03:55:54-05:00",
+      "exit": 0
+    },
+    {
+      "name": "admin-live",
+      "command": [
+        "python3",
+        "tools/rs-admin-oracle/live.py"
+      ],
+      "started": "2026-12-13T03:55:54-05:00",
+      "ended": "2026-12-13T03:56:03-05:00",
+      "exit": 0
+    },
+    {
+      "name": "join-write",
+      "command": [
+        "python3",
+        "tools/rs-join-oracle/check.py",
+        "--write"
+      ],
+      "started": "2026-12-13T03:56:03-05:00",
+      "ended": "2026-12-13T03:56:57-05:00",
+      "exit": 0
+    },
+    {
+      "name": "join-strict",
+      "command": [
+        "python3",
+        "tools/rs-join-oracle/check.py"
+      ],
+      "started": "2026-12-13T03:56:57-05:00",
+      "ended": "2026-12-13T03:57:48-05:00",
+      "exit": 0
+    },
+    {
+      "name": "join-live",
+      "command": [
+        "python3",
+        "tools/rs-join-oracle/live.py"
+      ],
+      "started": "2026-12-13T03:58:10-05:00",
+      "ended": "2026-12-13T03:58:11-05:00",
+      "exit": 0
+    },
+    {
+      "name": "events-check",
+      "command": [
+        "python3",
+        "tools/rs-events-oracle/check.py"
+      ],
+      "started": "2026-12-13T03:58:11-05:00",
+      "ended": "2026-12-13T03:59:05-05:00",
+      "exit": 0
+    },
+    {
+      "name": "events-live",
+      "command": [
+        "python3",
+        "tools/rs-events-oracle/live.py"
+      ],
+      "started": "2026-12-13T03:59:05-05:00",
+      "ended": "2026-12-13T03:59:28-05:00",
+      "exit": 0
+    },
+    {
+      "name": "resume-check",
+      "command": [
+        "python3",
+        "tools/rs-resume-oracle/check.py"
+      ],
+      "started": "2026-12-13T04:00:31-05:00",
+      "ended": "2026-12-13T04:01:23-05:00",
+      "exit": 0
+    },
+    {
+      "name": "directory-check",
+      "command": [
+        "python3",
+        "tools/rs-directory-oracle/check.py"
+      ],
+      "started": "2026-12-13T04:01:25-05:00",
+      "ended": "2026-12-13T04:02:14-05:00",
+      "exit": 0
+    },
+    {
+      "name": "directory-live",
+      "command": [
+        "python3",
+        "tools/rs-directory-oracle/live.py"
+      ],
+      "started": "2026-12-13T04:02:15-05:00",
+      "ended": "2026-12-13T04:02:36-05:00",
+      "exit": 0
+    },
+    {
+      "name": "metrics-check",
+      "command": [
+        "python3",
+        "tools/rs-metrics-oracle/check.py"
+      ],
+      "started": "2026-12-13T04:02:36-05:00",
+      "ended": "2026-12-13T04:02:51-05:00",
+      "exit": 0
+    },
+    {
+      "name": "config-check",
+      "command": [
+        "python3",
+        "tools/rs-oracle/config/check.py"
+      ],
+      "started": "2026-12-13T04:02:51-05:00",
+      "ended": "2026-12-13T04:03:12-05:00",
+      "exit": 0
+    },
+    {
+      "name": "equipment-check",
+      "command": [
+        "python3",
+        "tools/rs-equipment-oracle/check.py",
+        "--core",
+        "/srv/corpus/Artwork/PCore001.igc",
+        "--negative-controls"
+      ],
+      "started": "2026-12-13T04:03:12-05:00",
+      "ended": "2026-12-13T04:05:34-05:00",
+      "exit": 0
+    }
+  ],
+  "jobs": {
+    "newScenarios": 33,
+    "steps": 1315,
+    "shipSnapshots": 7040,
+    "chatEvents": 33,
+    "allSuites": 41,
+    "compiledControls": [
+      {
+        "name": "defend-without-weapon",
+        "startedUtc": "2026-12-13T08:09:03Z",
+        "endedUtc": "2026-12-13T08:09:07Z",
+        "sourceSha256": "fdffe251491af2b98b8f8696b889f1a862604f98b0070c099863ae1a0b7a4b8f",
+        "binarySha256": "461fa0e5483c9a2e807565f3f18b2c00e83f11e84432e61f34a0a9be07249d82",
+        "row": 26,
+        "tick": "2",
+        "event": "rng",
+        "ship": "0",
+        "field": "event",
+        "expected": "rng",
+        "actual": "chat",
+        "expectedRow": "2|rng|0",
+        "actualRow": "2|chat|900|0|1337|Attacking Ship902 (100.000000) to defend Ship901*"
+      },
+      {
+        "name": "defend-cooldown-short",
+        "startedUtc": "2026-12-13T08:09:07Z",
+        "endedUtc": "2026-12-13T08:09:11Z",
+        "sourceSha256": "f3640a64b12fbc54eaa5e86270e4d1ec6dad60f52013354ab28135615afdb787",
+        "binarySha256": "a3679843239b002cbc1647d75133159fb998dacfb5eacbde0ae3b6b21b78ba54",
+        "row": 28,
+        "tick": "2",
+        "event": "support",
+        "ship": "900",
+        "field": "check_cooldown",
+        "expected": "200",
+        "actual": "199",
+        "expectedRow": "2|support|900|902|-1|902|-1|-1|-1|-1|-1|-1|-1|-1|-1|none|-1|-1|none|-1|-1|-1|901|-1|0|200|34|408f400000000000|3f800000|0|none|00000000|00000000|00000000|bf800000|0",
+        "actualRow": "2|support|900|902|-1|902|-1|-1|-1|-1|-1|-1|-1|-1|-1|none|-1|-1|none|-1|-1|-1|901|-1|0|199|34|408f400000000000|3f800000|0|none|00000000|00000000|00000000|bf800000|0"
+      },
+      {
+        "name": "defend-switch-without-margin",
+        "startedUtc": "2026-12-13T08:09:11Z",
+        "endedUtc": "2026-12-13T08:09:15Z",
+        "sourceSha256": "fb8b2adc08ce8612c5358043edf43f677e875a7188db7bd539b50f32bbbb86f0",
+        "binarySha256": "c1a55fb7b88ed833928e8fb0404e9c11d2044a13b14d3a61a6e59bb91394b7cd",
+        "row": 209,
+        "tick": "23",
+        "event": "rng",
+        "ship": "0",
+        "field": "event",
+        "expected": "rng",
+        "actual": "chat",
+        "expectedRow": "23|rng|0",
+        "actualRow": "23|chat|900|0|1337|Attacking Ship903 (1300.000000m) to defend Ship901"
+      },
+      {
+        "name": "retreat-delay-at-boundary",
+        "startedUtc": "2026-12-13T08:09:15Z",
+        "endedUtc": "2026-12-13T08:09:20Z",
+        "sourceSha256": "18c972c7bf1d949d7faf72912a647098b8d11509f7959fdc2be5d79022aeb9ae",
+        "binarySha256": "65662389a9b5484617ef108c61743feedd8f2cdff533b3a101b5af60eb8cf3fd",
+        "row": 15,
+        "tick": "3",
+        "event": "chat",
+        "ship": "900",
+        "field": "event",
+        "expected": "chat",
+        "actual": "rng",
+        "expectedRow": "3|chat|900|0|1327|Forget this. I have to go get repaired.",
+        "actualRow": "3|rng|0"
+      },
+      {
+        "name": "retreat-nanite-flees",
+        "startedUtc": "2026-12-13T08:09:20Z",
+        "endedUtc": "2026-12-13T08:09:24Z",
+        "sourceSha256": "89e9c62db387659c3bbe1d9bb13c1e1f8d6ffe4fe3b8b48569cfd9e125414852",
+        "binarySha256": "c6fa854a9a2f901bd3880ef626347ef68ef7c6beda8604068e36f9fe6a00a67b",
+        "row": 5,
+        "tick": "1",
+        "event": "rng",
+        "ship": "0",
+        "field": "event",
+        "expected": "rng",
+        "actual": "chat",
+        "expectedRow": "1|rng|0",
+        "actualRow": "1|chat|900|0|1327|Forget this. I have to go get repaired."
+      },
+      {
+        "name": "retreat-build-distance-tie-flees",
+        "startedUtc": "2026-12-13T08:09:24Z",
+        "endedUtc": "2026-12-13T08:09:28Z",
+        "sourceSha256": "89d2de2ebfe2e4722f7521bff7cd1fd62b24ed480f81db852453e035b028821c",
+        "binarySha256": "8932055a42ed9909290db3aac78e07786933835325610b571a6027e799996982",
+        "row": 10,
+        "tick": "2",
+        "event": "rng",
+        "ship": "0",
+        "field": "event",
+        "expected": "rng",
+        "actual": "chat",
+        "expectedRow": "2|rng|0",
+        "actualRow": "2|chat|900|0|1343|Constructor heading for cover."
+      },
+      {
+        "name": "retreat-miner-restores-remote",
+        "startedUtc": "2026-12-13T08:09:28Z",
+        "endedUtc": "2026-12-13T08:09:32Z",
+        "sourceSha256": "86538cccb46b6dda367fd3e60aaf7a6d2d4aac1b90a39e1f78d9fed48b50b0c9",
+        "binarySha256": "3860412353c3cf35d30c9b980b811382cc72d0a5d6ab6a06c17826a9ceea9fd4",
+        "row": 32,
+        "tick": "6",
+        "event": "support",
+        "ship": "900",
+        "field": "planSlot.id",
+        "expected": "-1",
+        "actual": "5",
+        "expectedRow": "6|support|900|-1|-1|-1|-1|5|1|100|-1|-1|-1|-1|-1|none|-1|-1|none|-1|-1|-1|-1|-1|0|0|34|4090440000000000|3f733333|0|none|00000000|00000000|00000000|bf800000|0",
+        "actualRow": "6|support|900|-1|-1|-1|-1|5|1|100|5|-1|-1|-1|-1|none|-1|-1|none|-1|-1|-1|-1|-1|0|0|34|4090440000000000|3f733333|0|none|00000000|00000000|00000000|bf800000|0"
+      },
+      {
+        "name": "skipped-wingman-visibility",
+        "startedUtc": "2026-12-13T08:09:32Z",
+        "endedUtc": "2026-12-13T08:09:36Z",
+        "sourceSha256": "232d09f85af41e438969f741cd32c36a466f642cc84c3c8e49d9be2a6587eb37",
+        "binarySha256": "b937f0b8ca484f8ed012bb5ecdeb85fd2ca4c96f8d12ed3178a9f7ff4cfdbf2d",
+        "row": 11,
+        "tick": "5",
+        "event": "support",
+        "ship": "900",
+        "field": "attack",
+        "expected": "-1",
+        "actual": "901",
+        "expectedRow": "5|support|900|-1|-1|-1|901|-1|-1|-1|-1|-1|-1|1|1|00000000|00000000|00000000|-1|-1|none|-1|-1|-1|-1|-1|0|100|34|408f400000000000|3f800000|0|none|00000000|00000000|00000000|bf800000|0",
+        "actualRow": "5|support|900|901|-1|901|901|-1|-1|-1|-1|-1|-1|-1|-1|none|-1|-1|none|-1|-1|-1|-1|-1|0|100|34|408f400000000000|3f800000|0|none|00000000|00000000|00000000|bf800000|0"
+      },
+      {
+        "name": "repair-credit-without-doubling",
+        "startedUtc": "2026-12-13T08:09:36Z",
+        "endedUtc": "2026-12-13T08:09:40Z",
+        "sourceSha256": "3ebad7da0b7edf5b669f93e126b1f62e1e04d84374798a8070e8b34cd488233b",
+        "binarySha256": "415aab75388e54fd855349a6a6b7984b5b44713a7e4af423d11141ee3ec892c4",
+        "row": 69,
+        "tick": "17",
+        "event": "credit",
+        "ship": "904",
+        "field": "total",
+        "expected": "3e99999a",
+        "actual": "3e4ccccd",
+        "expectedRow": "17|credit|904|3dcccccd|3e99999a",
+        "actualRow": "17|credit|904|3dcccccd|3e4ccccd"
+      }
+    ],
+    "manifestSha256": "15ef15082a1347461f53c49b417c2ddaa229cfc5751fbae4c90fcb256f85d046",
+    "frozenOwnedSources": {
+      "src/Allegiance.Server.Rust/src/sim/jobs_support/carrier.rs": "14ecef6bb6651c7abeb1bd701a9fd5d7c5d39c613fbcb7d0d3b8c2f9642581b5",
+      "src/Allegiance.Server.Rust/src/sim/jobs_support/chatter.rs": "82ca2c7a00cfbc0f0270585445b566cc0570169e4543b5c384c051b07c6117ac",
+      "src/Allegiance.Server.Rust/src/sim/jobs_support/defend.rs": "9379504fd1e265e208255cf2fd1f77bd8cdafbc015eaeeed6687c7b2beeb5be2",
+      "src/Allegiance.Server.Rust/src/sim/jobs_support/repair.rs": "3c4ddb437bea1abd6f7c785ffa2ef49b518e45d49d942cdec60490fef78ba485",
+      "src/Allegiance.Server.Rust/src/sim/jobs_support/resupply.rs": "b800051fbddd006ead31fc9033e74ea3f8cdfffa4579c439aa7fb47f7ec4dcb9",
+      "src/Allegiance.Server.Rust/src/sim/jobs_support/retreat.rs": "4bb2ba2153f5d6e75f436762a359be8937917a2f52f3666472a32e80bd2c2cbf",
+      "src/Allegiance.Server.Rust/src/sim/jobs_support/wingman.rs": "1b32801b74a24200d3c690ad08362628c77e07c84014766be7f3133eed7bda20",
+      "src/Allegiance.Server.Rust/src/sim/jobs_support.rs": "617c8eb6c5bf719f2e047705bf0e16991a5d8ffb489a35deb801cffc452a6aee",
+      "tests/Allegiance.Server.Rust.Tests/jobs_support.rs": "70bf932d793303ad53fad8f13b95a1d1770c33e3bd9c24174aed12e5b52692e7",
+      "tests/Allegiance.Server.Rust.Tests/process_defend_retreat.rs": "63d3b8e1c4d742aca6ce895a64e3a823309d6d904123b65433f6167651d05dd2",
+      "tools/rs-jobs-support-oracle/Bench.cs": "80b9b4a0691177a776619962878a3d6163caae511595de439c966e048d4d14a6",
+      "tools/rs-jobs-support-oracle/DefendRetreat.cs": "004eec72661fe22e18c8adbe1c2500f7a482b5bd79a73dcd7221d91e9a8b3941",
+      "tools/rs-jobs-support-oracle/Program.cs": "a8e70f6153f17ff2b37d0473c609e70bedc7f1180b7af7f16fb83ce7d70ecad2",
+      "tools/rs-jobs-support-oracle/Trace.cs": "e19920adde8bc8bc2cc2d807d02872ecc4b69dc84772000185a8f19ed1ff9417",
+      "tools/rs-jobs-support-oracle/World.cs": "250fb1f62cae67404cbad4b7d056564a7d4473a09fe274fe1ab89959c64d6336",
+      "tools/rs-jobs-support-oracle/bench.py": "c53cca3b107525c84c76687f98041382220aa5bf691f5e2d4ee0d7720d726c0a",
+      "tools/rs-jobs-support-oracle/bench.rs": "6c7c62e2a07b33f8d2e375f70c9415a94a830bfe1a658c86ad23c656e7e59266",
+      "tools/rs-jobs-support-oracle/check.py": "6510df9b5bb9d4ccd516fd29fefef7f2d735981719d07a3b5733b7268f813629",
+      "tools/rs-jobs-support-oracle/corpus.py": "46021427ce4deb30c636c18f66ee8ac33ec9874a182c843a1041089edf91d0ad",
+      "tools/rs-jobs-support-oracle/defend_retreat.py": "ef017b6ca9af2e1f43fedfb493610d6b34b93e58a5d688ff1e160df85ce5964b",
+      "tools/rs-jobs-support-oracle/defend_retreat.rs": "136adf19f76091b6e81d555b41c3be4ba27048f602b1323bf62c052768cec437",
+      "tools/rs-jobs-support-oracle/main.rs": "4b18b3ac751f516b2196124d00a83b98553bbdb5cb3c9962ab2612004020bed3",
+      "tools/rs-jobs-support-oracle/mutants.py": "ad46efc92213bbce5271c295eda94e44f6e74fcaf6f6b4d3b7807e9064c112d4",
+      "tools/rs-jobs-support-oracle/rs-jobs-support-oracle.csproj": "648fc0c53d07cd299a2f55722497bbfac422e3315b17781a7e3d4ca213e43f96",
+      "tools/rs-jobs-support-oracle/support.rs": "3e8dc95de7f986593b500ba0da354b82620b2a575c8980dfc42c8e099d2ad626"
+    }
+  },
+  "rust": {
+    "isolatedTests": 39,
+    "isolatedExecutions": 117,
+    "isolatedPassed": 117,
+    "isolatedFailed": 0,
+    "workspace": [
+      {
+        "run": "workspace-1",
+        "passed": 956,
+        "failed": 0,
+        "ignored": 2
+      },
+      {
+        "run": "workspace-2",
+        "passed": 956,
+        "failed": 0,
+        "ignored": 2
+      },
+      {
+        "run": "workspace-3",
+        "passed": 956,
+        "failed": 0,
+        "ignored": 2
+      }
+    ]
+  },
+  "repins": {
+    "jobsExistingPinsRefreshed": [
+      "src/Allegiance.Server.Rust/src/sim/jobs_support.rs",
+      "tools/rs-jobs-support-oracle/World.cs",
+      "tools/rs-jobs-support-oracle/check.py",
+      "tools/rs-jobs-support-oracle/corpus.py",
+      "tools/rs-jobs-support-oracle/mutants.py",
+      "tools/rs-jobs-support-oracle/rs-jobs-support-oracle.csproj",
+      "tools/rs-jobs-support-oracle/support.rs"
+    ],
+    "originalJobFixtureFilesUnchanged": 16,
+    "processAddedPins": [
+      "tests/Allegiance.Server.Rust.Tests/process_defend_retreat.rs",
+      "tests/Allegiance.Server.Rust.Tests/process_launcher_receipts.rs"
+    ],
+    "oldProcessPinsUnchanged": true,
+    "oldProcessGoldensUnchanged": true,
+    "launcherExistingHashPins": []
+  },
+  "cargoDeny": {
+    "available": false,
+    "output": "error: no such command: deny"
+  },
+  "fast": {
+    "gate": {
+      "name": "fast",
+      "command": [
+        "bash",
+        "tools/run-tests.sh",
+        "--tier",
+        "fast",
+        "--results-dir",
+        ".scratch/rs-h69n/fast-results"
+      ],
+      "started": "2026-12-13T04:47:36-05:00",
+      "ended": "2026-12-13T04:58:21-05:00",
+      "exit": 1
+    },
+    "passed": false,
+    "summary": {
+      "tier": "fast",
+      "seconds": 633.7628417569213,
+      "projects": {
+        "Allegiance.ClientCore.Browser.Tests": {
+          "count": 69,
+          "outcomes": {
+            "Passed": 69
+          }
+        },
+        "Allegiance.ClientCore.Game.Browser.Tests": {
+          "count": 567,
+          "outcomes": {
+            "Passed": 567
+          }
+        },
+        "Allegiance.Lobby.Tests": {
+          "count": 332,
+          "outcomes": {
+            "Passed": 332
+          }
+        },
+        "Allegiance.Update.Tests": {
+          "count": 55,
+          "outcomes": {
+            "Passed": 55
+          }
+        },
+        "Allegiance.ClientCore.MonoGame.Tests": {
+          "count": 7125,
+          "outcomes": {
+            "Passed": 7117,
+            "NotExecuted": 4,
+            "Failed": 4
+          }
+        },
+        "Allegiance.ClientCore.Tests": {
+          "count": 2661,
+          "outcomes": {
+            "Passed": 2661
+          }
+        },
+        "Allegiance.Core.Tests": {
+          "count": 6960,
+          "outcomes": {
+            "Passed": 6957,
+            "NotExecuted": 3
+          }
+        }
+      },
+      "calibration": {
+        "factor": 1.55684350132626,
+        "referenceMs": 5.8693,
+        "nominalMs": 3.77,
+        "fastLimitSeconds": 15.5684350132626
+      },
+      "timingOffenders": [
+        {
+          "name": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+          "method": "Allegiance.ClientCore.Tests.P814GunnerTests.P814b_TurretCarrier_pref_keeps_or_beats_the_Best_hulls_turret_seats",
+          "outcome": "Passed",
+          "seconds": 22.8967177
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases(civ: 35)",
+          "method": "Allegiance.ClientCore.Tests.P796VariedLoadoutTests.Varied_equips_every_legal_hull_and_part_of_the_role_over_many_purchases",
+          "outcome": "Passed",
+          "seconds": 17.7211946
+        },
+        {
+          "name": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts(civ: 25)",
+          "method": "Allegiance.ClientCore.Tests.SC2NaniteSupportTests.Support_selection_obeys_research_dock_budget_and_mounts",
+          "outcome": "Passed",
+          "seconds": 23.406534
+        },
+        {
+          "name": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates(civ: 5)",
+          "method": "Allegiance.Core.Tests.P999CivStrategyTests.Every_profile_is_reachable_in_catalog_and_actual_side_buy_gates",
+          "outcome": "Passed",
+          "seconds": 24.5284866
+        }
+      ],
+      "errors": [
+        "Allegiance.ClientCore.MonoGame.Tests: main failed",
+        "4 Fast test executions exceeded the calibrated 10 second limit"
+      ],
+      "quarantineFlakes": [],
+      "infrastructure": {
+        "tier": "Fast",
+        "count": 9,
+        "seconds": 0.04849669197574258,
+        "exitCode": 0,
+        "timingGuardPassed": true
+      }
+    },
+    "failedCases": [
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Modern\", scale: \"default\")",
+        "duration": "00:00:00.7541404"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.Hud12bReviewFixTests.HUD_formatted_readouts_allocate_nothing_in_steady_state",
+        "duration": "00:00:00.0403233"
+      },
+      {
+        "name": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes",
+        "duration": "00:00:00.0682302"
+      },
+      {
+        "name": "Allegiance.ClientCore.MonoGame.Tests.P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct(width: 1920, skin: \"Classic\", scale: \"default\")",
+        "duration": "00:00:00.5969937"
+      }
+    ],
+    "isolatedFollowups": [
+      {
+        "test": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes",
+        "repeat": 1,
+        "started": "2026-12-13T05:00:12-05:00",
+        "ended": "2026-12-13T05:00:13-05:00",
+        "exit": 0
+      },
+      {
+        "test": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes",
+        "repeat": 2,
+        "started": "2026-12-13T05:00:13-05:00",
+        "ended": "2026-12-13T05:00:14-05:00",
+        "exit": 0
+      },
+      {
+        "test": "Allegiance.ClientCore.Scene.Tests.P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes",
+        "repeat": 3,
+        "started": "2026-12-13T05:00:14-05:00",
+        "ended": "2026-12-13T05:00:15-05:00",
+        "exit": 0
+      },
+      {
+        "test": "Allegiance.ClientCore.MonoGame.Tests.Hud12bReviewFixTests.HUD_formatted_readouts_allocate_nothing_in_steady_state",
+        "repeat": 1,
+        "started": "2026-12-13T05:00:15-05:00",
+        "ended": "2026-12-13T05:00:17-05:00",
+        "exit": 0
+      },
+      {
+        "test": "Allegiance.ClientCore.MonoGame.Tests.Hud12bReviewFixTests.HUD_formatted_readouts_allocate_nothing_in_steady_state",
+        "repeat": 2,
+        "started": "2026-12-13T05:00:17-05:00",
+        "ended": "2026-12-13T05:00:18-05:00",
+        "exit": 0
+      },
+      {
+        "test": "Allegiance.ClientCore.MonoGame.Tests.Hud12bReviewFixTests.HUD_formatted_readouts_allocate_nothing_in_steady_state",
+        "repeat": 3,
+        "started": "2026-12-13T05:00:18-05:00",
+        "ended": "2026-12-13T05:00:19-05:00",
+        "exit": 0
+      }
+    ]
+  },
+  "scope": {
+    "rustFiles": [
+      "src/Allegiance.Server.Rust/src/sim/jobs_support.rs",
+      "src/Allegiance.Server.Rust/src/sim/launcher.rs",
+      "src/Allegiance.Server.Rust/src/sim/jobs_support/defend.rs",
+      "src/Allegiance.Server.Rust/src/sim/jobs_support/retreat.rs"
+    ],
+    "cargoAppendOnly": true
+  },
+  "publicHygiene": {
+    "newMedia": [],
+    "homePaths": false,
+    "secrets": false,
+    "personalEmails": false,
+    "privateIps": false,
+    "priorLedgerAndGlossaryPreserved": true
+  },
+  "draftRuns": {
+    "qualification": false,
+    "reason": "Two draft jobs runs overlapped source refinements and were rejected by the source guard; final runs use the frozen source map."
+  },
+  "finalAudit": {
+    "classifierRows": 1,
+    "laneLedgerRows": 14,
+    "commit": "PENDING",
+    "owner": "RS-H69N",
+    "fields": 11,
+    "lineEndings": "LF",
+    "glossaryPaths": 2001,
+    "testOnlyParityRows": 13,
+    "priorLedgerGlossaryAndFlakesPreserved": true,
+    "diffCheck": "PASS",
+    "stagedFiles": []
+  }
+}

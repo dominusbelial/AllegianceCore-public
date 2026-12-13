@@ -13,7 +13,7 @@ using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
 
-sealed class World:IIgcSite {
+sealed partial class World:IIgcSite {
  const BindingFlags Flags=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
  public readonly Mission Mission;
  public readonly List<Ship> Ships=[];
@@ -86,6 +86,7 @@ sealed class World:IIgcSite {
     var rw=new ResolvedWarp(w,dest);warps.Add(rw);Call(Sector(w.ClusterId),"AttachWarp",rw);Mission.AddWarp(rw);
    }
   }
+  InitExtra(root);
   trace.Enabled=true;
   // Setup-time draws (mission assembly) are not support-job draws; the
   // differential compares per-tick draw counts from here on.
@@ -132,6 +133,7 @@ sealed class World:IIgcSite {
      else s!.SetGoto(new GotoOrder((GotoKind)gotoOp.GetProperty("kind").GetInt32(),gotoOp.GetProperty("sector").GetInt16(),V(gotoOp.GetProperty("position"))));}
     if(c.TryGetProperty("pickup",out var pickup))s!.PickupTarget=pickup.ValueKind==JsonValueKind.Null?null:Ship(pickup.GetInt32());
     if(c.TryGetProperty("defend",out var defend))s!.DefendTarget=defend.ValueKind==JsonValueKind.Null?null:Ship(defend.GetInt32());
+    SetExtra(s!,c);
     break;}
    case "attack":s!.SetWingmanAttackOrder(Target(c)!);break;
    case "accepted":s!.SetCommand(OrderChange.CmdAccepted,Target(c),c.GetProperty("cid").GetInt16());break;
@@ -173,6 +175,7 @@ sealed class World:IIgcSite {
     var lander=DataHullTypeIGC.Decode(Convert.FromHexString(c.GetProperty("lander").GetString()!));
     var carrier=DataHullTypeIGC.Decode(Convert.FromHexString(c.GetProperty("carrier").GetString()!));
     Trace.Add("canland",lander.HasCapability(DataHullTypeIGC.HabmLandOnCarrier)&&carrier.HasCapability(DataHullTypeIGC.HabmCarrier)?1:0);break;}
+   case "defend":case "retreat":case "seed-job":ApplyExtra(s!,c,now);break;
    default:throw new ArgumentException(mode);
   }
  }
@@ -196,6 +199,7 @@ sealed class World:IIgcSite {
     Trace.D((double)Field(s,"_timeRanAway")!),Trace.F((float)Field(s,"_fractionLastOrder")!),
     s.IsRunningAway?1:0,Field(s,"_targetFirstNotSeen") is double seen?Trace.D(seen):"none",
     Trace.F(s.Controls.Yaw),Trace.F(s.Controls.Pitch),Trace.F(s.Controls.Roll),Trace.F(s.Controls.Throttle),s.StateM);
+   DumpExtra(s);
   }
  }
 }
