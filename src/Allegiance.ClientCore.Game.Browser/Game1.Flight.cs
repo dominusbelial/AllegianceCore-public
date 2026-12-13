@@ -386,7 +386,14 @@ public sealed partial class Game1
             (Math.Abs(pad.ThumbSticks.Left.X) > JoystickFlightController.DeadZone ||
              Math.Abs(pad.ThumbSticks.Right.X) > JoystickFlightController.DeadZone ||
              Math.Abs(pad.ThumbSticks.Right.Y) > JoystickFlightController.DeadZone);
-        if (!composing && !CommandCameraActive && (padTurnActive || input.ThrottleForward || input.ThrottleBack || input.StrafeLeft || input.StrafeRight || input.PitchUp || input.PitchDown || input.YawLeft || input.YawRight || input.RollLeft || input.RollRight
+        // P1143 A-01 — same native disengage key set as desktop
+        // (FlightInputState.DisengagesAutopilot; WinTrek.cpp:8254-8280 +
+        // SenseJoystick's TK_FireWeapon/TK_FireMissile/TK_FireBooster mapping at
+        // WinTrek.cpp:10876-10878, 10999-11001): StrafeUp/StrafeDown,
+        // Afterburner, Fire and MissileFire dump a running autopilot here too.
+        // (The pointer-locked mouse-fire OR at the SampleManualFlightInput call
+        // above rides in through input.Fire.)
+        if (!composing && !CommandCameraActive && (padTurnActive || input.DisengagesAutopilot()
             || (_pointerLocked && _mouseFlight.DeflectionMovedPast(_browserAutoMouseBaseline, MouseFlightController.AutopilotDisengageThreshold))))
             _autoPilotEngaged = false;
         if (BrowserAutopilotTarget is { } target)
@@ -395,7 +402,7 @@ public sealed partial class Game1
             _autopilotMovementButtons = 0;
             if (target.Kind == TargetKind.Station && world.Stations.TryGetValue(target.Id, out var dockStation) && dockStation.ClusterId == own.SectorId
                 && TryComputeDockSteer(target, _ownSim.Position, _ownSim.Orientation, _ownSim.Velocity, out var dockControls))
-                command = new(dockControls, _autopilotMovementButtons);
+                command = new(dockControls, FlightInput.AutopilotStateM(_autopilotMovementButtons, _cloakToggled));
             else
             {
                 SimVec? targetPosition = null; short? sector = null;
@@ -407,14 +414,14 @@ public sealed partial class Game1
                 if (target.Kind == TargetKind.Buoy && world.CommandBuoys.TryGetValue(target.Id, out var buoy)) { targetPosition = Vec(buoy.Position); sector = buoy.ClusterId; }
                 var warps = world.Warps.Values.Where(w => world.Warps.ContainsKey(w.DestinationId)).Select(w => new StarmapGotoRouter.AllWarp(new System.Numerics.Vector3(w.Position[0], w.Position[1], w.Position[2]), w.ClusterId, world.Warps[w.DestinationId].ClusterId)).ToArray();
                 if (TryResolveAutopilotGoal(own.SectorId, sector, targetPosition, warps, out var goal, out bool routed))
-                    command = new(routed || target.Kind == TargetKind.Warp ? AutopilotSteering.Pursue(_ownSim.Position, _ownSim.Orientation, goal) : AutopilotSteering.SteerToward(_ownSim.Position, _ownSim.Orientation, goal, _ownSim.Velocity), 0);
+                    command = new(routed || target.Kind == TargetKind.Warp ? AutopilotSteering.Pursue(_ownSim.Position, _ownSim.Orientation, goal) : AutopilotSteering.SteerToward(_ownSim.Position, _ownSim.Orientation, goal, _ownSim.Velocity), FlightInput.AutopilotStateM(0, _cloakToggled));
                 if (target.Kind is TargetKind.Warp or TargetKind.Buoy && _shopCatalog?.Core is { } core && core.HullTypes.TryGetValue(own.HullId, out var hull) &&
                     ClientAutopilotDodge.TryComputeDodgeGoal(world, id, own.SideId, _ownSim.Position, _ownSim.Velocity,
                         new(hull.Length, hull.Thrust, hull.Mass), true,
                         hullId => core.HullTypes.TryGetValue(hullId, out var other) ? other.Length : null,
                         stationId => core.StationTypes.TryGetValue(stationId, out var stationType) ? stationType.Radius : null,
                         null, out var dodgeGoal))
-                    command = new(AutopilotSteering.Pursue(_ownSim.Position, _ownSim.Orientation, dodgeGoal), 0);
+                    command = new(AutopilotSteering.Pursue(_ownSim.Position, _ownSim.Orientation, dodgeGoal), FlightInput.AutopilotStateM(0, _cloakToggled));
             }
         }
         if (CommandCameraActive && !_autoPilotEngaged) command = new(new ControlData(0, 0, 0, -1), 0);

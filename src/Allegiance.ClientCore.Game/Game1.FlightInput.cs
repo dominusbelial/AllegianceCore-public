@@ -2142,13 +2142,19 @@ public sealed partial class Game1
         // that barely nudge the integrated deflection) no longer dumps the
         // autopilot; only a meaningful virtual-stick move does. The keyboard
         // side is binary (keys pressed/unpressed) and stays a raw check.
+        // P1143 A-01 — the keyboard side is FlightInputState.DisengagesAutopilot:
+        // native's fAutoPilot branch disengages on the six thrust keys AND
+        // TK_FireBooster (buttonsM carry-over comparison, WinTrek.cpp:8254-8276)
+        // AND on js.button1/2/3 = TK_FireWeapon/TK_FireMissile/TK_FireBooster
+        // (WinTrek.cpp:8279-8280 via SenseJoystick's mapping at
+        // WinTrek.cpp:10876-10878, 10999-11001), so StrafeUp/StrafeDown,
+        // Afterburner, Fire and MissileFire all dump a running autopilot here
+        // too (the pre-P1143 list missed exactly those five).
         bool mouseManualInput = _mouseFlightEnabled
             && _mouseFlight.DeflectionMovedPast(_autoPilotMouseBaseline, MouseFlightController.AutopilotDisengageThreshold);
         bool manualFlightInput =
             !composing && !SpectatorCameraActive && !CommandCameraActive && (
-            input.ThrottleForward || input.ThrottleBack || input.StrafeLeft || input.StrafeRight ||
-            input.PitchUp || input.PitchDown || input.YawLeft || input.YawRight ||
-            input.RollLeft || input.RollRight ||
+            input.DisengagesAutopilot() ||
             mouseManualInput ||
             joystickTurnActive ||  // P380 — a real stick deflection past deadzone is manual input too
             joystickStrafeActive);
@@ -2193,7 +2199,13 @@ public sealed partial class Game1
             {
                 autopilotControlsApplied = true;
                 sentControls = apControls;
-                sentStateM = _autopilotMovementButtons;
+                // P1143 A-04 — carry the latched cloak bit through the
+                // autopilot frame (native WinTrek.cpp:8234 carries
+                // coast|cloak every frame; the plan's write mask excludes
+                // cloakActiveIGC, common.cpp:1800-1823), so a cloaked ship
+                // stays cloaked while the autopilot flies — see
+                // FlightInput.AutopilotStateM.
+                sentStateM = FlightInput.AutopilotStateM(_autopilotMovementButtons, _cloakToggled);
                 sentFireM = 0;   // autopilot drives with neutral fire
                 _autoPilotHold.Reset();
             }
