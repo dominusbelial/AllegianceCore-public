@@ -813,7 +813,34 @@ impl State {
         )
         .is_some()
         {
+            let pilot = if self
+                .host
+                .as_ref()
+                .is_some_and(|h| h.peers.iter().any(|p| p.entity == ship))
+            {
+                self.actors[index].name.clone()
+            } else {
+                format!("ship{}", self.actors[index].wire_id)
+            };
+
+            // Live pilot score credit shares the very same secure callback,
+            // before H52 freezes results (Combat.cs:3123-3132;
+            // native FedSrv.CPP:13118,13127).
+            if let Some(host) = &mut self.host
+                && let Some(peer) = host.peers.iter().find(|p| p.entity == ship)
+            {
+                let score = host.secured.entry(peer.id).or_default();
+                if carried == Some(crate::sim::treasure::ARTIFACT_SENTINEL_FLAG) {
+                    score.1 += 1;
+                } else {
+                    score.0 += 1;
+                }
+            }
             self.actors[index].treasure.flag = None;
+            self.record_victory(super::victory::Trigger::Secure {
+                flag: carried.unwrap(),
+                pilot,
+            });
         }
     }
     /// `PerformRelaunch`'s host body for one detected landing

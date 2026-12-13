@@ -1,0 +1,576 @@
+{
+  "lane": "RS-H69L",
+  "base": "4ba7446a",
+  "startedUtc": "2026-12-13T03:11:32Z",
+  "rustGates": [
+    {
+      "label": "isolated-kills-1",
+      "exit": 0,
+      "start": "2026-12-13T04:04:14Z",
+      "end": "2026-12-13T04:04:22Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-flags-1",
+      "exit": 0,
+      "start": "2026-12-13T04:04:22Z",
+      "end": "2026-12-13T04:04:22Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-artifacts-1",
+      "exit": 0,
+      "start": "2026-12-13T04:04:22Z",
+      "end": "2026-12-13T04:04:22Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-flags-tie-1",
+      "exit": 0,
+      "start": "2026-12-13T04:04:22Z",
+      "end": "2026-12-13T04:04:22Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-artifacts-tie-1",
+      "exit": 0,
+      "start": "2026-12-13T04:04:22Z",
+      "end": "2026-12-13T04:04:22Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-failed_end_never_repeats_results_or_installs_half_a_successor-1",
+      "exit": 0,
+      "start": "2026-12-13T04:04:22Z",
+      "end": "2026-12-13T04:04:22Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-successor_retains_configured_lives_and_the_seeded_server_stream-1",
+      "exit": 0,
+      "start": "2026-12-13T04:04:22Z",
+      "end": "2026-12-13T04:04:22Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-countdown_projection_keeps_the_absolute_unquantized_start_target-1",
+      "exit": 0,
+      "start": "2026-12-13T04:04:22Z",
+      "end": "2026-12-13T04:04:22Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-kills-2",
+      "exit": 0,
+      "start": "2026-12-13T04:04:22Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-flags-2",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-artifacts-2",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-flags-tie-2",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-artifacts-tie-2",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-failed_end_never_repeats_results_or_installs_half_a_successor-2",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-successor_retains_configured_lives_and_the_seeded_server_stream-2",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-countdown_projection_keeps_the_absolute_unquantized_start_target-2",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-kills-3",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-flags-3",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-artifacts-3",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-flags-tie-3",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-artifacts-tie-3",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:23Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-failed_end_never_repeats_results_or_installs_half_a_successor-3",
+      "exit": 0,
+      "start": "2026-12-13T04:04:23Z",
+      "end": "2026-12-13T04:04:24Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-successor_retains_configured_lives_and_the_seeded_server_stream-3",
+      "exit": 0,
+      "start": "2026-12-13T04:04:24Z",
+      "end": "2026-12-13T04:04:24Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "isolated-countdown_projection_keeps_the_absolute_unquantized_start_target-3",
+      "exit": 0,
+      "start": "2026-12-13T04:04:24Z",
+      "end": "2026-12-13T04:04:24Z",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 2
+    },
+    {
+      "label": "workspace-final-1",
+      "exit": 0,
+      "start": "2026-12-13T04:04:24Z",
+      "end": "2026-12-13T04:07:36Z",
+      "passed": 917,
+      "failed": 0,
+      "ignored": 2,
+      "binaries": 123
+    },
+    {
+      "label": "workspace-final-2",
+      "exit": 0,
+      "start": "2026-12-13T04:07:36Z",
+      "end": "2026-12-13T04:10:21Z",
+      "passed": 917,
+      "failed": 0,
+      "ignored": 2,
+      "binaries": 123
+    },
+    {
+      "label": "workspace-final-3",
+      "exit": 0,
+      "start": "2026-12-13T04:10:21Z",
+      "end": "2026-12-13T04:12:58Z",
+      "passed": 917,
+      "failed": 0,
+      "ignored": 2,
+      "binaries": 123
+    },
+    {
+      "label": "fmt-final",
+      "exit": 0,
+      "start": "2026-12-13T04:12:58Z",
+      "end": "2026-12-13T04:13:00Z",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 0
+    },
+    {
+      "label": "clippy-final",
+      "exit": 0,
+      "start": "2026-12-13T04:13:00Z",
+      "end": "2026-12-13T04:13:07Z",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 0
+    },
+    {
+      "label": "clippy-all-features-final",
+      "exit": 0,
+      "start": "2026-12-13T04:13:07Z",
+      "end": "2026-12-13T04:13:18Z",
+      "passed": 0,
+      "failed": 0,
+      "ignored": 0,
+      "binaries": 0
+    }
+  ],
+  "legacyGates": [
+    {
+      "name": "clients-check",
+      "exit": 0,
+      "start": "2026-12-13T03:49:19Z",
+      "end": "2026-12-13T03:49:22Z"
+    },
+    {
+      "name": "clients-smoke",
+      "exit": 0,
+      "start": "2026-12-13T03:49:22Z",
+      "end": "2026-12-13T03:49:42Z"
+    },
+    {
+      "name": "admin-check",
+      "exit": 0,
+      "start": "2026-12-13T03:49:42Z",
+      "end": "2026-12-13T03:52:00Z"
+    },
+    {
+      "name": "admin-live",
+      "exit": 0,
+      "start": "2026-12-13T03:52:00Z",
+      "end": "2026-12-13T03:53:40Z"
+    },
+    {
+      "name": "join-write",
+      "exit": 0,
+      "start": "2026-12-13T03:53:40Z",
+      "end": "2026-12-13T03:54:43Z"
+    },
+    {
+      "name": "join-check",
+      "exit": 0,
+      "start": "2026-12-13T03:54:43Z",
+      "end": "2026-12-13T03:55:52Z"
+    },
+    {
+      "name": "join-live",
+      "exit": 0,
+      "start": "2026-12-13T03:55:52Z",
+      "end": "2026-12-13T03:55:54Z"
+    },
+    {
+      "name": "events-check",
+      "exit": 0,
+      "start": "2026-12-13T03:55:54Z",
+      "end": "2026-12-13T04:00:47Z"
+    },
+    {
+      "name": "events-live",
+      "exit": 0,
+      "start": "2026-12-13T04:00:47Z",
+      "end": "2026-12-13T04:21:00Z"
+    },
+    {
+      "name": "resume-check",
+      "exit": 0,
+      "start": "2026-12-13T04:21:00Z",
+      "end": "2026-12-13T04:21:59Z"
+    },
+    {
+      "name": "directory-check",
+      "exit": 0,
+      "start": "2026-12-13T04:21:59Z",
+      "end": "2026-12-13T04:23:19Z"
+    },
+    {
+      "name": "directory-live",
+      "exit": 0,
+      "start": "2026-12-13T04:23:19Z",
+      "end": "2026-12-13T04:23:40Z"
+    },
+    {
+      "name": "metrics-check",
+      "exit": 0,
+      "start": "2026-12-13T04:23:40Z",
+      "end": "2026-12-13T04:25:05Z"
+    },
+    {
+      "name": "config-check",
+      "exit": 0,
+      "start": "2026-12-13T04:25:05Z",
+      "end": "2026-12-13T04:25:36Z"
+    }
+  ],
+  "finaleStrict": {
+    "start": "2026-12-13T04:22:56Z",
+    "end": "2026-12-13T04:24:23Z",
+    "exit": 0,
+    "scenarios": 6,
+    "snapshots": 407,
+    "rotations": 10,
+    "compiledControlsCaught": 4
+  },
+  "finaleNetworkStrict": {
+    "start": "2026-12-13T04:24:42Z",
+    "end": "2026-12-13T04:24:57Z",
+    "exit": 0,
+    "transports": [
+      "TCP",
+      "WS",
+      "ADU2"
+    ],
+    "rotations": 1,
+    "updateChecks": 1
+  },
+  "build": {
+    "solutionWarnings": 0,
+    "solutionErrors": 0,
+    "NuGetAudit": false,
+    "toolProjectsBuilt": 220,
+    "ownedProcessToolWarnings": 0,
+    "ownedProcessToolErrors": 0
+  },
+  "fast": {
+    "cases": 17769,
+    "passed": 17758,
+    "failed": 4,
+    "notExecuted": 7,
+    "seconds": 1073.2,
+    "timingOffenders": 0,
+    "gate": "failed",
+    "families": [
+      "P1091 Classic/Modern 1920 default software GL hashes",
+      "P1042 zero allocation: 2008 B",
+      "AsteroidMinedLive miner capacity: fractions 228,217,205"
+    ],
+    "allocationIsolation": [
+      {
+        "run": 1,
+        "exit": 0,
+        "start": "2026-12-13T04:21:00Z",
+        "end": "2026-12-13T04:21:02Z"
+      },
+      {
+        "run": 2,
+        "exit": 0,
+        "start": "2026-12-13T04:21:02Z",
+        "end": "2026-12-13T04:21:04Z"
+      },
+      {
+        "run": 3,
+        "exit": 0,
+        "start": "2026-12-13T04:21:04Z",
+        "end": "2026-12-13T04:21:05Z"
+      }
+    ],
+    "miningIsolation": [
+      {
+        "run": 1,
+        "exit": 0,
+        "start": "2026-12-13T04:21:05Z",
+        "end": "2026-12-13T04:21:08Z"
+      },
+      {
+        "run": 2,
+        "exit": 0,
+        "start": "2026-12-13T04:21:08Z",
+        "end": "2026-12-13T04:21:11Z"
+      },
+      {
+        "run": 3,
+        "exit": 0,
+        "start": "2026-12-13T04:21:11Z",
+        "end": "2026-12-13T04:21:16Z"
+      }
+    ]
+  },
+  "cargoDeny": "unavailable: no such command: deny",
+  "fixedOwnerRepins": [],
+  "processWrite": {
+    "start": "2026-12-13T03:49:45Z",
+    "end": "2026-12-13T04:53:11Z",
+    "exit": 0,
+    "mode": "write",
+    "receipts": [
+      "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+      "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+      "PROCESS_CONFIGURED_PASS scenarios=12 transports=TCP+WS packets=724 boot=decoded-inputs stage=NotStarted controls=2",
+      "PROCESS_CONFIGURED_POLICY_PASS scenarios=6 snapshots=148 controls=4",
+      "PROCESS_BRIEFINGS_PASS scenarios=10 decompressed-identical=10 compressed-identical=10",
+      "PROCESS_CLAIMED_PASS snapshots=5 transports=TCP+WS real-cookies=1,2 controls=3",
+      "PROCESS_PROVISIONING_PASS scenarios=2 valid-world-creation=ordinary-cookie",
+      "PROCESS_RESEARCH_PASS transports=3 consumers=3 codecs=992+996 live-plan-selection=not-composed",
+      "PROCESS_LIVE_WORLD_PASS scenarios=75 snapshots=6691",
+      "PROCESS_LAUNCHERS_PASS scenarios=32 snapshots=2362",
+      "PROCESS_SESSION_WORLD_PASS scenarios=16 snapshots=1080",
+      "PROCESS_ECONOMY_WORLD_PASS scenarios=40 snapshots=1190",
+      "PROCESS_PRODUCTION_WORLD_PASS scenarios=20 snapshots=1475",
+      "PROCESS_AUTOMATION_WORLD_PASS scenarios=12 snapshots=1380",
+      "PROCESS_SIDE_WORLD_PASS scenarios=14 snapshots=140",
+      "PROCESS_CONTINUATION_WORLD_PASS scenarios=9 snapshots=480",
+      "PROCESS_COMMANDS_WORLD_PASS scenarios=17 snapshots=510",
+      "PROCESS_TRAVEL_WORLD_PASS scenarios=4 snapshots=1280",
+      "PROCESS_PICKUP_WORLD_PASS scenarios=13 snapshots=2040",
+      "PROCESS_PERIODIC_WORLD_PASS scenarios=9 packets=12926",
+      "PROCESS_SESSION_FLIGHT_PASS seconds=130 transports=TCP+WS paired=C# fixture-only",
+      "PROCESS_NORMAL_GAME_PASS duration=150 transports=TCP+WS+UDP C#-self=2 critical-bytes=exact migration-packets=exact clocks=GAME_OVER_PLAYERS.TimePlayed+replay-ticks rotation=1 on_game_over=1 fixture-only",
+      "PROCESS_LIVE_FINALE_PASS scenarios=6 snapshots=407 rotations=10 controls=4",
+      "PROCESS_LIVE_FINALE_NETWORK_PASS TCP+WS+ADU2 live combat -> GAME_OVER -> complete retained successor joins; one H67 check",
+      "PROCESS_ORACLE_PASS configured=12 configured-policy=6 configured-controls=6 transports=3 separate+mixed+reverse TCP/WS same-seat services/drain clocks=4 briefings=10 provisioning=2 claimed-games=5 claimed-controls=3 research-transports=3 research-consumers=3 process-controls=4 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12 side-change=14 continuation=9 commands=17 travel=4 pickup=13 periodic-world=9 normal-game=TCP+WS+UDP/150s"
+    ]
+  },
+  "ledgerAndGlossary": {
+    "start": "2026-12-13T03:43:40Z",
+    "end": "2026-12-13T04:53:51Z",
+    "ledgerRows": 775,
+    "ownRows": 11,
+    "fields": 11,
+    "commitColumn": "PENDING",
+    "ownerColumn": "RS-H69L",
+    "LF": true,
+    "basePrefixUnchanged": true,
+    "glossaryPaths": 1994,
+    "parityRows": 11,
+    "classifierOutsideWatchedPaths": 49
+  },
+  "processStrict": {
+    "start": "2026-12-13T04:53:23Z",
+    "end": "2026-12-13T05:39:02Z",
+    "exit": 0,
+    "mode": "strict",
+    "newObservationDirectoriesRemoved": true,
+    "receipts": [
+      "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+      "PROCESS_SERVICES_PASS mixed-transports/console/discovery/requests/drain",
+      "PROCESS_CONFIGURED_PASS scenarios=12 transports=TCP+WS packets=724 boot=decoded-inputs stage=NotStarted controls=2",
+      "PROCESS_CONFIGURED_POLICY_PASS scenarios=6 snapshots=148 controls=4",
+      "PROCESS_BRIEFINGS_PASS scenarios=10 decompressed-identical=10 compressed-identical=10",
+      "PROCESS_CLAIMED_PASS snapshots=5 transports=TCP+WS real-cookies=1,2 controls=3",
+      "PROCESS_PROVISIONING_PASS scenarios=2 valid-world-creation=ordinary-cookie",
+      "PROCESS_RESEARCH_PASS transports=3 consumers=3 codecs=992+996 live-plan-selection=not-composed",
+      "PROCESS_LIVE_WORLD_PASS scenarios=75 snapshots=6691",
+      "PROCESS_LAUNCHERS_PASS scenarios=32 snapshots=2362",
+      "PROCESS_SESSION_WORLD_PASS scenarios=16 snapshots=1080",
+      "PROCESS_ECONOMY_WORLD_PASS scenarios=40 snapshots=1190",
+      "PROCESS_PRODUCTION_WORLD_PASS scenarios=20 snapshots=1475",
+      "PROCESS_AUTOMATION_WORLD_PASS scenarios=12 snapshots=1380",
+      "PROCESS_SIDE_WORLD_PASS scenarios=14 snapshots=140",
+      "PROCESS_CONTINUATION_WORLD_PASS scenarios=9 snapshots=480",
+      "PROCESS_COMMANDS_WORLD_PASS scenarios=17 snapshots=510",
+      "PROCESS_TRAVEL_WORLD_PASS scenarios=4 snapshots=1280",
+      "PROCESS_PICKUP_WORLD_PASS scenarios=13 snapshots=2040",
+      "PROCESS_PERIODIC_WORLD_PASS scenarios=9 packets=12926",
+      "PROCESS_SESSION_FLIGHT_PASS seconds=130 transports=TCP+WS paired=C# fixture-only",
+      "PROCESS_NORMAL_GAME_PASS duration=150 transports=TCP+WS+UDP C#-self=2 critical-bytes=exact migration-packets=exact clocks=GAME_OVER_PLAYERS.TimePlayed+replay-ticks rotation=1 on_game_over=1 fixture-only",
+      "PROCESS_LIVE_FINALE_PASS scenarios=6 snapshots=407 rotations=10 controls=4",
+      "PROCESS_LIVE_FINALE_NETWORK_PASS TCP+WS+ADU2 live combat -> GAME_OVER -> complete retained successor joins; one H67 check",
+      "PROCESS_ORACLE_PASS configured=12 configured-policy=6 configured-controls=6 transports=3 separate+mixed+reverse TCP/WS same-seat services/drain clocks=4 briefings=10 provisioning=2 claimed-games=5 claimed-controls=3 research-transports=3 research-consumers=3 process-controls=4 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12 side-change=14 continuation=9 commands=17 travel=4 pickup=13 periodic-world=9 normal-game=TCP+WS+UDP/150s live-finale=6/407/10 finale-controls=4 finale-network=TCP+WS+ADU2"
+    ]
+  },
+  "finishedUtc": "2026-12-13T05:40:17Z",
+  "manifestOwnedPins": 501,
+  "references": {
+    "tools/rs-process-oracle/goldens/live-finale.json.gz": {
+      "bytes": 20594,
+      "sha256": "237d6e19a128d445d736898ca2d02d0f07efb24abde63a050fb2d41a63f495d4"
+    },
+    "tools/rs-process-oracle/goldens/live-finale-network.json.gz": {
+      "bytes": 2247,
+      "sha256": "a57fdbe9111f73433613f379c666e634f149dbb22f5c7cfaa0637dfe42decf92"
+    },
+    "tests/Allegiance.Server.Rust.Tests/fixtures/process/live/finale.igc": {
+      "bytes": 8470,
+      "sha256": "c3519429bc9e8b923872d2a1e6da45f3a691ce66ba3540fc0a3753843ec95373"
+    }
+  },
+  "finalReview": "ledger/glossary/parity valid; base bytes and HEAD unchanged; existing goldens unchanged; owned manifest exact; public hygiene and diff check passed"
+}

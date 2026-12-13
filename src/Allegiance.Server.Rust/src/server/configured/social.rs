@@ -14,8 +14,18 @@ use crate::{
 
 pub struct Social {
     pub owner: SocialSession,
+    pub countdown_start: f64,
+    start_deadline: Option<f64>,
+    countdown_seconds: f64,
 }
 impl Social {
+    /// A successor has no start countdown from the retired incarnation.
+    /// Server.Lobby.cs:700-701 removes both deadline dictionaries.
+    pub fn reset_match(&mut self) {
+        self.owner.set_stage(0);
+        self.countdown_start = 0.;
+        self.start_deadline = None;
+    }
     pub fn new(settings: &super::super::bootstrap::Settings, join: &JoinSession) -> Self {
         let v = &settings.values;
         let g = &v["games"][0];
@@ -34,6 +44,9 @@ impl Social {
                 .unwrap_or(d.into()) as i32
         };
         Self {
+            countdown_start: 0.,
+            start_deadline: None,
+            countdown_seconds: f64::from(number(g, "startCountdownSeconds", 15.) as f32),
             owner: SocialSession::new(
                 team,
                 social::Config {
@@ -46,7 +59,9 @@ impl Social {
                     max_team_imbalance: number(g, "maxTeamImbalance", 32766.) as i32,
                     allow_empty_teams: flag(g, "allowEmptyTeams", true),
                     minimum_players_per_team: number(g, "minimumPlayersPerTeam", 1.) as i32,
-                    start_countdown_seconds: number(g, "startCountdownSeconds", 15.),
+                    start_countdown_seconds: f64::from(
+                        number(g, "startCountdownSeconds", 15.) as f32
+                    ),
                     npc_ships: join.config().world.npcs.len(),
                     lock_team_settings: flag(g, "lockTeamSettings", false),
                     ..Default::default()
@@ -95,7 +110,8 @@ impl Social {
     /// H55 advances start/debt state together. Its standalone proof clock is
     /// replaced by H36's actual outer-loop cadence (Broadcast.cs:222-230).
     pub fn advance(&mut self, now: f64) -> Vec<Packet> {
-        self.owner
+        let packets = self
+            .owner
             .tick(now)
             .into_iter()
             .filter(|p| {
@@ -103,7 +119,9 @@ impl Social {
                     .iter()
                     .all(|m| frame::Header::read(m).is_some_and(|h| h.fmid == 35))
             })
-            .collect()
+            .collect();
+        self.project_countdown(now);
+        packets
     }
     pub fn clock(&self, now: f64) -> Vec<Packet> {
         if self.owner.stage() != 1 {
@@ -126,7 +144,7 @@ impl Social {
     }
     pub fn message(&mut self, peer: u32, bytes: &[u8], now: f64) -> Vec<Packet> {
         self.owner.set_now(now);
-        match frame::Header::read(bytes).map(|h| h.fmid) {
+        let packets = match frame::Header::read(bytes).map(|h| h.fmid) {
             Some(45) => wire::PlayerReady::decode(bytes)
                 .map_or_else(|_| Vec::new(), |u| self.owner.player_ready(peer, u.f_ready)),
             Some(47) => wire::ForceTeamReady::decode(bytes).map_or_else(
@@ -138,6 +156,21 @@ impl Social {
             ),
             Some(157) => self.owner.start_game(peer),
             _ => Vec::new(),
+        };
+        self.project_countdown(now);
+        packets
+    }
+
+    // Keep the f64 target, not the quantized SET_START_TIME milliseconds.
+    // CompleteStartCountdown anchors CountdownStart at its recorded deadline,
+    // even when a late tick crosses it (Server.Lobby.cs:2159-2171,2237-2241).
+    fn project_countdown(&mut self, now: f64) {
+        if self.owner.stage() == 1 && self.start_deadline.is_none() {
+            self.start_deadline = Some(now + self.countdown_seconds);
+        } else if self.owner.stage() == 2
+            && let Some(target) = self.start_deadline.take()
+        {
+            self.countdown_start = target;
         }
     }
 }

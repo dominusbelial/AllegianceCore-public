@@ -9,6 +9,21 @@ pub(super) struct Adapter {
     admitted: Vec<u32>,
 }
 impl LiveWorld {
+    /// Migration has already completed the full retained join before the
+    /// later LastBaseObjectives step in this tick (Lobby.cs:1171-1234;
+    /// Broadcast.cs:211). A new incarnation must admit those peers now.
+    pub fn objectives_joined(&mut self) {
+        self.objective_packets(self.stages.last_update);
+        if let Some(adapter) = &mut self.state.objectives {
+            adapter.admitted = self
+                .state
+                .peer_economy
+                .bindings
+                .iter()
+                .map(|&(_, peer)| peer)
+                .collect();
+        }
+    }
     pub fn objective_packets(&mut self, now: f64) {
         let mut adapter = self.state.objectives.take().unwrap_or_else(|| Adapter {
             view: m::Match::new(

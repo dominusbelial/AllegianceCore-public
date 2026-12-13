@@ -36,6 +36,7 @@ mod side_change;
 mod support;
 pub mod teams;
 mod treasure;
+pub mod victory;
 pub mod weapons;
 
 use super::bootstrap::StartupError;
@@ -168,6 +169,8 @@ pub struct Actor {
 /// One identity namespace per incarnation, shared by every object kind. Wire
 /// IDs may collide across kinds and be recycled without aliasing old callbacks.
 pub struct State {
+    pub victory_facts: Vec<victory::Fact>,
+    pub victory_epoch: u64,
     objectives: Option<objectives::Adapter>,
     pub key: WorldKey,
     pub skills: crate::service::metrics::receipts::Skills,
@@ -372,6 +375,8 @@ impl LiveWorld {
         let mut ships = dock::World::default();
         ships.mission_time = now;
         let mut state = State {
+            victory_facts: Vec::new(),
+            victory_epoch: 0,
             objectives: None,
             key,
             // SC1 starts one mission counter set at assembly, before players
@@ -591,6 +596,8 @@ impl LiveWorld {
         } = self;
         state.economy_peers();
         state.effects.clear();
+        state.victory_facts.clear();
+        state.victory_epoch = state.victory_epoch.wrapping_add(1);
         if let Some(host) = &mut state.host {
             host.packets.clear();
             host.loot.clear();

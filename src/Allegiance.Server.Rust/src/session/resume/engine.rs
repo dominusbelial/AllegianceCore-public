@@ -220,6 +220,35 @@ impl ResumeSession {
         self.peers.iter().flatten().count()
     }
 
+    /// Replace a retained connection's ship without inserting another peer.
+    /// AssignMigratedShip replaces `_peerShips[peer]`, leaving the verified
+    /// identity and dictionary slot intact (Server.Lobby.cs:1030-1115;
+    /// Server.cs:1282; native fsmission.cpp:3490-3527).
+    pub fn migrate_seat(&mut self, mut seat: Seat, now_ms: i64) -> Receipt {
+        let retained = self
+            .peers
+            .iter()
+            .position(|slot| slot.as_ref().is_some_and(|peer| peer.conn == seat.peer));
+        let previous = retained.map(|index| {
+            let peer = self.peers[index].take().expect("retained connection");
+            self.free_slots.push(index);
+            seat.account.clone_from(&peer.account);
+            peer
+        });
+        let result = self.seat(seat, now_ms);
+        if let Some(previous) = previous {
+            let peer = self
+                .peers
+                .iter_mut()
+                .flatten()
+                .find(|peer| peer.conn == previous.conn)
+                .expect("migrated connection");
+            peer.pre_logon_ms = previous.pre_logon_ms;
+            peer.authenticated = previous.authenticated;
+        }
+        result
+    }
+
     fn insert_peer(&mut self, peer: Peer) {
         match self.free_slots.pop() {
             Some(index) => self.peers[index] = Some(peer),

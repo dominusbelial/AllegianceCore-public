@@ -1,3 +1,35 @@
+# RS-H69L live finale and rotation
+
+`finale_world.py` compares production C# `TickSim` with the process's real
+H36/H41/H43/H51/H52 adapters on combat, flag secure and artifact secure wins.
+Each public case runs two rotations, retaining verified accounts, one peer
+record per connection and the actual directory counts, then disconnects every
+migrant. It compares all 400 state snapshots, frozen result frames and complete
+retained join bursts. Simultaneous opposite-side secures retain the first
+callback winner and its scores. Seven more snapshots cover H55's strict start boundary,
+f32 configured duration and full-precision absolute countdown anchor. Compiled
+controls suppress victory, duplicate update permission, collapse callback
+state and use a late start anchor. Private Rust fault injection covers preparation, publication, install,
+send refusal and update permission, with no repeated result or partial world.
+
+`finale_network.py` keeps the unchanged TCP, WS and ADU2 clients flying while an
+opt-in public fixture inserts two ordinary combat ships. Actual weapon damage
+earns a team kill; there is no configured match timer or scripted result. Every
+result and successor join packet is compared with production C#, using the
+existing documented clock normalization and adjacent-own-pair contract. Rust
+drains exactly one H67 permission. The deterministic synthetic core extension
+is reproducible with `finale_corpus.py`.
+
+```
+python3 tools/rs-process-oracle/finale_world.py --write
+python3 tools/rs-process-oracle/finale_world.py
+python3 tools/rs-process-oracle/finale_network.py --write
+python3 tools/rs-process-oracle/finale_network.py
+```
+
+The proofs remain bounded to the existing fixed map/civ/home admission policy.
+Research/preset finale and varying-config rotation retain their separate gates.
+
 # RS-H69K claimed creation and ordinary smoke
 
 `claimed_games.py` compares complete H69J world snapshots for a public lobby

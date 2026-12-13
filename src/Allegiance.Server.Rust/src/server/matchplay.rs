@@ -15,6 +15,12 @@ pub struct Game {
     pub matcher: m::Match,
     pub rotation: r::Rotation,
     pub rotations: u32,
+    pub failure: Option<String>,
+    pub end_cookies: Vec<(u32, u8)>,
+    facts: Vec<super::live::victory::Fact>,
+    fact_world: Option<crate::world::WorldKey>,
+    fact_epoch: u64,
+    fact_cursor: usize,
 }
 impl Game {
     pub fn new(boot: &Bootstrap, world: &RuntimeWorld) -> Result<Self, StartupError> {
@@ -34,17 +40,11 @@ impl Game {
             "gameLengthSeconds",
             number(goals, "gameLengthSeconds", 0.),
         ) as f32;
-        // This public fixture closes the ordinary countdown path; other finale
-        // policies keep their existing startup gate and separate family owners.
+        // The explicit fixture uses native goal decisions against the live
+        // graph. Research/preset finales retain their separate admission gate.
         if !ordinary
             && (!boot.session_flight
-                || duration <= 0.
                 || world.live.stages.stage != Stage::Started
-                || number(goals, "conquestPercentage", 0.) != 0.
-                || number(goals, "territoryPercentage", 100.) != 100.
-                || ["teamKills", "flags", "artifacts", "teamMoney"]
-                    .iter()
-                    .any(|k| number(goals, k, 0.) != 0.)
                 || flag(g, "autoRestart", false)
                 || flag(v, "liveSettings.autoNextMatch.enabled", false)
                 || !boot.join.world.npcs.is_empty()
@@ -54,7 +54,7 @@ impl Game {
                 || boot.cold[0].options.civ_rotation != "off"
                 || boot.cold[0].options.civ_ids.iter().any(|&id| id < 0))
         {
-            return Err(StartupError("normalGameScenario requires one Started countdown fixture, fixed map, zero NPCs and disabled auto-restart".into()));
+            return Err(StartupError("normalGameScenario requires one Started fixed-map fixture, zero NPCs and disabled auto-restart".into()));
         }
         let config = r::RotationConfig {
             name: text(g, "name", ""),
@@ -93,7 +93,12 @@ impl Game {
             goal_rotation: None,
             goals: r::Goals {
                 game_length_seconds: duration,
-                ..Default::default()
+                conquest_percentage: number(goals, "conquestPercentage", 0.) as i16,
+                territory_percentage: number(goals, "territoryPercentage", 100.) as i16,
+                team_kills: number(goals, "teamKills", 0.) as i16,
+                flags: number(goals, "flags", 0.) as i16,
+                artifacts: number(goals, "artifacts", 0.) as i16,
+                team_money: number(goals, "teamMoney", 0.) as f32,
             },
             auto_restart: false,
             restart_countdown_seconds: None,
@@ -154,6 +159,12 @@ impl Game {
             Stage::Started
         };
         matcher.goals.duration = duration;
+        matcher.goals.conquest = number(goals, "conquestPercentage", 0.) as i16;
+        matcher.goals.territory = number(goals, "territoryPercentage", 100.) as i16;
+        matcher.goals.kills = number(goals, "teamKills", 0.) as i16;
+        matcher.goals.flags = number(goals, "flags", 0.) as i16;
+        matcher.goals.artifacts = number(goals, "artifacts", 0.) as i16;
+        matcher.goals.money = number(goals, "teamMoney", 0.) as f32;
         matcher.policy.allow_empty = if ordinary {
             flag(g, "allowEmptyTeams", true)
         } else {
@@ -164,6 +175,12 @@ impl Game {
             matcher,
             rotation,
             rotations: 0,
+            failure: None,
+            end_cookies: Vec::new(),
+            facts: Vec::new(),
+            fact_world: None,
+            fact_epoch: 0,
+            fact_cursor: 0,
         })
     }
     pub fn refresh(
@@ -174,6 +191,19 @@ impl Game {
         connected: impl Fn(u32) -> bool,
     ) {
         let snapshot = join.snapshot();
+        if self.fact_world != Some(world.key) || self.fact_epoch != world.live.state.victory_epoch {
+            self.fact_world = Some(world.key);
+            self.fact_epoch = world.live.state.victory_epoch;
+            self.fact_cursor = 0;
+            self.facts.clear();
+        }
+        self.facts
+            .extend_from_slice(&world.live.state.victory_facts[self.fact_cursor..]);
+        self.fact_cursor = world.live.state.victory_facts.len();
+        for player in &mut self.matcher.players {
+            player.connected = connected(player.connection)
+                && snapshot.seats.iter().any(|s| s.peer == player.connection);
+        }
         for seat in &snapshot.seats {
             let index = if let Some(i) = self
                 .matcher
@@ -197,6 +227,16 @@ impl Game {
             let player = &mut self.matcher.players[index];
             player.connected = connected(seat.peer);
             player.side = Some(seat.side_id);
+            if let Some(&(flags, artifacts)) = world
+                .live
+                .state
+                .host
+                .as_ref()
+                .and_then(|h| h.secured.get(&seat.peer))
+            {
+                player.score.flags = flags;
+                player.score.artifacts = artifacts;
+            }
             if let Some(loss) = world
                 .live
                 .state
@@ -225,6 +265,152 @@ impl Game {
                 side.deaths = score.deaths as i16;
                 side.ejections = score.ejections as i16;
             }
+            if let Some(bucket) = world.live.state.economy.cfg.buckets
+                [..world.live.state.economy.cfg.bucket_count]
+                .iter()
+                .find(|b| b.side == side.id && b.item_type == 3 && b.dev_id == 1)
+            {
+                side.money_completed = bucket.completed;
+                side.money_milliseconds = bucket.invested_ms;
+            }
+            if let Some(i) = world.live.state.sides.iter().position(|s| s.id == side.id) {
+                side.ally = world.live.state.sides[i].ally_group.map(i16::from);
+                side.flags = world.live.state.counters[i].flags;
+                side.artifacts = world.live.state.counters[i].artifacts;
+                side.base_captures = world.live.state.base_captures[i] as i16;
+            }
+        }
+    }
+
+    /// A fresh mission has fresh score, goal and timeout state, while the
+    /// server's rotation selection streams survive (Lobby.cs:713-800).
+    pub fn reset_successor(&mut self, world: &RuntimeWorld) {
+        let mut matcher = m::Match::new(
+            self.matcher
+                .sides
+                .iter()
+                .map(|s| {
+                    let mut fresh = m::Side::new(s.id, s.name.clone());
+                    fresh.civ = s.civ;
+                    fresh.color = s.color;
+                    fresh
+                })
+                .collect(),
+            Vec::new(),
+            world.live.stages.sectors.len(),
+            Vec::new(),
+            self.matcher.float_constants.clone(),
+        );
+        matcher.goals = self.matcher.goals;
+        matcher.policy = self.matcher.policy;
+        self.matcher = matcher;
+        self.failure = None;
+        self.end_cookies.clear();
+        self.facts.clear();
+        self.fact_world = None;
+        self.fact_epoch = 0;
+        self.fact_cursor = 0;
+    }
+}
+
+/// Borrowed H52 output is frozen before any successor state is installed.
+/// Native fsmission.cpp:3427-3454; C# Lobby.cs:582-618.
+#[derive(Default)]
+pub struct Finished {
+    pub packets: Vec<(u32, Vec<u8>)>,
+    pub terminal: bool,
+    pub update: bool,
+}
+impl crate::rules::matchplay::Sink for Finished {
+    fn emit(&mut self, output: m::Output<'_>) {
+        match output {
+            m::Output::Publish { connection, packet } => {
+                self.packets.push((connection, packet.to_vec()))
+            }
+            m::Output::RotationMayStart => self.terminal = true,
+            m::Output::UpdateCheckMayStart => self.update = true,
+            _ => {}
+        }
+    }
+}
+impl Game {
+    /// Read the real committed simulation counters. No tick number or fixture
+    /// countdown can fabricate a native goal win (Combat.cs:1669-1749).
+    pub fn resolve_live(&mut self, now: f64) -> Finished {
+        let mut output = Finished::default();
+        if self.failure.is_none() {
+            let facts = std::mem::take(&mut self.facts);
+            for fact in facts {
+                fact.apply(&mut self.matcher);
+                let cookies = fact.cookies;
+                match fact.trigger {
+                    super::live::victory::Trigger::Kill => {
+                        self.matcher.resolve_flags_kills(now, &mut output);
+                    }
+                    super::live::victory::Trigger::Secure { flag, pilot } => {
+                        // OnShipDocked supplies its native pilot-specific text
+                        // (Combat.cs:3152-3170; FedSrv.CPP:13149-13158).
+                        let decision = if flag == -2 && self.matcher.goals.artifacts != 0 {
+                            self.matcher.prosperity_artifacts()
+                        } else if flag >= 0 && self.matcher.goals.flags != 0 {
+                            self.matcher.flags_kills()
+                        } else {
+                            m::Decision::default()
+                        };
+                        if let Some(winner) = decision.winner {
+                            output.game_state(&self.matcher);
+                            let name = &self.matcher.side(winner).unwrap().name;
+                            let kind = if flag == -2 { "artifact" } else { "flag" };
+                            let reason =
+                                format!("{name} wins with the {kind} recovered by {pilot}");
+                            self.matcher
+                                .declare(now, Some(winner), &reason, &mut output);
+                        }
+                    }
+                }
+                if output.terminal {
+                    self.end_cookies = cookies;
+                    return output;
+                }
+            }
+            self.matcher.resolve_prosperity_artifacts(now, &mut output);
+            self.matcher.resolve_flags_kills(now, &mut output);
+        }
+        output
+    }
+    pub fn resolve_clock(&mut self, now: f64) -> Finished {
+        let mut output = Finished::default();
+        if self.failure.is_none() {
+            self.matcher.resolve_countdown(now, false, &mut output);
+        }
+        output
+    }
+}
+
+impl Finished {
+    // Host GAME_STATE projection, through the fixed H14 codec. The winner and
+    // changed gate remain H52's (Server.Combat.cs:3154-3156,3165-3167).
+    fn game_state(&mut self, game: &m::Match) {
+        use crate::wire::{frame, messages_113_166::GameState};
+        let mut body = GameState {
+            conquest: [0; 6],
+            territory: [0; 6],
+            n_flags: [0; 6],
+            n_artifacts: [0; 6],
+        };
+        for s in &game.sides {
+            let i = s.id as usize;
+            body.conquest[i] = s.conquest;
+            body.territory[i] = s.territory;
+            body.n_flags[i] = s.flags as u8;
+            body.n_artifacts[i] = s.artifacts as u8;
+        }
+        let mut bytes = [0; 28];
+        body.encode(&mut bytes).expect("GAME_STATE codec");
+        let mut packet = vec![0; 32];
+        frame::pack_into(&[&bytes], &mut packet).expect("GAME_STATE frame");
+        for p in game.players.iter().filter(|p| p.connected && p.in_scope) {
+            self.packets.push((p.connection, packet.clone()));
         }
     }
 }

@@ -260,7 +260,7 @@ def main():
     # execution waits independently through the run wrapper in the caller.
     if not args.skip_controls:
         controls()
-    for proof in ('configured.py','configured_policy.py','briefings.py','provisioning.py','research.py','live_world.py','launcher_world.py','session_world.py','economy_world.py','production_world.py','automation_world.py','side_world.py','continuation_world.py','commands_world.py','travel_world.py','pickup_world.py','periodic_world.py','session_process.py','normal_game.py'):
+    for proof in ('configured.py','configured_policy.py','briefings.py','provisioning.py','research.py','live_world.py','launcher_world.py','session_world.py','economy_world.py','production_world.py','automation_world.py','side_world.py','continuation_world.py','commands_world.py','travel_world.py','pickup_world.py','periodic_world.py','session_process.py','normal_game.py','finale_world.py','finale_network.py'):
         # Each real exchange/endpoint has an inner deadline. Waiting for the
         # shared .NET tier lock must not consume a child proof's run deadline.
         output=run([sys.executable,HERE/proof,*(['--write'] if args.write else []),*(['--skip-controls'] if args.skip_controls and proof in ('live_world.py','launcher_world.py','session_world.py','economy_world.py','production_world.py','automation_world.py','side_world.py','continuation_world.py','commands_world.py','travel_world.py','pickup_world.py') else [])])
@@ -268,7 +268,7 @@ def main():
     manifest=HERE/'manifest.json'
     if args.write:manifest.write_text(json.dumps(owned(),indent=2)+'\n')
     else:assert json.loads(manifest.read_text())==owned(),'owned-source manifest differs'
-    print('PROCESS_ORACLE_PASS configured=12 configured-policy=6 configured-controls=6 transports=3 separate+mixed+reverse TCP/WS same-seat services/drain clocks=4 briefings=10 provisioning=2 claimed-games=5 claimed-controls=3 research-transports=3 research-consumers=3 process-controls=4 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12 side-change=14 continuation=9 commands=17 travel=4 pickup=13 periodic-world=9 normal-game=TCP+WS+UDP/150s',flush=True)
+    print('PROCESS_ORACLE_PASS configured=12 configured-policy=6 configured-controls=6 transports=3 separate+mixed+reverse TCP/WS same-seat services/drain clocks=4 briefings=10 provisioning=2 claimed-games=5 claimed-controls=3 research-transports=3 research-consumers=3 process-controls=4 live-world=75 live-controls=30 launchers=32 launcher-controls=6 session-flight=TCP+WS/130s session-world=16 economy=40 production=20 automation=12 side-change=14 continuation=9 commands=17 travel=4 pickup=13 periodic-world=9 normal-game=TCP+WS+UDP/150s live-finale=6/407/10 finale-controls=4 finale-network=TCP+WS+ADU2',flush=True)
 
 
 if __name__=='__main__':main()

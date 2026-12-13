@@ -12419,3 +12419,18 @@ on the wire before Kestrel can abort the output. Before: probe 267/800 missing; 
 20/20 exit 0, regression `tests/Allegiance.Core.Tests/Transport/RSF09WebSocketProtocolCloseTests.cs` 20/20 (fails
 20/24 connections reverted). Evidence: `docs/reports/RS_F09_WS_PROTOCOL_CLOSE.md`; logs
 `~/allegiance-evidence/RS-F09/`.
+
+
+## RS-H69L Fast recurrence — 2026-12-13 UTC
+
+One required Fast run executed 17,769 cases in 1,073.2 s and failed four assertions;
+there were no timing offenders. No C# production, client, threshold or golden changes.
+
+| Existing family | Fast observation | Fresh isolated follow-up (04:21:00–04:21:16Z) |
+| --- | --- | --- |
+| P1091 1920/default Classic and Modern | Existing `C100F69A43C7A4E8` / `1093B39B5B9BA161` software-GL signatures | Prior renderer characterization applies; no new isolation claimed |
+| `Skins.P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` | Expected 0 B, observed 2,008 B | **pass / pass / pass** |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | Queued ore fractions 228, 217 and 205 after capacity | **pass / pass / pass** |
+
+The Fast gate remains red. Raw logs are under `.scratch/rs-h69l/fast-results/`;
+[the lane report](reports/RS_H69L_LIVE_FINALE_AND_ROTATION.md) records the completed gates.
