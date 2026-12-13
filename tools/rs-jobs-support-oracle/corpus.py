@@ -342,3 +342,6 @@ def benchmark(n):
 def suites():
  for name,fn in [('wingman-attack',wingman_attack),('wingman-visibility',wingman_visibility),('carrier',carrier),('resupply',resupply),('repair',repair),('chatter',chatter),('classes',classes),('live-chain',live_chain)]:
   yield name,fn()
+
+ import defend_retreat
+ yield from defend_retreat.suites()

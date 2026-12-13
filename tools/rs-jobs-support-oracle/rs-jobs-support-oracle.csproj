@@ -8,7 +8,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Program.cs;Trace.cs;World.cs;Bench.cs" />
+    <Compile Include="Program.cs;Trace.cs;World.cs;Bench.cs;DefendRetreat.cs" />
     <ProjectReference Include="../../src/Allegiance.Core/Allegiance.Core.csproj" />
     <ProjectReference Include="../../src/Allegiance.Server/Allegiance.Server.csproj" />
   </ItemGroup>

@@ -11,8 +11,10 @@
 //! carry a static template plus an optional target handle, never a String.
 pub mod carrier;
 pub mod chatter;
+pub mod defend;
 pub mod repair;
 pub mod resupply;
+pub mod retreat;
 pub mod wingman;
 use crate::sim::motion::Vector;
 /// The P403 player "goto" waypoint (Ship.GotoWaypoint / GotoOrder,
@@ -49,8 +51,7 @@ pub struct Support {
     pub accepted_attack: Option<u64>,
     /// _wingmanInterruptedGoto — the goto a priority interruption displaced.
     pub interrupted_goto: Option<Goto>,
-    /// DefendTarget — cleared by every support order write; the defend job
-    /// itself is not this slice's.
+    /// DefendTarget — the protected ship; defend owns scan/return decisions.
     pub defend: Option<u64>,
     /// PickupTarget (Ship.cs:2405-2415) — the rescue pod being approached.
     pub pickup: Option<u64>,

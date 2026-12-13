@@ -9,6 +9,34 @@ use crate::data::{
     core_parts::Equipment,
 };
 
+/// Synchronous owner receipt for C# Ship.cs:4206-4232 callbacks. Entries are
+/// (signed cargo mount, amount), in application order; -1 amount swaps the
+/// launcher before any top-ups. A depleted receipt identifies the removed
+/// equipment/mount for Server.Combat.cs:626-684 (RELOAD / DROP_PART), without
+/// retaining a borrow of the mutable inventory. Native clintlib.cpp:3602-3695.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ReloadReceipt {
+    pub outcome: ReloadOutcome,
+    pub equipment: Equipment,
+    pub mount: u8,
+    entries: [(i8, i16); CARGO_CAPACITY],
+    count: usize,
+}
+impl ReloadReceipt {
+    pub fn entries(&self) -> &[(i8, i16)] {
+        &self.entries[..self.count]
+    }
+    fn empty(equipment: Equipment, outcome: ReloadOutcome) -> Self {
+        Self {
+            outcome,
+            equipment,
+            mount: 0,
+            entries: [(0, 0); CARGO_CAPACITY],
+            count: 0,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Missile,
@@ -166,18 +194,23 @@ impl equipment::Ship {
     /// each chosen entry committed via the same manual reload applicator.
     /// No debounce; failure drops the empty launcher (clintlib.cpp:3685-3695).
     pub fn auto_reload_launcher(&mut self, et: Equipment) -> ReloadOutcome {
+        self.auto_reload_launcher_with_receipt(et).outcome
+    }
+    /// Same reload transaction, retaining the exact callback entries and drop
+    /// identity. Existing callers may continue using auto_reload_launcher.
+    pub fn auto_reload_launcher_with_receipt(&mut self, et: Equipment) -> ReloadReceipt {
         if !matches!(
             et,
             Equipment::Magazine | Equipment::Dispenser | Equipment::ChaffLauncher
         ) {
-            return ReloadOutcome::NotAttempted;
+            return ReloadReceipt::empty(et, ReloadOutcome::NotAttempted);
         }
         let Some(mounted) = self
             .parts
             .iter()
             .find(|p| p.equipment == et && p.mount_id == 0 && p.launcher_type.is_some())
         else {
-            return ReloadOutcome::NotAttempted;
+            return ReloadReceipt::empty(et, ReloadOutcome::NotAttempted);
         };
         let mut part_id = Some(mounted.part_id);
         let mut ammo = i32::from(mounted.amount);
@@ -231,10 +264,16 @@ impl equipment::Ship {
             for &(mount, amount) in &entries[..count] {
                 self.apply_reload_entry(mount, amount);
             }
-            ReloadOutcome::Reloaded
+            ReloadReceipt {
+                outcome: ReloadOutcome::Reloaded,
+                equipment: et,
+                mount: 0,
+                entries,
+                count,
+            }
         } else {
             self.try_remove_part(et, 0);
-            ReloadOutcome::Depleted
+            ReloadReceipt::empty(et, ReloadOutcome::Depleted)
         }
     }
     /// Native dispenser held-bit gate (dispenserigc.cpp:92-119). Ship and
@@ -272,6 +311,16 @@ impl equipment::Ship {
         Some(kind)
     }
     pub fn spend_launcher(&mut self, part: i16, et: Equipment) {
+        self.spend_launcher_with_receipt(part, et);
+    }
+    /// Spend one round and return the empty-edge receipt, if a reload ran.
+    /// The receipt belongs to this call; later inventory mutations cannot
+    /// overwrite it. No callback runs before the reload has committed.
+    pub fn spend_launcher_with_receipt(
+        &mut self,
+        part: i16,
+        et: Equipment,
+    ) -> Option<ReloadReceipt> {
         if let Some(p) = self
             .parts
             .iter_mut()
@@ -279,8 +328,9 @@ impl equipment::Ship {
         {
             p.amount -= 1;
             if p.amount == 0 {
-                self.auto_reload_launcher(et);
+                return Some(self.auto_reload_launcher_with_receipt(et));
             }
         }
+        None
     }
 }

@@ -766,3 +766,11 @@ path = "../../tests/Allegiance.Server.Rust.Tests/process_dispatch.rs"
 [[test]]
 name = "process_claimed"
 path = "../../tests/Allegiance.Server.Rust.Tests/process_claimed.rs"
+
+[[test]]
+name = "process_defend_retreat"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_defend_retreat.rs"
+
+[[test]]
+name = "process_launcher_receipts"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_launcher_receipts.rs"

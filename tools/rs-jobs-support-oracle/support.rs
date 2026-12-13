@@ -21,6 +21,8 @@ use allegiance_server::sim::{
     },
     transit::Warp,
 };
+#[path = "defend_retreat.rs"]
+mod defend_retreat;
 use serde_json::Value;
 use std::collections::HashMap;
 
@@ -90,6 +92,7 @@ fn goto_kind(k: GotoKind) -> i32 {
 }
 
 struct ShipState {
+    extra: defend_retreat::Extra,
     support: Support,
     slots: Slots,
     behaviour: i32,
@@ -172,6 +175,7 @@ pub fn run(root: &Value) -> String {
         let position = Vector([bits(&pose[0]), bits(&pose[1]), bits(&pose[2])]);
         let velocity = Vector([bits(&pose[3]), bits(&pose[4]), bits(&pose[5])]);
         let state = ShipState {
+            extra: defend_retreat::Extra::new(row, root),
             support: Support::default(),
             slots,
             behaviour: 0x22,
@@ -222,6 +226,7 @@ pub fn run(root: &Value) -> String {
         let mode = step["mode"].as_str().unwrap();
         let dump = !matches!(mode, "combat" | "cue" | "canland");
         apply(
+            root,
             step,
             tick,
             &mut ships,
@@ -230,6 +235,11 @@ pub fn run(root: &Value) -> String {
             &mut credits,
             &mut out,
         );
+        for state in ships.values_mut() {
+            if !state.slots.running_away {
+                state.extra.retreat.plan_changed();
+            }
+        }
         if dump {
             out.push_str(&format!("{tick}|rng|0\n"));
             for id in &order {
@@ -276,6 +286,9 @@ pub fn run(root: &Value) -> String {
                     s.state_m.to_string(),
                 ];
                 out.push_str(&format!("{tick}|support|{id}|{}\n", cells.join("|")));
+                if root["defendRetreat"].as_bool().unwrap_or(false) {
+                    defend_retreat::dump(s, *id, tick, &mut out);
+                }
             }
         }
         tick += 1;
@@ -351,6 +364,7 @@ fn seen_fact(v: &Value) -> Seen {
 
 #[allow(clippy::too_many_arguments)]
 fn apply(
+    root: &Value,
     step: &Value,
     tick: usize,
     ships: &mut HashMap<i16, ShipState>,
@@ -364,6 +378,7 @@ fn apply(
     match mode {
         "set" => {
             let s = ship(id, ships);
+            defend_retreat::set(s, step);
             if let Some(p) = step.get("position") {
                 s.position = vec(p);
             }
@@ -385,12 +400,22 @@ fn apply(
             }
             if let Some(fr) = step.get("fraction") {
                 s.fraction = bits(fr);
+                s.slots.fraction = s.fraction;
+                s.dead = s.fraction <= 0.0;
+                if s.fraction > s.slots.fraction_last_order {
+                    s.slots.fraction_last_order = s.fraction;
+                }
             }
             if let Some(am) = step.get("ammo") {
                 s.ammo = am.as_i64().unwrap() as i16;
             }
             if let Some(dead) = step.get("dead") {
                 s.dead = dead.as_bool().unwrap();
+                s.fraction = if s.dead { 0.0 } else { 1.0 };
+                s.slots.fraction = s.fraction;
+                if s.fraction > s.slots.fraction_last_order {
+                    s.slots.fraction_last_order = s.fraction;
+                }
             }
             if let Some(b) = step.get("behaviour") {
                 s.behaviour = b.as_i64().unwrap() as i32;
@@ -508,6 +533,9 @@ fn apply(
                     s.slots.plan_changed();
                 }
             }
+        }
+        "defend" | "retreat" | "seed-job" => {
+            defend_retreat::apply(root, step, tick, ships, order, warps, out);
         }
         "attack" => {
             let s = ship(id, ships);
