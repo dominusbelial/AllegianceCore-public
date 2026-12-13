@@ -17,7 +17,17 @@ fn main() {
         cpus: 8,
     };
     let config = config::resolve(&input).unwrap();
-    let boot = Bootstrap::resolved(config).unwrap();
+    let mut boot = Bootstrap::resolved(config).unwrap();
+    if let Some(claim) = std::env::args().nth(2) {
+        let claim: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(claim).unwrap()).unwrap();
+        let claim = allegiance_server::service::results::effects::read_games(
+            format!("[{claim}]").as_bytes(),
+        )
+        .unwrap()
+        .remove(0);
+        boot = allegiance_server::server::claimed::prepare(&boot.settings, &claim).unwrap();
+    }
     let join = boot.join;
     let w = &join.world;
     let result = json!({

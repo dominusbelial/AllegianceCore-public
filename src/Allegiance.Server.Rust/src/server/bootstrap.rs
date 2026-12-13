@@ -197,8 +197,38 @@ impl Bootstrap {
         })
     }
     pub fn resolved(config: ResolvedConfig) -> Result<Self, StartupError> {
+        Self::resolved_with_claim(config, false, false)
+    }
+    /// A decoded lobby request is not an operator setting migration. H69K
+    /// qualifies countdown claims; configured optional-goal gates stay intact.
+    pub(crate) fn claimed(
+        config: ResolvedConfig,
+        inherited_fixture_lobby: bool,
+    ) -> Result<Self, StartupError> {
+        Self::resolved_with_claim(config, true, inherited_fixture_lobby)
+    }
+    fn resolved_with_claim(
+        config: ResolvedConfig,
+        claimed: bool,
+        inherited_fixture_lobby: bool,
+    ) -> Result<Self, StartupError> {
         super::configured::gate::validate(&config)?;
-        let refused = super::configured::gate::refused(&config);
+        let refused: Vec<_> = super::configured::gate::refused(&config)
+            .into_iter()
+            .filter(|id| {
+                // The explicit process fixture already activated this H69C
+                // worker. Creating a mission does not reactivate its settings;
+                // ordinary operator Lobby settings retain their startup gate.
+                !(inherited_fixture_lobby
+                    && (id == "ServerConfig.Lobby" || id.starts_with("LobbyConfig.")))
+                    && (!claimed
+                        || ![
+                            "GameConfig.GameLengthSeconds",
+                            "MissionGoals.GameLengthSeconds",
+                        ]
+                        .contains(&id.as_str()))
+            })
+            .collect();
         if !refused.is_empty() {
             return Err(error(format!(
                 "unsupported setting {}: refused at startup (runtime consumer is not composed)",

@@ -1,0 +1,23 @@
+[
+  {
+    "manifest": "tests/Allegiance.Server.Rust.Tests/fixtures/tcp-read/manifest.json",
+    "source": "src/Allegiance.Core/Transport/TcpTransport.cs",
+    "expected": "d4ef1b96570c1f96da546b326b36080b1c38f699cdc43545a36f821b21229392",
+    "actual": "6aa28321edd7748cd78dcddefdddce142ce22223a88813050d8ea041b536b455",
+    "base": "6aa28321edd7748cd78dcddefdddce142ce22223a88813050d8ea041b536b455"
+  },
+  {
+    "manifest": "tests/Allegiance.Server.Rust.Tests/fixtures/tick-owner/manifest.json",
+    "source": "src/Allegiance.Core/Model/Sector.cs",
+    "expected": "a449b6ce2ff290b269eddb610f52bbea72bdc512937c09dd463c6b97a23bae95",
+    "actual": "70dc2cebc2b010f1f958a60c3569c363542c1b960e3f797f60dfbe821352fac9",
+    "base": "70dc2cebc2b010f1f958a60c3569c363542c1b960e3f797f60dfbe821352fac9"
+  },
+  {
+    "manifest": "tests/Allegiance.Server.Rust.Tests/fixtures/tick-owner/manifest.json",
+    "source": "src/Allegiance.Server/Server.Broadcast.cs",
+    "expected": "f0f75a110bb480a7bd06e12743bc2573bd4b60abf9f699cc2612c0a788b4f6f0",
+    "actual": "058ac216ff662ba1f681b02ee71825cbb5fbebcb5f3e2e94d9eeed85cfd00596",
+    "base": "058ac216ff662ba1f681b02ee71825cbb5fbebcb5f3e2e94d9eeed85cfd00596"
+  }
+]

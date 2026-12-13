@@ -23,6 +23,10 @@ internal static class Probe
     public static int Run(TextWriter stdout)
     {
         using var server = Program.Boot(Program.ConfigPath!);
+        return Write(server, stdout);
+    }
+    internal static int Write(Srv server, TextWriter stdout)
+    {
         var config = Allegiance.Server.ServerConfigLoader.Load(Program.ConfigPath!, []);
         var mission = server.Missions[0];
         mission.SeedStartingVisibility();

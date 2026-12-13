@@ -60,6 +60,22 @@ list in **reverse**.
   `docs/parity/rs-f07-dispatch.csv`. The existing update activation refusal stays.
 
 
+- **Rust claimed creation and ordinary smoke (RS-H69K)** —
+  `src/Allegiance.Server.Rust/src/server/claimed.rs` decodes lobby requests,
+  resolves catalog-only maps and reuses H69J's cold world and admission path.
+  `src/Allegiance.Server.Rust/src/server/process.rs` stages creation before
+  publishing the real H24 cookie; H53/H34 projections preserve connections.
+  Empty player-created missions retire after ten simulation seconds, preserving
+  the next real cookie. C# `Server.Provisioning.cs:44-152`, `Server.Periodic.cs:80-124`; native `lobby/client.cpp:390-465`,
+  `FedSrv/FedSrv.CPP:234-245`. Proofs:
+  `tools/rs-process-oracle/claimed_games.py`,
+  `tools/rs-process-oracle/ordinary_smoke.py`; focused tests:
+  `tests/Allegiance.Server.Rust.Tests/process_claimed.rs`; receipt:
+  `docs/reports/RS_H69K_CLAIMED_GAMES_AND_ORDINARY_SMOKE.md`; provenance:
+  `docs/parity/rs-h69k-claimed-smoke.csv`. One canonical live mission;
+  optional operator-goal and general finale gates remain separate.
+
+
 - **Rust ordinary configured admission (RS-H69J)** —
   `src/Allegiance.Server.Rust/src/server/configured.rs` builds H53 admission
   catalogs and params from H19/H23 assets on `Bootstrap::resolved`.

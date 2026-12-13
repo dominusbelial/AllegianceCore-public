@@ -1,3 +1,31 @@
+# RS-H69K claimed creation and ordinary smoke
+
+`claimed_games.py` compares complete H69J world snapshots for a public lobby
+request, catalog alias and name variant, then joins the cookie acknowledged
+by the real fake-lobby HTTP exchange over TCP and WS. The compiled wrong-cookie
+control must fail admission; dropped-listing and suppressed-no-show controls
+must fail publication/retirement. A second real claim proves cookie continuity
+(1 then 2) after both empty worlds are retired. `provisioning.py` includes this gate after its
+existing enrollment/failed-ready retry cases. One canonical live mission with reconnect grace disabled is
+supported; optional operator-goal and general finale activation remain gated.
+The protected ordinary Lobby settings remain refused. Only the existing H69C
+fixture envelope activates that worker; the claimed world uses ordinary H69J
+assembly. The two exact join captures are sequential. The separate ordinary
+smoke keeps both transports connected and flying together.
+
+`ordinary_smoke.py` runs the actual `main --config` entry and production C#
+for three paired 121-second flight/fire intervals. The two shipped transports
+perform side selection, ready/start and undock through the ordinary protocol;
+there is no fixture JSON, frozen world, injected Started stage or launch hook.
+The public `ordinary-smoke.json` profile selects zero initial miners and no
+bot automation. Tick/entity and per-client message counts are diagnostics.
+
+```
+python3 tools/rs-process-oracle/claimed_games.py --write
+python3 tools/rs-process-oracle/claimed_games.py
+python3 tools/rs-process-oracle/ordinary_smoke.py
+```
+
 # RS-H69J current ordinary startup
 
 `--config <operator.json>` now reaches decoded H19/H23 boot and H53 admission

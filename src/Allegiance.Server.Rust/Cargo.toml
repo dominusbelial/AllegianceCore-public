@@ -762,3 +762,7 @@ path = "../../tests/Allegiance.Server.Rust.Tests/process_configured.rs"
 [[test]]
 name = "process_dispatch"
 path = "../../tests/Allegiance.Server.Rust.Tests/process_dispatch.rs"
+
+[[test]]
+name = "process_claimed"
+path = "../../tests/Allegiance.Server.Rust.Tests/process_claimed.rs"

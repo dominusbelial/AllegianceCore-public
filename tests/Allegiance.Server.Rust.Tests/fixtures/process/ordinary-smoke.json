@@ -1,0 +1,55 @@
+{
+  "artPath": "tests/Allegiance.Server.Rust.Tests/fixtures/process/live",
+  "staticCore": "session-flight.igc",
+  "port": 0,
+  "bindAddress": "127.0.0.1",
+  "updatesPerSecond": 20,
+  "maxGames": 1,
+  "discovery": {
+    "enabled": false
+  },
+  "transport": {
+    "mode": "thread-per-peer"
+  },
+  "reconnect": {
+    "enabled": true,
+    "graceSeconds": 5
+  },
+  "games": [
+    {
+      "name": "RS-H69K ordinary smoke",
+      "map": "session-map.igc",
+      "teams": 2,
+      "civIds": [
+        0,
+        1
+      ],
+      "sideNames": [
+        "Gold",
+        "Blue"
+      ],
+      "initialMinersPerTeam": 0,
+      "maxPlayersPerTeam": 2,
+      "allowDefections": false,
+      "civSeed": 20261207,
+      "startCountdownSeconds": 3,
+      "autoStart": false
+    }
+  ],
+  "webSocket": {
+    "enabled": true,
+    "bindAddress": "127.0.0.1",
+    "port": 0,
+    "path": "/game",
+    "allowedOrigins": [
+      "http://localhost"
+    ],
+    "allowLoopbackDevelopment": true
+  },
+  "benchmarkSeed": 20261207,
+  "liveSettings": {
+    "autoNextMatch": {
+      "enabled": false
+    }
+  }
+}

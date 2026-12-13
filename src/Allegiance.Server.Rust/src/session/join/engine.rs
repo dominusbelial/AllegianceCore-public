@@ -240,6 +240,11 @@ impl JoinSession {
     pub fn config(&self) -> &Config {
         &self.config
     }
+    /// H69K appends the first ordinary claimed mission without replacing the
+    /// session's pending connections, identity binder, guards or ID allocator.
+    pub fn claimed_config_mut(&mut self) -> &mut Config {
+        &mut self.config
+    }
     /// H69E lends the existing match projection and departed-player archives
     /// to H52B's reset boundary (Server.Lobby.cs:695-709). No join rule runs.
     pub fn match_reset_projection_mut(
