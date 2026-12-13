@@ -1486,10 +1486,16 @@ public sealed partial class Server
         {
             // Fallback: launch straight back along the carrier's backward axis
             // (FedSrv.CPP:12971-12976). Keep the carrier's own orientation.
+            // A-06 — a COPY, never the carrier's instance: Orientation is a
+            // reference type mutated in place (ShipKinematics.Step rotates it
+            // through Yaw/Pitch/Roll), and the launch-slot branch below already
+            // copies (`orientationBfr = orientation`, FedSrv.CPP:12984). Aliasing
+            // here made an NPC lander share the carrier's attitude object, so
+            // every tick of the lander's own flight turned the CARRIER too.
             var backward = orientation.GetBackward();
             position -= backward * (ShipRadius(carrier) + ShipRadius(lander) + vLaunch * 0.5f);
             velocity -= backward * vLaunch;
-            newOrientation = orientation;
+            newOrientation = new Orientation(orientation);
         }
         else
         {

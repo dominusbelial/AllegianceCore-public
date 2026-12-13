@@ -82,6 +82,19 @@ public sealed partial class Ship : Model, IShipIgc
     /// <c>FedSrvSiteBase::KillShipEvent</c> does (<c>FedSrv.CPP:11637-11670</code>).</summary>
     public DamageTrack? DamageTrack => _damageTrack;
 
+    /// <summary>
+    /// B-03 — <c>CshipIGC::ResetDamageTrack()</c> (<c>shipIGC.h:1990-1995</c>:
+    /// <c>if (m_damageTrack) m_damageTrack-&gt;Reset();</c>). Native resets the
+    /// tally on every dock (<c>SetStation</c>, <c>shipIGC.h:453</c>), on every
+    /// hull swap (<c>SetBaseHullType</c>, <c>shipIGC.cpp:1357</c>) and on
+    /// <c>Reset(false)</c> (<c>shipIGC.h:499</c>), so a life cannot inherit the
+    /// previous life's damage history. The port realizes the reset by dropping
+    /// the track object — the next positive hit lazily creates a fresh one
+    /// (<see cref="ReceiveDamage"/>), which is observationally identical to
+    /// native's <c>DamageTrack::Reset()</c> (empty bucket list, same phase).
+    /// </summary>
+    private void ResetDamageTrack() => _damageTrack = null;
+
     // Shield integrity fraction — the C++ CshieldIGC::m_fraction
     // (shieldIGC.h:160). 1.0 = fully charged, 0.0 = fully depleted, and ≤ 0.1
     // (the "down" threshold c_fcidDownedShield, missionigc.cpp:2690,2745) means
@@ -342,6 +355,13 @@ public sealed partial class Ship : Model, IShipIgc
     /// <c>SetStateM(0)</c> (<c>shipIGC.cpp:1356</c>). Writing
     /// <see cref="_hull"/> in place flows <see cref="HullType"/>, <see cref="Mass"/>
     /// and the downstream damage / status readers automatically.
+    /// <para>P1138 — the rest of native's <c>SetBaseHullType</c> lifecycle reset:
+    /// <c>ResetDamageTrack()</c> (<c>shipIGC.cpp:1357</c>) and
+    /// <c>SetRipcordModel(NULL)</c> (<c>:1403</c>), <c>m_nextLaunchSlot = 0</c>
+    /// (<c>:1432</c>), the fresh hit-test body (<c>Load(...)</c>, <c>:1411-1417</c>,
+    /// mirrored by clearing <see cref="Model.Hull"/>) and the per-part
+    /// <c>CcloakIGC::Deactivate</c> (<c>cloakigc.cpp:151-159</c>) all fire here —
+    /// see each block's own citation.</para>
     /// </summary>
     public void ChangeHull(DataHullTypeIGC hull)
     {
@@ -349,6 +369,47 @@ public sealed partial class Ship : Model, IShipIgc
         RefundableHullValue = 0;
         PendingTreasureOffer = null;
         StateM = 0;   // SetStateM(0), shipIGC.cpp:1356
+
+        // B-03 — ResetDamageTrack() (shipIGC.cpp:1357, right after SetStateM(0)):
+        // the swap starts a NEW life, so the pod must not inherit the fighter's
+        // damage tally (which would credit the pod's later kill to whoever hit
+        // the fighter hardest, shipIGC.cpp:1319-1331).
+        ResetDamageTrack();
+
+        // A-03 — SetRipcordModel(NULL) (shipIGC.cpp:1403, right after
+        // m_myHullType.SetHullType at :1401): a hull swap always kills an active
+        // ripcord. Without it a fighter that dies/is refitted mid-countdown
+        // keeps the old anchor and the fresh hull (a pod, or the newly bought
+        // ship reusing this object) is teleported by it when the countdown ends
+        // (server UseRipcord, shipIGC.cpp:285-289).
+        SetRipcordModel(null);
+
+        // A-09 — m_nextLaunchSlot = 0 (shipIGC.cpp:1432): the round-robin launch
+        // slot counter is part of the ship's runtime state that a hull change
+        // resets; a carrier relaunched on a new hull starts its bay cycle over.
+        NextLaunchSlot = 0;
+
+        // B-01 — native re-loads the ship's hit-test body for the new hull on
+        // every swap (Load(0, m_myHullType.GetModelName(), ...), shipIGC.cpp:
+        // 1411-1417), so the next collision pass must stop using the body cached
+        // for the old hull. This port caches the resolved .cvh on
+        // <see cref="Model.Hull"/> once (Sector.EnsureShipHull fills only a null),
+        // and this Ship object is REUSED on a BUY_LOADOUT hull swap
+        // (Server.ShipCommands.cs ApplyLoadout → ChangeHull, FedSrv.CPP:6189 →
+        // SetBaseHullType), so the stale cache made every later hull collide with
+        // the first hull's geometry. Clear the hook here; the next combat pass
+        // re-resolves the new model name.
+        Hull = null;
+
+        // A-08 — native's hull swap operates on a ship with NO parts left
+        // (assert (m_parts.n() == 0), shipIGC.cpp:1369): the purchase/death path
+        // terminates each part first (DeletePart → part->SetMountID(c_mountNA),
+        // shipIGC.cpp:1483), and a cloak part's SetMountID change runs
+        // CcloakIGC::Deactivate (cloakigc.cpp:151-159) — restoring full
+        // visibility. The port's ChangeHull is a hull-only primitive that leaves
+        // the loadout list to its callers, so the cloak emitter has to be
+        // deactivated here explicitly to keep the same observable state.
+        DeactivateCloak();
 
         // P279/P996 — the drifting Lifepod's oxygen countdown. Native arms
         // m_timeToDie = GetLastUpdate() + LifepodEndurance on a hull-swap to a
@@ -743,6 +804,16 @@ public sealed partial class Ship : Model, IShipIgc
         set
         {
             if (ReferenceEquals(_sector, value)) return;
+            // A-03 — native <c>SetCluster</c> clears any active ripcord before
+            // touching the cluster list (<c>SetRipcordModel(NULL)</c> inside
+            // <c>if (cluster || pclusterOld)</c>, <c>Igc/shipIGC.h:200-210</c>,
+            // plus the <c>droneRipMaskIGC</c> indicator reset, ":213"). This
+            // property is the port's <c>GetCluster()</c>/<c>SetCluster()</c>, so a
+            // warp transit (ServerHost's aleph move, cfsship.cpp:134), a dock,
+            // a rescue move or a respawn drops a ripcord that was mid-countdown —
+            // otherwise the arriving ship stays armed and the next tick teleports
+            // it back through the old anchor.
+            SetRipcordModel(null);
             _sector = value;
             ArriveTrainingSector(value);
         }
@@ -1443,7 +1514,25 @@ public sealed partial class Ship : Model, IShipIgc
             if (dockChanged)
             {
                 if (value is not null)
+                {
                     ClearLifepodDeadline();
+                    // A-03 — docking runs native SetStation's `s->AddShip(this)`
+                    // (shipIGC.h:457), which is `pship->SetCluster(NULL)`
+                    // (stationIGC.cpp:282-285) and therefore clears any active
+                    // ripcord through SetCluster → SetRipcordModel(NULL)
+                    // (shipIGC.h:207-210). The port keeps docked ships in
+                    // _models, so without this clear a ship that docks
+                    // mid-countdown would keep ticking its ripcord while
+                    // berthed (Sector.ResolveRipcordCountdowns) and teleport out
+                    // on launch.
+                    SetRipcordModel(null);
+                    // B-03 — native SetStation resets the damage track for a
+                    // non-boarded ship (`if (m_pshipParent == NULL)` →
+                    // ResetDamageTrack(), shipIGC.h:453): a berth ends the
+                    // sortie's damage history, so the next life cannot credit a
+                    // kill to a previous attacker.
+                    if (ParentShip is null) ResetDamageTrack();
+                }
                 else if (HullType.HasCapability(DataHullTypeIGC.HabmLifepod))
                     ArmLifepodDeadline();
             }
@@ -3441,6 +3530,15 @@ public sealed partial class Ship : Model, IShipIgc
             return part;
         }
 
+        // A-08 — CcloakIGC::SetMountID (cloakigc.cpp:151-159): ANY mount-id
+        // change of the cloak part runs Deactivate() first, which clears the
+        // emitter and restores full visibility (cloakigc.h:87-95). The cloak
+        // only acts from equipped mount 0 (cloakigc.h:66-69), so mounting a
+        // cloak there always replaces the part the ship-level emitter state
+        // belonged to — drop that state exactly like native.
+        if (type.Type is DataPartTypeIGC.Cloak)
+            DeactivateCloak();
+
         // Realize a weapon subtype against the mission core (best-effort).
         if (type.Type is DataPartTypeIGC.Weapon w && Mission is { } mission)
         {
@@ -3628,6 +3726,11 @@ public sealed partial class Ship : Model, IShipIgc
             _cargo[CargoSlotForMount(mount)] = null;
             return;
         }
+        // A-08 — dismounting is SetMountID(c_mountNA) in native (DeletePart,
+        // shipIGC.cpp:1483) → CcloakIGC::Deactivate() (cloakigc.cpp:151-159):
+        // the cloak stops burning energy and the ship returns to full visibility
+        // before the part can be mounted anywhere else.
+        if (part.EquipmentType == EquipmentType.Cloak) DeactivateCloak();
         _parts.Remove(part);
         BumpLoadout();
         if (part.FunctionalWeapon is { } w)
@@ -4510,6 +4613,11 @@ public sealed partial class Ship : Model, IShipIgc
         if (part.FunctionalWeapon is { } w)
             _weapons.Remove(w);   // ppart->Terminate(): the realized weapon leaves too
         dropped = part;
+        // A-08 — a dropped/removed cloak part leaves its mount
+        // (SetMountID(c_mountNA), shipIGC.cpp:1483) → CcloakIGC::Deactivate()
+        // (cloakigc.cpp:151-159): visibility returns immediately, not on the
+        // next tick.
+        if (et == EquipmentType.Cloak) DeactivateCloak();
 
         // P173: raise the host seam so the server can broadcast a real
         // FM_S_LOADOUT_CHANGE(96) reflecting the loadout without this part
@@ -5414,6 +5522,10 @@ public sealed partial class Ship : Model, IShipIgc
         _parts.Clear();
         BumpLoadout();
         Array.Clear(_cargo);   // P192: a rebuilt loadout empties the cargo hold too
+        // A-08 — a wholesale clear terminates every part in native
+        // (DeletePart → SetMountID(c_mountNA) → CcloakIGC::Deactivate,
+        // cloakigc.cpp:151-159), so a mounted cloak's emitter cannot survive it.
+        DeactivateCloak();
         // Clearing the loadout removes any mounted shield, so the charge
         // fraction returns to 0 (no shield mounted ⇒ no shield capacity), the
         // same invariant a fresh ship has.
@@ -9436,7 +9548,18 @@ public sealed partial class Ship : Model, IShipIgc
     /// (native <c>SetCloaking(1.0)</c>, cloakigc.h:92; the matching
     /// <c>ChangeSignature(−signature)</c>, cloakigc.h:89, drops out of
     /// <see cref="EffectiveSignature"/> when <see cref="_cloakEmitterActive"/>
-    /// clears).</summary>
+    /// clears).
+    /// <para>P1138 — this is also the port's <c>CcloakIGC::Deactivate</c> for a
+    /// <b>mount-id change</b>: native's per-part <c>SetMountID</c> calls
+    /// <c>Deactivate()</c> whenever the mount differs (cloakigc.cpp:151-159) and
+    /// <c>DeletePart</c> dismounts with <c>SetMountID(c_mountNA)</c>
+    /// (shipIGC.cpp:1483), so mounting, swapping, dropping, clearing or
+    /// hull-changing a cloak all end the emitter. Callers that mutate the
+    /// ET_Cloak mount (<see cref="MountPart"/>, <see cref="RemoveFromHome"/>,
+    /// <see cref="TryRemovePart"/>, <see cref="ClearParts"/>,
+    /// <see cref="ChangeHull"/>) invoke it so the ship's visibility is restored
+    /// at the same instant native restores it — not one tick later.</para>
+    /// </summary>
     private void DeactivateCloak()
     {
         _cloakEmitterActive = false;
