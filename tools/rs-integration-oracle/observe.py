@@ -94,8 +94,9 @@ impl NetRandom {
         raise ValueError('map constructor observation anchor drift')
     world.write_text(text.replace('NetRandom::new(seed)', 'NetRandom::new(seed).coverage_named("map")'))
     death = target / 'src/server/live/death.rs'
-    replace_once(death, 'server_random: NetRandom::new(seed),',
-        'server_random: NetRandom::new(seed).coverage_named("server"),')
+    # RS-H69L: boot builds the stream in Host::new; successors clone it.
+    replace_once(death, 'Self::with_random(NetRandom::new(seed), lives)',
+        'Self::with_random(NetRandom::new(seed).coverage_named("server"), lives)')
     select = target / 'src/rules/rotation/select.rs'
     for before, after in (
         ('self.civ_seed_stream = Some(NetRandom::new(seed));', 'self.civ_seed_stream = Some(NetRandom::new(seed).coverage_named("civ"));'),
