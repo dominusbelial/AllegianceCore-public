@@ -24,7 +24,9 @@ public sealed partial class Game1
     {
         if (target is not { } t) return null;
         var type = ObjectTypeFor(t.Kind);
-        return type is { } ot ? new QueuedCommandState(t.CommandId, ot, t.Id) : null;
+        // P1137 — a received order's waypoint buoy is only identified by its
+        // sender plus id, so the target's provenance rides into the slot.
+        return type is { } ot ? new QueuedCommandState(t.CommandId, ot, t.Id, t.Sender) : null;
     }
 
     /// <summary>The orderable target kinds → native <c>ObjectType</c>; null for a
@@ -172,7 +174,7 @@ public sealed partial class Game1
             switch (tgt.Kind)
             {
                 case TargetKind.Buoy:
-                    if (world.CommandBuoys.TryGetValue(tgt.Id, out var buoy))
+                    if (world.TryCommandBuoy(tgt.Sender, tgt.Id, out var buoy))
                     { pos = Vec(buoy.Position); return true; }
                     break;
                 case TargetKind.Ship:

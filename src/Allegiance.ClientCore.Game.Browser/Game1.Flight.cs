@@ -411,7 +411,7 @@ public sealed partial class Game1
                 if (target.Kind == TargetKind.Station && world.Stations.TryGetValue(target.Id, out var station)) { targetPosition = Vec(station.Position); sector = station.ClusterId; }
                 if (target.Kind == TargetKind.Probe && world.Probes.TryGetValue(target.Id, out var probe)) { targetPosition = probe.Position; sector = probe.ClusterId; }
                 if (target.Kind == TargetKind.Warp && world.Warps.TryGetValue(target.Id, out var warp)) { targetPosition = Vec(warp.Position); sector = warp.ClusterId; }
-                if (target.Kind == TargetKind.Buoy && world.CommandBuoys.TryGetValue(target.Id, out var buoy)) { targetPosition = Vec(buoy.Position); sector = buoy.ClusterId; }
+                if (target.Kind == TargetKind.Buoy && world.TryCommandBuoy(target.Sender, target.Id, out var buoy)) { targetPosition = Vec(buoy.Position); sector = buoy.ClusterId; }
                 var warps = world.Warps.Values.Where(w => world.Warps.ContainsKey(w.DestinationId)).Select(w => new StarmapGotoRouter.AllWarp(new System.Numerics.Vector3(w.Position[0], w.Position[1], w.Position[2]), w.ClusterId, world.Warps[w.DestinationId].ClusterId)).ToArray();
                 if (TryResolveAutopilotGoal(own.SectorId, sector, targetPosition, warps, out var goal, out bool routed))
                     command = new(routed || target.Kind == TargetKind.Warp ? AutopilotSteering.Pursue(_ownSim.Position, _ownSim.Orientation, goal) : AutopilotSteering.SteerToward(_ownSim.Position, _ownSim.Orientation, goal, _ownSim.Velocity), FlightInput.AutopilotStateM(0, _cloakToggled));

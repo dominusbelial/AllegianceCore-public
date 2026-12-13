@@ -26,6 +26,31 @@ public abstract class TrainingMission
     private readonly List<Condition> _waitConditions = new();
     private readonly List<Condition> _keyConditions = new();
     private readonly List<RespawnData> _respawns = new();
+    // P1137 — the waypoint buoy ids this script has declared while building its
+    // goal tree. Native draws each one from the mission counter as the script
+    // runs (training/mission4.cpp:317,874); claiming them in the host at Start
+    // gives the port's fixed ids the same "cannot collide with a goto buoy"
+    // guarantee.
+    private readonly List<int> _buoyIds = new();
+
+    /// <summary>The waypoint buoy ids this mission declared at construction.</summary>
+    public IReadOnlyList<int> BuoyIds => _buoyIds;
+
+    /// <summary>Declare the next waypoint buoy id from a per-mission script
+    /// counter (<c>NewBuoyId</c>), recording it for the host's reservation.</summary>
+    protected int AllocateBuoyId(ref int next)
+    {
+        int id = next++;
+        _buoyIds.Add(id);
+        return id;
+    }
+
+    /// <summary>Declare a fixed waypoint buoy id from the mission's script.</summary>
+    protected int AllocateBuoyId(int id)
+    {
+        _buoyIds.Add(id);
+        return id;
+    }
 
     private Condition? _condition;
     private Condition? _deadCondition;
@@ -68,6 +93,11 @@ public abstract class TrainingMission
         CreateUniverse();
         if (Site is ITrainingLifecycleSite lifecycle) lifecycle.SetupTraining(GetMissionID());
         _condition = CreateMission();
+        // P1137 — the goal tree is built, so every waypoint buoy id is known:
+        // claim them in the host's mission before any order can allocate a goto
+        // buoy (native allocated them from the same counter as the script ran,
+        // training/mission4.cpp:317,874).
+        if (_buoyIds.Count > 0) Site.ReserveBuoyIds(_buoyIds);
         _condition.Start();
     }
 

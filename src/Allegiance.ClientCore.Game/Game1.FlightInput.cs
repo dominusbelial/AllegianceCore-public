@@ -3321,7 +3321,7 @@ public sealed partial class Game1
         {
             return tgt.Kind switch
             {
-                TargetKind.Buoy => world.CommandBuoys.TryGetValue(tgt.Id, out var buoy) ? buoy.ClusterId : null,
+                TargetKind.Buoy => world.TryCommandBuoy(tgt.Sender, tgt.Id, out var buoy) ? buoy.ClusterId : null,
                 TargetKind.Ship => world.Ships.TryGetValue(tgt.Id, out var sh) ? sh.SectorId : (short?)null,
                 TargetKind.Station => world.Stations.TryGetValue(tgt.Id, out var st) ? st.ClusterId : null,
                 TargetKind.Asteroid => world.Asteroids.TryGetValue(tgt.Id, out var ast) ? ast.ClusterId : null,
@@ -3365,7 +3365,7 @@ public sealed partial class Game1
         {
             return tgt.Kind switch
             {
-                TargetKind.Buoy => world.CommandBuoys.ContainsKey(tgt.Id),
+                TargetKind.Buoy => world.TryCommandBuoy(tgt.Sender, tgt.Id, out _),
                 TargetKind.Ship => world.Ships.TryGetValue(tgt.Id, out var ship) && !ship.IsDead,
                 TargetKind.Station => world.Stations.ContainsKey(tgt.Id),
                 TargetKind.Asteroid => world.Asteroids.ContainsKey(tgt.Id),

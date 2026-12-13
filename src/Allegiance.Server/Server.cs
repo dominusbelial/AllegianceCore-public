@@ -1453,27 +1453,31 @@ public sealed partial class Server : IDisposable
     /// if the ripper's command target is a same-side <see cref="Probe"/> in the
     /// target sector that <see cref="Probe.CanRipcord"/>, it is the anchor.</item>
     /// <item><b>Friendly <c>c_sabmRipcord</c> station</b> in the target sector
-    /// (<c>FindTarget</c> station tier, <c>shipIGC.cpp:3835-3838</c>): a
-    /// station on the requester's own side whose station type has the
-    /// <c>c_sabmRipcord</c> ability (<c>igc.h:747</c>).</item>
+    /// (<c>FindTarget</c> station tier, <c>shipIGC.cpp:3835-3838</c>): the
+    /// <b>nearest</b> friendly station whose station type has the
+    /// <c>c_sabmRipcord</c> ability (<c>igc.h:747</c>), measured from the goal
+    /// position when one exists and from the ripping ship's own position
+    /// otherwise (<c>common.cpp:492-493,534-541,622-630</c>).</item>
     /// <item><b>Friendly probe</b> (<c>shipIGC.cpp:3841-3896</c>, P454), for
     /// players only (<c>m_pilotType &gt;= c_ptPlayer</c>): the most recently
     /// deployed same-side <see cref="Probe.CanRipcord"/> probe in the target
     /// sector, or the one nearest the goal position (the command target's
     /// position) when one exists.</item>
     /// <item><b>Friendly ripcord-target ship</b> in the target sector
-    /// (<c>shipIGC.cpp:3898-3930</c>): a peer ship on the requester's side
-    /// whose hull can host a ripcord (light-ripcord refinement reproduced —
-    /// the target needs <c>c_habmIsRipcordTarget</c>, or additionally
-    /// <c>c_habmIsLtRipcordTarget</c> when the ripper's own hull has
-    /// <c>c_habmCanLtRipcord</c>, <c>shipIGC.cpp:3900-3906</c>).</item>
+    /// (<c>shipIGC.cpp:3898-3930</c>): the mission ship with the <b>lowest
+    /// ripcord debt</b> (ties broken by squared distance to the goal, then by
+    /// mission-ship order) whose hull can host a ripcord (light-ripcord
+    /// refinement reproduced — the target needs <c>c_habmIsRipcordTarget</c>,
+    /// or additionally <c>c_habmIsLtRipcordTarget</c> when the ripper's own hull
+    /// has <c>c_habmCanLtRipcord</c>, <c>shipIGC.cpp:3900-3906</c>).</item>
     /// </list>
     /// Deferred (documented, not silently dropped): the command-target
     /// <b>ship</b> tier (<c>shipIGC.cpp:3816-3831</c>) — an explicit
     /// follow-up; the warp-adjacent-cluster expansion
     /// (<c>shipIGC.cpp:3936-3972</c>) because it relies on per-side
-    /// <c>CanSee(w)</c> visibility and ripcord-debt ordering that this port
-    /// does not model, and — critically — on XXV_simple's densely-connected
+    /// <c>CanSee(w)</c> visibility (a ship/warp visibility seam this port's
+    /// anchor search deliberately does not re-open), and — critically — on
+    /// XXV_simple's densely-connected
     /// 13-sector web (38 warps) the real side-0 station is reachable from
     /// nearly every sector, so expansion would grant an anchor almost anywhere
     /// and make the <c>RIPCORD_DENIED</c> path unreachable in practice.
@@ -1523,14 +1527,35 @@ public sealed partial class Server : IDisposable
             cmdProbe.CanRipcord(now, ripcordSpeed))
             return new Ship.RipcordTarget((short)IgcObjectType.Probe, cmdProbe.Id, target.Id);
 
-        // Tier 2: friendly c_sabmRipcord station (shipIGC.cpp:3835-3838).
+        // Tier 2: friendly c_sabmRipcord station, NEAREST wins (shipIGC.cpp:3835-3838).
+        // Native asks FindTarget for (c_ttFriendly | c_ttStation) plus c_ttNearest
+        // when a goal exists, and FindTarget adds c_ttNearest ITSELF when the mask
+        // has neither c_ttFront nor c_ttNearest and there is a ship or a position
+        // (common.cpp:492-493). Its measurement origin is the caller's position —
+        // the goal position when one was passed, else the searching ship's own
+        // position (common.cpp:534-541) — and the winner is the smallest SQUARED
+        // distance under a strict `<` scan over the station list (common.cpp:570-575,
+        // 622-630), so an exact tie keeps the first station in list order.
+        // FindableModel supplies the station's own c_sabmRipcord ability and the
+        // friendly-side rule (common.cpp:294-320: an allied station is eligible
+        // only under bAllowAlliedRip, which is exactly this Friendly() predicate).
+        Vector3 origin = goal ?? ship.Position;   // FindTarget's pposition
+        float bestStationDist2 = float.MaxValue;
+        Ship.RipcordTarget? stationAnchor = null;
         foreach (var st in target.Stations)
         {
-            if (Friendly(st.SideId) &&
-                core.StationTypes.TryGetValue(st.StationTypeId, out var stype) &&
-                stype.HasCapability(DataStationTypeIGC.SabmRipcord))
-                return new Ship.RipcordTarget((short)IgcObjectType.Station, st.StationId, st.ClusterId);
+            if (!Friendly(st.SideId) ||
+                !core.StationTypes.TryGetValue(st.StationTypeId, out var stype) ||
+                !stype.HasCapability(DataStationTypeIGC.SabmRipcord))
+                continue;
+            float d2 = (new Vector3(st.Position[0], st.Position[1], st.Position[2]) - origin).LengthSquared();
+            if (d2 < bestStationDist2)
+            {
+                bestStationDist2 = d2;
+                stationAnchor = new Ship.RipcordTarget((short)IgcObjectType.Station, st.StationId, st.ClusterId);
+            }
         }
+        if (stationAnchor is not null) return stationAnchor;
 
         // Tier 3: friendly probe (shipIGC.cpp:3841-3896), players only
         // (m_pilotType >= c_ptPlayer). Search the target sector's probes; the
@@ -1559,21 +1584,67 @@ public sealed partial class Server : IDisposable
                 return new Ship.RipcordTarget((short)IgcObjectType.Probe, best.Id, target.Id);
         }
 
-        // Tier 4: friendly ripcord-target ship (shipIGC.cpp:3898-3930).
+        // Tier 4: friendly ripcord-target ship, LOWEST ripcord debt, tie-broken
+        // by squared distance to the goal (shipIGC.cpp:3898-3930).
         // Route the capability check through the IIgcSite override
         // (GetRipcordCluster, igc.h:4915-4921) so production callers exercise
         // the site seam (common.cpp:811,824; shipIGC.cpp:3741,4262).
+        //
+        // Candidate set — native fills `pairs` at shipIGC.cpp:3724-3770: EVERY
+        // mission ship except GetSourceShip() (self, or a turret/passenger's
+        // parent, shipIGC.h:1481-1484), on the friendly side (allied only under
+        // bAllowAlliedRip), whose GetRipcordCluster is non-null (base-hull
+        // capability + a cluster), and which the tier loop keeps because its
+        // pair cluster is the searched cluster (shipIGC.cpp:3905). NPC hulls are
+        // candidates in native. The port iterated _peerShips (connected players
+        // only), which native does not have as a concept — that both dropped
+        // every NPC ripcord-target hull and made the live server's player-only
+        // list the ordering. The mission ship registry is the port's ShipList
+        // (Mission.Registry.cs, native missionigc.h ship-list order).
+        //
+        // Debt — native GetRipcordDebt()/AdjustRipcordDebt() (shipIGC.h:1841-1859)
+        // is a per-ship counter: SetRipcordModel adds the RIPPER's RipcordCost to
+        // a ship anchor and removes it when the anchor is swapped or cleared.
+        // The port derives the same quantity from the live ripcord models, so no
+        // cached counter can desynchronize when a hull changes mid-ripcord (the
+        // native counter then keeps the stale cost in the debt until the clear
+        // subtracts the NEW cost — an era-constraint accounting slip).
         short habm = ship.HullType.HasCapability(DataHullTypeIGC.HabmCanLtRipcord)
             ? (short)(DataHullTypeIGC.HabmIsRipcordTarget | DataHullTypeIGC.HabmIsLtRipcordTarget)
             : DataHullTypeIGC.HabmIsRipcordTarget;
-        foreach (var peer in _peerShips.Values)
+        var missionShips = ship.Mission.GetShips();
+        var debts = new List<(short AnchorId, float Cost)>();
+        foreach (var r in missionShips)
+            if (r.RipcordModel is { } m && m.Ot == (short)IgcObjectType.Ship)
+                debts.Add((m.Oid, r.HullType.RipcordCost));
+
+        Ship? bestShip = null;
+        float bestDebt = float.MaxValue;
+        float bestShipDist2 = float.MaxValue;
+        foreach (var candidate in missionShips)
         {
-            var s = peer.Ship;
-            if (!ReferenceEquals(s, ship) && s.Sector is not null &&
-                s.Sector.Id == target.Id && Friendly(s.SideId) &&
-                _host.GetRipcordCluster(s, habm) is not null)
-                return new Ship.RipcordTarget((short)IgcObjectType.Ship, s.Id, target.Id);
+            var s = candidate;
+            if (ReferenceEquals(s, ship) || ReferenceEquals(s, ship.ParentShip)) continue;   // GetSourceShip()
+            if (s.Sector is null || s.Sector.Id != target.Id || !Friendly(s.SideId)) continue;
+            if (_host.GetRipcordCluster(s, habm) is null) continue;
+            float debt = 0f;
+            foreach (var (anchorId, cost) in debts)
+                if (anchorId == s.Id) debt += cost;
+            // Native compares with exact float equality on the tie break and
+            // updates the tied distance whenever a lower debt wins.
+            float d2 = goal is { } g ? (s.Position - g).LengthSquared() : float.MaxValue;
+            bool better = goal is not null
+                ? debt < bestDebt || (debt == bestDebt && d2 < bestShipDist2)
+                : debt < bestDebt;
+            if (better)
+            {
+                bestDebt = debt;
+                bestShipDist2 = d2;
+                bestShip = s;
+            }
         }
+        if (bestShip is not null)
+            return new Ship.RipcordTarget((short)IgcObjectType.Ship, bestShip.Id, target.Id);
 
         return null;
     }

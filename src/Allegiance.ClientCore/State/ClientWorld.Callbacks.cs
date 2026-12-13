@@ -293,7 +293,10 @@ public sealed partial class ClientWorld
     public void ReceiveChat(ChatBuoy message)
     {
         if (IsPilotMuted(message.Cd.SidSender)) return;
-        RegisterCommandBuoy(message.Db); // trekigc.cpp:4494-4496: import the buoy before its order
+        // trekigc.cpp:4494-4496: import the buoy before its order. P1137 — with
+        // the sender, so a teammate's provisional id (every client counts down
+        // from 30000 independently) can never overwrite a different buoy.
+        RegisterCommandBuoy(message.Db, message.Cd.SidSender);
 
         // P787b — SIM-0172: the same default-on unknown-VC filter as the chat
         // path (native's buoys go through the same ReceiveChat,

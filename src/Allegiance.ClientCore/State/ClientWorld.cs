@@ -2393,7 +2393,7 @@ public sealed partial class ClientWorld
         _buildingEffects.Clear();
         _constructionVisuals.Clear();
         _treasures.Clear();
-        _commandBuoys.Clear();
+        ClearCommandBuoys();
         _importClock.Reset();
         _treasureClockSeeded = false;
         _chaff.Clear();
@@ -2927,7 +2927,7 @@ public sealed partial class ClientWorld
                 _constructionVisuals[id] = effect;
         ShipWarnings.Reset();
         _treasures.Clear();
-        _commandBuoys.Clear();
+        ClearCommandBuoys();
         MarkSnapshotDirty();
         // On first arrival this is the "here is your ship" assignment.
         MyShipId ??= set.Ship.ShipId;
@@ -3668,11 +3668,19 @@ public sealed partial class ClientWorld
         {
             _moneyRequest = null;
             _lastCommandOrMoneySender = u.SenderId;
-            _myQueuedCommand = new QueuedCommandState(u.CommandId, u.TargetType, u.TargetId);
+            // P1137 — the sender rides along so a teammate's waypoint order
+            // resolves to the buoy THAT sender sent, even when another client
+            // (or my own order) picked the same provisional id.
+            var next = new QueuedCommandState(u.CommandId, u.TargetType, u.TargetId, u.SenderId);
+            var replaced = _myQueuedCommand;
+            _myQueuedCommand = next;
+            ReleaseCommandBuoy(replaced);
         }
         else
         {
+            var replaced = _myQueuedCommand;
             _myQueuedCommand = null;
+            ReleaseCommandBuoy(replaced);
             // Native clears the sender when the queued command times out
             // (WinTrek.cpp:7687), so a later Reject can't reply to a stale sender.
             if (_moneyRequest is null) _lastCommandOrMoneySender = Na;
@@ -5601,7 +5609,7 @@ public sealed partial class ClientWorld
         _buildingEffects.Clear();
         _constructionVisuals.Clear();
         _treasures.Clear();
-        _commandBuoys.Clear();
+        ClearCommandBuoys();
         _treasureClockSeeded = false;
         _chaff.Clear();
         _explosions.Clear();

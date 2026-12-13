@@ -144,8 +144,8 @@ public class Mission6 : TrainingMission
         }
 
         // Enemy spawn actions (mission6.cpp:493-507): scout + fighter that respawn near the carrier.
-        int nearNeptuneAlephBuoy = GenId(5001);
-        int homeSectorBuoy = GenId(5002);
+        int nearNeptuneAlephBuoy = AllocateBuoyId(5001); // P1137: claimed in the host mission
+        int homeSectorBuoy = AllocateBuoyId(5002);
         _enemy1Action = new CreateDroneAction(Site, "Enemy Scout", Enemy1Id, 310, 1, PilotWingman);
         _enemy1Action.SetCreatedLocation(EnemySector, new Vector3(-140f, 280f, -20f));
         _enemy1Action.SetCreatedLocationAtShipID(EnemyCarrierId, default);
@@ -443,7 +443,7 @@ public class Mission6 : TrainingMission
             goal.AddStartAction(s);
             goal.AddStartAction(f);
             goal.AddStartAction(b);
-            int insideHomeBuoy = GenId(5003);
+            int insideHomeBuoy = AllocateBuoyId(5003);
             goal.AddStartAction(new CreateWaypointAction(Site, insideHomeBuoy, new Vector3(1500f, 2500f, 300f), StartSector, DataBuoyIGC.CBuoyWaypoint, false));
             goal.AddStartAction(new SetCommandAction(Site, new TargetRef(ObjectType.Ship, EnemyCarrierId), CommandAccepted,
                 new TargetRef(ObjectType.Buoy, insideHomeBuoy), CmdGoto));

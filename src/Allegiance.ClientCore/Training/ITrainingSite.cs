@@ -141,6 +141,13 @@ public interface ITrainingSite
     // ── world creation (native actions) ────────────────────────────────────────────
     /// <summary><c>CreateWaypointAction::Execute</c> — spawn a waypoint buoy (<c>createwaypointaction.cpp:37</c>).</summary>
     void CreateWaypoint(int buoyId, Vector3 position, int sectorId, int buoyType, bool visible);
+    /// <summary>P1137 — claim the waypoint buoy ids this mission's script declares,
+    /// so the host's mission-wide buoy counter (<c>Igc/missionigc.h:852-855</c>) can
+    /// never hand the same id to a goto buoy. Native training scripts allocate their
+    /// ids FROM that counter (<c>training/mission4.cpp:317,874</c>); the port's fixed
+    /// ids need this reservation to reproduce the same "one counter, no collisions"
+    /// guarantee. Default: nothing (a fake site has no mission to reserve in).</summary>
+    void ReserveBuoyIds(IReadOnlyList<int> ids) { }
     /// <summary><c>CreateProbeAction::Execute</c> — spawn a probe (<c>createprobeaction.cpp:38</c>).</summary>
     void CreateProbe(int probeId, int typeId, Vector3 position, int sideId, int sectorId);
     /// <summary><c>TrainingMission::CreateDrone</c> (<c>trainingmission.cpp:588</c>); returns the new ship id.

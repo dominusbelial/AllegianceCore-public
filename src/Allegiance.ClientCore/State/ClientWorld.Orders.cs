@@ -27,13 +27,23 @@ public sealed partial class ClientWorld
     }
     public void AcknowledgeTrainingCommand(int commandId) => LastAcknowledgedCommand = commandId;
 
-    public void ClearAcceptedCommand() => MyAcceptedCommand = null;
+    public void ClearAcceptedCommand()
+    {
+        var replaced = MyAcceptedCommand;
+        MyAcceptedCommand = null;
+        ReleaseCommandBuoy(replaced);   // after the slot changes, or it still names the buoy
+    }
 
     /// <summary>HUD-8b — install/clear the current target command mirror of native
     /// <c>SetCommand(c_cmdCurrent, …)</c> (shipIGC.h:721-772). A <c>null</c> target
     /// clears the slot exactly like native <c>SetCommand(c_cmdCurrent, NULL,
     /// c_cidNone)</c>. Access under the session gate.</summary>
-    public void SetCurrentCommand(QueuedCommandState? command) => MyCurrentCommand = command;
+    public void SetCurrentCommand(QueuedCommandState? command)
+    {
+        var replaced = MyCurrentCommand;
+        MyCurrentCommand = command;
+        ReleaseCommandBuoy(replaced);
+    }
 
     /// <summary>Native RejectQueuedCommand(true, true), WinTrek.cpp:10583-10623.
     /// P755 also sends the native voNegativeSound reply to the order's sender.</summary>
@@ -41,7 +51,9 @@ public sealed partial class ClientWorld
     {
         if (_lastCommandOrMoneySender != MyShipId && _ships.ContainsKey(_lastCommandOrMoneySender))
             SendNegativeChat(_lastCommandOrMoneySender);
+        var replaced = _myQueuedCommand;
         _myQueuedCommand = null;
+        ReleaseCommandBuoy(replaced);
         _lastCommandOrMoneySender = Na;
     }
 
@@ -83,8 +95,102 @@ public sealed partial class ClientWorld
     // Native local buoy creation precedes SetQueuedCommand (mission4.cpp:333-337).
     // CHATBUOY imports the same geometry for ordinary remote waypoint orders.
     private readonly Dictionary<short, DataBuoyIGC> _commandBuoys = new();
+    // P1137 — received buoys keyed by their PROVENANCE. Each client hands out
+    // provisional waypoint ids from its own counter counting down from 30000
+    // (Game1.Commanding.cs `_positionBuoyId`, browser `_waypointId`), so two
+    // clients using the same number is expected; the id alone is not an identity.
+    // Native never sees this: every buoy comes from one mission-wide
+    // GenerateNewBuoyID counter (Igc/missionigc.h:852-855, Igc/buoyigc.cpp:58),
+    // which independent client missions cannot reproduce without a wire change.
+    private readonly Dictionary<(short Sender, short BuoyId), DataBuoyIGC> _senderBuoys = new();
+    // Who claimed each shared id-table entry (Na = this client's own/local buoy).
+    private readonly Dictionary<short, short> _commandBuoyOwners = new();
     public IReadOnlyDictionary<short, DataBuoyIGC> CommandBuoys => _commandBuoys;
-    public void RegisterCommandBuoy(DataBuoyIGC buoy) => _commandBuoys[buoy.BuoyId] = buoy;
+
+    /// <summary>A locally created buoy (the player's own waypoint order, or the
+    /// training host's) owns its id outright.</summary>
+    public void RegisterCommandBuoy(DataBuoyIGC buoy) => RegisterCommandBuoy(buoy, Na);
+
+    /// <summary>The local player's own orders and echoes are one provenance
+    /// (whatever id the server echoes as their sender).</summary>
+    private short BuoySender(short sender) =>
+        sender is Na or < 0 || sender == MyShipId ? Na : sender;
+
+    /// <summary>
+    /// P1137 — register a waypoint buoy with the ship that sent it.
+    /// <list type="bullet">
+    /// <item>The local player's own buoy (and its own CHATBUOY echo) always wins
+    /// its id (<c>sender == MyShipId</c> or <c>Na</c>).</item>
+    /// <item>Every received buoy is stored under <c>(sender, id)</c>, so two
+    /// senders that happen to pick the same number keep BOTH targets.</item>
+    /// <item>A received buoy may fill the shared id table only while that id is
+    /// free — it can never overwrite a different buoy (my own waypoint, or an
+    /// earlier sender's). That is the defect this fixes: my autopilot re-resolves
+    /// its target by id each frame (<c>Game1.Flight.cs</c>), so a teammate's
+    /// order must never replace my point.</item>
+    /// </list>
+    /// </summary>
+    public void RegisterCommandBuoy(DataBuoyIGC buoy, short sender)
+    {
+        short key = BuoySender(sender);
+        _senderBuoys[(key, buoy.BuoyId)] = buoy;
+        if (key < 0)
+        {
+            _commandBuoys[buoy.BuoyId] = buoy;
+            _commandBuoyOwners[buoy.BuoyId] = key;
+        }
+        else if (_commandBuoys.TryAdd(buoy.BuoyId, buoy)) _commandBuoyOwners[buoy.BuoyId] = key;
+    }
+
+    /// <summary>Resolve a waypoint buoy by provenance: the sender's own buoy
+    /// first, then a shared id-table entry owned by that same sender (or by this
+    /// client for its own orders).</summary>
+    public bool TryCommandBuoy(short sender, short id, out DataBuoyIGC buoy)
+    {
+        short key = BuoySender(sender);
+        if (_senderBuoys.TryGetValue((key, id), out buoy)) return true;
+        if (!_commandBuoys.TryGetValue(id, out buoy)) return false;
+        return _commandBuoyOwners.GetValueOrDefault(id, Na) == key;
+    }
+
+    /// <summary>Resolve a waypoint buoy whose provenance is unknown (a local
+    /// selection or a caller that only ever sees this client's own buoys).</summary>
+    public bool TryCommandBuoy(short id, out DataBuoyIGC buoy) =>
+        TryCommandBuoy(Na, id, out buoy);
+
+    /// <summary>Resolve a command's waypoint target with the order's sender.</summary>
+    public bool TryCommandBuoy(QueuedCommandState command, out DataBuoyIGC buoy) =>
+        TryCommandBuoy(command.SenderId, command.TargetId, out buoy);
+
+    private (short Sender, short BuoyId)? BuoyKeyOf(QueuedCommandState? command) =>
+        command is { TargetType: IgcObjectType.Buoy } c ? (BuoySender(c.SenderId), c.TargetId) : null;
+
+    /// <summary>P1137 — drop a consumed/replaced order's received buoy once no
+    /// command slot still names it, so the provenance table cannot grow with
+    /// every teammate waypoint for a whole mission. The client's own buoys are
+    /// never pruned (their ids are still the player's live waypoints).</summary>
+    private void ReleaseCommandBuoy(QueuedCommandState? command)
+    {
+        if (BuoyKeyOf(command) is not { } key || key.Sender < 0) return;
+        if (key == BuoyKeyOf(_myQueuedCommand) || key == BuoyKeyOf(MyAcceptedCommand) ||
+            key == BuoyKeyOf(MyCurrentCommand)) return;
+        _senderBuoys.Remove(key);
+        // Their buoy also claimed the shared id: release it so the id is free
+        // again, and so a later lookup cannot resolve the dropped order.
+        if (_commandBuoyOwners.GetValueOrDefault(key.BuoyId, Na) == key.Sender)
+        {
+            _commandBuoyOwners.Remove(key.BuoyId);
+            _commandBuoys.Remove(key.BuoyId);
+        }
+    }
+
+    /// <summary>Drop every waypoint buoy (mission end / world reset).</summary>
+    private void ClearCommandBuoys()
+    {
+        _commandBuoys.Clear();
+        _senderBuoys.Clear();
+        _commandBuoyOwners.Clear();
+    }
 
     public bool TryCommandTarget(QueuedCommandState command, out short sector, out string name)
     {
@@ -99,7 +205,7 @@ public sealed partial class ClientWorld
                 sector = asteroid.ClusterId; name = asteroid.Name; return true;
             case IgcObjectType.Warp when _warps.TryGetValue(command.TargetId, out var warp):
                 sector = warp.ClusterId; name = warp.Name; return true;
-            case IgcObjectType.Buoy when _commandBuoys.TryGetValue(command.TargetId, out var buoy):
+            case IgcObjectType.Buoy when TryCommandBuoy(command, out var buoy):
                 sector = buoy.ClusterId; name = "waypoint"; return true;
             case IgcObjectType.Probe when _probes.TryGetValue(command.TargetId, out var probe):
                 sector = probe.ClusterId; name = $"probe {probe.ProbeId}"; return true;
@@ -212,10 +318,18 @@ public sealed partial class ClientWorld
             commanded.AcceptedTargetId = order.ObjectID;
         }
         if (order.ShipID != MyShipId) return;
+        // P1137 — a waypoint order's buoy id is unique per SENDER, so a slot that
+        // keeps naming the same target as a slot that already knows the sender
+        // keeps that provenance (the native accepted→current copy,
+        // WinTrek.cpp:10408-10412, carries the whole command).
+        QueuedCommandState WithKnownSender(QueuedCommandState next, QueuedCommandState? previous) =>
+            previous is { } p && p.TargetType == next.TargetType && p.TargetId == next.TargetId
+                ? next with { SenderId = p.SenderId } : next;
         if (order.Command == OrderChange.CmdAccepted)
         {
             MyAcceptedCommand = order.CommandId == OrderChange.CidNone ? null
-                : new QueuedCommandState(order.CommandId, order.ObjectType, order.ObjectID);
+                : WithKnownSender(new QueuedCommandState(order.CommandId, order.ObjectType, order.ObjectID),
+                    MyAcceptedCommand);
         }
         else if (order.Command == OrderChange.CmdCurrent)
         {
@@ -223,7 +337,8 @@ public sealed partial class ClientWorld
             // SetTarget sends command=c_cmdCurrent; objectID=NA clears it).
             MyCurrentCommand = order.ObjectID == Na
                 ? null
-                : new QueuedCommandState(order.CommandId, order.ObjectType, order.ObjectID);
+                : WithKnownSender(new QueuedCommandState(order.CommandId, order.ObjectType, order.ObjectID),
+                    MyAcceptedCommand);
         }
     }
 }

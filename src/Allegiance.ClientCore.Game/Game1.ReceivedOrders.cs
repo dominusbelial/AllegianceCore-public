@@ -77,7 +77,7 @@ public sealed partial class Game1
         // HUD-12b — native TK_TargetCommand copies the ACCEPTED slot's id
         // verbatim into c_cmdCurrent (WinTrek.cpp:10408-10412), including
         // c_cidNone; only c_cidDefault resolves through GetDefaultOrder.
-        return kind is { } k ? new AutopilotTarget(k, c.TargetId, name, c.CommandId, UseDefault: false) : null;
+        return kind is { } k ? new AutopilotTarget(k, c.TargetId, name, c.CommandId, UseDefault: false, Sender: c.SenderId) : null;
     }
 
 }

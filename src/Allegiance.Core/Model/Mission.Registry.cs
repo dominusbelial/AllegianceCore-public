@@ -83,9 +83,58 @@ public sealed partial class Mission
     private readonly MissionRegistry<Sector> _clusterRegistry = new(v => v.Id);
     private readonly MissionRegistry<Ship> _shipRegistry = new(v => v.Id);
     private readonly MissionRegistry<Buoy> _buoyRegistry = new(v => v.Id);
-    // Igc/missionigc.h:389,852-855: buoy IDs use their own mission counter.
+    // Igc/missionigc.h:389,852-855: buoy IDs use their own mission counter —
+    // ONE counter for every buoy source (`m_nextBuoyID(0)`, `m_nextBuoyID++`).
+    // Training scripts draw their waypoint ids from the same counter
+    // (training/mission4.cpp:317,874, training/mission2.cpp:212,
+    // training/mission6.cpp:494-495, training/mission10.cpp:490-491), so native
+    // cannot hand the same id to a script buoy and to a goto buoy (the
+    // ship's own waypoint buoy, Ship.GotoWaypoint → GenerateNewBuoyID).
     private short _nextBuoyId;
-    internal short GenerateNewBuoyID() => _nextBuoyId++;
+    // Ids that are already owned and must never be handed out again: every id
+    // the counter has returned, every buoy registered with a fixed id
+    // (AddBuoy), and every id a training script declares up front
+    // (ReserveBuoyId). P1137 — the port fixes the training ids (700+, 950+,
+    // 5001+, 8801+) instead of drawing them from this counter, so the reservation
+    // is what restores native's "one counter, no collisions" guarantee.
+    // A fixed bitmap (one bit per short id) keeps the goto path allocation-free:
+    // P869b requires zero bytes per waypoint order after warmup.
+    private readonly ulong[] _buoyIdsInUse = new ulong[(short.MaxValue + 64) / 64];
+
+    private bool BuoyIdInUse(short id) =>
+        id >= 0 && (_buoyIdsInUse[id >> 6] & (1UL << (id & 63))) != 0;
+
+    private void MarkBuoyId(short id)
+    {
+        if (id >= 0) _buoyIdsInUse[id >> 6] |= 1UL << (id & 63);
+    }
+
+    /// <summary>Native <c>GenerateNewBuoyID</c> (<c>Igc/missionigc.h:852-855</c>),
+    /// skipping any id another buoy source already owns.</summary>
+    internal short GenerateNewBuoyID()
+    {
+        for (int guard = 0; guard < short.MaxValue; guard++)
+        {
+            short id = _nextBuoyId++;
+            if (id < 0) continue;                       // the native counter is unsigned; wrap past 0x7fff
+            if (BuoyIdInUse(id) || _buoyRegistry.Get(id) is not null) continue;
+            MarkBuoyId(id);
+            return id;
+        }
+        throw new InvalidOperationException("no free buoy id in this mission");
+    }
+
+    /// <summary>Claim a fixed buoy id (a training script's waypoint, or a buoy
+    /// registered by <see cref="AddBuoy"/>) so the mission counter can never
+    /// return it, and step the counter past it exactly as native's single
+    /// counter would have.</summary>
+    public void ReserveBuoyId(short id)
+    {
+        if (id < 0) return;
+        MarkBuoyId(id);
+        if (id >= _nextBuoyId)
+            _nextBuoyId = id == short.MaxValue ? (short)0 : (short)(id + 1);
+    }
     private Side? _teamLobby;
     // Native modelIGC.h:149-170 owns the site on the model. Its constructor
     // only stores flags/owner (FedSrv.CPP:10692-10709); visibility already lives
@@ -215,6 +264,9 @@ public sealed partial class Mission
 
     public void AddBuoy(Buoy value)
     {
+        // Igc/buoyigc.cpp:58: a buoy created with an explicit id keeps it, and
+        // the mission counter must then never hand the same id out again.
+        ReserveBuoyId(value.Id);
         ObserveGotoBuoys(); AttachThingSite(value); _buoyRegistry.Add(value);
         AttachBuoyPickable(value);
     }
