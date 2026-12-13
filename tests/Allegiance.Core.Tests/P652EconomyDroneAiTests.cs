@@ -77,7 +77,14 @@ public class P652EconomyDroneAiTests
         m.PlaceShip(ship, m.Sectors[0]);
         m.Sectors[0].Update(0.25);
         Assert.Equal(25f, ship.Ore);
-        Assert.Equal(975f, rock.OreRemaining);
+        // P1140 C-09 — the tick mines FIRST (native PlotShipMove accrual runs
+        // before the models-Update regrowth, clusterIGC.cpp:205-247), so the
+        // rock is drained to exactly 975 and only THEN regrows a sliver
+        // (asteroidigc.h:52-55: dt × regen × (oreMax − ore)). The old exact
+        // 975f pinned the port's pre-fix regrow-first order, where the rock was
+        // full at regen time (zero headroom → zero gain).
+        float regen = m.Core.Constants.FloatConstants[14];   // c_fcidHe3Regeneration (Sector.He3Regeneration)
+        Assert.Equal(975f + 0.25f * regen * (rock.OreMax - 975f), rock.OreRemaining, 3);
         Assert.True(ship.IsMining); Assert.Same(rock, ship.MiningAsteroid);
         for (int i = 2; i <= 8; i++) m.Sectors[0].Update(i * 0.25);
         Assert.Equal(150f, ship.Ore);

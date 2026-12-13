@@ -2259,6 +2259,14 @@ private void CompleteStartCountdown(Mission mission, double now)
         // transition time also anchors the periodic cadence (NextPaydayTime =
         // now + 60s) so the next payday is exactly 60s later, never immediately
         // again and never 15s early from the Starting-phase arm.
+        // P1140 C-01 — BEFORE the seed/payout, the per-player start reset native
+        // runs over every ship seated on each side (fsmission.cpp:2004-2023):
+        // the leader donates to nobody, every player wallet is zeroed, and every
+        // non-leader player is pointed at the team leader for autodonate. Players
+        // seated during the pre-game hold never pass the join-time P197 hook
+        // (gated on Started/Starting), so without this they would keep any money
+        // they arrived with and never donate to the commander.
+        SeedStartWalletsAndDonations(mission);
         mission.ApplyStartingMoneyAndInitialPayday(now);
 
         Console.WriteLine($"[start] mission #{_missions.IndexOf(mission)} countdown elapsed -> STAGE_STARTED, broadcasting ENTER_GAME");
@@ -2270,6 +2278,54 @@ private void CompleteStartCountdown(Mission mission, double now)
         // NotStarted/Starting stage at join — must learn the game really started,
         // not just the next new joiner.
         BroadcastMissionStageToMission(mission, MissionStage.Started);
+    }
+
+    /// <summary>P1140 C-01 — the per-player start reset every game start runs
+    /// over the ships seated on each side, the port of
+    /// <c>CFSMission::StartCountdown</c>'s side loop
+    /// (<c>FedSrv/fsmission.cpp:2004-2023</c>):
+    /// <list type="number">
+    /// <item><b>Leader first</b> (<c>:2005-2006</c>) — the side leader's own
+    /// autodonate target is cleared (silently, <c>bSend:false</c>) "so he is a
+    /// legitimate autodonate target" for everyone else.</item>
+    /// <item><b>Wallet zeroed</b> (<c>:2015</c>) — <c>pfsShip-&gt;SetMoney(0)</c>:
+    /// every seated player starts the game with an empty personal wallet, whatever
+    /// they carried into the mission. (Native's neighbouring <c>:2016</c>
+    /// <c>SetTreasureObjectID(NA)</c> and <c>:2020</c> <c>SetJustJoined(true)</c>
+    /// have no port counterpart — the port tracks neither per-player treasure
+    /// ownership nor a just-joined flag.)</item>
+    /// <item><b>Donate to the commander</b> (<c>:2022-2023</c>) — every
+    /// non-leader player is pointed at the team leader with
+    /// <c>SetAutoDonate(pfsLeader, 0, false)</c>. The port passes
+    /// <c>bSend:true</c> per member: native delivers the relationship through the
+    /// side-group flush + <c>SendMissionInfo</c> resync (<c>:2026,2031</c>) that
+    /// it runs right after this loop, and the port has no start-time mission-info
+    /// resync — the per-member AUTODONATE(116) is the port's established way to
+    /// make a donate relationship visible on the wire (same convention as the
+    /// join path, <c>Server.Lobby.cs</c> P197, and the
+    /// <see cref="SetAutoDonate"/> batch note).</item>
+    /// </list>
+    /// Runs from <see cref="CompleteStartCountdown"/> BEFORE
+    /// <see cref="Mission.ApplyStartingMoneyAndInitialPayday"/>, matching the
+    /// native order (wallets cleared in StartCountdown, DoPayday at
+    /// <c>fsmission.cpp:2278</c> afterwards): the zeroing must not erase the
+    /// starting payout. Players who join AFTER the start are handled by the
+    /// join-time P197 hook instead; this covers everyone seated pre-countdown.</summary>
+    private void SeedStartWalletsAndDonations(Mission mission)
+    {
+        foreach (var side in mission.Sides)
+        {
+            var leader = LeaderShip(mission, side.Id);
+            if (leader is { } leaderShip && LiveOf(leaderShip) is { } leaderLive)
+                SetAutoDonate(leaderLive, null, 0, bSend: false);   // fsmission.cpp:2005-2006
+            foreach (var live in _peerShips.Values)
+            {
+                if (!ReferenceEquals(live.Ship.Mission, mission) || live.Ship.SideId != side.Id) continue;
+                live.Wallet.Money = 0;                              // pfsShip->SetMoney(0), fsmission.cpp:2015
+                if (leader is null || ReferenceEquals(live.Ship, leader)) continue;
+                SetAutoDonate(live, leader, 0, bSend: true);        // fsmission.cpp:2022-2023
+            }
+        }
     }
 
 /// <summary>P180 — broadcast <c>ENTER_GAME(128)</c> to every connected peer on

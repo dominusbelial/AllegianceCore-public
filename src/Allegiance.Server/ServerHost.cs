@@ -1842,7 +1842,13 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
         if (pstationOld is null && station.SideId == ship.SideId && side is not null)
         {
             var ttbm = TechTreeBitMask.Empty;
-            foreach (var part in ship.Parts)
+            // P1140 C-05 — native walks pship->GetParts() (FedSrv.CPP:13201-13205),
+            // which INCLUDES cargo-mounted parts (a cargo part is an ordinary
+            // m_parts member at a negative mount — magazineigc.cpp:65-88 AddPart);
+            // a part the ship merely CARRIES in its hold still hands its effect
+            // techs to the side on first dock. The port keeps cargo in a separate
+            // CargoHold array, so concatenate it into the walk.
+            foreach (var part in ship.Parts.Concat(ship.CargoHold.OfType<MountedPart>()))
             {
                 var effectTechs = TechTreeBitMask.FromBytes(part.Type.TtbmEffects);
                 ttbm = ttbm.Or(effectTechs);

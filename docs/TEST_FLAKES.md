@@ -12457,3 +12457,32 @@ the unchanged environment and assertions; they do not turn Fast green.
 Local evidence: `.scratch/rs-h69n/fast-results/summary.json` and
 `.scratch/rs-h69n/fast-isolation/`. The [lane report](reports/RS_H69N_DEFEND_RETREAT_AND_LAUNCHER_RECEIPTS.md)
 and its portable receipt retain the final outcomes.
+
+## P1140 Fast sweep observations — 2026-12-13 UTC-05:00
+
+The P1140 economy/resupply parity lane ran the required locked Fast sweep
+twice (`TestResults/tiers-20261213T192031.389976Z/`: 17,808 cases in 732.9 s;
+`TestResults/tiers-20261213T194028.088335Z/`: 17,808 cases in 789.6 s). The
+first sweep's P652/P817 mining-equality and InitialMinerSpawn-control failures
+were genuine consequences of the lane's C-09/C-03 fixes and their test
+expectations were updated accordingly (reported in P1140_REPORT.md). The
+remaining failures below are sweep-context flakes: each passes **3× alone**
+under the shared lock and touches no code this lane changed (client texture
+cache, transport measurement jitter, NPC wingman/miner decision timing); no
+equivalence with the ledgered signatures is inferred beyond the family.
+
+| Test | Full Fast observation | Fresh isolated follow-up |
+| --- | --- | --- |
+| `P1097SectorTextureTests.Same_source_is_admitted_once_and_poster_conversion_is_distinct` | `Assert.True()` failure at line 45 (sweep, 2 s) | pass / pass / pass (20/20/15 ms) — sibling-method family already ledgered above (`Required_lookup_joins_the_inflight_read…`, sweep-only) |
+| `NpcWingmanDefendLiveTests.Defender_disengages_when_chased_enemy_flees_and_returns_to_charge` | sweep failure (3 s) | pass / pass / pass (≈1 s each) — this method is already ledgered as a persistent sweep-context failure in the P932-era entries above |
+| `P1048IngressAndLatencyTests.Loopback_WS_and_TCP_round_trip_and_actual_framing_overhead_are_measured` | second sweep: `Assert.Equal` 5 vs 5.1953125 at line 147 (measurement jitter under load) | pass / pass / pass (≈210 ms each) |
+| `MinerDecisionCycleLiveTests.Accepted_return_to_base_slot_cleared_on_dock` (P652 + P817Native rows) | second sweep: `Assert.NotNull(Nullable<short>)` at line 404 (15 s row; absent from the first sweep) | pass / pass / pass (both rows, ≈2 s each) |
+
+Eight further Fast executions exceeded the calibrated 13.311 s limit
+(P800 hull-render 13.676 s, SC2 support selection civ 3 16.245 s, P704 tech
+loadout 13.653 s, P814b turret carrier 15.711 s, P796 varied loadout civ 25
+15.899 s / civ 35 27.300 s, SC2 support selection civ 25 27.867 s, P999
+strategy reachability civ 5 14.990 s). The P814b/P796-civ-35/SC2-civ-25/P999
+entries match the slow-execution families ledgered in the RS-H69N section
+above; the remaining four are the same heavy fixture families at margins close
+to the calibrated limit. No new cause is inferred and no threshold changed.

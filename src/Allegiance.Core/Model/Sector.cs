@@ -5007,15 +5007,6 @@ public sealed partial class Sector : IClusterIgc
             return;
         }
 
-        // Regenerate every mineable rock first (asteroidigc.h:47-56), so a
-        // rock freshly drained at the previous tick has had a chance to regrow
-        // before this tick's mining draws on it.
-        // A completion removes its rock and constructor from their live lists (native capture-next).
-        bool constructing = _buildingEffects.Count != 0;
-        IEnumerable<Asteroid> rocks = constructing ? _mineable.ToArray() : _mineable;
-        foreach (var ast in rocks)
-            if (!constructing || _mineable.Contains(ast)) ast.Update(now, dt, He3Regeneration);
-
         var previouslyMining = _models.OfType<Ship>().Where(s => s.MiningAsteroid is not null).ToHashSet();
         var contenders = new Dictionary<Asteroid, List<Ship>>();
         foreach (var ship in _models.OfType<Ship>())
@@ -5108,6 +5099,22 @@ public sealed partial class Sector : IClusterIgc
             if (!ship.IsNpc || ship.MiningAsteroidTarget == ast) ship.MiningAsteroid = ast; // P254: the specific rock this ship is now drilling (collision-exclusion consult)
 
         }
+
+        // P1140 C-09 — regenerate every mineable rock AFTER this tick's mining,
+        // matching the native order inside CclusterIGC::Update: the miners' ore
+        // accrual runs in PlotShipMove (shipIGC.cpp:2088-2247, called from the
+        // bStarted block at clusterIGC.cpp:205-213), and the rocks' He3
+        // regeneration (CasteroidIGC::Update, asteroidigc.h:47-56) runs later,
+        // in the models-Update loop (clusterIGC.cpp:233-247). The port used to
+        // regrow first, letting a rock drained at tick N-1 hand this tick's
+        // miners the regrown ore — native gives them the drained pool and only
+        // then regrows (a rock drained at tick N regrows from tick N onward).
+        // A completion removes its rock and constructor from their live lists
+        // (native capture-next), so the snapshot + membership guard stay.
+        bool constructing = _buildingEffects.Count != 0;
+        IEnumerable<Asteroid> rocks = constructing ? _mineable.ToArray() : _mineable;
+        foreach (var ast in rocks)
+            if (!constructing || _mineable.Contains(ast)) ast.Update(now, dt, He3Regeneration);
     }
 
     /// <summary>A ship/station/probe participating in the cross-side visibility

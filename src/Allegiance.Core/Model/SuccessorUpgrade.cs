@@ -90,6 +90,44 @@ public static class SuccessorUpgrade
         => PartSuccessor(core, part, stationLocal, sideTechs).PartId != part.PartId;
 
     /// <summary>
+    /// P1140 C-08 — the dock-restock successor walk: native <c>RefillPart</c>
+    /// (<c>FedSrv/FedSrv.CPP:12594-12603</c>) and both desired-loadout re-buy
+    /// walks (<c>AlliedRearm</c> <c>:12682-12691</c>, <c>LandOnCarrierEvent</c>
+    /// <c>:12913-12922</c>) advance to a successor <b>only while it is
+    /// buyable</b> and <b>stop at the first locked one</b>:
+    /// <c>while (true) { pptNext = ppt-&gt;GetSuccessorPartType();
+    /// if (pptNext &amp;&amp; (pptNext-&gt;GetRequiredTechs() &lt;= ttbm))
+    /// ppt = pptNext; else break; }</c>. That differs from
+    /// <see cref="PartSuccessor"/>'s <c>Station::GetSuccessor</c> walk
+    /// (<c>stationIGC.h:398-433</c>), which advances through locked items and
+    /// returns the furthest buyable one — a side that jumped a tier would
+    /// otherwise skip a locked intermediate and jump straight to the far
+    /// successor at restock. Same base-buyability precondition and part
+    /// resolution (incl. real launcher parts) as <see cref="PartSuccessor"/>;
+    /// used by the restock core (<c>Server.Docking.cs</c>
+    /// <c>RefillAndRestock</c>), never by the buy gate or the shop filter.
+    /// </summary>
+    public static DataPartTypeIGC PartSuccessorRefill(
+        StaticCore core, DataPartTypeIGC part,
+        byte[]? stationLocal, TechTreeBitMask sideTechs)
+    {
+        if (!TechTreeBitMask.RequiredTechsBuyable(part.TtbmRequired, stationLocal, sideTechs))
+            return part;
+        var result = part;
+        short? next = part.SuccessorPartId;
+        var guard = 0;
+        while (next is { } id && id >= 0 && id != part.PartId && ++guard <= 32768)
+        {
+            if (!TryResolvePart(core, id, out var cand)) break;
+            if (!TechTreeBitMask.RequiredTechsBuyable(cand.TtbmRequired, stationLocal, sideTechs))
+                break;                                  // stop at the first locked successor (RefillPart:12599-12602)
+            result = cand;
+            next = cand.SuccessorPartId;
+        }
+        return result;
+    }
+
+    /// <summary>
     /// The port of native <c>IstationTypeIGC::GetSuccessorStationType(pside)</c>
     /// (<c>stationtypeigc.h:185-195</c>), used by native <c>BuildStation</c>
     /// (<c>FedSrv.CPP:11380</c>) to "allow for an upgrade to the station being

@@ -245,21 +245,23 @@ public sealed class InitialMinerSpawnLiveTests
         // NotStarted awaiting ready-up — never auto-starts at boot.
         Assert.Equal(MissionStage.NotStarted, mission.Stage);
 
-        // P381 still auto-undocks the docked miner after its ~10 s cooldown
-        // (RunNpcAutoLaunch is NOT stage-gated), but with the sim frozen
-        // pre-start the undocked miner never ticks, so it never decides — the
+        // P1140 C-03 — native gates the docked-drone auto-launch on
+        // STAGE_STARTED (Igc/clusterIGC.cpp:103-104: `bool bStarted =
+        // m_pMission->GetMissionStage() == STAGE_STARTED; if (bStarted) {...}`),
+        // so through the legitimate pre-start hold the docked miner STAYS DOCKED
+        // (the port used to undock it at every stage). With the sim frozen
+        // pre-start the miner never ticks, so it never decides — the
         // exact pre-P387 symptom, here in non-debug mode where the hold is
         // legitimate. This locks in that production still waits for players.
         var miners = DockedInitialMiners(server);
         Assert.Equal(2, miners.Count);
-        PumpUntil(server, () => miners.All(m => m.StationId is null), 1200);
-        Assert.All(miners, m => Assert.Null(m.StationId));        // undocked (P381)
         PumpUntil(server, () => false, 2000);                     // ample sim time (100 s)
         Assert.Equal(MissionStage.NotStarted, mission.Stage);     // still held
+        Assert.All(miners, m => Assert.NotNull(m.StationId));     // stayed docked (native bStarted gate)
         Assert.All(miners, m =>
         {
             Assert.Null(m.MiningAsteroidTarget);                  // never decided
-            Console.WriteLine($"[P387-CONTROL] non-debug, no player: side {m.SideId} miner undocked but never decided (mission NotStarted) — production ready-up hold intact.");
+            Console.WriteLine($"[P387-CONTROL] non-debug, no player: side {m.SideId} miner stayed docked and never decided (mission NotStarted) — production ready-up hold intact.");
         });
     }
 }
