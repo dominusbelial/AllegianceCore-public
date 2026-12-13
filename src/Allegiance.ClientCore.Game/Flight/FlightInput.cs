@@ -92,6 +92,27 @@ public readonly record struct FlightInputState(
     /// so None pins the idle explicitly (the server's cruise target at -1 is
     /// exactly 0 — see <see cref="CruiseFraction"/>).</summary>
     public static FlightInputState None => new() { Throttle = -1f };
+
+    /// <summary>P1143 A-01 — whether any held key/flag in this sample counts as
+    /// MANUAL input that disengages the native autopilot. Native polls exactly
+    /// this set every frame while <c>fAutoPilot</c>: the six thrust keys
+    /// TK_ThrustLeft/Right/Up/Down/Forward/Backward and TK_FireBooster set bits
+    /// in <c>buttonsM</c>, and <c>oldButtonsM != buttonsM</c> then sets
+    /// <c>bControlsInUse</c> (WinTrek.cpp:8254-8276 — note TK_ThrustUp/Down are
+    /// the vertical-strafe keys at WinTrek.cpp:8261-8264); the fire / missile /
+    /// booster keys ride <c>js.button1/2/3</c> (SenseJoystick maps
+    /// TK_FireWeapon/TK_FireMissile/TK_FireBooster onto them,
+    /// WinTrek.cpp:10876-10878, 10999-11001) and are OR-ed into
+    /// <c>bControlsInUse</c> at WinTrek.cpp:8279-8280; either path disengages
+    /// (WinTrek.cpp:8302-8317). The pre-P1143 check listed only the throttle /
+    /// lateral-strafe / pitch / yaw / roll keys, so StrafeUp, StrafeDown,
+    /// Afterburner, Fire and MissileFire did NOT dump a running autopilot — the
+    /// A-01 parity gap. Analog sources (mouse deflection, joystick axes) are
+    /// OR-ed in by the caller, not sampled here.</summary>
+    public bool DisengagesAutopilot()
+        => ThrottleForward || ThrottleBack || StrafeLeft || StrafeRight ||
+           StrafeUp || StrafeDown || PitchUp || PitchDown || YawLeft || YawRight ||
+           RollLeft || RollRight || Afterburner || Fire || MissileFire;
 }
 
 /// <summary>The fully-resolved command for a frame: the four-axis
@@ -105,6 +126,25 @@ public readonly record struct FlightCommand(ControlData Controls, int StateM);
 /// </summary>
 public static class FlightInput
 {
+    /// <summary>P1143 A-04 — the <c>stateM</c> an autopilot-driven frame sends:
+    /// the plan's movement buttons PLUS the latched cloak bit. Native carries the
+    /// persistent bits every frame — <c>buttonsM = GetStateM() &amp;
+    /// (coastButtonIGC | cloakActiveIGC)</c> (WinTrek.cpp:8234) — and the
+    /// autopilot plan's own write mask <c>c_maneuverButtons</c> deliberately
+    /// excludes <c>cloakActiveIGC</c> (Igc/common.cpp:1800-1823), so the cloak
+    /// bit survives every autopilot frame and the ship stays cloaked
+    /// (WinTrek.cpp:8443-8444 re-sends what was carried). The port's server
+    /// replaces <c>Ship.StateM</c> wholesale from the wire stateM
+    /// (Server.Dispatch.cs:2596), so sending the plan's buttons alone cleared
+    /// CloakActive and decloaked the ship — the A-04 gap. Carrying the latched
+    /// <c>_cloakToggled</c> state (the same bit <see cref="Translate"/> folds in
+    /// for manual frames) reproduces native's carry-over. The vector-lock/coast
+    /// bit is NOT carried: native's plan writes coast from its own stateM
+    /// (always 0 for GotoPlan, common.cpp:1834) and the port's plan likewise
+    /// sends no coast bit, so the two agree there already.</summary>
+    public static int AutopilotStateM(int movementButtons, bool cloakLatched)
+        => movementButtons | (cloakLatched ? ShipControlState.CloakActive : 0);
+
     /// <summary>WinTrek/WinTrek.cpp:9027-9058, 9650-9671: occupied fixed
     /// weapon selects single fire; pressing that selection again groups.</summary>
     public static (bool GroupFire, int SelectedMount) ToggleWeapon(bool groupFire,
