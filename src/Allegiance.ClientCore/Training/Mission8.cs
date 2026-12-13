@@ -330,7 +330,7 @@ public class Mission8 : TrainingMission
         var player = Site.PlayerShip.Ref;
         var enemyStation = new TargetRef(ObjectType.Station, EnemyOutpostStationId);
 
-        int alephBuoy1 = 8801, alephBuoy2 = 8802;
+        int alephBuoy1 = AllocateBuoyId(8801), alephBuoy2 = AllocateBuoyId(8802);
 
         {   // spawn the bomber (mission8.cpp:434-440)
             var g = new Goal(ElapsedTimeCondition.Create(2.0f, Site));

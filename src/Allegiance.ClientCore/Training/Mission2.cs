@@ -507,7 +507,7 @@ public class Mission2 : TrainingMission
         list.AddGoal(goal);
     }
 
-    private int NewBuoyId() => _nextBuoyId++;
+    private int NewBuoyId() => AllocateBuoyId(ref _nextBuoyId);
 
     // Placeholder sound for the native salCommenceScanSound in goal 01; distinct from TM2 ids.
     private const int SalCommenceScanSound = 2000;

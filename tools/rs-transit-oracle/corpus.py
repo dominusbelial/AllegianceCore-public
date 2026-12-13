@@ -94,8 +94,40 @@ def scaled_countdown():
 def gate_flags(kind):
  s=base([ship(0)]);s['warps'][0][kind]=None;s['steps']=[cmd('hit',id=900,target=10)];return s
 
+# P1137 — the station tier is FindTarget's c_ttNearest pick (Igc/shipIGC.cpp:3835-3838,
+# Igc/common.cpp:492-493,534-541,622-630), measured from the goal position when the
+# ripper has a same-sector goal and from its own position otherwise. The far station
+# is FIRST in mission order, so a first-match scan and a nearest scan disagree.
+def station_nearest():
+    ships=[ship(0,pos=(0,0,0)),ship(1,cap=0x40,side=0,pos=(4000,0,0))];ships[1]['sector']=1
+    stations=[dock.st(100,side=0,sector=1,cap=8,position=(5000,0,0),geometry=dock.bay()),
+              dock.st(101,side=0,sector=1,cap=8,position=(1000,0,0),geometry=dock.bay())]
+    s=base(ships,stations);s['steps']=[cmd('request',id=900,target=1)];return s
+def station_nearest_goal():
+    s=station_nearest();s['steps']=[cmd('transit-set',id=900,goalShip=901),cmd('request',id=900,target=1)];return s
+# P1137 — the ship tier is the lowest ripcord debt (Igc/shipIGC.cpp:3898-3930), where
+# the debt is the rippers' RipcordCost the anchor carries (Igc/shipIGC.h:1836-1859).
+# Ship 903 rips to ship 901 first, so 901 owes its cost and 902 (debt 0) wins.
+def ship_debt():
+    ships=[ship(0,pos=(0,0,0)),ship(1,cap=0x40,side=0,pos=(10,0,0)),
+           ship(2,cap=0x40,side=0,pos=(900,0,0)),ship(3,cap=0x40,side=0,pos=(0,0,0))]
+    ships[1]['sector']=1;ships[2]['sector']=1
+    s=base(ships,[]);s['steps']=[cmd('request',id=903,target=1),cmd('request',id=900,target=1)];return s
+# Equal debt: squared distance to the goal decides, then mission order.
+def ship_debt_goal_tie():
+    ships=[ship(0,pos=(0,0,0)),ship(1,cap=0x40,side=0,pos=(10,0,0)),
+           ship(2,cap=0x40,side=0,pos=(900,0,0))]
+    ships[1]['sector']=1;ships[2]['sector']=1
+    s=base(ships,[]);s['steps']=[cmd('transit-set',id=900,goalShip=902),cmd('request',id=900,target=1)];return s
+# The native candidate list is the MISSION ship list (Igc/shipIGC.cpp:3724-3770), so an
+# NPC ripcord-target hull with no player connection is a legal anchor (here the first).
+def ship_npc_first():
+    ships=[ship(0,pos=(0,0,0)),ship(1,cap=0x40,side=0,pos=(10,0,0),peer=False),
+           ship(2,cap=0x40,side=0,pos=(900,0,0))]
+    ships[1]['sector']=1;ships[2]['sector']=1
+    s=base(ships,[]);s['steps']=[cmd('request',id=900,target=1)];return s
 def suites():
- for name,fn in [('transit',transit),('reciprocal',reciprocal),('guard',guard),('stale-route',route),('stationary',stationary),('loaded-exit-bonus',loaded_bonus),('mass-zero',mass),('mass-npc',lambda:mass(True,1)),('mass-player',lambda:mass(False,1)),('dead-ready',gates),('station',target),('ship',lambda:target('ship')),('probe',lambda:target('probe')),('allied-authorize',lambda:target('station',1,True)),('allied-deny',lambda:target('station',1,False)),('enemy-deny',lambda:target('station',1,True,False)),('queue-cancel',queue_cancel),('retarget',retarget),('request-gates',request_gates),('anchor-moved',anchor_moved),('anchor-vanished',anchor_vanished),('anchor-id-reused',anchor_reused),('energy-abort',energy),('false-use-retry',retry),('command-probe',probe_priority),('sweep',sweep),('layer',layer),('override-only-deny',override_only),('alliance-lost',losing_alliance),('anchor-docked',docked_anchor),('light-authorize',lambda:light_target(True)),('light-deny',lambda:light_target(False)),('goal-probe',near_goal),('no-mission',no_mission),('no-ripcord',no_ripcord),('ga-countdown',scaled_countdown),('dangling',lambda:gate_flags('destination')),('live',live)]:yield name,fn()
+ for name,fn in [('transit',transit),('reciprocal',reciprocal),('guard',guard),('stale-route',route),('stationary',stationary),('loaded-exit-bonus',loaded_bonus),('mass-zero',mass),('mass-npc',lambda:mass(True,1)),('mass-player',lambda:mass(False,1)),('dead-ready',gates),('station',target),('ship',lambda:target('ship')),('probe',lambda:target('probe')),('allied-authorize',lambda:target('station',1,True)),('allied-deny',lambda:target('station',1,False)),('enemy-deny',lambda:target('station',1,True,False)),('queue-cancel',queue_cancel),('retarget',retarget),('request-gates',request_gates),('anchor-moved',anchor_moved),('anchor-vanished',anchor_vanished),('anchor-id-reused',anchor_reused),('energy-abort',energy),('false-use-retry',retry),('command-probe',probe_priority),('sweep',sweep),('layer',layer),('override-only-deny',override_only),('alliance-lost',losing_alliance),('anchor-docked',docked_anchor),('light-authorize',lambda:light_target(True)),('light-deny',lambda:light_target(False)),('goal-probe',near_goal),('no-mission',no_mission),('no-ripcord',no_ripcord),('ga-countdown',scaled_countdown),('dangling',lambda:gate_flags('destination')),('live',live),('station-nearest',station_nearest),('station-nearest-goal',station_nearest_goal),('ship-debt',ship_debt),('ship-debt-goal-tie',ship_debt_goal_tie),('ship-npc-first',ship_npc_first)]:yield name,fn()
 
 def benchmark(n):
  s=base([ship(i,vel=(5,7,-90))for i in range(n)]);constants=bytearray.fromhex(s['constants']);put(constants,12,15);s['constants']=constants.hex();return s

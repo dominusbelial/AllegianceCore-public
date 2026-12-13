@@ -15,7 +15,13 @@ namespace Allegiance.ClientCore.State;
 /// <param name="CommandId">The pending order's action (CommandID), CidNone when none.</param>
 /// <param name="TargetType">The order target's object type (OT_invalid when none).</param>
 /// <param name="TargetId">The order target's id (NA when none).</param>
-public readonly record struct QueuedCommandState(short CommandId, IgcObjectType TargetType, short TargetId);
+/// <param name="SenderId">P1137 — the ship that issued the order (<c>-1</c> for the
+/// local player's own orders). A waypoint buoy's id is only unique per sender:
+/// each client hands out its own provisional ids counting down from 30000, so
+/// two clients can use the same number and the sender is what tells the received
+/// buoys apart (<see cref="ClientWorld.TryCommandBuoy(short, short, out DataBuoyIGC)"/>).</param>
+public readonly record struct QueuedCommandState(short CommandId, IgcObjectType TargetType, short TargetId,
+    short SenderId = -1);
 
 /// <summary>
 /// P423 — the live per-asteroid state a client learns from the periodic

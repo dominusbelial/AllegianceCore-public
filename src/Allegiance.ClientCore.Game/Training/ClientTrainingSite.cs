@@ -475,6 +475,17 @@ public sealed class ClientTrainingSite : ITrainingSite, ITrainingLifecycleSite, 
         if (_f.Host is { } h) h.CreateWaypoint(buoyId, position, sectorId, buoyType, visible);
         else TrainingHostLog.Log($"CreateWaypoint({buoyId}) — no embedded training host");
     }
+    /// <summary>P1137 — claim this mission's declared waypoint ids in the embedded
+    /// mission before any goto buoy can be allocated. Native training scripts take
+    /// those ids FROM the mission counter (<c>training/mission4.cpp:317,874</c>), so
+    /// the port's fixed ids (700+, 950+, 5001+, 8801+) must be reserved to keep the
+    /// "one counter, no collisions" guarantee (<c>Igc/missionigc.h:852-855</c>).
+    /// Runs at mission Start, the same phase that builds the universe and goal tree.</summary>
+    public void ReserveBuoyIds(IReadOnlyList<int> ids)
+    {
+        if (_f.Host is not TrainingHost host) return;
+        foreach (var id in ids) host.Mission.ReserveBuoyId((short)id);
+    }
     public void CreateProbe(int probeId, int typeId, Vector3 position, int sideId, int sectorId)
     {
         if (_f.Host is { } h) h.CreateProbe(probeId, typeId, position, sideId, sectorId);

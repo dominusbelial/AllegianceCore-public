@@ -22,9 +22,14 @@ public sealed partial class Game1
     /// (<c>WinTrek.cpp:10442</c>) and <c>TK_TargetCommand</c>
     /// (<c>WinTrek.cpp:10410</c>) — set <see cref="UseDefault"/> false so the
     /// native no-command payload survives.</para></summary>
+    /// <param name="Sender">P1137 — the ship that issued a received order. Waypoint
+    /// buoy ids are unique per sender, not per mission (every client counts its own
+    /// provisional ids down from 30000), so a buoy target resolves through
+    /// <see cref="ClientWorld.TryCommandBuoy(short, short, out DataBuoyIGC)"/> with
+    /// this provenance instead of the id alone.</param>
     internal readonly record struct AutopilotTarget(
         TargetKind Kind, short Id, string Name, short CommandId = OrderChange.CidNone,
-        bool UseDefault = true);
+        bool UseDefault = true, short Sender = -1);
     /// <summary>
     /// P540b — decide the client autopilot's current steering GOAL, routing
     /// cross-sector targets through warps first. This is the single decision

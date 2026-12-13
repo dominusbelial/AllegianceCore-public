@@ -2,6 +2,7 @@
 //! C# tier omissions, peer enumeration, countdown clamp and deferred queues
 //! remain explicit policies. Eligibility inputs resolve through existing owners.
 use super::*;
+use crate::sim::dock::{Ship, Station};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AnchorKind {
     Ship,
@@ -58,8 +59,26 @@ impl Transit {
         let s = world.ship(id)?;
         Some(s.equipment.hull.ripcord_speed.value() / self.flight(id)?.ripcord_factor)
     }
-    /// Original FindRipcordModel order: command probe, station, player probe,
-    /// peer ship. Command-target ship priority is deliberately absent in C#.
+    /// Native `GetRipcordDebt()` (`Igc/shipIGC.h:1852-1855`), derived from the
+    /// live ripcord models: `SetRipcordModel` adds the ripper's `RipcordCost` to
+    /// a ship anchor and removes it again when the anchor is swapped or cleared
+    /// (`Igc/shipIGC.h:1836-1849`), so the counter equals the sum of the costs of
+    /// every ship currently anchored to the candidate. Deriving it keeps the
+    /// quantity exact across hull changes, where the native counter keeps a stale
+    /// cost until the clear subtracts the new one.
+    fn ripcord_debt(&self, world: &World, target: u64) -> f32 {
+        let mut debt = 0.0;
+        for s in &world.ships {
+            let anchor = self.flight(s.id).and_then(|f| f.ripcord);
+            if anchor.is_some_and(|a| a.kind == AnchorKind::Ship && a.id == target) {
+                debt += s.equipment.hull.ripcord_cost.value();
+            }
+        }
+        debt
+    }
+    /// Original FindRipcordModel order: command probe, station (nearest), player
+    /// probe, mission ship (lowest ripcord debt). Command-target ship priority is
+    /// deliberately absent in C#.
     pub fn find_anchor(
         &self,
         world: &World,
@@ -71,6 +90,7 @@ impl Transit {
         let f = self.flight(id)?;
         let speed = self.ripcord_speed(world, id)?;
         let now = world.mission_time;
+        let goal = f.goal.filter(|g| g.0 == target).map(|g| g.1);
         let valid = |p: &Probe| {
             p.live
                 && p.sector == target
@@ -89,23 +109,40 @@ impl Transit {
                 sector: target,
             });
         }
+        // Native FindTarget picks the NEAREST friendly c_sabmRipcord station
+        // (`Igc/shipIGC.cpp:3835-3838`): `c_ttNearest` is present with a goal and
+        // added by FindTarget itself otherwise (`Igc/common.cpp:492-493`), and the
+        // origin is the goal position or else the searching ship's own position
+        // (`Igc/common.cpp:534-541`). The winner is the smallest squared distance
+        // under a strict `<` scan, so an exact tie keeps the first in list order
+        // (`Igc/common.cpp:585-588,622-630`).
+        let origin = goal.unwrap_or(s.position);
+        let mut station: Option<&Station> = None;
+        let mut distance = f32::MAX;
         for st in &world.stations {
-            if st.sector == target
-                && st.capabilities & 8 != 0
-                && self.selection_friendly(s.side, Some(st.side), site)
+            if st.sector != target
+                || st.capabilities & 8 == 0
+                || !self.selection_friendly(s.side, Some(st.side), site)
             {
-                return Some(Anchor {
-                    kind: AnchorKind::Station,
-                    id: st.id,
-                    wire_id: self.object_id(AnchorKind::Station, st.id),
-                    sector: st.sector,
-                });
+                continue;
             }
+            let d = (st.position - origin).length_squared();
+            if station.is_none() || d < distance {
+                station = Some(st);
+                distance = d;
+            }
+        }
+        if let Some(st) = station {
+            return Some(Anchor {
+                kind: AnchorKind::Station,
+                id: st.id,
+                wire_id: self.object_id(AnchorKind::Station, st.id),
+                sector: st.sector,
+            });
         }
         if s.pilot_type >= 10 {
             let mut best: Option<&Probe> = None;
             let mut distance = f64::MAX;
-            let goal = f.goal.filter(|g| g.0 == target).map(|g| g.1);
             for p in self.probes.iter().filter(|p| valid(p)) {
                 if let Some(goal) = goal {
                     let d = (p.position - goal).length_squared() as f64;
@@ -126,23 +163,46 @@ impl Transit {
                 });
             }
         }
+        // Native's candidate list (`Igc/shipIGC.cpp:3724-3770`) is every mission
+        // ship except `GetSourceShip()` (self, or the parent of a turret/passenger,
+        // `Igc/shipIGC.h:1481-1484`), on the friendly side, whose base hull can host
+        // the ripcord, in the searched cluster (`Igc/shipIGC.cpp:3905`). The mission
+        // ship order is the world's registration order; the port's `peers` list is a
+        // connection concept native lacks and dropped every NPC hull.
+        // The pick is the LOWEST ripcord debt, tie-broken by squared distance to the
+        // goal (`Igc/shipIGC.cpp:3898-3930`).
         let mask = if s.has(0x2000) { 0x1040 } else { 0x40 };
-        for &peer in &self.peers {
-            let Some(p) = world.ship(peer) else {
-                continue;
-            };
-            if peer != id
-                && p.sector == Some(target)
-                && self.selection_friendly(s.side, p.side, site)
-                && p.has(mask)
+        let mut best: Option<&Ship> = None;
+        let mut debt_min = f32::MAX;
+        let mut distance = f32::MAX;
+        for p in world.ships.iter().filter(|p| p.live) {
+            if p.id == id
+                || s.parent == Some(p.id)
+                || p.sector != Some(target)
+                || !self.selection_friendly(s.side, p.side, site)
+                || !p.has(mask)
             {
-                return Some(Anchor {
-                    kind: AnchorKind::Ship,
-                    id: p.id,
-                    wire_id: self.object_id(AnchorKind::Ship, p.id),
-                    sector: target,
-                });
+                continue;
             }
+            let debt = self.ripcord_debt(world, p.id);
+            let d = goal.map_or(f32::MAX, |g| (p.position - g).length_squared());
+            let better = match goal {
+                Some(_) => debt < debt_min || (debt == debt_min && d < distance),
+                None => debt < debt_min,
+            };
+            if better {
+                debt_min = debt;
+                distance = d;
+                best = Some(p);
+            }
+        }
+        if let Some(p) = best {
+            return Some(Anchor {
+                kind: AnchorKind::Ship,
+                id: p.id,
+                wire_id: self.object_id(AnchorKind::Ship, p.id),
+                sector: target,
+            });
         }
         None
     }

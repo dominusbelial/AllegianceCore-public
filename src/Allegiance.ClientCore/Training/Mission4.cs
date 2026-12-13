@@ -822,5 +822,5 @@ public sealed class Mission4 : TrainingMission
         return start + delta * .25f + up * (delta.Length() * .1f);
     }
 
-    private int NewBuoyId() => _nextBuoy++;
+    private int NewBuoyId() => AllocateBuoyId(ref _nextBuoy);
 }

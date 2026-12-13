@@ -332,3 +332,66 @@ fn queued_drains_follow_mission_order_even_when_detection_order_is_reversed() {
         .collect();
     assert_eq!(ships, [1, 2]);
 }
+#[test]
+fn station_tier_picks_nearest_by_goal_and_by_ship_position() {
+    let (mut w, mut t) = world(1);
+    let mut far = station();
+    far.id = 101;
+    far.position = Vector([5000.0, 0.0, 0.0]);
+    w.stations.push(far); // farther station is FIRST in mission order
+    w.stations.push(station()); // nearer station (1000,0,0) is second
+    let site = Host::default();
+    // No goal: FindTarget measures from the ripping ship's own position (0,0,0).
+    assert_eq!(t.find_anchor(&w, 1, 1, &site).unwrap().id, 100);
+    // Goal at (4000,0,0): the station at 5000 is nearest to the goal.
+    t.flight_mut(1).unwrap().goal = Some((1, Vector([4000.0, 0.0, 0.0])));
+    assert_eq!(t.find_anchor(&w, 1, 1, &site).unwrap().id, 101);
+    // A goal in another sector is not the goal of this search.
+    t.flight_mut(1).unwrap().goal = Some((0, Vector([4000.0, 0.0, 0.0])));
+    assert_eq!(t.find_anchor(&w, 1, 1, &site).unwrap().id, 100);
+}
+#[test]
+fn ship_tier_picks_lowest_ripcord_debt_before_mission_order() {
+    let (mut w, mut t) = world(3);
+    let mut site = Host::default();
+    t.move_to(&mut w, 2, 1, &mut site);
+    t.move_to(&mut w, 3, 1, &mut site);
+    // Ship 3 rips to ship 2, so ship 2 carries ship 3's RipcordCost (30.0,
+    // Igc/shipIGC.h:1836-1849) while ship 3 carries none.
+    t.flight_mut(3).unwrap().ripcord = Some(Anchor {
+        kind: AnchorKind::Ship,
+        id: 2,
+        wire_id: 2,
+        sector: 1,
+    });
+    assert_eq!(t.find_anchor(&w, 1, 1, &site).unwrap().id, 3);
+}
+#[test]
+fn ship_tier_breaks_equal_debt_by_goal_distance_then_mission_order() {
+    let (mut w, mut t) = world(3);
+    let mut site = Host::default();
+    t.move_to(&mut w, 2, 1, &mut site);
+    t.move_to(&mut w, 3, 1, &mut site);
+    w.ship_mut(2).unwrap().position = Vector([10.0, 0.0, 0.0]);
+    w.ship_mut(3).unwrap().position = Vector([900.0, 0.0, 0.0]);
+    // Equal debt and no goal: the first mission ship wins.
+    assert_eq!(t.find_anchor(&w, 1, 1, &site).unwrap().id, 2);
+    // Equal debt with a goal: squared distance to the goal decides.
+    t.flight_mut(1).unwrap().goal = Some((1, Vector([900.0, 0.0, 0.0])));
+    assert_eq!(t.find_anchor(&w, 1, 1, &site).unwrap().id, 3);
+}
+#[test]
+fn ship_tier_uses_mission_ships_including_npcs_and_skips_the_source_ship() {
+    let (mut w, mut t) = world(2);
+    let mut site = Host::default();
+    t.move_to(&mut w, 2, 1, &mut site);
+    // Native fills `pairs` from the mission ship list (Igc/shipIGC.cpp:3724-3770),
+    // so an NPC hull with the ripcord-target capability is a candidate; the port's
+    // connection list is not.
+    w.ship_mut(2).unwrap().peer = false;
+    t.peers.retain(|&p| p != 2);
+    assert_eq!(t.find_anchor(&w, 1, 1, &site).unwrap().id, 2);
+    // GetSourceShip() excludes a turret/passenger's own parent (shipIGC.h:1481-1484).
+    w.ship_mut(1).unwrap().parent = Some(2);
+    assert!(t.find_anchor(&w, 1, 1, &site).is_none());
+}
