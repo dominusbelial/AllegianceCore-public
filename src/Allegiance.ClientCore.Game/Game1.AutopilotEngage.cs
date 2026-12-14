@@ -14,6 +14,10 @@ public sealed partial class Game1
         _autoPilotEngaged = true;
         // A new order starts its own P862 hold window (see AutopilotHoldClock).
         _autoPilotHold.Reset();
+        // P1144 — and its own auto-ripcord attempt window: native re-evaluates
+        // the ripcord intent at each ResetWaypoint (shipIGC.cpp:4151-4172), and a
+        // new engage is exactly that transition.
+        AutoRipcord.Reset();
         // M-1 — capture the virtual-joystick baseline at engage (native's
         // trekJoyStick snapshot, WinTrek.cpp:8283-8289) so only a deflection
         // *past 2× deadzone from here* counts as manual input (P501).
