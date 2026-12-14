@@ -2969,6 +2969,65 @@ public sealed partial class Game1
     private int _autopilotMovementButtons;
     private float _autopilotDeltaSeconds = .033f;
 
+    /// <summary>P1144 (A-02) — the auto-ripcord request pacing latch (native's
+    /// <c>m_pclusterRequestRipcord</c>/<c>m_timeRequestRipcord</c>, shipIGC.cpp
+    /// 4151-4172 set them, 2059-2080 re-test). One request per (own, target)
+    /// cluster; 5 s re-test while unsafe; re-arms on a new order or a warp.
+    /// Lazily created: the headless live harness builds the head with
+    /// <c>GetUninitializedObject</c>, so no field initializer ever runs.</summary>
+    private AutopilotRipcordLatch? _autoRipcord;
+    private AutopilotRipcordLatch AutoRipcord => _autoRipcord ??= new();
+
+    /// <summary>
+    /// P1144 (A-02) — the player-autopilot auto-ripcord request. Native's
+    /// <c>CshipIGC::ResetWaypoint</c> runs, for an engaged player autopilot,
+    /// <c>bShouldUseRipcord(targetCluster)</c> + <c>IsSafeToRipcord()</c> and on
+    /// success asks the IGC site for a ripcord (<c>src/Igc/shipIGC.cpp:4151-4172</c>);
+    /// a real player's site sends <c>FM_C_RIPCORD_REQUEST</c>
+    /// (<c>clintlib/clintlib.h:1089-1113</c>). The port's client autopilot had no
+    /// such path — it only routed through alephs. This sends the SAME wire
+    /// message the manual ripcord action sends, so the server's existing
+    /// <c>RequestRipcord</c> gate/validation (<c>FedSrv.CPP:7715-7728</c>,
+    /// <c>:13319-13378</c>) stays the authority, and the aleph route remains the
+    /// fallback when this declines or the server denies the request.
+    /// </summary>
+    private void MaybeRequestAutopilotRipcord(AutopilotTarget tgt, short targetSector, SimVec pos, SimVec vel)
+    {
+        if (_shopCatalog?.Core is not { } core) return;   // no static core → no capability view
+        var tables = AutopilotRipcord.Tables.From(core);
+        double now = ClientNowMilliseconds / 1000.0;
+        bool send;
+        string reason;
+        lock (_session.Gate)
+        {
+            var world = _session.World;
+            if (world.MyShipId is not { } meId || !world.Ships.TryGetValue(meId, out var me)) return;
+            if (!core.HullTypes.TryGetValue(me.HullId, out var ownHull)) return;
+            var ga = world.GlobalAttributesFor(me.SideId);
+            // The client only knows models it has been shown (EXPORT/status), so
+            // "known to this world" is the client's CanSee stand-in for native's
+            // `pigc->GetCluster(this, pmodel)` visibility gate (igc.h:4909-4913).
+            bool targetVisible = tgt.Kind switch
+            {
+                TargetKind.Station => world.Stations.ContainsKey(tgt.Id),
+                TargetKind.Probe => world.Probes.ContainsKey(tgt.Id),
+                TargetKind.Ship => world.Ships.ContainsKey(tgt.Id),
+                TargetKind.Asteroid => world.Asteroids.ContainsKey(tgt.Id),
+                TargetKind.Warp => world.Warps.ContainsKey(tgt.Id),
+                _ => true,                                    // cluster/buoy/training points
+            };
+            if (!AutopilotRipcord.Observe(world, meId, pos, vel, targetSector, targetVisible, ownHull,
+                    ga.Get(GlobalAttributeSet.Thrust), ga.Get(GlobalAttributeSet.MaxSpeed), tables, now,
+                    out var facts)) return;
+            send = AutoRipcord.ShouldSend(facts.OwnCluster, targetSector,
+                AutopilotRipcord.EligibleIgnoringSafety(facts), facts.SafeToRipcord, now);
+            reason = AutopilotRipcord.Explain(facts);
+        }
+        if (!send) return;
+        _session.SendRipcordRequest(targetSector);
+        Console.WriteLine($"[monogame] autopilot ripcord → sector {targetSector} for {tgt.Name} ({tgt.Kind}#{tgt.Id}): {reason}; RIPCORD_REQUEST(184) sent");
+    }
+
     /// <summary>Compute the autopilot's per-frame steering toward the selected
     /// target (re-read every frame, so a moving target is followed), or return
     /// false if there is no resolvable target / own pose. Also disengages once
@@ -3035,6 +3094,14 @@ public sealed partial class Game1
         {
             lock (_session.Gate)
                 warps = AllWarps(_session.World);
+            // P1144 (A-02) — native's autopilot ripcord intent, ahead of the
+            // aleph route (shipIGC.cpp:4151-4172 runs bShouldUseRipcord +
+            // IsSafeToRipcord in the player's own IGC and sends
+            // FM_C_RIPCORD_REQUEST through CClientIgcSite::RequestRipcord,
+            // clintlib.h:1089-1113). The server's existing RequestRipcord
+            // validation stays the authority; the aleph route below remains the
+            // fallback whenever the request is not made or is denied.
+            MaybeRequestAutopilotRipcord(tgt, ts, pos, vel);
         }
         IReadOnlyList<Flight.StarmapGotoRouter.AllWarp> warpSource =
             warps is { } wl ? wl : Array.Empty<Flight.StarmapGotoRouter.AllWarp>();

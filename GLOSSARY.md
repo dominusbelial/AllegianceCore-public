@@ -3284,7 +3284,16 @@ list in **reverse**.
   `pship->CanSee(pwarp)` filter at `:920`/`:975`; `Igc/shipIGC.h:380-390`): since
   P797 a side only receives alephs it has seen (`FedSrv/fsmission.cpp:4181`), so a
   fixture that wants a multi-jump route must seed the map (`ShowMap`). Reports
-  P540b/P699; guard test `P859RegressionProofTests`.
+  P540b/P699; guard test `P859RegressionProofTests`. **P1144 (A-02) adds the
+  native auto-ripcord leg**: a cross-sector goto to a friendly station now sends
+  the same `FM_C_RIPCORD_REQUEST` the manual ripcord does when
+  `bShouldUseRipcord` + `IsSafeToRipcord` hold (native `Igc/shipIGC.cpp:4151-4172`
+  in the player's own IGC → `clintlib/clintlib.h:1089-1113`). Shared decision:
+  `src/Allegiance.ClientCore/Flight/AutopilotRipcord.cs`; shared cores
+  `src/Allegiance.Core/Sim/RipcordAnchor.cs` + `RipcordSafety.cs`; the server's
+  `RequestRipcord` remains the authority and the aleph route the fallback.
+  Proofs: `P1144AutopilotRipcordTests`, `P1144RipcordAnchorTests`,
+  `P1144AutoRipcordLiveTests`; parity SIM-0861.
 - **Lifepod home / rescue** — ejecting leaves a pod that flies home with the same
   autopilot: target selection (`Game1.ChooseEjectRescueTarget`, native
   `clintlib/appmsg.cpp:230-238` `FindTarget(… c_ttAnyCluster …, c_sabmRescue…)`),

@@ -7710,28 +7710,38 @@ public sealed partial class Ship : Model, IShipIgc
 
         int dShip = WarpHopDistance(shipSector, target);  // GetDistance(this, target, shipSector), :4236
 
-        var visited = new HashSet<Sector> { target };
-        var level = new List<Sector> { target };          // native pops one cluster per iteration and swaps
-                                                          // the two warp lists when the current distance bracket
-                                                          // empties (:4361-4381); a level-order sweep is equivalent.
-        while (level.Count > 0)
+        // P1144 — the bracket walk itself is the shared RipcordAnchor core (the
+        // same search the player client autopilot now runs). This adapter answers
+        // the STATION tier only: native gates the ship/probe tiers behind
+        // `m_pilotType >= c_ptPlayer` (:4238, :4316) and an NPC is a drone, so
+        // those return false. The bound argument is `dShip - 1` so the NPC's
+        // established pre-P1144 reach is EXACTLY preserved (the old local
+        // level-order loop searched dShip-1 levels; RipcordAnchor.Find tests
+        // native's `dShip-- <= 1`, which is one level wider at dShip == 2) —
+        // "do not change NPC behaviour" wins over silently widening it here.
+        var anchor = RipcordAnchor.Find(target.Id, dShip - 1, new NpcAnchorView(this));
+        return anchor is { } id ? mission.GetCluster(id) : null;
+    }
+
+    /// <summary>P1144 — the NPC (drone) <see cref="RipcordAnchor.IAnchorView"/>:
+    /// friendly <c>c_sabmRipcord</c> stations only, warp neighbours over the
+    /// mission's own warp graph (native <c>CanSee(w)</c> is the port's existing
+    /// all-warps simplification in this path, kept).</summary>
+    private readonly struct NpcAnchorView(Ship ship) : RipcordAnchor.IAnchorView
+    {
+        public bool HasStation(short cluster) =>
+            ship.Mission!.GetCluster(cluster) is { } c && ship.HasFriendlyRipcordStation(c);
+        public bool HasShip(short cluster) => false;      // :4238-4286 — player tier only
+        public bool HasProbe(short cluster) => false;     // :4316-4333 — player tier only
+        public IReadOnlyList<short> Neighbours(short cluster)
         {
-            foreach (var c in level)
-                if (HasFriendlyRipcordStation(c))
-                    return c;                             // FindTarget friendly station, :4307-4311
-
-            var next = new List<Sector>();
-            foreach (var c in level)
-                foreach (var w in c.Warps)
-                    if (w.Destination is { } dest && visited.Add(dest))
-                        next.Add(dest);
-
-            if (next.Count == 0) return null;             // no place left to search (:4372)
-            dShip--;
-            if (dShip <= 1) return null;                  // no place closer than the ship (:4373)
-            level = next;
+            var sector = ship.Mission!.GetCluster(cluster);
+            if (sector is null) return Array.Empty<short>();
+            var into = new List<short>(sector.Warps.Count);
+            foreach (var w in sector.Warps)
+                if (w.Destination is { } dest) into.Add(dest.Id);
+            return into;
         }
-        return null;
     }
 
     /// <summary>P172 — does <paramref name="c"/> hold a station on this ship's own
@@ -7811,76 +7821,65 @@ public sealed partial class Ship : Model, IShipIgc
     /// </summary>
     public bool IsSafeToRipcord()
     {
-        float speed2 = Velocity.LengthSquared();
-        if (speed2 < 1.0f) return true;                   // stopped → safe (:4204-4206)
-
-        float tRipcord = RipcordSpeed;                    // GetRipcordSpeed() — the full spin-up time (:4208)
-        float v0 = MathF.Sqrt(speed2);
-        float vMax = EffectiveMaxSpeed();         // GetMaxSpeed() (shipIGC.cpp:4210 — m_myHullType, GA-scaled)
-        float thrust = EffectiveThrust();         // GetThrust() (shipIGC.cpp:4211 — m_myHullType, GA-scaled)
-        float mass = Mass;                                // GetMass()
-        float k = thrust / (vMax * mass);                 // dV/dT = −kV (drag), :4213
-        float s = k > 0 ? v0 * (1.0f - MathF.Exp(-k * tRipcord)) / k : v0 * tRipcord;   // drift distance, :4216
-        float tMax = 1.0f + s / v0;                       // effective horizon, "a bit of a fudge" (:4220)
-
-        return !AnyHazardWithin(tMax);                    // state == 0 ⇔ nothing imminent within tMax (:4221-4228)
+        // P1144 — the formula + scan is now the shared <see cref="RipcordSafety"/>
+        // core so the P1144 client autopilot runs the SAME predicate (native runs
+        // it in the player's own IGC, shipIGC.cpp:4154-4170). Candidate universe
+        // and filter are unchanged (this ship's own sector models).
+        var hazards = CollectRipcordHazards();
+        return RipcordSafety.IsSafe(Position, Velocity, 0.5f * HullType.Length + 1.0f,
+            RipcordSpeed,                     // GetRipcordSpeed() — the full spin-up time (:4208)
+            EffectiveMaxSpeed(),              // GetMaxSpeed() (shipIGC.cpp:4210 — GA-scaled)
+            EffectiveThrust(),                // GetThrust() (shipIGC.cpp:4211 — GA-scaled)
+            Mass,                             // GetMass()
+            System.Runtime.InteropServices.CollectionsMarshal.AsSpan(hazards));
     }
 
-    /// <summary>P172 — the collision scan for <see cref="IsSafeToRipcord"/>: true
-    /// iff any scan candidate (same-side ship, asteroid, or station) in the ship's
-    /// own sector has a closest-approach time <c>t ≤ tMax</c> — the port's
-    /// concrete realisation of native <c>Dodge(...)</c>'s positive-<c>tMax</c>
-    /// branch (<c>common.cpp:1749</c>) over this port's established dodge universe
-    /// (the P168/P170 candidate sets). Returns on the first hit; <c>false</c>
-    /// (no hazard) means safe to ripcord.</summary>
-    private bool AnyHazardWithin(float tMax)
+    // P1144 — the per-call hazard snapshot <see cref="IsSafeToRipcord"/> scans.
+    // Reused across ticks (a ripcord decision can run every tick while deferred),
+    // so a safety test does not allocate a list per call.
+    private List<ShipDodgeLaw.Obstacle>? _ripcordHazards;
+
+    /// <summary>
+    /// P1144 — build the <see cref="ShipDodgeLaw.Obstacle"/> snapshot native's
+    /// <c>Dodge(this, NULL, &amp;state, false, tMax)</c> walks: the ship's own
+    /// cluster models with <c>Ignore()</c> (common.cpp:1642-1690) resolved to the
+    /// <c>Ignore</c> flag. Same universe and order as the pre-P1144 local scan
+    /// before the P1144 extraction (ships → asteroids → stations → probes &
+    /// enemy mines), so NPC behaviour is byte-identical.
+    /// </summary>
+    private List<ShipDodgeLaw.Obstacle> CollectRipcordHazards()
     {
-        if (Sector is not { } sector) return false;
-        float myRadius = 0.5f * HullType.Length + 1.0f;   // GetRadius()+1 (common.cpp:1706)
+        var hazards = _ripcordHazards ??= new(32);
+        hazards.Clear();
+        if (Sector is not { } sector) return hazards;
+        float speed2 = Velocity.LengthSquared();
 
         foreach (var other in sector.GetShipUpdateCandidates())
         {
             if (ReferenceEquals(other, this)) continue;
-            if (IgnoreRipcordShip(other)) continue; // Igc/common.cpp:1648-1680
-            float r = 0.5f * other.HullType.Length + myRadius;
-            Vector3 rel = other.Position - Position;
-            float d2 = rel.LengthSquared();
-            float t = d2 > r * r ? SolveForImpact(rel, other.Velocity - Velocity, 0f, r, out _) : 0f;   // :1736-1742
-            if (t <= tMax) return true;
+            hazards.Add(new(other.Position, other.Velocity, 0.5f * other.HullType.Length,
+                IgnoreRipcordShip(other))); // Igc/common.cpp:1648-1680
         }
         foreach (var rock in sector.Mineable)
         {
-            if (rock.Dead) continue;
-            if (rock.Data.Position is not { Length: 3 } p) continue;
-            var pos = new Vector3(p[0], p[1], p[2]);
-            float r = rock.Radius + myRadius;
-            Vector3 rel = pos - Position;
-            float d2 = rel.LengthSquared();
-            float t = d2 > r * r ? SolveForImpact(rel, -Velocity, 0f, r, out _) : 0f;
-            if (t <= tMax) return true;
+            if (rock.Dead || rock.Data.Position is not { Length: 3 } p) continue;
+            hazards.Add(new(new Vector3(p[0], p[1], p[2]), Vector3.Zero, rock.Radius, false));
         }
         foreach (var station in sector.StationRuntimes)
         {
             if (station.Dead) continue;
-            float r = station.Radius + myRadius;
-            Vector3 rel = station.Center - Position;
-            float d2 = rel.LengthSquared();
-            float t = d2 > r * r ? SolveForImpact(rel, -Velocity, 0f, r, out _) : 0f;
-            if (t <= tMax) return true;
+            hazards.Add(new(station.Center, Vector3.Zero, station.Radius, false));
         }
         foreach (var model in sector.Models)
         {
             float radius;
             if (model is Probe { Dead: false } probe) radius = probe.ProbeType.Radius;
-            else if (model is Mine { Fraction: > 0 } mine && Velocity.LengthSquared() > 50 * 50 && !IsFriendlySide(mine.SideId))
+            else if (model is Mine { Fraction: > 0 } mine && speed2 > 50 * 50 && !IsFriendlySide(mine.SideId))
                 radius = mine.MineType.Radius;
             else continue;
-            float r = radius + myRadius;
-            var rel = model.Position - Position;
-            float t = rel.LengthSquared() > r * r ? SolveForImpact(rel, -Velocity, 0, r, out _) : 0;
-            if (t <= tMax) return true;
+            hazards.Add(new(model.Position, Vector3.Zero, radius, false));
         }
-        return false;
+        return hazards;
     }
 
 

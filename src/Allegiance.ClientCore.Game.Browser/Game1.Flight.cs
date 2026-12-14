@@ -110,6 +110,57 @@ public sealed partial class Game1
     private int _autopilotMovementButtons;
     private bool _autoPilotEngaged;
     private AutopilotTarget? BrowserAutopilotTarget => _autoPilotEngaged ? _autoTarget : null;
+
+    /// <summary>P1144 (A-02) — the auto-ripcord request pacing latch (native's
+    /// <c>m_pclusterRequestRipcord</c>/<c>m_timeRequestRipcord</c>, shipIGC.cpp
+    /// 4151-4172 / 2059-2080). Same rule as the desktop head; both heads share
+    /// <see cref="AutopilotRipcord"/> so the decision cannot drift. Lazily
+    /// created — the headless browser harness also builds the head uninitialized.</summary>
+    private AutopilotRipcordLatch? _autoRipcordLatch;
+    private AutopilotRipcordLatch AutoRipcord => _autoRipcordLatch ??= new();
+
+    /// <summary>
+    /// P1144 (A-02) — the browser head's player-autopilot auto-ripcord request
+    /// (desktop's twin lives in <c>Game1.FlightInput.cs</c>). Native
+    /// <c>CshipIGC::ResetWaypoint</c> runs <c>bShouldUseRipcord</c> +
+    /// <c>IsSafeToRipcord</c> for an engaged player autopilot and asks its site
+    /// for a ripcord (<c>src/Igc/shipIGC.cpp:4151-4172</c>); the real player's
+    /// site sends <c>FM_C_RIPCORD_REQUEST</c> (<c>clintlib/clintlib.h:1089-1113</c>).
+    /// The server's existing validation stays the authority; the aleph route
+    /// remains the fallback.
+    /// </summary>
+    private void MaybeRequestAutopilotRipcord(AutopilotTarget tgt, short targetSector, SimVec pos, SimVec vel)
+    {
+        if (_shopCatalog?.Core is not { } core) return;
+        var tables = AutopilotRipcord.Tables.From(core);
+        bool send;
+        string reason;
+        lock (_session.Gate)
+        {
+            var world = _session.World;
+            if (world.MyShipId is not { } meId || !world.Ships.TryGetValue(meId, out var me)) return;
+            if (!core.HullTypes.TryGetValue(me.HullId, out var ownHull)) return;
+            var ga = world.GlobalAttributesFor(me.SideId);
+            bool targetVisible = tgt.Kind switch
+            {
+                TargetKind.Station => world.Stations.ContainsKey(tgt.Id),
+                TargetKind.Probe => world.Probes.ContainsKey(tgt.Id),
+                TargetKind.Ship => world.Ships.ContainsKey(tgt.Id),
+                TargetKind.Asteroid => world.Asteroids.ContainsKey(tgt.Id),
+                TargetKind.Warp => world.Warps.ContainsKey(tgt.Id),
+                _ => true,
+            };
+            if (!AutopilotRipcord.Observe(world, meId, pos, vel, targetSector, targetVisible, ownHull,
+                    ga.Get(GlobalAttributeSet.Thrust), ga.Get(GlobalAttributeSet.MaxSpeed), tables,
+                    _nowSeconds, out var facts)) return;
+            send = AutoRipcord.ShouldSend(facts.OwnCluster, targetSector,
+                AutopilotRipcord.EligibleIgnoringSafety(facts), facts.SafeToRipcord, _nowSeconds);
+            reason = AutopilotRipcord.Explain(facts);
+        }
+        if (!send) return;
+        _session.SendRipcordRequest(targetSector);
+        Console.WriteLine($"[browser] autopilot ripcord → sector {targetSector} for {tgt.Name} ({tgt.Kind}#{tgt.Id}): {reason}; RIPCORD_REQUEST(184) sent");
+    }
     private MouseDeflection _browserAutoMouseBaseline;
     private ProjectileRenderer? _flightBolts;
     private WarpRenderer? _flightWarps;
@@ -122,6 +173,9 @@ public sealed partial class Game1
     private void EngageAutopilotToward(AutopilotTarget target, string reason)
     {
         _autoTarget = target; _autoPilotEngaged = true; _browserAutoMouseBaseline = _mouseFlight.Current;
+        // P1144 — a new order re-arms the auto-ripcord attempt window (native
+        // re-checks at each ResetWaypoint, shipIGC.cpp:4151-4172).
+        AutoRipcord.Reset();
         Console.WriteLine("[browser] " + reason);
     }
     public void BeginFlight() => _throttle = FlightInput.DefaultThrottle;
@@ -413,6 +467,13 @@ public sealed partial class Game1
                 if (target.Kind == TargetKind.Warp && world.Warps.TryGetValue(target.Id, out var warp)) { targetPosition = Vec(warp.Position); sector = warp.ClusterId; }
                 if (target.Kind == TargetKind.Buoy && world.TryCommandBuoy(target.Sender, target.Id, out var buoy)) { targetPosition = Vec(buoy.Position); sector = buoy.ClusterId; }
                 var warps = world.Warps.Values.Where(w => world.Warps.ContainsKey(w.DestinationId)).Select(w => new StarmapGotoRouter.AllWarp(new System.Numerics.Vector3(w.Position[0], w.Position[1], w.Position[2]), w.ClusterId, world.Warps[w.DestinationId].ClusterId)).ToArray();
+                // P1144 (A-02) — native's autopilot ripcord intent ahead of the
+                // aleph route (shipIGC.cpp:4151-4172 → CClientIgcSite::
+                // RequestRipcord, clintlib.h:1089-1113), the same wire message
+                // the manual ripcord sends. Server validation stays the authority;
+                // the aleph steering below is the fallback.
+                if (sector is { } ripSector && ripSector != own.SectorId)
+                    MaybeRequestAutopilotRipcord(target, ripSector, _ownSim.Position, _ownSim.Velocity);
                 if (TryResolveAutopilotGoal(own.SectorId, sector, targetPosition, warps, out var goal, out bool routed))
                     command = new(routed || target.Kind == TargetKind.Warp ? AutopilotSteering.Pursue(_ownSim.Position, _ownSim.Orientation, goal) : AutopilotSteering.SteerToward(_ownSim.Position, _ownSim.Orientation, goal, _ownSim.Velocity), FlightInput.AutopilotStateM(0, _cloakToggled));
                 if (target.Kind is TargetKind.Warp or TargetKind.Buoy && _shopCatalog?.Core is { } core && core.HullTypes.TryGetValue(own.HullId, out var hull) &&

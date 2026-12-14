@@ -156,7 +156,11 @@ ripcord while the hazard is present, and does arm ~5 s after the hazard clears.
 
 - **Real-player-only ship/probe anchors** — the `m_pilotType >= c_ptPlayer`
   tiers of `bShouldUseRipcord` (`shipIGC.cpp:4238-4286`, `:4316-4333`). Not
-  built.
+  built *by P172*, whose caller is a drone; **P1144 (A-02) builds them for the
+  player path** — players now share this rule per native, through the shared
+  `RipcordAnchor` core plus the client autopilot's own decision
+  (`src/Allegiance.ClientCore/Flight/AutopilotRipcord.cs`, SIM-0861), while the
+  NPC adapter keeps answering false for those two tiers.
 - **`bAllowAlliedRip` / mission-parameter-driven ally behavior** — tied to the
   same real-player-only branch. Not built.
 - **P157/158 warp-pathing** — untouched; ripcord is an alternative checked
