@@ -239,7 +239,12 @@ public class TurretGunnerFiringTests
         float expectedLife = intercept > bpt.Lifespan ? bpt.Lifespan
                             : intercept < 0.1f ? 0.1f
                             : intercept;
-        float actualLife = (float)(proj.TimeExpire - fire);
+        // B-07 — the round's lifespan is measured from its CREATION instant
+        // (`CreateObject(m_nextFire, ...)`, weaponIGC.cpp:290-304), not from the
+        // tick time it was fired in: TimeExpire = fireInstant + lifespan.
+        float created = (float)proj.LastUpdate;
+        float actualLife = (float)(proj.TimeExpire - created);
+        Assert.True(created <= (float)fire + 1e-4f, $"round must be created no later than the tick it fires in (created {created}, tick {fire})");
         Assert.Equal(expectedLife, actualLife, 3);
         Assert.NotEqual(bpt.Lifespan, actualLife);       // the gunner target changed the lifespan off the decoded value
         Console.WriteLine($"BLAST-LEAD: turret blast round lifespan {actualLife:F3}s (intercept {intercept:F3}, decoded {bpt.Lifespan:F3})");

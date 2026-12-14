@@ -73,7 +73,11 @@ public sealed class StationCombatLiveTests
         (byte defA, byte defS) = (0, 0);
         (float ds, float da) = (0f, 0f);
         foreach (var m in core.MissileTypes.Values
-            .Where(mm => mm.InitialSpeed > 0f && mm.Power > 0f && mm.Lifespan >= 4f && mm.Lifespan <= 8f))
+            .Where(mm => mm.InitialSpeed > 0f && mm.Power > 0f && mm.Lifespan >= 4f && mm.Lifespan <= 8f
+                         // B-06 (P1139): a warp-bomb missile deals NO damage to any
+                         // non-warp body (missileigc.cpp:459-466), so it can never
+                         // exercise a station shield/hull hit — ordinary missiles only.
+                         && !mm.HasWarpBombCapability))
         {
             for (byte s = 0; s < DataConstantsIGC.DefidMax; s++)
                 for (byte a = 0; a < DataConstantsIGC.DefidMax; a++)
@@ -92,7 +96,10 @@ public sealed class StationCombatLiveTests
         }
         if (best is null)
             throw new InvalidOperationException("no (missile, defense-pair) combo with positive cells + reach in representative core");
-        return (best!.Value, defA, defS, ds, da);
+        // B-05 (P1139): native scatters every launch inside the type's Dispersion cone
+        // (clintlib.cpp:3145-3154) from the unseeded mission RNG; these tests aim ONE
+        // missile at a station, so fly it straight to keep the hit deterministic.
+        return (best!.Value with { Dispersion = 0f }, defA, defS, ds, da);
     });
 
     /// <summary>The distance the firing ship parks from the station centre (ahead,

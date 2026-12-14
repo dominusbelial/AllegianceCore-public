@@ -203,6 +203,50 @@ public class KillShipLootDropTests
         }
     }
 
+    // ── (B-09) CARGO-hold parts roll the same native 1-in-5 loot drop ─────────
+    /// <summary>
+    /// P1139 (B-09) — native's kill-loot loop walks <c>pship->GetParts()</c>
+    /// (<c>FedSrv.CPP:11686-11696</c>), and that list holds the CARGO parts too:
+    /// <c>CshipIGC::AddPart</c> appends every owned part (<c>shipIGC.cpp:1459-1477</c>)
+    /// and a cargo slot is merely a negative mount id
+    /// (<c>PartLocation</c>, <c>shipIGC.cpp:1516-1554</c>). This port keeps cargo in
+    /// a separate <see cref="Ship.CargoHold"/> array, so before B-09 the cargo legs
+    /// never rolled a drop. Statistical over <c>N</c> kills (1-in-5 each): the
+    /// pre-fix code produces ZERO cargo treasures, so any single hit is decisive.
+    /// </summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void Kill_loot_rolls_cargo_hold_parts_too()
+    {
+        Require.Artwork();
+        var (server, mission, sector) = BootEmpty();
+        using (server)
+        {
+            short cargoPid = AmmoPackId();          // a real pack part type, carried in the hold
+            const short CargoAmount = 400;
+            const int N = 40;                       // 0.8^40 ≈ 1.3e-4 chance of no cargo drop
+
+            short clamped = -1;
+            for (int i = 0; i < N; i++)
+            {
+                var v = MakeVictim(mission, sector, (short)(9700 + i), ammo: 0);
+                var cargo = v.MountPart(Core().PartTypes[cargoPid], CargoAmount, unchecked((byte)(sbyte)-1), 255);
+                Assert.NotNull(cargo);              // cargo slot 0 accepted
+                clamped = cargo!.Amount;
+                Assert.Equal(clamped, v.CargoHold[0]!.Amount);
+                FireKill(server, v);
+            }
+
+            var cargoDrops = sector.Models.OfType<Treasure>()
+                .Where(t => t.Data.TreasureCode == TreasureCode.Part
+                            && t.Data.TreasureId == cargoPid && t.Data.Amount == clamped)
+                .ToList();
+            Assert.True(cargoDrops.Count > 0,
+                $"cargo-hold parts must roll the native 1-in-5 kill drop (FedSrv.CPP:11686-11696); none in {N} kills");
+            Console.WriteLine($"P1139-B09: cargo part {cargoPid} (amount {clamped}) dropped {cargoDrops.Count}/{N} kills (~1-in-5)");
+        }
+    }
+
     // ── (2) ZERO AMMO: never spawns an ammo treasure ──────────────────────────
     [Trait("Requires", "Artwork")]
     [SkippableFact]

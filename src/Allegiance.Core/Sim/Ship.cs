@@ -4968,8 +4968,31 @@ public sealed partial class Ship : Model, IShipIgc
             ?? throw new InvalidOperationException("cannot fire a missile on a ship that has not been placed (no mission/core/site)");
 
         Vector3 forward = Orientation.GetForward();
-        Vector3 velocity = missileType.InitialSpeed * forward + Velocity;   // inherit launcher velocity (Weapon.cs:213-215)
-        Vector3 position = Position + Velocity * (float)(now - LastUpdate); // muzzle at origin (no hull mesh, Weapon.cs:217)
+        float speed = missileType.InitialSpeed;
+
+        // B-05 — native's missile launch data (clintlib.cpp:3137-3168, the client
+        // that builds every missile the server creates): the magazine's launch
+        // point is the ship position advanced to the fire instant, each round's
+        // forward is scattered inside the missile type's Dispersion cone —
+        // random(-0.75,0.75)·Dispersion on the right axis plus
+        // random(-0.1,0.1)·Dispersion on the up axis, renormalized — and the round
+        // is placed ahead of that point by InitialSpeed·random(0.1,0.2). With the
+        // single-round launch count this port fires, the native uniform band
+        // (2·Dispersion/iNumMissiles split into equal slots) collapses to the
+        // ±0.75·Dispersion draw above. No emission-point offset: this port has no
+        // mounted launcher part to serve one (see the FireMissile remarks).
+        var missileRng = Mission.Random;
+        if (missileType.Dispersion != 0f)
+        {
+            float rightOff = (float)(Rng.NextDouble(missileRng, TapeSites.WeaponSpread) * 1.5 - 0.75) * missileType.Dispersion;
+            float upOff = (float)(Rng.NextDouble(missileRng, TapeSites.WeaponSpread) * 0.2 - 0.1) * missileType.Dispersion;
+            forward += rightOff * Orientation.GetRight() + upOff * Orientation.GetUp();
+            forward = forward.Normalize();
+        }
+        float launchAhead = speed * (float)(0.1 + Rng.NextDouble(missileRng, TapeSites.WeaponSpread) * 0.1);   // random(0.1,0.2)
+
+        Vector3 velocity = speed * forward + Velocity;   // inherit launcher velocity (Weapon.cs:213-215)
+        Vector3 position = Position + Velocity * (float)(now - LastUpdate) + forward * launchAhead;
 
         var missile = new Missile(mission.NextObjectId(), sector, missileType, position, velocity, forward, now, this, target, lockFraction, dud);
         sector.Add(missile);

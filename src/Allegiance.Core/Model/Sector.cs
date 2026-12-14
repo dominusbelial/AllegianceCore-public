@@ -101,6 +101,20 @@ public sealed partial class Sector : IClusterIgc
     private readonly Queue<Explosion> _pendingExplosions = new();
     private bool _resolvingExplosions;
 
+    // B-02 — true while Update() is running the sector's own tick. A projectile's
+    // queued burnout blast is normally applied by that tick
+    // (ResolvePendingExpiryBlasts, after the collision pass); a model driven
+    // directly (a unit test calling Model.Update, or any future caller outside the
+    // sector loop) resolves its own queue because no collision pass will claim it.
+    internal bool InTick { get; private set; }
+
+    // B-02 — rounds that queued their burnout blast this tick (native
+    // m_pExplosionData, projectileIGC.h:97). Native resolves every queued
+    // explosion once, at the END of CclusterIGC::Update (clusterIGC.cpp:361-480),
+    // after the collision pass, so a projectile that both expires and strikes
+    // something in the same tick yields ONE blast at the impact, not two.
+    private readonly List<Projectile> _pendingExpiryBlasts = [];
+
     // P872/SIM-0068 — native's explosion pass caches its recipients ONCE per
     // explosion batch, not per blast: at most c_maxDmgs = 500 damageable
     // pickables (OT_ship/OT_asteroid/OT_station/OT_missile/OT_probe, in the
@@ -1027,6 +1041,7 @@ public sealed partial class Sector : IClusterIgc
     public void Update(double timeUpdate)
     {
         if (timeUpdate <= LastUpdate) return;   // now > m_lastUpdate guard (clusterIGC.cpp:99)
+        InTick = true;
         double dt = timeUpdate - LastUpdate;    // chunk length — the collision sweep width
         bool started = Mission?.Stage == MissionStage.Started; // clusterIGC.cpp:103 captures once before callbacks
         UpdateCount++;
@@ -1160,6 +1175,11 @@ public sealed partial class Sector : IClusterIgc
             using (TickProfiler.Enter("sim.mines"))
                 if (!DefersMovement) ResolveMineDetonations(timeUpdate, (float)dt);
 
+        // B-02 — projectile burnout blasts, applied once per root projectile at
+        // the end of the tick, after the collision pass that may claim them
+        // (native's end-of-Update explosion resolution, clusterIGC.cpp:361-480).
+        { using (TickProfiler.Enter("sim.combat")) ResolvePendingExpiryBlasts(timeUpdate); }
+
         if (DefersMovement && Active && started)
             CompleteNativeMovement(timeUpdate);
 
@@ -1280,6 +1300,7 @@ public sealed partial class Sector : IClusterIgc
         // (clusterIGC.cpp:255-357). One null test when no recorder is on.
         if (Mission is { PhaseObserver: { } resolutionObserver })
             resolutionObserver.Phase(HashStages.Resolution, Mission, this);
+        InTick = false;   // B-02: the tick's deferred blast pass has run
     }
 
     /// <summary>
@@ -2429,6 +2450,13 @@ public sealed partial class Sector : IClusterIgc
             {
                 if (ship.Dead) return;                  // already killed this step
                 if (ReferenceEquals(ord.Launcher, ship)) return; // never hit your own launcher
+                // B-04 — native's turret path sets the GUNNER as m_launcher and
+                // excludes the gunner's PARENT from the round's hit test
+                // (CprojectileIGC::SetGunner, projectileIGC.h:84-94;
+                // weaponIGC.cpp:296-299). The launcher self-guard above therefore
+                // excludes the gunner when a turret fired the round, and this test
+                // reproduces the native SetNoHit(parent) exclusion.
+                if (ord is Projectile { LaunchNoHit: { } noHit } && ReferenceEquals(noHit, ship)) return;
 
                 // Friendly-fire gate (shipIGC.cpp:1222-1228). Friendly fire is
                 // always off — ordnance never damages another ship on the same
@@ -2458,16 +2486,10 @@ public sealed partial class Sector : IClusterIgc
                 // branch only calls WarpBombEvent when the target is a warp and
                 // otherwise skips the damage path entirely. The missile is still
                 // consumed on impact (native falls through to KillMissileEvent,
-                // missileigc.cpp:512-513); the shared destroy notice at the bottom
-                // of the loop is not reached on `continue`, so raise it here.
-                if (ord is Missile warpBombMissile && warpBombMissile.MissileType.HasWarpBombCapability)
-                {
-                    spent.Add(ord);
-                    Terminate(warpBombMissile);                            // HandleCollision → Terminate (P754b: notifies the site)
-                    if (warpBombMissile.Launcher is Ship wbLauncher)
-                        wbLauncher.Mission?.Site.MissileDestroyedEvent(warpBombMissile);
-                    return;
-                }
+                // missileigc.cpp:512-513). B-06 — the same rule holds for every
+                // non-warp target type, so the gate is shared with the
+                // probe/station/asteroid branches below.
+                if (TryConsumeWarpBomb(ord, spent)) return;
 
                 var position2 = (DefersMovement ? (ReferenceEquals(ev.A.Data, ship) ? ev.A.Position : ev.B.Position) : ship.Position) + ship.CollisionVelocity * ev.TCollision;
 
@@ -2479,12 +2501,19 @@ public sealed partial class Sector : IClusterIgc
                 ship.PendingHit = ord is Missile hitMissile
                     ? new(HitKind.Missile, hitMissile.MissileType.LauncherName, ord.DamageType, now, hitMissile.MissileType.ExpendableTypeId)
                     : new(HitKind.Gun, null, ord.DamageType, now, (ord as Projectile)?.SourcePartId ?? (short)-1);
+                // B-08 — native's argument frame is (position1 = TARGET point,
+                // position2 = ordnance point): CprojectileIGC::HandleCollision
+                // passes `position2, position1` to ReceiveDamage
+                // (projectileIGC.cpp:181-182), and shipIGC.cpp:1319-1331 hands
+                // those same two vectors to KillShipEvent. That is why native's
+                // eject positions the pod at p1 = the VICTIM's position
+                // (FedSrv.CPP:12000), not at the round's impact point.
                 DamageResult shipDr = ship.ReceiveDamage(
                     ord.DamageType,
                     ord.Power * gaMul,
                     now,
-                    position1,
-                    position2,
+                    position2,      // native position1: the target's point
+                    position1,      // native position2: the ordnance's point
                     ord.Launcher);
 
                 // P623 — attribute the hit to the VICTIM's own client so its
@@ -2500,6 +2529,7 @@ public sealed partial class Sector : IClusterIgc
 
                 spent.Add(ord);
                 Terminate((Model)ord);                 // HandleCollision → Terminate (projectileIGC.cpp:230; P754b notifies the site)
+                ConsumeExpiryBlast(ord);               // B-02: the impact claims this round's queued burnout blast
 
                 // Blast-on-impact (P97): an area-effect round (BlastPower ≠ 0)
                 // additionally creates a REAL explosion at the impact position,
@@ -2548,6 +2578,9 @@ public sealed partial class Sector : IClusterIgc
                 // tagged via Projectile.OriginProbe instead).
                 if (ReferenceEquals((ord as Projectile)?.OriginProbe, probe))
                     return;
+                // B-06 — a warp-bomb missile does no damage to any non-warp body
+                // and still dies on impact (missileigc.cpp:459-466,512-513).
+                if (TryConsumeWarpBomb(ord, spent)) return;
 
                 var position2 = probe.Position;         // probe never moves → zero collision velocity (probeigc.cpp:115,142)
 
@@ -2561,6 +2594,7 @@ public sealed partial class Sector : IClusterIgc
 
                 spent.Add(ord);
                 Terminate((Model)ord);                 // HandleCollision → Terminate (projectileIGC.cpp:230; P754b notifies the site)
+                ConsumeExpiryBlast(ord);               // B-02: the impact claims this round's queued burnout blast
 
                 // Blast-on-impact (P97) fires UNCONDITIONALLY per the native's
                 // own comment ("Area effect weapon: create an explosion (no
@@ -2616,8 +2650,14 @@ public sealed partial class Sector : IClusterIgc
                 // garrison centre, a launcher-less missile created in the sector)
                 // would otherwise self-destruct against the base at t=0. Native never
                 // sees this — a ship inside a station is docked and does not fire.
+                // It precedes the B-06 warp-bomb gate for the same reason: a round
+                // embedded in a base has not "hit" it, so it must not be consumed.
                 if (ev.TCollision <= 0f)
                     return;
+
+                // B-06 — a warp-bomb missile does no damage to any non-warp body
+                // and still dies on impact (missileigc.cpp:459-466,512-513).
+                if (TryConsumeWarpBomb(ord, spent)) return;
 
                 // Station never moves → zero collision velocity (stationIGC.cpp:244
                 // c_mtStatic; a static body). position2 is its fixed centre.
@@ -2654,6 +2694,7 @@ public sealed partial class Sector : IClusterIgc
 
                 spent.Add(ord);
                 Terminate((Model)ord);                 // HandleCollision → Terminate (projectileIGC.cpp:230; P754b notifies the site)
+                ConsumeExpiryBlast(ord);               // B-02: the impact claims this round's queued burnout blast
 
                 // Blast-on-impact (P97) fires UNCONDITIONALLY per the native's
                 // own comment ("Area effect weapon: create an explosion (no
@@ -2721,6 +2762,9 @@ public sealed partial class Sector : IClusterIgc
                 // does not exist natively. See Asteroid.ReceiveDamage.
                 if (asteroid!.Dead) return;             // already destroyed this step
                 if (ReferenceEquals(ord.Launcher, asteroid)) return; // symmetric self-guard (never fires: an asteroid is never a launcher)
+                // B-06 — a warp-bomb missile does no damage to any non-warp body
+                // and still dies on impact (missileigc.cpp:459-466,512-513).
+                if (TryConsumeWarpBomb(ord, spent)) return;
 
                 // Asteroid never moves → zero collision velocity (asteroidigc.cpp:36
                 // c_mtStatic; SetRadius/SetPosition at asteroidigc.cpp:39-40, no
@@ -2737,6 +2781,7 @@ public sealed partial class Sector : IClusterIgc
 
                 spent.Add(ord);
                 Terminate((Model)ord);                 // HandleCollision → Terminate (projectileIGC.cpp:230; P754b notifies the site)
+                ConsumeExpiryBlast(ord);               // B-02: the impact claims this round's queued burnout blast
 
                 // Blast-on-impact (P97) fires UNCONDITIONALLY per the native's
                 // own comment ("Area effect weapon: create an explosion (no
@@ -2794,6 +2839,40 @@ public sealed partial class Sector : IClusterIgc
             if (ord is Missile struckMissile && struckMissile.Launcher is Ship launcherShip)
                 launcherShip.Mission?.Site.MissileDestroyedEvent(struckMissile);
 
+    }
+
+    /// <summary>
+    /// B-06 — the warp-bomb collision rule shared by every non-warp target type:
+    /// native <c>CmissileIGC::HandleCollision</c> takes the
+    /// <c>eabm &amp; c_eabmWarpBomb</c> branch and then only raises
+    /// <c>WarpBombEvent</c> when the target is <c>OT_warp</c>
+    /// (<c>missileigc.cpp:459-466</c>); the damage path is skipped entirely and
+    /// <c>position1</c> is zeroed so the client draws no explosion. The missile
+    /// still dies through <c>KillMissileEvent</c> (<c>missileigc.cpp:512-513</c>),
+    /// which the port raises as <see cref="IIgcSite.MissileDestroyedEvent"/>.
+    /// Returns <c>true</c> when <paramref name="ord"/> was such a missile and has
+    /// been consumed.
+    /// </summary>
+    private bool TryConsumeWarpBomb(IOrdnance ord, HashSet<IOrdnance> spent)
+    {
+        if (ord is not Missile { MissileType.HasWarpBombCapability: true } missile) return false;
+        spent.Add(missile);
+        Terminate(missile);                         // HandleCollision → KillMissileEvent → Terminate (P754b notifies the site)
+        if (missile.Launcher is Ship launcher)
+            launcher.Mission?.Site.MissileDestroyedEvent(missile);
+        return true;
+    }
+
+    /// <summary>
+    /// B-02 — a same-tick impact claims a round's queued burnout blast. Native
+    /// keeps ONE explosion per projectile (<c>m_pExplosionData</c>,
+    /// <c>projectileIGC.h:97</c>) and <c>HandleCollision</c> only re-times and
+    /// re-positions it (<c>projectileIGC.cpp:200-205</c>), so the impact's blast is
+    /// the sole blast for that round; the queued expiry blast must not also fire.
+    /// </summary>
+    private static void ConsumeExpiryBlast(IOrdnance ord)
+    {
+        if (ord is Projectile projectile) projectile.ClearPendingExpiryBlast();
     }
 
     /// <summary>
@@ -3860,9 +3939,11 @@ public sealed partial class Sector : IClusterIgc
     /// <para><b>Arm delay &amp; side gate.</b> Unchanged: a mine cannot trigger
     /// before <c>now ≥ DeployTime + Mine.ArmTimeSeconds</c>
     /// (<c>c_dtArmTime = 1.0f</c>, <c>mineigc.h:75,77</c>), and it never damages
-    /// a ship on its own <see cref="Ship.SideId"/> — engaging only when <em>both</em>
-    /// carry a side and they differ (same convention as
-    /// <see cref="ResolveCombatCollisions"/>; native <c>mineigc.h:77</c>).</para>
+    /// a ship on its own <see cref="Ship.SideId"/> <b>or an allied side</b> —
+    /// engaging only when <em>both</em> carry a side and they are not friendly
+    /// (<c>Mission.AreSidesFriendly</c>, native
+    /// <c>(pmodel-&gt;GetSide() != GetSide()) &amp;&amp; !AlliedSides(...)</c>,
+    /// <c>mineigc.h:77</c>).</para>
     /// <para><b>Velocity gate.</b> A ship must be <b>moving</b> to be affected:
     /// <c>|v|² &gt; 1</c> (<c>mineigc.h:80-82</c>). A ship parked inside an armed
     /// field takes <b>zero</b> damage and the field survives — the core semantic
@@ -3942,9 +4023,16 @@ public sealed partial class Sector : IClusterIgc
                 if (ship.Dead) continue;                        // can't hurt the dead
                 if (ReferenceEquals(ship, mine.Launcher)) continue; // never hit your own launcher
 
-                // Friendly-fire gate (mineigc.h:77): a mine never damages a ship
-                // on its own SideId, engaging only when both carry a side.
-                if (mine.SideId is { } mineSide && ship.SideId == mineSide) continue;
+                // Friendly-fire gate (mineigc.h:77): a mine never damages a ship on
+                // its own side OR an ALLIED side — native tests
+                // `(pmodel->GetSide() != GetSide()) && !IsideIGC::AlliedSides(...)`
+                // (mineigc.h:77, the #ALLY fix). B-10: this legacy proximity pass
+                // used to stop at the same side only; it now applies the identical
+                // allied test the native-queue pass uses
+                // (Sector.TickOrder.cs AccumulateNativeMineContact). Engaging only
+                // when both carry a side (sideless test mines keep damaging).
+                if (mine.SideId is { } mineSide && ship.SideId is { } shipSide
+                    && Mission?.AreSidesFriendly(mineSide, shipSide) == true) continue;
 
                 // Velocity gate (mineigc.h:80-82): |v|² > 1 — a parked ship is
                 // immune even while inside the field.
@@ -4089,6 +4177,48 @@ public sealed partial class Sector : IClusterIgc
         return (z & 0xFFFFFFUL) / 16777216f;   // 24 bits of entropy in [0,1)
     }
 
+
+    /// <summary>B-02 — a projectile queued its burnout blast at expiry
+    /// (<see cref="Projectile.PendingExpiryBlast"/>). Native's explosion array
+    /// collects it and the cluster applies it once at the end of the tick
+    /// (<c>timeExpire</c>, <c>projectileIGC.cpp:124-138</c> +
+    /// <c>clusterIGC.cpp:361-480</c>).</summary>
+    internal void QueueExpiryBlast(Projectile projectile) => _pendingExpiryBlasts.Add(projectile);
+
+    /// <summary>B-02 — resolve the queued burnout blast immediately when the round
+    /// is being ticked OUTSIDE its sector's own Update (no collision pass will
+    /// claim it). No-op during a normal sector tick, which applies the queue after
+    /// the collision pass (<see cref="ResolvePendingExpiryBlasts"/>).</summary>
+    internal void ResolveExpiryBlastsIfIdle(double now)
+    {
+        if (!InTick) ResolvePendingExpiryBlasts(now);
+    }
+
+    /// <summary>
+    /// B-02 — resolve this tick's queued projectile burnout blasts, once each,
+    /// AFTER the collision pass. Native keeps one explosion object per projectile
+    /// (<c>m_pExplosionData</c>, <c>projectileIGC.h:97</c>): the burnout blast
+    /// created in <c>CprojectileIGC::Update</c> (<c>projectileIGC.cpp:124-138</c>)
+    /// is re-timed/re-positioned by a same-tick <c>HandleCollision</c>
+    /// (<c>projectileIGC.cpp:200-205</c>) instead of a second explosion being
+    /// added, and the cluster applies the whole queue at the end of the update
+    /// (<c>clusterIGC.cpp:361-480</c>). A round whose blast a collision already
+    /// claimed (or which was terminated this tick) is skipped, so the impact
+    /// blast is the only one.
+    /// </summary>
+    private void ResolvePendingExpiryBlasts(double now)
+    {
+        if (_pendingExpiryBlasts.Count == 0) return;
+        var pending = _pendingExpiryBlasts.ToArray();
+        _pendingExpiryBlasts.Clear();
+        foreach (var projectile in pending)
+        {
+            if (!_modelMembership.ContainsKey(projectile)) continue;  // consumed by a same-tick impact
+            if (projectile.PendingExpiryBlast is not { } blast) continue;
+            projectile.ClearPendingExpiryBlast();
+            ResolveExplosion(blast, now);
+        }
+    }
 
     /// <summary>Native clusterIGC.cpp:378-435: damage ships, asteroids, stations,
     /// missiles and probes at the explosion timestamp, with surface-distance

@@ -1,0 +1,12 @@
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 10 m 36 s - Allegiance.ClientCore.Tests.dll (net10.0)
+--- showcase 1
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 13 m 33 s - Allegiance.ClientCore.Tests.dll (net10.0)
+--- showcase 2
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 15 m 11 s - Allegiance.ClientCore.Tests.dll (net10.0)
+--- showcase 3
+  Failed Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.P924_swapped_showcase_never_parks_with_target_for_five_seconds 
+Failed!  - Failed:     1, Passed:     2, Skipped:     0, Total:     3, Duration: 20 m 3 s - Allegiance.ClientCore.Tests.dll (net10.0)
+--- showcase 4
+Passed!  - Failed:     0, Passed:     3, Skipped:     0, Total:     3, Duration: 12 m 4 s - Allegiance.ClientCore.Tests.dll (net10.0)
+--- showcase 5
+DONE

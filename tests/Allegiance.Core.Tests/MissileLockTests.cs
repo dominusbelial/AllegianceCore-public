@@ -68,7 +68,11 @@ public class MissileLockTests
             .FirstOrDefault();
         if (t.LockTime < 1f)   // default(all-zero) sentinel ⇒ nothing matched
             throw new InvalidOperationException("no lock-eligible missile type in corpus (maxLock>0, lockTime∈[1,3], lockAngle∈[0.1,1], range)");
-        return t with { ReadyTime = 0f };   // P549: isolate homing from the arming delay (missileigc.cpp:363)
+        return t with { ReadyTime = 0f, Dispersion = 0f };   // P549: isolate homing from the arming delay (missileigc.cpp:363)
+        // B-05 (P1139): Dispersion is zeroed too — native scatters every launch inside
+        // the type's cone (clintlib.cpp:3145-3154), so three consecutive launches would
+        // no longer share a forward and this test's lock-only comparison would be
+        // confounded by three different launch directions.
     });
 
     private static Mission NewStartedMission(out Sector sector)

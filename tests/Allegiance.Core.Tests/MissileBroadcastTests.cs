@@ -173,8 +173,15 @@ public class MissileBroadcastTests
                 Assert.Equal(mType.ExpendableTypeId, fm.MissileTypeId);
                 Assert.Equal(subjectId, fm.LauncherId);
                 Assert.Equal(shooter.Sector?.Id, fm.ClusterId);
-                Assert.True((e.VecPosition - launchPosition).Length() < 50f,
-                    $"missile spawn {e.VecPosition} must be near the launch-time shooter {launchPosition}");
+                // B-05 — native places each round ahead of the launcher by
+                // InitialSpeed·random(0.1,0.2) along the launch forward
+                // (clintlib.cpp:3156-3158), so the spawn legitimately sits up to
+                // 0.2·InitialSpeed ahead of the ship (plus one chunk of inherited
+                // motion), not on it.
+                float spawnAllowance = mType.InitialSpeed * 0.2f + 50f;
+                Assert.True((e.VecPosition - launchPosition).Length() < spawnAllowance,
+                    $"missile spawn {e.VecPosition} must be near the launch-time shooter {launchPosition} " +
+                    $"(≤ {spawnAllowance:F1} m: native InitialSpeed·0.1–0.2 forward offset)");
                 float speed = e.VecVelocity.Length();
                 Assert.True(speed > 0f, "missile velocity must be nonzero");
                 float dot = e.VecVelocity.X * e.VecForward.X + e.VecVelocity.Y * e.VecForward.Y + e.VecVelocity.Z * e.VecForward.Z;

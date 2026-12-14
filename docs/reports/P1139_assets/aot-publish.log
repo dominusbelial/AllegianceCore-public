@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  Restored <worktree>/src/Allegiance.Update/Allegiance.Update.csproj (in 96 ms).
+  Restored <worktree>/src/Allegiance.Core/Allegiance.Core.csproj (in 96 ms).
+  Restored <worktree>/src/Allegiance.Server/Allegiance.Server.csproj (in 96 ms).
+  Allegiance.Update -> <worktree>/src/Allegiance.Update/bin/Release/net10.0/Allegiance.Update.dll
+  Allegiance.Core -> <worktree>/src/Allegiance.Core/bin/Release/net10.0/Allegiance.Core.dll
+  Allegiance.Server -> <worktree>/src/Allegiance.Server/bin/Release/net10.0/linux-x64/Allegiance.Server.dll
+  Generating native code
+  Allegiance.Server -> <worktree>/.scratch/aot/
