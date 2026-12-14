@@ -73,7 +73,11 @@ public sealed class P767WingmanAmmoTests
             Mass = 100, Thrust = 5000f, Speed = 1000, MaxEnergy = 1000, MaxAmmo = 1000, RechargeRate = 0,
             HitPoints = 1000, Length = 10, HabmCapabilities = habm, RipcordSpeed = 1,
             MaxFixedWeapons = 1, MaxWeapons = 1, CapacityDispenser = 1000,
-            Hardpoints = [new(0, 0, "", "", short.MaxValue, true)], ScannerRange = 10000
+            Hardpoints = [new(0, 0, "", "", short.MaxValue, true)], ScannerRange = 10000,
+            // P1141/D-11 — a REAL hull carries a signature; the synthetic clone
+            // had 0, which collapses DetectionRadius to the pair's radii and
+            // makes every enemy invisible (native hulls are never 0).
+            Signature = 1
         };
 
     private static Ship Wingman(Mission m, short id = 100, short habm = 0, float x = 0f, float z = 0f)

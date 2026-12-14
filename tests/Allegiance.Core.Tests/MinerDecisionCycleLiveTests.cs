@@ -191,10 +191,14 @@ public class MinerDecisionCycleLiveTests
         Assert.True(npc.Ore >= cap - 0.5f, $"bag should be full, got {npc.Ore} (cap {cap})");
 
         // ── Phase 2: full bag → retarget the unload-capable sell station ─────
-        Pump(server, () => npc.PlanTarget is not null && npc.MiningAsteroidTarget is null, 600);
+        // P1141/D-01 — native decides the sell leg with the asteroid still the
+        // plan target (shipIGC.cpp:2224-2233): this rock still holds far more
+        // than half a capacity, so the sell is a PLAN write and the accepted
+        // mine order survives ("c_cmdAccepted unchanged - will come back").
+        Pump(server, () => npc.PlanTarget is not null, 600);
         Assert.NotNull(npc.PlanTarget);
-        Assert.Null(npc.MiningAsteroidTarget);          // mutual exclusion: mining XOR selling
         Assert.Equal(station.StationId, npc.PlanTarget.Value.StationId);
+        Assert.Same(rock, npc.MiningAsteroidTarget);    // native: will come back
 
         // ── Phase 3: travel, dock, sell — credit side treasury by ore×rate ───
         long prevMoney = side.Money;

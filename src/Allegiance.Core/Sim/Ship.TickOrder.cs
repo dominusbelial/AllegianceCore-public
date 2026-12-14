@@ -146,6 +146,21 @@ public sealed partial class Ship
         // movement (shipIGC.cpp:2795-2828). Legacy arrival remains below.
         if (IsNpc && Mission?.NativeGotoPlanEnabled == true && TryPerformLayerLay(now - dt)) return true;
 
+        // P1141/D-14 — native's after-movement afterburner latch
+        // (shipIGC.cpp:2832-2835): `else if (bWingmanUseAfterburner &&
+        // GetControls().jsValues[c_axisThrottle] == 1.0f) SetStateBits(
+        // afterburnerButtonIGC, afterburnerButtonIGC)`. Applied at the end of the
+        // plot, after every combat/travel leg has rebuilt the state, and only
+        // while the ship is still travelling (native's else of the goto-plan
+        // execution). The latch is per-tick, exactly like native's local bool.
+        if (_wingmanUseAfterburner)
+        {
+            if (IsNpc && PilotType == PilotTypeWingman && Controls.Throttle == 1.0f &&
+                (HasActivePlan || DefendTarget is not null || HasRepairOrder))
+                StateM |= ShipControlState.AfterburnerButton;
+            _wingmanUseAfterburner = false;
+        }
+
         return false;
     }
 
@@ -208,18 +223,22 @@ public sealed partial class Ship
                 // take-cover gate below is unaffected.
                 if (PilotType == PilotTypeMiner)
                 {
-                    // P156 — the miner decision cycle. A mining target is stale once
-                    // the bag is full (ResolveMining stops accruing at capacity), so
-                    // clear it to let the cycle switch to the sell leg.
-                    // P528b — before clearing, remember the rock we are leaving so
-                    // the dodge scan keeps ignoring it until the ship has departed
-                    // (otherwise the just-emptied MiningAsteroidTarget exemption
-                    // vanishes and the huge rock traps the full miner in a dodge
-                    // orbit — the P528b regression).
-                    if (Ore >= EffectiveMineCapacity() && MiningAsteroidTarget is not null)
+                    // P156 — the miner decision cycle. P1141/D-01 — native runs
+                    // the fill decision from inside the mining tick with the
+                    // asteroid still the plan target (shipIGC.cpp:2224-2233):
+                    // when the rock still holds half a capacity the sell is a
+                    // PLAN write and "c_cmdAccepted unchanged - will come back";
+                    // only a nearly mined-out rock replaces the accepted mine
+                    // order (:2226-2227). The target must therefore NOT be
+                    // cleared here before the decision — the old port code did
+                    // that and lost native's "will come back" mine order. P528b
+                    // still remembers the departing rock for the dodge scan
+                    // while the miner pulls away.
+                    if (Ore >= EffectiveMineCapacity() && MiningAsteroidTarget is { } filled)
                     {
-                        _departingMineAsteroid = MiningAsteroidTarget;
-                        MiningAsteroidTarget = null;
+                        _departingMineAsteroid = filled;
+                        if (PlanTarget is null && GotoWaypoint is null)
+                            DecideMiningOrSelling();
                     }
 
                     // Decide mine-or-sell only when fully idle (no station Plan and

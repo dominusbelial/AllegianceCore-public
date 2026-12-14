@@ -4138,7 +4138,11 @@ list in **reverse**.
   replacement, NPC cluster completion, trainee arrived-cluster orders,
   side-quit Reset and mission exit share this path. Legacy training arrival
   also calls the ship's shared completion API. Ordinary server command chat
-  also finalizes through it (`src/Allegiance.Server/Server.ShipCommands.cs`). Ordinary multiplayer retains its existing lazy Goto ownership.
+  also finalizes through it (`src/Allegiance.Server/Server.ShipCommands.cs`).
+  Multiplayer drones write the same accepted slot and cascade current+plan
+  (native `Igc/shipIGC.h:766-773`; P1141), so a new order re-translates the plan
+  and drops the execution goal it replaced; buoy materialization keeps its lazy
+  Goto ownership.
   `src/Allegiance.SinglePlayer/Training/TrainingHost.Loadouts.cs` caches native
   base-hull loadouts for local carrier resupply; cargo mounts come from hold
   indices. Both HUDs draw the same native decal through

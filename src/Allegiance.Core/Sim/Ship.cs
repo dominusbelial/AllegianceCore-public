@@ -1936,7 +1936,7 @@ public sealed partial class Ship : Model, IShipIgc
         get => _commandTarget;
         set
         {
-            if (_updatingTrainingPlan) return;
+            if (_updatingPlanWrite) return;
             // Native shipIGC.h:743-746 clears magazine lock on target change.
             bool changed = !SameCommandTarget(_commandTarget, value);
             if (changed)
@@ -2002,9 +2002,17 @@ public sealed partial class Ship : Model, IShipIgc
             // it, exactly like OT_invalid + NA.
             AcceptedShipWireType = EquipmentTarget.TypeOf(target);
             AcceptedShipWireId = target?.Id ?? -1;
-            // Native accepted autopilot commands cascade only for NPC pilots.
-            // Igc/shipIGC.h:766-773. Keep multiplayer's existing typed plans.
-            if (Mission?.IsTraining == true && Autopilot && PilotType < PilotTypePlayer)
+            // Native accepted autopilot commands cascade to current and plan
+            // (Igc/shipIGC.h:770). P1141 — this is NOT training-only: every
+            // native drone is created with SetAutopilot(true) (Igc/common.cpp:2484),
+            // so the port's implied NPC autopilot satisfies native's m_bAutopilot
+            // gate and a multiplayer drone order accepted by the server
+            // cascade-writes current+plan exactly like a local IGC drone
+            // (FedSrv.CPP:3281-3283). The training-only gate was a P918 scope
+            // choice; dropping it is the root-cause fix for the multiplayer
+            // accepted slot. A real player's ship (IsNpc false) never cascades,
+            // as native's pilotType >= c_ptPlayer gate requires.
+            if (IsNpc && PilotType < PilotTypePlayer)
             {
                 SetCommand(OrderChange.CmdCurrent, target, cid);
                 SetCommand(OrderChange.CmdPlan, target, cid);
@@ -2020,12 +2028,18 @@ public sealed partial class Ship : Model, IShipIgc
             QueuedShipWireType = EquipmentTarget.TypeOf(target);
             QueuedShipWireId = target?.Id ?? -1;
         }
-        else if (Mission?.IsTraining == true && command == OrderChange.CmdPlan)
+        else if (command == OrderChange.CmdPlan)
         {
+            // P1141 — native has no training gate here: writing the plan slot
+            // translates it into execution goals for every pilot
+            // (Igc/shipIGC.h:750-763 → ResetWaypoint, shipIGC.cpp:3984-4151).
+            // A multiplayer drone order must drop the execution goal it
+            // replaced (D-02: an old GotoWaypoint must not survive a new
+            // mine/defend order).
             PlanCommandTarget = target;
             _planTarget = target is EquipmentTarget { Body: Station station } ? station.Data : null;
             _planCommandId = cid;
-            ResetTrainingExecutionPlan(target, cid);
+            ResetExecutionPlan(target, cid);
             // Native resets the order/retreat latches on EVERY plan write,
             // even an identical target/cid (Igc/shipIGC.h:749-763).
             DronePlanChanged();
@@ -2777,13 +2791,19 @@ public sealed partial class Ship : Model, IShipIgc
         foreach (var ast in sector.Mineable)
         {
             if (!ast.CanMineHe3) continue;                             // He3 gate (shipIGC.cpp:1955)
-            // common.cpp:608-613: autonomous selection rejects rocks with less
-            // than a quarter-load left after other miners' reservations.
+            // common.cpp:534-536,608-613: autonomous selection rejects rocks
+            // with less than a quarter-load left after other miners'
+            // reservations. D-12 — the reservation load is the BASE He3
+            // constant (`capacity = pside->GetMission()->GetFloatConstant(
+            // c_fcidCapacityHe3)`, common.cpp:535-536), with NO side
+            // c_gaMiningCapacity factor; the side factor belongs to the
+            // miner's own hold (shipIGC.h:330-334), not to this search.
             if (IsNpc && PilotType == PilotTypeMiner)
             {
+                float capacity = LoadedHe3Capacity();
                 int reserved = Mission?.Sectors.SelectMany(s => s.Models.OfType<Ship>()).Count(s =>
                     s != this && s.IsNpc && s.SideId == SideId && s.MiningAsteroidTarget == ast) ?? 0;
-                if (ast.OreRemaining - reserved * EffectiveMineCapacity() <= EffectiveMineCapacity() * 0.25f)
+                if (ast.OreRemaining - reserved * capacity <= capacity * 0.25f)
                     continue;
             }
             if (ast.Data.Position is not { Length: 3 } p) continue;    // no position: can't measure (Sector.cs:2044)
@@ -6450,7 +6470,7 @@ public sealed partial class Ship : Model, IShipIgc
     /// </summary>
     public void SetGoto(GotoOrder? order)
     {
-        if (order is null && !_updatingTrainingPlan && Mission?.IsTraining == true)
+        if (order is null && !_updatingPlanWrite && Mission?.IsTraining == true)
             SetCommand(OrderChange.CmdPlan, null, OrderChange.CidNone);
         if (order is { } g)
         {
@@ -7994,10 +8014,15 @@ public sealed partial class Ship : Model, IShipIgc
     /// ↔ <see cref="PlanTarget"/>): an NPC is never heading to both at once.</para>
     /// <para>Only Miner pilots run this cycle. P652 also applies the native
     /// default hide decision before selecting a new mining trip.</para>
-    /// <para><b>Stale mining target.</b> A <see cref="MiningAsteroidTarget"/> is
-    /// obsolete once the bag fills; the caller clears it when full so this cycle
-    /// can switch to the sell leg (otherwise the ship would hover at the rock
-    /// forever — <see cref="ResolveMining"/> stops accruing at capacity).</para>
+    /// <para><b>Full bag (P1141/D-01).</b> Native decides the sell leg while the
+    /// asteroid is still the plan target (shipIGC.cpp:2224-2233): a rock that
+    /// still holds at least half a capacity becomes a PLAN goto and
+    /// <c>c_cmdAccepted</c> stays the mine order ("will come back"), while a
+    /// nearly mined-out rock (<c>GetOre() &lt; capacity * 0.5f</c>, :2226-2227)
+    /// replaces the accepted mine order with the sell. The caller therefore no
+    /// longer clears <see cref="MiningAsteroidTarget"/> first; this method keeps
+    /// it for the "will come back" case and clears it only when the rock is
+    /// nearly tapped out.</para>
     /// </remarks>
     private void DecideMiningOrSelling(bool tapped = false)
     {
@@ -8031,11 +8056,13 @@ public sealed partial class Ship : Model, IShipIgc
             if ((FindNearestFriendlyStationAnyCluster(DataStationTypeIGC.SabmUnload, cowardly: true)
                  ?? FindNearestFriendlyStationAnyCluster(DataStationTypeIGC.SabmUnload)) is { } station)
             {
-                // SIM-0107: if the rock we just filled at still holds less than
-                // half a capacity of ore, native sets the sell as Accepted (so
-                // the miner does not return); otherwise it stays Plan and the
-                // existing Accepted mine order brings the ship back.
-                bool rockNearlyDepleted = _departingMineAsteroid is { } rock &&
+                // SIM-0107 / D-01: if the rock we just filled at still holds
+                // less than half a capacity of ore, native sets the sell as
+                // Accepted (so the miner does not return); otherwise it stays
+                // Plan, the accepted mine order survives and brings the ship
+                // back (shipIGC.cpp:2226-2229).
+                var filledRock = MiningAsteroidTarget ?? _departingMineAsteroid;
+                bool rockNearlyDepleted = filledRock is { } rock &&
                     rock.OreRemaining < EffectiveMineCapacity() * 0.5f;
                 if (rockNearlyDepleted)
                 {
@@ -8045,13 +8072,13 @@ public sealed partial class Ship : Model, IShipIgc
                     AcceptedCommandId = OrderChange.CidGoto;
                     PlanTarget = null;
                     PlanCommandId = OrderChange.CidNone;
-                    MiningAsteroidTarget = null;               // mutual exclusion: mining XOR selling (native single c_cmdPlan)
+                    MiningAsteroidTarget = null;               // the sell replaces the mine order (shipIGC.cpp:2226-2227)
                 }
                 else
                 {
-                    // Plenty of ore left: plan the sell trip but keep the
+                    // Plenty of ore left: plan the sell trip and KEEP the
                     // accepted mine order (MiningAsteroidTarget) so the miner
-                    // comes back after unloading.
+                    // comes back after unloading (shipIGC.cpp:2228-2229).
                     PlanTarget = station;
                     PlanCommandId = OrderChange.CidGoto;       // SetCommand(c_cmdPlan, ..., c_cidGoto) — same tag as take-cover (shipIGC.h:2240)
                 }
@@ -8455,11 +8482,24 @@ public sealed partial class Ship : Model, IShipIgc
     private void UpdateWingmanDefend()
     {
         if (DefendTarget is not { } charge) return;
-        if (_wingmanCheckCooldown > 0) { _wingmanCheckCooldown--; return; }
-        // SetCommand may reset this during the decision; native writes 200
-        // after that transition (shipIGC.cpp:2406,2687).
-        try { EvaluateWingmanDefend(charge); }
-        finally { _wingmanCheckCooldown = 200; }
+        if (_wingmanCheckCooldown > 0)
+        {
+            _wingmanCheckCooldown--;
+            // P1141/D-14 — while the cooldown holds, native carries the tick's
+            // afterburner input into the latch (Igc/shipIGC.cpp:2683-2686:
+            // `if (GetStateM() & afterburnerButtonIGC) bWingmanUseAfterburner = true`),
+            // so an escorting wingman that is boosting keeps boosting instead of
+            // losing the input when the combat plot rebuilds its state.
+            if ((StateM & ShipControlState.AfterburnerButton) != 0) _wingmanUseAfterburner = true;
+            return;
+        }
+        // P1141/D-13 — native writes 200 BEFORE the scan (shipIGC.cpp:2687), so
+        // a plan write inside the scan (the c_cidAttack SetCommand at :2695,
+        // whose CmdPlan case resets the cooldown, shipIGC.h:763) leaves 0. The
+        // old port wrote 200 in a finally, which overwrote that reset every
+        // time and delayed the next defend/attack decision by 200 passes.
+        _wingmanCheckCooldown = 200;
+        EvaluateWingmanDefend(charge);
     }
 
     private void EvaluateWingmanDefend(Ship charge)
@@ -8511,6 +8551,16 @@ public sealed partial class Ship : Model, IShipIgc
                 SendDroneChat(DroneInTransitSound, $"Attacking {ModelName(threat)} ({dist.ToString("F6", CultureInfo.InvariantCulture)}) to defend {ModelName(charge)}*");
                 AttackTarget = threat;                               // SetCommand(c_cmdPlan, pTarget, c_cidAttack) (:2695)
                 ConsoleLog.Write($"[npc] ship {Id} — escorting {charge.Id}; engaging threat {threat.Id} at {dist:0}u");
+            }
+            else if ((Position - charge.Position).Length() > 1000f)
+            {
+                // P1141/D-14 — native shipIGC.cpp:2697-2702: no threat near the
+                // charge and the charge is more than 1000 units away, so a
+                // nearby attacker means "boost back to the charge": latch the
+                // afterburner for the escort leg.
+                float near = 1000f;
+                if (FindNearestEnemyNear(Position, ref near) is not null)
+                    _wingmanUseAfterburner = true;
             }
             return;
         }
@@ -8673,7 +8723,7 @@ public sealed partial class Ship : Model, IShipIgc
 
     private void DronePlanChanged()
     {
-        if (_updatingTrainingPlan || _changingRetreatPlan || !IsNpc) return;
+        if (_updatingPlanWrite || _changingRetreatPlan || !IsNpc) return;
         _wingmanCheckCooldown = 0;
         _targetFirstNotSeen = null;
         _fractionLastOrder = Fraction;
@@ -8981,13 +9031,26 @@ public sealed partial class Ship : Model, IShipIgc
     {
         // shipIGC.cpp:1969-1992: no speed, docking, own-side or Unload gate
         // here; only the miner's same-cluster Goto plan and 0x800 capability.
+        // P1141/D-09 — the plan is the station goto itself in native (the
+        // accepted order cascades into c_cmdPlan), so a COMMANDED goto to a
+        // refinery must unload too. In this port a player-issued goto rides
+        // GotoWaypoint (SetGoto clears the station PlanTarget, Ship.cs:6438)
+        // with the station id carried on the order; accept either carrier.
         const short teleportUnload = 0x800; // c_sabmTeleportUnload, igc.h:755
         if (!IsNpc || PilotType != PilotTypeMiner || StationId is not null || Dead || Ore <= 0 ||
-            PlanCommandId != OrderChange.CidGoto || PlanTarget is not { } plan ||
-            Sector is not { } sector || Mission is not { } mission || plan.ClusterId != sector.Id) return;
+            Sector is not { } sector || Mission is not { } mission) return;
+        short? gotoStationId = null;
+        if (PlanCommandId == OrderChange.CidGoto && PlanTarget is { } plan)
+        {
+            if (plan.ClusterId != sector.Id) return;
+            gotoStationId = plan.StationId;
+        }
+        else if (GotoWaypoint is { TargetStationId: { } ordered } gotoOrder && gotoOrder.ClusterId == sector.Id)
+            gotoStationId = ordered;
+        if (gotoStationId is not { } stationId) return;
         Station? station = null;
         foreach (var candidate in sector.StationRuntimes)
-            if (candidate.StationId == plan.StationId) { station = candidate; break; }
+            if (candidate.StationId == stationId) { station = candidate; break; }
         if (station is null || !station.Type.HasCapability(teleportUnload)) return;
         float radius = station.Radius + 0.5f * HullType.Length + 100f;
         var p = station.Data.Position;
@@ -9001,6 +9064,10 @@ public sealed partial class Ship : Model, IShipIgc
         side.Money += (long)proceeds;
         mission.Site.PaydayEvent(side, proceeds);
         Ore = 0;
+        ConsoleLog.Write($"[npc] ship {Id} (side {SideId}) teleport-unloaded at refinery {stationId} from a commanded goto (shipIGC.cpp:1969-1992)");
+        // Native's PickDefaultOrder replacement: drop the finished goto with the
+        // plan and re-decide (the mine order survives as c_cmdAccepted).
+        if (GotoWaypoint is not null) SetGoto(null);
         PlanTarget = null; PlanCommandId = OrderChange.CidNone;
         AcceptedTarget = null; AcceptedCommandId = OrderChange.CidNone;
         MiningAsteroidTarget = null;
@@ -9317,14 +9384,18 @@ public sealed partial class Ship : Model, IShipIgc
             float best = station is { } st
                 ? (new Vector3(st.Position[0], st.Position[1], st.Position[2]) - Position).LengthSquared()
                 : float.MaxValue;
-            // Native passes c_sabmRepair (0x40) to FindTarget for both
-            // stations and ships; the hull bit at 0x40 is IsRipcordTarget
-            // (common.cpp:290-298), rather than c_habmCarrier (0x400).
+            // Native interprets the station-ability mask for OT_ship targets:
+            // c_sabmRepair/c_sabmReload → c_habmCarrier (common.cpp:541-557),
+            // i.e. FindTarget's ship branch tests the HULL capability
+            // c_habmCarrier (0x400). D-06 — the old port code tested the station
+            // bit 0x40 on a hull, which is c_habmIsLtRipcordTarget
+            // (DataHullTypeIGC.HabmIsLtRipcordTarget, igc.h), not a repair
+            // carrier, so a real carrier was never found.
             if (HullType.HasCapability(DataHullTypeIGC.HabmLandOnCarrier))
                 foreach (var candidate in sector.GetShipUpdateCandidates())
                 {
                     if (candidate == this || !IsFriendlySide(candidate.SideId) ||
-                        !candidate.HullType.HasCapability(DataStationTypeIGC.SabmRepair)) continue;
+                        !candidate.HullType.HasCapability(DataHullTypeIGC.HabmCarrier)) continue;
                     float distance = (candidate.Position - Position).LengthSquared();
                     if (distance < best) { best = distance; carrier = candidate; }
                 }

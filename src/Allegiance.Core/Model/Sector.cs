@@ -5895,7 +5895,17 @@ public sealed partial class Sector : IClusterIgc
 
                 bool acceptedBad = TargetClusterOf(miner.AcceptedShipTarget) == Id
                     || (miner.AcceptedTarget is { } acceptedStation && acceptedStation.ClusterId == Id);
-                bool planBad = miner.PlanTarget is { } planStation && planStation.ClusterId == Id;
+                // P1141/D-03 — native's plan slot IS the mining rock (a miner's
+                // c_cmdPlan is the asteroid, shipIGC.cpp:1955), so a rock in the
+                // newly hostile cluster is a bad plan and clearing it stops the
+                // miner drilling there. The old check looked only at the
+                // station-typed PlanTarget, so a miner kept MiningAsteroidTarget
+                // on a rock in the enemy cluster (sideigc.cpp:370-397).
+                bool miningPlanBad = miner.MiningAsteroidTarget is { } mineRock && mineRock.Data.ClusterId == Id;
+                bool layerPlanBad = miner.LayerAsteroidTarget is { } layerRock && layerRock.Data.ClusterId == Id;
+                bool gotoPlanBad = miner.GotoWaypoint is { } gotoOrder && gotoOrder.ClusterId == Id;
+                bool planBad = (miner.PlanTarget is { } planStation && planStation.ClusterId == Id)
+                    || miningPlanBad || layerPlanBad || gotoPlanBad;
                 if (!acceptedBad && !planBad) continue;
 
                 short planCid = miner.PlanCommandId;
@@ -5915,12 +5925,17 @@ public sealed partial class Sector : IClusterIgc
                 }
                 else if (acceptedBad && planBad)
                 {
+                    // SetCommand(c_cmdAccepted, NULL, c_cidNone) also clears the
+                    // plan (the native cascade, shipIGC.h:766-773), so the
+                    // mining/layer/goto plan dies with it.
                     ClearAccepted(miner);
+                    ClearPlan();
                 }
                 else if (planBad)
                 {
                     miner.PlanTarget = null;
                     miner.PlanCommandId = Allegiance.Core.Wire.OrderChange.CidNone;
+                    ClearPlan();
                 }
                 else
                 {
@@ -5933,6 +5948,16 @@ public sealed partial class Sector : IClusterIgc
                         miner.PlanTarget = promote;
                         miner.PlanCommandId = planCid;
                     }
+                }
+
+                // P1141/D-03 — the plan representations that are not the
+                // station-typed PlanTarget: the mining rock (native's miner
+                // c_cmdPlan), a Layer's parked rock and a P403 goto.
+                void ClearPlan()
+                {
+                    if (miningPlanBad) miner.MiningAsteroidTarget = null;
+                    if (layerPlanBad) miner.LayerAsteroidTarget = null;
+                    if (gotoPlanBad) miner.GotoWaypoint = null;
                 }
             }
 

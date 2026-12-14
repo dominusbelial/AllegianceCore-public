@@ -37,6 +37,9 @@ public sealed class P868DefaultOrderTests
         {
             Thrust = 0, HitPoints = 1000, Length = 10, ScannerRange = 10000,
             HabmCapabilities = 0, MaxAmmo = 1000, MaxEnergy = 1000,
+            // P1141/D-11 — a real hull carries a signature (a 0-signature clone
+            // is invisible at any distance, which native hulls never are).
+            Signature = 1,
         };
         var wingman = new Ship(100, hull, Vector3.Zero, Vector3.Zero, Orientation.Identity)
             { SideId = 0, IsNpc = true, PilotType = Ship.PilotTypeWingman };

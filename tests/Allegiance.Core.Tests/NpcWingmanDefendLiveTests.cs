@@ -193,9 +193,13 @@ public sealed class NpcWingmanDefendLiveTests
 
             // Let it actually pursue e1 (fly away from the charge) so the later
             // "return" leg has real distance to close.
-            Pump(srv, () => Dist(wingman.Position, cp) > 200f, 800);
+            // P1141/D-13 — the defend cooldown now resets on the return-to-escort
+            // plan write (native shipIGC.h:763), so the disengage is immediate;
+            // drive the pursue leg far enough that the return has real distance
+            // to close (the assertion's intent, independent of the cooldown).
+            Pump(srv, () => Dist(wingman.Position, cp) > 420f, 800);
             float chasedAway = Dist(wingman.Position, cp);
-            Assert.True(chasedAway > 120f, $"defender should have pursued the enemy away from the charge: {chasedAway:F1}");
+            Assert.True(chasedAway > 400f, $"defender should have pursued the enemy away from the charge: {chasedAway:F1}");
             Console.WriteLine($"P166-PURSUE: defender chased e1 to {chasedAway:F0}u from charge");
 
             // Phase 2 — flee: teleport e1 far beyond 3500 of the charge so the
@@ -261,6 +265,12 @@ public sealed class NpcWingmanDefendLiveTests
             Vector3 wp = new(660f, 600f, 640f);
             var wingman = srv.SpawnNpcShip(mission, sector, npcSide, wp, wingDroneId);
             Assert.Equal(Ship.PilotTypeWingman, wingman.PilotType);
+            // P1141/D-05 — native keeps an attack plan only while the ship can
+            // SEE it (CanSee, shipIGC.cpp:2706-2707); a real hull whose scanner
+            // reaches the distant enemy is what makes "already chasing a distant
+            // one" a legal state (the side-visibility latch is re-reconciled
+            // every sweep, so a scanner is the stable way to model it).
+            wingman.ChangeHull(wingman.HullType with { ScannerRange = 20000f });
             wingman.DefendTarget = charge;
             wingman.AttackTarget = e1;
 

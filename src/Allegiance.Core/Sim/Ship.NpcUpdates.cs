@@ -9,6 +9,10 @@ public sealed partial class Ship
     private const short DroneInTransitSound = 1337; // Igc/sounds.h:390 (DEFSOUND ordinal)
     private int _wingmanCheckCooldown;
     private int _wingmanDodgeCooldown;
+    // P1141/D-14 — native's per-tick bWingmanUseAfterburner latch
+    // (Igc/shipIGC.cpp:2084,2685,2701,2753): set by the defend/resupply legs and
+    // applied after movement when the throttle is full (:2832-2835).
+    private bool _wingmanUseAfterburner;
     private double? _targetFirstNotSeen;
     private bool _wingmanDodgedThisTick;
     private ControlData _wingmanControlsBeforePlot;
@@ -57,15 +61,26 @@ public sealed partial class Ship
         DronePlanChanged();
     }
 
-    // CshipIGC::CanSee, Igc/shipIGC.h:380-389: side knowledge OR own scanner.
+    // CshipIGC::CanSee, Igc/shipIGC.h:380-389: (own side) || (seen by side) ||
+    // InScannerRange. The side tests do NOT require the target's cluster — a
+    // target on another side can be side-visible from a distance (the periodic
+    // side sweep, sideigc.cpp) — while the personal scanner does
+    // (shipIGC.h:341-343). P1141/D-05 — the old code demanded a same-sector
+    // target first, so a cross-sector target that the side can see was
+    // "invisible" and got dropped by UpdateWingmanTravel.
     private bool CanSeeWingmanTarget(Model target)
     {
-        if (Sector is not { } sector || SideId is not { } side) return false;
+        if (SideId is not { } side) return false;
+        if (EquipmentTarget.SideOf(target) == side) return true;          // always see our own side
+        if (target is EquipmentTarget equipmentTarget)
+        {
+            if (EquipmentTarget.CanSee(equipmentTarget, side, equipmentTarget.OwnerSector)) return true;
+        }
+        else if (target.SeenBySide(side)) return true;                    // pModel->SeenBySide(side)
+        if (Sector is not { } sector) return false;
         bool local = target is Ship ship ? ship.Sector == sector && ship.StationId is null
             : EquipmentTarget.IsPresent(target, sector);
-        if (!local) return false;
-        if (EquipmentTarget.SideOf(target) == side
-            || (target is EquipmentTarget ? EquipmentTarget.CanSee(target, side, sector) : target.SeenBySide(side))) return true;
+        if (!local) return false;                                         // InScannerRange: same cluster (shipIGC.h:344-348)
         if (target is Ship { Flag: not null }) return true;
         float signature = target switch { Ship s => s.EffectiveSignature, Probe p => p.ProbeType.Signature,
             EquipmentTarget { Body: Station station } => station.Type.Signature, _ => 0 };
@@ -73,13 +88,21 @@ public sealed partial class Ship
             .GlobalAttributes.Get(GlobalAttributeSet.Signature) ?? 1;
         if (scale > 0) signature /= scale;
         float radius = TargetRadius(target);
-        // Range check first: most invisible targets are outside the scanner.
-        var body = new VisibilityMath.SightBody(target.Position, radius);
-        if (!VisibilityMath.InDetectRange(new(Position, 0.5f * HullType.Length), EffectiveScannerRange(), body, signature)) return false;
+        // P1141/D-11 — native's personal scanner measures the displacement in
+        // the SHIP's local frame and multiplies the rear component by four
+        // (shipIGC.h:358-363: `deltaP = GetOrientation().TimesInverse(
+        // GetPosition() - pModel->GetPosition()); if (deltaP.z < 0)
+        // deltaP.z *= 4.0f`), so a target astern is only seen within a quarter
+        // of the spherical range. Same rule as <see cref="NativeCanSee"/>
+        // (Ship.NativeGotoPlan.cs:349-350).
+        float range = VisibilityMath.DetectionRadius(0.5f * HullType.Length, EffectiveScannerRange(), radius, signature);
+        Vector3 displacement = Orientation.TimesInverse(Position - target.Position);
+        if (displacement.Z < 0) displacement = displacement with { Z = displacement.Z * 4 };
+        if (displacement.LengthSquared() > range * range) return false;    // Range check first: most invisible targets are outside the scanner.
         foreach (var rock in sector.Mineable)
         {
             if (rock.Dead || rock.Data.Position is not { Length: 3 } p) continue;
-            if (!VisibilityMath.LineOfSightExist(Position, body,
+            if (!VisibilityMath.LineOfSightExist(Position, new VisibilityMath.SightBody(target.Position, radius),
                 [new(new(p[0], p[1], p[2]), rock.Radius)])) return false;
         }
         return true;
@@ -87,6 +110,11 @@ public sealed partial class Ship
 
     private static float TargetRadius(Model target) => target switch { Ship s => 0.5f * s.HullType.Length, Probe p => p.ProbeType.Radius,
         EquipmentTarget { Body: Station station } => station.Radius, _ => 0 };
+
+    /// <summary>P1141/D-05,D-11 test seam (InternalsVisibleTo): the wingman's
+    /// native <c>CanSee</c>, so a unit test can assert the side-visibility and
+    /// rear-×4 rules without driving a combat tick.</summary>
+    internal bool CanSeeForTest(Model target) => CanSeeWingmanTarget(target);
     private static Vector3 TargetVelocity(Model target) => target is Ship s ? s.Velocity : Vector3.Zero;
 
     private bool IsWingmanEnemy(Model target) => SideId is not null && EquipmentTarget.SideOf(target) is { } side &&
@@ -126,8 +154,22 @@ public sealed partial class Ship
         // skips the periodic in-range target scan / interrupted-goto restore
         // (native shipIGC.cpp:2752-2762: the c_cidGoto plan branch with
         // m_bGettingAmmo does nothing but set bWingmanUseAfterburner).
-        if (_isGettingAmmo) return;
-        if (ActiveWingmanTarget is Ship target && target.Sector != Sector)
+        if (_isGettingAmmo)
+        {
+            // P1141/D-14 — native shipIGC.cpp:2752-2754: the resupply goto burns
+            // the afterburner (`if (m_bRunningAway || m_bGettingAmmo)
+            // bWingmanUseAfterburner = true;`), applied after movement when the
+            // throttle is full (:2832-2835).
+            _wingmanUseAfterburner = true;
+            return;
+        }
+        // P1141/D-05 — native enters this branch on "plan is c_cidAttack and the
+        // target is NOT visible" (Igc/shipIGC.cpp:2706-2707: `!CanSee(...)`),
+        // not on a bare cluster difference: a cross-sector enemy the side can
+        // see stays a live attack, and only an unseen target is followed
+        // through an aleph or dropped. Same-sector-but-unseen targets also take
+        // the native path (no aleph within reach → unset), as native does.
+        if (ActiveWingmanTarget is Ship target && !CanSeeWingmanTarget(target))
         {
             bool follow = false;
             if (ReferenceEquals(_acceptedWingmanAttackTarget, target) && target.Sector is { } destination &&

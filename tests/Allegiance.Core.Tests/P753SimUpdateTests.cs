@@ -151,14 +151,17 @@ public sealed class P753SimUpdateTests
         miner.MiningAsteroidTarget = rock;
         miner.Ore = miner.EffectiveMineCapacity();
 
-        // Drive the decision logic directly (it normally runs from PickDefaultOrder
-        // when the miner is idle).
-        typeof(Ship).GetMethod("DecideMiningOrSelling", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(miner, [false]);
+        // P1141/D-01 — drive the REAL NPC tick (Sector.Update → Ship.PreplotMove →
+        // ValidateNpcPlan) instead of calling the private decision directly: the
+        // defect lived in the tick clearing MiningAsteroidTarget before the
+        // decision, so a direct call could never see it (native decides with the
+        // asteroid still the plan target, shipIGC.cpp:2224-2233).
+        sector.Update(0.1);
         Assert.NotNull(miner.PlanTarget);
         Assert.Equal(OrderChange.CidGoto, miner.PlanCommandId);
-        // Rock still has plenty of ore, so the miner should keep its mine target.
-        Assert.NotNull(miner.MiningAsteroidTarget);
+        // Rock still has plenty of ore, so the miner should keep its mine target
+        // (native: "c_cmdAccepted unchanged - will come back", :2228-2229).
+        Assert.Same(rock, miner.MiningAsteroidTarget);
     }
 
     [Trait("Requires", "Artwork")]

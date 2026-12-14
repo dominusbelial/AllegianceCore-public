@@ -4,6 +4,21 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1141 — drone-order parity validation (2026-12-13 UTC)
+
+One final Fast sweep on the P1141 tree: **17,835 cases; 17,823 passed / 3 failed /
+7 not executed**, 638.5 s of test execution. All nine infrastructure checks pass.
+The three failures are already-ledgered pre-existing families: the P1091 1920/default
+software-GL hashes (Classic `C100F69A43C7A4E8`, Modern `1093B39B5B9BA161`; line 49
+above) and `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange`
+("only old-sector status reached the peer"), which passed **3/3 alone**
+(0.318 / 0.319 / 0.316 s). No new failure family and no new timing offender.
+
+| Method | Observation | Isolated reruns | Classification |
+|---|---|---|---|
+| `MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell` (+ the `P817NativeMinerDecisionCycleLiveTests` subclass) | Failed once inside a 106-test filtered batch while other lanes ran; passed in the full Fast sweep | pass / pass / pass, 2 cases each (9 s); three mine→sell cycles per case | Load flake in a concurrent batch (lane-rules 3/3-isolation rule) |
+| `P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds` | 4/5 in the showcase batch; the one failure was the slowest run (8 m 4 s wall, 480 s observation window) | pass / pass / pass; 212.1 / 200.5 / 382.0 s observation windows, `longest speed<1 with target` 2.105 / 2.103 / 1.904 s (limit 5 s) | Load-sensitive live showcase flake on a shared host (the lane rules' base-rate rule); no never-park assertion failed in isolation |
+
 ## RS-H69I — unchanged Fast observations (2026-12-11 UTC)
 
 One Fast sweep: **17,761 cases; 17,750 passed / 4 failed / 7 not executed**,
