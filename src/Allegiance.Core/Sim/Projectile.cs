@@ -15,6 +15,14 @@ public sealed class Projectile : Model, IOrdnance
     private readonly double _timeExpire;
     private bool _terminated;
 
+    // B-02 — the native m_pExplosionData (projectileIGC.h:97): the burnout blast
+    // this round queued at expiry, kept unresolved until the end of the sector
+    // tick so a same-tick impact can claim it exactly as native's HandleCollision
+    // mutates that one explosion's time/position (projectileIGC.cpp:200-205)
+    // instead of creating a second one. Native resolves every queued explosion
+    // once, at the end of CclusterIGC::Update (clusterIGC.cpp:361-480).
+    private Explosion? _expiryBlast;
+
     /// <summary>Construct a projectile in <paramref name="sector"/> at
     /// <paramref name="position"/> with <paramref name="velocity"/>, facing
     /// <paramref name="forward"/>, born at <paramref name="now"/>. Its clock is
@@ -91,6 +99,20 @@ public sealed class Projectile : Model, IOrdnance
     public Model? Launcher { get; }
 
     /// <summary>
+    /// B-04 — the body this round may never hit, the port of native
+    /// <c>GetHitTest()-&gt;SetNoHit(...)</c> in <c>CprojectileIGC::SetGunner</c>
+    /// (<c>projectileIGC.h:84-94</c>): a turret round's launcher is the
+    /// <b>gunner</b> ship (so the gunner, not the carrier, earns kill credit and
+    /// the side-global-attribute factor), while the body excluded from the
+    /// round's collision query is the gunner's <c>GetParentShip()</c> — the
+    /// carrier the turret is mounted on (<c>weaponIGC.cpp:296-299</c> passes the
+    /// gunner to <c>SetGunner</c>). <c>null</c> for a fixed-mount round
+    /// (<c>SetLauncher(m_ship)</c>, which excludes the launcher itself through
+    /// the launcher self-guard in <c>Sector.ResolveCombatCollision</c>).
+    /// </summary>
+    public Model? LaunchNoHit { get; init; }
+
+    /// <summary>
     /// P491 — the armed probe that fired this round, when it came from one
     /// (else <c>null</c> for a ship-fired round). Native launches a probe's
     /// round with the probe itself as <c>m_launcher</c> (probeigc.cpp:500), so
@@ -106,6 +128,18 @@ public sealed class Projectile : Model, IOrdnance
     /// <inheritdoc/>
     public override Vector3 CollisionVelocity => Velocity;
 
+    /// <summary>B-02 — the burnout blast this round queued at expiry, still
+    /// unresolved (native <c>m_pExplosionData</c>, <c>projectileIGC.h:97</c>), or
+    /// <c>null</c>. The sector resolves it at the end of the tick
+    /// (<see cref="Sector.ResolvePendingExpiryBlasts"/>); a same-tick impact
+    /// consumes it with <see cref="ClearPendingExpiryBlast"/>.</summary>
+    internal Explosion? PendingExpiryBlast => _expiryBlast;
+
+    /// <summary>B-02 — drop the queued burnout blast (native's HandleCollision
+    /// reuses/repositions the one explosion instead of adding another,
+    /// <c>projectileIGC.cpp:200-205</c>).</summary>
+    internal void ClearPendingExpiryBlast() => _expiryBlast = null;
+
     /// <summary>Native Igc/projectileIGC.cpp:120-143.</summary>
     protected override void OnUpdate(double now, double dt)
     {
@@ -116,13 +150,21 @@ public sealed class Projectile : Model, IOrdnance
             _sector.Terminate(this);            // P754b: real Terminate (CmodelIGC::Terminate, modelIGC.cpp:55-61)
             return;
         }
-        if (now >= _timeExpire && ProjectileType.BlastPower != 0)
+        if (now >= _timeExpire && ProjectileType.BlastPower != 0 && _expiryBlast is null)
         {
+            // B-02 — queue the burnout blast instead of resolving it here: native
+            // creates the explosion object now (projectileIGC.cpp:124-138) but the
+            // cluster applies its damage ONCE, at the end of this same Update
+            // (clusterIGC.cpp:361-480), after the collision pass. Resolving it here
+            // would fire its damage before a same-tick impact's, and let the impact
+            // branch add a second full blast — the double blast this item fixes.
             var expiryPos = Position + Velocity * (float)(_timeExpire - LastUpdate);
             float damageScale = (Launcher as Ship)?.GlobalAttributeFactor(GlobalAttributeSet.DamageGuns) ?? 1;
-            _sector.ResolveExplosion(new Explosion(ProjectileType.DamageType,
+            _expiryBlast = new Explosion(ProjectileType.DamageType,
                 ProjectileType.BlastPower * damageScale, ProjectileType.BlastRadius,
-                _timeExpire, expiryPos, Launcher, new(HitKind.Gun, null, ProjectileType.DamageType, _timeExpire, SourcePartId)), _timeExpire);
+                _timeExpire, expiryPos, Launcher, new(HitKind.Gun, null, ProjectileType.DamageType, _timeExpire, SourcePartId));
+            _sector.QueueExpiryBlast(this);
+            _sector.ResolveExpiryBlastsIfIdle(now);   // direct model.Update (outside a sector tick): nothing will claim it
         }
         if (!_sector.DefersMovement) Position += Velocity * (float)dt;
     }

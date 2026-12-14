@@ -58,6 +58,26 @@ public sealed class Missile : Model, IOrdnance, IMissileIgc
         // (missileigc.cpp:363); before it, it coasts inert at its launch
         // velocity (the position step below still runs — native
         // TmodelIGC::Update always advances position).
+        //
+        // B-11 RULING (Domingo 2026-12-13): KEEP this single delay R — do not
+        // change the behaviour. The native SERVER counts readiness twice:
+        //   * it creates the missile at fire+R —
+        //     `CreateObject(pfmFireMissile->timeFired + dm.pmissiletype->
+        //     GetReadyTime(), OT_missile, ...)` (FedSrv.CPP:5499), and
+        //     CmissionIGC::CreateObject hands that `now` to the object's
+        //     Initialize (missionigc.cpp:3369);
+        //   * the missile constructor then adds R AGAIN —
+        //     `m_timeExpire = now + lifespan` and
+        //     `m_timeActivate = now + dataMissileType->readyTime`
+        //     (missileigc.cpp:95-104) — and Update re-arms from there
+        //     (missileigc.cpp:354-369).
+        // The native CLIENT, which owns the launch pose it reports, creates the
+        // missile at the FIRE time (appmsg.cpp:1584-1595) and so gets exactly one
+        // R (missileigc.cpp:104). The native server's extra R is classified as a
+        // native bug; this port matches the native client. Recorded in
+        // docs/parity/sim-rules-matrix.csv SIM-0075 and
+        // docs/parity/p867-onappmessage.csv SIM-0594 ("documented deviation,
+        // ruling 2026-12-13").
         _timeReady = now + missileType.ReadyTime;
         if (target is not null && missileType.Acceleration > 0)
             _impactTime = missileType.ReadyTime + MathF.Sqrt(2 / missileType.Acceleration *
@@ -93,7 +113,25 @@ public sealed class Missile : Model, IOrdnance, IMissileIgc
     /// besides the missile's own homing logic. <c>null</c> ⇒ the missile flies the
     /// straight-line unaccelerated course it did before P179 (no homing, no
     /// turning, no thrust).</summary>
-    public Model? Target { get; internal set; }
+    public Model? Target
+    {
+        get => _target;
+        // B-12 — native CmissileIGC::SetTarget (missileigc.h:161-171) resets the
+        // lock quality to 1.0f on every retarget (`m_lock = 1.0f;` under the
+        // "Assume m_tImpact does not change" note): the chaff spoof path goes
+        // through it (FedSrv.CPP:5705 -> pmissile->SetTarget(c)), so a spoofed
+        // missile re-acquires its new target at full lock. The missile's own
+        // lost-target clear in Update is NOT SetTarget natively (a raw
+        // `m_target = NULL`, missileigc.cpp:371-375), so it bypasses this setter
+        // and leaves the lock untouched — see OnUpdate.
+        internal set
+        {
+            _target = value;
+            LockFraction = 1f;
+        }
+    }
+    private Model? _target;
+
 
     /// <summary>P181 — the lock quality (<c>m_lock</c>) this missile was fired
     /// with, defaulting to <c>1f</c> (Stage 1's exact prior behavior:
@@ -104,7 +142,7 @@ public sealed class Missile : Model, IOrdnance, IMissileIgc
     /// <see cref="Ship.UpdateMissileLock"/>-built lock value (P181). Supplied
     /// directly by the caller (e.g. <see cref="Ship.FireMissile"/>'s
     /// <c>lockFraction</c> argument); stored for inspection.</summary>
-    public float LockFraction { get; }
+    public float LockFraction { get; private set; }
 
     /// <summary>Native m_bDisarmed: early server fire (FedSrv.CPP:5434;
     /// missileigc.cpp:128,428). Duds ignore contact collisions (including warps); native expiry still explodes.</summary>
@@ -218,13 +256,20 @@ public sealed class Missile : Model, IOrdnance, IMissileIgc
 
         if (now > _timeReady)
         {
+            // B-11 RULING (Domingo 2026-12-13): one activation delay R is kept —
+            // see the constructor's ruling note (`_timeReady = now + ReadyTime`).
+            // Native's server arms a second R because it creates the missile at
+            // fire+R (FedSrv.CPP:5499, missionigc.cpp:3369) and the constructor
+            // adds R again (missileigc.cpp:95-104,354-369); the native client
+            // creates at the fire time (appmsg.cpp:1584-1595). Classified: native
+            // server bug; this port follows the client.
             // Only the part of this tick after activation contributes thrust
             // and turning (missileigc.cpp:371). Preserve the literal native
             // teleport at :399-405: its deltaV uses BACKWARD, so subtracting
             // deltaV adds forward displacement for the inactive prefix.
             float activeDt = (float)(now - Math.Max(_timeReady, LastUpdate));
             if (Target is { } t && (!EquipmentTarget.IsPresent(t, _sector)
-                || t is Ship ship && !ReferenceEquals(ship.Sector, _sector))) Target = null;
+                || t is Ship ship && !ReferenceEquals(ship.Sector, _sector))) _target = null;   // raw m_target = NULL (missileigc.cpp:371-375): not SetTarget, lock untouched
             if (Target is { } target && MissileType.Acceleration > 0)
             {
                 var dp = target.Position - Position;

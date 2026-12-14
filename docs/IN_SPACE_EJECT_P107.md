@@ -77,11 +77,21 @@ mechanism built around it.
   **no** `ENTER_LIFEPOD(166)`, and is **not** removed from the sector.
 - **`Server.EjectSurvivor`** — the port-relevant slice of `FedSrv.CPP:11918-12022`:
   hull swap to the side civilization's Lifepod (`SetBaseHullType`, 11942),
-  reposition at the impact point `p1` with a directional outward burst and a
+  reposition at the victim's point `p1` with a directional outward burst and a
   `pi·2` roll spin (11944-12008), and a real `FM_S_EJECT(77)` broadcast to
   **everyone flying in the same sector** (`GetGroupSectorFlying(pcluster)`,
-  12011-12021). The native missile-target-clearing loop (11925-11932) is a
-  structural no-op here (this port's `Missile` carries no target back-ref).
+  12011-12021). The native missile-target-clearing loop (11925-11932) — clear
+  every cluster missile whose `GetTarget() == pship` via `SetTarget(NULL)`
+  before the hull swap — is implemented as of P1139 (X): `Missile.Target`
+  exists now, so the loop runs over the sector's missiles and the ejecting
+  ship gets its inbound missiles released (the `SetTarget` lock reset to 1,
+  `missileigc.h:161-171`, comes with it). The earlier P107 "structural no-op"
+  note was written when `Missile` had no target back-reference and is
+  withdrawn. **P1139 (B-08)** also corrected `p1` here: native's
+  `ReceiveDamage(type, power, timeCollision, position2, position1, launcher)`
+  frame (`projectileIGC.cpp:181-182`) means the `p1` native's KillShipEvent
+  receives is the **victim's** point, so the pod is placed on the dead ship,
+  not on the round's impact point (`FedSrv.CPP:12000`).
 
 ### Audience: sector-scoped and cross-side (not same-side, not mission-wide)
 

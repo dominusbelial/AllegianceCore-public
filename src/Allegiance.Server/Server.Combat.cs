@@ -1799,6 +1799,11 @@ public sealed partial class Server
         if (victim.HullType.HasCapability(DataHullTypeIGC.HabmLifepod))
             _podTrips.End(victim, now, victim.LifepodTimeToDie is { } deadline && now > deadline
                 && launcher is null ? "oxygen" : "death");
+        // B-13 — the native kill-credit re-derivation (FedSrv.CPP:11644-11654) lives
+        // at the site seam this method is invoked through
+        // (ServerHost.KillShipEvent), so a NULL-launcher death — the out-of-bounds
+        // hull drain (shipIGC.cpp:368-408) or the oxygen timer (shipIGC.cpp:361-363)
+        // — already arrives here with the victim's top damage dealer as `launcher`.
         // Native keeps the credited model's identity even when no kill is awarded
         // (FedSrv.CPP:11803-11809,11908-11912). Turrets are Ships too.
         var (killerType, killerId, killerSideId) = launcher switch
@@ -2277,6 +2282,28 @@ public sealed partial class Server
             }
         }
 
+        // B-09 — CARGO holds have the same 1-in-5 roll. Native's loop walks
+        // `pship->GetParts()` (FedSrv.CPP:11686-11696), and that list holds the
+        // cargo parts too: CshipIGC::AddPart appends every owned part
+        // (shipIGC.cpp:1459-1477), with a cargo slot merely a NEGATIVE mount id
+        // (PartLocation/GetMountedPart, shipIGC.cpp:1516-1554; m_mountedCargos is
+        // an index into the same part list). The port keeps cargo in
+        // Ship.CargoHold, a separate array, so it must be walked explicitly.
+        // Roll order is mounted parts then cargo slots — native's is m_parts
+        // insertion order (the two lists' relative order is not recoverable from
+        // the port's model); the per-part odds and the native zero-amount rule are
+        // exact: CreateTreasure returns NULL for amount 0 AFTER the roll
+        // (FedSrv.CPP:4374-4395), so the draw is still consumed.
+        foreach (var part in victim.CargoHold)
+        {
+            if (part is not { } cargo) continue;            // empty slot: no part, no roll
+            if (Rng.Next(_rand, TapeSites.LootPartRoll, 5) != 0) continue;
+            if (cargo.Amount == 0) continue;               // CreateTreasure's `amount == 0 -> NULL` (FedSrv.CPP:4384-4386)
+            var treasure = victim.CreateDropTreasure(cargo.Type, cargo.Amount, now, time0, dv: 100.0f, lifespan: 60.0f);
+            SendTreasureSpawnSectorWide(sector, treasure);
+            Console.WriteLine($"[loot] ship {victim.Id}: cargo {cargo.Type.PartId} amount {cargo.Amount} -> part treasure obj={treasure.Data.ObjectId} sector {sector.Id}");
+        }
+
         // (2) AMMO — 1-in-5 if ammo > 0 (FedSrv.CPP:11699-11713): the treasure's
         //     part type is the mission's ammo-pack (native `pmission->GetAmmoPack()`;
         //     the port's faithful stand-in is the core's c_packAmmo part type),
@@ -2679,8 +2706,22 @@ public sealed partial class Server
         // (cluster E) ⇒ source ship == the victim itself.
         Vector3 v = victim.Velocity;
 
-        // (Missiles targeting this ship would be cleared here — FedSrv.CPP:11925-11932 —
-        // but this port's Missile tracks no target; structural no-op.)
+        // P1139-X — clear every missile hunting the ejecting ship; native does it
+        // BEFORE the hull swap (FedSrv.CPP:11925-11932: walk the cluster's missile
+        // list, `if (pmissile->GetTarget() == pship) pmissile->SetTarget(NULL)`),
+        // so the fresh pod does not inherit the fighter's inbound missiles. Going
+        // through the missile's Target setter also restores the native lock reset
+        // (missileigc.h:161-171). The P107 note that this was a structural no-op
+        // is withdrawn: Missile.Target exists (Missile.cs:96).
+        int clearedMissiles = 0;
+        foreach (var missile in pcluster.Models.OfType<Missile>())
+            if (ReferenceEquals(missile.Target, victim))
+            {
+                missile.Target = null;
+                clearedMissiles++;
+            }
+        if (clearedMissiles > 0)
+            Console.WriteLine($"[eject] ship {victim.Id}: cleared {clearedMissiles} missile target(s) (FedSrv.CPP:11925-11932)");
 
         victim.ChangeHull(pht);                 // SetBaseHullType(pht), FedSrv.CPP:11942
 

@@ -108,7 +108,12 @@ public sealed class P906TickOrderTests
         sector.Update(.1);
         Assert.True(ship.Dead);
         Assert.Single(site.Kills);
-        Assert.Equal(!enabled, ship.Velocity == new Vector3(10, 0, 0));
+        // B-02 — the burnout blast is queued and applied at the END of the cluster
+        // update (clusterIGC.cpp:361-480), i.e. after every model's Move, so the
+        // blast observes the EXECUTED velocity in both configurations. Before B-02
+        // the blast resolved inside the round's own Update, so with the global ship
+        // phases off it saw the ship's pre-execute velocity.
+        Assert.NotEqual(new Vector3(10, 0, 0), ship.Velocity);
         Assert.DoesNotContain(ship, sector.Models); // later model must not update after death
     }
 

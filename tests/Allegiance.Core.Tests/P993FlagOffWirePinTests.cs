@@ -38,7 +38,15 @@ public sealed class P993FlagOffWirePinTests
     // Base-commit digest of the scenario below (SHA-256 over every captured frame:
     // tick, recipient, coalesce key, guaranteed, length, bytes), plus the
     // frame/byte totals. A change here means the flag-off wire changed.
-    private const string OffDigest = "A56DEAF7C7A037601B6C97A5B254B0E39316C7128EFD1B31D1EC4BEC0C53CFCB";
+    //
+    // P1139 (B-07) — re-pinned once, for exactly one item: a gun round is now
+    // created at its fire instant (native `CreateObject(m_nextFire, …)`,
+    // weaponIGC.cpp:290-304) instead of at the tick that fired it, so the round's
+    // expiry moved by `now − m_nextFire`. The frame COUNT and BYTE total are
+    // unchanged (2463 / 147081); only the payload values inside the same frames
+    // differ. Verified by reverting B-07 alone: the previous digest
+    // A56DEAF7…C3CFCB returns. No wire format, field or lane changed.
+    private const string OffDigest = "9FE660AEF741FBA3B7259A54AFD4B290D4FF3EC5F105C27F75F2BE41BC66D03F";
     private const int OffFrames = 2463;
     private const int OffBytes = 147081;
 

@@ -191,18 +191,21 @@ public class CombatWeaponFiringTests
         float speed = proj.ProjectileType.Speed;
         Assert.Equal(new Vector3(0f, 0f, -speed), proj.Velocity);        // heading intact through the tick
 
-        // Sample, advance the tick, sample again: constant velocity ⇒
-        // displacement over the elapsed mission time equals velocity·elapsed.
+        // Sample, advance the tick, sample again: constant velocity ⇒ displacement
+        // over the elapsed MODEL time equals velocity·elapsed. B-07 — the round's
+        // clock is seeded at its fire instant (_nextFire, native
+        // CreateObject(m_nextFire, ...)), which can precede the sector tick that
+        // created it, so the elapsed time is measured on the round's own clock.
         var p0 = proj.Position;
-        var t0 = mission.LastUpdate;
-        mission.Update(t0 + 0.071);                                      // < 0.25 ⇒ n = 1 chunk
-        AssertProjectileMovedAlong(proj, p0, t0, mission.LastUpdate);
+        var t0 = proj.LastUpdate;
+        mission.Update(mission.LastUpdate + 0.071);                      // < 0.25 ⇒ n = 1 chunk
+        AssertProjectileMovedAlong(proj, p0, t0, proj.LastUpdate);
 
         // And again — the projectile keeps riding the tick, not a one-shot move.
         var p1 = proj.Position;
-        var t1 = mission.LastUpdate;
-        mission.Update(t1 + 0.023);                                      // another chunk
-        AssertProjectileMovedAlong(proj, p1, t1, mission.LastUpdate);
+        var t1 = proj.LastUpdate;
+        mission.Update(mission.LastUpdate + 0.023);                      // another chunk
+        AssertProjectileMovedAlong(proj, p1, t1, proj.LastUpdate);
     }
 
     /// <summary>Verify the projectile displaced by <c>Velocity·elapsed</c> over

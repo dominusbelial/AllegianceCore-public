@@ -196,8 +196,11 @@ public sealed class P1108EnvironmentalDamageTypeTests
             var kind = bounds ? HitKind.OutOfBounds : HitKind.Crowding;
             var label = bounds ? "outofbounds" : "crowding";
             Assert.Equal(kind, ship.KillingHit.Kind);
-            // Crowding preserves DamageTrack credit; native bounds kills pass NULL directly.
-            bool credited = priorAttacker && !bounds;
+            // B-13 — the kill handler re-derives the credit from the victim's
+            // damage-track leader (FedSrv.CPP:11644-11654), so a leaked prior
+            // attacker is credited for an out-of-bounds death too. Before B-13 the
+            // bounds kill passed NULL and awarded no killer at all.
+            bool credited = priorAttacker;
             Assert.Same(credited ? attacker : null, credit);
             Assert.Equal(credited ? 1 : 0, mission.Sides.Single(s => s.Id == 1).Kills);
             Assert.Equal(1, mission.Sides[0].Deaths);

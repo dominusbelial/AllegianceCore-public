@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  Restored /home/domingo/wt-p1139/src/Allegiance.Update/Allegiance.Update.csproj (in 96 ms).
+  Restored /home/domingo/wt-p1139/src/Allegiance.Core/Allegiance.Core.csproj (in 96 ms).
+  Restored /home/domingo/wt-p1139/src/Allegiance.Server/Allegiance.Server.csproj (in 96 ms).
+  Allegiance.Update -> /home/domingo/wt-p1139/src/Allegiance.Update/bin/Release/net10.0/Allegiance.Update.dll
+  Allegiance.Core -> /home/domingo/wt-p1139/src/Allegiance.Core/bin/Release/net10.0/Allegiance.Core.dll
+  Allegiance.Server -> /home/domingo/wt-p1139/src/Allegiance.Server/bin/Release/net10.0/linux-x64/Allegiance.Server.dll
+  Generating native code
+  Allegiance.Server -> /home/domingo/wt-p1139/.scratch/aot/

@@ -1255,8 +1255,29 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
     /// (not explicit interface) so the hook and the site override live together;
     /// a class member shadows the interface default in dispatch.
     /// </summary>
-    public void KillShipEvent(double now, IShipIgc ship, IModelIgc? launcher, float amount, Vector3 p1, Vector3 p2) =>
+    public void KillShipEvent(double now, IShipIgc ship, IModelIgc? launcher, float amount, Vector3 p1, Vector3 p2)
+    {
+        // B-13 — native FedSrvSiteBase::KillShipEvent re-derives the credited model
+        // INSIDE the kill handler, before anything else, from the victim's damage
+        // track's leading bucket (FedSrv.CPP:11644-11654):
+        //     pdmglink = pdt->GetDamageBuckets()->first();
+        //     if (pdmglink && pdmglink->data()->model()->GetMission() == pmission)
+        //         pcredit = pdmglink->data()->model();
+        // Ship.ReceiveDamage already pre-selects the same model for the deaths it
+        // raises (shipIGC.cpp:1319-1331), but a death that bypasses ReceiveDamage —
+        // the out-of-bounds hull drain (shipIGC.cpp:368-408, raised with a NULL
+        // launcher) or the lifepod oxygen timer (shipIGC.cpp:361-363) — would
+        // otherwise award NO killer, where native still credits the top damage
+        // dealer. Only a parentless ship has a damage-track credit in native (the
+        // block sits inside `pshipParent == NULL`), and the bucket's model must
+        // belong to this mission.
+        if (ship is Ship victim && victim.ParentShip is null
+            && victim.DamageTrack is { } track
+            && track.TopDealer is Ship topDealer
+            && ReferenceEquals(topDealer.Mission, victim.Mission))
+            launcher = topDealer;
         ShipKilled?.Invoke(now, ship, launcher, amount, p1, p2);
+    }
 
     /// <summary>
     /// The world-mission site implementation of <c>DockWithStationEvent</c> —

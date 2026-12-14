@@ -347,7 +347,27 @@ public sealed class Weapon
 
                         // Create the projectile as a real model in the sector (CreateObject,
                         // weaponIGC.cpp:290-304; SetPosition/SetVelocity/SetCluster).
+                        //
+                        // B-04 — native's launcher choice (weaponIGC.cpp:296-299): a
+                        // manned turret round is opened with `SetGunner(m_pshipGunner)`,
+                        // which makes the GUNNER the round's m_launcher and excludes the
+                        // gunner's PARENT ship from its hit test
+                        // (projectileIGC.h:84-94); a fixed mount uses `SetLauncher(m_ship)`
+                        // and excludes the firing ship. Pass the gunner as the launcher
+                        // (kill credit, side attributes, friendly-fire gate) and the
+                        // carrier as the body the round can never hit.
+                        //
+                        // B-07 — native creates the round at `m_nextFire`, the instant it
+                        // is fired, with the position that instant implies
+                        // (weaponIGC.cpp:270-290: `CreateObject(m_nextFire, OT_projectile,
+                        // ...)` then `SetPosition(myPosition + myVelocity * (m_nextFire -
+                        // lastUpdate))`). Seeding the round's clock (and therefore its
+                        // expiry) at `now` made it trail the muzzle by
+                        // v·(now − m_nextFire) and expire that much late. The
+                        // Projectile's creation clock is `_nextFire`; the sector's own
+                        // tick advances it from there exactly as native's Move does.
                         if (_gunner is not null) TurretRoundsFired++;   // P814 telemetry: rounds fired by a manned turret
+                        Model projectileLauncher = _gunner ?? (Model)_ship;
                         var projectile = new Projectile(
                             id: _ship.Mission!.NextObjectId(),
                             sector,
@@ -355,9 +375,13 @@ public sealed class Weapon
                             position,
                             velocity,
                             forward,
-                            now,
-                            _ship,                    // m_launcher (projectileIGC.cpp:25)
-                            lifespanOverride: shotLifespan) { SourcePartId = SourcePartId };
+                            _nextFire,                // CreateObject(m_nextFire, ...) — B-07
+                            projectileLauncher,       // m_launcher: gunner for a turret round (B-04)
+                            lifespanOverride: shotLifespan)
+                        {
+                            SourcePartId = SourcePartId,
+                            LaunchNoHit = _gunner?.ParentShip, // SetNoHit(gunner->GetParentShip()) (projectileIGC.h:88-93)
+                        };
                         sector.Add(projectile);
                         _ship.Mission?.Skills?.Record(_ship.SideId, Allegiance.Core.Model.ShowcaseSkill.Guns);
 

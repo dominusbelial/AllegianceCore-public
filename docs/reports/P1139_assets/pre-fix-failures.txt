@@ -1,0 +1,28 @@
+P1139 — old-code proof (behavioural hunks temporarily reverted, then restored).
+Command: dotnet test tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj --no-build \
+  --filter "FullyQualifiedName~P1139CombatParityTests|FullyQualifiedName~P1139CombatServerLiveTests|FullyQualifiedName~Kill_loot_rolls_cargo_hold_parts_too"
+
+Failed!  - Failed: 14, Passed: 0, Total: 14
+  P1139CombatParityTests.Round_expiring_and_impacting_in_one_tick_blasts_once            (2 blasts instead of 1)
+  P1139CombatParityTests.Turret_round_is_launched_by_the_gunner_and_never_hits_the_carrier (launcher = carrier)
+  P1139CombatParityTests.Missile_launch_scatters_inside_the_cone_and_starts_ahead_of_the_ship (spawn distance 0)
+  P1139CombatParityTests.Zero_dispersion_missile_flies_exactly_along_the_ship_forward    (spawn distance 0)
+  P1139CombatParityTests.Warp_bomb_missile_deals_no_damage_to_a_non_warp_body(probe)     (1.0 -> 0.0)
+  P1139CombatParityTests.Warp_bomb_missile_deals_no_damage_to_a_non_warp_body(asteroid)  (1.0 -> 0.0)
+  P1139CombatParityTests.Warp_bomb_missile_deals_no_damage_to_a_non_warp_body(station)   (2.0 -> 1.56)
+  P1139CombatParityTests.Round_clock_and_expiry_start_at_the_fire_instant                (clocked 4.9 vs tick 5)
+  P1139CombatParityTests.Kill_event_p1_is_the_victim_point_not_the_round_impact_point    (p1 (0,0,-2.89))
+  P1139CombatParityTests.Legacy_mine_pass_ignores_an_allied_ship                        (ally damaged)
+  P1139CombatParityTests.Chaff_spoof_retarget_resets_the_missile_lock_to_one            (lock stays 0.25)
+  P1139CombatServerLiveTests.Kill_by_a_real_round_ejects_at_the_victim_and_clears_hunting_missiles (off by 14.63 m; missile still targets the pod)
+  P1139CombatServerLiveTests.Null_launcher_death_still_credits_the_top_damage_dealer     (BKillCredit=false, no killer)
+  KillShipLootDropTests.Kill_loot_rolls_cargo_hold_parts_too                           (0 cargo drops in 40 kills)
+
+Focused reverts:
+  B-05/B-08 only  -> Assert.InRange(9.5-20.5) failure; "off by 14.63 m"
+  B-02 only       -> bystander took 2 blasts
+  B-06 only       -> probe/asteroid 1.0->0.0, station 2.0->1.56
+  B-07 only       -> P993 flag-off digest returns to A56DEAF7...C3CFCB
+  B-02+B-04+B-07  -> P928 goldens return to 29B705... and pass
+
+Restored code: Passed! - Failed: 0, Passed: 14, Total: 14
