@@ -138,8 +138,14 @@ public sealed class Bucket : IBucketIgc
     /// <summary>The kind of thing this bucket builds (<c>BucketItemType</c>).</summary>
     public BucketItemType ItemType { get; }
 
-    /// <summary>The build's total money cost (<c>Money</c>, native 32-bit).</summary>
-    public int Price { get; }
+    /// <summary>The build's total money cost (<c>Money</c>, native 32-bit).
+    /// P1142 E-09: internally settable so a pre-game mission-params edit can
+    /// re-price the c_didTeamMoney victory bucket — native prices that bucket
+    /// at EnterGame from the CURRENT fGoalTeamMoney (missionigc.h:770-794,
+    /// reached via StartGame's EnterGame, fsmission.cpp:2258), while this port
+    /// seeds buckets at assembly. Only the mission-params path (NotStarted-only,
+    /// nothing invested yet) may change it after construction.</summary>
+    public int Price { get; internal set; }
 
     /// <summary>The build's total time cost in <b>seconds</b>
     /// (<c>m_timeToBuild</c>, native DWORD seconds). The wire/reporting

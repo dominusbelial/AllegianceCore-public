@@ -200,6 +200,16 @@ public sealed class GameOverPlayersWireTests
         int got = PumpUntil(server, () => a.ShipAssignment is not null && b.ShipAssignment is not null, 4000);
         Assert.True(got < 4000, "both bots must seat");
 
+        // P1142 E-05 — native connects a score object at the Started transition
+        // (fsmission.cpp:2241-2249) or at join for a player who joins a running
+        // game (fsmission.cpp:800-801); the direct stage flip above bypasses
+        // CompleteStartCountdown's Connect loop and the auto-pick seat bypasses
+        // TryJoinSideCore, so connect both peers the native way (mid-game
+        // joiners connect at their join) — otherwise the roster's TimePlayed>0
+        // gate (fsmission.cpp:3118) legitimately excludes them.
+        PlayerScoreOf(server, a).ConnectScore(server.SimNow);
+        PlayerScoreOf(server, b).ConnectScore(server.SimNow);
+
         // Seed a distinct non-zero score/rank so the wire provably carries them.
         // P583: Score is now COMPUTED at game over (FinalizeMissionScores), so
         // we seed real counters (a rescue + a kill) instead of the old raw-score
@@ -463,6 +473,15 @@ public sealed class GameOverPlayersWireTests
         Assert.NotEqual(side0, side1);
 
         var firstSeat = server.Ships.Single(s => s.Ship.Id == aShip);
+        // P1142 E-05 — the score object Connects at the seat itself
+        // (CompleteSideSelection's AddPlayerToSide, fsmission.cpp:800-801). An
+        // explicit TryJoinSide that actually CHANGES side folds the pre-switch
+        // stint and re-connects (fsmission.cpp:861, 1094-1097); one onto the
+        // SAME side is a no-op and the seat's Connect stands. Measure from the
+        // score's own anchor and keep any folded pre-switch time, so the
+        // assertion holds whether or not the auto-seat matched the pick.
+        double priorTimePlayed = firstSeat.PlayerScore.TimePlayed;
+        double firstStintStart = firstSeat.PlayerScore.ScoreConnectedAt!.Value;
 
         // Stint 1: ~3 s, then Ace leaves (site 1 folds the stint into the cached
         // score). Cee remains, so Ace's side is not emptied and the game continues.
@@ -480,7 +499,7 @@ public sealed class GameOverPlayersWireTests
 
         Assert.True(left < 800, "Ace must depart");
 
-        float firstStint = (float)(departedAt - firstSeat.ConnectSimTime);
+        float firstStint = (float)((departedAt - firstStintStart) + priorTimePlayed);
         Assert.Equal(firstStint, firstSeat.PlayerScore.TimePlayed);
         // Deliberately leave a simulated gap: disconnected time must not count.
         for (int i = 0; i < 60; i++) server.TickSim();
@@ -498,6 +517,12 @@ public sealed class GameOverPlayersWireTests
 
         var secondSeat = server.Ships.Single(s => s.Ship.Id == a2.ShipAssignment!.Ship.ShipId);
         Assert.Equal(firstStint, secondSeat.PlayerScore.TimePlayed);
+        // P1142 E-05 — stint 2 runs from the rejoin's Connect: the score
+        // object Connects at the re-seat (CompleteSideSelection,
+        // fsmission.cpp:800-801); a TryJoinSide that changes side folds that
+        // seat stint and re-connects (fsmission.cpp:861, 1094-1097). Read the
+        // score's own anchor so the stint boundary is exact either way.
+        double secondStintStart = secondSeat.PlayerScore.ScoreConnectedAt!.Value;
         double? gameOverAt = null;
 
         // Stint 2: ~2 s more, still online.
@@ -527,7 +552,7 @@ public sealed class GameOverPlayersWireTests
         // and departures. Assert the exact two intervals, excluding the gap:
         // overwriting the first stint or double-counting either stint fails.
         Assert.NotNull(gameOverAt);
-        float secondStint = (float)(gameOverAt.Value - secondSeat.ConnectSimTime);
+        float secondStint = (float)(gameOverAt.Value - secondStintStart);
         Assert.Equal(firstStint + secondStint, ace.TimePlayed);
         // The same accumulated PlayerScore.TimePlayed is what ReportMissionResultsToLobby
         // emits verbatim as TimePlayedSeconds/Minutes (Server.Lobby.cs:1324/1335).
@@ -638,6 +663,13 @@ public sealed class GameOverPlayersWireTests
                 Assert.True(PumpUntil(seat.Server, () => seat.Bots[i].ShipAssignment is not null, 4000) < 4000,
                     $"peer p194_{i} must seat in spawn slot {i}");
                 Assert.Equal(seat.Ships[i].Id, seat.Bots[i].ShipAssignment!.Ship.ShipId);
+                // P1142 E-05 — the mission is already Started (the flip above)
+                // and the auto-pick seat path does not run TryJoinSideCore's
+                // join hooks, so connect the score object the native way for a
+                // player joining a running game (fsmission.cpp:800-801) — the
+                // game-over roster's TimePlayed>0 gate (fsmission.cpp:3118)
+                // reads the Connect window, not the seat time.
+                PlayerScoreOf(seat.Server, seat.Bots[i]).ConnectScore(seat.Server.SimNow);
             }
             PumpUntil(seat.Server, () => seat.Bots.All(b => b.ShipAssignment is not null), 4000);
             Assert.True(seat.Bots.All(b => b.ShipAssignment is not null), "all bots must be assigned a ship");

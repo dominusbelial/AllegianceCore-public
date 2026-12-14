@@ -52,6 +52,13 @@ public sealed class P655GameOverDeliveryTests
         server.Ships.Single(l => l.Ship == winner).PlayerScore.AddKill();
         server.Ships.Single(l => l.Ship == winner).PlayerScore.AddRescue();
         server.Ships.Single(l => l.Ship == loser).PlayerScore.AddRescue();
+        // P1142 E-05 — the seeded peers are connected players at game over:
+        // native connects score objects at the Started transition
+        // (fsmission.cpp:2241-2249) and the game-over roster's TimePlayed>0
+        // gate (fsmission.cpp:3118) reads the Connect window. Connect them at
+        // sim 0 so the finalize's Disconnect (fsmission.cpp:3233) folds a real
+        // stint once _simNow advances to 10 below.
+        foreach (var l in server.Ships) l.PlayerScore.ConnectScore(0.0);
         typeof(Srv).GetField("_simNow", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(server, 10.0);
         var results = new List<(ConnectionId Peer, byte[][] Messages)>();
         server._testSendCapture = (peer, packet) =>

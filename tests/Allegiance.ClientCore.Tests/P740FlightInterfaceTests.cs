@@ -267,8 +267,17 @@ public sealed class P740FlightInterfaceTests
         using var a = P660NextMatchLiveTests.Connect(server, "P740-A", 74001);
         using var b = P660NextMatchLiveTests.Connect(server, "P740-B", 74002);
         var requester = server.Ships.Single(s => s.Ship.Id == b.World.MyShipId).Ship;
-        requester.Mission!.Stage = MissionStage.Started;
+        // P1142 E-01 adaptation: run the side switch while the mission is
+        // still NOTSTARTED. Native only deactivates a side EMPTIED by a
+        // departure once the game has started (fsmission.cpp:1147
+        // STAGE_NOTSTARTED gate); switching after Stage=Started would end the
+        // game (b leaving side 1 — its only player — side 0 wins by
+        // elimination) and reset b's client world before the ping assertions.
+        // The pre-game switch keeps the fixture's two-player, one-side end
+        // state; the ping roster is whole-server (FedSrv.CPP:7755-7763) and
+        // side-agnostic either way.
         Assert.True(server.TryJoinSide(requester, a.World.MySideId!.Value));
+        requester.Mission!.Stage = MissionStage.Started;
         P660NextMatchLiveTests.Pump(server, () => P660NextMatchLiveTests.Read(a,
             () => a.World.Ships.TryGetValue(b.World.MyShipId!.Value, out var ship) && ship.Player is not null));
         a.SendPlayerPingsRequest();

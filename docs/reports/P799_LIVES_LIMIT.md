@@ -188,4 +188,12 @@ banner) with the new port cites and exact gap notes.
   `SideHasNonGhostPlayers` helper where the port has equivalents (game-over win check);
   the port's lobby layer has no per-ghost reporting surface to gate (out of the brief's
   scope items).
+- P1142 update (2026-12-13): the ghost exclusion is no longer limited to the
+  game-over win check. E-02 extended `HasPlayers(pside, false)` semantics to the
+  win-by-inactive-sides tallies and both side-deactivation conditions
+  (disconnect, `Server.Lifecycle.cs`, and the switch/quit-to-lobby tail,
+  `Server.Lobby.cs LeaveSideForSwitch`); E-10 extended `GetCountOfPlayers(pside,
+  false)`/`GetSideRankSum(pside, false)` semantics to the join capacity/rank-balance
+  gates (`Server.SideIntegrity.cs`), the rebalance pick and the game-over rank ratio.
+  Ghosts = `deaths > iLives` (`shipIGC.h:2465-2469`), the same `IsGhost` test as above.
 - Evidence: raw skirmish run logs + test TRX → `~/allegiance-evidence/P799/`.

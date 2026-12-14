@@ -242,6 +242,16 @@ public sealed class PlayerScore
     /// score (<c>common.cpp:2691-2692</c>).</summary>
     public bool Win { get; set; }
 
+    /// <summary>Whether this player's side lost the game (native
+    /// <c>m_bLose</c>, <c>igc.h:5960</c>). P1142 E-04: native's
+    /// <c>ProcessGameOver</c> sets the win/loss flags through
+    /// <c>PlayerScoreObject::EndGame</c> with the eligibility gates of
+    /// <c>fsmission.cpp:3235-3239</c> — a loss counts only for a NON-allied
+    /// losing-side player with &gt;180 s played in a non-draw game. The port
+    /// previously had no lose flag at all (the lobby report derived it inline
+    /// without the gates); this is the native field.</summary>
+    public bool Lose { get; set; }
+
     /// <summary>The player's Elo-style combat rating (native
     /// <c>GetCombatRating()</c>/<c>SetCombatRating()</c>,
     /// <c>m_fCombatRating</c>). Defaults to the native neutral seed
@@ -359,14 +369,32 @@ public sealed class PlayerScore
     /// (<c>m_timeStartCommand</c>, <c>igc.h:5920</c>).</summary>
     private double _commandStart;
 
+    /// <summary>Whether the current command stint has an open interval
+    /// (<c>m_timeStartCommand</c> is meaningful). P1142 E-05: native only
+    /// stamps <c>m_timeStartCommand</c> when the score object is CONNECTED
+    /// (<c>StartCommand</c>, <c>igc.h:5615-5620</c>) — and <c>Connect(t)</c>
+    /// stamps it for an already-commanding player (<c>igc.h:5602-5607</c>).
+    /// A leader elected in the pre-game lobby therefore accumulates command
+    /// time from game start, not from the election.</summary>
+    private bool _commandStintOpen;
+
     /// <summary>P864 / SIM-0504 — begin the player's command stint — the port
     /// of native <c>PlayerScoreObject::StartCommand(t)</c>
     /// (<c>igc.h:5615-5620</c>), called on the new leader by
-    /// <c>CFSMission::SetLeaderID</c> (fsmission.cpp:1480).</summary>
+    /// <c>CFSMission::SetLeaderID</c> (fsmission.cpp:1480). P1142 E-05: the
+    /// stint interval opens only while the score object is connected
+    /// (<see cref="ConnectScore"/>); a pre-game election marks the player
+    /// commanding and <see cref="ConnectScore"/> opens the interval at game
+    /// start, exactly native's <c>Connect</c>-stamps-if-commanding branch.
+    /// </summary>
     public void StartCommand(double t)
     {
         Commanding = true;
-        _commandStart = t;
+        if (ScoreConnectedAt is not null)
+        {
+            _commandStart = t;
+            _commandStintOpen = true;
+        }
     }
 
     /// <summary>P864 / SIM-0504 — end the player's command stint and fold the
@@ -374,14 +402,76 @@ public sealed class PlayerScore
     /// <c>PlayerScoreObject::StopCommand(t)</c> (<c>igc.h:5622-5630</c>), called
     /// on the deposed leader by <c>CFSMission::SetLeaderID</c>
     /// (fsmission.cpp:1470). Idempotent: a player who is not commanding does
-    /// nothing (native's <c>if (m_bCommanding)</c> guard).</summary>
+    /// nothing (native's <c>if (m_bCommanding)</c> guard). P1142 E-05: only an
+    /// OPEN stint (one native would have stamped) folds — an unopened pre-game
+    /// election folds nothing, matching native's unstamped
+    /// <c>m_timeStartCommand</c> behaviour.</summary>
     public void StopCommand(double t)
     {
         if (!Commanding) return;
         Commanding = false;
-        double d = t - _commandStart;
-        if (d > 0.0) TimeCommanded += (float)d;
+        if (_commandStintOpen)
+        {
+            _commandStintOpen = false;
+            double d = t - _commandStart;
+            if (d > 0.0) TimeCommanded += (float)d;
+        }
     }
+
+    /// <summary>P1142 E-05 — the mission-clock moment this player's score
+    /// object was <c>Connect</c>ed (native <c>m_timeConnect</c>,
+    /// <c>igc.h:5594-5607</c>), or <c>null</c> while disconnected.
+    /// Native connects a player's score object at GAME START
+    /// (<c>fsmission.cpp:2241-2249</c>) — or at join time for a player who
+    /// joins a running game (<c>fsmission.cpp:800-801</c>) — never at lobby
+    /// seat time, so <see cref="TimePlayed"/> and command time accrue only
+    /// from the moment the game is actually running. The port previously
+    /// counted from the peer's seat (<c>LiveShip.ConnectSimTime</c>), which
+    /// charged lobby/countdown time to every pre-start seat.</summary>
+    public double? ScoreConnectedAt { get; private set; }
+
+    /// <summary>Whether the score object is currently connected (native
+    /// <c>Connected()</c>, <c>igc.h:5585-5590</c>).</summary>
+    public bool ScoreConnected => ScoreConnectedAt is not null;
+
+    /// <summary>P1142 E-05 — the port of native
+    /// <c>PlayerScoreObject::Connect(t)</c> (<c>igc.h:5602-5607</c>): mark the
+    /// score object connected from <paramref name="t"/>, and — for a player
+    /// already commanding (a leader elected before the start) — open the
+    /// command stint at <paramref name="t"/> (native's
+    /// <c>if (m_bCommanding) m_timeStartCommand = t;</c>).</summary>
+    public void ConnectScore(double t)
+    {
+        if (ScoreConnectedAt is not null) return;   // native asserts !m_bConnected
+        ScoreConnectedAt = t;
+        if (Commanding && !_commandStintOpen)
+        {
+            _commandStart = t;
+            _commandStintOpen = true;
+        }
+    }
+
+    /// <summary>P1142 E-05 — the port of native
+    /// <c>PlayerScoreObject::Disconnect(t)</c> (<c>igc.h:5609-5613</c>): fold
+    /// the open played and command stints into the accumulated totals and mark
+    /// the object disconnected. Called on every native departure from a side
+    /// (<c>fsmission.cpp:861</c>) and from the mission
+    /// (<c>fsmission.cpp:468-470</c>).</summary>
+    public void DisconnectScore(double t)
+    {
+        if (ScoreConnectedAt is not { } c) return;
+        ScoreConnectedAt = null;
+        TimePlayed += (float)Math.Max(0.0, t - c);
+        StopCommand(t);
+    }
+
+    /// <summary>P1142 E-05 — the still-open played interval since the last
+    /// <see cref="ConnectScore"/> (0 while disconnected). The game-over
+    /// finalize and the roster fold this onto the accumulated baseline exactly
+    /// once (native's <c>Disconnect</c> at <c>fsmission.cpp:3233</c> is the
+    /// game-over equivalent).</summary>
+    public float OpenStintPlayed(double now) =>
+        ScoreConnectedAt is { } c ? (float)Math.Max(0.0, now - c) : 0f;
 
     /// <summary>P864 — fold any still-open command stint (an incumbent leader
     /// whose command was never handed off, e.g. the mission ended while they
@@ -466,6 +556,11 @@ public sealed class PlayerScore
     /// <see cref="CalculateScore"/> multiplies by 2.</summary>
     public void SetWin(bool win) => Win = win;
 
+    /// <summary>P1142 E-04 — set <see cref="Lose"/> — the port of the lose
+    /// half of native <c>PlayerScoreObject::EndGame</c> (called from
+    /// <c>fsmission.cpp:3235-3239</c>).</summary>
+    public void SetLose(bool lose) => Lose = lose;
+
     /// <summary>
     /// P802 — the native <c>SetSideCiv</c> per-ship score reset
     /// (<c>FedSrv/fsmission.cpp:5274-5283</c>):
@@ -494,6 +589,43 @@ public sealed class PlayerScore
         RankRatio = 1.0f;
         Win = false;
         Console.WriteLine($"[changeciv] player score reset to the neutral persist score for civ {civId} (native SetSideCiv)");
+    }
+
+    /// <summary>P1142 E-06 — the session-score reset a side departure applies,
+    /// the port of <c>CFSShip::Reset(false)</c>'s score half
+    /// (<c>FedSrv/fsship.h:444-445</c>: <c>GetPlayerScoreObject()-&gt;Disconnect
+    /// (g.timeNow); GetPlayerScoreObject()-&gt;Reset(bFull)</c> with
+    /// <c>bFull == false</c>, <c>igc.h:5531-5573</c>). Native's
+    /// <c>RemovePlayerFromSide</c> resets the leaver's score object when they
+    /// leave a side for the team lobby or another side: every session counter
+    /// (kills, assists, score, time played/commanded, flags, artifacts, techs,
+    /// spots, rescues, base kills/captures, repair, win/lose/command flags,
+    /// rank ratio) is cleared, while <c>bFull == false</c> KEEPS deaths and
+    /// ejections (the ghost counters) and the rank (not in the reset list).
+    /// The port previously kept the whole session score across a side switch,
+    /// so a switcher carried their kills/score into the new side. The caller
+    /// must <see cref="DisconnectScore"/> first (native's Disconnect runs
+    /// before the Reset, folding — then the Reset clears — the open stints).
+    /// Career score and combat rating survive: neither is in native's reset
+    /// list (the career score lives outside the score object entirely, and
+    /// <c>m_fCombatRating</c> is not reset by <c>Reset</c>).</summary>
+    public void ResetSideDeparture()
+    {
+        // bFull == false keeps m_cDeaths / m_cEjections (igc.h:5552-5557);
+        // rank is not in the reset list at all.
+        Score = 0f;
+        Kills = 0; Assists = 0; Rescues = 0;
+        TechsRecovered = 0; Artifacts = 0; Flags = 0;
+        WarpsSpotted = 0; AsteroidsSpotted = 0; HighValueTargetsSpotted = 0;
+        MinerKills = 0f; BuilderKills = 0f; LayerKills = 0f; CarrierKills = 0f; PlayerKills = 0f;
+        BaseKills = 0f; BaseCaptures = 0f; Repair = 0f;
+        TimePlayed = 0f; TimeCommanded = 0f;
+        _commandStintOpen = false;   // native's Reset leaves m_bCommanding; the
+                                     // succession path has already StopCommand'd
+                                     // a departing leader, so nothing is open.
+        RankRatio = 1.0f;
+        Win = false; Lose = false;
+        CommandWin = false; CommandLose = false; CommandCredit = false;
     }
 
     /// <summary>

@@ -444,17 +444,27 @@ public sealed class P775PlayerInfoMomentsTests
         using var a = Seat(server, "Ace", mission.Sides[0].Id);
         using var b = Seat(server, "Bee", mission.Sides[0].Id);
         using var c = Seat(server, "Cee", mission.Sides[1].Id);
+        // P1142 E-01 adaptation: a holder keeps side 1 populated. Native
+        // deactivates a side EMPTIED by a switch (fsmission.cpp:1147-1149) and
+        // a started game whose last opponent leaves a side ends — the P439
+        // rotation would migrate the peers and flood the capture with the
+        // migration's PLAYERINFO burst, which is exactly what this test exists
+        // to exclude. Dee stays out of the per-bot announcement delta below.
+        using var holder = Seat(server, "Dee", mission.Sides[1].Id);
         PumpUntil(server, () => false, 100);
 
         Ship ShipOf(FltBot bot) => server.Ships.First(s => s.Ship.Id == bot.ShipAssignment!.Ship.ShipId).Ship;
         var bots = new[] { a, b, c };
-        // Three seats on two sides: exactly one side holds two of them.
+        // Three seats on two sides among {a, b, c}: exactly one side holds two
+        // of them; the holder (seated fourth) shares the single-seat side, so
+        // the switcher's departure does not empty it (P1142 E-01).
         var bySide = bots.GroupBy(bot => ShipOf(bot).SideId!.Value).ToList();
         Assert.Equal(2, bySide.Count);
         var pair = bySide.Single(g => g.Count() == 2).ToArray();
         var switcher = bySide.Single(g => g.Count() == 1).Single();
         short targetSide = ShipOf(pair[0]).SideId!.Value;
         var switcherShip = ShipOf(switcher);
+        Assert.Equal(ShipOf(switcher).SideId, ShipOf(holder).SideId);   // the holder shares the switcher's side
         Assert.NotEqual(targetSide, switcherShip.SideId);
 
         // Bring the switcher into the pair's sector and let the cross-side

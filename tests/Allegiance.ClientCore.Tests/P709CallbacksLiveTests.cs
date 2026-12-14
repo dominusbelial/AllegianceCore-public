@@ -66,8 +66,14 @@ public sealed class P709CallbacksLiveTests
         using var b = P660NextMatchLiveTests.Connect(server, "P709-requester", 70922);
         var donor = server.Ships.Single(s => s.Ship.Id == a.World.MyShipId);
         var requester = server.Ships.Single(s => s.Ship.Id == b.World.MyShipId);
-        donor.Ship.Mission!.Stage = MissionStage.Started;
+        // P1142 E-01 adaptation: switch sides while the mission is still
+        // NOTSTARTED (native deactivates a side EMPTIED by a departure only
+        // once started, fsmission.cpp:1147). Switching after Stage=Started
+        // would end the game (the requester's source side holds only the
+        // requester) and break the join; the end state — both players on one
+        // side — is identical.
         Assert.True(server.TryJoinSide(requester.Ship, donor.Ship.SideId!.Value));
+        donor.Ship.Mission!.Stage = MissionStage.Started;
         donor.Ship.Mission.ApplyStartingMoneyAndInitialPayday(donor.Ship.Mission.LastUpdate);
         // Synchronize both join identity and the real starting payday.
         Barrier(server, a); Barrier(server, b);

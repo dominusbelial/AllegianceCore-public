@@ -76,6 +76,12 @@ public sealed class P752GameOverAssistDeliveryTests
             (new ConnectionId(44), mate, mission.Sectors[0]),
         ]);
 
+        // P1142 E-05 — the seeded peers are connected players at game over:
+        // connect their score objects (native Started-transition Connect,
+        // fsmission.cpp:2241-2249) so the game-over roster's TimePlayed>0
+        // gate (fsmission.cpp:3118) carries them.
+        foreach (var l in server.Ships) l.PlayerScore.ConnectScore(0.0);
+
         var winnerScore = server.Ships.Single(sh => sh.Ship == winner).PlayerScore;
         var secondScore = server.Ships.Single(sh => sh.Ship == second).PlayerScore;
         var loserScore = server.Ships.Single(sh => sh.Ship == loser).PlayerScore;

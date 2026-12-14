@@ -520,7 +520,10 @@ public sealed partial class Server : IDisposable
     // multi-mission scoping rationale as _pendingJoinRequests). Sim-thread
     // only: created in the ChatMessage handler and the AcceptDraw pass, voted
     // in the VOTE handler, and driven to resolution in SimPass.
-    private readonly Dictionary<Mission, List<PendingBallot>> _ballots = new();
+    // P1142 — internal (test seam, InternalsVisibleTo) so the E-16 ordering
+    // proof can stage two ballots with a shared expiry and watch the resolution
+    // order; nothing else changes ownership of this list.
+    internal readonly Dictionary<Mission, List<PendingBallot>> _ballots = new();
 
     // P187 — the next ballot id to assign (the port of native
     // Ballot::s_ballotIDNext, fsmission.cpp:5878). A single server-wide
@@ -535,6 +538,28 @@ public sealed partial class Server : IDisposable
     // missions not counting down. Written in StartCountdown (sim thread), read
     // + removed in SimPass's AdvanceStartCountdowns.
     private readonly Dictionary<Mission, double> _startCountdownDeadline = new();
+
+    // P1142 E-04/E-05 — the sim-clock moment each mission crossed into
+    // STAGE_STARTED (native's misparms.timeStart anchor: ProcessGameOver's
+    // m_flGameDuration = g.timeNow - timeStart, fsmission.cpp:3175, and the
+    // score-object Connect(g.timeNow) loop at fsmission.cpp:2241-2249). Written
+    // in CompleteStartCountdown (sim thread), read by the game-over finalize for
+    // the >half-game-duration win gate, removed in RotateMissionAfterGameOver
+    // and the auto-restart cancel path. Absent for missions that never started
+    // (or were flipped directly by a test harness — the finalize then uses a
+    // zero duration, so only the 180 s / draw gates apply).
+    private readonly Dictionary<Mission, double> _gameStartedAt = new();
+
+    // P1142 E-03 — the flags/artifacts goal bits each mission's goal objects
+    // were PLACED for (assembly: PopulateGoalObjects / PopulateFileMap /
+    // PopulateTreasures). A pregame MISSIONPARAMS goal edit flips mission.Goals;
+    // native lands the edit in the world by regenerating the mission at
+    // StartCountdown (fsmission.cpp:1948-1953), so StartCountdownAt compares the
+    // current goal bits against this record and regenerates in place on a flip.
+    // Written in AssembleGameMissionWithOverrides (sim/boot thread), consumed +
+    // refreshed in RegenerateGoalObjectsForPregameEdits; dies with the mission in
+    // RotateMissionAfterGameOver.
+    private readonly Dictionary<Mission, (bool Flags, bool Artifacts)> _goalObjectPlacement = new();
 
     // P598 — the port of native's bAutoRestart timer (fsmission.cpp:3539-3546):
     // for a game configured with AutoRestart, the freshly-assembled NotStarted

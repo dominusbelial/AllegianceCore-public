@@ -35,7 +35,7 @@ public class PlayerDonateTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "Donate", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "Donate", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff },
         ],
     };
 
@@ -50,7 +50,7 @@ public class PlayerDonateTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "DonateAlly", Map = "XXV_simple.igc", Teams = 4, CivIds = [1, 3, 2, 1], SideNames = ["Alpha", "Bravo", "Charlie", "Delta"] },
+            new Gm { Name = "DonateAlly", Map = "XXV_simple.igc", Teams = 4, CivIds = [1, 3, 2, 1], SideNames = ["Alpha", "Bravo", "Charlie", "Delta"], MaxTeamImbalance = 0x7fff },
         ],
     };
 
@@ -101,8 +101,22 @@ public class PlayerDonateTests
         short side0 = server.Missions[0].Sides[0].Id;
         server.Missions[0].Stage = MissionStage.Started;
         Assert.True(server.TryJoinSide(ShipOf(server, aId), side0));   // A first on empty side0 → leader
-        short bId = Seat(server, b, nb);
-        Assert.True(server.TryJoinSide(ShipOf(server, bId), side0));   // B onto occupied side0 → non-leader
+        // P1142 E-01 adaptation: seat B directly onto side0 with an explicit
+        // POSITIONREQ pick instead of letting the auto-pick put B on side1 —
+        // B's later switch to side0 would EMPTY side1, and native deactivates a
+        // side emptied by a switch (fsmission.cpp:1147-1149), ending the started
+        // game and rotating the mission out from under the donation tests. The
+        // join-time P197 donate hook is re-fired with the peer registered (the
+        // direct-TryJoinSide path this helper used before P1142) because
+        // CompleteSideSelection seats before _peerShips registration.
+        b.AutoSelectSideAfterLogon = false;
+        b.Connect(server.BoundPort, nb);
+        b.SendLogonRequest(Request(nb));
+        b.SendPositionReq(side0);
+        int sb = PumpUntil(server, () => b.ShipAssignment is not null, 4000);
+        Assert.True(sb < 4000, $"{nb} did not seat");
+        short bId = b.ShipAssignment!.Ship.ShipId;
+        Assert.True(server.TryJoinSide(ShipOf(server, bId), side0));   // B onto occupied side0 → non-leader (+ P197 donate default)
         Flush(server);
         Assert.Equal(aId, Side(server, server.Missions[0], side0).LeaderShipId);
         return (aId, bId, side0);
@@ -346,8 +360,8 @@ public class PlayerDonateTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "Donate A", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
-            new Gm { Name = "Donate B", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Gamma", "Delta"] },
+            new Gm { Name = "Donate A", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff },
+            new Gm { Name = "Donate B", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Gamma", "Delta"], MaxTeamImbalance = 0x7fff },
         ],
     };
 

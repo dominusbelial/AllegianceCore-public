@@ -35,7 +35,7 @@ public class RequestMoneyTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "Money Test", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "Money Test", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff },
         ],
     };
 
@@ -84,12 +84,28 @@ public class RequestMoneyTests
         short side0 = server.Missions[0].Sides[0].Id;
         server.Missions[0].Stage = MissionStage.Started;
         Assert.True(server.TryJoinSide(ShipOf(server, aId), side0));   // A first on empty side0 → leader
+        // P1142 E-01 adaptation: seat each mate directly onto side0 with an
+        // explicit POSITIONREQ pick instead of letting the auto-pick scatter
+        // them across sides — a mate's later switch to side0 would EMPTY its
+        // auto-picked side, and native deactivates a side emptied by a switch
+        // (fsmission.cpp:1147-1149), ending the started game and rotating the
+        // mission out from under the donation tests. CompleteSideSelection's
+        // TryJoinSideCore runs before the peer is registered in _peerShips, so
+        // the join-time P197 donate hook cannot fire there (a pre-existing gap
+        // of the explicit-select path, out of this batch's scope) — the hook is
+        // re-fired with the peer registered: the same direct-TryJoinSide path
+        // this helper used before P1142.
         var mateIds = new short[mates.Length];
         for (int i = 0; i < mates.Length; i++)
         {
-            short mId = Seat(server, mates[i].Bot, mates[i].Name);
-            Assert.True(server.TryJoinSide(ShipOf(server, mId), side0)); // onto occupied side0 → non-leader
-            mateIds[i] = mId;
+            mates[i].Bot.AutoSelectSideAfterLogon = false;
+            mates[i].Bot.Connect(server.BoundPort, mates[i].Name);
+            mates[i].Bot.SendLogonRequest(Request(mates[i].Name));
+            mates[i].Bot.SendPositionReq(side0);
+            int seat = PumpUntil(server, () => mates[i].Bot.ShipAssignment is not null, 4000);
+            Assert.True(seat < 4000, $"{mates[i].Name} did not seat");
+            mateIds[i] = mates[i].Bot.ShipAssignment!.Ship.ShipId;
+            Assert.True(server.TryJoinSide(ShipOf(server, mateIds[i]), side0)); // onto occupied side0 → non-leader (+ P197)
         }
         Flush(server);
         Assert.Equal(aId, SideOf(server, side0).LeaderShipId);
@@ -370,8 +386,8 @@ public class RequestMoneyTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "Money A", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
-            new Gm { Name = "Money B", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Gamma", "Delta"] },
+            new Gm { Name = "Money A", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff },
+            new Gm { Name = "Money B", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Gamma", "Delta"], MaxTeamImbalance = 0x7fff },
         ],
     };
 

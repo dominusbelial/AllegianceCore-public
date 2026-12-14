@@ -1043,6 +1043,17 @@ public sealed partial class Server
                             SendPeer(from, FedPacket.Pack(new[] { deny.Encode() }));
                             ConsoleLog.Write($"[posreq] ship {reqLive.Ship.Id} -> side {pr.SideId} DENIED (DPR_SideGone) to requester only");
                         }
+                        else if (OldPlayerOutOfLives(mission, _peerNames.GetValueOrDefault(from)))
+                        {
+                            // P1142 E-11 — native's out-of-lives gate runs before
+                            // CheckPositionRequest (FedSrv.CPP:686-696): a seated
+                            // player whose cached old-player score is out of lives
+                            // is refused with DPR_OutOfLives (iSide = NA per the
+                            // native packet).
+                            var deny = new DelPositionReq { ShipId = reqLive.Ship.Id, SideId = -1, Reason = DelPositionReqReason.OutOfLives };
+                            SendPeer(from, FedPacket.Pack(new[] { deny.Encode() }));
+                            Console.WriteLine($"[posreq] ship {reqLive.Ship.Id} -> side {pr.SideId} DENIED (DPR_OutOfLives) — cached old-player score out of lives (FedSrv.CPP:686-696)");
+                        }
                         else if (CheckPositionRequest(mission, pr.SideId, reqLive.Ship) is { } refusal)
                         {
                             RefuseSideSelection(from, reqLive.Ship.Id, pr.SideId, refusal);
