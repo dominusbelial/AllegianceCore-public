@@ -4568,6 +4568,34 @@ public sealed partial class Ship : Model, IShipIgc
         return replacement;
     }
 
+    /// <summary>P1140 C-04 — the cargo-hold twin of <see cref="ReplacePartType"/>:
+    /// replace the type of a cargo part in place, keeping its slot (the mount is
+    /// implicit in the array position) and fraction. Native <c>RefillPart</c>'s
+    /// successor branch (<c>ppart-&gt;Terminate(); CreateAndAddPart(ppt,
+    /// oldMount, newAmount)</c>, FedSrv.CPP:12614-12619) reaches cargo parts
+    /// because they are ordinary <c>m_parts</c> members at negative mounts
+    /// (<c>CmagazineIGC::SetShip</c> → <c>AddPart</c>, magazineigc.cpp:65-88);
+    /// the port's cargo lives in <c>_cargo</c>, so it needs its own primitive.
+    /// Used by the dock-restock core's cargo RefillPart pass
+    /// (<c>Server.Docking.cs</c> <c>RefillAndRestock</c>).</summary>
+    public void ReplaceCargoPartType(int slot, DataPartTypeIGC newType, short amount)
+    {
+        if (slot < 0 || slot >= _cargo.Length || _cargo[slot] is not { } old) return;
+        var replacement = new MountedPart
+        {
+            PartId = newType.PartId,
+            Amount = ClampPartAmount(_hull, Mission?.Core, newType, amount),
+            MountId = 0,
+            FractionMounted = old.FractionMounted,
+            MountedFraction = old.MountedFraction,
+            Type = newType,
+            FreeSpawn = old.FreeSpawn,
+        };
+        _cargo[slot] = replacement;
+        BumpLoadout();
+        RaiseLoadoutChange(replacement, LoadoutChange.Mounted);
+    }
+
     /// <summary>
     /// P144 — the port of the <c>GetMountedPart</c>-based part resolution +
     /// <c>ppart-&gt;Terminate()</c> removal behind the native

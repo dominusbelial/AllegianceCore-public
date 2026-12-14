@@ -2932,6 +2932,16 @@ public sealed partial class Server
         // launch and the player flew unarmed.)
         var reusable = ship.Parts.Concat(ship.CargoHold.OfType<MountedPart>())
             .GroupBy(part => part.PartId).ToDictionary(g => g.Key, g => g.Count());
+        // P1140 C-06 — native conserves a re-used expendable launcher's rounds:
+        // the salvage branch keeps the owned part's own amount and tops it up
+        // from the ship's other same-type parts up to the requested max
+        // (Igc/shipIGC.h:1057-1087). Track the per-type owned rounds here so
+        // the mount below can honour that conservation. (Native's overflow
+        // leg `ppartOther->SetAmount(maxAmmo - newAmmo)` (shipIGC.h:1075)
+        // writes a NEGATIVE leftover — a native bug this port deliberately does
+        // not copy: the conserve cap simply drops the excess.)
+        var reusableAmmo = ship.Parts.Concat(ship.CargoHold.OfType<MountedPart>())
+            .GroupBy(part => part.PartId).ToDictionary(g => g.Key, g => g.Sum(p => (long)p.Amount));
         foreach (var p in buy.Parts)
         {
             if (!mission.Core.PartTypes.TryGetValue(p.PartId, out var partType))
@@ -2963,6 +2973,7 @@ public sealed partial class Server
             // P473 — a harness connection with ignoreTechGate set skips ONLY
             // this check; it still pays the part's real price if mounted.
             bool reused = false;
+            short amount = p.Amount;
             if (!harnessIgnoreTech && stationType is { } pSt && side is { } pSide &&
                 !TechTreeBitMask.RequiredTechsBuyable(partType.TtbmRequired, pSt.TtbmLocal, pSide.Techs))
             {
@@ -2973,6 +2984,21 @@ public sealed partial class Server
                 }
                 reusable[partType.PartId] = owned - 1;
                 reused = true;
+                // P1140 C-06 — conserve the rounds of a re-used expendable
+                // launcher (native shipIGC.h:1057-1087: the re-used part keeps
+                // its amount, topped up from the ship's other same-type parts,
+                // capped at the requested maxAmmo = ppdNext->amount). The port
+                // mounts ONE part per requested entry after ClearLoadout, so
+                // conservation = min(requested, total owned rounds of that
+                // type); the pool is debited so two entries of the same type
+                // split the ship's rounds instead of double-counting them.
+                if (IsExpendableLauncher(partType.EquipmentType))
+                {
+                    long have = reusableAmmo.TryGetValue(partType.PartId, out var a) ? a : amount;
+                    amount = (short)Math.Min(p.Amount, have);
+                    reusableAmmo[partType.PartId] = have - amount;
+                    Console.WriteLine($"[loadout] {from} ship {ship.Id}: re-used launcher {partType.PartId} ('{partType.Name}') conserves {amount} round(s) of the {have} the ship owned (native shipIGC.h:1057-1087)");
+                }
                 Console.WriteLine($"[loadout] {from} ship {ship.Id}: part {partType.PartId} ('{partType.Name}') not sold here — re-using the one the ship owns (native shipIGC.h:1041-1056)");
             }
             // P488 — part successor upgrade (native m_station->GetSuccessor(ppt),
@@ -2998,7 +3024,7 @@ public sealed partial class Server
             // (Igc/weaponIGC.h:149-153). The client's fractionMounted byte is
             // not consulted — a hostile client could otherwise ask for, and a
             // stale client could be left with, a half-mounted part in the hangar.
-            toMount.Add((partType, Ship.ClampPartAmount(grantedHull, mission.Core, partType, p.Amount), p.MountId, ExpandedPartData.FullyMounted));
+            toMount.Add((partType, Ship.ClampPartAmount(grantedHull, mission.Core, partType, amount), p.MountId, ExpandedPartData.FullyMounted));
         }
 
         // P1017 — spawn hardware the ship keeps stays free (FreeHardware): it

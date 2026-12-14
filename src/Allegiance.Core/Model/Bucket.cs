@@ -115,6 +115,16 @@ public sealed class Bucket : IBucketIgc
 {
     private readonly IIgcSite _site;
     private double _lastUpdate;
+    // P1140 C-02 — sub-millisecond carry for the invested-time accumulator.
+    // Native adds integer-millisecond clock deltas (bucketigc.h:49,
+    // `m_investedMilliseconds += now.clock() - m_lastUpdate.clock()`), which
+    // TELESCOPE: consecutive ticks share boundaries, so the running sum is the
+    // exact integer-ms span of the whole interval (at most 1 ms total loss).
+    // The port's per-tick `(long)deltaMs` truncation instead drops up to 1 ms
+    // EVERY tick (≈2% slow at 20-60 Hz: a 90 s build took 91.6 s). Holding the
+    // fractional part here makes the accumulated sum track native's telescoping
+    // integer clock again.
+    private double _msCarry;
     private bool _completionRaised;
     private int _lastPercentCompleteNotified;
     private bool _terminated;
@@ -249,6 +259,7 @@ public sealed class Bucket : IBucketIgc
     public void SetTimeAndMoney(long milliseconds, long money)
     {
         InvestedMilliseconds = milliseconds;
+        _msCarry = 0;
         InvestedMoney = money;
         // Native GetCompleteF is derived from invested time (bucketigc.h:175-178).
         // In particular AdjustBuckets marks obsolete research complete without
@@ -261,6 +272,7 @@ public sealed class Bucket : IBucketIgc
     public void SetEmpty()
     {
         InvestedMoney = InvestedMilliseconds = 0;
+        _msCarry = 0;
         Completed = _completionRaised = false;
         _site.BucketChangeEvent(BucketChange.Emptied, this);
     }
@@ -296,7 +308,13 @@ public sealed class Bucket : IBucketIgc
             {
                 double deltaMs = (now - _lastUpdate) * 1000.0 * (Side?.Mission?.ShowcaseResearchTimeScale ?? 1);
                 if (deltaMs < 0) deltaMs = 0;
-                InvestedMilliseconds += (long)deltaMs;     // bucketigc.h:49
+                // P1140 C-02 — bucketigc.h:49 integer clock: carry the fractional
+                // millisecond across ticks so the total never loses more than the
+                // native telescoping clock does (≤1 ms over the whole build).
+                double withCarry = _msCarry + deltaMs;
+                long whole = (long)withCarry;
+                InvestedMilliseconds += whole;
+                _msCarry = withCarry - whole;
                 if (InvestedMoney >= Price && InvestedMilliseconds >= ttbms)   // bucketigc.h:51
                     Complete(now);
                 long mim = 1000 * ((InvestedMoney * TimeToBuild) / Price);    // bucketigc.h:58 (price > 0)

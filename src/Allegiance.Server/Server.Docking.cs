@@ -1825,6 +1825,32 @@ public sealed partial class Server
         return byte.MaxValue;
     }
 
+    /// <summary>P1140 C-04 — the first EMPTY cargo slot, or -1 (native's
+    /// desired-loadout walk stuffs leftover desired parts into the hold's free
+    /// slots, FedSrv.CPP:12902-12931).</summary>
+    private static int FirstEmptyCargoSlot(Ship ship)
+    {
+        for (int slot = 0; slot < ship.CargoHold.Count; slot++)
+            if (ship.CargoHold[slot] is null) return slot;
+        return -1;
+    }
+
+    /// <summary>P1140 C-04 — the core's pack part type of a kind
+    /// (native <c>pMission-&gt;GetFuelPack()/GetAmmoPack()</c>,
+    /// missionigc.h:353-359; the port's stand-in is the same core.PartTypes scan
+    /// the loot-drop leg uses, Server.Combat.cs:2289-2296).</summary>
+    private static DataPartTypeIGC? FindPack(StaticCore core, byte packType)
+    {
+        foreach (var p in core.PartTypes.Values)
+            if (p.Type is DataPartTypeIGC.Pack pk && pk.PackType == packType) return p;
+        return null;
+    }
+
+    // c_packAmmo / c_packFuel (Igc/igc.h:549-550) — the pack kinds native's
+    // restock fallback mounts into empty cargo slots (FedSrv.CPP:12864-12879).
+    private const byte cPackAmmo = 0;
+    private const byte cPackFuel = 1;
+
     /// <summary>P494 — write the player's DESIRED loadout after a successful
     /// BUY_LOADOUT: the free expendable-launcher part types currently mounted
     /// (native <c>CFSPlayer::SaveDesiredLoadout</c>, fsship.h:475-498 — slots
@@ -1837,6 +1863,16 @@ public sealed partial class Server
             .Where(p => p.Type.Price == 0 && IsExpendableLauncher(p.EquipmentType))
             .Select(p => p.Type)
             .ToList();
+        // P1140 C-04 — native records the cargo hold's free launchers too
+        // (CFSPlayer::SaveDesiredLoadout, fsship.h:490-498: for every cargo
+        // slot, `GetMountedPart(NA, -1-i)` with `GetPrice() == 0` AND
+        // IlauncherIGC::IsLauncher(objectType) → m_ptDesiredLoadout[i+3]).
+        // The dock restock's cargo walk (FedSrv.CPP:12902-12931) re-buys them
+        // into empty hold slots; without these entries a launcher carried in
+        // the hold was never restocked.
+        foreach (var cargo in live.Ship.CargoHold)
+            if (cargo is { } part && part.Type.Price == 0 && IsExpendableLauncher(part.EquipmentType))
+                desired.Add(part.Type);
         live.Wallet.DesiredLoadout = desired;
         Console.WriteLine($"[loadout] ship {live.Ship.Id}: saved desired loadout = [{string.Join(", ", desired.Select(d => $"{d.PartId} '{d.Name}'"))}]");
     }
@@ -1936,12 +1972,30 @@ public sealed partial class Server
         // ---- projection: the target part for each mounted part + the desired-
         // loadout re-buys.
         var targets = new DataPartTypeIGC[ship.Parts.Count];
+        var targetBuyable = new bool[ship.Parts.Count];
         for (int i = 0; i < ship.Parts.Count; i++)
         {
             var cur = ship.Parts[i].Type;
-            targets[i] = TechTreeBitMask.RequiredTechsBuyable(cur.TtbmRequired, null, ttbm)
-                ? SuccessorUpgrade.PartSuccessor(mission.Core, cur, null, ttbm)
+            targetBuyable[i] = TechTreeBitMask.RequiredTechsBuyable(cur.TtbmRequired, null, ttbm);
+            targets[i] = targetBuyable[i]
+                ? SuccessorUpgrade.PartSuccessorRefill(mission.Core, cur, null, ttbm)   // P1140 C-08: RefillPart's stop-at-first-locked walk (FedSrv.CPP:12596-12602)
                 : cur;                                  // base not buyable → untouched (RefillPart:12592)
+        }
+        // P1140 C-04 — native's RefillPart walk runs over GetParts(), which
+        // INCLUDES cargo-mounted parts (a cargo part is an ordinary member of
+        // m_parts at a negative mount — CmagazineIGC::SetShip → AddPart,
+        // magazineigc.cpp:65-88 + shipIGC.h:1490-1513), so the dock restock
+        // refills cargo parts exactly like equipped ones. The port keeps cargo
+        // in a separate _cargo array, so walk it too.
+        var cargoTargets = new DataPartTypeIGC[ship.CargoHold.Count];
+        var cargoBuyable = new bool[ship.CargoHold.Count];
+        for (int slot = 0; slot < ship.CargoHold.Count; slot++)
+        {
+            if (ship.CargoHold[slot] is not { } cp) continue;
+            cargoBuyable[slot] = TechTreeBitMask.RequiredTechsBuyable(cp.Type.TtbmRequired, null, ttbm);
+            cargoTargets[slot] = cargoBuyable[slot]
+                ? SuccessorUpgrade.PartSuccessorRefill(mission.Core, cp.Type, null, ttbm)
+                : cp.Type;
         }
         // The desired-loadout re-buy: parts saved at buy time that the ship no
         // longer carries are re-mounted (upgraded to their successors).
@@ -1958,15 +2012,27 @@ public sealed partial class Server
             foreach (var dpt in live.Wallet.DesiredLoadout)
             {
                 if (DesiredPartPresent(ship, mission.Core, dpt)) continue;
-                reBuys.Add(SuccessorUpgrade.PartSuccessor(mission.Core, dpt, null, ttbm));
+                reBuys.Add(SuccessorUpgrade.PartSuccessorRefill(mission.Core, dpt, null, ttbm));   // P1140 C-08: the desired-loadout walks (FedSrv.CPP:12682-12691, 12913-12922) stop at the first locked successor too
             }
         }
         long projectedValue = ship.RefundableHullValue
-            + targets.Select((t, i) => ship.Parts[i].FreeSpawn && t.PartId == ship.Parts[i].PartId ? 0L
-                : PartValue(t, Ship.ClampPartAmount(ship.HullType, mission.Core, t,
-                    ship.Parts[i].Type.Price == 0 ? short.MaxValue : ship.Parts[i].Amount))).Sum()
-            + reBuys.Sum(r => PartValue(r, Ship.ClampPartAmount(ship.HullType, mission.Core, r, short.MaxValue)))
-            + ship.CargoHold.Sum(p => p is null ? 0L : RefundablePartValue(p));
+            + targets.Select((t, i) =>
+            {
+                var p = ship.Parts[i];
+                if (!targetBuyable[i]) return RefundablePartValue(p);   // P1140 C-07: base not buyable → the part is never touched, amount included
+                return p.FreeSpawn && t.PartId == p.Type.PartId ? 0L
+                    : PartValue(t, Ship.ClampPartAmount(ship.HullType, mission.Core, t,
+                        p.Type.Price == 0 ? short.MaxValue : p.Amount));
+            }).Sum()
+            + cargoTargets.Select((t, slot) =>
+            {
+                if (ship.CargoHold[slot] is not { } cp) return 0L;
+                if (!cargoBuyable[slot]) return RefundablePartValue(cp);   // P1140 C-07
+                return cp.FreeSpawn && t.PartId == cp.Type.PartId ? 0L
+                    : PartValue(t, Ship.ClampPartAmount(ship.HullType, mission.Core, t,
+                        cp.Type.Price == 0 ? short.MaxValue : cp.Amount));
+            }).Sum()
+            + reBuys.Sum(r => PartValue(r, Ship.ClampPartAmount(ship.HullType, mission.Core, r, short.MaxValue)));
         long projectedCost = projectedValue - RefundableShipValue(ship);
         bool afford = live is null || projectedCost <= live.Wallet.Money;   // P441-style funds gate (soft-fail, re-buys only)
 
@@ -1974,11 +2040,15 @@ public sealed partial class Server
         // newly-replaced parts are not revisited, RefillPart FedSrv.CPP:12665).
         // SIM-0780: the upgrade is UNCONDITIONAL — native RefillPart replaces the
         // part whenever the base is buyable and a buyable successor exists
-        // (FedSrv.CPP:12592-12620) and NEVER charges for it.
+        // (FedSrv.CPP:12592-12620) and NEVER charges for it. P1140 C-07: the
+        // ENTIRE body — amount reset included — sits inside native's
+        // `if (pptBase->GetRequiredTechs() <= ttbm)` (FedSrv.CPP:12592), so a
+        // part whose base techs the side lacks is left completely untouched.
         int upgraded = 0;
         for (int i = ship.Parts.Count - 1; i >= 0; i--)
         {
             var p = ship.Parts[i];
+            if (!targetBuyable[i]) continue;                        // P1140 C-07 — RefillPart:12592
             var target = targets[i];
             short newAmount = p.Type.Price == 0 ? short.MaxValue : p.Amount;   // RefillPart:12605-12607
             if (target.PartId == p.Type.PartId)
@@ -1995,10 +2065,33 @@ public sealed partial class Server
             ship.ReplacePartType(p, target, newAmount);
             upgraded++;
         }
+        // P1140 C-04 — the same RefillPart pass over the cargo hold (native
+        // GetParts covers cargo parts; the port's cargo lives in _cargo).
+        for (int slot = ship.CargoHold.Count - 1; slot >= 0; slot--)
+        {
+            if (ship.CargoHold[slot] is not { } cp) continue;
+            if (!cargoBuyable[slot]) continue;                      // P1140 C-07
+            var target = cargoTargets[slot]!;
+            short newAmount = cp.Type.Price == 0 ? short.MaxValue : cp.Amount;
+            if (target.PartId == cp.Type.PartId)
+            {
+                ship.SetCargoPartAmount(slot, newAmount);
+                continue;
+            }
+            ship.ReplaceCargoPartType(slot, target, newAmount);
+            upgraded++;
+        }
 
-        // ---- desired-loadout re-buy: mount each missing desired part (upgraded
-        // to its successor) into a free mount slot. A paid re-buy is gated on the
-        // wallet covering the projected cost (P441 soft-fail); free ones mount.
+        // ---- desired-loadout re-buy + cargo fill. Native's two-stage walk
+        // (FedSrv.CPP:12869-12943): a missing desired launcher first goes back
+        // to its home mount slot (the AaronMoore remount block, :12869-12891);
+        // anything left is shoved into the first EMPTY cargo slot
+        // (:12902-12931, the port's C-04 cargo restock); an empty cargo slot
+        // with no desired part left over gets native's fuel/ammo pack fallback
+        // (:12932-12942 — fuel when the ship carries an afterburner and
+        // bBuyFuel, else ammo when some weapon consumes ammo, alternating).
+        // A paid re-buy is gated on the wallet covering the projected cost
+        // (P441 soft-fail); free ones mount.
         foreach (var succ in reBuys)
         {
             if (succ.Price > 0 && !afford)
@@ -2007,8 +2100,38 @@ public sealed partial class Server
                 continue;
             }
             byte slot = FirstFreeMountSlot(ship, succ);
-            if (slot == byte.MaxValue) continue;   // no free mount slot
-            ship.MountPart(succ, short.MaxValue, slot, byte.MaxValue);
+            if (slot != byte.MaxValue)
+            {
+                ship.MountPart(succ, short.MaxValue, slot, byte.MaxValue);
+                continue;
+            }
+            int cargoSlot = FirstEmptyCargoSlot(ship);
+            if (cargoSlot < 0) continue;   // no home slot and no cargo slot — skipped
+            ship.MountPart(succ, short.MaxValue, unchecked((byte)(-cargoSlot - 1)), byte.MaxValue);
+        }
+        // The pack fallback: resolve native's ptFuel/ptAmmo up front
+        // (FedSrv.CPP:12864-12879) and alternate them into any cargo slot the
+        // desired walk left empty (:12932-12942).
+        DataPartTypeIGC? ptFuel = ship.Parts.Any(p => p.EquipmentType == EquipmentType.Afterburner)
+            ? FindPack(mission.Core, cPackFuel) : null;
+        DataPartTypeIGC? ptAmmo = ship.Parts.OfType<MountedPart>()
+            .Where(p => p.Type.Type is DataPartTypeIGC.Weapon w && w.CAmmoPerShot != 0)
+            .Any() ? FindPack(mission.Core, cPackAmmo) : null;
+        bool buyFuel = true;
+        for (int slot = 0; slot < ship.CargoHold.Count; slot++)
+        {
+            if (ship.CargoHold[slot] is not null) continue;
+            var mount = unchecked((byte)(-slot - 1));
+            if (buyFuel && ptFuel is { } fp)
+            {
+                ship.MountPart(fp, short.MaxValue, mount, byte.MaxValue);
+                buyFuel = ptAmmo is null;
+            }
+            else if (ptAmmo is { } ap)
+            {
+                ship.MountPart(ap, short.MaxValue, mount, byte.MaxValue);
+                buyFuel = true;
+            }
         }
 
         // ---- pool refill (native SetAmmo(SHRT_MAX)/SetFuel(FLT_MAX)/
@@ -2687,6 +2810,14 @@ public sealed partial class Server
     {
         foreach (var m in _missions)
         {
+            // P1140 C-03 — native's docked-drone auto-launch lives inside
+            // CclusterIGC::Update's `bStarted` block (Igc/clusterIGC.cpp:101-140:
+            // `bool bStarted = m_pMission->GetMissionStage() == STAGE_STARTED;
+            // if (bStarted) { ...Have any stations launch docked drones... }`).
+            // Before the game starts, docked drones stay docked — the port's
+            // UndockShipState clears StationId unconditionally, so without this
+            // gate drones launched during the pre-game hold (native would not).
+            if (m.Stage != MissionStage.Started) continue;
             foreach (var sector in m.Sectors)
             {
                 foreach (var model in sector.Models.ToArray())   // snapshot: UndockShipState mutates the ship (not the list), but never iterate a live list in place
