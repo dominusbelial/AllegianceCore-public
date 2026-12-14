@@ -336,7 +336,39 @@ public sealed partial class Server
             TeamMoney = msg.FGoalTeamMoney,
             GameLengthSeconds = msg.DtGameLength,
         };
+        // P1142 E-09 — native prices the c_didTeamMoney (economic-victory)
+        // bucket when the mission ENTERS the game, reading the CURRENT
+        // fGoalTeamMoney (Igc/missionigc.h:770-794, reached from StartGame's
+        // EnterGame at fsmission.cpp:2258), so a pregame goal edit lands in the
+        // victory bucket's price. This port seeds the bucket at assembly
+        // (BucketCatalog.ForSide, price = fGoalTeamMoney × WinTheGameMoney
+        // constant), so a pregame prosperity-goal edit re-prices it here. Safe:
+        // SetMissionParams only runs while NotStarted (the FedSrv.CPP:7560 gate
+        // above) and nothing can be invested before the start. The bucket
+        // exists on every side with developments (the port seeds it in every
+        // mission — the ProsperityEnabled gate in Server.Economy.cs is the
+        // reachability compensation), so "prosperity enabled pregame" needed no
+        // new bucket, only the corrected price.
+        if (mission.Core.Constants.FloatConstants is { Length: > 12 } winMoneyConstants)
+        {
+            int teamMoneyPrice = (int)((mission.Goals.IsProsperityGame ? mission.Goals.TeamMoney : 1)
+                * winMoneyConstants[12]);
+            foreach (var side in mission.Sides)
+                foreach (var bucket in side.Buckets)
+                    if (bucket.ItemType == BucketItemType.BitDevelopment
+                        && bucket.Development is { } teamMoneyDev
+                        && teamMoneyDev.DevelopmentId == Mission.TeamMoneyDevelopmentId)
+                        bucket.Price = teamMoneyPrice;
+        }
         GameSettings(mission).MaxTeamImbalance = msg.IMaxImbalance;
+        // P1142 E-07 — native's SetMissionParams assigns the WHOLE MissionParams
+        // struct (fsmission.cpp:1843: `m_misdef.misparms = misparms;`), which
+        // carries nMaxPlayersPerTeam — the capacity gate the side-integrity
+        // join check reads (fsmission.cpp:4633: GetCountOfPlayers >= 
+        // pmp->nMaxPlayersPerTeam). The port copied the params field-by-field
+        // and dropped this one, so a pregame edit of the per-team cap never
+        // reached CheckPositionRequest's TeamFull gate.
+        GameSettings(mission).MaxPlayersPerTeam = msg.NMaxPlayersPerTeam;
         mission.Lives = msg.ILives;
         mission.SquadGame = msg[MissionParamsMsg.BitSquadGame];
         mission.AllowEmptyTeams = msg[MissionParamsMsg.BitAllowEmptyTeams];

@@ -101,8 +101,15 @@ public sealed partial class Server
         // Post-departure tally (the departing peer is already out of _peerShips).
         var playerSideIds = new HashSet<short>();
         foreach (var kv in _peerShips)
+        {
+            // P1142 E-02 — native HasPlayers(pside, false) counts only
+            // NON-ghost players (fsmission.cpp:1427,3776; IsGhost() = deaths >
+            // iLives, shipIGC.h:2465-2469): an out-of-lives player no longer
+            // keeps their side alive in the elimination tally.
+            if (kv.Value.PlayerScore.Deaths > mission.Lives) continue;
             if (ReferenceEquals(kv.Value.Ship.Mission, mission) && kv.Value.Ship.SideId is { } sid)
                 playerSideIds.Add(sid);
+        }
         // P455 — consume Side.Active exactly as native's
         // `HasPlayers(pside,false) && pside->GetActiveF()` does
         // (fsmission.cpp:3776): a deactivated side, even one with a lingering
@@ -177,6 +184,25 @@ public sealed partial class Server
     /// (or there are none). Internal for the P844 certification tests.</summary>
     internal static Side? AllAlliedWinner(Mission mission) =>
         Mission.AllianceOverrideWinner(mission);   // P844b — pure logic now lives in Core
+
+    /// <summary>P1142 E-04 — native <c>ProcessGameOver</c>'s win/loss
+    /// eligibility (<c>FedSrv/fsmission.cpp:3235-3239</c>), extracted pure and
+    /// unit-testable (the <see cref="ApplyGameOverExperienceBalance"/> pattern).
+    /// <c>bCount</c> = TimePlayed &gt; 180 s AND not a draw; the WIN flag needs
+    /// (winning side OR allied with it) AND bCount AND TimePlayed &gt; half the
+    /// game duration; the LOSE flag needs a NON-allied losing-side player AND
+    /// bCount. <paramref name="draw"/> is native's <c>m_bDraw</c> —
+    /// <c>m_bDraw = m_psideWon == NULL</c> (<c>fsmission.cpp:2695</c>): every
+    /// no-winner outcome. A draw therefore zeroes BOTH flags for everyone.</summary>
+    internal static (bool Win, bool Lose) GameOverEligibility(
+        short sideId, short winnerId, bool allied, float timePlayed, float gameDurationSeconds, bool draw)
+    {
+        bool bCount = timePlayed > 180.0f && !draw;
+        bool win = (sideId == winnerId || (winnerId != GameOver.NA && allied)) && bCount
+                   && timePlayed > gameDurationSeconds / 2.0f;
+        bool lose = (sideId != winnerId && !allied) && bCount;
+        return (win, lose);
+    }
 
     /// <summary>P844/SIM-0533 — the override's pairwise test: true when
     /// <paramref name="winner"/> carries an alliance group
@@ -447,8 +473,15 @@ public sealed partial class Server
             // Native HasPlayers && GetActiveF (fsmission.cpp:3776).
             var playerSideIds = new HashSet<short>();
             foreach (var kv in _peerShips)
+            {
+                // P1142 E-02 — ghosts (deaths > iLives, shipIGC.h:2465-2469)
+                // are not players for HasPlayers(pside, false)
+                // (fsmission.cpp:1427,3776): an out-of-lives player does not
+                // keep their side alive in the elimination tally.
+                if (kv.Value.PlayerScore.Deaths > mission.Lives) continue;
                 if (ReferenceEquals(kv.Value.Ship.Mission, mission) && kv.Value.Ship.SideId is { } sid)
                     playerSideIds.Add(sid);
+            }
             alive = mission.Sides.Where(s => s.Active && playerSideIds.Contains(s.Id)).ToList();
         }
 
@@ -698,6 +731,8 @@ public sealed partial class Server
         // start-countdown deadline, pending ballots and the MapGen tag.
         // (P774 — the score-roster throttle state is gone with fmid 209/219.)
         _startCountdownDeadline.Remove(mission);
+        _gameStartedAt.Remove(mission);   // P1142 E-04/E-05 — the finished world's start anchor dies with it
+        _goalObjectPlacement.Remove(mission);   // P1142 E-03 — the placement record dies with the world
         _autoRestartDeadline.Remove(mission);
         _restartWarnings.Remove(mission);
         _ballots.Remove(mission);
@@ -1374,6 +1409,11 @@ public sealed partial class Server
             {
                 if (!ReferenceEquals(kv.Value.Ship.Mission, mission)) continue;
                 if (kv.Value.Ship.SideId != sideId) continue;
+                // P1142 E-10 — native's ratio pass sums ranks with
+                // GetSideRankSum(pside, false) (fsmission.cpp:3186): ghosts
+                // (deaths > iLives, shipIGC.h:2465-2469) are excluded, so an
+                // out-of-lives player no longer weights their side's ratio.
+                if (kv.Value.PlayerScore.Deaths > mission.Lives) continue;
                 int r = kv.Value.PlayerScore.Rank;
                 sum += r < 1 ? 1 : r;          // GetSideRankSum, fsmission.cpp:1365
             }
@@ -1393,6 +1433,24 @@ public sealed partial class Server
             ratioFor[s1] = r0 / r1;            // ratio1 = rank[0]/rank[1], fsmission.cpp:3197
         }
 
+        // P1142 E-04 — native's win/loss eligibility (ProcessGameOver,
+        // fsmission.cpp:3235-3239): bCount = TimePlayed > 180 s AND not a
+        // draw; the WIN flag needs (winning side OR allied with it) AND
+        // TimePlayed > half the game duration; the LOSS flag needs a
+        // NON-allied losing-side player AND bCount. m_bDraw is native's
+        // `m_bDraw = m_psideWon == NULL` (fsmission.cpp:2695) — every no-
+        // winner outcome. The port previously set Win from side equality
+        // alone (no time gate, no draw, no alliance, no half-duration rule)
+        // and had no lose flag at all.
+        bool gameOverDraw = winnerId == GameOver.NA;
+        var winnerSide = winnerId == GameOver.NA
+            ? null : mission.Sides.FirstOrDefault(s => s.Id == winnerId);
+        float gameDuration = _gameStartedAt.TryGetValue(mission, out var startedAt)
+            ? (float)Math.Max(0.0, _simNow - startedAt) : 0f;   // m_flGameDuration, fsmission.cpp:3175
+        static bool SidesAllied(Side? a, Side? b) =>
+            a is not null && b is not null
+            && (a.Id == b.Id || (a.AllyGroup is not null && a.AllyGroup == b.AllyGroup));
+
         // Collect every connected player of the mission on a real side into a
         // frozen list, finalizing each one's session score (native's connected
         // EndGame loop, fsmission.cpp:3178-3263). They are captured BEFORE the
@@ -1402,7 +1460,12 @@ public sealed partial class Server
         foreach (var kv in _peerShips)
         {
             if (!ReferenceEquals(kv.Value.Ship.Mission, mission)) continue;
-            if (kv.Value.Ship.SideId is not { } sid) continue;
+            // P1142 E-13 — native's roster/scoring walk skips the team-lobby
+            // side (fsmission.cpp:3104: GetSide()->GetObjectID() !=
+            // SIDE_TEAMLOBBY; the Connected() guard at :3228 excludes them
+            // too — RemovePlayerFromSide disconnected their score object,
+            // fsmission.cpp:861). A player parked in the lobby is not a result.
+            if (kv.Value.Ship.SideId is not { } sid || sid == SideTeamLobby) continue;
             var score = kv.Value.PlayerScore;
             score.SetRepair(kv.Value.Ship.Repair);                                   // FedSrv.CPP:3704-3709
             // P844b/SIM-0526 — accumulate time across rejoins: fold the final
@@ -1410,10 +1473,24 @@ public sealed partial class Server
             // Disconnect does `m_dtPlayed += (t - m_timeConnect)`, igc.h:5602-5613).
             // A first-stint player starts at 0; a rejoined player starts at the
             // restored sum of prior stints. Never double-counted: the open stint
-            // is folded exactly once here, at the finalize.
-            score.SetTimePlayed(score.TimePlayed + (float)Math.Max(0.0, _simNow - kv.Value.ConnectSimTime));
+            // is folded exactly once here, at the finalize. P1142 E-05 — the
+            // stint is the score object's Connect window (game start / mid-game
+            // join), not the lobby seat time. P1142 E-04 — native's
+            // ProcessGameOver runs `ppso->Disconnect(g.timeNow)` (fsmission.cpp:
+            // 3233) BEFORE reading GetTimePlayed() for the eligibility gates;
+            // DisconnectScore is that call (and makes any later departure's
+            // Disconnect idempotent, exactly native's Connected() guard).
+            score.DisconnectScore(_simNow);
             score.SetRankRatio(ratioFor.TryGetValue(sid, out var rat) ? rat : 1.0f);
-            score.SetWin(winnerId != GameOver.NA && sid == winnerId);
+            // P1142 E-04 — the native EndGame eligibility gates (see above);
+            // the pure, unit-tested helper keeps the four gates (180 s, draw,
+            // half-duration, alliance) in one place.
+            var playerSide = mission.Sides.FirstOrDefault(s => s.Id == sid);
+            bool allied = SidesAllied(winnerSide, playerSide);
+            (bool winFlag, bool loseFlag) = GameOverEligibility(sid, winnerId, allied,
+                score.TimePlayed, gameDuration, gameOverDraw);
+            score.SetWin(winFlag);
+            score.SetLose(loseFlag);
             score.CalculateScore(fc);
             // P864 / SIM-0528 — load the player's prior career standing so
             // GetExpMult's experience accumulation weighs it (native
@@ -1487,7 +1564,11 @@ public sealed partial class Server
         foreach (var kv in _peerShips)
         {
             if (!ReferenceEquals(kv.Value.Ship.Mission, mission)) continue;
-            if (kv.Value.Ship.SideId is not { } sid) continue;
+            // P1142 E-13 — native's SetCharStats walk skips the team-lobby
+            // side (fsmission.cpp:3104's != SIDE_TEAMLOBBY gate applies to the
+            // whole result family): a player parked in the lobby earns no stat
+            // row. Their score object is disconnected anyway (fsmission.cpp:861).
+            if (kv.Value.Ship.SideId is not { } sid || sid == SideTeamLobby) continue;
             string? accountId = AccountId(kv.Key);
             if (accountId is null) continue;          // verified accounts only (anti-abuse)
             // P841 / SIM-0764 — native SetCharStats returns before posting the
@@ -1506,7 +1587,12 @@ public sealed partial class Server
                 Kills: score.Kills, Deaths: score.Deaths,
                 BaseKills: score.BaseKills, BaseCaptures: score.BaseCaptures,
                 Minutes: (int)(score.TimePlayed / 60.0),
-                Win: score.Win, Loss: winnerId != GameOver.NA && sid != winnerId,
+                Win: score.Win,
+                // P1142 E-04 — the native lose flag (EndGame's gated lose half,
+                // fsmission.cpp:3239), set by the finalize; the port previously
+                // derived it inline without the >180 s / non-draw / alliance
+                // gates.
+                Loss: score.Lose,
                 // P864 / SIM-0528 — the commander-score credit columns, from the
                 // score object's command flags (native SetCharStats reads
                 // GetCommandWin()/GetCommandLoss(), fsmission.cpp:2969-2986; they
@@ -1616,7 +1702,12 @@ public sealed partial class Server
             var live = kv.Value;
             if (!ReferenceEquals(live.Ship.Mission, mission))
                 continue;                              // scope to THIS mission
-            if (live.Ship.SideId is not { } sid)
+            // P1142 E-13 — native's GAME_OVER_PLAYERS roster skips the
+            // team-lobby side outright (fsmission.cpp:3104:
+            // GetTimePlayed() > 0.0f && GetSide()->GetObjectID() !=
+            // SIDE_TEAMLOBBY); a player parked in the lobby is not on the
+            // endgame screen.
+            if (live.Ship.SideId is not { } sid || sid == SideTeamLobby)
                 continue;                              // no real side → the team-lobby analogue
             // P844/SIM-0527 + P844b/SIM-0526 — native's roster gate
             // (fsmission.cpp:3118): <c>ppso->GetTimePlayed() > 0.0f</c> — a player
@@ -1631,7 +1722,7 @@ public sealed partial class Server
             // because finalize always precedes the roster there.
             float played = live.PlayerScore.TimePlayed;
             if (!_scoresFinalized.Contains(mission))
-                played += (float)Math.Max(0.0, _simNow - live.ConnectSimTime);
+                played += live.PlayerScore.OpenStintPlayed(_simNow);   // P1142 E-05 — the Connect window, not seat time
             if (played <= 0f)
                 continue;
             string name = _peerNames.TryGetValue(kv.Key, out var n) ? n : $"Ship {live.Ship.Id}";
@@ -2116,6 +2207,12 @@ public sealed partial class Server
             return;   // intermission is authoritative; native allows re-starting from STAGE_STARTING too, but
                       // this port has no re-trigger path — refuse
 
+        // P1142 E-03 — native StartCountdown regenerates the mission from the
+        // CURRENT misparms while STAGE_NOTSTARTED (fsmission.cpp:1948-1953), so
+        // a pregame goal edit lands in the world before the stage moves on. Run
+        // the in-place flags/artifacts regeneration at the same moment.
+        RegenerateGoalObjectsForPregameEdits(mission);
+
         mission.ApplyStartingTechOverrides(restoreAuthoredStations: !MissionCameFromMapGen(mission));
         if (mission.TechOverrides.IsAllocated)
             foreach (var peer in _peerShips)
@@ -2148,6 +2245,96 @@ public sealed partial class Server
 
     private void BroadcastCountdownTime(Mission mission, double target) =>
         SendToMissionPeers(mission, CountdownPacket(target));
+
+    /// <summary>P1142 E-03 — native <c>StartCountdown</c> regenerates the whole
+    /// mission from the CURRENT misparms while <c>STAGE_NOTSTARTED</c>
+    /// (<c>FedSrv/fsmission.cpp:1948-1953</c>: <c>if (GetStage() ==
+    /// STAGE_NOTSTARTED) { ...; m_pMission-&gt;GenerateMission(Time::Now(),
+    /// &amp;m_misdef.misparms, ...); }</c>), so a pregame goal edit lands in
+    /// the world: the flag pedestals/flags and the neutral artifacts follow the
+    /// edited goal type. This port assembles the map once at boot/rotation and
+    /// <see cref="StartCountdownAt"/> reuses it, so a flags/artifacts game-type
+    /// flip made through MISSIONPARAMS (the only pregame editor —
+    /// FedSrv.CPP:7560 gates it on NotStarted) never reached the world: the
+    /// edited goal was unwinnable (no objects) or its objects lingered. This is
+    /// the in-place regeneration at the native moment — called from
+    /// <see cref="StartCountdownAt"/> before the stage moves on, and a no-op
+    /// unless a placement-relevant goal bit flipped since assembly.</summary>
+    private void RegenerateGoalObjectsForPregameEdits(Mission mission)
+    {
+        if (mission.Stage != MissionStage.NotStarted) return;
+        if (!_goalObjectPlacement.TryGetValue(mission, out var placed)) return;
+        bool wantFlags = mission.Goals.IsFlagsGame;
+        bool wantArtifacts = mission.Goals.IsArtifactsGame;
+        if (placed.Flags == wantFlags && placed.Artifacts == wantArtifacts) return;
+
+        Console.WriteLine($"[goals] mission #{_missions.IndexOf(mission)}: pregame goal edit (flags {placed.Flags}->"
+            + $"{wantFlags}, artifacts {placed.Artifacts}->{wantArtifacts}) — regenerating goal objects at countdown start (fsmission.cpp:1948-1953)");
+
+        // ── Removals: whatever the assembly placed but the edited goals no
+        // longer want. Pedestal stations are the core's final station type with
+        // the SabmPedestal capability (the same identification
+        // PopulateGoalObjects uses to create them); pregame they exist only
+        // from placement. Pedestal flags are Flag-code treasures whose payload
+        // is the home side id; artifact treasures are Flag-code treasures with
+        // the ArtifactSentinelFlag payload (Mission.GenerateTreasure's setId
+        // -2 branch). BroadcastTreasureDestroyed terminates + (stage-gated)
+        // announces, exactly the native treasure-removal path.
+        var pedestal = mission.Core.StationTypes.Values.Last();
+        bool pedestalIsFlagPedestal = pedestal.HasCapability(DataStationTypeIGC.SabmPedestal);
+        if (!wantFlags && placed.Flags && pedestalIsFlagPedestal)
+        {
+            foreach (var sector in mission.Sectors)
+            {
+                foreach (var st in sector.StationRuntimes
+                    .Where(st => st.Type.StationTypeId == pedestal.StationTypeId).ToArray())
+                    sector.RemoveStation(st);
+                foreach (var t in sector.Models.OfType<Treasure>()
+                    .Where(t => t.Code == TreasureCode.Flag
+                        && t.Data.TreasureId != Side.ArtifactSentinelFlag).ToArray())
+                    BroadcastTreasureDestroyed(t);
+            }
+        }
+        if (!wantArtifacts && placed.Artifacts)
+        {
+            foreach (var sector in mission.Sectors)
+                foreach (var t in sector.Models.OfType<Treasure>()
+                    .Where(t => t.Code == TreasureCode.Flag
+                        && t.Data.TreasureId == Side.ArtifactSentinelFlag).ToArray())
+                    BroadcastTreasureDestroyed(t);
+        }
+
+        // ── Additions: whatever the edited goals want but the assembly did not
+        // place. PopulateGoalObjects' flags branch recreates the pedestal/flag
+        // pairs above every Start-capable home station; the artifacts branch
+        // mirrors its own semantics (one neutral artifact per treasure-less
+        // neutral sector, missionigc.cpp:4048-4051) but announces each spawn.
+        if (wantFlags && !placed.Flags)
+        {
+            mission.PopulateGoalObjects(_simNow, populateArtifacts: false);
+            foreach (var sector in mission.Sectors)
+                foreach (var t in sector.Models.OfType<Treasure>()
+                    .Where(t => t.Code == TreasureCode.Flag
+                        && t.Data.TreasureId != Side.ArtifactSentinelFlag).ToArray())
+                    SendTreasureSpawnSectorWide(sector, t);
+        }
+        if (wantArtifacts && !placed.Artifacts)
+        {
+            foreach (var sector in mission.Sectors.Where(s => !s.Cluster.HomeSector)
+                .Where(s => !s.Models.OfType<Treasure>().Any()).ToArray())
+            {
+                if (mission.GenerateTreasure(_simNow, sector, -2) is { } artifact)
+                    SendTreasureSpawnSectorWide(sector, artifact);
+            }
+        }
+
+        // Propagate the station layout change promptly (the per-side
+        // STATIONS_UPDATE cadence would carry it anyway; the dirty mark just
+        // skips the wait), and let the lobby re-publish the edited goals.
+        foreach (var side in mission.Sides) MarkObjectSyncDirty(side.Id);
+        MarkLobbyDirty("goal-regeneration");
+        _goalObjectPlacement[mission] = (wantFlags, wantArtifacts);
+    }
 
 /// <summary>P188 — the per-tick countdown driver: any mission in
     /// <see cref="MissionStage.Starting"/> whose recorded target start time
@@ -2268,6 +2455,22 @@ private void CompleteStartCountdown(Mission mission, double now)
         // they arrived with and never donate to the commander.
         SeedStartWalletsAndDonations(mission);
         mission.ApplyStartingMoneyAndInitialPayday(now);
+
+        // P1142 E-04/E-05 — record the Started transition (native's
+        // m_flGameDuration anchor, fsmission.cpp:3175) and connect every
+        // seated player's score object to the mission clock HERE, at the
+        // Started transition, exactly as native StartGame does
+        // (fsmission.cpp:2241-2249: Connect(g.timeNow) for every ship on a
+        // real side, pside->GetObjectID() >= 0). TimePlayed and command time
+        // therefore accrue from game start — never from lobby seat time — and
+        // ships seated during Starting are covered (they are seated by now,
+        // exactly as native's loop sees them). Mid-game joiners are connected
+        // by TryJoinSideCore (fsmission.cpp:800-801).
+        _gameStartedAt[mission] = now;
+        foreach (var kv in _peerShips)
+            if (ReferenceEquals(kv.Value.Ship.Mission, mission)
+                && kv.Value.Ship.SideId is { } startSide && startSide >= 0)
+                kv.Value.PlayerScore.ConnectScore(now);
 
         Console.WriteLine($"[start] mission #{_missions.IndexOf(mission)} countdown elapsed -> STAGE_STARTED, broadcasting ENTER_GAME");
         BroadcastEnterGameToMission(mission);
@@ -2504,6 +2707,11 @@ private void CompleteStartCountdown(Mission mission, double now)
     private void LeaveSideForSwitch(Mission mission, Ship ship, short oldSideId, QuitSideReason reason)
     {
         LiveShip? live = LiveOf(ship);
+        // P1142 E-05/E-06 — native RemovePlayerFromSide's opening Disconnect
+        // (fsmission.cpp:861: ppso->Disconnect(g.timeNow)): fold the leaver's
+        // open played/command stints into the score baseline before anything
+        // else reads or resets it.
+        if (live is not null) live.PlayerScore.DisconnectScore(_simNow);
         // :875-893 — flag drop, before the ship leaves the side.
         if (live is not null) DropFlagOnSideDeparture(mission, live, oldSideId);
         // Native promotes the first child, including observers, BEFORE valuation
@@ -2532,6 +2740,13 @@ private void CompleteStartCountdown(Mission mission, double now)
             finally { _loadoutCommandDepth--; }
         }
         else ship.RetireTrainingCommands();
+        // P1142 E-06 — native's CFSShip::Reset(false) score half
+        // (fsship.h:444-445 + igc.h:5531-5573, called at fsmission.cpp:1139
+        // right before SetSide(SIDE_TEAMLOBBY)): a side switcher's session
+        // score resets — kills/score/time/flags/artifacts cleared, deaths,
+        // ejections and rank kept (bFull == false). The port previously kept
+        // the whole session score across a switch.
+        if (live is not null) live.PlayerScore.ResetSideDeparture();
         ship.SideId = SideTeamLobby;
         OnShipSideChanged(ship);
         // P864d — a peer still on the side-select screen reads the SIDE_ROSTER
@@ -2554,6 +2769,48 @@ private void CompleteStartCountdown(Mission mission, double now)
             // alone left the leaver's money waiting for the next natural
             // payday instead of paying the remaining side-mates right away.
             GiveSideMoney(side, payday);
+        }
+        // P1142 E-01/E-02 — native RemovePlayerFromSide's tail
+        // (fsmission.cpp:1147-1152): `fDeactivate = (STAGE_NOTSTARTED !=
+        // m_misdef.stage) && !HasPlayers(psideOld, false); if (fDeactivate)
+        // DeactivateSide(psideOld); else CheckForSideAllReady(psideOld);`.
+        // A side EMPTIED by the switch/quit-to-lobby is deactivated once the
+        // mission has started — which is what leads to the win-by-
+        // elimination check (the port previously only ran this on the
+        // disconnect path, Server.Lifecycle.cs). HasPlayers(psideOld, false)
+        // excludes ghosts (P1142 E-02). The leaver is already parked on the
+        // team lobby (-2, not a real side), so they never keep the old side
+        // alive here. The readiness re-check (native's else branch, E-12)
+        // runs for every departure, including the squad-boot / pending-park
+        // MoveToTeamLobby callers that never reach TryJoinSideCore's tail.
+        if (mission.Stage != MissionStage.NotStarted && !SideHasNonGhostPlayers(mission, oldSideId))
+            DeactivateSideForPeerDeparture(mission, mission.Sides.FirstOrDefault(s => s.Id == oldSideId));
+        else
+            RecheckSideReadinessOnDeparture(mission, oldSideId);
+    }
+
+    /// <summary>P1142 E-12 — native RemovePlayerFromSide's else branch
+    /// (<c>fsmission.cpp:1151</c>: <c>CheckForSideAllReady(psideOld); // its
+    /// ready state may have changed</c>): recompute the aggregate readiness of
+    /// the side a leaver left. The port's CheckForSideAllReady analogue is
+    /// <see cref="RecomputeSideReady"/>; an emptied side is forced not-ready
+    /// exactly like the side-switch tail in <see cref="TryJoinSideCore"/>
+    /// (fewer than nMinPlayersPerTeam → not ready, fsmission.cpp:5501-5503).
+    /// Only flips + broadcasts on a change (RecomputeSideReady's guard), so
+    /// the double re-check a side switch runs (here, then TryJoinSideCore's
+    /// tail after the new seat) is wire-silent.</summary>
+    private void RecheckSideReadinessOnDeparture(Mission mission, short sideId)
+    {
+        var side = mission.Sides.FirstOrDefault(s => s.Id == sideId);
+        if (side is null || !side.Ready) return;
+        var remaining = _peerShips.Values
+            .FirstOrDefault(l => ReferenceEquals(l.Ship.Mission, mission) && l.Ship.SideId == sideId);
+        if (remaining is not null)
+            RecomputeSideReady(remaining.Ship);
+        else
+        {
+            side.Ready = false;
+            BroadcastTeamReady(mission, sideId, false);
         }
     }
 
@@ -2918,7 +3175,14 @@ private void CompleteStartCountdown(Mission mission, double now)
     {
         // Read-only lookup: a world with no ballots must not be given an entry.
         if (!_ballots.TryGetValue(mission, out var list)) return;
-        for (int i = list.Count - 1; i >= 0; i--)
+        // P1142 E-16 — native's Update ballot loop resolves in LIST ORDER
+        // (fsmission.cpp:2585-2592: BallotList::Iterator walks first→last,
+        // Update(timeNow) removes the expired ones). The port previously
+        // walked last→first, so two ballots expiring on the same tick
+        // resolved in reverse creation order (e.g. a mutiny and a resign on
+        // one side closed the wrong way round). Forward walk; removals do not
+        // skip the shifted-in next entry.
+        for (int i = 0; i < list.Count; )
         {
             var ballot = list[i];
             if (ballot.Canceled)
@@ -2926,7 +3190,7 @@ private void CompleteStartCountdown(Mission mission, double now)
                 list.RemoveAt(i);
                 continue;
             }
-            if (!ballot.ShouldResolve(now)) continue;
+            if (!ballot.ShouldResolve(now)) { i++; continue; }
 
             bool passed = ballot.HasPassed();
             AnnounceBallotResult(mission, ballot, passed);
@@ -3359,9 +3623,11 @@ private void CompleteStartCountdown(Mission mission, double now)
     /// already anchored to the side — the leaders, who are never moved. The
     /// just-placed pool members are folded into the running sum directly by
     /// <see cref="RebalanceSides"/>, matching native's live recomputation via
-    /// <c>AddPlayerToSide</c> before the next loop iteration. This port has no
-    /// ghost/spectator concept, so <c>bCountGhosts</c> is moot (sum every
-    /// seated leader).</summary>
+    /// <c>AddPlayerToSide</c> before the next loop iteration. P1142 E-10 — the
+    /// sum now excludes ghosts (native <c>GetSideRankSum(pside, false)</c>,
+    /// <c>fsmission.cpp:4480</c>: <c>bCountGhosts=false</c> drops out-of-lives
+    /// players, <c>IsGhost()</c> = deaths &gt; iLives,
+    /// <c>shipIGC.h:2465-2469</c>).</summary>
     private int GetLeaderRankSum(Mission mission, short sideId)
     {
         int sum = 0;
@@ -3370,7 +3636,10 @@ private void CompleteStartCountdown(Mission mission, double now)
             var ship = kv.Value.Ship;
             if (ReferenceEquals(ship.Mission, mission) && ship.SideId == sideId
                 && IsSideLeader(mission, ship))
+            {
+                if (kv.Value.PlayerScore.Deaths > mission.Lives) continue;   // P1142 E-10 — ghost excluded
                 sum += Math.Max(kv.Value.PlayerScore.Rank, (short)1);
+            }
         }
         return sum;
     }
@@ -3504,8 +3773,9 @@ private void CompleteStartCountdown(Mission mission, double now)
     /// no-base / rank-balance gates all guard on GetStage()!=NOTSTARTED and are
     /// inert here). LockSides and banned-side-mask are not consulted (see
     /// <see cref="RebalanceSides"/> fidelity note). Returns null when no side will
-    /// accept the player (native returns SIDE_TEAMLOBBY → bPickTeamFailed).</summary>
-    private short? PickRebalanceSide(Mission mission, Ship ship)
+    /// accept the player (native returns SIDE_TEAMLOBBY → bPickTeamFailed).
+    /// P1142 — internal (test seam) for the E-14 squad-gate proof.</summary>
+    internal short? PickRebalanceSide(Mission mission, Ship ship)
     {
         long lowestRankSum = long.MaxValue;
         int fewestPlayers = int.MaxValue;
@@ -3524,10 +3794,33 @@ private void CompleteStartCountdown(Mission mission, double now)
             {
                 if (!ReferenceEquals(kv.Value.Ship.Mission, mission) || ReferenceEquals(kv.Value.Ship, ship)) continue;
                 if (kv.Value.Ship.SideId != s.Id) continue;
+                // P1142 E-10 — native counts with GetCountOfPlayers(pside,
+                // false) / GetSideRankSum(pside, false)
+                // (fsmission.cpp:4479-4480): ghosts (deaths > iLives) are
+                // excluded from both the capacity count and the rank sum.
+                if (kv.Value.PlayerScore.Deaths > mission.Lives) continue;
                 players++;
                 rankSum += Math.Max(1, (int)kv.Value.PlayerScore.Rank);         // GetSideRankSum floor, fsmission.cpp:1352-1369
             }
             if (players >= game.MaxPlayersPerTeam) continue;                    // DPR_TeamFull, fsmission.cpp:4626
+            // P1142 E-14 — native PickNewSide runs CheckPositionRequest per
+            // candidate side (fsmission.cpp:4480), whose squad-game gates
+            // (fsmission.cpp:4711-4721) admit only members of an occupied
+            // side's squad (DPR_WrongSquad) and only a squad-capable player to
+            // an empty side (DPR_CantLeadSquad). The rebalance re-seat must
+            // honour them too — the port previously re-implemented the
+            // pre-game gates inline and dropped the squad pair.
+            if (mission.SquadGame)
+            {
+                if (players > 0)
+                {
+                    if (s.SquadId is not null
+                        && (conn is not { } member || !PeerIsMemberOfSquad(member, s.SquadId)))
+                        continue;                                               // DPR_WrongSquad, fsmission.cpp:4714
+                }
+                else if (conn is not { } squadConn || PeerSquads(squadConn)?.Any(sq => sq.CanLead) != true)
+                    continue;                                                   // DPR_CantLeadSquad, fsmission.cpp:4719
+            }
             if (rankSum < lowestRankSum) { lowestRankSum = rankSum; chosenSide = s.Id; chosenSidePlayers = players; }
             if (players < fewestPlayers) { fewestPlayers = players; fewestSide = s.Id; }
         }
@@ -3839,6 +4132,10 @@ private void CompleteStartCountdown(Mission mission, double now)
             // the successor (native SetLeaderID, fsmission.cpp:1470,1480).
             TransferCommandTime(ship, newLeader);
             side.LeaderShipId = newLeader.Id;
+            // P1142 E-15 — native's promotion block (fsmission.cpp:1071-1080):
+            // whoever gets promoted is put on the command wing (SetWingID(0) +
+            // whole-mission SET_WINGID), before the SET_TEAM_LEADER announce.
+            PutOnCommandWing(mission, newLeader);
             BroadcastSetTeamLeader(mission, oldSideId, newLeader.Id);
             if (mission.MissionOwnerSideId == oldSideId)
                 BroadcastSetMissionOwner(mission, oldSideId, newLeader.Id);
@@ -3895,6 +4192,11 @@ private void CompleteStartCountdown(Mission mission, double now)
                                                   && kv.Value.Ship.SideId == other.Id);
                 if (!occupied) continue;
                 mission.MissionOwnerSideId = other.Id;
+                // P1142 E-15 — native's promotion block (fsmission.cpp:1071-
+                // 1080) runs for the migrated mission owner too
+                // (shipidNewOwner > 0): command wing 0 before the announces.
+                if (LeaderShip(mission, other.Id) is { } newOwnerShip)
+                    PutOnCommandWing(mission, newOwnerShip);
                 BroadcastSetTeamLeader(mission, other.Id, otherLeaderId);
                 BroadcastSetMissionOwner(mission, other.Id, otherLeaderId);
                 break;
@@ -3924,6 +4226,30 @@ private void CompleteStartCountdown(Mission mission, double now)
             if (rejected > 0)
                 Console.WriteLine($"[posreq] side {oldSideId} emptied mid-game => {rejected} pending join request(s) implicitly rejected (fsmission.cpp:945-951)");
         }
+    }
+
+    /// <summary>P1142 E-15 — native <c>RemovePlayerFromSide</c>'s promotion
+    /// block (<c>FedSrv/fsmission.cpp:1071-1080</c>): "somebody's getting
+    /// promoted" — the ship that becomes a side's leader through succession (or
+    /// the leader of the side the mission owner migrates to) is put on the
+    /// command wing: <c>SetWingID(0)</c> on the ship plus a
+    /// <c>SET_WINGID(wingID=0, bCommanded=true)</c> to the WHOLE mission group
+    /// (<c>g.fm.SendMessages(GetGroupMission(), ...)</c>). The port's
+    /// succession previously announced <c>SET_TEAM_LEADER</c> without ever
+    /// moving the promoted ship onto wing 0, so clients kept showing the
+    /// successor on their old wing. (The mutiny path's <see cref="SetLeader"/>
+    /// primitive already does this for its side-group audience —
+    /// fsmission.cpp:1533-1541; the succession path's audience is the mission.)
+    /// </summary>
+    private void PutOnCommandWing(Mission mission, Ship leader)
+    {
+        leader.WingId = 0;   // pfmSetWingID->GetIGCShip()->SetWingID(0), fsmission.cpp:1078
+        var packet = FedPacket.Pack(new[]
+        {
+            new SetWingId { ShipID = leader.Id, WingId = 0, BCommanded = true }.Encode(),
+        });
+        int n = SendToMissionPeers(mission, packet);
+        Console.WriteLine($"[lead] promotion: ship {leader.Id} -> command wing 0: SET_WINGID(106) (commanded) whole-mission to {n} peer(s) (fsmission.cpp:1071-1080)");
     }
 
 /// <summary>
@@ -4031,7 +4357,17 @@ private void CompleteStartCountdown(Mission mission, double now)
         }
 
         ship.SideId = newSideId;
-        if (LiveOf(ship) is { } joinedLive) joinedLive.LastSideId = newSideId;
+        if (LiveOf(ship) is { } joinedLive)
+        {
+            joinedLive.LastSideId = newSideId;
+            // P1142 E-05 — native AddPlayerToSide connects a joiner's score
+            // object when the game is already running (fsmission.cpp:800-801:
+            // `if (STAGE_STARTED == GetStage()) Connect(g.timeNow)`): a
+            // mid-game joiner accrues time from the join; a pre-start seat
+            // accrues from game start (CompleteStartCountdown's Connect loop).
+            if (mission.Stage == MissionStage.Started)
+                joinedLive.PlayerScore.ConnectScore(_simNow);
+        }
         // P991 — a real side change invalidates every status copy about this ship
         // and, for a seated peer, the picture that peer holds (see
         // OnShipSideChanged). Gate-off is a no-op, so today's wire is untouched.
@@ -4128,6 +4464,15 @@ private void CompleteStartCountdown(Mission mission, double now)
                 }
             }
         }
+
+        // P1142 E-12 — native AddPlayerToSide's NotStarted tail
+        // (fsmission.cpp:715-716: `if (STAGE_NOTSTARTED == GetStage())
+        // CheckForSideAllReady(pside);`): seating a player can change the NEW
+        // side's aggregate readiness (a ready-up joiner, or the first player
+        // onto an empty side crossing the min-players floor), so re-check it —
+        // the port previously re-checked only the side the switcher LEFT.
+        if (mission.Stage == MissionStage.NotStarted)
+            RecomputeSideReady(ship);
 
         return true;
     }
@@ -4534,6 +4879,18 @@ private void CompleteStartCountdown(Mission mission, double now)
         // changed after this peer logged on.
         if (!JoinMission(from, mission.Cookie, pend.ShipId, out _, pend.Request.MissionPassword, pend.Request.CharacterName)) return;
 
+        // P1142 E-11 — native's out-of-lives rejoin gate (FedSrv.CPP:686-696):
+        // a rejoining player whose cached old-player score is out of lives is
+        // refused with DELPOSITIONREQ(DPR_OutOfLives, iSide = NA) before any
+        // side logic — the peer stays pending (like the P854 refusal below) and
+        // every subsequent attempt is refused the same way.
+        if (OldPlayerOutOfLives(mission, pend.Request.CharacterName))
+        {
+            RefuseSideSelection(from, pend.ShipId, -1 /* native iSide = NA */, DelPositionReqReason.OutOfLives, pend.Request.CharacterName);
+            _pendingSideSelect[from] = new PendingSideSelect(pend.ShipId, pend.Request, SimNow, pend.JoinSeq, mission);
+            return;
+        }
+
         // P854 — native MISSION-JOIN gate (FedSrv.CPP:581-594): in a private game a
         // player who is not invited to ANY side is refused at mission entry — before
         // side selection — with DELPOSITIONREQ(DPR_PrivateGame) (native sets
@@ -4630,6 +4987,17 @@ private void CompleteStartCountdown(Mission mission, double now)
         // Send the full join/launch burst (registers _peerShips, then the
         // MISSIONDEF/JOINED_MISSION/EXPORT/.../SET_CLUSTER/MISSION_STAGE dance).
         CompleteJoinAndLaunch(from, pend.Request, pend.ShipId, 0, live);
+
+        // P1142 E-05 — native connects a mid-game joiner's score object in
+        // AddPlayerToSide (fsmission.cpp:800-801: `if (STAGE_STARTED ==
+        // GetStage()) Connect(g.timeNow)`). The TryJoinSideCore hook above
+        // cannot fire on THIS path: the peer is registered in _peerShips only
+        // now, inside CompleteJoinAndLaunch, so LiveOf(ship) was null there.
+        // Connect the fresh seat here instead; the TryJoinSideCore hook covers
+        // side SWITCHES (a switching peer is already registered). Pre-start
+        // seats are covered by CompleteStartCountdown's Connect loop.
+        if (mission.Stage == MissionStage.Started)
+            live.PlayerScore.ConnectScore(SimNow);
     }
 
     /// <summary>P468 — send one peer the <c>CREATE_BUCKETS(191)</c>

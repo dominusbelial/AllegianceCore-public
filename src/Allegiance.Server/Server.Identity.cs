@@ -35,7 +35,10 @@ public partial class Server
         return true;
     }
 
-    private readonly Dictionary<ConnectionId, JoinIdentity> _peerIdentities = new();
+    // P1142 — internal (test seam, InternalsVisibleTo) so the E-14 rebalance
+    // squad-gate proof can register a peer's squad claims directly; nothing
+    // else changes ownership of this table.
+    internal readonly Dictionary<ConnectionId, JoinIdentity> _peerIdentities = new();
     private readonly Dictionary<string, long> _consumedIdentityTokens = new(StringComparer.Ordinal);
     public string? AccountId(ConnectionId peer) => _peerIdentities.GetValueOrDefault(peer)?.Sub;
 

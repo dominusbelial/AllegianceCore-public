@@ -61,7 +61,12 @@ public sealed partial class Server
         if (mission.RequiresInvitation && !mission.IsSideInvited(sideId, PlayerInvitationName(peer, name), PlayerInvitationSquads(peer)))
             return DelPositionReqReason.PrivateGame;
         int Count(short sid) => _peerShips.Values.Count(l => ReferenceEquals(l.Ship.Mission, mission)
-            && !ReferenceEquals(l.Ship, ship) && l.Ship.SideId == sid);
+            && !ReferenceEquals(l.Ship, ship) && l.Ship.SideId == sid
+            // P1142 E-10 — native's capacity gate counts with
+            // GetCountOfPlayers(pside, false) (fsmission.cpp:4633): ghosts
+            // (deaths > iLives, shipIGC.h:2465-2469) do not occupy a slot.
+            // E-08 compatible: the requester's own ship stays excluded above.
+            && l.PlayerScore.Deaths <= mission.Lives);
         int count = Count(sideId);
         // Native checks loss of base before capacity (fsmission.cpp:4626-4635).
         if (mission.Stage != MissionStage.NotStarted &&
@@ -86,8 +91,26 @@ public sealed partial class Server
                 // GetSideRankSum floors each player's rank at one, including
                 // bots (fsmission.cpp:1352-1369). Rank mode accepts only a side
                 // with the lowest current sum (fsmission.cpp:4646-4671).
+                //
+                // P1142 E-08 RULING (Domingo 2026-12-13) — documented deviation,
+                // ruling 2026-12-13: native's rank-balance check (fsmission.cpp:
+                // 4646-4671, with CheckPositionRequest's membership walk at
+                // 4735-4753) judges the imbalance on the teams AS THEY ARE NOW —
+                // the requester is counted on their CURRENT side, so a 2v2 rank-1
+                // switch to 1v3 is allowed (the requester leaves a rank-2 stack
+                // for a rank-1 one). The port instead excludes the requester from
+                // BOTH counts/ranks — balance is judged on the teams as they
+                // would be AFTER the move, which prevents switches that unbalance
+                // the teams. This is a port design decision, not a port bug; the
+                // ruling keeps it. docs/parity SIM-0543/SIM-0544 carry the same
+                // note.
+                // P1142 E-10 — ghosts (deaths > iLives) are excluded from the
+                // rank sum exactly as native's GetSideRankSum(pside, false)
+                // (fsmission.cpp:4648,4657) does; the requester stays excluded
+                // (E-08 ruling above).
                 long RankSum(short sid) => _peerShips.Values
-                    .Where(l => ReferenceEquals(l.Ship.Mission, mission) && !ReferenceEquals(l.Ship, ship) && l.Ship.SideId == sid)
+                    .Where(l => ReferenceEquals(l.Ship.Mission, mission) && !ReferenceEquals(l.Ship, ship) && l.Ship.SideId == sid
+                        && l.PlayerScore.Deaths <= mission.Lives)
                     .Sum(l => (long)Math.Max(1, (int)l.PlayerScore.Rank));
                 if (active.Any(other => RankSum(sideId) > RankSum(other.Id)))
                     return DelPositionReqReason.TeamBalance;
@@ -127,4 +150,18 @@ public sealed partial class Server
         SendPeer(peer, FedPacket.Pack([new DelPositionReq { ShipId = shipId, SideId = sideId, Reason = reason }.Encode()]));
         Console.WriteLine($"[sideselect] refused peer {peer} '{Allegiance.Core.ConsoleLog.Sanitize(name ?? _peerNames.GetValueOrDefault(peer))}' ship {shipId} side {sideId}: {reason}");
     }
+
+    /// <summary>P1142 E-11 — native's out-of-lives rejoin gate
+    /// (<c>FedSrv/FedSrv.CPP:686-696</c>): a player whose CACHED old-player
+    /// score (the mission's OldPlayerLink — <c>SaveAsOldPlayer</c>,
+    /// fsmission.cpp:2624) died more times than the mission's <c>iLives</c>
+    /// budget is refused with <c>DPR_OutOfLives</c> (iSide = NA) before any
+    /// side logic runs — an out-of-lives ghost cannot take a side. The port
+    /// previously restored such a score silently (TryTakeOldPlayerScore) and
+    /// never sent the reason the wire enum already defined
+    /// (DelPositionReqReason.OutOfLives).</summary>
+    private bool OldPlayerOutOfLives(Mission mission, string? name)
+        => name is { Length: > 0 }
+           && _oldPlayerScores.TryGetValue((mission, name), out var cached)
+           && cached.Deaths > mission.Lives;
 }

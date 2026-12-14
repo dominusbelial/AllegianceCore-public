@@ -252,6 +252,17 @@ public sealed class P852MissionRulesCertifyTests
             Games = [new GameConfig { MaxTeamImbalance = 0x7fff }],
         });
         w.Mission.Sides[0].AutoAccept = false;
+        // P1142 E-01 adaptation: a holder keeps side 1 populated. Native
+        // deactivates a side EMPTIED by a departure (fsmission.cpp:1147-1149)
+        // and Enemy is side 1's only player, so its park to the team lobby
+        // would end the started game (side 0 winning by elimination) before
+        // the scenario under test can run. The re-seed below drops the holder
+        // again, exactly as the test drops Mate.
+        var holder = new Ship(104, w.Ship.HullType, new Vector3(8000, 5000, 5000), Vector3.Zero, Orientation.Identity) { SideId = 1 };
+        w.Mission.PlaceShip(holder, w.Mission.Sectors[0]);
+        w.Server.TestSeedPeers(
+            [(w.Conn, w.Ship, w.Mission.Sectors[0]), (new ConnectionId(2), w.Mate, w.Mission.Sectors[0]),
+             (new ConnectionId(3), w.Enemy, w.Mission.Sectors[0]), (new ConnectionId(4), holder, w.Mission.Sectors[0])]);
         w.Send(new ConnectionId(3), new PositionReq { SideId = 0 });
         Assert.Equal((short)-2, w.Enemy.SideId);
         var pending = (System.Collections.IDictionary)w.Get("_pendingJoinRequests")!;

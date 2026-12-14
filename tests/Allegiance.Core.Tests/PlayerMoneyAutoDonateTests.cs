@@ -38,7 +38,7 @@ public class PlayerMoneyAutoDonateTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "Money Test", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "Money Test", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff },
         ],
     };
 
@@ -95,11 +95,46 @@ public class PlayerMoneyAutoDonateTests
         short side0 = server.Missions[0].Sides[0].Id;
         server.Missions[0].Stage = MissionStage.Started;
         Assert.True(server.TryJoinSide(ShipOf(server, aId), side0));   // A first on empty side0 → leader
-        short bId = Seat(server, b, nb);
-        Assert.True(server.TryJoinSide(ShipOf(server, bId), side0));   // B onto occupied side0 → non-leader
+        // P1142 E-01 adaptation: seat B directly onto side0 with an explicit
+        // POSITIONREQ pick instead of letting the auto-pick put B on side1 —
+        // B's later switch to side0 would EMPTY side1, and native deactivates a
+        // side emptied by a switch (fsmission.cpp:1147-1149), ending the started
+        // game and rotating the mission out from under the donation tests.
+        // CompleteSideSelection's TryJoinSideCore runs before the peer is
+        // registered in _peerShips, so the join-time P197 donate hook (which
+        // resolves the leader through _peerShips) cannot fire there — a
+        // pre-existing gap of the explicit-select path, out of this batch's
+        // scope — so the hook is re-fired with the peer registered: the same
+        // direct-TryJoinSide path this helper used before P1142.
+        b.AutoSelectSideAfterLogon = false;
+        b.Connect(server.BoundPort, nb);
+        b.SendLogonRequest(Request(nb));
+        b.SendPositionReq(side0);
+        int sb = PumpUntil(server, () => b.ShipAssignment is not null, 4000);
+        Assert.True(sb < 4000, $"{nb} did not seat");
+        short bId = b.ShipAssignment!.Ship.ShipId;
+        Assert.True(server.TryJoinSide(ShipOf(server, bId), side0));   // B onto occupied side0 → non-leader (+ P197 donate default)
         Flush(server);
         Assert.Equal(aId, SideOf(server, side0).LeaderShipId);
         return (aId, bId, side0);
+    }
+
+    /// <summary>P1142 E-01 adaptation (see <see cref="SeatLeaderAndMateStarted"/>):
+    /// seat a peer directly onto <paramref name="side"/> with an explicit
+    /// POSITIONREQ pick (the auto-pick would scatter it onto another side whose
+    /// emptiness a later switch would end the game over), then re-fire the
+    /// join-time hook with the peer registered.</summary>
+    private static short SeatDirect(Srv server, FltBot bot, string name, short side)
+    {
+        bot.AutoSelectSideAfterLogon = false;
+        bot.Connect(server.BoundPort, name);
+        bot.SendLogonRequest(Request(name));
+        bot.SendPositionReq(side);
+        int seat = PumpUntil(server, () => bot.ShipAssignment is not null, 4000);
+        Assert.True(seat < 4000, $"{name} did not seat");
+        short id = bot.ShipAssignment!.Ship.ShipId;
+        Assert.True(server.TryJoinSide(ShipOf(server, id), side));
+        return id;
     }
 
     // ── reflection bridge to the private Server.SetAutoDonate ──────────────
@@ -202,10 +237,8 @@ public class PlayerMoneyAutoDonateTests
         short side0 = server.Missions[0].Sides[0].Id;
         server.Missions[0].Stage = MissionStage.Started;
         Assert.True(server.TryJoinSide(ShipOf(server, aId), side0));   // A leader
-        short bId = Seat(server, b, "MC2");
-        Assert.True(server.TryJoinSide(ShipOf(server, bId), side0));
-        short cId = Seat(server, c, "MC3");
-        Assert.True(server.TryJoinSide(ShipOf(server, cId), side0));
+        short bId = SeatDirect(server, b, "MC2", side0);
+        short cId = SeatDirect(server, c, "MC3", side0);
         Flush(server);
 
         // By default B and C both donate to A (leader). To make B a genuine
@@ -354,10 +387,8 @@ public class PlayerMoneyAutoDonateTests
         using var c = new FltBot();
         using var d = new FltBot();
         var (aId, bId, side0) = SeatLeaderAndMateStarted(server, a, b, "DC1", "DC2");
-        short cId = Seat(server, c, "DC3");
-        Assert.True(server.TryJoinSide(ShipOf(server, cId), side0));
-        short dId = Seat(server, d, "DC4");
-        Assert.True(server.TryJoinSide(ShipOf(server, dId), side0));
+        short cId = SeatDirect(server, c, "DC3", side0);
+        short dId = SeatDirect(server, d, "DC4", side0);
         Flush(server);
         ShipOf(server, bId).WingId = 2;
         // The leader's toggle stops B donating (FedSrv.CPP:5548-5556), so donations
@@ -429,8 +460,8 @@ public class PlayerMoneyAutoDonateTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "Money A", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
-            new Gm { Name = "Money B", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Gamma", "Delta"] },
+            new Gm { Name = "Money A", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff },
+            new Gm { Name = "Money B", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Gamma", "Delta"], MaxTeamImbalance = 0x7fff },
         ],
     };
 
@@ -474,7 +505,9 @@ public class PlayerMoneyAutoDonateTests
         using var a2 = new FltBot();   // mission A, side 1
         short a0Id = Seat(server, a0, "MW0");
         short b0Id = Seat(server, b0, "MW1");
-        short a2Id = Seat(server, a2, "MW2");
+        // a2 is seated below with SeatDirect after mission A starts (P1142 E-01:
+        // the auto-pick would put a2 on the empty mA1, and its switch to mA0
+        // would end mission A over the emptied side).
 
         Mission mA = server.Missions[0];
         Mission mB = server.Missions[1];
@@ -486,7 +519,7 @@ public class PlayerMoneyAutoDonateTests
         // b0 leader of side0. All Started so the join-default donation applies.
         mA.Stage = MissionStage.Started;
         Assert.True(server.TryJoinSide(ShipOf(server, a0Id), mA0));
-        Assert.True(server.TryJoinSide(ShipOf(server, a2Id), mA0));
+        short a2Id = SeatDirect(server, a2, "MW2", mA0);   // P1142 E-01: direct seat on mA0
         mB.Stage = MissionStage.Started;
         Assert.True(server.TryJoinSide(ShipOf(server, b0Id), mB0));
         Flush(server);

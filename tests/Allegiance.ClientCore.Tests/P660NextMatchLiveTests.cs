@@ -267,6 +267,13 @@ public sealed class P660NextMatchLiveTests(ITestOutputHelper output)
             var old = server.Missions[0];
             var oldIds = peers.Select(p => p.World.MyShipId).ToArray();
             foreach (var live in server.Ships) live.PlayerScore.AddRescue();
+            // P1142 E-05 adaptation: native's roster gate requires
+            // TimePlayed > 0 (fsmission.cpp:3118) and TimePlayed is the sum of
+            // Connect intervals (igc.h:5602-5613) — ending the match in the
+            // same tick it started would legitimately yield zero played time
+            // and an empty roster. Give the match ~1 s of real play so both
+            // players carry a non-zero stint into the results.
+            for (int i = 0; i < 20; i++) server.TickSim();
             End(server);
             try
             {

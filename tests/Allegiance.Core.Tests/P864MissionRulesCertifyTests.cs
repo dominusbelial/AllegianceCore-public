@@ -42,6 +42,11 @@ public sealed class P864MissionRulesCertifyTests
         Assert.False(ps.Commanding);
         Assert.Equal(0f, ps.TimeCommanded);
 
+        // P1142 E-05 — native stamps the command stint only while the score
+        // object is CONNECTED (StartCommand, igc.h:5615-5620; the game-start
+        // Connect loop, fsmission.cpp:2241-2249), so the stint below runs
+        // inside a connect window.
+        ps.ConnectScore(90.0);
         ps.StartCommand(100.0);
         Assert.True(ps.Commanding, "StartCommand must set Commanding (m_bCommanding, igc.h:5616)");
         ps.StopCommand(150.0);                       // 50 s stint
@@ -262,6 +267,16 @@ public sealed class P864GameOverExperienceLiveTests
         var aPso = PlayerScoreOf(server, a);
         Assert.True(aPso.Commanding, "the first joiner of a side must StartCommand (SIM-0504)");
         Assert.False(PlayerScoreOf(server, b).Commanding, "a second joiner must not be commanding");
+
+        // P1142 E-05 — native accumulates command time only from the score
+        // object's Connect (game start, fsmission.cpp:2241-2249; a pre-start
+        // election opens its stint at the Connect, igc.h:5602-5607). Start the
+        // game the native way — the started transition connects every seated
+        // real-side player — so the elected leader's stint runs inside a
+        // connect window and the succession fold below has something to fold.
+        server.Missions[0].Stage = MissionStage.Started;
+        aPso.ConnectScore(server.SimNow);
+        PlayerScoreOf(server, b).ConnectScore(server.SimNow);
 
         // Elapse sim time so the command stint is measurable.
         for (int i = 0; i < 40; i++) { server.TickSim(); Thread.Sleep(1); }

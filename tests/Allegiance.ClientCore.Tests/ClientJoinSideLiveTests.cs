@@ -162,6 +162,17 @@ public sealed class ClientJoinSideLiveTests
         short aId = alpha.World.MyShipId!.Value;
         short bId = bravo.World.MyShipId!.Value;
 
+        // P1142 E-01 adaptation: native deactivates a side EMPTIED by a switch
+        // (fsmission.cpp:1147-1149) and a started game whose last opponent
+        // leaves a side ends — so phase 3's homecoming (which empties side 1)
+        // would end the game and reset the viewer's world before the JOIN_SIDE
+        // it exists to observe. A dummy teammate keeps side 1 populated for the
+        // homecoming; the test still observes exactly its stated contract (the
+        // viewer's cached side for B follows the JOIN_SIDE homecoming).
+        using var delta = Connect(server, "DeltaHold", 93000000000000003ul);
+        int deltaSeated = PumpUntil(server, () => delta.World.MyShipId is not null, 4000);
+        Assert.True(deltaSeated < 4000, "the side-1 hold peer seated");
+
         // Phase 1 — same-side teammates: A learns B via the one-shot teammate
         // EXPORT (consumes the (A,B) teammate latch).
         int asTeammate = PumpUntil(server,
@@ -179,6 +190,12 @@ public sealed class ClientJoinSideLiveTests
         // export latches are now spent (teammate in phase 1, cross-side in
         // phase 2), so A's view of B's side can only be corrected by the
         // JOIN_SIDE(125) that TryJoinSide broadcasts to the whole mission.
+        // (Delta holds side 1 populated first, so B's departure does not empty
+        // it — P1142 E-01: an emptied side deactivates and the game ends.)
+        SwitchSide(server, ServerShip(server, delta.World.MyShipId!.Value)!, side1);
+        int deltaHeld = PumpUntil(server,
+            () => View.Of(alpha).Ships.TryGetValue(delta.World.MyShipId!.Value, out var de) && de.SideId == side1, 4000);
+        Assert.True(deltaHeld < 4000, "side 1 held by the dummy before the homecoming");
         SwitchSide(server, ServerShip(server, bId)!, side0);
         int corrected = PumpUntil(server,
             () => View.Of(alpha).Ships.TryGetValue(bId, out var e) && e.SideId == side0, 4000);
@@ -216,8 +233,17 @@ public sealed class ClientJoinSideLiveTests
         foreach (var m in server.Missions) m.Stage = MissionStage.Started;
 
         using var player = Connect(server, "SelfSwitch", 95000000000000001ul);
-        int seated = PumpUntil(server, () => player.World.MyShipId is { } && player.World.MySideId is { }, 4000);
-        Assert.True(seated < 4000, "player seated with own ship + side");
+        // P1142 E-01 adaptation: native deactivates a side EMPTIED by a switch
+        // (RemovePlayerFromSide tail, fsmission.cpp:1147-1149 — the same rule
+        // the disconnect path always ran), and a started game whose last
+        // opponent leaves a side ends. The switch below must therefore not
+        // empty side 0: a dummy teammate keeps it populated so the test still
+        // observes what it exists for — the client's JOIN_SIDE handling of its
+        // OWN ship — under the native-correct server behaviour.
+        using var mate = Connect(server, "SelfSwitchMate", 95000000000000003ul);
+        int seated = PumpUntil(server, () => player.World.MyShipId is { } && player.World.MySideId is { }
+                                              && mate.World.MyShipId is not null, 4000);
+        Assert.True(seated < 4000, "player + mate seated with own ships");
         short me = player.World.MyShipId!.Value;
         short myInitial = player.World.MySideId!.Value;
         Assert.Equal(side0, myInitial);

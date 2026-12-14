@@ -1666,6 +1666,12 @@ public sealed partial class Server
             mission.PopulateTreasures(_simNow, mg.PlayerSectorTreasures ?? 0,
                 mg.NeutralSectorTreasures ?? 0, !goals.IsArtifactsGame && (mg.ArtifactsGame ?? false));
         }  // site bound; core resolved
+        // P1142 E-03 — record the goal-object placement state so a pregame
+        // mission-params goal edit can regenerate flags/artifacts at countdown
+        // start (native's StartCountdown → GenerateMission, fsmission.cpp:1948-
+        // 1953). The bits are the goal-type bits the placement followed; a flip
+        // of either through MISSIONPARAMS triggers the in-place regeneration.
+        _goalObjectPlacement[mission] = (mission.Goals.IsFlagsGame, mission.Goals.IsArtifactsGame);
         // P402 — remember whether this mission's map came from MapGen so the
         // debug-topology machinery below (and the join/death/respawn paths that
         // share its station helpers) can tell a generated arena from the real
@@ -2603,7 +2609,12 @@ public sealed partial class Server
             // so the departing commander's TimeCommanded is complete before the
             // successor is elected (native folds command time on Disconnect,
             // igc.h:5609-5611). A no-op for a non-leader (not commanding).
-            live.PlayerScore.FoldOpenCommandTime(_simNow);
+            // P1142 E-05 — native RemovePlayerFromMission's Disconnect
+            // (fsmission.cpp:468-470) folds BOTH the played and the command
+            // stints; DisconnectScore is the port of that pair (and the score
+            // object's Connect window runs from game start / mid-game join,
+            // never from lobby seat time).
+            live.PlayerScore.DisconnectScore(_simNow);
             HandleLeaderSuccession(live.Ship);
 
             // P184 — a departing player's pending side-join request(s), if any,
@@ -2650,7 +2661,7 @@ public sealed partial class Server
             // (HasPlayers(psideOld, false)). In a NotStarted lobby a drop must
             // never deactivate/end the mission; in Starting/Started it
             // deactivates only a side left empty.
-            bool departingSideEmpty = CountPlayersOnSideExcluding(mission, departedSide, live.Ship) == 0;
+            bool departingSideEmpty = !SideHasNonGhostPlayers(mission, departedSide);
             if (mission.Stage != MissionStage.NotStarted && departingSideEmpty)
                 DeactivateSideForPeerDeparture(mission, mission.Sides.FirstOrDefault(s => s.Id == departedSide));
         }
@@ -2705,23 +2716,17 @@ public sealed partial class Server
     {
         // Old-player save (fsmission.cpp:2624). Native copies the live
         // PlayerScoreObject — whose TimePlayed the Connect/Disconnect pairs
-        // keep current (igc.h:5602-5613); the port's collapsed accounting
-        // stamps the seat-time delta here so the departed player's cached
-        // score carries a truthful time played (P844/SIM-0527: the game-over
-        // roster's TimePlayed != 0 gate, fsmission.cpp:3124, must pass).
+        // keep current (igc.h:5602-5613). P1142 E-05 — the release path has
+        // already run DisconnectScore (fsmission.cpp:468-470's Disconnect),
+        // folding the open stint (from the score object's game-start-based
+        // Connect window, never seat time) into the baseline, so the cached
+        // score carries a truthful time played as-is (P844/SIM-0527: the
+        // game-over roster's TimePlayed != 0 gate, fsmission.cpp:3124, must
+        // pass). A departure after FinalizeMissionScores (game over, before
+        // rotation) needs no fold either: the finalize ran the same
+        // Disconnect (fsmission.cpp:3233) and DisconnectScore is idempotent.
         if (playerName is { Length: > 0 } name)
         {
-            // P844b/SIM-0526 — accumulate time across rejoins: fold this closing
-            // stint onto the player's accumulated baseline so the cached old
-            // player's TimePlayed is the SUM over all its Connect/Disconnect
-            // pairs (native m_dtPlayed += t - m_timeConnect, igc.h:5602-5613) —
-            // a leaver+rejoiner+leaver restores and re-accumulates instead of
-            // the old code's overwrite keeping only the last stint. A departure
-            // after FinalizeMissionScores (game over, before rotation) must not
-            // fold the final stint a second time — finalize already did.
-            if (!_scoresFinalized.Contains(mission))
-                live.PlayerScore.SetTimePlayed(
-                    live.PlayerScore.TimePlayed + (float)Math.Max(0.0, _simNow - live.ConnectSimTime));
             _oldPlayerScores[(mission, name)] = live.PlayerScore;
             _oldPlayerSideIds[(mission, name)] = departedSideId;   // P844/SIM-0527 — OldPlayerInfo.sideID
             _oldPlayerLastSideIds[(mission, name)] = live.LastSideId; // fsmission.cpp:2643
