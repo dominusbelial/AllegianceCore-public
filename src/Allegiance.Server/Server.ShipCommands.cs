@@ -1635,6 +1635,19 @@ public sealed partial class Server
             var rs = recipLive.Ship;
             if (rs.IsNpc) continue;                                 // NPC recipients -> P469
             if (rs.SideId != sender.SideId) continue;               // same-side only
+            // P1141/D-07 — native runs the RECEIVING ship's own LegalCommand
+            // before it queues or accepts an order chat (WinTrek/trekigc.cpp:
+            // 4862-4864: `if (pmodelTarget && trekClient.GetShip()->
+            // LegalCommand(cid, pmodelTarget))`), and a null target is not queued
+            // at all. The old port queued every legal-id chat on every same-side
+            // recipient, so an order the recipient could never execute still
+            // appeared as a pending accepted order.
+            var recipientTarget = ResolveOrderModel(sender.Mission, rs, ot, oid, model);
+            if (recipientTarget is null || !rs.IsLegalCommand(cid, recipientTarget))
+            {
+                Console.WriteLine($"[queuedcmd] order chat from ship {sender.Id} cid={cid} target (ot={ot}, oid={oid}) refused for recipient ship {rs.Id} (pilotType {rs.PilotType}) — LegalCommand gate, trekigc.cpp:4864");
+                continue;
+            }
             QueueCommandForPlayer(rs, cid, model, ot, oid, sender.Id);
         }
     }
@@ -1646,14 +1659,40 @@ public sealed partial class Server
     /// <c>pmodel == NULL</c> → non-command rule). A Model target returns
     /// the live model; a non-Model target (station / asteroid / warp, which the
     /// port cannot store as <see cref="Ship.QueuedShipTarget"/>) returns the wire
-    /// target so the client's HUD still names it.</summary>
+    /// target so the client's HUD still names it.
+    /// P1141/D-15 — the WIRE type/id are returned unchanged even when the model
+    /// cannot be resolved: native's <c>*ppmodelTarget = GetModel(otTarget,
+    /// oidTarget)</c> only nulls the model pointer, the order's own
+    /// <c>otTarget</c>/<c>oidTarget</c> stay (FedSrv.CPP:3198-3235), and the
+    /// Imago decoy guard compares <c>otTarget == OT_asteroid</c> (:3213). The
+    /// old code returned <c>ot = -1, oid = -1</c>, so a replaced rock never
+    /// matched the decoy branch and the order was dropped.
+    /// </summary>
     private (bool Found, Model? Model, IgcObjectType Ot, short Oid) ResolveChatOrderTarget(Mission? mission, IgcObjectType ot, short oid)
     {
         // Static records cannot establish live model identity; only the
         // mission registry is authoritative (Igc/missionigc.cpp:3386-3416).
         var model = mission?.GetModel(ot, oid);
         return model is not null ? (true, model as Model, ot, oid)
-            : (false, null, (IgcObjectType)(-1), -1);
+            : (false, null, ot, oid);
+    }
+
+    /// <summary>P1141 — the native command target as a port <see cref="Model"/>:
+    /// native's <c>GetModel(otTarget, oidTarget)</c> returns an <c>ImodelIGC</c>
+    /// for EVERY kind (FedSrv.CPP:3198), while this port only models ships,
+    /// probes, mines, treasures and buoys; a station, asteroid or warp is
+    /// wrapped by <see cref="EquipmentTarget.Resolve"/> (the same view the
+    /// targeting exports and the training order path already use). A ship model
+    /// is passed through untouched so object identity survives slot
+    /// bookkeeping.</summary>
+    private static Model? ResolveOrderModel(Mission? mission, Ship drone, IgcObjectType ot, short oid, Model? model)
+    {
+        if (model is not null) return model;
+        if (EquipmentTarget.Resolve(drone.Sector, ot, oid) is { } local) return local;
+        if (mission is null) return null;
+        foreach (var sector in mission.Sectors)
+            if (EquipmentTarget.Resolve(sector, ot, oid) is { } found) return found;
+        return null;
     }
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -1775,11 +1814,22 @@ public sealed partial class Server
             return;
         }
 
-        // The legacy helpers above configure movement/build details; training
-        // still writes the native accepted slot (which cascades current/plan).
-        // FedSrv/FedSrv.CPP:3281-3283; Igc/shipIGC.h:766-773.
-        if (!decoy && drone.Mission?.IsTraining == true)
-            drone.SetCommand(OrderChange.CmdAccepted, model, cid);
+        // The legacy helpers above configure movement/build details; the native
+        // accepted slot is then written for EVERY accepted order, multiplayer
+        // included, and cascades current+plan (FedSrv/FedSrv.CPP:3281-3283;
+        // Igc/shipIGC.h:766-773). P1141 — the training-only guard here was a
+        // P918 scope choice and is the root cause of a stale multiplayer
+        // accepted slot: a drone's standing order never changed, so the plan
+        // translation never dropped the old execution goal (D-02) and the
+        // carrier-landing retask never saw its Goto order (D-10).
+        if (!decoy)
+        {
+            var orderTarget = ResolveOrderModel(sender.Mission, drone, ot, oid, model);
+            if (orderTarget is not null)
+                drone.SetCommand(OrderChange.CmdAccepted, orderTarget, cid);
+            else
+                ConsoleLog.Write($"[drone] ship {sender.Id}: order cid={cid} to NPC {drone.Id} — no model for (ot={ot}, oid={oid}); accepted slot left unwritten");
+        }
 
         RecordCommanderOrder(sender, cid);
         drone.ResetRunawayForNewOrder(); // SetCommand resets even an identical order (shipIGC.h:725-764)
@@ -2053,6 +2103,26 @@ public sealed partial class Server
                     ConsoleLog.Write($"[drone] ship {sender.Id}: ordered NPC {drone.Id} (wingman) to ATTACK ship {enemy.Id} (side {enemy.SideId})");
                     return true;
                 }
+                // P1141/D-04 — native's c_cidAttack takes ANY model target, not
+                // just ships (shipIGC.h:1638-1647 only excludes warp/treasure/
+                // friendly; the plan translation attacks OT_station/OT_probe
+                // models too, shipIGC.cpp:2463-2678). A station or probe order
+                // was dropped here (LegalCommand accepted it, ApplyDroneCommand
+                // returned false → "no matching port sim arm"). Arm the same
+                // wingman attack goal with the static target.
+                if (model is Probe probe)
+                {
+                    drone.SetWingmanAttackOrder(probe);
+                    ConsoleLog.Write($"[drone] ship {sender.Id}: ordered NPC {drone.Id} (wingman) to ATTACK probe {probe.Id}");
+                    return true;
+                }
+                if (ot == IgcObjectType.Station &&
+                    ResolveOrderModel(drone.Mission, drone, ot, oid, null) is EquipmentTarget { Body: Station station } stationTarget)
+                {
+                    drone.SetWingmanAttackOrder(stationTarget);
+                    ConsoleLog.Write($"[drone] ship {sender.Id}: ordered NPC {drone.Id} (wingman) to ATTACK station {oid} (side {station.SideId})");
+                    return true;
+                }
                 return false;
             case OrderChange.CidRepair:
                 if (model is Ship repairShip)
@@ -2187,15 +2257,57 @@ public sealed partial class Server
         float shipRadius = 0.5f * drone.HullType.Length;
         float transitRadius = w.Warp.Radius + shipRadius;
         float offset = 0f;
+        Vector3 scatterForward = forward;
+        bool hasScatter = false;
         if (drone.LayerLaidExpendableTypeId >= 0
             && mission.Core.MineTypes.TryGetValue(drone.LayerLaidExpendableTypeId, out var mt))
+        {
             offset = mt.MineRadius;   // the native OT_warp standoff (shipIGC.cpp:4061-4080)
+        }
+        else if (drone.LayerLaidExpendableTypeId >= 0
+                 && mission.Core.ProbeTypes.TryGetValue(drone.LayerLaidExpendableTypeId, out var probeType))
+        {
+            // P1141/D-08 — native's tower/probe branch of the same OT_warp lay
+            // case (shipIGC.cpp:4076-4098): the lay point is scattered off the
+            // aleph by rMajor = projectile lifespan × speed × 0.8 (else scanner
+            // range × 0.7) + random(0, 0.1), in a randomly pitched/yawed
+            // direction (never both angles below π/4, random signs). The old
+            // port code kept offset 0 for every non-mine expendable, so towers
+            // always landed on the aleph. P591b's transit clearance is kept
+            // (the standoff still starts beyond warp radius + ship radius), and
+            // the port's documented backward-side placement (see below) is
+            // retained; only the native magnitude and scatter are added.
+            float rMajor;
+            if (probeType.ProjectileTypeId >= 0 &&
+                mission.Core.ProjectileTypes.TryGetValue(probeType.ProjectileTypeId, out var projectile))
+                rMajor = projectile.Lifespan * projectile.Speed * 0.8f;   // KG bug fix comment in native
+            else
+                rMajor = probeType.ScannerRange * 0.7f;
+            rMajor += (float)mission.Random.NextDouble() * 0.1f;
+            float pitchAngle, yawAngle;
+            do
+            {
+                pitchAngle = (float)mission.Random.NextDouble() * MathF.PI * 0.5f;
+                yawAngle = (float)mission.Random.NextDouble() * MathF.PI * 0.5f;
+            } while (pitchAngle < MathF.PI * 0.25f && yawAngle < MathF.PI * 0.25f);
+            if (mission.Random.Next(2) == 0) pitchAngle = -pitchAngle;
+            if (mission.Random.Next(2) == 0) yawAngle = -yawAngle;
+            var omod = new Orientation();
+            omod.Set(forward);
+            omod.Pitch(pitchAngle);
+            omod.Yaw(yawAngle);
+            scatterForward = omod.GetForward();
+            hasScatter = true;
+            offset = rMajor;
+        }
         float standoff = transitRadius + offset;
         // Place on the warp's BACKWARD side — into the sector the warp's own
         // cluster opens into (away from the warp's forward/destination) — so a
         // drone arriving from the sector interior reaches the lay point without
         // crossing the warp's transit volume (the measured ping-pong fix).
-        pos -= forward * standoff;
+        // D-08: a tower/probe uses the native scattered direction instead of
+        // the plain warp axis (still away from the aleph's transit volume).
+        pos -= (hasScatter ? scatterForward : forward) * standoff;
 
         // Reach = standoff + margin: a drone that emerges AT this aleph (its
         // transit entry point, i.e. distance `standoff` from the lay point) is

@@ -56,19 +56,47 @@ public sealed class P708ShipUpdateTests
     private static T Read<T>(Ship ship, string name) => (T)typeof(Ship).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(ship)!;
     private static void Write(Ship ship, string name, object value) => typeof(Ship).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(ship, value);
 
+    /// <summary>P1141/D-13 — native's defend pacing: <c>m_checkCooldown = 200</c>
+    /// is written BEFORE the scan (Igc/shipIGC.cpp:2687), and a plan write inside
+    /// the scan (the closer-threat retarget :2389, or the return-to-escort
+    /// <c>SetCommand(c_cmdPlan, charge, c_cidDefend)</c> :2400-2404) resets it to
+    /// 0 (Igc/shipIGC.h:763). The old port wrote 200 in a finally, which
+    /// overwrote that reset and delayed the next decision by a full 200 passes.</summary>
     [SkippableFact]
-    public void Defend_scans_only_after_two_hundred_complete_passes_and_rearms_on_new_plan()
+    public void Defend_scan_resets_the_cooldown_on_a_plan_write_then_paces_two_hundred_passes()
     {
         Require.Artwork(); var site = new RecordingIgcSite(); var m = Domain(site); var s = Place(m); Gun(s);
         var charge = Place(m, 101, x: 100); var enemy = Place(m, 102, 1, z: -1200);
-        s.DefendTarget = charge; Call(s, "UpdateWingmanDefend"); Assert.Same(enemy, s.AttackTarget);
-        enemy.Position = new(0, 0, -4000);
+        s.DefendTarget = charge;
+        Call(s, "UpdateWingmanDefend");
+        Assert.Same(enemy, s.AttackTarget);                 // the acquire scan fired
+        Assert.Equal(0, Read<int>(s, "_wingmanCheckCooldown"));   // ... and its plan write reset the cooldown
+
+        // A scan with NO plan write keeps the native 200-pass pace: the enemy
+        // sits in the 2200-3500 re-evaluation band, nothing is closer to the
+        // charge and it is not running away (:2382-2396), so the plan survives.
+        enemy.Position = new(0, 0, -2800);
+        Call(s, "UpdateWingmanDefend");
+        Assert.Same(enemy, s.AttackTarget);
+        Assert.Equal(200, Read<int>(s, "_wingmanCheckCooldown"));
+
+        // The armed cooldown then holds for 200 complete passes with no scan.
         for (int i = 0; i < 200; i++) Call(s, "UpdateWingmanDefend");
         Assert.Same(enemy, s.AttackTarget);
-        Call(s, "UpdateWingmanDefend"); Assert.Null(s.AttackTarget);
-        Assert.Equal(200, Read<int>(s, "_wingmanCheckCooldown"));
+        Assert.Equal(0, Read<int>(s, "_wingmanCheckCooldown"));
+
+        // Beyond the abandon distance the scan returns to escort
+        // (SetCommand(c_cmdPlan, charge, c_cidDefend), :2400-2404), which is a
+        // plan write too — so that too leaves the cooldown at 0.
+        enemy.Position = new(0, 0, -4000);
+        Call(s, "UpdateWingmanDefend");
+        Assert.Null(s.AttackTarget);
+        Assert.Equal(0, Read<int>(s, "_wingmanCheckCooldown"));
         Assert.Contains(site.Calls, c => c.Contains("Returning to defend"));
-        s.DefendTarget = Place(m, 103, x: 200); Assert.Equal(0, Read<int>(s, "_wingmanCheckCooldown"));
+
+        // A new defend target is a plan write as well.
+        s.DefendTarget = Place(m, 103, x: 200);
+        Assert.Equal(0, Read<int>(s, "_wingmanCheckCooldown"));
     }
 
     [SkippableTheory]

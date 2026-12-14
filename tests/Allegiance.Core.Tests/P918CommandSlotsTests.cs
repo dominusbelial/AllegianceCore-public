@@ -161,12 +161,20 @@ public sealed class P918CommandSlotsTests
         Assert.False(buoy.Visible); Assert.Null(m.GetBuoy(100));
     }
 
+    /// <summary>P1141 — the native accepted cascade is NOT a training-only rule
+    /// (Igc/shipIGC.h:766-773; every drone is created with SetAutopilot(true),
+    /// Igc/common.cpp:2484; FedSrv.CPP:3281-3283), so a multiplayer accepted
+    /// write also writes current and translates the plan. P918's
+    /// "multiplayer keeps two slots" pin is superseded by this task; the
+    /// lazy-waypoint ownership half of the test still holds.</summary>
     [Fact]
-    public void Multiplayer_keeps_existing_two_slot_events_and_lazy_waypoint_ownership()
+    public void Multiplayer_cascades_the_accepted_slot_into_current_and_plan_like_native()
     {
         using var m = World(training: false); var ship = Place(m); var buoy = Waypoint(m);
         ship.SetCommand(OrderChange.CmdAccepted, buoy, OrderChange.CidGoto);
-        Assert.Same(buoy, ship.AcceptedShipTarget); Assert.Null(ship.CommandTarget); Assert.Null(ship.PlanCommandTarget);
+        Assert.Same(buoy, ship.AcceptedShipTarget);
+        Assert.Same(buoy, ship.CommandTarget);              // native cascade (shipIGC.h:770)
+        Assert.Same(buoy, ship.PlanCommandTarget);
         ship.SetCommand(OrderChange.CmdQueued, buoy, OrderChange.CidGoto);
         Assert.Null(ship.QueuedShipTarget); Assert.Equal(OrderChange.CidNone, ship.QueuedCommandId);
         Assert.Equal(0, buoy.ConsumerCount);

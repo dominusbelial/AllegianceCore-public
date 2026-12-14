@@ -6,17 +6,18 @@ namespace Allegiance.Core.Sim;
 public sealed partial class Ship
 {
     private int _buoyCommandHolds;
-    private bool _updatingTrainingPlan;
+    private bool _updatingPlanWrite;
     private Model? _acceptedShipTarget, _queuedShipTarget, _planCommandTarget;
 
-    // Shared by SetCommand and the server/AI's direct slot properties. Training
-    // alone has the native four-slot buoy lifetime; multiplayer retains its
-    // existing lazy Goto ownership. No tick sweep or per-command allocation.
+    // Shared by SetCommand and the server/AI's direct slot properties. Buoy
+    // consumer holds follow the native four-slot lifetime in training (P918);
+    // multiplayer keeps its existing lazy Goto ownership. No tick sweep or
+    // per-command allocation.
     // Igc/shipIGC.h:731-782: acquire the replacement before releasing the old
     // target (including an identical-target write).
     private void ReplaceCommandTarget(ref Model? slot, Model? value, short command)
     {
-        if (_updatingTrainingPlan) return;
+        if (_updatingPlanWrite) return;
         if (ReferenceEquals(slot, value)) return;
         if (slot is not Buoy && value is not Buoy)
         {
@@ -40,11 +41,15 @@ public sealed partial class Ship
     // (Igc/shipIGC.h:750-763; shipIGC.cpp:3984-4151). The legacy typed goal
     // helpers also write selection/accepted properties. During this translation
     // those writes must not overwrite independent native command slots.
-    private void ResetTrainingExecutionPlan(Model? target, short cid)
+    // P1141 — this is native ResetWaypoint for EVERY pilot, not a training-only
+    // path: a server drone order now writes the accepted slot in multiplayer
+    // too, and the accepted→plan cascade must rebuild the execution goals from
+    // the new order and drop the old one (FedSrv.CPP:3281-3283).
+    private void ResetExecutionPlan(Model? target, short cid)
     {
         var previousGoto = GotoWaypoint;
         var previousLayer = LayerBuildOrder;
-        _updatingTrainingPlan = true;
+        _updatingPlanWrite = true;
         try
         {
             GotoWaypoint = null;
@@ -103,7 +108,7 @@ public sealed partial class Ship
             _planCommandId = cid;
             _nativeWaypoints.Reset();
         }
-        finally { _updatingTrainingPlan = false; }
+        finally { _updatingPlanWrite = false; }
     }
 
     /// <summary>The model-valued native plan slot, alongside the existing
