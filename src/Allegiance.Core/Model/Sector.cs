@@ -2298,6 +2298,13 @@ public sealed partial class Sector : IClusterIgc
     /// <c>projectileIGC.cpp:166-190</c>). A ship with no resolvable model or no
     /// cache keeps <c>null</c> → the sphere fallback, matching native's
     /// <c>HitTest::Create</c> default (<c>HitTest.cpp:844-860</c>).
+    /// <para>P1138 (B-01) — the cache is per HULL, not per ship: native re-loads
+    /// the hit-test body on every hull swap (<c>Load(0, newModelName, ...)</c>,
+    /// <c>shipIGC.cpp:1411-1417</c>). <see cref="Ship.ChangeHull"/> therefore
+    /// clears <see cref="Model.Hull"/> (the Ship object is reused on a purchase
+    /// hull swap, <c>Server.ShipCommands.cs</c> <c>ApplyLoadout</c>), so this
+    /// method's null test re-resolves the NEW model on the next collision pass
+    /// instead of leaving every later hull with the first hull's geometry.</para>
     /// </summary>
     private CvhFile? EnsureShipHull(Ship s)
     {

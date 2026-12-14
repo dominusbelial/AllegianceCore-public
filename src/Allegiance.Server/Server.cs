@@ -1449,9 +1449,13 @@ public sealed partial class Server : IDisposable
     /// ripcord anchor in a target sector, and the priority order. The tiers,
     /// in search order:
     /// <list type="number">
-    /// <item><b>Command-target probe</b> (<c>shipIGC.cpp:3803-3814</c>, P454):
-    /// if the ripper's command target is a same-side <see cref="Probe"/> in the
-    /// target sector that <see cref="Probe.CanRipcord"/>, it is the anchor.</item>
+    /// <item><b>Command-target probe</b> (<c>shipIGC.cpp:3803-3814</c>, P454;
+    /// P1138 A-07): if the ripper's <b>goal</b> — the command target, falling
+    /// back to the accepted order's target when the current slot is empty
+    /// (<c>pmodelGoal = m_commandTargets[c_cmdCurrent]; if (!pmodelGoal)
+    /// pmodelGoal = m_commandTargets[c_cmdAccepted]</c>, <c>shipIGC.cpp:3778-3791</c>)
+    /// — is a same-side <see cref="Probe"/> in the target sector that
+    /// <see cref="Probe.CanRipcord"/>, it is the anchor.</item>
     /// <item><b>Friendly <c>c_sabmRipcord</c> station</b> in the target sector
     /// (<c>FindTarget</c> station tier, <c>shipIGC.cpp:3835-3838</c>): the
     /// <b>nearest</b> friendly station whose station type has the
@@ -1517,11 +1521,14 @@ public sealed partial class Server : IDisposable
             _host.GetCluster(ship, goalModel) is Sector goalSector && goalSector.Id == target.Id)
             goal = goalModel.Position;
 
-        // Tier 1: command-target probe (shipIGC.cpp:3803-3814). If the ripper's
-        // command target is a same-side probe in the target sector that can be
-        // ripcorded to, it is the anchor. (The command-target SHIP case,
-        // shipIGC.cpp:3816-3831, is a scoped-out follow-up.)
-        if (ship.CommandTarget is Probe cmdProbe &&
+        // Tier 1: command-target probe (shipIGC.cpp:3803-3814). Native's tier
+        // uses pmodelGoal — the c_cmdCurrent slot, falling back to c_cmdAccepted
+        // when the current slot is empty (shipIGC.cpp:3778-3791) — NOT the
+        // current slot alone. If that goal is a same-side probe in the target
+        // sector that can be ripcorded to, it is the anchor.
+        // (The command-target SHIP case, shipIGC.cpp:3816-3831, is a scoped-out
+        // follow-up.)
+        if (goalModel is Probe cmdProbe &&
             Friendly(cmdProbe.SideId) &&
             cmdProbe.OwnerSector.Id == target.Id &&
             cmdProbe.CanRipcord(now, ripcordSpeed))
