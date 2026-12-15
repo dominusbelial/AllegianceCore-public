@@ -398,6 +398,12 @@ public sealed partial class Game1
             _cameraMode = CameraMode.Chase;
             Console.WriteLine("[browser] watch cancelled by flight input -> chase");
         }
+        // P1145 A-01b — the pilot throttle axis this frame vs the frame's throttle
+        // writers (ThrottleUp/Down/Zero/Full above, MatchSpeed/Throttle33/66 in
+        // ApplyBrowserKeyboardActions, the pad's shoulder steps) is native's
+        // bThrottleChange (WinTrek.cpp:8253, :10918-10975, :11015), which disengages
+        // the autopilot (:8302-8317).
+        float throttleAxisBefore = _throttle;
         if (Edge("ThrottleUp")) _throttle = FlightInput.StepThrottleUp(_throttle);
         if (Edge("ThrottleDown")) _throttle = FlightInput.StepThrottleDown(_throttle);
         if (Edge("ThrottleZero")) _throttle = -1;
@@ -434,6 +440,12 @@ public sealed partial class Game1
         // Same modal gate as desktop ApplyAnalogFlightSources: StartChat
         // removes flight focus (native WinTrek.cpp:9441-9446).
         if (!composing && _browserPad is not null) command = ApplyGamePadFlight(command);
+        // P1145 A-01b — the throttle-axis EDGE, native bThrottleChange (the pad's
+        // take-over edge rides in through the fold above). Set after the pad fold so
+        // its shoulder steps and stick latch are included; a resting axis (the
+        // persistent _throttle value, the autopilot plan's throttle) never sets it.
+        input = input with { ThrottleChanged = FlightInput.ThrottleAxisChanged(throttleAxisBefore, _throttle, _analogThrottleMoved) };
+        _analogThrottleMoved = false;
         if (composing) command = new(new ControlData(0, 0, 0, _throttle), 0);
         _pointerDx = _pointerDy = 0;
         bool padTurnActive = _browserPad is { } pad &&

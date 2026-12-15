@@ -4986,6 +4986,7 @@ private void CompleteStartCountdown(Mission mission, double now)
 
         // Send the full join/launch burst (registers _peerShips, then the
         // MISSIONDEF/JOINED_MISSION/EXPORT/.../SET_CLUSTER/MISSION_STAGE dance).
+        bool wasRegistered = _peerShips.ContainsKey(from);
         CompleteJoinAndLaunch(from, pend.Request, pend.ShipId, 0, live);
 
         // P1142 E-05 — native connects a mid-game joiner's score object in
@@ -4998,6 +4999,30 @@ private void CompleteStartCountdown(Mission mission, double now)
         // seats are covered by CompleteStartCountdown's Connect loop.
         if (mission.Stage == MissionStage.Started)
             live.PlayerScore.ConnectScore(SimNow);
+
+        // P1145 item 3 — the P197 join-time auto-donate default is the SECOND hook
+        // the pre-registration ordering silenced. Native's AddPlayerToSide gives a
+        // MID-GAME joiner exactly the same default a pre-start one gets: when the
+        // mission is already STAGE_STARTED or STAGE_STARTING the else-branch runs
+        // `pfsPlayer->SetAutoDonate((pfsPlayer != pfsLeader) ? pfsLeader : NULL, 0,
+        // true)` (fsmission.cpp:718-723) — the joiner auto-donates to the current
+        // team leader (or to nobody when the join itself made them leader), and
+        // SendMissionInfo's money/autodonate loop (fsmission.cpp:4276-4302) then
+        // tells them every teammate's relationship + wallet. TryJoinSideCore ran
+        // before the seat existed in _peerShips, so LiveOf(ship) was null and both
+        // sends were skipped for a first seat. Re-fire them now that the seat is
+        // registered — once, in native's order (default first, then the resync);
+        // `!wasRegistered` keeps a peer that came in through a prior seat (a side
+        // switch/resume, whose TryJoinSideCore hook already ran) from double-firing.
+        if (!wasRegistered && (mission.Stage is MissionStage.Started or MissionStage.Starting)
+            && live.Ship.SideId is { } seatedSide && LiveOf(live.Ship) is { } seatedLive)
+        {
+            var seatedSideState = mission.Sides.FirstOrDefault(s => s.Id == seatedSide);
+            Ship? joinLeader = seatedSideState?.LeaderShipId == live.Ship.Id ? null : LeaderShip(mission, seatedSide);
+            SetAutoDonate(seatedLive, joinLeader, 0, bSend: true);
+            SyncMoneyStateToJoiner(mission, seatedSide, from);
+            Console.WriteLine($"[autodonate] mid-game joiner ship {live.Ship.Id} (side {seatedSide}) -> default target {(joinLeader is { } l ? l.Id : Na)} (fsmission.cpp:722)");
+        }
     }
 
     /// <summary>P468 — send one peer the <c>CREATE_BUCKETS(191)</c>

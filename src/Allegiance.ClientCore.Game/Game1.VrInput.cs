@@ -132,6 +132,8 @@ public sealed partial class Game1
         // P1118 — only the source that moved last carries the throttle; the VR latch
         // is separate from the pad's, so neither sees the other's axes in a frame.
         ThrottleArbiter.NoteVr(axes.Throttle, gpr.ThrottleMoved);
+        // P1145 A-01b — native's throttle-axis edge disengages the autopilot.
+        if (gpr.ThrottleMoved) _analogThrottleMoved = true;
         var before = cmd;
         cmd = cmd with
         {

@@ -22,6 +22,17 @@ public sealed partial class Game1
     /// </summary>
     private FlightThrottleArbiter? _throttleArbiter;
 
+    /// <summary>P1145 A-01b — did an analogue stick's throttle latch take over
+    /// this frame (native's <c>bThrottleChange</c>, the <c>fabs(axis −
+    /// fOldJoyThrottle) &gt; g_fJoystickDeadZone</c> edge at
+    /// <c>WinTrek.cpp:10862-10869</c>, returned at <c>:11015</c> into
+    /// <c>bControlsInUse</c> at <c>:8253</c>)? Set by the pad / touch / VR folds
+    /// (the USB joystick's own edge is read directly in <c>UpdateFlying</c>), read
+    /// and cleared once per flying frame by the autopilot disengage check. A
+    /// resting stick never sets it: the latch only reports a take-over edge.
+    /// </summary>
+    private bool _analogThrottleMoved;
+
     /// <summary>See <see cref="_throttleArbiter"/>.</summary>
     private FlightThrottleArbiter ThrottleArbiter => _throttleArbiter ??= new();
 
@@ -57,6 +68,8 @@ public sealed partial class Game1
         // arbiter also needs to know whether this latch holds a live throttle, so a
         // VR tracking blip can leave the throttle with the VR when the pad is idle.
         ThrottleArbiter.NotePad(raw.Throttle, gpr.ThrottleOverride, gpr.ThrottleMoved);
+        // P1145 A-01b — native's throttle-axis edge disengages the autopilot.
+        if (gpr.ThrottleMoved) _analogThrottleMoved = true;
         cmd = cmd with
         {
             Controls = cmd.Controls with

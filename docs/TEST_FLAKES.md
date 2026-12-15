@@ -4,6 +4,23 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1145 — client autopilot throttle edge, order-buoy release, mid-game donate default (2026-12-14 UTC-05:00)
+
+One Fast sweep on the P1145 tree: **17,930 cases; 17,926 passed / 4 failed / 7 not
+executed**, 657.4 s of test execution. All infrastructure checks pass; six passing
+cases exceed the calibrated 10 s Fast limit (the known heavy fixture families:
+P800 hull render 17.9 s, P814b 22.8 s, P796 civ 35 20.0 s, SC2 civ 25 21.7 s,
+P942 civ 5 14.5 s, P999 civ 5 26.2 s). The four failures are ledgered families
+plus one new observation (below); no item of this task touches HUD rasterisation,
+the pod-navigation warm routes or warp transit.
+
+| Method | Observation | Isolated reruns | Classification |
+|---|---|---|---|
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920 default, Classic **and** Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` | failed **3/3** with the exact signature already recorded in the P1096/P1098/P1099 entries: this host's software-GL rasterisation, not a layout error and not this change | Existing host renderer characterization (ledgered above) |
+| `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | Old-sector status only at the peer in the sweep | pass / pass / pass (4 cases, 6 s each) | Existing ledgered sweep-context flake (P1141 entry) |
+| `P1129PodNavigationTests.Warm_routes_allocate_zero_even_when_the_pod_moves(destination: False)` | `Assert...` failure in the sweep (21 ms row) | pass / pass / pass (3 cases, ~23 ms each) | **New observation:** load flake in the Fast sweep under the lane-rules 3/3-isolation rule; no pod/warm-route code, assertion or tier changed by P1145 |
+| `P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds` + `P924_swapped_showcase_never_parks_with_target_for_five_seconds` | 4/5 showcase batches green (14 m 14 s / 9 m 20 s / 11 m 45 s / 11 m 37 s); the one failure was the slowest run (8 m 3 s wall) and hit both never-parks cases together | pass / pass / pass alone (2 cases per run, 7 m 26 s / 8 m 3 s / 6 m 30 s) | Load-sensitive live showcase flake on a shared host (load average ~11 on the 8-core container) — the same 4/5-with-the-slowest-run signature already recorded in the P1141 entry; no never-park assertion failed in isolation and P1145 touches no showcase input path |
+
 ## P1141 — drone-order parity validation (2026-12-13 UTC)
 
 One final Fast sweep on the P1141 tree: **17,835 cases; 17,823 passed / 3 failed /

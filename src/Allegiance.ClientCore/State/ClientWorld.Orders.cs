@@ -87,7 +87,21 @@ public sealed partial class ClientWorld
         {
             if (MyShipId is { } me) Upsert(me).WingId = _ships[command.TargetId].WingId;
         }
-        else MyAcceptedCommand = command;
+        else
+        {
+            // P1145 item 2 — the accepted slot is REPLACED here, so the old
+            // accepted order's received buoy must be released exactly like the
+            // existing ClearAcceptedCommand/SetCurrentCommand helpers do (capture
+            // the replaced value, assign, then release — after the slot changes, so
+            // a buoy still named by another slot is kept). Pre-fix this write
+            // skipped ReleaseCommandBuoy, so a teammate waypoint order that was
+            // later superseded by another accepted order kept its provenance entry
+            // (and its shared id) for the rest of the mission in _senderBuoys /
+            // _commandBuoys.
+            var replacedAccepted = MyAcceptedCommand;
+            MyAcceptedCommand = command;
+            ReleaseCommandBuoy(replacedAccepted);
+        }
         _myQueuedCommand = null;
         return command;
     }
@@ -327,18 +341,28 @@ public sealed partial class ClientWorld
                 ? next with { SenderId = p.SenderId } : next;
         if (order.Command == OrderChange.CmdAccepted)
         {
+            // P1145 item 2 — this slot write REPLACES the accepted command, so the
+            // replaced order's received buoy is released after the assignment
+            // exactly like ClearAcceptedCommand (ReleaseCommandBuoy keeps a buoy
+            // still named by a sibling slot). Pre-fix this path skipped the release,
+            // so the replaced accepted order's provenance entry stayed for good.
+            var replacedAccepted = MyAcceptedCommand;
             MyAcceptedCommand = order.CommandId == OrderChange.CidNone ? null
                 : WithKnownSender(new QueuedCommandState(order.CommandId, order.ObjectType, order.ObjectID),
                     MyAcceptedCommand);
+            ReleaseCommandBuoy(replacedAccepted);
         }
         else if (order.Command == OrderChange.CmdCurrent)
         {
             // HUD-8b — the current target command slot (WinTrek.cpp:8838-8844:
             // SetTarget sends command=c_cmdCurrent; objectID=NA clears it).
+            // P1145 item 2 — same release for the replaced current command.
+            var replacedCurrent = MyCurrentCommand;
             MyCurrentCommand = order.ObjectID == Na
                 ? null
                 : WithKnownSender(new QueuedCommandState(order.CommandId, order.ObjectType, order.ObjectID),
                     MyAcceptedCommand);
+            ReleaseCommandBuoy(replacedCurrent);
         }
     }
 }

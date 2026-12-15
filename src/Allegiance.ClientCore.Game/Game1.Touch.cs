@@ -126,6 +126,8 @@ public sealed partial class Game1
         // P1120 — same offer flag: a VR tracking blip keeps the throttle unless
         // this latch is actually flying.
         ThrottleArbiter.NotePad(tr.Axes.Throttle, gpr.ThrottleOverride, gpr.ThrottleMoved);
+        // P1145 A-01b — native's throttle-axis edge disengages the autopilot.
+        if (gpr.ThrottleMoved) _analogThrottleMoved = true;
         cmd = cmd with
         {
             Controls = cmd.Controls with

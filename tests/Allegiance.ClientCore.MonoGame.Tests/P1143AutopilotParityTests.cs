@@ -56,6 +56,13 @@ public sealed class P1143AutopilotParityTests
         { "Afterburner [A-01]", new FlightInputState(false, false, false, false, false, false, false, false, false, false) { Afterburner = true } },
         { "Fire [A-01]",     new FlightInputState(false, false, false, false, false, false, false, false, false, false) { Fire = true } },
         { "MissileFire [A-01]", new FlightInputState(false, false, false, false, false, false, false, false, false, false) { MissileFire = true } },
+        // P1145 A-01b — the throttle-axis CHANGE is manual input (native's
+        // bThrottleChange, WinTrek.cpp:8253/11015 → disengage :8302-8317): the
+        // stick moved past the deadzone (:10862-10869), a throttle key stepped the
+        // axis (:10918-10935), a preset set it (:10939-10961), or the held
+        // TK_MatchSpeed re-derived it (:10966-10975).
+        { "throttle axis moved [A-01b]", FlightInputState.None with { Throttle = 0.5f, ThrottleChanged = true } },
+        { "match-speed re-derived the axis [A-01b]", FlightInputState.None with { Throttle = 1f, ThrottleChanged = true } },
     };
 
     [Theory]
@@ -79,8 +86,27 @@ public sealed class P1143AutopilotParityTests
         { "vector lock latched", FlightInputState.None with { VectorLock = true } },
         { "single-weapon selection", FlightInputState.None with { GroupFire = false, SelectedMount = 2 } },
         { "roll modifier held alone", FlightInputState.None with { RollModifier = true } },
-        { "throttle axis moved", FlightInputState.None with { Throttle = 0.5f } },
+        // P1145 A-01b — a RESTING throttle axis is not pilot input: native's edge
+        // test needs the axis to actually move (bThrottleChange is the
+        // fabs(new − old) > deadzone comparison at WinTrek.cpp:10862-10869, not a
+        // non-zero value), so a held stick or a value left from an earlier frame
+        // must not dump — or keep from engaging — the autopilot.
+        { "throttle axis at rest", FlightInputState.None with { Throttle = 0.5f } },
+        { "throttle axis at full, at rest", FlightInputState.None with { Throttle = 1f } },
     };
+
+    /// <summary>P1145 A-01b — the pure edge rule both clients feed the disengage
+    /// check with (desktop <c>Game1.FlightInput.cs</c>, browser
+    /// <c>Game1.Browser/Game1.Flight.cs</c>): an axis value that changed this frame
+    /// or the analogue latch's take-over edge is native's <c>bThrottleChange</c>
+    /// (WinTrek.cpp:11015, consumed at :8253); an unchanged axis is not.</summary>
+    [Theory]
+    [InlineData(-1f, 0.5f, false, true)]    // keyboard/preset step
+    [InlineData(1f, 1f, false, false)]      // resting at full
+    [InlineData(0.5f, 0.5f, false, false)]  // resting mid-axis
+    [InlineData(0.65f, 0.65f, true, true)]  // analogue take-over edge with an equal value
+    public void ThrottleAxisChanged_IsTheNativeEdge(float previous, float current, bool analogTookOver, bool expected)
+        => Assert.Equal(expected, FlightInput.ThrottleAxisChanged(previous, current, analogTookOver));
 
     // ── A-04 — the autopilot frame carries the cloak bit ───────────────────
 

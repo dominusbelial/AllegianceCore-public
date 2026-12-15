@@ -1659,6 +1659,11 @@ public sealed partial class Game1
         // defaultinputmap.mdl binds neither. Latches are updated every frame
         // (outside the composing gate) exactly like the M/V toggles, so a key
         // released mid-composition can't misfire an edge.
+        // P1145 A-01b — every writer of the pilot throttle axis this frame (the
+        // keys below, the wheel, match speed, the pad's shoulder steps, touch) is
+        // captured by comparing the axis before/after them at the disengage check;
+        // native's bThrottleChange is that same per-frame change.
+        float throttleAxisBefore = _throttle;
         ApplyThrottleKeys(ks, composing);
 
         // P445 — mouse wheel steps the throttle the same way the = / - keys do
@@ -1877,6 +1882,12 @@ public sealed partial class Game1
         // so the joystick axes are read in every camera mode, as native does.
         bool joystickTurnActive = false;
         bool joystickStrafeActive = false;
+        // P1145 A-01b — the same-stick throttle take-over edge: native's
+        // bThrottleChange from the axis comparison (WinTrek.cpp:10862-10869),
+        // which SenseJoystick returns (:11015) into bControlsInUse (:8253), so a
+        // throttle-axis move dumps the autopilot. The latch itself is the P380/P1118
+        // JoystickFlightController.
+        bool joystickThrottleMoved = false;
         var jsFrame = CurrentJoystickFrame(gameTime);
         // The device that fed the throttle went away (a split HOTAS's throttle
         // unplugged while the stick stays): drop the latch, so the keyboard throttle
@@ -1905,6 +1916,9 @@ public sealed partial class Game1
                     },
                 };
                 joystickTurnActive = jsr.TurnAxesActive;
+                // P1145 A-01b — a throttle-axis take-over on this stick is
+                // native's bThrottleChange (:10862-10869 → returned at :11015).
+                joystickThrottleMoved = jsr.ThrottleMoved;
 
                 // Merge joystick buttons with the keyboard's (native's
                 // IsTrekKeyDown(TK_*, bReadKeyboard) unified check): fire uses the
@@ -2150,6 +2164,18 @@ public sealed partial class Game1
         // WinTrek.cpp:10876-10878, 10999-11001), so StrafeUp/StrafeDown,
         // Afterburner, Fire and MissileFire all dump a running autopilot here
         // too (the pre-P1143 list missed exactly those five).
+        // P1145 A-01b — native also dumps the autopilot on a throttle-axis CHANGE:
+        // bControlsInUse is initialised from SenseJoystick's bThrottleChange return
+        // (WinTrek.cpp:8253, :11015 — the axis moved past the deadzone at
+        // :10862-10869, a throttle key stepped it at :10918-10935, a preset at
+        // :10939-10961, the held TK_MatchSpeed at :10966-10975) and the same
+        // disengage at :8302-8317 follows. The edge is the axis value this frame
+        // vs before the frame's throttle writers, plus the analogue latch's
+        // take-over edge (USB stick / pad / VR); a resting axis never counts.
+        bool throttleAxisMoved = FlightInput.ThrottleAxisChanged(throttleAxisBefore, _throttle,
+            joystickThrottleMoved || _analogThrottleMoved);
+        _analogThrottleMoved = false;
+        input = input with { ThrottleChanged = throttleAxisMoved };
         bool mouseManualInput = _mouseFlightEnabled
             && _mouseFlight.DeflectionMovedPast(_autoPilotMouseBaseline, MouseFlightController.AutopilotDisengageThreshold);
         bool manualFlightInput =

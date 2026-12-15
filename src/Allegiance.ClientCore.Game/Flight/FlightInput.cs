@@ -84,7 +84,23 @@ public readonly record struct FlightInputState(
     // internal-camera key block (WinTrek.cpp:10895-10903) does the same for the
     // TK_YawLeft/TK_YawRight keys: with the modifier down they drive roll and
     // yaw stays 0.
-    bool RollModifier = false)
+    bool RollModifier = false,
+    // P1145 A-01b — the throttle-axis CHANGE this frame (native's
+    // <c>bThrottleChange</c>, SenseJoystick's return value at WinTrek.cpp:11015
+    // which the caller folds straight into <c>bControlsInUse</c>:
+    // <c>bool bControlsInUse = SenseJoystick(&amp;js, ...)</c> at WinTrek.cpp:8253,
+    // disengage at :8302-8317). It is an EDGE, not the axis value: SenseJoystick
+    // sets it when the stick's throttle axis moved more than
+    // <c>g_fJoystickDeadZone</c> since the previous sample (:10862-10869), the
+    // TK_ThrottleUp/Down keys step it (:10918-10935), the ThrottleZero/33/66/Full
+    // presets set it (:10939-10961) and the held TK_MatchSpeed key re-derives the
+    // axis from the target (:10966-10975). A resting/held axis therefore never
+    // counts — the value alone means nothing. The host computes it from its own
+    // per-frame sources (keyboard/preset/wheel/match-speed steps and the analogue
+    // latch's take-over edge) and carries it here; the autopilot's own throttle
+    // writes never set it (the plan's throttle rides <c>apControls</c>, not this
+    // axis).
+    bool ThrottleChanged = false)
 {
     /// <summary>All-neutral input (no key held, throttle idled to stop -1).
     /// NOTE: the plain parameterless <c>new()</c> would give Throttle the raw
@@ -108,11 +124,21 @@ public readonly record struct FlightInputState(
     /// lateral-strafe / pitch / yaw / roll keys, so StrafeUp, StrafeDown,
     /// Afterburner, Fire and MissileFire did NOT dump a running autopilot — the
     /// A-01 parity gap. Analog sources (mouse deflection, joystick axes) are
-    /// OR-ed in by the caller, not sampled here.</summary>
+    /// OR-ed in by the caller, not sampled here.
+    /// <para>P1145 A-01b — the throttle-axis EDGE rides here too: native's
+    /// <c>bThrottleChange</c> is SenseJoystick's return value (WinTrek.cpp:11015)
+    /// and the caller initialises <c>bControlsInUse</c> from it (:8253), so a
+    /// throttle-axis move, an ascending/descending throttle key, a throttle preset
+    /// and the held TK_MatchSpeed key all disengage exactly like the thrust keys
+    /// (:8302-8317). Only the EDGE counts (<see cref="ThrottleChanged"/>): a
+    /// resting axis — the value X held from an earlier frame, or an autopilot
+    /// plan's own throttle — is not pilot input and must not keep the autopilot
+    /// from engaging.</para></summary>
     public bool DisengagesAutopilot()
         => ThrottleForward || ThrottleBack || StrafeLeft || StrafeRight ||
            StrafeUp || StrafeDown || PitchUp || PitchDown || YawLeft || YawRight ||
-           RollLeft || RollRight || Afterburner || Fire || MissileFire;
+           RollLeft || RollRight || Afterburner || Fire || MissileFire ||
+           ThrottleChanged;
 }
 
 /// <summary>The fully-resolved command for a frame: the four-axis
@@ -271,6 +297,23 @@ public static class FlightInput
     }
 
     // ── P445 — pure throttle stepping / presets ───────────────────────────
+
+    /// <summary>
+    /// P1145 A-01b — did the throttle axis CHANGE this frame? The pure form of
+    /// native's <c>bThrottleChange</c> (SenseJoystick's return value,
+    /// <c>WinTrek.cpp:11015</c>, consumed as the initial <c>bControlsInUse</c> at
+    /// <c>:8253</c>): <paramref name="analogTookOver"/> is the analogue latch's own
+    /// take-over edge — the stick moved past <c>g_fJoystickDeadZone</c> since the
+    /// previous sample (<c>WinTrek.cpp:10862-10869</c>, the port's
+    /// <c>JoystickFlightResult.ThrottleMoved</c>) — and any different keyboard /
+    /// preset / wheel / match-speed value is native's unconditionally-set
+    /// <c>bThrottleChange</c> (<c>:10918-10975</c>). Equal values are NOT a change:
+    /// native's edge test needs the axis to actually move, so a resting axis (a
+    /// held stick, a value left from an earlier frame, the autopilot plan's own
+    /// throttle) never disengages the autopilot.
+    /// </summary>
+    public static bool ThrottleAxisChanged(float previous, float current, bool analogTookOver = false)
+        => analogTookOver || current != previous;
 
     /// <summary>
     /// The step a single ThrottleUp/ThrottleDown press applies (±0.2), per
