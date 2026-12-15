@@ -398,16 +398,32 @@ public sealed partial class Game1
             _cameraMode = CameraMode.Chase;
             Console.WriteLine("[browser] watch cancelled by flight input -> chase");
         }
-        // P1145 A-01b — the pilot throttle axis this frame vs the frame's throttle
-        // writers (ThrottleUp/Down/Zero/Full above, MatchSpeed/Throttle33/66 in
-        // ApplyBrowserKeyboardActions, the pad's shoulder steps) is native's
-        // bThrottleChange (WinTrek.cpp:8253, :10918-10975, :11015), which disengages
-        // the autopilot (:8302-8317).
-        float throttleAxisBefore = _throttle;
-        if (Edge("ThrottleUp")) _throttle = FlightInput.StepThrottleUp(_throttle);
-        if (Edge("ThrottleDown")) _throttle = FlightInput.StepThrottleDown(_throttle);
+        // P1145 A-01b / P1146 A-01c — the pilot throttle WRITERS this frame are
+        // native's bThrottleChange sources (WinTrek.cpp:8253, :10917-10975, :11015),
+        // which disengage the autopilot (:8302-8317). Native sets the flag at each
+        // writer site unconditionally — the value is never compared — so a preset
+        // pressed at the value the axis already holds still counts, and the presets
+        // and MatchSpeed are LEVELS (every frame held). Cleared here, before the
+        // frame's writers run; folded in with the analogue take-over edge at the
+        // disengage check below.
+        _throttleWriters = FlightInput.ThrottleWriter.None;
+        if (Edge("ThrottleUp"))
+        {
+            _throttle = FlightInput.StepThrottleUp(_throttle);
+            _throttleWriters |= FlightInput.ThrottleWriter.Step;
+        }
+        if (Edge("ThrottleDown"))
+        {
+            _throttle = FlightInput.StepThrottleDown(_throttle);
+            _throttleWriters |= FlightInput.ThrottleWriter.Step;
+        }
+        // The WRITE stays press-edge (P445); the disengage flag is native's LEVEL
+        // (IsTrekKeyDown, :10939-10961). `keys` is already neutral while chat/help
+        // owns the keyboard (:9441-9446 removes flight focus), which is the gate.
         if (Edge("ThrottleZero")) _throttle = -1;
         if (Edge("ThrottleFull")) _throttle = 1;
+        if (ActionDown(keys, "ThrottleZero") || ActionDown(keys, "ThrottleFull"))
+            _throttleWriters |= FlightInput.ThrottleWriter.Preset;
         if (Edge("ToggleStarmap")) ToggleStarmap();
         if (Edge("ConModeNav")) ToggleStarmap();
         if (Edge("ConModeInventory")) _consolePanes = ConsoleModeRules.Switch(_consolePanes, "ConModeInventory");
@@ -440,12 +456,15 @@ public sealed partial class Game1
         // Same modal gate as desktop ApplyAnalogFlightSources: StartChat
         // removes flight focus (native WinTrek.cpp:9441-9446).
         if (!composing && _browserPad is not null) command = ApplyGamePadFlight(command);
-        // P1145 A-01b — the throttle-axis EDGE, native bThrottleChange (the pad's
-        // take-over edge rides in through the fold above). Set after the pad fold so
-        // its shoulder steps and stick latch are included; a resting axis (the
-        // persistent _throttle value, the autopilot plan's throttle) never sets it.
-        input = input with { ThrottleChanged = FlightInput.ThrottleAxisChanged(throttleAxisBefore, _throttle, _analogThrottleMoved) };
+        // P1145 A-01b / P1146 A-01c — native's throttle-change flag: any writer that
+        // fired this frame (the keys above, MatchSpeed/Throttle33/66 in
+        // ApplyBrowserKeyboardActions, the pad's shoulder steps in the fold just
+        // above — all counted whether or not the value moved) OR the analogue
+        // take-over edge. A resting axis (the persistent _throttle value, the
+        // autopilot plan's throttle) never sets it.
+        input = input with { ThrottleChanged = FlightInput.ThrottleChange(_throttleWriters, _analogThrottleMoved) };
         _analogThrottleMoved = false;
+        _throttleWriters = FlightInput.ThrottleWriter.None;
         if (composing) command = new(new ControlData(0, 0, 0, _throttle), 0);
         _pointerDx = _pointerDy = 0;
         bool padTurnActive = _browserPad is { } pad &&

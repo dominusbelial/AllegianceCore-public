@@ -33,6 +33,20 @@ public sealed partial class Game1
     /// </summary>
     private bool _analogThrottleMoved;
 
+    /// <summary>P1146 A-01c — the pilot throttle writers that fired in the current
+    /// flying frame (<see cref="FlightInput.ThrottleWriter"/>): native's
+    /// <c>bThrottleChange</c> sources, which count whether or not the axis value
+    /// actually moved (WinTrek.cpp:10917-10975, returned at :11015 into
+    /// <c>bControlsInUse</c> at :8253). Each writer site ORs its bit in — the
+    /// keyboard steps/presets (<c>Game1.FlightInput.cs</c>, browser
+    /// <c>Game1.Flight.cs</c> / <c>Game1.KeyboardActions.cs</c>), the wheel, match
+    /// speed, and the pad / touch shoulder steps — and the host's disengage
+    /// check folds it through <see cref="FlightInput.ThrottleChange"/> and clears it
+    /// once per frame. The autopilot plan's own throttle and the hangar / launch /
+    /// training / pane resets never touch it (they are not pilot input).
+    /// Declared here because this partial is compiled into BOTH heads.</summary>
+    private FlightInput.ThrottleWriter _throttleWriters;
+
     /// <summary>See <see cref="_throttleArbiter"/>.</summary>
     private FlightThrottleArbiter ThrottleArbiter => _throttleArbiter ??= new();
 
@@ -95,14 +109,19 @@ public sealed partial class Game1
 
         // Shoulder throttle steps (RB up / LB down) — edge-detected like the
         // = / - keys so holding never re-fires, stepping the same P445 axis.
+        // P1146 A-01c — a step that fires is a throttle WRITER (native's
+        // TK_ThrottleUp/Down bThrottleChange, WinTrek.cpp:10917-10936), counted
+        // whether or not the value moved (a saturated step at ±1 counts too).
         if (b.RightShoulder == ButtonState.Pressed && !_padRbWasDown)
         {
             _throttle = FlightInput.StepThrottleUp(_throttle);
+            _throttleWriters |= FlightInput.ThrottleWriter.Step;
             Console.WriteLine($"[monogame] pad RB -> throttle {_throttle:F2}");
         }
         if (b.LeftShoulder == ButtonState.Pressed && !_padLbWasDown)
         {
             _throttle = FlightInput.StepThrottleDown(_throttle);
+            _throttleWriters |= FlightInput.ThrottleWriter.Step;
             Console.WriteLine($"[monogame] pad LB -> throttle {_throttle:F2}");
         }
         _padRbWasDown = b.RightShoulder == ButtonState.Pressed;

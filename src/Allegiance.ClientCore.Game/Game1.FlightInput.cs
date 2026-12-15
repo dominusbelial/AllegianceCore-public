@@ -945,6 +945,10 @@ public sealed partial class Game1
 
     // WinTrek.cpp:10939-10962: zero > 33 > 66 > full. Presets share
     // the port's rebindable, edge-triggered keyboard and composing guard.
+    // P1146 A-01c — the WRITE stays press-edge (P445 behaviour), but the
+    // DISENGAGE flag is native's LEVEL: bThrottleChange is set every frame the
+    // preset key is held (IsTrekKeyDown, WinTrek.cpp:10939-10961), so a held
+    // preset keeps counting even though the axis value cannot move again.
     private void ApplyThrottleKeys(KeyboardState ks, bool composing)
     {
         bool thUp = ActionDown(ks, "ThrottleUp");
@@ -958,11 +962,13 @@ public sealed partial class Game1
             if (thUp && !_thUpWasDown)
             {
                 _throttle = FlightInput.StepThrottleUp(_throttle);
+                _throttleWriters |= FlightInput.ThrottleWriter.Step;
                 Console.WriteLine($"[monogame] throttle UP -> {_throttle:F2} ({FlightInput.CruiseFraction(_throttle) * 100f:F0}%)");
             }
             if (thDown && !_thDownWasDown)
             {
                 _throttle = FlightInput.StepThrottleDown(_throttle);
+                _throttleWriters |= FlightInput.ThrottleWriter.Step;
                 Console.WriteLine($"[monogame] throttle DOWN -> {_throttle:F2} ({FlightInput.CruiseFraction(_throttle) * 100f:F0}%)");
             }
             if (thZero && !_thZeroWasDown)
@@ -985,6 +991,10 @@ public sealed partial class Game1
                 _throttle = FlightInput.PresetValue(FlightInput.ThrottlePreset.Full);
                 Console.WriteLine("[monogame] throttle FULL -> +1 (100%)");
             }
+            // LEVEL: native sets bThrottleChange on every sampled frame the preset
+            // key is down — no value comparison involved (:10939-10961).
+            if (thZero || th33 || th66 || thFull)
+                _throttleWriters |= FlightInput.ThrottleWriter.Preset;
         }
         _thUpWasDown = thUp;
         _thDownWasDown = thDown;
@@ -1659,11 +1669,12 @@ public sealed partial class Game1
         // defaultinputmap.mdl binds neither. Latches are updated every frame
         // (outside the composing gate) exactly like the M/V toggles, so a key
         // released mid-composition can't misfire an edge.
-        // P1145 A-01b — every writer of the pilot throttle axis this frame (the
-        // keys below, the wheel, match speed, the pad's shoulder steps, touch) is
-        // captured by comparing the axis before/after them at the disengage check;
-        // native's bThrottleChange is that same per-frame change.
-        float throttleAxisBefore = _throttle;
+        // P1146 A-01c — every pilot throttle WRITER this frame sets a flag
+        // (<see cref="FlightInput.ThrottleWriter"/>): native's bThrottleChange is
+        // set unconditionally at each writer site (:10917-10975), whether or not
+        // the axis value moves, and the disengage check below folds it in with the
+        // analogue take-over edge. Clear it here, before the frame's writers run.
+        _throttleWriters = FlightInput.ThrottleWriter.None;
         ApplyThrottleKeys(ks, composing);
 
         // P445 — mouse wheel steps the throttle the same way the = / - keys do
@@ -1708,9 +1719,12 @@ public sealed partial class Game1
         else if (!composing)
         {
             long nowMs = ClientNowMilliseconds;
+            // P1146 A-01c — the wheel reuses native's TK_ThrottleUp/Down law, so a
+            // step it actually applies is a throttle WRITER (:10917-10936).
             while (_wheelQueue >= FlightInput.WheelNotch && nowMs - _lastWheelStepMs >= WheelStepIntervalMs)
             {
                 _throttle = FlightInput.StepThrottleUp(_throttle);
+                _throttleWriters |= FlightInput.ThrottleWriter.Step;
                 _wheelQueue -= FlightInput.WheelNotch;
                 _lastWheelStepMs = nowMs;
                 Console.WriteLine($"[monogame] throttle wheel UP -> {_throttle:F2}");
@@ -1718,6 +1732,7 @@ public sealed partial class Game1
             while (_wheelQueue <= -FlightInput.WheelNotch && nowMs - _lastWheelStepMs >= WheelStepIntervalMs)
             {
                 _throttle = FlightInput.StepThrottleDown(_throttle);
+                _throttleWriters |= FlightInput.ThrottleWriter.Step;
                 _wheelQueue += FlightInput.WheelNotch;
                 _lastWheelStepMs = nowMs;
                 Console.WriteLine($"[monogame] throttle wheel DOWN -> {_throttle:F2}");
@@ -1731,9 +1746,13 @@ public sealed partial class Game1
         // it to −1 (stop), a target at/above our max speed to +1 (full). Sent
         // verbatim as ControlData.Throttle each frame, so own-ship prediction
         // and the server's cruise branch agree. Disabled while composing.
+        // P1146 A-01c — LEVEL: native sets bThrottleChange every frame the held
+        // TK_MatchSpeed key has a current target (:10966-10975), even when
+        // GetThrottle returns the value the axis already holds.
         if (!composing && ActionDown(ks, "MatchSpeed") && TryMatchSpeedThrottle(out float matched))
         {
             _throttle = matched;
+            _throttleWriters |= FlightInput.ThrottleWriter.MatchSpeed;
             Console.WriteLine($"[monogame] match speed -> throttle {matched:F2} ({FlightInput.CruiseFraction(_throttle) * 100f:F0}%)");
         }
 
@@ -2164,18 +2183,21 @@ public sealed partial class Game1
         // WinTrek.cpp:10876-10878, 10999-11001), so StrafeUp/StrafeDown,
         // Afterburner, Fire and MissileFire all dump a running autopilot here
         // too (the pre-P1143 list missed exactly those five).
-        // P1145 A-01b — native also dumps the autopilot on a throttle-axis CHANGE:
-        // bControlsInUse is initialised from SenseJoystick's bThrottleChange return
-        // (WinTrek.cpp:8253, :11015 — the axis moved past the deadzone at
-        // :10862-10869, a throttle key stepped it at :10918-10935, a preset at
-        // :10939-10961, the held TK_MatchSpeed at :10966-10975) and the same
-        // disengage at :8302-8317 follows. The edge is the axis value this frame
-        // vs before the frame's throttle writers, plus the analogue latch's
-        // take-over edge (USB stick / pad / VR); a resting axis never counts.
-        bool throttleAxisMoved = FlightInput.ThrottleAxisChanged(throttleAxisBefore, _throttle,
+        // P1145 A-01b / P1146 A-01c — native also dumps the autopilot on a throttle
+        // change: bControlsInUse is initialised from SenseJoystick's bThrottleChange
+        // return (WinTrek.cpp:8253, :11015) and the same disengage at :8302-8317
+        // follows. Native does NOT compare the axis value for the keyboard sources —
+        // the throttle keys (:10917-10936), the presets (:10939-10961) and the held
+        // TK_MatchSpeed (:10966-10975) each set bThrottleChange unconditionally, so a
+        // preset pressed at the value the axis already holds, a saturated Up step and
+        // a held match-speed key all still count (presets/match speed are LEVELS).
+        // Only the analogue stick keeps its take-over EDGE (:10862-10869, USB stick /
+        // pad / VR); a frame with no writer and no take-over never counts.
+        bool throttleChanged = FlightInput.ThrottleChange(_throttleWriters,
             joystickThrottleMoved || _analogThrottleMoved);
         _analogThrottleMoved = false;
-        input = input with { ThrottleChanged = throttleAxisMoved };
+        _throttleWriters = FlightInput.ThrottleWriter.None;
+        input = input with { ThrottleChanged = throttleChanged };
         bool mouseManualInput = _mouseFlightEnabled
             && _mouseFlight.DeflectionMovedPast(_autoPilotMouseBaseline, MouseFlightController.AutopilotDisengageThreshold);
         bool manualFlightInput =

@@ -3293,7 +3293,19 @@ list in **reverse**.
   `src/Allegiance.Core/Sim/RipcordAnchor.cs` + `RipcordSafety.cs`; the server's
   `RequestRipcord` remains the authority and the aleph route the fallback.
   Proofs: `P1144AutopilotRipcordTests`, `P1144RipcordAnchorTests`,
-  `P1144AutoRipcordLiveTests`; parity SIM-0861.
+  `P1144AutoRipcordLiveTests`; parity SIM-0861. **Disengage (P1143/P1145/P1146):**
+  any pilot input dumps a running autopilot — the movement keys'
+  `oldButtonsM != buttonsM` comparison, `js.button1..button6`, and native's
+  `bThrottleChange`, which `SenseJoystick` returns (`WinTrek.cpp:11015`) into
+  `bControlsInUse` (`:8253`, disengage `:8302-8317`). P1146 makes the throttle leg
+  an explicit per-frame WRITER set rather than a value compare —
+  `FlightInput.ThrottleWriter` / `FlightInput.ThrottleChange` in
+  `src/Allegiance.ClientCore.Game/Flight/FlightInput.cs` — because native sets the
+  flag unconditionally in each keyboard branch (`:10917-10975`): a preset pressed at
+  the value already held, a saturated step and a held `MatchSpeed` still disengage,
+  while only the analogue stick's take-over stays an edge (`:10862-10869`). Proofs:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1146AutopilotThrottleWriterTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1143AutopilotParityTests.cs`.
 - **Lifepod home / rescue** — ejecting leaves a pod that flies home with the same
   autopilot: target selection (`Game1.ChooseEjectRescueTarget`, native
   `clintlib/appmsg.cpp:230-238` `FindTarget(… c_ttAnyCluster …, c_sabmRescue…)`),

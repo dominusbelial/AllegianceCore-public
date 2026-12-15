@@ -171,11 +171,15 @@ public sealed partial class Game1
         if (tr.ThrottleUpEdge)
         {
             _throttle = FlightInput.StepThrottleUp(_throttle);
+            // P1146 A-01c — a touch step is a throttle WRITER, counted whether or
+            // not the value moved (native TK_ThrottleUp, WinTrek.cpp:10917-10925).
+            _throttleWriters |= FlightInput.ThrottleWriter.Step;
             Console.WriteLine($"[monogame] touch throttle UP -> {_throttle:F2} ({FlightInput.CruiseFraction(_throttle) * 100f:F0}%)");
         }
         if (tr.ThrottleDownEdge)
         {
             _throttle = FlightInput.StepThrottleDown(_throttle);
+            _throttleWriters |= FlightInput.ThrottleWriter.Step;
             Console.WriteLine($"[monogame] touch throttle DOWN -> {_throttle:F2} ({FlightInput.CruiseFraction(_throttle) * 100f:F0}%)");
         }
         if (tr.DockOrMenuEdge)

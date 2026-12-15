@@ -4,6 +4,22 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1146 — autopilot throttle-writer disengage (2026-12-15 UTC-05:00)
+
+One Fast sweep on the P1146 tree: **17,958 cases; 17,947 passed / 4 failed / 7 not executed**,
+638.9 s of test execution (quarantine 2 + 17 all green). Fast infrastructure checks PASS; four
+passing cases exceed the calibrated 10 s Fast limit (SC2 civ 25 16.5 s, P796 civ 35 17.0 s, P814b
+21.2 s, P1000 civ 3 16.2 s — the known heavy fixture families). P1146 is a client flight-input
+change (desktop + browser disengage flag); it touches no HUD rasterisation, no server/sim code and
+no bot AI.
+
+| Method | Observation | Isolated reruns | Classification |
+|---|---|---|---|
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920 default, Classic **and** Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` | failed **3/3** with the exact signature already recorded in the P1096/P1098/P1099 entries | Existing host renderer characterization (software-GL rasterisation), not a layout error and not this change |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | Extra queued mining receipt at capacity (expected 1, got 2) in the sweep | **pass / fail / pass** alone (same signature as the ledgered lines above) | Existing server/sim flake (already ledgered); P1146 changes no server code |
+| `NpcWingmanRangeMaintenanceLiveTests.Wingman_throttle_responds_to_target_closing_speed` | Sweep-context failure | pass / pass / pass alone | Existing ledgered throttle-state family; NPC throttle lives in the server sim, untouched here |
+| `P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds` + `P924_swapped_showcase_never_parks_with_target_for_five_seconds` | 2/5 batches fully green (9 m 37 s / 6 m 57 s); the three slowest batches (11 m 38 s / 10 m 42 s / 12 m 57 s, host load 13.9-30.6) failed only `P924_swapped_…` with "Most showcase ships must reach their objectives" (`reached.Count >= 24` of 30 inside the fixed 480 s window) | pass / pass / pass alone (3 m 26 s / 3 m 30 s / 5 m 36 s — early exit) | Load-sensitive live showcase flake on the shared host (same family/signature as the P1141/P1145 entries); the test drives the server sim + `BotManager` only and never constructs `Game1`, so no client flight-input change can reach it |
+
 ## P1145 — client autopilot throttle edge, order-buoy release, mid-game donate default (2026-12-14 UTC-05:00)
 
 One Fast sweep on the P1145 tree: **17,930 cases; 17,926 passed / 4 failed / 7 not

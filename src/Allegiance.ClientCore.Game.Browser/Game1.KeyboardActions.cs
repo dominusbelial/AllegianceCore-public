@@ -41,13 +41,21 @@ public sealed partial class Game1
             }
         }
         // Native GetThrottle (WinTrek.cpp:10966-10974); use the same shared conversion as desktop.
+        // P1146 A-01c — LEVEL: native sets bThrottleChange every frame this held key
+        // has a current target (:10881 newButton6, :10966-10975), even when the
+        // matched value equals the axis value already held.
         if (ActionDown(keys, "MatchSpeed") && _autoTarget is { } selected && _ownSim.HaveHull && _ownSim.MaxSpeed > 0)
         {
             float speed = selected.Kind == TargetKind.Ship && world.Ships.TryGetValue(selected.Id, out var ship) && ship.Latest is { } pose ? pose.Velocity.Length() : 0;
             _throttle = FlightInput.MatchSpeedThrottle(speed, _ownSim.MaxSpeed.Value);
+            _throttleWriters |= FlightInput.ThrottleWriter.MatchSpeed;
         }
+        // The WRITE stays press-edge (P445); the disengage flag is native's LEVEL
+        // (IsTrekKeyDown, :10939-10961) — `keys` is the focus-gated sample.
         if (Edge("Throttle33")) _throttle = -.3f;
         if (Edge("Throttle66")) _throttle = .3f;
+        if (ActionDown(keys, "Throttle33") || ActionDown(keys, "Throttle66"))
+            _throttleWriters |= FlightInput.ThrottleWriter.Preset;
         if (ActionDown(keys, "FireMissile") && _nowSeconds - _browserLastMissile >= .25 && world.MissileLock.IsReady)
         { _session.SendFireMissile(); _browserLastMissile = _nowSeconds; }
         if (!ActionDown(keys, "FireMissile")) _browserLastMissile = _nowSeconds - .25;
