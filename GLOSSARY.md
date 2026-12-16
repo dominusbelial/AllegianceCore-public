@@ -1687,6 +1687,17 @@ list in **reverse**.
   screens without them. Proof: `tools/p1070-browser-hangar.cjs`; parity:
   `docs/parity/p1070-browser-hangar-loadout.csv`; report:
   `docs/reports/BROWSER_HANGAR_LOADOUT_P1070.md`. No desktop source changed.
+- **Client loadout parity (P1149)** — `src/Allegiance.ClientCore.Game/Rendering/ShopModel.cs`
+  holds the pending cargo hold at native negative wire mounts (-5..-1), ports
+  `BuyDefaultLoadout`'s cargo fill, the same-hull `RestoreLoadout` branch (successor
+  hull/parts, cached cargo and empty-slot refill within budget), and the per-core
+  `loadouts_<core>.json` slot store through `src/Allegiance.ClientCore.Game/Platform/ProfileStorage.cs`
+  / `src/Allegiance.ClientCore.Game/Platform/ResidentProfileStorage.cs`. The V2 turret
+  gunner seat is rendered from `src/Allegiance.ClientCore.Game/Rendering/LoadoutV2Presentation.cs`
+  + `LoadoutV2Model.cs` with live seating from `src/Allegiance.ClientCore.Game/Rendering/HudInventoryPane.cs`
+  (`SourceShipOccupants`); `src/Allegiance.ClientCore.Game.Browser/HangarLoadout.cs` shares
+  the same model/store per core. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/P1149LoadoutClientParityTests.cs`
+  and `P1149DefaultLoadoutCargoLiveTests.cs`; report: `P1149_REPORT.md`.
 - **Browser keyboard parity (P1074)** — physical DOM codes in
   `src/Allegiance.ClientCore.Game.Browser/BrowserKeyboard.cs` cover the shared action
   catalog (OEM punctuation, numpad, both modifier sides and backslashes). Browser-only

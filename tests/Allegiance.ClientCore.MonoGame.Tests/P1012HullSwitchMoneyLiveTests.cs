@@ -163,7 +163,8 @@ public sealed class P1012HullSwitchMoneyLiveTests
 
         Assert.Equal(Start - 800, Money(server, myId));  // charged exactly the shown cost
         var granted = session.World.Ships[myId].Loadout!;
-        Assert.Equal(sent.Length, granted.Count);        // nothing dropped
+        var grantedCargo = session.World.Ships[myId].Cargo ?? [];
+        Assert.Equal(sent.Length, granted.Count + grantedCargo.Count);   // mounted + cargo, nothing dropped
         Assert.Equal(3, granted.Single(p => p.PartId == Sanctuary).Amount);
 
         // ── leg 2: Lxy Scout → free Hvy Scout default: refund of everything ─────

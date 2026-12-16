@@ -12,9 +12,29 @@ public sealed class ResidentProfileStorage : IProfileStorage
     {
         var key = Path.GetFileName(path).ToLowerInvariant();
         var baseKey = key.EndsWith(".tmp", StringComparison.Ordinal) ? key[..^4] : key;
-        if (baseKey is not ("player.json" or "hud.json" or "keymap.json" or "graphics.json" or "console-settings.json"))
+        if (baseKey is not ("player.json" or "hud.json" or "keymap.json" or "graphics.json" or "console-settings.json")
+            && !IsLoadoutFileKey(baseKey))
             throw new InvalidDataException("Only non-secret game preferences may be persisted in the browser.");
         return key;
+    }
+
+    /// <summary>P1149 — one custom-loadout file per static core
+    /// (<c>loadouts_&lt;IGCStaticFile&gt;</c>, clintlib.h:1908-1909,1956-1957), stored as
+    /// JSON beside the other small preferences.</summary>
+    private static bool IsLoadoutFileKey(string key)
+    {
+        const string prefix = "loadouts_";
+        const string suffix = ".json";
+        if (!key.StartsWith(prefix, StringComparison.Ordinal) || !key.EndsWith(suffix, StringComparison.Ordinal))
+            return false;
+        if (key.Length <= prefix.Length + suffix.Length) return false;
+        for (int i = prefix.Length; i < key.Length - suffix.Length; i++)
+        {
+            char c = key[i];
+            bool ok = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.';
+            if (!ok) return false;
+        }
+        return true;
     }
     public bool Exists(string path) => _files.ContainsKey(Key(path));
     public string ReadAllText(string path) => _files.TryGetValue(Key(path), out var text)

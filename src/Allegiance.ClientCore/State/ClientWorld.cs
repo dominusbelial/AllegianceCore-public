@@ -376,7 +376,8 @@ public sealed partial class ClientWorld
     /// parts, so the native hangar restores the ship the player actually flew
     /// instead of offering the pod. The port records the same snapshot whenever a
     /// real hull + its mounted parts reach the local ship.</summary>
-    public sealed record SavedLoadout(short HullId, IReadOnlyList<ExpandedPartData> Parts);
+    public sealed record SavedLoadout(short HullId, IReadOnlyList<ExpandedPartData> Parts,
+        IReadOnlyList<ExpandedPartData> Cargo);
 
     /// <summary>P996 — see <see cref="SavedLoadout"/>. Null until the local ship
     /// has had a real (non-lifepod) loadout; a pod hull never overwrites it, so
@@ -420,11 +421,14 @@ public sealed partial class ClientWorld
     private void RememberOwnLoadout(ShipEntity e)
     {
         if (MyShipId is not { } id || e.ShipId != id) return;
-        if (e.HullId < 0 || e.Loadout is not { Count: > 0 }) return;
+        if (e.HullId < 0 || ((e.Loadout is not { Count: > 0 }) && (e.Cargo is not { Count: > 0 }))) return;
         // Positive "not the pod": an unknown resolver leaves the previous saved
         // loadout untouched (never guess, never lose the real one).
         if (LifepodHullResolver(e.SideId) is not { } pod || pod == e.HullId) return;
-        OwnSavedLoadout = new SavedLoadout(e.HullId, e.Loadout.ToArray());
+        // P1149 — native SaveLoadout stores every ship part, cargo included
+        // (pship->GetParts() includes negative-mount cargo, clintlib.h:1458-1474).
+        OwnSavedLoadout = new SavedLoadout(e.HullId, e.Loadout?.ToArray() ?? [],
+            e.Cargo?.ToArray() ?? []);
     }
 
     // ── P975 (P971-03) — one per-world container for every ship-keyed cache ──

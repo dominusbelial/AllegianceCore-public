@@ -291,9 +291,17 @@ public sealed class P1017BuyFlowTests
         Assert.Equal("You can't afford this loadout.", shop.BlockReason);
 
         // A granted hull-only buy is complete although the flag is false for it.
-        shop.RefreshMoney(10_000);
+        // P1149 — the default loadout now carries cargo, so use a bare hull
+        // (no preferred parts, no hardpoints or equipment sockets: no cargo fill
+        // either) at the same $500 Lxy Scout price.
+        var hullOnlyCatalog = catalog with
+        {
+            Hulls = catalog.Hulls.Select(h => h.HullId == LxyScout
+                ? h with { PreferredPartsTypes = [], Hardpoints = [], PmEquipment = [] }
+                : h).ToList(),
+        };
+        shop = new ShopModel(hullOnlyCatalog, HvyScout, [], 10_000);
         shop.CycleHullTo(LxyScout);
-        foreach (var slot in shop.Slots.ToArray()) shop.ClearSlot(slot);
         order = flow.Buy(shop, nativeGate: true);
         Assert.Empty(order.Parts);
         ledger.RequestSent(HvyScout);

@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text;
+using System.Text.Json;
+using Allegiance.ClientCore.MonoGame.Platform;
 using Allegiance.Core;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
@@ -82,6 +86,7 @@ public sealed class ShopModel
     /// load.cpp:1478-1486), which is the behaviour this row pins.
     /// </summary>
     private readonly Dictionary<(short HullId, int Slot), List<ExpandedPartData>> _customLoadouts;
+    private readonly ShopCustomLoadouts _customStore;
 
     /// <summary>P1012 — the docked ship's cargo hold (negative native mounts), kept
     /// only to value the ship the server will refund: native <c>GetValue</c> sums
@@ -309,8 +314,10 @@ public sealed class ShopModel
     {
         get
         {
-            if (EffectiveHullId != CurrentHullId || _chosenParts.Count != CurrentParts.Count) return false;
-            var mine = new List<ExpandedPartData>(CurrentParts);
+            var current = new List<ExpandedPartData>(CurrentParts);
+            current.AddRange(CurrentCargo);
+            if (EffectiveHullId != CurrentHullId || _chosenParts.Count != current.Count) return false;
+            var mine = current;
             foreach (var p in _chosenParts)
             {
                 int at = mine.FindIndex(c => c.PartId == p.PartId && c.MountId == p.MountId && c.Amount == p.Amount);
@@ -630,7 +637,8 @@ public sealed class ShopModel
         if (slot.IsWeapon)
             _chosenParts.RemoveAll(p => (LookupPart(p.PartId) is { } pt && pt.EquipmentType == EquipmentType.Weapon) && p.MountId == slot.Mount);
         else
-            _chosenParts.RemoveAll(p => LookupPart(p.PartId) is { } pt && pt.EquipmentType == slot.Type);
+            _chosenParts.RemoveAll(p => unchecked((sbyte)p.MountId) >= 0
+                && LookupPart(p.PartId) is { } pt && pt.EquipmentType == slot.Type);
         _chosenParts.Add(new ExpandedPartData(offer.Part.PartId, offer.Amount, slot.Mount, ExpandedPartData.FullyMounted));
         NormalizeWeaponMounts();
     }
@@ -647,7 +655,8 @@ public sealed class ShopModel
         if (slot.IsWeapon)
             _chosenParts.RemoveAll(p => (LookupPart(p.PartId) is { } pt && pt.EquipmentType == EquipmentType.Weapon) && p.MountId == slot.Mount);
         else
-            _chosenParts.RemoveAll(p => LookupPart(p.PartId) is { } pt && pt.EquipmentType == slot.Type);
+            _chosenParts.RemoveAll(p => unchecked((sbyte)p.MountId) >= 0
+                && LookupPart(p.PartId) is { } pt && pt.EquipmentType == slot.Type);
         NormalizeWeaponMounts();
         if (notify) SlotPartChosen?.Invoke(false);
     }
@@ -807,7 +816,8 @@ public sealed class ShopModel
         CurrentFreeParts = currentFreeParts ?? [];
         _cat = catalog;
         _launchers = catalog.Launchers ?? Array.Empty<LauncherOffer>();
-        _customLoadouts = (customLoadouts ?? new ShopCustomLoadouts()).Slots;
+        _customStore = customLoadouts ?? new ShopCustomLoadouts();
+        _customLoadouts = _customStore.Slots;
         CurrentHullId = currentHullId;
         CurrentParts = currentParts ?? Array.Empty<ExpandedPartData>();
         CurrentCargo = currentCargo ?? Array.Empty<ExpandedPartData>();
@@ -820,6 +830,11 @@ public sealed class ShopModel
         // which previously stripped the ship). Weapons included (judgement: the
         // shop reflects "here's what you have"; idempotent with MountCombatWeapon).
         foreach (var p in CurrentParts)
+            _chosenParts.Add(p);
+        // P1149 — the pending ship carries the docked cargo hold too at native's
+        // negative mounts (-c_maxCargo..-1, Igc/igc.h:845), so Default/Buy/Launch
+        // send it and the server does not sell it back (clintlib.h:1480-1636).
+        foreach (var p in CurrentCargo)
             _chosenParts.Add(p);
         NormalizeWeaponMounts();
 
@@ -859,7 +874,8 @@ public sealed class ShopModel
         bool hullPaid = true, IReadOnlyList<FreeHardware.Unit>? freeParts = null)
     {
         bool follow = !complete || AlreadyOwn;
-        bool same = hullId == CurrentHullId && parts.SequenceEqual(CurrentParts);
+        bool same = hullId == CurrentHullId && parts.SequenceEqual(CurrentParts)
+            && (cargo ?? []).SequenceEqual(CurrentCargo);
         // The pending hull is "whatever the ship has" only while it follows it.
         if (!follow) ChosenHullId ??= CurrentHullId;
         CurrentHullId = hullId;
@@ -918,6 +934,14 @@ public sealed class ShopModel
     /// <returns>True when a real (non-pod) hull is now the selection.</returns>
     public bool RestoreSavedLoadout(short savedHullId, IReadOnlyList<ExpandedPartData> savedParts)
     {
+        // P1149 — native RestoreLoadout's same-hull branch (clintlib.h:1480-1636):
+        // when the cached loadout head is for the docked ship's own base hull,
+        // upgrade the hull to its successor if buyable, re-buy the mounted parts
+        // as station successors, and refill cargo and empty slots from the cache
+        // within budget = money + ship value.
+        if (savedHullId == CurrentHullId && savedHullId >= 0)
+            return RestoreSameHullLoadout(savedHullId, savedParts);
+
         // Budget = m_ship->GetValue() + GetMoney() (clintlib.h:1880). A berthed pod
         // is worth nothing (price 0), so the wallet is the budget; when the wallet
         // is not known yet, stay permissive and let the server's funds gate decide
@@ -933,6 +957,11 @@ public sealed class ShopModel
 
         return RestoreDefaultLoadout(budget);
     }
+
+    /// <summary>P1149 — true once the same-hull RestoreLoadout branch ran at
+    /// screen open, so the docked frame loop never replays it over the player's
+    /// edits.</summary>
+    public bool RestoredAtOpen { get; private set; }
 
     /// <summary>Native fallback (clintlib.h:1850-1868): the first hull in core order
     /// the station can buy within budget, then BuyDefaultLoadout. Also the whole
@@ -978,7 +1007,13 @@ public sealed class ShopModel
             foreach (var p in savedParts)
             {
                 if (LookupPart(p.PartId) is not { } part) continue;      // not offered here
-                if (!eff.CanMountPart(part)) continue;                   // native CanMount clone gate
+                int mount = unchecked((sbyte)p.MountId);
+                if (!eff.CanMountPart(part, mount)) continue;            // native CanMount clone gate
+                bool occupied = mount < 0
+                    ? _chosenParts.Any(c => unchecked((sbyte)c.MountId) == mount)
+                    : _chosenParts.Any(c => c.MountId == p.MountId && LookupPart(c.PartId) is { } have
+                        && have.EquipmentType == part.EquipmentType);
+                if (occupied) continue;
                 _chosenParts.Add(p);
             }
             // Native TryToBuyParts runs only when the hull was upgraded
@@ -991,22 +1026,298 @@ public sealed class ShopModel
         BlockReason = null;
     }
 
-    /// <summary>P996 — append <see cref="DefaultLoadoutFor"/> parts for every slot
-    /// the pending loadout still leaves empty (native <c>TryToBuyParts</c>,
-    /// <c>clintlib.h:1341-1368</c>: it only mounts where
-    /// <c>GetMountedPart(et, i) == NULL</c>).</summary>
+    /// <summary>P996 — append the mounted defaults of <see cref="DefaultMountedLoadoutFor"/>
+    /// for every slot the pending loadout still leaves empty (native
+    /// <c>TryToBuyParts</c>, <c>clintlib.h:1341-1368</c>: it only mounts where
+    /// <c>GetMountedPart(et, i) == NULL</c>). Cargo defaults are not part of
+    /// TryToBuyParts.</summary>
     private void FillEmptySlotsWithDefaults(in DataHullTypeIGC hull)
     {
-        foreach (var d in DefaultLoadoutFor(hull))
+        foreach (var d in DefaultMountedLoadoutFor(hull))
         {
             if (LookupPart(d.PartId) is not { } part) continue;
             bool occupied = _chosenParts.Any(p =>
-                LookupPart(p.PartId) is { } have &&
+                unchecked((sbyte)p.MountId) >= 0
+                && LookupPart(p.PartId) is { } have &&
                 (part.EquipmentType == EquipmentType.Weapon
                     ? have.EquipmentType == EquipmentType.Weapon && p.MountId == d.MountId
                     : have.EquipmentType == part.EquipmentType && p.MountId == 0));
             if (!occupied) _chosenParts.Add(d);
         }
+    }
+
+    // ── P1149 — same-hull RestoreLoadout (clintlib.h:1480-1636) ─────────────
+
+    private sealed class CachedLoadoutEntry
+    {
+        public short PartId;
+        public int SignedMount;
+        public bool Duplicated;
+    }
+
+    /// <summary>
+    /// Native <c>RestoreLoadout</c> same-hull branch (<c>clintlib.h:1489-1628</c>):
+    /// cached head loadout for the docked hull. The hull is upgraded to
+    /// <c>GetSuccessor(hull)</c> when the station can buy it; each mounted part
+    /// on the docked ship is mounted on the successor hull — re-bought as the
+    /// station's successor when buyable, else re-used with its old amount — and
+    /// the cached entries not yet consumed refill empty module slots and the
+    /// cargo hold (cargo starts at -c_maxCargo). Every purchase spends the native
+    /// <c>BuyPartOnBudget</c> budget (money + ship value, minus the hull price).
+    /// </summary>
+    private bool RestoreSameHullLoadout(short savedHullId, IReadOnlyList<ExpandedPartData> cachedParts)
+    {
+        if (!TryHullRecord(savedHullId, out var savedHull)) return false;
+
+        short successorId = savedHullId;
+        if (BuyableHullOrDefault(savedHullId) is { } buyable) successorId = buyable;
+        if (!TryHullRecord(successorId, out var successorHull)) successorHull = savedHull;
+
+        // Budget = GetMoney() + pshipSource->GetValue() (clintlib.h:1880, :1505).
+        long budget = MyMoney is { } money ? money + CurrentShipValue : long.MaxValue / 4;
+        budget -= HullPrice(successorId);
+
+        ChosenHullId = successorId == CurrentHullId ? null : successorId;
+        HullCursor = IndexOfHull(successorId);
+        if (EffectiveHull is null && successorId == CurrentHullId)
+        {
+            // Keep the docked hull's record usable even when the station no
+            // longer offers it (the pending ship still carries its real hull).
+        }
+
+        var cached = cachedParts
+            .Select(p => new CachedLoadoutEntry { PartId = p.PartId, SignedMount = unchecked((sbyte)p.MountId) })
+            .OrderBy(e => e.SignedMount)
+            .ToList();
+
+        _chosenParts.Clear();
+
+        // Copy the parts mounted on the docked ship (mount >= 0).
+        foreach (var source in CurrentParts)
+        {
+            int mount = unchecked((sbyte)source.MountId);
+            if (mount < 0) continue;
+            if (!TryPartRecord(source.PartId, out var ppt)) continue;
+            if (!successorHull.CanMountPart(ppt, mount)) continue;
+
+            if (BuyablePartOrDefault(source.PartId) is { } buyableId && TryPartRecord(buyableId, out var buyPart))
+            {
+                BuyPartOnBudget(_chosenParts, successorHull, buyableId, buyPart, source.MountId, ref budget);
+            }
+            else
+            {
+                // Re-use the old part when the station no longer sells it
+                // (clintlib.h:1528-1555). Native's non-launcher budget test is
+                // written `else if (budget >= price) amount = 0` (:1546), which
+                // drops affordable parts and keeps unaffordable ones; the
+                // surrounding code's unambiguous intent is "skip when the budget
+                // cannot cover it" (same defect class as shipIGC.h:1075).
+                long price = ppt.Price;
+                short amount = source.Amount;
+                if (price != 0)
+                {
+                    if (IsExpendableLauncher(ppt))
+                    {
+                        if (price * amount > budget) amount = (short)(budget / price);
+                        price *= amount;
+                    }
+                    else if (budget < price) amount = 0;
+                }
+                if (amount != 0)
+                {
+                    short clamped = Ship.ClampPartAmount(successorHull, _cat.Core, ppt, amount);
+                    if (clamped != 0)
+                    {
+                        budget -= price;
+                        _chosenParts.Add(new ExpandedPartData(source.PartId, clamped, source.MountId,
+                            ExpandedPartData.FullyMounted));
+                    }
+                }
+            }
+            MarkCachedDuplicated(cached, ppt.PartId, mount);
+        }
+
+        // Fill all cargo slots with what was there before. Also fill module slots
+        // which were empty (clintlib.h:1586-1622). Cargo starts at -c_maxCargo.
+        int cargo = -Ship.CargoCapacity;
+        foreach (var cpl in cached)
+        {
+            if (cpl.Duplicated) continue;
+            short? resolvedId = BuyablePartOrDefault(cpl.PartId) ?? ResolveSimilarPart(cpl.PartId);
+            if (resolvedId is not { } id || !TryPartRecord(id, out var ppt)) continue;
+            if (cpl.SignedMount >= 0
+                && !HasMountedEquipment(_chosenParts, ppt.EquipmentType, cpl.SignedMount)
+                && successorHull.CanMountPart(ppt, cpl.SignedMount))
+            {
+                BuyPartOnBudget(_chosenParts, successorHull, id, ppt,
+                    unchecked((byte)(sbyte)cpl.SignedMount), ref budget);
+            }
+            else if (cargo < 0)
+            {
+                BuyPartOnBudget(_chosenParts, successorHull, id, ppt,
+                    unchecked((byte)(sbyte)cargo), ref budget);
+                cargo++;
+            }
+        }
+
+        if (successorId != savedHullId)
+            TryToBuyPartsOnBudget(_chosenParts, successorHull, ref budget);
+
+        NormalizeWeaponMounts();
+        SlotCursor = 0;
+        BlockReason = null;
+        RestoredAtOpen = true;
+        return true;
+    }
+
+    /// <summary>Native <c>clintlib.h:1557-1578</c> duplicate marking of the
+    /// cached loadout entry matched by a copied mounted part.</summary>
+    private static void MarkCachedDuplicated(List<CachedLoadoutEntry> cached, short partId, int mount)
+    {
+        bool found = false;
+        CachedLoadoutEntry? wrongMount = null;
+        for (int i = cached.Count - 1; i >= 0; i--)
+        {
+            var entry = cached[i];
+            if (entry.PartId != partId || entry.Duplicated) continue;
+            if (entry.SignedMount == mount)
+            {
+                entry.Duplicated = true;
+                found = true;
+                break;
+            }
+            wrongMount = entry;
+        }
+        if (!found && wrongMount is not null) wrongMount.Duplicated = true;
+    }
+
+    /// <summary>Native <c>GetMountedPart(et, mount) == NULL</c> for positive mounts:
+    /// cargo (negative mounts) is never returned.</summary>
+    private bool HasMountedEquipment(List<ExpandedPartData> parts, EquipmentType type, int mount)
+    {
+        foreach (var p in parts)
+        {
+            int signed = unchecked((sbyte)p.MountId);
+            if (signed < 0) continue;
+            if (!TryPartRecord(p.PartId, out var have)) continue;
+            if (type == EquipmentType.Weapon)
+            {
+                if (have.EquipmentType == EquipmentType.Weapon && signed == mount) return true;
+            }
+            else if (have.EquipmentType == type && (mount == 0 || signed == mount))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Native <c>BuyPartOnBudget</c> (<c>clintlib.h:1305-1339</c>) with
+    /// the hull's <c>SetAmount</c> clamp (<c>magazineigc.h:107-126</c>,
+    /// <c>dispenserigc.h:108-129</c>, <c>packigc.h:102-124</c>). Returns the
+    /// mounted amount (0 = nothing mounted).</summary>
+    private short BuyPartOnBudget(List<ExpandedPartData> parts, in DataHullTypeIGC hull,
+        short partId, in DataPartTypeIGC part, byte wireMount, ref long budget)
+    {
+        long price = part.Price;
+        short amount;
+        if (price != 0)
+        {
+            if (IsExpendableLauncher(part))
+            {
+                amount = Ship.ClampPartAmount(hull, _cat.Core, part, short.MaxValue);
+                if (price * amount > budget) amount = (short)(budget / price);
+                price *= amount;
+            }
+            else
+            {
+                amount = budget >= price ? (short)0x7fff : (short)0;
+            }
+        }
+        else
+        {
+            amount = (short)0x7fff;
+        }
+        if (amount == 0) return 0;
+        amount = Ship.ClampPartAmount(hull, _cat.Core, part, amount);
+        if (amount == 0) return 0;
+        budget -= price;
+        parts.Add(new ExpandedPartData(partId, amount, wireMount, ExpandedPartData.FullyMounted));
+        return amount;
+    }
+
+    /// <summary>Native <c>TryToBuyParts</c> for the upgraded hull's remaining empty
+    /// slots (<c>clintlib.h:1341-1381</c>), with the same budget stop on a zero
+    /// <c>BuyPartOnBudget</c> result. Unlike BuyDefaultLoadout it never fills
+    /// cargo.</summary>
+    private void TryToBuyPartsOnBudget(List<ExpandedPartData> parts, in DataHullTypeIGC hull, ref long budget)
+    {
+        foreach (var rawPartId in hull.PreferredPartsTypes)
+        {
+            if (rawPartId == -1) break;
+            if (BuyablePartOrDefault(rawPartId) is not { } partId || !TryPartRecord(partId, out var part)) continue;
+            EquipmentType et = part.EquipmentType;
+            int mountMax = et == EquipmentType.Weapon ? hull.MaxWeapons : 1;
+            for (int mount = 0; mount < mountMax; mount++)
+            {
+                if (!HasMountedEquipment(parts, et, mount) && hull.CanMountPart(part, mount))
+                {
+                    if (BuyPartOnBudget(parts, hull, partId, part, unchecked((byte)(sbyte)mount), ref budget) == 0)
+                        break;      // ran out of budget: no more instances of this part
+                }
+            }
+        }
+    }
+
+    private short? ResolveSimilarPart(short partId)
+    {
+        if (BuyablePartOrDefault(partId) is { } buyable) return buyable;
+        if (_cat.Core is not { } core) return null;
+        short cur = partId;
+        for (int guard = 0; guard < 64; guard++)
+        {
+            short? pred = null;
+            foreach (var kv in core.PartTypes.OrderBy(kv => kv.Key))
+                if (kv.Value.SuccessorPartId == cur && kv.Key != cur) { pred = kv.Key; break; }
+            if (pred is null)
+                foreach (var id in core.Launchers.Keys.OrderBy(k => k))
+                    if (id != cur && core.TryBuildExpendableLauncher(id, out var lp) && lp.SuccessorPartId == cur) { pred = id; break; }
+            if (pred is not { } found) return null;
+            if (InCatalog(found)) return found;
+            cur = found;
+        }
+        return null;
+    }
+
+    private short? FurthestOfferedPartOrDefault(short rawPartId)
+    {
+        short? best = null;
+        short? cur = rawPartId;
+        for (int guard = 0; cur is { } id && id >= 0 && guard < 32768; guard++)
+        {
+            if (InCatalog(id)) best = id;
+            if (!TryCorePart(id, out var part) || part.SuccessorPartId < 0 || part.SuccessorPartId == id) break;
+            cur = part.SuccessorPartId;
+        }
+        return best;
+    }
+
+    private bool TryHullRecord(short hullId, out DataHullTypeIGC hull)
+    {
+        if (_cat.Core?.HullTypes is { } hulls && hulls.TryGetValue(hullId, out hull)) return true;
+        foreach (var h in _cat.Hulls)
+            if (h.HullId == hullId) { hull = h; return true; }
+        hull = default;
+        return false;
+    }
+
+    private bool TryPartRecord(short partId, out DataPartTypeIGC part)
+    {
+        if (_cat.Core?.PartTypes is { } pts && pts.TryGetValue(partId, out part)) return true;
+        if (_cat.Core is not null && _cat.Core.TryBuildExpendableLauncher(partId, out part)) return true;
+        if (LookupPart(partId) is { } offered) { part = offered; return true; }
+        part = default;
+        return false;
     }
 
     /// <summary>P996 — walk a saved hull's successor chain to the furthest hull the
@@ -1085,6 +1396,7 @@ public sealed class ShopModel
         for (int i = 0; i < _chosenParts.Count; i++)
         {
             var p = _chosenParts[i];
+            if (unchecked((sbyte)p.MountId) < 0) continue;   // P1149 — cargo keeps its negative mount
             bool isWeapon = LookupPart(p.PartId) is { } pt && pt.EquipmentType == EquipmentType.Weapon;
             if (!isWeapon) _chosenParts[i] = p with { MountId = 0 };
         }
@@ -1147,10 +1459,14 @@ public sealed class ShopModel
             if (LookupPart(partId) is not { } part) continue;
             int mount = unchecked((sbyte)p.MountId);
             if (!hull.CanMountPart(part, mount)) continue;
-            bool occupied = _chosenParts.Any(c => c.MountId == p.MountId
-                && LookupPart(c.PartId) is { } have && have.EquipmentType == part.EquipmentType);
+            bool occupied = mount < 0
+                ? _chosenParts.Any(c => unchecked((sbyte)c.MountId) == mount)
+                : _chosenParts.Any(c => c.MountId == p.MountId
+                    && LookupPart(c.PartId) is { } have && have.EquipmentType == part.EquipmentType);
             if (occupied) continue;
-            short amount = IsExpendableLauncher(part) ? DefaultAmmoFor(hull, partId, part) : p.Amount;
+            short amount = IsExpendableLauncher(part)
+                ? DefaultAmmoFor(hull, partId, part)
+                : mount < 0 ? Ship.ClampPartAmount(hull, _cat.Core, part, p.Amount) : p.Amount;
             _chosenParts.Add(new ExpandedPartData(partId, amount, p.MountId, ExpandedPartData.FullyMounted));
         }
     }
@@ -1203,6 +1519,11 @@ public sealed class ShopModel
     {
         _customLoadouts[(EffectiveHullId, slot)] = new List<ExpandedPartData>(_chosenParts);
     }
+
+    /// <summary>P1149 — native <c>SaveCustomLoadoutFile</c> (<c>clintlib.h:1944-1975</c>):
+    /// write the Ctrl+digit slots of this core through the client's profile
+    /// storage. A memory-only store (no core configured) reports success.</summary>
+    public bool SaveCustomLoadoutFile() => _customStore.SaveCustomLoadoutFile();
 
     /// <summary>
     /// P764 — restore custom-loadout slot <paramref name="slot"/> as the
@@ -1267,6 +1588,8 @@ public sealed class ShopModel
         _chosenParts.Clear();
         foreach (var p in CurrentParts)
             _chosenParts.Add(p);
+        foreach (var p in CurrentCargo)
+            _chosenParts.Add(p);
         NormalizeWeaponMounts();
         HullCursor = IndexOfHull(EffectiveHullId);
         SwitchTab(Tab);          // keep the page consistent with the active tab
@@ -1289,6 +1612,14 @@ public sealed class ShopModel
     /// the hull (P555 masks — e.g. the gunship's Prox Mine) are skipped, exactly
     /// as native's <c>CanMount</c> does.</summary>
     private List<ExpandedPartData> DefaultLoadoutFor(in DataHullTypeIGC hull)
+    {
+        var list = DefaultMountedLoadoutFor(hull);
+        // P1149 — BuyDefaultLoadout's cargo section (clintlib.h:2143-2296).
+        AddDefaultCargo(hull, list);
+        return list;
+    }
+
+    private List<ExpandedPartData> DefaultMountedLoadoutFor(in DataHullTypeIGC hull)
     {
         var list = new List<ExpandedPartData>();
         var taken = new HashSet<(EquipmentType, int)>();
@@ -1323,6 +1654,150 @@ public sealed class ShopModel
             }
         }
         return list;
+    }
+
+    /// <summary>P1149 — native BuyDefaultLoadout's cargo section
+    /// (<c>clintlib.h:2143-2296</c>), in native order: nanite (successor of part
+    /// 91 when hull mount 0 accepts it), ammo pack when an ammo weapon is mounted
+    /// (two packs when <c>GetMaxWeapons() &gt; 2</c>), fuel pack when an
+    /// afterburner is mounted (second on combat ships), dispenser item for
+    /// combat ships, prox/plasma for scout-like hulls (<c>!combatShip</c>:
+    /// light armour, scanner &gt;= 2200), then spare missiles / dispenser / fuel
+    /// / ammo / chaff over the remaining slots. Every station check is the
+    /// catalogue's offer list (native <c>CanBuy</c>), and amounts are the native
+    /// <c>SetAmount</c> clamps for the hull.</summary>
+    private void AddDefaultCargo(DataHullTypeIGC hull, List<ExpandedPartData> list)
+    {
+        bool HasMounted(EquipmentType et, int mount) => MountedPartAt(list, et, mount) is not null;
+
+        short? pptFuel = null;
+        if (HasMounted(EquipmentType.Afterburner, 0) && CorePackId(1) is { } fuelId && InCatalog(fuelId))
+            pptFuel = fuelId;
+
+        bool carryAmmo = false;
+        for (int i = 0; i < hull.MaxWeapons; i++)
+        {
+            if (MountedPartAt(list, EquipmentType.Weapon, i) is { } weapon
+                && weapon.Type is DataPartTypeIGC.Weapon wp && wp.CAmmoPerShot > 0)
+            {
+                carryAmmo = true;
+                break;
+            }
+        }
+        short? pptAmmo = carryAmmo && CorePackId(0) is { } ammoId && InCatalog(ammoId) ? ammoId : null;
+
+        short? pptMissile = MountedPartAt(list, EquipmentType.Magazine, 0) is { } magazine
+            && InCatalog(magazine.PartId) ? magazine.PartId : null;
+
+        short? pptDispenser = null;
+        if (MountedPartAt(list, EquipmentType.Dispenser, 0) is { } dispenser
+            && dispenser.PartMask != 2 && InCatalog(dispenser.PartId))
+            pptDispenser = dispenser.PartId;
+
+        short? nanId = FurthestOfferedPartOrDefault(91);
+        if (nanId is { } nid)
+        {
+            if (!TryPartRecord(nid, out var nanPart) || !hull.CanMountPart(nanPart, 0) || !InCatalog(nid))
+                nanId = null;
+        }
+
+        bool combatShip = !(hull.DefenseType == 1 && hull.ScannerRange >= 2200.0f);
+
+        int cargo = -Ship.CargoCapacity;
+        void BuyCargo(short partId)
+        {
+            if (cargo >= 0) return;
+            if (!TryPartRecord(partId, out var part)) { cargo++; return; }
+            short amount = Ship.ClampPartAmount(hull, _cat.Core, part, short.MaxValue);
+            if (amount != 0)
+                list.Add(new ExpandedPartData(partId, amount, unchecked((byte)(sbyte)cargo), ExpandedPartData.FullyMounted));
+            cargo++;
+        }
+
+        // Buy nan (a hull whose mount 0 accepts the nanite weapon mask).
+        if (nanId is { } nan && cargo < 0) BuyCargo(nan);
+        // Buy ammo.
+        if (pptAmmo is { } ammo && cargo < 0)
+        {
+            BuyCargo(ammo);
+            if (hull.MaxWeapons > 2 && cargo < 0) BuyCargo(ammo);
+        }
+        // Buy fuel (second pack on combat ships).
+        if (pptFuel is { } fuel && cargo < 0) BuyCargo(fuel);
+        if (pptFuel is { } fuel2 && cargo < 0 && combatShip) BuyCargo(fuel2);
+        // One dispenser item for combat ships.
+        if (combatShip && pptDispenser is { } disp && cargo < 0) BuyCargo(disp);
+        // Non-combat scout-like hulls: extra ammo for missile-less scouts, then
+        // prox (twice for the GT scout's extra range: cargo < -2 after the first)
+        // or the Technoflux plasma generator (twice).
+        if (!combatShip)
+        {
+            if (pptMissile is null && pptAmmo is { } extraAmmo && cargo < 0) BuyCargo(extraAmmo);
+            short? proxId = FurthestOfferedPartOrDefault(59);
+            if (proxId is { } pid && TryPartRecord(pid, out var proxPart) && InCatalog(pid)
+                && hull.CanMountPart(proxPart, 0))
+            {
+                if (cargo < 0) BuyCargo(pid);
+                if (cargo < -2) BuyCargo(pid);
+            }
+            else
+            {
+                short? plasId = FurthestOfferedPartOrDefault(65);
+                if (plasId is { } plid && TryPartRecord(plid, out var plasPart) && InCatalog(plid)
+                    && hull.CanMountPart(plasPart, 0))
+                {
+                    if (cargo < 0) BuyCargo(plid);
+                    if (cargo < 0) BuyCargo(plid);
+                }
+            }
+        }
+
+        // Fill up any remaining slots.
+        bool bBuyFuel = true;
+        while (cargo < 0)
+        {
+            if (pptMissile is { } missile) BuyCargo(missile);
+            else if (pptDispenser is { } dispenserId) BuyCargo(dispenserId);
+            else if (pptFuel is { } fuelId2 && bBuyFuel)
+            {
+                BuyCargo(fuelId2);
+                bBuyFuel = pptAmmo is null;
+            }
+            else if (pptAmmo is { } ammoId2) BuyCargo(ammoId2);
+            else
+            {
+                // Nothing else needed: an extra counter for an empty transport /
+                // EW bomber, then stop (remaining slots stay empty).
+                if (MountedPartAt(list, EquipmentType.ChaffLauncher, 0) is { } chaff
+                    && InCatalog(chaff.PartId))
+                    BuyCargo(chaff.PartId);
+                break;
+            }
+        }
+    }
+
+    private DataPartTypeIGC? MountedPartAt(List<ExpandedPartData> list, EquipmentType type, int mount)
+    {
+        foreach (var p in list)
+        {
+            int signed = unchecked((sbyte)p.MountId);
+            if (signed < 0) continue;
+            if (!TryPartRecord(p.PartId, out var part) || part.EquipmentType != type) continue;
+            if (type == EquipmentType.Weapon ? signed == mount : signed == 0) return part;
+        }
+        return null;
+    }
+
+    private short? CorePackId(byte packType)
+    {
+        if (_cat.Core?.PartTypes is { } parts)
+            foreach (var kv in parts.OrderBy(kv => kv.Key))
+                if (kv.Value.Type is DataPartTypeIGC.Pack pack && pack.PackType == packType)
+                    return kv.Key;
+        foreach (var p in _cat.Parts)
+            if (p.Type is DataPartTypeIGC.Pack pack && pack.PackType == packType)
+                return p.PartId;
+        return null;
     }
 
     /// <summary>P571 — resolve a preferred part id to the part the shop would
@@ -1446,6 +1921,188 @@ public sealed class ShopCustomLoadouts
 {
     internal Dictionary<(short HullId, int Slot), List<ExpandedPartData>> Slots { get; } = new();
 
+    private string? _coreName;
+    private IProfileStorage? _storage;
+    private string? _directory;
+
     /// <summary>Whether a loadout was saved for this hull in this slot.</summary>
     public bool Has(short hullId, int slot) => Slots.ContainsKey((hullId, slot));
+
+    /// <summary>P1149 — the extensionless core name whose file this store holds,
+    /// or null for an in-memory-only store.</summary>
+    public string? CoreName => _coreName;
+
+    /// <summary>The native file name pattern, per core (<c>loadouts_&lt;IGCStaticFile&gt;</c>,
+    /// clintlib.h:1908-1909,1956-1957), as JSON in this port.</summary>
+    public string FileName => _coreName is null ? "" : $"loadouts_{_coreName}.json";
+
+    /// <summary>P1149 — memory-only store (the pre-persistence behaviour used by
+    /// tests and models that are not a player profile).</summary>
+    public ShopCustomLoadouts() { }
+
+    /// <summary>P1149 — a store bound to one core's slot file: loads it at once,
+    /// dropping hulls/parts the core no longer has (native ImportCachedLoadout,
+    /// clintlib.h:2035-2107).</summary>
+    public ShopCustomLoadouts(string coreName, ShopCatalog? catalog = null,
+        IProfileStorage? storage = null, string? directory = null)
+    {
+        LoadCore(coreName, catalog, storage, directory);
+    }
+
+    /// <summary>P1149 — load the core's slot file (<c>LoadCustomLoadoutFile</c>,
+    /// clintlib.h:1901-1941). One file per core; switching cores clears the old
+    /// slots and reads the new file. A missing or corrupt file leaves an empty
+    /// store and never throws, and no other profile file is touched.</summary>
+    public bool LoadCore(string coreName, ShopCatalog? catalog = null,
+        IProfileStorage? storage = null, string? directory = null)
+    {
+        string normalized = NormalizeCoreName(coreName);
+        if (normalized.Length == 0) return false;
+        storage ??= ProfileStorage.Default;
+        if (_coreName == normalized && _storage == storage && _directory == directory) return true;
+
+        _coreName = normalized;
+        _storage = storage;
+        _directory = directory;
+        Slots.Clear();
+        return LoadFile(catalog);
+    }
+
+    private static string NormalizeCoreName(string coreName)
+    {
+        if (string.IsNullOrWhiteSpace(coreName)) return "";
+        string name = Path.GetFileName(coreName.Trim());
+        if (name.EndsWith(".igc", StringComparison.OrdinalIgnoreCase)) name = name[..^4];
+        return name;
+    }
+
+    private string FilePath() =>
+        Path.Combine(_directory ?? IntroPreferences.DirectoryPath, FileName);
+
+    private bool LoadFile(ShopCatalog? catalog)
+    {
+        if (_storage is not { } storage) return false;
+        try
+        {
+            string path = FilePath();
+            if (!storage.Exists(path)) return true;
+            string text = storage.ReadAllText(path);
+            if (string.IsNullOrWhiteSpace(text)) return true;
+            using var doc = JsonDocument.Parse(text);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object) return false;
+            if (doc.RootElement.TryGetProperty("core", out var coreProp)
+                && coreProp.ValueKind == JsonValueKind.String
+                && !string.Equals(coreProp.GetString(), _coreName, StringComparison.OrdinalIgnoreCase))
+                return false;   // another core's payload: never mix slots
+            if (!doc.RootElement.TryGetProperty("entries", out var entries)
+                || entries.ValueKind != JsonValueKind.Array)
+                return false;
+
+            static bool HullKnown(ShopCatalog? cat, short id)
+            {
+                if (cat is null) return true;
+                if (cat.Core is { } core) return core.HullTypes.ContainsKey(id);
+                return cat.Hulls.Any(h => h.HullId == id);
+            }
+            static bool PartKnown(ShopCatalog? cat, short id)
+            {
+                if (cat is null) return true;
+                if (cat.Core is { } core) return core.PartTypes.ContainsKey(id) || core.Launchers.ContainsKey(id);
+                return cat.Parts.Any(p => p.PartId == id)
+                    || (cat.Launchers?.Any(l => l.Part.PartId == id) ?? false);
+            }
+
+            foreach (var entry in entries.EnumerateArray())
+            {
+                if (entry.ValueKind != JsonValueKind.Object) continue;
+                if (!entry.TryGetProperty("slot", out var slotProp) || !slotProp.TryGetInt32(out int slot)) continue;
+                if (slot < 0 || slot >= 10) continue;
+                if (!entry.TryGetProperty("hullId", out var hullProp) || !hullProp.TryGetInt32(out int hullValue)) continue;
+                if (hullValue < short.MinValue || hullValue > short.MaxValue) continue;
+                short hullId = (short)hullValue;
+                if (!HullKnown(catalog, hullId)) continue;
+                if (!entry.TryGetProperty("parts", out var partsProp) || partsProp.ValueKind != JsonValueKind.Array) continue;
+
+                var parts = new List<ExpandedPartData>();
+                foreach (var part in partsProp.EnumerateArray())
+                {
+                    if (part.ValueKind != JsonValueKind.Object) continue;
+                    if (!part.TryGetProperty("partId", out var partProp) || !partProp.TryGetInt32(out int partValue)) continue;
+                    if (partValue < short.MinValue || partValue > short.MaxValue) continue;
+                    short partId = (short)partValue;
+                    if (!PartKnown(catalog, partId)) continue;
+                    if (!part.TryGetProperty("amount", out var amountProp) || !amountProp.TryGetInt32(out int amountValue)) continue;
+                    if (amountValue < 0 || amountValue > short.MaxValue) continue;
+                    if (!part.TryGetProperty("mount", out var mountProp) || !mountProp.TryGetInt32(out int mount)) continue;
+                    if (mount < sbyte.MinValue || mount > sbyte.MaxValue) continue;
+                    if (mount >= -5 && mount < 0 && parts.Any(p => unchecked((sbyte)p.MountId) == mount)) continue;
+                    int fraction = ExpandedPartData.FullyMounted;
+                    if (part.TryGetProperty("fractionMounted", out var fracProp)
+                        && fracProp.TryGetInt32(out int fracValue))
+                        fraction = Math.Clamp(fracValue, 0, 255);
+                    parts.Add(new ExpandedPartData(partId, (short)amountValue,
+                        unchecked((byte)(sbyte)mount), unchecked((byte)fraction)));
+                }
+                Slots[(hullId, slot)] = parts;
+            }
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException
+            or InvalidDataException or ArgumentException or FormatException)
+        {
+            Slots.Clear();
+            return false;
+        }
+    }
+
+    /// <summary>P1149 — native <c>SaveCustomLoadoutFile</c> (<c>clintlib.h:1944-1975</c>):
+    /// serialize every slot to the core's file atomically. A memory-only store
+    /// returns true (the in-memory save succeeded); storage failures return false
+    /// without throwing.</summary>
+    public bool SaveCustomLoadoutFile()
+    {
+        if (_storage is not { } storage || _coreName is null) return true;
+        try
+        {
+            using var stream = new MemoryStream();
+            using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+            {
+                writer.WriteStartObject();
+                writer.WriteNumber("version", 1);
+                writer.WriteString("core", _coreName);
+                writer.WriteStartArray("entries");
+                foreach (var kv in Slots.OrderBy(kv => kv.Key.Slot).ThenBy(kv => kv.Key.HullId))
+                {
+                    writer.WriteStartObject();
+                    writer.WriteNumber("slot", kv.Key.Slot);
+                    writer.WriteNumber("hullId", kv.Key.HullId);
+                    writer.WriteStartArray("parts");
+                    foreach (var part in kv.Value)
+                    {
+                        writer.WriteStartObject();
+                        writer.WriteNumber("partId", part.PartId);
+                        writer.WriteNumber("amount", part.Amount);
+                        writer.WriteNumber("mount", (sbyte)part.MountId);
+                        writer.WriteNumber("fractionMounted", part.FractionMounted);
+                        writer.WriteEndObject();
+                    }
+                    writer.WriteEndArray();
+                    writer.WriteEndObject();
+                }
+                writer.WriteEndArray();
+                writer.WriteEndObject();
+            }
+            string json = Encoding.UTF8.GetString(stream.ToArray());
+            string path = FilePath();
+            storage.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+            storage.WriteAllText(path + ".tmp", json);
+            storage.Move(path + ".tmp", path, overwrite: true);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException
+            or JsonException or ArgumentException)
+        {
+            return false;
+        }
+    }
 }

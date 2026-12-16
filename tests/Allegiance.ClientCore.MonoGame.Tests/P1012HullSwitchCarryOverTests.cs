@@ -49,7 +49,8 @@ public class P1012HullSwitchCarryOverTests
         new(id, amount, mount, ExpandedPartData.FullyMounted);
 
     private static (short Id, byte Mount, short Amount)[] Shape(IEnumerable<ExpandedPartData> parts) =>
-        parts.Select(p => (p.PartId, p.MountId, p.Amount)).OrderBy(x => x).ToArray();
+        parts.Where(p => unchecked((sbyte)p.MountId) >= 0)
+            .Select(p => (p.PartId, p.MountId, p.Amount)).OrderBy(x => x).ToArray();
 
     private static (short Id, byte Mount, short Amount)[] Expect(params (short Id, byte Mount, short Amount)[] parts) =>
         parts.OrderBy(x => x).ToArray();
@@ -157,7 +158,8 @@ public class P1012HullSwitchCarryOverTests
         {
             var part = Catalog.Parts.Cast<DataPartTypeIGC?>().FirstOrDefault(x => x!.Value.PartId == p.PartId)
                 ?? Catalog.Launchers!.First(l => l.Part.PartId == p.PartId).Part;
-            Assert.True(scout.CanMountPart(part, p.MountId), $"part {p.PartId} at mount {p.MountId}");
+            int signedMount = unchecked((sbyte)p.MountId);
+            Assert.True(scout.CanMountPart(part, signedMount), $"part {p.PartId} at mount {signedMount}");
         }
         Assert.Empty(m.ChosenPartsThatDontFitEffectiveHull);
     }
@@ -375,8 +377,9 @@ public class P1012HullSwitchCarryOverTests
     }
 
     /// <summary>The server refunds the whole docked ship, cargo included
-    /// (FedSrv.CPP:6183, shipIGC.h:396-406); the shop sends no cargo, so the hold
-    /// is sold back and the shown cost says so. Packs are free (packigc.h:80-83).</summary>
+    /// (FedSrv.CPP:6183, shipIGC.h:396-406). P1149: the shop's pending ship now
+    /// carries that cargo too, so a buy keeps the hold instead of selling it back.
+    /// Packs are free (packigc.h:80-83).</summary>
     [Trait("Requires", "Artwork")]
     [SkippableFact]
     public void Current_ship_value_counts_the_cargo_hold()
@@ -391,8 +394,8 @@ public class P1012HullSwitchCarryOverTests
         var m = new ShopModel(Catalog, AdvScout, new[] { Part(Sanctuary, 0, 1) }, money: 0, currentCargo: cargo);
 
         Assert.Equal(300, m.CurrentShipValue);            // 1 mounted + 2 in the hold, pack 0
-        Assert.Equal(100, m.NewLoadoutValue);
-        Assert.Equal(-200, m.Cost);
+        Assert.Equal(300, m.NewLoadoutValue);             // mounted 1 + the carried cargo 2
+        Assert.Equal(0, m.Cost);
     }
 
     /// <summary>The "will be dropped" projection uses the server's per-mount test

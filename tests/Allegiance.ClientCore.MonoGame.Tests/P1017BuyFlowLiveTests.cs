@@ -452,12 +452,15 @@ public sealed class P1017BuyFlowLiveTests
         var outcome = rig.SendAndAwait(session, shop, flow, order with { Parts = unmounted });
 
         Assert.True(outcome.Complete);
-        Assert.Equal(unmounted.Length, serverShip.Parts.Count);
-        Assert.All(serverShip.Parts, p => Assert.Equal(1f, p.MountedFraction));                 // Arm(), weaponIGC.h:149-153
-        var acked = Rig.Own(session).Loadout!;
+        // P1149 — the request carries the cargo hold at negative mounts too.
+        var serverAll = serverShip.Parts.Concat(serverShip.CargoHold.OfType<MountedPart>()).ToList();
+        Assert.Equal(unmounted.Length, serverAll.Count);
+        Assert.All(serverAll, p => Assert.Equal(1f, p.MountedFraction));                    // Arm(), weaponIGC.h:149-153
+        var own = Rig.Own(session);
+        var acked = own.Loadout!.Concat(own.Cargo ?? []).ToList();
         Assert.Equal(unmounted.Length, acked.Count);
         Assert.All(acked, p => Assert.Equal(ExpandedPartData.FullyMounted, p.FractionMounted));
-        Assert.All(shop.CurrentParts, p => Assert.Equal(ExpandedPartData.FullyMounted, p.FractionMounted));
+        Assert.All(shop.CurrentParts.Concat(shop.CurrentCargo), p => Assert.Equal(ExpandedPartData.FullyMounted, p.FractionMounted));
     }
 
     // ── 5. the spawn ship's refund ───────────────────────────────────────────

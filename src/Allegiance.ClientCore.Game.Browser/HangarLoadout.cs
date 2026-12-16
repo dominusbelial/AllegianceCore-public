@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Platform;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.State;
 using Allegiance.Core;
@@ -87,6 +88,22 @@ public sealed class BrowserHangarModel
 
     /// <summary>The docked shop (<c>Game1.Panes.cs:177-196</c>). Null while not docked.</summary>
     public ShopModel? Shop { get; private set; }
+
+    /// <summary>P1149 — the browser's per-core custom-loadout slot store (native
+    /// <c>m_customLoadouts</c>, clintlib.h:826, persisted per core through the
+    /// resident profile storage). Shared by every dock and restart.</summary>
+    private readonly ShopCustomLoadouts _customLoadouts = new();
+
+    /// <summary>P1149 — direct accessors for the browser's custom-loadout slots
+    /// (the desktop Ctrl+digit hotkeys are not bound in the browser input map).</summary>
+    public ShopCustomLoadouts CustomLoadouts => _customLoadouts;
+    public bool SaveCustomLoadoutToSlot(int slot)
+    {
+        if (Shop is not { } shop) return false;
+        shop.SaveCustomLoadoutToSlot(slot);
+        return shop.SaveCustomLoadoutFile();
+    }
+    public void RestoreCustomLoadout(int slot) => Shop?.RestoreCustomLoadout(slot);
 
     /// <summary>The V2 view model, rebuilt when the shop, the tech set, the station's
     /// local tech or the source ship changes (<c>Game1.LoadoutV2.cs:64-95</c>).</summary>
@@ -220,8 +237,14 @@ public sealed class BrowserHangarModel
             && world.Stations.TryGetValue(own.StationId, out var station)
             && Catalog.StationTypes.TryGetValue(station.StationTypeId, out var type))
             offerCat = Catalog.FilteredFor(type.TtbmLocal, world.DevelopmentTechsFor(world.MySideId ?? -1));
+        // P1149 — one custom-loadout file per static core, read when the core is
+        // first known (native LoadCustomLoadoutFile, clintlib.h:1901-1941).
+        string coreName = world.Mission?.StaticCoreFile ?? "";
+        if (string.IsNullOrWhiteSpace(coreName))
+            coreName = System.IO.Path.GetFileNameWithoutExtension(ShopCatalog.CoreFileName);
+        _customLoadouts.LoadCore(coreName, Catalog, ProfileStorage.Default);
         Shop = new ShopModel(offerCat, own.HullId, own.Loadout ?? [], world.MyMoney,
-            customLoadouts: null, currentCargo: own.Cargo,
+            customLoadouts: _customLoadouts, currentCargo: own.Cargo,
             // The browser head has no local server, so there is no "training" ledger
             // to bypass: the server's own hardware ledger is authoritative (the
             // desktop's `_embeddedHost is not null` branch cannot apply).
@@ -290,12 +313,29 @@ public sealed class BrowserHangarModel
     private void RestoreLifepodLoadout(ClientWorld world, ShipEntity own)
     {
         if (Shop is not { } shop || shop.ChosenHullId is not null) return;
-        if (!world.OwnShipDockedInLifepod || shop.EffectiveHullId != own.HullId) return;
-        bool restored = world.OwnSavedLoadout is { } saved
-            ? shop.RestoreSavedLoadout(saved.HullId, saved.Parts)
-            : shop.RestoreDefaultLoadout();
-        if (!restored) return;
-        LastAction = $"docked in a lifepod: restored last loadout hull {shop.EffectiveHullId} + {shop.ChosenParts.Count} part(s)";
+        if (world.OwnShipDockedInLifepod && shop.EffectiveHullId == own.HullId)
+        {
+            var cached = world.OwnSavedLoadout is { } saved ? Combined(saved) : null;
+            bool restored = cached is not null
+                ? shop.RestoreSavedLoadout(world.OwnSavedLoadout!.HullId, cached)
+                : shop.RestoreDefaultLoadout();
+            if (!restored) return;
+            LastAction = $"docked in a lifepod: restored last loadout hull {shop.EffectiveHullId} + {shop.ChosenParts.Count} part(s)";
+            return;
+        }
+        // P1149 — same-hull RestoreLoadout at screen open (clintlib.h:1489-1628).
+        if (!shop.RestoredAtOpen && world.OwnSavedLoadout is { } same
+            && same.HullId == shop.CurrentHullId && same.HullId == own.HullId
+            && !world.OwnShipDockedInLifepod
+            && shop.RestoreSavedLoadout(same.HullId, Combined(same)))
+            LastAction = $"same-hull RestoreLoadout: hull {shop.EffectiveHullId} + {shop.ChosenParts.Count} part(s)";
+    }
+
+    private static List<ExpandedPartData> Combined(ClientWorld.SavedLoadout saved)
+    {
+        var cached = new List<ExpandedPartData>(saved.Parts);
+        cached.AddRange(saved.Cargo);
+        return cached;
     }
 
     /// <summary>The V2 view model (<c>Game1.LoadoutV2.cs:64-95</c>), rebuilt only when

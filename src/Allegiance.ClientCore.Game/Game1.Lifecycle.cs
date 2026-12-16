@@ -397,6 +397,13 @@ public sealed partial class Game1
         // current ship and launch/undock stay usable.
         _shopCatalog = Rendering.ShopCatalog.TryLoad(_assets);
         if (_shopCatalog?.Core is { } startupCore) _assetMissionCores["PCore001"] = startupCore;
+        // P1149 — native LoadCustomLoadoutFile reads the core's custom-loadout
+        // slots when the mission core is entered (clintlib.h:1901-1941,
+        // appmsg.cpp:3043); read the startup core's file now, and Game1.Panes
+        // switches to the mission core's file if the mission uses another core.
+        if (_shopCatalog is not null)
+            _shopCustomLoadouts.LoadCore(System.IO.Path.GetFileNameWithoutExtension(Rendering.ShopCatalog.CoreFileName),
+                _shopCatalog, Allegiance.ClientCore.MonoGame.Platform.ProfileStorage.Default);
         WireSession(_session);
         // P465b — cache the core's projectile-type table once (from the same
         // loaded core the shop catalogue reads) so the per-frame bolt gather can

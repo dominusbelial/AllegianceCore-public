@@ -63,10 +63,12 @@ public class P571DefaultLoadoutTests
         var parts = m.ChosenParts;
         Assert.True(parts.Count > 0, "a newly chosen hull must carry its default loadout, never 0 parts");
         var expected = new HashSet<short> { 80, 81, 33, 153, 21 }; // Counter 1, EWS Probe 1, PW Gat Gun 1, MRM Seeker 1, Sm Shield 1
-        Assert.Equal(expected, parts.Select(p => p.PartId).ToHashSet());
+        var mounted = parts.Where(p => unchecked((sbyte)p.MountId) >= 0).ToArray();
+        Assert.Equal(expected, mounted.Select(p => p.PartId).ToHashSet());
 
-        // Each default part truly mounts the Adv Scout (native CanMount gate).
-        foreach (var p in parts)
+        // Each mounted default part truly mounts the Adv Scout (native CanMount);
+        // P1149 cargo entries ride at negative mounts (any part fits cargo).
+        foreach (var p in mounted)
         {
             var pt = LookupPart(p.PartId);
             Assert.True(pt is { } pp && Hull(285).CanMountPart(pp), $"default part {p.PartId} must mount hull 285");
@@ -98,7 +100,7 @@ public class P571DefaultLoadoutTests
         Assert.Contains(parts, p => p.PartId == 13);    // Mine Pack (Dispenser)
         Assert.Contains(parts, p => p.PartId == 21);    // Sm Shield
         Assert.Contains(parts, p => p.PartId == 150);   // SRM Dumbfire (Magazine)
-        foreach (var p in parts)
+        foreach (var p in parts.Where(p => unchecked((sbyte)p.MountId) >= 0))
         {
             var pt = LookupPart(p.PartId);
             Assert.True(pt is { } pp && Hull(288).CanMountPart(pp), $"part {p.PartId} must mount hull 288");
@@ -120,7 +122,7 @@ public class P571DefaultLoadoutTests
         Assert.True(parts.Count > 0, "a new bomber hull must carry its default loadout");
         Assert.Contains(parts, p => p.PartId == 22);    // Med Shield
         Assert.Contains(parts, p => p.PartId == 80);    // Counter
-        foreach (var p in parts)
+        foreach (var p in parts.Where(p => unchecked((sbyte)p.MountId) >= 0))
         {
             var pt = LookupPart(p.PartId);
             Assert.True(pt is { } pp && Hull(124).CanMountPart(pp), $"default part {p.PartId} must mount hull 124");
@@ -143,7 +145,7 @@ public class P571DefaultLoadoutTests
         Assert.DoesNotContain(m.ChosenParts, p => p.PartId == 59);   // Prox Mine
         Assert.DoesNotContain(m.ChosenParts, p => p.PartId == 168);  // Tower AC Drone
         Assert.Contains(m.ChosenParts, p => p.PartId == 22);         // Med Shield still there
-        foreach (var p in m.ChosenParts)
+        foreach (var p in m.ChosenParts.Where(p => unchecked((sbyte)p.MountId) >= 0))
         {
             var pt = LookupPart(p.PartId);
             Assert.True(pt is { } pp && Hull(290).CanMountPart(pp), $"part {p.PartId} must mount hull 290");
@@ -196,7 +198,7 @@ public class P571DefaultLoadoutTests
         Assert.True(m.WillSwapHull);
 
         Assert.True(m.ChosenParts.Count > 0, "an all-tech hull swap must resolve a non-empty default loadout, never 0");
-        foreach (var p in m.ChosenParts)
+        foreach (var p in m.ChosenParts.Where(p => unchecked((sbyte)p.MountId) >= 0))
         {
             var pt = LookupPart(p.PartId);
             Assert.True(pt is { } pp && Hull(299).CanMountPart(pp), $"default part {p.PartId} must mount hull 299");

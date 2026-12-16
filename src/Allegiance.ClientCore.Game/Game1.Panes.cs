@@ -174,6 +174,13 @@ public sealed partial class Game1
                     // item the player hadn't researched or couldn't afford.)
                     offerCat = _shopCatalog.FilteredFor(stype.TtbmLocal, world.DevelopmentTechsFor(world.MySideId ?? -1));
                 }
+                // P1149 — native LoadCustomLoadoutFile reads this core's custom
+                // loadout slots at mission entry (clintlib.h:1901-1941, appmsg.cpp:3043).
+                string coreName = world.Mission?.StaticCoreFile ?? "";
+                if (string.IsNullOrWhiteSpace(coreName))
+                    coreName = System.IO.Path.GetFileNameWithoutExtension(ShopCatalog.CoreFileName);
+                _shopCustomLoadouts.LoadCore(coreName, _shopCatalog ?? offerCat,
+                    Allegiance.ClientCore.MonoGame.Platform.ProfileStorage.Default);
                 _shopModel = new Rendering.ShopModel(
                     offerCat,
                     mySe.HullId,
@@ -416,10 +423,12 @@ public sealed partial class Game1
             {
                 shop.SaveCustomLoadoutToSlot(d);
                 // Native load.cpp:2233-2235 — post the save line, then cue only
-                // on save success (always true for the in-memory store).
+                // on the slot file save's success (P1149: a memory-only store
+                // reports success, as before).
                 _session.World.PostSystemLine($"Saved {hull} loadout {d}");
-                UiSounds?.PlayPositiveClick();
-                Console.WriteLine($"[monogame] custom loadout {d} saved for hull {shop.EffectiveHullId} (positiveButtonClickSound)");
+                bool saved = shop.SaveCustomLoadoutFile();
+                if (saved) UiSounds?.PlayPositiveClick();
+                Console.WriteLine($"[monogame] custom loadout {d} saved for hull {shop.EffectiveHullId} (file saved={saved}, positiveButtonClickSound={(saved ? "yes" : "no")})");
             }
             // P1015 — on the Loadout V2 screen a plain digit bound to a column-focus
             // verb (default 1 and 2) is that verb, not a restore.
@@ -2298,12 +2307,33 @@ public sealed partial class Game1
     private void RestoreLifepodLoadout(ClientWorld world, ShipEntity mySe)
     {
         if (_shopModel is not { } shop || shop.ChosenHullId is not null) return;
-        if (!world.OwnShipDockedInLifepod || shop.EffectiveHullId != mySe.HullId) return;
-        if (world.OwnSavedLoadout is { } saved && shop.RestoreSavedLoadout(saved.HullId, saved.Parts))
-            Console.WriteLine($"[monogame] docked in a lifepod: restored last loadout hull {shop.EffectiveHullId} "
-                + $"+ {shop.ChosenParts.Count} part(s) (native RestoreLoadout, clintlib.h:1876-1886)");
-        else if (world.OwnSavedLoadout is null && shop.RestoreDefaultLoadout())
-            Console.WriteLine($"[monogame] docked in a lifepod with no saved loadout: fresh ship hull {shop.EffectiveHullId} "
-                + $"+ {shop.ChosenParts.Count} default part(s) (native ReplaceLoadout fallback, clintlib.h:1850-1868)");
+        if (world.OwnShipDockedInLifepod && shop.EffectiveHullId == mySe.HullId)
+        {
+            if (world.OwnSavedLoadout is { } saved && RestoreFromSaved(shop, saved))
+                Console.WriteLine($"[monogame] docked in a lifepod: restored last loadout hull {shop.EffectiveHullId} "
+                    + $"+ {shop.ChosenParts.Count} part(s) (native RestoreLoadout, clintlib.h:1876-1886)");
+            else if (world.OwnSavedLoadout is null && shop.RestoreDefaultLoadout())
+                Console.WriteLine($"[monogame] docked in a lifepod with no saved loadout: fresh ship hull {shop.EffectiveHullId} "
+                    + $"+ {shop.ChosenParts.Count} default part(s) (native ReplaceLoadout fallback, clintlib.h:1850-1868)");
+            return;
+        }
+        // P1149 — same-hull RestoreLoadout at screen open (clintlib.h:1489-1628):
+        // the cached head loadout belongs to the docked ship's own base hull.
+        if (!shop.RestoredAtOpen && world.OwnSavedLoadout is { } same
+            && same.HullId == shop.CurrentHullId && same.HullId == mySe.HullId
+            && !world.OwnShipDockedInLifepod)
+        {
+            if (RestoreFromSaved(shop, same))
+                Console.WriteLine($"[monogame] same-hull RestoreLoadout: hull {shop.EffectiveHullId} "
+                    + $"+ {shop.ChosenParts.Count} part(s) (clintlib.h:1489-1628)");
+        }
+    }
+
+    private static bool RestoreFromSaved(Rendering.ShopModel shop,
+        Allegiance.ClientCore.State.ClientWorld.SavedLoadout saved)
+    {
+        var cached = new List<ExpandedPartData>(saved.Parts);
+        cached.AddRange(saved.Cargo);
+        return shop.RestoreSavedLoadout(saved.HullId, cached);
     }
 }

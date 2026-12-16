@@ -12590,3 +12590,30 @@ The remaining Fast failures are all previously ledgered non-task families:
 Sweep 2's over-limit Fast cases were the same heavy-fixture families recorded
 above (P814b, SC2 nanite civ 3/25, P796 varied civ 25/35, P999 civ 5, P1000
 civ 3, MinerDecisionCycle); no threshold or quarantine changed.
+
+## P1149 Fast sweep observations — 2026-12-16 UTC-05:00
+
+The P1149 client hangar/loadout parity lane ran the locked Fast sweep once on
+the final tree (`~/allegiance-evidence/P1149/logs/fast-tier.log`,
+`~/allegiance-evidence/P1149/fast-results/summary.json`): **17,985 tests in
+636.9 s, FAIL**. Every task test passed (new P1149 14/14; affected shop/loadout
+407/407 ×3; browser P1070 20/20 ×3; ClientCore P996 saved-loadout 6/6 ×3).
+The only assertion failures were two already-ledgered non-task families:
+
+| Test | Sweep observation | Fresh isolated follow-up |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | exact ledgered software-GL hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | **fail 3/3** both cases (19 passed each run, `fail-p1091-run1..3.log`) — persistent renderer characterization already recorded above; no HUD/renderer source changed |
+| `Skins.JetTargetLockTests.Draw_with_a_locked_leading_ordered_target_allocates_nothing` | sweep allocation assertion | **pass / pass / pass** (`fail-jet-run1..3.log`, ~58 ms each) — ledgered load-sensitive allocation family |
+
+Six Fast executions exceeded the calibrated 11.602 s limit, all previously
+ledgered heavy-fixture families (P796 varied civ 35/25, SC2 nanite civ 3/25,
+P814b turret carrier, P999 strategy civ 5); no threshold/quarantine
+changed.
+
+The lane's showcase 5× sanity run (client-only change, bots untouched) was
+**4 pass + 1 fail**: run 2 failed the arrival-window assertion
+`Most showcase ships must reach their objectives` (reached 23/30 vs ≥24;
+longest speed<1 with a target 2.004 s, so the 5-second park rule never fired;
+11 kills, 2,124 hits, 480.1 s) — the ledgered load-sensitive arrival-window
+family (P996-era 5 pass + 1 fail per 6-run arm). **3× isolated: pass / pass /
+pass** (6m33s / 2m28s / 4m13s, `showcase-isolated-run1..3.log`).
