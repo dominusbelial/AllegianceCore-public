@@ -211,6 +211,35 @@ public sealed class P657SpawnReliabilityTests
         Assert.Equal(1, validations);
     }
 
+    [Fact]
+    public void Partial_grant_retries_with_the_granted_loadout_without_the_dropped_part()
+    {
+        using var peer = new Peer(true);
+        var own = peer.Observe();
+        var grantedParts = new[] { new ExpandedPartData(1, 1, 0, ExpandedPartData.FullyMounted) };
+        int sends = 0;
+        BuyLoadoutAck? resent = null;
+        var full = SpawnLaunch.Confirm("bot", () => true, own, () =>
+        {
+            sends++;
+            Feed(peer.Wire, new BuyLoadoutAck { HullId = 15, FBoughtEverything = false, FLaunch = false, Parts = grantedParts });
+        }, peer.Acks, _ => { }, 15000, ImmediateWait,
+            resend: ack =>
+            {
+                resent = ack;
+                sends++;
+                Feed(peer.Wire, new BuyLoadoutAck { HullId = ack.HullId, FBoughtEverything = true, FLaunch = true, Parts = ack.Parts });
+                Feed(peer.Wire, new SetCluster { Ship = Pose(7), SectorId = 2 });
+            });
+        Assert.Equal(2, sends);
+        Assert.NotNull(resent);
+        Assert.False(resent!.FBoughtEverything);
+        Assert.False(resent.FLaunch);
+        Assert.Equal(grantedParts, resent.Parts);
+        Assert.True(full.FLaunch);
+        Assert.True(full.FBoughtEverything);
+    }
+
     private static BotManager.SpawnResult Result(string name, short side) =>
         new(name, 7, side, "fighter", 1, new(15, []), null);
 

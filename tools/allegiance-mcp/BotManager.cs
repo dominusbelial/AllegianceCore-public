@@ -635,7 +635,8 @@ internal sealed partial class BotManager : IDisposable
             var ownLaunched = SpawnLaunch.Observe(b, shipId);
             b.ResetBuyLoadoutAcks();
             granted = BuyAndConfirmLaunch(name, hullId, finalParts, () => b.Connected, ownLaunched,
-                () => b.SendBuyLoadout(hullId, fLaunch: true, finalParts), () => b.BuyLoadoutAcks, out grantWarning);
+                () => b.SendBuyLoadout(hullId, fLaunch: true, finalParts), () => b.BuyLoadoutAcks, out grantWarning,
+                resend: ack => b.SendBuyLoadout(ack.HullId, fLaunch: true, ack.Parts));
             // P796 — real launch ack coverage rows (idle/weave path).
             WeaponCoverage.Global.RecordPurchase(actualSide, granted.HullId, granted.Parts);
             DiagnoseProbeLaunch(name, shipId, actualSide);
@@ -739,11 +740,12 @@ internal sealed partial class BotManager : IDisposable
     }
 
     private static LoadoutGrant BuyAndConfirmLaunch(string name, short hullId, IReadOnlyList<ExpandedPartData> parts,
-        Func<bool> connected, Func<bool> ownLaunched, Action send, Func<IReadOnlyList<BuyLoadoutAck>> acks, out string? warning)
+        Func<bool> connected, Func<bool> ownLaunched, Action send, Func<IReadOnlyList<BuyLoadoutAck>> acks, out string? warning,
+        Action<BuyLoadoutAck>? resend = null)
     {
         var ack = SpawnLaunch.Confirm(name, connected, ownLaunched, send, acks,
             a => EvaluateGrant(name, hullId, parts, new LoadoutGrant(a.HullId, a.Parts)), SpawnLaunch.TimeoutMs,
-            matches: a => a.HullId == hullId || IsSuccessorOf(hullId, a.HullId));
+            matches: a => a.HullId == hullId || IsSuccessorOf(hullId, a.HullId), resend: resend);
         var grant = new LoadoutGrant(ack.HullId, ack.Parts.ToList());
         warning = EvaluateGrant(name, hullId, parts, grant);
         return grant;
@@ -853,7 +855,8 @@ internal sealed partial class BotManager : IDisposable
         }
         else
             granted = BuyAndConfirmLaunch(name, hullId, parts, () => cs.Connected && !cs.Lost, ownLaunched,
-                () => cs.SendBuyLoadout(hullId, fLaunch: true, parts), () => cs.BuyLoadoutAcks, out warning);
+                () => cs.SendBuyLoadout(hullId, fLaunch: true, parts), () => cs.BuyLoadoutAcks, out warning,
+                resend: ack => cs.SendBuyLoadout(ack.HullId, fLaunch: true, ack.Parts));
         // P796 — a real launch ack: the hull was bought and launched and every
         // granted part is equipped (coverage rows).
         if (departure?.BoughtDocked != true)

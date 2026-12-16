@@ -3594,6 +3594,69 @@ public sealed partial class Ship : Model, IShipIgc
         return part;
     }
 
+    /// <summary>
+    /// P1148 — move an existing detached <see cref="MountedPart"/> object (the
+    /// old ship's part saved aside before the loadout rebuild) onto this ship,
+    /// the port of native <c>CshipIGC::PurchaseShipLoadout</c>'s salvage branch
+    /// <c>ppart-&gt;SetShip(this, mountID); ppart-&gt;Arm();</c>
+    /// (<c>Igc/shipIGC.h:1049-1052</c>). Keeps the instance (identity, part
+    /// type, amount when the caller keeps it) and arms it exactly as
+    /// <see cref="MountPart"/> arms a fresh part: weapon <c>NextFire</c> and
+    /// launcher <c>TimeLoaded</c> reset to <see cref="LastUpdate"/>, shield
+    /// charge full, mount fraction 1. Cargo mounts store the same instance in
+    /// the hold (native cargo parts live in the same <c>m_parts</c> list).
+    /// </summary>
+    public MountedPart? RemountReusedPart(MountedPart part, short amount, byte mountId, byte fractionMounted, bool freeSpawn)
+    {
+        if (amount < 0 || _parts.Count + _cargo.Count(p => p is not null) >= byte.MaxValue) return null;
+        int signedMount = unchecked((sbyte)mountId);
+        if (signedMount < 0 && (signedMount < -CargoCapacity || _cargo[CargoSlotForMount(signedMount)] is not null)) return null;
+
+        short clamped = ClampPartAmount(_hull, Mission?.Core, part.Type, amount);
+        if (part.FunctionalWeapon is { } oldWeapon) _weapons.Remove(oldWeapon);
+        part.Amount = clamped;
+        part.FreeSpawn = freeSpawn;
+        part.FractionMounted = fractionMounted;
+        part.FunctionalWeapon = null;
+
+        if (signedMount < 0)
+        {
+            part.MountId = 0;
+            _cargo[CargoSlotForMount(signedMount)] = part;
+            BumpLoadout();
+            RaiseLoadoutChange(part, LoadoutChange.Mounted);
+            return part;
+        }
+
+        part.MountId = mountId;
+        if (part.Type.Type is DataPartTypeIGC.Cloak)
+            DeactivateCloak();
+
+        if (part.Type.Type is DataPartTypeIGC.Weapon w && Mission is { } mission
+            && mission.Core.ProjectileTypes.TryGetValue(w.ProjectileTypeId, out var projectileType))
+        {
+            var weapon = new Weapon(this, w, projectileType, mountId) { SourcePartId = part.Type.PartId };
+            _weapons.Add(weapon);
+            BindTurretGunner(weapon);
+            part.FunctionalWeapon = weapon;
+        }
+
+        // Arm() readiness state (weaponIGC.h:149-153, magazineigc.h:100-104,
+        // dispenserigc.h:101-105): a fully mounted launcher is loaded now.
+        if (part.Type.Type is DataPartTypeIGC.MissileLauncher ml && Mission is { } m
+            && m.Core.MissileTypes.TryGetValue(ml.ExpendableTypeId, out var mt))
+            part.TimeLoaded = part.MountedFraction >= 1f ? LastUpdate : LastUpdate + 1.0 / MountRate() + mt.LoadTime;
+        if (DispenserLoadTime(part) is { } loadTime)
+            part.TimeLoaded = part.MountedFraction >= 1f ? LastUpdate : LastUpdate + 1.0 / MountRate() + loadTime;
+
+        _parts.Add(part);
+        BumpLoadout();
+        if (part.Type.Type is DataPartTypeIGC.Shield)
+            _shieldFraction = part.MountedFraction >= 1f ? 1f : 0f;
+        RaiseLoadoutChange(part, LoadoutChange.Mounted);
+        return part;
+    }
+
     /// <summary>Install purchased cargo at a signed wire mount, without
     /// realizing equipment. Native ProcessShipLoadout/CreateAndAddPart uses
     /// the signed mount (shipIGC.h:901-921,1030-1039; shipIGC.cpp:1520-1548).</summary>

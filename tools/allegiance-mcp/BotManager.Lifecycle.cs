@@ -209,7 +209,25 @@ internal sealed partial class BotManager
             lock (cs.Gate)
                 if (departure.HoldAtDock(cs, bot.Side, bot.ShipId, now)) return;
         if (bot.RelaunchAttempts == 0 && prepareFinale) PrepareFinaleRelaunch(bot, now);
-        if (bot.TechLoadouts)
+        // P1148 — native launches only when everything was bought
+        // (FedSrv/FedSrv.CPP:6247). If a staged hull was granted but a requested
+        // part was dropped, the ACK carries the real granted loadout with
+        // fLaunch=false; re-request THAT loadout (without the missing part), as
+        // the native client's OnPurchaseCompleted copies the real ship
+        // (load.cpp:2193-2205). A refusal that kept the old hull (e.g. funds)
+        // still goes through the normal previous-legal-loadout fallback.
+        bool retryGranted;
+        IReadOnlyList<ExpandedPartData>? retryParts = null;
+        short retryHull = bot.HullId;
+        if (bot.LoadoutRefused && bot.Granted.Parts is { } grantedParts
+            && (bot.Granted.HullId == bot.HullId || IsSuccessorOf(bot.HullId, bot.Granted.HullId)))
+        {
+            retryGranted = true;
+            retryParts = grantedParts;
+            retryHull = bot.Granted.HullId;
+        }
+        else retryGranted = false;
+        if (bot.TechLoadouts && !retryGranted)
         {
             if (double.IsNegativeInfinity(bot.PurchaseScheduledAt))
                 bot.PurchaseScheduledAt = bot.PurchasePacer?.Reserve(now) ?? now;
@@ -230,7 +248,9 @@ internal sealed partial class BotManager
         bot.RelaunchAt = now;
         bot.RelaunchAckHandled = false;
         bot.PurchaseScheduledAt = double.NegativeInfinity;
-        (send ?? ((hull, launch, parts) => cs.SendBuyLoadout(hull, launch, parts)))(bot.HullId, true, bot.Parts ?? []);
+        short launchHull = retryGranted ? retryHull : bot.HullId;
+        IReadOnlyList<ExpandedPartData> launchParts = retryGranted ? retryParts! : (bot.Parts ?? []);
+        (send ?? ((hull, launch, parts) => cs.SendBuyLoadout(hull, launch, parts)))(launchHull, true, launchParts);
     }
 
     private static void HandleRelaunchAck(ActiveBot bot, ConnectionSession cs)

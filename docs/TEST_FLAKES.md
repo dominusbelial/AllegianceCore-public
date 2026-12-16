@@ -12556,3 +12556,37 @@ strategy reachability civ 5 14.990 s). The P814b/P796-civ-35/SC2-civ-25/P999
 entries match the slow-execution families ledgered in the RS-H69N section
 above; the remaining four are the same heavy fixture families at margins close
 to the calibrated limit. No new cause is inferred and no threshold changed.
+
+## P1148 Fast sweep observations — 2026-12-16 UTC-05:00
+
+The P1148 server BUY_LOADOUT parity lane ran the locked Fast sweep twice
+(`~/allegiance-evidence/P1148/logs/fast-tier.log`, 17,971 cases in 653.9 s;
+`fast-tier-2.log`, 17,971 cases in 700.1 s) after updating the bot-side
+partial-grant retry and the P334 hull-swap expectation. Sweep 1 exposed one
+real task bug: `SpawnLaunch.Confirm`'s retry treated the previous attempt's
+refused ACK as the new attempt's answer, so MCP idle/weave bots
+(`P693TeamLimitsLiveTests`, `ClientReadyUpUnfreezesNormalMapLiveTests`) reported
+"purchase was answered without launch"; the retry now ignores ACKs seen before
+the retry send, and those classes plus `P657SpawnReliabilityTests` and the
+adapted `HullSwapClientLiveTests.Hull_swap_into_an_incompatible_hull_drops_the_part_on_the_clients_loadout_Live`
+passed **33/33 ×3** alone (`fix-tests-3x.log`). `HullSwapClientLiveTests` now
+pins the native rule: the incompatible hull is granted and swapped in place,
+the dropped part makes the buy incomplete, the ACK has `fLaunch=false`, and the
+ship stays docked.
+
+The remaining Fast failures are all previously ledgered non-task families:
+
+| Test | Sweep observation | Fresh isolated follow-up |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | Both sweeps: exact ledgered software-GL hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | **fail 3/3** both cases (`nontask-isolated-3x.log`) — persistent renderer characterization already recorded above; no HUD/renderer source changed |
+| `Skins.JetTargetLockTests.Draw_with_a_locked_leading_ordered_target_allocates_nothing` | Sweep 1: 5,128 B / 128 frames | **pass / pass / pass** (`nontask-isolated-3x.log`) — ledgered load-sensitive allocation family |
+| `NaniteThreatBonusLiveTests.Threat_target_earns_2x_repair_credit_over_wire` | Sweep 1: bomber credit 0.000 vs 1.000 | **pass / pass / pass** (`nontask-isolated-3x.log`) — existing wire-credit receipt family |
+| `FullSessionIntegrationTests.FullSession_Join_Ready_Loadout_Launch_Movement_Chat_Compose` | Sweep 1: expected side -2, observed 0 at line 229 | **pass / pass / pass** (`nontask-isolated-3x.log`) — ledgered side-export ordering family |
+| `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` | Sweep 2: pursuer never took wake-mine damage | **pass / pass / pass** (`sweep2-isolated-3x.log`) — ledgered P877 loopback/loadout timing family |
+| `P813cReconnectGraceTests.Wrong_token_refuses_only_the_claimant_and_the_original_resumes` | Sweep 2: null ACK race | **pass / pass / pass** (`sweep2-isolated-3x.log`) — existing reconnect-grace receipt family |
+| `P467E2eGunDamageDevLiveTests.Completing_dev_143_raises_gun_damage_in_combat` | Sweep 2: missed single-round damage observation | **pass / pass / pass** (`sweep2-isolated-3x.log`) — ledgered gun/development live family |
+| `MinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle_indefinitely_after_first_sell` | Sweep 2: cycle 1 sell missed (46.288 s, also over limit) | **pass / pass / pass** (`sweep2-isolated-3x.log`) — ledgered miner decision-cycle family |
+
+Sweep 2's over-limit Fast cases were the same heavy-fixture families recorded
+above (P814b, SC2 nanite civ 3/25, P796 varied civ 25/35, P999 civ 5, P1000
+civ 3, MinerDecisionCycle); no threshold or quarantine changed.

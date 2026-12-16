@@ -2886,6 +2886,30 @@ public sealed partial class Server
 
     }
 
+    /// <summary>P1148 — one projected BUY_LOADOUT part. A null
+    /// <see cref="ReusedSource"/> is a fresh bought / successor part; non-null
+    /// is the old ship's part instance moved onto the new ship (native
+    /// <c>shipIGC.h:1049-1052</c>).</summary>
+    private sealed class LoadoutPlanEntry
+    {
+        public required DataPartTypeIGC Type { get; init; }
+        public short Amount { get; set; }
+        public required byte MountId { get; init; }
+        public byte FractionMounted { get; init; } = ExpandedPartData.FullyMounted;
+        public bool FreeSpawn { get; set; }
+        public MountedPart? ReusedSource { get; init; }
+    }
+
+    /// <summary>P1148 — one old ship part in <c>PurchaseShipLoadout</c>'s
+    /// <c>partsOld</c> pool (<c>shipIGC.h:1008-1017</c>): <see cref="Part"/> is
+    /// the instance moved on re-use, <see cref="Amount"/> is its current rounds
+    /// (reduced by a launcher top-up overflow, <c>:1072-1077</c>).</summary>
+    private sealed class OldPartSlot
+    {
+        public required MountedPart Part { get; init; }
+        public short Amount { get; set; }
+    }
+
     private void ApplyLoadout(ConnectionId from, LiveShip live, BuyLoadoutRequest buy)
     {
         var ship = live.Ship;
@@ -3034,26 +3058,25 @@ public sealed partial class Server
         // part tech gate + hardpoint gate BEFORE mutating the ship, so the cost
         // is known and the funds gate can run against an untouched ship (a
         // refused purchase must leave the ship exactly as it was).
-        var toMount = new List<(DataPartTypeIGC Type, short Amount, byte MountId, byte Fraction)>();
+        //
+        // P1148 — the order and branches follow native
+        // CshipIGC::PurchaseShipLoadout (Igc/shipIGC.h:1025-1112):
+        //   * resolve the requested part type; a part the hull cannot mount at
+        //     that slot, or whose slot is already held, clears bComplete (:1097);
+        //   * a sellable part is bought as the station's furthest buyable
+        //     successor and armed (:1033-1040);
+        //   * a part the station cannot sell is re-used from the old ship's
+        //     partsOld pool by EXACT part type, moved to the requested mount and
+        //     armed (:1044-1052); a launcher keeps its own rounds and scavenges
+        //     the other old same-type instances up to the requested max
+        //     (:1057-1090). The pool matches also cargo instances because native
+        //     m_parts holds both (Igc/shipIGC.cpp:1516-1549).
+        var oldInventory = ship.Parts.Concat(ship.CargoHold.OfType<MountedPart>()).ToList();
+        var oldPool = oldInventory.Select(part => new OldPartSlot { Part = part, Amount = part.Amount }).ToList();
+        var plan = new List<LoadoutPlanEntry>();
         int projectedSkipped = 0;
-        // Native's salvage branch (Igc/shipIGC.h:1041-1056): a part the station
-        // cannot sell is still mounted when the ship already owns one of that
-        // type — the old part is re-used, never upgraded. Each owned part can be
-        // claimed once. (P441 had skipped this branch; a joining player's spawn
-        // gun, which the home station does not sell, then vanished on the first
-        // launch and the player flew unarmed.)
-        var reusable = ship.Parts.Concat(ship.CargoHold.OfType<MountedPart>())
-            .GroupBy(part => part.PartId).ToDictionary(g => g.Key, g => g.Count());
-        // P1140 C-06 — native conserves a re-used expendable launcher's rounds:
-        // the salvage branch keeps the owned part's own amount and tops it up
-        // from the ship's other same-type parts up to the requested max
-        // (Igc/shipIGC.h:1057-1087). Track the per-type owned rounds here so
-        // the mount below can honour that conservation. (Native's overflow
-        // leg `ppartOther->SetAmount(maxAmmo - newAmmo)` (shipIGC.h:1075)
-        // writes a NEGATIVE leftover — a native bug this port deliberately does
-        // not copy: the conserve cap simply drops the excess.)
-        var reusableAmmo = ship.Parts.Concat(ship.CargoHold.OfType<MountedPart>())
-            .GroupBy(part => part.PartId).ToDictionary(g => g.Key, g => g.Sum(p => (long)p.Amount));
+        bool bComplete = true;   // native shipIGC.h:1025
+        var reuseConsumed = new HashSet<MountedPart>();
         foreach (var p in buy.Parts)
         {
             if (!mission.Core.PartTypes.TryGetValue(p.PartId, out var partType))
@@ -3072,91 +3095,174 @@ public sealed partial class Server
                 if (!mission.Core.TryBuildExpendableLauncher(p.PartId, out partType))
                 {
                     projectedSkipped++;
+                    bComplete = false;   // ppt == NULL (shipIGC.h:1028-1029,1097)
                     continue;
                 }
                 if (ConsoleLog.Verbose) ConsoleLog.Write($"[loadout] {from} ship {ship.Id}: granting real launcher part {p.PartId} ('{partType.Name}', {partType.EquipmentType}@{p.MountId} subtype {partType.Type.GetType().Name}, ammo {p.Amount}) — P435");   // P619c: per-part spawn grant, gated (join-burst volume)
             }
-            // P441 — part tech gate (native m_station->CanBuy(part),
-            // shipIGC.h:1034): a DOCKED ship whose station can't sell the part
-            // skips it. Native then tries to "reuse a part the ship already
-            // owned" (shipIGC.h:1040+); the port deliberately does NOT mirror
-            // that salvage branch (see P441_SERVER_BUY_PRICING.md) — we simply
-            // skip the part, which also makes FBoughtEverything false.
-            // P473 — a harness connection with ignoreTechGate set skips ONLY
-            // this check; it still pays the part's real price if mounted.
-            bool reused = false;
-            short amount = p.Amount;
-            if (!harnessIgnoreTech && stationType is { } pSt && side is { } pSide &&
-                !TechTreeBitMask.RequiredTechsBuyable(partType.TtbmRequired, pSt.TtbmLocal, pSide.Techs))
-            {
-                if (!reusable.TryGetValue(partType.PartId, out int owned) || owned <= 0)
-                {
-                    projectedSkipped++;
-                    continue;
-                }
-                reusable[partType.PartId] = owned - 1;
-                reused = true;
-                // P1140 C-06 — conserve the rounds of a re-used expendable
-                // launcher (native shipIGC.h:1057-1087: the re-used part keeps
-                // its amount, topped up from the ship's other same-type parts,
-                // capped at the requested maxAmmo = ppdNext->amount). The port
-                // mounts ONE part per requested entry after ClearLoadout, so
-                // conservation = min(requested, total owned rounds of that
-                // type); the pool is debited so two entries of the same type
-                // split the ship's rounds instead of double-counting them.
-                if (IsExpendableLauncher(partType.EquipmentType))
-                {
-                    long have = reusableAmmo.TryGetValue(partType.PartId, out var a) ? a : amount;
-                    amount = (short)Math.Min(p.Amount, have);
-                    reusableAmmo[partType.PartId] = have - amount;
-                    Console.WriteLine($"[loadout] {from} ship {ship.Id}: re-used launcher {partType.PartId} ('{partType.Name}') conserves {amount} round(s) of the {have} the ship owned (native shipIGC.h:1057-1087)");
-                }
-                Console.WriteLine($"[loadout] {from} ship {ship.Id}: part {partType.PartId} ('{partType.Name}') not sold here — re-using the one the ship owns (native shipIGC.h:1041-1056)");
-            }
-            // P488 — part successor upgrade (native m_station->GetSuccessor(ppt),
-            // shipIGC.h:1033): a requested part the docked station considers
-            // superseded is bought as its furthest buyable successor, then the
-            // hardpoint gate below re-checks the (possibly upgraded) part against
-            // the new hull. Non-docked keeps the requested part (no station to
-            // consult, same scope as the tech gate).
-            if (!reused && stationType is { } pSuccSt && side is { } pSuccSide)
-                partType = SuccessorUpgrade.PartSuccessor(mission.Core, partType, pSuccSt.TtbmLocal, pSuccSide.Techs);
+
+            // Native checks CanMount(ppt, mount) and GetMountedPart(et, mount)
+            // == NULL BEFORE the CanBuy / successor branch (shipIGC.h:1029-1031);
+            // failing either clears bComplete (:1097). For a negative cargo slot
+            // PartLocation ignores the equipment type (shipIGC.cpp:1516-1525).
             int mount = unchecked((sbyte)p.MountId);
-            bool occupied = toMount.Any(x => x.MountId == p.MountId
+            bool occupied = plan.Any(x => x.MountId == p.MountId
                 && (mount < 0 || x.Type.EquipmentType == partType.EquipmentType));
             if (!grantedHull.CanMountPart(partType, mount) || occupied)
             {
                 projectedSkipped++;
+                bComplete = false;
                 continue;
             }
-            // P1017 — every part a purchase puts on the ship is ARMED: native
-            // CreateAndAddPart + ppart->Arm() for a bought part
-            // (Igc/shipIGC.h:1039-1040) and SetShip + Arm() for a re-used one
-            // (:1051-1052); Arm() sets m_mountedFraction = 1.0f
-            // (Igc/weaponIGC.h:149-153). The client's fractionMounted byte is
-            // not consulted — a hostile client could otherwise ask for, and a
-            // stale client could be left with, a half-mounted part in the hangar.
-            toMount.Add((partType, Ship.ClampPartAmount(grantedHull, mission.Core, partType, amount), p.MountId, ExpandedPartData.FullyMounted));
+
+            // P441 — part tech gate: native m_station->CanBuy(ppt) false
+            // (stationIGC.h:383-391; shipIGC.h:1034). P473 — a harness with
+            // ignoreTechGate skips ONLY this check; it still pays the part's
+            // real price if mounted.
+            bool canBuy = harnessIgnoreTech || stationType is null || side is null ||
+                TechTreeBitMask.RequiredTechsBuyable(partType.TtbmRequired, stationType.Value.TtbmLocal, side.Techs);
+            if (canBuy)
+            {
+                // P488 — successor upgrade (native m_station->GetSuccessor(ppt),
+                // shipIGC.h:1033-1037). Non-docked keeps the requested part.
+                var boughtType = partType;
+                if (stationType is { } pSuccSt && side is { } pSuccSide)
+                    boughtType = SuccessorUpgrade.PartSuccessor(mission.Core, partType, pSuccSt.TtbmLocal, pSuccSide.Techs);
+                // Native asserts the successor mounts; the port re-checks the
+                // hardpoint/occupancy (release-build safety) and marks the buy
+                // incomplete if it cannot be mounted.
+                bool boughtOccupied = plan.Any(x => x.MountId == p.MountId
+                    && (mount < 0 || x.Type.EquipmentType == boughtType.EquipmentType));
+                if (!grantedHull.CanMountPart(boughtType, mount) || boughtOccupied)
+                {
+                    projectedSkipped++;
+                    bComplete = false;
+                    continue;
+                }
+                // P1017 — every part a purchase puts on the ship is ARMED: native
+                // CreateAndAddPart + ppart->Arm() (Igc/shipIGC.h:1039-1040); Arm()
+                // sets m_mountedFraction = 1.0f (Igc/weaponIGC.h:149-153). The
+                // client's fractionMounted byte is not consulted.
+                plan.Add(new LoadoutPlanEntry
+                {
+                    Type = boughtType,
+                    Amount = Ship.ClampPartAmount(grantedHull, mission.Core, boughtType, p.Amount),
+                    MountId = p.MountId,
+                    FractionMounted = ExpandedPartData.FullyMounted,
+                    FreeSpawn = false,
+                    ReusedSource = null,
+                });
+            }
+            else
+            {
+                // Native's salvage branch (Igc/shipIGC.h:1044-1093): match the
+                // exact requested part type in the old ship's partsOld pool.
+                int poolIndex = oldPool.FindIndex(slot => slot.Part.PartId == partType.PartId);
+                if (poolIndex < 0)
+                {
+                    // Nothing old of this type: the requested part cannot be
+                    // bought or re-used, so it is simply not on the new ship.
+                    // Native leaves bComplete TRUE here: the salvage loop finds
+                    // nothing and only the outer CanMount/occupied `else` at
+                    // shipIGC.h:1097 clears it. The buy still reports
+                    // fBoughtEverything and a requested launch goes ahead
+                    // without the part (FedSrv.CPP:6247). Domingo ruling
+                    // 2026-12-16: match native. Counted as skipped for the log only.
+                    projectedSkipped++;
+                    continue;
+                }
+                var sourceSlot = oldPool[poolIndex];
+                oldPool.RemoveAt(poolIndex);   // ppart->Release(); delete pplOld (shipIGC.h:1054-1055)
+                var contributors = new List<MountedPart> { sourceSlot.Part };
+                short finalAmount = sourceSlot.Amount;   // non-launcher: SetAmount is NOT called (old amount survives)
+                if (IsExpendableLauncher(partType.EquipmentType))
+                {
+                    // Native shipIGC.h:1057-1090: keep the moved launcher's own
+                    // rounds; while below maxAmmo = requested amount, scavenge
+                    // every remaining old same-type instance.
+                    short maxAmmo = p.Amount;
+                    short ammo = sourceSlot.Amount;
+                    if (ammo < maxAmmo)
+                    {
+                        for (int i = 0; i < oldPool.Count; )
+                        {
+                            var other = oldPool[i];
+                            if (other.Part.PartId != partType.PartId) { i++; continue; }
+                            int newAmmo = ammo + other.Amount;
+                            contributors.Add(other.Part);
+                            if (newAmmo > maxAmmo)
+                            {
+                                // Native prints `ppartOther->SetAmount(maxAmmo - newAmmo)`
+                                // (shipIGC.h:1075), which is negative because
+                                // newAmmo > maxAmmo: a native bug (ruling in
+                                // P1148_REPORT.md and the parity row). Native's
+                                // INTENT is the leftover on the other instance,
+                                // newAmmo - maxAmmo, kept in partsOld (so a later
+                                // requested entry can re-use it; otherwise it is
+                                // terminated by the cleanup at :1102-1110).
+                                other.Amount = (short)(newAmmo - maxAmmo);
+                                ammo = maxAmmo;
+                                i++;                 // stays in the pool with the leftover
+                            }
+                            else
+                            {
+                                ammo = (short)newAmmo;
+                                oldPool.RemoveAt(i); // ppartOther->Terminate(); delete pplOther (:1080-1083)
+                            }
+                        }
+                        finalAmount = ammo;
+                    }
+                }
+                foreach (var contributor in contributors)
+                    reuseConsumed.Add(contributor);
+                // The port's free-spawn provenance follows the re-used instance
+                // only when every old instance merged into it was free; a paid
+                // instance keeps its price (new value minus old value, net 0).
+                bool allFree = contributors.All(c => c.FreeSpawn);
+                plan.Add(new LoadoutPlanEntry
+                {
+                    Type = partType,
+                    Amount = Ship.ClampPartAmount(grantedHull, mission.Core, partType, finalAmount),
+                    MountId = p.MountId,
+                    FractionMounted = ExpandedPartData.FullyMounted,
+                    FreeSpawn = allFree,
+                    ReusedSource = sourceSlot.Part,
+                });
+                Console.WriteLine($"[loadout] {from} ship {ship.Id}: part {partType.PartId} ('{partType.Name}') not sold here — re-using the old ship's instance with {finalAmount} round(s) (native shipIGC.h:1044-1093)");
+            }
         }
 
         // P1017 — spawn hardware the ship keeps stays free (FreeHardware): it
         // refunded nothing in oldShipValue, so it must cost nothing here, or a
         // player would be charged for the kit the server gave them and a
-        // penniless one could not launch it. Everything else is paid for.
-        var freeHeld = ship.Parts.Concat(ship.CargoHold.OfType<MountedPart>())
-            .Where(part => part.FreeSpawn).Select(part => new FreeHardware.Unit(part.PartId, part.Amount)).ToArray();
-        bool[] keptFree = FreeHardware.Kept(freeHeld,
-            toMount.Select(x => new FreeHardware.Unit(x.Type.PartId, x.Amount)).ToArray());
+        // penniless one could not launch it. Everything else is paid for. Old
+        // instances consumed by a re-use are excluded so they cannot make a
+        // second fresh part free.
+        var freshIndices = new List<int>();
+        var freshUnits = new List<FreeHardware.Unit>();
+        for (int i = 0; i < plan.Count; i++)
+            if (plan[i].ReusedSource is null)
+            {
+                freshIndices.Add(i);
+                freshUnits.Add(new FreeHardware.Unit(plan[i].Type.PartId, plan[i].Amount));
+            }
+        var freeHeld = oldInventory
+            .Where(part => part.FreeSpawn && !reuseConsumed.Contains(part))
+            .Select(part => new FreeHardware.Unit(part.PartId, part.Amount)).ToArray();
+        bool[] keptFree = FreeHardware.Kept(freeHeld, freshUnits.ToArray());
+        for (int k = 0; k < freshIndices.Count; k++)
+            plan[freshIndices[k]].FreeSpawn = keptFree[k];
 
         // P441 — PRICING, the way native does: cost = ShipValue(after) -
         // ShipValue(before) (FedSrv.CPP:6182-6207; GetValue = hull price + Σ part
         // prices, shipIGC.h:396-406). Computed from the projected (actually-
-        // mounted) parts so a skipped part is never charged. Launchers /
+        // mounted) parts so a skipped part is never charged; a re-used paid part
+        // appears on both sides of the sum and nets to 0 as native. Launchers /
         // dispensers carry their REAL price (DataPartTypeIGC.FromLauncherDef now
         // takes the expendable's launcherDef.price — DataMissileTypeIGC.Price &
         // friends), not 0.
         long newHullValue = grantedHullChanged ? Math.Max(0, grantedHull.Price) : ship.RefundableHullValue;
-        long cost = newHullValue + toMount.Select((x, i) => keptFree[i] ? 0L : PartValue(x.Type, x.Amount)).Sum() - oldShipValue;
+        long cost = newHullValue + plan.Where(x => !x.FreeSpawn).Sum(x => PartValue(x.Type, x.Amount)) - oldShipValue;
 
         // P441 — FUNDS gate. Native TrapHackBoot disconnects here; the port's
         // soft-fail convention is log-and-refuse: ship unchanged, ack shows the
@@ -3222,18 +3328,24 @@ public sealed partial class Server
         // rebuild (shipIGC.h:901-921).
         ship.ClearLoadout();
         int granted = 0, skipped = projectedSkipped;
-        for (int i = 0; i < toMount.Count; i++)
+        foreach (var entry in plan)
         {
-            var (partType, amount, mountId, fraction) = toMount[i];
-            // P314 — the MountPart cap (Ship.cs) refuses a fresh mount once a
-            // ship is at the wire's 255-part ceiling; log and count it skipped
-            // instead of letting a 256th part crash ExportShip.Encode later.
-            // MountPart validates a cargo (negative) mount itself.
-            bool mounted = ship.MountPart(partType, amount, mountId, fraction, keptFree[i]) is not null;
-            if (!mounted)
+            // P314 — the MountPart / RemountReusedPart cap (Ship.cs) refuses a
+            // mount once a ship is at the wire's 255-part ceiling; log and count
+            // it skipped instead of letting a 256th part crash ExportShip.Encode
+            // later. Both helpers validate a cargo (negative) mount themselves.
+            // P1148 — a re-used entry moves the old MountedPart instance
+            // (native ppart->SetShip + Arm, shipIGC.h:1051-1052); a bought entry
+            // creates a fresh part + Arm (:1039-1040). Both arrive armed with
+            // fraction FullyMounted.
+            MountedPart? mounted = entry.ReusedSource is { } source
+                ? ship.RemountReusedPart(source, entry.Amount, entry.MountId, entry.FractionMounted, entry.FreeSpawn)
+                : ship.MountPart(entry.Type, entry.Amount, entry.MountId, entry.FractionMounted, entry.FreeSpawn);
+            if (mounted is null)
             {
-                ConsoleLog.Write($"[loadout] {from} ship {ship.Id}: refused mounting part {partType.PartId} at mount {mountId} — ship already at the 255-part wire ceiling; counted as skipped");
+                ConsoleLog.Write($"[loadout] {from} ship {ship.Id}: refused mounting part {entry.Type.PartId} at mount {entry.MountId} — ship already at the 255-part wire ceiling; counted as skipped");
                 skipped++;
+                bComplete = false;
                 continue;
             }
             granted++;
@@ -3280,17 +3392,22 @@ public sealed partial class Server
         // applies to the entire requested inventory, including native negative
         // cargo mounts, so "everything granted" counts equipped and cargo parts.
         var ackParts = ship.ExportInventoryForAck().ToArray();
-        int mountedAcked = ackParts.Length;
-        bool allGranted = mountedAcked == buy.Parts.Count && granted == buy.Parts.Count && skipped == 0;
-        // fBoughtEverything = every requested part was actually mounted. Kept
-        // false for the zero-part hull-only case so those bytes stay identical
-        // to P26/P27/P28 (preserving the tested adopt-a-hull path exactly).
-        bool fboughtEverything = buy.Parts.Count > 0 && allGranted;
+        // P1148 — native FedSrv.CPP:6247: `bool bLaunch = fLaunch &&
+        // bBoughtEverything`. bComplete mirrors PurchaseShipLoadout's result
+        // (shipIGC.h:1025-1112); a launch request whose requested loadout was not
+        // completely bought is acknowledged with fLaunch=false and the ship stays
+        // docked (the P1017 client shows the refusal and releases the screen).
+        // fBoughtEverything is the same result for a real part request; the
+        // zero-part hull-only form keeps its historical false flag so the
+        // P26/P27/P28 adopt-a-hull bytes stay unchanged (bLaunch is still true
+        // for a hull-only launch).
+        bool fboughtEverything = buy.Parts.Count > 0 && bComplete && granted == plan.Count;
+        bool bLaunch = buy.FLaunch && bComplete && granted == plan.Count;
         var ack = new BuyLoadoutAck
         {
             HullId = grantedHull.HullId,
             FBoughtEverything = fboughtEverything,
-            FLaunch = buy.FLaunch,
+            FLaunch = bLaunch,
             Parts = ackParts,
         };
         SendPeer(from, FedPacket.Pack(new[] { ack.Encode() }));
@@ -3320,7 +3437,7 @@ public sealed partial class Server
         // assert(false)" (hangarscreen.cpp:147-157) once the first click
         // leaves the lockdown permanently set, since nothing server-side ever
         // released it.
-        if (buy.FLaunch && live.Ship.StationId != null)
+        if (bLaunch && live.Ship.StationId != null)
         {
             PerformUndock(from, live);
         }

@@ -236,17 +236,25 @@ public class HullSwapClientLiveTests
         Assert.NotEqual(hullA, badHull.HullId);   // the swap is genuinely a hull change
 
         // Launch with the new (incompatible) hull + the weapon it can't mount.
+        // P1148 — native launches only when everything was bought
+        // (FedSrv/FedSrv.CPP:6247): the hull is granted and swapped in place, but
+        // the incompatible part makes PurchaseShipLoadout return false, so the
+        // server acknowledges fLaunch=false and the ship stays docked. The client
+        // still adopts the granted hull and the real post-drop loadout.
         session.SendBuyLoadout(badHull.HullId, fLaunch: true,
             parts: new[] { new ExpandedPartData(droppingPart.PartId, 20, 0, ExpandedPartData.FullyMounted) });
 
         int swapped = PumpUntil(server,
-            () => session.World.Ships[myId].HullId == badHull.HullId && session.World.Ships[myId].StationId == -1,
+            () => session.World.Ships[myId].HullId == badHull.HullId,
             8000);
-        Assert.True(swapped < 8000, "client never reached the incompatible hull / undocked");
+        Assert.True(swapped < 8000, "client never reached the incompatible hull");
 
         // The client's mounted-part tail is the REAL post-drop set: the weapon
         // the new hull can't host is NOT there (it was dropped server-side).
         Assert.Equal(badHull.HullId, session.World.Ships[myId].HullId);
+        Assert.NotEqual((short)-1, session.World.Ships[myId].StationId);   // launch not performed
+        Assert.False(session.BuyLoadoutAcks.Last().FLaunch);
+        Assert.False(session.BuyLoadoutAcks.Last().FBoughtEverything);
         var loadout = session.World.Ships[myId].Loadout;
         Assert.NotNull(loadout);
         Assert.DoesNotContain(loadout!, p => p.PartId == droppingPart.PartId);

@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
@@ -90,7 +91,7 @@ internal sealed partial class BotManager
                 if (now - bot.RoutinePurchaseAt >= 3)
                 {
                     bot.RoutinePurchaseAt = now;
-                    cs.SendBuyLoadout(bot.HullId, true, bot.Parts ?? []);
+                    SendRoutineLaunch(bot, cs);
                 }
                 return;
             }
@@ -203,8 +204,29 @@ internal sealed partial class BotManager
         if (docked && now - bot.RoutinePurchaseAt >= 3)
         {
             bot.RoutinePurchaseAt = now;
-            bot.Cs!.SendBuyLoadout(bot.HullId, true, bot.Parts ?? []);
+            SendRoutineLaunch(bot, bot.Cs!);
         }
+    }
+
+    /// <summary>
+    /// P1148 — native launches only when everything was bought
+    /// (<c>FedSrv/FedSrv.CPP:6247</c>). A routine bot retries a docked launch
+    /// every 3 s; if the server's answer to the previous request granted the
+    /// hull but dropped a part (<c>fLaunch=false</c>), re-request the REAL
+    /// granted loadout from the ACK instead of repeating the missing part (the
+    /// native client's <c>OnPurchaseCompleted</c> copies the real ship,
+    /// <c>load.cpp:2193-2205</c>), so the bot cannot stay docked forever.
+    /// Reset the ack accumulator so the next pass sees only this request's
+    /// answer.
+    /// </summary>
+    private static void SendRoutineLaunch(ActiveBot bot, ConnectionSession cs)
+    {
+        var last = cs.BuyLoadoutAcks.LastOrDefault();
+        cs.ResetBuyLoadoutAcks();
+        if (last is { FLaunch: false } && (last.HullId == bot.HullId || IsSuccessorOf(bot.HullId, last.HullId)))
+            cs.SendBuyLoadout(last.HullId, true, last.Parts);
+        else
+            cs.SendBuyLoadout(bot.HullId, true, bot.Parts ?? []);
     }
 
     private static ControlData AutopilotSteeringForMining(ServerShipUpdate pose, Vector3 point)

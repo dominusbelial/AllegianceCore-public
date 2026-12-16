@@ -18,13 +18,13 @@ public sealed class MountedPart : IPartIgc, IDispenserIgc
 
     /// <summary>Server-granted spawn hardware has no purchase cost to refund.
     /// This provenance follows the part through cargo moves and quantity edits.</summary>
-    public bool FreeSpawn { get; init; }
+    public bool FreeSpawn { get; set; }
 
     /// <summary>The wire <c>amount</c> the owner requested for this part (copied from the request). For a realized weapon this is bookkeeping only; the live ammo lives on <see cref="Ship.Ammo"/>.</summary>
-    public required short Amount { get; init; }
+    public required short Amount { get; set; }
 
     /// <summary>The wire <c>mountID</c> (slot/hardpoint index) this part occupies. <c>Mount = char</c> (<c>igc.h:841</c>), hence byte.</summary>
-    public required byte MountId { get; init; }
+    public required byte MountId { get; set; }
 
     private float _mountedFraction;
 
@@ -32,7 +32,7 @@ public sealed class MountedPart : IPartIgc, IDispenserIgc
     public required byte FractionMounted
     {
         get => (byte)Math.Clamp((int)(_mountedFraction * ExpandedPartData.FullyMounted + 0.5f), 0, ExpandedPartData.FullyMounted);
-        init => _mountedFraction = Math.Min(1f, value / (float)ExpandedPartData.FullyMounted);
+        set => _mountedFraction = Math.Min(1f, value / (float)ExpandedPartData.FullyMounted);
     }
 
     /// <summary>Native per-part mount accumulator; retain sub-byte progress.</summary>
