@@ -271,7 +271,14 @@ public sealed partial class Game1
         // ported (documented remainder in the P787b report).
         if (_composeState != NativeComposeState.Command)
             _composeState = NativeComposeState.Command;
-        var db = Rendering.StarmapClick.BuildClusterGotoBuoy(cluster);
+        // P1147 — native's DataBuoyIGC.buoyID defaults to NA, so the sender's
+        // CreateObject(OT_buoy) takes the next id from the client's own mission
+        // counter (Igc/igc.h:1921, Igc/buoyigc.cpp:58,
+        // Igc/missionigc.h:852-855). The port draws it from the SAME per-client
+        // allocator the position orders use — never a hard-coded 0, which would
+        // collide every goto from this client in the receivers' (sender, id)
+        // provenance table (ClientWorld.Orders.cs _senderBuoys, P1137).
+        var db = Rendering.StarmapClick.BuildClusterGotoBuoy(cluster, NextProvisionalBuoyId());
         short oidRecipient;
         lock (_session.Gate)
         {

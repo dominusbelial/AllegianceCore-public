@@ -1241,7 +1241,28 @@ public sealed partial class Game1
     {
         if (TrainingActive && !_trainingSession!.Mission.CommandViewEnabled) return;
         short ownShip = (short)(_session.World.MyShipId ?? -1);
-        var db = Rendering.StarmapClick.BuildClusterGotoBuoy(clusterId);
+        // P1147 — the buoy id comes from the SAME per-client allocator the
+        // position orders use (Game1.Commanding.cs NextProvisionalBuoyId), the
+        // port stand-in for native's per-mission GenerateNewBuoyID (Igc/igc.h:1921
+        // buoyID=NA default → Igc/buoyigc.cpp:58 → Igc/missionigc.h:852-855).
+        // NOT a hard-coded 0: two consecutive gotos from this client must carry
+        // distinct ids so each stays a distinct entry in every receiver's
+        // (sender, id) buoy provenance table (ClientWorld.Orders.cs
+        // _senderBuoys, P1137/P1145). No local RegisterCommandBuoy here: native
+        // keeps the sender's own buoy object because the sender's own ship
+        // processes its own order through the local chat echo
+        // (clintlib/clintlib.cpp:2463-2470, wire self-echo skipped at
+        // clintlib/appmsg.cpp:2667) — in the port the own-ship autopilot below
+        // flies the CLUSTER (TargetKind.Cluster), no command slot ever names
+        // this buoy, and the server's relay of the self-addressed CHATBUOY
+        // (Server.Lobby.cs SelectChatTargets Individual → the addressed peer IS
+        // the sender) already registers it under own provenance when it comes
+        // back (ClientWorld.Callbacks.cs ReceiveChat(ChatBuoy) →
+        // RegisterCommandBuoy; Orders.cs BuoySender maps MyShipId → Na). The
+        // browser position path registers for the opposite reason — ITS autopilot
+        // flies TargetKind.Buoy and must resolve the buoy every frame
+        // (Game1.Sectors.cs FlyToWaypoint); this path has no such lookup.
+        var db = Rendering.StarmapClick.BuildClusterGotoBuoy(clusterId, NextProvisionalBuoyId());
         _session.SendChatBuoy("goto", ChatTarget.Individual, ownShip, db);
         Console.WriteLine($"[monogame] goto order: own ship {ownShip} -> sector {clusterId} (CHATBUOY c_buoyCluster)");
 

@@ -77,11 +77,31 @@ public static class StarmapClick
     /// as a <c>FM_CS_CHATBUOY(108)</c> addressed to the player's own ship.
     /// Extracted here (rather than built inline) so the \"other-sector branch
     /// produces the native buoy\" requirement is pinned by a unit test.
+    /// <para>P1147 — <paramref name="buoyId"/> is supplied by the caller's
+    /// per-client allocator (desktop <c>Game1.NextProvisionalBuoyId</c>, the
+    /// same counter the position orders count down from 30000); there is
+    /// deliberately NO default, because native never assigns a fixed id:
+    /// <c>DataBuoyIGC</c>'s constructor defaults <c>buoyID</c> to <c>NA</c>
+    /// (Igc/igc.h:1921), so <c>CreateObject(OT_buoy, …)</c> takes the next id
+    /// from the CLIENT's own mission counter (<c>GenerateNewBuoyID()</c> =
+    /// <c>m_nextBuoyID++</c>, Igc/missionigc.h:852-855, consumed at
+    /// Igc/buoyigc.cpp:58). The id rides the chat export
+    /// (clintlib/clintlib.cpp:2434-2440); the server forwards the buoy
+    /// unchanged (FedSrv/FedSrv.CPP:5295-5308) and receivers recreate it with
+    /// the sender's id (clintlib/appmsg.cpp:2660-2686, self-echo skipped at
+    /// :2667). A hard-coded id would make every starmap goto from one client
+    /// collide in the receivers' (sender, id) buoy provenance table
+    /// (ClientWorld.Orders.cs <c>_senderBuoys</c>, P1137).</para>
     /// </summary>
-    public static DataBuoyIGC BuildClusterGotoBuoy(short clusterId) => new(
+    /// <param name="clusterId">The clicked sector (<c>db.clusterID</c>,
+    /// sectormap.cpp:1556).</param>
+    /// <param name="buoyId">This client's next provisional buoy id — the port
+    /// stand-in for native's per-mission <c>GenerateNewBuoyID()</c>
+    /// (Igc/missionigc.h:852-855).</param>
+    public static DataBuoyIGC BuildClusterGotoBuoy(short clusterId, short buoyId) => new(
         Position: [0f, 0f, 0f],
         ClusterId: clusterId,
         Type: DataBuoyIGC.CBuoyCluster,
-        BuoyId: 0,
+        BuoyId: buoyId,
         Visible: false);
 }

@@ -4,6 +4,28 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1147 — starmap cluster-goto buoy client id (2026-12-15 UTC-05:00)
+
+One Fast sweep on the P1147 tree: **17,965 cases; 17,950 passed / 8 failed / 7 not executed**,
+698.9 s of test execution (`TestResults/tiers-20261215T223117.622425Z/`). Fast infrastructure
+checks PASS; eleven passing cases exceed the calibrated 12.849 s Fast limit (the known heavy
+fixture families: P832b 13.8 s, P796 civ 25 12.9 s / civ 35 18.7 s, P814b 16.4 s, SC2 civ 3
+13.3 s / civ 25 21.9 s, P942 civ 5 13.5 s, SC3 12.9 s, NpcWingmanAttack 33.3 s, P1000 civ 3
+14.5 s, P999 civ 5 21.6 s). P1147 is a desktop client-side change (the starmap cluster-goto
+buoy id now comes from the per-client allocator `Game1.NextProvisionalBuoyId`); it touches no HUD
+rasterisation, no server/sim code and no bot AI.
+
+| Method | Observation | Isolated reruns | Classification |
+|---|---|---|---|
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920 default, Classic **and** Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` | failed **3/3** with the exact signature already recorded in the P1096/P1098/P1099/P1145/P1146 entries | Existing host renderer characterization (software-GL rasterisation), not a layout error and not this change |
+| `Hud12bReviewFixTests.HUD_formatted_readouts_allocate_nothing_in_steady_state` | 7,640 B allocated over 10,000 frames in the sweep | **pass / pass / pass** alone | Existing load-sensitive allocation-measurement family (the 6,072 B / 1,208 B entries above); no HUD code changed |
+| `DeadLatchRespawnLiveTests.Remote_client_sees_victim_again_after_death_and_respawn` | Remote death not latched within the delivery budget in the sweep | **pass / pass / pass** alone | Existing ledgered receipt family; no server/sim code changed |
+| `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | Peer collection held old-sector status only | **pass / pass / pass** alone | Existing ledgered warp-receipt sweep-context flake (numerous entries above) |
+| `P864dTeamLobbyClientListLiveTests.A_lobby_player_requests_a_side_and_the_join_side_relay_moves_it_out_of_the_pool` | `Assert.Contains` missing the moved ship in the relay list | **pass / pass / pass** alone | Existing ledgered lobby-relay timing family |
+| `NpcWingmanLeadLiveTests.Wingman_fire_gate_leads_a_laterally_moving_enemy` | Sweep-context failure | **pass / pass / pass** alone | Existing ledgered NPC wingman family |
+| `NpcWingmanAttackLiveTests.Wingman_engages_nearest_enemy_closes_distance_and_deals_damage` | Sweep-context failure (33.3 s, also over the Fast limit) | **pass / pass / pass** alone | Existing ledgered sweep-only damage/timing signature |
+| `P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds` + `P924_swapped_showcase_never_parks_with_target_for_five_seconds` | two 5-batch gate runs: 4/5 green (`showcase-1..5.log`: 7 m 4 s / 12 m 33 s / 13 m / 10 m 21 s, iteration 4 `reached=19/30`) and 3/5 green (`showcase5-1..5.log`: 6 m 49 s / 8 m 33 s / 7 m 51 s; the slowest batches failed, `P924_swapped_…` `reached=21/30` at 10 m 42 s and `Local_…` `reached=17/30` at 13 m 50 s, host load 5.8-35.9) — every failure on the secondary `Assert.True(reached.Count >= 24)` gate (`P700ShowcaseLiveTests.cs:135`, fixed 480 s window) | isolated 5× alone, both tests (`showcase5-iso-1..5.log`): fail 2/2 (`reached` 18/30 and 20/30; 16 m 8 s; load 24.9 at start) / pass (6 m 42 s) / pass (11 m 6 s) / pass (6 m 21 s) / fail 1/2 (`Local` 20/30; 13 m 8 s) | Load-sensitive live showcase family on the shared host — the never-park predicate itself held in EVERY run (`Assert.True(now - since <= 5)`, `:100`; `longest speed<1 with target` 0.70-3.31 s vs its 5 s bound); only the objective-count wall-clock gate fell short, and only in the slowest runs. Same family/base rate (2/5-4/5 green) as the P1141/P1145/P1146 entries; the test drives the server sim + `BotManager` only and never constructs `Game1`, so this client-side change cannot reach it |
+
 ## P1146 — autopilot throttle-writer disengage (2026-12-15 UTC-05:00)
 
 One Fast sweep on the P1146 tree: **17,958 cases; 17,947 passed / 4 failed / 7 not executed**,

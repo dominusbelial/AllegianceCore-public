@@ -362,6 +362,28 @@ public sealed partial class Game1
 
     private short _positionBuoyId = 30000;
 
+    // P1147 — the ONE per-client allocator for provisional buoy ids. Native
+    // gives every buoy a fresh id from the client mission's own counter:
+    // DataBuoyIGC.buoyID defaults to NA (Igc/igc.h:1921), so
+    // CreateObject(OT_buoy, …) consumes GenerateNewBuoyID() = m_nextBuoyID++
+    // (Igc/buoyigc.cpp:58, Igc/missionigc.h:852-855), and the id rides the
+    // FM_CS_CHATBUOY export (clintlib/clintlib.cpp:2434-2440). The port
+    // stands in with a per-client counter counting DOWN from 30000 (independent
+    // client missions cannot share native's mission-wide counter — P1137),
+    // skipping ids already claimed in the shared command-buoy table. Position
+    // orders (below) AND both starmap cluster-goto call sites
+    // (Game1.StarmapClick.cs RunConsolePickCluster, Game1.Panes.cs
+    // IssueStarmapGoto) draw from THIS one allocator — never a second counter —
+    // so two consecutive gotos from one client can never collide in a
+    // receiver's (sender, id) provenance table (ClientWorld.Orders.cs
+    // _senderBuoys).
+    private short NextProvisionalBuoyId()
+    {
+        lock (_session.Gate)
+            while (_session.World.CommandBuoys.ContainsKey(_positionBuoyId)) _positionBuoyId--;
+        return _positionBuoyId--;
+    }
+
     // WinTrek/console.cpp:1940-1972: a visible recipient can receive a
     // waypoint order on empty space; an explicit Build permits tower layers.
     // A click lands on the XY plane; a drag selects native height (:1705-1735).
@@ -386,9 +408,9 @@ public sealed partial class Game1
         if (!_commandCamera.TryPickPosition(new Vector2(_ptrDragStart.X, _ptrDragStart.Y),
             new Vector2(mouse.X, mouse.Y), viewport, out var point)) return;
         short verb = LiveComposeState == NativeComposeState.Command ? _commandVerb : OrderChange.CidDefault;
-        lock (_session.Gate)
-            while (_session.World.CommandBuoys.ContainsKey(_positionBuoyId)) _positionBuoyId--;
-        var buoy = new DataBuoyIGC([point.X, point.Y, point.Z], sector, DataBuoyIGC.CBuoyWaypoint, _positionBuoyId--, true);
+        // P1147 — the shared per-client allocator (NextProvisionalBuoyId), the
+        // same one both starmap cluster-goto call sites draw from.
+        var buoy = new DataBuoyIGC([point.X, point.Y, point.Z], sector, DataBuoyIGC.CBuoyWaypoint, NextProvisionalBuoyId(), true);
         foreach (var recipient in recipients)
             _session.SendChatBuoy("", Allegiance.Core.Sim.ChatTarget.Individual, recipient.Id, buoy, commandId: verb);
         SetComposeState(NativeComposeState.NotComposing);

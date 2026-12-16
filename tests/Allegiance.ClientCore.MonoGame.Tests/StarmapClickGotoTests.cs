@@ -120,13 +120,32 @@ public class StarmapClickGotoTests
     public void BuildClusterGotoBuoy_MatchesNative()
     {
         // native sectormap.cpp:1553-1557 — position (0,0,0), clusterID = clicked
-        // sector, type = c_buoyCluster.
-        var b = StarmapClick.BuildClusterGotoBuoy(1052);
+        // sector, type = c_buoyCluster. P1147 — the buoy id is the CALLER's
+        // per-client allocator id (Game1.NextProvisionalBuoyId), the port
+        // stand-in for native's own mission counter: DataBuoyIGC's constructor
+        // defaults buoyID to NA (Igc/igc.h:1921) so CreateObject(OT_buoy) takes
+        // GenerateNewBuoyID() (Igc/buoyigc.cpp:58, Igc/missionigc.h:852-855) —
+        // never a hard-coded 0.
+        var b = StarmapClick.BuildClusterGotoBuoy(1052, 29999);
         Assert.Equal([0f, 0f, 0f], b.Position);
         Assert.Equal((short)1052, b.ClusterId);
         Assert.Equal(DataBuoyIGC.CBuoyCluster, b.Type);
-        Assert.Equal((short)0, b.BuoyId);
+        Assert.Equal((short)29999, b.BuoyId);
         Assert.False(b.Visible);
+    }
+
+    [Fact]
+    public void BuildClusterGotoBuoy_HasNoHiddenDefaultBuoyId()
+    {
+        // P1147 — the id parameter must stay mandatory: a default (especially
+        // 0) is exactly the defect this task removes, since every starmap goto
+        // from one client would then collide in the receivers' (sender, id)
+        // provenance table (ClientWorld.Orders.cs _senderBuoys, P1137).
+        var parameter = typeof(StarmapClick)
+            .GetMethod(nameof(StarmapClick.BuildClusterGotoBuoy))!
+            .GetParameters().Single(p => p.Name == "buoyId");
+        Assert.False(parameter.IsOptional,
+            "BuildClusterGotoBuoy must not grow a default buoyId — the caller's allocator supplies it");
     }
 
     // ── StarmapGotoRouter (client autopilot cross-cluster waypoint) ──────────
