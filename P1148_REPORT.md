@@ -2,7 +2,7 @@
 
 - Started: 2026-12-16 (UTC)
 - Base: `ee6a70d87` "fix(parity): P1147 starmap cluster-goto buoy takes the client's buoy-id counter, not a hard-coded 0"
-- Lane: hermes, worktree `/home/domingo/wt-p1148`, branch `hermes/p1148`
+- Lane: hermes, worktree `~/wt-p1148`, branch `hermes/p1148`
 - Scope: server buy path (`src/Allegiance.Server/Server.ShipCommands.cs`), the shared
   part model (`src/Allegiance.Core/Sim/Ship.cs`, `src/Allegiance.Core/Sim/MountedPart.cs`),
   bot-side partial-grant handling (`tools/allegiance-mcp`), tests, parity rows and
