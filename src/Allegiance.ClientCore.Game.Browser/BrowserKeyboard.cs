@@ -96,3 +96,68 @@ public static class BrowserKeyboardBindings
     public static string Label(string action, KeyBinding binding) => binding.Label
         + (ReservedDefaults.Any(r => r.Action == action && r.Replacement == binding) ? " (browser)" : "");
 }
+
+/// <summary>
+/// P1150 — the hangar's custom-loadout digit chords and the browser decision on
+/// each, recorded beside <see cref="BrowserKeyboardBindings.ReservedDefaults"/>.
+/// Native's digits are hard-coded keys, not catalog actions
+/// (<c>WinTrek/load.cpp:2219-2250</c>), so they cannot take a
+/// <c>ReservedDefaults</c> action row; this record keeps their decision (and the
+/// sources it rests on) next to the other browser adaptations, so a test can pin
+/// it instead of re-deriving it.
+/// </summary>
+public static class BrowserHangarChords
+{
+    /// <summary>One decision: the native chord, whether the browser replaces it, why,
+    /// and the source that decided it.</summary>
+    public sealed record Chord(string Verb, KeyBinding Binding, bool Replaced, string Reason, string Source);
+
+    /// <summary>
+    /// Finding: Ctrl+digit is <b>not</b> a reserved browser shortcut in either named
+    /// browser, so the native save chord is kept unchanged (and Ctrl+Shift+digit
+    /// saves through the same native branch, which tests only <c>bControl</c>). A
+    /// plain top-row digit keeps restoring slot N.
+    /// <list type="bullet">
+    /// <item><b>Chromium</b> — a browser command that is not reserved is returned to
+    /// the web contents as <c>NOT_HANDLED_IS_SHORTCUT</c>
+    /// (<c>chrome/browser/ui/views/frame/browser_view.cc</c>
+    /// <c>BrowserView::PreHandleKeyboardEvent</c>: "if it is not a reserved one, do
+    /// nothing"), so the page's <c>keydown</c> runs first and <c>preventDefault()</c>
+    /// stops the accelerator. Tab selection is an ordinary accelerator
+    /// (<c>{VKEY_1, EF_PLATFORM_ACCELERATOR, IDC_SELECT_TAB_0}</c> …
+    /// <c>chrome/browser/ui/accelerator_table.cc</c> <c>kAcceleratorMap</c>) and
+    /// <c>IDC_SELECT_TAB_*</c>/<c>IDC_SELECT_LAST_TAB</c> are absent from
+    /// <c>kReservedCommandIds</c> (same file). In fullscreen
+    /// <c>BrowserCommandController::IsReservedCommandOrKey</c> reserves only
+    /// <c>IDC_EXIT</c>/<c>IDC_FULLSCREEN</c>
+    /// (<c>chrome/browser/ui/browser_command_controller.cc</c>), so every other
+    /// command goes to the page there too.</item>
+    /// <item><b>Firefox</b> — the tab-selection keys carry no <c>reserved</c>
+    /// attribute (<c>browser/base/content/browser-sets.inc.xhtml</c>
+    /// <c>key_selectTab1..8</c>, <c>key_selectLastTab</c>); a <c>&lt;key&gt;</c>
+    /// defaults to <c>reserved="pref"</c> (<c>dom/events/GlobalKeyListener.cpp</c>,
+    /// <c>KeyEventHandler</c> construction), and
+    /// <c>GlobalKeyListener::IsReservedKey</c> then returns false unless the site's
+    /// <c>shortcuts</c> permission is denied
+    /// (<c>nsContentUtils::ShouldBlockReservedKeys</c>,
+    /// <c>dom/base/nsContentUtils.cpp</c>). "A reserved key is not sent to a content
+    /// process or single-process equivalent" (<c>dom/events/GlobalKeyListener.h</c>),
+    /// so an unreserved Ctrl+digit reaches the page as <c>keydown</c> and cancelling
+    /// it suppresses the chrome default action. Fullscreen does not change
+    /// non-reserved keys; keyboard lock only forwards <i>reserved</i> keys, with the
+    /// fullscreen exit still reserved (bug 2032306).</item>
+    /// </list>
+    /// The page cancels deliverable game chords inside the game
+    /// (<c>wwwroot/flight-input.js</c> <c>event.preventDefault()</c> while docked), so
+    /// no browser-only replacement chord is needed for the digits.
+    /// </summary>
+    public static IReadOnlyList<Chord> Decisions { get; } = Array.AsReadOnly(new Chord[]
+    {
+        new("customLoadoutSave", new(Keys.D0, InputModifiers.Control), false,
+            "Ctrl+top-row digit is delivered to the page and cancellable in Chromium and Firefox (normal tab and fullscreen), so native's save chord is kept; Ctrl+Shift+digit saves too because native's save branch tests only bControl.",
+            "WinTrek/load.cpp:2223-2235; chromium accelerator_table.cc (kAcceleratorMap, kReservedCommandIds), browser_view.cc PreHandleKeyboardEvent, browser_command_controller.cc IsReservedCommandOrKey; firefox browser-sets.inc.xhtml (key_selectTab1..8/lastTab), GlobalKeyListener.cpp IsReservedKey, nsContentUtils.cpp ShouldBlockReservedKeys"),
+        new("customLoadoutRestore", new(Keys.D0, InputModifiers.None), false,
+            "A plain top-row digit restores slot N as native, unchanged; on the Loadout V2 screen a digit the user binds to a focus verb stays that verb (P1015).",
+            "WinTrek/load.cpp:2236-2247; docs/reports/BROWSER_KEYBOARD_PARITY_P1074.md section 3"),
+    });
+}

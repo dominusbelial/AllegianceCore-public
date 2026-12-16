@@ -64,7 +64,7 @@ public sealed class P764UiSoundSeamTests
         // GetUninitializedObject skips field initializers — the readonly
         // stateful helpers must be installed explicitly (P748's discipline).
         Set(game, "_teamPaneControls", new Flight.TeamPaneControls());
-        Set(game, "_loadoutDigitWasDown", new bool[10]);
+        Set(game, "_customLoadoutDigits", new Rendering.CustomLoadoutDigits());
         var state = typeof(Game1).GetField("_state", Hidden)!;
         state.SetValue(game, Enum.Parse(state.FieldType, "Flying"));
         return game;

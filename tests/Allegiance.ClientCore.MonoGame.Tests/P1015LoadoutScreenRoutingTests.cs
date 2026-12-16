@@ -68,7 +68,7 @@ public sealed class P1015LoadoutScreenRoutingTests
         Set(game, "_pilotBuf", new StringBuilder());
         Set(game, "_directBuf", new StringBuilder());
         Set(game, "_joinLinkEvents", new ConcurrentQueue<string>());
-        Set(game, "_loadoutDigitWasDown", new bool[10]);
+        Set(game, "_customLoadoutDigits", new Rendering.CustomLoadoutDigits());
         Set(game, "_dockedActive", true);
         Set(game, "_hangarOnly", false);            // the loadout view
         Set(game, "_cameraMode", CameraMode.Cockpit);

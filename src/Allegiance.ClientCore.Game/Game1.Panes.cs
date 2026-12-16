@@ -390,7 +390,7 @@ public sealed partial class Game1
         Console.WriteLine("[monogame] undocked: leaving hangar");
     }
 
-    /// <summary>P764 — the custom-loadout digit keys, the port of native
+    /// <summary>P764/P1150 — the custom-loadout digit keys, the port of native
     /// load.cpp:2219-2250: with the loadout screen active, Ctrl+0..9 saves the
     /// pending loadout into slot N ("Saved &lt;hull&gt; loadout N", and
     /// native plays <c>positiveButtonClickSound</c> only when the file save
@@ -400,47 +400,44 @@ public sealed partial class Game1
     /// guards (not in a turret, no keystroke capture) map to the docked shop
     /// being open and the chat composer closed — the handler only runs inside
     /// the docked shop key block, and <c>composing</c> gates it upstream.
-    /// Top-row digits only (native <c>ks.vk - 48</c>).</summary>
+    /// Top-row digits only (native <c>ks.vk - 48</c>). P1150 — the verb decision
+    /// and the two chat lines live in the shared
+    /// <see cref="Rendering.CustomLoadoutDigits"/> the browser hangar also steps,
+    /// so the two clients cannot drift; this method only applies the verbs.</summary>
+    // Lazily created: a headless Game1 image skips field initializers.
+    private Rendering.CustomLoadoutDigits? _customLoadoutDigits;
+
     private void HandleCustomLoadoutKeys(Rendering.ShopModel shop, Microsoft.Xna.Framework.Input.KeyboardState ks)
     {
-        bool control = ks.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.LeftControl)
-            || ks.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.RightControl);
-        bool shift = ks.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.LeftShift)
-            || ks.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.RightShift);
-        bool alt = ks.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.LeftAlt)
-            || ks.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.RightAlt);
-
-        for (int d = 0; d < 10; d++)
+        string hull = shop.EffectiveHull?.Name ?? "hull";
+        var digits = _customLoadoutDigits ??= new Rendering.CustomLoadoutDigits();
+        foreach (var digit in digits.Step(ks, LoadoutV2Shown, LoadoutV2FocusDigit))
         {
-            var key = Microsoft.Xna.Framework.Input.Keys.D0 + d;
-            bool down = ks.IsKeyDown(key);
-            bool edge = down && !_loadoutDigitWasDown[d];
-            _loadoutDigitWasDown[d] = down;
-            if (!edge) continue;
-
-            string hull = shop.EffectiveHull?.Name ?? "hull";
-            if (control)
+            // P1015 — on the Loadout V2 screen a plain digit bound to a column-focus
+            // verb (default 1 and 2) is that verb, not a restore (step() filters it).
+            if (digit.Verb == Rendering.CustomLoadoutDigits.Verb.Save)
             {
-                shop.SaveCustomLoadoutToSlot(d);
+                shop.SaveCustomLoadoutToSlot(digit.Slot);
                 // Native load.cpp:2233-2235 — post the save line, then cue only
                 // on the slot file save's success (P1149: a memory-only store
                 // reports success, as before).
-                _session.World.PostSystemLine($"Saved {hull} loadout {d}");
+                _session.World.PostSystemLine(Rendering.CustomLoadoutDigits.ChatLine(
+                    Rendering.CustomLoadoutDigits.Verb.Save, hull, digit.Slot));
                 bool saved = shop.SaveCustomLoadoutFile();
                 if (saved) UiSounds?.PlayPositiveClick();
-                Console.WriteLine($"[monogame] custom loadout {d} saved for hull {shop.EffectiveHullId} (file saved={saved}, positiveButtonClickSound={(saved ? "yes" : "no")})");
+                Console.WriteLine($"[monogame] custom loadout {digit.Slot} saved for hull {shop.EffectiveHullId} (file saved={saved}, positiveButtonClickSound={(saved ? "yes" : "no")})");
             }
-            // P1015 — on the Loadout V2 screen a plain digit bound to a column-focus
-            // verb (default 1 and 2) is that verb, not a restore.
-            else if (!shift && !alt && !(LoadoutV2Shown && LoadoutV2FocusDigit(key)))
+            else if (digit.Verb == Rendering.CustomLoadoutDigits.Verb.Restore)
             {
-                // Native load.cpp:2236-2247 — restore (an empty slot restores an
-                // empty pending loadout, exactly like RefreshLoadout) and cue
-                // mountSound unconditionally.
-                shop.RestoreCustomLoadout(d);
-                _session.World.PostSystemLine($"Loaded {hull} loadout {d}");
+                // Native load.cpp:2236-2247 — restore (a slot the player saved EMPTY
+                // restores empty; a never-saved slot restores the hull default, like
+                // ReplaceLoadout, clintlib.h:1796-1800) and cue mountSound
+                // unconditionally.
+                shop.RestoreCustomLoadout(digit.Slot);
+                _session.World.PostSystemLine(Rendering.CustomLoadoutDigits.ChatLine(
+                    Rendering.CustomLoadoutDigits.Verb.Restore, hull, digit.Slot));
                 UiSounds?.PlayMountPart();
-                Console.WriteLine($"[monogame] custom loadout {d} restored for hull {shop.EffectiveHullId} (mountSound)");
+                Console.WriteLine($"[monogame] custom loadout {digit.Slot} restored for hull {shop.EffectiveHullId} (mountSound)");
             }
         }
     }

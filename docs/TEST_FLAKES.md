@@ -12617,3 +12617,31 @@ longest speed<1 with a target 2.004 s, so the 5-second park rule never fired;
 11 kills, 2,124 hits, 480.1 s) — the ledgered load-sensitive arrival-window
 family (P996-era 5 pass + 1 fail per 6-run arm). **3× isolated: pass / pass /
 pass** (6m33s / 2m28s / 4m13s, `showcase-isolated-run1..3.log`).
+
+## P1150 Fast sweep observations — 2026-12-16 UTC-05:00
+
+The P1150 browser `LoadoutImpl::OnKey` digit-key lane ran the locked Fast sweep once on the final tree
+(`~/allegiance-evidence/P1150/fast-tier-final.log`, `~/allegiance-evidence/P1150/fast-results/summary.json`):
+**17,992 passed / 3 failed / 7 not executed, 657.7 s, FAIL** (all 9 Fast infrastructure checks passed; the
+calibrated limit was 13.215 s). Every task test passed in the sweep: new browser
+`P1150HangarLoadoutKeysTests` 11/11, new shared-rule `P1150CustomLoadoutDigitsTests` 6/6, and the whole browser
+project 578/578 in the same run. The only assertion failures were one already-ledgered interactive live family
+and the ledgered software-GL HUD rasterisation pair:
+
+| Method | Sweep observation | Fresh isolated follow-up |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | exact ledgered software-GL hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` | **fail 3/3** both cases (`iso-p1091-run1..3.log`) — persistent host renderer characterization already recorded above; this lane changes no HUD/renderer source |
+| `ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts` | probe export receipt collection empty | **pass / pass / pass** (`iso-chaff-run1..3.log`, ~0.44 s each) — ledgered load-sensitive live-receipt family (rows above); no chaff/probe/server source changed |
+
+Seven Fast executions exceeded the calibrated 13.215 s limit, all previously ledgered heavy-fixture families
+(P814b 20.98 s, P796 varied civ 35 17.91 s, SC2 nanite civ 25 15.60 / 13.36 s, P999 strategy civ 5 22.48 s,
+P750 asteroid 15.51 s, P1000 civ 3 16.42 s); no threshold, filter, tier or quarantine was changed.
+
+The lane's showcase 5× sanity run (client-only change; the test drives the server sim + `BotManager` and never
+constructs `Game1`) was **3 batches green + 2 failed**, both failures the arrival-window assertion
+`Most showcase ships must reach their objectives`: run 2 `reached=20/30` (480.0 s, longest speed<1 with a target
+1.902 s) and run 5 `reached=23/30` (480.0 s, longest speed<1 with a target 1.710 s) — the 5-second never-park
+predicate held in every run. Same load-sensitive family and base rate as the P1141/P1145/P1146/P1149 entries.
+**3× isolated: pass / pass / pass** (`showcase-iso-run1..3.log`, 2m16s / 3m02s / 3m59s — each exits once the
+objective count is reached) — the ledgered load-sensitive arrival-window family, reachable only through the
+server sim + `BotManager`, not through this client-only change.

@@ -95,7 +95,7 @@ public sealed class BrowserHangarModel
     private readonly ShopCustomLoadouts _customLoadouts = new();
 
     /// <summary>P1149 — direct accessors for the browser's custom-loadout slots
-    /// (the desktop Ctrl+digit hotkeys are not bound in the browser input map).</summary>
+    /// (P1150 binds them to the native digit keys below).</summary>
     public ShopCustomLoadouts CustomLoadouts => _customLoadouts;
     public bool SaveCustomLoadoutToSlot(int slot)
     {
@@ -104,6 +104,91 @@ public sealed class BrowserHangarModel
         return shop.SaveCustomLoadoutFile();
     }
     public void RestoreCustomLoadout(int slot) => Shop?.RestoreCustomLoadout(slot);
+
+    // ── P1150 — the native custom-loadout digit keys ───────────────────────────
+
+    /// <summary>P1150 — the browser's UI one-shot cues (native
+    /// <c>positiveButtonClickSound</c> on a successful save, <c>mountSound</c> on a
+    /// restore, <c>WinTrek/load.cpp:2235,2247</c>). Null in a headless harness and
+    /// while the browser has no audio loaded, in which case the verb still applies
+    /// and only the cue is skipped.</summary>
+    public Audio.IUiSoundSink? UiSounds { get; set; }
+
+    /// <summary>The shared native digit rule (P1150 — one helper with the desktop's
+    /// <c>Game1.Panes.cs HandleCustomLoadoutKeys</c>, so the two cannot drift).</summary>
+    private readonly CustomLoadoutDigits _customLoadoutDigits = new();
+
+    /// <summary>P1150 — the profile store the per-core slot file is read and written
+    /// through (native <c>loadouts_&lt;core&gt;.dat</c>, clintlib.h:1901-1975). Null uses
+    /// the head's default (the browser's <c>ResidentProfileStorage</c>); a harness can
+    /// supply its own store instead of swapping the process-wide default.</summary>
+    public Platform.IProfileStorage? CustomLoadoutStorage { get; set; }
+
+    /// <summary>P1015 — a plain digit the live key map binds to a Loadout V2
+    /// column-focus verb is that verb on the V2 screen, not a restore. Same shared
+    /// test as the desktop (<see cref="CustomLoadoutDigits.IsFocusDigit"/>); a
+    /// harness may supply its own predicate.</summary>
+    public Func<Microsoft.Xna.Framework.Input.Keys, bool> FocusDigit { get; set; } = LoadoutV2FocusDigit;
+
+    /// <summary>The default focus-digit predicate over the live key map.</summary>
+    public static bool LoadoutV2FocusDigit(Microsoft.Xna.Framework.Input.Keys key)
+        => CustomLoadoutDigits.IsFocusDigit(KeyBindingStore.Instance.Map, key);
+
+    /// <summary>
+    /// P1150 — the browser half of native <c>LoadoutImpl::OnKey</c>
+    /// (<c>WinTrek/load.cpp:2219-2250</c>), called once per docked frame with the
+    /// same key stream the desktop's docked block reads:
+    /// <list type="bullet">
+    /// <item><b>Ctrl+digit</b> — <see cref="ShopModel.SaveCustomLoadoutToSlot"/>,
+    /// the chat line <c>"Saved &lt;hull&gt; loadout N"</c>, then
+    /// <see cref="ShopModel.SaveCustomLoadoutFile"/> (P1149: the per-core
+    /// <c>loadouts_&lt;core&gt;.json</c> through <c>ResidentProfileStorage</c>) and
+    /// the positive-click cue <b>only when that file save succeeds</b>
+    /// (load.cpp:2228-2235).</item>
+    /// <item><b>Plain digit (no Shift, no Alt)</b> —
+    /// <see cref="ShopModel.RestoreCustomLoadout"/>, the chat line
+    /// <c>"Loaded &lt;hull&gt; loadout N"</c> and the mount cue unconditionally
+    /// (load.cpp:2236-2247). On the Loadout V2 screen a digit bound to a focus verb
+    /// stays that verb (P1015).</item>
+    /// </list>
+    /// Guards, all native: the docked shop must be open; a berthed observer or
+    /// turret gunner never reads the digits (<c>m_pship-&gt;GetParentShip() == NULL</c>,
+    /// load.cpp:2221 — the browser's <see cref="BoardState"/>); and a console that
+    /// is taking keystrokes owns them (<c>IsTakingKeystrokes()</c>, load.cpp:2221 —
+    /// the caller passes the chat composer/help state).
+    /// </summary>
+    /// <param name="consoleTakesKeystrokes">True while the chat composer (or the key
+    /// help) owns the keyboard, so a digit typed in chat never saves or restores.</param>
+    public void HandleDigitKeys(Microsoft.Xna.Framework.Input.KeyboardState keys, ClientWorld world,
+        bool consoleTakesKeystrokes = false)
+    {
+        if (consoleTakesKeystrokes || Shop is not { } shop || BoardState is not null) return;
+        string hull = shop.EffectiveHull?.Name ?? "hull";
+        var screen = Screen;
+        foreach (var digit in _customLoadoutDigits.Step(keys,
+                     screenBindsDigitToOtherVerb: screen == BrowserHangarScreen.Loadout,
+                     digitHasOtherVerb: FocusDigit))
+        {
+            if (digit.Verb == CustomLoadoutDigits.Verb.Save)
+            {
+                shop.SaveCustomLoadoutToSlot(digit.Slot);
+                world.PostSystemLine(CustomLoadoutDigits.ChatLine(
+                    CustomLoadoutDigits.Verb.Save, hull, digit.Slot));
+                bool saved = shop.SaveCustomLoadoutFile();
+                if (saved) UiSounds?.PlayPositiveClick();
+                LastAction = $"{CustomLoadoutDigits.ChatLine(CustomLoadoutDigits.Verb.Save, hull, digit.Slot)}"
+                    + $" (file saved={saved}, positiveButtonClickSound={(saved ? "yes" : "no")})";
+            }
+            else if (digit.Verb == CustomLoadoutDigits.Verb.Restore)
+            {
+                shop.RestoreCustomLoadout(digit.Slot);
+                world.PostSystemLine(CustomLoadoutDigits.ChatLine(
+                    CustomLoadoutDigits.Verb.Restore, hull, digit.Slot));
+                UiSounds?.PlayMountPart();
+                LastAction = $"{CustomLoadoutDigits.ChatLine(CustomLoadoutDigits.Verb.Restore, hull, digit.Slot)} (mountSound)";
+            }
+        }
+    }
 
     /// <summary>The V2 view model, rebuilt when the shop, the tech set, the station's
     /// local tech or the source ship changes (<c>Game1.LoadoutV2.cs:64-95</c>).</summary>
@@ -242,7 +327,7 @@ public sealed class BrowserHangarModel
         string coreName = world.Mission?.StaticCoreFile ?? "";
         if (string.IsNullOrWhiteSpace(coreName))
             coreName = System.IO.Path.GetFileNameWithoutExtension(ShopCatalog.CoreFileName);
-        _customLoadouts.LoadCore(coreName, Catalog, ProfileStorage.Default);
+        _customLoadouts.LoadCore(coreName, Catalog, CustomLoadoutStorage ?? Platform.ProfileStorage.Default);
         Shop = new ShopModel(offerCat, own.HullId, own.Loadout ?? [], world.MyMoney,
             customLoadouts: _customLoadouts, currentCargo: own.Cargo,
             // The browser head has no local server, so there is no "training" ledger

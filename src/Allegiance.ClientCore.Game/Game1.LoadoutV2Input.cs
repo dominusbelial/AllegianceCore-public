@@ -133,14 +133,8 @@ public partial class Game1
     }
 
     /// <summary>True for a plain digit bound to a V2 focus verb: on the V2 screen
-    /// it focuses a column and does not also restore that custom loadout.</summary>
-    private bool LoadoutV2FocusDigit(Keys key)
-    {
-        foreach (var action in new[] { LoadoutV2Input.FocusHullsAction, LoadoutV2Input.FocusSlotsAction })
-        {
-            var binding = KeyOf(action);
-            if (binding.Key == key && binding.Modifiers == InputModifiers.None) return true;
-        }
-        return false;
-    }
+    /// it focuses a column and does not also restore that custom loadout
+    /// (P1150: the test is the shared <see cref="CustomLoadoutDigits.IsFocusDigit"/>
+    /// the browser hangar reads too).</summary>
+    private bool LoadoutV2FocusDigit(Keys key) => CustomLoadoutDigits.IsFocusDigit(KeyBindingStore.Instance.Map, key);
 }

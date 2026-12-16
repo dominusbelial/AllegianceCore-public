@@ -1698,6 +1698,22 @@ list in **reverse**.
   (`SourceShipOccupants`); `src/Allegiance.ClientCore.Game.Browser/HangarLoadout.cs` shares
   the same model/store per core. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/P1149LoadoutClientParityTests.cs`
   and `P1149DefaultLoadoutCargoLiveTests.cs`; report: `P1149_REPORT.md`.
+- **Custom-loadout digit keys (P1150)** — native `LoadoutImpl::OnKey`'s digit half
+  (`WinTrek/load.cpp:2219-2250`) is one pure rule,
+  `src/Allegiance.ClientCore.Game/Rendering/CustomLoadoutDigits.cs`: top-row digits only,
+  Ctrl+digit saves (a successful per-core file save cues `positiveButtonClickSound`),
+  a plain digit with no Shift/Alt restores (always `mountSound`), and a digit the screen
+  binds to a Loadout V2 focus verb is that verb (P1015). The desktop docked block
+  (`Game1.Panes.cs` `HandleCustomLoadoutKeys`) and the browser hangar
+  (`BrowserHangarModel.HandleDigitKeys`, called from `Game1.Hangar.cs` with the chat
+  composer/help and berth guards) step the same helper; browser cues are
+  `src/Allegiance.ClientCore.Game.Browser/Platform/HangarCues.cs` (`Sounds/accept`,
+  `Sounds/mount`). Browser-reserved chord: Ctrl+digit is not reserved by Chromium or
+  Firefox and the page's `preventDefault()` wins, so the native chord is kept
+  (`BrowserHangarChords`). Tests:
+  `tests/Allegiance.ClientCore.Game.Browser.Tests/P1150HangarLoadoutKeysTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1150CustomLoadoutDigitsTests.cs`;
+  report: `P1150_REPORT.md`.
 - **Browser keyboard parity (P1074)** — physical DOM codes in
   `src/Allegiance.ClientCore.Game.Browser/BrowserKeyboard.cs` cover the shared action
   catalog (OEM punctuation, numpad, both modifier sides and backslashes). Browser-only

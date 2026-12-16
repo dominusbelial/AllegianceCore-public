@@ -46,6 +46,9 @@ public class P625bActionMapGuardTests
         "Game1.ConsoleModes.cs",
         "Game1.Targeting.cs",
         "Game1.LoadoutV2Input.cs",
+        // P1150 — the custom-loadout digit rule both clients step (native reads the
+        // digits and their modifier flags as raw hardware state, load.cpp:2223-2236).
+        "Rendering/CustomLoadoutDigits.cs",
     };
 
     // Allow-list entries: (fileName, enclosingMethodName, keyLiteral).
@@ -58,15 +61,17 @@ public class P625bActionMapGuardTests
         ("Game1.Session.cs", "UpdateLobby", "XnaKeys.Back"),                  // lobby filter backspace (text entry)
         ("Game1.Panes.cs", "HandleTeamNameEditKeys", "XnaKeys.Back"),          // P853b team-name edit backspace (text entry; native's edit pane owns VK_BACK, teamscreen.cpp:1012-1029)
         ("Game1.KeyBind.cs", "*", "*"),                                       // rebind popup's own capture
-        // P764 — the custom-loadout digit MODIFIERS (load.cpp:2228/2236): native
-        // reads them as raw vk flags (ks.bControl/bShift/bAlt) too — they are
-        // hardware state, not rebindable game commands.
-        ("Game1.Panes.cs", "HandleCustomLoadoutKeys", "Microsoft.Xna.Framework.Input.Keys.LeftControl"),
-        ("Game1.Panes.cs", "HandleCustomLoadoutKeys", "Microsoft.Xna.Framework.Input.Keys.RightControl"),
-        ("Game1.Panes.cs", "HandleCustomLoadoutKeys", "Microsoft.Xna.Framework.Input.Keys.LeftShift"),
-        ("Game1.Panes.cs", "HandleCustomLoadoutKeys", "Microsoft.Xna.Framework.Input.Keys.RightShift"),
-        ("Game1.Panes.cs", "HandleCustomLoadoutKeys", "Microsoft.Xna.Framework.Input.Keys.LeftAlt"),
-        ("Game1.Panes.cs", "HandleCustomLoadoutKeys", "Microsoft.Xna.Framework.Input.Keys.RightAlt"),
+        // P764/P1150 — the custom-loadout digit MODIFIERS (load.cpp:2223-2236):
+        // native reads the ks.bControl/bShift/bAlt vk flags as raw hardware state,
+        // not as rebindable game commands, so the shared rule keeps them literal.
+        // (The top digit row is computed as Keys.D0 + slot and read through one
+        // IsKeyDown(variable), so it needs no entry.)
+        ("Rendering/CustomLoadoutDigits.cs", "Step", "Keys.LeftControl"),
+        ("Rendering/CustomLoadoutDigits.cs", "Step", "Keys.RightControl"),
+        ("Rendering/CustomLoadoutDigits.cs", "Step", "Keys.LeftShift"),
+        ("Rendering/CustomLoadoutDigits.cs", "Step", "Keys.RightShift"),
+        ("Rendering/CustomLoadoutDigits.cs", "Step", "Keys.LeftAlt"),
+        ("Rendering/CustomLoadoutDigits.cs", "Step", "Keys.RightAlt"),
         // P1015 — the same Ctrl hardware flag on the Loadout V2 screen: Ctrl+digit
         // is the custom-loadout save, so the plain focus/default verbs stand down.
         ("Game1.LoadoutV2Input.cs", "UpdateLoadoutV2Input", "Keys.LeftControl"),

@@ -42,6 +42,7 @@ public sealed partial class Game1
     private LoadoutV2Renderer? _loadoutV2Renderer;
     private LoadoutV2Input? _loadoutV2InputState;
     private LoadoutV2Layout? _loadoutV2Layout;
+    private HangarCues? _hangarCues;
     private float _hangarPreviewSpin;
     private float _hangarSeconds;
 
@@ -279,6 +280,14 @@ public sealed partial class Game1
             UpdateHangarScreen(hangar, vp);
         }
         else UpdateLoadoutScreen(hangar, world, own, readiness, missionStarted, vp);
+        // P1150 — native LoadoutImpl::OnKey's digit half (load.cpp:2219-2250), the same
+        // key stream the desktop's docked block reads on BOTH docked screens
+        // (Game1.Panes.cs:359, Game1.LoadoutV2Input.cs:122). The chat composer owns the
+        // keyboard while it is up (native IsTakingKeystrokes), so a digit typed in chat
+        // never saves or restores.
+        _hangarCues ??= new HangarCues(Content);
+        hangar.UiSounds ??= _hangarCues;
+        hangar.HandleDigitKeys(_hangarKeys, world, consoleTakesKeystrokes: ChatOwnsKeyboard || KeyHelpOpen);
         _hangarLastKeys = _hangarKeys;
         _hangarPointerWasDown = _hangarPointerDown;
     }

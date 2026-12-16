@@ -1072,9 +1072,6 @@ public sealed partial class Game1 : Game
     // P519 — latches for the tab/cycle/back/enter keys of the reworked docked shop.
     private bool _dockTabWasDown, _dockQWasDown, _dockEWasDown, _dockBWasDown, _dockEnterWasDown;
 
-    // P764 — per-digit edge latches for the custom-loadout keys (load.cpp:2219).
-    private readonly bool[] _loadoutDigitWasDown = new bool[10];
-
     // P519/P526 — the hull-preview spin angle (radians), advanced per-frame at
     // native loadout motion (WinTrek/load.cpp:877-887 — 1 rad/s about the ship's
     // UP with a fixed π/8 X tilt applied after the spin) behind the docked
