@@ -284,12 +284,14 @@ public class P1032BuildOrderOracleTests
         Assert.Empty(w.Home.BuildingEffects);
     }
 
-    /// <summary>A scouted rock in another sector is still refused by the
-    /// port's same-sector build simplification (a documented P422 gap, see the
-    /// report), but the refusal is silent: the reply used to name the
-    /// constructor's sector and the rock.</summary>
+    /// <summary>⭐ P1151 — a scouted rock in another sector is ACCEPTED: native's
+    /// <c>c_cidBuild</c> case has no cluster test (<c>shipIGC.h:1695-1707</c>), so
+    /// the constructor takes the order and travels there through its plan
+    /// (<c>shipIGC.cpp:2810-2822</c>). Before P1151 the port refused it here (the
+    /// P422/P425 same-sector simplification); the refusal was silent, but the
+    /// order never became a travel target.</summary>
     [SkippableFact]
-    public void Seen_rock_in_another_sector_is_refused_silently()
+    public void Seen_rock_in_another_sector_is_accepted_with_a_travel_target()
     {
         Require.Artwork();
         using var w = new World(_webSocket);
@@ -298,9 +300,11 @@ public class P1032BuildOrderOracleTests
 
         w.Route(w.A, w.Order(w.Builder, w.RemoteRock.Data.AsteroidId));
 
-        Assert.Empty(w.ChatsTo(w.A));
-        Assert.Null(w.Builder.BuilderAsteroidTarget);
-        Assert.Empty(w.Home.BuildingEffects);
+        Assert.Same(w.RemoteRock, w.Builder.BuilderAsteroidTarget);   // accepted, travel before drilling
+        Assert.Empty(w.ChatsTo(w.A));                                // no native reply on the order path
+        Assert.Empty(w.Home.BuildingEffects);                        // nothing registers before arrival
+        Assert.Empty(w.Remote.BuildingEffects);
+        Assert.False(w.Builder.IsBuilding);
     }
 
     /// <summary>The "already under construction" answer (an unseen enemy

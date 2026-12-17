@@ -44,6 +44,7 @@ public sealed partial class Ship
         }
         UpdateDamageRetreat(now);
         TryTeleportUnload();
+        ValidateBuilderTarget();
         TryStartBuilderBuild(now);
 
         // P767 / SIM-0100 — the port of CshipIGC::PreplotShipMove's

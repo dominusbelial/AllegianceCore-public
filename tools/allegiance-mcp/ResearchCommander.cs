@@ -310,8 +310,13 @@ internal sealed partial class ResearchCommander
                         {
                             var rockSector = world.Rocks.First(r => r.Id == rockId).Sector;
                             var shipSector = world.Units.First(u => u.Id == constructor).Sector;
-                            // The port's build gate requires the constructor to be in the rock's cluster.
-                            // Use the existing native goto/warp navigation before issuing BUILD.
+                            // P1151 — native's c_cidBuild has no cluster test, so the
+                            // server now accepts a build order at a rock in any sector
+                            // and the constructor plans its own travel. The bot keeps
+                            // this goto-first step (unchanged strategy: the same native
+                            // warp navigation carries the constructor to the rock, then
+                            // the BUILD lands once it is there) — nothing here relied on
+                            // a refusal.
                             if (rockSector < 0 || shipSector >= 0)
                             {
                                 string kind = ConstructorOrderKind(rockSector, shipSector);
@@ -503,7 +508,11 @@ internal sealed partial class ResearchCommander
         return target;
     }
 
-    /// <summary>Pure constructor travel-vs-build order from observed sectors.</summary>
+    /// <summary>Pure constructor travel-vs-build order from observed sectors.
+    /// P1151 keeps this strategy: a cross-sector rock gets the native goto leg
+    /// first and the BUILD once the constructor is there (the server would now
+    /// also accept the build immediately — shipIGC.h:1695-1707 has no cluster
+    /// test — so this is navigation choice, not a workaround).</summary>
     internal static string ConstructorOrderKind(short rockSector, short shipSector)
     {
         string kind = rockSector >= 0 && rockSector != shipSector ? "goto" : "build";

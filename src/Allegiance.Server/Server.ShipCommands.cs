@@ -2523,10 +2523,15 @@ public sealed partial class Server
     /// <see cref="Ship.BuilderStationType"/>. An asteroid lacking the required
     /// capability bit is refused (not every rock is buildable, per the 0x08
     /// <c>c_aabmBuildable</c> bit this port already decodes).</item>
-    /// <item><b>Same-sector rock.</b> <see cref="Model.Sector.StartBuildingEffect"/>
-    /// requires the rock to be in the builder's own sector (its preconditions),
-    /// the port's stand-in for native "the builder reaches the asteroid's
-    /// cluster"; a rock elsewhere is refused rather than crashing the tick.</item>
+    /// <item><b>Same-sector rock — PLAYER-FLOWN BUILDER HULLS ONLY.</b>
+    /// <see cref="Model.Sector.StartBuildingEffect"/> requires the rock to be in
+    /// the builder's own sector (its preconditions), the port's stand-in for a
+    /// player "building where they are"; a rock elsewhere is refused rather than
+    /// crashing the tick. An <b>NPC constructor is not subject to it</b>: native
+    /// <c>LegalCommand</c>'s <c>c_cidBuild</c> case has no cluster test
+    /// (<c>Igc/shipIGC.h:1695-1707</c>), so the drone accepts a rock in any
+    /// sector and travels there through the port's existing cross-cluster
+    /// navigation before drilling (<c>Igc/shipIGC.cpp:2795-2822</c>; P1151).</item>
     /// <item><b>Seen by the side.</b> A fog-of-war gate the port adds (native
     /// resolves any asteroid id on the map, <c>pMission-&gt;GetModel</c>,
     /// <c>FedSrv.CPP:3213-3218</c>, which is exactly the whole-map oracle this
@@ -2576,7 +2581,7 @@ public sealed partial class Server
         // IsBuilding also marks an idle reservation (P652c). Repeating the
         // accepted order is harmless; changing its rock cannot start a second build.
         if (target.IsBuilding && !target.IsNpc) return false;
-        var commitment = target.Sector.BuildingEffects.FirstOrDefault(e => ReferenceEquals(e.Builder, target));
+        var commitment = CommitmentOf(target);
         if (commitment is not null)
             return req.ObjectType == IgcObjectType.Asteroid && req.ObjectID == commitment.Target.Data.AsteroidId;
 
@@ -2624,7 +2629,8 @@ public sealed partial class Server
             return false;
         }
 
-        // The builder's sector is required (StartBuildingEffect preconditions);
+        // The builder's sector is required (StartBuildingEffect preconditions
+        // for the player path; the NPC travel path needs a live sector too);
         // a placed ship always has one, but be defensive like the caller's gates.
         if (target.Sector is not { } sector)
         {
@@ -2632,33 +2638,87 @@ public sealed partial class Server
             return false;
         }
 
-        // Same-sector rock guard: StartBuildingEffect requires the target rock
-        // in the builder's own sector (its preconditions) and would throw
-        // otherwise — the port's stand-in for native "the builder is in the
-        // asteroid's cluster". Refuse cleanly instead of crashing the tick.
-        if (!sector.Mineable.Contains(rock))
+        // Same-sector rock guard — PLAYER-FLOWN BUILDER HULLS ONLY. The port's
+        // player path registers the construction immediately through
+        // Sector.StartBuildingEffect, whose precondition is that the rock is in
+        // the builder's own sector (a player can only build where they are), so a
+        // rock elsewhere stays a silent no-op exactly as before P1151.
+        // An NPC CONSTRUCTOR is NOT subject to it: native's c_cidBuild case has
+        // no cluster test at all (Igc/shipIGC.h:1695-1707 — only pilot type,
+        // OT_asteroid and HasCapability(m_abmOrders)), so a builder drone
+        // accepts a rock in any sector and travels there through its command
+        // plan (Igc/shipIGC.cpp:2795-2822; the c_cidBuild plan completes on
+        // arrival and latches drillingMaskIGC). The drone reaches the rock
+        // through the port's existing cross-cluster navigation — the Miner /
+        // Layer / GotoOrder leg (Ship.ApplyNpcAutopilot → CrossClusterWarpGoal →
+        // Sector.FindPathToward, and NativeGotoPlan.FindPath when
+        // sim.nativeGotoPlan is on) — and registers the effect in the ROCK's
+        // sector on arrival. No new pathfinder.
+        if (!target.IsNpc && !sector.Mineable.Contains(rock))
         {
-            RefuseBuild(from, commanderShipId, target, $"BUILD target asteroid {rock.Data.AsteroidId} is not in builder ship {target.Id}'s sector '{sector.Name}' — refused (StartBuildingEffect same-sector precondition)");
+            RefuseBuild(from, commanderShipId, target, $"BUILD target asteroid {rock.Data.AsteroidId} is not in builder ship {target.Id}'s sector '{sector.Name}' — refused (player Builder hull keeps the StartBuildingEffect same-sector precondition; an NPC constructor travels, shipIGC.h:1695-1707)");
             return false;
         }
 
         // H-18: single-commitment — never register two constructors on the same
-        // asteroid. Refuse if another builder already has a pending effect here.
-        if (sector.BuildingEffects.Any(effect => ReferenceEquals(effect.Target, rock)))
+        // asteroid. The answer comes from the ROCK's sector, not the builder's
+        // (a constructor ordered across an aleph is not in the rock's sector
+        // yet). Native has no commitment rule in LegalCommand; it is the
+        // ARRIVAL collision that refuses to create a second effect
+        // (shipIGC.cpp:881 gates `CreateBuildingEffect` on
+        // `GetBuildingEffect() == NULL`), which is this effect registry. A rock
+        // another constructor is merely TRAVELLING to is legal — native accepts
+        // that order and the late arrival backs off — so only a registered
+        // effect refuses here.
+        var rockSector = RockSector(rock, target.Mission);
+        if (rockSector is not null && rockSector.BuildingEffects.Any(effect => ReferenceEquals(effect.Target, rock)))
         {
-            RefuseBuild(from, commanderShipId, target, $"BUILD target asteroid {rock.Data.AsteroidId} is already under construction — refused (H-18 single-commitment)");
+            RefuseBuild(from, commanderShipId, target, $"BUILD target asteroid {rock.Data.AsteroidId} is already under construction — refused (H-18 single-commitment, native shipIGC.cpp:881)");
             return false;
         }
 
         // Native constructors travel to the accepted rock before drilling
-        // (shipIGC.cpp:2810-2827). SetBuilderBuild releases idle reservations;
-        // the arrival path and Sector enforce H-18's single commitment.
+        // (shipIGC.cpp:2795-2822), in their own sector OR across alephs. An NPC
+        // only receives the target here; its autopilot flies the cross-cluster
+        // leg and the arrival collision registers the effect in the rock's
+        // sector. A player-flown Builder hull (nothing for a drone to travel)
+        // keeps the port's immediate effect path. SetBuilderBuild releases idle
+        // reservations; the arrival path and Sector enforce the single commitment.
         if (target.IsNpc)
             target.SetBuilderBuild(rock);
         else
             sector.StartBuildingEffect(target, rock, st, sector.LastUpdate);
-        Console.WriteLine($"[build] {from} ship {target.Id} issued BUILD of '{st.Name}' at asteroid {rock.Data.AsteroidId} '{rock.Data.Name}' — {(target.IsNpc ? "traveling before drilling" : "construction started")}");
+        Console.WriteLine($"[build] {from} ship {target.Id} issued BUILD of '{st.Name}' at asteroid {rock.Data.AsteroidId} '{rock.Data.Name}' in sector {rock.Data.ClusterId} — {(target.IsNpc ? $"traveling before drilling (builder sector {sector.Id})" : "construction started")}");
         return true;
+    }
+
+    /// <summary>P1151 — the construction effect THIS constructor is committed to,
+    /// wherever it lives. A constructor that has crossed an aleph and is
+    /// drilling two sectors from where it was ordered still owns one effect;
+    /// the old lookup only scanned the builder's own sector.</summary>
+    private static BuildingEffect? CommitmentOf(Ship builder)
+    {
+        if (builder.Sector is { } own)
+            foreach (var effect in own.BuildingEffects)
+                if (ReferenceEquals(effect.Builder, builder)) return effect;
+        if (builder.Mission is { } mission)
+            foreach (var sector in mission.Sectors)
+                if (!ReferenceEquals(sector, builder.Sector))
+                    foreach (var effect in sector.BuildingEffects)
+                        if (ReferenceEquals(effect.Builder, builder)) return effect;
+        return null;
+    }
+
+    /// <summary>P1151 — the sector a rock lives in (its own runtime sector, else
+    /// the mission sector whose id the record names). H-18's commitment answer
+    /// must be read from here, not from the builder's sector.</summary>
+    private static Sector? RockSector(Asteroid rock, Mission? mission)
+    {
+        if (rock.Sector is { } own) return own;
+        if (mission is null) return null;
+        foreach (var sector in mission.Sectors)
+            if (sector.Id == rock.Data.ClusterId) return sector;
+        return null;
     }
 
     /// <summary>

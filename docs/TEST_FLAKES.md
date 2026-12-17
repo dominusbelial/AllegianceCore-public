@@ -12645,3 +12645,36 @@ predicate held in every run. Same load-sensitive family and base rate as the P11
 **3× isolated: pass / pass / pass** (`showcase-iso-run1..3.log`, 2m16s / 3m02s / 3m59s — each exits once the
 objective count is reached) — the ledgered load-sensitive arrival-window family, reachable only through the
 server sim + `BotManager`, not through this client-only change.
+
+## P1151 Fast sweep observations — 2026-12-16 UTC-05:00
+
+The P1151 cross-sector constructor lane ran the locked Fast sweep once on the final tree
+(`~/allegiance-evidence/P1151/fast-tier-final.log`,
+`TestResults/tiers-20261217T012700.903164Z/summary.json`): **18,003 passed / 5 failed / 7 not executed,
+649.4 s, FAIL** (all Fast infrastructure checks passed; calibrated limit 12.406 s / P744 factor 1.241).
+Every task test passed in the sweep (the new `P1151CrossSectorConstructorBuildTests` are Live-tier and were
+run 3× alone instead; the touched Fast classes are the client `P728`/`P1130`/`P1131` suites, all green).
+Every red is an already-ledgered family on a path this task does not touch:
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` | **fail 3/3** with the exact recorded signature (`triage-p1091-1..3.log`) | Existing host software-GL rasterisation characterization (ledgered above); this lane changes no HUD/renderer source |
+| `P1075PackSchedulingTests.Visible_priority_overrides_offscreen_grace_and_shared_station_texture_downloads_once` | `TimeoutException` waiting for the HTTP handler start (line 36, 5 s) | **pass / pass / pass** (0.13 s each, `triage-p1075-1..3.log`) | Ledgered browser pack-scheduling timeout family (row above) |
+| `P994GunfireBatchTests.Record_build_has_no_steady_path_allocations` | 1,760 bytes allocated against zero | **pass / pass / pass** (13 ms each, `triage-p994-1..3.log`) | Ledgered allocation-observation family (rows above); no gunfire/broadcast path changed |
+| `P467E2eGunDamageDevLiveTests.Completing_dev_143_raises_gun_damage_in_combat` | "enemy must take the single round's damage" (6 s) | **pass / pass / pass** (1 s each, `triage-p467-1..3.log`) | Ledgered e2e gun-damage live family (rows above); no gun/development rule changed |
+
+Seven Fast executions exceeded the calibrated 12.406 s limit, all previously ledgered heavy-fixture families
+(SC2 nanite 12.58 / 16.73 s, P796 varied civ 25/35 12.47 / 17.45 s, P814b 20.81 s, P999 civ 5 17.15 s,
+P750 asteroid 15.55 s); no threshold, filter, tier or quarantine was changed.
+
+**Showcase never-parks 5×** (`showcase-1..5.log`): **3 batches green, 2 failed**, both failures the separate
+arrival-window objective `Most showcase ships must reach their objectives` (run 2 `reached=23/30` and `19/30`
+at 16 m 07 s; run 5 `reached=20/30` at 12 m 39 s) while the 5-second never-park predicate held in every sample
+(`longest speed<1 with target` 2.007 s / 1.411 s in the failing runs). Same shape and base rate as the
+P1141/P1145/P1146/P1149/P1150 entries (3 green + 2 red per 5-run arm). Isolated 3× of the two tests
+(`showcase-iso-run1..3.log`, detailed logger): run 3 **pass/pass** (24/30 at 270.6 s and 183.6 s), runs 1 and 2
+had one of the pair fall short (18/30 and 21/30 at the 480 s wall-clock cap) while the other reached 24/30 in
+167.8 s / 189.8 s; the never-park number never exceeded 1.904 s. The showcase runs with
+`[boot] bots.civStrategy = false (observation only)` and performs **no constructor order at all** (zero
+`[commander]` / `[build]` lines in every log), so an offline build-order rule cannot reach its arrival metric —
+host sim-throughput variance through the ledgered arrival-window family, not this change.

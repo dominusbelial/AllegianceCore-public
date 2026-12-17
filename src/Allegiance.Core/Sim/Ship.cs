@@ -8379,7 +8379,7 @@ public sealed partial class Ship : Model, IShipIgc
             // H-18: single-commitment — never send two constructors to the same
             // asteroid. Another builder already owns this rock, so pick again
             // next tick rather than duplicating the build (avoid occupied rocks).
-            if (HasBuildAt(sector, rock)) return;
+            if (HasBuildAt(rock)) return;
             BuilderAsteroidTarget = rock; // fly before drilling; shipIGC.cpp:2810-2827
             TryStartBuilderBuild(sector.LastUpdate);
             _npcStuckLogged = false;   // P318: leaving the stuck state — re-arm the stand-by guard
@@ -9401,6 +9401,28 @@ public sealed partial class Ship : Model, IShipIgc
         }
     }
 
+    /// <summary>
+    /// P1151 — drop an NPC constructor's accepted build target once the ordered
+    /// rock is no longer a live asteroid (consumed by a station, mined out,
+    /// destroyed). Native never re-routes to such a target (its model has no
+    /// cluster, <c>GetCluster() == NULL</c>, <c>Igc/modelIGC.cpp:47-64</c>;
+    /// <c>GotoPlan::SetControls</c> neither finds a warp nor completes,
+    /// <c>Igc/common.cpp:1873-1922</c>, <c>:2319-2322</c>) and
+    /// <c>TerminateModelEvent</c> is empty (<c>FedSrv/FedSrv.CPP:11630-11632</c>),
+    /// so no building effect is ever created — but the native drone then keeps a
+    /// dead command forever. The port matches the visible outcome (no effect, no
+    /// station) AND releases the stale plan target so the constructor is not
+    /// locked: the documented divergence, the same cleanup the H-18 merge fixup
+    /// applies when another builder claims the rock (Ship.cs:9341-9345).
+    /// </summary>
+    private void ValidateBuilderTarget()
+    {
+        if (!IsNpc || BuilderAsteroidTarget is not { } rock || IsLiveBuildRock(rock)) return;
+        BuilderAsteroidTarget = null;
+        ConsoleLog.Write($"[build] ship {Id} (side {SideId}): ordered rock {rock.Data.AsteroidId} is no longer a live asteroid " +
+                         $"(consumed/destroyed) — dropped the dead build plan target (native GotoPlan stalls, Igc/common.cpp:1873-1922)");
+    }
+
     private void TryStartBuilderBuild(double now)
     {
         // P769/SIM-0109 (c) — REDUCED to the documented P652 parked-reservation
@@ -9443,18 +9465,33 @@ public sealed partial class Ship : Model, IShipIgc
         // H-18: another builder claimed this rock while we travelled — back off
         // and pick again next decision cycle rather than crashing on the
         // occupied-rock guard inside StartBuildingEffect (Sector.cs).
-        if (HasBuildAt(sector, rock)) return;
+        if (HasBuildAt(rock)) return;
         Mission!.Site.CreateBuildingEffect(now, rock, this);
         if (rock.BuildingEffect is null) sector.StartBuildingEffect(this, rock, type, now);
         BuilderAsteroidTarget = null;
     }
 
-    private static bool HasBuildAt(Sector sector, Asteroid rock)
+    private static bool HasBuildAt(Asteroid rock)
     {
+        // P1151 — the answer belongs to the ROCK's sector: a constructor's own
+        // sector no longer implies the rock's (an NPC may be ordered across an
+        // aleph before it flies). Native's creation gate is the asteroid's own
+        // `GetBuildingEffect() == NULL` (shipIGC.cpp:881), so this is the same
+        // registry read from the rock's side.
+        if (rock.Sector is not { } sector) return false;
         foreach (var effect in sector.BuildingEffects)
             if (ReferenceEquals(effect.Target, rock)) return true;
         return false;
     }
+
+    /// <summary>P1151 — whether an ordered build rock is still a live asteroid.
+    /// Native's <c>GotoPlan</c> stops routing (and never completes) once its
+    /// target model has no cluster — <c>GetCluster() == NULL</c> after
+    /// <c>CmodelIGC::Terminate</c> (<c>Igc/modelIGC.cpp:47-64</c>), which is what
+    /// a rock consumed by a station or destroyed in combat is; the port's
+    /// analogue is a rock that has left its sector's mineable set.</summary>
+    internal static bool IsLiveBuildRock(Asteroid rock) =>
+        !rock.Dead && rock.ConstructedStation is null && rock.Sector is { } sector && sector.Mineable.Contains(rock);
 
     private (DataStationIGC? Station, Ship? Carrier) FindRetreatRepairDestination()
     {

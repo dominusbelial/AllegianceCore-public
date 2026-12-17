@@ -214,6 +214,25 @@ public class P728CommanderTests
         Assert.Empty(queue.Tick(world));
     }
 
+    [Fact]
+    public void Npc_constructor_gets_the_single_native_build_order_across_sectors()
+    {
+        var world = FundingWorld();
+        world.Apply(new ExportAsteroid { Asteroid = new DataAsteroidIGC(1, [0, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0],
+            1, 1, 0x20, 30, 100, 100, "", "", "", 3, "Si1", 255) });
+        var queue = new CommanderBuildOrders();
+        // P1151 — an NPC constructor is a drone (PLAYERINFO dtidDrone != NA):
+        // native's single c_cidBuild is sent at once and the DRONE plans its own
+        // travel across the aleph (shipIGC.h:1695-1707 has no cluster test).
+        world.Apply(new PlayerInfo { ShipId = 11, ISide = 0, CharacterName = "drone11", DtidDrone = 6 });
+        Assert.Equal(OrderChange.CidBuild, queue.Begin(world, 11, 30));
+        Assert.Empty(queue.Tick(world));   // nothing queued: the order already carried the build
+        // A HUMAN-flown Builder hull keeps the port's goto-then-build intention
+        // (it can only build where it is).
+        world.Apply(new PlayerInfo { ShipId = 11, ISide = 0, CharacterName = "p11" });   // dtidDrone == NA
+        Assert.Equal(OrderChange.CidGoto, queue.Begin(world, 11, 30));
+    }
+
     [Theory]
     [InlineData(false, (int)Game1.TargetKind.Ship, OrderChange.CidAttack)]
     [InlineData(true, (int)Game1.TargetKind.Ship, OrderChange.CidDefend)]

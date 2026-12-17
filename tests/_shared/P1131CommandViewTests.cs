@@ -59,12 +59,25 @@ public sealed class P1131CommandViewTests
         Assert.Equal(click,distance<=Game1.PointerDragCancelSq);
     }
     [Fact]
-    public void Build_pick_sends_goto_then_build_after_the_constructor_arrives()
+    public void Build_pick_sends_a_drone_the_single_native_order_and_a_human_builder_the_goto_then_build()
     {
         using var f=new P1131CommandViewFixture();f.Key("ViewCommand");
         f.Head.Set("_commandee",new Game1.AutopilotTarget(Game1.TargetKind.Ship,130,"Constructor"));
         f.Commands.World.Apply(new ExportAsteroid {Asteroid=new Allegiance.Core.DataAsteroidIGC(1,[0,0,0],[0,1,0],[0,0,1],[0,0,0],
             1,1,0x20,60,100,100,"","","",2,"Si1",255)});
+        // P1151 — an NPC constructor is a drone (its PLAYERINFO carries a real
+        // dtidDrone, or has not landed): native's order is the single c_cidBuild
+        // and the DRONE plans its own travel (shipIGC.h:1695-1707 has no cluster
+        // test), so no goto-then-build dance.
+        f.PickBar(255,60);f.Right(new(Game1.TargetKind.Asteroid,60,"Si1"),default);
+        var drone=ChatMessage.Decode(f.Commands.Transport.Messages.Last());Assert.Equal(OrderChange.CidBuild,drone.CommandID);
+        Assert.Equal((short)130,drone.OidRecipient);Assert.Equal((short)60,drone.OidTarget);
+
+        // P1151 item 3 — a HUMAN-flown Builder hull can only build where it is
+        // (the port registers the construction immediately), so the intention
+        // still rides a goto and fires the build once the ship has arrived.
+        short side=f.Commands.World.Ships[130].SideId;
+        f.Commands.World.Apply(new PlayerInfo { ShipId=130, ISide=side, CharacterName="Pilot" });   // dtidDrone == NA → human
         f.PickBar(255,60);f.Right(new(Game1.TargetKind.Asteroid,60,"Si1"),default);
         var first=ChatMessage.Decode(f.Commands.Transport.Messages.Last());Assert.Equal(OrderChange.CidGoto,first.CommandID);
         Assert.Equal((short)130,first.OidRecipient);Assert.Equal((short)60,first.OidTarget);

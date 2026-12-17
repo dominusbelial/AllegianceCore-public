@@ -12,7 +12,7 @@ No commit or push is made by this lane; the changes stay in the working tree.
 | A rock an enemy station replaced is reported as "not found in any sector" | **Yes** | Fixed with native's Imago decoy (buoy/travel objective + `"Affirmative."`) |
 | The direct NPC order path requires `IsSideLeader` while the native drone-chat path needs no leader | **Yes, as an internal inconsistency** — but native has **no** leader rule on either path (`CommandToDrone` gates only command id + same side; `FM_CS_ORDER_CHANGE` resolves any same-side ship) | Fixed by matching native: the port-added `IsSideLeader` gate (P653 H-18) is removed; both paths now give every same-side teammate the same authority |
 | Native's `CHAT_INDIVIDUAL_ECHO` to the Command/Charlie/Delta/Echo wings is missing | **Yes** (P469 had it as a named gap) | Implemented — cheap, in `CommandToDrone` |
-| Cross-sector NPC constructor orders are refused although `SetBuilderBuild` is travel-based | **Yes, a pre-existing parity gap** | **Not changed.** It is the P422/P425 same-sector simplification, not an oracle; making NPC builders warp would change legitimate play (bots/showcase). The refusal is now silent, so it cannot be probed. Named gap in `docs/parity/p1032-build-order-oracle.csv` |
+| Cross-sector NPC constructor orders are refused although `SetBuilderBuild` is travel-based | **Yes, a pre-existing parity gap** | **Fixed by P1151** (`P1151_REPORT.md`): native `LegalCommand`'s `c_cidBuild` case tests only pilot type, `OT_asteroid` and `HasCapability(m_abmOrders)` (`Igc/shipIGC.h:1695-1707`) — no cluster test — so an NPC constructor now accepts a seen, capable rock in any sector and travels there through the port's existing cross-cluster navigation before drilling. The P1032 rules (fog gate, silent refusals, decoy, authority, "Affirmative.", wing echo) are unchanged |
 
 ## 2. Root causes and fixes
 
@@ -92,7 +92,7 @@ Line numbers for root causes are the pre-change tree; fix locations are post-cha
 | Replaced-rock decoy | `FedSrv/FedSrv.CPP:3213-3235`, `:3252` | **Native parity** |
 | Wing echo of an accepted order | `FedSrv/FedSrv.CPP:3327-3345`, `:3563-3570` | **Native parity** |
 | Builder travel before drilling | `Igc/shipIGC.cpp:2810-2827` | unchanged (port already travel-based for NPCs) |
-| No cluster test in `c_cidBuild` | `Igc/shipIGC.h:1695-1707` | **partial** — cross-sector order still refused (named gap) |
+| No cluster test in `c_cidBuild` | `Igc/shipIGC.h:1695-1707` | **done (P1151)** — NPC constructors accept a rock in any sector and travel (see above) |
 
 Parity rows: `docs/parity/p1032-build-order-oracle.csv` (6 rows; validated by
 `scripts/parity-scorecard.py`).
@@ -116,8 +116,9 @@ Parity rows: `docs/parity/p1032-build-order-oracle.csv` (6 rows; validated by
 8. `Replaced_rock_of_the_drones_own_side_is_not_a_decoy` — native's own-side skip.
 9. `Accepted_drone_command_is_echoed_to_the_command_wings` — `CHAT_INDIVIDUAL_ECHO`
    reaches Command and Charlie wings, not the other side, not the sender.
-10. `Seen_rock_in_another_sector_is_refused_silently` — the port's same-sector build
-    simplification still refuses, but the reply no longer names the sector.
+10. `Seen_rock_in_another_sector_is_accepted_with_a_travel_target` (P1151; originally
+    `Seen_rock_in_another_sector_is_refused_silently`) — the port's same-sector build
+    simplification only held until P1151: the order now arms the travel target.
 11. `Rock_already_under_construction_refusal_is_silent` — the fourth old diagnostic
     (another constructor's commitment) stays server-side.
 
@@ -241,8 +242,14 @@ Light gate, per the lane rules (builds with `--disable-build-servers -nodeReuse:
 ## 8. Unfinished / named gaps
 
 - **Cross-sector NPC build travel** (native `Igc/shipIGC.h:1695-1707` has no cluster
-  test; the port keeps its same-sector simplification). It is now a silent refusal, so
-  it cannot leak; making constructors warp is a behaviour change out of F6's scope.
+  test; the port kept its same-sector simplification) — **closed by P1151**:
+  `Server.ShipCommands.StartBuildIfLegal` keeps the guard for player-flown Builder
+  hulls only, and an NPC constructor accepts a seen, capable rock in any sector and
+  flies the port's existing cross-cluster leg before drilling (see
+  `P1151_REPORT.md` for the native cites and the live proofs). The P1032
+  suite's `Seen_rock_in_another_sector_is_refused_silently` was renamed
+  `Seen_rock_in_another_sector_is_accepted_with_a_travel_target`, since it pinned the
+  old simplification.
 - The dry-run/build refusal reasons keep their full detail **in the server log**
   (intended; operators need them).
 - No config flag or limit was added; there is nothing for the rig to A/B.
