@@ -1,0 +1,436 @@
+{
+  "task": "P1152",
+  "item": 1,
+  "test": "tests/Allegiance.Core.Tests/P1152LeadHitRateTests.cs (52/52 passed 3x)",
+  "core": "PCore014 (native IGC_TRAINING_CORE_FILENAME)",
+  "player_hull": 486,
+  "miner_hull": 338,
+  "weapon_part": 61,
+  "projectile": 38,
+  "speed": 1500.0,
+  "lifespan": 0.8,
+  "aggregate": "P1152 lead-aimed hit-rate: port 12/12 rounds, native oracle 12/12, over 12 in-window range/aspect cases",
+  "cases": [
+    {
+      "range": 100,
+      "aspect": 0,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 0.1,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 100,
+      "aspect": 0,
+      "aim": "stale",
+      "port": 1,
+      "oracle": 1,
+      "approach": 0.29,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 100,
+      "aspect": 40,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 1.11,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 100,
+      "aspect": 40,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 1,
+      "approach": 5.0,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 100,
+      "aspect": 90,
+      "aim": "lead",
+      "port": 0,
+      "oracle": 1,
+      "approach": 1.42,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 100,
+      "aspect": 90,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 1,
+      "approach": 7.51,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 100,
+      "aspect": 150,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 1.2,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 100,
+      "aspect": 150,
+      "aim": "stale",
+      "port": 1,
+      "oracle": 1,
+      "approach": 3.92,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 300,
+      "aspect": 0,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 0.02,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 300,
+      "aspect": 0,
+      "aim": "stale",
+      "port": 1,
+      "oracle": 1,
+      "approach": 0.22,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 300,
+      "aspect": 40,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 1.39,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 300,
+      "aspect": 40,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 14.35,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 300,
+      "aspect": 90,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 2.21,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 300,
+      "aspect": 90,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 21.13,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 300,
+      "aspect": 150,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 1.16,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 300,
+      "aspect": 150,
+      "aim": "stale",
+      "port": 1,
+      "oracle": 1,
+      "approach": 10.19,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 600,
+      "aspect": 0,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 0.01,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 600,
+      "aspect": 0,
+      "aim": "stale",
+      "port": 1,
+      "oracle": 1,
+      "approach": 0.21,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 600,
+      "aspect": 40,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 1.37,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 600,
+      "aspect": 40,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 27.95,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 600,
+      "aspect": 90,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 2.16,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 600,
+      "aspect": 90,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 41.16,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 600,
+      "aspect": 150,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 1.11,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 600,
+      "aspect": 150,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 19.42,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 900,
+      "aspect": 0,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 0.01,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 900,
+      "aspect": 0,
+      "aim": "stale",
+      "port": 1,
+      "oracle": 1,
+      "approach": 0.21,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 900,
+      "aspect": 40,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 1.31,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 900,
+      "aspect": 40,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 41.51,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 900,
+      "aspect": 90,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 2.05,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 900,
+      "aspect": 90,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 61.14,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 900,
+      "aspect": 150,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 1.05,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 900,
+      "aspect": 150,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 28.88,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 1150,
+      "aspect": 0,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 0,
+      "approach": 32.74,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 1150,
+      "aspect": 0,
+      "aim": "stale",
+      "port": 1,
+      "oracle": 0,
+      "approach": 32.74,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 1150,
+      "aspect": 40,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 0,
+      "approach": 12.68,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 1150,
+      "aspect": 40,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 53.57,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 1150,
+      "aspect": 90,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 1.96,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 1150,
+      "aspect": 90,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 77.78,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 1150,
+      "aspect": 150,
+      "aim": "lead",
+      "port": 1,
+      "oracle": 1,
+      "approach": 1.0,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    },
+    {
+      "range": 1150,
+      "aspect": 150,
+      "aim": "stale",
+      "port": 0,
+      "oracle": 0,
+      "approach": 36.76,
+      "hull_radius": 10.1,
+      "lifespan": 0.8
+    }
+  ],
+  "gates": [
+    "P1152 fire-gate error=10.0\u00b0 disc=3.85\u00b0 port=0 approach=27.69 hullR=10.10",
+    "P1152 fire-gate error=4.5\u00b0 disc=3.85\u00b0 port=0 approach=12.49 hullR=10.10",
+    "P1152 fire-gate error=6.0\u00b0 disc=3.85\u00b0 port=0 approach=16.63 hullR=10.10",
+    "P1152 fire-gate error=1.0\u00b0 disc=3.85\u00b0 port=1 approach=3.04 hullR=10.10",
+    "P1152 fire-gate error=3.0\u00b0 disc=3.85\u00b0 port=0 approach=8.35 hullR=10.10"
+  ],
+  "launch": [
+    "P1152 launch parity R=600: speed=1500.00 lifespan=0.800 muzzle=Vector3 { X = -1.1808972, Y = -2.5922134, Z = -9.159154 }",
+    "P1152 launch parity R=100: speed=1500.00 lifespan=0.800 muzzle=Vector3 { X = -1.1808972, Y = -2.5922134, Z = -9.159154 }",
+    "P1152 launch parity R=1150: speed=1500.00 lifespan=0.800 muzzle=Vector3 { X = -1.1808972, Y = -2.5922134, Z = -9.159154 }"
+  ],
+  "muzzles": [
+    "P1152 muzzle mount 0 (lwepemt2): native=Vector3 { X = -1.1808972, Y = -2.5922134, Z = -9.159154 } port=Vector3 { X = -1.1808972, Y = -2.5922134, Z = -9.159154 } delta=0",
+    "P1152 muzzle mount 1 (rwepemt2): native=Vector3 { X = 1.1808972, Y = -2.5922134, Z = -9.159154 } port=Vector3 { X = 1.1808972, Y = -2.5922134, Z = -9.159154 } delta=0"
+  ],
+  "hulls": [
+    "P1152 hull 486: length=18.46 hp=200 speed=170 hardpoints=2",
+    "P1152 hull 338: length=20.2 hp=1056 speed=100 cvhRadius=2.6585116"
+  ],
+  "lifespan_window": "P1152 lifespan-window: port=1 oracle=0 approach=32.74 hullR=10.10 life=0.80 nativeRange=1200"
+}

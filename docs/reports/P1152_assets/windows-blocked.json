@@ -1,0 +1,50 @@
+{
+  "task": "P1152",
+  "qualification": "not measurable \u2014 every fresh M4 window stalls at native goal 3.5 before lesson 7",
+  "tool": "tools/p931-training-qualify.py --policy hunt",
+  "raw_evidence": "~/allegiance-evidence/P1152/probe-*/",
+  "cohorts": {
+    "probe-baseline": [
+      {
+        "window": "hunt-Classic-1",
+        "last_native_goal": "3.5",
+        "outcome": "stalled: 1200 s window timeout",
+        "seconds": 1200.762
+      },
+      {
+        "window": "hunt-Modern-1",
+        "last_native_goal": "3.5",
+        "outcome": "stalled: 1200 s window timeout",
+        "seconds": 1200.762
+      }
+    ],
+    "probe-insert": [
+      {
+        "window": "hunt-Classic-1",
+        "last_native_goal": "3.5",
+        "outcome": "cancelled by its owner after the goal stopped advancing",
+        "seconds": 693.899
+      }
+    ],
+    "probe-home": [
+      {
+        "window": "hunt-Classic-1",
+        "last_native_goal": "3.5",
+        "outcome": "cancelled by its owner after the goal stopped advancing",
+        "seconds": 178.683
+      }
+    ]
+  },
+  "block_evidence": [
+    "queued goto (commandID=5, buoy 700) never accepted: [tproof] M4 state ... queued=QueuedCommandState { CommandId = 5, TargetType = Buoy, TargetId = 700 }",
+    "accept taps tried: '[' (native default), Insert (Port layout), Home (catalogue binding) \u2014 goal 3.5 unchanged in all three cohorts",
+    "headless TrainingHost M4 probe: player ship autopilot=True with PlanCommandId=-1 and no accepted command for the whole run, so goal 3.8's waypoint / goal 5.5's aleph leg cannot be flown either",
+    "both blocks precede lesson 7 and are outside P1152's subject (shot pipeline / hunt pilot)"
+  ],
+  "retained_rates": {
+    "source": "docs/reports/P931_REPORT.md",
+    "classic": "4/10 (all-final 4/14)",
+    "modern": "5/10 (all-final 6/14)",
+    "note": "measured with the pre-P1152 pilot; the current pilot's rate is unmeasured"
+  }
+}

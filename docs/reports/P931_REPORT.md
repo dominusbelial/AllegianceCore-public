@@ -119,3 +119,22 @@ All four current captures were opened and visually inspected; the assets directo
 **Bug:** applying the debug clamp in the shipping port was a production timing bug. The input binding, sampled aiming and announcement repair-budget defects are corrected. M4 still has an unresolved effective-hit/retreat gap; the successful native-combat kills establish reachability, not reliability.
 
 **Modern approach:** an explicit shared simulation clock, frame-independent input sampling and read-only emission prediction make this proof easier to reason about. They improve the harness and clock fidelity without changing native combat balance or lesson conditions.
+
+## P1152 follow-up (M4 hunt)
+
+P1152 re-opened the M4 hunt with a deterministic comparison instead of another pilot experiment
+([P1152_REPORT.md](P1152_REPORT.md)). Against the authored M4 data (training core `PCore014`: hull 486 + EW Sniper 2
+→ projectile 38, speed 1500, lifespan 0.8, absolute; miner hull 338, length 20.2) the port's launch pose, absolute
+round velocity, lifespan, shared lead solve and swept hit test reproduce the native formulas: lead-aimed rounds score
+**port 12/12 = native oracle 12/12** across R 300-900 and four bearings, and the muzzle frames match
+`hullTypeIGC.cpp:89-136` exactly. This report's open finding — "effective retreat firing/trajectory consistency
+remains unreliable" — is therefore **not** a projectile/lead/hit-test defect; the aim is the difference.
+
+Two real port deviations were measured and are reported rather than fixed: the chunk sweep reaches past a round's
+native `m_timeExpire` window (an over-reach at the authored 1200-unit range edge), and the same chunk anchoring loses
+a close-range crossing that passes 8.35 units from the centre of a 10.10-unit hull at a 150-unit standoff. The hunt
+pilot now picks the quarry with the longest retreat (farthest from aleph 1032; native retreat is the nearest friendly
+repair station in any cluster, `shipIGC.cpp:1876-1892`) and fires only inside the hull disc `atan(radius/distance)`
+instead of a fixed ten degrees. No fresh window could be qualified: on this base every M4 window stalls at native goal
+3.5 (queued goto never accepted) and the embedded player autopilot never builds a plan, both upstream of lesson 7.
+TRN-0111 / TRN-0118 stay partial with the P931 rates (Classic 4/10, Modern 5/10).

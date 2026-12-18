@@ -42,8 +42,16 @@ public sealed partial class Game1
                 .Where(id => host.TrainingShipExists(id) && host.Drones[id].Sector?.Id == 1031)
                 .Where(id => host.Mission.LastUpdate >= _proofHuntRetryAfter.GetValueOrDefault(id)
                     && (ToSys(host.Drones[id].Position) - exit).Length() > 1000)
-                .OrderBy(id => (host.Drones[id].Position - _ownSim.Position).Length()
-                    + host.Drones[id].Velocity.Length() * 20).FirstOrDefault();
+                // A damaged miner runs to the nearest friendly repair station in ANY
+                // cluster (shipIGC.cpp:1876-1892, FindTarget with c_ttAnyCluster), so in
+                // Mars it heads for aleph 1032 and leaves. The kill needs ~400 sniper
+                // hits (hull 338: 1056 hp x Sniper-vs-Utility; each round power 4.5), so
+                // the farther the quarry starts from that aleph the longer the retreat
+                // the guns get to work in. Prefer the longest retreat, then the nearest
+                // contact so the approach still fits the window.
+                .OrderByDescending(id => (ToSys(host.Drones[id].Position) - exit).Length())
+                .ThenBy(id => (host.Drones[id].Position - _ownSim.Position).Length())
+                .FirstOrDefault();
             if (_proofM4Quarry == 0)
             {
                 if (_coastToggled) ProofPressAction("LockVector", keys);
@@ -148,7 +156,12 @@ public sealed partial class Game1
         // an unselected miner, so leave the Mars aleph selected while shooting
         // its visible hull; cycling a contact after it leaves ends the lesson.
         if (_proofHuntCommitted && _cloakToggled) keys.Add(Keys.G);
-        if (_proofHuntCommitted && !_cloakToggled && inRange && ProofShotAngleTo(aimPoint, keys) < 10)
+        // The gun may only fire with its nose inside the quarry's own disc:
+        // atan(hull radius / distance) (shipIGC.cpp:1419, radius = 0.5*length).
+        // A fixed ten-degree gate at a 150-unit standoff points up to 26 units
+        // off a 10.1-unit hull, i.e. wastes most of the burst.
+        float aimLimit = MathF.Atan2(quarry.Radius, MathF.Max(1f, distance)) * 180f / MathF.PI;
+        if (_proofHuntCommitted && !_cloakToggled && inRange && ProofShotAngleTo(aimPoint, keys) < aimLimit)
         {
             keys.Add(Keys.Space);
         }
