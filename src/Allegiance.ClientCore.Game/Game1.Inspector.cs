@@ -93,7 +93,7 @@ public sealed partial class Game1
 
     // Owned VFX simulation (advanced with the effective dt, only while inspect active).
     private readonly List<(SimVec Pos, SimVec Vel, short Type)> _inspectRounds = new();
-    private readonly List<(Vector3 Pos, Vector3 Fwd, short Type)> _inspectMissileSim = new();
+    private readonly List<(Vector3 Pos, Vector3 Fwd, short Type, float Age)> _inspectMissileSim = new();
     private readonly List<ExplosionEntity> _inspectBlasts = new();
     private readonly List<(Vector3 Pos, float Radius, int Seed)> _inspectMineSim = new();
     private bool _inspectWantShot;
@@ -861,7 +861,7 @@ public sealed partial class Game1
         {
             var fwd = Vector3.Normalize(new Vector3(
                 (float)(rnd.NextDouble() * 2 - 1), (float)(rnd.NextDouble() * 0.6 - 0.3), -1f));
-            _inspectMissileSim.Add((new Vector3(0f, 0f, 0f), fwd, type));
+            _inspectMissileSim.Add((new Vector3(0f, 0f, 0f), fwd, type, 0f));
         }
         Console.WriteLine($"[inspect] launched {count} missiles of type {key}");
     }
@@ -908,23 +908,35 @@ public sealed partial class Game1
         {
             var r = _inspectRounds[i];
             r.Pos = new SimVec(r.Pos.X + r.Vel.X * effDt, r.Pos.Y + r.Vel.Y * effDt, r.Pos.Z + r.Vel.Z * effDt);
+            // value tuple: write the moved copy back, or the round never leaves its spawn point
             if (r.Pos.LengthSquared() > 6000f * 6000f) _inspectRounds.RemoveAt(i);
+            else _inspectRounds[i] = r;
         }
         for (int i = _inspectMissileSim.Count - 1; i >= 0; i--)
         {
             var m = _inspectMissileSim[i];
-            m.Pos += m.Fwd * (GetMissileSpeed(m.Type) * effDt);
-            if (m.Pos.Length() > 6000f) _inspectMissileSim.RemoveAt(i);
+            // native flight: initial speed + acceleration over the type's lifespan (the same terms the
+            // HUD range uses, HudInventoryPane.cs:442); value tuple, so write the moved copy back
+            var (speed, life) = GetMissileFlight(m.Type, m.Age);
+            m.Age += effDt;
+            m.Pos += m.Fwd * (speed * effDt);
+            if (m.Pos.Length() > 6000f || m.Age > life) _inspectMissileSim.RemoveAt(i);
+            else _inspectMissileSim[i] = m;
         }
         long now = Environment.TickCount64;
         _inspectBlasts.RemoveAll(b => now - b.ReceivedLocalMs > 5000);
     }
 
-    private float GetMissileSpeed(short type)
+    private (float Speed, float Life) GetMissileFlight(short type, float age)
     {
-        if (_shopCatalog?.MissileTypes is { } mts && mts.TryGetValue(type, out var mt)) return mt.InitialSpeed > 0f ? mt.InitialSpeed : 300f;
-        return 300f;
+        if (_shopCatalog?.MissileTypes is { } mts && mts.TryGetValue(type, out var mt))
+        {
+            float v = (mt.InitialSpeed > 0f ? mt.InitialSpeed : 0f) + Math.Max(mt.Acceleration, 0f) * age;
+            return (v > 0f ? v : 300f, mt.Lifespan > 0f ? mt.Lifespan : 10f);
+        }
+        return (300f, 10f);
     }
+
 
     // ---------------------------------------------------------------------
     // Draw
