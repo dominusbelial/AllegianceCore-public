@@ -43,6 +43,8 @@ public sealed partial class Game1
     private string? _inspectStationArg;
     private float? _inspectLightTime;
     private float _inspectPitch = 22f;
+    private float _inspectYawArg;      // P1154 — --inspect-yaw degrees (0 = astern)
+    private string? _inspectVfxArg;    // P1154 — --inspect-vfx engine,smoke,...
     private bool _inspectNativeOnly;
     private bool _inspectStationsArg;  // --inspect-stations (station mode)
 
@@ -73,6 +75,10 @@ public sealed partial class Game1
     private bool _inspectChaos;
     private bool _inspectEngine, _inspectSmoke, _inspectExplosion, _inspectProjectiles,
         _inspectMissiles, _inspectMines;
+    /// <summary>P1154 — the motion-trail ribbon(s) (native TrailGeo) on their own, without
+    /// the exhaust plume and nozzle glow the engine preset also draws: the readable proof of
+    /// the authored anchor and of <c>trail.perEngine</c>. Key <c>8</c> / <c>--inspect-vfx ribbon</c>.</summary>
+    private bool _inspectTrail;
     private float _inspectHullFraction = 0.5f;
     private int _inspectProjectilePicker, _inspectMissilePicker, _inspectMinePicker;
     private int _inspectTagIndex;
@@ -150,7 +156,7 @@ public sealed partial class Game1
     private bool _inspectJWasDown;
     private bool _inspectQWasDown, _inspectOWasDown, _inspectXWasDown, _inspectZWasDown, _inspectVWasDown, _inspectYWasDown;
     private bool _inspectNum1WasDown, _inspectNum2WasDown, _inspectNum3WasDown, _inspectNum4WasDown, _inspectNum5WasDown;
-    private bool _inspectNum6WasDown, _inspectNum9WasDown, _inspectNum0WasDown;
+    private bool _inspectNum6WasDown, _inspectNum8WasDown, _inspectNum9WasDown, _inspectNum0WasDown;
     private bool _inspectHomeWasDown, _inspectEndWasDown, _inspectCommaWasDown, _inspectPeriodWasDown;
     private bool _inspectSemiWasDown, _inspectQuoteWasDown, _inspectQuestWasDown;
     private bool _inspectPlusWasDown, _inspectMinusWasDown, _inspectTabWasDown, _inspectEnterWasDown, _inspectF11WasDown;
@@ -268,6 +274,29 @@ public sealed partial class Game1
 
         SelectInspectHull(reannounce: true);
         Window.Title = $"{_windowTitleBase} [INSPECT]";
+        // P1154 — unattended proof controls: a side/three-quarter orbit azimuth (effects that
+        // run along the hull axis, like the motion-trail ribbon, foreshorten at yaw 0) and a
+        // VFX list to switch on without the scripted demo.
+        if (_inspectYawArg != 0f) _inspectOrbit.Yaw = MathHelper.ToRadians(_inspectYawArg);
+        if (_inspectVfxArg is { } vfx)
+        {
+            foreach (var item in vfx.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                switch (item.ToLowerInvariant())
+                {
+                    case "engine": _inspectEngine = true; break;
+                    case "smoke": _inspectSmoke = true; break;
+                    case "explosion": _inspectExplosion = true; break;
+                    case "projectiles": _inspectProjectiles = true; break;
+                    case "missiles": _inspectMissiles = true; break;
+                    case "mines": _inspectMines = true; break;
+                    case "ribbon": _inspectTrail = true; break;
+                    case "chaos": _inspectChaos = true; break;
+                    default: Console.WriteLine($"[inspect] --inspect-vfx: unknown '{item}' (ignored)"); break;
+                }
+            }
+            Console.WriteLine($"[inspect] VFX: {vfx}  yaw={_inspectYawArg:0.##} pitch={_inspectPitch:0.##}");
+        }
         if (_inspectSweepAngles > 0)
         {
             // P581c — close-up framing: override the framed distance before sweeping
@@ -621,6 +650,7 @@ public sealed partial class Game1
             _inspectMines = !_inspectMines;
             if (_inspectMines) FieldInspectMines(40);
         }
+        if (Edge(ref _inspectNum8WasDown, XnaKeys.D8)) { _inspectTrail = !_inspectTrail; }
         if (Edge(ref _inspectNum9WasDown, XnaKeys.D9)) ToggleInspectChaos();
         if (Edge(ref _inspectNum0WasDown, XnaKeys.D0)) _inspectPaused = !_inspectPaused;
 
@@ -798,6 +828,7 @@ public sealed partial class Game1
         if (_inspectProjectiles) v.Add("projectiles");
         if (_inspectMissiles) v.Add("missiles");
         if (_inspectMines) v.Add("mines");
+        if (_inspectTrail) v.Add("ribbon");
         return v;
     }
 
@@ -1284,6 +1315,14 @@ public sealed partial class Game1
         }
         _nozzleGlowRenderer.Draw(_drawNozzleGlows, cameraEye, view, proj);
 
+        // P1154 — the motion-trail ribbon(s): native TrailGeo at the model's authored
+        // "trail" frame, or one per distinct "thrust" frame with trail.perEngine. The
+        // demo hull never moves, so the strip is seeded with the history a ship flying
+        // forward would have left (head ON the hardpoint) instead of waiting out the
+        // 0.5 s cadence.
+        if ((_inspectTrail || _inspectEngine) && h is not null) DrawInspectRibbons(h, radius, view, proj, cameraEye);
+        else _motionTrail.Reset();
+
         // damage smoke
         if (_inspectSmoke)
         {
@@ -1396,6 +1435,51 @@ public sealed partial class Game1
             DrawInspectDebugOverlay(view, proj, cameraEye);
     }
 
+    /// <summary>
+    /// P1154 — the hull inspector's motion-trail proof. Native draws ONE ribbon anchored at
+    /// the model's authored <c>"trail"</c> frame (thinggeo.cpp:921-954; width
+    /// <c>GetRight()·radius·0.25</c>, thinggeo.cpp:1149-1183); with <c>trail.perEngine</c> the
+    /// shared pool draws one per distinct <c>"thrust"</c> frame instead. This still view
+    /// cannot wait out the 0.5 s section cadence on a hull that never moves, so the pool's
+    /// history is seeded with the strip a ship flying <b>forward</b> would have left behind:
+    /// the head stays ON the hardpoint and each older section sits one section-length (0.3
+    /// hull radii) further back along the ship's aft axis.
+    /// Drawing goes through the real pool (<see cref="ShipMotionTrailRibbons"/>) and renderer,
+    /// so the shot proves the anchor and the per-engine geometry, not a mock.
+    /// </summary>
+    private void DrawInspectRibbons(InspectorHullCatalog.InspectorHull h, float radius,
+        Matrix view, Matrix proj, Vector3 cameraEye)
+    {
+        var nref = ResolveNativeShip(h.HullId);
+        var frames = nref?.ModelStem is { } stem ? _nativeShipRenderer.FramesFor(stem) : null;
+        float nativeScale = nref?.NativeScale ?? 1f;
+        var orientation = SimOri.Identity;
+        Span<SimVec> heads = stackalloc SimVec[ShipMotionTrailRibbons.MaxRibbonsPerShip];
+        int ribbons = ShipMotionTrailRibbons.ResolveRibbonHeads(SimVec.Zero, orientation, radius, frames,
+            nativeScale, _visuals.IsOn(VisualFlags.TrailPerEngineKey), heads, out var right);
+        if (ribbons == 0)
+        {
+            // Native: a model without a "trail" frame draws no ribbon.
+            _motionTrail.Reset();
+            return;
+        }
+        // Older sections sit one step further back; 0.3 radii per 0.5 s section keeps the
+        // whole strip inside the inspector's framed view.
+        float section = radius * 0.6f * ShipMotionTrailRibbons.TimeDelta;
+        var backward = orientation.GetBackward();
+        Span<SimVec> centres = stackalloc SimVec[ShipMotionTrailRibbons.MaxSections + 1];
+        const float red = 0.9f, green = 0.9f, blue = 1f;
+        for (int i = 0; i < ribbons; i++)
+        {
+            for (int k = 0; k <= ShipMotionTrailRibbons.MaxSections; k++)
+                centres[k] = heads[i] + backward * (section * k);
+            _motionTrail.SeedRibbon(InspectShipId, i, centres, right, red, green, blue);
+        }
+        _drawMotionTrailStrips.Clear();
+        _drawMotionTrailStrips.AddRange(_motionTrail.Enumerate());
+        _motionTrailRenderer.Draw(_drawMotionTrailStrips, cameraEye, view, proj);
+    }
+
     private IEnumerable<(SimVec Pos, SimVec Dir, float Len, float Spin, ProjectileVisual Visual)> InspectRoundsDraw()
     {
         foreach (var r in _inspectRounds)
@@ -1491,7 +1575,7 @@ public sealed partial class Game1
             Line($"[CATALOGUE] [{_inspectCatIdx + 1}/{ids.Count}] {ids[_inspectCatIdx]}  ( N/B = next/prev, K = keep as catalogue:<id> )", Color.Cyan);
         else
             Line("catalogue: none  ( N/B = browse replacement models, K = keep )", Color.DimGray);
-        Line($"vfx: engine={_inspectEngine} smoke={(_inspectSmoke ? _inspectHullFraction.ToString("P0") : "off")} proj={_inspectProjectiles} miss={_inspectMissiles} mines={_inspectMines} chaos={_inspectChaos}  pace={(_inspectPaused ? "PAUSED" : $"x{_inspectTimeScale:0.##}")}", Color.LightGray);
+        Line($"vfx: engine={_inspectEngine} smoke={(_inspectSmoke ? _inspectHullFraction.ToString("P0") : "off")} ribbon={_inspectTrail} proj={_inspectProjectiles} miss={_inspectMissiles} mines={_inspectMines} chaos={_inspectChaos}  pace={(_inspectPaused ? "PAUSED" : $"x{_inspectTimeScale:0.##}")}", Color.LightGray);
         Line($"pick: proj[{ProjectileName(_inspectProjectilePicker)}]  miss[{MissileName(_inspectMissilePicker)}]  mine[{MineName(_inspectMinePicker)}]", Color.LightGray);
         string tag = MarkTags[Math.Clamp(_inspectTagIndex, 0, MarkTags.Length - 1)];
         Line($"mark-bad: Tag=[{(tag.Length == 0 ? "(none)" : tag)}] note='{_inspectNote}'  (Tab=tag, Enter=mark, F11=shot)", tag.Length == 0 ? Color.DimGray : Color.Yellow);
@@ -1538,7 +1622,7 @@ public sealed partial class Game1
     private void InspectDemoReset()
     {
         _inspectEngine = _inspectSmoke = _inspectExplosion = _inspectProjectiles =
-            _inspectMissiles = _inspectMines = _inspectChaos = false;
+            _inspectMissiles = _inspectMines = _inspectChaos = _inspectTrail = false;
         _inspectCloak = 0f;
         _inspectSideBySide = false;
         _inspectShowNative = true; _inspectShowMeshy = true;
@@ -1572,6 +1656,11 @@ public sealed partial class Game1
                 _inspectSmoke = true; _inspectHullFraction = 0.25f;
                 _inspectEngine = true;
                 FireInspectExplosion();
+                // P1154 — three-quarter framing for this step: the motion-trail ribbon runs
+                // along the hull's AFT axis, and the astern default (yaw 0) looks straight
+                // down that axis, foreshortening the ribbon to a point on the ship. The
+                // engine shot is the trail/nozzle proof, so orbit off-axis.
+                _inspectOrbit.Yaw = MathHelper.ToRadians(55f);
                 break;
             case 4:
                 _inspectShotTag = "guns_missiles";

@@ -169,9 +169,13 @@ public sealed class BrowserSceneEffects
     /// RenderGlow thinggeo.cpp:1419-1443; TrailGeo efgeo.cpp:492-661.
     /// A ship without a mesh (stand-in) supplies its hull half-length radius, so
     /// the glow/exhaust sit at the radius-based aft anchor; <paramref name="aftWorldOffset"/>
-    /// is non-null only when the native hull mesh is loaded (P566).</summary>
+    /// is non-null only when the native hull mesh is loaded (P566). P1154 —
+    /// <paramref name="trailFrames"/>/<paramref name="nativeScale"/> are that same hull's
+    /// authored hardpoints, so the ribbon head sits at the model's <c>"trail"</c> frame (and
+    /// <c>trail.perEngine</c> draws one per <c>"thrust"</c> frame) in the browser too.</summary>
     public void GatherEngines(ClientWorld world, ShipEntity ship, SimVec position, SimVec velocity, Orientation orientation,
-        DataHullTypeIGC? hull, float dtSec, SimVec? aftWorldOffset = null)
+        DataHullTypeIGC? hull, float dtSec, SimVec? aftWorldOffset = null,
+        IReadOnlyList<MdlFrame>? trailFrames = null, float nativeScale = 1f)
     {
         float radius = (hull?.Length ?? 2) * .5f;
         int stateM = ship.Latest?.StateM ?? 0;
@@ -194,7 +198,8 @@ public sealed class BrowserSceneEffects
             // No roster colour yet — native's absent-side gray (desktop fallback).
             r = 0.5f; g = 0.5f; b = 0.5f;
         }
-        NativeScene.AppendMotionTrail(Motion, ship.ShipId, position, orientation, radius, r, g, b);
+        NativeScene.AppendMotionTrail(Motion, ship.ShipId, position, orientation, radius,
+            trailFrames, nativeScale, Visuals.IsOn(VisualFlags.TrailPerEngineKey), r, g, b);
     }
 
     public void FinishParticles(float dt)

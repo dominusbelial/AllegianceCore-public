@@ -141,6 +141,17 @@ public static class VisualFlags
     public const string AlephTransitSwellKey = "aleph.transitSwell";
     public const string AlephBombPulseKey = "aleph.bombPulse";
 
+    /// <summary>P1154 — one motion-trail ribbon per engine instead of the single native
+    /// ribbon. Native builds exactly ONE <c>TrailGeo</c> per ship, anchored at the model's
+    /// first frame named <c>"trail"</c> (<c>effect/thinggeo.cpp:921-954</c>), so a
+    /// three-engine hull shows one ribbon. ON draws one ribbon at every distinct
+    /// <c>"thrust"</c> frame — the frames native itself draws nozzle glows at
+    /// (<c>thinggeo.cpp:1426-1443</c>) — with the per-ribbon half-width capped so the
+    /// set is never wider than the native ribbon and neighbours never overlap. Ships with
+    /// fewer than 2 or more than 4 distinct thrust frames keep the single native ribbon
+    /// (cost cap). Visual only: a game rule never reads it.</summary>
+    public const string TrailPerEngineKey = "trail.perEngine";
+
     /// <summary>Every flag, in options-page order.</summary>
     public static IReadOnlyList<VisualFlag> Definitions { get; } = new[]
     {
@@ -229,6 +240,13 @@ public static class VisualFlags
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'W'),
         new VisualFlag(AlephBombPulseKey, "Aleph bomb pulse", "red funnel pulse alongside native bomb star swell",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'E'),
+        // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
+        new VisualFlag(
+            TrailPerEngineKey,
+            "Per-engine trail",
+            "one trail ribbon per engine (native draws one)",
+            VisualFlagKind.Toggle,
+            Hotkey: 'N'),
         // P1107 — a proportion/legibility pass for the Modern HUD. Visual only.
         new VisualFlag(
             CompactHudKey,
@@ -300,6 +318,9 @@ public sealed class VisualOptions
     /// <summary>P1107 — the compact Modern HUD (smaller secondary text, neater
     /// gauge rings, bar-style target hull/shield). Modern only.</summary>
     public bool CompactHud => IsOn(VisualFlags.CompactHudKey);
+
+    /// <summary>P1154 — one motion-trail ribbon per engine (the native path draws one).</summary>
+    public bool TrailPerEngine => IsOn(VisualFlags.TrailPerEngineKey);
 
     /// <summary>A toggle's live value; an unset/unknown key reads OFF.</summary>
     public bool IsOn(string key)

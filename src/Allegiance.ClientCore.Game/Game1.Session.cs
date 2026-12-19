@@ -383,6 +383,13 @@ public sealed partial class Game1
         public float? InspectLightTime;
         /// <summary>Orbit sweep elevation in degrees, useful for vertical station bays.</summary>
         public float InspectPitch = 22f;
+        /// <summary>P1154 — orbit azimuth in degrees (0 = eye on +Z, straight astern). A
+        /// side/three-quarter yaw is the readable view of the motion-trail ribbon, which runs
+        /// along the hull's aft axis. <c>--inspect-yaw</c>.</summary>
+        public float InspectYaw;
+        /// <summary>P1154 — VFX to switch on for an unattended proof run, comma-separated
+        /// (<c>engine,smoke,explosion,projectiles,missiles,mines,chaos</c>). <c>--inspect-vfx</c>.</summary>
+        public string? InspectVfx;
         /// <summary>Capture the native model alone, centred in the orbit camera.</summary>
         public bool InspectNativeOnly;
         /// <summary>Open native vs HD material comparison on the same hull.</summary>

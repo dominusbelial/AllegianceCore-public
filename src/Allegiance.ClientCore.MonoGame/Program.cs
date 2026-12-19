@@ -164,6 +164,8 @@ bool inspectStations = false;
 string? inspectStation = null;
 float? inspectLightTime = null;
 float inspectPitch = 22f;
+float inspectYaw = 0f;
+string? inspectVfx = null;
 bool inspectNativeOnly = false, inspectHd = false;
 // P498 — when set, wrap the artwork asset source in a recorder and write a JSON
 // manifest of which Artwork files the client actually opens on exit. Input for
@@ -528,6 +530,21 @@ for (int i = 0; i < args.Length; i++)
             && float.IsFinite(pitch))
             inspectPitch = Math.Clamp(pitch, -89f, 89f);
     }
+    else if (a == "--inspect-yaw" && i + 1 < args.Length)
+    {
+        // P1154 — orbit azimuth for a readable side/three-quarter proof of effects that run
+        // along the hull axis (the motion-trail ribbon): 0 = eye on +Z, straight astern.
+        if (float.TryParse(args[++i], System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture, out var yaw)
+            && float.IsFinite(yaw))
+            inspectYaw = yaw % 360f;
+    }
+    else if (a == "--inspect-vfx" && i + 1 < args.Length)
+    {
+        // P1154 — switch VFX on for an unattended proof run (engine, smoke, explosion,
+        // projectiles, missiles, mines, chaos); the inspector's scripted demo is not needed.
+        inspectVfx = args[++i];
+    }
     else if (a == "--inspect-light-time" && i + 1 < args.Length)
     {
         if (float.TryParse(args[++i], System.Globalization.NumberStyles.Float,
@@ -691,6 +708,8 @@ var opts = new Game1.LaunchOptions
     InspectStation = inspectStation,
     InspectLightTime = inspectLightTime,
     InspectPitch = inspectPitch,
+    InspectYaw = inspectYaw,
+    InspectVfx = inspectVfx,
     InspectNativeOnly = inspectNativeOnly,
     InspectHd = inspectHd,
     InspectCatalogue = inspectCatalogue,

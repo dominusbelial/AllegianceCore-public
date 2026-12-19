@@ -2852,7 +2852,10 @@ public sealed partial class Game1
             UpdateNozzleGlow(id, remoteAfterburner, up.StateM, up.Controls.Throttle, pose.Position, pose.Orientation, radius, visible: true);
             UpdateNavStrobes(id, pose.Position, pose.Orientation, radius, visible: true);
             var rgb = _shipSideRgbById.GetValueOrDefault(id, (0.5f, 0.5f, 0.5f));
-            NativeScene.AppendMotionTrail(_motionTrail, id, pose.Position, pose.Orientation, radius, rgb.Item1, rgb.Item2, rgb.Item3);
+            var (trailFrames, trailScale) = NativeShipFramesFor(id);
+            NativeScene.AppendMotionTrail(_motionTrail, id, pose.Position, pose.Orientation, radius,
+                trailFrames, trailScale, _visuals.IsOn(VisualFlags.TrailPerEngineKey),
+                rgb.Item1, rgb.Item2, rgb.Item3);
             // P270 — remember which of these render poses is a cloaked ship
             // (the CloakActive stateM bit) so Draw alpha-blends it. The
             // server already excluded any undetectable enemy, so anything

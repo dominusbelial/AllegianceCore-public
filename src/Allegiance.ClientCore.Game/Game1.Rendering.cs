@@ -186,16 +186,18 @@ public sealed partial class Game1
     }
 
     /// <summary>P363 — feed one visible ship's side-coloured motion-trail ribbon
-    /// for this frame: its anchor (native <c>m_vecPosition</c>), its ribbon
-    /// right vector (<c>orientation.GetRight() · radius · 0.25</c>, the native
-    /// half-width per side) and its real side colour (resolved from the roster
-    /// via <paramref name="sideId"/>; falls back to the neutral gray if no
-    /// roster is known yet). Runs under the Gate lock in the pose-gather pass
-    /// for every visible ship — own ship only outside the cockpit (the hull
-    /// isn't drawn there), matching the P358/P297 local-ship camera gate.
-    /// P448b — the anchor is the ship's RENDER position (dead-reckoned for
-    /// remote ships) and the right vector its RENDER orientation, so the ribbon
-    /// never detaches from the drawn hull.</summary>
+    /// for this frame: its anchor (native <c>m_vecPosition</c> + the model's authored
+    /// <c>"trail"</c> hardpoint, thinggeo.cpp:921-954), its ribbon right vector
+    /// (<c>orientation.GetRight() · radius · 0.25</c> — the native half-width per side,
+    /// thinggeo.cpp:1149-1183) and its real side colour (resolved from the roster via
+    /// <paramref name="sideId"/>; falls back to the neutral gray if no roster is known
+    /// yet). Runs under the Gate lock in the pose-gather pass for every visible ship —
+    /// own ship only outside the cockpit (the hull isn't drawn there), matching the
+    /// P358/P297 local-ship camera gate. P448b — the anchor is the ship's RENDER position
+    /// (dead-reckoned for remote ships) and the right vector its RENDER orientation, so the
+    /// ribbon never detaches from the drawn hull. P1154 — the native frames resolve the
+    /// anchor, and <c>trail.perEngine</c> switches to one ribbon per distinct
+    /// <c>"thrust"</c> frame.</summary>
     private void UpdateMotionTrail(short id, Allegiance.Core.Collision.Vector3 position,
         Allegiance.Core.Sim.Orientation orientation, float radius, short sideId, bool visible)
     {
@@ -205,7 +207,9 @@ public sealed partial class Game1
             // No roster colour yet — neutral gray (native's absent-side gray).
             r = 0.5f; g = 0.5f; b = 0.5f;
         }
-        NativeScene.AppendMotionTrail(_motionTrail, id, position, orientation, radius, r, g, b);
+        var (frames, scale) = NativeShipFramesFor(id);
+        NativeScene.AppendMotionTrail(_motionTrail, id, position, orientation, radius, frames, scale,
+            _visuals.IsOn(VisualFlags.TrailPerEngineKey), r, g, b);
     }
 
     /// <summary>
@@ -2852,6 +2856,19 @@ public sealed partial class Game1
     /// <see cref="NativeScene.AftWorldOffset"/>.</summary>
     private Allegiance.Core.Collision.Vector3? NativeAftWorldOffset(NativeShipRef nref, Allegiance.Core.Sim.Orientation orient)
         => NativeScene.AftWorldOffset(_nativeShipRenderer.FramesFor(nref.ModelStem!), nref.NativeScale, orient);
+
+    /// <summary>P1154 — a ship's native <c>.mdl</c> hardpoint frames and uniform scale when
+    /// it draws its native hull, or <c>(null, 1)</c> for a stand-in (Meshy/placeholder, or a
+    /// hull whose model is not resident). The trail pool then anchors at the authored
+    /// <c>"trail"</c> frame (or, with <c>trail.perEngine</c>, at each distinct
+    /// <c>"thrust"</c> frame) instead of the ship centre — see
+    /// <see cref="ShipMotionTrailRibbons.SetShip"/>.</summary>
+    private (IReadOnlyList<MdlFrame>? Frames, float Scale) NativeShipFramesFor(short id)
+    {
+        if (!ShipsNativeFor(id)) return (null, 1f);
+        if (!_nativeShipRefById.TryGetValue(id, out var nref) || nref?.ModelStem is not { } stem) return (null, 1f);
+        return (_nativeShipRenderer.FramesFor(stem), nref.NativeScale);
+    }
 
     /// <summary>Resolve a ship's side id to a manifest civ key via the real
     /// side roster, or null when unknown (no roster, or a civ with no art).</summary>

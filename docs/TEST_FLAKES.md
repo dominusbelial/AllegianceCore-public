@@ -4,6 +4,36 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1154 — motion-trail native "trail" anchor + `trail.perEngine` (2026-12-19 UTC-05:00)
+
+One locked Fast sweep on the final P1154 tree (`.scratch/p1154/gate-fast.log`,
+`TestResults/tiers-20261219T133203.391654Z/`): **18,020 cases;
+18,010 passed / 6 failed / 4 not executed, 649.7 s, FAIL** (Fast infrastructure checks PASS;
+calibrated limit 12.395 s, P744 factor 1.240). P1154 is a desktop/browser client rendering change
+(motion-trail anchor and the optional per-engine ribbons); it touches no server, sim, bot, HUD
+rasterisation or allocation-sensitive code. Every red is an already-ledgered family on a path this
+task does not touch:
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` | not re-run: the sweep signature is **exactly** the recorded 3/3 host signature (entries above) | Existing host software-GL rasterisation characterization; no HUD/renderer source changed |
+| `Skins.JetTargetLockTests.Draw_with_a_locked_leading_ordered_target_allocates_nothing` | 6,440 B / 128 frames (50.3 B/frame) in the sweep | **pass / pass / pass** alone (57-59 ms each) | Ledgered Jet allocation-measurement family (GC context artefacts under parallel load); no HUD skin code changed |
+| `KillBonusLiveTests.Real_end_to_end_projectile_kill_increases_kill_bonus` | "no KILL_SHIP observed by the real Bot within budget" | **pass / pass / pass** alone (2 s each, run together with the two rows below) | Ledgered combat-receipt sweep-context family |
+| `BotFlightTests.Bot_trajectory_matches_independent_ExecuteMove_rollout` | 2.39-unit pose difference at tick 155 | **pass / pass / pass** alone (2 s each) | Ledgered independent-rollout intermittent |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | queued mining receipts expected 1, observed 2 | **pass / pass / pass** alone (2 s each) | Ledgered mining-receipt sweep-context family |
+
+Six Fast executions exceeded the calibrated 12.395 s limit, all previously ledgered heavy-fixture
+families (SC2 nanite 13.34 / 20.22 s, P796 varied civ 25/35 12.43 / 13.68 s, P814b 16.91 s,
+P999 civ 5 17.91 s); no threshold, filter, tier or quarantine was changed.
+
+**Showcase never-parks 5×** (`showcase-1..5.log`): **4 batches green, 1 failed** (16 m 17 s / 18 m 05 s /
+14 m 42 s / 10 m 57 s / 18 m 24 s). The single red (run 5, `P924_swapped_showcase_never_parks_with_target_for_five_seconds`)
+is the separate arrival-window objective `P700 local 15v15: 480.1s, reached=19/30` at the 480 s wall-clock cap,
+while the 5-second never-park predicate held (`longest speed<1 with target=1.510s`). Same shape and base rate as
+the P1141/P1145/P1146/P1149/P1150/P1151 entries (3-4 green + 1-2 red per 5-run arm). The test drives the server
+sim + `BotManager` only and never constructs `Game1`, so a client-side trail change cannot reach its arrival
+metric — host sim-throughput variance through the ledgered arrival-window family, not this change.
+
 ## P1147 — starmap cluster-goto buoy client id (2026-12-15 UTC-05:00)
 
 One Fast sweep on the P1147 tree: **17,965 cases; 17,950 passed / 8 failed / 7 not executed**,

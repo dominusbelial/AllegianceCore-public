@@ -19,6 +19,9 @@ dotnet run --project src/Allegiance.ClientCore.MonoGame -- --inspect [--window 2
 | `--inspect-hull <id\|name>` | Preselect the first hull (by HullId or name, e.g. `"Adv Fighter"`). |
 | `--inspect-shots <n>` | Unattended: screenshot `n` successive hulls (real backbuffer, ~0.7 s apart) then exit. |
 | `--inspect-demo` | Unattended: run the scripted showcase sequence (close-up, cloak, damage+engine+explosion, guns+missiles, mines, chaos, side-by-side, fly-by) then exit. |
+| `--inspect-vfx <list>` | Unattended proof without the demo: switch VFX on for the shot (`engine`, `smoke`, `explosion`, `projectiles`, `missiles`, `mines`, `ribbon`, `chaos`; comma-separated). `ribbon` alone draws just the motion-trail ribbon(s) at the hull's authored hardpoints. |
+| `--inspect-yaw <deg>` | Orbit azimuth (0 = eye on +Z, straight astern). Effects that run along the hull's aft axis — the motion-trail ribbon — foreshorten to a point at yaw 0, so use e.g. `90` (side) or `55` (three-quarter) to review them. |
+| `--inspect-pitch <deg>` | Orbit elevation (default 22). |
 | `--window WxH` | Window/backbuffer size (proof uses `2560x1440`). |
 
 Existing look flags still apply: `--ships native|meshy`, `--fx native|enhanced`,
@@ -69,6 +72,7 @@ Existing look flags still apply: `--ships native|meshy`, `--fx native|enhanced`,
 | `4` | Projectile stream (picker selects type) |
 | `5` | Missile volley (picker selects type) |
 | `6` | Mine field (picker selects type) |
+| `8` | Motion-trail ribbon(s) only (native anchor / `trail.perEngine`), without the exhaust plume — the readable proof view |
 | `9` | **Chaos** — everything on at once |
 | `0` | Pause/step time |
 | `Home` / `End` | Slower / faster slow-motion |

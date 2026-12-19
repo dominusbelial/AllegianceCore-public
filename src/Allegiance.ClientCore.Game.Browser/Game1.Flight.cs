@@ -547,6 +547,19 @@ public sealed partial class Game1
         return NativeScene.AftWorldOffset(_flightShips.FramesFor(known.ModelName), scale, orientation);
     }
 
+    /// <summary>P1154 — the same hull's authored hardpoint frames + uniform native scale for
+    /// the motion-trail anchor (the model's <c>"trail"</c> frame, and the <c>"thrust"</c>
+    /// frames with <c>trail.perEngine</c>). Null frames for a stand-in or a hull whose native
+    /// mesh is not resident yet → the pool keeps the radius/time-based centre anchor.</summary>
+    private (IReadOnlyList<MdlFrame>? Frames, float Scale) EngineTrailFrames(short hullId, DataHullTypeIGC? hull)
+    {
+        if (hull is not { } known || string.IsNullOrEmpty(known.ModelName) || _hullUploads?.Uploaded(hullId) != true) return (null, 1f);
+        var geo = _flightShips!.MeshFor(known.ModelName);
+        if (geo is null) return (null, 1f);
+        return (_flightShips.FramesFor(known.ModelName),
+            NativeShipResolver.NativeScaleForLength(known.Length, geo.MeshRadius));
+    }
+
     private void LoadFlightRenderers()
     {
         if (_flightLoaded) return;
@@ -742,9 +755,13 @@ public sealed partial class Game1
             _hullUploads!.Observe(ship.HullId, nowMs);
             // P1069 — the engine effects for every drawn roster ship, stand-ins
             // included: exhaust/glow/ribbon at the radius-based aft anchor until
-            // the native mesh (and its authored nozzle frame) is resident.
+            // the native mesh (and its authored nozzle frame) is resident. P1154 —
+            // the ribbon takes that same hull's authored frames (native "trail" anchor,
+            // per-engine ribbons behind trail.perEngine).
+            var (trailFrames, trailScale) = EngineTrailFrames(ship.HullId, hull);
             _sceneEffects.GatherEngines(world, ship, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity,
-                o, hull, (float)_flightElapsedSeconds, EngineAftOffset(ship.HullId, hull, o));
+                o, hull, (float)_flightElapsedSeconds, EngineAftOffset(ship.HullId, hull, o),
+                trailFrames, trailScale);
             bool ownCockpit = (ship.ShipId == id && _cameraMode == CameraMode.Cockpit) || (_cameraMode == CameraMode.DroneCockpit && ship.ShipId == _commandee?.Id);
             if (!ownCockpit && _hullUploads.Uploaded(ship.HullId) && hull is { } h && _flightShips!.MeshFor(h.ModelName) is { } mesh)
             {

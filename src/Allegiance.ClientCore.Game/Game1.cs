@@ -1896,6 +1896,8 @@ public sealed partial class Game1 : Game
             _inspectStationArg = opts.InspectStation;
             _inspectLightTime = opts.InspectLightTime;
             _inspectPitch = opts.InspectPitch;
+            _inspectYawArg = opts.InspectYaw;
+            _inspectVfxArg = opts.InspectVfx;
             _inspectNativeOnly = opts.InspectNativeOnly;
             _inspectHdCompare = opts.InspectHd;
             _inspectSideBySide = opts.InspectHd;

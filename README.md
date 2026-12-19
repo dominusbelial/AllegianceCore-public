@@ -72,7 +72,9 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
   (`--visuals key=off`). Volumetric explosions, bloom and flash lighting, an
   effects quality setting, desktop MSAA (Off/2×/4×/8×), full ship detail at
   every distance, and an optional HD sky pack. Native asteroid models,
-  the native construction shell, aleph exit wobble, the ripcord spark ramp.
+  the native construction shell, aleph exit wobble, the ripcord spark ramp,
+  a motion trail anchored at the model's authored `trail` point (native), and an
+  optional one-ribbon-per-engine trail (`trail.perEngine`, default off).
 - Keyboard, mouse, joystick and gamepad, all rebindable (F6). F1 shows every key.
 - Crash-safe: a rolling log plus a crash log on every run, and missing
   optional art never takes the game down.

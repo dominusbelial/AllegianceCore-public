@@ -166,8 +166,9 @@ public static class NativeScene
 
     /// <summary>The ribbon's half-width per side as a fraction of hull radius:
     /// native <c>SetOrientation</c> stores <c>GetRight()·m_radius·0.25</c>
-    /// (effect/thinggeo.cpp:1149-1183; trail width used at efgeo.cpp:492-661).</summary>
-    public const float TrailWidthFraction = 0.25f;
+    /// (effect/thinggeo.cpp:1149-1183; trail width used at efgeo.cpp:492-661). One
+    /// source of truth: <see cref="ShipMotionTrailRibbons.TrailWidthFraction"/>.</summary>
+    public const float TrailWidthFraction = ShipMotionTrailRibbons.TrailWidthFraction;
 
     /// <summary>P358 — one frame of a ship's afterburner power ramp. Native
     /// <c>AddThrustParticles</c> emits only while <c>m_fThrustPower &gt; 0</c>
@@ -185,15 +186,15 @@ public static class NativeScene
     /// "rocket"/"thrust"/"smoke" frame: native RY(π) flip negates X and Z
     /// (effect/thinggeo.cpp:1501-1503), then the uniform native scale and the ship
     /// orientation. Null when the model has no such frame (caller uses the
-    /// radius-based aft-centre anchor).</summary>
+    /// radius-based aft-centre anchor). P1154 — the transform itself is the shared
+    /// <see cref="NativeFrameAnchors.WorldOffset"/> port (thinggeo.cpp:1064-1076),
+    /// the same one the trail anchor uses.</summary>
     public static SimVec? AftWorldOffset(IReadOnlyList<MdlFrame>? frames, float nativeScale, Orientation orientation)
     {
         if (frames is null) return null;
         var local = NativeShipResolver.AftNozzleLocalOffset(frames, 0f);
         if (local == Vector3.Zero) return null;
-        var flipped = new Vector3(-local.X, local.Y, -local.Z) * nativeScale;
-        var x = Vector3.Transform(flipped, PoseConverter.ToXnaRotation(orientation));
-        return new SimVec(x.X, x.Y, x.Z);
+        return NativeFrameAnchors.WorldOffset(new SimVec(local.X, local.Y, local.Z), nativeScale, orientation);
     }
 
     /// <summary>P365 — one glow decal: native HSB tint/scale from the live thrust
@@ -210,11 +211,23 @@ public static class NativeScene
         return new EngineGlowView(anchor, scale * radius * EngineNozzleGlowRenderer.GlowSizeFactor, new Vector3(r, g, b));
     }
 
-    /// <summary>P363 — feed one ship's ribbon anchor/right/colour to the pool.
-    /// Anchor is the ship centre (documented port substitution, see
-    /// ShipMotionTrailRibbons); right is <c>GetRight()·radius·0.25</c>; colour is
-    /// the real side colour (caller supplies the neutral grey fallback).</summary>
+    /// <summary>P363 — feed one ship's ribbon anchor/right/colour to the pool, with no
+    /// native model frames (the hull draws a stand-in): the documented port-only centre
+    /// anchor, right <c>GetRight()·radius·0.25</c>, real side colour. Kept for callers that
+    /// have no decoded <c>.mdl</c>; native-model callers use the frames overload below.</summary>
     public static void AppendMotionTrail(ShipMotionTrailRibbons trail, short shipId, SimVec position,
         Orientation orientation, float radius, float r, float g, float b)
-        => trail.SetAnchor(shipId, position, orientation.GetRight() * (radius * TrailWidthFraction), r, g, b);
+        => trail.SetShip(shipId, position, orientation, radius, frames: null, nativeScale: 1f,
+            perEngine: false, r, g, b);
+
+    /// <summary>P1154 — feed one ship's ribbon(s) from its native model frames: the authored
+    /// <c>"trail"</c> hardpoint (native's single ribbon, thinggeo.cpp:929-954) or, with
+    /// <paramref name="perEngine"/> (<c>trail.perEngine</c>), one ribbon per distinct
+    /// <c>"thrust"</c> frame with the capped half-width. <paramref name="frames"/> null = the
+    /// hull has no resident native model (stand-in) → the centre anchor; a model with frames
+    /// but no <c>"trail"</c> frame draws no ribbon at all, exactly as native.</summary>
+    public static void AppendMotionTrail(ShipMotionTrailRibbons trail, short shipId, SimVec position,
+        Orientation orientation, float radius, IReadOnlyList<MdlFrame>? frames, float nativeScale,
+        bool perEngine, float r, float g, float b)
+        => trail.SetShip(shipId, position, orientation, radius, frames, nativeScale, perEngine, r, g, b);
 }

@@ -1626,6 +1626,23 @@ list in **reverse**.
   originals). Proof: `tools/p1069-scene-proof/Program.cs`,
   `tools/p1069-browser-engines.cjs`; parity: `docs/parity/p1069-browser-engines.csv`;
   report: `docs/reports/BROWSER_SCENE_ENGINES_P1069.md`. No new game/wire rule.
+- **Motion-trail anchor and per-engine ribbons (P1154)** — the trail ribbon head is
+  native's `m_vecTrailOffset`: the model's first frame named exactly `"trail"`
+  (`effect/thinggeo.cpp:929-950`), transformed by the one `TransformOffset` port in
+  `src/Allegiance.ClientCore.Game/Rendering/NativeFrameAnchors.cs` (RY(π) flip →
+  native scale → ship orientation, `thinggeo.cpp:1064-1076`), which the P566 nozzle
+  anchor also uses. `src/Allegiance.ClientCore.Game/Rendering/ShipMotionTrailRibbons.cs`
+  keeps the native single ribbon for the default path (a model with no `"trail"`
+  frame draws none at all, as native builds no `TrailGeo`, `thinggeo.cpp:1601`) and
+  the opt-in `visuals.trail.perEngine` flag draws one ribbon per distinct `"thrust"`
+  frame (the frames native's `RenderGlow` keys on, `thinggeo.cpp:1426-1443`) with
+  half-width `min(0.25·R/n, 0.45·d_min)`, falling back to the single native ribbon
+  outside 2..4 engines. Both client builds call it through
+  `Rendering/NativeScene.cs`'s `AppendMotionTrail`. Census of the shipped core:
+  `tools/p1154-trail-buckets/Program.cs`; tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1154TrailAnchorTests.cs`,
+  `tests/Allegiance.ClientCore.Game.Browser.Tests/P1154TrailBrowserTests.cs`.
+  Visual only — no game or wire rule.
 - **Browser Watch camera (P1067)** — `src/Allegiance.ClientCore.Game.Browser/DirectorWatch.cs`
   builds the browser `DirectorSnapshot` from the P1065 sector index
   (`ClientWorld.ShipsInSector`, `ShipEntity.CanDrawInSector`) and feeds the
