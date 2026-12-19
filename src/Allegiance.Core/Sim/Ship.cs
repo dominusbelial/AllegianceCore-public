@@ -2003,16 +2003,23 @@ public sealed partial class Ship : Model, IShipIgc
             AcceptedShipWireType = EquipmentTarget.TypeOf(target);
             AcceptedShipWireId = target?.Id ?? -1;
             // Native accepted autopilot commands cascade to current and plan
-            // (Igc/shipIGC.h:770). P1141 — this is NOT training-only: every
-            // native drone is created with SetAutopilot(true) (Igc/common.cpp:2484),
-            // so the port's implied NPC autopilot satisfies native's m_bAutopilot
-            // gate and a multiplayer drone order accepted by the server
-            // cascade-writes current+plan exactly like a local IGC drone
-            // (FedSrv.CPP:3281-3283). The training-only gate was a P918 scope
-            // choice; dropping it is the root-cause fix for the multiplayer
-            // accepted slot. A real player's ship (IsNpc false) never cascades,
+            // (Igc/shipIGC.h:766-773: `if (m_bAutopilot && (m_pilotType < c_ptPlayer))`).
+            // P1141 — this is NOT training-only: a multiplayer drone order accepted by
+            // the server cascade-writes current+plan exactly like a local IGC drone
+            // (FedSrv.CPP:3281-3283). A real player's ship (IsNpc false) never cascades,
             // as native's pilotType >= c_ptPlayer gate requires.
-            if (IsNpc && PilotType < PilotTypePlayer)
+            // P1153 — native's OTHER half (the m_bAutopilot condition) matters only where
+            // this port actually maintains the flag: the training host sets it through
+            // SetAutopilotAction (TrainingHost.SetAutopilot → Ship.Autopilot, and every
+            // training drone is created with Autopilot = true). Outside training the port
+            // keeps P1141's convention — NPC autopilot is implicit in their goal slots and
+            // Ship.Autopilot stays false (Ship.cs:1679-1683) — so gating on it there would
+            // freeze every server NPC ordered by the commander/BotManager (P817 miner
+            // decision cycle, NpcWingmanLeadLiveTests). P1141 had dropped BOTH halves, so a
+            // PAUSED training drone (SetAutopilot(false)) still cascaded: three buoy
+            // consumers where native keeps one, the retained P918 "exactly one hold"
+            // assertion.
+            if ((Mission?.IsTraining != true || Autopilot) && IsNpc && PilotType < PilotTypePlayer)
             {
                 SetCommand(OrderChange.CmdCurrent, target, cid);
                 SetCommand(OrderChange.CmdPlan, target, cid);

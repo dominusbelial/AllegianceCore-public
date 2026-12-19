@@ -98,6 +98,12 @@ public sealed partial class ClientWorld
             // later superseded by another accepted order kept its provenance entry
             // (and its shared id) for the rest of the mission in _senderBuoys /
             // _commandBuoys.
+            //
+            // The native CURRENT slot write of the same accept (SetTarget,
+            // WinTrek.cpp:10682) is not duplicated here: the client glue's accept
+            // result carries ChangeSelection and Game1 writes + sends the
+            // c_cmdCurrent half (WinTrek.cpp:8837-8849), which the local Apply turns
+            // into MyCurrentCommand exactly like the real client.
             var replacedAccepted = MyAcceptedCommand;
             MyAcceptedCommand = command;
             ReleaseCommandBuoy(replacedAccepted);
@@ -165,6 +171,33 @@ public sealed partial class ClientWorld
         if (_senderBuoys.TryGetValue((key, id), out buoy)) return true;
         if (!_commandBuoys.TryGetValue(id, out buoy)) return false;
         return _commandBuoyOwners.GetValueOrDefault(id, Na) == key;
+    }
+
+    /// <summary>
+    /// P1153 — register a buoy that this client's own mission created AND that a
+    /// commander ship then orders the player to (a training script does both:
+    /// <c>CreateWaypointAction</c> then <c>SetCommandAction(..., c_cmdQueued, OT_buoy, …)</c>,
+    /// <c>training/mission4.cpp:331-336</c>).
+    /// <para>It is registered twice on purpose, because the two facts are separate:</para>
+    /// <list type="bullet">
+    /// <item>as a LOCAL mission buoy (<see cref="Na"/>): the mission's own waypoint,
+    /// resolvable by id the way native resolves a command target inside its single
+    /// buoy id space (<c>Igc/missionigc.h:852-855</c>); the client autopilot and the
+    /// by-id readers (<c>Game1.Flight</c>/<c>Game1.Training</c>) resolve it that way;</item>
+    /// <item>under <paramref name="sender"/>: the provenance of the ship whose queued
+    /// order names it, which is the key <see cref="TryCommandBuoy(short, short, out DataBuoyIGC)"/>
+    /// consults for a received order (P1137). Without this entry the commander's order
+    /// could not resolve the mission's own buoy and <c>LegalQueuedCommand</c> refused
+    /// the accept, stalling Mission 4 goal 3.5.</item>
+    /// </list>
+    /// <para>P1137's rule itself is untouched: a RECEIVED buoy still outranks a
+    /// same-numbered local one for that sender, and this method never overwrites the
+    /// shared id entry a local buoy already owns.</para>
+    /// </summary>
+    public void RegisterMissionBuoy(DataBuoyIGC buoy, short sender)
+    {
+        RegisterCommandBuoy(buoy);
+        if (BuoySender(sender) >= 0) RegisterCommandBuoy(buoy, sender);
     }
 
     /// <summary>Resolve a waypoint buoy whose provenance is unknown (a local

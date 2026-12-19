@@ -4,6 +4,50 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1153 — Mission 4 goal 3.5 queued-goto accept + native accepted-cascade autopilot gate (2026-12-19 UTC-05:00)
+
+One locked Fast sweep on the final P1153 tree (`~/allegiance-evidence/P1153/fast-tier.log`,
+`TestResults/tiers-20261219T182421.881106Z/`): **18,076 cases; 18,073 passed / 3 failed /
+7 not executed, 650.1 s, FAIL** (Fast infrastructure checks PASS; calibrated limit 12.94 s,
+P744 factor 1.294). P1153 changes the training waypoint-buoy provenance
+(`ClientWorld.RegisterMissionBuoy` + `ClientTrainingSite.CreateWaypoint`), the server's
+buoy arm of the `c_cmdCurrent`/`c_cmdAccepted` write (`Server.ShipCommands`), and the
+accepted-order cascade's `m_bAutopilot` condition for **training** (`Ship.SetCommand`,
+`Igc/shipIGC.h:766-773`). Every red is an already-ledgered family on a path this task does
+not touch:
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8…` / `1093B39B5B9BA161……` instead of `DEAF3D5912741439…` / `28FB84F3BD41A188…` | not re-run: the sweep signature is **exactly** the recorded host signature (entries above) | Existing host software-GL rasterisation characterization; no HUD/renderer source changed |
+| `LiveRipcordTests.Ship_anchor_reaching_zero_relocates_near_target_and_pays_energy` | `exit speed 37.5 != ExitStationSpeed 50` | **pass / pass / pass** alone (0.48 / 0.59 / 0.51 s, `ripcord-3x.log`) | Ledgered `LiveRipcordTests` receipt-collection family (host load; the same shape as the `Station_anchor…` entry above); the ripcord path was not changed |
+
+Four Fast executions exceeded the calibrated 12.94 s limit, all previously ledgered
+heavy-fixture families and all **Passed** (SC2 nanite 19.51 / 13.08 s, P814b 20.46 s,
+P796 varied civ 35 18.37 s); no threshold, filter, tier or quarantine was changed.
+
+Two further observations in this task's own triage (not the sweep): `P881aTrainingMissionsTests.Mission3_completes_in_a_real_loopback_client_with_real_guns_and_a_real_landing`
+failed once inside a 97-case filtered batch under load (`KeyNotFoundException: 8096` in
+`Trainee.MyPose`, 156 ms) and then **passed 3/3 alone** (2 m 22 s each); and
+`NpcWingmanLeadLiveTests.Wingman_fire_gate_leads_a_laterally_moving_enemy` +
+`P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station`
+(the two Core reds of an earlier, superseded tree state) are the ledgered NPC families above —
+`NpcWingmanLead…` 4/4 and the miner-cycle pair **pass 3/3** alone in 5-10 s each once the
+host load fell (load average 7.5-16.6 during the red runs). Both miner-cycle reds appeared
+on a tree state whose cascade gate the final tree no longer has (the final gate is
+training-scoped), and the final sweep is green for both families.
+
+**Showcase never-parks 5×** (`showcase-1..5.log`): **4 batches green, 1 failed** (12 m 19 s /
+9 m 14 s / 7 m 35 s / 9 m 49 s / 8 m 55 s). The single red (run 1,
+`P924_swapped_showcase_never_parks_with_target_for_five_seconds`) is the separate
+arrival-window objective `Most showcase ships must reach their objectives`
+(`P700 local 15v15: 480.1s, samples=4795, reached=18/30`) at the 480 s wall-clock cap,
+while the 5-second never-park predicate held (`longest speed<1 with target=0.802s`;
+shots=3107, hits=1194, kills=5). Same shape and base rate as the
+P1141/P1145/P1146/P1149/P1150/P1151/P1154 entries. The showcase drives the server sim +
+`BotManager` and this task's sim touch is the training-scoped accepted-cascade gate
+(training missions only), which the showcase never constructs — host sim-throughput
+variance through the ledgered arrival-window family, not this change.
+
 ## P1154 — motion-trail native "trail" anchor + `trail.perEngine` (2026-12-19 UTC-05:00)
 
 One locked Fast sweep on the final P1154 tree (`.scratch/p1154/gate-fast.log`,

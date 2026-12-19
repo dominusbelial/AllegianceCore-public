@@ -169,6 +169,17 @@ reach lesson 7:
 No criterion was loosened to compensate: the observer's strict predicates (actual zero-hull death, last live sector
 Mars, selected-target non-departure, exact native prompt) are unchanged, and the row stays `partial`.
 
+> **P1153 (2026-12-19) fixed both blocks.** The goal-3.5 stall was a P1137 regression
+> (`9aaa46e00`): the mission's own waypoint buoy could not resolve for the commander's
+> queued order, so `AcceptQueuedCommand` refused it as illegal. P1153 registers the
+> mission's script buoy under the commander that queues it (P1137's provenance rule
+> unchanged) and adds the buoy arm of native `GetModel` to the server's `c_cmdCurrent`
+> write, so the accept's own current-target message names the buoy and `SetAutopilot(true)`
+> builds the plan. Fresh M4 windows now pass goal 3.5, fly the waypoint and aleph legs and
+> reach (departure-complete) lesson 7 — see `P1153_REPORT.md` and
+> `P1153_assets/windows.json`. TRN-0111/TRN-0118 stay `partial` only because the hunt
+> kill-rate criterion (P1152b) is still open.
+
 ## Tests and gate
 
 | Check | Result |

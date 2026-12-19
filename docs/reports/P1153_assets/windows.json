@@ -1,0 +1,67 @@
+{
+  "task": "P1153",
+  "subject": "Mission 4 goal 3.5 queued goto acceptance + player autopilot plan",
+  "tree": "final (fix applied, no commits)",
+  "first_bad_commit": {
+    "sha": "9aaa46e003777059d32c19005151a2b5733589c2",
+    "title": "WIP p1137 (hermes lane, spark deepseek-v4.1-flash) — pending Claude review",
+    "merged_by": "e4b7c953b1aacc65ff8ca8ebc8f3c91019157eff",
+    "bisect": "git bisect run with the P1153 probe in an isolated worktree (good a6d347a22 = P931, bad 9d5358e58 = base)",
+    "log": "~/allegiance-evidence/P1153/bisect.log",
+    "steps": "~/allegiance-evidence/P1153/bisect-steps/"
+  },
+  "hunt_cohort": {
+    "command": "tools/p931-training-qualify.py --runs 1 --jobs 2 --minutes 45 --policy hunt --style Classic --style Modern --output .scratch/p1153/hunt2",
+    "outcome": "both windows pass goal 3.5, fly the waypoint, transit the aleph and reach lesson 7 (goal 7.7); the window then stops on the hunt policy's own kill diagnostic (P1152b subject, out of scope)",
+    "logs": "~/allegiance-evidence/P1153/windows/hunt2/",
+    "windows": [
+      {
+        "style": "Classic",
+        "goal_timeline": {"3.3": 67.3, "3.4": 70.7, "3.5": 71.2, "3.6": 71.3, "3.7": 72.8, "3.8": 78.9, "4.1": 94.0, "5.5": 160.1, "5.10": 206.5, "6.1": 207.0, "6.12": 263.7, "7.7": 310.1},
+        "queued_before_accept": "QueuedCommandState { CommandId = 5, TargetType = Buoy, TargetId = 700, SenderId = 990 }",
+        "after_accept_target": "AutopilotTarget { Kind = Buoy, Id = 700, Name = waypoint, CommandId = 5, Sender = 990 }",
+        "autopilot_engage": "[monogame] training: autopilot autopilot ON -> target 700 (Buoy#700)",
+        "waypoint_positions_at_3_8": ["172.31,80.95,67.72", "523.71,448.85,368.25"],
+        "lesson_7": "goal=7.7 sector=1031 cloak=True",
+        "exit": -6,
+        "seconds": 399.744,
+        "failure": "InvalidOperationException: M4 7.7: all four living miners left Mars without a kill; the local hunting window was missed"
+      },
+      {
+        "style": "Modern",
+        "goal_timeline": {"3.5": 71.2, "3.6": 71.3, "5.10": 206.6, "7.7": 310.1},
+        "queued_before_accept": "QueuedCommandState { CommandId = 5, TargetType = Buoy, TargetId = 700, SenderId = 990 }",
+        "after_accept_target": "AutopilotTarget { Kind = Buoy, Id = 700, Name = waypoint, CommandId = 5, Sender = 990 }",
+        "autopilot_engage": "[monogame] training: autopilot autopilot ON -> target 700 (Buoy#700)",
+        "lesson_7": "goal=7.7 sector=1031 cloak=True",
+        "exit": -6,
+        "seconds": 399.744,
+        "failure": "InvalidOperationException: M4 7.7: all four living miners left Mars without a kill; the local hunting window was missed"
+      }
+    ]
+  },
+  "lesson7_completion_no_kill": {
+    "note": "native non-kill ending: the selected miner departs Mars (training/mission4.cpp:821-825); hunt kills are P1152b",
+    "logs": "~/allegiance-evidence/P1153/windows/final-Classic-run.log, final-Modern-run.log",
+    "windows": [
+      {
+        "style": "Classic",
+        "goals": {"3.5": 72.0, "3.6": 72.1, "5.10": 207.2, "7.7": 310.8, "7.8": 399.2, "8.1": 399.7},
+        "branch": "M4_BRANCH minerKilled=False targetDeparted=True",
+        "marker": "P912_LESSON_PASS M4 Classic departure",
+        "complete": "M4 Classic: lesson 7 completed through its native prefix",
+        "exit": 0,
+        "seconds": 400.1
+      },
+      {
+        "style": "Modern",
+        "goals": {"3.5": 71.8, "3.6": 71.9, "5.10": 207.0, "7.7": 310.6, "7.8": 399.1, "8.1": 399.6},
+        "branch": "M4_BRANCH minerKilled=False targetDeparted=True",
+        "marker": "P912_LESSON_PASS M4 Modern departure",
+        "complete": "M4 Modern: lesson 7 completed through its native prefix",
+        "exit": 0,
+        "seconds": 400.0
+      }
+    ]
+  }
+}

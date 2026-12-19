@@ -470,8 +470,15 @@ public sealed class ClientTrainingSite : ITrainingSite, ITrainingLifecycleSite, 
     // ── world creation (training-host universe — TR-2b host scope) ───────────
     public void CreateWaypoint(int buoyId, Vector3 position, int sectorId, int buoyType, bool visible)
     {
-        World.RegisterCommandBuoy(new DataBuoyIGC([position.X, position.Y, position.Z],
-            (short)sectorId, (byte)buoyType, (short)buoyId, visible));
+        // P1153 — a training waypoint is a mission-authored buoy: native creates it
+        // with CreateWaypointAction and then orders the player to it with
+        // SetCommandAction(..., c_cmdQueued, OT_buoy, buoyID, c_cidGoto)
+        // (training/mission4.cpp:331-336). Register it as the local mission buoy it
+        // is AND under the commander that names it in the queued order, so the
+        // player's accept can resolve the order's target (WinTrek/WinTrek.cpp:10655-10656
+        // needs a real pmodel; P1137 keyed that lookup by the order's sender).
+        World.RegisterMissionBuoy(new DataBuoyIGC([position.X, position.Y, position.Z],
+            (short)sectorId, (byte)buoyType, (short)buoyId, visible), (short)CommanderId);
         if (_f.Host is { } h) h.CreateWaypoint(buoyId, position, sectorId, buoyType, visible);
         else TrainingHostLog.Log($"CreateWaypoint({buoyId}) — no embedded training host");
     }

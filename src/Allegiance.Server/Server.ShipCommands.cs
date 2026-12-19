@@ -1470,6 +1470,16 @@ public sealed partial class Server
                 // including non-ship models for either current or accepted slots.
                 var model = mission.Sectors.Select(s => EquipmentTarget.Resolve(s, req.ObjectType, req.ObjectID))
                     .FirstOrDefault(m => m is not null);
+                // P1153 — the buoy arm of native GetModel (FedSrv.CPP:7337-7338,
+                // Igc/missionigc.h:852-855): a waypoint buoy is not a sector model
+                // in this port, it lives in the mission's buoy registry
+                // (Igc/buoyigc.cpp:58). Without it a real player's c_cmdCurrent to a
+                // buoy (the native AcceptQueuedCommand SetTarget half,
+                // WinTrek.cpp:10682, and TK_TargetCommand) wrote a NULL target, so a
+                // following training SetAutopilot(true) had nothing to copy into the
+                // plan (Igc/shipIGC.cpp:3974-3978).
+                if (model is null && req.ObjectType == IgcObjectType.Buoy)
+                    model = mission.GetBuoy(req.ObjectID);
                 target.SetCommand(req.Command, model, req.CommandId);
             }
             return;
