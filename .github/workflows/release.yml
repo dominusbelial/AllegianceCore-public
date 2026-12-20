@@ -24,7 +24,13 @@ jobs:
       - run: dotnet tool restore
       - run: dotnet build AllegianceCore.slnx -m:1 -p:AutoRestoreMGCBTool=false
       - name: Existing CI test gate
-        run: dotnet test AllegianceCore.slnx --no-build --filter "Requires!=Artwork&Requires!=NativeSource&Lane!=LiveTiming"
+        # Same gate as ci.yml's "Test Fast tier": the tiered runner, not one `dotnet test` over the
+        # whole solution. The flat run started every test project at once on this runner and timed
+        # out network tests three times for v0.1.9 (runs 50648978254 x2, 50657688115) while ci.yml
+        # passed the same commits.
+        env:
+          TEST_FILTER: "Requires!=Artwork&Requires!=NativeSource&Requires!=Gpu&Requires!=MeshyPack&Lane!=LiveTiming"
+        run: tools/run-tests.sh --tier fast --no-build
       - name: Packaging unit tests
         run: python3 -m unittest discover -s packaging -p 'test_*.py'
 
