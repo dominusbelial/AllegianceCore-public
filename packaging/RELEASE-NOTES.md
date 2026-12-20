@@ -1,65 +1,72 @@
 AllegianceCore: portable bundles plus Windows setup and Linux AppImage.
 
-## New since v0.1.7
+## New since v0.1.8
 
-This release fixes three desktop crashes, closes four security findings in the new WebSocket
-transport, and brings a round of skirmish, hangar and sound fixes. It is also the first release
-whose server can host the new browser client.
+This release brings a large round of behaviour fixes against the original game (combat, ripcord,
+economy, drone orders, scoring, autopilot and loadouts), a faster server for big battles, the
+browser client's HUD and commander screens at parity with the desktop, and a .NET security update.
 
-**Crash fixes**
-- Choosing the **Grand** skirmish size no longer crashes the game.
-- **F12** (credits) no longer crashes with the default black sky.
-- The loadout screen no longer crashes in a small window.
+**Hangar and loadouts**
+- Buying a loadout re-uses the parts you already have, launches only when everything was bought, and
+  arms the re-used parts, as in the original.
+- **Default** fills the cargo hold; your custom loadout slots are saved per core, and the same hull
+  restores your last loadout.
+- In the browser hangar, **Ctrl+digit** saves and **digit** restores a custom loadout slot.
 
-**Skirmish and spectating**
-- The spectator can travel between sectors: fly the free camera into an aleph to come out of the
-  linked one, **Home**/**End** step through sectors, and **Tab** opens a clickable sector map.
-- Seat hotkeys only work while spectating.
-- Remote ships move more smoothly in single player (at least 20 updates a second).
-- AI commanders recover a constructor that never reaches its asteroid.
+**Gameplay closer to the original**
+- **Combat:** blast damage, gunners, missile spread and retargeting, warp bombs, pod position, loot,
+  kill credit, and ejecting clears missiles locked on you.
+- **Ripcord:** the anchor is the nearest friendly station (or the right ship), and autopilot can
+  ripcord you to a friendly station in another sector.
+- **Ships:** carrier launches, probes, cloak swaps, launch slots and collision hulls behave as in the
+  original; crowding and out-of-bounds damage are credited like the original's collision damage.
+- **Economy:** start-of-game donations, resupply and cargo restock, drone launch rules, and asteroid
+  mining and regrowth follow the original; players who join mid-game donate automatically.
+- **Drone orders** and **match rules and scoring** match the original.
+- **Autopilot** disengages on any throttle input and on the same keys as the original, in both the
+  desktop and browser clients; starmap goto and order buoys work as in the original.
+- NPC constructors accept a build order at an asteroid in another sector and travel there.
+- Training **Mission 4** no longer stalls at its third goal.
 
-**Hangar, ships and sound**
-- A lifepod that docks is always offered a fresh ship, and the restore no longer gets stuck.
-- Buying a loadout keeps a part you already own even when the tech tree would drop it.
-- Guns stop looping after you pod, dock or leave flight; space ambient sounds stop while docked
-  and when you switch to spectating.
-- After the death camera ends you return to the cockpit.
-- The flight scene no longer shows through the hangar's side margins.
-- Ejecting now shows the original ejection blast.
+**Visuals and sound**
+- A compact **Modern HUD** (on by default): smaller labels, tidier gauges, and bar-style target
+  hull and shield. Weapon rows and target text no longer overlap.
+- The motion trail starts at the ship's original trail point. Optional per-engine trails:
+  `--visuals trail.perEngine=on`.
+- Alephs look as in the original by default; the newer glimpse, transit swell and bomb pulse effects
+  are optional visuals settings.
+- Bots no longer flood sectors with probes, and probe ambient sounds are limited to the nearest ones.
+- A missing or damaged smoke texture falls back to the original smoke instead of crashing.
 
-**Visuals and options**
-- Desktop **MSAA** (Off / 2x / 4x / 8x, default Off) in the graphics options.
-- Ship trails at every distance, and full ship detail at every distance by default
-  (**Options → Visuals**, `ships.fullDetail`).
-- The controls help (**F1**) now has two pages.
+**Skirmish and bots**
+- Stopping a skirmish no longer freezes the game.
+- A new **bot deathmatch** mode: no economy, fight to the kill goal.
+- New optional bot tactics for raids, finale strikes and leaving home (off by default).
 
-**Multiplayer and servers**
-- Players marked AFK (automatically after 180 s idle, as in the original) are not given seats.
-- Pressing Launch again while waiting for the match to start shows the countdown instead of an
-  error.
-- The game server can also accept players over **WebSocket** (off by default). This is the
-  transport the browser client uses; a security review of it found four issues, all fixed in this
-  release.
-- A perpetual public battle preset: one never-ending 5v5 with random civilizations, where bots fill
-  empty seats and step aside when a human joins (`docs/PUBLIC_PERPETUAL_BATTLE.md`). The bot
-  driver now recovers on its own and backs off between reconnects.
-- The client stops sending to a server after it disconnects.
+**Performance**
+- The server does much less work per tick in large battles (about 60 % fewer allocations), with
+  faster pickups and discovery late in a match. Big battles stay at full speed for longer.
+- The client streams sector textures off the game thread and draws with less garbage, so there are
+  fewer hitches when you enter a sector.
 
-**Browser client (preview, not a download)**
-- The game client now runs in Chromium-based browsers. A lobby that hosts it shows **Play now**:
-  join as a guest, pick a side, fit a ship and fly, with the full keyboard table and both HUD
-  styles. Art streams per sector so flight starts quickly. Hosting it is described in
-  `docs/BROWSER_HOSTING.md`.
+**Browser client (preview)**
+- The HUD, radar, chat, targeting and commander screens (orders, command camera, drag-select,
+  command bar) now match the desktop.
+- **Quick play**: open `/play/?play=1` on a lobby to go straight into flight: guest callsign, the
+  first open game, default ship.
+- Faster first load (prebuilt galaxy and distant-object art).
+
+**Security**
+- Updated to .NET 10.0.16 for a security fix (GHSA-rqwp-67g9-2w53) in all downloads, the browser
+  client and the server images.
 
 **Experimental (off by default)**
-- **Jet HUD**: further work on the vector HUD (stores block, master caution panel, RWR-style
-  radar, console and chat, an amber palette, and Jet-styled screens). Turn it on with
-  `--visuals hud.jetSkin=on`, then **Shift+F12** to cycle Classic → Modern → Jet. Still incomplete;
-  feedback welcome.
+- **VR:** a Meta Quest build (flat panel and immersive OpenXR) with Touch-controller flight and
+  offline skirmish. Not part of the downloads yet.
 
-**Known limits**: the Android client is experimental and has no download. The browser client is a
-preview for Chromium-based browsers. Behaviour parity with native Allegiance is about 99.6 % of the
-tracked rules; the per-area scorecard is in `docs/parity/`.
+**Known limits**: the Android and Quest clients are experimental and have no download. The browser
+client is a preview for Chromium-based browsers. Behaviour parity with native Allegiance is about
+99.6 % of the tracked rules; the per-area scorecard is in `docs/parity/`.
 
 ## Downloads (all self-contained, with native artwork and the complete sky pack):
 
