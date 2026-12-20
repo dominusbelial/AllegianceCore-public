@@ -399,6 +399,60 @@ internal static class Showcase
     public static bool PreLayMineAtAleph(bool homeSector, bool nearAleph, float mineLifespan)
         => homeSector && nearAleph && mineLifespan >= PreLaidMineMinLifespan;
 
+    // ── P1155 — probe coverage + per-bot / per-side-per-sector drop budget ──
+    // Bot policy resting on the native coverage rule: a probe detects a target
+    // when it is inside the probe's own detection sphere (probeigc.h:163-189).
+
+    /// <summary>Fraction of a live scanning probe's own <c>ScannerRange</c> that
+    /// counts as "already covered" when a bot considers dropping another probe.
+    /// Native's detection radius is the probe's own range scaled by the target's
+    /// signature (<c>probeigc.h:170-176</c>: <c>r = GetRadius() +
+    /// pModel-&gt;GetRadius() + ScannerRange · targetSignature · sideScanRange /
+    /// targetSideSignature</c>), so any point inside the full range of a live
+    /// probe is already in that probe's sphere. 0.8 keeps a 20 % margin for a
+    /// stealth target (signature &lt; 1 shrinks the sphere) and for line-of-sight
+    /// shadows (<c>LineOfSightExist</c>, probeigc.h:181) while still treating
+    /// the outer fifth of the sphere as ground a second probe may usefully
+    /// watch. Bot policy — native has no AI probe-placement rule.</summary>
+    public const float ProbeCoverageFraction = 0.8f;
+
+    /// <summary>Live scouting probes one bot may own at a time (all sectors).
+    /// A probe lives its full native <c>Lifespan</c> (<c>probeigc.cpp:133</c>:
+    /// <c>m_timeExpire = m_time0 + dataProbeType-&gt;lifespan</c>, 3600 s for the
+    /// EWS probe — ExpendableProbes.csv id 15/16/22), so without a cap a scout
+    /// re-drops every 8 s and keeps ~450 probes alive for an hour. Two covers a
+    /// scout's two durable posts (its current target sector plus one contested /
+    /// aleph watch) without leaving obsolete probes behind. Bot policy.</summary>
+    public const int MaxLiveProbesPerBot = 2;
+
+    /// <summary>Live scouting probes one SIDE may keep in one sector. Four
+    /// 0.8·range spheres (for the shipped EWS probes 0.8 × 500..700 = 400..560 u)
+    /// already watch a ~2 km contested core; every further probe in the same
+    /// sector is pure server/wire/client cost while covered ground stays
+    /// covered. Bot policy.</summary>
+    public const int MaxLiveProbesPerSectorPerSide = 4;
+
+    /// <summary>Coverage radius (units) of a scanning probe for the bot's
+    /// redundancy test: <see cref="ProbeCoverageFraction"/> × its own
+    /// <c>ScannerRange</c>. Pure.</summary>
+    public static float ProbeCoverageRadius(float scannerRange) =>
+        MathF.Max(0f, scannerRange) * ProbeCoverageFraction;
+
+    /// <summary>True when a point <paramref name="distance"/> units from a live
+    /// own-side scanning probe is already inside that probe's coverage
+    /// (probeigc.h:163-189). Pure.</summary>
+    public static bool ProbeCovers(float distance, float scannerRange) =>
+        distance < ProbeCoverageRadius(scannerRange);
+
+    /// <summary>P1155 probe-drop decision: drop only when the spot is NOT
+    /// already covered and neither the per-bot nor the per-side-per-sector live
+    /// probe budget is exhausted. Pure so the redundancy and budget rules are
+    /// provable without a bot.</summary>
+    public static bool ProbeDropAllowed(bool covered, int liveProbesOfBot, int liveProbesOfSector) =>
+        !covered
+        && liveProbesOfBot < MaxLiveProbesPerBot
+        && liveProbesOfSector < MaxLiveProbesPerSectorPerSide;
+
     /// <summary>Native missile fire gate (shipIGC.cpp:2584-2596): with the
     /// UseMissiles flag and a mounted magazine whose lock is full
     /// (<c>&gt;= 1.0f</c>), fire when the target's evasion speed is below the

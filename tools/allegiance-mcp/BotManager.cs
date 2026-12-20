@@ -6585,6 +6585,10 @@ bool isThreat =
         public double AlephFieldResolvedAt = double.NegativeInfinity;
         public double LastChaffAt = double.NegativeInfinity;
         public double LastProbeAt = double.NegativeInfinity;
+        /// <summary>P1155 — the ship ids this bot has launched scouting probes
+        /// from (a respawn re-allocates the ship id, so the per-bot live-probe
+        /// budget must remember its earlier hulls or a death would refresh it).</summary>
+        public readonly HashSet<short> ProbeLaunchers = new();
         // P779b-1 — medevac state: the stable bot id (ship ids are re-allocated on
         // a reseat, so the per-side pick must not key on them), the per-side flag,
         // the observed civ eligibility, the last rescue-probe drop, and the

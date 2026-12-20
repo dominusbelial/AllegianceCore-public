@@ -113,4 +113,87 @@ public class ProbeSoundPlannerTests
 
         Assert.Empty(cmds);
     }
+
+    // ── P1155 — ambient voice budget (native ds3dengine desired voices) ──
+
+    /// <summary>400 own-side probes in audible range: only the nearest
+    /// <see cref="ProbeSoundPlanner.MaxAmbientVoices"/> get a voice. Native
+    /// creates one AmbientSoundSite per probe (trekigc.cpp:1443-1446) but the
+    /// engine starts at most <c>m_nNumBuffersDesired</c> by dynamic priority
+    /// (ds3dengine.cpp:404-424; distance gain is part of the priority,
+    /// ds3dvirtualbuffer.cpp:807), so the planner's cap is the port of that
+    /// budget.</summary>
+    [Fact]
+    public void Four_hundred_probes_in_range_start_only_the_nearest_four()
+    {
+        var planner = new ProbeSoundPlanner();
+        var live = new List<ProbeSoundSample>(400);
+        for (short id = 1; id <= 400; id++) live.Add(Ps(id, 5f * id));   // 5..2000 u, inside 4000 u
+
+        var cmds = planner.Plan(live);
+
+        var starts = cmds.Where(c => c.Action == ProbeSoundAction.AmbientStart).ToList();
+        Assert.Equal(ProbeSoundPlanner.MaxAmbientVoices, starts.Count);
+        Assert.Equal(new short[] { 1, 2, 3, 4 }, starts.Select(c => c.ProbeId).ToArray());
+        Assert.Equal(ProbeSoundPlanner.MaxAmbientVoices, planner.ActiveAmbients.Count);
+        Assert.Equal(ProbeAmbientSoundCurve.VolumeForDistance(5f), starts[0].Volume, 5);
+    }
+
+    /// <summary>Moving changes which probes sound: the four that lost the
+    /// nearest-four ranking stop, the newcomers start, and the survivors just
+    /// refresh their volume.</summary>
+    [Fact]
+    public void Moving_the_listener_moves_the_ambient_voice_set()
+    {
+        var planner = new ProbeSoundPlanner();
+        planner.Plan(new[] { Ps(1, 10f), Ps(2, 20f), Ps(3, 30f), Ps(4, 40f), Ps(5, 3000f), Ps(6, 3100f) });
+        Assert.Equal(new short[] { 1, 2, 3, 4 }, planner.ActiveAmbients.OrderBy(id => id).ToArray());
+
+        // The player crosses the sector: probes 5 and 6 are now nearest, probes
+        // 1 and 2 survive (2900/3000 u), probes 3 and 4 lose their voices.
+        var cmds = planner.Plan(new[] { Ps(1, 3000f), Ps(2, 2900f), Ps(3, 3100f), Ps(4, 3050f), Ps(5, 10f), Ps(6, 20f) });
+
+        Assert.Equal(new short[] { 3, 4 }, cmds.Where(c => c.Action == ProbeSoundAction.AmbientStop)
+            .Select(c => c.ProbeId).OrderBy(id => id).ToArray());
+        Assert.Equal(new short[] { 5, 6 }, cmds.Where(c => c.Action == ProbeSoundAction.AmbientStart)
+            .Select(c => c.ProbeId).OrderBy(id => id).ToArray());
+        Assert.Equal(new short[] { 1, 2, 5, 6 }, planner.ActiveAmbients.OrderBy(id => id).ToArray());
+    }
+
+    /// <summary>Native's 0.1 dB "physically playing" boost
+    /// (ds3dvirtualbuffer.cpp:384-389) keeps a sounding probe in its slot
+    /// against a rival that is only a hair closer — no per-frame start/stop
+    /// churn when two probes are nearly equidistant.</summary>
+    [Fact]
+    public void A_sounding_ambient_keeps_its_voice_against_a_barely_nearer_rival()
+    {
+        var planner = new ProbeSoundPlanner();
+        var first = new[] { Ps(1, 100f), Ps(2, 200f), Ps(3, 300f), Ps(4, 300.5f) };
+        planner.Plan(first);
+
+        var cmds = planner.Plan(first.Append(Ps(5, 300.05f)).ToArray());
+
+        Assert.DoesNotContain(cmds, c => c.Action is ProbeSoundAction.AmbientStart or ProbeSoundAction.AmbientStop);
+        Assert.Equal(4, planner.ActiveAmbients.Count);
+    }
+
+    /// <summary>The local deploy one-shot is not an ambient: it plays even when
+    /// its probe is far outside the nearest-four (native plays
+    /// deployProbeSound for pShip == m_ship, clintlib.cpp:3245-3257).</summary>
+    [Fact]
+    public void Local_deploy_one_shot_is_never_budgeted()
+    {
+        var planner = new ProbeSoundPlanner();
+
+        var cmds = planner.Plan(new[]
+        {
+            Ps(1, 10f), Ps(2, 11f), Ps(3, 12f), Ps(4, 13f),
+            Ps(5, 3000f, ownSide: true, ownDeploy: true),
+        });
+
+        var deploy = cmds.Single(c => c.Action == ProbeSoundAction.Deploy);
+        Assert.Equal((short)5, deploy.ProbeId);
+        Assert.Equal(ProbeSoundPlanner.MaxAmbientVoices,
+            cmds.Count(c => c.Action == ProbeSoundAction.AmbientStart));
+    }
 }

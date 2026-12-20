@@ -4,6 +4,36 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1155 — probe coverage + probe ambient voice budget (2026-12-19 UTC-05:00)
+
+One locked Fast sweep on the final P1155 tree (`~/allegiance-evidence/P1155/logs/fast-tier.log`,
+`~/allegiance-evidence/P1155/fast-tier/`): **18,081 cases; 18,071 passed / 3 failed /
+7 not executed, 667.6 s, FAIL** (Fast infrastructure checks PASS; calibrated limit 12.236 s,
+P744 factor 1.224). The task changes bot probe placement (`tools/allegiance-mcp`) and the client
+probe sound planner (`src/Allegiance.ClientCore.Game`); every P1155 test passed in the sweep
+(5 bot + 4 audio). Every red is an already-ledgered family on a path this task does not touch:
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` | not re-run: the sweep signature is **exactly** the recorded host signature (entries above) | Existing host software-GL rasterisation characterization; no HUD/renderer source changed |
+| `MissileTrackWarningLiveTests.EnemyMissileHomingOnLocalShip_ArmsWarning_ThenClearsOnDestruction_OverTheWire` | "warning must arm while an in-sector enemy missile targets the local ship", 25.5 s (also a timing offender) | **pass / pass / pass** alone (1 s each, `triage-warning-1..3.log`, load 19.3 / 19.3 / 17.9) | Ledgered warning-receipt sweep-load family; no missile/warning code changed |
+
+Seven Fast executions exceeded the calibrated 12.236 s limit, all previously ledgered heavy-fixture
+families (MissileTrackWarning 25.47 s — the flake above, SC2 nanite 13.46 / 18.99 s, P796 varied
+civ 35/25 15.72 / 12.68 s, P814b 17.06 s, P999 civ 5 12.68 s); no threshold, filter, tier or
+quarantine was changed.
+
+**Showcase never-parks 5×** (`~/allegiance-evidence/P1155/logs/showcase-1..5.log`): **4 batches
+green, 1 failed** (12 m 21 s / 8 m 21 s / 8 m 18 s / 6 m 42 s / 9 m 04 s). The single red (run 1,
+`P924_swapped_showcase_never_parks_with_target_for_five_seconds`) is the separate wall-clock
+objective `Most showcase ships must reach their objectives` (reached=20/30 at the 480 s cap) while
+the 5-second never-park predicate held (`longest speed<1 with target=1.903s`). Same shape and base
+rate as the ledgered P1141/P1145/P1146/P1149/P1150 arrival-window arm on this shared host; the task
+does not change flight, staging or navigation. **Isolated 3×** of that method
+(`showcase-iso-1..3.log`, detailed logger): **fail / pass / pass** — run 1 `reached=19/30` at the
+480 s cap (never-park 2.005 s), runs 2-3 green at `reached=24/30` in 235.2 s / 239.0 s
+(never-park 1.804 s / 2.005 s). The 5-second never-park predicate held in every run.
+
 ## P1153 — Mission 4 goal 3.5 queued-goto accept + native accepted-cascade autopilot gate (2026-12-19 UTC-05:00)
 
 One locked Fast sweep on the final P1153 tree (`~/allegiance-evidence/P1153/fast-tier.log`,

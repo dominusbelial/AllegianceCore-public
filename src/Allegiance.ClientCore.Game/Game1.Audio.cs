@@ -63,6 +63,10 @@ public sealed partial class Game1
     /// loop stops and the planners start them again on launch.</summary>
     private bool _worldAmbientMuted;
 
+    /// <summary>P1155 — the last logged probe-ambient voice count, so the
+    /// ear-proxy line prints only when the count changes (bounded logging).</summary>
+    private int _probeAmbientVoicesLogged = -1;
+
     internal static IEnumerable<T> AmbientCommandsFor<T>(bool muted, List<T> commands, Func<T, bool> isStop)
         => muted ? commands.Where(isStop) : commands;
 
@@ -300,6 +304,12 @@ public sealed partial class Game1
     /// expired / the player left its sector) stops its ambient. Console lines are
     /// the live audio-state surface (the same [monogame] audio convention as
     /// P232/P236), used for the P260 live proof.
+    /// P1155 — only the nearest <see cref="Audio.ProbeSoundPlanner.MaxAmbientVoices"/>
+    /// own-side ambients sound (native's engine admits at most
+    /// m_nNumBuffersDesired voices by dynamic priority, soundengine/ds3dengine.cpp:404-424);
+    /// every other probe's loop is stopped, and the bounded
+    /// "[monogame] audio: probe ambient voices N/4" line reports the live count
+    /// whenever it changes (the ear-proxy for the P1155 proof).
     /// </summary>
     private void UpdateProbeSounds()
     {
@@ -352,6 +362,14 @@ public sealed partial class Game1
                     Console.WriteLine("[monogame] audio: probe ambient stop");
                     break;
             }
+        }
+        // P1155 ear-proxy: bounded one-line report whenever the number of probe
+        // ambients actually sounding changes (at most ProbeSoundPlanner.MaxAmbientVoices).
+        int ambients = _probeSoundPlanner.ActiveAmbients.Count;
+        if (ambients != _probeAmbientVoicesLogged)
+        {
+            _probeAmbientVoicesLogged = ambients;
+            Console.WriteLine($"[monogame] audio: probe ambient voices {ambients}/{Audio.ProbeSoundPlanner.MaxAmbientVoices}");
         }
     }
 

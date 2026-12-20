@@ -82,19 +82,36 @@ internal sealed partial class BotManager
                 && now - bot.LastProbeAt >= Math.Max(8, probe.LoadTime)
                 && (!home || enemy) && (nearAleph || sector == bot.TargetSector || enemy))
             {
-                float spacing = Math.Min(1500, probe.ScannerRange * .15f);
-                // Entries disappear on native destruction/expiry, so replacements
-                // follow actual probe lifetimes (Igc/probeigc.cpp:133,335-338).
-                bool covered = world.Probes.Values.Any(p => p.SideId == bot.Side && p.ClusterId == sector
-                    && core.ProbeTypes.TryGetValue(p.ProbetypeId, out var type) && type.ScannerRange > 0
-                    && (type.EabmCapabilities & 0x6000) == 0
-                    && (p.Position - position).LengthSquared() < spacing * spacing);
-                if (!covered)
+                // P1155 — coverage is the LIVE probe's own detection sphere
+                // (probeigc.h:163-189: a probe sees a target inside
+                // ScannerRange × target signature × the side's scan-range
+                // attribute), not a fraction of the launcher's range: the old
+                // 0.15 × range spacing (75 u for the EWS probe) made almost
+                // every drop count as uncovered. Covered = an own-side scouting
+                // probe in this sector closer than 0.8 × ITS OWN ScannerRange.
+                // Budgets (bot policy, Showcase): ≤ 2 live scouting probes per
+                // bot and ≤ 4 per side per sector, so the native hour-long
+                // lifespan (probeigc.cpp:133,335-338 — untouched) cannot pile up.
+                bool covered = false;
+                int ownLive = 0, sectorLive = 0;
+                foreach (var own in world.Probes.Values)
+                {
+                    if (own.SideId != bot.Side
+                        || !core.ProbeTypes.TryGetValue(own.ProbetypeId, out var ownType)
+                        || ownType.ScannerRange <= 0 || (ownType.EabmCapabilities & 0x6000) != 0) continue;
+                    if (bot.ProbeLaunchers.Contains(own.LauncherShipId)) ownLive++;   // this bot, any life
+                    if (own.ClusterId != sector) continue;
+                    sectorLive++;
+                    if (!covered && Showcase.ProbeCovers((own.Position - position).Length(), ownType.ScannerRange))
+                        covered = true;
+                }
+                if (Showcase.ProbeDropAllowed(covered, ownLive, sectorLive))
                 {
                     cs.SendFireExpendable(EquipmentType.Dispenser);
                     bot.LastProbeAt = now;
+                    bot.ProbeLaunchers.Add(bot.ShipId);              // P1155 per-bot budget survives respawns
                     WeaponCoverage.Global.RecordDispenserDrop(bot.ShipId, dispenser.PartId);   // P796
-                    Console.WriteLine($"[sc4] probe bot={bot.Name} side={bot.Side} sector={sector} part={dispenser.PartId} contested=true aleph={nearAleph} lifespan={probe.Lifespan}");
+                    Console.WriteLine($"[sc4] probe bot={bot.Name} side={bot.Side} sector={sector} part={dispenser.PartId} contested=true aleph={nearAleph} lifespan={probe.Lifespan} ownLive={ownLive} sectorLive={sectorLive}");
                 }
             }
             else if (dispenser.Type is DataPartTypeIGC.MineLauncher m && core.MineTypes.TryGetValue(m.ExpendableTypeId, out var mine)
