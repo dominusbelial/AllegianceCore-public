@@ -18,7 +18,11 @@ public sealed class P899PublisherTests
 
     private static void Flush(BroadcastPublisher publisher)
     {
-        var task = Task.Run(publisher.Flush);
+        // A dedicated thread, not the shared pool: on a busy CI runner the pool can be
+        // starved by other tests' blocking work, which made this wait time out with the
+        // publisher itself already drained (release run 50648978254, 2026-12-20).
+        var task = Task.Factory.StartNew(publisher.Flush, CancellationToken.None,
+            TaskCreationOptions.LongRunning, TaskScheduler.Default);
         Assert.True(task.Wait(TimeSpan.FromSeconds(10)), "publication must keep draining after a failure");
     }
 

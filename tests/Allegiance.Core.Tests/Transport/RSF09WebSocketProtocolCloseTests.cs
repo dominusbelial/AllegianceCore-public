@@ -71,7 +71,8 @@ public sealed class RSF09WebSocketProtocolCloseTests
         stream.Write(Request);
         var head = new List<byte>();
         var buffer = new byte[512];
-        client.ReceiveTimeout = 5000;
+        // The upgrade head is setup, not the measured window: allow a slow runner.
+        client.ReceiveTimeout = 15000;
         while (true)
         {
             int n = stream.Read(buffer, 0, buffer.Length);
@@ -109,7 +110,10 @@ public sealed class RSF09WebSocketProtocolCloseTests
         host.Host(0, IPAddress.Loopback);
         var results = new ConcurrentBag<(int Index, bool Close, bool Eof, string Wire)>();
         int next = -1;
-        var workers = Enumerable.Range(0, parallel).Select(_ => Task.Run(() =>
+        // Workers block on synchronous socket reads, so they run on dedicated threads:
+        // on the shared pool they starved the server's own request handling on a busy
+        // CI runner and the upgrade read timed out (release run 50648978254, 2026-12-20).
+        var workers = Enumerable.Range(0, parallel).Select(_ => Task.Factory.StartNew(() =>
         {
             while (true)
             {
@@ -118,7 +122,7 @@ public sealed class RSF09WebSocketProtocolCloseTests
                 var (close, eof, wire) = Exchange(host.BoundPort);
                 results.Add((index, close, eof, wire));
             }
-        })).ToArray();
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default)).ToArray();
         await Task.WhenAll(workers);
         Assert.Equal(connections, results.Count);
         Assert.Equal(connections, site.Joined);
