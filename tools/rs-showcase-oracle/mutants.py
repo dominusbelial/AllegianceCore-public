@@ -25,7 +25,7 @@ def check(tape):
 pub use allegiance_server::{data,wire,world};
 pub mod rules {pub use allegiance_server::rules::matchplay;pub mod showcase;}
 ''')
-        for file in ['main.rs','aux.rs']:
+        for file in ['main.rs','aux_oracle.rs']:
             source=(oracle.HERE/file).read_text()
             if file=='main.rs':source=source.replace('use allegiance_server::{','use showcase_mutant::{')
             (directory/file).write_text(source)

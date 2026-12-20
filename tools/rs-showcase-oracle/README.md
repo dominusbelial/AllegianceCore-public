@@ -27,7 +27,7 @@ independent Rust compressor. Expected timeline frames never become Rust inputs.
 The codec sees only Rust's calculated view; metadata equality and packet order
 are checked separately. No dependency or unsafe production code is added.
 
-`Aux.cs` directly calls the production config resolver, `SkirmishOptions`
+`AuxOracle.cs` directly calls the production config resolver, `SkirmishOptions`
 preset assembler, research-map preparer, asteroid-type selector and debug arena
 preparation/spawner. The independent Rust arm calls the corresponding H58
 functions against the same public inputs/core. Positions, hit points and ore

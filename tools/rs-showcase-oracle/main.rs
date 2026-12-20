@@ -10,6 +10,7 @@ use allegiance_server::{
     world::Stage,
 };
 use serde_json::{Value, json};
+#[path = "aux_oracle.rs"] // not aux.rs: AUX is a reserved file name on Windows (checkout fails)
 mod aux;
 use std::fmt::Write;
 fn flag(v: &Value, key: &str, default: bool) -> bool {
