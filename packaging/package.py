@@ -299,7 +299,13 @@ def build(args):
         # executable's AOT default throughout this graph, including cross-RID builds.
         publish = ['dotnet', 'publish', str(PROJECT), '-c', 'Release', '-r', args.rid,
                    '--self-contained', 'true', '-o', str(bundle), '-m:1',
-                   '-p:AutoRestoreMGCBTool=false', '-p:NuGetAudit=false', '-p:PublishAot=false']
+                   '-p:AutoRestoreMGCBTool=false', '-p:NuGetAudit=false', '-p:PublishAot=false',
+                   # P1114: Allegiance.SinglePlayer references the allegiance-mcp and Allegiance.Bot
+                   # executables as libraries, so their apphost/deps/runtimeconfig files arrive twice
+                   # (RID and RID-less) and the SDK stops with NETSDK1152. The client never launches
+                   # them from here (the bot driver is published separately into bot-driver/ below),
+                   # so either copy is fine.
+                   '-p:ErrorOnDuplicatePublishOutputFiles=false']
         if args.nuget_source:
             publish += [f'-p:RestoreSources={args.nuget_source}']
         tool = ['dotnet', 'tool', 'restore']
