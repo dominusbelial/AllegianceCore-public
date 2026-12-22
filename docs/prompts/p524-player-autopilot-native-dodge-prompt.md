@@ -59,7 +59,7 @@ straight line with no dodge term. P489 named this follow-up **P489b**,
 - **A live check:** a real client with `G` toward a friendly station across
   a dense field (for example Alderan's mining hub), recording minimum rock
   clearance and hull damage taken, versus straight-line before.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
   **Report only numbers you actually measured.**

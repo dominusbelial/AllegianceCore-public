@@ -86,9 +86,9 @@ money at all.** This was verified on 2026-09-29; line numbers are at `HEAD`
      donor client's `MyMoney` by exactly the amount spent, with no
      double-count.
 - A pure test for the HUD money format string.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`: 0 warnings,
+- Whole-solution build with `~/.dotnet/dotnet build`: 0 warnings,
   0 errors. Bare `dotnet` is a broken snap stub.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, **3 consecutive clean
+- Full suite with `~/.dotnet/dotnet test`, **3 consecutive clean
   runs**. Only the pre-existing documented live-wire timing flakes are
   acceptable, and each one seen must be named.
 

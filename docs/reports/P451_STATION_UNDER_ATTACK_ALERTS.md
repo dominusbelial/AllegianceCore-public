@@ -166,7 +166,7 @@ same mechanism as the four existing garrison clips:
 ## Build / test status
 
 - Whole-solution build `AllegianceCore.slnx -c Debug`:
-  **0 warnings, 0 errors** (via `/home/domingo/.dotnet/dotnet`, not the broken
+  **0 warnings, 0 errors** (via `~/.dotnet/dotnet`, not the broken
   snap stub).
 - Full `Allegiance.Core.Tests` suite, 3 consecutive runs — see inline status
   below, naming any documented live-wire flakes observed.

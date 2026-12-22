@@ -99,7 +99,7 @@ Byte-level, matching this file's existing assertion style:
 
 Each `dotnet test` against
 `tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj` (net10.0),
-`/home/domingo/.dotnet/dotnet` explicit (not the snap stub):
+`~/.dotnet/dotnet` explicit (not the snap stub):
 
 ```
 Passed!  - Failed:     0, Passed:  2293, Skipped:     0, Total:  2293, Duration: 37 s - Allegiance.Core.Tests.dll (net10.0)   [run 1]
@@ -124,9 +124,9 @@ verification is sufficient). I chose to rely on the byte-level unit tests +
 want the end-to-end check:
 
 1. Build `tools/vizfight` Release directly:
-   `/home/domingo/.dotnet/dotnet build -c Release tools/vizfight` and run
+   `~/.dotnet/dotnet build -c Release tools/vizfight` and run
    `vizfight explore <port>` (must match the port in `Wopr.exe.config`).
-2. On the VM, run `C:\Users\domingo\run_2bot.ps1` per the
+2. On the VM, run `C:\Users\USER\run_2bot.ps1` per the
    `allegiance-windows-build` skill's recipe.
 3. Confirm the exe dir's `.dmp` count stays at/near zero across a run that
    previously produced hundreds — the definitive end-to-end proof the server

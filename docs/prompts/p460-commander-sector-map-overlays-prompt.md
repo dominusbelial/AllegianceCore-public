@@ -83,8 +83,8 @@ features are commented out):
 - Headless capture: the client can render offscreen (`Capture/`). Produce a
   before/after starmap PNG from a real connected session (two sides, one
   captured station) and reference it in the report.
-- Build with `/home/domingo/.dotnet/dotnet build`: 0 warnings/errors.
-  Suite with `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean runs.
+- Build with `~/.dotnet/dotnet build`: 0 warnings/errors.
+  Suite with `~/.dotnet/dotnet test`, 3 consecutive clean runs.
   Name any flake.
 
 ## Deliverables

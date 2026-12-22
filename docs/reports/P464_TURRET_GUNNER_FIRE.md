@@ -159,7 +159,7 @@ sense (Space / joystick fire folding into `stateM & WeaponsMask`).
 ### Build
 
 ```
-$ /home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug
+$ ~/.dotnet/dotnet build AllegianceCore.slnx -c Debug
 Build succeeded.  0 Warning(s), 0 Error(s)
 ```
 

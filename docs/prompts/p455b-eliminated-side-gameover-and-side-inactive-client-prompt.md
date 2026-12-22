@@ -72,8 +72,8 @@ Two native pieces of the eliminated player's experience are left:
   - Run it against unfixed code first and record the failure.
 - A client-side test: `ClientWorld` reflects side 2 as inactive after the
   message.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
-  warnings and 0 errors. Full `/home/domingo/.dotnet/dotnet test`, 3
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
+  warnings and 0 errors. Full `~/.dotnet/dotnet test`, 3
   consecutive clean runs. Only the pre-existing documented live-wire timing
   flakes are acceptable, and each one seen must be named.
 

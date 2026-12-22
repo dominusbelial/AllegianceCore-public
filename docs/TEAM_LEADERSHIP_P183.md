@@ -161,7 +161,7 @@ messages are built, exactly as scoped.
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` — clean (Core / Server / Bot / Tests,
+- `~/.dotnet/dotnet build` — clean (Core / Server / Bot / Tests,
   0 W, 0 E).
 - New `LiveTeamLeadershipTests` green in isolation (11/11).
 - **Must-fail-if-removed proven**: temporarily disabling the two new

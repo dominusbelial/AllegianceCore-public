@@ -88,9 +88,9 @@ P441 makes purchases cost money, because today a player starts with 0.
      report.
   3. After a station changes owner (`Station.Capture`), its income moves to the
      new owner on the next payday.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`: 0 warnings,
+- Whole-solution build with `~/.dotnet/dotnet build`: 0 warnings,
   0 errors. Bare `dotnet` is a broken snap stub.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, **3 consecutive clean
+- Full suite with `~/.dotnet/dotnet test`, **3 consecutive clean
   runs**. Existing payday tests may assert old amounts. Update them only to
   the new native-correct values, and list each one. Only the pre-existing
   documented live-wire timing flakes are acceptable, and each one seen must be

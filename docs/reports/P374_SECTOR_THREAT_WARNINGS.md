@@ -64,7 +64,7 @@ in the classifier.
 | control | sectorSecuredSound / sectorLostSound | `vo_sal_sectorsecured` / `vo_sal_sectorlost` |
 
 All 11 real `.ogg` waves were copied from the artwork tree
-(`/home/domingo/Development/Artwork`) into `Content/Sounds/` and registered in
+(`$ARTWORK`) into `Content/Sounds/` and registered in
 `Content/Content.mgcb`.
 
 ## 2. The real trigger, wired into THIS port's data model

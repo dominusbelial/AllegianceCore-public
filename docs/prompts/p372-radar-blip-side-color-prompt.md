@@ -103,7 +103,7 @@ this task.
   to verify with, that's fine, just say so plainly rather than
   overclaiming n-side verification you didn't actually do).
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

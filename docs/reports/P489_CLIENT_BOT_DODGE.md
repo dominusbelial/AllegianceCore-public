@@ -208,7 +208,7 @@ tracked as follow-up **P489b**.
 
 ## 6. Build and tests
 
-- Whole-solution build `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`
+- Whole-solution build `~/.dotnet/dotnet build AllegianceCore.slnx`
   → **0 warnings, 0 errors**.
 - Byte-identical server check: the pre-existing P168/P170 `NpcDodgeLiveTests`
   and `MultiHopDroneLiveTests` all pass **unchanged** with the refactored

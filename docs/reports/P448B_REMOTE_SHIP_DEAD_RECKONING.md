@@ -145,7 +145,7 @@ hull resolves) and the reseed correction-stat accumulation (count = N−1 re-see
 
 ### 5.2 Build
 Whole-solution `dotnet build AllegianceCore.slnx -c Debug` (via
-`/home/domingo/.dotnet/dotnet`): **0 warnings, 0 errors**.
+`~/.dotnet/dotnet`): **0 warnings, 0 errors**.
 
 ### 5.3 Test suite
 `Allegiance.ClientCore.Tests`: **3 consecutive runs**, each 338 passed / 2 failed, the

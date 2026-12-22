@@ -76,7 +76,7 @@ Then the server, the shop (P468) and the investment screen (P487) all agree.
 ## Verification
 
 - Failing-first tests for the grant and for shop visibility.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
   **Report only numbers you actually measured.**

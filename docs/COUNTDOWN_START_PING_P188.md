@@ -107,7 +107,7 @@ tree.
 
 ## Verification
 
-  - `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx` — clean, 0 warnings.
+  - `~/.dotnet/dotnet build AllegianceCore.slnx` — clean, 0 warnings.
   - New suite (7 tests): green in isolation.
   - P180 suite (`LiveTeamLobbyTests`) + new suite: 15/15 green (confirms the
     countdown-routed auto-start didn't regress P180).

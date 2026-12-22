@@ -1,6 +1,6 @@
 # P970 — Join screen: game passwords that are easy to enter, checked early, logged, and optionally remembered
 
-Task: `P970_BRIEF.md`. Lane: pi lane (`/home/domingo/.claude/jobs/82c1509b/tmp/pi-lane-rules.md`).
+Task: `P970_BRIEF.md`. Lane: pi lane (`~/.claude/jobs/82c1509b/tmp/pi-lane-rules.md`).
 Worktree: `allegiance-hermes-p970` (branch `hermes/p970`), nothing committed.
 
 ## What was wrong (Domingo's first real join-link test, v0.1.5)

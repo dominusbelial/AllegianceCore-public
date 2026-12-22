@@ -8,6 +8,6 @@ A total of 1 test files matched the specified pattern.
   Skipped Allegiance.ClientCore.MonoGame.Tests.MeshyPackTests.Pack_catalogue_merge_yields_identical_resolution_to_before [< 1 ms]
 [xUnit.net 00:00:00.61]     Allegiance.ClientCore.MonoGame.Tests.MeshyPackTests.Pack_catalogue_has_the_full_meshy_set [SKIP]
   Skipped Allegiance.ClientCore.MonoGame.Tests.MeshyPackTests.Pack_catalogue_has_the_full_meshy_set [< 1 ms]
-Results File: /home/domingo/allegiance-codex-p734/docs/reports/P734_assets/completion-MonoGame-1.trx
+Results File: $WORKTREE/docs/reports/P734_assets/completion-MonoGame-1.trx
 
 Passed!  - Failed:     0, Passed:  2260, Skipped:     3, Total:  2263, Duration: 15 m 57 s - Allegiance.ClientCore.MonoGame.Tests.dll (net10.0)

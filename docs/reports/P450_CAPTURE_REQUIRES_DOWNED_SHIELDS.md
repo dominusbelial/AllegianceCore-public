@@ -166,9 +166,9 @@ Whole-class run `--filter FullyQualifiedName~StationCaptureLiveTests`:
 
 ## Build & full-suite verification
 
-- Whole-solution build via `/home/domingo/.dotnet/dotnet build` (bare `dotnet`
+- Whole-solution build via `~/.dotnet/dotnet build` (bare `dotnet`
   is a broken snap stub): **0 warnings, 0 errors**.
-- Full test suite via `/home/domingo/.dotnet/dotnet test`, run 3 times. Every
+- Full test suite via `~/.dotnet/dotnet test`, run 3 times. Every
   run hit only the **pre-existing live-wire timing flakes** (allowed carve-out);
   no non-flaky test failed, and no station-capture test ever failed. Failures
   seen, by run:

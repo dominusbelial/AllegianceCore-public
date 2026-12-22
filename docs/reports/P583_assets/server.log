@@ -14,7 +14,7 @@
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] transport listening on 0.0.0.0:6073 (all interfaces)
 [boot] DEBUG MODE ACTIVE — side 0 home Omega(1053)/side 1 home Plato(1060), single warp each to Alderan(1052), Alderan sealed to just those 2 warps, Scout+Fighter mix
 [testunlock] side 0 'Alpha': GRANTED all 281 required-tech bits (dev mask 28 -> 281)
@@ -1602,8 +1602,8 @@
 [sidetech] side 1 -> SIDE_TECH_CHANGE(75) devMask(281 bits) x4 side-group peer(s)
 [simpass] stage 'p583ProofGameOver' threw InvalidOperationException: Collection was modified; enumeration operation may not execute.
 System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
-   at Allegiance.Server.Server.<>c__DisplayClass11_0.<SimPass>b__2() in /home/domingo/Development/AllegianceCore/src/Allegiance.Server/Server.Broadcast.cs:line 63
-   at Allegiance.Server.Server.Step(String stage, Action action) in /home/domingo/Development/AllegianceCore/src/Allegiance.Server/Server.Lifecycle.cs:line 1038
+   at Allegiance.Server.Server.<>c__DisplayClass11_0.<SimPass>b__2() in $REPO/src/Allegiance.Server/Server.Broadcast.cs:line 63
+   at Allegiance.Server.Server.Step(String stage, Action action) in $REPO/src/Allegiance.Server/Server.Lifecycle.cs:line 1038
 [teamexport] peer 1 <- ship 8111 'mcp-b001-1075' hull 13 nParts 0
 [teamplayerinfo] peer 1 <- ship 8111 'mcp-b001-1075' side 0
 [teamexport] peer 1 <- ship 8113 'mcp-b003-1413' hull 13 nParts 0
@@ -2162,8 +2162,8 @@ System.InvalidOperationException: Collection was modified; enumeration operation
 [sidetech] side 1 -> SIDE_TECH_CHANGE(75) devMask(281 bits) x4 side-group peer(s)
 [simpass] stage 'p583ProofGameOver' threw InvalidOperationException: Collection was modified; enumeration operation may not execute.
 System.InvalidOperationException: Collection was modified; enumeration operation may not execute.
-   at Allegiance.Server.Server.<>c__DisplayClass11_0.<SimPass>b__2() in /home/domingo/Development/AllegianceCore/src/Allegiance.Server/Server.Broadcast.cs:line 63
-   at Allegiance.Server.Server.Step(String stage, Action action) in /home/domingo/Development/AllegianceCore/src/Allegiance.Server/Server.Lifecycle.cs:line 1038
+   at Allegiance.Server.Server.<>c__DisplayClass11_0.<SimPass>b__2() in $REPO/src/Allegiance.Server/Server.Broadcast.cs:line 63
+   at Allegiance.Server.Server.Step(String stage, Action action) in $REPO/src/Allegiance.Server/Server.Lifecycle.cs:line 1038
 [teamexport] peer 1 <- ship 8123 'mcp-b001-1075' hull 13 nParts 0
 [teamplayerinfo] peer 1 <- ship 8123 'mcp-b001-1075' side 0
 [teamexport] peer 1 <- ship 8125 'mcp-b003-1413' hull 13 nParts 0

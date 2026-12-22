@@ -26,7 +26,7 @@
     "failures": [
       {
         "name": "Allegiance.Core.Tests.P652EconomyDroneAiTests.Enemy_lockout_complains_with_native_voice_id_after_initial_backoff",
-        "message": "\n      \n        \n          Assert.Equal() Failure: Values differ\nExpected: 2\nActual:   0\n             at Allegiance.Core.Tests.P652EconomyDroneAiTests.Enemy_lockout_complains_with_native_voice_id_after_initial_backoff() in /home/domingo/allegiance-codex-hd2/tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:line 581\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
+        "message": "\n      \n        \n          Assert.Equal() Failure: Values differ\nExpected: 2\nActual:   0\n             at Allegiance.Core.Tests.P652EconomyDroneAiTests.Enemy_lockout_complains_with_native_voice_id_after_initial_backoff() in $WORKTREE/tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:line 581\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
       }
     ]
   },
@@ -57,7 +57,7 @@
     "failures": [
       {
         "name": "Allegiance.Core.Tests.P652EconomyDroneAiTests.Enemy_lockout_complains_with_native_voice_id_after_initial_backoff",
-        "message": "\n      \n        \n          Assert.Equal() Failure: Values differ\nExpected: 2\nActual:   0\n             at Allegiance.Core.Tests.P652EconomyDroneAiTests.Enemy_lockout_complains_with_native_voice_id_after_initial_backoff() in /home/domingo/allegiance-codex-hd2/tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:line 581\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
+        "message": "\n      \n        \n          Assert.Equal() Failure: Values differ\nExpected: 2\nActual:   0\n             at Allegiance.Core.Tests.P652EconomyDroneAiTests.Enemy_lockout_complains_with_native_voice_id_after_initial_backoff() in $WORKTREE/tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:line 581\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
       }
     ]
   },
@@ -88,7 +88,7 @@
     "failures": [
       {
         "name": "Allegiance.Core.Tests.P652EconomyDroneAiTests.Enemy_lockout_complains_with_native_voice_id_after_initial_backoff",
-        "message": "\n      \n        \n          Assert.Equal() Failure: Values differ\nExpected: 2\nActual:   0\n             at Allegiance.Core.Tests.P652EconomyDroneAiTests.Enemy_lockout_complains_with_native_voice_id_after_initial_backoff() in /home/domingo/allegiance-codex-hd2/tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:line 581\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
+        "message": "\n      \n        \n          Assert.Equal() Failure: Values differ\nExpected: 2\nActual:   0\n             at Allegiance.Core.Tests.P652EconomyDroneAiTests.Enemy_lockout_complains_with_native_voice_id_after_initial_backoff() in $WORKTREE/tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:line 581\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
       }
     ]
   }

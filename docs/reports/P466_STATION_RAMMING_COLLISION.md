@@ -131,7 +131,7 @@ up — bounces. Documented in the pass/helper XML remarks.
 ## Verification
 
 ### Build
-`/home/domingo/.dotnet/dotnet build` (Debug, whole solution): **0 warnings,
+`~/.dotnet/dotnet build` (Debug, whole solution): **0 warnings,
 0 errors.**
 
 ### New sim tests — `ShipStationCollisionTests` (3, all pass)

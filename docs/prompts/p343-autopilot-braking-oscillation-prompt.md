@@ -149,7 +149,7 @@ object that already carries `Velocity`.
   slow-approach case from the diagnostic trace above still converges
   cleanly (no regression).
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented `Allegiance.Core.Tests` live-wire
   timing flakes are expected (see P332's final summary) — nothing in
   `Allegiance.ClientCore.MonoGame.Tests` should newly fail.

@@ -30,7 +30,7 @@ handshake fails. See [the configuration and delivery contract](../docs/UDP_TRANS
   opt-in, never on by default; see `docs/reports/P378_DEBUG_MODE.md`/
   `P379_DEBUG_TEST_TOPOLOGY.md`).
 - **`compose.server.debugmode.json`** — the exact **live-test server config**
-  actually running on the shared remote test host (192.168.0.221,
+  actually running on the shared remote test host ($RIG_HOST,
   `~/allegiance-test/`) as of 2026-09-26: `m2xspiderw.igc` (the only map with
   asteroids for economy/mining testing), 60 updates/sec, and
   `liveSettings.debugMode: true` (the P379 Omega/Plato/Alderan test topology +

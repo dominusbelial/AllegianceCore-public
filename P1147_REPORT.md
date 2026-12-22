@@ -3,7 +3,7 @@
 - Started: 2026-12-15T14:20:00-05:00
 - Base: `1edae3daf` "fix(parity): P1146 autopilot disengages on any throttle writer, not only a value change"
   (origin/master, Claude's tree)
-- Lane: hermes, worktree `/home/domingo/wt-p1147`, branch `hermes/p1147`
+- Lane: hermes, worktree `~/wt-p1147`, branch `hermes/p1147`
 - Scope: desktop client only (`Allegiance.ClientCore.Game`: `Rendering/StarmapClick.cs`,
   `Game1.Commanding.cs`, `Game1.StarmapClick.cs`, `Game1.Panes.cs`), tests, one parity row.
   Rust frozen and untouched; NO server, wire, sim or bot change (item 4 confirmed none is needed);
@@ -153,7 +153,7 @@ change was made; the existing P403/P541/ChatBuoy live tests pass unchanged (3× 
 
 All .NET runs waited on `/tmp/allegiance-test-tiers.lock` (`flock`) with
 `--disable-build-servers -nodeReuse:false -p:UseSharedCompilation=false`; `TMPDIR` stayed outside the
-worktree (`/home/domingo/.hermes/cache/scratch`, the `PlayerBundlePathsTests` rule). Build/test
+worktree (`~/.hermes/cache/scratch`, the `PlayerBundlePathsTests` rule). Build/test
 scratch is `.scratch/` inside the worktree (git-ignored; scripts copied to the evidence dir); raw
 logs are in `~/allegiance-evidence/P1147/`. This container has NO DNS/network (api.nuget.org
 unreachable), so every build/test run added `-p:NuGetAudit=false` — the NU1900 vulnerability-DB

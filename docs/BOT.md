@@ -6,7 +6,7 @@ recover by default; game-owned skirmish does not. The historical implementation
 notes below describe the original minimal bot.
 
 Work log and protocol decisions for the second half of the scope decision.
-Reference C++ lives in the sibling checkout `/home/domingo/Development/Allegiance/`
+Reference C++ lives in the sibling checkout `$NATIVE_SRC/`
 (read-only here). Line numbers below are against that tree as of 2026-08-29.
 This task is **pure C#** — nothing under `Allegiance/` or `Artwork/` is touched.
 

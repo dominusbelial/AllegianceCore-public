@@ -794,7 +794,7 @@
     }
   ],
   "nativePartData": {
-    "path": "/home/domingo/Development/Artwork/PCore001.igc",
+    "path": "$ARTWORK/PCore001.igc",
     "sha256": "f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8",
     "part": 91,
     "name": "ER Nanite 1",
@@ -816,23 +816,23 @@
   "fastFailures": [
     {
       "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
-      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
     },
     {
       "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
-      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Artwork\"\n           \u2191 (pos 0)"
+      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$ARTWORK\"\n           \u2191 (pos 0)"
     },
     {
       "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
-      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
     },
     {
       "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: Artwork, folder: \"artwork\")",
-      "message": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"/home/domingo/allegiance-codex-sc2/.sc2-s\"\u00b7\u00b7\u00b7\nActual:   \"/home/domingo/Development/Artwork\"\n                         \u2191 (pos 14)"
+      "message": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"$WORKTREE/.sc2-s\"\u00b7\u00b7\u00b7\nActual:   \"$ARTWORK\"\n                         \u2191 (pos 14)"
     },
     {
       "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
-      "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"/home/domingo/allegiance-codex-sc2/.sc2-s\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+      "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"$WORKTREE/.sc2-s\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
     }
   ],
   "temporaryDirectoryContext": {

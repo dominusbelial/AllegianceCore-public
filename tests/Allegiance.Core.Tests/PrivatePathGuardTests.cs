@@ -15,17 +15,18 @@ namespace Allegiance.Core.Tests;
 /// per-machine artifacts (the repo-root <c>local.env</c>, the untracked
 /// <c>src/Allegiance.Server/server.json</c>, etc.) are correctly excluded —
 /// the guard targets what would actually be committed. Historical
-/// <c>docs/reports</c> and <c>docs/prompts</c> are out of scope (decided
-/// separately in P597).
+/// HP1 (2026-12-22): the scope is now the WHOLE tracked tree, docs/ and the
+/// compiled .mgfxo shaders included (the history in docs/ was cleaned and the
+/// shader build compiles from relative paths).
 /// </remarks>
 public class PrivatePathGuardTests
 {
-    private static readonly string[] TargetDirs = ["src", "tests", "scripts", "tools", "docker", ".github"];
+    private static readonly string[] TargetDirs = ["."];
     private static readonly string[] BinaryExtensions =
-        [".dll", ".exe", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff2", ".ogg", ".wav", ".mp3", ".ttf", ".mgfxo", ".dat", ".bin", ".pdb", ".cov"];
+        [".dll", ".exe", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff2", ".ogg", ".wav", ".mp3", ".ttf", ".dat", ".bin", ".pdb", ".cov"];
 
     [Fact]
-    public void NoTrackedFileUnderSourceDirsContainsAnAbsoluteHomePath()
+    public void NoTrackedFileContainsAnAbsoluteHomePath()
     {
         var root = FindRepoRoot();
         Assert.False(string.IsNullOrEmpty(root), "could not locate the repo root (AllegianceCore.slnx marker)");
@@ -40,7 +41,7 @@ public class PrivatePathGuardTests
             if (BinaryExtensions.Contains(ext)) continue;
             var path = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(path)) continue;
-            var text = File.ReadAllText(path, Encoding.UTF8);
+            var text = File.ReadAllText(path, Encoding.Latin1);   // byte-exact for .mgfxo too
             // The known owner-machine leak, assembled from fragments so the
             // literal never appears in this file. Extend here if another
             // absolute home pattern is ever observed.
@@ -50,7 +51,7 @@ public class PrivatePathGuardTests
         }
 
         Assert.True(offenders.Count == 0,
-            "Absolute private-home path(s) found in tracked source files:\n" + string.Join("\n", offenders));
+            "Absolute private-home path(s) found in tracked files:\n" + string.Join("\n", offenders));
     }
 
     private static List<string> GitLsFiles(string root, IReadOnlyList<string> dirs)

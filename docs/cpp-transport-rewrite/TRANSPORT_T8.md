@@ -1,7 +1,7 @@
 # TRANSPORT_T8 — fix `FedMessaging::Shutdown()` / `TcpTransport::Shutdown()` hang after a TCP session
 
 Date: 2026-08-30
-Branch: `port-transport` (repo `/home/domingo/Development/Allegiance`)
+Branch: `port-transport` (repo `$NATIVE_SRC`)
 Base: `5cde59fd` (T7)
 Scope: `src/_Utility/Messages.cpp` (Bug 1), `src/_Utility/TcpTransport.cpp` (Bug 2), `VS2022/TransportLiveTest.cpp` (watchdog extend). `AllegianceCore/` read-only (started/stopped, not modified).
 
@@ -56,7 +56,7 @@ Extended T7's 5s watchdog to 30s for this verification pass so a clean sub-secon
 
 ---
 
-## Build evidence (real Windows build, VM 192.168.0.240)
+## Build evidence (real Windows build, VM $LAN_HOST)
 
 Same recipe as T1-T7: `tar` the working tree → scp → powershell → `MSBuild Allegiance.sln /t:Utility;ClintLib;TransportLiveTest /p:Configuration=Debug /p:Platform=Win32`. Ran three times (fixes, then fixes+diag1, then fixes+diag2); **all three compiled clean**, e.g.:
 
@@ -70,10 +70,10 @@ Compiled units included `Messages.cpp`, `TcpTransport.cpp`, `TransportLiveTest.c
 
 ## LIVE re-test — verbatim captured output (authoritative)
 
-Freshly started C# server on this host (192.168.0.140:6073, server.json bind → listening, confirmed `ss -tlnp | grep 6073` shows 0.0.0.0:6073). VM exe against it. **All three configurations hang identically.** Verbatim, fixes-only run (from VM `transport_live_t8_run.log`):
+Freshly started C# server on this host ($LAN_HOST:6073, server.json bind → listening, confirmed `ss -tlnp | grep 6073` shows 0.0.0.0:6073). VM exe against it. **All three configurations hang identically.** Verbatim, fixes-only run (from VM `transport_live_t8_run.log`):
 
 ```
-T7 TransportLiveTest -- FedMessaging over TcpTransport vs 192.168.0.140:6073
+T7 TransportLiveTest -- FedMessaging over TcpTransport vs $LAN_HOST:6073
 C++ FMD_C_LOGONREQ fixed size = 1128 bytes
 [t0] calling JoinSession...
 [t+] JoinSession hr=0x00000000 connected=1

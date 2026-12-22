@@ -197,7 +197,7 @@ disturbance @1.250s (+8 m knock): baseline≈1.261 m   peak=8.076 m   final=1.23
 
 ## 6. Verification
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug`):
+- Whole-solution build (`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug`):
   **0 warnings, 0 errors**.
 - New tests: `OwnShipPredictorTests` (5) — control-change-same-step vs raw-RTT,
   steady-state bound, disturbance blend-back + no-oscillation, over-20 m snap,

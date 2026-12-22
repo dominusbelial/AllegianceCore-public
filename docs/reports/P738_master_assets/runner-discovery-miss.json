@@ -4,12 +4,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-071-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_master_assets",
+      "$WORKTREE/docs/reports/P738_master_assets",
       "--filter",
       "FullyQualifiedName=Allegiance.ClientCore.Tests.P718InterfaceLoopbackTests.OnPeerJoined"
     ],

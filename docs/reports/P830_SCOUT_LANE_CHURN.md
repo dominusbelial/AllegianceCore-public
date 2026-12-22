@@ -2,10 +2,10 @@
 
 Base: master `0dee572d`. Evidence: batch 34
 (`~/allegiance-codex-p826/.scratch/rig/b34/bots/err.worker-{1,2}.log`) and batch 35
-(`/home/domingo/.claude/jobs/82c1509b/tmp/b35-bots/err.worker-{1,2}.log`), copied to
+(`~/.claude/jobs/82c1509b/tmp/b35-bots/err.worker-{1,2}.log`), copied to
 `~/allegiance-evidence/P830/` for this task; the raw local proof logs are
 `~/allegiance-evidence/P830/p830-proof-{before,after}.log`. Worktree:
-`/home/domingo/allegiance-pi-p830` (no commit/push).
+`$WORKTREE` (no commit/push).
 
 ## 1. Quantification from the rig logs
 

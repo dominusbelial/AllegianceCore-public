@@ -29,7 +29,7 @@ dotnet run --project tools/vizfight -- explore 7799
 ```
 
 Requires the stock artwork tree (ArtPath defaults to
-`/home/domingo/Development/Artwork`): the static core `PCore001.igc` and the map
+`$ARTWORK`): the static core `PCore001.igc` and the map
 `XXV_simple.igc` (13 sectors, 38 warps, 2 stations).
 
 - **Transport port** (where *bots / WOPR clients connect*): ephemeral — printed

@@ -8686,7 +8686,7 @@
     "filter": null,
     "exit": 0,
     "seconds": 958.511,
-    "project_path": "/home/domingo/allegiance-codex-p734/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll",
+    "project_path": "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll",
     "counters": {
       "total": "2263",
       "executed": "2260",

@@ -158,7 +158,7 @@ path reuses the existing `KillStationEvent` raise site in
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` clean (0 warnings / 0 errors) on the
+- `~/.dotnet/dotnet build` clean (0 warnings / 0 errors) on the
   whole solution.
 - New tests: 13/13 pass (10 pure + 3 live).
 - Discrimination (must-fail-if-removed):

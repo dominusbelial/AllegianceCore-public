@@ -208,7 +208,7 @@ Restored, it passes. This proves the test genuinely discriminates the fix.
 
 ## Verification
 
-- Build (`/home/domingo/.dotnet/dotnet build`): **0 warnings, 0 errors**.
+- Build (`~/.dotnet/dotnet build`): **0 warnings, 0 errors**.
 - New tests: 1 live (3-side side-only game-over) + 3 client unit tests, all pass
   in isolation; the live test's discriminating pre-fix failure recorded above.
 - Regression proof on the same tree:

@@ -135,7 +135,7 @@ types `with`-modified with `ScannerRange = 0` so nothing cross-scans):
    layout (fmid 57, ib=8, cb=n×4, cbmsg, implicit count).
    (`StationsUpdate_codec_round_trips_multiple_entries`)
 
-Baseline re-confirmed with `/home/domingo/.dotnet/dotnet test` (expected 2664
+Baseline re-confirmed with `~/.dotnet/dotnet test` (expected 2664
 going in per the P132 checkpoint; the suite grew by +3 to 2667). Pre-existing
 `LiveChatSectorWireTests`/`LiveCombatWireTests` timing flakes are unrelated to
 this task — rerun if either fires (they are the documented ~1-in-8 pre-existing

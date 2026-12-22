@@ -20,7 +20,7 @@ machinery reserved for the engine/cockpit/ambience loops.
 
 ## Real assets — confirmed present, cited directly
 
-From `/home/domingo/Development/Artwork` (the port's `ALLEGIANCE_ARTWORK_PATH`,
+From `$ARTWORK` (the port's `ALLEGIANCE_ARTWORK_PATH`,
 the same tree P213 read):
 
 - `countdownstart.ogg` — the countdown-opening callout (P216's decision: voice
@@ -166,7 +166,7 @@ transition (no every-frame refire).
   LiveSuicideShipDeleteTests.Combat_death…, LiveCombatWireTests.Real_Bot_class…),
   each confirmed failing in isolation and unrelated to any P216 symbol.
 
-## Assets used (all from `/home/domingo/Development/Artwork`)
+## Assets used (all from `$ARTWORK`)
 
 - `countdownstart.ogg` — countdown-opening callout (P216 addition; native opens
   with the unreachable 10min checkpoint, so the port voices the opening).

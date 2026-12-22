@@ -50,8 +50,8 @@ the side's GA from P446's `SIDE_ATTRIBUTE_CHANGE(76)` handling
   list which developments and civs touch each attribute, as P446's report
   did. If none exists for an attribute, say so, and the synthetic test
   suffices.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
-  warnings and 0 errors. Full `/home/domingo/.dotnet/dotnet test`, 3
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
+  warnings and 0 errors. Full `~/.dotnet/dotnet test`, 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` (P471) for any remaining
   flake.
 

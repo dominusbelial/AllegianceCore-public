@@ -224,7 +224,7 @@ is tracked as a named follow-up with this report as the reproduction recipe
 
 ## 8. Build and tests
 
-- Whole-solution build: `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`
+- Whole-solution build: `~/.dotnet/dotnet build AllegianceCore.slnx`
   → **0 warnings, 0 errors**.
 - New tests pass in isolation:
   - `MultiHopDroneLiveTests.Server_drone_crosses_two_alephs_to_a_station_two_hops_away` ✅

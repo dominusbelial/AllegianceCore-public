@@ -88,8 +88,8 @@ and loudly logged, and it must never touch real players.
   against a local server with the grant on:
   - `run_hull_matrix` reports the real granted hulls;
   - with the grant off, it reports the refusals explicitly.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
-  warnings and 0 errors. Full `/home/domingo/.dotnet/dotnet test`, 3
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
+  warnings and 0 errors. Full `~/.dotnet/dotnet test`, 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` (P471) for any remaining
   flake.
 

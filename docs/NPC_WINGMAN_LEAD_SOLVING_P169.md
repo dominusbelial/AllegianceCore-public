@@ -160,8 +160,8 @@ regression of the simpler cases.
 ## Verification
 
 - Baseline confirmed: `master` at `08b5824`, `git log` top = P168 fixup.
-- Built with `/home/domingo/.dotnet/dotnet` (the box's `dotnet` on PATH is the
-  broken snap stub; the real SDK is at `/home/domingo/.dotnet/dotnet`).
+- Built with `~/.dotnet/dotnet` (the box's `dotnet` on PATH is the
+  broken snap stub; the real SDK is at `~/.dotnet/dotnet`).
 - No VM involved at any point.
 - 3 consecutive clean full-suite runs (see below). The five documented flakes
   (`LiveChatSectorWireTests`, `LiveCombatWireTests`,

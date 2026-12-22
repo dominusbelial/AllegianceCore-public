@@ -186,8 +186,8 @@ timing flake, not P467b-attributable.)
 
 ### Build / test
 
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-- `/home/domingo/.dotnet/dotnet test` → 3 consecutive full-suite runs; no
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+- `~/.dotnet/dotnet test` → 3 consecutive full-suite runs; no
   P467b-attributable failure in any (only the pre-existing live-wire flakes
   listed above, reproduced on the pristine tree).
 

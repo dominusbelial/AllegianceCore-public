@@ -4,7 +4,7 @@
 
 **Domingo, live on 221 (client `99df9de6` = P566 on top of P559/P562/P568,
 window 2560×1440, soft particles ON), screenshot
-`/home/domingo/Pictures/Screenshots/Screenshot From 2026-10-06 21-33-50.png`:**
+`~/Pictures/Screenshots/Screenshot From 2026-10-06 21-33-50.png`:**
 in Ganymede, the teal friendly Garrison placeholder (hub + ring) is drawn, and
 a **second, darker orange hub + ring** appears below it at a different
 position and orientation. **Relaunching with `--soft off` removes it** ("yes

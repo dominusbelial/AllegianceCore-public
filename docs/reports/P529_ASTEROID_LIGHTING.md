@@ -274,7 +274,7 @@ the helpers were added — the red gate. After implementation, all **7/7 pass**:
 
 ### Whole-solution build
 
-`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx` → **0 warnings,
+`~/.dotnet/dotnet build AllegianceCore.slnx` → **0 warnings,
 0 errors**.
 
 ### Full test suite — 3 consecutive runs

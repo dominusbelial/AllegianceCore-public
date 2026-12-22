@@ -8,7 +8,7 @@ the browser spectator view and a real MonoGame client both showing the
 `vizfight`'s `showcase`/`explore`/`roster`/`proof` modes each boot their
 **own private, self-contained in-process `Server`** with their own
 private bots — completely isolated from whatever real server (e.g.
-`192.168.0.221:6073`) a real MonoGame client is actually connected to.
+`$RIG_HOST:6073`) a real MonoGame client is actually connected to.
 That's why the two never showed the same thing: they were never the
 same game.
 
@@ -96,7 +96,7 @@ connected to:
 ## Verification — real proof, not just build/test
 
 - **Live proof, required, this IS the actual point of the task**: boot
-  the real production server (`192.168.0.221:6073`, non-debug,
+  the real production server (`$RIG_HOST:6073`, non-debug,
   `m2xspiderw.igc` — the exact setup already in daily use this session),
   connect a real MonoGame client to it, launch `vizfight attach` pointed
   at the same host:port, and connect real bots to that same server too.

@@ -7722,7 +7722,7 @@
       {
         "name": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
         "message": "Parked >5s: {\"Name\":\"mcp-b025-6699\",\"ShipId\":8121,\"Side\":1,\"Hull\":\"Hvy Interceptor\",\"Sector\":1052,\"Behavior\":\"combat\",\"Position\":[-41.558773040771484,761.6551513671875,955.9965209960938],\"Target\":8102,\"OrderedTarget\":null,\"Engagers\":1,\"WorldReady\":true,\"WorldReadyDelaySec\":0.04134170000000026,\"WorldNotReadyAttempts\":0,\"RouteIndex\":0,\"RouteName\":\"R0:1051\\u21921061\\u21921052\",\"Role\":\"Interceptor\",\"State\":\"active\",\"DefenseSector\":null,\"TargetSector\":1052,\"StagingSector\":1061,\"StagePhase\":2,\"Velocity\":[0,0,0],\"Speed\":0,\"Idle\":false}",
-        "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in /home/domingo/allegiance-codex-p709/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 51\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 51\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ],
     "stdout": [
@@ -7903,7 +7903,7 @@
       {
         "name": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
         "message": "Parked >5s: {\"Name\":\"mcp-b026-4561\",\"ShipId\":8122,\"Side\":1,\"Hull\":\"Adv Scout\",\"Sector\":1052,\"Behavior\":\"combat\",\"Position\":[917.6857299804688,-1540.0638427734375,-120.58179473876953],\"Target\":8101,\"OrderedTarget\":null,\"Engagers\":1,\"WorldReady\":true,\"WorldReadyDelaySec\":0.0491047,\"WorldNotReadyAttempts\":0,\"RouteIndex\":1,\"RouteName\":\"R1:1051\\u21921062\\u21921052\",\"Role\":\"Scout\",\"State\":\"active\",\"DefenseSector\":null,\"TargetSector\":1052,\"StagingSector\":1062,\"StagePhase\":2,\"Velocity\":[0,0,0],\"Speed\":0,\"Idle\":false}",
-        "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in /home/domingo/allegiance-codex-p709/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 51\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 51\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ],
     "stdout": [
@@ -8232,12 +8232,12 @@
       {
         "name": "Allegiance.Core.Tests.LoadoutChangeLiveTests.Mount_and_remove_part_broadcast_loadout_change_to_owner_and_teammate_but_not_enemy",
         "message": "Assert.Contains() Failure: Filter not matched in collection\nCollection: []",
-        "stack": "   at Allegiance.Core.Tests.LoadoutChangeLiveTests.Mount_and_remove_part_broadcast_loadout_change_to_owner_and_teammate_but_not_enemy() in /home/domingo/allegiance-codex-p709/tests/Allegiance.Core.Tests/LoadoutChangeLiveTests.cs:line 155\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.LoadoutChangeLiveTests.Mount_and_remove_part_broadcast_loadout_change_to_owner_and_teammate_but_not_enemy() in $WORKTREE/tests/Allegiance.Core.Tests/LoadoutChangeLiveTests.cs:line 155\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       },
       {
         "name": "Allegiance.Core.Tests.LiveCountdownStartPingTests.Multi_mission_countdown_scopes_per_mission",
         "message": "Assert.Single() Failure: The collection was empty",
-        "stack": "   at Allegiance.Core.Tests.LiveCountdownStartPingTests.Multi_mission_countdown_scopes_per_mission() in /home/domingo/allegiance-codex-p709/tests/Allegiance.Core.Tests/LiveCountdownStartPingTests.cs:line 414\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.LiveCountdownStartPingTests.Multi_mission_countdown_scopes_per_mission() in $WORKTREE/tests/Allegiance.Core.Tests/LiveCountdownStartPingTests.cs:line 414\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },

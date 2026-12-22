@@ -8,7 +8,7 @@ not an engine or wire defect (evidence in §3).
 
 ### 1.1 The incident (90v90 showcase arena, Alderan, 2026-10-22 17:20)
 
-Logs: `/tmp/claude-1000/-home-domingo/dc695f76-6842-48d1-ae59-da657c8a8a7c/scratchpad/hero/session-classic-volumetric-171954/`
+Logs: `/tmp/claude-1000/-home-user/dc695f76-6842-48d1-ae59-da657c8a8a7c/scratchpad/hero/session-classic-volumetric-171954/`
 (`mcp_err.log` bot log, `server.out`). Raw copies: `~/allegiance-evidence/P791/incident/`.
 
 - 18 support pilots (`[support]` ship ids 8099/8100/8119/8120 … 8259/8260 — every 20th id, both sides), 8,175 `[support]`

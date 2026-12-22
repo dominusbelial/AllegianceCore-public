@@ -4,7 +4,7 @@
 [boot] *** TEST-HARNESS ECONOMY GRANT ACTIVE (liveSettings.testHarness.enabled=true) *** prefix 'mcp-' money=500000 ignoreTechGate=True — applies ONLY to matching char names; real players NEVER affected ***
 [boot] *** TEST UNLOCK ACTIVE (liveSettings.testUnlock.enabled=true) *** allTech=True money=500000 — every side gets the required-tech union + every wallet gets money at seat; buyability ONLY (no development completed, flight/combat stats UNMODIFIED; P470 drone gate + P488 IsObsolete still apply) ***
 [boot] *** ADMIN CHEATS ACTIVE (liveSettings.adminCheats.enabled=true) *** allowNames=[mcp-*] — those names may issue the 'relocate' cheat on their OWN ship only; port extension (native has no relocate; FedSrv.CPP:2814 DoCheatCode); consumed, never broadcast as chat; *** WARNING: THE SERVER LISTENS ON A NON-LOOPBACK ADDRESS WITH ADMIN CHEATS ENABLED — NEVER ENABLE ADMIN CHEATS ON A PUBLIC/SHARED SERVER (NAME-BASED TRUST IS SELF-DECLARED AND SPOOFABLE, P602). NO shared secret set (name-only trust). ***
-[boot] *** TICK PROFILER ACTIVE (profiler.enabled=true) — per-subsystem + per-sector per-tick timing, report every 5s → CSV /home/domingo/Development/AllegianceCore/docs/reports/P619c_assets/tick-s8.csv; slow-tick capture ON; overhead negligible when off ***
+[boot] *** TICK PROFILER ACTIVE (profiler.enabled=true) — per-subsystem + per-sector per-tick timing, report every 5s → CSV $REPO/docs/reports/P619c_assets/tick-s8.csv; slow-tick capture ON; overhead negligible when off ***
 [boot] broadcast.parallelBuild = true — per-peer broadcast building runs in parallel (max 23 workers); payloads are byte-identical to serial mode; see P603.
 [boot] transport mode = pool (24 workers)
 [boot] broadcast.shipUpdateModel = native — native deviation-ranked HEAVY/LIGHT ship-update budget (no per-tick teammate SingleShipUpdate posBatch); see P604.
@@ -21,7 +21,7 @@
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] transport listening on 0.0.0.0:6098 (all interfaces)
 [boot] DEBUG MODE ACTIVE but this map is neither m2xspiderw (Omega/Plato/Alderan) nor a generated (MapGen) map — skipping the P379 debug test topology; debug tunables (e.g. lifepod endurance) still apply
 [testunlock] side 0 'Alpha': GRANTED all 281 required-tech bits (dev mask 28 -> 281)

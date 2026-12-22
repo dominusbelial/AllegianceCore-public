@@ -1,7 +1,7 @@
 # P478 — the side's GlobalAttributeSet scales development cost and build time
 
 **Landing:** `master` (committed, not pushed). Repo:
-`/home/domingo/Development/AllegianceCore`.
+`$REPO`.
 
 ## Problem
 
@@ -174,9 +174,9 @@ bucket creation):
 
 ### Build & suite
 
-- Whole-solution build `/home/domingo/.dotnet/dotnet build`: **0 warnings,
+- Whole-solution build `~/.dotnet/dotnet build`: **0 warnings,
   0 errors**.
-- Full `/home/domingo/.dotnet/dotnet test`, **3 consecutive runs**. No failure
+- Full `~/.dotnet/dotnet test`, **3 consecutive runs**. No failure
   in any run is attributable to P478; the only failures are the documented
   `docs/TEST_FLAKES.md` (P471) environmental flakes and the documented P472
   production bug. Across the three runs the complete set of failures was:

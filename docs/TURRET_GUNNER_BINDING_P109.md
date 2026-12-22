@@ -7,7 +7,7 @@ new `FM_C_ACTIVE_TURRET_UPDATE(99)` message rather than a normal
 `SHIP_UPDATE(24)`.
 
 Branch `master` at P108. No Windows VM. `dotnet` invoked explicitly as
-`/home/domingo/.dotnet/dotnet` (the box's PATH snap stub is broken).
+`~/.dotnet/dotnet` (the box's PATH snap stub is broken).
 
 ---
 

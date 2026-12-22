@@ -17,7 +17,7 @@ defaults only when no core is loaded.
 
 ## Real PCore001 values (read, not assumed)
 
-Read directly from `/home/domingo/Development/Artwork/PCore001.igc` via
+Read directly from `$ARTWORK/PCore001.igc` via
 `StaticCore.Load(IgcReader.ParseFile(...))` → `core.Constants.FloatConstants`:
 
 ```
@@ -82,7 +82,7 @@ proceeds equal ore × core `FloatConstants[8]` (not 5). All three fail against
 the pre-P528 code.
 
 ### Whole-solution build
-`/home/domingo/.dotnet/dotnet build` via `scripts/run-tests.sh`: 0 warnings,
+`~/.dotnet/dotnet build` via `scripts/run-tests.sh`: 0 warnings,
 0 errors (verified during the full-suite runs below).
 
 ### Full suite — 3 consecutive runs (`scripts/run-tests.sh`)

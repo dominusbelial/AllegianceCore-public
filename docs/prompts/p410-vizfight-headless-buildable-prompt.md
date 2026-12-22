@@ -3,7 +3,7 @@
 ## Why this task exists
 
 Domingo wanted to run `tools/vizfight` (the live-combat/showcase spectator
-web tool) on the deploy host (192.168.0.221) to view it from a browser.
+web tool) on the deploy host ($RIG_HOST) to view it from a browser.
 `vizfight.csproj` project-references `Allegiance.ClientCore.MonoGame.csproj`
 (the desktop client), and building that project on a headless host (a
 one-off `mcr.microsoft.com/dotnet/sdk:10.0.400` container, no X11/GL) fails:

@@ -1,6 +1,6 @@
 # P845 — Certify the event-driven mission rules: site events (connections, research/tech/hull/part/station completion)
 
-**Worktree:** `/home/domingo/allegiance-hermes-p845` (public AllegianceCore worktree at master, branch `hermes/p845`)
+**Worktree:** `$WORKTREE` (public AllegianceCore worktree at master, branch `hermes/p845`)
 **Native reference (read-only):** `~/Development/Allegiance/src/`
 **Rows:** SIM-0579, SIM-0580, SIM-0582, SIM-0583, SIM-0584, SIM-0636, SIM-0637, SIM-0638, SIM-0639, SIM-0640, SIM-0641, SIM-0642, SIM-0643, SIM-0644, SIM-0645, SIM-0770 (16 rows, weight 34)
 **Date:** 2026-10-27 · **Not committed / not pushed** (left in the working tree, per pi-lane rules)

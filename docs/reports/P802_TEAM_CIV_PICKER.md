@@ -1,6 +1,6 @@
 # P802 — team-lobby civilization picker
 
-Branch `pi/p802`, worktree `/home/domingo/allegiance-pi-p802`, base = master
+Branch `pi/p802`, worktree `$WORKTREE`, base = master
 `6ef6d9bf` (`tests: P661 egress hot-path allocation test takes the best of three
 windows`). Working tree only — nothing committed or pushed.
 

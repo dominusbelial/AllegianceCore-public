@@ -81,7 +81,7 @@ value to the client, and nothing displays it.
   Confirm a SECOND player watching that lifepod does NOT see this
   countdown on their own HUD for someone else's pod.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

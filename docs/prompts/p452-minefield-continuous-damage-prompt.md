@@ -112,10 +112,10 @@ the mine disappears.
   - (e) Repeated crossings eventually wear the field below endurance 1, and it
     is destroyed with `MineDestroyedEvent`.
   - (f) A same-side ship takes nothing.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Bare `dotnet` is a broken snap stub; always use the full
   path.
-- Full test suite via `/home/domingo/.dotnet/dotnet test`, 3 consecutive
+- Full test suite via `~/.dotnet/dotnet test`, 3 consecutive
   clean runs. Only the pre-existing documented live-wire timing flakes are
   acceptable, and you must name any you see.
 

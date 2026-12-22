@@ -143,7 +143,7 @@ No new service, port, env var or store → `docker-compose.yml` unchanged.
   (12.7 s vs 10.0 s) — ledgered since 2026-10-27, and it *passed*. All of this is recorded in
   `docs/TEST_FLAKES.md`.
 
-Not run here (per the lane rules): the rig (192.168.0.221), the mini and the Mac. Nothing was measured on
+Not run here (per the lane rules): the rig ($RIG_HOST), the mini and the Mac. Nothing was measured on
 another machine.
 
 Raw logs: `~/allegiance-evidence/P864d/` (fast-tier loops, showcase runs, 3× logs).

@@ -19,7 +19,7 @@
    - chat, lobby and HTTP.
 
    I then re-checked the cited lines.
-2. **Decoder fuzzing (socket-free).** `/home/domingo/.claude/jobs/82c1509b/tmp/input-audit/DecoderFuzz` feeds every one of the 43 client→server decoders 20 k–34 k inputs, **886,919 in total**:
+2. **Decoder fuzzing (socket-free).** `~/.claude/jobs/82c1509b/tmp/input-audit/DecoderFuzz` feeds every one of the 43 client→server decoders 20 k–34 k inputs, **886,919 in total**:
    - empty input, 1 byte, header-only;
    - every length from 0 to fixed+64, filled with 0x00, 0xFF and random bytes;
    - every truncation of a valid encoding, with stale and with corrected cbmsg;
@@ -29,7 +29,7 @@
    - random structured fuzz.
 
    For each it records the exception type, allocation and time.
-3. **In-process server probes (loopback only).** `/home/domingo/.claude/jobs/82c1509b/tmp/input-audit/ServerProbe`:
+3. **In-process server probes (loopback only).** `~/.claude/jobs/82c1509b/tmp/input-audit/ServerProbe`:
    - boots a real `Allegiance.Server.Server` on the XXV_simple map with real artwork;
    - seats real `Allegiance.Bot` clients over 127.0.0.1;
    - injects crafted packets through `Server.ProcessDatagram`, attributed to a seated peer's own `ConnectionId`;
@@ -823,10 +823,10 @@ Totals: 37 findings: 3 Critical, 13 High (H-16 config-dependent), 10 Medium (H-1
 ```bash
 export DOTNET_ROOT=$HOME/.dotnet PATH=$HOME/.dotnet:$PATH
 # build the worktree once
-dotnet build /home/domingo/allegiance-codex-analysis/src/Allegiance.Server/Allegiance.Server.csproj -m:2
+dotnet build $WORKTREE/src/Allegiance.Server/Allegiance.Server.csproj -m:2
 # decoder fuzz (all 43 client→server decoders) and the CRC/orientation micro-probe
-cd /home/domingo/.claude/jobs/82c1509b/tmp/input-audit/DecoderFuzz && dotnet build -m:2 && dotnet run --no-build -- 20000 && dotnet run --no-build -- crc
-# in-process server probes (loopback only; real artwork at /home/domingo/Development/Artwork)
+cd ~/.claude/jobs/82c1509b/tmp/input-audit/DecoderFuzz && dotnet build -m:2 && dotnet run --no-build -- 20000 && dotnet run --no-build -- crc
+# in-process server probes (loopback only; real artwork at $ARTWORK)
 cd ../ServerProbe && dotnet build -m:2
 for p in relay teleport slowloris buoy money loadout lobby ships board amplify defect; do dotnet run --no-build -- $p 2>&1 >/dev/null | grep -v '^\['; done
 ```

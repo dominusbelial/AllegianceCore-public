@@ -12,7 +12,7 @@ first slice that lets a client actually *see* the projectile.
 The C++ struct `DataProjectileIGC` is **not declared anywhere** in this
 checkout. Verified independently (not taken on faith):
 
-- `grep -rn "DataProjectileIGC" /home/domingo/Development/Allegiance/src/`
+- `grep -rn "DataProjectileIGC" $NATIVE_SRC/src/`
   finds only **usage sites**, no struct definition:
   - `src/Igc/weaponIGC.cpp:213-272` constructs one in this order —
     `projectileTypeID` (a `short`), `forward` (a `Vector`), `velocity` (a
@@ -112,7 +112,7 @@ by the server's authoritative sim (`ProjectileBroadcastTests.Real_weapon_fire...
    encode→decode field equality (`ProjectileInstance_round_trips_the_wire`,
    `ProjectileInstance_width_is_52_bytes`).
 
-`/home/domingo/.dotnet/dotnet test tests/Allegiance.Core.Tests/...` →
+`~/.dotnet/dotnet test tests/Allegiance.Core.Tests/...` →
 **2310 passed, 0 failed** (3 consecutive runs, see commit message), vs. the
 ~2307 P87 baseline: the 3 new projectile tests, no regressions.
 

@@ -6,7 +6,7 @@ No rig/221/200v200 session was run.
 
 ## Native findings
 
-All native references below are to `/home/domingo/Development/Allegiance/src/`
+All native references below are to `$NATIVE_SRC/src/`
 (native checkout `052f5179`).
 
 | Question | Native evidence | Finding |

@@ -11,7 +11,7 @@
 1. **The three structs are NOT "uninferable" — they are fully declared in the
    native reference.** `ServerLightShipUpdate`, `ServerHeavyShipUpdate` and
    `CompactShipFractions` have complete class declarations at
-   `/home/domingo/Development/Allegiance/src/Igc/igc.h:2352-2442`. The
+   `$NATIVE_SRC/src/Igc/igc.h:2352-2442`. The
    scoping brief's claim that "no struct declaration anywhere in this
    checkout" is true of the **C# port checkout** (`AllegianceCore/src/`,
    where they were never ported) but NOT of the native source, which is

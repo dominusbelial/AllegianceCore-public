@@ -133,7 +133,7 @@ roster leaking through. Both mutations reverted.
 
 ## Verification
 
-- Clean build (`/home/domingo/.dotnet/dotnet build`): 0 warnings, 0 errors.
+- Clean build (`~/.dotnet/dotnet build`): 0 warnings, 0 errors.
 - Full suite (4 runs): 3001 passed ×3 clean; the two interrupting failures
   were documented live-network flakes, both confirmed environmental:
   - `LiveCombatWireTests.Moving_target_streams_its_falling_hull_over_the_wire`

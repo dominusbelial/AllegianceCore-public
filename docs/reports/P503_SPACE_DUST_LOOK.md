@@ -25,7 +25,7 @@ confirms the size.
 ## 2. What native actually does (all file:line cited)
 
 ### 2.1 The decal texture is a soft disc, not a ring
-`debris1bmp.mdl` (`/home/domingo/Development/Artwork/debris1bmp.mdl`) decoded via
+`debris1bmp.mdl` (`$ARTWORK/debris1bmp.mdl`) decoded via
 the port's `MdlTextureDecoder` recipe (`docs/reports/P503_debris1bmp_raw.png`) is a
 **32×32 RGB565 soft radial disc**: radial luminance 244 at centre → ~175 at
 r=0.4 → ~106 at r=0.7 → ~15 at r=0.9 → ~0 at the rim. After the port's
@@ -128,7 +128,7 @@ reverted green immediately after the red observation.
 
 ## 6. Whole-solution build
 
-`/home/domingo/.dotnet/dotnet build` → **Build succeeded, 0 Warning(s), 0 Error(s)**.
+`~/.dotnet/dotnet build` → **Build succeeded, 0 Warning(s), 0 Error(s)**.
 
 ## 7. Full test suite — 4 consecutive runs
 

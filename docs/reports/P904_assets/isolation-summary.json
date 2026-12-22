@@ -235,7 +235,7 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
         "outcome": "Failed",
         "seconds": 0.0145095,
-        "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"/home/domingo/allegiance-codex-p904/.scra\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"$WORKTREE/.scra\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
       }
     ]
   },
@@ -250,7 +250,7 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
         "outcome": "Failed",
         "seconds": 0.0148982,
-        "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"/home/domingo/allegiance-codex-p904/.scra\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"$WORKTREE/.scra\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
       }
     ]
   },
@@ -265,7 +265,7 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
         "outcome": "Failed",
         "seconds": 0.0145744,
-        "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"/home/domingo/allegiance-codex-p904/.scra\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"$WORKTREE/.scra\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
       }
     ]
   },
@@ -377,7 +377,7 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository",
         "outcome": "Failed",
         "seconds": 0.0042723,
-        "message": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"/home/domingo/allegiance-codex-p904/.scra\"\u00b7\u00b7\u00b7\nActual:   \"/home/domingo/Development/Artwork\"\n                         \u2191 (pos 14)"
+        "message": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"$WORKTREE/.scra\"\u00b7\u00b7\u00b7\nActual:   \"$ARTWORK\"\n                         \u2191 (pos 14)"
       }
     ]
   },
@@ -399,7 +399,7 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository",
         "outcome": "Failed",
         "seconds": 0.0033152,
-        "message": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"/home/domingo/allegiance-codex-p904/.scra\"\u00b7\u00b7\u00b7\nActual:   \"/home/domingo/Development/Artwork\"\n                         \u2191 (pos 14)"
+        "message": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"$WORKTREE/.scra\"\u00b7\u00b7\u00b7\nActual:   \"$ARTWORK\"\n                         \u2191 (pos 14)"
       }
     ]
   },
@@ -414,7 +414,7 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository",
         "outcome": "Failed",
         "seconds": 0.0041437,
-        "message": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"/home/domingo/allegiance-codex-p904/.scra\"\u00b7\u00b7\u00b7\nActual:   \"/home/domingo/Development/Artwork\"\n                         \u2191 (pos 14)"
+        "message": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"$WORKTREE/.scra\"\u00b7\u00b7\u00b7\nActual:   \"$ARTWORK\"\n                         \u2191 (pos 14)"
       },
       {
         "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: SkyPack, folder: \"sky\")",
@@ -436,14 +436,14 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
         "outcome": "Failed",
         "seconds": 0.0002159,
-        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
       },
       {
         "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
         "outcome": "Failed",
         "seconds": 0.001175,
-        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Artwork\"\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$ARTWORK\"\n           \u2191 (pos 0)"
       },
       {
         "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: SkyPack)",
@@ -472,14 +472,14 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
         "outcome": "Failed",
         "seconds": 0.0001678,
-        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
       },
       {
         "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
         "outcome": "Failed",
         "seconds": 0.0009121,
-        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Artwork\"\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$ARTWORK\"\n           \u2191 (pos 0)"
       }
     ]
   },
@@ -494,14 +494,14 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
         "outcome": "Failed",
         "seconds": 0.0002105,
-        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
       },
       {
         "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
         "outcome": "Failed",
         "seconds": 0.0011833,
-        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Artwork\"\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$ARTWORK\"\n           \u2191 (pos 0)"
       },
       {
         "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: SkyPack)",
@@ -568,7 +568,7 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
         "outcome": "Failed",
         "seconds": 0.0030786,
-        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
       }
     ]
   },
@@ -583,7 +583,7 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
         "outcome": "Failed",
         "seconds": 0.0040129,
-        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
       }
     ]
   },
@@ -598,7 +598,7 @@
         "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
         "outcome": "Failed",
         "seconds": 0.0039942,
-        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+        "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
       }
     ]
   },

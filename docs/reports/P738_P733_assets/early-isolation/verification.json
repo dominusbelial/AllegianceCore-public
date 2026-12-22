@@ -4,12 +4,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.Core.Tests/bin/Release/net10.0/Allegiance.Core.Tests.dll",
+      "$WORKTREE/tests/Allegiance.Core.Tests/bin/Release/net10.0/Allegiance.Core.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=early-isolate-LiveGainFlag-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_P733_assets/early-isolation",
+      "$WORKTREE/docs/reports/P738_P733_assets/early-isolation",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.LiveGainFlagTests.Flag_carrier_docking_at_own_side_station_secures_and_game_state_reflects_real_count"
     ],
@@ -41,12 +41,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.Core.Tests/bin/Release/net10.0/Allegiance.Core.Tests.dll",
+      "$WORKTREE/tests/Allegiance.Core.Tests/bin/Release/net10.0/Allegiance.Core.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=early-isolate-LiveGainFlag-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_P733_assets/early-isolation",
+      "$WORKTREE/docs/reports/P738_P733_assets/early-isolation",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.LiveGainFlagTests.Flag_carrier_docking_at_own_side_station_secures_and_game_state_reflects_real_count"
     ],
@@ -78,12 +78,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.Core.Tests/bin/Release/net10.0/Allegiance.Core.Tests.dll",
+      "$WORKTREE/tests/Allegiance.Core.Tests/bin/Release/net10.0/Allegiance.Core.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=early-isolate-LiveGainFlag-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_P733_assets/early-isolation",
+      "$WORKTREE/docs/reports/P738_P733_assets/early-isolation",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.LiveGainFlagTests.Flag_carrier_docking_at_own_side_station_secures_and_game_state_reflects_real_count"
     ],
@@ -115,12 +115,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=early-isolate-P70525-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_P733_assets/early-isolation",
+      "$WORKTREE/docs/reports/P738_P733_assets/early-isolation",
       "--filter",
       "FullyQualifiedName=Allegiance.ClientCore.Tests.P705TechModeLiveTests.Research_upgrades_and_resets_through_two_complete_local_matches&DisplayName~civA: 25,"
     ],
@@ -152,12 +152,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=early-isolate-P70525-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_P733_assets/early-isolation",
+      "$WORKTREE/docs/reports/P738_P733_assets/early-isolation",
       "--filter",
       "FullyQualifiedName=Allegiance.ClientCore.Tests.P705TechModeLiveTests.Research_upgrades_and_resets_through_two_complete_local_matches&DisplayName~civA: 25,"
     ],
@@ -189,12 +189,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=early-isolate-P70525-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_P733_assets/early-isolation",
+      "$WORKTREE/docs/reports/P738_P733_assets/early-isolation",
       "--filter",
       "FullyQualifiedName=Allegiance.ClientCore.Tests.P705TechModeLiveTests.Research_upgrades_and_resets_through_two_complete_local_matches&DisplayName~civA: 25,"
     ],
@@ -226,12 +226,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=early-isolate-SlowHull-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_P733_assets/early-isolation",
+      "$WORKTREE/docs/reports/P738_P733_assets/early-isolation",
       "--filter",
       "FullyQualifiedName=Allegiance.ClientCore.Tests.ClientWarpApproachSlowHullLiveTests.Slow_board_hull_26_transits_when_the_warp_approach_flies_through_the_aleph"
     ],
@@ -263,12 +263,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=early-isolate-SlowHull-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_P733_assets/early-isolation",
+      "$WORKTREE/docs/reports/P738_P733_assets/early-isolation",
       "--filter",
       "FullyQualifiedName=Allegiance.ClientCore.Tests.ClientWarpApproachSlowHullLiveTests.Slow_board_hull_26_transits_when_the_warp_approach_flies_through_the_aleph"
     ],
@@ -300,12 +300,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=early-isolate-SlowHull-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_P733_assets/early-isolation",
+      "$WORKTREE/docs/reports/P738_P733_assets/early-isolation",
       "--filter",
       "FullyQualifiedName=Allegiance.ClientCore.Tests.ClientWarpApproachSlowHullLiveTests.Slow_board_hull_26_transits_when_the_warp_approach_flies_through_the_aleph"
     ],

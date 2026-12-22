@@ -84,7 +84,7 @@ server pose after each transition.
 
 ### 2.1 Whole-solution build
 
-`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug` → **0 warnings,
+`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug` → **0 warnings,
 0 errors**.
 
 ### 2.2 The must-fail wiring test (loopback session)

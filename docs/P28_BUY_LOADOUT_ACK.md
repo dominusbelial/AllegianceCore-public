@@ -110,7 +110,7 @@ reject-wrong-fmid / reject-wrong-cbLoadout.
 ## Live proof — honest result
 
 Real server (`--capture`) + the existing T14 WOPR build (`Wopr.exe -d
-192.168.0.140 6073`, `WOPR_PRESENT` so no rebuild). Server log shows the full
+$LAN_HOST 6073`, `WOPR_PRESENT` so no rebuild). Server log shows the full
 connect burst (`LOGONACK` → `EXPORT hull 1 ship …` → `SET_CLUSTER` →
 `BUY_LOADOUT_ACK`). Capture (fedmsgdump), verbatim:
 

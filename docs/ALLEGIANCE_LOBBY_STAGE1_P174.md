@@ -100,7 +100,7 @@ untouched (repo-boundary discipline). It does not affect `Allegiance.Lobby`.
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` — clean (Core / Server / Bot / Lobby / both test
+- `~/.dotnet/dotnet build` — clean (Core / Server / Bot / Lobby / both test
   projects / all tools; 0 W, 0 E).
 - `Allegiance.Lobby.Tests` clean in isolation repeatedly (≥6 runs, incl. 2 back-to-back at
   the end; `--filter FullyQualifiedName~Allegiance.Lobby.Tests`).

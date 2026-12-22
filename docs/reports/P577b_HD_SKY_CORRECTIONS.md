@@ -93,7 +93,7 @@ corrections.
 - `docs/reports/P577_assets/licenses/README.md` — updated credit table.
 - `tools/hd-sky/make_hd_planet.py` — **removed** (it only generated the NASA
   planet discs that P577b no longer uses).
-- Artwork (`/home/domingo/Development/Artwork/hdsky/`, external repo): new
+- Artwork (`$ARTWORK/hdsky/`, external repo): new
   `nebula/env{1,3}.png` (2048×1024) + `nebula_a/env{1,3}.png` (1024×512) from
   the new sources; **NASA `planet/` and `planet_a/` PNGs deleted**; obsolete
   source photos removed, new ones archived under `photos/`.

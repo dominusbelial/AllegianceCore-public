@@ -5,7 +5,7 @@
     "fast",
     "--no-build",
     "--results-dir",
-    "/home/domingo/allegiance-codex-p747/.p747-scratch/fast"
+    "$WORKTREE/.p747-scratch/fast"
   ],
   "exit": 1
 }

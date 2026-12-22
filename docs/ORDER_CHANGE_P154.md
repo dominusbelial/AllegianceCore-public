@@ -158,7 +158,7 @@ Result: **4/4 P154 passing**, P153's 4 still passing, full suite **2754 passing*
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet test` (explicit dotnet binary — the PATH stub is
+- `~/.dotnet/dotnet test` (explicit dotnet binary — the PATH stub is
   a broken snap that demands sudo) — **2754 passing**, 3 consecutive clean runs
   (rerun-only on the five documented flakes, not counted as regressions).
 - No Windows VM involved.

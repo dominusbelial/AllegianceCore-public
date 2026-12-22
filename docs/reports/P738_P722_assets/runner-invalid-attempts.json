@@ -5,7 +5,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-025-1.trx",
@@ -23,7 +23,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-025-2.trx",
@@ -41,7 +41,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-025-3.trx",
@@ -59,7 +59,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-026-1.trx",
@@ -77,7 +77,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-026-2.trx",
@@ -95,7 +95,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-026-3.trx",
@@ -113,7 +113,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-027-1.trx",
@@ -131,7 +131,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-027-2.trx",
@@ -149,7 +149,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-027-3.trx",
@@ -167,7 +167,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-028-1.trx",
@@ -185,7 +185,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-028-2.trx",
@@ -203,7 +203,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-028-3.trx",
@@ -221,7 +221,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-029-1.trx",
@@ -239,7 +239,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-029-2.trx",
@@ -257,7 +257,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-029-3.trx",
@@ -275,7 +275,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-030-1.trx",
@@ -293,7 +293,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-030-2.trx",
@@ -311,7 +311,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-030-3.trx",
@@ -329,7 +329,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-031-1.trx",
@@ -347,7 +347,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-031-2.trx",
@@ -365,7 +365,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-031-3.trx",
@@ -383,7 +383,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-032-1.trx",
@@ -401,7 +401,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-032-2.trx",
@@ -419,7 +419,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-032-3.trx",
@@ -437,7 +437,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-033-1.trx",
@@ -455,7 +455,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-033-2.trx",
@@ -473,7 +473,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-033-3.trx",
@@ -491,7 +491,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-034-1.trx",
@@ -509,7 +509,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-034-2.trx",
@@ -527,7 +527,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-034-3.trx",
@@ -545,7 +545,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-035-1.trx",
@@ -563,7 +563,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-035-2.trx",
@@ -581,7 +581,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-035-3.trx",
@@ -599,7 +599,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-036-1.trx",
@@ -617,7 +617,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-036-2.trx",
@@ -635,7 +635,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-036-3.trx",
@@ -653,7 +653,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-037-1.trx",
@@ -671,7 +671,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-037-2.trx",
@@ -689,7 +689,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests/bin/Release/net10.0/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-037-3.trx",
@@ -707,7 +707,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-038-1.trx",
@@ -725,7 +725,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-038-2.trx",
@@ -743,7 +743,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-038-3.trx",
@@ -761,7 +761,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-039-1.trx",
@@ -779,7 +779,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-039-2.trx",
@@ -797,7 +797,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-039-3.trx",
@@ -815,7 +815,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-040-1.trx",
@@ -833,7 +833,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-040-2.trx",
@@ -851,7 +851,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-040-3.trx",
@@ -869,7 +869,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-041-1.trx",
@@ -887,7 +887,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-041-2.trx",
@@ -905,7 +905,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-041-3.trx",
@@ -923,7 +923,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-042-1.trx",
@@ -941,7 +941,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-042-2.trx",
@@ -959,7 +959,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-042-3.trx",
@@ -977,7 +977,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-043-1.trx",
@@ -995,7 +995,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-043-2.trx",
@@ -1013,7 +1013,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-043-3.trx",
@@ -1031,7 +1031,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-044-1.trx",
@@ -1049,7 +1049,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-044-2.trx",
@@ -1067,7 +1067,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-044-3.trx",
@@ -1085,7 +1085,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-045-1.trx",
@@ -1103,7 +1103,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-045-2.trx",
@@ -1121,7 +1121,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-045-3.trx",

@@ -1,6 +1,6 @@
 # P857 — Certify NPC warp parity: drop the port-only NPC aleph cooldown and arrival latch (SIM-0150, SIM-0208)
 
-**Worktree:** `/home/domingo/allegiance-hermes-p857` (public AllegianceCore worktree at master, branch `hermes/p857`)
+**Worktree:** `$WORKTREE` (public AllegianceCore worktree at master, branch `hermes/p857`)
 **Native reference (read-only):** `~/Development/Allegiance/src/`
 **Rows:** SIM-0150 (periodic), SIM-0208 (callbacks) — both **partial → implemented**
 **Date:** 2026-10-27 · **Not committed / not pushed** (left in the working tree, per pi-lane rules)

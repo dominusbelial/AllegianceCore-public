@@ -109,7 +109,7 @@ same side-color concept available for any live ship in real time.
   sides if possible, to confirm the color genuinely varies by side,
   not hardcoded).
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

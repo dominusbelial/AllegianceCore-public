@@ -31,7 +31,7 @@ client render the same real ships, positions and (when they happen) kills.
 
     vizfight attach <host> <port> <webPort> [bots]
 
-* `<host>:<port>` — the server to attach to (e.g. `192.168.0.221 6073`), the
+* `<host>:<port>` — the server to attach to (e.g. `$RIG_HOST 6073`), the
   exact host:port a real MonoGame client connects to.
 * `<webPort>` — where Kestrel serves the unchanged `wwwroot/index.html` +
   WebSocket (same `SpectatorHub`/`HandleWs` machinery every other mode uses).
@@ -184,8 +184,8 @@ three live sensor contacts — the same fleet the web view showed. Both views
 are clients of the same server; the attach spectator's 11-ship count jumped
 to include the MonoGame client's ship the moment it joined.
 
-**Production host:name from the brief (`192.168.0.221:6073`):** ran
-`vizfight attach 192.168.0.221 6073 7799 6` from this box. The spectator
+**Production host:name from the brief (`$RIG_HOST:6073`):** ran
+`vizfight attach $RIG_HOST 6073 7799 6` from this box. The spectator
 logged on and seated on the real production server; the 6 bots joined; the
 web WS stream showed **9 real ships** — the spectator + 6 choreographed bots
 **plus two pre-existing real ships already on that production server** (an
@@ -224,5 +224,5 @@ clients were disconnected (attach killed → clean link-dead).
 ## How to run
 
     # against a real server a MonoGame client also connects to
-    vizfight attach 192.168.0.221 6073 7799 8
+    vizfight attach $RIG_HOST 6073 7799 8
     # open http://127.0.0.1:7799/  (or http://<this-host>:7799/) in a browser

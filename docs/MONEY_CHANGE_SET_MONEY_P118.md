@@ -1,7 +1,7 @@
 # P118 — MONEY_CHANGE(60) + SET_MONEY(115): the first Phase 4 task
 
 Date: 2026-09-09
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`)
+Repo: `$REPO` (branch `master`)
 Task: add the two economy-sync codecs, wire them into the port's real
 money-mutation and join-sync sites, and (as the phase's first "read first"
 pass) confirm the architecture before writing any code.

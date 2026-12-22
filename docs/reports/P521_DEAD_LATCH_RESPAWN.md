@@ -69,7 +69,7 @@ Out of scope confirmed untouched: P507/P518 server acceptance & cookies; lifepod
 ## Verification
 
 ### Whole-solution build
-`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug` → **0 warnings, 0 errors**.
+`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug` → **0 warnings, 0 errors**.
 
 ### Unit tests (ClientCore) — new `DeadLatchRespawnTests` (6) + updated `ShipDeleteGoneTests` / `ClientWorldNewContactCueTests`
 Pin the exact semantics: own-ship SET_CLUSTER clears IsDead after death; own-ship SHIP_RESET

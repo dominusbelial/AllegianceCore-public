@@ -153,7 +153,7 @@ into a genuine death while the victim remains a real peer (a `PlayerScore` is
 keyed by ownership, not side), so both sides still score.
 
 ## Verification
-- Whole-solution `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx` clean
+- Whole-solution `~/.dotnet/dotnet build AllegianceCore.slnx` clean
   (0 warnings, 0 errors).
 - New tests: 4 pure + 4 live, all pass in isolation; **"must fail if removed"**
   proven — stashing the `Server.cs` wiring turns all 4 live tests red.

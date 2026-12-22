@@ -79,7 +79,7 @@ the verified behaviour. Make it real; don't redesign it.
   radii), the normalised model radius is 1 and the eye (2.4) sits outside
   it with the whole sphere inside the 50° frustum. Against the old
   `1/length` formula the small-hull case must fail.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3 consecutive
   runs. Cite `docs/TEST_FLAKES.md` for any remaining flake. **Report only
   numbers you actually measured.**

@@ -1,7 +1,7 @@
 # TRANSPORT_T1 — ITransport seam + DirectPlayTransport wrapper (additive only)
 
 Date: 2026-08-29
-Branch: `port-transport` (repo `/home/domingo/Development/Allegiance`)
+Branch: `port-transport` (repo `$NATIVE_SRC`)
 Scope: **additive only** — two new source files, one .vcxproj edit. Nothing wired
 in, `Messages.cpp`/`messagecore.h` untouched, `AllegianceCore/` untouched.
 
@@ -168,7 +168,7 @@ two-pass sizing dance (723-756).
 
 Definition of green: `Utility` builds with the two new files compiled in, zero
 new errors, and `ClintLib` (depends on `Utility`) still builds clean. Build
-recipe (proven settings): host 192.168.0.240, toolset v145, platform Win32,
+recipe (proven settings): host $LAN_HOST, toolset v145, platform Win32,
 `Allegiance.sln /t:Utility /t:ClintLib /p:Configuration=Debug
 /p:Platform=Win32 /p:PlatformToolset=v145 /m /v:minimal /nologo`.
 
@@ -189,11 +189,11 @@ Key compile evidence (verbatim from the run):
   DirectPlayTransport.cpp     <-- new file compiled clean
   Utility.cpp
   Generating Code...
-  Utility.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
+  Utility.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
 
 RESULT_Utility_BUILD=PASS
 === Build ClintLib ===
-  ClintLib.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
+  ClintLib.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
 
 RESULT_ClintLib_BUILD=PASS
 === ALL DONE ===

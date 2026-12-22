@@ -136,7 +136,7 @@ bar-drawing routine.
   a real target and verify the indicator still reads correctly, not
   just when the target happens to already be in view.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

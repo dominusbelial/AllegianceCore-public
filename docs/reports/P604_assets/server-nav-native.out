@@ -17,7 +17,7 @@
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] transport listening on 0.0.0.0:6073 (all interfaces)
 [boot] DEBUG MODE ACTIVE but this map is neither m2xspiderw (Omega/Plato/Alderan) nor a generated (MapGen) map — skipping the P379 debug test topology; debug tunables (e.g. lifepod endurance) still apply
 [testunlock] side 0 'Alpha': GRANTED all 281 required-tech bits (dev mask 28 -> 281)

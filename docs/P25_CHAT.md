@@ -24,7 +24,7 @@ packet that isn't well-formed is reported and ignored."
 
 ## 1. The wire layout as ported
 
-Reference source (read-only): `/home/domingo/Development/Allegiance/src/`.
+Reference source (read-only): `$NATIVE_SRC/src/`.
 
 ```c
 // src/Inc/Messages.h:204-214 — the fixed chat payload

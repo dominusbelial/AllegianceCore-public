@@ -1,7 +1,7 @@
 # HUD-11 — layout and per-frame cost cleanup from the HUD-3…HUD-10 reviews
 
 Base: master at dispatch (`73296846`, carrying HUD-3…HUD-10). Worktree:
-`/home/domingo/allegiance-pi-hud11` (branch lane `pi/hud11`), model DeepSeek V4.1
+`$WORKTREE` (branch lane `pi/hud11`), model DeepSeek V4.1
 Flash. Changes are left in the working tree; **no commits or pushes** were made.
 All native rules below cite `~/Development/Allegiance/src/` (and
 `~/Development/Artwork/` for the `.mdl` dialogs).

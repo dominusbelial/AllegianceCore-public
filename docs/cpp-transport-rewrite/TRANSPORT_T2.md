@@ -1,7 +1,7 @@
 # TRANSPORT_T2 — wire `FedMessaging` onto `ITransport*` (finished)
 
 Date: 2026-08-30
-Branch: `port-transport` (repo `/home/domingo/Development/Allegiance`)
+Branch: `port-transport` (repo `$NATIVE_SRC`)
 Base: `ec64d5aa T1: ITransport seam + DirectPlayTransport wrapper (additive)`
 
 This is the **first successful completion of T2's scope**. A prior attempt
@@ -117,7 +117,7 @@ existing guards kept verbatim.
 
 ## 3. Build evidence (real Windows build, verbatim)
 
-Host 192.168.0.240, MSBuild selected by vswhere: VS 18 Community, MSBuild
+Host $LAN_HOST, MSBuild selected by vswhere: VS 18 Community, MSBuild
 18.9.1 (product "18\Community"), `C:\Program Files (x86)\Microsoft Visual
 Studio\Installer\vswhere.exe` -> MSBuild.exe. Recipe per task, with one host
 accommodation (see note below).
@@ -127,22 +127,22 @@ split by PowerShell):
 
 ```
 MSBUILD=C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe
-CWD=C:\Users\domingo\Allegiance\VS2022
+CWD=C:\Users\USER\Allegiance\VS2022
 === Build Utility;ClintLib ===
 
   Microsoft (R) Library Manager Version 14.51.36256.0
   Copyright (C) Microsoft Corporation.  All rights reserved.
   
-  Guids.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\Guids\Guids.lib
-  ZLibrary.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\ZLib\Zlib.lib
-  Utility.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
+  Guids.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\Guids\Guids.lib
+  ZLibrary.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\ZLib\Zlib.lib
+  Utility.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
   pch.cpp
   appmsg.cpp
   AutoDownload.cpp
   badwords.cpp
   clintlib.cpp
   Generating Code...
-  ClintLib.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
+  ClintLib.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
 LASTEXITCODE=0
 RESULT_OK
 ```
@@ -173,7 +173,7 @@ result — zero compiler errors from my files:
   DirectPlayTransport.cpp
   Utility.cpp
   Generating Code...
-  Utility.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
+  Utility.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
   ...
     1 Warning(s)
     0 Error(s)
@@ -187,7 +187,7 @@ and those elements win over the command-line `/p:PlatformToolset=v145` for the
 dependency projects (Guids.vcxproj, ZLibrary.vcxproj -> MSB8020). To actually
 exercise the code, the extracted host copy was retargeted v143->v145 by the
 build script before compiling; that retarget touches only the extracted copy
-on 192.168.0.240, never the git tree. This is an environment setup difference,
+on $LAN_HOST, never the git tree. This is an environment setup difference,
 not a defect introduced by these fixes. If you want a from-scratch re-proof,
 either install the v143 toolset or pass a consistently-retargeted copy.
 

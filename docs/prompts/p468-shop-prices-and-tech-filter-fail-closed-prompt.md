@@ -77,9 +77,9 @@ so. Line numbers are at `HEAD` `d5df96ec`; re-check them.
   (`cost == MyMoney` is affordable).
 - Existing `ShopCatalog`/`ShopModel` tests updated only where the fail-open
   behaviour is asserted. List each one.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`: 0 warnings,
+- Whole-solution build with `~/.dotnet/dotnet build`: 0 warnings,
   0 errors. Bare `dotnet` is a broken snap stub.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, **3 consecutive clean
+- Full suite with `~/.dotnet/dotnet test`, **3 consecutive clean
   runs**. Only the pre-existing documented live-wire timing flakes are
   acceptable, and each one seen must be named.
 

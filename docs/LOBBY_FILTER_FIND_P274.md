@@ -78,7 +78,7 @@ Identical states yield byte-identical PNGs (sanity: `4_backspaced` == `2_typed_a
 
 Enter still joins the correct FILTERED selection: with filter `beta` the visible set
 collapses to 1 and the Enter resolution `_servers[_visibleRows[_selectedIndex]]`
-(on the live real instance) yields exactly `Beta Outpost @ 192.168.0.148:7741`.
+(on the live real instance) yields exactly `Beta Outpost @ $LAN_HOST:7741`.
 (Keyboard state can't be synthesized in a headless harness, so the literal
 `ks.IsKeyDown(Enter)` gate is not polled; the exact resolution it feeds BeginConnect
 is exercised verbatim.)

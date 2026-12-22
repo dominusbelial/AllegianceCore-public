@@ -1,7 +1,7 @@
 # P501 — Android touch flight controls (virtual sticks + action buttons) on the existing flight-command pipeline
 
 Date: 2026-10-03
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`)
+Repo: `$REPO` (branch `master`)
 Prereq: P499 `bf4fc912` (gamepad head) + P500 `fffa4df1` (connect screen) confirmed present.
 
 Purpose: make the Android head flyable WITHOUT a paired controller. Add virtual
@@ -166,7 +166,7 @@ consistent with `PreFlightTaps`; per-row pixel alignment is a follow-up.)
 
 ## 8. Verification (numbers measured)
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build`): **0 warnings, 0
+- Whole-solution build (`~/.dotnet/dotnet build`): **0 warnings, 0
   errors** (Debug).
 - **Completed by Claude after the delegate session (2026-10-03).** The P501
   delegate ended without running the suite, building the Android head or

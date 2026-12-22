@@ -132,7 +132,7 @@ matrix is reproducible from the test + the reproduction below).
 ## Verification
 
 - Whole-solution `AllegianceCore.slnx -c Release` build: **0 warnings, 0 errors**
-  (`/home/domingo/.dotnet/dotnet build`).
+  (`~/.dotnet/dotnet build`).
 - Full suite via `scripts/run-tests.sh` (P471), 3 consecutive runs (measured
   Passed! totals, Release):
 

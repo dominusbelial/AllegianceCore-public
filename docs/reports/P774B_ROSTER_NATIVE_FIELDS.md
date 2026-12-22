@@ -86,7 +86,7 @@ In `P774B_assets/` (≈ 768 KB total):
 
 ## 5. Measured gate numbers
 
-- Whole-solution build (`AllegianceCore.slnx`, `/home/domingo/.dotnet/dotnet`): **0 warnings / 0 errors** (before and after).
+- Whole-solution build (`AllegianceCore.slnx`, `~/.dotnet/dotnet`): **0 warnings / 0 errors** (before and after).
 - 3× alone, each: `ScoreboardLayoutTests` 6/6, `PilotInfoLayoutTests` 7/7, `TeamPaneLayoutTests`+`TeamPaneControlsTests` 18/18, `P761TeamPaneSortTests`+`P642ConsoleZoomTests`+`GameOverPanelInfoTests`+`GameOverTablesLayoutTests` 81/81, `GameOverPanelInfoTests`+`GameOverTablesLayoutTests` 20/20, `P774DerivedScoreRosterTests` 5/5, `ScoreRosterLiveTests` 1/1 — **all 3/3, zero flakes**.
 - ONE fast tier run (`tools/run-tests.sh --tier fast`): **PASS — 9837 tests, 271.1 s, 0 failed** (3 NotExecuted in MonoGame.Tests are trait-excluded live tests).
 - `P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds` 5×: **5/5 pass** (~1 m 51 s each).

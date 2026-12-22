@@ -2,7 +2,7 @@
 
 Date: 2026-10-02
 Branch: `master` (not pushed — verified with `git branch --show-current`)
-Solution build: 0 warnings / 0 errors (`/home/domingo/.dotnet/dotnet build`)
+Solution build: 0 warnings / 0 errors (`~/.dotnet/dotnet build`)
 Full suite: 3 consecutive runs via `scripts/run-tests.sh` — see Results below.
 
 ## Summary

@@ -20,7 +20,7 @@ nonzero value and voices it on the other end.
 - **Receive** (`WinTrek/trekigc.cpp:4508-4536`): when `idSonicChat != NA`, the
   client shows the caption (`GetSonicChatText`) alongside the message AND plays
   the real audio (`PlaySonicChat`, `WinTrek.cpp:1095-1111`).
-- **Data** (`/home/domingo/Development/Artwork/quickchat.mdl`, 1572 lines):
+- **Data** (`$ARTWORK/quickchat.mdl`, 1572 lines):
   every quick-chat line is a `SonicChat([ SonicChatVoice(soundIdent, "Caption") ])`;
   the **wire index** is the explicit number from the `sonicChats = [ (N, name), … ]`
   list (native `DoSetIndex` at `WinTrek.cpp:1083` assigns exactly that number as
@@ -185,7 +185,7 @@ command's own sonic chat, target collapse to Team, symbol-on-preceding-line.
   stage (it references Core/Server/Bot/Lobby only, never the MonoGame client)
   and which fail persistently in isolation as documented.
 
-## Assets used (all from `/home/domingo/Development/Artwork`)
+## Assets used (all from `$ARTWORK`)
 
 - `quickchat.mdl` (1572 lines) + `sounddef.mdl` — the real quick-chat/menu/sound
   data, shipped as Content and parsed at runtime.

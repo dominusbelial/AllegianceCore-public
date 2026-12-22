@@ -93,7 +93,7 @@ attenuates by listener distance:
 So Domingo's requested "a distinct sound that increases as you get close" is a
 normal distance-falloff positional loop — no special proximity mechanic exists (and
 none is needed). Real asset **`alephloop.ogg`** confirmed present in
-`/home/domingo/Development/Artwork` (43,706 B).
+`$ARTWORK` (43,706 B).
 
 ### 2b. Port approximation (no 3D-positional engine yet — P213)
 

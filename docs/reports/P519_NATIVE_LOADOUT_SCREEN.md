@@ -114,7 +114,7 @@ and the server ACKs nParts > 0 with the launcher at mount 0 that locks and fires
 
 ## Verification
 
-- Whole-solution build: **0 warnings, 0 errors** (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`).
+- Whole-solution build: **0 warnings, 0 errors** (`~/.dotnet/dotnet build AllegianceCore.slnx`).
 - Full suite via `scripts/run-tests.sh`, three consecutive runs — see the
   measured numbers below. Any remaining failures are pre-existing live-socket
   flakes documented in `docs/TEST_FLAKES.md` (ConquestTerritory, WarpBomb,

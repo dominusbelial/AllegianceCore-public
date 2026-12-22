@@ -74,7 +74,7 @@ no core is loaded.
   roster tooling, or a Core-level mission run) long enough for one initial
   miner to mine and sell once. Log the real fill time (≈ capacity / rate
   seconds) and the proceeds, and quote those log lines in the report.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3 consecutive
   runs. Cite `docs/TEST_FLAKES.md` for any remaining flake. **Report only
   numbers you actually measured.**

@@ -106,7 +106,7 @@ the brief's charge that the core actually supports. Test 2 documents the
 successor-upgrade charge as the exact P441 differential (0 on this core).
 
 ### Runs
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build`): **0 warnings /
+- Whole-solution build (`~/.dotnet/dotnet build`): **0 warnings /
   0 errors**.
 - `scripts/run-tests.sh` (P471, sequential assemblies) — **3 consecutive runs**,
   only documented/environmental live-wire flakes interrupted, every one

@@ -5,7 +5,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p740/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-052-1.trx",

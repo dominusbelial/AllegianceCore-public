@@ -111,7 +111,7 @@ New tests **3× clean** in isolation; affected classes
 
 ## Real assets
 
-`dropmine.ogg` (from `/home/domingo/Development/Artwork`) and
+`dropmine.ogg` (from `$ARTWORK`) and
 `vo_sal_shieldsoffline.ogg` copied into
 `src/Allegiance.ClientCore.MonoGame/Content/Sounds/` and registered in
 `Content.mgcb` (verified they compile to `.xnb` in the built content and the

@@ -56,7 +56,7 @@ code and actually executed (not assumed from the prompt).
 
 On a GitHub-hosted runner there is **no artwork and no native C++ tree**, and
 `ALLEGIANCE_ARTWORK_PATH` / `ALLEGIANCE_NATIVE_SRC_PATH` are unset, so their fallback
-(`/home/domingo/Development/Artwork`, `/home/domingo/Development/Allegiance`) does not
+(`$ARTWORK`, `$NATIVE_SRC`) does not
 exist. `Corpus.cs`/`CvhCorpus.cs` therefore throw `DirectoryNotFoundException` when
 accessed, failing every corpus-driven test (of which there are dozens across containers,
 wire decode, combat, live tests, etc.). This is **not** solved by disabling the tests or
@@ -111,10 +111,10 @@ job that downloads the real Artwork/NativeSource trees from wherever Domingo kee
 
 ## Verification (what actually ran)
 
-Environment had everything: `/home/domingo/.dotnet/dotnet` 10.0.400, Docker 29.8.0,
+Environment had everything: `~/.dotnet/dotnet` 10.0.400, Docker 29.8.0,
 Docker Compose v5.5.1, and the real Artwork + native Allegiance trees.
 
-- **Build:** `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx` → clean, **0 warnings
+- **Build:** `~/.dotnet/dotnet build AllegianceCore.slnx` → clean, **0 warnings
   0 errors** (all 6 src/tools projects + both test projects).
 - **Tests:** 3 consecutive full-suite runs (`dotnet test AllegianceCore.slnx --no-build`):
   - Run 1: **2819/2821** + 12/12 — 2 failures, both in the documented pre-existing flake

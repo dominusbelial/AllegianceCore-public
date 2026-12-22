@@ -1,7 +1,7 @@
 # P122 — PLAYER_DONATE(67) / AUTODONATE(112/116) / REQUEST_MONEY(182): disposition under the pooled-`Side.Money` architecture
 
 Date: 2026-09-09
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`, HEAD `78a724f` P121)
+Repo: `$REPO` (branch `master`, HEAD `78a724f` P121)
 Task: determine, with real evidence, whether the three remaining Phase 4 economy fmids are
 genuinely not portable given this port's committed pooled-money design — not to force a
 reinterpretation, and not to assume N/A without checking for a real angle first.

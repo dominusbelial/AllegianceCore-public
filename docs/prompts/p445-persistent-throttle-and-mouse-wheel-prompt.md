@@ -120,10 +120,10 @@ feeding it is not.
 - If you can, a short live run against the local server showing the ship
   keeps cruising after W is released. Record log lines or `__`-style
   evidence.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Bare `dotnet` is a broken snap stub, so always use
   the full path.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean
+- Full suite with `~/.dotnet/dotnet test`, 3 consecutive clean
   runs. Only the pre-existing documented live-wire timing flakes are
   acceptable, and each one seen must be named.
 

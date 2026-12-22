@@ -55,7 +55,7 @@ own ship locally every frame (client-authoritative, see the P447a "Why").
   render pose responds within the same frame. Before this change it
   responds only after the next server update. Record both.
 - **Live latency proof, required.** Use the real server, either local or
-  the LAN docker server on 192.168.0.221. Add artificial latency: `tc
+  the LAN docker server on $RIG_HOST. Add artificial latency: `tc
   netem` on the docker host or loopback (for example 100 ms RTT, plus a run
   with ±20 ms jitter). The earlier netem setup is documented in the wiki
   page `allegiance-monogame-remote-latency-test`; `sudo` may be needed, and
@@ -68,9 +68,9 @@ own ship locally every frame (client-authoritative, see the P447a "Why").
   - Fly into an asteroid and report what happens: expect a brief
     penetration, then correction.
   - State plainly what you observed and what you couldn't test.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite with
-  `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
+  `~/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
   pre-existing documented live-wire timing flakes are acceptable, and each
   one seen must be named.
 

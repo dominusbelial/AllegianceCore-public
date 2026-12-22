@@ -3,7 +3,7 @@
 Task: ORDER_CHANGE(93) foundation arc — Stage 1. Prove an NPC ship can exist
 and be seen by real players, with zero behavior and zero new broadcast code.
 
-Repo: /home/domingo/Development/AllegianceCore, branch master (7028b66 P146 + P147).
+Repo: $REPO, branch master (7028b66 P146 + P147).
 
 ## Verdict up front
 

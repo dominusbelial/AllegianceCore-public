@@ -1,5 +1,5 @@
 {
-  "artworkRoot": "/home/domingo/Development/Artwork",
+  "artworkRoot": "$ARTWORK",
   "note": "Union of (a) the files the real MonoGame client opened during a representative live capture session (boot/shop/flight/rendering) and (b) the ModelName.cvh collision-hull files read on weapon fire (combat). Captured via RecordingAssetSource under --asset-manifest.",
   "files": [
     {

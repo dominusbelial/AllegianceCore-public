@@ -1,7 +1,7 @@
 # P584 — 2D HUD art drawn upside down: give MdlTextureDecoder an orientation choice and fix all 2-D consumers
 
 Branch: `master` (not pushed). Final amended commit: the latest `git log -1`
-(amended after the 3× full-suite run). Build: `/home/domingo/.dotnet/dotnet build -m:8` —
+(amended after the 3× full-suite run). Build: `~/.dotnet/dotnet build -m:8` —
 **0 warnings, 0 errors.**
 
 ---

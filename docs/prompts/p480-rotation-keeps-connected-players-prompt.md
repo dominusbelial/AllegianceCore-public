@@ -70,8 +70,8 @@ follow-up. P455b (`ba41a3f8`) hit the same missing piece.
 - **Run it against unfixed code first** and record the failure. Today the
   Bots stay orphaned in the old mission.
 - Existing P439, P455 and P455b tests stay green.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
-  warnings and 0 errors. Full `/home/domingo/.dotnet/dotnet test`, 3
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
+  warnings and 0 errors. Full `~/.dotnet/dotnet test`, 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
 
 ## Deliverables

@@ -3,7 +3,7 @@
   "build": {
     "warnings": 0,
     "errors": 0,
-    "rawLog": "/home/domingo/allegiance-codex-p748/.p748-evidence/build-final.log"
+    "rawLog": "$WORKTREE/.p748-evidence/build-final.log"
   },
   "isolated": {
     "methods": 64,
@@ -51,7 +51,7 @@
     "backend": "X11/software GL",
     "productionLibraryMatchesProof": true
   },
-  "rawEvidence": "/home/domingo/allegiance-codex-p748/.p748-evidence",
+  "rawEvidence": "$WORKTREE/.p748-evidence",
   "scratchRemoved": true,
   "sourceHashes": {
     "src/Allegiance.ClientCore.Game/Game1.Hangar.cs": "c1fb3b7e93150a5873385b1b7ed7b07675796da1c2aec7fea73dea97367bce05",

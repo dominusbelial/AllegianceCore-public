@@ -73,7 +73,7 @@ Reasoning:
 ## Verification
 
 ### Whole-solution build
-`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx` → **0 warnings, 0 errors**.
+`~/.dotnet/dotnet build AllegianceCore.slnx` → **0 warnings, 0 errors**.
 
 ### Unit tests
 `TargetSelectionStyleTests` extended with 8 new P376 assertions (14 total, all

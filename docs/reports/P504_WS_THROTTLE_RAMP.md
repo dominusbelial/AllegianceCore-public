@@ -145,7 +145,7 @@ real time with no extra work.
 
 ## 7. Verification (numbers measured)
 
-Build: `/home/domingo/.dotnet/dotnet build` — **0 warnings, 0 errors** (all
+Build: `~/.dotnet/dotnet build` — **0 warnings, 0 errors** (all
 assemblies).
 
 Pure tests (no graphics device), all green — `Allegiance.ClientCore.MonoGame.Tests`:

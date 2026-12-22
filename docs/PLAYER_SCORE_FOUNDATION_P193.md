@@ -112,7 +112,7 @@ running the suite against that probe, watching it go red, then reverting.
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` clean (0 warnings, 0 errors).
+- `~/.dotnet/dotnet build` clean (0 warnings, 0 errors).
 - New tests pass in isolation: 3/3.
 - Full-suite baseline moved **2957 → 2960** (the +3 above; total 2960).
 - Full-suite runs: multiple fully-clean runs at 2960 (0 failures). Other runs

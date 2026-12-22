@@ -7,13 +7,13 @@ profiler boundary, missile-warning gather, counters*. `git log --oneline -1 base
 Start: 2026-12-12 16:49:45 -05 (2026-12-12T21:49:45Z, `date`)
 End: 2026-12-12 17:48:44 -05 (Sat Dec 12 17:48:44 -05 2026, `date`; also the last line of this file)
 
-Raw logs quoted below: `/home/domingo/allegiance-evidence/P1135B/logs/`
+Raw logs quoted below: `$WORKTREE/P1135B/logs/`
 
 ## Brief items
 
 | Item | Status | Evidence |
 |---|---|---|
-| 1. Inventory of manifests/receipts pinning the eight P1135 paths | **done** | full table below; every pin shape scanned by `/home/domingo/allegiance-evidence/P1135B/scripts/inventory.py` (sha256 of the working tree versus each recorded digest) |
+| 1. Inventory of manifests/receipts pinning the eight P1135 paths | **done** | full table below; every pin shape scanned by `$WORKTREE/P1135B/scripts/inventory.py` (sha256 of the working tree versus each recorded digest) |
 | 2. Re-pin each drifted manifest with its own tool (`--write`), Rust-vs-C# equality first | **done** (7 manifests; one receipt stopped and reported, see *Stopped/flagged*) | baseline + write logs for tcp/tick-owner/ingress/udp/udp-schedule/output/bundles below |
 | 3. Prove without `--write`: every oracle step, `cargo test` 3×, `cargo fmt --check`, `cargo clippy`, `coverage/check.py` | **done**, with one **pre-existing** `cargo test` failure reported (not a pin, not caused by this task) | pass lines quoted below; `logs/cargo-test-1..3.log`, `logs/v-*.log` |
 | 4. Diff review: `git diff --stat base/p1135b..HEAD` only manifests/SHA256SUMS/receipts/fixtures | **done** | 9 files, listed with one line each below (plus the untracked report) |
@@ -117,7 +117,7 @@ and only the manifest source hashes were refreshed. Claude decides whether that 
    fails 3/3 runs **alone** (so not a load flake) at
    `plans-collation-directory[2].Name: expected "é" (U+0065 U+0301), got "é" (U+00E9)`
    (`cases[207].outcome[2].Name` and `[3].Name` are swapped; regenerated file kept at
-   `/home/domingo/allegiance-evidence/P1135B/h19-regenerated-cases.json`).
+   `$WORKTREE/P1135B/h19-regenerated-cases.json`).
    `tools/rs-igc-oracle/check.py` shows the same field between the fresh C# export and the committed
    `fixtures/catalog/cases.json` (`test_public_catalog_oracle_drift`).
    `Model/Sector.cs`-style P1135 files are unrelated; `fixtures/catalog/cases.json`,
@@ -142,7 +142,7 @@ and only the manifest source hashes were refreshed. Claude decides whether that 
 ## 3. Proof runs (no `--write` anywhere in this section)
 
 Engine: `cargo 1.95.0`, `dotnet 10.0.405`, private `CARGO_HOME=.scratch/cargo-home`. Logs in
-`/home/domingo/allegiance-evidence/P1135B/logs/`.
+`$WORKTREE/P1135B/logs/`.
 
 | Step | Command | Result line |
 |---|---|---|

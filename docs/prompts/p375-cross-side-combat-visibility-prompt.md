@@ -120,7 +120,7 @@ for a genuinely-visible cross-side ship, not just same-side ones.
   - A cross-side ship's `SectorId` stays correct as it actually moves
     between sectors (warp), not just correct once at first contact.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

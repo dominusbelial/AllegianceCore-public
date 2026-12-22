@@ -3,8 +3,8 @@
 Status: implemented, live-loopback-tested, 3× consecutive clean full-suite runs
 (2713 tests). Branch `master`, HEAD `b1194ee` (P142) + this change.
 
-Repo: `/home/domingo/Development/AllegianceCore`
-Native reference: `/home/domingo/Development/Allegiance/src`
+Repo: `$REPO`
+Native reference: `$NATIVE_SRC/src`
 
 ---
 

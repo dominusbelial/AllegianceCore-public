@@ -168,7 +168,7 @@ those objects have second call sites (tests/helper paths), which chaff does not.
 
 ## Verification
 
-- **Build**: `/home/domingo/.dotnet/dotnet build` on the full solution — clean,
+- **Build**: `~/.dotnet/dotnet build` on the full solution — clean,
   0 warnings / 0 errors.
 - **New tests**: all 9 `ChaffTests` pass in isolation.
 - **Must-fail-if-removed**: temporarily disabling the `part.Amount <= 0` guard in

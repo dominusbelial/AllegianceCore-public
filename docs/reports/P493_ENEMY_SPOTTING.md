@@ -1,7 +1,7 @@
 # P493 — Enemy spotting: a side learns the status of enemy ships its probes and teammates see
 
 **Landing:** `master` (committed, not pushed). Repo:
-`/home/domingo/Development/AllegianceCore`. Branch verified with
+`$REPO`. Branch verified with
 `git branch --show-current` → `master`.
 
 ## Summary
@@ -148,7 +148,7 @@ teammate/NPC siblings (Server.Lifecycle.cs, Server.Lobby.cs).
 
 ### Build & full suite
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`):
+- Whole-solution build (`~/.dotnet/dotnet build AllegianceCore.slnx`):
   **0 warnings, 0 errors.**
 - Full suite via `scripts/run-tests.sh` (P471 sequential runner), **3 consecutive
   runs** — see the run-by-run table below. Only the **pre-existing documented

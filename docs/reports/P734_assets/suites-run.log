@@ -1,11 +1,11 @@
 Traceback (most recent call last):
-  File "/home/domingo/allegiance-codex-p734/docs/reports/P734_assets/verify.py", line 73, in <module>
+  File "$WORKTREE/docs/reports/P734_assets/verify.py", line 73, in <module>
     for run in range(1, 11):
             ^^^^^^^^^^^^^^^^
-  File "/home/domingo/allegiance-codex-p734/docs/reports/P734_assets/verify.py", line 50, in test
+  File "$WORKTREE/docs/reports/P734_assets/verify.py", line 50, in test
     with gzip.open(str(trx) + '.gz', 'wb') as z: z.write(trx.read_bytes())
                      ~^^^^^
-  File "/home/domingo/allegiance-codex-p734/docs/reports/P734_assets/verify.py", line 21, in save
+  File "$WORKTREE/docs/reports/P734_assets/verify.py", line 21, in save
     results = json.loads(LEDGER.read_text()) if LEDGER.exists() else []
                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.14/pathlib/__init__.py", line 810, in write_text
@@ -14,4 +14,4 @@ Traceback (most recent call last):
   File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
     return io.open(self, mode, buffering, encoding, errors, newline)
            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-IsADirectoryError: [Errno 21] Is a directory: '/home/domingo/allegiance-codex-p734/docs/reports/P734_assets/verification.json'
+IsADirectoryError: [Errno 21] Is a directory: '$WORKTREE/docs/reports/P734_assets/verification.json'

@@ -1,7 +1,7 @@
 # TRANSPORT_T9 — drop `#include <dplay8.h>` from `messagecore.h` (last deferred T1 cleanup)
 
 Date: 2026-08-30
-Branch: `port-transport` (repo `/home/domingo/Development/Allegiance`)
+Branch: `port-transport` (repo `$NATIVE_SRC`)
 Base: `2633dd63` (T8)
 Scope: `src/Inc/messagecore.h`, `src/_Utility/Messages.cpp`, `src/Pigs/PigSrv/PigDirectPlay.h`, `src/FedSrv/pch.h`. `AllegianceCore/` untouched, no CFMGroup/CFMConnection logic touched, no transport files touched, no `master`.
 
@@ -83,7 +83,7 @@ $ grep -nE 'IDirectPlay8|DPNHANDLE|DPN_CONNECTION_INFO|DPN_APPLICATION_DESC' src
 
 ---
 
-## Verbatim build evidence (real Windows build, VM 192.168.0.240)
+## Verbatim build evidence (real Windows build, VM $LAN_HOST)
 
 Same recipe as T1-T8: tar working tree → scp → powershell → vswhere MSBuild 18.9.1, v143→v145 retarget on extracted copy only (`RETARGET_FILES_MODIFIED=57`), `PigSrv` built via its `.vcxproj` directly (a single `Allegiance.sln /t:Utility;ClintLib;PigSrv` call fails with `MSB4057 "target PigSrv does not exist"` cascades — the "PigSrv" target is wrongly propagated into PigSrv's large dependency closure; building the project file directly lets MSBuild resolve ProjectReferences correctly).
 
@@ -98,7 +98,7 @@ CLINTLIB=True     (objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib)
 
 **The `FedMessaging`/`messagecore.h` consumer that matters most — `Server` (FedSrv.CPP) — now compiles and LINKS green** under the new header:
 ```
-Server.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug\FedSrv\AllSrv.exe
+Server.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug\FedSrv\AllSrv.exe
 ```
 That link line proves the restored `GetConnectionInfo` (`FedSrv.CPP:7767/:7970`), `FMSessionDesc`, `DPN_APPLICATION_DESC`, `DPN_CONNECTION_INFO`, `DPNHANDLE` and the new `FedSrv/pch.h` include all resolve correctly — i.e. **zero new errors introduced by this task's changes anywhere.**
 

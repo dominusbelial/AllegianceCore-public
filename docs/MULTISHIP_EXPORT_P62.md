@@ -4,7 +4,7 @@ Date: 2026-09-03
 Branch: `master`
 Scope: `AllegianceCore`-only (no Windows VM, no native `Allegiance` repo involvement).
 Base: `9e28473` (P61: real per-part loadout).
-Baseline suite before change: 2280 passed / 0 failed (`/home/domingo/.dotnet/dotnet test`).
+Baseline suite before change: 2280 passed / 0 failed (`~/.dotnet/dotnet test`).
 
 ## Why this exists
 

@@ -6,11 +6,11 @@
 # line-up -> entry -> hangar sequence. Exactly the P572 real-window discipline
 # (never --capture/offscreen).
 set -uo pipefail
-DOTNET=/home/domingo/.dotnet/dotnet
-REPO=/home/domingo/Development/AllegianceCore
-ART=/home/domingo/Development/Artwork
+DOTNET=~/.dotnet/dotnet
+REPO=$REPO
+ART=$ARTWORK
 PORT=${1:-6111}
-OUT=${2:-/home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_samesector}
+OUT=${2:-$REPO/docs/reports/P575_assets/dock_samesector}
 MAP=m2xspiderw.igc
 AFTER=${3:-5}          # seconds after launch before engaging the dock autopilot
 SHOTS=${4:-"10,13,16,19,22,25,28,31,34"}

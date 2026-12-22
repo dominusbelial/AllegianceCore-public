@@ -7,7 +7,7 @@ A total of 1 test files matched the specified pattern.
 Range:  (0 - 1499)
 Actual: 1977
   Stack Trace:
-     at Allegiance.ClientCore.Tests.P695ServerClockTests.Latest_ping_reanchors_after_a_dilation_rate_change() in /home/domingo/allegiance-codex-p695/tests/Allegiance.ClientCore.Tests/P695ServerClockTests.cs:line 23
+     at Allegiance.ClientCore.Tests.P695ServerClockTests.Latest_ping_reanchors_after_a_dilation_rate_change() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P695ServerClockTests.cs:line 23
    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
 Results File: /tmp/p695/before-clock-gate.trx

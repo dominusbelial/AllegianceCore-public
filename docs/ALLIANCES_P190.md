@@ -4,7 +4,7 @@ P190 — team alliances: the mission owner's `CHANGE_ALLIANCE(196)` / the
 server's `CHANGE_ALLIANCES(197)`. Port of native `FM_C_CHANGE_ALLIANCE`
 (`FedSrv/FedSrv.CPP:7469-7481`) and `CFSMission::UpdateAlliances`
 (`FedSrv/fsmission.cpp:5638-5811`) into AllegianceCore. Everything below was
-read from the live native source (`/home/domingo/Development/Allegiance`), not
+read from the live native source (`$NATIVE_SRC`), not
 guessed.
 
 Relationship to the roadmap page `allegiance-fedmsg-roadmap.md` §"Alliances"
@@ -289,7 +289,7 @@ corresponding wiring is removed (owner gate, merge algorithm).
 
 ## Verification
 
-- Build: `/home/domingo/.dotnet/dotnet build` clean (0 warnings, 0 errors).
+- Build: `~/.dotnet/dotnet build` clean (0 warnings, 0 errors).
 - Suite grew 2929 → **2937** (8 new tests).
 - `LiveAllianceTests` (all 8) pass in isolation.
 - Full-solution `dotnet test`: **3 consecutive clean runs (runs 18/19/20), all

@@ -97,7 +97,7 @@ work. No other backend logic touched.
 dotnet run --project tools/vizfight -c Release
 ```
 then open `http://127.0.0.1:7717/` in a browser. Requires the stock artwork
-tree at `/home/domingo/Development/Artwork` (same as P43/livecombat).
+tree at `$ARTWORK` (same as P43/livecombat).
 
 ---
 

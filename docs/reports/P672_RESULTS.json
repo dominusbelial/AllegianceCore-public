@@ -983,7 +983,7 @@
         {
           "test": "Allegiance.Core.Tests.LiveCountdownStartPingTests.StartGame_owner_all_ready_goes_through_real_countdown",
           "message": "Assert.Single() Failure: The collection was empty",
-          "stack": "   at Allegiance.Core.Tests.LiveCountdownStartPingTests.StartGame_owner_all_ready_goes_through_real_countdown() in /home/domingo/allegiance-codex-p672/tests/Allegiance.Core.Tests/LiveCountdownStartPingTests.cs:line 212\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          "stack": "   at Allegiance.Core.Tests.LiveCountdownStartPingTests.StartGame_owner_all_ready_goes_through_real_countdown() in $WORKTREE/tests/Allegiance.Core.Tests/LiveCountdownStartPingTests.cs:line 212\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
         }
       ]
     },
@@ -1014,7 +1014,7 @@
         {
           "test": "Allegiance.Core.Tests.LiveCountdownStartPingTests.StartGame_owner_all_ready_goes_through_real_countdown",
           "message": "Assert.Single() Failure: The collection was empty",
-          "stack": "   at Allegiance.Core.Tests.LiveCountdownStartPingTests.StartGame_owner_all_ready_goes_through_real_countdown() in /home/domingo/allegiance-codex-p672/tests/Allegiance.Core.Tests/LiveCountdownStartPingTests.cs:line 212\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          "stack": "   at Allegiance.Core.Tests.LiveCountdownStartPingTests.StartGame_owner_all_ready_goes_through_real_countdown() in $WORKTREE/tests/Allegiance.Core.Tests/LiveCountdownStartPingTests.cs:line 212\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
         }
       ]
     },

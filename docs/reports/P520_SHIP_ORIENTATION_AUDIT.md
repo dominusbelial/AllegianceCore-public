@@ -134,7 +134,7 @@ play-session civ config remains, out of scope.)
 
 ## Verification
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build`): **0 warnings,
+- Whole-solution build (`~/.dotnet/dotnet build`): **0 warnings,
   0 errors**.
 - Full suite (`scripts/run-tests.sh`), 3 consecutive runs — see below.
 - Failing-first test passes (above). Contact sheet produced (above).

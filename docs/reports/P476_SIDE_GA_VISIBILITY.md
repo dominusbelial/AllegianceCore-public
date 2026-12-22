@@ -2,7 +2,7 @@
 
 Date: 2026-10-01
 Branch: master (committed, not pushed)
-Repo: `/home/domingo/Development/AllegianceCore`
+Repo: `$REPO`
 
 ## Summary
 
@@ -201,9 +201,9 @@ so no expectation shifted.)
 
 ### Build & suite
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build`): **0 warnings,
+- Whole-solution build (`~/.dotnet/dotnet build`): **0 warnings,
   0 errors**.
-- Full suite (`/home/domingo/.dotnet/dotnet test`): 3 consecutive runs; no
+- Full suite (`~/.dotnet/dotnet test`): 3 consecutive runs; no
   P476-attributable failure in any (details below, citing `docs/TEST_FLAKES.md`
   for the known flakes).
 

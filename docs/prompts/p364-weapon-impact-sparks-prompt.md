@@ -97,7 +97,7 @@ ported damage-vent smoke.
   in addition to) the existing damage-vent smoke stream. Confirm it
   works for a remote target too, not just the local player's own hits.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

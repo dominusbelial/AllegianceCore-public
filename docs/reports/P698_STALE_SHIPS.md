@@ -8,7 +8,7 @@ hit and missile relays to the shooter's sector. That fix is preserved.
 ## Findings and native evidence
 
 All native citations below are relative to
-`/home/domingo/Development/Allegiance/src/`.
+`$NATIVE_SRC/src/`.
 
 | Native rule | File:line | Consequence here |
 | --- | --- | --- |

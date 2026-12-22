@@ -6,7 +6,7 @@ The highest-impact findings are explosion target coverage, destination-side warp
 
 ## 1. Source and classification method
 
-Native paths below are relative to `/home/domingo/Development/Allegiance/src/`; port paths are relative to this worktree. The native float IDs are **constants, not an enum**, declared at `Igc/igc.h:59–107`. The layout is `floatConstants[40]` followed by the damage matrix (`Igc/missionigc.h:21–24`); the port decodes all 40 slots (`src/Allegiance.Core/Data/DataConstantsIGC.cs:25,45–46`). Decoding is recorded separately from a gameplay read.
+Native paths below are relative to `$NATIVE_SRC/src/`; port paths are relative to this worktree. The native float IDs are **constants, not an enum**, declared at `Igc/igc.h:59–107`. The layout is `floatConstants[40]` followed by the damage matrix (`Igc/missionigc.h:21–24`); the port decodes all 40 slots (`src/Allegiance.Core/Data/DataConstantsIGC.cs:25,45–46`). Decoding is recorded separately from a gameplay read.
 
 The native working tree has unrelated pre-existing modifications, including `WinTrek/trekapp.cpp`; citations refer to the **files read**, not an assumption of a pristine checkout. Port HEAD: `4c4f47cba07fab6762ec05f2641f354be84eec7b`. Native HEAD: `052f51791e0980519a1d95441e4ac01f5840ab02`. Source fingerprints (SHA-256 of sorted relative path + NUL + each file's SHA-256):
 

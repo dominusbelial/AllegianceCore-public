@@ -86,11 +86,11 @@ coordinate in the new sector. Determine whether this really happens. P370's
   a real `vizfight attach` against a local server and show from
   `__vstate`, or the served frame JSON, that no ship sits at `[0,0,0]`
   in the scene while its pose is unknown. Record the evidence in the report.
-- Build `/home/domingo/.dotnet/dotnet build -c Release tools/vizfight`
+- Build `~/.dotnet/dotnet build -c Release tools/vizfight`
   **directly**, plus a whole-solution build. Both must have 0 warnings and
   0 errors. Bare `dotnet` is a broken snap stub on this box, so always use
   the full path.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean
+- Full suite with `~/.dotnet/dotnet test`, 3 consecutive clean
   runs. Only the pre-existing documented live-wire timing flakes are
   acceptable, and each one seen must be named.
 

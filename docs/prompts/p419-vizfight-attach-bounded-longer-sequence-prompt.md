@@ -3,7 +3,7 @@
 ## Why this task exists
 
 Live-tested P418's new `attach` mode this session (`vizfight attach
-192.168.0.221 6073 <webPort> <botCount>`, watched side by side with a
+$RIG_HOST 6073 <webPort> <botCount>`, watched side by side with a
 real MonoGame client on the same server — confirmed working, a real
 "proof the port works" moment). Domingo's live feedback watching it run:
 
@@ -108,7 +108,7 @@ visual bump for the demo. Two real, distinct things to get right:
   threshold radius and correctly reduces net distance-from-anchor over
   simulated ticks (not just "doesn't crash").
 - **Live proof, required, against the real production server
-  (`192.168.0.221:6073`), the same one a real MonoGame client is
+  (`$RIG_HOST:6073`), the same one a real MonoGame client is
   connected to**: run `attach` with the new higher bot count for at
   least several minutes and confirm — the fleet visibly stays within a
   bounded area near the starting station (screenshot or describe the

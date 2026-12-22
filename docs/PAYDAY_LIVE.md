@@ -2,7 +2,7 @@
 
 Date: 2026-09-02. Claude Code's own live pass, matching the standing
 P4X→live-pass pattern (P41→P42, P45/46→live-pass, P47→P48→live-pass).
-Real `Wopr.exe` client (Windows VM, `192.168.0.240`) against a freshly
+Real `Wopr.exe` client (Windows VM, `$LAN_HOST`) against a freshly
 built `AllegianceCore` server (commit `957af81`, P51's own commit).
 
 ## Method
@@ -45,7 +45,7 @@ ephemeral port (34023, `TcpTransport` binds `IPAddress.Any` + port 0 →
 OS-assigned). The bot was silently failing to connect at all (0 players on
 both sides for the whole run, confirmed via the server's own `[payday]`
 log lines: `side 0 'Alpha': 0 players`). Fixed by updating the config's
-`ServerPort` to the actual bound port; `ServerAddress` (`192.168.0.140`)
+`ServerPort` to the actual bound port; `ServerAddress` (`$LAN_HOST`)
 was already correct — a real IP of this host, confirmed via `ip addr`.
 **Worth remembering for any future VM trial**: the vizfight backend binds
 an ephemeral port every run; always confirm `Wopr.exe.config`'s

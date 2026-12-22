@@ -1,7 +1,7 @@
 # TRANSPORT_T10 — fix `TcpTransport`'s Shutdown hang for real (cooperative read loop)
 
 Date: 2026-08-30
-Branch: `port-transport` (repo `/home/domingo/Development/Allegiance`)
+Branch: `port-transport` (repo `$NATIVE_SRC`)
 Base: `71bff41e` (T9)
 Scope: `src/_Utility/TcpTransport.cpp` (non-blocking switch + `ReadExactly` select-poll), `src/_Utility/Messages.cpp` (`m_msgList.clear()` lock), `VS2022/TransportLiveTest.cpp` (watchdog 30s + ELAPSED_MS discrimination). `AllegianceCore/` read-only (started/stopped, verified clean).
 
@@ -111,7 +111,7 @@ The independently-justified hardening T8 found but couldn't verify: every other 
 
 ---
 
-## Build evidence (real Windows build, VM 192.168.0.240)
+## Build evidence (real Windows build, VM $LAN_HOST)
 
 Overlayed the three edited files onto the VM tree (byte-identical hashes confirmed both sides), then ran the task's exact MSBuild command via vswhere-resolved MSBuild 18.9.1 (retarget v143→v145 already applied to the working tree):
 
@@ -146,7 +146,7 @@ Freshly started C# server on this host (bound to `:6073`, confirmed `ss -tlnp | 
 
 ### Run 1 — `transport_live_t10_run1.log`
 ```
-T7 TransportLiveTest -- FedMessaging over TcpTransport vs 192.168.0.140:6073
+T7 TransportLiveTest -- FedMessaging over TcpTransport vs $LAN_HOST:6073
 C++ FMD_C_LOGONREQ fixed size = 1128 bytes
 [t0] calling JoinSession...
 [t+] JoinSession hr=0x00000000 connected=1

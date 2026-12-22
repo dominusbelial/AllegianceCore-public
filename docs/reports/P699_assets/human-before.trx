@@ -1,20 +1,20 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="db79ca22-f28d-46c8-89bf-998e43dd4f32" name="@domingo-MS-02-Ultra 2026-10-15 13:42:08" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+<TestRun id="db79ca22-f28d-46c8-89bf-998e43dd4f32" name="@dev-pc-Ultra 2026-10-15 13:42:08" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
   <Times creation="2026-10-15T13:42:08.2245073-05:00" queuing="2026-10-15T13:42:08.2245074-05:00" start="2026-10-15T13:41:56.1524428-05:00" finish="2026-10-15T13:42:08.2270447-05:00" />
   <TestSettings name="default" id="4ead4775-e16e-43dc-ba78-f4d990c00609">
-    <Deployment runDeploymentRoot="_domingo-MS-02-Ultra_2026-10-15_13_42_08" />
+    <Deployment runDeploymentRoot="_dev-pc-Ultra_2026-10-15_13_42_08" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="aaf8967d-8dbd-4566-ac50-5175c6e5e6ad" testId="fe1b4478-4d77-066a-f41a-05d91ff45898" testName="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" computerName="domingo-MS-02-Ultra" duration="00:00:11.4675206" startTime="2026-10-15T13:41:56.6900391-05:00" endTime="2026-10-15T13:42:08.1616242-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="aaf8967d-8dbd-4566-ac50-5175c6e5e6ad">
+    <UnitTestResult executionId="aaf8967d-8dbd-4566-ac50-5175c6e5e6ad" testId="fe1b4478-4d77-066a-f41a-05d91ff45898" testName="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" computerName="dev-pc-Ultra" duration="00:00:11.4675206" startTime="2026-10-15T13:41:56.6900391-05:00" endTime="2026-10-15T13:42:08.1616242-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="aaf8967d-8dbd-4566-ac50-5175c6e5e6ad">
       <Output>
         <StdOut>HUMAN route=1051 -&gt; 1052 -&gt; 1053 elapsed=233.35 oxygen=300.00 station=1051</StdOut>
       </Output>
     </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" storage="/home/domingo/allegiance-codex-p699/tests/allegiance.clientcore.monogame.tests/bin/debug/net10.0/allegiance.clientcore.monogame.tests.dll" id="fe1b4478-4d77-066a-f41a-05d91ff45898">
+    <UnitTest name="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" storage="$WORKTREE/tests/allegiance.clientcore.monogame.tests/bin/debug/net10.0/allegiance.clientcore.monogame.tests.dll" id="fe1b4478-4d77-066a-f41a-05d91ff45898">
       <Execution id="aaf8967d-8dbd-4566-ac50-5175c6e5e6ad" />
-      <TestMethod codeBase="/home/domingo/allegiance-codex-p699/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests" name="Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" />
+      <TestMethod codeBase="$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests" name="Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
@@ -54,7 +54,7 @@
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] receive.decouple = false (receive-worker decode; tick-boundary apply)
 [boot] transport listening on 0.0.0.0:39435 (all interfaces)
 [boot] game 'P699 human' ready: map=XXV_simple.igc, 13 sectors, 2 sides [Alpha, Bravo], 38 warps, 2 stations, 0 asteroids

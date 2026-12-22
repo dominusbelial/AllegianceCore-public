@@ -29,7 +29,7 @@
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] receive.decouple = false (receive-worker decode; tick-boundary apply)
 [boot] transport listening on 0.0.0.0:37815 (all interfaces)
 [discovery] responder skipped (ephemeral/test game port; set a real port to advertise)

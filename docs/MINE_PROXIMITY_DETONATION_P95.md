@@ -1,7 +1,7 @@
 # P95 — mine proximity detonation
 
-Phase 2, slice 8. Branch `master` atop `b235d6e` (P94). Build: `/home/domingo/.dotnet/dotnet`.
-The native C++ references live in the sibling checkout `/home/domingo/Development/Allegiance`.
+Phase 2, slice 8. Branch `master` atop `b235d6e` (P94). Build: `~/.dotnet/dotnet`.
+The native C++ references live in the sibling checkout `$NATIVE_SRC`.
 
 ## Integration shape chosen: a dedicated point-in-sphere proximity pass
 

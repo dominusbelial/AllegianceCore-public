@@ -159,7 +159,7 @@ better than A: decide by numbers and looks).
 - **Visual changes: the proof must include screenshots from the REAL client window**
   (the backbuffer, e.g. via `ALLEGIANCE_AUTOSHOT`, window 2560×1440). `--capture` /
   offscreen renders alone don't count (they hid the P547 and P562 regressions).
-- Committed on the spike branch **`spike/p573-volumetric`** in the dedicated worktree `/home/domingo/Development/AllegianceCore-p573` (NOT master; never `git checkout master`, `git merge` or `git push`; never touch `/home/domingo/Development/AllegianceCore`). Check with `git branch --show-current`.
+- Committed on the spike branch **`spike/p573-volumetric`** in the dedicated worktree `~/Development/AllegianceCore-p573` (NOT master; never `git checkout master`, `git merge` or `git push`; never touch `$REPO`). Check with `git branch --show-current`.
 
 ## ⚠️ Session rule: never end a turn while waiting
 

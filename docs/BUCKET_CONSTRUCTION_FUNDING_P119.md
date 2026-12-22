@@ -1,7 +1,7 @@
 # P119 — Bucket construction funding: BUCKET_DONATE(64) / BUCKET_STATUS(65) / CREATE_BUCKETS(191)
 
 Date: 2026-09-09
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`)
+Repo: `$REPO` (branch `master`)
 Task: build the construction-funding mechanic (donate + status + the bucket-catalog
 broadcast) — the foundation slice of the bucket system P118 named as Phase 4's next
 slice — WITHOUT building what a completed bucket produces (spawn drone / build

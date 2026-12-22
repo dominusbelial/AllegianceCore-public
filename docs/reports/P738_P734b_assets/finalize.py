@@ -95,7 +95,7 @@ if qualifications:
 
 subprocess.run([sys.executable, str(OUT / 'audit.py')], cwd=ROOT, check=True)
 for name, row in json.loads((OUT / 'native-manifest.json').read_text()).items():
-    assert hashlib.sha256((Path('/home/domingo/Development/Allegiance/src') / name).read_bytes()).hexdigest() == row['sha256']
+    assert hashlib.sha256((Path('$NATIVE_SRC/src') / name).read_bytes()).hexdigest() == row['sha256']
 raw = list(OUT.glob('*.trx.gz'))
 raw += [p for p in OUT.glob('*.log') if p.name not in ('build.log', 'build-initial.log', 'progress.log')]
 if (OUT / 'research-proof').exists(): raw.append(OUT / 'research-proof')

@@ -79,7 +79,7 @@ Cite native's dock removal and ship-update assembly when you fix this.
   `get_perf_stats` / scenario path or an equivalent in-process measurement.
   Show update cadence isn't regressed at 15v15.
 - Update `docs/TEST_FLAKES.md`: DockOut → `fixed`, with the cause.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors.
 
 ## Deliverables

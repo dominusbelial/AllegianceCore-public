@@ -1,7 +1,7 @@
 # P131 — cross-side visibility foundation: per-side detection state + scanner-range + line-of-sight (no wiring)
 
 Date: 2026-09-10
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`, HEAD `95127ee` P130 at start)
+Repo: `$REPO` (branch `master`, HEAD `95127ee` P130 at start)
 Task: the real cross-side visibility/scanning foundation (`SeenBySide`) that unblocks `PROBES_UPDATE`(92),
 `ASTEROIDS_UPDATE`(179), `STATIONS_UPDATE`(57) and all of Phase 5 (multi-ship cross-side visibility). This task
 builds the three primitives — per-side detection state, the real scanner-range formula, and the real line-of-sight

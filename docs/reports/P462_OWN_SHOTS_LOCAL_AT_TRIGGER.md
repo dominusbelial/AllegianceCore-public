@@ -132,7 +132,7 @@ render pose is built from).
 
 ## Build & test
 
-- `/home/domingo/.dotnet/dotnet build` → **0 warnings, 0 errors**.
+- `~/.dotnet/dotnet build` → **0 warnings, 0 errors**.
 - New tests green in isolation and in the full suite:
   - `OwnShotEchoTests` — **11/11** (cadence, first-shot immediate, energy/ammo
     gate, dispersion bounds, inherited velocity, 4 de-dup cases).

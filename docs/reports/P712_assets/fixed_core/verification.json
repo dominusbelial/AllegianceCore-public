@@ -2333,7 +2333,7 @@
         "method": "Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only",
         "name": "Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only",
         "message": "Assert.Single() Failure: The collection contained 2 matching items\nExpected:      (predicate expression)\nCollection:    [BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 0 }, BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 0 }, BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 500 }]\nMatch indices: 0, 1",
-        "stack": "   at Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only() in /home/domingo/allegiance-codex-p712/tests/Allegiance.Core.Tests/LiveBucketTests.cs:line 539\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only() in $WORKTREE/tests/Allegiance.Core.Tests/LiveBucketTests.cs:line 539\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ],
     "skipped": [],
@@ -2398,7 +2398,7 @@
         "method": "Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only",
         "name": "Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only",
         "message": "Assert.Single() Failure: The collection contained 2 matching items\nExpected:      (predicate expression)\nCollection:    [BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 0 }, BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 0 }, BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 500 }]\nMatch indices: 0, 1",
-        "stack": "   at Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only() in /home/domingo/allegiance-codex-p712/tests/Allegiance.Core.Tests/LiveBucketTests.cs:line 539\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only() in $WORKTREE/tests/Allegiance.Core.Tests/LiveBucketTests.cs:line 539\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ],
     "skipped": [],
@@ -2453,7 +2453,7 @@
         "method": "Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only",
         "name": "Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only",
         "message": "Assert.Single() Failure: The collection contained 2 matching items\nExpected:      (predicate expression)\nCollection:    [BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 0 }, BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 0 }, BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 500 }]\nMatch indices: 0, 1",
-        "stack": "   at Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only() in /home/domingo/allegiance-codex-p712/tests/Allegiance.Core.Tests/LiveBucketTests.cs:line 539\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only() in $WORKTREE/tests/Allegiance.Core.Tests/LiveBucketTests.cs:line 539\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ],
     "skipped": [],
@@ -2508,7 +2508,7 @@
         "method": "Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only",
         "name": "Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only",
         "message": "Assert.Single() Failure: The collection contained 2 matching items\nExpected:      (predicate expression)\nCollection:    [BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 0 }, BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 0 }, BucketStatus { IBucket = 213, MoneyTotal = 12, SideId = 0, TimeTotal = 500 }]\nMatch indices: 0, 1",
-        "stack": "   at Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only() in /home/domingo/allegiance-codex-p712/tests/Allegiance.Core.Tests/LiveBucketTests.cs:line 539\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.LiveBucketTests.Full_funding_plus_build_time_fires_completion_seam_only() in $WORKTREE/tests/Allegiance.Core.Tests/LiveBucketTests.cs:line 539\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ],
     "skipped": [],

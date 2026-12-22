@@ -78,7 +78,7 @@ shots.)
   the fix, enemy and teammate rounds received ≈ drawn (minus legitimate
   radius/camera culls), with server `-> n peer(s)` matching client receipt.
   Quote the lines.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3 consecutive
   runs **on the final code**. Cite `docs/TEST_FLAKES.md`. **Report only
   numbers you actually measured.**

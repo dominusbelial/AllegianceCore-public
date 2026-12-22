@@ -2,7 +2,7 @@
 
 ## Problem
 
-Live 2-client playtest (2026-09-24, real remote server 192.168.0.221, two real
+Live 2-client playtest (2026-09-24, real remote server $RIG_HOST, two real
 MonoGame clients, sides Alpha/Bravo): the mini-map showed both ships in
 "Ganymede". Confirmed server-side (not a display bug) — the mini-map faithfully
 reports the server's `SET_CLUSTER`, and the server really did place every
@@ -99,7 +99,7 @@ cross-side peer is in a different one.
 
 ## Build / tests
 
-- Whole-solution build: **0 warnings, 0 errors** (`/home/domingo/.dotnet/dotnet build`).
+- Whole-solution build: **0 warnings, 0 errors** (`~/.dotnet/dotnet build`).
 - `P368PerSideSpawnSectorTests` (new): passes; prints the real sector names/ids above.
 - Four existing tests encoded the old "everyone co-spawns in one sector"
   assumption and failed after the fix. Each was corrected to its intended
@@ -114,7 +114,7 @@ cross-side peer is in a different one.
     co-spawns by default, each now injects a same-sector `ShipSpawner` (the
     established seam Explorer/LiveGainFlag use) to construct that controlled
     scene — not the production default.
-- Full suite (`/home/domingo/.dotnet/dotnet test`, run twice): the only
+- Full suite (`~/.dotnet/dotnet test`, run twice): the only
   remaining failures are the pre-existing documented live-wire timing flakes,
   and they **rotate between runs** (the documented signature):
   - Run 1: Lobby 12✓ · MonoGame 708✓ · ClientCore 187 (3 fail: two were

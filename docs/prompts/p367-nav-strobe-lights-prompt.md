@@ -103,7 +103,7 @@ concept anywhere in `~/Development/AllegianceCore` (checked
   the report). Confirm it renders for a remote ship too, not just the
   local player's own.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

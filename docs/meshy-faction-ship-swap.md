@@ -70,7 +70,7 @@ render-frame extents** embedded in `ModelOrientationOverrides.Extents`
 
 ```bash
 # 1. rebuild content, then measure + render the contact sheet:
-/home/domingo/.dotnet/dotnet run --project tools/roster-capture -- orient --out docs/P305_roster
+~/.dotnet/dotnet run --project tools/roster-capture -- orient --out docs/P305_roster
 # 2. inspect orient_before.jpg (all 72 top-down) and the *flag_* close-ups:
 #    every ship's long axis should read the same way; a crosswise one is yawed.
 # 3. if a mesh is genuinely yawed (decisively Z/Y-long on orient_extents.json),

@@ -326,7 +326,7 @@
   "selectionAudits": [
     {
       "label": "focused-071-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -698,7 +698,7 @@
   "invocations": [
     {
       "label": "repro-01",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -723,14 +723,14 @@
         {
           "name": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
           "message": "Parked >5s: {\"Name\":\"mcp-b026-6539\",\"ShipId\":8122,\"Side\":1,\"Hull\":\"Adv Scout\",\"Sector\":1052,\"Behavior\":\"combat\",\"Position\":[1001.9078979492188,1083.490966796875,-50.99235534667969],\"Target\":8106,\"OrderedTarget\":null,\"Engagers\":1,\"WorldReady\":true,\"WorldReadyDelaySec\":0.00973029999999997,\"WorldNotReadyAttempts\":0,\"RouteIndex\":1,\"RouteName\":\"R1:1051\\u21921062\\u21921052\",\"Role\":\"Scout\",\"State\":\"active\",\"DefenseSector\":null,\"TargetSector\":1052,\"StagingSector\":1062,\"StagePhase\":2,\"Velocity\":[0,0,0],\"Speed\":0,\"Idle\":false}",
-          "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in /home/domingo/allegiance-codex-p707/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 65\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 65\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
         }
       ],
       "artifactDirectory": "/tmp/p707/repro-01"
     },
     {
       "label": "repro-02",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -756,7 +756,7 @@
     },
     {
       "label": "repro-03",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -782,7 +782,7 @@
     },
     {
       "label": "repro-04",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -808,7 +808,7 @@
     },
     {
       "label": "repro-05",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -834,7 +834,7 @@
     },
     {
       "label": "repro-06",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -860,7 +860,7 @@
     },
     {
       "label": "repro-07",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -885,14 +885,14 @@
         {
           "name": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
           "message": "Parked >5s: {\"Name\":\"mcp-b026-9226\",\"ShipId\":8122,\"Side\":1,\"Hull\":\"Adv Scout\",\"Sector\":1052,\"Behavior\":\"combat\",\"Position\":[505.41510009765625,-921.6806640625,-76.6214370727539],\"Target\":8101,\"OrderedTarget\":null,\"Engagers\":1,\"WorldReady\":true,\"WorldReadyDelaySec\":0.047087199999999996,\"WorldNotReadyAttempts\":0,\"RouteIndex\":1,\"RouteName\":\"R1:1051\\u21921062\\u21921052\",\"Role\":\"Scout\",\"State\":\"active\",\"DefenseSector\":null,\"TargetSector\":1052,\"StagingSector\":1062,\"StagePhase\":2,\"Velocity\":[0,0,0],\"Speed\":0,\"Idle\":false}",
-          "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in /home/domingo/allegiance-codex-p707/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 65\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 65\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
         }
       ],
       "artifactDirectory": "/tmp/p707/repro-07"
     },
     {
       "label": "repro-08",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -918,7 +918,7 @@
     },
     {
       "label": "repro-09",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -943,14 +943,14 @@
         {
           "name": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
           "message": "Parked >5s: {\"Name\":\"mcp-b019-2185\",\"ShipId\":8115,\"Side\":1,\"Hull\":\"Adv Fighter\",\"Sector\":1052,\"Behavior\":\"combat\",\"Position\":[-2643.07275390625,1933.6219482421875,-149.41329956054688],\"Target\":8102,\"OrderedTarget\":null,\"Engagers\":3,\"WorldReady\":true,\"WorldReadyDelaySec\":0.04864740000000012,\"WorldNotReadyAttempts\":0,\"RouteIndex\":0,\"RouteName\":\"R0:1051\\u21921061\\u21921052\",\"Role\":\"Fighter\",\"State\":\"active\",\"DefenseSector\":null,\"TargetSector\":1052,\"StagingSector\":1061,\"StagePhase\":2,\"Velocity\":[0,0,0],\"Speed\":0,\"Idle\":false}",
-          "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in /home/domingo/allegiance-codex-p707/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 65\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 65\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
         }
       ],
       "artifactDirectory": "/tmp/p707/repro-09"
     },
     {
       "label": "repro-10",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1294,7 +1294,7 @@
     },
     {
       "label": "green-smoke",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1320,7 +1320,7 @@
     },
     {
       "label": "focused-001-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1346,7 +1346,7 @@
     },
     {
       "label": "focused-001-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1372,7 +1372,7 @@
     },
     {
       "label": "focused-001-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1398,7 +1398,7 @@
     },
     {
       "label": "focused-002-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1424,7 +1424,7 @@
     },
     {
       "label": "focused-002-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1450,7 +1450,7 @@
     },
     {
       "label": "focused-002-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1476,7 +1476,7 @@
     },
     {
       "label": "focused-003-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1502,7 +1502,7 @@
     },
     {
       "label": "focused-003-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1528,7 +1528,7 @@
     },
     {
       "label": "focused-003-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1554,7 +1554,7 @@
     },
     {
       "label": "focused-004-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1580,7 +1580,7 @@
     },
     {
       "label": "focused-004-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1606,7 +1606,7 @@
     },
     {
       "label": "focused-004-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1632,7 +1632,7 @@
     },
     {
       "label": "focused-005-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1658,7 +1658,7 @@
     },
     {
       "label": "focused-005-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1684,7 +1684,7 @@
     },
     {
       "label": "focused-005-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1710,7 +1710,7 @@
     },
     {
       "label": "focused-006-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1736,7 +1736,7 @@
     },
     {
       "label": "focused-006-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1762,7 +1762,7 @@
     },
     {
       "label": "focused-006-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1788,7 +1788,7 @@
     },
     {
       "label": "focused-007-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1814,7 +1814,7 @@
     },
     {
       "label": "focused-007-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1840,7 +1840,7 @@
     },
     {
       "label": "focused-007-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1866,7 +1866,7 @@
     },
     {
       "label": "focused-008-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1892,7 +1892,7 @@
     },
     {
       "label": "focused-008-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1918,7 +1918,7 @@
     },
     {
       "label": "focused-008-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1944,7 +1944,7 @@
     },
     {
       "label": "focused-009-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1970,7 +1970,7 @@
     },
     {
       "label": "focused-009-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -1996,7 +1996,7 @@
     },
     {
       "label": "focused-009-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2022,7 +2022,7 @@
     },
     {
       "label": "focused-010-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2048,7 +2048,7 @@
     },
     {
       "label": "focused-010-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2074,7 +2074,7 @@
     },
     {
       "label": "focused-010-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2100,7 +2100,7 @@
     },
     {
       "label": "focused-011-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2126,7 +2126,7 @@
     },
     {
       "label": "focused-011-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2152,7 +2152,7 @@
     },
     {
       "label": "focused-011-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2178,7 +2178,7 @@
     },
     {
       "label": "focused-012-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2204,7 +2204,7 @@
     },
     {
       "label": "focused-012-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2230,7 +2230,7 @@
     },
     {
       "label": "focused-012-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2256,7 +2256,7 @@
     },
     {
       "label": "focused-013-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2282,7 +2282,7 @@
     },
     {
       "label": "focused-013-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2308,7 +2308,7 @@
     },
     {
       "label": "focused-013-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2334,7 +2334,7 @@
     },
     {
       "label": "focused-014-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2360,7 +2360,7 @@
     },
     {
       "label": "focused-014-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2386,7 +2386,7 @@
     },
     {
       "label": "focused-014-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2412,7 +2412,7 @@
     },
     {
       "label": "focused-015-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2438,7 +2438,7 @@
     },
     {
       "label": "focused-015-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2464,7 +2464,7 @@
     },
     {
       "label": "focused-015-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2490,7 +2490,7 @@
     },
     {
       "label": "focused-016-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2516,7 +2516,7 @@
     },
     {
       "label": "focused-016-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2542,7 +2542,7 @@
     },
     {
       "label": "focused-016-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2568,7 +2568,7 @@
     },
     {
       "label": "focused-017-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2594,7 +2594,7 @@
     },
     {
       "label": "focused-017-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2620,7 +2620,7 @@
     },
     {
       "label": "focused-017-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2646,7 +2646,7 @@
     },
     {
       "label": "focused-018-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2672,7 +2672,7 @@
     },
     {
       "label": "focused-018-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2698,7 +2698,7 @@
     },
     {
       "label": "focused-018-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2724,7 +2724,7 @@
     },
     {
       "label": "focused-019-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2750,7 +2750,7 @@
     },
     {
       "label": "focused-019-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2776,7 +2776,7 @@
     },
     {
       "label": "focused-019-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2802,7 +2802,7 @@
     },
     {
       "label": "focused-020-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2828,7 +2828,7 @@
     },
     {
       "label": "focused-020-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2854,7 +2854,7 @@
     },
     {
       "label": "focused-020-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2880,7 +2880,7 @@
     },
     {
       "label": "focused-021-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2906,7 +2906,7 @@
     },
     {
       "label": "focused-021-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2932,7 +2932,7 @@
     },
     {
       "label": "focused-021-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2958,7 +2958,7 @@
     },
     {
       "label": "focused-022-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -2984,7 +2984,7 @@
     },
     {
       "label": "focused-022-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3010,7 +3010,7 @@
     },
     {
       "label": "focused-022-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3036,7 +3036,7 @@
     },
     {
       "label": "focused-023-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3062,7 +3062,7 @@
     },
     {
       "label": "focused-023-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3088,7 +3088,7 @@
     },
     {
       "label": "focused-023-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3114,7 +3114,7 @@
     },
     {
       "label": "focused-024-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3140,7 +3140,7 @@
     },
     {
       "label": "focused-024-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3166,7 +3166,7 @@
     },
     {
       "label": "focused-024-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3192,7 +3192,7 @@
     },
     {
       "label": "focused-025-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3218,7 +3218,7 @@
     },
     {
       "label": "focused-025-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3244,7 +3244,7 @@
     },
     {
       "label": "focused-025-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3270,7 +3270,7 @@
     },
     {
       "label": "focused-026-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3296,7 +3296,7 @@
     },
     {
       "label": "focused-026-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3322,7 +3322,7 @@
     },
     {
       "label": "focused-026-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3348,7 +3348,7 @@
     },
     {
       "label": "focused-027-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3374,7 +3374,7 @@
     },
     {
       "label": "focused-027-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3400,7 +3400,7 @@
     },
     {
       "label": "focused-027-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3426,7 +3426,7 @@
     },
     {
       "label": "focused-028-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3452,7 +3452,7 @@
     },
     {
       "label": "focused-028-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3478,7 +3478,7 @@
     },
     {
       "label": "focused-028-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3504,7 +3504,7 @@
     },
     {
       "label": "focused-029-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3530,7 +3530,7 @@
     },
     {
       "label": "focused-029-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3556,7 +3556,7 @@
     },
     {
       "label": "focused-029-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3582,7 +3582,7 @@
     },
     {
       "label": "focused-030-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3608,7 +3608,7 @@
     },
     {
       "label": "focused-030-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3634,7 +3634,7 @@
     },
     {
       "label": "focused-030-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3660,7 +3660,7 @@
     },
     {
       "label": "focused-031-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3686,7 +3686,7 @@
     },
     {
       "label": "focused-031-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3712,7 +3712,7 @@
     },
     {
       "label": "focused-031-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3738,7 +3738,7 @@
     },
     {
       "label": "focused-032-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3764,7 +3764,7 @@
     },
     {
       "label": "focused-032-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3790,7 +3790,7 @@
     },
     {
       "label": "focused-032-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3816,7 +3816,7 @@
     },
     {
       "label": "focused-033-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3842,7 +3842,7 @@
     },
     {
       "label": "focused-033-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3868,7 +3868,7 @@
     },
     {
       "label": "focused-033-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3894,7 +3894,7 @@
     },
     {
       "label": "focused-034-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3920,7 +3920,7 @@
     },
     {
       "label": "focused-034-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3946,7 +3946,7 @@
     },
     {
       "label": "focused-034-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3972,7 +3972,7 @@
     },
     {
       "label": "focused-035-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -3998,7 +3998,7 @@
     },
     {
       "label": "focused-035-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4024,7 +4024,7 @@
     },
     {
       "label": "focused-035-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4050,7 +4050,7 @@
     },
     {
       "label": "focused-036-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4076,7 +4076,7 @@
     },
     {
       "label": "focused-036-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4102,7 +4102,7 @@
     },
     {
       "label": "focused-036-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4128,7 +4128,7 @@
     },
     {
       "label": "focused-037-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4154,7 +4154,7 @@
     },
     {
       "label": "focused-037-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4180,7 +4180,7 @@
     },
     {
       "label": "focused-037-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4206,7 +4206,7 @@
     },
     {
       "label": "focused-038-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4232,7 +4232,7 @@
     },
     {
       "label": "focused-038-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4258,7 +4258,7 @@
     },
     {
       "label": "focused-038-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4284,7 +4284,7 @@
     },
     {
       "label": "focused-039-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4310,7 +4310,7 @@
     },
     {
       "label": "focused-039-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4336,7 +4336,7 @@
     },
     {
       "label": "focused-039-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4362,7 +4362,7 @@
     },
     {
       "label": "focused-040-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4388,7 +4388,7 @@
     },
     {
       "label": "focused-040-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4414,7 +4414,7 @@
     },
     {
       "label": "focused-040-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4440,7 +4440,7 @@
     },
     {
       "label": "focused-041-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4466,7 +4466,7 @@
     },
     {
       "label": "focused-041-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4492,7 +4492,7 @@
     },
     {
       "label": "focused-041-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4518,7 +4518,7 @@
     },
     {
       "label": "focused-042-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4544,7 +4544,7 @@
     },
     {
       "label": "focused-042-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4570,7 +4570,7 @@
     },
     {
       "label": "focused-042-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4596,7 +4596,7 @@
     },
     {
       "label": "focused-043-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4622,7 +4622,7 @@
     },
     {
       "label": "focused-043-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4648,7 +4648,7 @@
     },
     {
       "label": "focused-043-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4674,7 +4674,7 @@
     },
     {
       "label": "focused-044-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4700,7 +4700,7 @@
     },
     {
       "label": "focused-044-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4726,7 +4726,7 @@
     },
     {
       "label": "focused-044-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4752,7 +4752,7 @@
     },
     {
       "label": "focused-045-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4778,7 +4778,7 @@
     },
     {
       "label": "focused-045-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4804,7 +4804,7 @@
     },
     {
       "label": "focused-045-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4830,7 +4830,7 @@
     },
     {
       "label": "focused-046-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4856,7 +4856,7 @@
     },
     {
       "label": "focused-046-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4882,7 +4882,7 @@
     },
     {
       "label": "focused-046-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4908,7 +4908,7 @@
     },
     {
       "label": "focused-047-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4934,7 +4934,7 @@
     },
     {
       "label": "focused-047-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4960,7 +4960,7 @@
     },
     {
       "label": "focused-047-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -4986,7 +4986,7 @@
     },
     {
       "label": "focused-048-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5012,7 +5012,7 @@
     },
     {
       "label": "focused-048-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5038,7 +5038,7 @@
     },
     {
       "label": "focused-048-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5064,7 +5064,7 @@
     },
     {
       "label": "focused-049-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5090,7 +5090,7 @@
     },
     {
       "label": "focused-049-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5116,7 +5116,7 @@
     },
     {
       "label": "focused-049-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5142,7 +5142,7 @@
     },
     {
       "label": "focused-050-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5168,7 +5168,7 @@
     },
     {
       "label": "focused-050-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5194,7 +5194,7 @@
     },
     {
       "label": "focused-050-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5220,7 +5220,7 @@
     },
     {
       "label": "focused-051-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5246,7 +5246,7 @@
     },
     {
       "label": "focused-051-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5272,7 +5272,7 @@
     },
     {
       "label": "focused-051-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5298,7 +5298,7 @@
     },
     {
       "label": "focused-052-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5324,7 +5324,7 @@
     },
     {
       "label": "focused-052-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5350,7 +5350,7 @@
     },
     {
       "label": "focused-052-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5376,7 +5376,7 @@
     },
     {
       "label": "focused-053-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5402,7 +5402,7 @@
     },
     {
       "label": "focused-053-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5428,7 +5428,7 @@
     },
     {
       "label": "focused-053-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5454,7 +5454,7 @@
     },
     {
       "label": "focused-054-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5480,7 +5480,7 @@
     },
     {
       "label": "focused-054-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5506,7 +5506,7 @@
     },
     {
       "label": "focused-054-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5532,7 +5532,7 @@
     },
     {
       "label": "focused-055-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5558,7 +5558,7 @@
     },
     {
       "label": "focused-055-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5584,7 +5584,7 @@
     },
     {
       "label": "focused-055-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5610,7 +5610,7 @@
     },
     {
       "label": "focused-056-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5636,7 +5636,7 @@
     },
     {
       "label": "focused-056-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5662,7 +5662,7 @@
     },
     {
       "label": "focused-056-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5688,7 +5688,7 @@
     },
     {
       "label": "focused-057-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5714,7 +5714,7 @@
     },
     {
       "label": "focused-057-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5740,7 +5740,7 @@
     },
     {
       "label": "focused-057-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5766,7 +5766,7 @@
     },
     {
       "label": "focused-058-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5792,7 +5792,7 @@
     },
     {
       "label": "focused-058-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5818,7 +5818,7 @@
     },
     {
       "label": "focused-058-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5844,7 +5844,7 @@
     },
     {
       "label": "focused-059-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5870,7 +5870,7 @@
     },
     {
       "label": "focused-059-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5896,7 +5896,7 @@
     },
     {
       "label": "focused-059-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5922,7 +5922,7 @@
     },
     {
       "label": "focused-060-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5948,7 +5948,7 @@
     },
     {
       "label": "focused-060-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -5974,7 +5974,7 @@
     },
     {
       "label": "focused-060-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6000,7 +6000,7 @@
     },
     {
       "label": "focused-061-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6026,7 +6026,7 @@
     },
     {
       "label": "focused-061-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6052,7 +6052,7 @@
     },
     {
       "label": "focused-061-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6078,7 +6078,7 @@
     },
     {
       "label": "focused-062-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6104,7 +6104,7 @@
     },
     {
       "label": "focused-062-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6130,7 +6130,7 @@
     },
     {
       "label": "focused-062-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6156,7 +6156,7 @@
     },
     {
       "label": "focused-063-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6182,7 +6182,7 @@
     },
     {
       "label": "focused-063-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6208,7 +6208,7 @@
     },
     {
       "label": "focused-063-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6234,7 +6234,7 @@
     },
     {
       "label": "focused-064-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6260,7 +6260,7 @@
     },
     {
       "label": "focused-064-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6286,7 +6286,7 @@
     },
     {
       "label": "focused-064-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6312,7 +6312,7 @@
     },
     {
       "label": "focused-065-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6338,7 +6338,7 @@
     },
     {
       "label": "focused-065-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6364,7 +6364,7 @@
     },
     {
       "label": "focused-065-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6390,7 +6390,7 @@
     },
     {
       "label": "focused-066-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6416,7 +6416,7 @@
     },
     {
       "label": "focused-066-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6442,7 +6442,7 @@
     },
     {
       "label": "focused-066-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6468,7 +6468,7 @@
     },
     {
       "label": "focused-067-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6494,7 +6494,7 @@
     },
     {
       "label": "focused-067-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6520,7 +6520,7 @@
     },
     {
       "label": "focused-067-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6546,7 +6546,7 @@
     },
     {
       "label": "focused-068-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6572,7 +6572,7 @@
     },
     {
       "label": "focused-068-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6598,7 +6598,7 @@
     },
     {
       "label": "focused-068-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6624,7 +6624,7 @@
     },
     {
       "label": "focused-069-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6650,7 +6650,7 @@
     },
     {
       "label": "focused-069-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6676,7 +6676,7 @@
     },
     {
       "label": "focused-069-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6702,7 +6702,7 @@
     },
     {
       "label": "focused-070-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6728,7 +6728,7 @@
     },
     {
       "label": "focused-070-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6754,7 +6754,7 @@
     },
     {
       "label": "focused-070-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6780,7 +6780,7 @@
     },
     {
       "label": "focused-071-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6806,7 +6806,7 @@
     },
     {
       "label": "focused-resume-071-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6832,7 +6832,7 @@
     },
     {
       "label": "focused-resume-071-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6858,7 +6858,7 @@
     },
     {
       "label": "focused-resume-071-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6884,7 +6884,7 @@
     },
     {
       "label": "focused-resume-072-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6910,7 +6910,7 @@
     },
     {
       "label": "focused-resume-072-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6936,7 +6936,7 @@
     },
     {
       "label": "focused-resume-072-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6962,7 +6962,7 @@
     },
     {
       "label": "focused-resume-073-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -6988,7 +6988,7 @@
     },
     {
       "label": "focused-resume-073-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7014,7 +7014,7 @@
     },
     {
       "label": "focused-resume-073-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7040,7 +7040,7 @@
     },
     {
       "label": "fixed-01",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7066,7 +7066,7 @@
     },
     {
       "label": "fixed-02",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7092,7 +7092,7 @@
     },
     {
       "label": "fixed-03",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7118,7 +7118,7 @@
     },
     {
       "label": "fixed-04",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7144,7 +7144,7 @@
     },
     {
       "label": "fixed-05",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7170,7 +7170,7 @@
     },
     {
       "label": "fixed-06",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7196,7 +7196,7 @@
     },
     {
       "label": "fixed-07",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7222,7 +7222,7 @@
     },
     {
       "label": "fixed-08",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7248,7 +7248,7 @@
     },
     {
       "label": "fixed-09",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7274,7 +7274,7 @@
     },
     {
       "label": "fixed-10",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7300,7 +7300,7 @@
     },
     {
       "label": "suite-1-Core",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7326,7 +7326,7 @@
     },
     {
       "label": "suite-1-ClientCore",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7352,7 +7352,7 @@
     },
     {
       "label": "suite-1-ClientCore.MonoGame",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7378,7 +7378,7 @@
     },
     {
       "label": "suite-1-Lobby",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7404,7 +7404,7 @@
     },
     {
       "label": "suite-2-Core",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7430,7 +7430,7 @@
     },
     {
       "label": "suite-2-ClientCore",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7455,14 +7455,14 @@
         {
           "name": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
           "message": "Parked >5s: {\"Name\":\"mcp-b011-9699\",\"ShipId\":8107,\"Side\":0,\"Hull\":\"Adv Scout\",\"Sector\":1052,\"Behavior\":\"combat\",\"Position\":[-974.1301879882812,390.9876708984375,62.45380783081055],\"Target\":8113,\"OrderedTarget\":null,\"Engagers\":2,\"WorldReady\":true,\"WorldReadyDelaySec\":0.022320899999999977,\"WorldNotReadyAttempts\":0,\"RouteIndex\":1,\"RouteName\":\"R1:1050\\u21921060\\u21921052\",\"Role\":\"Scout\",\"State\":\"active\",\"DefenseSector\":null,\"TargetSector\":1052,\"StagingSector\":1060,\"StagePhase\":2,\"Velocity\":[0,0,0],\"Speed\":0,\"Idle\":false}",
-          "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in /home/domingo/allegiance-codex-p707/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 65\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 65\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
         }
       ],
       "artifactDirectory": "/tmp/p707/suite-2-ClientCore"
     },
     {
       "label": "suite-2-ClientCore.MonoGame",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7488,7 +7488,7 @@
     },
     {
       "label": "suite-2-Lobby",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7514,7 +7514,7 @@
     },
     {
       "label": "load-rerun-01-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7540,7 +7540,7 @@
     },
     {
       "label": "load-rerun-01-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7566,7 +7566,7 @@
     },
     {
       "label": "load-rerun-01-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7591,14 +7591,14 @@
         {
           "name": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
           "message": "Parked >5s: {\"Name\":\"mcp-b012-9645\",\"ShipId\":8108,\"Side\":0,\"Hull\":\"Adv Scout\",\"Sector\":1052,\"Behavior\":\"combat\",\"Position\":[-1302.037353515625,1412.4791259765625,242.22706604003906],\"Target\":8118,\"OrderedTarget\":null,\"Engagers\":2,\"WorldReady\":true,\"WorldReadyDelaySec\":0.02020640000000007,\"WorldNotReadyAttempts\":0,\"RouteIndex\":2,\"RouteName\":\"R2:1050\\u21921054\\u21921053\\u21921052\",\"Role\":\"Scout\",\"State\":\"active\",\"DefenseSector\":null,\"TargetSector\":1052,\"StagingSector\":1053,\"StagePhase\":2,\"Velocity\":[0,0,0],\"Speed\":0,\"Idle\":false}",
-          "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in /home/domingo/allegiance-codex-p707/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 65\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          "stack": "   at Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P700ShowcaseLiveTests.cs:line 65\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
         }
       ],
       "artifactDirectory": "/tmp/p707/load-rerun-01-3"
     },
     {
       "label": "pulse-red",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7623,14 +7623,14 @@
         {
           "name": "Allegiance.ClientCore.Tests.BotFixRegressionTests.P707_FirstMovingEchoDoesNotCancelTheEscapePulse",
           "message": "Assert.NotEqual() Failure: Values are equal\nExpected: Not 0\nActual:       0",
-          "stack": "   at Allegiance.ClientCore.Tests.BotFixRegressionTests.P707_FirstMovingEchoDoesNotCancelTheEscapePulse() in /home/domingo/allegiance-codex-p707/tests/Allegiance.ClientCore.Tests/P707ParkingTests.cs:line 134\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          "stack": "   at Allegiance.ClientCore.Tests.BotFixRegressionTests.P707_FirstMovingEchoDoesNotCancelTheEscapePulse() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P707ParkingTests.cs:line 134\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
         }
       ],
       "artifactDirectory": "/tmp/p707/pulse-red"
     },
     {
       "label": "final-green-smoke",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7656,7 +7656,7 @@
     },
     {
       "label": "final-focused-001-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7682,7 +7682,7 @@
     },
     {
       "label": "final-focused-001-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7708,7 +7708,7 @@
     },
     {
       "label": "final-focused-001-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7734,7 +7734,7 @@
     },
     {
       "label": "final-focused-002-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7760,7 +7760,7 @@
     },
     {
       "label": "final-focused-002-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7786,7 +7786,7 @@
     },
     {
       "label": "final-focused-002-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7812,7 +7812,7 @@
     },
     {
       "label": "final-focused-003-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7838,7 +7838,7 @@
     },
     {
       "label": "final-focused-003-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7864,7 +7864,7 @@
     },
     {
       "label": "final-focused-003-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7890,7 +7890,7 @@
     },
     {
       "label": "final-focused-004-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7916,7 +7916,7 @@
     },
     {
       "label": "final-focused-004-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7942,7 +7942,7 @@
     },
     {
       "label": "final-focused-004-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7968,7 +7968,7 @@
     },
     {
       "label": "final-focused-005-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -7994,7 +7994,7 @@
     },
     {
       "label": "final-focused-005-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8020,7 +8020,7 @@
     },
     {
       "label": "final-focused-005-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8046,7 +8046,7 @@
     },
     {
       "label": "final-focused-006-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8072,7 +8072,7 @@
     },
     {
       "label": "final-focused-006-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8098,7 +8098,7 @@
     },
     {
       "label": "final-focused-006-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8124,7 +8124,7 @@
     },
     {
       "label": "final-focused-007-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8150,7 +8150,7 @@
     },
     {
       "label": "final-focused-007-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8176,7 +8176,7 @@
     },
     {
       "label": "final-focused-007-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8202,7 +8202,7 @@
     },
     {
       "label": "final-focused-008-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8228,7 +8228,7 @@
     },
     {
       "label": "final-focused-008-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8254,7 +8254,7 @@
     },
     {
       "label": "final-focused-008-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8280,7 +8280,7 @@
     },
     {
       "label": "final-focused-009-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8306,7 +8306,7 @@
     },
     {
       "label": "final-focused-009-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8332,7 +8332,7 @@
     },
     {
       "label": "final-focused-009-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8358,7 +8358,7 @@
     },
     {
       "label": "final-focused-010-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8384,7 +8384,7 @@
     },
     {
       "label": "final-focused-010-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8410,7 +8410,7 @@
     },
     {
       "label": "final-focused-010-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8436,7 +8436,7 @@
     },
     {
       "label": "final-focused-011-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8462,7 +8462,7 @@
     },
     {
       "label": "final-focused-011-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8488,7 +8488,7 @@
     },
     {
       "label": "final-focused-011-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8514,7 +8514,7 @@
     },
     {
       "label": "final-focused-012-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8540,7 +8540,7 @@
     },
     {
       "label": "final-focused-012-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8566,7 +8566,7 @@
     },
     {
       "label": "final-focused-012-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8592,7 +8592,7 @@
     },
     {
       "label": "final-focused-013-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8618,7 +8618,7 @@
     },
     {
       "label": "final-focused-013-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8644,7 +8644,7 @@
     },
     {
       "label": "final-focused-013-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8670,7 +8670,7 @@
     },
     {
       "label": "final-focused-014-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8696,7 +8696,7 @@
     },
     {
       "label": "final-focused-014-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8722,7 +8722,7 @@
     },
     {
       "label": "final-focused-014-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8748,7 +8748,7 @@
     },
     {
       "label": "final-focused-015-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8774,7 +8774,7 @@
     },
     {
       "label": "final-focused-015-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8800,7 +8800,7 @@
     },
     {
       "label": "final-focused-015-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8826,7 +8826,7 @@
     },
     {
       "label": "final-focused-016-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8852,7 +8852,7 @@
     },
     {
       "label": "final-focused-016-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8878,7 +8878,7 @@
     },
     {
       "label": "final-focused-016-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8904,7 +8904,7 @@
     },
     {
       "label": "final-focused-017-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8930,7 +8930,7 @@
     },
     {
       "label": "final-focused-017-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8956,7 +8956,7 @@
     },
     {
       "label": "final-focused-017-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -8982,7 +8982,7 @@
     },
     {
       "label": "final-focused-018-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9008,7 +9008,7 @@
     },
     {
       "label": "final-focused-018-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9034,7 +9034,7 @@
     },
     {
       "label": "final-focused-018-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9060,7 +9060,7 @@
     },
     {
       "label": "final-focused-019-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9086,7 +9086,7 @@
     },
     {
       "label": "final-focused-019-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9112,7 +9112,7 @@
     },
     {
       "label": "final-focused-019-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9138,7 +9138,7 @@
     },
     {
       "label": "final-focused-020-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9164,7 +9164,7 @@
     },
     {
       "label": "final-focused-020-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9190,7 +9190,7 @@
     },
     {
       "label": "final-focused-020-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9216,7 +9216,7 @@
     },
     {
       "label": "final-focused-021-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9242,7 +9242,7 @@
     },
     {
       "label": "final-focused-021-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9268,7 +9268,7 @@
     },
     {
       "label": "final-focused-021-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9294,7 +9294,7 @@
     },
     {
       "label": "final-focused-022-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9320,7 +9320,7 @@
     },
     {
       "label": "final-focused-022-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9346,7 +9346,7 @@
     },
     {
       "label": "final-focused-022-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9372,7 +9372,7 @@
     },
     {
       "label": "final-focused-023-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9398,7 +9398,7 @@
     },
     {
       "label": "final-focused-023-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9424,7 +9424,7 @@
     },
     {
       "label": "final-focused-023-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9450,7 +9450,7 @@
     },
     {
       "label": "final-focused-024-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9476,7 +9476,7 @@
     },
     {
       "label": "final-focused-024-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9502,7 +9502,7 @@
     },
     {
       "label": "final-focused-024-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9528,7 +9528,7 @@
     },
     {
       "label": "final-focused-025-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9554,7 +9554,7 @@
     },
     {
       "label": "final-focused-025-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9580,7 +9580,7 @@
     },
     {
       "label": "final-focused-025-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9606,7 +9606,7 @@
     },
     {
       "label": "final-focused-026-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9632,7 +9632,7 @@
     },
     {
       "label": "final-focused-026-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9658,7 +9658,7 @@
     },
     {
       "label": "final-focused-026-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9684,7 +9684,7 @@
     },
     {
       "label": "final-focused-027-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9710,7 +9710,7 @@
     },
     {
       "label": "final-focused-027-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9736,7 +9736,7 @@
     },
     {
       "label": "final-focused-027-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9762,7 +9762,7 @@
     },
     {
       "label": "final-focused-028-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9788,7 +9788,7 @@
     },
     {
       "label": "final-focused-028-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9814,7 +9814,7 @@
     },
     {
       "label": "final-focused-028-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9840,7 +9840,7 @@
     },
     {
       "label": "final-focused-029-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9866,7 +9866,7 @@
     },
     {
       "label": "final-focused-029-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9892,7 +9892,7 @@
     },
     {
       "label": "final-focused-029-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9918,7 +9918,7 @@
     },
     {
       "label": "final-focused-030-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9944,7 +9944,7 @@
     },
     {
       "label": "final-focused-030-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9970,7 +9970,7 @@
     },
     {
       "label": "final-focused-030-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -9996,7 +9996,7 @@
     },
     {
       "label": "final-focused-031-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10022,7 +10022,7 @@
     },
     {
       "label": "final-focused-031-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10048,7 +10048,7 @@
     },
     {
       "label": "final-focused-031-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10074,7 +10074,7 @@
     },
     {
       "label": "final-focused-032-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10100,7 +10100,7 @@
     },
     {
       "label": "final-focused-032-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10126,7 +10126,7 @@
     },
     {
       "label": "final-focused-032-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10152,7 +10152,7 @@
     },
     {
       "label": "final-focused-033-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10178,7 +10178,7 @@
     },
     {
       "label": "final-focused-033-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10204,7 +10204,7 @@
     },
     {
       "label": "final-focused-033-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10230,7 +10230,7 @@
     },
     {
       "label": "final-focused-034-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10256,7 +10256,7 @@
     },
     {
       "label": "final-focused-034-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10282,7 +10282,7 @@
     },
     {
       "label": "final-focused-034-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10308,7 +10308,7 @@
     },
     {
       "label": "final-focused-035-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10334,7 +10334,7 @@
     },
     {
       "label": "final-focused-035-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10360,7 +10360,7 @@
     },
     {
       "label": "final-focused-035-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10386,7 +10386,7 @@
     },
     {
       "label": "final-focused-036-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10412,7 +10412,7 @@
     },
     {
       "label": "final-focused-036-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10438,7 +10438,7 @@
     },
     {
       "label": "final-focused-036-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10464,7 +10464,7 @@
     },
     {
       "label": "final-focused-037-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10490,7 +10490,7 @@
     },
     {
       "label": "final-focused-037-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10516,7 +10516,7 @@
     },
     {
       "label": "final-focused-037-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10542,7 +10542,7 @@
     },
     {
       "label": "final-focused-038-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10568,7 +10568,7 @@
     },
     {
       "label": "final-focused-038-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10594,7 +10594,7 @@
     },
     {
       "label": "final-focused-038-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10620,7 +10620,7 @@
     },
     {
       "label": "final-focused-039-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10646,7 +10646,7 @@
     },
     {
       "label": "final-focused-039-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10672,7 +10672,7 @@
     },
     {
       "label": "final-focused-039-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10698,7 +10698,7 @@
     },
     {
       "label": "final-focused-040-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10724,7 +10724,7 @@
     },
     {
       "label": "final-focused-040-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10750,7 +10750,7 @@
     },
     {
       "label": "final-focused-040-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10776,7 +10776,7 @@
     },
     {
       "label": "final-focused-041-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10802,7 +10802,7 @@
     },
     {
       "label": "final-focused-041-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10828,7 +10828,7 @@
     },
     {
       "label": "final-focused-041-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10854,7 +10854,7 @@
     },
     {
       "label": "final-focused-042-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10880,7 +10880,7 @@
     },
     {
       "label": "final-focused-042-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10906,7 +10906,7 @@
     },
     {
       "label": "final-focused-042-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10932,7 +10932,7 @@
     },
     {
       "label": "final-focused-043-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10958,7 +10958,7 @@
     },
     {
       "label": "final-focused-043-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -10984,7 +10984,7 @@
     },
     {
       "label": "final-focused-043-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11010,7 +11010,7 @@
     },
     {
       "label": "final-focused-044-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11036,7 +11036,7 @@
     },
     {
       "label": "final-focused-044-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11062,7 +11062,7 @@
     },
     {
       "label": "final-focused-044-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11088,7 +11088,7 @@
     },
     {
       "label": "final-focused-045-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11114,7 +11114,7 @@
     },
     {
       "label": "final-focused-045-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11140,7 +11140,7 @@
     },
     {
       "label": "final-focused-045-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11166,7 +11166,7 @@
     },
     {
       "label": "final-focused-046-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11192,7 +11192,7 @@
     },
     {
       "label": "final-focused-046-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11218,7 +11218,7 @@
     },
     {
       "label": "final-focused-046-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11244,7 +11244,7 @@
     },
     {
       "label": "final-focused-047-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11270,7 +11270,7 @@
     },
     {
       "label": "final-focused-047-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11296,7 +11296,7 @@
     },
     {
       "label": "final-focused-047-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11322,7 +11322,7 @@
     },
     {
       "label": "final-focused-048-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11348,7 +11348,7 @@
     },
     {
       "label": "final-focused-048-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11374,7 +11374,7 @@
     },
     {
       "label": "final-focused-048-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11400,7 +11400,7 @@
     },
     {
       "label": "final-focused-049-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11426,7 +11426,7 @@
     },
     {
       "label": "final-focused-049-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11452,7 +11452,7 @@
     },
     {
       "label": "final-focused-049-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11478,7 +11478,7 @@
     },
     {
       "label": "final-focused-050-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11504,7 +11504,7 @@
     },
     {
       "label": "final-focused-050-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11530,7 +11530,7 @@
     },
     {
       "label": "final-focused-050-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11556,7 +11556,7 @@
     },
     {
       "label": "final-focused-051-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11582,7 +11582,7 @@
     },
     {
       "label": "final-focused-051-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11608,7 +11608,7 @@
     },
     {
       "label": "final-focused-051-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11634,7 +11634,7 @@
     },
     {
       "label": "final-focused-052-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11660,7 +11660,7 @@
     },
     {
       "label": "final-focused-052-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11686,7 +11686,7 @@
     },
     {
       "label": "final-focused-052-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11712,7 +11712,7 @@
     },
     {
       "label": "final-focused-053-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11738,7 +11738,7 @@
     },
     {
       "label": "final-focused-053-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11764,7 +11764,7 @@
     },
     {
       "label": "final-focused-053-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11790,7 +11790,7 @@
     },
     {
       "label": "final-focused-054-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11816,7 +11816,7 @@
     },
     {
       "label": "final-focused-054-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11842,7 +11842,7 @@
     },
     {
       "label": "final-focused-054-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11868,7 +11868,7 @@
     },
     {
       "label": "final-focused-055-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11894,7 +11894,7 @@
     },
     {
       "label": "final-focused-055-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11920,7 +11920,7 @@
     },
     {
       "label": "final-focused-055-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11946,7 +11946,7 @@
     },
     {
       "label": "final-focused-056-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11972,7 +11972,7 @@
     },
     {
       "label": "final-focused-056-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -11998,7 +11998,7 @@
     },
     {
       "label": "final-focused-056-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12024,7 +12024,7 @@
     },
     {
       "label": "final-focused-057-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12050,7 +12050,7 @@
     },
     {
       "label": "final-focused-057-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12076,7 +12076,7 @@
     },
     {
       "label": "final-focused-057-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12102,7 +12102,7 @@
     },
     {
       "label": "final-focused-058-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12128,7 +12128,7 @@
     },
     {
       "label": "final-focused-058-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12154,7 +12154,7 @@
     },
     {
       "label": "final-focused-058-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12180,7 +12180,7 @@
     },
     {
       "label": "final-focused-059-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12206,7 +12206,7 @@
     },
     {
       "label": "final-focused-059-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12232,7 +12232,7 @@
     },
     {
       "label": "final-focused-059-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12258,7 +12258,7 @@
     },
     {
       "label": "final-focused-060-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12284,7 +12284,7 @@
     },
     {
       "label": "final-focused-060-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12310,7 +12310,7 @@
     },
     {
       "label": "final-focused-060-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12336,7 +12336,7 @@
     },
     {
       "label": "final-focused-061-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12362,7 +12362,7 @@
     },
     {
       "label": "final-focused-061-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12388,7 +12388,7 @@
     },
     {
       "label": "final-focused-061-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12414,7 +12414,7 @@
     },
     {
       "label": "final-focused-062-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12440,7 +12440,7 @@
     },
     {
       "label": "final-focused-062-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12466,7 +12466,7 @@
     },
     {
       "label": "final-focused-062-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12492,7 +12492,7 @@
     },
     {
       "label": "final-focused-063-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12518,7 +12518,7 @@
     },
     {
       "label": "final-focused-063-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12544,7 +12544,7 @@
     },
     {
       "label": "final-focused-063-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12570,7 +12570,7 @@
     },
     {
       "label": "final-focused-064-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12596,7 +12596,7 @@
     },
     {
       "label": "final-focused-064-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12622,7 +12622,7 @@
     },
     {
       "label": "final-focused-064-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12648,7 +12648,7 @@
     },
     {
       "label": "final-focused-065-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12674,7 +12674,7 @@
     },
     {
       "label": "final-focused-065-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12700,7 +12700,7 @@
     },
     {
       "label": "final-focused-065-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12726,7 +12726,7 @@
     },
     {
       "label": "final-focused-066-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12752,7 +12752,7 @@
     },
     {
       "label": "final-focused-066-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12778,7 +12778,7 @@
     },
     {
       "label": "final-focused-066-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12804,7 +12804,7 @@
     },
     {
       "label": "final-focused-067-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12830,7 +12830,7 @@
     },
     {
       "label": "final-focused-067-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12856,7 +12856,7 @@
     },
     {
       "label": "final-focused-067-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12882,7 +12882,7 @@
     },
     {
       "label": "final-focused-068-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12908,7 +12908,7 @@
     },
     {
       "label": "final-focused-068-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12934,7 +12934,7 @@
     },
     {
       "label": "final-focused-068-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12960,7 +12960,7 @@
     },
     {
       "label": "final-focused-069-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -12986,7 +12986,7 @@
     },
     {
       "label": "final-focused-069-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13012,7 +13012,7 @@
     },
     {
       "label": "final-focused-069-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13038,7 +13038,7 @@
     },
     {
       "label": "final-focused-070-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13064,7 +13064,7 @@
     },
     {
       "label": "final-focused-070-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13090,7 +13090,7 @@
     },
     {
       "label": "final-focused-070-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13116,7 +13116,7 @@
     },
     {
       "label": "final-focused-071-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13142,7 +13142,7 @@
     },
     {
       "label": "final-focused-071-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13168,7 +13168,7 @@
     },
     {
       "label": "final-focused-071-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13194,7 +13194,7 @@
     },
     {
       "label": "final-focused-072-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13220,7 +13220,7 @@
     },
     {
       "label": "final-focused-072-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13246,7 +13246,7 @@
     },
     {
       "label": "final-focused-072-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13272,7 +13272,7 @@
     },
     {
       "label": "final-focused-073-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13298,7 +13298,7 @@
     },
     {
       "label": "final-focused-073-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13324,7 +13324,7 @@
     },
     {
       "label": "final-focused-073-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13350,7 +13350,7 @@
     },
     {
       "label": "final-focused-074-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13376,7 +13376,7 @@
     },
     {
       "label": "final-focused-074-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13402,7 +13402,7 @@
     },
     {
       "label": "final-focused-074-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13428,7 +13428,7 @@
     },
     {
       "label": "final-fixed-01",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13454,7 +13454,7 @@
     },
     {
       "label": "final-fixed-02",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13480,7 +13480,7 @@
     },
     {
       "label": "final-fixed-03",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13506,7 +13506,7 @@
     },
     {
       "label": "final-fixed-04",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13532,7 +13532,7 @@
     },
     {
       "label": "final-fixed-05",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13558,7 +13558,7 @@
     },
     {
       "label": "final-fixed-06",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13584,7 +13584,7 @@
     },
     {
       "label": "final-fixed-07",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13610,7 +13610,7 @@
     },
     {
       "label": "final-fixed-08",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13636,7 +13636,7 @@
     },
     {
       "label": "final-fixed-09",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13662,7 +13662,7 @@
     },
     {
       "label": "final-fixed-10",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13688,7 +13688,7 @@
     },
     {
       "label": "final-suite-1-Core",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13711,14 +13711,14 @@
         {
           "name": "Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests.Pool_worker_and_reader_counts_stay_fixed_across_join_leave_churn",
           "message": "System.TimeoutException : no OnPeerJoined for raw peer",
-          "stack": "   at Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests.ConnectRawPeer(TcpTransport host, Site site, String name, Boolean tinyReceiveWindow) in /home/domingo/allegiance-codex-p707/tests/Allegiance.Core.Tests/Transport/TcpTransportSendWorkerPoolTests.cs:line 119\n   at Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests.Pool_worker_and_reader_counts_stay_fixed_across_join_leave_churn() in /home/domingo/allegiance-codex-p707/tests/Allegiance.Core.Tests/Transport/TcpTransportSendWorkerPoolTests.cs:line 346\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          "stack": "   at Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests.ConnectRawPeer(TcpTransport host, Site site, String name, Boolean tinyReceiveWindow) in $WORKTREE/tests/Allegiance.Core.Tests/Transport/TcpTransportSendWorkerPoolTests.cs:line 119\n   at Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests.Pool_worker_and_reader_counts_stay_fixed_across_join_leave_churn() in $WORKTREE/tests/Allegiance.Core.Tests/Transport/TcpTransportSendWorkerPoolTests.cs:line 346\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
         }
       ],
       "artifactDirectory": "/tmp/p707/final-suite-1-Core"
     },
     {
       "label": "final-suite-1-ClientCore",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13742,7 +13742,7 @@
     },
     {
       "label": "final-suite-1-ClientCore.MonoGame",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13766,7 +13766,7 @@
     },
     {
       "label": "final-suite-1-Lobby",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13790,7 +13790,7 @@
     },
     {
       "label": "final-suite-2-Core",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13814,7 +13814,7 @@
     },
     {
       "label": "final-suite-2-ClientCore",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13838,7 +13838,7 @@
     },
     {
       "label": "final-suite-2-ClientCore.MonoGame",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13862,7 +13862,7 @@
     },
     {
       "label": "final-suite-2-Lobby",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13886,7 +13886,7 @@
     },
     {
       "label": "final-load-rerun-01-1",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13912,7 +13912,7 @@
     },
     {
       "label": "final-load-rerun-01-2",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",
@@ -13938,7 +13938,7 @@
     },
     {
       "label": "final-load-rerun-01-3",
-      "cwd": "/home/domingo/allegiance-codex-p707",
+      "cwd": "$WORKTREE",
       "command": [
         "dotnet",
         "test",

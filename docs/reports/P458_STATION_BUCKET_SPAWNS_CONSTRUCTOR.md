@@ -186,7 +186,7 @@ proves the sequence: spawn → no auto-build over ~10 sim-seconds → a P425
   a P425 Build order at a matching rock starts construction); and
   `SpawnNpcShip_uses_the_drone_types_real_hull` (the drone-type → real-hull
   contract, plus the no-drone lowest-hull fallback).
-- Build with `/home/domingo/.dotnet/dotnet build`: **0 warnings, 0 errors**.
+- Build with `~/.dotnet/dotnet build`: **0 warnings, 0 errors**.
 - Targeted impacted suites (buckets, development, prosperity, direct-drone
   build, builder default order, initial miners, layer): 28/28 pass.
 - Full `Allegiance.Core.Tests` ×3 consecutive runs + whole-solution

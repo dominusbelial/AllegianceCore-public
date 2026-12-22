@@ -29,7 +29,7 @@ dotnet run --project tools/vizfight -c Release
   to find every target already dead.
 - Ctrl-C to stop.
 
-Requires the stock artwork tree at `/home/domingo/Development/Artwork`
+Requires the stock artwork tree at `$ARTWORK`
 (PCore001.igc + XXV_simple.igc), same as `livecombat`.
 
 ---

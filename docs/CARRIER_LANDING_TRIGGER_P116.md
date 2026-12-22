@@ -1,6 +1,6 @@
 # P116 — Wire the real land-on-carrier trigger (detection only)
 
-Branch `master`, repo `/home/domingo/Development/AllegianceCore`.
+Branch `master`, repo `$REPO`.
 
 Goal: wire P114's isolated `Ship.InGarage` / `HullLandingBay.Reconstruct` into a
 real per-tick `Sector` pass that detects a genuine carrier landing against real
@@ -110,7 +110,7 @@ corpus data (real `faohshcar` hull record + real `faohshcar.cvh` bay, real
 
 ## 3. Which production `.cvh` lookup path I used, and why
 
-`ServerConfig.ArtPath` (default `/home/domingo/Development/Artwork`,
+`ServerConfig.ArtPath` (default `$ARTWORK`,
 `ServerConfig.cs:43`) — the same asset-root convention the server already uses to
 load its static core and maps (`Path.Combine(_config.ArtPath, _config.StaticCore)`,
 `Server.cs:245`; `Path.Combine(_config.ArtPath, g.Map)`, `Server.cs:336`). All
@@ -118,8 +118,8 @@ corpus `.cvh` files sit flat at that root (verified: 0 nested under Artwork), an
 `faohshcar.cvh` resolves there.
 
 I confirmed the test-only `CvhCorpus.Files` (`tests/.../CvhCorpus.cs`) is **not** a
-production path: it re-scans two developer trees (`/home/domingo/Development/Artwork`
-and `/home/domingo/Development/Allegiance`) on every access and lives only in the
+production path: it re-scans two developer trees (`$ARTWORK`
+and `$NATIVE_SRC`) on every access and lives only in the
 test project. Grep confirms **no `.cvh` is loaded anywhere in `src/`** before this
 change, so there was no pre-existing production corpus loader to reuse; the only
 established production file-resolution convention is `ArtPath`. The cache therefore

@@ -77,7 +77,7 @@ hull away from its icon.
   not the raw update. It must fail against the current code. Also cover the
   fallback (no render pose yet → raw update) and the own-ship eye.
 - Keep `P523SelfTargetAndBracketJitterTests` green.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3 consecutive
   runs. Cite `docs/TEST_FLAKES.md` for any remaining flake. **Report only
   numbers you actually measured.**

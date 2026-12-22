@@ -201,7 +201,7 @@ expression `_debugMode ? 50f : 75f` (`Game1.Lifecycle.cs:118`).
   - FOV: chase/cockpit default projection = cot(50°/2); a custom value is
     applied; `LaunchOptions.FlightFovDegrees` defaults to 50.
   - These fail on the unfixed tree (the model + FOV behaviour did not exist).
-- **Whole-solution build** with `/home/domingo/.dotnet/dotnet build
+- **Whole-solution build** with `~/.dotnet/dotnet build
   AllegianceCore.slnx`: **0 warnings, 0 errors**.
 - **Full suite** runs and observed flakes are recorded in the run log below
   (see §6). `Allegiance.ClientCore.MonoGame.Tests`: 1036/1036 green (includes the

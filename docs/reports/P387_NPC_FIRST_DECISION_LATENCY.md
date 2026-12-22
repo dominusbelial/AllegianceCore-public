@@ -111,7 +111,7 @@ for player ready-up (pinned by the new control test below).
 
 ## Repeated real-boot verification (real wall-clock, real debug-mode server, m2xspiderw)
 
-All runs on the live-test host (192.168.0.221, `docker compose` debug-mode server,
+All runs on the live-test host ($RIG_HOST, `docker compose` debug-mode server,
 the checked-in `compose.server.debugmode.json`). Metric = time from the P381
 `[npc-autolaunch]` line to the ship's first `[warp] ... crossed` line
 (`docker logs -t`). Ship 8096 = side 0 (Omega), 8097 = side 1 (Plato); the ~50 s

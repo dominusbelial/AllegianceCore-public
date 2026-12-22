@@ -52,10 +52,10 @@ python3 tools/hd-pack/build_pack.py --format bc --workers 4 \
 
 Local release files (ignored, not for the WIP commit):
 
-- [Default BC7](/home/domingo/allegiance-codex-hd4/.hd4-evidence/allegiance-hd-ships-bc.zip)
-- [Default BC3](/home/domingo/allegiance-codex-hd4/.hd4-evidence/allegiance-hd-ships-bc.bc3.zip)
-- [Compact BC7](/home/domingo/allegiance-codex-hd4/.hd4-evidence/allegiance-hd-ships-compact.zip)
-- [Compact BC3](/home/domingo/allegiance-codex-hd4/.hd4-evidence/allegiance-hd-ships-compact.bc3.zip)
+- [Default BC7]($WORKTREE/.hd4-evidence/allegiance-hd-ships-bc.zip)
+- [Default BC3]($WORKTREE/.hd4-evidence/allegiance-hd-ships-bc.bc3.zip)
+- [Compact BC7]($WORKTREE/.hd4-evidence/allegiance-hd-ships-compact.zip)
+- [Compact BC3]($WORKTREE/.hd4-evidence/allegiance-hd-ships-compact.bc3.zip)
 
 ## Real client visual and performance evidence
 
@@ -95,6 +95,6 @@ The **within-5% target is not met in this environment**. Compression removes the
 
 The sandbox rejected writes to both `~/allegiance-scratch/HD4/` and `~/allegiance-evidence/HD4/` as read-only. Task scratch therefore used the ignored workspace `.hd4-scratch`; retained archives and raw evidence use ignored `.hd4-evidence`. No task scratch was placed in `/tmp`. Wine shader compilation used a copied prefix and a temporary path adapter to redirect its otherwise read-only runtime directory into workspace scratch. Generated packs, Wine data and package caches are not staged or shipped.
 
-Small evidence under `HD4_assets/` is **under 2 MB**. [Raw logs, TRX, source screenshots, scripts and manifests](/home/domingo/allegiance-codex-hd4/.hd4-evidence/raw) are retained outside the report asset set.
+Small evidence under `HD4_assets/` is **under 2 MB**. [Raw logs, TRX, source screenshots, scripts and manifests]($WORKTREE/.hd4-evidence/raw) are retained outside the report asset set.
 
-**Parent-lane cleanup is still required:** the owned local skirmish listener on **127.0.0.1:39275** survived termination of its launcher. Its process is outside later commands' sandbox PID namespace; signaling its peer PID handle was rejected with EINVAL. From the parent host namespace, identify and terminate that listener and its owned bot children, then remove the runtime directories listed in [cleanup.json](/home/domingo/allegiance-codex-hd4/.hd4-evidence/raw/cleanup.json). Only that linked active runtime is retained in `.hd4-scratch`; bulk build/encoder/Wine scratch is removed. No other agent's processes were targeted.
+**Parent-lane cleanup is still required:** the owned local skirmish listener on **127.0.0.1:39275** survived termination of its launcher. Its process is outside later commands' sandbox PID namespace; signaling its peer PID handle was rejected with EINVAL. From the parent host namespace, identify and terminate that listener and its owned bot children, then remove the runtime directories listed in [cleanup.json]($WORKTREE/.hd4-evidence/raw/cleanup.json). Only that linked active runtime is retained in `.hd4-scratch`; bulk build/encoder/Wine scratch is removed. No other agent's processes were targeted.

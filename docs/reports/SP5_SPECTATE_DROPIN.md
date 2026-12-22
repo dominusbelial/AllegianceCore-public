@@ -36,7 +36,7 @@ These appear in the live in-game help, including the new **LOCAL SKIRMISH** grou
 
 ## Native evidence and deliberate local additions
 
-Native paths were inspected under `/home/domingo/Development/Allegiance/src/`; references below are native source locations, not port line numbers.
+Native paths were inspected under `$NATIVE_SRC/src/`; references below are native source locations, not port line numbers.
 
 | Rule / existing path | Native evidence | SP-5 use |
 | --- | --- | --- |

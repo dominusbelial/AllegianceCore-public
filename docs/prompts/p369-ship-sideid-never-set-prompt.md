@@ -2,7 +2,7 @@
 
 ## Why this task exists
 
-Live 4-client playtest (2026-09-24, real remote server on 192.168.0.221,
+Live 4-client playtest (2026-09-24, real remote server on $RIG_HOST,
 4 real MonoGame clients across 2 real sides): the local player's own
 ship, AND some remote ships, render with the wrong hull/civ model —
 confirmed as a real data bug, not a civ-art difference, via two
@@ -134,7 +134,7 @@ them simply never got a clean `EXPORT` landed on Domingo1's client.
     correctly resolves pre-existing ships' models too, not just future
     ones.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

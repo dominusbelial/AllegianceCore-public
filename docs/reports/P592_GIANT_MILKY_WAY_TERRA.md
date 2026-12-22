@@ -213,7 +213,7 @@ New:
 - `tools/p592-proof/` — real-window proof tool.
 - `docs/reports/P592_assets/` — `giant-objects.json`, `giant-objects-sources.json`,
   `licenses/`, `sources/`, `sprites/`, `proof/`.
-- `/home/domingo/Development/Artwork/giant-objects.json` + `giantobj/` (live assets).
+- `$ARTWORK/giant-objects.json` + `giantobj/` (live assets).
 
 Modified:
 - `src/Allegiance.ClientCore.Game/Rendering/BlackSkyRenderer.cs`,

@@ -17,7 +17,7 @@
       "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
       "outcome": "Failed",
       "seconds": 0.0006,
-      "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"/home/domingo/allegiance-codex-p904/.scra\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+      "message": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"$WORKTREE/.scra\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
     },
     {
       "name": "Allegiance.Core.Tests.DockDockingTests.Ship_nowhere_near_a_station_is_unaffected",
@@ -38,14 +38,14 @@
       "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository",
       "outcome": "Failed",
       "seconds": 0.0176,
-      "message": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"/home/domingo/allegiance-codex-p904/.scra\"\u00b7\u00b7\u00b7\nActual:   \"/home/domingo/Development/Artwork\"\n                         \u2191 (pos 14)"
+      "message": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"$WORKTREE/.scra\"\u00b7\u00b7\u00b7\nActual:   \"$ARTWORK\"\n                         \u2191 (pos 14)"
     },
     {
       "name": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
       "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
       "outcome": "Failed",
       "seconds": 0.0003,
-      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
     },
     {
       "name": "Allegiance.Core.Tests.P838GcProfTests.Gcprof_line_emitted_with_sane_values_and_tickprof_format_unchanged",
@@ -59,7 +59,7 @@
       "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
       "outcome": "Failed",
       "seconds": 0.0013,
-      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
     },
     {
       "name": "Allegiance.Core.Tests.NpcWingmanDefendLiveTests.Defender_disengages_when_chased_enemy_flees_and_returns_to_charge",
@@ -73,7 +73,7 @@
       "method": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault",
       "outcome": "Failed",
       "seconds": 0.0022,
-      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Artwork\"\n           \u2191 (pos 0)"
+      "message": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$ARTWORK\"\n           \u2191 (pos 0)"
     },
     {
       "name": "Allegiance.ClientCore.Tests.MissileLockLiveTests.MissileLock_BuildsPartialThenFull_AndPosts_Tips_OverTheWire",

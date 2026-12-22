@@ -120,7 +120,7 @@ it reported were the default-change casualties fixed in §2 plus the same load f
    native client runs a local IGC sim; our renderer client's HUD reads `parent.Latest`
    (P803). The rig has run native since b4x; whether real turret gameplay ever hits the
    docked case needs a rig check. P803 is pinned to `"port"` meanwhile.
-2. **Rig confirmation pending.** Claude will confirm on the rig (192.168.0.221) with the
+2. **Rig confirmation pending.** Claude will confirm on the rig ($RIG_HOST) with the
    explicit settings removed from the rig's `server.json` — a fresh default boot must
    show `[boot] broadcast.parallelBuild = true …`, `[boot] broadcast.shipUpdateModel =
    native …`, `[boot] transport mode = pool (N workers)` and behave as b55. **Not claimed

@@ -276,7 +276,7 @@ was restored.
 
 ## Verification
 
-- Build clean (`/home/domingo/.dotnet/dotnet build`).
+- Build clean (`~/.dotnet/dotnet build`).
 - P197 suite: 10/10 in isolation.
 - Full-solution `dotnet test`: see the landing log for the 3 consecutive runs and
   the seven documented flakes (none expected to be P197 regressions; `PaydayTests`

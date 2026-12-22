@@ -3,11 +3,11 @@
 # an aleph to a distant sector (--auto-goto), then --auto-dock-after hands over to
 # the native bay approach (DockApproach) on arrival in that sector and docks.
 set -uo pipefail
-DOTNET=/home/domingo/.dotnet/dotnet
-REPO=/home/domingo/Development/AllegianceCore
-ART=/home/domingo/Development/Artwork
+DOTNET=~/.dotnet/dotnet
+REPO=$REPO
+ART=$ARTWORK
 PORT=${1:-6112}
-OUT=${2:-/home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_crosssector}
+OUT=${2:-$REPO/docs/reports/P575_assets/dock_crosssector}
 MAP=m2xspiderw.igc
 GOTO=${3:-Alderaan}
 AFTER=${4:-55}          # seconds after launch before engaging the dock autopilot

@@ -2,7 +2,7 @@
 
 Date: 2026-09-30
 Branch: master (committed, not pushed)
-Repo: `/home/domingo/Development/AllegianceCore`
+Repo: `$REPO`
 
 ## Summary
 
@@ -146,9 +146,9 @@ and lands in `ClientWorld` keyed by `SideId`; a later broadcast replaces the
 set; an unknown side reads identity.
 
 ### Build & suite
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build`): **0 warnings, 0
+- Whole-solution build (`~/.dotnet/dotnet build`): **0 warnings, 0
   errors**.
-- Full suite (`/home/domingo/.dotnet/dotnet test`): every deterministic
+- Full suite (`~/.dotnet/dotnet test`): every deterministic
   (non-live) test passes, including all 11 new P446 tests. The only failures in
   four full-suite runs were the documented live-wire timing flakes — a
   rotating subset each run, every one from the known/pre-existing set. Seen

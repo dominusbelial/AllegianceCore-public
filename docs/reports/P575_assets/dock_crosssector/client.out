@@ -5,7 +5,7 @@
 [client] ships: NATIVE .mdl meshes + native textures (--ships meshy to use the Meshy content models)
 [client] asteroids: NATIVE per-rock .mdl meshes + native textures (--asteroids imported to use the shared imported variants)
 [client] ambient space dust: density=1 (native Debris pref)
-[client] ship-art override: 0 entries from /home/domingo/Development/AllegianceCore/assets/ships/ship-art.json
+[client] ship-art override: 0 entries from $REPO/assets/ships/ship-art.json
 [monogame] lock sprite 'Partial': 64x64 'plockbmp.mdl'
 [monogame] lock sprite 'Full': 64x64 'lockedbmp.mdl'
 [monogame] quick-chat: 310 voices, 13 menus, mainMenu ok
@@ -126,14 +126,14 @@
 [sim] SHIP_RESET #55 — snapped to server pose, cookie 0x38
 [monogame] briefing dismissed
 [autoproof] autoshot queued: proof_t060.1_sOmega_cchase (t=60.1s after launch)
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_crosssector/proof_t060.1_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P575_assets/dock_crosssector/proof_t060.1_sOmega_cchase.png
 [P448b] dead-reckon re-seed corrections: n=108 mean=0.857m max=1.968m
 [sim] SHIP_RESET #56 — snapped to server pose, cookie 0x39
 [sim] SHIP_RESET #57 — snapped to server pose, cookie 0x3A
 [P448b] dead-reckon re-seed corrections: n=81 mean=0.888m max=1.792m
 [autoproof] autoshot queued: proof_t068.4_sOmega_cchase (t=68.4s after launch)
 [sim] SHIP_RESET #58 — snapped to server pose, cookie 0x3B
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_crosssector/proof_t068.4_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P575_assets/dock_crosssector/proof_t068.4_sOmega_cchase.png
 [sim] SHIP_RESET #59 — snapped to server pose, cookie 0x3C
 [sim] SHIP_RESET #60 — snapped to server pose, cookie 0x3D
 [P448b] dead-reckon re-seed corrections: n=87 mean=1.002m max=1.891m
@@ -145,7 +145,7 @@
 [sim] SHIP_RESET #65 — snapped to server pose, cookie 0x42
 [autoproof] autoshot queued: proof_t076.7_sOmega_cchase (t=76.7s after launch)
 [sim] SHIP_RESET #66 — snapped to server pose, cookie 0x43
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_crosssector/proof_t076.7_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P575_assets/dock_crosssector/proof_t076.7_sOmega_cchase.png
 [sim] SHIP_RESET #67 — snapped to server pose, cookie 0x44
 [sim] SHIP_RESET #68 — snapped to server pose, cookie 0x45
 [P448b] dead-reckon re-seed corrections: n=85 mean=0.951m max=1.768m
@@ -156,7 +156,7 @@
 [sim] SHIP_RESET #73 — snapped to server pose, cookie 0x4A
 [autoproof] autoshot queued: proof_t085.0_sOmega_cchase (t=85.0s after launch)
 [sim] SHIP_RESET #74 — snapped to server pose, cookie 0x4B
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_crosssector/proof_t085.0_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P575_assets/dock_crosssector/proof_t085.0_sOmega_cchase.png
 [sim] SHIP_RESET #75 — snapped to server pose, cookie 0x4C
 [sim] SHIP_RESET #76 — snapped to server pose, cookie 0x4D
 [sim] SHIP_RESET #77 — snapped to server pose, cookie 0x4E
@@ -165,7 +165,7 @@
 [sim] SHIP_RESET #80 — snapped to server pose, cookie 0x51
 [autoproof] autoshot queued: proof_t092.2_sOmega_cchase (t=92.2s after launch)
 [sim] SHIP_RESET #81 — snapped to server pose, cookie 0x52
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_crosssector/proof_t092.2_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P575_assets/dock_crosssector/proof_t092.2_sOmega_cchase.png
 [sim] SHIP_RESET #82 — snapped to server pose, cookie 0x53
 [sim] SHIP_RESET #83 — snapped to server pose, cookie 0x54
 [sim] SHIP_RESET #84 — snapped to server pose, cookie 0x55
@@ -176,7 +176,7 @@
 [monogame] audio: station ambient start (station 24465, vol 0.015)
 [autoproof] autoshot queued: proof_t100.5_sOmega_cchase (t=100.5s after launch)
 [sim] SHIP_RESET #89 — snapped to server pose, cookie 0x5A
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_crosssector/proof_t100.5_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P575_assets/dock_crosssector/proof_t100.5_sOmega_cchase.png
 [sim] SHIP_RESET #90 — snapped to server pose, cookie 0x5B
 [sim] SHIP_RESET #91 — snapped to server pose, cookie 0x5C
 [sim] SHIP_RESET #92 — snapped to server pose, cookie 0x5D
@@ -186,7 +186,7 @@
 [sim] SHIP_RESET #96 — snapped to server pose, cookie 0x61
 [autoproof] autoshot queued: proof_t108.7_sOmega_cchase (t=108.7s after launch)
 [sim] SHIP_RESET #97 — snapped to server pose, cookie 0x62
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_crosssector/proof_t108.7_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P575_assets/dock_crosssector/proof_t108.7_sOmega_cchase.png
 [sim] SHIP_RESET #98 — snapped to server pose, cookie 0x63
 [sim] SHIP_RESET #99 — snapped to server pose, cookie 0x64
 [sim] SHIP_RESET #100 — snapped to server pose, cookie 0x65
@@ -197,7 +197,7 @@
 [sim] SHIP_RESET #104 — snapped to server pose, cookie 0x69
 [autoproof] autoshot queued: proof_t117.0_sOmega_cchase (t=117.0s after launch)
 [sim] SHIP_RESET #105 — snapped to server pose, cookie 0x6A
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_crosssector/proof_t117.0_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P575_assets/dock_crosssector/proof_t117.0_sOmega_cchase.png
 [sim] SHIP_RESET #106 — snapped to server pose, cookie 0x6B
 [sim] SHIP_RESET #107 — snapped to server pose, cookie 0x6C
 [sim] SHIP_RESET #108 — snapped to server pose, cookie 0x6D
@@ -209,7 +209,7 @@
 [autoproof] auto-launch BUY_LOADOUT(fLaunch) hull 92 + 0 part(s)
 [autoproof] autoshot queued: proof_t124.2_sOmega_cchase (t=124.2s after launch)
 [monogame] undocked: leaving hangar
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P575_assets/dock_crosssector/proof_t124.2_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P575_assets/dock_crosssector/proof_t124.2_sOmega_cchase.png
 [sim] SHIP_RESET #110 — snapped to server pose, cookie 0x70
 [sim] SHIP_RESET #111 — snapped to server pose, cookie 0x71
 [sim] SHIP_RESET #112 — snapped to server pose, cookie 0x72

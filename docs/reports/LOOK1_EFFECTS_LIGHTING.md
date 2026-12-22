@@ -67,8 +67,8 @@ vector `CameraPosition - WorldPosition` (with `CameraPosition = invert(view).Tra
 
 ## Native audit (per-effect, with native file:line)
 
-Sources: `/home/domingo/Development/Allegiance/src/`; artwork
-`/home/domingo/Development/Artwork/`. Native additive blending default is
+Sources: `$NATIVE_SRC/src/`; artwork
+`$ARTWORK/`. Native additive blending default is
 explicit at `engine/context.h:929`.
 
 | Effect | Native rule | LOOK-1 disposition |

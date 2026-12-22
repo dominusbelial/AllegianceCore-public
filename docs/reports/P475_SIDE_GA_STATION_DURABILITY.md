@@ -2,7 +2,7 @@
 
 Date: 2026-10-01
 Branch: master (committed, not pushed)
-Repo: `/home/domingo/Development/AllegianceCore`
+Repo: `$REPO`
 
 ## Summary
 
@@ -210,8 +210,8 @@ green in isolation on the P475 tree.
 
 ### Build / test
 
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-- `/home/domingo/.dotnet/dotnet test` → 3 consecutive full-suite runs; no
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+- `~/.dotnet/dotnet test` → 3 consecutive full-suite runs; no
   P475-attributable failure in any (only the intermittent live-wire flakes
   listed above, each green in isolation).
 

@@ -59,7 +59,7 @@ client forever. Verify this.
   and fly. The sim resumes and `accepted` climbs after the respawn. Repeat
   the death twice.
 - A two-client test: client B sees client A again after A dies and respawns.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
   **Report only numbers you actually measured.**

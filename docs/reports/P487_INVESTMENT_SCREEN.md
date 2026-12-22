@@ -1,7 +1,7 @@
 # P487 — the investment screen: fund research, drones and stations (native PurchasesPane)
 
 **Landing:** `master` (committed, not pushed). Repo:
-`/home/domingo/Development/AllegianceCore`.
+`$REPO`.
 
 ## Problem
 

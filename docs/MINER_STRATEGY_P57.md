@@ -9,9 +9,9 @@ judge, matching P50/P52 precedent.
 
 ## 0. Repos verified up front
 
-- `Allegiance` (native C++/C# reference, repo root `/home/domingo/Development/Allegiance`):
+- `Allegiance` (native C++/C# reference, repo root `$NATIVE_SRC`):
   branch `master`, top commit `7cd20c43` (HEAD = `P52: attach CommanderResearchAndExpand on direct-connect when isCommander is set`). `git status` before edits showed pre-existing expected clutter: 12 untracked `TRANSPORT_P*.md`/`BOOT_PATH.md` reports and a **modified-but-uncommitted** `src/Wopr/Wopr/Strategies/ScoutExploreMap.cs` (P50's own live-tuned warp-bounce fix, deliberately left uncommitted, not ours, not reverted).
-- `AllegianceCore` (report target root `/home/domingo/Development/AllegianceCore`): contains P50/P52-style reports; this report added here, no product code touched in `AllegianceCore`.
+- `AllegianceCore` (report target root `$REPO`): contains P50/P52-style reports; this report added here, no product code touched in `AllegianceCore`.
 
 ## 1. Dispatch mechanism — confirmed from source (this is the receiving side)
 

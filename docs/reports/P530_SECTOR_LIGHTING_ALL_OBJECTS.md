@@ -170,7 +170,7 @@ offscreen capture, the same division P529 used.)
 
 ### Whole-solution build
 
-`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx` → **0 warnings,
+`~/.dotnet/dotnet build AllegianceCore.slnx` → **0 warnings,
 0 errors.**
 
 ### Headless visual proof

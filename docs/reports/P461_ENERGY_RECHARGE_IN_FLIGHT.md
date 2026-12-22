@@ -56,9 +56,9 @@ assert-absence tests (docked, boarded) stay green. With the fix in place, all
 five + the HUD test pass in isolation.
 
 ### Build / suite
-- Whole-solution build `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`
+- Whole-solution build `~/.dotnet/dotnet build AllegianceCore.slnx`
   → **0 warnings, 0 errors** (bare `dotnet` is the broken snap stub; the
-  absolute `/home/domingo/.dotnet/dotnet` was used throughout).
+  absolute `~/.dotnet/dotnet` was used throughout).
 - `tests/Allegiance.Core.Tests` full suite → see run log; only the
   pre-existing documented live-wire flakes interrupt.
 

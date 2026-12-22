@@ -3486,7 +3486,7 @@
         "method": "Allegiance.ClientCore.Tests.P705TechModeLiveTests.Research_upgrades_and_resets_through_two_complete_local_matches",
         "name": "Allegiance.ClientCore.Tests.P705TechModeLiveTests.Research_upgrades_and_resets_through_two_complete_local_matches(civA: 101, civB: 1, size: 5)",
         "message": "both sides real development and newly legal upgraded launch timed out; sim=18609.249999869447",
-        "stack": "   at Allegiance.ClientCore.Tests.P705TechModeLiveTests.<>c__DisplayClass4_0.<Research_upgrades_and_resets_through_two_complete_local_matches>g__Wait|1(Func`1 done, String reason, Int32 seconds) in /home/domingo/allegiance-codex-p712/tests/Allegiance.ClientCore.Tests/P705TechModeLiveTests.cs:line 97\n   at Allegiance.ClientCore.Tests.P705TechModeLiveTests.Research_upgrades_and_resets_through_two_complete_local_matches(Int32 civA, Int32 civB, Int32 size) in /home/domingo/allegiance-codex-p712/tests/Allegiance.ClientCore.Tests/P705TechModeLiveTests.cs:line 142\n   at InvokeStub_P705TechModeLiveTests.Research_upgrades_and_resets_through_two_complete_local_matches(Object, Span`1)\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)"
+        "stack": "   at Allegiance.ClientCore.Tests.P705TechModeLiveTests.<>c__DisplayClass4_0.<Research_upgrades_and_resets_through_two_complete_local_matches>g__Wait|1(Func`1 done, String reason, Int32 seconds) in $WORKTREE/tests/Allegiance.ClientCore.Tests/P705TechModeLiveTests.cs:line 97\n   at Allegiance.ClientCore.Tests.P705TechModeLiveTests.Research_upgrades_and_resets_through_two_complete_local_matches(Int32 civA, Int32 civB, Int32 size) in $WORKTREE/tests/Allegiance.ClientCore.Tests/P705TechModeLiveTests.cs:line 142\n   at InvokeStub_P705TechModeLiveTests.Research_upgrades_and_resets_through_two_complete_local_matches(Object, Span`1)\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)"
       }
     ],
     "skipped": [],
@@ -27502,7 +27502,7 @@
         "method": "Allegiance.Core.Tests.CrossSideExportLiveTests.Same_side_teammate_still_gets_teamexport_no_cross_duplicate",
         "name": "Allegiance.Core.Tests.CrossSideExportLiveTests.Same_side_teammate_still_gets_teamexport_no_cross_duplicate",
         "message": "Assert.Equal() Failure: Values differ\nExpected: 33\nActual:   92",
-        "stack": "   at Allegiance.Core.Tests.CrossSideExportLiveTests.Same_side_teammate_still_gets_teamexport_no_cross_duplicate() in /home/domingo/allegiance-codex-p712/tests/Allegiance.Core.Tests/CrossSideExportLiveTests.cs:line 385\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.CrossSideExportLiveTests.Same_side_teammate_still_gets_teamexport_no_cross_duplicate() in $WORKTREE/tests/Allegiance.Core.Tests/CrossSideExportLiveTests.cs:line 385\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ],
     "skipped": [],

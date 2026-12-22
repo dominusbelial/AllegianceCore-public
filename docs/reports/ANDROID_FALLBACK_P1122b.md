@@ -218,7 +218,7 @@ AndroidRuntime: ... NullReferenceException
 | `tools/check-glossary-links.py` | **OK**, 1,280 distinct paths |
 
 All builds use the lane flags (`--disable-build-servers -nodeReuse:false -p:UseSharedCompilation=false`); `TMPDIR`
-is outside the worktree (`/home/domingo/.hermes/cache/scratch`) so `ExternalPaths` does not read the repo's
+is outside the worktree (`~/.hermes/cache/scratch`) so `ExternalPaths` does not read the repo's
 `local.env`; build/test scratch lives in `.scratch/` inside the worktree (git-excluded, deleted at the end).
 
 ## Notes

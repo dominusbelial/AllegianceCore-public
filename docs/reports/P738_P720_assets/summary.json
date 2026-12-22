@@ -125,7 +125,7 @@
         {
           "method": "Allegiance.ClientCore.Tests.SessionLossLiveTests.EstablishedSession_ServerKilled_RaisesLost_EventAndControlsGoSilent",
           "name": "Allegiance.ClientCore.Tests.SessionLossLiveTests.EstablishedSession_ServerKilled_RaisesLost_EventAndControlsGoSilent",
-          "message": "\n      \n        \n          SessionLost event must fire on the transport thread\n             at Allegiance.ClientCore.Tests.SessionLossLiveTests.EstablishedSession_ServerKilled_RaisesLost_EventAndControlsGoSilent() in /home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/SessionLossLiveTests.cs:line 91\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
+          "message": "\n      \n        \n          SessionLost event must fire on the transport thread\n             at Allegiance.ClientCore.Tests.SessionLossLiveTests.EstablishedSession_ServerKilled_RaisesLost_EventAndControlsGoSilent() in $WORKTREE/tests/Allegiance.ClientCore.Tests/SessionLossLiveTests.cs:line 91\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
         }
       ],
       "skips": []

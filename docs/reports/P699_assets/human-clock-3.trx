@@ -1,16 +1,16 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="c0b653be-159a-414d-af87-d0b826cef018" name="@domingo-MS-02-Ultra 2026-10-15 14:41:17" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+<TestRun id="c0b653be-159a-414d-af87-d0b826cef018" name="@dev-pc-Ultra 2026-10-15 14:41:17" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
   <Times creation="2026-10-15T14:41:17.0842443-05:00" queuing="2026-10-15T14:41:17.0842443-05:00" start="2026-10-15T14:37:17.6843028-05:00" finish="2026-10-15T14:41:17.0876035-05:00" />
   <TestSettings name="default" id="f6f56ef9-3fe3-4abb-bdd0-17bde0cb13d0">
-    <Deployment runDeploymentRoot="_domingo-MS-02-Ultra_2026-10-15_14_41_17" />
+    <Deployment runDeploymentRoot="_dev-pc-Ultra_2026-10-15_14_41_17" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="d4d29899-fc51-42f9-8eb0-31acaaac6335" testId="c47a00cf-7da8-e3a9-865a-a88b2f058ffe" testName="Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests.EjectedPod_routes_through_two_warps_and_docks_at_rescue_garrison_zero_resets" computerName="domingo-MS-02-Ultra" duration="00:03:58.8312907" startTime="2026-10-15T14:37:18.1932106-05:00" endTime="2026-10-15T14:41:17.0277493-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d4d29899-fc51-42f9-8eb0-31acaaac6335" />
+    <UnitTestResult executionId="d4d29899-fc51-42f9-8eb0-31acaaac6335" testId="c47a00cf-7da8-e3a9-865a-a88b2f058ffe" testName="Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests.EjectedPod_routes_through_two_warps_and_docks_at_rescue_garrison_zero_resets" computerName="dev-pc-Ultra" duration="00:03:58.8312907" startTime="2026-10-15T14:37:18.1932106-05:00" endTime="2026-10-15T14:41:17.0277493-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d4d29899-fc51-42f9-8eb0-31acaaac6335" />
   </Results>
   <TestDefinitions>
-    <UnitTest name="Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests.EjectedPod_routes_through_two_warps_and_docks_at_rescue_garrison_zero_resets" storage="/home/domingo/allegiance-codex-p699/tests/allegiance.clientcore.monogame.tests/bin/debug/net10.0/allegiance.clientcore.monogame.tests.dll" id="c47a00cf-7da8-e3a9-865a-a88b2f058ffe">
+    <UnitTest name="Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests.EjectedPod_routes_through_two_warps_and_docks_at_rescue_garrison_zero_resets" storage="$WORKTREE/tests/allegiance.clientcore.monogame.tests/bin/debug/net10.0/allegiance.clientcore.monogame.tests.dll" id="c47a00cf-7da8-e3a9-865a-a88b2f058ffe">
       <Execution id="d4d29899-fc51-42f9-8eb0-31acaaac6335" />
-      <TestMethod codeBase="/home/domingo/allegiance-codex-p699/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests" name="EjectedPod_routes_through_two_warps_and_docks_at_rescue_garrison_zero_resets" />
+      <TestMethod codeBase="$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.MonoGame.Tests.P540bPodAutopilotCrossSectorLiveTests" name="EjectedPod_routes_through_two_warps_and_docks_at_rescue_garrison_zero_resets" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
@@ -50,7 +50,7 @@
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] receive.decouple = false (receive-worker decode; tick-boundary apply)
 [boot] transport listening on 0.0.0.0:33589 (all interfaces)
 [boot] game 'P540b Cross-Sector Pod' ready: map=XXV_simple.igc, 13 sectors, 2 sides [Alpha, Bravo], 38 warps, 2 stations, 0 asteroids

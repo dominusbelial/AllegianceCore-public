@@ -60,7 +60,7 @@ reflection-free.
   `SideSelectAutoSeatSeconds = 30` for `SkirmishSpeed.Showcase` only
   (`ShowcaseSideSelectAutoSeatSeconds`). Normal/Fast leave it `null`, so normal
   single-player matches wait for the client’s side choice.
-- The rig’s live config (`192.168.0.221:~/allegiance-test/docker/compose.server.json`,
+- The rig’s live config (`$RIG_HOST:~/allegiance-test/docker/compose.server.json`,
   the file mounted by the compose stack used by
   `~/.claude/jobs/82c1509b/tmp/deploy-107.sh`) was updated with top-level
   `"sideSelectAutoSeatSeconds": 30`. A timestamped backup was left beside it.
@@ -145,13 +145,13 @@ TOTAL       78.78% (1431.405/1817.000) | 76.07% (480/631)
 All commands were run from this worktree; no commit/push.
 
 - Whole-solution Release build: **0 warnings / 0 errors**
-  ([build log](/home/domingo/allegiance-evidence/P763/logs/build-final2.log)).
+  ([build log]($WORKTREE/P763/logs/build-final2.log)).
 - Native AOT publish of `src/Allegiance.Server` (linux-x64): **PASS**, no
-  IL2026/IL3050 ([AOT log](/home/domingo/allegiance-evidence/P763/logs/aot.log)).
+  IL2026/IL3050 ([AOT log]($WORKTREE/P763/logs/aot.log)).
 - **ONE fast tier**: `tools/run-tests.sh --tier fast` → **PASS**, 9,251 tests
   (Lobby 19, MonoGame 2,767 passed + 3 not-executed, ClientCore 1,546, Core
   4,904), 271.3 s, no timing offenders
-  ([summary](/home/domingo/allegiance-evidence/P763/fast-final/summary.json)).
+  ([summary]($WORKTREE/P763/fast-final/summary.json)).
 - New/touched suites **3× alone**: `LiveSideSelectTests` 8/8,
   `LiveP548GameOverStageGateTests` 5/5, `LiveTeamLeadershipTests` 12/12,
   `BallotVotingLiveTests` 11/11, `LiveP390DebugSpawnerSideReconcileTests` 3/3,
@@ -166,7 +166,7 @@ All commands were run from this worktree; no commit/push.
 - `git diff --check` → clean.
 
 **Environment note:** the final fast-tier run used
-`TMPDIR=/home/domingo/allegiance-evidence/P763/tmp` (outside the worktree). With `TMPDIR`
+`TMPDIR=$WORKTREE/P763/tmp` (outside the worktree). With `TMPDIR`
 inside the worktree, `PlayerBundlePathsTests` finds the worktree’s repo-root
 `local.env` while walking up from its temp install directory and 5 path tests
 fail as an environment artifact. With an external temp directory they pass 9/9
@@ -178,7 +178,7 @@ is not misread.
 - Small committed assets: [verification.json](P763_assets/verification.json),
   [rig-side-select-delta.json](P763_assets/rig-side-select-delta.json).
 - Raw logs, TRX and the full fast-tier tree:
-  `/home/domingo/allegiance-evidence/P763/` (outside the repository; ~75 MB, not committed).
+  `$WORKTREE/P763/` (outside the repository; ~75 MB, not committed).
 
 ## Unfinished / notes
 

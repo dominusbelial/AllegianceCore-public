@@ -158,7 +158,7 @@ an easily-editable config from the start given this real uncertainty.
   (no drift); throttle latching behaves sensibly (moving the throttle
   stick takes over, keyboard taps still work when the stick is idle).
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

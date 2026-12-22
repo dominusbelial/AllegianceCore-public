@@ -172,7 +172,7 @@ Actual observed output:
     P134-ORE: rock 6721 ore 610->605 (of 620) as the miner drains it; bpFraction stays 240/240 [ore != bpFraction CONFIRMED]
     P134-CODEC: ASTEROIDS_UPDATE(179) 3 entries, wire 47 B, stride 13, round-tripped
 
-Baseline re-confirmed with `/home/domingo/.dotnet/dotnet test`: the suite grew
+Baseline re-confirmed with `~/.dotnet/dotnet test`: the suite grew
 by **+3** (2 live + 1 codec; the sweep-extension added no new test in
 CrossSideVisibilitySweepTests because the existing tests already pass with the
 asteroid-target change — a pure superset) to **2670**, and three consecutive full

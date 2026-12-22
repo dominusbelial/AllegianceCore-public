@@ -97,7 +97,7 @@ fmid count 79 → **80**.
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` — clean (Core / Server / Bot / Tests, 0 W, 0 E).
+- `~/.dotnet/dotnet build` — clean (Core / Server / Bot / Tests, 0 W, 0 E).
 - New tests green in isolation repeatedly (3× clean; `--filter
   FullyQualifiedName~LoadoutChangeLiveTests`).
 - **Must-fail-if-removed proven**: disabling the `_host.LoadoutChange =

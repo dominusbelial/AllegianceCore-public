@@ -75,7 +75,7 @@ context; out of scope, this task only needs the static default value.)
 - Confirm a normal launch (no `--debugMode`) renders identically to before
   this change (same FOV, no new log line).
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least 2x:
+- Full test suite (`~/.dotnet/dotnet test`), run at least 2x:
   only the pre-existing documented live-wire timing flakes expected.
 
 ## Deliverables

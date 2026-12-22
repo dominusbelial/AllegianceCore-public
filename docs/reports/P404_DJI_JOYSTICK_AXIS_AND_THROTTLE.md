@@ -90,7 +90,7 @@ New regression test for Fix 2:
 
 ## Verification
 
-Whole-solution build (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`):
+Whole-solution build (`~/.dotnet/dotnet build AllegianceCore.slnx`):
 0 warnings, 0 errors.
 
 Unit tests:

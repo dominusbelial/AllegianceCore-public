@@ -57,7 +57,7 @@ There were 28 open command rows, weight 58. Fourteen remain open, weight 30.
 
 These fourteen commands all call native `SwapPart`, and differ only in equipment type and hardpoint selection. Implementing them together gives the actual keyboard/UI path one faithful selection rule, with complete coverage across four fixed weapons, four turrets, and six single-slot equipment types. Throttle, training, LOD, roll-modifier, investment, and camera commands are separate systems and retain their existing status.
 
-Read `P713_INTERFACE_WAVE.md` from `/home/domingo/allegiance-codex-p713/docs/reports/` and `P718_INTERFACE_WAVE.md` from `/home/domingo/allegiance-codex-p718/docs/reports/`; neither report exists in this checkout. P713 covers join/team/ready/wing state; P718 covers eight receive-side FEDMSG rows. Their rows are untouched. P641's generic selected-inventory mount/unmount/replace/drop flow is retained; this bundle implements the fourteen distinct native swap actions that were still missing.
+Read `P713_INTERFACE_WAVE.md` from `$WORKTREE/docs/reports/` and `P718_INTERFACE_WAVE.md` from `$WORKTREE/docs/reports/`; neither report exists in this checkout. P713 covers join/team/ready/wing state; P718 covers eight receive-side FEDMSG rows. Their rows are untouched. P641's generic selected-inventory mount/unmount/replace/drop flow is retained; this bundle implements the fourteen distinct native swap actions that were still missing.
 
 ## Native rules and classification
 

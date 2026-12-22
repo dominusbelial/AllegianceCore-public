@@ -13,7 +13,7 @@
       "--logger",
       "trx;LogFileName=001-affected-Reload_NA_terminates_the_cargo_pack-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_NA_terminates_the_cargo_pack"
     ],
@@ -57,7 +57,7 @@
       "--logger",
       "trx;LogFileName=002-affected-Reload_NA_terminates_the_cargo_pack-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_NA_terminates_the_cargo_pack"
     ],
@@ -101,7 +101,7 @@
       "--logger",
       "trx;LogFileName=003-affected-Reload_NA_terminates_the_cargo_pack-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_NA_terminates_the_cargo_pack"
     ],
@@ -145,7 +145,7 @@
       "--logger",
       "trx;LogFileName=004-affected-Reload_codec_roundtrips_fixed_10_plus_4n_layout-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_codec_roundtrips_fixed_10_plus_4n_layout"
     ],
@@ -189,7 +189,7 @@
       "--logger",
       "trx;LogFileName=005-affected-Reload_codec_roundtrips_fixed_10_plus_4n_layout-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_codec_roundtrips_fixed_10_plus_4n_layout"
     ],
@@ -233,7 +233,7 @@
       "--logger",
       "trx;LogFileName=006-affected-Reload_codec_roundtrips_fixed_10_plus_4n_layout-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_codec_roundtrips_fixed_10_plus_4n_layout"
     ],
@@ -277,7 +277,7 @@
       "--logger",
       "trx;LogFileName=007-affected-Reload_fuel_pack_is_accepted_and_topups_the_fuel_pool-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_fuel_pack_is_accepted_and_topups_the_fuel_pool"
     ],
@@ -321,7 +321,7 @@
       "--logger",
       "trx;LogFileName=008-affected-Reload_fuel_pack_is_accepted_and_topups_the_fuel_pool-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_fuel_pack_is_accepted_and_topups_the_fuel_pool"
     ],
@@ -365,7 +365,7 @@
       "--logger",
       "trx;LogFileName=009-affected-Reload_fuel_pack_is_accepted_and_topups_the_fuel_pool-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_fuel_pack_is_accepted_and_topups_the_fuel_pool"
     ],
@@ -409,7 +409,7 @@
       "--logger",
       "trx;LogFileName=010-affected-Reload_malformed_entry_refuses_rest_without_rollback_or_broadcast-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_malformed_entry_refuses_rest_without_rollback_or_broadcast"
     ],
@@ -453,7 +453,7 @@
       "--logger",
       "trx;LogFileName=011-affected-Reload_malformed_entry_refuses_rest_without_rollback_or_broadcast-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_malformed_entry_refuses_rest_without_rollback_or_broadcast"
     ],
@@ -497,7 +497,7 @@
       "--logger",
       "trx;LogFileName=012-affected-Reload_malformed_entry_refuses_rest_without_rollback_or_broadcast-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_malformed_entry_refuses_rest_without_rollback_or_broadcast"
     ],
@@ -541,7 +541,7 @@
       "--logger",
       "trx;LogFileName=013-affected-Reload_swaps_cargo_launcher_ammo_into_equipped_partially_loaded_launcher-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_swaps_cargo_launcher_ammo_into_equipped_partially_loaded_launcher"
     ],
@@ -585,7 +585,7 @@
       "--logger",
       "trx;LogFileName=014-affected-Reload_swaps_cargo_launcher_ammo_into_equipped_partially_loaded_launcher-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_swaps_cargo_launcher_ammo_into_equipped_partially_loaded_launcher"
     ],
@@ -629,7 +629,7 @@
       "--logger",
       "trx;LogFileName=015-affected-Reload_swaps_cargo_launcher_ammo_into_equipped_partially_loaded_launcher-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_swaps_cargo_launcher_ammo_into_equipped_partially_loaded_launcher"
     ],
@@ -673,7 +673,7 @@
       "--logger",
       "trx;LogFileName=016-affected-Reload_transfers_ammo_updates_ship_ammo_resets_weapon_fraction_and_broadcasts-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_transfers_ammo_updates_ship_ammo_resets_weapon_fraction_and_broadcasts"
     ],
@@ -717,7 +717,7 @@
       "--logger",
       "trx;LogFileName=017-affected-Reload_transfers_ammo_updates_ship_ammo_resets_weapon_fraction_and_broadcasts-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_transfers_ammo_updates_ship_ammo_resets_weapon_fraction_and_broadcasts"
     ],
@@ -761,7 +761,7 @@
       "--logger",
       "trx;LogFileName=018-affected-Reload_transfers_ammo_updates_ship_ammo_resets_weapon_fraction_and_broadcasts-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.Reload_transfers_ammo_updates_ship_ammo_resets_weapon_fraction_and_broadcasts"
     ],
@@ -805,7 +805,7 @@
       "--logger",
       "trx;LogFileName=019-affected-SwapPart_negative_mount_roundtrips_equipped_part_into_and_out_of_cargo-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.SwapPart_negative_mount_roundtrips_equipped_part_into_and_out_of_cargo"
     ],
@@ -849,7 +849,7 @@
       "--logger",
       "trx;LogFileName=020-affected-SwapPart_negative_mount_roundtrips_equipped_part_into_and_out_of_cargo-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.SwapPart_negative_mount_roundtrips_equipped_part_into_and_out_of_cargo"
     ],
@@ -893,7 +893,7 @@
       "--logger",
       "trx;LogFileName=021-affected-SwapPart_negative_mount_roundtrips_equipped_part_into_and_out_of_cargo-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.SwapPart_negative_mount_roundtrips_equipped_part_into_and_out_of_cargo"
     ],
@@ -937,7 +937,7 @@
       "--logger",
       "trx;LogFileName=022-affected-SwapPart_out_of_range_negative_mount_is_rejected_cleanly_not_thrown-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.SwapPart_out_of_range_negative_mount_is_rejected_cleanly_not_thrown"
     ],
@@ -981,7 +981,7 @@
       "--logger",
       "trx;LogFileName=023-affected-SwapPart_out_of_range_negative_mount_is_rejected_cleanly_not_thrown-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.SwapPart_out_of_range_negative_mount_is_rejected_cleanly_not_thrown"
     ],
@@ -1025,7 +1025,7 @@
       "--logger",
       "trx;LogFileName=024-affected-SwapPart_out_of_range_negative_mount_is_rejected_cleanly_not_thrown-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.SwapPart_out_of_range_negative_mount_is_rejected_cleanly_not_thrown"
     ],
@@ -1069,7 +1069,7 @@
       "--logger",
       "trx;LogFileName=025-affected-SwapPart_wire_out_of_range_negative_mount_is_rejected_no_broadcast_no_change-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.SwapPart_wire_out_of_range_negative_mount_is_rejected_no_broadcast_no_change"
     ],
@@ -1113,7 +1113,7 @@
       "--logger",
       "trx;LogFileName=026-affected-SwapPart_wire_out_of_range_negative_mount_is_rejected_no_broadcast_no_change-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.SwapPart_wire_out_of_range_negative_mount_is_rejected_no_broadcast_no_change"
     ],
@@ -1157,7 +1157,7 @@
       "--logger",
       "trx;LogFileName=027-affected-SwapPart_wire_out_of_range_negative_mount_is_rejected_no_broadcast_no_change-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p720/.verify-p720/final",
+      "$WORKTREE/.verify-p720/final",
       "--filter",
       "FullyQualifiedName=Allegiance.Core.Tests.CargoBayReloadTests.SwapPart_wire_out_of_range_negative_mount_is_rejected_no_broadcast_no_change"
     ],

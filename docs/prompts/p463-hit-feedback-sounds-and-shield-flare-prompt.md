@@ -58,8 +58,8 @@ This came out of the 2026-09-29 gameplay-parity pass (weapons feel).
   - the sound-selection rule (my/other × shield/hull, with the once-per-frame guard)
   - the flash arms on a shield-only drop
 - Live check against a real server: the log shows the right sound choice for each case when hitting and being hit.
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-- `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs. Only the pre-existing documented timing flakes are acceptable; name any you see.
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+- `~/.dotnet/dotnet test` → 3 consecutive clean runs. Only the pre-existing documented timing flakes are acceptable; name any you see.
 
 ## Deliverables
 

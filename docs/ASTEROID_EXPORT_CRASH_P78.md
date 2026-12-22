@@ -123,7 +123,7 @@ separate history.
   (spectator/web on `127.0.0.1:8765`; federation transport listener on
   `0.0.0.0:40109`, the port that must go into the client config).
 - VM `Wopr.exe.config` rewritten fresh (`scp`) with
-  `ServerAddress=192.168.0.140`, `ServerPort=40109`, everything else
+  `ServerAddress=$LAN_HOST`, `ServerPort=40109`, everything else
   preserved.
 - Binary used: the already-rebuilt
   `...\bin\x86\FZDebug-NoYellowComm\Wopr.exe` (v145 toolset; carries the
@@ -215,8 +215,8 @@ moment it drains the JOINED_MISSION / PLAYERINFO burst.
 ## Verbatim log files kept
 
 - `~/Development/Allegiance/../` is not where logs live; they are on the VM:
-  - `C:\Users\domingo\p78_av_2.log` / `.out` — first deterministic run
-  - `C:\Users\domingo\p78_av_3.log` — run with source-line resolution
+  - `C:\Users\USER\p78_av_2.log` / `.out` — first deterministic run
+  - `C:\Users\USER\p78_av_3.log` — run with source-line resolution
   Copies staged at `/tmp/p78logs/p78_av_2.log`, `p78_av_3.log`.
 
 ## Out-of-scope notes honored

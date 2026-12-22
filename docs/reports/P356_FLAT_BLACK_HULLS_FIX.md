@@ -168,7 +168,7 @@ bios-trooptransport}.jpg`; reproducible via the command in §4.)
 
 ### Build / tests
 - Whole-solution build (`AllegianceCore.slnx`): **0 warnings, 0 errors**.
-- Full test suite run **twice** (`/home/domingo/.dotnet/dotnet test`): both runs
+- Full test suite run **twice** (`~/.dotnet/dotnet test`): both runs
   green in the renderer-critical suites (**Allegiance.ClientCore.MonoGame.Tests
   652/652 passed** both times; Lobby 12/12). The only failures were the
   pre-existing **live-wire timing flakes** in `Allegiance.Core.Tests` (6 per

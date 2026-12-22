@@ -155,7 +155,7 @@
         },
         {
           "test": "Allegiance.Core.Tests.BroadcastSnapshotLoopbackTests.Crowded_real_TCP_session_measures_sim_projection_and_publish_pool",
-          "message": "Transport barrier 668001: 83/256 drained; last=668002 frames=4360 error=System.IO.EndOfStreamException: Unable to read beyond the end of the stream.\n   at System.IO.Stream.ReadAtLeastAsyncCore(Memory`1 buffer, Int32 minimumBytes, Boolean throwOnEndOfStream, CancellationToken cancellationToken)\n   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)\n   at Allegiance.Core.Tests.BroadcastSnapshotLoopbackTests.Peer.Read(NetworkStream stream) in /home/domingo/allegiance-codex-hud1/tests/Allegiance.Core.Tests/BroadcastSnapshotLoopbackTests.cs:line 78; last=668002 frames=4241 error=System.IO.",
+          "message": "Transport barrier 668001: 83/256 drained; last=668002 frames=4360 error=System.IO.EndOfStreamException: Unable to read beyond the end of the stream.\n   at System.IO.Stream.ReadAtLeastAsyncCore(Memory`1 buffer, Int32 minimumBytes, Boolean throwOnEndOfStream, CancellationToken cancellationToken)\n   at System.Runtime.CompilerServices.PoolingAsyncValueTaskMethodBuilder`1.StateMachineBox`1.System.Threading.Tasks.Sources.IValueTaskSource.GetResult(Int16 token)\n   at Allegiance.Core.Tests.BroadcastSnapshotLoopbackTests.Peer.Read(NetworkStream stream) in $WORKTREE/tests/Allegiance.Core.Tests/BroadcastSnapshotLoopbackTests.cs:line 78; last=668002 frames=4241 error=System.IO.",
           "isolated_runs": [
             0,
             0,
@@ -751,7 +751,7 @@
       },
       "log": "/tmp/HUD1/raw/quiet-coalesce-1.log",
       "trx": "/tmp/HUD1/raw/quiet-coalesce-1.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "quiet-coalesce",
@@ -778,7 +778,7 @@
       },
       "log": "/tmp/HUD1/raw/quiet-coalesce-2.log",
       "trx": "/tmp/HUD1/raw/quiet-coalesce-2.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "quiet-coalesce",
@@ -805,7 +805,7 @@
       },
       "log": "/tmp/HUD1/raw/quiet-coalesce-3.log",
       "trx": "/tmp/HUD1/raw/quiet-coalesce-3.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "base-legacy",
@@ -913,7 +913,7 @@
       },
       "log": "/tmp/HUD1/raw/parity-matrices-1.log",
       "trx": "/tmp/HUD1/raw/parity-matrices-1.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "parity-matrices",
@@ -940,7 +940,7 @@
       },
       "log": "/tmp/HUD1/raw/parity-matrices-2.log",
       "trx": "/tmp/HUD1/raw/parity-matrices-2.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "parity-matrices",
@@ -967,7 +967,7 @@
       },
       "log": "/tmp/HUD1/raw/parity-matrices-3.log",
       "trx": "/tmp/HUD1/raw/parity-matrices-3.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     }
   ],
   "current_legacy_retries": [
@@ -996,7 +996,7 @@
       },
       "log": "/tmp/HUD1/raw/fixed-legacy-1.log",
       "trx": "/tmp/HUD1/raw/fixed-legacy-1.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "fixed-legacy",
@@ -1023,7 +1023,7 @@
       },
       "log": "/tmp/HUD1/raw/fixed-legacy-2.log",
       "trx": "/tmp/HUD1/raw/fixed-legacy-2.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "fixed-legacy",
@@ -1050,7 +1050,7 @@
       },
       "log": "/tmp/HUD1/raw/fixed-legacy-3.log",
       "trx": "/tmp/HUD1/raw/fixed-legacy-3.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     }
   ],
   "earlier_current_legacy_retries": [
@@ -1079,7 +1079,7 @@
       },
       "log": "/tmp/HUD1/raw/quiet-current-legacy-1.log",
       "trx": "/tmp/HUD1/raw/quiet-current-legacy-1.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "quiet-current-legacy",
@@ -1106,7 +1106,7 @@
       },
       "log": "/tmp/HUD1/raw/quiet-current-legacy-2.log",
       "trx": "/tmp/HUD1/raw/quiet-current-legacy-2.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "quiet-current-legacy",
@@ -1133,7 +1133,7 @@
       },
       "log": "/tmp/HUD1/raw/quiet-current-legacy-3.log",
       "trx": "/tmp/HUD1/raw/quiet-current-legacy-3.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     }
   ],
   "further_current_legacy_retries": [
@@ -1162,7 +1162,7 @@
       },
       "log": "/tmp/HUD1/raw/quiet-current-legacy-final-1.log",
       "trx": "/tmp/HUD1/raw/quiet-current-legacy-final-1.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "quiet-current-legacy-final",
@@ -1189,7 +1189,7 @@
       },
       "log": "/tmp/HUD1/raw/quiet-current-legacy-final-2.log",
       "trx": "/tmp/HUD1/raw/quiet-current-legacy-final-2.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "quiet-current-legacy-final",
@@ -1216,7 +1216,7 @@
       },
       "log": "/tmp/HUD1/raw/quiet-current-legacy-final-3.log",
       "trx": "/tmp/HUD1/raw/quiet-current-legacy-final-3.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     }
   ],
   "warp_fixture": [
@@ -1245,7 +1245,7 @@
       },
       "log": "/tmp/HUD1/raw/fixed-legacy-1.log",
       "trx": "/tmp/HUD1/raw/fixed-legacy-1.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "fixed-legacy",
@@ -1272,7 +1272,7 @@
       },
       "log": "/tmp/HUD1/raw/fixed-legacy-2.log",
       "trx": "/tmp/HUD1/raw/fixed-legacy-2.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "fixed-legacy",
@@ -1299,7 +1299,7 @@
       },
       "log": "/tmp/HUD1/raw/fixed-legacy-3.log",
       "trx": "/tmp/HUD1/raw/fixed-legacy-3.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "fixed-warp-positive",
@@ -1326,7 +1326,7 @@
       },
       "log": "/tmp/HUD1/raw/fixed-warp-positive-1.log",
       "trx": "/tmp/HUD1/raw/fixed-warp-positive-1.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "fixed-warp-positive",
@@ -1353,7 +1353,7 @@
       },
       "log": "/tmp/HUD1/raw/fixed-warp-positive-2.log",
       "trx": "/tmp/HUD1/raw/fixed-warp-positive-2.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     },
     {
       "cohort": "fixed-warp-positive",
@@ -1380,7 +1380,7 @@
       },
       "log": "/tmp/HUD1/raw/fixed-warp-positive-3.log",
       "trx": "/tmp/HUD1/raw/fixed-warp-positive-3.trx",
-      "cwd": "/home/domingo/allegiance-codex-hud1"
+      "cwd": "$WORKTREE"
     }
   ],
   "optin_showcase": [

@@ -135,7 +135,7 @@ ship's gauges can flash.
 
 ## 5. Build & test
 
-- `/home/domingo/.dotnet/dotnet build` → **0 warnings, 0 errors**.
+- `~/.dotnet/dotnet build` → **0 warnings, 0 errors**.
 - New/updated tests green in isolation:
   - `ProjectileHullHitCombatTests` — 4/4 (the two P463 flag cases + the two P364
     guards, with the P364 sector assertion updated for the widened recording).

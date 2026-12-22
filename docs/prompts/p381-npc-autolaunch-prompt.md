@@ -146,7 +146,7 @@ own. That one missing step is why miners "just sit there" instead of
   ship is completely unaffected (never auto-launches) — the `IsNpc`
   gate is the whole reason this is safe.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes expected.
 
 ## Deliverables

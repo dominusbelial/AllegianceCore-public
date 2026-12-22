@@ -163,7 +163,7 @@ folding the miner's side factor in:
   `ore × EffectiveOreCreditPerUnit()` (5 × 1.35 = 6.75/u), not `ore × 5`; the
   cumulative-treasury assertion sums per-sale `(long)` truncations.
 
-**Whole-solution build** `/home/domingo/.dotnet/dotnet build`: **0 warnings,
+**Whole-solution build** `~/.dotnet/dotnet build`: **0 warnings,
 0 errors**.
 
 **`dotnet test` — 3 consecutive runs** (Core 3650, ClientCore 351, MonoGame 1053

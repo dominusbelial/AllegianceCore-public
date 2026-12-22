@@ -3,7 +3,7 @@
 - Started: 2026-12-15T08:35:00-05:00
 - Base: `af3657701` "fix(parity): P1145 autopilot throttle-axis disengage, order-buoy release,
   mid-game joiner auto-donate default" (origin/master)
-- Lane: hermes, worktree `/home/domingo/wt-p1146`, branch `hermes/p1146`
+- Lane: hermes, worktree `~/wt-p1146`, branch `hermes/p1146`
 - Scope: client flight input only (desktop `Allegiance.ClientCore.Game`, browser
   `Allegiance.ClientCore.Game.Browser`, shared `Flight/FlightInput.cs`), tests, parity notes,
   GLOSSARY. Rust frozen and untouched; no server/sim change. No commits, pushes or `git stash` —
@@ -118,7 +118,7 @@ the two A-01b theory rows are renamed to the writer phrasing.
 
 All .NET runs waited on `/tmp/allegiance-test-tiers.lock` (`flock`) with
 `--disable-build-servers -nodeReuse:false -p:UseSharedCompilation=false`; `TMPDIR` stayed outside the worktree
-(`/home/domingo/.hermes/cache/scratch`, the `PlayerBundlePathsTests` rule). Build/test scratch is `.scratch/`
+(`~/.hermes/cache/scratch`, the `PlayerBundlePathsTests` rule). Build/test scratch is `.scratch/`
 inside the worktree (git-ignored); raw logs are copied to `~/allegiance-evidence/P1146/`.
 
 - **Build:** `dotnet build AllegianceCore.slnx -p:NuGetAudit=false` → **Build succeeded, 0 Warning(s), 0 Error(s)**

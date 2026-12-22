@@ -143,7 +143,7 @@ Live (`ChatTargetComposeLiveTests`): the loopback proof above.
 ## Build / test status
 
 - Whole solution (`AllegianceCore.slnx`, Debug) with
-  `/home/domingo/.dotnet/dotnet build`: **0 warnings, 0 errors**.
+  `~/.dotnet/dotnet build`: **0 warnings, 0 errors**.
 - The affected project `Allegiance.ClientCore.MonoGame.Tests` (contains every
   changed file and all 19 new tests): **clean 3× consecutively — 927/927 each**
   (15 s per run).

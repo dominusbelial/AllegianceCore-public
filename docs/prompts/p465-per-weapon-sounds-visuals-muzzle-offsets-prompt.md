@@ -64,8 +64,8 @@ This comes from the 2026-09-29 gameplay-parity pass.
   that run.
 - Live: fire two different weapons and confirm distinct sounds in the
   MonoGame audio log.
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-  `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs.
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+  `~/.dotnet/dotnet test` → 3 consecutive clean runs.
 
 ## Deliverables
 

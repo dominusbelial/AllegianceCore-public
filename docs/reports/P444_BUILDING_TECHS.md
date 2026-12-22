@@ -92,7 +92,7 @@ assertion (`hull 714 MUST be buyable at the garrison after the Supremacy is
 built`); test 2 still passes because it tests `Side.Techs` itself, which is the
 mechanism the gates are wired to.
 
-Whole-solution build: **0 warnings, 0 errors** (`/home/domingo/.dotnet/dotnet
+Whole-solution build: **0 warnings, 0 errors** (`~/.dotnet/dotnet
 build`). Related existing suites (P283 `LiveBuyGateDevelopmentTests`, P441
 `BuyLoadoutPricingLiveTests`, `TechTreeDevelopmentLiveTests`,
 `SideSwitchDevMaskLiveTests`, `P285PurchaseBuilderTargetLiveTests`) — all

@@ -133,7 +133,7 @@ many weapons/other equipment were chosen before or after it.
 
 ### 5a. Whole-solution build
 
-All seven `src` projects build clean with `/home/domingo/.dotnet/dotnet build -c Release`:
+All seven `src` projects build clean with `~/.dotnet/dotnet build -c Release`:
 
 ```
 Allegiance.Core        : 0 Warning(s) 0 Error(s)

@@ -3,7 +3,7 @@
 **Date:** 2026-10-09
 **Scope:** READ-ONLY. No code changed. One clean build of `AllegianceCore.slnx` (0 warnings / 0 errors) to confirm the tree was untouched.
 **Measured against:** local `Allegiance.Server` at 20 Hz (period 50 ms), map `m2xspiderw`, sides Alpha/Bravo (civ 1/3), live-settings (`testHarness`+`testUnlock`+`adminCheats`) on. MCP 10v10 arena (`spawn_scenario size=10 target_sector=Ganymede arena=true`) → 20 × "Adv Scout" combat bots, real combat occurred (25 kills, 6397 shots, TTK ≈ 4–5 s). Rendered by the headless MonoGame capture client (60 FPS render cadence).
-**Sources:** native = `/home/domingo/Development/Allegiance/src/` (commit 052f5179); port = `AllegianceCore` master (commit 59c7ee21).
+**Sources:** native = `$NATIVE_SRC/src/` (commit 052f5179); port = `AllegianceCore` master (commit 59c7ee21).
 
 ---
 

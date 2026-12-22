@@ -8,8 +8,8 @@ OUT = ROOT / 'docs/reports/P684_assets/final'
 OUT.mkdir(parents=True, exist_ok=True)
 os.chdir(ROOT)
 ENV = os.environ.copy()
-ENV.update(ALLEGIANCE_ARTWORK_PATH='/home/domingo/Development/Artwork',
-           ALLEGIANCE_NATIVE_SRC_PATH='/home/domingo/Development/Allegiance',
+ENV.update(ALLEGIANCE_ARTWORK_PATH='$ARTWORK',
+           ALLEGIANCE_NATIVE_SRC_PATH='$NATIVE_SRC',
            NUGET_HTTP_CACHE_PATH='/tmp/p684-nuget-cache', ALLEGIANCE_LIVE_P660_SHOWCASE='1')
 for flag in ('ALLEGIANCE_BROADCAST_SNAPSHOT','ALLEGIANCE_BROADCAST_ENCODE_ONCE','ALLEGIANCE_BROADCAST_TIERS'):
     ENV.pop(flag, None)

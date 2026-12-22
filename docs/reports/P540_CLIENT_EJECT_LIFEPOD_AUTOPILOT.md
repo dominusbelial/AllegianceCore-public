@@ -1,7 +1,7 @@
 # P540 — client handles EJECT(77): become the lifepod and autopilot to the nearest rescue point
 
 Branch: `master`, commit `a4c8adad` (amended after the 3× full-suite run). Not pushed.
-Build: `/home/domingo/.dotnet/dotnet build` — **0 warnings, 0 errors.**
+Build: `~/.dotnet/dotnet build` — **0 warnings, 0 errors.**
 
 ---
 

@@ -31,7 +31,7 @@ independent confirmations agree:
 
 **(a) The real running build printed its compile-time offsets.** The one live
 trial (section 5) ran the *existing* WOPR build on the Windows VM
-(`C:\Users\domingo\Allegiance\src\Wopr\Wopr\bin\x86\FZDebug-NoYellowComm`),
+(`C:\Users\USER\Allegiance\src\Wopr\Wopr\bin\x86\FZDebug-NoYellowComm`),
 whose `FM_S_PLAYERINFO` handler already prints `sizeof`/`offsetof` via debugf
 (a prior P31 probe, left in that build; the native repo itself is reverted).
 When the client processed our message it emitted, verbatim into
@@ -173,11 +173,11 @@ Reasoning for each placement decision:
 
 ## 5. The one live trial — delivery confirmed on the wire and at the client
 
-- Server: this host `192.168.0.140:6073`, `dotnet run --project
+- Server: this host `$LAN_HOST:6073`, `dotnet run --project
   src/Allegiance.Server` at P31a `07d20fb+mine`, one game (PCore001 +
   XXV_simple, 2 sides), `--capture /tmp/p31a.cap`.
-- Client: the existing WOPR build on VM `192.168.0.240`
-  (`Wopr.exe -d 192.168.0.140 6073`), ArtPath `C:\Source\git\Artwork` with all
+- Client: the existing WOPR build on VM `$LAN_HOST`
+  (`Wopr.exe -d $LAN_HOST 6073`), ArtPath `C:\Source\git\Artwork` with all
   627 `.cvh`. One trial, ~250s bounded, observer `-d` DirectTest; killed at the
   script cap (as designed), server then cleanly stopped (`[shutdown] clean:
   6811 ticks, 0 overruns`, port released).

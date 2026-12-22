@@ -140,10 +140,10 @@ removes the entire strategic arc of the original.
   side is eliminated.
 - A debug-mode test: with `DebugMode=true` and 0 connected players,
   elimination still produces `GAME_OVER` with the correct winner.
-- Build with `/home/domingo/.dotnet/dotnet build`: 0 warnings, 0 errors.
+- Build with `~/.dotnet/dotnet build`: 0 warnings, 0 errors.
   Bare `dotnet` on this box is a broken snap stub, so always use the full
   path.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean
+- Full suite with `~/.dotnet/dotnet test`, 3 consecutive clean
   runs. Only the pre-existing documented live-wire timing flakes are
   acceptable; name any flake you see.
 

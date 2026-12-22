@@ -24,7 +24,7 @@ far plane (the black wedges). Also `RasterizerState.CullCounterClockwise`
 (`:~148`) while viewing the dome **from inside** may cull the faces you
 should see. Native draws it in a Z-less layer with no clipping.
 
-**Video (Domingo, 2026-10-08):** `/home/domingo/Videos/2026-10-08 08-09-24.mp4`. "I can see the art but when I
+**Video (Domingo, 2026-10-08):** `~/Videos/2026-10-08 08-09-24.mp4`. "I can see the art but when I
 rotate the ship I see a black patch, kind of like the black-world bug." A
 black region that moves with the view direction fits (a) the dome offset by
 `cameraEye` (part of it falls behind the camera/past the far plane, so some view

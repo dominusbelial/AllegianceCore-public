@@ -159,7 +159,7 @@ green); restoring the call turned them green again.
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` clean (0 warnings, 0 errors) across the
+- `~/.dotnet/dotnet build` clean (0 warnings, 0 errors) across the
   solution.
 - New tests pass in isolation: 5/5.
 - Full-suite baseline moved **2960 → 2965** (P193 baseline 2960 + the 5 above).

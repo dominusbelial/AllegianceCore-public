@@ -1,8 +1,8 @@
-# P175 — stop hardcoding `/home/domingo/...` artwork/native-source paths
+# P175 — stop hardcoding `~/...` artwork/native-source paths
 
 Domingo caught this directly (not delegated — implemented in-session):
-`/home/domingo/Development/Artwork` (the separate asset checkout) and
-`/home/domingo/Development/Allegiance` (the native C++ reference tree) were
+`$ARTWORK` (the separate asset checkout) and
+`$NATIVE_SRC` (the native C++ reference tree) were
 hardcoded absolute paths baked into the repo — a real blocker for anyone
 else who clones it ahead of the eventual open-source release. The initial
 sweep found 5 locations; Domingo caught that this undercounted badly — a
@@ -16,7 +16,7 @@ files touched.
 
 Every file had:
 ```csharp
-private const string ArtRoot = "/home/domingo/Development/Artwork";
+private const string ArtRoot = "$ARTWORK";
 ```
 Mechanically replaced (one `sed` pass across all 86, then verified with a
 fresh grep) with:
@@ -29,14 +29,14 @@ internal static class TestArtRoot
 {
     public static readonly string Value =
         Environment.GetEnvironmentVariable("ALLEGIANCE_ARTWORK_PATH")
-        ?? "/home/domingo/Development/Artwork";
+        ?? "$ARTWORK";
 }
 ```
 
 **One file didn't match the mechanical pattern** —
 `CarrierLandingTriggerTests.cs` used the path as a *method default
 parameter value* (`ProductionStyleArtPathCache(string artPath =
-"/home/domingo/Development/Artwork")`), not a field. A default parameter
+"$ARTWORK")`), not a field. A default parameter
 value must be a compile-time constant in C#, so `TestArtRoot.Value` (a
 `static readonly` field) can't be substituted directly. Fixed by hand:
 changed the parameter to `string? artPath = null` with
@@ -87,9 +87,9 @@ documenting both env vars and the example file.
   0 warnings, 0 errors (`TreatWarningsAsErrors=true` repo-wide, so this
   matters).
 - Final grep sweep confirming completeness:
-  - `"/home/domingo/Development/Artwork"` appears in exactly one file left:
+  - `"$ARTWORK"` appears in exactly one file left:
     `TestArtRoot.cs`'s own fallback default.
-  - `"/home/domingo/Development/Allegiance"` appears in exactly two files
+  - `"$NATIVE_SRC"` appears in exactly two files
     left: `Corpus.cs`/`CvhCorpus.cs`'s own fallback defaults.
 - 3 consecutive full-suite `dotnet test` runs on
   `Allegiance.Core.Tests.csproj` (scoped deliberately — a second, unrelated

@@ -98,8 +98,8 @@ This came out of the 2026-09-29 gameplay-parity pass (weapons feel).
   round exists before the server echo. Record it in the report.
 - Live proof against a real server: timestamps from the MonoGame log show
   the shot and sound at the trigger frame, and exactly one sound per shot.
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-  `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs. Only the
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+  `~/.dotnet/dotnet test` → 3 consecutive clean runs. Only the
   pre-existing documented timing flakes are acceptable; name them.
 
 ## Deliverables

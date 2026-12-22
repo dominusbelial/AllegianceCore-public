@@ -15,7 +15,7 @@ seam — no new mechanism.
 
 Read the native enum directly:
 
-`/home/domingo/Development/Allegiance/src/Inc/Messages.h:188-195`
+`$NATIVE_SRC/src/Inc/Messages.h:188-195`
 ```cpp
 enum ShipDeleteReason
 {
@@ -32,7 +32,7 @@ DEFINE_FEDMSG(S, SHIP_DELETE, 20) // when the ship is really not in the sector a
 So `OUTOFRANGE=0, KILLED=1, LEFTSECTOR=2, DOCKED=3, LOGGEDOFF=4, TERMINATE=5,
 SUPERCEDED=6`. **`SDR_LOGGEDOFF = 4` confirmed** — matches the prompt's ordinal.
 (The native `Messages.h` is not vendored inside `AllegianceCore`; it lives in
-the sibling native checkout `/home/domingo/Development/Allegiance`.)
+the sibling native checkout `$NATIVE_SRC`.)
 
 ---
 
@@ -64,7 +64,7 @@ so the double-release case (LOGOFF, then the transport's own `OnPeerLeft`) is a
 no-op on the second call.
 
 `RetireShipOnDisconnect(LiveShip)` (added at `Server.cs`) is the port's analogue
-of native `CFSShip::~CFSShip` (`/home/domingo/Development/Allegiance/src/FedSrv/fsship.cpp:58-68`):
+of native `CFSShip::~CFSShip` (`$NATIVE_SRC/src/FedSrv/fsship.cpp:58-68`):
 ```cpp
 CFSShip::~CFSShip()
 {
@@ -80,7 +80,7 @@ Three steps, each mirroring native with a reused port mechanism:
 
 ### Finding #3 — boarded children: detached (ejected), not destroyed
 
-Native `CshipIGC::Terminate` (`/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:205-262`)
+Native `CshipIGC::Terminate` (`$NATIVE_SRC/src/Igc/shipIGC.cpp:205-262`)
 handles children with the comment "**Blow away the children**"
 (`shipIGC.cpp:243-250`): it calls `SetParentShip(NULL)` on each child. Critically,
 `SetParentShip(NULL)` is **not** destruction — the NULL-parent branch

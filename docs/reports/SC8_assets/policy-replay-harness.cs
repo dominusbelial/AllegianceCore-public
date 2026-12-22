@@ -74,6 +74,6 @@ public sealed class ZZSC8CountHarness
         }
         lines.Add("fighter_scenario " + string.Join(" ", fighterAll.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}={kv.Value}")));
 
-        File.AppendAllText("/home/domingo/allegiance-pi-sc8/.scratch/sc8-count.txt", string.Join("\n", lines) + "\n");
+        File.AppendAllText("$WORKTREE/.scratch/sc8-count.txt", string.Join("\n", lines) + "\n");
     }
 }

@@ -25,7 +25,7 @@
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] receive.decouple = false (receive-worker decode; tick-boundary apply)
 [boot] transport listening on 0.0.0.0:37687 (all interfaces)
 [boot] game 'P734b local two-match showcase' generating map: topology=Brawl, 1 sectors / 0 warps / 2 stations / 24 asteroids
@@ -10892,7 +10892,7 @@
 [p699] pod bot mcp-b126-5899 (ship 8222) RESTARTED at station 0 after true death — not a home dock
 [loadout] mcp-b126-5899: dockType=115; role=Scout; techBits=281; hull role score=648000.00; fixed guns by anti-ship DPS (interceptors favor reach), support by strength/thrust/role; stable ID ties; legal nonobsolete human hull 92 'Lxy Scout'; cost=8000; Weapon@0=197 'PE Vul Can 2' x1, Shield@0=42 'Sm Shield 3' x1, Magazine@0=108 'SRM Dumb 3 QL' x4, Dispenser@0=195 'Nova Bomb Reactor [T]' x1, ChaffLauncher@0=86 'Counter 3' x5
 Unhandled exception. System.OperationCanceledException: Proof canceled by task controller
-   at Program.<Main>$(String[] args) in /home/domingo/allegiance-codex-p734b/docs/reports/P734b_assets/showcase/Program.cs:line 65
+   at Program.<Main>$(String[] args) in $WORKTREE/docs/reports/P734b_assets/showcase/Program.cs:line 65
 [ping] 53 <- echo (client 0, server 33650)
 [loadout] 127 ship 8222: swapping base hull 444 ('Lifepod') -> 92 ('Lxy Scout') — in-place SetBaseHullType (native PurchaseShipLoadout, shipIGC.h:1019-1020; P488 successor )
 [moneychange] side 0 -> MONEY_CHANGE(60) dMoney=-500 sidTo=8222 sidFrom=NA to 91 peer(s)

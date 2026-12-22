@@ -23,7 +23,7 @@
   "failures": [
     {
       "name": "Allegiance.Core.Tests.MissionRotationLiveTests.Finished_mission_rotates_to_fresh_notstarted_and_new_joiner_starts",
-      "error": "\n      \n        \n          Assert.Contains() Failure: Filter not matched in collection\nCollection: []\n             at Allegiance.Core.Tests.MissionRotationLiveTests.Finished_mission_rotates_to_fresh_notstarted_and_new_joiner_starts() in /home/domingo/allegiance-codex-p702/tests/Allegiance.Core.Tests/MissionRotationLiveTests.cs:line 181\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
+      "error": "\n      \n        \n          Assert.Contains() Failure: Filter not matched in collection\nCollection: []\n             at Allegiance.Core.Tests.MissionRotationLiveTests.Finished_mission_rotates_to_fresh_notstarted_and_new_joiner_starts() in $WORKTREE/tests/Allegiance.Core.Tests/MissionRotationLiveTests.cs:line 181\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
     }
   ]
 }

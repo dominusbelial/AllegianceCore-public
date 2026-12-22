@@ -68,18 +68,18 @@ Server log (verbatim, key line):
 [create] peer 1 't14Bot@BOT' -> EXPORT hull 1 ship 8096 side 0
 ```
 
-## Live test (server on Linux host 192.168.0.140, T14 WOPR build on VM 192.168.0.240)
+## Live test (server on Linux host $LAN_HOST, T14 WOPR build on VM $LAN_HOST)
 
 Used the **existing** T14/P26 WOPR build
-(`C:\Users\domingo\Allegiance\src\Wopr\Wopr\bin\x86\FZDebug-NoYellowComm\Wopr.exe`,
+(`C:\Users\USER\Allegiance\src\Wopr\Wopr\bin\x86\FZDebug-NoYellowComm\Wopr.exe`,
 08/30 17:42:49) — binary still present, so no rebuild. Ran
-`Wopr.exe -d 192.168.0.140 6073`. Config verified: `ServerAddress=192.168.0.140`,
+`Wopr.exe -d $LAN_HOST 6073`. Config verified: `ServerAddress=$LAN_HOST`,
 `ServerPort=6073`, `UseTcpTransport=true`, registry auth guid `T14BOTGUID`.
 
 WOPR stdout (verbatim):
 ```
-[t14] TeamDirectorDirectTest.Run(192.168.0.140,6073)
-[t14] Configuration.ServerAddress='192.168.0.140' ServerPort=6073 directConnect=True
+[t14] TeamDirectorDirectTest.Run($LAN_HOST,6073)
+[t14] Configuration.ServerAddress='$LAN_HOST' ServerPort=6073 directConnect=True
 [t14] Creating player 't14Bot@BOT' (side 0, pilot).
 Creating player: t14Bot@BOT
 ScoutExploreMap t14Bot@BOT: AttachMessages

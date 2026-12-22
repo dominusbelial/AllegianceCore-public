@@ -57,4 +57,4 @@ base:   P700 local 15v15: 108.6s, samples=1085, reached=29/30, longest speed<1 w
 ## Fast tier
 fast: 9867 tests, 283.0s, PASS
 
-PASS: /home/domingo/allegiance-pi-p777/TestResults/tiers-20261021T233323.441977Z/summary.json
+PASS: $WORKTREE/TestResults/tiers-20261021T233323.441977Z/summary.json

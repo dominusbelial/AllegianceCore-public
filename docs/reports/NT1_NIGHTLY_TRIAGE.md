@@ -1,7 +1,7 @@
 # NT-1 — triage of the two untriaged nightly failures
 
 Base: master `30c8912c` (re-checked at dispatch: `git log -1` = `30c8912c`).
-Worktree: `/home/domingo/allegiance-pi-nt1`, branch `pi/nt1`. No commit/push; changes
+Worktree: `$WORKTREE`, branch `pi/nt1`. No commit/push; changes
 left in the working tree. Raw logs/TRX are outside the repo at
 `~/allegiance-evidence/NT1/`, linked below.
 

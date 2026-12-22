@@ -8,7 +8,7 @@ The existing tech selector already purchases compatible cloak parts when the sid
 
 ## Native evidence
 
-Paths below are relative to `/home/domingo/Development/Allegiance/src/`.
+Paths below are relative to `$NATIVE_SRC/src/`.
 
 | Rule | Native source |
 | --- | --- |
@@ -56,4 +56,4 @@ The local showcase uses a generated SingleRing map, 15 bots per side, civ 35 on 
 
 The first setup attempt was rejected by the server's configuration limits before play (income 50000 and research scale 256). A second setup omitted the rendezvous and was stopped at roughly four minutes: its combat fleets remained at home, so the kill-triggered finale stayed armed. A third mixed-civ 1/35 run reached 4 cloak activations on side 0 and 240 on side 1 before game over, below the unchanged floor of five on side 0. A catalogue diagnostic confirms that civ 1 first buys a cloak-bearing bomber at generated-plan step 147, versus step 30 for civ 35. The final proof therefore mirrors civ 35. None of these preliminary attempts is qualification evidence. Their diagnostics are retained with the raw evidence.
 
-Raw TRX, logs and progress samples are retained in [the ignored evidence directory](/home/domingo/allegiance-codex-sc3/.verify-sc3-evidence/). The sandbox permits writes only to this worktree and `/tmp`; attempts to create `/home/domingo/allegiance-scratch/SC3` and `/home/domingo/allegiance-evidence/SC3` both failed with “Read-only file system.” Consequently this task used ignored workspace scratch/evidence directories and did not put scratch in `/tmp`. Temporary scratch and generated project build outputs were deleted after validation; only the report-linked evidence remains. Passing live snapshots under `qualified-live/` and parking snapshots under `qualified-parking/` are authoritative; preliminary progress samples are not qualification results. No commits or pushes were made.
+Raw TRX, logs and progress samples are retained in [the ignored evidence directory]($WORKTREE/.verify-sc3-evidence/). The sandbox permits writes only to this worktree and `/tmp`; attempts to create `$WORKTREE/SC3` and `$WORKTREE/SC3` both failed with “Read-only file system.” Consequently this task used ignored workspace scratch/evidence directories and did not put scratch in `/tmp`. Temporary scratch and generated project build outputs were deleted after validation; only the report-linked evidence remains. Passing live snapshots under `qualified-live/` and parking snapshots under `qualified-parking/` are authoritative; preliminary progress samples are not qualification results. No commits or pushes were made.

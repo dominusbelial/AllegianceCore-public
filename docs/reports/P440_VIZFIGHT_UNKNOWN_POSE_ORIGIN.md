@@ -188,7 +188,7 @@ frame with a missing `hasPose` is unchanged (`inScene:true`).
 - `dotnet build -c Release AllegianceCore.slnx` → **0 warnings, 0 errors**.
 
 (Bare `dotnet` is the broken snap stub; the full path
-`/home/domingo/.dotnet/dotnet` was used throughout.)
+`~/.dotnet/dotnet` was used throughout.)
 
 ### Full suite — 3 consecutive clean runs
 

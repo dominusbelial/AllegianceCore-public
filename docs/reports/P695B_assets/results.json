@@ -33,11 +33,11 @@
       "failed": [
         {
           "name": "Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Afterburner_speed_limit_matches_side_scaled_flight_thrust",
-          "message": "\n      \n        \n          Assert.Empty() Failure: Collection was not empty\nCollection: [Tuple (1, [52, 0, 183, 0, 100, \u00b7\u00b7\u00b7])]\n             at Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Afterburner_speed_limit_matches_side_scaled_flight_thrust() in /home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests/P655GameStateIntegrityTests.cs:line 166\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
+          "message": "\n      \n        \n          Assert.Empty() Failure: Collection was not empty\nCollection: [Tuple (1, [52, 0, 183, 0, 100, \u00b7\u00b7\u00b7])]\n             at Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Afterburner_speed_limit_matches_side_scaled_flight_thrust() in $WORKTREE/tests/Allegiance.Core.Tests/P655GameStateIntegrityTests.cs:line 166\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
         },
         {
           "name": "Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Corrected_client_converges_after_server_moves_beyond_old_travel_anchor",
-          "message": "\n      \n        \n          Assert.Empty() Failure: Collection was not empty\nCollection: [Tuple (1, [52, 0, 183, 0, 100, \u00b7\u00b7\u00b7])]\n             at Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Corrected_client_converges_after_server_moves_beyond_old_travel_anchor() in /home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests/P655GameStateIntegrityTests.cs:line 126\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
+          "message": "\n      \n        \n          Assert.Empty() Failure: Collection was not empty\nCollection: [Tuple (1, [52, 0, 183, 0, 100, \u00b7\u00b7\u00b7])]\n             at Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Corrected_client_converges_after_server_moves_beyond_old_travel_anchor() in $WORKTREE/tests/Allegiance.Core.Tests/P655GameStateIntegrityTests.cs:line 126\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
         }
       ],
       "skipped": [],
@@ -48,7 +48,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.NativeOwnShipFlightLiveTests.Native_own_ship_flight_accepts_poses_in_normal_flight_and_recovers_from_reset",
@@ -85,7 +85,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.NativeOwnShipFlightLiveTests.Native_own_ship_flight_accepts_poses_in_normal_flight_and_recovers_from_reset",
@@ -122,7 +122,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.NativeOwnShipFlightLiveTests.Native_own_ship_flight_accepts_poses_in_normal_flight_and_recovers_from_reset",
@@ -159,7 +159,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.ControlChange_MovesPoseOnSameStep",
@@ -196,7 +196,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.ControlChange_MovesPoseOnSameStep",
@@ -233,7 +233,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.ControlChange_MovesPoseOnSameStep",
@@ -270,7 +270,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.Freeze_HoldsPose_UntilResume",
@@ -307,7 +307,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.Freeze_HoldsPose_UntilResume",
@@ -344,7 +344,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.Freeze_HoldsPose_UntilResume",
@@ -381,7 +381,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.NoHull_StepIsInert",
@@ -418,7 +418,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.NoHull_StepIsInert",
@@ -455,7 +455,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.NoHull_StepIsInert",
@@ -492,7 +492,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.ReportedState_ReflectsLastSteppedControls",
@@ -529,7 +529,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.ReportedState_ReflectsLastSteppedControls",
@@ -566,7 +566,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.ReportedState_ReflectsLastSteppedControls",
@@ -603,7 +603,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.Seed_SnapsToServerPose_AndContinues",
@@ -640,7 +640,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.Seed_SnapsToServerPose_AndContinues",
@@ -677,7 +677,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.Seed_SnapsToServerPose_AndContinues",
@@ -714,7 +714,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.Throttle_AdvancesPositionAlongForward",
@@ -751,7 +751,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.Throttle_AdvancesPositionAlongForward",
@@ -788,7 +788,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.Tests.OwnShipSimulatorTests.Throttle_AdvancesPositionAlongForward",
@@ -825,7 +825,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Illegal_position_is_invalid_pose_ignored",
@@ -862,7 +862,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Illegal_position_is_invalid_pose_ignored",
@@ -899,7 +899,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Illegal_position_is_invalid_pose_ignored",
@@ -936,7 +936,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Legacy_Time0_zero_pose_update_still_applies_controls",
@@ -973,7 +973,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Legacy_Time0_zero_pose_update_still_applies_controls",
@@ -1010,7 +1010,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Legacy_Time0_zero_pose_update_still_applies_controls",
@@ -1047,7 +1047,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Native_pose_over_20m_is_rejected_and_sends_SHIP_RESET_with_new_cookie",
@@ -1084,7 +1084,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Native_pose_over_20m_is_rejected_and_sends_SHIP_RESET_with_new_cookie",
@@ -1121,7 +1121,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Native_pose_over_20m_is_rejected_and_sends_SHIP_RESET_with_new_cookie",
@@ -1158,7 +1158,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Native_pose_within_20m_is_accepted_and_applied",
@@ -1195,7 +1195,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Native_pose_within_20m_is_accepted_and_applied",
@@ -1232,7 +1232,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Native_pose_within_20m_is_accepted_and_applied",
@@ -1269,7 +1269,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.ShipReset_round_trips_on_the_wire",
@@ -1306,7 +1306,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.ShipReset_round_trips_on_the_wire",
@@ -1343,7 +1343,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.ShipReset_round_trips_on_the_wire",
@@ -1380,7 +1380,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Stale_update_is_out_of_date_pose_ignored",
@@ -1417,7 +1417,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Stale_update_is_out_of_date_pose_ignored",
@@ -1454,7 +1454,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Stale_update_is_out_of_date_pose_ignored",
@@ -1491,7 +1491,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Wrong_cookie_drops_the_update_whole",
@@ -1528,7 +1528,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Wrong_cookie_drops_the_update_whole",
@@ -1565,7 +1565,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P507OwnShipModelLiveTests.Wrong_cookie_drops_the_update_whole",
@@ -1602,7 +1602,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Afterburner_speed_limit_matches_side_scaled_flight_thrust",
@@ -1639,7 +1639,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Afterburner_speed_limit_matches_side_scaled_flight_thrust",
@@ -1676,7 +1676,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Afterburner_speed_limit_matches_side_scaled_flight_thrust",
@@ -1713,7 +1713,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Coasting_rounding_cannot_ratchet_authorized_momentum",
@@ -1750,7 +1750,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Coasting_rounding_cannot_ratchet_authorized_momentum",
@@ -1787,7 +1787,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Coasting_rounding_cannot_ratchet_authorized_momentum",
@@ -1824,7 +1824,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Corrected_client_converges_after_server_moves_beyond_old_travel_anchor",
@@ -1861,7 +1861,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Corrected_client_converges_after_server_moves_beyond_old_travel_anchor",
@@ -1898,7 +1898,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Corrected_client_converges_after_server_moves_beyond_old_travel_anchor",
@@ -1935,7 +1935,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Delayed_coasting_snapshot_is_checked_at_server_time",
@@ -1972,7 +1972,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Delayed_coasting_snapshot_is_checked_at_server_time",
@@ -2009,7 +2009,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Delayed_coasting_snapshot_is_checked_at_server_time",
@@ -2046,7 +2046,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_First_pose_after_reposition_tolerates_the_native_clock_window",
@@ -2083,7 +2083,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_First_pose_after_reposition_tolerates_the_native_clock_window",
@@ -2120,7 +2120,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_First_pose_after_reposition_tolerates_the_native_clock_window",
@@ -2157,7 +2157,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Fitted_afterburner_speed_and_coasting_are_legal_excess_speed_is_corrected",
@@ -2194,7 +2194,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Fitted_afterburner_speed_and_coasting_are_legal_excess_speed_is_corrected",
@@ -2231,7 +2231,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Fitted_afterburner_speed_and_coasting_are_legal_excess_speed_is_corrected",
@@ -2268,7 +2268,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Inactive_afterburner_does_not_authorize_boost_velocity",
@@ -2305,7 +2305,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Inactive_afterburner_does_not_authorize_boost_velocity",
@@ -2342,7 +2342,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Inactive_afterburner_does_not_authorize_boost_velocity",
@@ -2379,7 +2379,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Increasing_timestamps_cannot_walk_the_latency_tolerance_each_tick",
@@ -2416,7 +2416,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Increasing_timestamps_cannot_walk_the_latency_tolerance_each_tick",
@@ -2453,7 +2453,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Increasing_timestamps_cannot_walk_the_latency_tolerance_each_tick",
@@ -2490,7 +2490,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Legitimate_motion_after_several_seconds_of_packet_loss_is_accepted",
@@ -2527,7 +2527,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Legitimate_motion_after_several_seconds_of_packet_loss_is_accepted",
@@ -2564,7 +2564,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Legitimate_motion_after_several_seconds_of_packet_loss_is_accepted",
@@ -2601,7 +2601,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Packet_teleport_chain_and_speed_hack_fail_normal_pose_works",
@@ -2638,7 +2638,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Packet_teleport_chain_and_speed_hack_fail_normal_pose_works",
@@ -2675,7 +2675,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Packet_teleport_chain_and_speed_hack_fail_normal_pose_works",
@@ -2712,7 +2712,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Repeated_corrections_do_not_refill_client_travel_credit",
@@ -2749,7 +2749,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Repeated_corrections_do_not_refill_client_travel_credit",
@@ -2786,7 +2786,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Repeated_corrections_do_not_refill_client_travel_credit",
@@ -2823,7 +2823,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Server_reposition_rebases_travel_budget_without_a_correction",
@@ -2860,7 +2860,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Server_reposition_rebases_travel_budget_without_a_correction",
@@ -2897,7 +2897,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.Core.Tests.P655GameStateIntegrityTests.H11_Server_reposition_rebases_travel_budget_without_a_correction",
@@ -2934,7 +2934,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.MonoGame.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_joins_moves_and_warps_after_automatic_rotations",
@@ -2971,7 +2971,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.MonoGame.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_joins_moves_and_warps_after_automatic_rotations",
@@ -3008,7 +3008,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.MonoGame.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_joins_moves_and_warps_after_automatic_rotations",
@@ -3045,7 +3045,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.MonoGame.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests",
         "--no-build",
         "--logger",
         "trx;LogFileName=full-Allegiance.ClientCore.MonoGame.Tests.trx",
@@ -3093,7 +3093,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.Tests",
         "--no-build",
         "--logger",
         "trx;LogFileName=full-Allegiance.ClientCore.Tests.trx",
@@ -3128,7 +3128,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.Core.Tests",
+        "$WORKTREE/tests/Allegiance.Core.Tests",
         "--no-build",
         "--logger",
         "trx;LogFileName=full-Allegiance.Core.Tests.trx",
@@ -3163,7 +3163,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.MonoGame.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_flies_for_ten_minutes_with_turns_boost_tidi_and_recovers_from_correction",
@@ -3200,7 +3200,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.MonoGame.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_flies_for_ten_minutes_with_turns_boost_tidi_and_recovers_from_correction",
@@ -3237,7 +3237,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.MonoGame.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_flies_for_ten_minutes_with_turns_boost_tidi_and_recovers_from_correction",
@@ -3274,7 +3274,7 @@
       "command": [
         "dotnet",
         "test",
-        "/home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.MonoGame.Tests",
+        "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests",
         "--no-build",
         "--filter",
         "FullyQualifiedName=Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_flies_for_ten_minutes_with_turns_boost_tidi_and_recovers_from_correction",
@@ -3306,7 +3306,7 @@
       "failed": [
         {
           "name": "Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_flies_for_ten_minutes_with_turns_boost_tidi_and_recovers_from_correction",
-          "message": "\n      \n        \n          System.NullReferenceException : Object reference not set to an instance of an object.\n             at Allegiance.ClientCore.MonoGame.Game1.EngageAutopilotToward(AutopilotTarget at, String logPrefix) in /home/domingo/allegiance-codex-p695b/src/Allegiance.ClientCore.Game/Game1.Eject.cs:line 163\n   at Allegiance.ClientCore.MonoGame.Game1.HandleOwnShipEject(ClientWorld world, ShipEntity mine) in /home/domingo/allegiance-codex-p695b/src/Allegiance.ClientCore.Game/Game1.Eject.cs:line 125\n   at Allegiance.ClientCore.MonoGame.Game1.UpdateOwnShipSimulation(ClientWorld world, ShipEntity mine, ServerShipUpdate up) in /home/domingo/allegiance-codex-p695b/src/Allegiance.ClientCore.Game/Game1.Prediction.cs:line 133\n   at InvokeStub_Game1.UpdateOwnShipSimulation(Object, Span`1)\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\n        \n      \n    "
+          "message": "\n      \n        \n          System.NullReferenceException : Object reference not set to an instance of an object.\n             at Allegiance.ClientCore.MonoGame.Game1.EngageAutopilotToward(AutopilotTarget at, String logPrefix) in $WORKTREE/src/Allegiance.ClientCore.Game/Game1.Eject.cs:line 163\n   at Allegiance.ClientCore.MonoGame.Game1.HandleOwnShipEject(ClientWorld world, ShipEntity mine) in $WORKTREE/src/Allegiance.ClientCore.Game/Game1.Eject.cs:line 125\n   at Allegiance.ClientCore.MonoGame.Game1.UpdateOwnShipSimulation(ClientWorld world, ShipEntity mine, ServerShipUpdate up) in $WORKTREE/src/Allegiance.ClientCore.Game/Game1.Prediction.cs:line 133\n   at InvokeStub_Game1.UpdateOwnShipSimulation(Object, Span`1)\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)\n        \n      \n    "
         }
       ],
       "skipped": []
@@ -3348,7 +3348,7 @@
       "failed": [
         {
           "name": "Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_flies_for_ten_minutes_with_turns_boost_tidi_and_recovers_from_correction",
-          "message": "\n      \n        \n          System.Reflection.AmbiguousMatchException : Ambiguous match found for 'Allegiance.Server.Server Void SendPeer(Allegiance.Core.Transport.ConnectionId, Allegiance.Server.BroadcastPacket)'.\n             at System.RuntimeType.GetMethodImplCommon(String name, Int32 genericParameterCount, BindingFlags bindingAttr, Binder binder, CallingConventions callConv, Type[] types, ParameterModifier[] modifiers)\n   at System.Type.GetMethod(String name, BindingFlags bindingAttr)\n   at Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Call(Object target, String name, Object[] args) in /home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.MonoGame.Tests/P695HumanShipUpdatesLiveTests.cs:line 29\n   at Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_flies_for_ten_minutes_with_turns_boost_tidi_and_recovers_from_correction() in /home/domingo/allegiance-codex-p695b/tests/Allegiance.ClientCore.MonoGame.Tests/P695HumanShipUpdatesLiveTests.cs:line 116\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
+          "message": "\n      \n        \n          System.Reflection.AmbiguousMatchException : Ambiguous match found for 'Allegiance.Server.Server Void SendPeer(Allegiance.Core.Transport.ConnectionId, Allegiance.Server.BroadcastPacket)'.\n             at System.RuntimeType.GetMethodImplCommon(String name, Int32 genericParameterCount, BindingFlags bindingAttr, Binder binder, CallingConventions callConv, Type[] types, ParameterModifier[] modifiers)\n   at System.Type.GetMethod(String name, BindingFlags bindingAttr)\n   at Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Call(Object target, String name, Object[] args) in $WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P695HumanShipUpdatesLiveTests.cs:line 29\n   at Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_flies_for_ten_minutes_with_turns_boost_tidi_and_recovers_from_correction() in $WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P695HumanShipUpdatesLiveTests.cs:line 116\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
         }
       ],
       "skipped": []

@@ -48,7 +48,7 @@ Method: ran the **exact** `C:\1\raw_loop.ps1` (P79's own script, verified
 against P79's report: `-me 2`, redirect to per-attempt files, `WindowStyle
 Hidden`, 22 s bound, `Stop-Process` between, native `debug.log` copied per
 run), `-Runs 10`. Same backend config the deployed client points at
-(`192.168.0.140:42069`, this box, `vizfight explore` transport).
+(`$LAN_HOST:42069`, this box, `vizfight explore` transport).
 
 Verbatim result:
 

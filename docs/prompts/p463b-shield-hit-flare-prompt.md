@@ -57,8 +57,8 @@ shield-absorbed hits; this task draws the flare.
   intended API and record the failing run.
 - A live screenshot or capture: shoot a shielded ship and see the flare,
   and see it on our own ship when hit.
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-  `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs.
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+  `~/.dotnet/dotnet test` → 3 consecutive clean runs.
 
 ## Deliverables
 

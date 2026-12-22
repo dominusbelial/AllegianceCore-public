@@ -82,8 +82,8 @@ This came out of the 2026-09-29 gameplay-parity pass.
 - Live: ram an asteroid and a teammate. Confirm the sound on both sides.
   If P449b has landed, also confirm the camera jiggle on your own screen
   only.
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-  `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs.
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+  `~/.dotnet/dotnet test` → 3 consecutive clean runs.
 
 ## Deliverables
 

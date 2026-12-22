@@ -82,7 +82,7 @@ the native scheme (`docs/reports/P445_PERSISTENT_THROTTLE.md`).
   - S ramps toward −1 and clamps;
   - the composing gate blocks ramping;
   - the wheel direction mapping is right under the observed platform values.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
   **Report only numbers you actually measured.**

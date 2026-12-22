@@ -72,8 +72,8 @@ Each test **fails first**; record that.
 - `MaxShieldShip` raises absorption capacity.
 - `ShieldRegenerationShip` speeds regeneration.
 - `MaxEnergy` raises the ceiling, and P461's recharge clamps to it.
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-  `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs.
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+  `~/.dotnet/dotnet test` → 3 consecutive clean runs.
 
 ## Deliverables
 

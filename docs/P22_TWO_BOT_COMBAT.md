@@ -1,6 +1,6 @@
 # P22 — real two-bot combat on the actual `Allegiance.Bot` console app
 
-Date: 2026-08-30 · Branch `master` · Repo `/home/domingo/Development/AllegianceCore`
+Date: 2026-08-30 · Branch `master` · Repo `$REPO`
 
 ## What P22 does
 

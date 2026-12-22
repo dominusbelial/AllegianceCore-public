@@ -41,7 +41,7 @@ per-side sweep nor `SeenBySide` is the input this family consumes.
 ## 1. Investigation — what the real native mechanism does (re-read fresh)
 
 All cited lines were re-read in
-`/home/domingo/Development/Allegiance/src/FedSrv/FedSrv.CPP` during this task,
+`$NATIVE_SRC/src/FedSrv/FedSrv.CPP` during this task,
 not trusted from any summary.
 
 ### 1.1 Candidate construction (`FedSrv.CPP:3723-3817`)

@@ -1,6 +1,6 @@
 # P539c — MCP bots: one side doesn't acquire enemies and parks at alephs. Find the side-dependent root cause
 
-Branch: `master`, not pushed. Build: `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug` — **0 warnings, 0 errors**.
+Branch: `master`, not pushed. Build: `~/.dotnet/dotnet build AllegianceCore.slnx -c Debug` — **0 warnings, 0 errors**.
 
 > **Headline finding (measured, not assumed).** After deterministic per-side
 > reproduction, **there is no side-dependent port bug** in cross-side target

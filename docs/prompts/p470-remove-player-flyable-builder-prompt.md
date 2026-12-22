@@ -78,8 +78,8 @@ constructor and miner hulls are the ones with a negative (0xFF-style) id.
 - The drone-builds-station end-to-end test from step 3 passes.
 - `grep -rn "SetBuilderTarget\|BuilderTargetsFor\|IsBuilderConstructible" src tests`
   returns nothing.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
-  warnings and 0 errors. Full `/home/domingo/.dotnet/dotnet test`, 3
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
+  warnings and 0 errors. Full `~/.dotnet/dotnet test`, 3
   consecutive clean runs. Only the pre-existing documented live-wire timing
   flakes are acceptable, and each one seen must be named.
 

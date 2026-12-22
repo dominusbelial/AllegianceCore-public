@@ -74,7 +74,7 @@ kind of struggle to keep the ship steady or without any movement".
   - the quadratic and linear curve values;
   - full deflection still reaches ±1;
   - the joystick path's existing P380 tests stay green.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
   **Report only numbers you actually measured.**

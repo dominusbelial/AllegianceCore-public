@@ -12,7 +12,7 @@ is open.
 
 ## Native behaviour used as the model
 
-Native citations resolve against `/home/domingo/Development/Allegiance/src/`. Native
+Native citations resolve against `$NATIVE_SRC/src/`. Native
 panes are mouse-driven `ButtonPane`s; the close action on each pane's **Back** button is
 the behaviour Escape now reuses. Native `TK_MainMenu` itself only opens the menu and does
 not close panes (`WinTrek/WinTrek.cpp:9304-9320`).

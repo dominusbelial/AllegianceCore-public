@@ -56,8 +56,8 @@ core". That is stale. The client now loads PCore001 (`Game1.Lifecycle.cs:208`
   record that.
 - A live screenshot showing two different weapons with visibly different
   bolts.
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-- `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs.
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+- `~/.dotnet/dotnet test` → 3 consecutive clean runs.
 
 ## Deliverables
 

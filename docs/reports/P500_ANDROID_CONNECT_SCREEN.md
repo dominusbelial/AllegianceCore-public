@@ -1,7 +1,7 @@
 # P500 — Android in-app connect screen (server list, manual host, player name)
 
 Date: 2026-10-03
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`, not pushed)
+Repo: `$REPO` (branch `master`, not pushed)
 Prereq: P499 commit `bf4fc912` confirmed present.
 Purpose: Replace the Android head's **baked-in direct connect** (host/port/name
 fixed in `Assets/connect.json`, needing a rebuild per device) with an **in-app
@@ -99,7 +99,7 @@ renders (bands measured) and touch taps land on them.
 
 ## 3. Verification (all numbers measured)
 
-- **Whole-solution build** (`/home/domingo/.dotnet/dotnet build -m:8`): **0
+- **Whole-solution build** (`~/.dotnet/dotnet build -m:8`): **0
   warnings, 0 errors**.
 - **Android head build** (`scripts/build-android-head.sh Debug`): **0 warnings,
   0 errors**; signed debug APK

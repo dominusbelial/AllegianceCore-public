@@ -3,7 +3,7 @@
 Base: master `a2f73c13` at dispatch. Worktree `~/allegiance-pi-nt-2` (branch `pi/nt-2`),
 no commit/push — all changes left in the working tree. Raw nightly logs/TRX copied once
 from the mini runner into `.scratch/nt2/` (deleted after the task; this report and the
-repo diffs are the durable record). The mini (192.168.0.164) was only **read**, never
+repo diffs are the durable record). The mini ($LAN_HOST) was only **read**, never
 written to and never asked to run anything.
 
 ## Summary table

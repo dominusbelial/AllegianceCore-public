@@ -1,6 +1,6 @@
 # P123 — Treasure pickup (cash-only) — TREASURE(28)/DESTROY_TREASURE(30)/ACQUIRE_TREASURE(162)/TREASURE_ACK(163)/TREASURE_SETS(89)
 
-Repo: `/home/domingo/Development/AllegianceCore`, branch `master`.
+Repo: `$REPO`, branch `master`.
 Baseline at start: `b7fdacf` (P122, doc-only). Baseline test count going in: **2575**
 (re-confirmed by running the suite). Final count: **2596** (21 new tests), all green.
 

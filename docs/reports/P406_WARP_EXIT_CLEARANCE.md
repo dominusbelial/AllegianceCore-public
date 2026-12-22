@@ -95,7 +95,7 @@ the removed scale factor.
 
 ### Test suite
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug`):
+- Whole-solution build (`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug`):
   **0 warnings, 0 errors.**
 - `Allegiance.Core.Tests` run 3× (3484 total, incl. the new test). Every run:
   only the documented rotating live-wire timing flakes and the known persistent

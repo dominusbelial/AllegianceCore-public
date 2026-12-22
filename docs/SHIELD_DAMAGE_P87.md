@@ -1,7 +1,7 @@
 # P87 — Real shield damage absorption (Phase 2, slice 1)
 
 **Date:** 2026-09-07
-**Repo:** `/home/domingo/Development/AllegianceCore`, branch `master` (tip `05257b6`, the P86 checkpoint, before this work).
+**Repo:** `$REPO`, branch `master` (tip `05257b6`, the P86 checkpoint, before this work).
 **Scope:** retire the deferred ("no shields") half of `Ship.ReceiveDamage` —
 the roadmap's Phase-2 primary goal "combat depth". Damage absorption only.
 
@@ -162,4 +162,4 @@ whose armor cell is genuinely ≠ 1.
   were read directly for reference only).
 - Full suite: **3 consecutive clean runs**, 2307 tests (2301 baseline + 6 new),
   0 failures each. Looped with
-  `/home/domingo/.dotnet/dotnet test` (the broken PATH snap `dotnet` is never used).
+  `~/.dotnet/dotnet test` (the broken PATH snap `dotnet` is never used).

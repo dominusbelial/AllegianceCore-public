@@ -97,9 +97,9 @@ the client.**
 - The pure tests above. **The "control change moves the pose on the same
   step" test must be written first and fail against the current behaviour
   model (the raw server pose).** Record that in the report.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite with
-  `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
+  `~/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
   pre-existing documented live-wire timing flakes are acceptable, and each
   one seen must be named.
 

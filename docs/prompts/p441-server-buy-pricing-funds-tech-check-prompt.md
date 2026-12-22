@@ -117,9 +117,9 @@ fine. Don't weaken the server rule. List every test you touched in the report.
      unchanged. A tech-gated part → skipped, `FBoughtEverything = false`, and
      the other parts still mounted.
   4. Downgrade → refund (`dMoney > 0`).
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`: 0 warnings,
+- Whole-solution build with `~/.dotnet/dotnet build`: 0 warnings,
   0 errors. Bare `dotnet` is a broken snap stub.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, **3 consecutive clean
+- Full suite with `~/.dotnet/dotnet test`, **3 consecutive clean
   runs**. Only the pre-existing documented live-wire timing flakes are
   acceptable, and each one seen must be named.
 

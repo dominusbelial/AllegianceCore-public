@@ -1,7 +1,7 @@
 # P130 — RANK_INFO(13): join-sync rank table (real `ranks.txt`, standalone-faithful)
 
 Date: 2026-09-10
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`, HEAD `20221cd` P129 at start)
+Repo: `$REPO` (branch `master`, HEAD `20221cd` P129 at start)
 Task: port `RANK_INFO`(13) — the per-player join-sync rank-name-table message — loading the **real**
 `ranks.txt` corpus and sending it once per joining player at the port's join-sync burst.
 
@@ -10,7 +10,7 @@ Task: port `RANK_INFO`(13) — the per-player join-sync rank-name-table message 
 ## Bottom line
 
 `RANK_INFO`(13) is now a real, byte-faithful join-sync message in this port. The server loads the
-**actual** `/home/domingo/Development/Artwork/ranks.txt` corpus at boot (via the same single configured
+**actual** `$ARTWORK/ranks.txt` corpus at boot (via the same single configured
 `ArtPath` root the static core, maps, and P116's `.cvh` corpus already use) and sends it once to each
 joining player's own connection in the same join-sync burst as `SET_MONEY`/`CREATE_BUCKETS`/
 `SET_BRIEFING_TEXT`. Every entry carries `civ = -1` and `requiredRanking = 0` — **not an invented
@@ -23,7 +23,7 @@ pre-existing timing flake.
 
 ## 1. The real file, read directly (not assumed)
 
-`/home/domingo/Development/Artwork/ranks.txt` (489 bytes, read in full): line 1 is the count header
+`$ARTWORK/ranks.txt` (489 bytes, read in full): line 1 is the count header
 `40`, then `<rank>,<name>` lines, one per rank. Verified: the file has **41 newlines / 42 splitlines**,
 i.e. 41 entry lines (ranks 0..40) after the `40` header — and native reads **exactly the header count**
 (`fscanf("%d\n",&nbranks)` then `for i<nbranks`), so the final `40,Master 9` line (a duplicate of rank
@@ -123,7 +123,7 @@ per the P129 findings.
 
 ## 6. Citations (file:line read this session)
 
-Port tree (`/home/domingo/Development/AllegianceCore`):
+Port tree (`$REPO`):
 - `src/Allegiance.Core/Wire/RankInfo.cs:41` — `RankInfoEntry.Size = 36`; `:107` — `Fmid = 13`;
   `:111` — `FixedSize = 10`; `:134` — `FromRanksFile`; `:67-105` — layout docs.
 - `src/Allegiance.Server/Server.cs:39` — `_rankTable` field; `:236-237` — Boot loads it; `:275-276` —
@@ -137,7 +137,7 @@ Port tree (`/home/domingo/Development/AllegianceCore`):
   `:54-56` — `Ported` left unchanged (consistent with the recent ported P-messages, e.g. `SET_BRIEFING_TEXT`,
   not being added to `Ported`).
 
-Native tree (verified at `/home/domingo/Development/Allegiance/`, vendored read-only sibling per
+Native tree (verified at `$NATIVE_SRC/`, vendored read-only sibling per
 FEDMSG.md):
 - `src/Inc/Messages.h:139-145` — `struct RankInfo`; `:148-150` — `DEFINE_FEDMSG(S, RANK_INFO, 13)`;
   `:153-155` — `SET_START_TIME(14)`; `:636/:917` — the file's only `#pragma pack(1)` regions (RankInfo
@@ -153,7 +153,7 @@ FEDMSG.md):
 - `FedSrv/fsmission.cpp:3544` — `SET_START_TIME` sent on the auto-restart/victory timing path (why it is
   not a clean per-player join item).
 
-`/home/domingo/Development/Artwork/ranks.txt` — read in full (489 B, 41 newlines/42 lines): header
+`$ARTWORK/ranks.txt` — read in full (489 B, 41 newlines/42 lines): header
 `40`, entries 0..40 (rank 39 `Master 9`, trailing dead duplicate `40,Master 9`), count-header-governed
 loader loads 40.
 

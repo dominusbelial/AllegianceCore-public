@@ -114,7 +114,7 @@ path `--config` points at. This mirrors P175's "don't bake in personal paths" ru
 CI (`dotnet build AllegianceCore.slnx`) is the hard gate and needs no artwork. `dotnet
 test` however is **known to fail on a runner with no Artwork/Native-source trees**:
 dozens of corpus-backed tests resolve them from `$ALLEGIANCE_ARTWORK_PATH` /
-`$ALLEGIANCE_NATIVE_SRC_PATH` and, unset, fall back to `/home/domingo/...` which doesn't
+`$ALLEGIANCE_NATIVE_SRC_PATH` and, unset, fall back to `~/...` which doesn't
 exist on a GitHub-hosted runner — `Corpus.cs`/`CvhCorpus.cs` throw
 `DirectoryNotFoundException`. There is no trait system to filter these cleanly, so the
 test step is `continue-on-error` (it runs and surfaces all results; only build gates the

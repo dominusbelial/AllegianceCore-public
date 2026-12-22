@@ -1,7 +1,7 @@
 # P124 — SIDE_TECH_CHANGE(75) / SIDE_ATTRIBUTE_CHANGE(76) / POSTER(27): disposition under this port's tech-tree-absent, no-server-trigger reality
 
 Date: 2026-09-09
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`, HEAD `96e85f8` P123)
+Repo: `$REPO` (branch `master`, HEAD `96e85f8` P123)
 Task: confirm, with real evidence re-read this session (not by trusting this prompt), the
 disposition of the last three Phase 4 fmids this session's earlier research flagged as likely
 blocked or dead — the tech-tree pair 75/76 and the server-never-sends-it `POSTER` — and close

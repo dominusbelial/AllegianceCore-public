@@ -45,7 +45,7 @@
   "duration_s": 271.8,
   "result": "1 failed: Transport.P661EgressAccountingTests.Hot_path_allocates_zero_bytes_for_all_events (expected 0 allocated, observed 7608)",
   "flake_disposition": "documented load flake (docs/TEST_FLAKES.md:211, observed 7,720 there); passes 3/3 alone; not touched by P764b",
-  "log": "/home/domingo/allegiance-evidence/P764b/logs/fast-tier.log"
+  "log": "$WORKTREE/P764b/logs/fast-tier.log"
  },
  "csv": {
   "file": "docs/parity/sim-rules-matrix.csv",

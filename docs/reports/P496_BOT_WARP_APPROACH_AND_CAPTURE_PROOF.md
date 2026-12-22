@@ -247,7 +247,7 @@ tracked, now narrowed to the dock footprint vs collision-body gap.
 
 ## 6. Build and tests
 
-- Whole-solution build `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`
+- Whole-solution build `~/.dotnet/dotnet build AllegianceCore.slnx`
   → **0 warnings, 0 errors**.
 - vizfight standalone build → **0 warnings, 0 errors**.
 - New P496 transit tests: **2/2 pass** (legacy park + fly-through).

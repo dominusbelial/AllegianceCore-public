@@ -110,7 +110,7 @@ not assumed from the prompt).
 
 ## Verification
 
-**Build:** `/home/domingo/.dotnet/dotnet build` across the whole solution — **0
+**Build:** `~/.dotnet/dotnet build` across the whole solution — **0
 warnings, 0 errors** (the Lobby `ProjectReference` + AspNetCore framework reference
 flowing into `Allegiance.Core.Tests` produced no new warnings under
 `TreatWarningsAsErrors=true`).

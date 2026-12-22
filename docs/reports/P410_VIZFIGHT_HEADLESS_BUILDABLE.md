@@ -75,7 +75,7 @@ only `Allegiance.Core`, `Allegiance.Server`, and `Allegiance.Bot`.
 
 ### Whole-solution builds — 0 warnings, 0 errors
 
-Built (with `/home/domingo/.dotnet/dotnet`, Debug):
+Built (with `~/.dotnet/dotnet`, Debug):
 
 - `src/Allegiance.Core` → **0 warnings / 0 errors** (now contains the moved classes)
 - `src/Allegiance.ClientCore.MonoGame` → **0 warnings / 0 errors** (references the moved classes under their new namespace; content pipeline untouched and still builds)

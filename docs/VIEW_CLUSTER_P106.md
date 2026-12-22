@@ -13,7 +13,7 @@ runs.
 ## 1. What the native handler does
 
 Quoted in the task (`FedSrv/FedSrv.CPP:6420-6454`, confirmed verbatim at
-`/home/domingo/Development/Allegiance/src/FedSrv/FedSrv.CPP:6420-6457`):
+`$NATIVE_SRC/src/FedSrv/FedSrv.CPP:6420-6457`):
 
 - Gated on the player's ship being **docked** (`GetIGCShip()->GetStation()`,
   native `FedSrv.CPP:6422`). This port's direct equivalent is

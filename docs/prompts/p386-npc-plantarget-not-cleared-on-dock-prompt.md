@@ -100,7 +100,7 @@ treatment here.
   warp → mine → ... — real `[warp]`/`[mine]`/`[mine-sell]` log lines
   appearing on every cycle, not just the first.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least 2x:
+- Full test suite (`~/.dotnet/dotnet test`), run at least 2x:
   only the pre-existing documented live-wire timing flakes expected. Pay
   particular attention to `MinerDecisionCycleLiveTests`/
   `NpcAutoLaunchLiveTests`/`InitialMinerSpawnLiveTests` (P156/P381/P382) —

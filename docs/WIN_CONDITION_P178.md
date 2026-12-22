@@ -161,7 +161,7 @@ counting; `GameOver.cs` supplies fmid 62).
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` — clean (Core / Server / Bot / Tests, 0 W, 0 E).
+- `~/.dotnet/dotnet build` — clean (Core / Server / Bot / Tests, 0 W, 0 E).
 - New `LiveWinConditionTests` green in isolation repeatedly (10/10; final isolated
   rerun after all fixes: 10/10).
 - Must-fail-if-removed proven: temporarily disabling the

@@ -2,7 +2,7 @@
 
 ## Why this task exists
 
-Live 2-client playtest (2026-09-24, real remote server on 192.168.0.221,
+Live 2-client playtest (2026-09-24, real remote server on $RIG_HOST,
 2 real MonoGame clients, sides Alpha/Bravo): Domingo reported the
 mini-map showing both ships in "Ganymede" when one should be on the
 opposite side of the map. Traced this to a real, confirmed server bug
@@ -108,7 +108,7 @@ a cosmetic one), confirmed via a real live 2-side session.
   per-side sectors — not both in the same one. Show the actual sector
   names/ids observed for each side in the report.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected. Pay particular attention to any existing spawn/placement
   tests that assumed sector-0-for-everyone — if any exist and now

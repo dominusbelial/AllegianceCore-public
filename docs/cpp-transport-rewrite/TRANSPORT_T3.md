@@ -1,7 +1,7 @@
 # TRANSPORT_T3 — wire the receive path (`FMTransportSite`'s five methods)
 
 Date: 2026-08-30
-Branch: `port-transport` (repo `/home/domingo/Development/Allegiance`)
+Branch: `port-transport` (repo `$NATIVE_SRC`)
 Base: `969bc874 T2: wire FedMessaging onto ITransport (finish T2 attempt; fix A-D)`
 HEAD: `13b5f8e9 T3: ...`
 Scope: **`src/_Utility/Messages.cpp` only.** `AllegianceCore/` untouched,
@@ -75,10 +75,10 @@ layer frees the copy *we* made).
 
 ## 2. Verbatim build evidence (real Windows build)
 
-Host `192.168.0.240`, SSH key auth (no ICMP — SSH only). `build_t3.ps1` scp'd
+Host `$LAN_HOST`, SSH key auth (no ICMP — SSH only). `build_t3.ps1` scp'd
 over and run with `powershell.exe -ExecutionPolicy Bypass`. Repo tar synced
 (`--exclude=.git --exclude=Debug --exclude=Release`); prior
-`C:\Users\domingo\Allegiance` removed before extracting. Retargeted the
+`C:\Users\USER\Allegiance` removed before extracting. Retargeted the
 extracted copy v143->v145 (**28 vcxproj files**) because the host has no v143
 toolset — identical host accommodation T2 documented. MSBuild 18.9.1 via
 vswhere. Tail of the run:
@@ -86,21 +86,21 @@ vswhere. Tail of the run:
 ```
 RETARGETED_V143_TO_V145_FILES=28
 MSBUILD=C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe
-CWD=C:\Users\domingo\Allegiance\VS2022
+CWD=C:\Users\USER\Allegiance\VS2022
 === Build Utility;ClintLib ===
 ...
   Messages.cpp
   DirectPlayTransport.cpp
   Utility.cpp
   Generating Code...
-  Utility.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
+  Utility.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
   pch.cpp
   appmsg.cpp
   AutoDownload.cpp
   badwords.cpp
   clintlib.cpp
   Generating Code...
-  ClintLib.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
+  ClintLib.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
 LASTEXITCODE=0
 RESULT_OK
 ```

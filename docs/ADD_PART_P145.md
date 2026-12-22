@@ -166,4 +166,4 @@ non-player treasure pickup (already gated out by the existing
   `TreasureWireTests.TreasureAck_RoundTrips_MountId`.
 - Full suite **2722 total, all green** on **3 consecutive clean runs** (no
   flake reruns needed this round). Every command used
-  `/home/domingo/.dotnet/dotnet`; no VM, no Obsidian, no `sudo`.
+  `~/.dotnet/dotnet`; no VM, no Obsidian, no `sudo`.

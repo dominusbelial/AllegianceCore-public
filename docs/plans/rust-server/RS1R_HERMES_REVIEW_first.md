@@ -9,7 +9,7 @@
   (`wrong`); missing files are `gone`. This is a superset of the brief's requirement (≥60 spread across sections,
   plus every citation in §§1–3). The full 1,318-row CSV was also swept mechanically. Ambiguous `wrong`/`gone` rows
   were then inspected by hand (`rg`/`sed`).
-- Evidence inputs: `/home/domingo/.claude/jobs/82c1509b/tmp/evidence/rs1/` (plan, citation CSV, inventories);
+- Evidence inputs: `~/.claude/jobs/82c1509b/tmp/evidence/rs1/` (plan, citation CSV, inventories);
   current repo `docs/reports/P838_GC_PROFILE.md`, `P887_REPORT.md`, `P926_REPORT.md`, `P927_REPORT.md`, README;
   native reference `~/Development/Allegiance/src/` (read-only).
 
@@ -284,7 +284,7 @@ fix). Absent those, recommend P1–P2 only, with P3 as a stay-ahead experiment e
 ## 8. Not verified (flagged honestly)
 
 - Rig-specific numbers (b44 2.2% pause share, 105v105/200v200 mix, 512-player utilisation, worst 54 ms pause) are as
-  reported in the brief/P838/P887/P927; I did not run or contact the rig (`192.168.0.221`).
+  reported in the brief/P838/P887/P927; I did not run or contact the rig (`$RIG_HOST`).
 - Rust/mini toolchain state, mini UM690, and the runner's installed tools were not inspected (unchanged from the
   draft's own "not verified" list).
 - The native checkout revision underpinning parity fixtures and the 1,318-row CSV's native citations were re-matched

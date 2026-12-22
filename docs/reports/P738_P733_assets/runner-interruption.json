@@ -5,12 +5,12 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-integ-b2/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Release/net10.0/Allegiance.ClientCore.Tests.dll",
       "--nologo",
       "--logger",
       "trx;LogFileName=focused-076-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-integ-b2/docs/reports/P738_P733_assets",
+      "$WORKTREE/docs/reports/P738_P733_assets",
       "--filter",
       "FullyQualifiedName=Allegiance.ClientCore.Tests.P496CaptureProofLiveTests.Capture_attempt_on_the_debug_map"
     ],

@@ -94,7 +94,7 @@ Its cluster name (via the owning sector) is the transmitted text.
 
 ## Verification
 
-- Build: 0 warnings, 0 errors (explicit `/home/domingo/.dotnet/dotnet`).
+- Build: 0 warnings, 0 errors (explicit `~/.dotnet/dotnet`).
 - New tests: 11/11 pass (filtered run).
 - Full suite: 2575/2575 passed, 0 failed — three consecutive runs
   (baseline 2564 + 11 new). No `LiveChatSectorWireTests` / `LiveCombatWireTests`

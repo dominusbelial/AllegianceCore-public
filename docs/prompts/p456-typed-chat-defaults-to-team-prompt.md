@@ -70,8 +70,8 @@ included.**
 - A loopback wire test: a client composing default chat produces
   `CHATMESSAGE(23)` with `ChatTarget=Team`, and an enemy-side Bot does not
   receive it.
-- Build with `/home/domingo/.dotnet/dotnet build`: 0 warnings, 0 errors.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean
+- Build with `~/.dotnet/dotnet build`: 0 warnings, 0 errors.
+- Full suite with `~/.dotnet/dotnet test`, 3 consecutive clean
   runs. Only the documented live-wire timing flakes are acceptable; name
   any you see.
 

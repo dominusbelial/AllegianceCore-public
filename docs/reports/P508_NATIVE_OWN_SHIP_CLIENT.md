@@ -166,7 +166,7 @@ ship flying free; driving a full undock→warp in the wire harness was judged
 disproportionately brittle, so the transitions are proven at the unit + re-seed level).
 
 ### Whole-solution build
-`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug` → **0 warnings,
+`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug` → **0 warnings,
 0 errors**.
 
 ### Full suite — `scripts/run-tests.sh` (P471), three consecutive runs

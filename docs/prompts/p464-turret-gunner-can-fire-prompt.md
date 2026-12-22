@@ -85,8 +85,8 @@ it's dead end to end.
   under simulated latency.
 - Live: two MonoGame clients, one pilot with a turreted hull and one
   gunner. The gunner aims and hits a target. Include the server log lines.
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-  `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs.
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+  `~/.dotnet/dotnet test` → 3 consecutive clean runs.
 
 ## Deliverables
 

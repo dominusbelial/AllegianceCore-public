@@ -101,7 +101,7 @@ is no longer consulted or debited here. The `GetMoney() < 0` AGC-event branch
 is out of scope for this port (no AGC event sink) and is called out above.
 
 ## Verification
-- `/home/domingo/.dotnet/dotnet build src/Allegiance.Server/...` — clean, 0
+- `~/.dotnet/dotnet build src/Allegiance.Server/...` — clean, 0
   warnings / 0 errors.
 - `dotnet test` full solution, Debug: **three fully-clean consecutive runs**
   at **2987/2987** (runs 1, 2, 4). Run 3 had a single failure —

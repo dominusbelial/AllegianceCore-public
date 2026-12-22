@@ -19,7 +19,7 @@
         {
           "name": "Allegiance.Core.Tests.P655GameStateIntegrityTests.H25_Teammate_target_overwrite_and_hidden_lock_fail_visible_self_target_works",
           "message": "Assert.Equal() Failure: Values differ\nExpected: 0\nActual:   0.5",
-          "stack": "   at Allegiance.Core.Tests.P655GameStateIntegrityTests.H25_Teammate_target_overwrite_and_hidden_lock_fail_visible_self_target_works() in /home/domingo/.claude/jobs/82c1509b/tmp/integ6/tests/Allegiance.Core.Tests/P655GameStateIntegrityTests.cs:line 399\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+          "stack": "   at Allegiance.Core.Tests.P655GameStateIntegrityTests.H25_Teammate_target_overwrite_and_hidden_lock_fail_visible_self_target_works() in ~/.claude/jobs/82c1509b/tmp/integ6/tests/Allegiance.Core.Tests/P655GameStateIntegrityTests.cs:line 399\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
         }
       ],
       "artifact": "/tmp/p683/focused-core.trx",
@@ -139,7 +139,7 @@
         {
           "name": "Allegiance.ClientCore.Tests.P651EquipmentLiveTests.Static_target_order_lock_and_not_ready_state_roundtrip_over_TCP(type: Station)",
           "message": "P651 loopback condition did not arrive",
-          "stack": "   at Allegiance.ClientCore.Tests.P651EquipmentLiveTests.Until(Server server, Func`1 condition, Action drive) in /home/domingo/.claude/jobs/82c1509b/tmp/integ6/tests/Allegiance.ClientCore.Tests/P651EquipmentLiveTests.cs:line 32\n   at Allegiance.ClientCore.Tests.P651EquipmentLiveTests.Static_target_order_lock_and_not_ready_state_roundtrip_over_TCP(IgcObjectType type) in /home/domingo/.claude/jobs/82c1509b/tmp/integ6/tests/Allegiance.ClientCore.Tests/P651EquipmentLiveTests.cs:line 69\n   at InvokeStub_P651EquipmentLiveTests.Static_target_order_lock_and_not_ready_state_roundtrip_over_TCP(Object, Span`1)\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)"
+          "stack": "   at Allegiance.ClientCore.Tests.P651EquipmentLiveTests.Until(Server server, Func`1 condition, Action drive) in ~/.claude/jobs/82c1509b/tmp/integ6/tests/Allegiance.ClientCore.Tests/P651EquipmentLiveTests.cs:line 32\n   at Allegiance.ClientCore.Tests.P651EquipmentLiveTests.Static_target_order_lock_and_not_ready_state_roundtrip_over_TCP(IgcObjectType type) in ~/.claude/jobs/82c1509b/tmp/integ6/tests/Allegiance.ClientCore.Tests/P651EquipmentLiveTests.cs:line 69\n   at InvokeStub_P651EquipmentLiveTests.Static_target_order_lock_and_not_ready_state_roundtrip_over_TCP(Object, Span`1)\n   at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)"
         }
       ],
       "skipped": [

@@ -1,7 +1,7 @@
 # FEDMSG — the Allegiance message wire format (framing + logon handshake)
 
 Reference C++ lives in the sibling checkout at
-`/home/domingo/Development/Allegiance/` (read-only here). Line numbers below are
+`$NATIVE_SRC/` (read-only here). Line numbers below are
 against that tree as of 2026-08-29. Everything is derived from the C++; the C++
 wins where anything disagrees.
 

@@ -87,7 +87,7 @@ so the manifest `sky-objects.json` and the `licenses/` credits are unchanged.
 
 - `sheets/contact_objects.png` — recomposited on pure black (the in-game blend).
 - `sprites/distant_objects/*.png` — refreshed copies of the processed sprites.
-- live artwork `/home/domingo/Development/Artwork/p589obj/*.png` (what the client
+- live artwork `$ARTWORK/p589obj/*.png` (what the client
   loads) regenerated from the same deterministic pipeline.
 
 ---

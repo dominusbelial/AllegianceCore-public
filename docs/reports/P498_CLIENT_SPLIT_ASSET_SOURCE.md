@@ -1,7 +1,7 @@
 # P498 — Client split (shared game library + DesktopGL head) and asset-source abstraction
 
 Date: 2026-10-02
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`)
+Repo: `$REPO` (branch `master`)
 Purpose: Step 1 of the free-Android-client plan. Split the 35k-line MonoGame
 client into a **platform-neutral shared game library** + a **DesktopGL head**,
 and route every Artwork file-open through an `IAssetSource` so platform heads
@@ -69,7 +69,7 @@ Added under `src/Allegiance.ClientCore.Game/Assets/`:
   `Enumerate(directoryRelativePath)`, all POSIX `/`-separated relative paths.
 - `DirectoryAssetSource` — the DesktopGL implementation over the on-disk Artwork
   tree, preserving today's exact behaviour (`ALLEGIANCE_ARTWORK_PATH` default +
-  `/home/domingo/Development/Artwork` fallback), with path-escape defence.
+  `$ARTWORK` fallback), with path-escape defence.
 - `AssetSources` — the single place the artwork root env var is read
   (`ResolveRoot()`) and the default desktop source (`Artwork`).
 - `RecordingAssetSource` — decorator that records every file actually opened
@@ -140,7 +140,7 @@ runtime assets.
 
 ## 4. Verification (measured)
 
-- **Whole-solution build** (`/home/domingo/.dotnet/dotnet build`): 0 warnings,
+- **Whole-solution build** (`~/.dotnet/dotnet build`): 0 warnings,
   0 errors.
 - **Full suite** via `scripts/run-tests.sh` (P471 sequential runner): 3
   consecutive runs (5228 tests total). The P498-changed area

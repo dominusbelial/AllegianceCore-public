@@ -1,7 +1,7 @@
 # P129 — MUTE(117) / STATIC_MAP_INFO(11) / ICQ_CHAT_ACK(107): disposition under this port's lobby-free, database-free, standalone-shaped architecture
 
 Date: 2026-09-10
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`, HEAD `d3d0fc8` P128)
+Repo: `$REPO` (branch `master`, HEAD `d3d0fc8` P128)
 Task: confirm, with real citations re-read this session (not by trusting this prompt), the
 disposition of three Phase 6 fmids flagged as likely N/A for this port's standalone,
 direct-connect architecture (no lobby/mission browser, no account database).
@@ -16,7 +16,7 @@ map/mission-template catalog broadcast, and this port has no lobby or map catalo
 `ICQ_CHAT_ACK`(107) is gated in native behind `#if !defined(ALLSRV_STANDALONE)` — the
 reference code itself turns it off for exactly this build shape (standalone, no lobby, no
 SQL account DB) — which is precisely this port's shape. Native citations were verified
-directly against the sibling native checkout this session (`/home/domingo/Development/Allegiance/`,
+directly against the sibling native checkout this session (`$NATIVE_SRC/`,
 per FEDMSG.md's provenance note), not taken from the brief. Reported in full below, the same
 way P122 (PLAYER_MONEY_TRANSFER_FINDINGS_P122.md) and P124 (SIDE_TECH_POSTER_FINDINGS_P124.md)
 closed out their Phase 4/5 trios, and `SHIP_RESET`(183) before them.
@@ -250,7 +250,7 @@ Nothing in this task alters P103–P128 code; all of it was read for context onl
 
 ## 7. Citations (file:line actually read this session)
 
-Port tree (`/home/domingo/Development/AllegianceCore`):
+Port tree (`$REPO`):
 - `src/Allegiance.Core/Wire/FedMessageDumper.cs:18` — fmid table `[11]="STATIC_MAP_INFO"`;
   `:36` — `[107]="ICQ_CHAT_ACK"`; `:39` — `[117]="MUTE"`; `:54-56` — `Ported` set
   (11/107/117 absent); `:25` — `[43]="LOCK_LOBBY"` (name only).
@@ -266,7 +266,7 @@ Port tree (`/home/domingo/Development/AllegianceCore`):
   `ICQ_CHAT_ACK|GetICQID|icqid|ICQ` → catalog row only; database primitives
   (`SqlConnection|Npgsql|MySql|System.Data|SQLSTRCPY|account|database`) → **zero** matches.
 
-Native tree (verified directly this session at `/home/domingo/Development/Allegiance/`,
+Native tree (verified directly this session at `$NATIVE_SRC/`,
 provenance per FEDMSG.md — vendored read-only sibling checkout, not just the brief):
 - `src/Inc/Messages.h:762-765` — `DEFINE_FEDMSG(C, MUTE, 117)` (`shipID`,`bMute`);
   `:710-714` — `DEFINE_FEDMSG(S, ICQ_CHAT_ACK, 107)` (`Message`,`icqid`);

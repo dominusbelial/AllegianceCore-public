@@ -121,10 +121,10 @@ All pass (`dotnet test --filter DebrisGeo`, 11/11):
 - density 0 disables the field; the low-speed density adjustment is exact.
 
 ### 6.2 Whole-solution build
-`/home/domingo/.dotnet/dotnet build` (Release): **0 warnings, 0 errors**.
+`~/.dotnet/dotnet build` (Release): **0 warnings, 0 errors**.
 
 ### 6.3 Full test suite — 3 runs
-`/home/domingo/.dotnet/dotnet test` over all four test projects
+`~/.dotnet/dotnet test` over all four test projects
 (`Allegiance.Core.Tests`, `Allegiance.Lobby.Tests`, `Allegiance.ClientCore.Tests`,
 `Allegiance.ClientCore.MonoGame.Tests`), 3 runs. The MonoGame test project — the one
 this stage modifies — passed **1023/1023 in runs 1 and 3 and 1022/1023 in run 2**; my

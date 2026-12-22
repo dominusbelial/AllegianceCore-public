@@ -192,7 +192,7 @@ fix. (Reported run:
 
 ## Verification
 
-- Build (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug`):
+- Build (`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug`):
   **0 warnings, 0 errors**.
 - New tests: 4/4 pass in isolation.
 - Affected regression classes (`SideEliminationLiveTests`, `LiveWinConditionTests`,

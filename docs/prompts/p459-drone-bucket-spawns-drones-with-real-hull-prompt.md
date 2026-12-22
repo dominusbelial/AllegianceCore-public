@@ -72,8 +72,8 @@ per side (`src/Allegiance.Server/Server.Lifecycle.cs:475, 525-556`).
   failure** (nothing spawns).
 - The same for a Miner drone bucket: it spawns and enters the mine cycle.
 - A Layer bucket: it spawns, the team chat arrives, and it parks at a rock.
-- Build with `/home/domingo/.dotnet/dotnet build`: 0 warnings/errors.
-  Suite with `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean runs.
+- Build with `~/.dotnet/dotnet build`: 0 warnings/errors.
+  Suite with `~/.dotnet/dotnet test`, 3 consecutive clean runs.
   Name any flake.
 
 ## Deliverables

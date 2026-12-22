@@ -78,7 +78,7 @@ TargetSelectionStyle.Selected;` (`HudRenderer.cs:752`).
   the engaged-vs-selected distinction still reads clearly within each
   color.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

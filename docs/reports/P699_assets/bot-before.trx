@@ -1,17 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="d08ae83f-963b-4bcd-9d68-fc179f841732" name="@domingo-MS-02-Ultra 2026-10-15 13:39:19" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+<TestRun id="d08ae83f-963b-4bcd-9d68-fc179f841732" name="@dev-pc-Ultra 2026-10-15 13:39:19" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
   <Times creation="2026-10-15T13:39:19.0451237-05:00" queuing="2026-10-15T13:39:19.0451237-05:00" start="2026-10-15T13:38:16.0314819-05:00" finish="2026-10-15T13:39:19.0479333-05:00" />
   <TestSettings name="default" id="02ac386d-9cc1-4cfe-8e61-e0d818a34f92">
-    <Deployment runDeploymentRoot="_domingo-MS-02-Ultra_2026-10-15_13_39_19" />
+    <Deployment runDeploymentRoot="_dev-pc-Ultra_2026-10-15_13_39_19" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="1e204e81-e550-4b05-a896-0197c37017e0" testId="3f4149d0-ca37-68cf-ad4d-b357fdd731c5" testName="Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" computerName="domingo-MS-02-Ultra" duration="00:01:02.4920877" startTime="2026-10-15T13:38:16.4754140-05:00" endTime="2026-10-15T13:39:18.9737465-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1e204e81-e550-4b05-a896-0197c37017e0">
+    <UnitTestResult executionId="1e204e81-e550-4b05-a896-0197c37017e0" testId="3f4149d0-ca37-68cf-ad4d-b357fdd731c5" testName="Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" computerName="dev-pc-Ultra" duration="00:01:02.4920877" startTime="2026-10-15T13:38:16.4754140-05:00" endTime="2026-10-15T13:39:18.9737465-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1e204e81-e550-4b05-a896-0197c37017e0">
       <Output>
         <ErrorInfo>
           <Message>Assert.DoesNotContain() Failure: Filter matched in collection
                                                                                                                            ↓ (pos 1)
 Collection: [KillShip { BDeathCredit = False, BKillCredit = False, IdCredit = -1, ShipId = 8097, SideIdKiller = -1, ··· }, KillShip { BDeathCredit = True, BKillCredit = False, IdCredit = -1, ShipId = 8097, SideIdKiller = -1, ··· }]</Message>
-          <StackTrace>   at Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death() in /home/domingo/allegiance-codex-p699/tests/Allegiance.ClientCore.Tests/P699PodHomeLiveTests.cs:line 86
+          <StackTrace>   at Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P699PodHomeLiveTests.cs:line 86
    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
         </ErrorInfo>
@@ -19,9 +19,9 @@ Collection: [KillShip { BDeathCredit = False, BKillCredit = False, IdCredit = -1
     </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" storage="/home/domingo/allegiance-codex-p699/tests/allegiance.clientcore.tests/bin/debug/net10.0/allegiance.clientcore.tests.dll" id="3f4149d0-ca37-68cf-ad4d-b357fdd731c5">
+    <UnitTest name="Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" storage="$WORKTREE/tests/allegiance.clientcore.tests/bin/debug/net10.0/allegiance.clientcore.tests.dll" id="3f4149d0-ca37-68cf-ad4d-b357fdd731c5">
       <Execution id="1e204e81-e550-4b05-a896-0197c37017e0" />
-      <TestMethod codeBase="/home/domingo/allegiance-codex-p699/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.Tests.P699PodHomeLiveTests" name="Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" />
+      <TestMethod codeBase="$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.Tests.P699PodHomeLiveTests" name="Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
@@ -62,7 +62,7 @@ Collection: [KillShip { BDeathCredit = False, BKillCredit = False, IdCredit = -1
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] receive.decouple = false (receive-worker decode; tick-boundary apply)
 [boot] transport listening on 0.0.0.0:42367 (all interfaces)
 [boot] game 'P699' ready: map=XXV_simple.igc, 13 sectors, 2 sides [Alpha, Bravo], 38 warps, 2 stations, 0 asteroids
@@ -856,14 +856,14 @@ Collection: [KillShip { BDeathCredit = False, BKillCredit = False, IdCredit = -1
 [xUnit.net 00:01:02.68]                                                                                                                                  ↓ (pos 1)
 [xUnit.net 00:01:02.68]       Collection: [KillShip { BDeathCredit = False, BKillCredit = False, IdCredit = -1, ShipId = 8097, SideIdKiller = -1, ··· }, KillShip { BDeathCredit = True, BKillCredit = False, IdCredit = -1, ShipId = 8097, SideIdKiller = -1, ··· }]
 [xUnit.net 00:01:02.68]       Stack Trace:
-[xUnit.net 00:01:02.69]         /home/domingo/allegiance-codex-p699/tests/Allegiance.ClientCore.Tests/P699PodHomeLiveTests.cs(86,0): at Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death()
+[xUnit.net 00:01:02.69]         $WORKTREE/tests/Allegiance.ClientCore.Tests/P699PodHomeLiveTests.cs(86,0): at Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death()
 [xUnit.net 00:01:02.69]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
 [xUnit.net 00:01:02.69]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
 [xUnit.net 00:01:02.69]   Finished:    Allegiance.ClientCore.Tests
 </StdOut>
     </Output>
     <RunInfos>
-      <RunInfo computerName="domingo-MS-02-Ultra" outcome="Error" timestamp="2026-10-15T13:39:18.9768999-05:00">
+      <RunInfo computerName="dev-pc-Ultra" outcome="Error" timestamp="2026-10-15T13:39:18.9768999-05:00">
         <Text>[xUnit.net 00:01:02.68]     Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death [FAIL]</Text>
       </RunInfo>
     </RunInfos>

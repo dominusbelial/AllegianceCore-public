@@ -108,9 +108,9 @@ P447) render from raw last-known server poses at the server's update rate,
     baseline and record it in the report.
 - Cap test (extrapolation beyond the cap holds at the cap) and the
   `Δt <= 0` path.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite with
-  `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
+  `~/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
   pre-existing documented live-wire timing flakes are acceptable, and each
   one seen must be named.
 

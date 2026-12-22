@@ -27,7 +27,7 @@ metric, the loadout fix that makes bots really kill, the `CanMountPart` ×
 
 Scope: **`tools/allegiance-mcp` harness only.** No game/server/combat/vizfight/client code
 changed. Branch: `master` (see §Follow-ups for the probe-leadership note). Build:
-`/home/domingo/.dotnet/dotnet build` — **0 warnings, 0 errors.**
+`~/.dotnet/dotnet build` — **0 warnings, 0 errors.**
 
 ---
 

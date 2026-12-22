@@ -9,6 +9,6 @@ d13c6e25 2026-09-09 P116: LAND-ON-CARRIER trigger — real per-tick InGarage det
 32296910 2026-09-10 P136: LIGHT/HEAVY_SHIPS_UPDATE(175/176) codecs — multi-ship visibility foundation slice
 5dd82a94 2026-09-10 P137: type turret-relay codecs — ServerActiveTurretUpdate(16B) + ShipID[] inactive blob
 d1648708 2026-09-10 P138: per-cluster ship-update candidate list for LIGHT/HEAVY_SHIPS_UPDATE
-b515ce7e 2026-09-12 P175: stop hardcoding /home/domingo/... artwork/native-source paths
+b515ce7e 2026-09-12 P175: stop hardcoding ~/... artwork/native-source paths
 02685d39 2026-09-12 P185: Native AOT support for Allegiance.Server
 35bd3ceb 2026-09-12 P188: start countdown + manual START_GAME trigger + PING echo

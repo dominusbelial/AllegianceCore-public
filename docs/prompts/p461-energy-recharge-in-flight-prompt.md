@@ -71,9 +71,9 @@ coordinator spot-verified it.
   It **must fail on unfixed code first**. Record that in the report.
 - A cloak test: an active cloak on a ship whose recharge is at least the
   cloak's drain does not end at 0 energy.
-- Whole-solution build `/home/domingo/.dotnet/dotnet build` → 0 warnings,
+- Whole-solution build `~/.dotnet/dotnet build` → 0 warnings,
   0 errors. Bare `dotnet` is a broken snap stub on this box.
-- `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs. Only the
+- `~/.dotnet/dotnet test` → 3 consecutive clean runs. Only the
   pre-existing documented live-wire timing flakes are acceptable; name any
   you see.
 

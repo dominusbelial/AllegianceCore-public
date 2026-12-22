@@ -132,7 +132,7 @@ the candidate gather never offers the local ship while still offering wingman/ba
 
 ## 7. Verification
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug`):
+- Whole-solution build (`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug`):
   **0 warnings, 0 errors**.
 - P505 failing-first tests: `CruiseToBrake_DecelProducesNoSnaps` (fails BEFORE: 2 snaps,
   22.48 m max; passes AFTER: 0 snaps, 1.72 m max), `SteadyCruise_HasSmallBoundedOffset`,

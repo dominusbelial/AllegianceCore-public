@@ -203,7 +203,7 @@ the existing `ALLEGIANCE_FLIGHTKEYS_PROOF=1` radar-mode sequence (P624) which
 takes one real frame per LOD. Command run:
 
 ```
-ALLEGIANCE_FLIGHTKEYS_PROOF=1 scripts/live-proof.sh --art /home/domingo/Development/Artwork \
+ALLEGIANCE_FLIGHTKEYS_PROOF=1 scripts/live-proof.sh --art $ARTWORK \
   --auto-side 1 --client-extra '--auto-launch' \
   --bots 'spawn_scenario {"size":1,"target_sector":"Plato","mode":"arena"}' \
   --exit-after 34 --out .scratch/p783/run6

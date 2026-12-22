@@ -101,7 +101,7 @@ the MonoGame test assembly.
 
 ## Verification
 
-**Whole-solution build** (`/home/domingo/.dotnet/dotnet build`):
+**Whole-solution build** (`~/.dotnet/dotnet build`):
 `0 Warning(s), 0 Error(s)`.
 
 **Full suite, 3 consecutive runs** (`scripts/run-tests.sh`, P471):

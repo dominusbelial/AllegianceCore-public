@@ -83,7 +83,7 @@ too", after confirming P525's framing fix live.
   P525), rendering a fixed time series (t = 0, π/2, π, 3π/2 s) of one hull
   through the new preview transform. Put a contact sheet in the report
   showing a level spin about the vertical axis with a constant tilt.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3 consecutive
   runs. Cite `docs/TEST_FLAKES.md` for any remaining flake. **Report only
   numbers you actually measured.**

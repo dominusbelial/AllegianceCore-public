@@ -145,7 +145,7 @@ the currently-running dev server). Then:
 
 ```
 # from the repo root (Developer machine; artwork at $ALLEGIANCE_ARTWORK_PATH
-# or the default /home/domingo/Development/Artwork)
+# or the default $ARTWORK)
 dotnet run --project tools/allegiance-mcp -- 127.0.0.1 6073
 
 # or run the built binary directly:
@@ -173,7 +173,7 @@ setup step; no config file was added here):
       "command": "dotnet",
       "args": [
         "run", "--project",
-        "/home/domingo/Development/AllegianceCore/tools/allegiance-mcp",
+        "$REPO/tools/allegiance-mcp",
         "--", "127.0.0.1", "6073"
       ]
     }

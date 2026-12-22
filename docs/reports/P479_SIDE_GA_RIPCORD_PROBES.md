@@ -1,7 +1,7 @@
 # P479 — the side GA scales ripcord time, and the probe projectile's speed and lifespan
 
 **Landing:** `master` (committed, not pushed). Repo:
-`/home/domingo/Development/AllegianceCore`. Branch verified with
+`$REPO`. Branch verified with
 `git branch --show-current` → `master`.
 
 ## Problem
@@ -219,9 +219,9 @@ deterministic except noted — no live sockets):
 
 ### Build & suite
 
-- Whole-solution build `/home/domingo/.dotnet/dotnet build`: **0 warnings,
+- Whole-solution build `~/.dotnet/dotnet build`: **0 warnings,
   0 errors**.
-- Full `/home/domingo/.dotnet/dotnet test`, **3 consecutive runs** (final,
+- Full `~/.dotnet/dotnet test`, **3 consecutive runs** (final,
   all-6-tests state). No failure in any run is attributable to P479; the only
   failures are the documented `docs/TEST_FLAKES.md` (P471) environmental flakes
   and the documented P472 production bug. The complete per-run failure set:

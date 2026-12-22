@@ -5,7 +5,7 @@
 [client] ships: NATIVE .mdl meshes + native textures (--ships meshy to use the Meshy content models)
 [client] asteroids: NATIVE per-rock .mdl meshes + native textures (--asteroids imported to use the shared imported variants)
 [client] ambient space dust: density=1 (native Debris pref)
-[client] ship-art override: 0 entries from /home/domingo/Development/AllegianceCore/assets/ships/ship-art.json
+[client] ship-art override: 0 entries from $REPO/assets/ships/ship-art.json
 [monogame] lock sprite 'Partial': 64x64 'plockbmp.mdl'
 [monogame] lock sprite 'Full': 64x64 'lockedbmp.mdl'
 [monogame] feedback art 'conejectpoddisplaybmp': 172x44 'conejectpoddisplaybmp.mdl'

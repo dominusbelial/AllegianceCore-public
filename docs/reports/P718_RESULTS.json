@@ -8110,12 +8110,12 @@
         {
           "name": "Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests.Pool_worker_and_reader_counts_stay_fixed_across_join_leave_churn",
           "method": {
-            "codeBase": "/home/domingo/allegiance-codex-p718/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll",
+            "codeBase": "$WORKTREE/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll",
             "adapterTypeName": "executor://xunit/VsTestRunner3/netcore/",
             "className": "Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests",
             "name": "Pool_worker_and_reader_counts_stay_fixed_across_join_leave_churn"
           },
-          "error": "\n      \n        \n          System.TimeoutException : no OnPeerJoined for raw peer\n             at Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests.ConnectRawPeer(TcpTransport host, Site site, String name, Boolean tinyReceiveWindow) in /home/domingo/allegiance-codex-p718/tests/Allegiance.Core.Tests/Transport/TcpTransportSendWorkerPoolTests.cs:line 119\n   at Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests.Pool_worker_and_reader_counts_stay_fixed_across_join_leave_churn() in /home/domingo/allegiance-codex-p718/tests/Allegiance.Core.Tests/Transport/TcpTransportSendWorkerPoolTests.cs:line 346\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
+          "error": "\n      \n        \n          System.TimeoutException : no OnPeerJoined for raw peer\n             at Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests.ConnectRawPeer(TcpTransport host, Site site, String name, Boolean tinyReceiveWindow) in $WORKTREE/tests/Allegiance.Core.Tests/Transport/TcpTransportSendWorkerPoolTests.cs:line 119\n   at Allegiance.Core.Tests.Transport.TcpTransportSendWorkerPoolTests.Pool_worker_and_reader_counts_stay_fixed_across_join_leave_churn() in $WORKTREE/tests/Allegiance.Core.Tests/Transport/TcpTransportSendWorkerPoolTests.cs:line 346\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
         }
       ],
       "skips": []
@@ -8485,12 +8485,12 @@
         {
           "name": "Allegiance.Core.Tests.LoadoutChangeLiveTests.Mount_and_remove_part_broadcast_loadout_change_to_owner_and_teammate_but_not_enemy",
           "method": {
-            "codeBase": "/home/domingo/allegiance-codex-p718/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll",
+            "codeBase": "$WORKTREE/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll",
             "adapterTypeName": "executor://xunit/VsTestRunner3/netcore/",
             "className": "Allegiance.Core.Tests.LoadoutChangeLiveTests",
             "name": "Mount_and_remove_part_broadcast_loadout_change_to_owner_and_teammate_but_not_enemy"
           },
-          "error": "\n      \n        \n          Assert.Contains() Failure: Filter not matched in collection\nCollection: []\n             at Allegiance.Core.Tests.LoadoutChangeLiveTests.Mount_and_remove_part_broadcast_loadout_change_to_owner_and_teammate_but_not_enemy() in /home/domingo/allegiance-codex-p718/tests/Allegiance.Core.Tests/LoadoutChangeLiveTests.cs:line 155\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
+          "error": "\n      \n        \n          Assert.Contains() Failure: Filter not matched in collection\nCollection: []\n             at Allegiance.Core.Tests.LoadoutChangeLiveTests.Mount_and_remove_part_broadcast_loadout_change_to_owner_and_teammate_but_not_enemy() in $WORKTREE/tests/Allegiance.Core.Tests/LoadoutChangeLiveTests.cs:line 155\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)\n        \n      \n    "
         }
       ],
       "skips": []

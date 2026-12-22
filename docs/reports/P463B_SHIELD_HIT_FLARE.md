@@ -183,7 +183,7 @@ the newest 4 flares, exactly as native caps at 4 per ship.
 
 ### 4.3 Build & test
 
-- `/home/domingo/.dotnet/dotnet build` → **0 warnings, 0 errors** (full solution,
+- `~/.dotnet/dotnet build` → **0 warnings, 0 errors** (full solution,
   incl. the new `tools/shieldflare-proof` project; added to `AllegianceCore.slnx`
   and the Server's `InternalsVisibleTo` list).
 - `ShieldFlareParticlesTests` → 9/9 in isolation.

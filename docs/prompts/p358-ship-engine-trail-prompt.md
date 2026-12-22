@@ -128,7 +128,7 @@ don't build them in this task).
   ship too (not just the local player's own), since the client already
   knows every visible ship's velocity/acceleration from the wire.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

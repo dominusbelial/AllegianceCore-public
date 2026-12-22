@@ -189,7 +189,7 @@ force-ready flag that `FORCE_TEAM_READY` toggles.
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` — clean (Core / Server / Bot / Tests,
+- `~/.dotnet/dotnet build` — clean (Core / Server / Bot / Tests,
   0 W, 0 E).
 - New `LivePositionRequestTests` green in isolation (16/16).
 - **Must-fail-if-removed proven**:

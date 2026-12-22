@@ -25,7 +25,7 @@ Branch `master`, on top of `c9d3e05` (P25). Date 2026-08-30.
 Build clean, **1533** tests pass (was 1527, +6). `dotnet build` clean
 (0 warnings, 0 errors).
 
-## Live test (server on Linux host, T14 WOPR build on VM 192.168.0.240)
+## Live test (server on Linux host, T14 WOPR build on VM $LAN_HOST)
 
 Server log (verbatim, key line):
 ```
@@ -40,7 +40,7 @@ sideID 0 (Alpha), pilotType 10, pads 0, abmOrders 0, baseObjectID -1 (NA),
 nDeaths/nEjections/nKills 0.
 ```
 
-WOPR stdout (T14 build, `Wopr.exe -d 192.168.0.140 6073`), verbatim:
+WOPR stdout (T14 build, `Wopr.exe -d $LAN_HOST 6073`), verbatim:
 ```
 [t14] Ship assigned; observing position for ~30 seconds.
 [t14] position read skipped: Object reference not set to an instance of an object.   (still repeated)

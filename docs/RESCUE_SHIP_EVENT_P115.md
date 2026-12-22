@@ -160,7 +160,7 @@ Captured from the live test run (real `[rescue]` server logs + assertions):
 5/5 `LiveRescueTests` pass.
 
 ### Full suite
-`/home/domingo/.dotnet/dotnet test` (explicit path; the PATH `dotnet` is the
+`~/.dotnet/dotnet test` (explicit path; the PATH `dotnet` is the
 broken snap stub). Six consecutive runs logged:
 `2505/2505` clean on **five** of them (runs 2, 3, 4, 5, 6) — **three consecutive
 clean runs (4, 5, 6) satisfy the commit gate**. The single failure was on run 1:

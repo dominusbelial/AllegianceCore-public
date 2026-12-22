@@ -104,7 +104,7 @@ Fresh server (`--capture /tmp/p35_capture.bin`, map `XXV_simple.igc`,
 13 sectors / 38 warps / 2 stations), rebuilt native client on the Windows VM
 (T19 `f3a64d1b` confirmed present; ClintLib built explicitly per the
 P33/P34 lesson — the raw `.lib` `AdditionalDependencies`, not a
-`ProjectReference`), T14 harness `Wopr.exe -d 192.168.0.140 6073`,
+`ProjectReference`), T14 harness `Wopr.exe -d $LAN_HOST 6073`,
 `TeamDirectorDirectTest`.
 
 Server log (representative):

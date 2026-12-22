@@ -1,7 +1,7 @@
 # P578 — eject/death feedback like native: red critical message + sound, eject-pod HUD panel, camera swing to the killer, death banner, rescue messages
 
 Branch: `master`, commit `a5616c7f` (amended after the 3× full-suite run). Not pushed.
-Build: `/home/domingo/.dotnet/dotnet build -m:8` — **0 warnings, 0 errors.**
+Build: `~/.dotnet/dotnet build -m:8` — **0 warnings, 0 errors.**
 
 ---
 

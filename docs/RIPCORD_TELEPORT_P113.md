@@ -198,7 +198,7 @@ test file):
 
 ### Full suite
 
-`/home/domingo/.dotnet/dotnet test` (explicit path; the PATH `dotnet` is the
+`~/.dotnet/dotnet test` (explicit path; the PATH `dotnet` is the
 broken snap stub): **2494 pass, 0 fail ×3 consecutive runs** (42-45 s each).
 Baseline at P112 HEAD was 2492; the delta is the **+2** new ship-anchor tests
 (the repurposed station test keeps its slot, not an addition). The known

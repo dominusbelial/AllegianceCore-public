@@ -30,7 +30,7 @@ matrix_ok=(hashlib.sha256(matrix_path.read_bytes()).hexdigest()==matrix['sha256'
     and b'\r' not in matrix_path.read_bytes() and matrix['all_other_master_rows_preserved']
     and matrix['periodic_rows_unchanged'] and all(r['status']=='implemented' for r in matrix['P708_rows']))
 native=json.loads((OUT/'native-manifest.json').read_text())
-native_ok=all(hashlib.sha256((Path('/home/domingo/Development/Allegiance/src')/p).read_bytes()).hexdigest()==h for p,h in native.items())
+native_ok=all(hashlib.sha256((Path('$NATIVE_SRC/src')/p).read_bytes()).hexdigest()==h for p,h in native.items())
 build=(OUT/'build.log').read_text()
 build_ok=bool(re.search(r'^\s*0 Warning\(s\)\s*$',build,re.M) and re.search(r'^\s*0 Error\(s\)\s*$',build,re.M))
 driver_manifest=json.loads((OUT/'showcase-source-manifest.json').read_text())

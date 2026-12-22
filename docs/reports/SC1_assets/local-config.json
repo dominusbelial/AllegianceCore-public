@@ -1,6 +1,6 @@
 {
   "port": 18481,
-  "artPath": "/home/domingo/Development/Artwork",
+  "artPath": "$ARTWORK",
   "staticCore": "PCore001.igc",
   "showcase": {
     "techMode": "research",

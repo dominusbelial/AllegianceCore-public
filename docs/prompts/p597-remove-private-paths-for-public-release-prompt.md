@@ -1,10 +1,10 @@
-# P597 — public-release prep: remove hardcoded `/home/domingo` paths, untrack private server configs, make tests run (or skip honestly) on a clean clone
+# P597 — public-release prep: remove hardcoded `~` paths, untrack private server configs, make tests run (or skip honestly) on a clean clone
 
 ## Why this task exists
 
 Domingo plans to make this repo public. A read-only readiness audit
 (2026-10-10) found **926 lines in 464 tracked files** containing
-`/home/domingo`. Most are in historical `docs/reports` and `docs/prompts`
+`~`. Most are in historical `docs/reports` and `docs/prompts`
 (out of scope here). The ones that matter break or mislead a fresh clone:
 
 - **Product code silently falls back to the owner's machine:**
@@ -12,12 +12,12 @@ Domingo plans to make this repo public. A read-only readiness audit
   - `src/Allegiance.Server/ServerConfig.cs:313`
   - `src/Allegiance.ClientCore.Explorer/Program.cs:48`
 
-  Each is `ALLEGIANCE_ARTWORK_PATH ?? "/home/domingo/Development/Artwork"`.
+  Each is `ALLEGIANCE_ARTWORK_PATH ?? "$ARTWORK"`.
   The same path appears in doc comments in
   `src/Allegiance.ClientCore.Game/Audio/CountdownSound.cs:26`,
   `SoundManager.cs:24` and `Flight/MouseFlightController.cs:25`.
 - **Tests:** about 118 test files repeat that fallback: 117 for Artwork, 3 for
-  `/home/domingo/Development/Allegiance` (the native source). For example
+  `$NATIVE_SRC` (the native source). For example
   `tests/Allegiance.ClientCore.MonoGame.Tests/AsteroidSpinTests.cs:22` and
   `AssetSourceTests.cs:128`. On a machine without the corpus they throw
   `DirectoryNotFoundException`. That's why `.github/workflows/ci.yml` runs
@@ -33,7 +33,7 @@ Domingo plans to make this repo public. A read-only readiness audit
   `p539-before-baseline.sh`, several `repro_p591*.sh`; `tools/space-objects`
   (6 files), `tools/vizfight` (3), `tools/allegiance-mcp` (2),
   `tools/weapon-status-proof`. Find the full list with
-  `git grep -lI /home/domingo -- src tests scripts tools docker`.
+  `git grep -lI ~ -- src tests scripts tools docker`.
 - **Nothing sets the env vars on the owner's machine either.** `~/.profile`
   and `scripts/run-tests.sh` don't export `ALLEGIANCE_ARTWORK_PATH` or
   `ALLEGIANCE_NATIVE_SRC_PATH`. Every run today works only because of the
@@ -53,7 +53,7 @@ Domingo plans to make this repo public. A read-only readiness audit
         actionable message: what's missing, the env var, the FreeAllegiance
         Artwork link (https://github.com/FreeAllegiance/Artwork), and how to
         set the path. No guessing of user home paths.
-   - Remove every `/home/domingo` from `src/` (code and comments; comments
+   - Remove every `~` from `src/` (code and comments; comments
      can say `$ALLEGIANCE_ARTWORK_PATH`).
 2. **Tests:**
    - Replace the ~118 copies of the fallback with the shared resolver.
@@ -66,8 +66,8 @@ Domingo plans to make this repo public. A read-only readiness audit
      If some tests are flaky on CI, use the flake ledger
      (`docs/TEST_FLAKES.md`) with a documented filter, not a blanket ignore.
 3. **Owner's machine keeps working:** create the gitignored local config on
-   this workstation pointing at `/home/domingo/Development/Artwork` and
-   `/home/domingo/Development/Allegiance`. Make `scripts/run-tests.sh` (and
+   this workstation pointing at `$ARTWORK` and
+   `$NATIVE_SRC`. Make `scripts/run-tests.sh` (and
    any script that runs the client or server) load it. Show that the full
    suite still finds the corpus, with the same pass/skip counts as before,
    **not** mass-skipping.
@@ -79,14 +79,14 @@ Domingo plans to make this repo public. A read-only readiness audit
    compose setup) still work. **Do not touch the 221 server or
    `~/allegiance-deploy`**; just make sure the committed docker files don't
    depend on the untracked ones.
-5. **Scripts and tools:** replace `/home/domingo/...` with `$HOME`-free
+5. **Scripts and tools:** replace `~/...` with `$HOME`-free
    repo-relative paths, the resolver/env vars, or required arguments.
 6. **`.gitignore`:** add `.verify*/`, `graphify-out/`, `roster_dump.json`,
    the local config, and the untracked server configs. Untrack the stray
    tracked `.verify_p558/` and the `.log`/`.out` files under
    `docs/reports/P575_assets` and `P578_assets`.
 7. **A guard test:** fails if any tracked file under `src/`, `tests/`,
-   `scripts/`, `tools/`, `docker/` or `.github/` contains `/home/domingo` (or
+   `scripts/`, `tools/`, `docker/` or `.github/` contains `~` (or
    another absolute home path pattern), so this doesn't creep back.
 
 ## Out of scope
@@ -109,7 +109,7 @@ Domingo plans to make this repo public. A read-only readiness audit
   `scripts/run-tests.sh`, 2 consecutive runs on the final code. Pass/skip
   counts are comparable to P596/P581b's runs (cite them); artwork tests
   **run**, not skip.
-- The guard test (item 7) passes, and fails if a `/home/domingo` string is
+- The guard test (item 7) passes, and fails if a `~` string is
   added to a file under `src/`.
 - The client and server still start against the local config (a short live
   run on a local server in your own temporary worktree).
@@ -118,7 +118,7 @@ Domingo plans to make this repo public. A read-only readiness audit
 
 Commit on `master` (not pushed); report
 `docs/reports/P597_PRIVATE_PATHS_AND_CLEAN_CLONE.md` covering: the resolver,
-the local-config format, the counts before/after (`git grep -c /home/domingo`
+the local-config format, the counts before/after (`git grep -c ~`
 per top-level dir), the clean-clone results, CI changes, and what's left in
 docs/.
 
@@ -150,7 +150,7 @@ This session runs in one-shot mode: **your session ends the moment you finish a 
   deploy source. For live proofs, create your **own temporary worktree**
   (`git worktree add /tmp/<task>-proof HEAD`), use it, and remove it when
   done.
-- **Never connect to, deploy to, or restart the 221 server (`192.168.0.221`).**
+- **Never connect to, deploy to, or restart the 221 server (`$RIG_HOST`).**
   Use a local server on this workstation (as the P572 tooling does).
 - Stop every local server, client and bot process you started (by exact PID)
   before ending your session.

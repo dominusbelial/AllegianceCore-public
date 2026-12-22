@@ -78,7 +78,7 @@ redesign.
 
 - Whole-solution build: 0 warnings, 0 errors, before AND after — diff the
   two build outputs if helpful to confirm nothing new appeared.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least 2x:
+- Full test suite (`~/.dotnet/dotnet test`), run at least 2x:
   identical pass/fail set to a pre-refactor baseline run (only the
   pre-existing documented live-wire timing flakes expected) — run the
   suite once BEFORE starting the split to have a real baseline to diff

@@ -206,13 +206,13 @@ After the production change, the `MineCombatTests` filter passes 9/9:
 Passed!  - Failed: 0, Passed: 9, Skipped: 0
 ```
 
-Whole-solution build (`/home/domingo/.dotnet/dotnet build`):
+Whole-solution build (`~/.dotnet/dotnet build`):
 
 ```
 Build succeeded.  0 Warning(s)  0 Error(s)
 ```
 
-Full test suite via `/home/domingo/.dotnet/dotnet test`, 3 consecutive runs:
+Full test suite via `~/.dotnet/dotnet test`, 3 consecutive runs:
 all **mine-related** tests (MineCombatTests + ExplosionPropagationTests, 14
 tests) passed every run. The only failures were the pre-existing documented
 live-wire timing flakes, whose membership varies run to run (named below); no

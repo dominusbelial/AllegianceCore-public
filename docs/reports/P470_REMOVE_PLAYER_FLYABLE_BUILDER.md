@@ -154,7 +154,7 @@ Separately, the new P470 tests cover the refusal and the still-buyable cases.
 
 ## Verification (this task)
 
-- Whole-solution build: `/home/domingo/.dotnet/dotnet build` — **0 warnings,
+- Whole-solution build: `~/.dotnet/dotnet build` — **0 warnings,
   0 errors.**
 - New tests fail on unfixed code (the discriminating assertions):
   - `P470RemovePlayerFlyableBuilderTests.BuyLoadout_for_a_constructor_hull_is_refused`
@@ -166,13 +166,13 @@ Separately, the new P470 tests cover the refusal and the still-buyable cases.
   over-broad.
 - `grep -rn "SetBuilderTarget\|BuilderTargetsFor\|IsBuilderConstructible" src tests`
   returns **nothing**.
-- Full `/home/domingo/.dotnet/dotnet test` — see run table below (3
+- Full `~/.dotnet/dotnet test` — see run table below (3
   consecutive runs). Only the pre-existing documented live-wire timing flakes
   are acceptable; each seen is named.
 
 ### Full-suite runs
 
-Four full `/home/domingo/.dotnet/dotnet test` runs were taken. Run 1 was the
+Four full `~/.dotnet/dotnet test` runs were taken. Run 1 was the
 development baseline (the initial gate made the drone-hull refusal
 unconditional, which over-refused same-hull relaunches — see §2 / the related
 finding) and exposed 9 genuine P470-caused failures; refining the gate to

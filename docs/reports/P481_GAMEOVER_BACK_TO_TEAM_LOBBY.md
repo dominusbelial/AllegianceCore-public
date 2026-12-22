@@ -186,7 +186,7 @@ plane), the same harness shape as `ClientJoinSideLiveTests`:
 
 ## Verification
 
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`:
+- Whole-solution build with `~/.dotnet/dotnet build`:
   **0 warnings, 0 errors** (full solution build confirmed).
 - New tests green in isolation; both loopback tests green (and the two
   discriminating asserts proven to fail when the P481 wiring is removed).

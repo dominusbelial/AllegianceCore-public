@@ -1,7 +1,7 @@
 # P460 — Sector Map: Ownership Rings + Own-Probe Count
 
 **Status:** Implemented, tested, headless-captured. Committed on `master` (not pushed).
-**Repo:** `/home/domingo/Development/AllegianceCore`
+**Repo:** `$REPO`
 **Native reference:** `src/WinTrek/sectormap.cpp`
 
 ## Summary
@@ -127,8 +127,8 @@ the live session had no probes deployed, so the count is 0 (the counting logic
 itself is pinned by the pure `CountOwnProbes` tests above).
 
 ### Build & suite
-- `/home/domingo/.dotnet/dotnet build` — **0 warnings / 0 errors** (whole repo).
-- `/home/domingo/.dotnet/dotnet test` — the suite housing all P460 work
+- `~/.dotnet/dotnet build` — **0 warnings / 0 errors** (whole repo).
+- `~/.dotnet/dotnet test` — the suite housing all P460 work
   (`Allegiance.ClientCore.MonoGame.Tests`, 1053 tests incl. the 11 new) ran **3
   consecutive clean runs**. `Allegiance.Lobby.Tests` (12) clean.
 - **Pre-existing environmental live-test flakes (NOT P460 regressions), verified

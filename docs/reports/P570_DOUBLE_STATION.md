@@ -1,6 +1,6 @@
 # P570 — Double station with soft particles + native ships inside-out
 
-Branch `master` (main worktree `/home/domingo/Development/AllegianceCore`), committed
+Branch `master` (main worktree `$REPO`), committed
 (not pushed). Two live-reported defects on client `99df9de6` (P566 native ships,
 window 2560x1440, soft particles ON) are investigated; one is fixed and proven in
 the real window, the other is hardened against the exact reported failure mode

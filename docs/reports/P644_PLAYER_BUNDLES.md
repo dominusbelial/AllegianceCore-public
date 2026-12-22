@@ -63,7 +63,7 @@ than a claim to interpret their object graphs.
 ## Verification
 
 - Restored the fresh worktree from the local NuGet cache using
-  `dotnet restore AllegianceCore.slnx --source /home/domingo/.nuget/packages
+  `dotnet restore AllegianceCore.slnx --source ~/.nuget/packages
   -p:NuGetAudit=false -m:1`.
 - Required `dotnet build AllegianceCore.slnx --no-restore -m:1` passed with
   **0 warnings / 0 errors**.
@@ -91,9 +91,9 @@ Built with:
 
 ```
 python3 packaging/package.py --rid linux-x64 \
-  --artwork-path /home/domingo/Development/Artwork \
-  --sky-path /home/domingo/Development/AllegianceCore-sky \
-  --nuget-source /home/domingo/.nuget/packages
+  --artwork-path $ARTWORK \
+  --sky-path ~/Development/AllegianceCore-sky \
+  --nuget-source ~/.nuget/packages
 python3 packaging/smoke.py dist/Allegiance-linux-x64.tar.gz
 ```
 

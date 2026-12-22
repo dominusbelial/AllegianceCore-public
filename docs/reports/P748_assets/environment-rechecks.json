@@ -1,6 +1,6 @@
 {
   "classification": "environment context, not load flake",
-  "physicalScratch": "/home/domingo/allegiance-codex-p748/.p748-scratch/path-fixtures",
+  "physicalScratch": "$WORKTREE/.p748-scratch/path-fixtures",
   "logicalPath": "/proc/<parent>/fd/<fd>",
   "results": [
     {

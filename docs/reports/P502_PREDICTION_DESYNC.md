@@ -127,7 +127,7 @@ prior 0.483°).
 
 ## 7. Verification
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug`):
+- Whole-solution build (`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug`):
   **0 warnings, 0 errors**.
 - New tests pass in isolation: `P502PredictionDesyncTests` (2/2),
   `OwnShipPredictorTests` (5/5), `OwnShipPredictionWiringTests` (2/2),

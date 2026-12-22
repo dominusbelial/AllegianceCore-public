@@ -163,7 +163,7 @@ New `tests/Allegiance.ClientCore.MonoGame.Tests/P523SelfTargetAndBracketJitterTe
 ## Verification (measured)
 
 ### Build
-`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug`:
+`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug`:
 **0 warnings, 0 errors**.
 
 ### Full suite — `scripts/run-tests.sh` (P471 runner), 3 consecutive runs

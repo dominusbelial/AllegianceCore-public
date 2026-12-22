@@ -226,7 +226,7 @@ development produces it), so it can never be reached by any civ. Consequences:
 
 ## Verification
 
-Build with `/home/domingo/.dotnet/dotnet build`: **0 warnings / 0 errors**.
+Build with `~/.dotnet/dotnet build`: **0 warnings / 0 errors**.
 
 P459 loopback (`DroneBucketSpawnsDroneLiveTests`, 4/4 pass):
 * **Miner bucket** funded → a NEW `PilotTypeMiner` NPC spawns on the side with

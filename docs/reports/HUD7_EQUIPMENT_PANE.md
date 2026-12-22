@@ -8,7 +8,7 @@ The scorecard `hud` area is **unchanged at 0/324 (0/108)**: no row reaches *full
 
 ## Native rules retained
 
-Source citations resolve under `/home/domingo/Development/Allegiance/src/`; artwork citations under `/home/domingo/Development/Artwork/`.
+Source citations resolve under `$NATIVE_SRC/src/`; artwork citations under `$ARTWORK/`.
 
 | Rule | Native evidence | Port treatment |
 | --- | --- | --- |

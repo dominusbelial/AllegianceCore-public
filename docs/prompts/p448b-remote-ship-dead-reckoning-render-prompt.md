@@ -77,9 +77,9 @@ doesn't bring those artifacts back.
   - Check explicitly for the old failure modes: no flashing, no
     teleporting, no ghosting with 10+ ships. Say plainly what you observed.
   - If you can't do a live run in this session, say so. Don't claim it.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite with
-  `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
+  `~/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
   pre-existing documented live-wire timing flakes are acceptable, and each
   one seen must be named.
 

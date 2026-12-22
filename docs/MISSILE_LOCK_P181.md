@@ -147,7 +147,7 @@ genuinely load-bearing, then restored to green.
 
 ## Verification results
 
-- `/home/domingo/.dotnet/dotnet build` — clean, 0 warnings / 0 errors.
+- `~/.dotnet/dotnet build` — clean, 0 warnings / 0 errors.
 - `MissileLockTests` in isolation — **8/8 pass**, repeatedly (also all 42
   `~Missile` tests green together).
 - Full solution `dotnet test` (baseline now **2852** tests):

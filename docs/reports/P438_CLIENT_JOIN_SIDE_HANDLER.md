@@ -131,7 +131,7 @@ a real side, friendly or enemy. No special-case code was needed; the unit test
 
 ### 5a. Whole-solution build
 
-`/home/domingo/.dotnet/dotnet build`:
+`~/.dotnet/dotnet build`:
 
 ```
 Build succeeded.
@@ -180,7 +180,7 @@ P438-OWN:  local ship 8098 side 0 -> 1; MySideId=1, ShipEntity.SideId=1
 
 ### 5e. Test suite (3 consecutive full-suite runs)
 
-Whole solution via `/home/domingo/.dotnet/dotnet test --no-build`, 3 consecutive
+Whole solution via `~/.dotnet/dotnet test --no-build`, 3 consecutive
 runs:
 
 | Project | Run 1 | Run 2 | Run 3 |

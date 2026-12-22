@@ -1,6 +1,6 @@
 # P24 — N independent 1v1 combat lanes on the real `Bot` class
 
-Date: 2026-08-30 · Branch `master` · Repo `/home/domingo/Development/AllegianceCore`
+Date: 2026-08-30 · Branch `master` · Repo `$REPO`
 
 ## What P24 does
 

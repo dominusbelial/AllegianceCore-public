@@ -5,7 +5,7 @@
 Expected: 0.99975 (rounded from 0.999750018)
 Actual:   1 (rounded from 1)
   Stack Trace:
-     at Allegiance.Core.Tests.P629SectorPenaltyTests.Loaded_core_threshold_and_collision_damage(Int32 players, Single lost) in /home/domingo/allegiance-codex-sim/tests/Allegiance.Core.Tests/P629SectorPenaltyTests.cs:line 47
+     at Allegiance.Core.Tests.P629SectorPenaltyTests.Loaded_core_threshold_and_collision_damage(Int32 players, Single lost) in $WORKTREE/tests/Allegiance.Core.Tests/P629SectorPenaltyTests.cs:line 47
    at InvokeStub_P629SectorPenaltyTests.Loaded_core_threshold_and_collision_damage(Object, Span`1)
    at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
 

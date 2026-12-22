@@ -11,7 +11,7 @@
 > low-survivability unshielded hull — an emergent combat dynamic, not a
 > server-visibility limitation.
 
-Branch: `master`, not pushed. Build: `/home/domingo/.dotnet/dotnet build` — **0 warnings, 0 errors**.
+Branch: `master`, not pushed. Build: `~/.dotnet/dotnet build` — **0 warnings, 0 errors**.
 
 ---
 

@@ -82,7 +82,7 @@ toast/notification system.
 
 ### Whole build: 0 warnings / 0 errors
 Built every source project (`Core`, `Server`, `ClientCore`, `Bot`, `Lobby`,
-`ClientCore.MonoGame`) with `/home/domingo/.dotnet/dotnet build` — all
+`ClientCore.MonoGame`) with `~/.dotnet/dotnet build` — all
 `Build succeeded, 0 Warning(s), 0 Error(s)` (TreatWarningsAsErrors is on).
 
 ### Unit test (pure, no graphics device)

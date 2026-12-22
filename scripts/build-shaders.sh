@@ -60,12 +60,15 @@ for fx in "$SRC_DIR"/*.fx; do
   stem="$(basename "$fx" .fx)"
   out="$OUT_DIR/${stem}.ogl.mgfxo"
   echo "==> ${stem}.fx -> ${stem}.ogl.mgfxo"
-  WINEDEBUG=-all "$MGFXC" "$fx" "$out" /Profile:OpenGL >/dev/null 2>&1
+  # HP1 — compile from inside SRC_DIR with a bare file name: mgfxc embeds the
+  # source path it was given in the bytecode, so an absolute path would ship
+  # the builder's home directory inside every .mgfxo.
+  (cd "$SRC_DIR" && WINEDEBUG=-all "$MGFXC" "${stem}.fx" "$out" /Profile:OpenGL >/dev/null 2>&1)
   rc=$?
   if [ "$rc" -ne 0 ] || [ ! -s "$out" ]; then
     echo "ERROR: failed to compile '$fx' (mgfxc exit $rc)." >&2
     # Retry once verbosely so the real error is visible.
-    WINEDEBUG=-all "$MGFXC" "$fx" "$out" /Profile:OpenGL
+    (cd "$SRC_DIR" && WINEDEBUG=-all "$MGFXC" "${stem}.fx" "$out" /Profile:OpenGL)
     fails=$((fails + 1))
   else
     printf '   ok  (%s bytes)\n' "$(stat -c%s "$out")"

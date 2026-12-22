@@ -12,7 +12,7 @@ No `sudo`. Diagnosis only.
 > tonight's 3/3 stall bound its transport directly on `0.0.0.0:37099`. The
 > current `AllegianceCore` HEAD (`P80`, last commit `2091201`) binds the
 > transport on `127.0.0.1:<ephemeral>` (`Server.cs:266`), which is NOT
-> reachable from the VM client (it points at `192.168.0.140:37099`). To run the
+> reachable from the VM client (it points at `$LAN_HOST:37099`). To run the
 > client at all against HEAD I had to relay through a local TCP forwarder
 > (`37099 → 127.0.0.1:<ephemeral>`), and I replaced the original direct-bound
 > backend (which I had killed to capture its stdout) with a fresh HEAD build.
@@ -111,9 +111,9 @@ Anomalous pair (cold backend, `selfkb_loop` cycle 2, attempt 4 — the one with
 the captured stack). Native `debug.log` tail (also identical in `holdloop a4`):
 ```
 2026-09-05 16:52:02 Mission Initialize id=0 this=4f3fbd8 now=175923798
-2026-09-05 16:52:02 Logging on to game server "192.168.0.140"...
+2026-09-05 16:52:02 Logging on to game server "$LAN_HOST"...
 2026-09-05 16:52:02 Mission Initialize id=0 this=4fa5be8 now=175924297
-2026-09-05 16:52:02 Logging on to game server "192.168.0.140"...
+2026-09-05 16:52:02 Logging on to game server "$LAN_HOST"...
 2026-09-05 16:52:22 Timer: 19.768000s spent in transport Send, 19.768000s total
 2026-09-05 16:52:22 ^--dpidTo=       1, guaranteed=1, hr=0, 1st message (fmid)=1
 2026-09-05 16:52:22 $$MSRGuard:Set:UserName=explorer0@BOT
@@ -126,7 +126,7 @@ the captured stack). Native `debug.log` tail (also identical in `holdloop a4`):
 Managed console:
 ```
 [econdemo] EconomyDemoTest.Run(count=2)
-[econdemo] Configuration.ServerAddress='192.168.0.140' ServerPort=37099
+[econdemo] Configuration.ServerAddress='$LAN_HOST' ServerPort=37099
 [econdemo] creating player 'explorer0@BOT' (side 0, commander)
 Creating player: explorer0@BOT
 [econdemo] creating player '.Miner1@BOT' (side 0, miner)

@@ -134,9 +134,9 @@ only the value of the joiner's own SET_MONEY.
 
 ## Build / test status
 
-- Whole-solution build via `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug`:
+- Whole-solution build via `~/.dotnet/dotnet build AllegianceCore.slnx -c Debug`:
   **0 warnings, 0 errors**.
-- Full suite (`/home/domingo/.dotnet/dotnet test AllegianceCore.slnx -c Debug`)
+- Full suite (`~/.dotnet/dotnet test AllegianceCore.slnx -c Debug`)
   3 consecutive clean runs; only the documented live-wire timing flakes were
   seen, each re-run green in isolation (see the "Six documented flakes"
   list — LiveTurretGunner, LiveWinCondition, LiveCombatWire, etc.).

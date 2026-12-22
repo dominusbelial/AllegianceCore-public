@@ -1,6 +1,6 @@
 # COMBAT_LIVE_WIRING — wire combat into the live server/bot loop (P19)
 
-Date: 2026-08-30 · Branch `master` · Repo `/home/domingo/Development/AllegianceCore`
+Date: 2026-08-30 · Branch `master` · Repo `$REPO`
 
 ## Background — what the prompt's recon got right (and one thing it got wrong)
 

@@ -1,7 +1,7 @@
 # P495 — investment screen: native build-spot / existing-builder gates and the asteroid hint
 
 **Landing:** `master` (committed, not pushed). Repo:
-`/home/domingo/Development/AllegianceCore`.
+`$REPO`.
 
 ## Problem
 
@@ -116,7 +116,7 @@ context` (and the other two) — red by construction, exactly the P487 precedent
 
 ### Whole-solution build
 
-`/home/domingo/.dotnet/dotnet build -m:8 -v:m` → **`Build succeeded. 0
+`~/.dotnet/dotnet build -m:8 -v:m` → **`Build succeeded. 0
 Warning(s), 0 Error(s)`** (TreatWarningsAsErrors is on). Re-confirmed after the
 final `BuildSpotFound` refactor.
 

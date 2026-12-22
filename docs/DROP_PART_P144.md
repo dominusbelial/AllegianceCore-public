@@ -96,7 +96,7 @@ produces no `TreasureSpawn`).
 ## The open question — a real FM_S_TREASURE send site?
 
 I did my own search of the checked-in native tree at
-`/home/domingo/Development/Allegiance/src` and independently corroborated the
+`$NATIVE_SRC/src` and independently corroborated the
 task's finding:
 - `grep FM_S_TREASURE` in `FedSrv/FedSrv.CPP` → **no send site**. The only
   hits are the message definition (`Inc/Messages.h:253`) and client-side /
@@ -159,4 +159,4 @@ task's stated default, this port sends `TreasureSpawn`(28) **once, sector-wide
   flake reruns.
 
 No VM, no Obsidian, no `sudo`; every build/test used
-`/home/domingo/.dotnet/dotnet`.
+`~/.dotnet/dotnet`.

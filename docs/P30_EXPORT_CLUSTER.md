@@ -123,8 +123,8 @@ the only reason this needed a server-side build; the ship-`EXPORT` and
 
 ## 3. Live proof — honest 5-trial result (0/5)
 
-Real server (`--capture`), existing WOPR build (`Wopr.exe -d 192.168.0.140
-6073`), Windows VM `192.168.0.240`. Five consecutive trials via a bounded
+Real server (`--capture`), existing WOPR build (`Wopr.exe -d $LAN_HOST
+6073`), Windows VM `$LAN_HOST`. Five consecutive trials via a bounded
 runner that keeps the SSH session alive and waits for a natural WOPR exit.
 
 **Important environment finding (verified, not assumed).** The task brief stated

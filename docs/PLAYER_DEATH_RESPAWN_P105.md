@@ -95,7 +95,7 @@ gracefully (logged, no respawn) if the side or the lifepod hull id is missing.
 
 ## Verification (all green, 3 consecutive full-suite runs)
 
-Each run: `/home/domingo/.dotnet/dotnet test tests/Allegiance.Core.Tests` →
+Each run: `~/.dotnet/dotnet test tests/Allegiance.Core.Tests` →
 **2420 passed, 0 failed** (baseline incl. P104 ≈ 2415; net **+5** new test
 cases, matching the two codec tests + three live scenarios). New tests in
 `tests/Allegiance.Core.Tests/LivePlayerDeathRespawnTests.cs` (all in the

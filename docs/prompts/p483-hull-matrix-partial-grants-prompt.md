@@ -81,7 +81,7 @@ Exactly one of these causes is responsible, possibly more than one:
   class 1, a `BUY_LOADOUT` wire test for class 2, and a codec or ack test
   for class 3.
 - The live before and after `run_hull_matrix` output in the report.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
 

@@ -181,7 +181,7 @@ reverted; restored state is green.
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` — clean (0 W / 0 E).
+- `~/.dotnet/dotnet build` — clean (0 W / 0 E).
 - New `MissileHomingTests`: green in isolation repeatedly (5/5), and green
   alongside all 34 `~Missile` tests.
 - Full suite: 3 consecutive runs (2836 total = the 2831 baseline + 5 new):

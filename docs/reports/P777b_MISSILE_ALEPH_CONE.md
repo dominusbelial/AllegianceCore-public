@@ -1,6 +1,6 @@
 # P777b — missiles vs the aleph cone
 
-**Branch** `pi/p777b` (worktree `/home/domingo/allegiance-pi-p777b`), base `c185229e`
+**Branch** `pi/p777b` (worktree `$WORKTREE`), base `c185229e`
 (master after P776 `f46cca2c`). **Files owned/changed in production code:**
 `src/Allegiance.Core/Model/Sector.cs`, `src/Allegiance.Core/Model/AlephConeHitTest.cs`
 (+ a doc-only rename in `src/Allegiance.Core/Sim/Ship.cs`). No P775 file and no

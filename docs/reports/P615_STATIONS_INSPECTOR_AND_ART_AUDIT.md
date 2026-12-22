@@ -150,7 +150,7 @@ with the fixes — the established P593b/P609 failing-first pattern.
 - Real-window proof: the 143-station contact sheet at 2560×1440 (real backbuffer),
   plus smoke-run station screenshots, all from the real client window (the mandated
   proof path; offscreen alone does not count).
-- Full suite via `scripts/run-tests.sh` (DOTNET=/home/domingo/.dotnet/dotnet), 2
+- Full suite via `scripts/run-tests.sh` (DOTNET=~/.dotnet/dotnet), 2
   consecutive runs on the final code:
 
 | Run | Lobby | MonoGame | ClientCore | Core |

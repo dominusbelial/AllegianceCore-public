@@ -192,7 +192,7 @@ Wopr.exe-1.00.00.0000-20260905094054-6964-5040.dmp ...  (many, ~2/sec from both 
 ## 3. The actual target (zero-dump instant-death before "I am ship") — not reproduced
 
 Reproduction attempts, all on the fixed client binary (`-me 2`, backend
-`vizfight explore` on this box, config `192.168.0.140:33151`):
+`vizfight explore` on this box, config `$LAN_HOST:33151`):
 
 | Condition | Runs | Outcome |
 |---|---|---|
@@ -300,7 +300,7 @@ assert.
   intermittency even under the debugger), the 10+12 raw `p79_raw\attN.debug`
   snapshots, and the single-bot control `results.txt` (12/12 ALIVE).
 - The single-bot/2-bot dump torrent remains in
-  `C:\Users\domingo\Allegiance\src\Wopr\Wopr\bin\x86\FZDebug-NoYellowComm\*.dmp`
+  `C:\Users\USER\Allegiance\src\Wopr\Wopr\bin\x86\FZDebug-NoYellowComm\*.dmp`
   (hundreds of files) as the physical evidence of the constant assert; delete
   freely.
 

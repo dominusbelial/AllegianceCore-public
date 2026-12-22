@@ -88,9 +88,9 @@ them): this is the core reason building a techbase is pointless in the port.
 - A pure client test: the ClientWorld/ShopCatalog union offers the hull once
   an owned station of that type is in `Stations`, and stops offering it when
   it's gone.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`: 0 warnings,
+- Whole-solution build with `~/.dotnet/dotnet build`: 0 warnings,
   0 errors. Bare `dotnet` is a broken snap stub.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, **3 consecutive clean
+- Full suite with `~/.dotnet/dotnet test`, **3 consecutive clean
   runs**. Only the pre-existing documented live-wire timing flakes are
   acceptable, and each one seen must be named.
 

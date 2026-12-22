@@ -134,7 +134,7 @@ This session runs in one-shot mode: **your session ends the moment you finish a 
   deploy source. For live proofs, create your **own temporary worktree**
   (`git worktree add /tmp/<task>-proof HEAD`), use it, and remove it when
   done.
-- **Never connect to, deploy to, or restart the 221 server (`192.168.0.221`).**
+- **Never connect to, deploy to, or restart the 221 server (`$RIG_HOST`).**
   Use a local server on this workstation (as the P572 tooling does).
 - Stop every local server, client and bot process you started (by exact PID)
   before ending your session.

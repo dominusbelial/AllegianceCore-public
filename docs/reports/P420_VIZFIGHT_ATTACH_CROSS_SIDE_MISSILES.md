@@ -197,7 +197,7 @@ DockCycle→relaunch cycle re-establishes the inventory via the real relaunch.
   server): the full P420 arc above — launch-at-own-base, real-warp transit with
   narrated crossings, rendezvous, cross-side combat with real afterburner/cloak/
   gun usage (server `[ctrl]` states), and real KILL_SHIP cross-side kills.
-- **Live, production server `192.168.0.221:6073`** (the exact host:port a real
+- **Live, production server `$RIG_HOST:6073`** (the exact host:port a real
   MonoGame client connects to): the spectator + 8 friendlies (all 4-part full
   inventory) and the 2-peer opposing contingent (side 1, also 4-part inventory)
   seated and launched; the enemies launched at **their own home base** (cluster

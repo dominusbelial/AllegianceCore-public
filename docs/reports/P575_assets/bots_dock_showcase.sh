@@ -4,11 +4,11 @@
 # SHARED DockApproach bay planner) flies each pod home to dock. Counts server
 # [dock] vs collision lines.
 set -uo pipefail
-DOTNET=/home/domingo/.dotnet/dotnet
-REPO=/home/domingo/Development/AllegianceCore
-ART=/home/domingo/Development/Artwork
+DOTNET=~/.dotnet/dotnet
+REPO=$REPO
+ART=$ARTWORK
 PORT=${1:-6113}
-OUT=${2:-/home/domingo/Development/AllegianceCore/docs/reports/P575_assets/bots_dock}
+OUT=${2:-$REPO/docs/reports/P575_assets/bots_dock}
 MAP=m2xspiderw.igc
 SECTOR=${3:-Alderan}
 WAIT=${4:-160}

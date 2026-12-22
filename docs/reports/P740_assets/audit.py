@@ -61,7 +61,7 @@ def main():
         assert len(retries) == 3 and all(r['exit_code'] == 0 and int(r['counters']['passed']) > 0 for r in retries), method
     totals = lambda group: dict(invocations=len(group), passed=sum(int(r['counters']['passed']) for r in group),
         failed=sum(int(r['counters']['failed']) for r in group), skipped=sum(len(r['skips']) for r in group))
-    native = Path('/home/domingo/Development/Allegiance/src')
+    native = Path('$NATIVE_SRC/src')
     scan = {}
     for token in ('NEW_SHIP_INSTANCE', 'TREASURE_SETS'):
         matches=[]; count=0

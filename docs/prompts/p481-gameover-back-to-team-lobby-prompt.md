@@ -68,8 +68,8 @@ doesn't, do only the elimination half and say so.
   if the MonoGame state is testable there:
   - after rotation, a client leaves the game-over state and can send ready;
   - after elimination, a client can request and be seated on another side.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
-  warnings and 0 errors. Full `/home/domingo/.dotnet/dotnet test`, 3
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
+  warnings and 0 errors. Full `~/.dotnet/dotnet test`, 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
 
 ## Deliverables

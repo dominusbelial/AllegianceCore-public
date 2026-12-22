@@ -217,7 +217,7 @@ the live docker-server log is added by that deployment's log sink.)
   P528 | MinerDecision | NpcCrossCluster | MiningTests | MiningSell |
   InitialMinerSpawn | NpcAutoLaunch | NpcAutopilot | MinerSellRegression):
   **45 passed, 0 failed.**
-- **Whole-solution build** (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`):
+- **Whole-solution build** (`~/.dotnet/dotnet build AllegianceCore.slnx`):
   **0 warnings, 0 errors.**
 - **Full suite** (`scripts/run-tests.sh`, P471) on the final committed code — 4
   consecutive runs (assembly totals, `passed/total`):

@@ -146,7 +146,7 @@ when active) is identical in structure; both are fed by the shared `DiagnoseDraw
 
 ## Build
 
-Whole-solution build with `/home/domingo/.dotnet/dotnet build`: **0 warnings,
+Whole-solution build with `~/.dotnet/dotnet build`: **0 warnings,
 0 errors**.
 
 ## Suite (3 consecutive runs on the final code, `scripts/run-tests.sh` P471)

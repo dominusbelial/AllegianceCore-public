@@ -93,7 +93,7 @@ concept found anywhere in `Rendering/`.
   thrust — the color shift should be real and visible, not a fixed
   static glow). Confirm it renders for a remote thrusting ship too.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes are
   expected.
 

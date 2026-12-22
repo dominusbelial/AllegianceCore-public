@@ -180,7 +180,7 @@
       },
       "name": "Allegiance-linux-x64.AppImage",
       "sha256": "edc1e9e5c783df2cb8213eb679560af19abc97cf3ea8c57d8e7674693a07f443",
-      "path": "/home/domingo/allegiance-codex-r2/dist/Allegiance-linux-x64.AppImage"
+      "path": "$WORKTREE/dist/Allegiance-linux-x64.AppImage"
     },
     {
       "rid": "linux-x64",
@@ -200,7 +200,7 @@
       },
       "name": "Allegiance-linux-x64.tar.gz",
       "sha256": "ffe7476bdd5e171f3c34f10a1164d0b4d04defdb9a2e42fc97503bcf6c3092c8",
-      "path": "/home/domingo/allegiance-codex-r2/dist/Allegiance-linux-x64.tar.gz"
+      "path": "$WORKTREE/dist/Allegiance-linux-x64.tar.gz"
     },
     {
       "rid": "osx-arm64",
@@ -220,7 +220,7 @@
       },
       "name": "Allegiance-osx-arm64.zip",
       "sha256": "d05a9ce7200154e97574b9524b52ae4d9e27e176696b04785369e0d6b05d8674",
-      "path": "/home/domingo/allegiance-codex-r2/dist/Allegiance-osx-arm64.zip"
+      "path": "$WORKTREE/dist/Allegiance-osx-arm64.zip"
     },
     {
       "rid": "win-x64",
@@ -240,7 +240,7 @@
       },
       "name": "Allegiance-win-x64-setup.exe",
       "sha256": "5797cfad498caa102e0bed2a1323bc15c84833ad1fcb3a28917f8cafad65b99c",
-      "path": "/home/domingo/allegiance-codex-r2/dist/Allegiance-win-x64-setup.exe"
+      "path": "$WORKTREE/dist/Allegiance-win-x64-setup.exe"
     },
     {
       "rid": "win-x64",
@@ -260,7 +260,7 @@
       },
       "name": "Allegiance-win-x64.zip",
       "sha256": "910490d0c8630a14b6443c4b710d47a979a83cbee7127bc11a9032075f20979e",
-      "path": "/home/domingo/allegiance-codex-r2/dist/Allegiance-win-x64.zip"
+      "path": "$WORKTREE/dist/Allegiance-win-x64.zip"
     }
   ],
   "isolated": [

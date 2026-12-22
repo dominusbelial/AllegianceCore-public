@@ -246,7 +246,7 @@ pipeline changes.
 
 ## 9. Build / test status
 
-Whole-solution build (`AllegianceCore.slnx`, Debug, `/home/domingo/.dotnet/dotnet build`):
+Whole-solution build (`AllegianceCore.slnx`, Debug, `~/.dotnet/dotnet build`):
 **0 warnings, 0 errors**.
 
 Full suite via `scripts/run-tests.sh` (P471), **3 consecutive runs** (all numbers

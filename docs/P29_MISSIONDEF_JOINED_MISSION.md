@@ -156,7 +156,7 @@ JOINED_MISSION byte-exact 20-byte buffer + non-zero field landing + rejection.
 ## 5. Live proof — honest result (5 trials)
 
 Real server (fixed code, `PCore001` extensionless), real WOPR build
-(`Wopr.exe -d 192.168.0.140 6073`). Server log confirms the full join burst on
+(`Wopr.exe -d $LAN_HOST 6073`). Server log confirms the full join burst on
 every peer, e.g.:
 ```
 [join] peer 9 't14Bot@BOT' -> MISSIONDEF core 'PCore001' v990051329 + JOINED_MISSION ship 8104 (static core load + hull-table hydration)
@@ -229,7 +229,7 @@ Build clean (0 warnings / 0 errors); **1558** tests pass (+11).
 fully reverted and the Linux repo's `git status`/`git diff` are clean (only the
 pre-existing untracked `BOOT_PATH.md` plus the `TRANSPORT_T16.md` write-up).
 All native-client diagnosis was done on the sandbox VM extract
-(`C:\Users\domingo\Allegiance`), which retains P29 `fprintf` instrumentation;
+(`C:\Users\USER\Allegiance`), which retains P29 `fprintf` instrumentation;
 it is not the deliverable and not a git repo. **Test-environment note:** the
 brief assumed the client already had a local `PCore001.igc`; it did not, so for
 the live test I deployed the server's `PCore001.igc` (byte-identical,

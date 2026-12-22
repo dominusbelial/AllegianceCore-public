@@ -15,7 +15,7 @@
       "style": "classic",
       "sha256": "3da28f0e1162410de96b702ba6b3e824772df13c1b15e9a6499d1a030056443e",
       "bytes": 63884,
-      "source_png": "/home/domingo/allegiance-evidence/HUD13/raw/radar-bracket-radius-classic-1920x1080.png",
+      "source_png": "$WORKTREE/HUD13/raw/radar-bracket-radius-classic-1920x1080.png",
       "source_sha256": "f9b29e3707c60586a71a89a0aaf6da90c967d321d4a55f9bcd0736aaa0ce6ab7"
     },
     {
@@ -23,7 +23,7 @@
       "style": "modern",
       "sha256": "f34d58366a17209c40301fa127257de0b396420399180692b5da57fec79da8f4",
       "bytes": 67322,
-      "source_png": "/home/domingo/allegiance-evidence/HUD13/raw/radar-bracket-radius-modern-1920x1080.png",
+      "source_png": "$WORKTREE/HUD13/raw/radar-bracket-radius-modern-1920x1080.png",
       "source_sha256": "e9886ee39793e9b31e277a7107fc634521b62789f7db511b95454ef26a2eacb7"
     }
   ],

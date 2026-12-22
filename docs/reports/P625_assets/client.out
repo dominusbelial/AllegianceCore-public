@@ -6,7 +6,7 @@
 [client] ships: NATIVE .mdl meshes + native textures (--ships meshy to use the Meshy content models) (NO Meshy pack — native only; see ALLEGIANCE_MESHY_PACK_PATH)
 [client] asteroids: NATIVE per-rock .mdl meshes + native textures (--asteroids imported to use the shared imported variants)
 [client] ambient space dust: density=1 (native Debris pref)
-[client] ship-art override: 0 entries from /home/domingo/Development/AllegianceCore/assets/ships/ship-art.json
+[client] ship-art override: 0 entries from $REPO/assets/ships/ship-art.json
 [client] ship catalogue: 0 public entries (no Meshy pack)
 [monogame] lock sprite 'Partial': 64x64 'plockbmp.mdl'
 [monogame] lock sprite 'Full': 64x64 'lockedbmp.mdl'
@@ -58,13 +58,13 @@
 [monogame] audio: warp ambient start (warp 2153, vol 0.003)
 [monogame] audio: station ambient start (station 24465, vol 0.506)
 [client] The private Meshy asset pack is not configured. Set the ALLEGIANCE_MESHY_PACK_PATH environment variable — or add 'ALLEGIANCE_MESHY_PACK_PATH=<path>' to the gitignored local.env at the repo root — to enable the optional Meshy ships. Without it every hull renders native. See docs/P601_MESHY_PRIVATE_PACK.md.
-[monogame] screenshot saved: /home/domingo/Development/AllegianceCore/screenshots/shot_2026-10-13_02-29-59_316.png
+[monogame] screenshot saved: $REPO/screenshots/shot_2026-10-13_02-29-59_316.png
 [sim] SHIP_RESET #1 — snapped to server pose, cookie 0x02
 [sim] SHIP_RESET #2 — snapped to server pose, cookie 0x03
-[keymap] saved bindings -> /home/domingo/Development/AllegianceCore/keymap.json
+[keymap] saved bindings -> $REPO/keymap.json
 [keymap-proof] shot B: ScreenShot -> X (rebound)
 [P448b] dead-reckon re-seed corrections: n=98 mean=0.097m max=0.230m
-[monogame] screenshot saved: /home/domingo/Development/AllegianceCore/screenshots/shot_2026-10-13_02-30-02_392.png
+[monogame] screenshot saved: $REPO/screenshots/shot_2026-10-13_02-30-02_392.png
 [sim] SHIP_RESET #3 — snapped to server pose, cookie 0x04
 [monogame] audio: warp ambient stop (warp 2153)
 [sim] SHIP_RESET #4 — snapped to server pose, cookie 0x05
@@ -73,7 +73,7 @@
 [keymap] Controls closed
 [keymap-proof] shot C: live help reflects X
 [P448b] dead-reckon re-seed corrections: n=81 mean=0.197m max=0.466m
-[monogame] screenshot saved: /home/domingo/Development/AllegianceCore/screenshots/shot_2026-10-13_02-30-06_396.png
+[monogame] screenshot saved: $REPO/screenshots/shot_2026-10-13_02-30-06_396.png
 [sim] SHIP_RESET #7 — snapped to server pose, cookie 0x08
 [sim] SHIP_RESET #8 — snapped to server pose, cookie 0x09
 [sim] SHIP_RESET #9 — snapped to server pose, cookie 0x0A

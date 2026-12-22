@@ -115,8 +115,8 @@ build. The port has neither half.
   exists, or nothing spawns).
 - A `SpawnNpcShip` hull test: a drone type with a known `HullTypeId` → the
   spawned ship has that hull.
-- Build with `/home/domingo/.dotnet/dotnet build`: 0 warnings, 0 errors.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean
+- Build with `~/.dotnet/dotnet build`: 0 warnings, 0 errors.
+- Full suite with `~/.dotnet/dotnet test`, 3 consecutive clean
   runs. Only documented live-wire flakes are acceptable; name any you see.
 
 ## Deliverables

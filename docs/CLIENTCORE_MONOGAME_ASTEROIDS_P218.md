@@ -14,7 +14,7 @@ client rendering — zero server / `Allegiance.Core` wire change.
 ## Scope decision (why a procedural mesh)
 
 No real asteroid 3D asset exists in the artwork tree
-(`/home/domingo/Development/Artwork` only has generic UI-primitive `.x`
+(`$ARTWORK` only has generic UI-primitive `.x`
 files — `globe*.x`/`sphere.x`/`cube.x`). Domingo's explicit session choice:
 a quick procedural rock mesh, not another Meshy-generation pipeline
 round-trip like the ship model needed. Every rock on the map reuses this ONE

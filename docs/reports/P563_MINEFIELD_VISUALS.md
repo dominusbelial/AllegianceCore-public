@@ -18,7 +18,7 @@ field radius (`GetCount`), a 10× linear size means a ~100× area per sprite, so
 radius-200 field (~400 sprites) became a wall of overlapping discs — Domingo's
 "too big and too close together."
 
-## Native derivation (authoritative, /home/domingo/Development/Allegiance)
+## Native derivation (authoritative, $NATIVE_SRC)
 
 1. **Draw call** — `MineFieldGeoImpl::Render` draws each decal with scale 1,
    angle 0, and zero forward/right vectors (`src/effect/efgeo.cpp:74-84`):

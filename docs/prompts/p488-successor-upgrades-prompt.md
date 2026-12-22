@@ -54,7 +54,7 @@ station-type successor field is decoded.
 ## Verification
 
 - Every fix has a test that fails on unfixed code first.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
 

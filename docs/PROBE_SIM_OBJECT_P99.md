@@ -1,7 +1,7 @@
 # P99 — Probe sim object: minimal static existence + same-side broadcast
 
 Branch `master`; top commit `aa298fd` (P98). Native source read from the
-sibling checkout `/home/domingo/Development/Allegiance/src/Igc/` (this repo's
+sibling checkout `$NATIVE_SRC/src/Igc/` (this repo's
 `src/` holds only the managed port; the C# files cite `src/Igc/...` for that
 checkout's layout).
 

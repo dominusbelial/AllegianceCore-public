@@ -165,7 +165,7 @@ their server-side wire driver is proven by the loopback test, and the client
 classification/volume/jiggle decisions are covered by the pure tests above.
 
 ### Build / test hygiene
-- `/home/domingo/.dotnet/dotnet build` → **0 warnings, 0 errors**.
+- `~/.dotnet/dotnet build` → **0 warnings, 0 errors**.
 - Full `dotnet test` run: all deterministic suites green; the **only** failures
   are the pre-existing flaky **live/timing** tests (ConquestTerritoryLiveTests,
   GameOverPlayersWireTests, LiveTurretGunnerBindingTests, ShipUpdateBudgetLiveTests,

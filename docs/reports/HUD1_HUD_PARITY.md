@@ -6,7 +6,7 @@ The former `Main game screen / HUD = done` row is replaced by **110 `hud` rows**
 
 ## Native source and coordinate conventions
 
-Native citations below resolve against `/home/domingo/Development/Allegiance/src/`. Artwork citations resolve against `/home/domingo/Development/Artwork/`. The source was read directly, including `WinTrek/console.cpp`, `consoledata.cpp`, `indicator.cpp`, `radarimage.cpp`, `hudimage.h`, `gamescreen.cpp`, and the current `dialog.mdl`/`cortui_huds.mdl` layout.
+Native citations below resolve against `$NATIVE_SRC/src/`. Artwork citations resolve against `$ARTWORK/`. The source was read directly, including `WinTrek/console.cpp`, `consoledata.cpp`, `indicator.cpp`, `radarimage.cpp`, `hudimage.h`, `gamescreen.cpp`, and the current `dialog.mdl`/`cortui_huds.mdl` layout.
 
 `gamescreen.cpp:46` is the **multiplayer game-list screen**, not the in-flight HUD. Its old coarse citation was misleading. The flight HUD assembly is `WinTrek/WinTrek.cpp:3170-3175`; console panes are loaded from the `dialogs` list at `WinTrek/console.cpp:3385-3425`. `hudimage.h:10-30` declares a camera/view-rectangle wrapper and update methods, not an additional set of hidden widgets.
 

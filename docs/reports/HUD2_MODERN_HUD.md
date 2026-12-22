@@ -18,7 +18,7 @@ The requested same-sector target range now has a model inventory value and is di
 
 ## Native rules retained
 
-Source citations resolve under `/home/domingo/Development/Allegiance/src/`; artwork layout citations resolve under `/home/domingo/Development/Artwork/`.
+Source citations resolve under `$NATIVE_SRC/src/`; artwork layout citations resolve under `$ARTWORK/`.
 
 | Rule | Native evidence | HUD-2 treatment |
 | --- | --- | --- |

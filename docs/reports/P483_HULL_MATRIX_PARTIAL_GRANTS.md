@@ -177,7 +177,7 @@ Post-fix server log: no `has no compatible hardpoint … dropped` lines; e.g.
 
 ### Build
 
-`/home/domingo/.dotnet/dotnet build` (whole solution): **0 warnings, 0 errors**.
+`~/.dotnet/dotnet build` (whole solution): **0 warnings, 0 errors**.
 
 ### Full suite — `scripts/run-tests.sh` (P471), 3 consecutive runs
 

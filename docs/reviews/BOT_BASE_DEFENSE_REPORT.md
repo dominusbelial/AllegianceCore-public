@@ -61,8 +61,8 @@ Each fighter targets only enemies visible in its own client's current sector.
 - The initially missing NuGet assets were restored from the existing package
   cache. The MonoGame tool was restored from the same cache. No package versions
   or repository build policy were changed. Offline restore used
-  `--source /home/domingo/.nuget/packages -p:NuGetAudit=false --force -m:1`,
-  `NUGET_PACKAGES=/home/domingo/.nuget/packages`, and a temporary
+  `--source ~/.nuget/packages -p:NuGetAudit=false --force -m:1`,
+  `NUGET_PACKAGES=~/.nuget/packages`, and a temporary
   `DOTNET_CLI_HOME=/tmp/bot-defense-dotnet`.
 - `git diff --check` passed. Protected production paths were checked; no
   server, transport or client source changes, commits or pushes were made.

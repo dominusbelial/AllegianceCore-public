@@ -2,7 +2,7 @@
 
 Base: public master at dispatch `6ef6d9bf` reference; this worktree's HEAD is
 `041e23a0` (P805). Working repo is the PUBLIC `AllegianceCore-public` clone at
-`/home/domingo/allegiance-hermes-p808b` (branch `hermes/p808b`). No commits,
+`$WORKTREE` (branch `hermes/p808b`). No commits,
 pushes, stashes or remote-host operations; changes are left in the working
 tree. Depends on P808a (accounts + store), which is merged into this base.
 

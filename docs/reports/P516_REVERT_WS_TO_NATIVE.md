@@ -108,7 +108,7 @@ native behaviour landed:
 
 ### Build
 
-`/home/domingo/.dotnet/dotnet build` — **0 warnings, 0 errors** (all assemblies).
+`~/.dotnet/dotnet build` — **0 warnings, 0 errors** (all assemblies).
 
 ### Change's own assembly
 

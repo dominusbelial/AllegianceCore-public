@@ -68,8 +68,8 @@ Both presets:
   - `bomber_run` must show real shield/hull decline and the alert.
 - Unit tests for any pure planning or resolution logic you add, such as
   resolving the anti-base weapon and the boarding hull from the core.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
-  warnings and 0 errors. Full `/home/domingo/.dotnet/dotnet test`, 3
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
+  warnings and 0 errors. Full `~/.dotnet/dotnet test`, 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
 
 ## Deliverables

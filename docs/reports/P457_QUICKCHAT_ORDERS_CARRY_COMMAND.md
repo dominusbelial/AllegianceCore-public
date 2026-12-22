@@ -175,7 +175,7 @@ player's client. That divergence is deliberate and documented in the code.
 
 ## Build / suite
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build`): **0 warnings, 0 errors**.
+- Whole-solution build (`~/.dotnet/dotnet build`): **0 warnings, 0 errors**.
 - New tests pass in isolation (13 resolver + 1 parser in MonoGame.Tests; 2 live wire in Core.Tests).
 - The chat/wire family passes in isolation post-fix: LiveChatWire + LiveChatBuoy +
   LiveChatSector + LiveQuickChatOrderWire + AcceptRejectQueuedOrder = 12/12.

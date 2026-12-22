@@ -215,7 +215,7 @@ Domingo's live log) to the full player roster (198)**.
 
 ### Build
 
-`/home/domingo/.dotnet/dotnet build` (whole solution): **0 warnings, 0 errors**.
+`~/.dotnet/dotnet build` (whole solution): **0 warnings, 0 errors**.
 
 ### Full suite, 3 consecutive runs
 

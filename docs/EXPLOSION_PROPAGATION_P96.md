@@ -9,7 +9,7 @@ it triggers a *real* explosion instead of a single-target hit. The one
 integration point is the mine-detonation call site; mine destructibility —
 `Mine.ReduceStrength` and the `0.25f` destruction threshold — is the mechanic
 this pass finally exercises. All the native file:line references below were read
-from `/home/domingo/Development/Allegiance/src/Igc/` (the native checkout), not
+from `$NATIVE_SRC/src/Igc/` (the native checkout), not
 invented.
 
 ## Files changed

@@ -117,8 +117,8 @@ commanders give orders.
 - Pure tests: the mdl parse yields the right cid/ttMask for
   `attackTargetCommand`, `defendBaseCommand` and `followMeCommand`; target
   resolution per mask, including "no match → cid none".
-- Build with `/home/domingo/.dotnet/dotnet build`: 0 warnings, 0 errors.
-- Full suite with `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean
+- Build with `~/.dotnet/dotnet build`: 0 warnings, 0 errors.
+- Full suite with `~/.dotnet/dotnet test`, 3 consecutive clean
   runs. Only documented live-wire flakes are acceptable; name any you see.
 
 ## Deliverables

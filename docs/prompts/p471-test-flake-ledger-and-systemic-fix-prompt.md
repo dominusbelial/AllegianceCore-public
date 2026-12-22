@@ -34,7 +34,7 @@ What the structure suggests, which you must verify rather than assume:
 
 ## Scope
 
-1. **Measure first.** Time one full `/home/domingo/.dotnet/dotnet test` run.
+1. **Measure first.** Time one full `~/.dotnet/dotnet test` run.
    Budget the remaining runs to fit the session. Aim for at least 3
    full-suite runs, and fewer only if the timing forces it, saying so.
    Record per-test failure counts across the runs, and the failures that
@@ -80,7 +80,7 @@ What the structure suggests, which you must verify rather than assume:
   documented.
 - After the change: 3 consecutive full-suite runs, with every remaining
   failure listed in the ledger. Report the suite wall-time before and after.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors.
 
 ## Deliverables

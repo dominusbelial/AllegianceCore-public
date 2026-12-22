@@ -64,9 +64,9 @@ is an ambient dust field around the camera:
 - A captured frame, or two frames at different speeds, from a real client
   run showing the dust. The client's `Capture` facility or a screenshot
   path is fine. Describe what's visible. If you can't capture, say so.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite with
-  `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
+  `~/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
   pre-existing documented live-wire timing flakes are acceptable, and each
   one seen must be named.
 

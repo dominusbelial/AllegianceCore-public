@@ -1,5 +1,5 @@
 {
-  "artPath": "/home/domingo/Development/Artwork",
+  "artPath": "$ARTWORK",
   "staticCore": "PCore001.igc",
   "port": 6098,
   "updatesPerSecond": 20,
@@ -8,7 +8,7 @@
   ],
   "transport": { "mode": "pool" },
   "broadcast": { "parallelBuild": true, "shipUpdateModel": "native" },
-  "profiler": { "enabled": true, "reportIntervalSeconds": 5, "csvPath": "/home/domingo/Development/AllegianceCore/docs/reports/P619c_assets/tick-s8.csv", "slowTickCapture": true, "slowTickMs": 250 },
+  "profiler": { "enabled": true, "reportIntervalSeconds": 5, "csvPath": "$REPO/docs/reports/P619c_assets/tick-s8.csv", "slowTickCapture": true, "slowTickMs": 250 },
   "liveSettings": {
     "testHarness": { "enabled": true, "characterNamePrefix": "mcp-", "money": 500000, "ignoreTechGate": true },
     "testUnlock": { "enabled": true, "allTech": true, "money": 500000 },

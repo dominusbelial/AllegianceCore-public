@@ -174,7 +174,7 @@ forcing `Started` after boot is behavior-preserving for all 145.
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` — clean (Core / Server / Bot / Lobby /
+- `~/.dotnet/dotnet build` — clean (Core / Server / Bot / Lobby /
   Tests, 0 W, 0 E).
 - New `LiveTeamLobbyTests` green in isolation (7/7); rewritten
   `LiveEnterGameTests` green (1/1).

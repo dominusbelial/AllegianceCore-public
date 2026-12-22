@@ -1,7 +1,7 @@
 # P389 — Shield regeneration (the one piece P87 explicitly deferred)
 
 **Date:** 2026-09-26
-**Repo:** `/home/domingo/Development/AllegianceCore`, branch `master` (tip `2c085f48`,
+**Repo:** `$REPO`, branch `master` (tip `2c085f48`,
 the "README: correct stale 'shields deferred' premise" commit).
 **Scope:** retire the last missing half of the shield mechanic — per-tick
 regeneration. P87 (`docs/SHIELD_DAMAGE_P87.md`) ported shield damage
@@ -126,7 +126,7 @@ new tests sit beside the six P87 absorption tests:
 - **Must-fail proven:** temporarily commenting out the `UpdateShield((float)dt)`
   call re-failed tests 1 and 2; the call was restored (working tree clean of
   the probe).
-- **Whole-solution build** (`/home/domingo/.dotnet/dotnet build
+- **Whole-solution build** (`~/.dotnet/dotnet build
   AllegianceCore.slnx -c Debug`): **0 warnings, 0 errors.**
 - **Full suite** (`dotnet test AllegianceCore.slnx`, run twice): every failure
   across both runs is a documented/pre-existing live-wire timing flake —

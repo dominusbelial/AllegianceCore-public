@@ -2,7 +2,7 @@
 
 Date: 2026-09-02. Claude Code's own live pass, matching the standing
 P4X→live-pass pattern. Real `Wopr.exe` clients (Windows VM,
-`192.168.0.240`) against a freshly built `AllegianceCore` server
+`$LAN_HOST`) against a freshly built `AllegianceCore` server
 (commit `1916abd`, P54's own commit).
 
 ## Method

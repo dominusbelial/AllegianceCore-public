@@ -155,7 +155,7 @@ recipe P489 used: min rock clearance + hull damage vs straight-line).
 
 ## 6. Build & suite
 
-Whole-solution build via `/home/domingo/.dotnet/dotnet build`:
+Whole-solution build via `~/.dotnet/dotnet build`:
 **0 warnings, 0 errors.**
 
 Full suite via `scripts/run-tests.sh` (P471), three consecutive runs:

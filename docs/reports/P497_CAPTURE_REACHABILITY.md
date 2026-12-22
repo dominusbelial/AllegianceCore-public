@@ -226,7 +226,7 @@ scope; named as the debug-map follow-up.
 
 ## 5. Build and tests
 
-- Whole-solution build `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`
+- Whole-solution build `~/.dotnet/dotnet build AllegianceCore.slnx`
   → **0 warnings, 0 errors**.
 - New open-flight loopback test: **1/1 pass**
   (`ShipStationCollisionTests.Hostile_shield_down_board_hull_flying_in_from_outside_the_hull_captures`).

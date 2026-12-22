@@ -3,7 +3,7 @@
 ## Why this task exists
 
 **Domingo's live playtest of P502 (`8ae4e110`) on 2026-10-02** (desktop client,
-LAN, server 192.168.0.221 at P497, prediction ON): "that seems to work … it feels
+LAN, server $RIG_HOST at P497, prediction ON): "that seems to work … it feels
 weird sometimes, it kind of micro stutters". The evidence log is
 **`~/monogame-client-run-p502-stutter.log`**. Read it in full.
 
@@ -58,7 +58,7 @@ ship must be excluded from target candidates (native excludes self).
 ## Verification
 
 - Failing-first tests for the decel script and the self-target exclusion.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
   **Report only numbers you actually measured.**

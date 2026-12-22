@@ -156,7 +156,7 @@ A full local-server + MonoGame-client live run was not performed in this pass (t
 contract deterministically; a live run is noted as a follow-up nicety rather than a gate).
 
 ### 3.4 Build & full suite
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build`): **0 warnings, 0 errors**.
+- Whole-solution build (`~/.dotnet/dotnet build`): **0 warnings, 0 errors**.
 - `Allegiance.ClientCore.MonoGame.Tests`: **908/908** pass; `Allegiance.Lobby.Tests`: **12/12**.
 - `Allegiance.Core.Tests` new/changed tests: my `ShipFlightModelTests` additions (**8/8**, incl.
   the P445 sim cruise test) pass deterministically.

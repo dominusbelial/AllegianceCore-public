@@ -7,7 +7,7 @@ away, else matching its speed — as a **deliberately reduced single band**,
 replacing P162's fixed standoff-hold throttle **only while the Wingman is
 actively engaged**.
 
-Repo: `/home/domingo/Development/AllegianceCore`, branch `master`, on top of
+Repo: `$REPO`, branch `master`, on top of
 `f20b27c` (P170).
 
 ---

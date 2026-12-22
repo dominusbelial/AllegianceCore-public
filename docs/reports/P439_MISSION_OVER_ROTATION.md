@@ -214,7 +214,7 @@ stale world references.
   `CompleteStartCountdown` path; `Missions[0]` is a different object and a
   station destroyed pre-game-over exists again in the pristine rebuild), plus
   the debug-mode auto-start parity test.
-- Whole-solution build via `/home/domingo/.dotnet/dotnet build`: **0 warnings,
+- Whole-solution build via `~/.dotnet/dotnet build`: **0 warnings,
   0 errors**.
 - Existing boot, game-over, ballot, conquest, GAME_OVER_PLAYERS and P388 debug
   tests stay green (with the documented Over-assertion retargeting above). A

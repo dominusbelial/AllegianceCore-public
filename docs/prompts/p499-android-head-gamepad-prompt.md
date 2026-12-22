@@ -14,7 +14,7 @@ input; touch controls are a later task.
 **This machine has no Android toolchain.** There's no `android` dotnet
 workload, no JDK, no Android SDK and no `adb`. Install everything **in
 user space** (no `sudo`; there's no passwordless sudo on this box):
-- `/home/domingo/.dotnet/dotnet workload install android`;
+- `~/.dotnet/dotnet workload install android`;
 - a JDK (Microsoft OpenJDK 17 or 21 tarball under `~/`);
 - the Android SDK command-line tools under `~/Android/Sdk`, with the
   platform, build-tools and platform-tools (`adb`) the workload needs.
@@ -60,7 +60,7 @@ root, **stop and report**; don't work around it.
 ## Verification
 
 - Every fix has a test that fails on unfixed code first, where applicable.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
   **Report only numbers you actually measured.**

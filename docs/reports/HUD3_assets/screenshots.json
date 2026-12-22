@@ -1,6 +1,6 @@
 {
   "1920x1080-combat-Classic": {
-    "source": "/home/domingo/allegiance-evidence/HUD3b/1920x1080-combat-Classic.png",
+    "source": "$WORKTREE/HUD3b/1920x1080-combat-Classic.png",
     "size": [
       1920,
       1080
@@ -10,7 +10,7 @@
     "webp": "1920x1080-combat-Classic.webp"
   },
   "1920x1080-combat-Modern": {
-    "source": "/home/domingo/allegiance-evidence/HUD3b/1920x1080-combat-Modern.png",
+    "source": "$WORKTREE/HUD3b/1920x1080-combat-Modern.png",
     "size": [
       1920,
       1080
@@ -20,7 +20,7 @@
     "webp": "1920x1080-combat-Modern.webp"
   },
   "2560x1440-combat-Classic": {
-    "source": "/home/domingo/allegiance-evidence/HUD3b/2560x1440-combat-Classic.png",
+    "source": "$WORKTREE/HUD3b/2560x1440-combat-Classic.png",
     "size": [
       2560,
       1440
@@ -30,7 +30,7 @@
     "webp": "2560x1440-combat-Classic.webp"
   },
   "2560x1440-combat-Modern": {
-    "source": "/home/domingo/allegiance-evidence/HUD3b/2560x1440-combat-Modern.png",
+    "source": "$WORKTREE/HUD3b/2560x1440-combat-Modern.png",
     "size": [
       2560,
       1440

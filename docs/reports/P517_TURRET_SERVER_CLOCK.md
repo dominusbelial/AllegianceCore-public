@@ -131,7 +131,7 @@ whole tree: no other caller depended on it.
 
 ## Whole-solution build
 
-`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug` →
+`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug` →
 **0 warnings, 0 errors**.
 
 ## Full suite — `scripts/run-tests.sh` (P471), three consecutive runs

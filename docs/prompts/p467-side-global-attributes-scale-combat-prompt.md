@@ -71,8 +71,8 @@ Each test below **must fail on unfixed code first**; record that.
 - An ammo weapon's projectile velocity scales with `SpeedAmmo`, and an energy weapon's does not.
 - An energy weapon's lifespan scales with `LifespanEnergy` under native's condition.
 - An end-to-end test: complete a real development whose GA raises gun damage (find one in PCore001 and name it), then show the damage change.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`: 0 warnings, 0 errors.
-- `/home/domingo/.dotnet/dotnet test`: 3 consecutive clean runs. Only the pre-existing documented timing flakes are acceptable; name any you see.
+- Whole-solution build with `~/.dotnet/dotnet build`: 0 warnings, 0 errors.
+- `~/.dotnet/dotnet test`: 3 consecutive clean runs. Only the pre-existing documented timing flakes are acceptable; name any you see.
 
 ## Deliverables
 

@@ -135,7 +135,7 @@ Contact sheet: `P513_MESHY_TF_assets/orient_after.jpg *(screenshot of a Meshy mo
   `.png`→`.xnb`: **0 warnings, 0 errors** (fresh Debug timestamps on all 8 new
   TF XNBs prove recompile).
 - Whole-solution build (`AllegianceCore.slnx`, Debug,
-  `/home/domingo/.dotnet/dotnet build`): **0 warnings, 0 errors**.
+  `~/.dotnet/dotnet build`): **0 warnings, 0 errors**.
 
 ## 6. Live proof
 

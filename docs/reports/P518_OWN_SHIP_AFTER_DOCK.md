@@ -102,7 +102,7 @@ never flew back into the garrison, and the test failed with
 
 ## Verification
 
-- Whole-solution build `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug`
+- Whole-solution build `~/.dotnet/dotnet build AllegianceCore.slnx -c Debug`
   → **0 warnings, 0 errors**.
 - New discriminating live test **fails first** (fix reverted → red) and **passes** with
   the fix.

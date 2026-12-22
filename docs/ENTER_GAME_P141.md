@@ -2,7 +2,7 @@
 
 Status: IMPLEMENTED + VERIFIED (build clean, full suite 2703/2703 ×3 consecutive)
 
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`)
+Repo: `$REPO` (branch `master`)
 
 ## What this is
 

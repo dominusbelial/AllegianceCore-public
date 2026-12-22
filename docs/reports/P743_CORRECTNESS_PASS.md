@@ -14,7 +14,7 @@ Both `done` (main matrix) and `implemented` (simulation matrix) mean completed i
 
 “Correct” requires the native rule, reachable production behavior and a discriminating test to agree for the row’s claimed scope. “Partially correct” means some real behavior exists but a native branch, condition or flow differs/is missing. “Wrong” would mean the claimed behavior is absent or contradicted as a whole. “Untested” means source plausibly implements the behavior but the cited tests exercise only a binding/asset/helper rather than the production transition. A partial/untested row gets zero completed credit. A broad row cannot be retrospectively narrowed to its passing subset; the split gives that subset its own weight. Pure enum/mapping rows can be verified by source plus consumer tests; complex compose/cancel flows require a transition test.
 
-All native paths below are rooted at `/home/domingo/Development/Allegiance/src/` (`~/Development/Allegiance/src/`). Native citations were read directly from that checkout. Existing adaptations such as authoritative managed wire events are stated where used. Asset presence or a helper-only test is not evidence of an entire screen/loop.
+All native paths below are rooted at `$NATIVE_SRC/src/` (`~/Development/Allegiance/src/`). Native citations were read directly from that checkout. Existing adaptations such as authoritative managed wire events are stated where used. Asset presence or a helper-only test is not evidence of an entire screen/loop.
 
 The stratified, unequal-probability sample is a targeted audit, **not an unbiased estimate of all 707 rows or a confidence bound on total parity**. Per-area counts are small. Unweighted correctness is reported separately from the matrix’s weighted implementation score.
 
@@ -66,9 +66,9 @@ Each parent’s weight is divided equally between its native parts to three deci
 
 ## The small fix
 
-Native [sectormap.cpp:294-305](/home/domingo/Development/Allegiance/src/WinTrek/sectormap.cpp:294) tests `(aabm & ~c_aabmBuildable) != 0` to decide eligibility, then keys the count/icon maps by the **original** `aabm`. The port incorrectly used the masked value as the key. It now keeps masks `0x01` and `0x09` separate while still excluding plain `0x08`/zero. The regression mixes both special masks, duplicate `0x09`, a plain buildable rock and a zero-mask rock; it asserts exact groups/counts, total rocks, and unchanged He3 sum.
+Native [sectormap.cpp:294-305]($NATIVE_SRC/src/WinTrek/sectormap.cpp:294) tests `(aabm & ~c_aabmBuildable) != 0` to decide eligibility, then keys the count/icon maps by the **original** `aabm`. The port incorrectly used the masked value as the key. It now keeps masks `0x01` and `0x09` separate while still excluding plain `0x08`/zero. The regression mixes both special masks, duplicate `0x09`, a plain buildable rock and a zero-mask rock; it asserts exact groups/counts, total rocks, and unchanged He3 sum.
 
-Changed [SectorInfoPaneLayout.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Rendering/SectorInfoPaneLayout.cs:133) and [SectorInfoPaneLayoutTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/SectorInfoPaneLayoutTests.cs:80). Updated misleading comments that described the eligibility mask as the native grouping key. Whole sector-info sample S21 remains partially correct because native hover/expand is absent and production helium samples ignore live ore updates; the grouping child now earns full credit independently of those gaps.
+Changed [SectorInfoPaneLayout.cs]($WORKTREE/src/Allegiance.ClientCore.Game/Rendering/SectorInfoPaneLayout.cs:133) and [SectorInfoPaneLayoutTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/SectorInfoPaneLayoutTests.cs:80). Updated misleading comments that described the eligibility mask as the native grouping key. Whole sector-info sample S21 remains partially correct because native hover/expand is absent and production helium samples ignore live ore updates; the grouping child now earns full credit independently of those gaps.
 
 ## Individual sample checks
 
@@ -78,401 +78,401 @@ Each ID refers to the original row in `sample-audit.json`; line numbers there re
 
 **partially correct**; original weight 4. Funding amounts and basic gates work; Items omits predecessor pruning and CanBuy only means not complete. Existing tests assert the approximation. Follow up: model predecessor and continued purchasability.
 
-Native: [WinTrek/loadout.cpp:1004-1011](/home/domingo/Development/Allegiance/src/WinTrek/loadout.cpp:1004); [WinTrek/loadout.cpp:1095-1139](/home/domingo/Development/Allegiance/src/WinTrek/loadout.cpp:1095).
+Native: [WinTrek/loadout.cpp:1004-1011]($NATIVE_SRC/src/WinTrek/loadout.cpp:1004); [WinTrek/loadout.cpp:1095-1139]($NATIVE_SRC/src/WinTrek/loadout.cpp:1095).
 
-Port: [src/Allegiance.ClientCore.Game/Rendering/InvestmentPaneModel.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Rendering/InvestmentPaneModel.cs:1).
+Port: [src/Allegiance.ClientCore.Game/Rendering/InvestmentPaneModel.cs]($WORKTREE/src/Allegiance.ClientCore.Game/Rendering/InvestmentPaneModel.cs:1).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/InvestmentPaneModelTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/InvestmentPaneModelTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/InvestmentPaneModelTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/InvestmentPaneModelTests.cs:1).
 
 ### S02 · commander · Wingman AI (attack/defend lead solving)
 
 **correct**; original weight 4. Attack lead/firing-angle and defend acquisition/return rules have production-tick and live moving-target coverage; this row is the attack/defend/lead subset.
 
-Native: [Igc/shipIGC.cpp:2370-2407](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:2370); [Igc/shipIGC.cpp:2441-2606](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:2441).
+Native: [Igc/shipIGC.cpp:2370-2407]($NATIVE_SRC/src/Igc/shipIGC.cpp:2370); [Igc/shipIGC.cpp:2441-2606]($NATIVE_SRC/src/Igc/shipIGC.cpp:2441).
 
-Port: [src/Allegiance.Core/Sim/Ship.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Ship.cs:1); [src/Allegiance.Core/Sim/Ship.NpcUpdates.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Ship.NpcUpdates.cs:1).
+Port: [src/Allegiance.Core/Sim/Ship.cs]($WORKTREE/src/Allegiance.Core/Sim/Ship.cs:1); [src/Allegiance.Core/Sim/Ship.NpcUpdates.cs]($WORKTREE/src/Allegiance.Core/Sim/Ship.NpcUpdates.cs:1).
 
-Tests read: [tests/Allegiance.Core.Tests/NpcWingmanLeadLiveTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/NpcWingmanLeadLiveTests.cs:1); [tests/Allegiance.Core.Tests/P708ShipUpdateTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P708ShipUpdateTests.cs:1).
+Tests read: [tests/Allegiance.Core.Tests/NpcWingmanLeadLiveTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/NpcWingmanLeadLiveTests.cs:1); [tests/Allegiance.Core.Tests/P708ShipUpdateTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/P708ShipUpdateTests.cs:1).
 
 ### S03 · commander · Drones: constructors
 
 **partially correct**; original weight 4. Builder conversion, successor and abort tests pass the lifecycle subset. Native drilling/building also pins yaw/pitch to zero, roll to one and building throttle to -0.8; port uses IsBuilding reservations without this native control/feedback sequence. Follow up: drilling alignment, spin/throttle and hull-hit feedback; keep lifecycle credit on separate children.
 
-Native: [Igc/shipIGC.cpp:875-895](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:875); [Igc/shipIGC.cpp:2262-2300](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:2262); [Igc/buildingeffectigc.h:294-353](/home/domingo/Development/Allegiance/src/Igc/buildingeffectigc.h:294).
+Native: [Igc/shipIGC.cpp:875-895]($NATIVE_SRC/src/Igc/shipIGC.cpp:875); [Igc/shipIGC.cpp:2262-2300]($NATIVE_SRC/src/Igc/shipIGC.cpp:2262); [Igc/buildingeffectigc.h:294-353]($NATIVE_SRC/src/Igc/buildingeffectigc.h:294).
 
-Port: [src/Allegiance.Core/Model/Sector.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Model/Sector.cs:1); [src/Allegiance.Server/Server.Economy.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Server/Server.Economy.cs:1).
+Port: [src/Allegiance.Core/Model/Sector.cs]($WORKTREE/src/Allegiance.Core/Model/Sector.cs:1); [src/Allegiance.Server/Server.Economy.cs]($WORKTREE/src/Allegiance.Server/Server.Economy.cs:1).
 
-Tests read: [tests/Allegiance.Core.Tests/BuildingConstructionLiveTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/BuildingConstructionLiveTests.cs:1).
+Tests read: [tests/Allegiance.Core.Tests/BuildingConstructionLiveTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/BuildingConstructionLiveTests.cs:1).
 
 ### S04 · commander · Team leadership / owner (promote, owner-only cmds)
 
 **partially correct**; original weight 4. HandleLeaderSuccession takes lowest ship ID; native Started succession first calls donation-vote PickNewLeader. Current test explicitly expects first other player. Follow up: use donation preference on leader departure; retain squad exclusion.
 
-Native: [FedSrv/fsmission.cpp:949-990](/home/domingo/Development/Allegiance/src/FedSrv/fsmission.cpp:949); [FedSrv/FedSrv.CPP:13981-14024](/home/domingo/Development/Allegiance/src/FedSrv/FedSrv.CPP:13981).
+Native: [FedSrv/fsmission.cpp:949-990]($NATIVE_SRC/src/FedSrv/fsmission.cpp:949); [FedSrv/FedSrv.CPP:13981-14024]($NATIVE_SRC/src/FedSrv/FedSrv.CPP:13981).
 
-Port: [src/Allegiance.Server/Server.Lobby.cs:2378](/home/domingo/allegiance-codex-p743/src/Allegiance.Server/Server.Lobby.cs:2378).
+Port: [src/Allegiance.Server/Server.Lobby.cs:2378]($WORKTREE/src/Allegiance.Server/Server.Lobby.cs:2378).
 
-Tests read: [tests/Allegiance.Core.Tests/LiveTeamLeadershipTests.cs:333](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/LiveTeamLeadershipTests.cs:333).
+Tests read: [tests/Allegiance.Core.Tests/LiveTeamLeadershipTests.cs:333]($WORKTREE/tests/Allegiance.Core.Tests/LiveTeamLeadershipTests.cs:333).
 
 ### S05 · commands · TK_SwapMissile
 
 **correct**; original weight 2. Magazine mount zero uses native cargo grouping/socket mask; real TCP handler test asserts exact ten-byte swap ordering and single authoritative echo.
 
-Native: [WinTrek/WinTrek.cpp:9075-9150](/home/domingo/Development/Allegiance/src/WinTrek/WinTrek.cpp:9075); [WinTrek/WinTrek.cpp:9604-9608](/home/domingo/Development/Allegiance/src/WinTrek/WinTrek.cpp:9604); [WinTrek/trekigc.cpp:2620-2719](/home/domingo/Development/Allegiance/src/WinTrek/trekigc.cpp:2620).
+Native: [WinTrek/WinTrek.cpp:9075-9150]($NATIVE_SRC/src/WinTrek/WinTrek.cpp:9075); [WinTrek/WinTrek.cpp:9604-9608]($NATIVE_SRC/src/WinTrek/WinTrek.cpp:9604); [WinTrek/trekigc.cpp:2620-2719]($NATIVE_SRC/src/WinTrek/trekigc.cpp:2620).
 
-Port: [src/Allegiance.ClientCore.Game/Rendering/EquipmentSwapInput.cs:39](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Rendering/EquipmentSwapInput.cs:39); [src/Allegiance.ClientCore.Game/Game1.FlightParts.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.FlightParts.cs:1).
+Port: [src/Allegiance.ClientCore.Game/Rendering/EquipmentSwapInput.cs:39]($WORKTREE/src/Allegiance.ClientCore.Game/Rendering/EquipmentSwapInput.cs:39); [src/Allegiance.ClientCore.Game/Game1.FlightParts.cs]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.FlightParts.cs:1).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P720EquipmentSwapTests.cs:180](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P720EquipmentSwapTests.cs:180).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P720EquipmentSwapTests.cs:180]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P720EquipmentSwapTests.cs:180).
 
 ### S06 · commands · TK_TargetArtifact
 
 **correct**; original weight 3. Artifact pool is local neutral flag treasure, excluding cash/parts/remote and enemy-owned flags; cycling and nearest fallback are covered.
 
-Native: [WinTrek/WinTrek.cpp:10335-10340](/home/domingo/Development/Allegiance/src/WinTrek/WinTrek.cpp:10335).
+Native: [WinTrek/WinTrek.cpp:10335-10340]($NATIVE_SRC/src/WinTrek/WinTrek.cpp:10335).
 
-Port: [src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:35](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:35).
+Port: [src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:35]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:35).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs:44](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs:44).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs:44]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs:44).
 
 ### S07 · commands · TK_TargetEnemyBase
 
 **correct**; original weight 4. Enemy stations exclude allies and pedestals; search local first then reachable sectors from arrival mouth, with reverse warp order for previous.
 
-Native: [WinTrek/WinTrek.cpp:10194-10199](/home/domingo/Development/Allegiance/src/WinTrek/WinTrek.cpp:10194); [Igc/common.cpp:650-743](/home/domingo/Development/Allegiance/src/Igc/common.cpp:650).
+Native: [WinTrek/WinTrek.cpp:10194-10199]($NATIVE_SRC/src/WinTrek/WinTrek.cpp:10194); [Igc/common.cpp:650-743]($NATIVE_SRC/src/Igc/common.cpp:650).
 
-Port: [src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:47](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:47).
+Port: [src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:47]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:47).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs:1); [tests/Allegiance.ClientCore.MonoGame.Tests/P587MousePickAndBaseTargetingTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P587MousePickAndBaseTargetingTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs:1); [tests/Allegiance.ClientCore.MonoGame.Tests/P587MousePickAndBaseTargetingTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P587MousePickAndBaseTargetingTests.cs:1).
 
 ### S08 · commands · TK_TargetEnemy
 
 **correct**; original weight 5. Generic Enemy is native utility hull mask (rescue/miner/builder), not every combat hull; alliance and role table tests discriminate it.
 
-Native: [WinTrek/WinTrek.cpp:10154-10159](/home/domingo/Development/Allegiance/src/WinTrek/WinTrek.cpp:10154).
+Native: [WinTrek/WinTrek.cpp:10154-10159]($NATIVE_SRC/src/WinTrek/WinTrek.cpp:10154).
 
-Port: [src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:87](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:87).
+Port: [src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:87]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.TargetCommands.cs:87).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs:116](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs:116).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs:116]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P642TargetCommandTests.cs:116).
 
 ### S09 · commands · TK_StartChat
 
 **untested**; original weight 5. Binding/rebinding tests only prove map lookup. Source opens chat and gates flight input, but no test exercises StartChat through UpdateFlying with compose/send/focus behavior. Follow up: handler-level compose/send test.
 
-Native: [WinTrek/WinTrek.cpp:9441-9446](/home/domingo/Development/Allegiance/src/WinTrek/WinTrek.cpp:9441).
+Native: [WinTrek/WinTrek.cpp:9441-9446]($NATIVE_SRC/src/WinTrek/WinTrek.cpp:9441).
 
-Port: [src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:764](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:764).
+Port: [src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:764]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:764).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P625bActionMapBehaviorTests.cs:39](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P625bActionMapBehaviorTests.cs:39).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P625bActionMapBehaviorTests.cs:39]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P625bActionMapBehaviorTests.cs:39).
 
 ### S10 · fedmsg · 178 BOARD_NACK
 
 **partially correct**; original weight 4. Six-byte codec and receive dispatch work, but ClientWorld.Apply(BoardNack) always posts generic failure. Native gates feedback on docked/in-game state, releases teleport lockdown and selects turret-specific message plus noTurretsSound. Existing test only expects generic line. Follow up: preserve requested-parent context and branch-specific recovery/feedback.
 
-Native: [Inc/Messages.h:913-915](/home/domingo/Development/Allegiance/src/Inc/Messages.h:913); [clintlib/appmsg.cpp:1899-1910](/home/domingo/Development/Allegiance/src/clintlib/appmsg.cpp:1899); [WinTrek/teleportpane.cpp:276-293](/home/domingo/Development/Allegiance/src/WinTrek/teleportpane.cpp:276).
+Native: [Inc/Messages.h:913-915]($NATIVE_SRC/src/Inc/Messages.h:913); [clintlib/appmsg.cpp:1899-1910]($NATIVE_SRC/src/clintlib/appmsg.cpp:1899); [WinTrek/teleportpane.cpp:276-293]($NATIVE_SRC/src/WinTrek/teleportpane.cpp:276).
 
-Port: [src/Allegiance.Core/Wire/BoardNack.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Wire/BoardNack.cs:1); [src/Allegiance.ClientCore/State/ClientWorld.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore/State/ClientWorld.cs:1).
+Port: [src/Allegiance.Core/Wire/BoardNack.cs]($WORKTREE/src/Allegiance.Core/Wire/BoardNack.cs:1); [src/Allegiance.ClientCore/State/ClientWorld.cs]($WORKTREE/src/Allegiance.ClientCore/State/ClientWorld.cs:1).
 
-Tests read: [tests/Allegiance.Core.Tests/Wire/BoardingWireTests.cs:98](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/Wire/BoardingWireTests.cs:98); [tests/Allegiance.ClientCore.Tests/P638FeedbackWireTests.cs:78](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.Tests/P638FeedbackWireTests.cs:78).
+Tests read: [tests/Allegiance.Core.Tests/Wire/BoardingWireTests.cs:98]($WORKTREE/tests/Allegiance.Core.Tests/Wire/BoardingWireTests.cs:98); [tests/Allegiance.ClientCore.Tests/P638FeedbackWireTests.cs:78]($WORKTREE/tests/Allegiance.ClientCore.Tests/P638FeedbackWireTests.cs:78).
 
 ### S11 · fedmsg · 38 MISSIONDEF
 
 **correct**; original weight 4. Leader IDs are native shorts at offset 814; independently patched fixture guards neighbor fields; late join receives roster before role replay.
 
-Native: [Inc/Messages.h:294-318](/home/domingo/Development/Allegiance/src/Inc/Messages.h:294); [FedSrv/fsmission.cpp:3943-3974](/home/domingo/Development/Allegiance/src/FedSrv/fsmission.cpp:3943).
+Native: [Inc/Messages.h:294-318]($NATIVE_SRC/src/Inc/Messages.h:294); [FedSrv/fsmission.cpp:3943-3974]($NATIVE_SRC/src/FedSrv/fsmission.cpp:3943).
 
-Port: [src/Allegiance.Core/Wire/MissionDef.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Wire/MissionDef.cs:1); [src/Allegiance.Server/Server.Lobby.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Server/Server.Lobby.cs:1).
+Port: [src/Allegiance.Core/Wire/MissionDef.cs]($WORKTREE/src/Allegiance.Core/Wire/MissionDef.cs:1); [src/Allegiance.Server/Server.Lobby.cs]($WORKTREE/src/Allegiance.Server/Server.Lobby.cs:1).
 
-Tests read: [tests/Allegiance.Core.Tests/Wire/P713LobbyWireTests.cs:8](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/Wire/P713LobbyWireTests.cs:8); [tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs:1).
+Tests read: [tests/Allegiance.Core.Tests/Wire/P713LobbyWireTests.cs:8]($WORKTREE/tests/Allegiance.Core.Tests/Wire/P713LobbyWireTests.cs:8); [tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs:1).
 
 ### S12 · fedmsg · 187 RIPCORD_ABORTED
 
 **correct**; original weight 4. Six-byte ship-ID message has independent exact-byte/short-buffer tests and production receive branch applies it to client world.
 
-Native: [Inc/Messages.h:965-967](/home/domingo/Development/Allegiance/src/Inc/Messages.h:965).
+Native: [Inc/Messages.h:965-967]($NATIVE_SRC/src/Inc/Messages.h:965).
 
-Port: [src/Allegiance.Core/Wire/RipcordAborted.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Wire/RipcordAborted.cs:1); [src/Allegiance.ClientCore/Session/ConnectionSession.cs:1438](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore/Session/ConnectionSession.cs:1438).
+Port: [src/Allegiance.Core/Wire/RipcordAborted.cs]($WORKTREE/src/Allegiance.Core/Wire/RipcordAborted.cs:1); [src/Allegiance.ClientCore/Session/ConnectionSession.cs:1438]($WORKTREE/src/Allegiance.ClientCore/Session/ConnectionSession.cs:1438).
 
-Tests read: [tests/Allegiance.Core.Tests/Wire/RipcordWireTests.cs:148](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/Wire/RipcordWireTests.cs:148); [tests/Allegiance.ClientCore.Tests/ShipStatusAlarmSoundTests.cs:171](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.Tests/ShipStatusAlarmSoundTests.cs:171).
+Tests read: [tests/Allegiance.Core.Tests/Wire/RipcordWireTests.cs:148]($WORKTREE/tests/Allegiance.Core.Tests/Wire/RipcordWireTests.cs:148); [tests/Allegiance.ClientCore.Tests/ShipStatusAlarmSoundTests.cs:171]($WORKTREE/tests/Allegiance.ClientCore.Tests/ShipStatusAlarmSoundTests.cs:171).
 
 ### S13 · fedmsg · 46 TEAM_READY
 
 **correct**; original weight 4. Eight-byte side/ready/padding codec and aggregate transitions are exercised over real TCP, including forced ready reversal.
 
-Native: [Inc/Messages.h:386-391](/home/domingo/Development/Allegiance/src/Inc/Messages.h:386); [FedSrv/fsmission.cpp:5449-5471](/home/domingo/Development/Allegiance/src/FedSrv/fsmission.cpp:5449).
+Native: [Inc/Messages.h:386-391]($NATIVE_SRC/src/Inc/Messages.h:386); [FedSrv/fsmission.cpp:5449-5471]($NATIVE_SRC/src/FedSrv/fsmission.cpp:5449).
 
-Port: [src/Allegiance.Core/Wire/TeamReady.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Wire/TeamReady.cs:1); [src/Allegiance.ClientCore/Session/ConnectionSession.cs:1370](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore/Session/ConnectionSession.cs:1370).
+Port: [src/Allegiance.Core/Wire/TeamReady.cs]($WORKTREE/src/Allegiance.Core/Wire/TeamReady.cs:1); [src/Allegiance.ClientCore/Session/ConnectionSession.cs:1370]($WORKTREE/src/Allegiance.ClientCore/Session/ConnectionSession.cs:1370).
 
-Tests read: [tests/Allegiance.Core.Tests/LiveTeamLobbyTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/LiveTeamLobbyTests.cs:1); [tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs:1).
+Tests read: [tests/Allegiance.Core.Tests/LiveTeamLobbyTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/LiveTeamLobbyTests.cs:1); [tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs:1).
 
 ### S14 · lobby · Team lobby / team pane
 
 **partially correct**; original weight 4. Join-time role/readiness and side roster work, with late-join and side-change tests. Whole team lobby also includes native auto-accept/team configuration and selected-player controls that this display does not implement. Split retains snapshot credit and marks broader controls partial.
 
-Native: [WinTrek/teamscreen.cpp:452-505](/home/domingo/Development/Allegiance/src/WinTrek/teamscreen.cpp:452); [WinTrek/teamscreen.cpp:1554-1563](/home/domingo/Development/Allegiance/src/WinTrek/teamscreen.cpp:1554); [WinTrek/teamscreen.cpp:2773-2815](/home/domingo/Development/Allegiance/src/WinTrek/teamscreen.cpp:2773); [FedSrv/fsmission.cpp:3943-3974](/home/domingo/Development/Allegiance/src/FedSrv/fsmission.cpp:3943).
+Native: [WinTrek/teamscreen.cpp:452-505]($NATIVE_SRC/src/WinTrek/teamscreen.cpp:452); [WinTrek/teamscreen.cpp:1554-1563]($NATIVE_SRC/src/WinTrek/teamscreen.cpp:1554); [WinTrek/teamscreen.cpp:2773-2815]($NATIVE_SRC/src/WinTrek/teamscreen.cpp:2773); [FedSrv/fsmission.cpp:3943-3974]($NATIVE_SRC/src/FedSrv/fsmission.cpp:3943).
 
-Port: [src/Allegiance.ClientCore.Game/Rendering/ReadyCheckRoster.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Rendering/ReadyCheckRoster.cs:1); [src/Allegiance.Server/Server.Lobby.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Server/Server.Lobby.cs:1).
+Port: [src/Allegiance.ClientCore.Game/Rendering/ReadyCheckRoster.cs]($WORKTREE/src/Allegiance.ClientCore.Game/Rendering/ReadyCheckRoster.cs:1); [src/Allegiance.Server/Server.Lobby.cs]($WORKTREE/src/Allegiance.Server/Server.Lobby.cs:1).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/ReadyCheckRosterTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/ReadyCheckRosterTests.cs:1); [tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/ReadyCheckRosterTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/ReadyCheckRosterTests.cs:1); [tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs:1).
 
 ### S15 · lobby · Ready / force-ready check
 
 **correct**; original weight 5. Non-owner team commander toggles force both ways, clears own AFK, and broadcasts to teammate/late join; host authority gates remain enforced.
 
-Native: [WinTrek/teamscreen.cpp:1554-1559](/home/domingo/Development/Allegiance/src/WinTrek/teamscreen.cpp:1554); [WinTrek/teamscreen.cpp:2773-2793](/home/domingo/Development/Allegiance/src/WinTrek/teamscreen.cpp:2773).
+Native: [WinTrek/teamscreen.cpp:1554-1559]($NATIVE_SRC/src/WinTrek/teamscreen.cpp:1554); [WinTrek/teamscreen.cpp:2773-2793]($NATIVE_SRC/src/WinTrek/teamscreen.cpp:2773).
 
-Port: [src/Allegiance.ClientCore/State/LobbyScreenState.cs:18](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore/State/LobbyScreenState.cs:18); [src/Allegiance.ClientCore.Game/Game1.Panes.cs:1144](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.Panes.cs:1144).
+Port: [src/Allegiance.ClientCore/State/LobbyScreenState.cs:18]($WORKTREE/src/Allegiance.ClientCore/State/LobbyScreenState.cs:18); [src/Allegiance.ClientCore.Game/Game1.Panes.cs:1144]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.Panes.cs:1144).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P713LobbyScreenLiveTests.cs:1).
 
 ### S16 · parts · c_eabmWarpBombDual
 
 **correct**; original weight 4. Dual capability 0x02 controls source blast in addition to destination; real domain/live proofs explicitly set dual flag and assert delayed damage.
 
-Native: [Igc/igc.h:772-774](/home/domingo/Development/Allegiance/src/Igc/igc.h:772); [Igc/warpIGC.h:58-73](/home/domingo/Development/Allegiance/src/Igc/warpIGC.h:58).
+Native: [Igc/igc.h:772-774]($NATIVE_SRC/src/Igc/igc.h:772); [Igc/warpIGC.h:58-73]($NATIVE_SRC/src/Igc/warpIGC.h:58).
 
-Port: [src/Allegiance.Core/Model/Sector.cs:3790](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Model/Sector.cs:3790).
+Port: [src/Allegiance.Core/Model/Sector.cs:3790]($WORKTREE/src/Allegiance.Core/Model/Sector.cs:3790).
 
-Tests read: [tests/Allegiance.Core.Tests/WarpBombTests.cs:167](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/WarpBombTests.cs:167); [tests/Allegiance.Core.Tests/WarpBombTests.cs:424](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/WarpBombTests.cs:424).
+Tests read: [tests/Allegiance.Core.Tests/WarpBombTests.cs:167]($WORKTREE/tests/Allegiance.Core.Tests/WarpBombTests.cs:167); [tests/Allegiance.Core.Tests/WarpBombTests.cs:424]($WORKTREE/tests/Allegiance.Core.Tests/WarpBombTests.cs:424).
 
 ### S17 · parts · Weapons (ET_Weapon=1)
 
 **correct**; original weight 5. ET_Weapon identity, mount gate, selection, burst scheduling and real projectile emission are represented; type row is not certification of every weapon visual/audio.
 
-Native: [Igc/igc.h:532](/home/domingo/Development/Allegiance/src/Igc/igc.h:532); [Igc/weaponIGC.h:30-63](/home/domingo/Development/Allegiance/src/Igc/weaponIGC.h:30); [Igc/weaponIGC.cpp:142-348](/home/domingo/Development/Allegiance/src/Igc/weaponIGC.cpp:142).
+Native: [Igc/igc.h:532]($NATIVE_SRC/src/Igc/igc.h:532); [Igc/weaponIGC.h:30-63]($NATIVE_SRC/src/Igc/weaponIGC.h:30); [Igc/weaponIGC.cpp:142-348]($NATIVE_SRC/src/Igc/weaponIGC.cpp:142).
 
-Port: [src/Allegiance.Core/Sim/Weapon.cs:155](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Weapon.cs:155).
+Port: [src/Allegiance.Core/Sim/Weapon.cs:155]($WORKTREE/src/Allegiance.Core/Sim/Weapon.cs:155).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P651WeaponReadinessTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P651WeaponReadinessTests.cs:1); [tests/Allegiance.Core.Tests/CombatWeaponFiringTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/CombatWeaponFiringTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P651WeaponReadinessTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P651WeaponReadinessTests.cs:1); [tests/Allegiance.Core.Tests/CombatWeaponFiringTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/CombatWeaponFiringTests.cs:1).
 
 ### S18 · parts · c_habmFighter
 
 **correct**; original weight 4. Native 0x80 fighter bit is preserved; friendly/enemy asset-mask tests exercise positive and mixed fighter/bomber cases.
 
-Native: [Igc/igc.h:733](/home/domingo/Development/Allegiance/src/Igc/igc.h:733).
+Native: [Igc/igc.h:733]($NATIVE_SRC/src/Igc/igc.h:733).
 
-Port: [src/Allegiance.Core/Data/DataHullTypeIGC.cs:127](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Data/DataHullTypeIGC.cs:127).
+Port: [src/Allegiance.Core/Data/DataHullTypeIGC.cs:127]($WORKTREE/src/Allegiance.Core/Data/DataHullTypeIGC.cs:127).
 
-Tests read: [tests/Allegiance.Core.Tests/ClusterWarningsTests.cs:36](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/ClusterWarningsTests.cs:36).
+Tests read: [tests/Allegiance.Core.Tests/ClusterWarningsTests.cs:36]($WORKTREE/tests/Allegiance.Core.Tests/ClusterWarningsTests.cs:36).
 
 ### S19 · screens · Side-select screen
 
 **correct**; original weight 4. Active-side authoritative admission is required after elimination, preserving picker until join; roster and side state are not inferred from ship existence.
 
-Native: [WinTrek/teamscreen.cpp:2962-2982](/home/domingo/Development/Allegiance/src/WinTrek/teamscreen.cpp:2962).
+Native: [WinTrek/teamscreen.cpp:2962-2982]($NATIVE_SRC/src/WinTrek/teamscreen.cpp:2962).
 
-Port: [src/Allegiance.ClientCore/State/LobbyScreenState.cs:10](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore/State/LobbyScreenState.cs:10); [src/Allegiance.ClientCore.Game/Game1.Panes.cs:923](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.Panes.cs:923).
+Port: [src/Allegiance.ClientCore/State/LobbyScreenState.cs:10]($WORKTREE/src/Allegiance.ClientCore/State/LobbyScreenState.cs:10); [src/Allegiance.ClientCore.Game/Game1.Panes.cs:923]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.Panes.cs:923).
 
-Tests read: [tests/Allegiance.ClientCore.Tests/P713LobbyScreenStateTests.cs:80](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.Tests/P713LobbyScreenStateTests.cs:80).
+Tests read: [tests/Allegiance.ClientCore.Tests/P713LobbyScreenStateTests.cs:80]($WORKTREE/tests/Allegiance.ClientCore.Tests/P713LobbyScreenStateTests.cs:80).
 
 ### S20 · screens · Hangar / loadout screen
 
 **partially correct**; original weight 5. Ordinary buy/launch and pane toggles exist; native boarded launch disembarks first, and per-button hover feedback is not reproduced. Split exposes these gaps.
 
-Native: [WinTrek/hangarscreen.cpp:145-240](/home/domingo/Development/Allegiance/src/WinTrek/hangarscreen.cpp:145).
+Native: [WinTrek/hangarscreen.cpp:145-240]($NATIVE_SRC/src/WinTrek/hangarscreen.cpp:145).
 
-Port: [src/Allegiance.ClientCore.Game/Game1.Panes.cs:41](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.Panes.cs:41); [src/Allegiance.ClientCore.Game/Rendering/DockedScreenRenderer.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Rendering/DockedScreenRenderer.cs:1).
+Port: [src/Allegiance.ClientCore.Game/Game1.Panes.cs:41]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.Panes.cs:41); [src/Allegiance.ClientCore.Game/Rendering/DockedScreenRenderer.cs]($WORKTREE/src/Allegiance.ClientCore.Game/Rendering/DockedScreenRenderer.cs:1).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/ShopNoAutoLaunchTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/ShopNoAutoLaunchTests.cs:1); [tests/Allegiance.ClientCore.MonoGame.Tests/ShopModelTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/ShopModelTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/ShopNoAutoLaunchTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/ShopNoAutoLaunchTests.cs:1); [tests/Allegiance.ClientCore.MonoGame.Tests/ShopModelTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/ShopModelTests.cs:1).
 
 ### S21 · screens · Sector info pane
 
 **partially correct**; original weight 4. Wrong grouping merged resource-only and resource|Buildable masks. P743 fixes the full-mask key with a regression. Native hover/expand remains absent. The live renderer also builds helium samples from static export ast.Ore, ignoring ClientWorld live ore fractions; native sums GetOreSeenBySide. Follow up: feed evolving side-known ore and prove mining/visibility updates, then add hover/collapse behavior.
 
-Native: [WinTrek/sectormap.cpp:196-240](/home/domingo/Development/Allegiance/src/WinTrek/sectormap.cpp:196); [WinTrek/sectormap.cpp:294-305](/home/domingo/Development/Allegiance/src/WinTrek/sectormap.cpp:294); [WinTrek/sectormap.cpp:350-369](/home/domingo/Development/Allegiance/src/WinTrek/sectormap.cpp:350); [Igc/asteroidigc.h:280-285](/home/domingo/Development/Allegiance/src/Igc/asteroidigc.h:280).
+Native: [WinTrek/sectormap.cpp:196-240]($NATIVE_SRC/src/WinTrek/sectormap.cpp:196); [WinTrek/sectormap.cpp:294-305]($NATIVE_SRC/src/WinTrek/sectormap.cpp:294); [WinTrek/sectormap.cpp:350-369]($NATIVE_SRC/src/WinTrek/sectormap.cpp:350); [Igc/asteroidigc.h:280-285]($NATIVE_SRC/src/Igc/asteroidigc.h:280).
 
-Port: [src/Allegiance.ClientCore.Game/Rendering/SectorInfoPaneLayout.cs:133](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Rendering/SectorInfoPaneLayout.cs:133); [src/Allegiance.ClientCore.Game/Game1.Rendering.cs:2734](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.Rendering.cs:2734).
+Port: [src/Allegiance.ClientCore.Game/Rendering/SectorInfoPaneLayout.cs:133]($WORKTREE/src/Allegiance.ClientCore.Game/Rendering/SectorInfoPaneLayout.cs:133); [src/Allegiance.ClientCore.Game/Game1.Rendering.cs:2734]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.Rendering.cs:2734).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/SectorInfoPaneLayoutTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/SectorInfoPaneLayoutTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/SectorInfoPaneLayoutTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/SectorInfoPaneLayoutTests.cs:1).
 
 ### S22 · screens · Game-over screen
 
 **partially correct**; original weight 5. Winner/reason, player counters and Back exist, but native per-side totals and interactive per-column/reverse sorting are absent. Rendering table alone did not justify whole-screen done.
 
-Native: [WinTrek/gameoverscreen.cpp:609-625](/home/domingo/Development/Allegiance/src/WinTrek/gameoverscreen.cpp:609); [WinTrek/gameoverscreen.cpp:840-1009](/home/domingo/Development/Allegiance/src/WinTrek/gameoverscreen.cpp:840).
+Native: [WinTrek/gameoverscreen.cpp:609-625]($NATIVE_SRC/src/WinTrek/gameoverscreen.cpp:609); [WinTrek/gameoverscreen.cpp:840-1009]($NATIVE_SRC/src/WinTrek/gameoverscreen.cpp:840).
 
-Port: [src/Allegiance.ClientCore.Game/Rendering/GameOverScreenRenderer.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Rendering/GameOverScreenRenderer.cs:1).
+Port: [src/Allegiance.ClientCore.Game/Rendering/GameOverScreenRenderer.cs]($WORKTREE/src/Allegiance.ClientCore.Game/Rendering/GameOverScreenRenderer.cs:1).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/GameOverPanelInfoTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/GameOverPanelInfoTests.cs:1); [tests/Allegiance.Core.Tests/P655GameOverDeliveryTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P655GameOverDeliveryTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/GameOverPanelInfoTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/GameOverPanelInfoTests.cs:1); [tests/Allegiance.Core.Tests/P655GameOverDeliveryTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/P655GameOverDeliveryTests.cs:1).
 
 ### S23 · callbacks · SideBuildingTechChange@4776
 
 **correct**; original weight 3. Equality-gated post-mutation mask callback covers initial station, shared provider, last removal and capture on both sides.
 
-Native: [Igc/sideigc.h:142-168](/home/domingo/Development/Allegiance/src/Igc/sideigc.h:142).
+Native: [Igc/sideigc.h:142-168]($NATIVE_SRC/src/Igc/sideigc.h:142).
 
-Port: [src/Allegiance.Core/Model/Side.cs:99](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Model/Side.cs:99).
+Port: [src/Allegiance.Core/Model/Side.cs:99]($WORKTREE/src/Allegiance.Core/Model/Side.cs:99).
 
-Tests read: [tests/Allegiance.Core.Tests/P691EconomyCallbackTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P691EconomyCallbackTests.cs:1).
+Tests read: [tests/Allegiance.Core.Tests/P691EconomyCallbackTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/P691EconomyCallbackTests.cs:1).
 
 ### S24 · callbacks · KillAsteroidEvent@4838
 
 **correct**; original weight 3. Only lethal crossing notifies; server bridge removes and broadcasts. Nonlethal, duplicate death and whole-mission live removal are covered.
 
-Native: [Igc/asteroidigc.h:152-164](/home/domingo/Development/Allegiance/src/Igc/asteroidigc.h:152).
+Native: [Igc/asteroidigc.h:152-164]($NATIVE_SRC/src/Igc/asteroidigc.h:152).
 
-Port: [src/Allegiance.Server/ServerHost.cs:776](/home/domingo/allegiance-codex-p743/src/Allegiance.Server/ServerHost.cs:776); [src/Allegiance.Server/Server.Lifecycle.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Server/Server.Lifecycle.cs:1).
+Port: [src/Allegiance.Server/ServerHost.cs:776]($WORKTREE/src/Allegiance.Server/ServerHost.cs:776); [src/Allegiance.Server/Server.Lifecycle.cs]($WORKTREE/src/Allegiance.Server/Server.Lifecycle.cs:1).
 
-Tests read: [tests/Allegiance.Core.Tests/AsteroidCombatTests.cs:139](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/AsteroidCombatTests.cs:139); [tests/Allegiance.Core.Tests/AsteroidCombatLiveTests.cs:349](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/AsteroidCombatLiveTests.cs:349).
+Tests read: [tests/Allegiance.Core.Tests/AsteroidCombatTests.cs:139]($WORKTREE/tests/Allegiance.Core.Tests/AsteroidCombatTests.cs:139); [tests/Allegiance.Core.Tests/AsteroidCombatLiveTests.cs:349]($WORKTREE/tests/Allegiance.Core.Tests/AsteroidCombatLiveTests.cs:349).
 
 ### S25 · callbacks · DestroyTeleportProbe@4890
 
 **correct**; original weight 3. dtRipcord>=0 termination notifies once, even before activation; expiry/damage/ammo/direct removal and owner/enemy criticality have coverage.
 
-Native: [Igc/probeigc.cpp:223-230](/home/domingo/Development/Allegiance/src/Igc/probeigc.cpp:223).
+Native: [Igc/probeigc.cpp:223-230]($NATIVE_SRC/src/Igc/probeigc.cpp:223).
 
-Port: [src/Allegiance.Core/Sim/Probe.cs:605](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Probe.cs:605); [src/Allegiance.Server/ServerHost.cs:650](/home/domingo/allegiance-codex-p743/src/Allegiance.Server/ServerHost.cs:650).
+Port: [src/Allegiance.Core/Sim/Probe.cs:605]($WORKTREE/src/Allegiance.Core/Sim/Probe.cs:605); [src/Allegiance.Server/ServerHost.cs:650]($WORKTREE/src/Allegiance.Server/ServerHost.cs:650).
 
-Tests read: [tests/Allegiance.Core.Tests/P692EquipmentLifecycleTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P692EquipmentLifecycleTests.cs:1); [tests/Allegiance.ClientCore.Tests/P692EquipmentLiveTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.Tests/P692EquipmentLiveTests.cs:1).
+Tests read: [tests/Allegiance.Core.Tests/P692EquipmentLifecycleTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/P692EquipmentLifecycleTests.cs:1); [tests/Allegiance.ClientCore.Tests/P692EquipmentLiveTests.cs]($WORKTREE/tests/Allegiance.ClientCore.Tests/P692EquipmentLiveTests.cs:1).
 
 ### S26 · constants · c_fcidBaseClusterCost
 
 **correct**; original weight 5. Loaded base cost precedes drone/parent/pod/player accumulation; positive cost scales once by chunk dt/divisor. Negative loaded base is retained.
 
-Native: [Igc/igc.h:104](/home/domingo/Development/Allegiance/src/Igc/igc.h:104); [Igc/clusterIGC.cpp:163-198](/home/domingo/Development/Allegiance/src/Igc/clusterIGC.cpp:163).
+Native: [Igc/igc.h:104]($NATIVE_SRC/src/Igc/igc.h:104); [Igc/clusterIGC.cpp:163-198]($NATIVE_SRC/src/Igc/clusterIGC.cpp:163).
 
-Port: [src/Allegiance.Core/Model/Sector.cs:695](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Model/Sector.cs:695).
+Port: [src/Allegiance.Core/Model/Sector.cs:695]($WORKTREE/src/Allegiance.Core/Model/Sector.cs:695).
 
-Tests read: [tests/Allegiance.Core.Tests/P629SectorPenaltyTests.cs:56](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P629SectorPenaltyTests.cs:56).
+Tests read: [tests/Allegiance.Core.Tests/P629SectorPenaltyTests.cs:56]($WORKTREE/tests/Allegiance.Core.Tests/P629SectorPenaltyTests.cs:56).
 
 ### S27 · constants · c_fcidLensMultiplier
 
 **correct**; original weight 5. Loaded lens scales asteroid Z in uniform volume and divides boundary Z squared; full random-map clearance was already explicitly out of this constant-consumer scope.
 
-Native: [Igc/common.cpp:2814-2818](/home/domingo/Development/Allegiance/src/Igc/common.cpp:2814); [Igc/common.cpp:2882-2884](/home/domingo/Development/Allegiance/src/Igc/common.cpp:2882); [Igc/shipIGC.cpp:372-377](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:372).
+Native: [Igc/common.cpp:2814-2818]($NATIVE_SRC/src/Igc/common.cpp:2814); [Igc/common.cpp:2882-2884]($NATIVE_SRC/src/Igc/common.cpp:2882); [Igc/shipIGC.cpp:372-377]($NATIVE_SRC/src/Igc/shipIGC.cpp:372).
 
-Port: [src/Allegiance.Core/MapGen/MissionMapGenerator.cs:1340](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/MapGen/MissionMapGenerator.cs:1340); [src/Allegiance.Core/Sim/Ship.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Ship.cs:1).
+Port: [src/Allegiance.Core/MapGen/MissionMapGenerator.cs:1340]($WORKTREE/src/Allegiance.Core/MapGen/MissionMapGenerator.cs:1340); [src/Allegiance.Core/Sim/Ship.cs]($WORKTREE/src/Allegiance.Core/Sim/Ship.cs:1).
 
-Tests read: [tests/Allegiance.Core.Tests/P676SimRulesTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P676SimRulesTests.cs:1); [tests/Allegiance.Core.Tests/P650SimRulesTests.cs:92](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P650SimRulesTests.cs:92).
+Tests read: [tests/Allegiance.Core.Tests/P676SimRulesTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/P676SimRulesTests.cs:1); [tests/Allegiance.Core.Tests/P650SimRulesTests.cs:92]($WORKTREE/tests/Allegiance.Core.Tests/P650SimRulesTests.cs:92).
 
 ### S28 · constants · c_fcidDownedShield
 
 **correct**; original weight 5. Loaded slot 5 gates absorption/leakage and boarding/capture, without hardcoded override; varied threshold test distinguishes downed from active shield.
 
-Native: [Igc/shieldIGC.cpp:158](/home/domingo/Development/Allegiance/src/Igc/shieldIGC.cpp:158); [Igc/shipIGC.cpp:851](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:851).
+Native: [Igc/shieldIGC.cpp:158]($NATIVE_SRC/src/Igc/shieldIGC.cpp:158); [Igc/shipIGC.cpp:851]($NATIVE_SRC/src/Igc/shipIGC.cpp:851).
 
-Port: [src/Allegiance.Core/Sim/Ship.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Ship.cs:1); [src/Allegiance.Core/Model/Sector.cs:1723](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Model/Sector.cs:1723).
+Port: [src/Allegiance.Core/Sim/Ship.cs]($WORKTREE/src/Allegiance.Core/Sim/Ship.cs:1); [src/Allegiance.Core/Model/Sector.cs:1723]($WORKTREE/src/Allegiance.Core/Model/Sector.cs:1723).
 
-Tests read: [tests/Allegiance.Core.Tests/P650SimRulesTests.cs:108](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P650SimRulesTests.cs:108).
+Tests read: [tests/Allegiance.Core.Tests/P650SimRulesTests.cs:108]($WORKTREE/tests/Allegiance.Core.Tests/P650SimRulesTests.cs:108).
 
 ### S29 · periodic · payday_income_and_gates
 
 **correct**; original weight 5. Started-only loaded payday baseline*(1+civ)+station income; disabled development advances phase without accrual/backpay. Tests cover stage, changed constants and station ownership.
 
-Native: [FedSrv/fsmission.cpp:2330](/home/domingo/Development/Allegiance/src/FedSrv/fsmission.cpp:2330); [FedSrv/fsmission.cpp:2514-2552](/home/domingo/Development/Allegiance/src/FedSrv/fsmission.cpp:2514).
+Native: [FedSrv/fsmission.cpp:2330]($NATIVE_SRC/src/FedSrv/fsmission.cpp:2330); [FedSrv/fsmission.cpp:2514-2552]($NATIVE_SRC/src/FedSrv/fsmission.cpp:2514).
 
-Port: [src/Allegiance.Core/Model/Mission.cs:684](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Model/Mission.cs:684).
+Port: [src/Allegiance.Core/Model/Mission.cs:684]($WORKTREE/src/Allegiance.Core/Model/Mission.cs:684).
 
-Tests read: [tests/Allegiance.Core.Tests/P676SimRulesTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P676SimRulesTests.cs:1); [tests/Allegiance.Core.Tests/StartingMoneyStationIncomeLiveTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/StartingMoneyStationIncomeLiveTests.cs:1).
+Tests read: [tests/Allegiance.Core.Tests/P676SimRulesTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/P676SimRulesTests.cs:1); [tests/Allegiance.Core.Tests/StartingMoneyStationIncomeLiveTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/StartingMoneyStationIncomeLiveTests.cs:1).
 
 ### S30 · periodic · ballot_resolution_boundary
 
 **correct**; original weight 3. Strict expiration<now, all-votes-in early resolution and cancellation-before-tally match; production removes ballot after one effect.
 
-Native: [FedSrv/fsmission.cpp:5817-5834](/home/domingo/Development/Allegiance/src/FedSrv/fsmission.cpp:5817).
+Native: [FedSrv/fsmission.cpp:5817-5834]($NATIVE_SRC/src/FedSrv/fsmission.cpp:5817).
 
-Port: [src/Allegiance.Core/Model/PendingBallot.cs:148](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Model/PendingBallot.cs:148); [src/Allegiance.Server/Server.Lobby.cs:1639](/home/domingo/allegiance-codex-p743/src/Allegiance.Server/Server.Lobby.cs:1639).
+Port: [src/Allegiance.Core/Model/PendingBallot.cs:148]($WORKTREE/src/Allegiance.Core/Model/PendingBallot.cs:148); [src/Allegiance.Server/Server.Lobby.cs:1639]($WORKTREE/src/Allegiance.Server/Server.Lobby.cs:1639).
 
-Tests read: [tests/Allegiance.Core.Tests/P739PeriodicTests.cs:40](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P739PeriodicTests.cs:40).
+Tests read: [tests/Allegiance.Core.Tests/P739PeriodicTests.cs:40]($WORKTREE/tests/Allegiance.Core.Tests/P739PeriodicTests.cs:40).
 
 ### S31 · sounds · PlaySoundIf@WinTrek/trekigc.cpp:1341 GetManuveringThrusterExteriorSound
 
 **partially correct**; original weight 3. Tests only select fixed fighter/capital interior waves. Native exterior loop reads per-hull GetManuveringThrusterExteriorSound; port has a shared local bed, lacking per-hull exterior cue/spatial source. Follow up: typed hull IDs and remote exterior loops.
 
-Native: [WinTrek/trekigc.cpp:1337-1344](/home/domingo/Development/Allegiance/src/WinTrek/trekigc.cpp:1337).
+Native: [WinTrek/trekigc.cpp:1337-1344]($NATIVE_SRC/src/WinTrek/trekigc.cpp:1337).
 
-Port: [src/Allegiance.ClientCore.Game/Audio/SoundManager.cs:1818](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Audio/SoundManager.cs:1818); [src/Allegiance.ClientCore.Game/Audio/ShipLoopBeds.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Audio/ShipLoopBeds.cs:1).
+Port: [src/Allegiance.ClientCore.Game/Audio/SoundManager.cs:1818]($WORKTREE/src/Allegiance.ClientCore.Game/Audio/SoundManager.cs:1818); [src/Allegiance.ClientCore.Game/Audio/ShipLoopBeds.cs]($WORKTREE/src/Allegiance.ClientCore.Game/Audio/ShipLoopBeds.cs:1).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P721ShipLoopBedsTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P721ShipLoopBedsTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P721ShipLoopBedsTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P721ShipLoopBedsTests.cs:1).
 
 ### S32 · sounds · PlayNotificationSound@Igc/shipIGC.h:616 salReloadingAmmoSound
 
 **correct**; original weight 2. Successful own ammo-pack reload emits SalReloadingAmmo plus StartReload; event test excludes peer and non-ammo reload, with asset inclusion coverage.
 
-Native: [Igc/shipIGC.h:604-619](/home/domingo/Development/Allegiance/src/Igc/shipIGC.h:604).
+Native: [Igc/shipIGC.h:604-619]($NATIVE_SRC/src/Igc/shipIGC.h:604).
 
-Port: [src/Allegiance.ClientCore/State/ClientWorld.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore/State/ClientWorld.cs:1); [src/Allegiance.ClientCore.Game/Game1.Audio.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.Audio.cs:1).
+Port: [src/Allegiance.ClientCore/State/ClientWorld.cs]($WORKTREE/src/Allegiance.ClientCore/State/ClientWorld.cs:1); [src/Allegiance.ClientCore.Game/Game1.Audio.cs]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.Audio.cs:1).
 
-Tests read: [tests/Allegiance.ClientCore.Tests/ClientWorldSoundEventTests.cs:1081](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.Tests/ClientWorldSoundEventTests.cs:1081); [tests/Allegiance.ClientCore.MonoGame.Tests/P737SoundAssetTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P737SoundAssetTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.Tests/ClientWorldSoundEventTests.cs:1081]($WORKTREE/tests/Allegiance.ClientCore.Tests/ClientWorldSoundEventTests.cs:1081); [tests/Allegiance.ClientCore.MonoGame.Tests/P737SoundAssetTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P737SoundAssetTests.cs:1).
 
 ### S33 · sounds · PlaySoundEffect@clintlib/appmsg.cpp:677 GetEnemyCapturedSound
 
 **correct**; original weight 4. Otherwise friendly gain uses core EnemyCapturedSound; old friendly loss takes priority, neither friendly is silent. Event snapshots station type before subsequent export.
 
-Native: [clintlib/appmsg.cpp:674-681](/home/domingo/Development/Allegiance/src/clintlib/appmsg.cpp:674).
+Native: [clintlib/appmsg.cpp:674-681]($NATIVE_SRC/src/clintlib/appmsg.cpp:674).
 
-Port: [src/Allegiance.ClientCore.Game/Audio/StationEventSoundMap.cs:13](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Audio/StationEventSoundMap.cs:13); [src/Allegiance.ClientCore/State/ClientWorld.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore/State/ClientWorld.cs:1).
+Port: [src/Allegiance.ClientCore.Game/Audio/StationEventSoundMap.cs:13]($WORKTREE/src/Allegiance.ClientCore.Game/Audio/StationEventSoundMap.cs:13); [src/Allegiance.ClientCore/State/ClientWorld.cs]($WORKTREE/src/Allegiance.ClientCore/State/ClientWorld.cs:1).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P664StationEventSoundTests.cs:100](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P664StationEventSoundTests.cs:100).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/P664StationEventSoundTests.cs:100]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P664StationEventSoundTests.cs:100).
 
 ### S34 · sounds · PlaySoundEffect@Igc/shipIGC.cpp:1193 collisionSound
 
 **partially correct**; original weight 3. Collision cue and sector/position filtering exist, but native emits once per party (this and pModel); UpdateCollisionSounds intentionally collapses both parties to one shared impact cue. Existing selector test asserts that reduction. Follow up: decide and test native per-party source/instance behavior, including mixer serialization, rather than claiming identical sound semantics.
 
-Native: [Igc/shipIGC.cpp:1193-1200](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:1193).
+Native: [Igc/shipIGC.cpp:1193-1200]($NATIVE_SRC/src/Igc/shipIGC.cpp:1193).
 
-Port: [src/Allegiance.ClientCore.Game/Game1.Audio.cs:740](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.Audio.cs:740); [src/Allegiance.ClientCore.Game/Audio/CollisionFeedback.cs:47](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Audio/CollisionFeedback.cs:47).
+Port: [src/Allegiance.ClientCore.Game/Game1.Audio.cs:740]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.Audio.cs:740); [src/Allegiance.ClientCore.Game/Audio/CollisionFeedback.cs:47]($WORKTREE/src/Allegiance.ClientCore.Game/Audio/CollisionFeedback.cs:47).
 
-Tests read: [tests/Allegiance.ClientCore.Tests/ClientWorldSoundEventTests.cs:434](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.Tests/ClientWorldSoundEventTests.cs:434); [tests/Allegiance.ClientCore.MonoGame.Tests/CollisionFeedbackTests.cs:50](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/CollisionFeedbackTests.cs:50).
+Tests read: [tests/Allegiance.ClientCore.Tests/ClientWorldSoundEventTests.cs:434]($WORKTREE/tests/Allegiance.ClientCore.Tests/ClientWorldSoundEventTests.cs:434); [tests/Allegiance.ClientCore.MonoGame.Tests/CollisionFeedbackTests.cs:50]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/CollisionFeedbackTests.cs:50).
 
 ### S35 · sounds · PlaySoundEffect@WinTrek/WinTrek.cpp:8315 salAutopilotDisengageSound
 
 **untested**; original weight 3. Control threshold and asset mapping have tests, but neither invokes the manual-input cancellation handler and asserts exactly one disengage cue. Follow up: injected sound sink around the production transition.
 
-Native: [WinTrek/WinTrek.cpp:8295-8316](/home/domingo/Development/Allegiance/src/WinTrek/WinTrek.cpp:8295).
+Native: [WinTrek/WinTrek.cpp:8295-8316]($NATIVE_SRC/src/WinTrek/WinTrek.cpp:8295).
 
-Port: [src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:3110](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:3110).
+Port: [src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:3110]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:3110).
 
-Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/MouseFlightControllerTests.cs:205](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/MouseFlightControllerTests.cs:205); [tests/Allegiance.ClientCore.MonoGame.Tests/P714AnnounceSoundTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.MonoGame.Tests/P714AnnounceSoundTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.MonoGame.Tests/MouseFlightControllerTests.cs:205]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/MouseFlightControllerTests.cs:205); [tests/Allegiance.ClientCore.MonoGame.Tests/P714AnnounceSoundTests.cs]($WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P714AnnounceSoundTests.cs:1).
 
 ### S36 · updates · wingman_missile_evasion_gate
 
 **correct**; original weight 4. Behavior flag, full lock and strict transverse-speed bound are discriminated; production NPC tick fires actual missile, consumes one round and waits reload.
 
-Native: [Igc/shipIGC.cpp:2578-2591](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:2578).
+Native: [Igc/shipIGC.cpp:2578-2591]($NATIVE_SRC/src/Igc/shipIGC.cpp:2578).
 
-Port: [src/Allegiance.Core/Sim/Ship.NpcUpdates.cs:246](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Ship.NpcUpdates.cs:246).
+Port: [src/Allegiance.Core/Sim/Ship.NpcUpdates.cs:246]($WORKTREE/src/Allegiance.Core/Sim/Ship.NpcUpdates.cs:246).
 
-Tests read: [tests/Allegiance.Core.Tests/P708ShipUpdateTests.cs:172](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P708ShipUpdateTests.cs:172).
+Tests read: [tests/Allegiance.Core.Tests/P708ShipUpdateTests.cs:172]($WORKTREE/tests/Allegiance.Core.Tests/P708ShipUpdateTests.cs:172).
 
 ### S37 · updates · wingman_nan_repair
 
 **correct**; original weight 5. Negative-power gun, skill-one lead, close strafe/throttle, full-ship stop versus station continue and mine predicate have actual projectile and live order tests.
 
-Native: [Igc/shipIGC.cpp:2608-2678](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:2608); [Igc/common.cpp:121-254](/home/domingo/Development/Allegiance/src/Igc/common.cpp:121).
+Native: [Igc/shipIGC.cpp:2608-2678]($NATIVE_SRC/src/Igc/shipIGC.cpp:2608); [Igc/common.cpp:121-254]($NATIVE_SRC/src/Igc/common.cpp:121).
 
-Port: [src/Allegiance.Core/Sim/Ship.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Ship.cs:1); [src/Allegiance.Server/Server.ShipCommands.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Server/Server.ShipCommands.cs:1).
+Port: [src/Allegiance.Core/Sim/Ship.cs]($WORKTREE/src/Allegiance.Core/Sim/Ship.cs:1); [src/Allegiance.Server/Server.ShipCommands.cs]($WORKTREE/src/Allegiance.Server/Server.ShipCommands.cs:1).
 
-Tests read: [tests/Allegiance.Core.Tests/P676SimRulesTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P676SimRulesTests.cs:1).
+Tests read: [tests/Allegiance.Core.Tests/P676SimRulesTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/P676SimRulesTests.cs:1).
 
 ### S38 · updates · same_side_miner_arbitration
 
 **correct**; original weight 5. Least ore among physically ready friendly/allied contenders wins; stable sector-order ties, both insertion orders, travel exclusion, Land-only return and mixed players are tested.
 
-Native: [Igc/shipIGC.cpp:2092-2168](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:2092).
+Native: [Igc/shipIGC.cpp:2092-2168]($NATIVE_SRC/src/Igc/shipIGC.cpp:2092).
 
-Port: [src/Allegiance.Core/Model/Sector.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Model/Sector.cs:1); [src/Allegiance.Core/Sim/Ship.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Ship.cs:1).
+Port: [src/Allegiance.Core/Model/Sector.cs]($WORKTREE/src/Allegiance.Core/Model/Sector.cs:1); [src/Allegiance.Core/Sim/Ship.cs]($WORKTREE/src/Allegiance.Core/Sim/Ship.cs:1).
 
-Tests read: [tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:1).
+Tests read: [tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs]($WORKTREE/tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:1).
 
 ### S39 · updates · npc_retreat_recheck
 
 **correct**; original weight 4. Retreat pauses accepted work and rechecks after ten seconds; repair restores old order unless miner target moved sectors. Carrier eligibility and real docking paths are covered.
 
-Native: [Igc/shipIGC.cpp:1867-1957](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:1867).
+Native: [Igc/shipIGC.cpp:1867-1957]($NATIVE_SRC/src/Igc/shipIGC.cpp:1867).
 
-Port: [src/Allegiance.Core/Sim/Ship.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Ship.cs:1); [src/Allegiance.Server/ServerHost.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Server/ServerHost.cs:1).
+Port: [src/Allegiance.Core/Sim/Ship.cs]($WORKTREE/src/Allegiance.Core/Sim/Ship.cs:1); [src/Allegiance.Server/ServerHost.cs]($WORKTREE/src/Allegiance.Server/ServerHost.cs:1).
 
-Tests read: [tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:357](/home/domingo/allegiance-codex-p743/tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:357).
+Tests read: [tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:357]($WORKTREE/tests/Allegiance.Core.Tests/P652EconomyDroneAiTests.cs:357).
 
 ### S40 · warnings · c_wmCrowdedSector
 
 **correct**; original weight 5. Positive sector cost on player pilot sets crowded bit; authoritative wire rising-edge VO and shared loop/reset covered, including live damage/ejection and disabled stress mode.
 
-Native: [Igc/igc.h:637](/home/domingo/Development/Allegiance/src/Igc/igc.h:637); [Igc/shipIGC.cpp:408-425](/home/domingo/Development/Allegiance/src/Igc/shipIGC.cpp:408); [WinTrek/WinTrek.cpp:8664](/home/domingo/Development/Allegiance/src/WinTrek/WinTrek.cpp:8664).
+Native: [Igc/igc.h:637]($NATIVE_SRC/src/Igc/igc.h:637); [Igc/shipIGC.cpp:408-425]($NATIVE_SRC/src/Igc/shipIGC.cpp:408); [WinTrek/WinTrek.cpp:8664]($NATIVE_SRC/src/WinTrek/WinTrek.cpp:8664).
 
-Port: [src/Allegiance.Core/Sim/Ship.cs](/home/domingo/allegiance-codex-p743/src/Allegiance.Core/Sim/Ship.cs:1); [src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:254](/home/domingo/allegiance-codex-p743/src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:254).
+Port: [src/Allegiance.Core/Sim/Ship.cs]($WORKTREE/src/Allegiance.Core/Sim/Ship.cs:1); [src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:254]($WORKTREE/src/Allegiance.ClientCore.Game/Game1.FlightInput.cs:254).
 
-Tests read: [tests/Allegiance.ClientCore.Tests/P629ShipWarningTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.Tests/P629ShipWarningTests.cs:1); [tests/Allegiance.ClientCore.Tests/P629PenaltyLiveTests.cs](/home/domingo/allegiance-codex-p743/tests/Allegiance.ClientCore.Tests/P629PenaltyLiveTests.cs:1).
+Tests read: [tests/Allegiance.ClientCore.Tests/P629ShipWarningTests.cs]($WORKTREE/tests/Allegiance.ClientCore.Tests/P629ShipWarningTests.cs:1); [tests/Allegiance.ClientCore.Tests/P629PenaltyLiveTests.cs]($WORKTREE/tests/Allegiance.ClientCore.Tests/P629PenaltyLiveTests.cs:1).
 
 ## Split coverage
 

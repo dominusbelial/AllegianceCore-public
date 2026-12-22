@@ -1,4 +1,4 @@
-[p619c-ab] scale=8 target=Sedna dur=50s out=/home/domingo/Development/AllegianceCore/docs/reports/P619c_assets port=6098
+[p619c-ab] scale=8 target=Sedna dur=50s out=$REPO/docs/reports/P619c_assets port=6098
 [p619c-ab] server pid 1655581 listening on :6098
 [p619c-ab] spawn RESULT seen=1
 13:00:19 RESULT spawn_scenario isError=False 

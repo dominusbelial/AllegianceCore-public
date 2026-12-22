@@ -88,7 +88,7 @@ models; **no server or wire change**.
 ## Verification
 
 ### Build
-`/home/domingo/.dotnet/dotnet build` → **0 warnings, 0 errors.**
+`~/.dotnet/dotnet build` → **0 warnings, 0 errors.**
 
 ### Tests (fail-first)
 `ProjectileStyleTests` were authored against `ProjectileStyle.For`, which did
@@ -102,7 +102,7 @@ then the helper was added (GREEN). 5/5 pass against the real PCore001:
 - unknown id 9999 → `AmberFallback`; `null` core → `AmberFallback`.
 
 ### Full suite — 3 consecutive runs
-Three full-solution `/home/domingo/.dotnet/dotnet test` runs (observed per-project
+Three full-solution `~/.dotnet/dotnet test` runs (observed per-project
 failures; all remaining tests passed):
 
 | Project | Run A | Run 1 | Run 2 |

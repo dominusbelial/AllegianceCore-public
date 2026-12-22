@@ -163,7 +163,7 @@ blocker and reaches real Direct3D9 initialization. `debug.log` (verbatim):
 
 ```
 2026-09-05 22:28:55 Running ALLEGIANCE 1.09.1040158.00.311412
-Artpath: C:/Users/domingo/Allegiance/objsv145/FZDebug/WinTrek/Artwork
+Artpath: C:~/Allegiance/objsv145/FZDebug/WinTrek/Artwork
 Command line:
 
 2026-09-05 22:28:55 Logging into steam.
@@ -229,7 +229,7 @@ that would be the natural next milestone.
 - `AllegianceCore`: byte-for-byte untouched.
 - VM state: `DXSDK_DIR` set as a machine env var; `dxsdk_extracted\`,
   `d3dx9_43_extracted\`, `DXSDK_Jun10.exe` (~571 MB) left on
-  `C:\Users\domingo\` — safe to delete, or keep for a future WinTrek
+  `C:\Users\USER\` — safe to delete, or keep for a future WinTrek
   rebuild without re-downloading.
 - `d3dx9_43.dll` and `steam_api.dll` copied directly into
   `objsv145\FZDebug\WinTrek\` — these are build-output-directory artifacts,
@@ -240,7 +240,7 @@ that would be the natural next milestone.
   the native Windows one (see 6a) — delete it to get back to the plain
   native-D3D9 "0 adapters" baseline.
 - DXVK/Mesa artifacts left on the VM, safe to delete or reuse:
-  `C:\Users\domingo\dxvk-3.1.tar.gz`, `dxvk_extracted\`,
+  `C:\Users\USER\dxvk-3.1.tar.gz`, `dxvk_extracted\`,
   `dxvk-1.10.3.tar.gz`, `dxvk_1103_extracted\`, `mesa3d.7z`,
   `mesa3d_extracted\`, `vulkan_sw\` (the portable lavapipe + Dozen ICD
   files actually used for the launches above).

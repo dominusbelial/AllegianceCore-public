@@ -126,7 +126,7 @@ anonymous heartbeat serialization and duplicate-logon defenses remain passing.
 
 Final gate numbers and the compact machine-readable record are in
 [verification.json](P808A_assets/verification.json). Raw logs/TRX remain under
-`/home/domingo/allegiance-codex-p808a/.scratch/evidence/`; the sandbox does not allow
+`$WORKTREE/.scratch/evidence/`; the sandbox does not allow
 writing the lane's suggested external evidence directory. Bulk scratch is removed
 at completion; these raw evidence files are retained because this report links to them.
 

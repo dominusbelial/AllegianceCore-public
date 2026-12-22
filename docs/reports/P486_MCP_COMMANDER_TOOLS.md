@@ -131,7 +131,7 @@ demonstrated by the native AI once the miner exists, independent of that.
 - **Fail-first:** `DroneCommandsTests` are red when the translation is wrong —
   proven by corrupting the `mine`→`CidMine` mapping (test went red) and
   reverting.
-- **Whole-solution build:** `/home/domingo/.dotnet/dotnet build` →
+- **Whole-solution build:** `~/.dotnet/dotnet build` →
   `0 Warning(s), 0 Error(s)`.
 - **Full suite,** `scripts/run-tests.sh` sequential runner, 3 consecutive runs:
   my tests (17) green every run. The only interruptions are the documented

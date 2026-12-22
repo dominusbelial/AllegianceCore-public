@@ -113,7 +113,7 @@ transport or rendering**.
   current code. The bar is a clearly higher ship-hit rate, actual bot-on-bot
   kills, and far fewer bot-bot collisions.
 - Keep existing allegiance-mcp tests and `verify_stdio.py`-style checks green.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3 consecutive
   runs **on the final code**. Cite `docs/TEST_FLAKES.md` for flakes.
   **Report only numbers you actually measured.**

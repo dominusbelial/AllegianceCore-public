@@ -2965,7 +2965,7 @@
       {
         "name": "Allegiance.Core.Tests.MineCrossSideVisibilityLiveTests.Enemy_ship_spots_a_laid_mine_once_in_range_and_learns_its_destruction",
         "message": "B must receive the mine's EXPORT once its scanner net spots it",
-        "stack": "   at Allegiance.Core.Tests.MineCrossSideVisibilityLiveTests.Enemy_ship_spots_a_laid_mine_once_in_range_and_learns_its_destruction() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/MineCrossSideVisibilityLiveTests.cs:line 212\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.MineCrossSideVisibilityLiveTests.Enemy_ship_spots_a_laid_mine_once_in_range_and_learns_its_destruction() in $WORKTREE/tests/Allegiance.Core.Tests/MineCrossSideVisibilityLiveTests.cs:line 212\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -2997,7 +2997,7 @@
       {
         "name": "Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_and_destroy_to_teammate_but_not_enemy",
         "message": "destroy position Vector3 { X = 133.21199, Y = 135.06218, Z = 126.46533 } must be \u2248 launch + velocity\u00b7Lifespan (Vector3 { X = 131.93842, Y = 133.7709, Z = 168.58798 } + 843.23346m/s \u00d7 2s \u21d2 1686.4669 m from launch); got 42.16168 m",
-        "stack": "   at Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_and_destroy_to_teammate_but_not_enemy() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/MissileBroadcastTests.cs:line 196\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_and_destroy_to_teammate_but_not_enemy() in $WORKTREE/tests/Allegiance.Core.Tests/MissileBroadcastTests.cs:line 196\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -3029,7 +3029,7 @@
       {
         "name": "Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_and_destroy_to_teammate_but_not_enemy",
         "message": "destroy position Vector3 { X = 133.21199, Y = 135.06218, Z = 126.46533 } must be \u2248 launch + velocity\u00b7Lifespan (Vector3 { X = 131.93842, Y = 133.7709, Z = 168.58798 } + 843.23346m/s \u00d7 2s \u21d2 1686.4669 m from launch); got 42.16168 m",
-        "stack": "   at Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_and_destroy_to_teammate_but_not_enemy() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/MissileBroadcastTests.cs:line 196\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_and_destroy_to_teammate_but_not_enemy() in $WORKTREE/tests/Allegiance.Core.Tests/MissileBroadcastTests.cs:line 196\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -3061,7 +3061,7 @@
       {
         "name": "Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_and_destroy_to_teammate_but_not_enemy",
         "message": "destroy position Vector3 { X = 133.21199, Y = 135.06218, Z = 126.46533 } must be \u2248 launch + velocity\u00b7Lifespan (Vector3 { X = 131.93842, Y = 133.7709, Z = 168.58798 } + 843.23346m/s \u00d7 2s \u21d2 1686.4669 m from launch); got 42.16168 m",
-        "stack": "   at Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_and_destroy_to_teammate_but_not_enemy() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/MissileBroadcastTests.cs:line 196\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.MissileBroadcastTests.Directly_fired_missile_broadcasts_create_and_destroy_to_teammate_but_not_enemy() in $WORKTREE/tests/Allegiance.Core.Tests/MissileBroadcastTests.cs:line 196\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -6759,7 +6759,7 @@
       {
         "name": "Allegiance.ClientCore.Tests.CrossSideCombatVisibilityLiveTests.CrossSide_sector_stays_correct_across_warp_return",
         "message": "bravo transited to another sector",
-        "stack": "   at Allegiance.ClientCore.Tests.CrossSideCombatVisibilityLiveTests.CrossSide_sector_stays_correct_across_warp_return() in /home/domingo/allegiance-codex-p697/tests/Allegiance.ClientCore.Tests/CrossSideCombatVisibilityLiveTests.cs:line 378\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.ClientCore.Tests.CrossSideCombatVisibilityLiveTests.CrossSide_sector_stays_correct_across_warp_return() in $WORKTREE/tests/Allegiance.ClientCore.Tests/CrossSideCombatVisibilityLiveTests.cs:line 378\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -11289,7 +11289,7 @@
       {
         "name": "Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands",
         "message": "Assert.Contains() Failure: Filter not matched in collection\nCollection: []",
-        "stack": "   at Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/WarpBombTests.cs:line 491\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands() in $WORKTREE/tests/Allegiance.Core.Tests/WarpBombTests.cs:line 491\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -11321,7 +11321,7 @@
       {
         "name": "Allegiance.ClientCore.Tests.P682NextMatchCombatLiveTests.Mcp_bots_buy_launch_see_enemies_and_kill_in_both_matches(model: \"native\", pipeline: False)",
         "message": "match 2 real credited gunfire kill timed out",
-        "stack": "   at Allegiance.ClientCore.Tests.P682NextMatchCombatLiveTests.Wait(Func`1 done, String reason) in /home/domingo/allegiance-codex-p697/tests/Allegiance.ClientCore.Tests/P682NextMatchCombatLiveTests.cs:line 262\n   at Allegiance.ClientCore.Tests.P682NextMatchCombatLiveTests.Mcp_bots_buy_launch_see_enemies_and_kill_in_both_matches(String model, Boolean pipeline) in /home/domingo/allegiance-codex-p697/tests/Allegiance.ClientCore.Tests/P682NextMatchCombatLiveTests.cs:line 223\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.ClientCore.Tests.P682NextMatchCombatLiveTests.Wait(Func`1 done, String reason) in $WORKTREE/tests/Allegiance.ClientCore.Tests/P682NextMatchCombatLiveTests.cs:line 262\n   at Allegiance.ClientCore.Tests.P682NextMatchCombatLiveTests.Mcp_bots_buy_launch_see_enemies_and_kill_in_both_matches(String model, Boolean pipeline) in $WORKTREE/tests/Allegiance.ClientCore.Tests/P682NextMatchCombatLiveTests.cs:line 223\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeDirectByRefWithFewArgs(Object obj, Span`1 copyOfArgs, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -11405,7 +11405,7 @@
       {
         "name": "Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands",
         "message": "Assert.Contains() Failure: Filter not matched in collection\nCollection: []",
-        "stack": "   at Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/WarpBombTests.cs:line 491\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands() in $WORKTREE/tests/Allegiance.Core.Tests/WarpBombTests.cs:line 491\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -11437,7 +11437,7 @@
       {
         "name": "Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands",
         "message": "Assert.Contains() Failure: Filter not matched in collection\nCollection: []",
-        "stack": "   at Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/WarpBombTests.cs:line 491\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands() in $WORKTREE/tests/Allegiance.Core.Tests/WarpBombTests.cs:line 491\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -11469,7 +11469,7 @@
       {
         "name": "Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands",
         "message": "Assert.Contains() Failure: Filter not matched in collection\nCollection: []",
-        "stack": "   at Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/WarpBombTests.cs:line 491\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands() in $WORKTREE/tests/Allegiance.Core.Tests/WarpBombTests.cs:line 491\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -13451,7 +13451,7 @@
       {
         "name": "Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.EnemyShots_OfSameTypeAtCloseRange_AreReceivedAndDrawn",
         "message": "client must receive the enemy shooter's PROJECTILE_INSTANCE broadcasts",
-        "stack": "   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.Run(Double windowSeconds) in /home/domingo/allegiance-codex-p697/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 271\n   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.EnemyShots_OfSameTypeAtCloseRange_AreReceivedAndDrawn() in /home/domingo/allegiance-codex-p697/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 311\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.Run(Double windowSeconds) in $WORKTREE/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 271\n   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.EnemyShots_OfSameTypeAtCloseRange_AreReceivedAndDrawn() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 311\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -13483,7 +13483,7 @@
       {
         "name": "Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.EnemyShots_OfSameTypeAtCloseRange_AreReceivedAndDrawn",
         "message": "client must receive the enemy shooter's PROJECTILE_INSTANCE broadcasts",
-        "stack": "   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.Run(Double windowSeconds) in /home/domingo/allegiance-codex-p697/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 271\n   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.EnemyShots_OfSameTypeAtCloseRange_AreReceivedAndDrawn() in /home/domingo/allegiance-codex-p697/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 311\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.Run(Double windowSeconds) in $WORKTREE/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 271\n   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.EnemyShots_OfSameTypeAtCloseRange_AreReceivedAndDrawn() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 311\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -13515,7 +13515,7 @@
       {
         "name": "Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.EnemyShots_OfSameTypeAtCloseRange_AreReceivedAndDrawn",
         "message": "client must receive the enemy shooter's PROJECTILE_INSTANCE broadcasts",
-        "stack": "   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.Run(Double windowSeconds) in /home/domingo/allegiance-codex-p697/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 271\n   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.EnemyShots_OfSameTypeAtCloseRange_AreReceivedAndDrawn() in /home/domingo/allegiance-codex-p697/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 311\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.Run(Double windowSeconds) in $WORKTREE/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 271\n   at Allegiance.ClientCore.Tests.P542RemoteProjectilesLiveTests.EnemyShots_OfSameTypeAtCloseRange_AreReceivedAndDrawn() in $WORKTREE/tests/Allegiance.ClientCore.Tests/P542RemoteProjectilesLiveTests.cs:line 311\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },
@@ -14171,17 +14171,17 @@
       {
         "name": "Allegiance.Core.Tests.LiveRipcordTests.First_activation_broadcasts_to_everyone_flying_in_sector",
         "message": "Assert.Single() Failure: The collection was empty",
-        "stack": "   at Allegiance.Core.Tests.LiveRipcordTests.First_activation_broadcasts_to_everyone_flying_in_sector() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/LiveRipcordTests.cs:line 202\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.LiveRipcordTests.First_activation_broadcasts_to_everyone_flying_in_sector() in $WORKTREE/tests/Allegiance.Core.Tests/LiveRipcordTests.cs:line 202\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       },
       {
         "name": "Allegiance.Core.Tests.AutoReloadOnEmptyTests.Auto_reload_relays_RELOAD129_sector_wide",
         "message": "System.InvalidOperationException : Sequence contains no matching element",
-        "stack": "   at System.Linq.ThrowHelper.ThrowNoMatchException()\n   at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)\n   at Allegiance.Core.Tests.AutoReloadOnEmptyTests.SeatThree() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/AutoReloadOnEmptyTests.cs:line 369\n   at Allegiance.Core.Tests.AutoReloadOnEmptyTests.Auto_reload_relays_RELOAD129_sector_wide() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/AutoReloadOnEmptyTests.cs:line 251\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at System.Linq.ThrowHelper.ThrowNoMatchException()\n   at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)\n   at Allegiance.Core.Tests.AutoReloadOnEmptyTests.SeatThree() in $WORKTREE/tests/Allegiance.Core.Tests/AutoReloadOnEmptyTests.cs:line 369\n   at Allegiance.Core.Tests.AutoReloadOnEmptyTests.Auto_reload_relays_RELOAD129_sector_wide() in $WORKTREE/tests/Allegiance.Core.Tests/AutoReloadOnEmptyTests.cs:line 251\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       },
       {
         "name": "Allegiance.Core.Tests.LoadoutChangeLiveTests.Mount_and_remove_part_broadcast_loadout_change_to_owner_and_teammate_but_not_enemy",
         "message": "Assert.Contains() Failure: Filter not matched in collection\nCollection: []",
-        "stack": "   at Allegiance.Core.Tests.LoadoutChangeLiveTests.Mount_and_remove_part_broadcast_loadout_change_to_owner_and_teammate_but_not_enemy() in /home/domingo/allegiance-codex-p697/tests/Allegiance.Core.Tests/LoadoutChangeLiveTests.cs:line 155\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.Core.Tests.LoadoutChangeLiveTests.Mount_and_remove_part_broadcast_loadout_change_to_owner_and_teammate_but_not_enemy() in $WORKTREE/tests/Allegiance.Core.Tests/LoadoutChangeLiveTests.cs:line 155\n   at System.RuntimeMethodHandle.InvokeMethod(ObjectHandleOnStack target, Void** arguments, ObjectHandleOnStack sig, BOOL isConstructor, ObjectHandleOnStack result)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ]
   },

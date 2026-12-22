@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="2ee53ba3-947a-42e1-a42c-2412a53952dc" name="@domingo-MS-02-Ultra 2026-10-15 14:59:56" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+<TestRun id="2ee53ba3-947a-42e1-a42c-2412a53952dc" name="@dev-pc-Ultra 2026-10-15 14:59:56" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
   <Times creation="2026-10-15T14:59:56.5337726-05:00" queuing="2026-10-15T14:59:56.5337726-05:00" start="2026-10-15T14:59:44.3036921-05:00" finish="2026-10-15T14:59:56.5370839-05:00" />
   <TestSettings name="default" id="fe964814-0b61-431c-8a68-c2c32ea628d2">
-    <Deployment runDeploymentRoot="_domingo-MS-02-Ultra_2026-10-15_14_59_56" />
+    <Deployment runDeploymentRoot="_dev-pc-Ultra_2026-10-15_14_59_56" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="cb4987e2-5701-40e9-bfa4-b4581209cadb" testId="fe1b4478-4d77-066a-f41a-05d91ff45898" testName="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" computerName="domingo-MS-02-Ultra" duration="00:00:11.6989208" startTime="2026-10-15T14:59:44.7689223-05:00" endTime="2026-10-15T14:59:56.4710026-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cb4987e2-5701-40e9-bfa4-b4581209cadb">
+    <UnitTestResult executionId="cb4987e2-5701-40e9-bfa4-b4581209cadb" testId="fe1b4478-4d77-066a-f41a-05d91ff45898" testName="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" computerName="dev-pc-Ultra" duration="00:00:11.6989208" startTime="2026-10-15T14:59:44.7689223-05:00" endTime="2026-10-15T14:59:56.4710026-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cb4987e2-5701-40e9-bfa4-b4581209cadb">
       <Output>
         <StdOut>POSE accepted=1441 rejected=2
 HUMAN route=1051 -&gt; 1052 -&gt; 1053 elapsed=240.30 oxygen=300.00 station=1051</StdOut>
@@ -13,9 +13,9 @@ HUMAN route=1051 -&gt; 1052 -&gt; 1053 elapsed=240.30 oxygen=300.00 station=1051
     </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" storage="/home/domingo/allegiance-codex-p699/tests/allegiance.clientcore.monogame.tests/bin/debug/net10.0/allegiance.clientcore.monogame.tests.dll" id="fe1b4478-4d77-066a-f41a-05d91ff45898">
+    <UnitTest name="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" storage="$WORKTREE/tests/allegiance.clientcore.monogame.tests/bin/debug/net10.0/allegiance.clientcore.monogame.tests.dll" id="fe1b4478-4d77-066a-f41a-05d91ff45898">
       <Execution id="cb4987e2-5701-40e9-bfa4-b4581209cadb" />
-      <TestMethod codeBase="/home/domingo/allegiance-codex-p699/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests" name="Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" />
+      <TestMethod codeBase="$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests" name="Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
@@ -55,7 +55,7 @@ HUMAN route=1051 -&gt; 1052 -&gt; 1053 elapsed=240.30 oxygen=300.00 station=1051
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] receive.decouple = false (receive-worker decode; tick-boundary apply)
 [boot] transport listening on 0.0.0.0:41145 (all interfaces)
 [boot] game 'P699 human' ready: map=XXV_simple.igc, 13 sectors, 2 sides [Alpha, Bravo], 38 warps, 2 stations, 0 asteroids

@@ -130,7 +130,7 @@ separate `.dbg`). Stripped, dynamically linked only against OS libs — no manag
 runtime.
 
 Ran the native binary against a real config (camelCase, real
-`/home/domingo/Development/Artwork`, `PCore001.igc` static core, `XXV_simple.igc`
+`$ARTWORK`, `PCore001.igc` static core, `XXV_simple.igc`
 map, port 26323). It booted (loaded config + artwork through the source-gen
 loader), listened on `0.0.0.0:26323`, and served the `Allegiance.Bot` wire client:
 

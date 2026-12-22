@@ -6519,7 +6519,7 @@
     "seconds": 0.349,
     "summaries": [],
     "log": "/tmp/p732-validation/showcase-2.log",
-    "failure_output": "Test run for /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
+    "failure_output": "Test run for $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
   },
   {
     "label": "showcase-3",
@@ -6537,7 +6537,7 @@
     "seconds": 0.363,
     "summaries": [],
     "log": "/tmp/p732-validation/showcase-3.log",
-    "failure_output": "Test run for /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
+    "failure_output": "Test run for $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
   },
   {
     "label": "showcase-4",
@@ -6555,7 +6555,7 @@
     "seconds": 0.354,
     "summaries": [],
     "log": "/tmp/p732-validation/showcase-4.log",
-    "failure_output": "Test run for /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
+    "failure_output": "Test run for $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
   },
   {
     "label": "showcase-5",
@@ -6573,7 +6573,7 @@
     "seconds": 0.357,
     "summaries": [],
     "log": "/tmp/p732-validation/showcase-5.log",
-    "failure_output": "Test run for /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
+    "failure_output": "Test run for $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
   },
   {
     "label": "showcase-6",
@@ -6591,7 +6591,7 @@
     "seconds": 0.355,
     "summaries": [],
     "log": "/tmp/p732-validation/showcase-6.log",
-    "failure_output": "Test run for /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
+    "failure_output": "Test run for $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
   },
   {
     "label": "showcase-7",
@@ -6609,7 +6609,7 @@
     "seconds": 0.356,
     "summaries": [],
     "log": "/tmp/p732-validation/showcase-7.log",
-    "failure_output": "Test run for /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
+    "failure_output": "Test run for $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
   },
   {
     "label": "showcase-8",
@@ -6627,7 +6627,7 @@
     "seconds": 0.354,
     "summaries": [],
     "log": "/tmp/p732-validation/showcase-8.log",
-    "failure_output": "Test run for /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
+    "failure_output": "Test run for $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
   },
   {
     "label": "showcase-9",
@@ -6645,7 +6645,7 @@
     "seconds": 0.381,
     "summaries": [],
     "log": "/tmp/p732-validation/showcase-9.log",
-    "failure_output": "Test run for /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
+    "failure_output": "Test run for $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
   },
   {
     "label": "showcase-10",
@@ -6663,7 +6663,7 @@
     "seconds": 0.352,
     "summaries": [],
     "log": "/tmp/p732-validation/showcase-10.log",
-    "failure_output": "Test run for /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument /home/domingo/allegiance-codex-p732/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
+    "failure_output": "Test run for $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll (.NETCoreApp,Version=v10.0)\nThe argument $WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll is invalid. Please use the /help option to check the list of valid arguments.\n"
   },
   {
     "label": "suite-1",

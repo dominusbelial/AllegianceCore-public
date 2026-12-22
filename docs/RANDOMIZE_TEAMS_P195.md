@@ -162,7 +162,7 @@ and native treats it as such. Proven in
 
 ## Verification
 
-- `/home/domingo/.dotnet/dotnet build` clean (0 warnings, 0 errors) across the
+- `~/.dotnet/dotnet build` clean (0 warnings, 0 errors) across the
   solution.
 - New tests pass in isolation: 8/8; with the feature neutralized (probe
   `RebalanceSides` to an early `return`), 5 of the 8 correctly go red, then

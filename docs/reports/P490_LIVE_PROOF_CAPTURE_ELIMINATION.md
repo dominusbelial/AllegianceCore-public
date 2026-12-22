@@ -269,7 +269,7 @@ the member does not exist) before the change and true after; the new tests pass
 
 ## 6. Build and tests
 
-- Whole-solution build `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`
+- Whole-solution build `~/.dotnet/dotnet build AllegianceCore.slnx`
   → **0 warnings, 0 errors**.
 - New scenario tests pass **12/12** in isolation.
 - Full suite via `scripts/run-tests.sh` (the P471 sequential runner), **3

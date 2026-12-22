@@ -203,7 +203,7 @@ when reverted.
 
 ## 7. Verification
 
-- Build: clean (Core + Server + tests, `/home/domingo/.dotnet/dotnet build`).
+- Build: clean (Core + Server + tests, `~/.dotnet/dotnet build`).
 - Full suite: **3011 passed** (baseline 3001 + 10 new), three fully-clean runs;
   one intermediate run showed two of the seven documented machine-state flakes
   (`LiveCombatWireTests.Real_Bot_class_observes_its_own_kill_over_the_wire`,

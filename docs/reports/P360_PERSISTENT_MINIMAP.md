@@ -122,7 +122,7 @@ neighbours from the live `ClusterGraph`, not fabricated.
 ## Build / test
 
 - Whole-solution build (`AllegianceCore.slnx -c Debug`): **0 warnings, 0 errors**.
-- Full suite (`/home/domingo/.dotnet/dotnet test AllegianceCore.slnx`), run twice:
+- Full suite (`~/.dotnet/dotnet test AllegianceCore.slnx`), run twice:
   - Run 1: Lobby 12 ✔ · MonoGame 662 ✔ · ClientCore 168 ✔ · Core.Tests **3275/3279**
     (4 failures — GameOverPlayersWireTests etc., the documented live-wire timing-flake family).
   - Run 2: Lobby 12 ✔ · MonoGame 662 ✔ · ClientCore 168 ✔ · Core.Tests **3273/3279**

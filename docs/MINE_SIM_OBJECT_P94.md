@@ -1,6 +1,6 @@
 # P94 — minimal static `Mine` object + deploy/destroy broadcast
 
-Phase 2, slice 7. Branch `master` atop `c32cae5` (P93). Build: `/home/domingo/.dotnet/dotnet`.
+Phase 2, slice 7. Branch `master` atop `c32cae5` (P93). Build: `~/.dotnet/dotnet`.
 
 ## What is real (this slice)
 

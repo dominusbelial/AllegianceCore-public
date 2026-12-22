@@ -158,7 +158,7 @@ Commands (Classic; Modern identical with the other HUD file and `--out`):
 
 ```
 ALLEGIANCE_HUD_SETTINGS=$PWD/.scratch/p818/hud-classic.json ALLEGIANCE_P818_PROOF=1 scripts/live-proof.sh \
-  --art /home/domingo/Development/Artwork --auto-side 1 --client-extra '--auto-launch' \
+  --art $ARTWORK --auto-side 1 --client-extra '--auto-launch' \
   --bots 'spawn_scenario {"size":3,"mode":"march","staging":false,"target_sector":"Plato"}' \
   --exit-after 80 --out .scratch/p818/classic
 ```

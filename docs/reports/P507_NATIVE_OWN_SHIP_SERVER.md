@@ -145,7 +145,7 @@ legacy tests are secondary discriminators meaningful in combination.)
 All 7 pass in isolation and in every full-suite run.
 
 ### Whole-solution build
-`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx -c Debug` → **0 warnings,
+`~/.dotnet/dotnet build AllegianceCore.slnx -c Debug` → **0 warnings,
 0 errors** (whole solution; verified at the end).
 
 ### Full suite — `scripts/run-tests.sh` (P471), four consecutive runs

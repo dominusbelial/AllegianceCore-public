@@ -100,7 +100,7 @@ then suddenly change and almost look like gold."
   sector lighting, close up and at distance. Put contact sheets in the
   report showing no gold highlight flashes and no pitch-black faces (the
   back side should show the blue alt light).
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3 consecutive
   runs. Cite `docs/TEST_FLAKES.md` for any remaining flake. **Report only
   numbers you actually measured.**

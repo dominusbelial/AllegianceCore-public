@@ -1,5 +1,5 @@
 {
-  "artPath": "/home/domingo/Development/AllegianceCore/../Artwork",
+  "artPath": "$REPO/../Artwork",
   "staticCore": "PCore001.igc",
   "port": 6073,
   "updatesPerSecond": 20,

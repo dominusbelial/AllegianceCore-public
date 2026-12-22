@@ -90,7 +90,7 @@ client never becomes the pod locally and never autopilots home.
   lines: EJECT applied, the autopilot target chosen (name and sector), and
   the pod docking via the server's rescue/land path
   (`[lifepod] … docked Lifepod at station …`).
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3 consecutive
   runs **on the final code**. Cite `docs/TEST_FLAKES.md` for flakes.
   **Report only numbers you actually measured.**

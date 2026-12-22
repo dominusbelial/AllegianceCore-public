@@ -28,7 +28,7 @@ Unweighted simulation total: **76.48% → 78.57%**. Periodic's eight open rows r
 
 ## Native rules and production evidence
 
-Every native path is relative to **`/home/domingo/Development/Allegiance/src/`** and was read locally. [Source fingerprints](P747_assets/source-manifest.json) record the checkout and final source files. Matrix entries carry exact production and test file:line references.
+Every native path is relative to **`$NATIVE_SRC/src/`** and was read locally. [Source fingerprints](P747_assets/source-manifest.json) record the checkout and final source files. Matrix entries carry exact production and test file:line references.
 
 | Row | Weight | Before → after | Native source | Verified behavior |
 | --- | ---: | --- | --- | --- |
@@ -88,7 +88,7 @@ The three existing skips are the private Meshy-pack prerequisites: `Pack_built_c
 
 ## Scratch and evidence handling
 
-Both requested external destinations, `/home/domingo/allegiance-scratch/P747/` and `/home/domingo/allegiance-evidence/P747/`, returned **Read-only file system** under this session's sandbox. Temporary storage therefore used the disk-backed workspace directory `.p747-scratch/`, with TMPDIR and NuGet's HTTP cache redirected there. The official runner used its pre-existing zero-byte shared coordination lock `/tmp/allegiance-test-tiers.lock` (created 2026-10-18); no task build, result, cache, or temporary artifact was placed in `/tmp`. Only compact summaries/JSON remain in [P747_assets](P747_assets/), below the **2 MB** task limit. Raw TRX/logs and publish output are removed with the scratch directory after summary extraction; no external raw archive is claimed. Command/path fields in the ledgers identify the original transient artifacts and are not links to retained raw files.
+Both requested external destinations, `$WORKTREE/P747/` and `$WORKTREE/P747/`, returned **Read-only file system** under this session's sandbox. Temporary storage therefore used the disk-backed workspace directory `.p747-scratch/`, with TMPDIR and NuGet's HTTP cache redirected there. The official runner used its pre-existing zero-byte shared coordination lock `/tmp/allegiance-test-tiers.lock` (created 2026-10-18); no task build, result, cache, or temporary artifact was placed in `/tmp`. Only compact summaries/JSON remain in [P747_assets](P747_assets/), below the **2 MB** task limit. Raw TRX/logs and publish output are removed with the scratch directory after summary extraction; no external raw archive is claimed. Command/path fields in the ledgers identify the original transient artifacts and are not links to retained raw files.
 
 The fifth initial parking pass overlapped the beginning of a Debug rebuild and is excluded from the uncontaminated entry comparison, despite passing. Four earlier entry passes are qualified. Exploratory compile/fixture failures and invalidated overlapping attempts are excluded from certified counts. The repeatable constructor failure exposed missing owner links on late-attached asteroids; it is fixed and has a dedicated regression. Five additional parking runs passed before the final station-pose correction and are superseded by the final-source runs ([additional receipts](P747_assets/additional-parking.json)). No deadlines or assertions were weakened to hide a failure.
 

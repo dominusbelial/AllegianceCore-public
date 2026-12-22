@@ -136,7 +136,7 @@ accumulator. Suite baseline 2987 → **2994**.
   AD-preference logic is genuinely exercised. Reverted.
 
 ## Verification
-- `/home/domingo/.dotnet/dotnet build tests/Allegiance.Core.Tests/...` (builds
+- `~/.dotnet/dotnet build tests/Allegiance.Core.Tests/...` (builds
   Core + Server + Bot + Lobby transitively) — clean, 0 warnings / 0 errors.
 - New `RequestMoneyTests` green in isolation (**7/7**).
 - Full solution `dotnet test`, Debug: three consecutive clean runs — see run

@@ -78,8 +78,8 @@ Individual chat. The drone takes the order at once and answers
   and that the sender receives "Affirmative." **Record the pre-fix failure.**
 - An illegal command (`cidMine` to a wingman) → no change.
 - An enemy-side sender → no change.
-- Build with `/home/domingo/.dotnet/dotnet build`: 0 warnings/errors.
-  Suite with `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean runs.
+- Build with `~/.dotnet/dotnet build`: 0 warnings/errors.
+  Suite with `~/.dotnet/dotnet test`, 3 consecutive clean runs.
 
 ## Deliverables
 

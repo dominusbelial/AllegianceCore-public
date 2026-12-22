@@ -188,14 +188,14 @@ entirely price-0, so the grey/price-positive fixtures use the separate real
 
 ## Verification
 
-- Whole-solution build `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`:
+- Whole-solution build `~/.dotnet/dotnet build AllegianceCore.slnx`:
   **0 warnings, 0 errors**.
 - `Allegiance.ClientCore.MonoGame.Tests`: **883/883 clean every run** (all shop,
   catalogue and layout tests, old and new; pristine master is 874, so all 9 new
   P468 tests pass).
 - Loopback `SideSwitchDevMaskLiveTests`: passes with the fix; **fails pre-fix**
   (evidence above).
-- Full suite `/home/domingo/.dotnet/dotnet test AllegianceCore.slnx`, **3 runs**
+- Full suite `~/.dotnet/dotnet test AllegianceCore.slnx`, **3 runs**
   (tallies below) **plus a pristine-master baseline run** (all P468 changes
   stashed) for comparison. Every failure across all four runs is a member of the
   documented pre-existing live-wire / conquest / game-over / integration timing

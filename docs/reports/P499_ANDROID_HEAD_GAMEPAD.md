@@ -1,7 +1,7 @@
 # P499 — Android head (APK) + Bluetooth gamepad, cross-play against the existing server
 
 Date: 2026-10-02
-Repo: `/home/domingo/Development/AllegianceCore` (branch `master`)
+Repo: `$REPO` (branch `master`)
 Prereq: P498 commit `bbc9db3f` confirmed present (`git log --oneline | grep P498`).
 Purpose: Step 2 of the free-Android-client plan. Add an **Android head** that runs
 the SAME shared `Allegiance.ClientCore.Game` library the DesktopGL head uses, on a
@@ -15,8 +15,8 @@ had **no Android toolchain** beforehand.
 
 | Component | Version | Install |
 |---|---|---|
-| .NET SDK / Android workload | dotnet `10.0.400`; workload `android 36.1.69/10.0.100` | `/home/domingo/.dotnet/dotnet workload install android` |
-| JDK | Microsoft OpenJDK `17.0.20.1+1` | `curl -L -o ~/microsoft-jdk-17-linux-x64.tar.gz "https://aka.ms/download-jdk/microsoft-jdk-17-linux-x64.tar.gz"` then extract to `~/jdk-17.0.20.1+1`; `JAVA_HOME=/home/domingo/jdk-17.0.20.1+1` |
+| .NET SDK / Android workload | dotnet `10.0.400`; workload `android 36.1.69/10.0.100` | `~/.dotnet/dotnet workload install android` |
+| JDK | Microsoft OpenJDK `17.0.20.1+1` | `curl -L -o ~/microsoft-jdk-17-linux-x64.tar.gz "https://aka.ms/download-jdk/microsoft-jdk-17-linux-x64.tar.gz"` then extract to `~/jdk-17.0.20.1+1`; `JAVA_HOME=~/jdk-17.0.20.1+1` |
 | Android cmdline-tools | `11076708` (sdkmanager 16+) | `curl -L -o ~/cmdtools.zip "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"` → `~/Android/Sdk/cmdline-tools/latest` |
 | Android platforms | `android-34/35/36` | `sdkmanager "platforms;android-36" "platforms;android-35" "platforms;android-34"` |
 | build-tools | `34.0.0/35.0.0/36.0.0` | `sdkmanager "build-tools;36.0.0" ...` |
@@ -25,7 +25,7 @@ had **no Android toolchain** beforehand.
 
 Environment is captured in `~/.android_env.sh` (`JAVA_HOME`, `ANDROID_HOME`,
 `PATH` for adb) and sourced by `scripts/build-android-head.sh`. No step required
-root; everything is under `/home/domingo/.dotnet`, `~/jdk-17.0.20.1+1` and
+root; everything is under `~/.dotnet`, `~/jdk-17.0.20.1+1` and
 `~/Android/Sdk`.
 
 ## 2. Android head project — `src/Allegiance.ClientCore.Android/`
@@ -118,7 +118,7 @@ stay seated across rotation consistent with the P480 desktop path.
 
 ## 3. Verification (all numbers measured)
 
-- **Whole-solution build** (`/home/domingo/.dotnet/dotnet build`): **0 warnings,
+- **Whole-solution build** (`~/.dotnet/dotnet build`): **0 warnings,
   0 errors** in both `Debug` and `Release`. (Desktop-only solution; the Android
   head is built separately below — deliberate divergence, §2.)
 - **Android head build** (`scripts/build-android-head.sh Debug`): **0 warnings,
@@ -137,7 +137,7 @@ stay seated across rotation consistent with the P480 desktop path.
   `AndroidAssetSource` from APK assets: lock sprites, the shop catalogue (447
   hulls / 117 parts from `PCore001.igc`), the 2048×2048 rock surfaces, missile
   meshes, explosion film strips, debris + audio cues — and a rendering screenshot
-  (`/home/domingo/p499_render.png`) shows the actual in-game "SELECT SIDE" panel.
+  (`~/p499_render.png`) shows the actual in-game "SELECT SIDE" panel.
   (One graceful degradation: `Vertex buffers are write-only on OpenGL ES` for the
   three imported asteroid meshes falls back to the procedural mesh — cosmetic,
   no crash.)

@@ -7,11 +7,11 @@ P207–P212) real audio for the first time, scoped strictly to what is actually
 flyable today — no combat/docking/mining/chat/menu sound hooks (those systems
 don't exist in the POC). It uses MonoGame's own audio stack
 (`SoundEffect` / `SoundEffectInstance`), NOT the original's obsolete
-DirectSound3D engine (`/home/domingo/Development/Allegiance/src/soundengine/` —
+DirectSound3D engine (`$NATIVE_SRC/src/soundengine/` —
 DirectX-specific, irrelevant to a cross-platform MonoGame port; reference only).
 
 Every cue is a **real asset** copied from the port's artwork tree
-(`/home/domingo/Development/Artwork`, the same `ALLEGIANCE_ARTWORK_PATH` the
+(`$ARTWORK`, the same `ALLEGIANCE_ARTWORK_PATH` the
 server already reads) and shipped through the MonoGame content pipeline (`.ogg`
 → `.xnb` via NVorbis, which is bundled with `MonoGame.Framework.DesktopGL`).
 
@@ -145,7 +145,7 @@ changes — all additive client work.
   exceptions — I did not and cannot claim the audio "sounds good". Domingo will
   do the real listening test.
 
-## Assets used (all from `/home/domingo/Development/Artwork`)
+## Assets used (all from `$ARTWORK`)
 
 - `accelsmall.ogg` — small-ship main-thruster interior loop (`sounddef.mdl:1014`)
 - `sshipint.ogg` — small-ship interior hum (`sounddef.mdl:1012`)

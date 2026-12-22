@@ -17,7 +17,7 @@ Single source of truth: `docs/TEST_FLAKES.md`.
 ## Methodology
 
 - Baseline: three full-suite runs of the pristine tree
-  (`/home/domingo/.dotnet/dotnet test`, solution root). Each ~4m22s wall.
+  (`~/.dotnet/dotnet test`, solution root). Each ~4m22s wall.
 - Isolation probes: every failing test was re-run alone with `--filter` to
   separate "fails because the suite is loaded" from "fails no matter what."
   A test that reproduces alone is a **real bug or stale test**, not a flake.

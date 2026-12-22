@@ -111,7 +111,7 @@ Out of scope confirmed untouched: the death/respawn latch (P521); mission rotati
 ## Verification
 
 ### Whole-solution build
-`/home/domingo/.dotnet/dotnet build` → **0 warnings, 0 errors**.
+`~/.dotnet/dotnet build` → **0 warnings, 0 errors**.
 
 ### Unit / pure-logic tests (Allegiance.ClientCore.MonoGame.Tests)
 - **`DamageFlashTrackerTests` +3** — `ResetBaseline` suppresses the false flash across a

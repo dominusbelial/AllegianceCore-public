@@ -73,7 +73,7 @@ All commands were run from this worktree; no commit/push.
 - Whole-solution build: **0 warnings / 0 errors**.
 - AOT publish of `src/Allegiance.Server` (linux-x64, `PublishAot=true`):
   **PASS**, 0 errors, no IL2026/IL3050
-  ([log](/home/domingo/allegiance-evidence/P764/logs/aot.log)).
+  ([log]($WORKTREE/P764/logs/aot.log)).
 - New/affected tests **3× alone**:
   `P764UiSoundSeamTests` + `P764CustomLoadoutSlotTests` 17/17 ×3,
   `P764ReloadSiteTests` + `P764TerritoryChainTests` +
@@ -81,12 +81,12 @@ All commands were run from this worktree; no commit/push.
   `P625bActionMapGuardTests` 1/1 ×3 (after allow-listing the modifiers).
 - **ONE fast tier**: `tools/run-tests.sh --tier fast` → **PASS**, 9,358 tests,
   272.0 s ([summary](P764_assets/verification.json), raw log
-  [fast-tier-final.log](/home/domingo/allegiance-evidence/P764/logs/fast-tier-final.log)).
+  [fast-tier-final.log]($WORKTREE/P764/logs/fast-tier-final.log)).
   The first fast-tier run FAILED on
   `P625bActionMapGuardTests.NoRawKeyLiteralsOutsideAllowList_InGameInputFiles`
   — a real violation by this wave's raw modifier reads, fixed by the
   documented allow-list above (not a flake); the failing log is kept at
-  [fast-tier-first.log](/home/domingo/allegiance-evidence/P764/logs/fast-tier-first.log).
+  [fast-tier-first.log]($WORKTREE/P764/logs/fast-tier-first.log).
 - Showcase never-parks test (`P700ShowcaseLiveTests`) **5× alone** (sim/flight
   could be affected via the reload routing): 5/5, ~1m50s each, no drift.
 - Regression suites re-run: `AutoReloadOnEmptyTests` + `CargoBayReloadTests`
@@ -98,7 +98,7 @@ All commands were run from this worktree; no commit/push.
 
 - Small committed asset:
   [verification.json](P764_assets/verification.json) (fast-tier summary).
-- Raw logs: `/home/domingo/allegiance-evidence/P764/logs/` (outside the repo;
+- Raw logs: `$WORKTREE/P764/logs/` (outside the repo;
   AOT, first fast-tier failure, final fast-tier log).
 
 ## Unfinished / notes
@@ -225,4 +225,4 @@ reverting the production change, then restoring it):
 - Showcase never-parks test (`P700ShowcaseLiveTests`) **5× alone** (the reload
   routing touches the sim): 5/5 at the base rate (~1m41–1m51 s each).
 - Summary: [p764b-verification.json](P764_assets/p764b-verification.json);
-  raw fast-tier log: `/home/domingo/allegiance-evidence/P764b/logs/fast-tier.log`.
+  raw fast-tier log: `$WORKTREE/P764b/logs/fast-tier.log`.

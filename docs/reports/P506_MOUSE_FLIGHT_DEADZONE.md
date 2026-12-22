@@ -160,7 +160,7 @@ implementation → green again.
 
 ### Suite
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`): **0 warnings, 0 errors**.
+- Whole-solution build (`~/.dotnet/dotnet build AllegianceCore.slnx`): **0 warnings, 0 errors**.
 - `scripts/run-tests.sh` (P471), three consecutive runs. Measured totals:
   Lobby.Tests 12, ClientCore.MonoGame.Tests **1166** (incl. the 24 new P506 tests),
   ClientCore.Tests 411, Core.Tests 3699 (grand total **5288 per run**).

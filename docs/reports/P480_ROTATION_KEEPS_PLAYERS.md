@@ -201,7 +201,7 @@ exactly the "today the Bots stay orphaned" behavior the brief describes.
 
 ## Verification
 
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`: **0 warnings,
+- Whole-solution build with `~/.dotnet/dotnet build`: **0 warnings,
   0 errors** (full solution build confirmed).
 - `P480RotationKeepsPlayersLiveTests` — green in isolation 5/5.
 - Rotation-sensitive classes green in isolation (P480, MissionRotation,

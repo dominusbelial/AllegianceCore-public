@@ -120,7 +120,7 @@ spawned as a miner, I had to defend or destroy them."
   its own NPC at/near a home station for a stale assumption about
   station occupancy.
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`), run at least
+- Full test suite (`~/.dotnet/dotnet test`), run at least
   2x: only the pre-existing documented live-wire timing flakes expected.
 
 ## Deliverables

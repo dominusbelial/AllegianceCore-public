@@ -235,7 +235,7 @@ retirement.
 
 ## 7. Build and tests
 
-- Whole-solution build: `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`
+- Whole-solution build: `~/.dotnet/dotnet build AllegianceCore.slnx`
   → **0 warnings, 0 errors**.
 - `ScenarioPlanTests` + `BotSpawnerResolutionTests`: 20/20 passed (real corpus).
 - Full suite: 3 consecutive `scripts/run-tests.sh` runs (the P471 sanctioned

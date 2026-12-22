@@ -197,7 +197,7 @@ client change shipped.
 
 ## Post-fix verification
 
-After the production change: build `/home/domingo/.dotnet/dotnet build` → 0
+After the production change: build `~/.dotnet/dotnet build` → 0
 warnings, 0 errors. New + adjacent suites green (38 tests: MineVisibilitySweep,
 MineCrossSideVisibilityLive, MineBroadcast, CrossSideExportLive,
 CrossSideVisibilitySweep/Foundation, MineCombat). `MineBroadcastTests` — which
@@ -209,7 +209,7 @@ Full-suite runs below (filled from the 3 consecutive `dotnet test` runs).
 
 ## Verification appendix — full-suite runs
 
-Three consecutive full `dotnet test` runs (`/home/domingo/.dotnet/dotnet test -c
+Three consecutive full `dotnet test` runs (`~/.dotnet/dotnet test -c
 Debug`). Per-assembly totals:
 
 | Assembly | Run 1 | Run 2 | Run 3 |

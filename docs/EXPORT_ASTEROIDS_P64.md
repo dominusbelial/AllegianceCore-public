@@ -63,7 +63,7 @@ was never revisited. This commit exports the asteroids.
 
 ## Build / test
 
-`/home/domingo/.dotnet/dotnet test` (explicit path; the PATH `dotnet` is a
+`~/.dotnet/dotnet test` (explicit path; the PATH `dotnet` is a
 broken snap stub). 3 consecutive clean runs, all green:
 `Passed! - Failed: 0, Passed: 2284, Skipped: 0, Total: 2284` (×3).
 

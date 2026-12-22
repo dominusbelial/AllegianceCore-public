@@ -3,7 +3,7 @@
 ## Why this task exists
 
 **Domingo playtested live** on 2026-10-02 (desktop client, LAN, server on
-192.168.0.221, build `1d4bc361`): "very buggy … right after undock ships keeps
+$RIG_HOST, build `1d4bc361`): "very buggy … right after undock ships keeps
 auto turning left and right". He has since been switched to `--noPrediction`
 to confirm the cause. The client log from the **prediction-on** session is
 saved at **`~/monogame-client-run-prediction-on.log`**. Read it in full.
@@ -68,7 +68,7 @@ The predictor snaps on **>20 m or >30°**
 ## Verification
 
 - Failing-first tests where the cause is testable.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
   **Report only numbers you actually measured.**

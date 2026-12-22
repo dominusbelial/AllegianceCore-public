@@ -98,7 +98,7 @@ and the offload + `PickDefaultOrder` at `:1978-1992`.
   with the P528 amounts → relaunch → began again). Quote the log lines with
   timestamps in the report.
 - Keep all P528 tests green.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3 consecutive
   runs **on the final code**. Cite `docs/TEST_FLAKES.md` for any remaining
   flake. **Report only numbers you actually measured.**

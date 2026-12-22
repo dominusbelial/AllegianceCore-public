@@ -21,7 +21,7 @@
     "exact_method_repetitions": 3
   },
   "classification": "Known repository-ancestor fixture context, matching SC2; not a load flake. Assertions and product sources unchanged.",
-  "physical_scratch": "/home/domingo/allegiance-codex-p747/.p747-scratch/temp",
+  "physical_scratch": "$WORKTREE/.p747-scratch/temp",
   "logical_TMPDIR": "/proc/<parent>/fd/3 (directory descriptor opened on the same physical scratch)",
   "full_fast_runs": 1,
   "skips": [

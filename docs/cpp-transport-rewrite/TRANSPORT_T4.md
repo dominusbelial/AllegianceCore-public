@@ -1,7 +1,7 @@
 # TRANSPORT_T4 — real TCP `ITransport` (`TcpTransport`), client-side only
 
 Date: 2026-08-30
-Branch: `port-transport` (repo `/home/domingo/Development/Allegiance`)
+Branch: `port-transport` (repo `$NATIVE_SRC`)
 Base: `319ef020 T3: wire FMTransportSite receive path onto m_msgList`
 Scope: **additive** — `src/_Utility/TcpTransport.{h,cpp}` (new),
 `VS2022/Utility.vcxproj` (two new entries + PCH override for the .cpp).
@@ -134,10 +134,10 @@ is untouched by retargeting.
 
 ## 4. Verbatim build evidence (real Windows build)
 
-Host `192.168.0.240` (SSH key auth, no ICMP — SSH only). `build_t4.ps1` scp'd
+Host `$LAN_HOST` (SSH key auth, no ICMP — SSH only). `build_t4.ps1` scp'd
 over and run with `powershell.exe -ExecutionPolicy Bypass`. Repo tar synced
 (`--exclude=.git --exclude=Debug --exclude=Release`, 8,687,546 bytes); prior
-`C:\Users\domingo\Allegiance` removed before extracting. MSBuild 18.9.1 via
+`C:\Users\USER\Allegiance` removed before extracting. MSBuild 18.9.1 via
 vswhere. Two project-file builds (`Utility.vcxproj` then `ClintLib.vcxproj`,
 config `FZDebug-NoYellowComm` — the sln's "Debug" mapping — `/p:PlatformToolset=v145`).
 
@@ -149,7 +149,7 @@ UTIL_EXIT=0 CLINT_EXIT=0 LASTEXITCODE=0
 === Errors in log ===
 ERROR_LINES=0
 === TcpTransport.obj present ===
-C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\TcpTransport.obj
+C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\TcpTransport.obj
 RESULT_OK
 ```
 
@@ -172,7 +172,7 @@ Full build output for the two projects (from `build_t4.log`, the tail):
   Utility.cpp
   Generating Code...
   TcpTransport.cpp
-  Utility.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
+  Utility.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
 
   pch.cpp
   appmsg.cpp
@@ -180,7 +180,7 @@ Full build output for the two projects (from `build_t4.log`, the tail):
   badwords.cpp
   clintlib.cpp
   Generating Code...
-  ClintLib.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
+  ClintLib.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
 ```
 
 **Zero errors.** `Select-String` for `error\s+C\d+|error\s+MSB\d+` across the

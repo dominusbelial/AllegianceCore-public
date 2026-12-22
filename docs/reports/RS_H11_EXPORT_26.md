@@ -190,7 +190,7 @@ ids), so both the server half (encode) and the client half (decode) are compared
 Provenance — real server→client bytes, not synthesised:
 
 ```
-$ cd /home/domingo/wt-rs-h11
+$ cd ~/wt-rs-h11
 $ ALLEGIANCE_ARTWORK_PATH=/srv/corpus/Artwork dotnet exec \
       tools/rs-oracle/runner/bin/Debug/net10.0/rs-oracle-runner.dll capture \
       --config tools/rs-oracle/runner/v1/exports.json \

@@ -164,9 +164,9 @@ generates at assembly time.
   that assertion 2 fails.
 - Existing boot, game-over, ballot, conquest and P388 debug tests stay
   green.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Bare `dotnet` on this box is a broken snap stub.
-- Full suite via `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean
+- Full suite via `~/.dotnet/dotnet test`, 3 consecutive clean
   runs. Only the pre-existing documented live-wire timing flakes are
   acceptable. Name any flake you see.
 

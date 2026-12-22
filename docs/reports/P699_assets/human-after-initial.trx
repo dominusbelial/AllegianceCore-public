@@ -1,17 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="015d7ee0-6a19-4760-9e79-66b1ec9c734b" name="@domingo-MS-02-Ultra 2026-10-15 13:41:24" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+<TestRun id="015d7ee0-6a19-4760-9e79-66b1ec9c734b" name="@dev-pc-Ultra 2026-10-15 13:41:24" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
   <Times creation="2026-10-15T13:41:24.7552596-05:00" queuing="2026-10-15T13:41:24.7552596-05:00" start="2026-10-15T13:41:09.7167818-05:00" finish="2026-10-15T13:41:24.7587815-05:00" />
   <TestSettings name="default" id="299b8a0e-286a-4bc1-bf3a-c07f93c79701">
-    <Deployment runDeploymentRoot="_domingo-MS-02-Ultra_2026-10-15_13_41_24" />
+    <Deployment runDeploymentRoot="_dev-pc-Ultra_2026-10-15_13_41_24" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="42701dba-331b-464a-ac26-2ff9bf2df8af" testId="fe1b4478-4d77-066a-f41a-05d91ff45898" testName="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" computerName="domingo-MS-02-Ultra" duration="00:00:14.4237097" startTime="2026-10-15T13:41:10.2602293-05:00" endTime="2026-10-15T13:41:24.6899816-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="42701dba-331b-464a-ac26-2ff9bf2df8af">
+    <UnitTestResult executionId="42701dba-331b-464a-ac26-2ff9bf2df8af" testId="fe1b4478-4d77-066a-f41a-05d91ff45898" testName="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" computerName="dev-pc-Ultra" duration="00:00:14.4237097" startTime="2026-10-15T13:41:10.2602293-05:00" endTime="2026-10-15T13:41:24.6899816-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="42701dba-331b-464a-ac26-2ff9bf2df8af">
       <Output>
         <ErrorInfo>
           <Message>Assert.DoesNotContain() Failure: Filter matched in collection
                                                                                                                            ↓ (pos 1)
 Collection: [KillShip { BDeathCredit = False, BKillCredit = False, IdCredit = -1, ShipId = 8096, SideIdKiller = -1, ··· }, KillShip { BDeathCredit = True, BKillCredit = False, IdCredit = -1, ShipId = 8096, SideIdKiller = -1, ··· }]</Message>
-          <StackTrace>   at Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn() in /home/domingo/allegiance-codex-p699/tests/Allegiance.ClientCore.MonoGame.Tests/P699HumanPodHomeLiveTests.cs:line 114
+          <StackTrace>   at Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn() in $WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P699HumanPodHomeLiveTests.cs:line 114
    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
         </ErrorInfo>
@@ -19,9 +19,9 @@ Collection: [KillShip { BDeathCredit = False, BKillCredit = False, IdCredit = -1
     </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" storage="/home/domingo/allegiance-codex-p699/tests/allegiance.clientcore.monogame.tests/bin/debug/net10.0/allegiance.clientcore.monogame.tests.dll" id="fe1b4478-4d77-066a-f41a-05d91ff45898">
+    <UnitTest name="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" storage="$WORKTREE/tests/allegiance.clientcore.monogame.tests/bin/debug/net10.0/allegiance.clientcore.monogame.tests.dll" id="fe1b4478-4d77-066a-f41a-05d91ff45898">
       <Execution id="42701dba-331b-464a-ac26-2ff9bf2df8af" />
-      <TestMethod codeBase="/home/domingo/allegiance-codex-p699/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests" name="Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" />
+      <TestMethod codeBase="$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/bin/Debug/net10.0/Allegiance.ClientCore.MonoGame.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests" name="Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
@@ -61,7 +61,7 @@ Collection: [KillShip { BDeathCredit = False, BKillCredit = False, IdCredit = -1
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] receive.decouple = false (receive-worker decode; tick-boundary apply)
 [boot] transport listening on 0.0.0.0:44293 (all interfaces)
 [boot] game 'P699 human' ready: map=XXV_simple.igc, 13 sectors, 2 sides [Alpha, Bravo], 38 warps, 2 stations, 0 asteroids
@@ -818,14 +818,14 @@ Collection: [KillShip { BDeathCredit = False, BKillCredit = False, IdCredit = -1
 [xUnit.net 00:00:14.72]                                                                                                                                  ↓ (pos 1)
 [xUnit.net 00:00:14.72]       Collection: [KillShip { BDeathCredit = False, BKillCredit = False, IdCredit = -1, ShipId = 8096, SideIdKiller = -1, ··· }, KillShip { BDeathCredit = True, BKillCredit = False, IdCredit = -1, ShipId = 8096, SideIdKiller = -1, ··· }]
 [xUnit.net 00:00:14.72]       Stack Trace:
-[xUnit.net 00:00:14.72]         /home/domingo/allegiance-codex-p699/tests/Allegiance.ClientCore.MonoGame.Tests/P699HumanPodHomeLiveTests.cs(114,0): at Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn()
+[xUnit.net 00:00:14.72]         $WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P699HumanPodHomeLiveTests.cs(114,0): at Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn()
 [xUnit.net 00:00:14.72]            at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
 [xUnit.net 00:00:14.72]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
 [xUnit.net 00:00:14.72]   Finished:    Allegiance.ClientCore.MonoGame.Tests
 </StdOut>
     </Output>
     <RunInfos>
-      <RunInfo computerName="domingo-MS-02-Ultra" outcome="Error" timestamp="2026-10-15T13:41:24.6918227-05:00">
+      <RunInfo computerName="dev-pc-Ultra" outcome="Error" timestamp="2026-10-15T13:41:24.6918227-05:00">
         <Text>[xUnit.net 00:00:14.72]     Allegiance.ClientCore.MonoGame.Tests.P699HumanPodHomeLiveTests.Human_eject_autopilot_flies_two_jumps_and_docks_without_oxygen_respawn [FAIL]</Text>
       </RunInfo>
     </RunInfos>

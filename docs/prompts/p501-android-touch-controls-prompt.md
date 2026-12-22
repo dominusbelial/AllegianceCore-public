@@ -71,7 +71,7 @@ device is new.
 
 - Pure-layout and logic tests (no graphics device) that fail first, where
   applicable.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
 - **An Android build that includes the assets.** Run

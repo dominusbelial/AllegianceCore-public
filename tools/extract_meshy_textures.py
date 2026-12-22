@@ -40,7 +40,7 @@ DEFAULT_MESHY = os.path.expanduser(
 DEFAULT_OUT = os.path.join(
     REPO, "src/Allegiance.ClientCore.MonoGame/Content/Textures/ships")
 DEFAULT_FALLBACK_GLB = (
-    "/tmp/claude-1000/-home-domingo/3dd3c01a-33dd-4353-8ac0-a088b27a4ab6/"
+    "/tmp/claude-1000/-home-user/3dd3c01a-33dd-4353-8ac0-a088b27a4ab6/"
     "scratchpad/bios_scout_upscaled.glb")
 
 # Mirrors HullModelResolver.ShipAssets (72) + MissileAssets (3) + FallbackAsset.

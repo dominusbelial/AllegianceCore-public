@@ -6,7 +6,7 @@ per-side development techs and global attribute sets seeded from the civ, an
 additive development-bucket catalog, and the real completion wire chain
 (`DEV_COMPLETED(8)` / `SIDE_TECH_CHANGE(75)` side-group, gated on
 `Stage == Started`; `SIDE_ATTRIBUTE_CHANGE(76)` whole-mission). Everything here
-was read from the live native source (`/home/domingo/Development/Allegiance`),
+was read from the live native source (`$NATIVE_SRC`),
 not guessed.
 
 Relationship to the roadmap page
@@ -227,7 +227,7 @@ decoded `Gas` factors equals `1.0`. `IsObsolete(dev, ttbm)` is
 
 ## Verification
 
-- Full build clean (`/home/domingo/.dotnet/dotnet build`).
+- Full build clean (`~/.dotnet/dotnet build`).
 - Full suite: **2929 tests**, two fully-clean runs (runs 1 and 4) plus one run
   interrupted only by the documented flake
   `LiveSuicideShipDeleteTests.Combat_death_produces_ship_delete_to_same_audience`

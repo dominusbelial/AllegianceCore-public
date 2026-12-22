@@ -137,7 +137,7 @@ Port:
 
 ## Verification
 
-- Build: 0 warnings, 0 errors (explicit `/home/domingo/.dotnet/dotnet`).
+- Build: 0 warnings, 0 errors (explicit `~/.dotnet/dotnet`).
 - New tests: 9/9 pass (filtered run).
 - Full suite: 2564/2564 passed, 0 failed — three consecutive runs
   (baseline 2555 + 9 new). No `LiveChatSectorWireTests` / `LiveCombatWireTests`

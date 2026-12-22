@@ -88,10 +88,10 @@ hull captures a fully shielded enemy base just by reaching its dock.
   in the report that it fails (captures). Then show it passes after the fix.
 - A second test: the same approach with the station's shield below 0.1
   captures, with the existing post-capture assertions intact.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0 warnings
+- Whole-solution build with `~/.dotnet/dotnet build`, 0 warnings
   and 0 errors. Bare `dotnet` on this box is a broken snap stub, so always
   use the full path.
-- Full test suite via `/home/domingo/.dotnet/dotnet test`, 3 consecutive
+- Full test suite via `~/.dotnet/dotnet test`, 3 consecutive
   clean runs. Only the pre-existing documented live-wire timing flakes are
   acceptable, and you must name any you see.
 

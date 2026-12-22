@@ -1,7 +1,7 @@
 # P61 — Real per-part loadout, slice 1 (FM_C_BUY_LOADOUT + real BUY_LOADOUT_ACK)
 
 **Date:** 2026-09-02
-**Repo:** `/home/domingo/Development/AllegianceCore`, tip before this work was `P60` (`45a5cbd`).
+**Repo:** `$REPO`, tip before this work was `P60` (`45a5cbd`).
 **Scope:** retire the owning-player `nParts=0` simplification for the
 `FM_C_BUY_LOADOUT(4)` → `FM_S_BUY_LOADOUT_ACK(5)` round-trip only.
 `ExportShip`/`NewShipInstance`'s observer-side `nParts=0` (a *different*,
@@ -52,7 +52,7 @@ Encoded declaration-order, little-endian, in
 `src/Allegiance.Core/Wire/ExpandedPartData.cs`.
 
 **Cited against the checked-in native tree** at
-`/home/domingo/Development/Allegiance/src/Igc/igc.h` (and
+`$NATIVE_SRC/src/Igc/igc.h` (and
 `src/_Utility/Utility.h`). No Windows VM was touched.
 
 ### Contrast with the 5-byte `PartData` (out of scope)

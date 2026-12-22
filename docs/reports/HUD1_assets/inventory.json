@@ -1,6 +1,6 @@
 {
-  "native_source": "/home/domingo/Development/Allegiance/src",
-  "artwork": "/home/domingo/Development/Artwork",
+  "native_source": "$NATIVE_SRC/src",
+  "artwork": "$ARTWORK",
   "elements": [
     {
       "id": "Hull integrity",

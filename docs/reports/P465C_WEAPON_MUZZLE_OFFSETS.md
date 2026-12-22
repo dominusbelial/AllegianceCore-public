@@ -138,7 +138,7 @@ log at `.verify_p465c/p465c_proof.log`.
 
 ## Build & test
 
-- `/home/domingo/.dotnet/dotnet build` → **0 warnings, 0 errors**.
+- `~/.dotnet/dotnet build` → **0 warnings, 0 errors**.
 - New tests:
   - `HullWeaponPositionsTests` — **7/7**.
   - `OwnShotEchoTests` (incl. +1 P465c) — **12/12**.

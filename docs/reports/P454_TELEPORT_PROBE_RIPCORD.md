@@ -207,7 +207,7 @@ denied), and it passes with the fix.
 
 ## Verification / scope notes
 
-- Whole-solution build via `/home/domingo/.dotnet/dotnet build`: **0 warnings,
+- Whole-solution build via `~/.dotnet/dotnet build`: **0 warnings,
   0 errors**.
 - The teleport-probe deploy in the live test rides the **real FIRE_EXPENDABLE
   wire path** (a mounted `DataPartTypeIGC.ProbeLauncher` + the bot's

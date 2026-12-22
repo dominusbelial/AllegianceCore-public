@@ -206,7 +206,7 @@ was added. The server fix is both necessary and sufficient.
 - **Siblings**: `ShipDeleteGoneLiveTests` (all three: DockOut + SameSide warp +
   CrossSide warp) passes 3/3.
 - **Perf**: §4 — 20.1 Hz / 0 overruns, identical with and without the fix.
-- **Whole-solution build**: `/home/domingo/.dotnet/dotnet build` — 0 warnings,
+- **Whole-solution build**: `~/.dotnet/dotnet build` — 0 warnings,
   0 errors (see §7).
 
 ## 7. Deliverables

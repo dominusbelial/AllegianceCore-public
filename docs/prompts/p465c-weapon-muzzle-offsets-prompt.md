@@ -74,8 +74,8 @@ frames for launch slots (`Server.Docking.cs:1107-1171`).
 - A test for the missing-frame fallback to zero.
 - Live: a multi-gun hull's rounds visibly leave from separate points.
   Screenshot, or log the spawn positions.
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-- `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs.
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+- `~/.dotnet/dotnet test` → 3 consecutive clean runs.
 
 ## Deliverables
 

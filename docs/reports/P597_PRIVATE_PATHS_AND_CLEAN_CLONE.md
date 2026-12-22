@@ -4,7 +4,7 @@ Date: 2026-10-10 · Branch: `master` (commit pending suite numbers) · Not pushe
 
 ## Goal
 
-Make the repo publishable: remove hardcoded `/home/domingo` paths from product
+Make the repo publishable: remove hardcoded `~` paths from product
 code, tools, scripts and tests; stop tracking private server configs; make the
 tests skip (with a reason) rather than fail on a machine with no artwork corpus;
 and give CI an honest non-corpus gate.
@@ -43,8 +43,8 @@ The repo-root `local.env` (gitignored; template `local.env.example` committed)
 holds per-machine overrides using the env-var names:
 
 ```
-ALLEGIANCE_ARTWORK_PATH=/home/domingo/Development/Artwork
-ALLEGIANCE_NATIVE_SRC_PATH=/home/domingo/Development/Allegiance
+ALLEGIANCE_ARTWORK_PATH=$ARTWORK
+ALLEGIANCE_NATIVE_SRC_PATH=$NATIVE_SRC
 ```
 
 `scripts/run-tests.sh` sources `local.env` (if present) so the owner's full
@@ -93,7 +93,7 @@ hardcoded host path.
 
 ## Scripts and tools
 
-All `/home/domingo` references replaced with `$HOME`-free forms:
+All `~` references replaced with `$HOME`-free forms:
 
 - `scripts/run-tests.sh`: portable `DOTNET` (`${DOTNET:-$(command -v dotnet)}`),
   sources `local.env`.
@@ -125,8 +125,8 @@ Untracked the stray `.verify_p558/` and the `.log`/`.out` files under
 
 `tests/Allegiance.Core.Tests/PrivatePathGuardTests.cs` — a plain `[Fact]`
 (`git ls-files` on `src tests scripts tools docker .github`, skips binaries)
-fails if any tracked file under those dirs contains `/home/domingo`. Verified
-to fail when a `/home/domingo` string is added to a tracked `src/` file, and to
+fails if any tracked file under those dirs contains `~`. Verified
+to fail when a `~` string is added to a tracked `src/` file, and to
 pass on the cleaned tree. Extend the pattern list there if another absolute
 home path is ever observed.
 
@@ -141,7 +141,7 @@ flake ledger `docs/TEST_FLAKES.md` (a documented filter), not a blanket ignore.
 
 ## Counts (before / after)
 
-`git grep -c /home/domingo` per top-level dir, text files only (5 `.mgfxo`
+`git grep -c ~` per top-level dir, text files only (5 `.mgfxo`
 binaries excluded and still embed a build path — rebuilding needs the Wine
 toolchain, out of scope):
 
@@ -157,7 +157,7 @@ toolchain, out of scope):
 | docs     | 651 (hist.)   | 274 files still (out of scope) |
 
 Task-wide total was 926 lines / 464 tracked files; the in-scope source-facing
-directories are now clean. `docs/` retains its historical `/home/domingo`
+directories are now clean. `docs/` retains its historical `~`
 references (decided separately) and is excluded from the guard.
 
 ## Clean clone (verification)
@@ -191,7 +191,7 @@ test that the P597 path/skip change touches fails.
 
 ## What remains in docs/
 
-274 tracked files under `docs/` still contain `/home/domingo` (historical
+274 tracked files under `docs/` still contain `~` (historical
 `docs/reports` / `docs/prompts` — a separate decision). 5 compiled `.mgfxo`
 shaders embed a build path (Wine toolchain rebuild, out of scope). README /
 CONTRIBUTING / CODE_OF_CONDUCT / SECURITY rewrites are separate tasks.

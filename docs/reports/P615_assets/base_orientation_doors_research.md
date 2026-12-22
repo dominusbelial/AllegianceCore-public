@@ -4,8 +4,8 @@ Scope: determine exactly what the native Allegiance client does with base orient
 build time, so the AllegianceCore port can decide whether to send orientation to the server
 or keep it a client-side preview of the native default.
 
-Native tree: `/home/domingo/Development/Allegiance/src`
-Port tree:   `/home/domingo/Development/AllegianceCore/src`
+Native tree: `$NATIVE_SRC/src`
+Port tree:   `$REPO/src`
 
 All file:line citations below were read directly from the source.
 

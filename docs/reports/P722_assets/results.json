@@ -4,7 +4,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -47,7 +47,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -90,7 +90,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -133,7 +133,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -176,7 +176,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -219,7 +219,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -262,7 +262,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -305,7 +305,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -348,7 +348,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -391,7 +391,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -434,7 +434,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -477,7 +477,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -520,7 +520,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -563,7 +563,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -606,7 +606,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -649,7 +649,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -692,7 +692,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -735,7 +735,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -778,7 +778,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -821,7 +821,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -864,7 +864,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -907,7 +907,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -950,7 +950,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -993,7 +993,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1036,7 +1036,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1079,7 +1079,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1122,7 +1122,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1165,7 +1165,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1208,7 +1208,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1251,7 +1251,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1294,7 +1294,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1337,7 +1337,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1380,7 +1380,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1423,7 +1423,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1466,7 +1466,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1509,7 +1509,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1552,7 +1552,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1595,7 +1595,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1638,7 +1638,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1681,7 +1681,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1724,7 +1724,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1767,7 +1767,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1810,7 +1810,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1853,7 +1853,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1896,7 +1896,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1939,7 +1939,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -1982,7 +1982,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2025,7 +2025,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2068,7 +2068,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2111,7 +2111,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2154,7 +2154,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2197,7 +2197,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2240,7 +2240,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2283,7 +2283,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2326,7 +2326,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2369,7 +2369,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2412,7 +2412,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2455,7 +2455,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2498,7 +2498,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2541,7 +2541,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2584,7 +2584,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2627,7 +2627,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2670,7 +2670,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2713,7 +2713,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2756,7 +2756,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2799,7 +2799,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2842,7 +2842,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2885,7 +2885,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2928,7 +2928,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -2971,7 +2971,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3014,7 +3014,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3057,7 +3057,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3100,7 +3100,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3143,7 +3143,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3186,7 +3186,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3229,7 +3229,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3272,7 +3272,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3315,7 +3315,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3358,7 +3358,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3401,7 +3401,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3444,7 +3444,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3487,7 +3487,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3530,7 +3530,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3573,7 +3573,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3616,7 +3616,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3659,7 +3659,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3702,7 +3702,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3745,7 +3745,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3788,7 +3788,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3831,7 +3831,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3874,7 +3874,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3917,7 +3917,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -3960,7 +3960,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4003,7 +4003,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4046,7 +4046,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4089,7 +4089,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4132,7 +4132,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4175,7 +4175,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4218,7 +4218,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4261,7 +4261,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4304,7 +4304,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4347,7 +4347,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4390,7 +4390,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4433,7 +4433,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4476,7 +4476,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4519,7 +4519,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4562,7 +4562,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4605,7 +4605,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4648,7 +4648,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4691,7 +4691,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4734,7 +4734,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4777,7 +4777,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4820,7 +4820,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4863,7 +4863,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4906,7 +4906,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4949,7 +4949,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -4992,7 +4992,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5035,7 +5035,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5078,7 +5078,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5121,7 +5121,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5164,7 +5164,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5207,7 +5207,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5250,7 +5250,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5293,7 +5293,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5336,7 +5336,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5379,7 +5379,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5422,7 +5422,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5465,7 +5465,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5508,7 +5508,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5551,7 +5551,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5594,7 +5594,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5637,7 +5637,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5680,7 +5680,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5723,7 +5723,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5766,7 +5766,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5809,7 +5809,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5852,7 +5852,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5895,7 +5895,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5938,7 +5938,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -5981,7 +5981,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6024,7 +6024,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6067,7 +6067,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6110,7 +6110,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6153,7 +6153,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6196,7 +6196,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6239,7 +6239,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6282,7 +6282,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6325,7 +6325,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6368,7 +6368,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6411,7 +6411,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6454,7 +6454,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6497,7 +6497,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6540,7 +6540,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6583,7 +6583,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6626,7 +6626,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6669,7 +6669,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6712,7 +6712,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6755,7 +6755,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6798,7 +6798,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6841,7 +6841,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6884,7 +6884,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6927,7 +6927,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -6970,7 +6970,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7013,7 +7013,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7056,7 +7056,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7099,7 +7099,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7142,7 +7142,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7185,7 +7185,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7228,7 +7228,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7271,7 +7271,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7314,7 +7314,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7357,7 +7357,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7400,7 +7400,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7443,7 +7443,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7486,7 +7486,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7529,7 +7529,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7572,7 +7572,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7615,7 +7615,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7658,7 +7658,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7701,7 +7701,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7744,7 +7744,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7787,7 +7787,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7830,7 +7830,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7873,7 +7873,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7916,7 +7916,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -7959,7 +7959,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8002,7 +8002,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8045,7 +8045,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8088,7 +8088,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8131,7 +8131,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8174,7 +8174,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8217,7 +8217,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8260,7 +8260,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8303,7 +8303,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8346,7 +8346,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8389,7 +8389,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8432,7 +8432,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8475,7 +8475,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8518,7 +8518,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8561,7 +8561,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8604,7 +8604,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8647,7 +8647,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8690,7 +8690,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8733,7 +8733,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8776,7 +8776,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8819,7 +8819,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8862,7 +8862,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8905,7 +8905,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8948,7 +8948,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -8991,7 +8991,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9034,7 +9034,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9077,7 +9077,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9120,7 +9120,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9163,7 +9163,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9206,7 +9206,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9249,7 +9249,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9292,7 +9292,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9335,7 +9335,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9378,7 +9378,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9421,7 +9421,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9464,7 +9464,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9507,7 +9507,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9550,7 +9550,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9593,7 +9593,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9636,7 +9636,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9679,7 +9679,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9722,7 +9722,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9765,7 +9765,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9808,7 +9808,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9851,7 +9851,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9894,7 +9894,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9937,7 +9937,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -9980,7 +9980,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10023,7 +10023,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10066,7 +10066,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10109,7 +10109,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10152,7 +10152,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10195,7 +10195,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10238,7 +10238,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10281,7 +10281,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10324,7 +10324,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10367,7 +10367,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10410,7 +10410,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10453,7 +10453,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10496,7 +10496,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10539,7 +10539,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10582,7 +10582,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10625,7 +10625,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10668,7 +10668,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10711,7 +10711,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10754,7 +10754,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10797,7 +10797,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10840,7 +10840,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10883,7 +10883,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10926,7 +10926,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -10969,7 +10969,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11012,7 +11012,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11055,7 +11055,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11098,7 +11098,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11141,7 +11141,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11184,7 +11184,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11227,7 +11227,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11270,7 +11270,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11313,7 +11313,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11356,7 +11356,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11399,7 +11399,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11442,7 +11442,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11485,7 +11485,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11528,7 +11528,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11571,7 +11571,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11614,7 +11614,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11657,7 +11657,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11700,7 +11700,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11743,7 +11743,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11786,7 +11786,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11829,7 +11829,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11872,7 +11872,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11915,7 +11915,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -11958,7 +11958,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12001,7 +12001,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12044,7 +12044,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12087,7 +12087,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12130,7 +12130,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12173,7 +12173,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12216,7 +12216,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12259,7 +12259,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12302,7 +12302,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12345,7 +12345,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12388,7 +12388,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12431,7 +12431,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12474,7 +12474,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12517,7 +12517,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12560,7 +12560,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12603,7 +12603,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12646,7 +12646,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12689,7 +12689,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12732,7 +12732,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12775,7 +12775,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12818,7 +12818,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12861,7 +12861,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12904,7 +12904,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12947,7 +12947,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -12990,7 +12990,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13033,7 +13033,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13076,7 +13076,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13119,7 +13119,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13162,7 +13162,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13205,7 +13205,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13248,7 +13248,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13291,7 +13291,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13334,7 +13334,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13377,7 +13377,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13420,7 +13420,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13463,7 +13463,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13506,7 +13506,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13549,7 +13549,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13592,7 +13592,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13635,7 +13635,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13678,7 +13678,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13721,7 +13721,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13764,7 +13764,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13807,7 +13807,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13850,7 +13850,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13893,7 +13893,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13936,7 +13936,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -13979,7 +13979,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14022,7 +14022,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14065,7 +14065,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14108,7 +14108,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14151,7 +14151,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14194,7 +14194,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14237,7 +14237,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14280,7 +14280,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14323,7 +14323,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14366,7 +14366,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14409,7 +14409,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14452,7 +14452,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14495,7 +14495,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14538,7 +14538,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14581,7 +14581,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14624,7 +14624,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14667,7 +14667,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14710,7 +14710,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14753,7 +14753,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14796,7 +14796,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14839,7 +14839,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14882,7 +14882,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14925,7 +14925,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -14968,7 +14968,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15011,7 +15011,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15054,7 +15054,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15097,7 +15097,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15140,7 +15140,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15183,7 +15183,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15226,7 +15226,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15269,7 +15269,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15312,7 +15312,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15355,7 +15355,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15398,7 +15398,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15441,7 +15441,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15484,7 +15484,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15527,7 +15527,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15570,7 +15570,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15613,7 +15613,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15656,7 +15656,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15699,7 +15699,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15742,7 +15742,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15785,7 +15785,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15828,7 +15828,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15871,7 +15871,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15914,7 +15914,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -15957,7 +15957,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16000,7 +16000,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16043,7 +16043,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16086,7 +16086,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16129,7 +16129,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16172,7 +16172,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16215,7 +16215,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16258,7 +16258,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16301,7 +16301,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16344,7 +16344,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16387,7 +16387,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16430,7 +16430,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16473,7 +16473,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16516,7 +16516,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16559,7 +16559,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16602,7 +16602,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16645,7 +16645,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16683,7 +16683,7 @@
       {
         "name": "Allegiance.ClientCore.MonoGame.Tests.P722InterfaceModelTests.Selection_treats_allies_as_friendly_and_drops_dead_or_departed_targets",
         "message": "Assert.Null() Failure: Value of type 'Nullable<Info>' has a value\nExpected: null\nActual:   Info { Name = Pilot 11, Hull = , Shield = , Enemy = False, Ore =  }",
-        "stack": "   at Allegiance.ClientCore.MonoGame.Tests.P722InterfaceModelTests.Selection_treats_allies_as_friendly_and_drops_dead_or_departed_targets() in /home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/P722InterfaceModelTests.cs:line 92\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.ClientCore.MonoGame.Tests.P722InterfaceModelTests.Selection_treats_allies_as_friendly_and_drops_dead_or_departed_targets() in $WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P722InterfaceModelTests.cs:line 92\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ],
     "trx_sha256": "83e4dee2f7f50a57da57a7b2e0d3e785fb97f92a9d949d3dded5caa4fe9846d4",
@@ -16694,7 +16694,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16732,7 +16732,7 @@
       {
         "name": "Allegiance.ClientCore.MonoGame.Tests.P722InterfaceModelTests.Selection_treats_allies_as_friendly_and_drops_dead_or_departed_targets",
         "message": "Assert.Null() Failure: Value of type 'Nullable<Info>' has a value\nExpected: null\nActual:   Info { Name = Pilot 11, Hull = , Shield = , Enemy = False, Ore =  }",
-        "stack": "   at Allegiance.ClientCore.MonoGame.Tests.P722InterfaceModelTests.Selection_treats_allies_as_friendly_and_drops_dead_or_departed_targets() in /home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/P722InterfaceModelTests.cs:line 92\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.ClientCore.MonoGame.Tests.P722InterfaceModelTests.Selection_treats_allies_as_friendly_and_drops_dead_or_departed_targets() in $WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P722InterfaceModelTests.cs:line 92\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ],
     "trx_sha256": "3591436502cbe7ec545209652f2450cee6c431223c47dcb26871bde82157e644",
@@ -16743,7 +16743,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16781,7 +16781,7 @@
       {
         "name": "Allegiance.ClientCore.MonoGame.Tests.P722InterfaceModelTests.Selection_treats_allies_as_friendly_and_drops_dead_or_departed_targets",
         "message": "Assert.Null() Failure: Value of type 'Nullable<Info>' has a value\nExpected: null\nActual:   Info { Name = Pilot 11, Hull = , Shield = , Enemy = False, Ore =  }",
-        "stack": "   at Allegiance.ClientCore.MonoGame.Tests.P722InterfaceModelTests.Selection_treats_allies_as_friendly_and_drops_dead_or_departed_targets() in /home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/P722InterfaceModelTests.cs:line 92\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
+        "stack": "   at Allegiance.ClientCore.MonoGame.Tests.P722InterfaceModelTests.Selection_treats_allies_as_friendly_and_drops_dead_or_departed_targets() in $WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P722InterfaceModelTests.cs:line 92\n   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)\n   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)"
       }
     ],
     "trx_sha256": "b1657477384629a9ed0adea320464529c2266a53f872ad874dc2354ec378c24c",
@@ -16792,7 +16792,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16835,7 +16835,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16878,7 +16878,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16921,7 +16921,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -16964,7 +16964,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17007,7 +17007,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17050,7 +17050,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17093,7 +17093,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17136,7 +17136,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17179,7 +17179,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17222,7 +17222,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17265,7 +17265,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17308,7 +17308,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17351,7 +17351,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17394,7 +17394,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17437,7 +17437,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17480,7 +17480,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17523,7 +17523,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17566,7 +17566,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17609,7 +17609,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17652,7 +17652,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17695,7 +17695,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17738,7 +17738,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17781,7 +17781,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17824,7 +17824,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17867,7 +17867,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17910,7 +17910,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17953,7 +17953,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -17996,7 +17996,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18039,7 +18039,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18082,7 +18082,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18125,7 +18125,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18168,7 +18168,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18211,7 +18211,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18254,7 +18254,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18297,7 +18297,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18340,7 +18340,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18383,7 +18383,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18426,7 +18426,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18469,7 +18469,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18512,7 +18512,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18555,7 +18555,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18598,7 +18598,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18641,7 +18641,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18684,7 +18684,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18727,7 +18727,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18770,7 +18770,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18813,7 +18813,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18856,7 +18856,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18899,7 +18899,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18942,7 +18942,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -18985,7 +18985,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19028,7 +19028,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19071,7 +19071,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19114,7 +19114,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19157,7 +19157,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19200,7 +19200,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19243,7 +19243,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19286,7 +19286,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19329,7 +19329,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19372,7 +19372,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19415,7 +19415,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19458,7 +19458,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19501,7 +19501,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19544,7 +19544,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19587,7 +19587,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19630,7 +19630,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19673,7 +19673,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19716,7 +19716,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19759,7 +19759,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19802,7 +19802,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19845,7 +19845,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19888,7 +19888,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19931,7 +19931,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -19974,7 +19974,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20017,7 +20017,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20060,7 +20060,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20103,7 +20103,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20146,7 +20146,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20189,7 +20189,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20232,7 +20232,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20275,7 +20275,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20318,7 +20318,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20361,7 +20361,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20404,7 +20404,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20447,7 +20447,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20499,7 +20499,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20545,7 +20545,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20599,7 +20599,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Lobby.Tests/Allegiance.Lobby.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Lobby.Tests/Allegiance.Lobby.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20640,7 +20640,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Core.Tests/Allegiance.Core.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20681,7 +20681,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.Tests/Allegiance.ClientCore.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20727,7 +20727,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",
@@ -20781,7 +20781,7 @@
     "command": [
       "dotnet",
       "test",
-      "/home/domingo/allegiance-codex-p722/tests/Allegiance.Lobby.Tests/Allegiance.Lobby.Tests.csproj",
+      "$WORKTREE/tests/Allegiance.Lobby.Tests/Allegiance.Lobby.Tests.csproj",
       "--no-build",
       "--nologo",
       "--logger",

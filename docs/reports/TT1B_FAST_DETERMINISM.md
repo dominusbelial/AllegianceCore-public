@@ -255,13 +255,13 @@ transits across 1,000 new maps (500 per family). These diagnostics are evidence
 of the cause, not substitutes for full Fast gates.
 
 `MissionMapGenerator.RandomAsteroidPosition` now implements native
-[`common.cpp:2803–2841`](/home/domingo/Development/Allegiance/src/Igc/common.cpp:2803):
+[`common.cpp:2803–2841`]($NATIVE_SRC/src/Igc/common.cpp:2803):
 floor both model radii at 550, require distance squared at least twice their
 summed radii squared, and expand the sampling radius by 1.02 after each rejection.
 It checks the warps, stations and already-created asteroids in that cluster, in
 the native creation sequence; no asteroid counts, warp volumes or collision rules
 are reduced. Native `CreateAsteroid` calls that overload at
-[`common.cpp:2882–2884`](/home/domingo/Development/Allegiance/src/Igc/common.cpp:2882).
+[`common.cpp:2882–2884`]($NATIVE_SRC/src/Igc/common.cpp:2882).
 The new five-family regression failed all five rows against the old generator;
 it and all affected map-generation methods receive three fresh invocations after
 the repair. P676's old assertion that every asteroid stayed inside the initial

@@ -1,20 +1,20 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="8f472999-d168-49ae-ab30-f3ebbbad450b" name="@domingo-MS-02-Ultra 2026-10-15 14:28:07" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+<TestRun id="8f472999-d168-49ae-ab30-f3ebbbad450b" name="@dev-pc-Ultra 2026-10-15 14:28:07" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
   <Times creation="2026-10-15T14:28:07.6111833-05:00" queuing="2026-10-15T14:28:07.6111834-05:00" start="2026-10-15T14:27:14.0876070-05:00" finish="2026-10-15T14:28:07.6142993-05:00" />
   <TestSettings name="default" id="ab165e64-5bf3-4e76-8cdc-12ce6b15bfbe">
-    <Deployment runDeploymentRoot="_domingo-MS-02-Ultra_2026-10-15_14_28_07" />
+    <Deployment runDeploymentRoot="_dev-pc-Ultra_2026-10-15_14_28_07" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="3610613d-99cd-4b0c-8fcb-e4bcf7a819a0" testId="3f4149d0-ca37-68cf-ad4d-b357fdd731c5" testName="Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" computerName="domingo-MS-02-Ultra" duration="00:00:53.0489486" startTime="2026-10-15T14:27:14.5019248-05:00" endTime="2026-10-15T14:28:07.5539530-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3610613d-99cd-4b0c-8fcb-e4bcf7a819a0">
+    <UnitTestResult executionId="3610613d-99cd-4b0c-8fcb-e4bcf7a819a0" testId="3f4149d0-ca37-68cf-ad4d-b357fdd731c5" testName="Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" computerName="dev-pc-Ultra" duration="00:00:53.0489486" startTime="2026-10-15T14:27:14.5019248-05:00" endTime="2026-10-15T14:28:07.5539530-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3610613d-99cd-4b0c-8fcb-e4bcf7a819a0">
       <Output>
         <StdOut>MCP route=1051 -&gt; 1052 -&gt; 1053 elapsed=247.80 endurance=300.00 landed=True relaunchTraffic=12</StdOut>
       </Output>
     </UnitTestResult>
   </Results>
   <TestDefinitions>
-    <UnitTest name="Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" storage="/home/domingo/allegiance-codex-p699/tests/allegiance.clientcore.tests/bin/debug/net10.0/allegiance.clientcore.tests.dll" id="3f4149d0-ca37-68cf-ad4d-b357fdd731c5">
+    <UnitTest name="Allegiance.ClientCore.Tests.P699PodHomeLiveTests.Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" storage="$WORKTREE/tests/allegiance.clientcore.tests/bin/debug/net10.0/allegiance.clientcore.tests.dll" id="3f4149d0-ca37-68cf-ad4d-b357fdd731c5">
       <Execution id="3610613d-99cd-4b0c-8fcb-e4bcf7a819a0" />
-      <TestMethod codeBase="/home/domingo/allegiance-codex-p699/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.Tests.P699PodHomeLiveTests" name="Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" />
+      <TestMethod codeBase="$WORKTREE/tests/Allegiance.ClientCore.Tests/bin/Debug/net10.0/Allegiance.ClientCore.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Allegiance.ClientCore.Tests.P699PodHomeLiveTests" name="Mcp_pod_flies_two_jumps_to_real_garrison_without_oxygen_death" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
@@ -55,7 +55,7 @@
 [boot]   civ  101  'Belters'
 [boot]   civ  201  'Rixian'
 [boot] (stub) cores.txt / maps.txt NOT loaded — download list out of scope (rank list IS loaded from ranks.txt, see above)
-[boot] rank list loaded: 40 ranks from '/home/domingo/Development/Artwork/ranks.txt' (standalone: civ=-1, requiredRanking=0)
+[boot] rank list loaded: 40 ranks from '$ARTWORK/ranks.txt' (standalone: civ=-1, requiredRanking=0)
 [boot] receive.decouple = false (receive-worker decode; tick-boundary apply)
 [boot] transport listening on 0.0.0.0:33035 (all interfaces)
 [boot] game 'P699' ready: map=XXV_simple.igc, 13 sectors, 2 sides [Alpha, Bravo], 38 warps, 2 stations, 0 asteroids

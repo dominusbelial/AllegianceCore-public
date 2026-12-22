@@ -24,7 +24,7 @@ still outstanding (see below).
 ## Where DataBuoyIGC's real layout was found
 
 In the native source, straightforwardly: **`src/Igc/igc.h:1913-1922`** in the
-sibling checkout at `/home/domingo/Development/Allegiance/`. It was not in a
+sibling checkout at `$NATIVE_SRC/`. It was not in a
 buoy-specific header; it sits alongside every other `Data*IGC` struct in
 `igc.h`. (An earlier quick search missed it only because the first member is a
 `Vector` rather than the usual `signature`, so the search terms that found

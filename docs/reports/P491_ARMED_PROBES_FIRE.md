@@ -1,7 +1,7 @@
 # P491 — armed probes (gun towers) actually fire
 
 **Landing:** `master` (committed, not pushed). Repo:
-`/home/domingo/Development/AllegianceCore`. Branch verified with
+`$REPO`. Branch verified with
 `git branch --show-current` → `master`.
 
 ## Problem
@@ -173,7 +173,7 @@ reverting the wiring and watching the test go red):
 
 ## Verification (numbers actually measured)
 
-- Whole-solution build (`/home/domingo/.dotnet/dotnet build AllegianceCore.slnx`):
+- Whole-solution build (`~/.dotnet/dotnet build AllegianceCore.slnx`):
   **0 warnings, 0 errors**.
 - New SIM tests `ArmedProbeFiringTests` (6) + live test `ArmedProbeLiveTests`
   (1): all green.

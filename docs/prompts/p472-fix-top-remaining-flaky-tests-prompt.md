@@ -47,7 +47,7 @@ ledger's post-P471 ranking, not this list.**
 - Each fixed test passes 20/20 in a loop run in isolation
   (`--filter`, repeated), **and** is clean across 3 consecutive full-suite
   runs. Put the before and after rates in the ledger.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors.
 
 ## Deliverables

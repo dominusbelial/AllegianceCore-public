@@ -58,8 +58,8 @@ public class LobbyFilterTests
     [Fact]
     public void Matches_AddressColumn_IsSearched()
     {
-        Assert.True(Listing("alpha", addr: "192.168.0.140").Matches("192.168"));
-        Assert.False(Listing("alpha", addr: "192.168.0.140").Matches("10.0"));
+        Assert.True(Listing("alpha", addr: "192.168.1.50").Matches("192.168"));
+        Assert.False(Listing("alpha", addr: "192.168.1.50").Matches("10.0"));
     }
 
     [Fact]

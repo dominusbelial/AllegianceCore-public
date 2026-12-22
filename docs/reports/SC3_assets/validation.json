@@ -3,7 +3,7 @@
   "gitHead": "64f041eed2cbf9a244bfe7ff693ab6f69e9f60e1",
   "results": [
     {
-      "path": ".verify-sc3-evidence/base/1/_domingo-MS-02-Ultra_2026-10-19_09_53_19_net10.0.trx",
+      "path": ".verify-sc3-evidence/base/1/_dev-pc-Ultra_2026-10-19_09_53_19_net10.0.trx",
       "test": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
       "outcome": "Passed",
       "duration": "00:01:41.0236275",
@@ -12,7 +12,7 @@
       ]
     },
     {
-      "path": ".verify-sc3-evidence/base/2/_domingo-MS-02-Ultra_2026-10-19_09_54_56_net10.0.trx",
+      "path": ".verify-sc3-evidence/base/2/_dev-pc-Ultra_2026-10-19_09_54_56_net10.0.trx",
       "test": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
       "outcome": "Passed",
       "duration": "00:01:36.1070204",
@@ -21,7 +21,7 @@
       ]
     },
     {
-      "path": ".verify-sc3-evidence/base/3/_domingo-MS-02-Ultra_2026-10-19_09_56_36_net10.0.trx",
+      "path": ".verify-sc3-evidence/base/3/_dev-pc-Ultra_2026-10-19_09_56_36_net10.0.trx",
       "test": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
       "outcome": "Passed",
       "duration": "00:01:39.9435230",
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "path": ".verify-sc3-evidence/base/4/_domingo-MS-02-Ultra_2026-10-19_09_58_18_net10.0.trx",
+      "path": ".verify-sc3-evidence/base/4/_dev-pc-Ultra_2026-10-19_09_58_18_net10.0.trx",
       "test": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
       "outcome": "Passed",
       "duration": "00:01:41.3001750",
@@ -39,7 +39,7 @@
       ]
     },
     {
-      "path": ".verify-sc3-evidence/base/5/_domingo-MS-02-Ultra_2026-10-19_09_59_55_net10.0.trx",
+      "path": ".verify-sc3-evidence/base/5/_dev-pc-Ultra_2026-10-19_09_59_55_net10.0.trx",
       "test": "Allegiance.ClientCore.Tests.P700ShowcaseLiveTests.Local_showcase_never_parks_with_target_for_five_seconds",
       "outcome": "Passed",
       "duration": "00:01:35.8977143",
@@ -52,35 +52,35 @@
       "test": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: Artwork)",
       "outcome": "Failed",
       "duration": "00:00:00.0003800",
-      "error": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Artwork\"\n           \u2191 (pos 0)"
+      "error": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$ARTWORK\"\n           \u2191 (pos 0)"
     },
     {
       "path": ".verify-sc3-evidence/fast/fast/Allegiance.Core.Tests-main.trx",
       "test": "Allegiance.Core.Tests.PlayerBundlePathsTests.NativeSourceNeverGuessesAnInstallSubdirectory",
       "outcome": "Failed",
       "duration": "00:00:00.0003553",
-      "error": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+      "error": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
     },
     {
       "path": ".verify-sc3-evidence/fast/fast/Allegiance.Core.Tests-main.trx",
       "test": "Allegiance.Core.Tests.PlayerBundlePathsTests.MissingDirectoryHasNoDefault(kind: NativeSource)",
       "outcome": "Failed",
       "duration": "00:00:00.0002474",
-      "error": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"/home/domingo/Development/Allegiance\"\n           \u2191 (pos 0)"
+      "error": "Assert.Equal() Failure: Strings differ\nExpected: \"\"\nActual:   \"$NATIVE_SRC\"\n           \u2191 (pos 0)"
     },
     {
       "path": ".verify-sc3-evidence/fast/fast/Allegiance.Core.Tests-main.trx",
       "test": "Allegiance.Core.Tests.PlayerBundlePathsTests.UsesExecutableDirectoryOutsideRepository(kind: Artwork, folder: \"artwork\")",
       "outcome": "Failed",
       "duration": "00:00:00.0166688",
-      "error": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"/home/domingo/allegiance-codex-sc3/.verif\"\u00b7\u00b7\u00b7\nActual:   \"/home/domingo/Development/Artwork\"\n                         \u2191 (pos 14)"
+      "error": "Assert.Equal() Failure: Strings differ\n                         \u2193 (pos 14)\nExpected: \"$WORKTREE/.verif\"\u00b7\u00b7\u00b7\nActual:   \"$ARTWORK\"\n                         \u2191 (pos 14)"
     },
     {
       "path": ".verify-sc3-evidence/fast/fast/Allegiance.Core.Tests-main.trx",
       "test": "Allegiance.Core.Tests.PlayerBundlePathsTests.LocalConfigWinsOverBundleWithBlankEnvironment",
       "outcome": "Failed",
       "duration": "00:00:00.0024412",
-      "error": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"/home/domingo/allegiance-codex-sc3/.verif\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
+      "error": "Assert.Equal() Failure: Strings differ\n           \u2193 (pos 0)\nExpected: \"configured\"\nActual:   \"$WORKTREE/.verif\"\u00b7\u00b7\u00b7\n           \u2191 (pos 0)"
     },
     {
       "path": ".verify-sc3-evidence/isolated/BotFixRegressionTests.NewLife_ClearsAllPodTravelAndTargetLatches_ForTwoDeaths/1/results.trx",

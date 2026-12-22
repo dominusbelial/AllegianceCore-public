@@ -16,7 +16,7 @@
       "--logger",
       "trx;LogFileName=parking-1.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p747/.p747-scratch/final-parking-final"
+      "$WORKTREE/.p747-scratch/final-parking-final"
     ],
     "output": "P700 local 15v15: 108.5s, samples=1084, reached=29/30, longest speed<1 with target=2.005s, shots=3021, hits=1233, kills=10",
     "errors": [],
@@ -40,7 +40,7 @@
       "--logger",
       "trx;LogFileName=parking-2.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p747/.p747-scratch/final-parking-final"
+      "$WORKTREE/.p747-scratch/final-parking-final"
     ],
     "output": "P700 local 15v15: 108.9s, samples=1088, reached=28/30, longest speed<1 with target=1.905s, shots=2523, hits=1064, kills=8",
     "errors": [],
@@ -64,7 +64,7 @@
       "--logger",
       "trx;LogFileName=parking-3.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p747/.p747-scratch/final-parking-final"
+      "$WORKTREE/.p747-scratch/final-parking-final"
     ],
     "output": "P700 local 15v15: 109.4s, samples=1093, reached=29/30, longest speed<1 with target=2.006s, shots=2648, hits=1097, kills=7",
     "errors": [],
@@ -88,7 +88,7 @@
       "--logger",
       "trx;LogFileName=parking-4.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p747/.p747-scratch/final-parking-final"
+      "$WORKTREE/.p747-scratch/final-parking-final"
     ],
     "output": "P700 local 15v15: 109.1s, samples=1090, reached=29/30, longest speed<1 with target=2.216s, shots=2422, hits=1157, kills=9",
     "errors": [],
@@ -112,7 +112,7 @@
       "--logger",
       "trx;LogFileName=parking-5.trx",
       "--results-directory",
-      "/home/domingo/allegiance-codex-p747/.p747-scratch/final-parking-final"
+      "$WORKTREE/.p747-scratch/final-parking-final"
     ],
     "output": "P700 local 15v15: 108.5s, samples=1084, reached=28/30, longest speed<1 with target=2.005s, shots=2592, hits=1037, kills=7",
     "errors": [],

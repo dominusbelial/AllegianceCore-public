@@ -1,6 +1,6 @@
 {
   "base": "a00e842fe424787e4bd0a2b7319fc386b41324b9",
-  "core": "/home/domingo/Development/Artwork/PCore001.igc",
+  "core": "$ARTWORK/PCore001.igc",
   "coreVersion": 990051329,
   "sha256": "f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8",
   "plans": [

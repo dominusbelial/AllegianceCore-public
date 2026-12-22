@@ -108,7 +108,7 @@ client log nor the server logged any collision or damage around the undocks.
   countdown runs, then the first launch. Server `dropped[pregame]` stays
   around 0 after the countdown, there's **no SHIP_RESET**, and the first
   dock attempt succeeds.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite via `scripts/run-tests.sh` (P471), 3
   consecutive runs. Cite `docs/TEST_FLAKES.md` for any remaining flake.
   **Report only numbers you actually measured.**

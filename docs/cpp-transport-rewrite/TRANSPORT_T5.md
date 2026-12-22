@@ -1,7 +1,7 @@
 # TRANSPORT_T5 — let `FedMessaging` choose `TcpTransport` vs `DirectPlayTransport`
 
 Date: 2026-08-30
-Branch: `port-transport` (repo `/home/domingo/Development/Allegiance`)
+Branch: `port-transport` (repo `$NATIVE_SRC`)
 Base: `71e1bc39 T4: add TcpTransport (real TCP ITransport, client-side only) + PCH/winsock fix`
 Scope: **additive** — `src/Inc/messagecore.h`, `src/_Utility/Messages.cpp`,
 `src/_Utility/TcpTransport.h`. `AllegianceCore/` read-only. No WOPR/
@@ -152,9 +152,9 @@ construction-time selector plus the four static_cast guards above.
 
 ## 4. Verbatim build evidence (real Windows build, green)
 
-Host `192.168.0.240` (SSH key auth, no ICMP). Repo tar synced
+Host `$LAN_HOST` (SSH key auth, no ICMP). Repo tar synced
 (`--exclude=.git --exclude=Debug --exclude=Release`, 6,949,628 bytes, 1,940
-entries); prior `C:\Users\domingo\Allegiance` removed before extracting.
+entries); prior `C:\Users\USER\Allegiance` removed before extracting.
 Retarget `v143→v145` on the extracted copy (64 occurrences — host lacks v143,
 same as T2/T4). MSBuild 18.9.1 (`...\MS\Visual Studio\18\Community\...\MSBuild.exe`)
 via vswhere. Two project-file builds (`Utility.vcxproj` then `ClintLib.vcxproj`,
@@ -164,14 +164,14 @@ with `/p:Platform=Win32 /p:PlatformToolset=v145`.
 ```
 === T5 build: FedMessaging transport selector ===
 MSBUILD=C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe
-REMOVED_OLD=C:\Users\domingo\Allegiance
+REMOVED_OLD=C:\Users\USER\Allegiance
 EXTRACTED
 RETARGET_OCCURRENCES=64
 UTIL_EXIT=0 CLINT_EXIT=0
 ERROR_LINES=0
-PRESENT C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
-PRESENT C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\TcpTransport.obj
-PRESENT C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
+PRESENT C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
+PRESENT C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\TcpTransport.obj
+PRESENT C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
 RESULT_OK
 ```
 
@@ -194,7 +194,7 @@ Tail of `build_t5.log` (UTF-16LE transcoded):
   Utility.cpp
   Generating Code...
   TcpTransport.cpp
-  Utility.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
+  Utility.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
 
   pch.cpp
   appmsg.cpp
@@ -202,7 +202,7 @@ Tail of `build_t5.log` (UTF-16LE transcoded):
   badwords.cpp
   clintlib.cpp
   Generating Code...
-  ClintLib.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
+  ClintLib.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
 ```
 
 `Select-String error\s+C\d+|error\s+MSB\d+`: **0 matches** (`ERROR_LINES=0`,

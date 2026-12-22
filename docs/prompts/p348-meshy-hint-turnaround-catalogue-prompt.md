@@ -118,7 +118,7 @@ fixed canonical angles, instead of framing a whole grid from one angle.
   angles of the same ship, not 4 near-identical renders (a real
   orbit-angle bug would be easy to miss without actually looking).
 - Whole-solution build: 0 warnings, 0 errors.
-- Full test suite (`/home/domingo/.dotnet/dotnet test`) — this is a
+- Full test suite (`~/.dotnet/dotnet test`) — this is a
   tool-only change with no test project of its own currently
   (`tools/roster-capture/` has no accompanying test project); running
   the suite is just to confirm no accidental regression elsewhere. Run

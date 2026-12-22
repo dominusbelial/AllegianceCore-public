@@ -92,7 +92,7 @@ once the helper delegated to `ResolveShipAnchor`:
 
 ## Build
 
-Whole-solution build with `/home/domingo/.dotnet/dotnet build`:
+Whole-solution build with `~/.dotnet/dotnet build`:
 
 - **0 Warnings, 0 Errors** (Build succeeded).
 

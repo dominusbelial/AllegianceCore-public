@@ -5,7 +5,7 @@ A total of 1 test files matched the specified pattern.
   Error Message:
    normal human flight must not need correction
   Stack Trace:
-     at Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_joins_moves_and_warps_after_automatic_rotations(Int32 rotations, Double scale) in /home/domingo/allegiance-codex-p695/tests/Allegiance.ClientCore.MonoGame.Tests/P695HumanShipUpdatesLiveTests.cs:line 143
+     at Allegiance.ClientCore.MonoGame.Tests.P695HumanShipUpdatesLiveTests.Human_joins_moves_and_warps_after_automatic_rotations(Int32 rotations, Double scale) in $WORKTREE/tests/Allegiance.ClientCore.MonoGame.Tests/P695HumanShipUpdatesLiveTests.cs:line 143
    at InvokeStub_P695HumanShipUpdatesLiveTests.Human_joins_moves_and_warps_after_automatic_rotations(Object, Span`1)
    at System.Reflection.MethodBaseInvoker.InvokeWithFewArgs(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)
 Results File: /tmp/p695/before-live-2.trx

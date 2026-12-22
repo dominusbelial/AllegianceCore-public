@@ -1,7 +1,7 @@
 # TRANSPORT_T7 — flip WOPR onto TCP + live test against the real C# server
 
 Date: 2026-08-30
-Branch: `port-transport` (repo `/home/domingo/Development/Allegiance`)
+Branch: `port-transport` (repo `$NATIVE_SRC`)
 Base: `3758e159` (T7 Part A) then `ff8551e9` (T7 Part B)
 Scope: `src/Wopr/Wopr/{Configuration.cs,TeamDirector.cs}`, `VS2022/{Allegiance.sln,TransportLiveTest.vcxproj,TransportLiveTest.cpp}`. `AllegianceCore/` untouched (read-only). `TcpTransport.h/.cpp`, `ITransport.h`, `DirectPlayTransport.*`, `messagecore.h`, `Messages.cpp` untouched (the one suspected layer issue is documented in §5, not fixed here, per task rules).
 
@@ -17,7 +17,7 @@ Scope: `src/Wopr/Wopr/{Configuration.cs,TeamDirector.cs}`, `VS2022/{Allegiance.s
 
 **This is the first T1–T5 code to run against something real, and it completes the full FEDMSG logon handshake over TCP against the live C# server.**
 
-The C++ `FedMessaging` + `TcpTransport` (with the app-GUID-independent TCP path) connected to `192.168.0.140:6073`, exchanged a real `FM_C_LOGONREQ`/`FM_S_LOGONACK`, was **validated** (`fValidated=1`), got a **shipID assigned** (fresh id each run: 8097 then 8098), and received the post-logon `FM_S_SET_CLUSTER` (fmid 7). Actual stdout reproduced at the bottom (§4).
+The C++ `FedMessaging` + `TcpTransport` (with the app-GUID-independent TCP path) connected to `$LAN_HOST:6073`, exchanged a real `FM_C_LOGONREQ`/`FM_S_LOGONACK`, was **validated** (`fValidated=1`), got a **shipID assigned** (fresh id each run: 8097 then 8098), and received the post-logon `FM_S_SET_CLUSTER` (fmid 7). Actual stdout reproduced at the bottom (§4).
 
 One caveat: the running server accepts the connection and assigns ship ids, so the two independent runs returned **different** ship ids (8097, 8098) — each a live assignment, not a cached reply.
 
@@ -47,19 +47,19 @@ Status: **done, committed `3758e159`**.
 
 Default behavior unchanged: `src/Wopr/Wopr/App.config` has no `UseTcpTransport` key, so `bool.TryParse(null,…)` → false → DirectPlay, identical to today.
 
-### Part A build evidence (real Windows build, VM 192.168.0.240)
+### Part A build evidence (real Windows build, VM $LAN_HOST)
 
 Because AllegianceInterop links `clintlib.lib`, and `clintlib.lib` only exists in `Allegiance.sln`, the pipeline builds Utility;ClintLib first, then the two Wopr surfaces. All three verbatim:
 
 Surface A.1 — AllegianceInterop (`Wopr.sln`, FZDebug-NoYellowComm|x86):
 ```
-  AllegianceInterop.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\AllegianceInterop\AllegianceInterop.dll
+  AllegianceInterop.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\AllegianceInterop\AllegianceInterop.dll
 SURFACE_A_EXIT=0
 ```
 
 Surface A.2 — Wopr csproj (`Wopr.sln /t:Wopr`):
 ```
-  Wopr -> C:\Users\domingo\Allegiance\src\Wopr\Wopr\bin\x86\FZDebug-NoYellowComm\Wopr.exe
+  Wopr -> C:\Users\USER\Allegiance\src\Wopr\Wopr\bin\x86\FZDebug-NoYellowComm\Wopr.exe
 WOPR_EXIT=0
 ```
 
@@ -67,7 +67,7 @@ Dep — `Allegiance.sln /t:Utility;ClintLib` → `CLINT_EXIT=0`, both `.lib`s em
 
 `grep -c 'error C\d+' / error MSB / fatal error` across both Part A logs = **0**. The only remaining diagnostics in the AllegianceInterop log are the two benign `LNK4099` PDB warnings for the prebuilt `AllegianceSecurityd.lib` (seen in T2/T6, not errors).
 
-### Host-only build accommodations (extracted copy on 192.168.0.240 only — not git-tree)
+### Host-only build accommodations (extracted copy on $LAN_HOST only — not git-tree)
 
 1. **Toolset retarget.** The VM registers only v145 and v180 MSVC toolsets. Every `VS2022/*.vcxproj` hardcodes `v143`, and `src/Wopr/AllegianceInterop/AllegianceInterop.vcxproj` FZDebug-NoYellowComm|Win32 hardcodes **`v141_xp`** (others v141). The Prep step replaced `v141_xp`,`v141`,`v143` → `v145` across all `*.vcxproj` on the extracted copy only (`RETARGET_FILES_MODIFIED=57` files). This is the same accommodation T2/T4/T5/T6 documented, extended to cover the v141 family that Part A's Interop config uses.
 2. **Stale post-build xcopy disabled.** `AllegianceInterop.vcxproj` has a hardcoded post-build `xcopy ..\objs…\FZDebug\AllegianceInterop\AllegianceInterop.* …\Wopr\bin\FZDebug` that references a directory layout this build never produces (T6 §3 proved it pre-existing). Crucially, that `MSB3073` failure **aborts the Wopr.csproj build** (Wopr has a project reference to the DLL). On the extracted copy only, the `<Command>` was replaced with `rem T7 host-only: stale xcopy disabled` so it cannot abort the dependent C# build. This is a build-environment fix, not a repo change.
@@ -106,10 +106,10 @@ Link iteration history (each fixed, documented):
 
 ## §4. LIVE RUNTIME — verbatim captured stdout (authoritative)
 
-Reproducible; ship id is freshly assigned each connection. Run on VM 192.168.0.240, connecting to the live server at `192.168.0.140:6073` (independent `Test-NetConnection ... -Port 6073` = `True` from the VM). Full output, verbatim from `transport_live_run.log`:
+Reproducible; ship id is freshly assigned each connection. Run on VM $LAN_HOST, connecting to the live server at `$LAN_HOST:6073` (independent `Test-NetConnection ... -Port 6073` = `True` from the VM). Full output, verbatim from `transport_live_run.log`:
 
 ```
-T7 TransportLiveTest -- FedMessaging over TcpTransport vs 192.168.0.140:6073
+T7 TransportLiveTest -- FedMessaging over TcpTransport vs $LAN_HOST:6073
 C++ FMD_C_LOGONREQ fixed size = 1128 bytes
 [t0] calling JoinSession...
 [t+] JoinSession hr=0x00000000 connected=1

@@ -135,7 +135,7 @@ Per-task protocol:
 | Board_refund_… | 2/3 | 0/20 | clean 3/3 |
 | Multi_mission_disconnect_… | 2/3 | 0/20 | clean 3/3 |
 
-Build: `/home/domingo/.dotnet/dotnet build -m:8` → 0 warnings, 0 errors.
+Build: `~/.dotnet/dotnet build -m:8` → 0 warnings, 0 errors.
 
 **Residual full-suite failures (all out of P472's top-5 scope, pre-existing load
 flakes).** The three full-suite runs still show a rotating set of live-socket

@@ -101,9 +101,9 @@ and broadcasts exactly the multipliers native uses.
   any, and use a synthetic `Gas`.
 - A client test: a decoded `SIDE_ATTRIBUTE_CHANGE(76)` lands in
   `ClientWorld`.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite with
-  `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
+  `~/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
   pre-existing documented live-wire timing flakes are acceptable, and each
   one seen must be named.
 

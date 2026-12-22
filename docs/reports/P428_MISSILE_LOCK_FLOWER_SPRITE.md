@@ -54,7 +54,7 @@ Both assets sit at the root of the artwork tree (the port's established
 - `$ALLEGIANCE_ARTWORK_PATH/plockbmp.mdl`  (64×64)
 - `$ALLEGIANCE_ARTWORK_PATH/lockedbmp.mdl` (64×64)
 
-(defaults to `/home/domingo/Development/Artwork` when the env var is unset, exactly like
+(defaults to `$ARTWORK` when the env var is unset, exactly like
 `GaugeTextureSource`/`RockTextureSource`.)
 
 ## 3. Implementation

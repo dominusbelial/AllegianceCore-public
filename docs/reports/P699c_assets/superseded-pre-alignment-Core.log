@@ -1,4 +1,4 @@
-Test run for /home/domingo/allegiance-codex-p699c/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)
+Test run for $WORKTREE/tests/Allegiance.Core.Tests/bin/Debug/net10.0/Allegiance.Core.Tests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
 [xUnit.net 00:00:32.64]     Allegiance.Core.Tests.P699bPodLoadTests.Hundred_pods_per_side_return_with_native_rescue_capable_launch_traffic [FAIL]
   Failed Allegiance.Core.Tests.P699bPodLoadTests.Hundred_pods_per_side_return_with_native_rescue_capable_launch_traffic [31 s]
@@ -7,8 +7,8 @@ A total of 1 test files matched the specified pattern.
 Expected: 0
 Actual:   2
   Stack Trace:
-     at Allegiance.Core.Tests.P699bPodLoadTests.Run(Boolean rescueTraffic) in /home/domingo/allegiance-codex-p699c/tests/Allegiance.Core.Tests/P699bPodLoadTests.cs:line 155
-   at Allegiance.Core.Tests.P699bPodLoadTests.Hundred_pods_per_side_return_with_native_rescue_capable_launch_traffic() in /home/domingo/allegiance-codex-p699c/tests/Allegiance.Core.Tests/P699bPodLoadTests.cs:line 18
+     at Allegiance.Core.Tests.P699bPodLoadTests.Run(Boolean rescueTraffic) in $WORKTREE/tests/Allegiance.Core.Tests/P699bPodLoadTests.cs:line 155
+   at Allegiance.Core.Tests.P699bPodLoadTests.Hundred_pods_per_side_return_with_native_rescue_capable_launch_traffic() in $WORKTREE/tests/Allegiance.Core.Tests/P699bPodLoadTests.cs:line 18
    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
   Standard Output Messages:
@@ -25,8 +25,8 @@ Actual:   2
      at System.Threading.Thread.<Join>g____PInvoke|56_0(ObjectHandleOnStack __thread_native, Int32 __millisecondsTimeout_native)
    at System.Threading.Thread.<Join>g____PInvoke|56_0(ObjectHandleOnStack __thread_native, Int32 __millisecondsTimeout_native)
    at System.Threading.Thread.Join(Int32 millisecondsTimeout)
-   at Allegiance.Core.Transport.TcpTransport.Shutdown() in /home/domingo/allegiance-codex-p699c/src/Allegiance.Core/Transport/TcpTransport.cs:line 533
-   at Allegiance.Core.Tests.Transport.P670SendStallTests.Departed_peer_bytes_remain_in_host_window_totals(TransportMode mode) in /home/domingo/allegiance-codex-p699c/tests/Allegiance.Core.Tests/Transport/P670SendStallTests.cs:line 151
+   at Allegiance.Core.Transport.TcpTransport.Shutdown() in $WORKTREE/src/Allegiance.Core/Transport/TcpTransport.cs:line 533
+   at Allegiance.Core.Tests.Transport.P670SendStallTests.Departed_peer_bytes_remain_in_host_window_totals(TransportMode mode) in $WORKTREE/tests/Allegiance.Core.Tests/Transport/P670SendStallTests.cs:line 151
    at Allegiance.Core.Tests.Transport.P670SendStallTests.Departed_peer_bytes_remain_in_host_window_totals(TransportMode mode)
    at InvokeStub_P670SendStallTests.Departed_peer_bytes_remain_in_host_window_totals(Object, Span`1)
    at System.Reflection.RuntimeMethodInfo.Invoke(Object obj, BindingFlags invokeAttr, Binder binder, Object[] parameters, CultureInfo culture)

@@ -73,8 +73,8 @@ don't physically interact with stations at all.
   Reuse an existing docking test and show it still passes.
 - Live: ram an enemy base in the MonoGame client. The ship bounces, the
   hull drops, and the station's hull drops on the HUD target readout.
-- `/home/domingo/.dotnet/dotnet build` → 0 warnings, 0 errors.
-- `/home/domingo/.dotnet/dotnet test` → 3 consecutive clean runs.
+- `~/.dotnet/dotnet build` → 0 warnings, 0 errors.
+- `~/.dotnet/dotnet test` → 3 consecutive clean runs.
 
 ## Deliverables
 

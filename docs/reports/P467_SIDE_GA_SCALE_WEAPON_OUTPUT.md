@@ -156,7 +156,7 @@ launcher's side factor into the expected damage:
 - `AsteroidCombatLiveTests.Same_side_friendly_missile_damages_the_asteroid…`
 - `ProbeCombatLiveTests.Same_side_friendly_missile_damages_the_probe…`
 
-**Whole-solution build** `/home/domingo/.dotnet/dotnet build`: **0 warnings,
+**Whole-solution build** `~/.dotnet/dotnet build`: **0 warnings,
 0 errors**.
 
 **`dotnet test` — 3 consecutive runs.** No failure in any run is attributable to

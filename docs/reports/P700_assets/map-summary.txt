@@ -1,4 +1,4 @@
-Command: dotnet tools/missiondump/bin/Debug/net10.0/missiondump.dll /home/domingo/Development/Artwork/PCore001.igc /home/domingo/Development/Artwork/m2xspiderw.igc
+Command: dotnet tools/missiondump/bin/Debug/net10.0/missiondump.dll $ARTWORK/PCore001.igc $ARTWORK/m2xspiderw.igc
 
 m2xspiderw.igc  MAP  clusters=13  warps=44  stations=2  asteroids=134
   sector 1050 'Ganymede'  seed=371  home=True  active=False  posters=globe4  planet=nebplnt33bmp

@@ -47,7 +47,7 @@ look from real renders before committing to replacing every effect.
   (a) confirm the MGCB effect build fails here and quote the error;
   (b) prepare the `.fx` sources plus exact `mgfxc` commands for
   **DesktopGL and Android** profiles so Domingo (or the Windows VM
-  192.168.0.240, which has DirectX natively, see the `allegiance-windows-build`
+  $LAN_HOST, which has DirectX natively, see the `allegiance-windows-build`
   notes) can produce `.mgfxo` files;
   (c) build the spike's **runtime-loading path** (`new Effect(GraphicsDevice,
   File.ReadAllBytes(...))`) so precompiled `.mgfxo` files drop in with no
@@ -129,10 +129,10 @@ look from real renders before committing to replacing every effect.
 ## Verification and deliverables
 
 - You are running in a **dedicated git worktree**,
-  `/home/domingo/Development/AllegianceCore-p543`, already on branch
+  `~/Development/AllegianceCore-p543`, already on branch
   **`spike/p543-vfx`**. Commit on that **current branch**, **not master**.
   Never run `git checkout master`, `git merge` or `git push`, and never touch
-  `/home/domingo/Development/AllegianceCore`; that's the main repo the rest
+  `$REPO`; that's the main repo the rest
   of the queue uses. Confirm with `git log -1` and `git branch --show-current`.
 - Whole-solution build, 0 warnings and 0 errors. No full test suite is
   needed for a spike branch, but run the ClientCore.MonoGame test project

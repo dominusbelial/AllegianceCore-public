@@ -5,7 +5,7 @@
 [client] ships: NATIVE .mdl meshes + native textures (--ships meshy to use the Meshy content models)
 [client] asteroids: NATIVE per-rock .mdl meshes + native textures (--asteroids imported to use the shared imported variants)
 [client] ambient space dust: density=1 (native Debris pref)
-[client] ship-art override: 0 entries from /home/domingo/Development/AllegianceCore/assets/ships/ship-art.json
+[client] ship-art override: 0 entries from $REPO/assets/ships/ship-art.json
 [monogame] lock sprite 'Partial': 64x64 'plockbmp.mdl'
 [monogame] lock sprite 'Full': 64x64 'lockedbmp.mdl'
 [monogame] feedback art 'conejectpoddisplaybmp': 172x44 'conejectpoddisplaybmp.mdl'
@@ -60,7 +60,7 @@
 [sim] SHIP_RESET #3 — snapped to server pose, cookie 0x04
 [monogame] briefing dismissed
 [autoproof] autoshot queued: proof_t006.1_sOmega_cchase (t=6.1s after launch)
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t006.1_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t006.1_sOmega_cchase.png
 [sim] SHIP_RESET #4 — snapped to server pose, cookie 0x05
 [monogame] audio: projectile ambient start
 [monogame] audio: projectile ambient start
@@ -209,7 +209,7 @@
 [monogame] audio: hit sound OtherShield (target 8101, vol 0.215)
 [monogame] audio: hit sound OtherShield (target 8103, vol 0.152)
 [monogame] audio: hit sound OtherShield (target 8100, vol 0.223)
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t009.4_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t009.4_sOmega_cchase.png
 [monogame] audio: projectile ambient start
 [monogame] audio: projectile ambient start
 [monogame] audio: projectile ambient start
@@ -597,7 +597,7 @@
 [monogame] audio: hit sound OtherShield (target 8103, vol 0.142)
 [monogame] audio: hit sound OtherShield (target 8101, vol 0.204)
 [P448b] dead-reckon re-seed corrections: n=477 mean=0.293m max=0.916m
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t012.7_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t012.7_sOmega_cchase.png
 [sim] SHIP_RESET #7 — snapped to server pose, cookie 0x08
 [monogame] audio: projectile ambient start
 [monogame] audio: projectile ambient start
@@ -986,7 +986,7 @@
 [monogame] audio: hit sound OtherHull (target 8101, vol 0.191)
 [monogame] audio: hit sound OtherShield (target 8103, vol 0.131)
 [monogame] audio: hit sound OtherHull (target 8102, vol 0.133)
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t015.9_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t015.9_sOmega_cchase.png
 [sim] SHIP_RESET #10 — snapped to server pose, cookie 0x0B
 [monogame] audio: projectile ambient start
 [monogame] audio: projectile ambient start
@@ -1175,7 +1175,7 @@
 [monogame] audio: projectile ambient stop
 [monogame] audio: projectile ambient stop
 [monogame] audio: projectile ambient stop
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t018.2_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t018.2_sOmega_cchase.png
 [sim] SHIP_RESET #12 — snapped to server pose, cookie 0x0D
 [monogame] audio: projectile ambient start
 [monogame] audio: projectile ambient start
@@ -1287,7 +1287,7 @@
 [monogame] audio: projectile ambient stop
 [monogame] audio: projectile ambient stop
 [P448b] dead-reckon re-seed corrections: n=465 mean=0.338m max=1.010m
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t021.4_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t021.4_sOmega_cchase.png
 [sim] SHIP_RESET #15 — snapped to server pose, cookie 0x10
 [monogame] audio: projectile ambient start
 [monogame] audio: projectile ambient start
@@ -1372,7 +1372,7 @@
 [monogame] audio: projectile ambient stop
 [monogame] audio: projectile ambient stop
 [monogame] audio: projectile ambient stop
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t024.7_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t024.7_sOmega_cchase.png
 [sim] SHIP_RESET #18 — snapped to server pose, cookie 0x13
 [monogame] audio: projectile ambient start
 [monogame] audio: projectile ambient start
@@ -1533,7 +1533,7 @@
 [monogame] audio: projectile ambient stop
 [monogame] audio: projectile ambient stop
 [monogame] audio: projectile ambient stop
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t027.9_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t027.9_sOmega_cchase.png
 [sim] SHIP_RESET #21 — snapped to server pose, cookie 0x16
 [monogame] audio: projectile ambient start
 [monogame] audio: projectile ambient start
@@ -1660,7 +1660,7 @@
 [monogame] audio: projectile ambient stop
 [monogame] audio: projectile ambient stop
 [monogame] audio: projectile ambient stop
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t030.1_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t030.1_sOmega_cchase.png
 [sim] SHIP_RESET #23 — snapped to server pose, cookie 0x18
 [P448b] dead-reckon re-seed corrections: n=552 mean=0.386m max=1.256m
 [monogame] audio: projectile ambient start
@@ -1802,7 +1802,7 @@
 [monogame] audio: projectile ambient stop
 [monogame] audio: hit sound OtherShield (target 8103, vol 0.014)
 [monogame] audio: hit sound OtherShield (target 8100, vol 0.006)
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t033.4_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t033.4_sOmega_cchase.png
 [sim] SHIP_RESET #26 — snapped to server pose, cookie 0x1B
 [monogame] audio: projectile ambient start
 [monogame] audio: projectile ambient start
@@ -1840,49 +1840,49 @@
 [monogame] audio: projectile ambient stop
 [monogame] audio: projectile ambient stop
 [monogame] audio: station ambient stop (station 24465)
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t036.6_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t036.6_sOmega_cchase.png
 [sim] SHIP_RESET #29 — snapped to server pose, cookie 0x1E
 [monogame] audio: projectile ambient stop
 [sim] SHIP_RESET #30 — snapped to server pose, cookie 0x1F
 [autoproof] autoshot queued: proof_t039.9_sOmega_cchase (t=39.9s after launch)
 [sim] SHIP_RESET #31 — snapped to server pose, cookie 0x20
 [P448b] dead-reckon re-seed corrections: n=344 mean=0.404m max=1.331m
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t039.9_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t039.9_sOmega_cchase.png
 [sim] SHIP_RESET #32 — snapped to server pose, cookie 0x21
 [autoproof] autoshot queued: proof_t042.2_sOmega_cchase (t=42.2s after launch)
 [sim] SHIP_RESET #33 — snapped to server pose, cookie 0x22
 [eject] tip: mcp-b001-8868 ejected
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t042.2_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t042.2_sOmega_cchase.png
 [sim] SHIP_RESET #34 — snapped to server pose, cookie 0x23
 [sim] SHIP_RESET #35 — snapped to server pose, cookie 0x24
 [eject] tip: mcp-b002-3169 ejected
 [P448b] dead-reckon re-seed corrections: n=419 mean=0.536m max=10.150m
 [autoproof] autoshot queued: proof_t045.4_sOmega_cchase (t=45.4s after launch)
 [sim] SHIP_RESET #36 — snapped to server pose, cookie 0x25
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t045.4_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t045.4_sOmega_cchase.png
 [sim] SHIP_RESET #37 — snapped to server pose, cookie 0x26
 [sim] SHIP_RESET #38 — snapped to server pose, cookie 0x27
 [autoproof] autoshot queued: proof_t048.6_sOmega_cchase (t=48.6s after launch)
 [sim] SHIP_RESET #39 — snapped to server pose, cookie 0x28
 [P448b] dead-reckon re-seed corrections: n=390 mean=0.530m max=1.298m
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t048.6_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t048.6_sOmega_cchase.png
 [sim] SHIP_RESET #40 — snapped to server pose, cookie 0x29
 [sim] SHIP_RESET #41 — snapped to server pose, cookie 0x2A
 [autoproof] autoshot queued: proof_t051.9_sOmega_cchase (t=51.9s after launch)
 [sim] SHIP_RESET #42 — snapped to server pose, cookie 0x2B
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t051.9_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t051.9_sOmega_cchase.png
 [sim] SHIP_RESET #43 — snapped to server pose, cookie 0x2C
 [P448b] dead-reckon re-seed corrections: n=413 mean=0.494m max=1.453m
 [autoproof] autoshot queued: proof_t054.1_sOmega_cchase (t=54.1s after launch)
 [sim] SHIP_RESET #44 — snapped to server pose, cookie 0x2D
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t054.1_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t054.1_sOmega_cchase.png
 [sim] SHIP_RESET #45 — snapped to server pose, cookie 0x2E
 [sim] SHIP_RESET #46 — snapped to server pose, cookie 0x2F
 [eject] tip: mcp-b005-4667 ejected
 [autoproof] autoshot queued: proof_t057.4_sOmega_cchase (t=57.4s after launch)
 [sim] SHIP_RESET #47 — snapped to server pose, cookie 0x30
 [P448b] dead-reckon re-seed corrections: n=378 mean=0.602m max=10.500m
-[autoproof] screenshot saved: /home/domingo/Development/AllegianceCore/docs/reports/P578_assets/proof_t057.4_sOmega_cchase.png
+[autoproof] screenshot saved: $REPO/docs/reports/P578_assets/proof_t057.4_sOmega_cchase.png
 [sim] SHIP_RESET #48 — snapped to server pose, cookie 0x31
 [eject] tip: mcp-b005-4667 was killed
 [sim] SHIP_RESET #49 — snapped to server pose, cookie 0x32

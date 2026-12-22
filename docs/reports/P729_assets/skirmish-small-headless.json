@@ -15,7 +15,7 @@
     3
   ],
   "Timestamp": "2026-10-18T21:31:55.3978636+00:00",
-  "Machine": "domingo-MS-02-Ultra",
+  "Machine": "dev-pc-Ultra",
   "Os": "Ubuntu 26.04.1 LTS",
   "LogicalCores": 24,
   "Runs": [

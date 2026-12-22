@@ -160,12 +160,12 @@ forget against a no-grant server); it passes again.
 
 ### Build
 
-`/home/domingo/.dotnet/dotnet build` (whole solution): **0 warnings, 0 errors**.
+`~/.dotnet/dotnet build` (whole solution): **0 warnings, 0 errors**.
 `tools/vizfight` (not in the `.slnx`, modified here) also builds **0/0**.
 
 ### Full suite, 3 consecutive runs
 
-`/home/domingo/.dotnet/dotnet test`, 3 runs. All P473 tests + RunHullMatrix
+`~/.dotnet/dotnet test`, 3 runs. All P473 tests + RunHullMatrix
 passed in every run. The only failures are pre-existing documented flakes /
 the known production bug (cite `docs/TEST_FLAKES.md`, P471):
 

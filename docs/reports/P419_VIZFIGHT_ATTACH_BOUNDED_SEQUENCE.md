@@ -4,7 +4,7 @@ Live-testing P418's `attach` showed the bots drifting to infinity with no
 leash and no narrative progression beyond one endless `Flight`. This stage
 fixes both, scales the fleet, and turns `attach` into a real load-test rig
 against the production server. Everything below is backed by the live run in
-this session against `192.168.0.221:6073` (the production test server, with a
+this session against `$RIG_HOST:6073` (the production test server, with a
 real MonoGame client on the same side observing the same fleet).
 
 Relationship to P418: extends the wire-only spectator-client choreography with
@@ -164,17 +164,17 @@ Beats and why:
 
 ---
 
-## Live verification performed (production server 192.168.0.221:6073)
+## Live verification performed (production server $RIG_HOST:6073)
 
 A real `vizfight attach ... 24` ran for 5+ minutes with a **real MonoGame
 `--capture` client** connected to the SAME server on the SAME side (auto-seats
 side 0, matching the fleet). Both views showed the same fleet at the same time:
 
-- **Web spectator** (`http://192.168.0.140:7861/`): HUD `ships: 28`, sector
+- **Web spectator** (`http://$LAN_HOST:7861/`): HUD `ships: 28`, sector
   Holokine. Snapshots at sim 62 / 164 / 357 (~1 min / 2.7 min / 5 min) each show
   the fleet **clustered within the central asteroid/station area — not drifted
   to the map edges** (bounded-over-time confirmed at all three times).
-- **MonoGame client** (headless `--capture 192.168.0.221 6073 P419Cam 200 ...`,
+- **MonoGame client** (headless `--capture $RIG_HOST 6073 P419Cam 200 ...`,
   4279 frames): cockpit/overview frames show ~25–30 yellow friendly contact
   chevrons in a loose formation in **Holokine** — the same fleet the web view
   renders.

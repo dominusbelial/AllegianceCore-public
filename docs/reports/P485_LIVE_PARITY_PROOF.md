@@ -187,7 +187,7 @@ Named follow-up carried forward: **obstacle-aware navigation (or a supported co-
 
 ## 6. Build and tests
 
-- Whole-solution build `/home/domingo/.dotnet/dotnet build AllegianceCore.slnx` → **0 warnings, 0 errors**.
+- Whole-solution build `~/.dotnet/dotnet build AllegianceCore.slnx` → **0 warnings, 0 errors**.
 - New live test `ClientReadyUpUnfreezesNormalMapLiveTests` — red on unfixed, green on fixed; passes **3/3 in isolation** and in all three full-suite runs.
 - Full suite via `scripts/run-tests.sh` (the P471 sequential runner), **3 consecutive runs**:
 

@@ -1,7 +1,7 @@
 # TRANSPORT_T6 — thread a "use TCP" choice from WOPR's managed API down to `FedMessaging`
 
 Date: 2026-08-30
-Branch: `port-transport` (repo `/home/domingo/Development/Allegiance`)
+Branch: `port-transport` (repo `$NATIVE_SRC`)
 Base: `fc61046b T5: FedMessaging transport selector (TcpTransport vs DirectPlayTransport), default unchanged`
 Scope: **additive** — three constructor levels, exactly six files: `src/clintlib/clintlib.{h,cpp}`, `src/Wopr/AllegianceInterop/{NativeClient,ClientConnection}.{h,cpp}`. `AllegianceCore/` untouched. `TcpTransport.h`/`.cpp`, `ITransport.h`, `DirectPlayTransport.{h,cpp}`, `messagecore.h`, `Messages.cpp` untouched (T1-T5 own that layer). **No existing call site's behavior changes** — every new parameter defaults to (or explicitly passes) `false`, so WinTrek's `BaseClient()` and any existing WOPR C# caller keep DirectPlay exactly as before.
 
@@ -73,9 +73,9 @@ I used **C++/CLI constructor delegation** (`: ClientConnection(artpath, false)` 
 
 ---
 
-## 2. Verbatim build evidence (real Windows build, host 192.168.0.240)
+## 2. Verbatim build evidence (real Windows build, host $LAN_HOST)
 
-Sync: repo tar (top-level `Allegiance/` component, `--exclude=.git --exclude=Debug --exclude=Release`, 8,699,009 bytes, 1,955 entries); prior `C:\Users\domingo\Allegiance` removed before extracting. Retarget `v143→v145` on the extracted copy only (`RETARGET_OCCURRENCES=64`, same as T5; host lacks v143). MSBuild 18.9.1 via vswhere.
+Sync: repo tar (top-level `Allegiance/` component, `--exclude=.git --exclude=Debug --exclude=Release`, 8,699,009 bytes, 1,955 entries); prior `C:\Users\USER\Allegiance` removed before extracting. Retarget `v143→v145` on the extracted copy only (`RETARGET_OCCURRENCES=64`, same as T5; host lacks v143). MSBuild 18.9.1 via vswhere.
 
 Two surfaces, both in `Allegiance.sln`→`Wopr.sln` mapping: `Debug|Win32` in `Allegiance.sln` maps to `FZDebug-NoYellowComm|Win32` for both `Utility` (`:312-313`) and `ClintLib` (`:420-421`), so surface 1 builds the same config T5 proved. Wopr `FZDebug-NoYellowComm|x86` → `FZDebug-NoYellowComm|Win32` (`Wopr.sln:94-95`).
 
@@ -93,8 +93,8 @@ Build summary block (verbatim from `build_t6.ps1` run):
 ===== PRESENT_CLINTLIB=True
 ===== PRESENT_INTEROP_DLL=False  <- false NEGATIVE: my check path had a spurious \x86\; actual DLL exists (§3)
 ===== RESULT_CHECK_FAIL
-===== LOG1=C:\Users\domingo\AppData\Local\Temp\build_t6_surface1.log
-===== LOG2=C:\Users\domingo\AppData\Local\Temp\build_t6_surface2.log
+===== LOG1=C:\Users\USER\AppData\Local\Temp\build_t6_surface1.log
+===== LOG2=C:\Users\USER\AppData\Local\Temp\build_t6_surface2.log
 ```
 
 ### Surface 1 — `Allegiance.sln /t:Utility;ClintLib` (Win32, v145, Debug⇒FZDebug-NoYellowComm) — verbatim tail
@@ -102,8 +102,8 @@ Build summary block (verbatim from `build_t6.ps1` run):
 Full run in `build_t6_surface1.log` (UTF-16LE). Relevant tail, verbatim (only diagnostics + the two target emissions):
 
 ```
-C:\Users\domingo\Allegiance\src\zlib\ztime.cpp(104,1): warning C4172: returning address of local variable or temporary : timeString [...\ZLibrary.vcxproj]
-  ZLibrary.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\ZLib\Zlib.lib
+C:\Users\USER\Allegiance\src\zlib\ztime.cpp(104,1): warning C4172: returning address of local variable or temporary : timeString [...\ZLibrary.vcxproj]
+  ZLibrary.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\ZLib\Zlib.lib
   pch.cpp
   allegdb.cpp
   CollisionEntry.cpp
@@ -120,14 +120,14 @@ C:\Users\domingo\Allegiance\src\zlib\ztime.cpp(104,1): warning C4172: returning 
   Utility.cpp
   Generating Code...
   TcpTransport.cpp
-  Utility.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
+  Utility.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\_Utility\Utility.lib
   pch.cpp
   appmsg.cpp
   AutoDownload.cpp
   badwords.cpp
   clintlib.cpp
   Generating Code...
-  ClintLib.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
+  ClintLib.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\ClintLib\ClintLib.lib
 ```
 
 `UTIL_CLINT_EXIT=0`, `ERROR_LINES_1=0`. The only diagnostic is the pre-existing `ztime.cpp C4172` (seen in T1–T5, unrelated). `clintlib.cpp` recompiled against the new `BaseClient(bool)` — the threading compiles and links clean. **Green.**
@@ -152,10 +152,10 @@ Compile + link of the edited TU's and the DLL emission all succeed; the **only**
      Creating library ..\..\..\objsv145\FZDebug-NoYellowComm\AllegianceInterop\AllegianceInterop.lib and object ..\..\..\objsv145\FZDebug-NoYellowComm\AllegianceInterop\AllegianceInterop.exp
 AllegianceSecurityd.lib(DrmChecker.obj) : warning LNK4099: PDB 'AllegianceSecurity.pdb' was not found ... linking object as if no debug info [...]
 AllegianceSecurityd.lib(stdafx.obj) : warning LNK4099: PDB 'AllegianceSecurity.pdb' was not found ... linking object as if no debug info [...]
-  AllegianceInterop.vcxproj -> C:\Users\domingo\Allegiance\objsv145\FZDebug-NoYellowComm\AllegianceInterop\AllegianceInterop.dll
+  AllegianceInterop.vcxproj -> C:\Users\USER\Allegiance\objsv145\FZDebug-NoYellowComm\AllegianceInterop\AllegianceInterop.dll
   0 File(s) copied
   File not found - AllegianceInterop.*
-C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppCommon.targets(166,5): error MSB3073: The command "xcopy C:\Users\domingo\Allegiance\src\Wopr\AllegianceInterop\..\..\objsv141_xp\FZDebug\AllegianceInterop\AllegianceInterop.* C:\Users\domingo\Allegiance\src\Wopr\AllegianceInterop\..\Wopr\bin\FZDebug /s /d /y [...vcxproj]
+C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppCommon.targets(166,5): error MSB3073: The command "xcopy C:\Users\USER\Allegiance\src\Wopr\AllegianceInterop\..\..\objsv141_xp\FZDebug\AllegianceInterop\AllegianceInterop.* C:\Users\USER\Allegiance\src\Wopr\AllegianceInterop\..\Wopr\bin\FZDebug /s /d /y [...vcxproj]
 C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Microsoft\VC\v180\Microsoft.CppCommon.targets(166,5): error MSB3073: :VCEnd" exited with code 4. [...vcxproj]
 ```
 

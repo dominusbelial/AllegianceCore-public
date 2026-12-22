@@ -82,9 +82,9 @@ feedback at all. Native shakes the view under afterburner and on impacts:
   offset and power 0 produces none.
 - A live check if possible: fly with afterburner and describe the shake.
 - A config test that the FOV value is read and applied, and that the default is 50°.
-- Whole-solution build with `/home/domingo/.dotnet/dotnet build`, 0
+- Whole-solution build with `~/.dotnet/dotnet build`, 0
   warnings and 0 errors. Full suite with
-  `/home/domingo/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
+  `~/.dotnet/dotnet test`, 3 consecutive clean runs. Only the
   pre-existing documented live-wire timing flakes are acceptable, and each
   one seen must be named.
 
