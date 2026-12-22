@@ -1,9 +1,17 @@
 namespace Allegiance.ClientCore.MonoGame.Vr;
 
 /// <summary>Receives each finished frame for a head-mounted display. The game
-/// library knows only this seam; the OpenXR code lives in the desktop head's
-/// Allegiance.ClientCore.Vr project, so the shared library and the browser and
-/// Android heads carry no VR dependency.</summary>
+/// library knows only this seam; the OpenXR code lives in the
+/// <c>Allegiance.ClientCore.Vr</c> project, which both heads reference (the
+/// DesktopGL head at
+/// <c>src/Allegiance.ClientCore.MonoGame/Allegiance.ClientCore.MonoGame.csproj:34</c>,
+/// and the Android/Quest head at P1117,
+/// <c>src/Allegiance.ClientCore.Android/Allegiance.ClientCore.Android.csproj:111</c>
+/// — its <c>VrActivity.cs</c> runs the immersive OpenXR activity). Only the
+/// browser head carries no OpenXR dependency
+/// (<c>src/Allegiance.ClientCore.Game.Browser/Allegiance.ClientCore.Game.Browser.csproj</c>
+/// compiles this seam with the shared library and nothing from
+/// <c>Allegiance.ClientCore.Vr</c>).</summary>
 public interface IVrFrameSink : IDisposable
 {
     /// <summary>Called once per frame on the render thread at the start of the

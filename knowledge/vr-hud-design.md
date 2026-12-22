@@ -29,10 +29,17 @@ large and hard to use (`knowledge/vr-client-survey.md`, "Milestone 2 in the head
 
 ## Constraints
 
-- **No motion controllers.** Input is a joystick and keyboard, or a HOTAS with some keyboard. There is no wrist or
-  hand UI and no pointing at panels; every HUD element is read, not touched, and is switched with keys or stick
-  buttons *(decided 2026-11 by ragesaq, in Port's working session 2026-11-25: "this game wont have motion controls,
-  so no wrist UI or anything like that")*. HOTAS support itself is deferred (node `ragesaq-006`).
+- **Controllers fly the ship and point at screens; the HUD is read, not touched.** ragesaq's 2026-11 constraint ruled
+  out wrist or hand UI and pointing at HUD elements, and that part still holds: every HUD element is read, and is
+  switched with keys or stick buttons. Motion controllers are input since P1115, though: the sticks, grips and
+  triggers fly the ship through the pad's own roles and dead zone (`Vr/VrFlightMapping.cs`, `Game1.VrInput.cs`
+  `ApplyVrFlight`), and the aim pose is a pointer on the screens that already have a pointer surface — the docked
+  hangar and loadout, the starmap, the intro and connect screens — hit-tested on the screen quad the VR frame shows
+  (`Game1.VrInput.cs` `ReadVrPointerMouse`, `Vr/VrScreenPointer.cs`); in flight that trigger fires and points at
+  nothing. The bindings are one OpenXR action set (`Vr/VrActionCatalog.cs`), and keyboard and gamepad keep working
+  beside it *(read: the files named)*. HOTAS support has landed as well: per-device joystick profiles bind each axis
+  and command to a named device, so a stick and a throttle can be separate USB devices *(read:
+  `Flight/JoystickBindings.cs`, `Game1.cs:1180`)*.
 - **Drawn in each eye pass.** Every element is drawn into both eye images with that eye's view and projection, so
   each has a real depth (decided above).
 - **The flat game keeps its bytes.** The flat HUD is unchanged with `--vr` absent or on any VR failure (prime rule 3

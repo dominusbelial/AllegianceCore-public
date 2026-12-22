@@ -48,11 +48,14 @@ namespace Allegiance.Core.Sim;
 /// <c>GetExperienceMultiplier()</c> (<c>stationIGC.cpp:142-145</c>); this port's
 /// ships have no accumulated experience (Ship.cs:880-881), so the multiplier is
 /// 1.0 — stated, not silently dropped.</item>
-/// <item><b>Repair path retained structurally.</b> A negative <paramref name="amount"/>
+/// <item><b>Repair path is live.</b> A negative <paramref name="amount"/>
 /// (repair) restores the hull fraction capped at 1.0, per
-/// <c>stationIGC.cpp:147-156</c> minus the ThingSite bookkeeping; no repair
-/// source exists yet, so it is dead code in practice (same precedent as
-/// <see cref="Ship.ReceiveDamage"/>'s repair branch, Ship.cs:906-914).</item>
+/// <c>stationIGC.cpp:147-156</c> minus the ThingSite bookkeeping. Nanite gun
+/// rounds carry a negative <c>Power</c>, so the combat pass's station hit
+/// (<c>Model/Sector.cs:2667-2673</c>) and the blast queue
+/// (<c>Model/Sector.cs:4346</c>) reach it; the launcher earns the NaniteStation
+/// skill (<c>Station.cs:601-602</c>). Real-shot proof:
+/// <c>tests/Allegiance.ClientCore.Tests/SC2NaniteSupportLiveTests.cs:194</c>.</item>
 /// <item><b>Invulnerability gates simplified.</b> The native early-return
 /// (<c>stationIGC.cpp:126-133</c>) combines three conditions: the mission param
 /// <c>bInvulnerableStations</c> (NOT decoded by this port — mission parameters
@@ -521,8 +524,14 @@ public sealed class Station : IStationIgc, ISideVisible
         if (amount < 0.0f)
         {
             // Repair path (stationIGC.cpp:147-156): heals hull fraction, clipped
-            // at 1.0 (can't over-repair). No repair source exists yet — dead code
-            // in practice, retained for faithfulness (Ship.cs:906-914 precedent).
+            // at 1.0 (can't over-repair). Live: a nanite gun's round carries a
+            // negative Power, so the combat pass's station hit
+            // (Model/Sector.cs:2667-2673, ord.Power * gaMul) and the blast queue
+            // (Model/Sector.cs:4346) both reach this branch; the friendly gate
+            // does not stop it (BlastDamage.Suppressed requires amount >= 0;
+            // BlastDamage.cs:24-27). The launcher earns NaniteStation here
+            // (Station.cs:601-602); real-shot proof in
+            // tests/Allegiance.ClientCore.Tests/SC2NaniteSupportLiveTests.cs:194.
             ArmorFraction -= amount * dtmArmor / maxArmor;
             if (ArmorFraction > 1.0f) ArmorFraction = 1.0f;
             dr = DamageResult.NoDamage;

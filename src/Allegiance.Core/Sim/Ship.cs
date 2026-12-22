@@ -5717,10 +5717,21 @@ public sealed partial class Ship : Model, IShipIgc
     /// earlier so it reaches repairs too (<c>shipIGC.cpp:1238-1242</c>, the
     /// <c>Student 8/3/2022 ... to apply to repairs</c> placement). Both weapon
     /// damage (positive) and nanite repair (negative) output scale by it.</item>
-    /// <item><b>Repair path retained structurally.</b> A negative <paramref name="amount"/>
+    /// <item><b>Repair path is live.</b> A negative <paramref name="amount"/>
     /// (repair) restores hull fraction capped at 1.0, per
-    /// <c>shipIGC.cpp:1244-1267</c> minus the repair-stat awarding; no repair
-    /// source exists yet, so it is dead code in practice.</item>
+    /// <c>shipIGC.cpp:1244-1267</c>, and awards the launcher's nanite repair
+    /// credit (P299, the <c>shipIGC.cpp:1257-1266</c> points below). Real repair
+    /// sources deliver it: a nanite gun is a weapon whose projectile
+    /// <c>Power</c> is negative (the wingman retreat exemption reads the same
+    /// sign, <c>Ship.cs:9601</c>), so the combat pass's direct hit
+    /// (<see cref="Sector"/>'s <c>ReceiveDamage</c> call at
+    /// <c>Model/Sector.cs:2511-2517</c>, <c>ord.Power * gaMul</c>) and the blast
+    /// queue (<c>Model/Sector.cs:4326</c>) both reach this branch, and the
+    /// friendly-fire gate lets a negative round through to a same-side hull
+    /// (<c>Model/Sector.cs:2469-2482</c>). Exercised with real shots by
+    /// <c>tests/Allegiance.ClientCore.Tests/P911TrainingArenaTests.cs:218</c> and
+    /// <c>SC2NaniteSupportLiveTests.cs:120</c>, and directly by
+    /// <c>tests/Allegiance.Core.Tests/NaniteThreatBonusTests.cs:160</c>.</item>
     /// </list>
     /// The armor factor <c>dtmArmor</c> is <b>not</b> hardcoded: it is the
     /// decoded damage matrix <c>DamageConstants[type][hull.DefenseType]</c>

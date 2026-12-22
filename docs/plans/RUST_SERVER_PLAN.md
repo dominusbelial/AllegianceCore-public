@@ -1,5 +1,11 @@
 # RS2 · Port the dedicated Allegiance server to Rust
 
+**Status: STOPPED — frozen on 2026-12-13 by the owner.** The Rust server port is stopped: no further
+Rust dispatch runs, the Rust tree and the RS2 artifacts stay as they were on that date, and the C#
+server stays the only authoritative dedicated server. This file is kept as the record of the
+4 December 2026 decision and its plan; read it as history, not as an active plan. The stop
+supersedes every schedule, phase and gate below.
+
 **Decision, 4 December 2026.** Port the entire dedicated server on Hermes. Optimize the time it takes to simulate a crowded fight and deliver its updates. C# at `85ec8623` defines the initial contract. Final acceptance uses the then-current C# release candidate on the UM690. Domingo owns acceptance. There are no approved Rust gameplay or wire deviations.
 
 ## One-page summary

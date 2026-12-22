@@ -15,16 +15,22 @@ Landing: this repo `master` (Domingo pushes). Client-only — no server/Core cha
   jump-to-name dialog; `gamescreen.cpp:916` empties the substring on load.
 
 ## Scope decision (brief: "scope the filter to whatever ServerListing genuinely carries")
-`ServerListing` (this port's client mirror of the lobby's read projection) carries:
-`Id, Name, Address, Port, PlayerCount, MaxPlayers, MissionName, CoreFile, Version,
-RegisteredUtc, LastSeenUtc`. It does NOT carry native's game-mode-type metadata
-(conquest/deathmatch/prosperity/countdown/artifact/flags/territorial) nor lives /
-scores-count / developments / zone — those `FilterDialogPopup` combos are
-explicitly out of scope (named follow-up if someone later surfaces that metadata
-server-side). The safe, real, faithful minimum is native's name-substring filter,
-ported as a case-insensitive substring match; this port extends it to the other
-genuinely-carried string columns shown in the row (`MissionName`, `Address`) so it
-is useful on real listings.
+`ServerListing` (this port's client mirror of the lobby's read projection,
+`src/Allegiance.ClientCore.Game/ServerListing.cs:17-77`) carries `Id, Name, Address, Port,
+PlayerCount, MaxPlayers, MissionName, CoreFile, Version, RegisteredUtc, LastSeenUtc`, plus the
+optional fields added since (`Game`, `Verified`, `IdentityServerId`, `MinClientVersion`, `Missions`,
+`CurrentGames`/`MaxGames`, `Location`, `PercentLoad`, `StartTimeUtc`, `PasswordRequired`,
+`WebSocketUrl`). At P274 the listing carried no native game-mode metadata, so native's
+`FilterDialogPopup` combos were out of scope and only the name-substring filter was built. That is
+no longer true: `GameParams` (`src/Allegiance.ClientCore.Game/LobbyGameMetadata.cs:24-60`) carries
+the native `MissionInfo` settings — developments, lives, scores count, the object-model ("zone")
+column, the seven winning conditions, the rank window and the running/waiting state — which the
+directory publishes from the server's live mission (P806, P866 end to end), and
+`LobbyGameFilters.Apply` (`src/Allegiance.ClientCore.Game/LobbyGameSort.cs:284-304`) now evaluates
+native's whole `GameScreenFilter::operator()` (`WinTrek/gamescreen.cpp:933-999`), the eleven
+Yes/No/DontCare combos of the filter dialog. The name-substring predicate built here is still the
+one that rule uses (`ServerListing.Matches`, `ServerListing.cs:212-220`); a listing that publishes
+no settings is hidden while any flag is set rather than guessed at.
 
 ## What was built (client-only, small text filter — not a new modal framework)
 - `src/Allegiance.ClientCore.MonoGame/ServerListing.cs` — new pure,
