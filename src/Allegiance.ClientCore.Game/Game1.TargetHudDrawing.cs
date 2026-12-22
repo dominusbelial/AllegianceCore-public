@@ -24,7 +24,10 @@ public sealed partial class Game1
     private void DrawHudShipTags(HudModel model, bool modern)
     {
         if (!model.FlightVisible || model.Context.Contacts.Count == 0) return;
-        if (modern && _hudSettings.ColorBlindSafe)
+        // MA012 — BOTH skins honour the colour-blind-safe flag: the side-tag
+        // chevrons map through the same HudPalette safe palette Modern always
+        // used (the `modern` gate kept Classic on native side colours).
+        if (_hudSettings.ColorBlindSafe)
         {
             _colourBlindShipTags.Clear();
             foreach (var tag in _drawShipTags) _colourBlindShipTags.Add(tag with { Colour = HudPalette.Side(tag.Colour) });

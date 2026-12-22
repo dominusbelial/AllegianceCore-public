@@ -325,11 +325,7 @@ public sealed class RadarBracketRenderer
                     if (offscreen == OffscreenRule.EdgeDot) DrawEdgeDot(c, colorBlindSafe);
                     continue;
                 }
-                Color? side = c.SideColor is { } color
-                    ? (colorBlindSafe
-                        ? HudPalette.Side(new Color(color.R, color.G, color.B, color.A))
-                        : new Color(color.R, color.G, color.B, color.A))
-                    : null;
+                Color? side = SideColour(c.SideColor, colorBlindSafe);
                 DrawContact(new RadarContact((RadarContactType)c.Kind,
                     new(c.Position.X, c.Position.Y), c.OnScreen, c.Opacity, side,
                     c.Selected, c.BuildSpot,
@@ -366,9 +362,8 @@ public sealed class RadarBracketRenderer
     /// ordinary contact under <see cref="OffscreenRule.EdgeDot"/>.</summary>
     private void DrawEdgeDot(in HudContact c, bool colorBlindSafe)
     {
-        Color col = c.SideColor is { } sc
-            ? (colorBlindSafe ? HudPalette.Side(new Color(sc.R, sc.G, sc.B, sc.A)) : new Color(sc.R, sc.G, sc.B, sc.A))
-            : ContactColour((RadarContactType)c.Kind, null);
+        Color col = SideColour(c.SideColor, colorBlindSafe)
+            ?? ContactColour((RadarContactType)c.Kind, null);
         float a = Math.Clamp(c.Opacity, 0f, 1f);
         var p = new Vector2(c.Position.X, c.Position.Y);
         // 5x5 pip centred on the clamped edge point; slightly transparent so it
@@ -400,6 +395,21 @@ public sealed class RadarBracketRenderer
         }
         finally { _sb.End(); }
     }
+
+    /// <summary>MA012 — the pure per-contact side-colour mapping shared by the
+    /// block, edge-pip and native-icon passes (and by BOTH skins: Classic gets
+    /// it from Game1's radar delegate, Modern from ModernHudRenderer.Draw).
+    /// OFF returns the contact's REAL side colour (P372 — native colours every
+    /// side-bearing blip by <c>pside-&gt;GetColor()</c>, radarimage.cpp:682-685),
+    /// so Classic is pixel-identical with the option off; ON returns the same
+    /// <see cref="HudPalette.Side"/> safe hue Modern has always used. Pure and
+    /// GPU-free so the mapping is unit-testable without a graphics device.</summary>
+    public static Color? SideColour(HudColor? sideColor, bool colorBlindSafe)
+        => sideColor is { } c
+            ? colorBlindSafe
+                ? HudPalette.Side(new Color(c.R, c.G, c.B, c.A))
+                : new Color(c.R, c.G, c.B, c.A)
+            : null;
 
     /// <summary>Resolve the colour a contact should be drawn with. A contact
     /// that supplies a real <paramref name="sideColour"/> (P372 — every ship
@@ -567,11 +577,7 @@ public sealed class RadarBracketRenderer
             {
                 var c = contacts[i];
                 if (OffscreenHidden(c, offscreen)) continue;
-                Color? side = c.SideColor is { } color
-                    ? (colorBlindSafe
-                        ? HudPalette.Side(new Color(color.R, color.G, color.B, color.A))
-                        : new Color(color.R, color.G, color.B, color.A))
-                    : null;
+                Color? side = SideColour(c.SideColor, colorBlindSafe);
                 DrawNativeIcon(new RadarContact((RadarContactType)c.Kind,
                     new(c.Position.X, c.Position.Y), c.OnScreen, c.Opacity, side,
                     c.Selected, c.BuildSpot,

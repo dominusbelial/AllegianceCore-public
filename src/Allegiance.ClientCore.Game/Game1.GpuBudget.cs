@@ -40,7 +40,10 @@ public sealed partial class Game1
     private void InitializeHudSkins()
     {
         var resources = new HudSkinResources(
-            model => _radarRenderer.Draw(model, GraphicsDevice.Viewport),
+            // MA012 — the Classic radar pass honours the colour-blind-safe flag
+            // (Modern passes it itself at ModernHudRenderer.Draw; Jet draws its
+            // own radar and never calls this delegate).
+            model => _radarRenderer.Draw(model, GraphicsDevice.Viewport, _hudSettings.ColorBlindSafe),
             DrawHudShipTags, DrawEjectDeathOverlays, DrawCommandHud,
             DrawChat, DrawCargoHud, DrawFlightPartsHud)
         {

@@ -119,6 +119,16 @@ public class HudRenderer
     /// </summary>
     public bool SelectionBracket { get; set; }
 
+    /// <summary>MA012 — the colour-blind-safe palette flag: a live, per-frame
+    /// value that <see cref="Game1"/> sets from
+    /// <see cref="HudSettings.ColorBlindSafe"/> before every draw (the same
+    /// P805b pattern as <see cref="SelectionBracket"/>). Default false =
+    /// today's colours, so Classic is pixel-identical with the option off; on,
+    /// the Classic target-selection bracket routes through
+    /// <see cref="HudPalette.SelectionBracket"/> — the same safe palette the
+    /// Modern bracket, the radar contacts and the ship side tags use.</summary>
+    public bool ColorBlindSafe { get; set; }
+
     /// <summary>
     /// HUD-21 — the 3-D target-model preview render target for this frame,
     /// set by the game (Game1) right before <see cref="Draw"/> when an
@@ -2755,7 +2765,11 @@ public class HudRenderer
         float toEdge = MathF.Min(MathF.Min(v.Center.X, v.Center.Y), MathF.Min(_viewportWidth - v.Center.X, _viewportHeight - v.Center.Y));
         if (half > toEdge + 10f) half = MathF.Max(toEdge + 10f, 8f);
         float thickness = TargetSelectionStyle.ThicknessFor(v.Engaged);
-        Color col = v.SideColor is { } side ? new(side.R, side.G, side.B, side.A) : TargetSelectionStyle.ColorFor(v.Engaged, v.IsEnemy);
+        // MA012 — one shared colour function for both skins: OFF is exactly the
+        // pre-MA012 pick (real side colour, else the P376 friend/foe/neutral
+        // tone); ON routes through HudPalette like the Modern bracket.
+        Color col = HudPalette.SelectionBracket(ColorBlindSafe, v.SideColor, v.IsEnemy,
+            v.SideColor is { } side ? new(side.R, side.G, side.B, side.A) : TargetSelectionStyle.ColorFor(v.Engaged, v.IsEnemy));
 
         var c = v.Center;
         // Top / right / bottom / left — a full continuous border (no open corners).

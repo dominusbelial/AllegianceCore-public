@@ -2440,7 +2440,7 @@ public sealed partial class Game1
             missionCountdown: hud.Info.Countdown,
             buffers: _hudSnapshotBuffers);
         _hudRenderer.TargetPaneApart = _vrEyesDrawn && VrHudZoned(model);
-        ActiveHud.Draw(model, new(GraphicsDevice.Viewport, _hudTargetModelPreview, _hudSettings.SelectionBracketOn));
+        ActiveHud.Draw(model, new(GraphicsDevice.Viewport, _hudTargetModelPreview, _hudSettings.SelectionBracketOn, _hudSettings.ColorBlindSafe));
         KeepVrHudModel(model);
         DrawTargetNoMatchFeedback();
         if (model.Visible && _hudSkinNotice is not null && _nowSeconds < _hudSkinNoticeUntil)

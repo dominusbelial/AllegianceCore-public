@@ -3692,6 +3692,17 @@ list in **reverse**.
   `screens` parity row → scenarios). Report `docs/reports/SKINS_1A_BASELINE_P980.md`.
 - **HUD renderer** — `Rendering/HudRenderer.cs` (shared model +
   Classic), `Rendering/ModernHudRenderer.cs` (Modern override). P786 report.
+- **Colour-blind safe palette (MA012)** — `HudSettings.ColorBlindSafe`
+  (`Rendering/HudSettings.cs`, the graphics-options panel's "Colour-blind safe
+  palette" row, `Game1.GpuBudget.cs`) is honoured by BOTH skins through one
+  palette: `Rendering/ModernHudRenderer.cs`'s `HudPalette` (safe side hues +
+  friend/foe/neutral relationship tones). Classic routes through the same
+  palette via `HudPalette.SelectionBracket` (target-selection bracket,
+  `HudRenderer.DrawTargetSelectionBracket`), `RadarBracketRenderer.SideColour`
+  (radar contacts, fed by Game1's radar delegate) and `HudPalette.Side` (ship
+  side tags, `Game1.TargetHudDrawing.cs`). Off = today's colours exactly
+  (Classic stays pixel-identical); the flag reaches the Classic renderer per
+  frame on `HudDrawFrame.ColorBlindSafe`.
 - **Weapon row and target placement (P1091)** — Classic and Modern place the mounted systems list as measured rows in
   `src/Allegiance.ClientCore.Game/Rendering/HudRenderer.cs`. Modern measures the target caption and own gauges before selecting
   the bottom layout in `src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.TargetPane.cs`. Raster proof and captures

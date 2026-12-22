@@ -18,5 +18,8 @@ public interface IHudSkinRenderer : IDisposable
 }
 
 /// <summary>Value-only frame inputs, borrowed for this draw. The preview is a
-/// shared render target, never owned or disposed by a skin.</summary>
-public readonly record struct HudDrawFrame(Viewport Viewport, Texture2D? TargetModelPreview, bool SelectionBracket);
+/// shared render target, never owned or disposed by a skin.
+/// <paramref name="ColorBlindSafe"/> is MA012 — the live
+/// <see cref="HudSettings.ColorBlindSafe"/> flag the Classic skin reads for its
+/// target-selection bracket (default false = today's colours).</summary>
+public readonly record struct HudDrawFrame(Viewport Viewport, Texture2D? TargetModelPreview, bool SelectionBracket, bool ColorBlindSafe = false);

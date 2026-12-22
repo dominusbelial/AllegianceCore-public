@@ -409,9 +409,8 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         float half = target.ScreenRadius is { } radius and > 0f ? MathF.Max(radius * 1.05f, 8f) : TargetSelectionStyle.HalfSize;
         float toEdge = MathF.Min(MathF.Min(target.Center.X, target.Center.Y), MathF.Min(_viewportWidth - target.Center.X, _viewportHeight - target.Center.Y));
         if (half > toEdge + 10f) half = MathF.Max(toEdge + 10f, 8f);
-        Color color = target.SideColor is { } side ? new(side.R, side.G, side.B, side.A) : TargetSelectionStyle.ColorFor(target.Engaged, target.IsEnemy);
-        if (_settings.ColorBlindSafe) color = target.SideColor is { } nativeSide
-            ? HudPalette.Side(new(nativeSide.R, nativeSide.G, nativeSide.B)) : HudPalette.Relationship(target.IsEnemy);
+        Color color = HudPalette.SelectionBracket(_settings.ColorBlindSafe, target.SideColor, target.IsEnemy,
+            target.SideColor is { } side ? new(side.R, side.G, side.B, side.A) : TargetSelectionStyle.ColorFor(target.Engaged, target.IsEnemy));
         color = Color.Lerp(color, Color.White, .28f);
         foreach (int x in new[] { -1, 1 }) foreach (int y in new[] { -1, 1 })
         {
@@ -824,6 +823,22 @@ public static class HudPalette
     private static readonly Color[] SafeSides = [new(86,180,233),new(230,159,0),new(0,158,115),new(240,228,66),new(204,121,167),new(0,114,178)];
     // Blue/orange plus neutral white; marker shapes carry relationship as well.
     public static Color Relationship(bool? enemy) => enemy switch { true => new(255, 179, 71), false => new(86, 180, 233), _ => new(224, 231, 235) };
+    /// <summary>MA012 — the single target-selection-bracket colour function the
+    /// Classic and Modern skins share (<see cref="ModernHudRenderer"/> and
+    /// <see cref="HudRenderer"/> both route through it). OFF returns
+    /// <paramref name="unflagged"/> — the caller's pre-MA012 pick (real side
+    /// colour, else the P376 friend/foe/neutral <c>TargetSelectionStyle</c>
+    /// tone) — so Classic stays pixel-identical with the option off. ON maps a
+    /// real side through <see cref="Side"/> (the same safe palette the radar
+    /// and ship tags use) and a side-less target through
+    /// <see cref="Relationship"/> (friend/foe/neutral), exactly as Modern always
+    /// did.</summary>
+    public static Color SelectionBracket(bool colorBlindSafe, HudColor? sideColor, bool? enemy, Color unflagged)
+        => colorBlindSafe
+            ? sideColor is { } native
+                ? Side(new Color(native.R, native.G, native.B))
+                : Relationship(enemy)
+            : unflagged;
     public static Color Side(Color color)
     {
         // Preserve side identity by nearest native side hue rather than treating

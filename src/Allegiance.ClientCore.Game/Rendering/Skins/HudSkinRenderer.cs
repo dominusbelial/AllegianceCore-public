@@ -31,17 +31,20 @@ public sealed class HudSkinRenderer : IHudSkinRenderer
     {
         if (_modern is null) _resources.Radar(model);
         _resources.ShipTags(model, _modern is not null);
-        ApplyTargetPresentation(_drawing, frame.TargetModelPreview, frame.SelectionBracket);
+        ApplyTargetPresentation(_drawing, frame.TargetModelPreview, frame.SelectionBracket, frame.ColorBlindSafe);
         _drawing.Draw(model, frame.Viewport);
         if (_modern is null) _resources.PodDeath(model);
     }
 
-    /// <summary>Live target-pane texture and selection-box option, shared with
-    /// browser heads that call the same drawing implementation directly.</summary>
-    public static void ApplyTargetPresentation(HudRenderer drawing, Texture2D? preview, bool selectionBracket)
+    /// <summary>Live target-pane texture, selection-box option and (MA012)
+    /// colour-blind-safe flag, shared with browser heads that call the same
+    /// drawing implementation directly. The flag defaults to false so callers
+    /// that never wire the option keep today's colours.</summary>
+    public static void ApplyTargetPresentation(HudRenderer drawing, Texture2D? preview, bool selectionBracket, bool colorBlindSafe = false)
     {
         drawing.TargetModelPreview = preview;
         drawing.SelectionBracket = selectionBracket;
+        drawing.ColorBlindSafe = colorBlindSafe;
     }
 
     public void DrawCommand(HudModel model) => _resources.Command(model, _modern is null);

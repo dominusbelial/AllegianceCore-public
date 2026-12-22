@@ -451,8 +451,10 @@ public sealed class P804ClientLeadTests
         Assert.Contains("ActiveHud.Draw(model, new(GraphicsDevice.Viewport", game);
         // P988 moves Classic's external pass behind the prebound adapter,
         // retaining the same production radar and the original pass order.
+        // MA012 — the Classic delegate now also passes the colour-blind-safe
+        // flag (the same one Modern passes at its own _radar.Draw call).
         var resources = Src("Game1.GpuBudget.cs");
-        Assert.Contains("model => _radarRenderer.Draw(model, GraphicsDevice.Viewport)", resources);
+        Assert.Contains("model => _radarRenderer.Draw(model, GraphicsDevice.Viewport, _hudSettings.ColorBlindSafe)", resources);
         var adapter = Src(Path.Combine("Rendering", "Skins", "HudSkinRenderer.cs"));
         Assert.Contains("if (_modern is null) _resources.Radar(model);", adapter);
         var modern = Src(Path.Combine("Rendering", "ModernHudRenderer.cs"));
