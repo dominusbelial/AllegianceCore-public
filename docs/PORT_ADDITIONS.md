@@ -6,28 +6,29 @@ The brief's "First Flight" name has no matching identifier in this tree. The off
 
 | Name | Layer | Flag or setting | Default | Source | Approval |
 | --- | --- | --- | --- | --- | --- |
-| Radial visibility | presentation | `visuals.radialVisibility` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:158` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md`; commit `b1d8a26ce` |
-| Remote timeline | presentation | `visuals.remoteTimeline` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:165` | `docs/reports/REMOTE_TIMELINE_P985.md` |
-| View range | presentation | `visuals.viewRange` | 10000 | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:171` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
-| Subtle dust | presentation | `visuals.subtleDust` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:180` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
-| Sim stars | presentation | `visuals.simStars` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:181` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
-| Sim glare | presentation | `visuals.simGlare` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:182` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
-| Star streaks | presentation | `visuals.starStreaks` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:183` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
-| HDR scene | presentation | `visuals.space.hdrPipeline` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:187` | `docs/reports/HDR_FOUNDATION_P984.md`; commit `b1d8a26ce` |
-| ACES output curve | presentation | `visuals.space.hdrAces` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:194` | `docs/reports/HDR_FOUNDATION_P984.md` |
-| Sim palette | presentation | `visuals.space.simPalette` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:204` | `docs/reports/SIM_PALETTE_P989.md` |
-| Instant build hand-off | presentation | `visuals.constructionHandoff` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:212` | `docs/reports/CONSTRUCTION_EFFECT_P997.md` |
-| Loadout V2 | presentation | `visuals.hangar.loadoutV2` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:218` | `docs/reports/LOADOUT_V2_RENDERER_P1014.md`; commit `dd5614364` |
-| Jet HUD skin | presentation | `visuals.hud.jetSkin` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:225` | `docs/reports/JET_SKIN_SCAFFOLD_P1035.md` |
-| Full ship detail | presentation | `visuals.ships.fullDetail` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:230` | commit `c5d84d8a0`; report not found |
-| Aleph glimpse | presentation | `visuals.aleph.glimpse` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:237` | `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md` |
-| Aleph transit swell | presentation | `visuals.aleph.transitSwell` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:239` | `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md` |
-| Aleph bomb pulse | presentation | `visuals.aleph.bombPulse` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:241` | `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md` |
-| Per-engine trail | presentation | `visuals.trail.perEngine` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:244` | `P1154_REPORT.md` |
-| Compact HUD | presentation | `visuals.compactHud` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:251` | `docs/reports/COMPACT_MODERN_HUD_P1107.md`; commit `4d9e599f5` |
+| Radial visibility | presentation | `visuals.radialVisibility` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:168` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md`; commit `b1d8a26ce` |
+| Remote timeline | presentation | `visuals.remoteTimeline` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:175` | `docs/reports/REMOTE_TIMELINE_P985.md` |
+| View range | presentation | `visuals.viewRange` | 10000 | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:181` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
+| Subtle dust | presentation | `visuals.subtleDust` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:190` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
+| Sim stars | presentation | `visuals.simStars` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:191` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
+| Sim glare | presentation | `visuals.simGlare` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:192` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
+| Star streaks | presentation | `visuals.starStreaks` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:193` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
+| HDR scene | presentation | `visuals.space.hdrPipeline` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:197` | `docs/reports/HDR_FOUNDATION_P984.md`; commit `b1d8a26ce` |
+| ACES output curve | presentation | `visuals.space.hdrAces` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:204` | `docs/reports/HDR_FOUNDATION_P984.md` |
+| Sim palette | presentation | `visuals.space.simPalette` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:214` | `docs/reports/SIM_PALETTE_P989.md` |
+| Instant build hand-off | presentation | `visuals.constructionHandoff` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:222` | `docs/reports/CONSTRUCTION_EFFECT_P997.md` |
+| Loadout V2 | presentation | `visuals.hangar.loadoutV2` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:228` | `docs/reports/LOADOUT_V2_RENDERER_P1014.md`; commit `dd5614364` |
+| Jet HUD skin | presentation | `visuals.hud.jetSkin` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:235` | `docs/reports/JET_SKIN_SCAFFOLD_P1035.md` |
+| Full ship detail | presentation | `visuals.ships.fullDetail` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:240` | commit `c5d84d8a0`; report not found |
+| Aleph glimpse | presentation | `visuals.aleph.glimpse` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:247` | `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md` |
+| Aleph transit swell | presentation | `visuals.aleph.transitSwell` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:249` | `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md` |
+| Aleph bomb pulse | presentation | `visuals.aleph.bombPulse` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:251` | `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md` |
+| Per-engine trail | presentation | `visuals.trail.perEngine` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:254` | `P1154_REPORT.md` |
+| Explosion ejecta | presentation | `visuals.explosions.ejecta` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:261` | `EXPLOSION_EJECTA_FX1.md` |
+| Compact HUD | presentation | `visuals.compactHud` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:268` | `docs/reports/COMPACT_MODERN_HUD_P1107.md`; commit `4d9e599f5` |
 | Visual launch override | presentation | `--visuals key=on,...` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:163` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
 | Profile visual group | presentation | `player.json:visuals` | absent; table defaults | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:117` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
-| Visual options page | presentation | `Visuals` options group | follows flags | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:156` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
+| Visual options page | presentation | `Visuals` options group | follows flags | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:166` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
 | Enhanced explosion/smoke renderer | presentation | `--fx native,enhanced` | enhanced | `src/Allegiance.ClientCore.Game/Game1.Session.cs:172` | `docs/reports/P546_ENHANCED_EXPLOSIONS_AND_SMOKE.md` |
 | Effects quality tier | presentation | `--fx` requested tier | platform default | `src/Allegiance.ClientCore.Game/Game1.Session.cs:179` | `docs/reports/P579_ADOPT_VOLUMETRIC_EXPLOSIONS.md` |
 | Volumetric renderer choice | presentation | `--fx displaced` | RaymarchA | `src/Allegiance.ClientCore.Game/Game1.Session.cs:187` | `docs/reports/P582_VOLUMETRIC_BLACK_WORLD_AND_DISPLACED_EROSION.md` |

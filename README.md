@@ -75,6 +75,8 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
   the native construction shell, aleph exit wobble, the ripcord spark ramp,
   a motion trail anchored at the model's authored `trail` point (native), and an
   optional one-ribbon-per-engine trail (`trail.perEngine`, default off).
+  Volumetric explosions can also throw out sparks, smoke and burning debris
+  (`explosions.ejecta`, default off).
 - Keyboard, mouse, joystick and gamepad, all rebindable (F6). F1 shows every key.
 - Crash-safe: a rolling log plus a crash log on every run, and missing
   optional art never takes the game down.

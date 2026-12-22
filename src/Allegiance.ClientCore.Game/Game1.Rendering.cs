@@ -1361,6 +1361,10 @@ public sealed partial class Game1
                     if (!OutsideRadialView(PoseConverter.ToXna(ex.Position), cameraEye))
                         _drawExplosions.Add(ex);
                 InjectVolumetricProof(_drawExplosions, ownSectorId, cameraEye, view, nowLocalMs);
+                // FX1 — runs without a live fireball too: the ejecta outlast it.
+                var ejecta = GatherExplosionEjecta(ownSectorId, cameraEye, view, nowLocalMs);
+                if (ejecta is not null)
+                    _ejectaRenderer!.DrawBehind(ejecta, cameraEye, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
                 if (_drawExplosions.Count > 0)
                 {
                     // P573 — the Volumetric tier replaces the fireball/smoke ball
@@ -1380,6 +1384,8 @@ public sealed partial class Game1
                     else
                         _explosionRenderer.Draw(_drawExplosions, ownSectorId, nowLocalMs, cameraEye, view, proj);
                 }
+                if (ejecta is not null)
+                    _ejectaRenderer!.DrawInFront(ejecta, cameraEye, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
 
                 // P364 — the projectile-impact spark (native AddHullHit debris
                 // bits, thinggeo.cpp:1324-1345). Under the Gate, drain the hits

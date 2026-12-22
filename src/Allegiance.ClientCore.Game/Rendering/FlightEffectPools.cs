@@ -14,6 +14,12 @@ public sealed class FlightEffectPools
     public ShieldFlareParticles Shields { get; } = new();
     public Flight.OwnShotEcho OwnShots { get; } = new();
     public WarpPulseController WarpPulses { get; } = new();
+    /// <summary>FX1 — null unless <c>visuals.explosions.ejecta</c> is live.</summary>
+    public ExplosionEjecta? Ejecta { get; private set; }
+
+    /// <summary>Create or drop the ejecta pool as the flag changes.</summary>
+    public ExplosionEjecta? SyncEjecta(bool enabled) =>
+        Ejecta = enabled ? Ejecta ?? new ExplosionEjecta() : null;
 
     public long Generation { get; private set; } = -1;
     public short? SectorId { get; private set; }
@@ -32,6 +38,7 @@ public sealed class FlightEffectPools
         Shields.Reset();
         OwnShots.Reset();
         WarpPulses.Reset();
+        Ejecta?.Reset();
         return true;
     }
 

@@ -58,6 +58,7 @@ public class RendererDisposalGuardTests
         "_enhancedExplosionRenderer",
         "_volumetricRenderer",
         "_displacedRenderer",
+        "_ejectaRenderer",          // FX1 — explosion ejecta
         "_post",
         "_shaders",
         "_nativeEffects",

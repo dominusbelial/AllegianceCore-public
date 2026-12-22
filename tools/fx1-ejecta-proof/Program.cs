@@ -1,0 +1,187 @@
+// FX1 — scripted explosions through the real Game1 frame loop, on a fixed replay clock.
+//
+//   fx1-ejecta-proof capture raymarch|displaced TYPE DIST on|off [OUT_DIR] [Low|Medium|High]
+//       One blast; prints a SHA-256 per frame at 0.1/0.3/0.8/2/4 s, and writes PNGs and a strip to OUT_DIR ("-" = none).
+//   fx1-ejecta-proof perf raymarch|displaced COUNT on|off CSV
+//       COUNT fighter-class blasts; the client's own frame telemetry goes to CSV.
+//
+// Run from the repository root with SDL_VIDEODRIVER=offscreen ALSOFT_DRIVERS=null. It uses only
+// types that predate FX1, so the same source also builds against an older tree for comparison.
+using System.IO.Compression;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using Allegiance.ClientCore.MonoGame;
+using Allegiance.ClientCore.MonoGame.Assets;
+using Allegiance.ClientCore.MonoGame.Diagnostics;
+using Allegiance.ClientCore.Replay;
+using Allegiance.ClientCore.Session;
+using Allegiance.ClientCore.State;
+using Allegiance.Core.Sim;
+using Allegiance.Core.Wire;
+using Allegiance.SinglePlayer.Benchmark;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using SimVec = Allegiance.Core.Collision.Vector3;
+
+internal static class Program
+{
+    private static readonly float[] Ages = [0.1f, 0.3f, 0.8f, 2f, 4f];
+
+    private static FieldInfo Info(string name) =>
+        typeof(Game1).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new MissingFieldException(name);
+    private static T Field<T>(Game1 game, string name) => (T)Info(name).GetValue(game)!;
+
+    private static int Main(string[] args)
+    {
+        string work = Path.GetFullPath(Path.Combine(".scratch", "fx1", Guid.NewGuid().ToString("N")));
+        Directory.CreateDirectory(work);
+        try { Run(args, work); return 0; }
+        catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+        finally { Directory.Delete(work, true); }
+    }
+
+    private static void Run(string[] args, string work)
+    {
+        bool capture = args[0] == "capture";
+        var technique = args[1] == "displaced" ? VolumetricTechnique.DisplacedSphereB : VolumetricTechnique.RaymarchA;
+        string flag = args[capture ? 4 : 3];
+        Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", work);
+        Environment.SetEnvironmentVariable("ALLEGIANCE_NOVSYNC", "1");
+        if (!capture) Environment.SetEnvironmentVariable("ALLEGIANCE_CLIENT_PERF_CSV", Path.GetFullPath(args[4]));
+        string? artwork = Environment.GetEnvironmentVariable("ALLEGIANCE_ARTWORK_PATH");
+        if (string.IsNullOrEmpty(artwork) || !Directory.Exists(artwork))
+        {
+            DesktopProofContent.WriteArtwork(work);
+            Environment.SetEnvironmentVariable("ALLEGIANCE_ARTWORK_PATH", artwork = work);
+        }
+        DesktopProofContent.WriteFonts(work);
+        using var game = new Game1(new Game1.LaunchOptions
+        {
+            Intro = true, WindowWidth = 960, WindowHeight = 540,
+            EffectsRequested = EffectsQuality.Volumetric, VolumetricTech = technique,
+            EffectsDetail = capture && args.Length > 6 ? Enum.Parse<EffectsDetail>(args[6]) : EffectsDetail.Medium,
+            VisualsOverride = "explosions.ejecta=" + flag,
+            Benchmark = BenchmarkCommand.Parse(["--benchmark", "replay:" + WriteReplay(work)]),
+            AssetSource = new DirectoryAssetSource(artwork)
+        });
+        game.Content.RootDirectory = work;
+        var hud = Info("_hudHidden");
+        // The telemetry overlay prints wall-clock timings; blank it so frames can be compared.
+        var overlay = typeof(ClientFrameTelemetry).GetProperty(nameof(ClientFrameTelemetry.Overlay))!;
+        void Frame()
+        {
+            hud.SetValue(game, true);
+            if (Info("_frameTelemetry").GetValue(game) is { } telemetry) overlay.SetValue(telemetry, "");
+            game.RunOneFrame();
+        }
+        for (int i = 0; i < 12; i++) Frame();
+        var replay = Field<BattleReplay>(game, "_benchReplay");
+        var session = Field<ConnectionSession>(game, "_session");
+
+        if (capture) Capture(game, replay, session, args, Frame);
+        else Perf(game, replay, session, int.Parse(args[2]), Frame);
+        if (Field<EffectsQuality>(game, "_effectsQuality") != EffectsQuality.Volumetric)
+            throw new InvalidOperationException("the Volumetric tier fell back");
+        Console.WriteLine($"FX1_PASS {string.Join(' ', args.Take(5).Where(a => !a.Contains('/')))}");
+    }
+
+    private static (Vector3 Eye, Vector3 Forward, Vector3 Right, Vector3 Up) Camera(Game1 game)
+    {
+        var (view, _, eye) = Field<(Matrix, Matrix, Vector3)>(game, "_frameCamera");
+        return (eye, new(-view.M13, -view.M23, -view.M33), new(view.M11, view.M21, view.M31), new(view.M12, view.M22, view.M32));
+    }
+
+    private static void Blast(ConnectionSession session, BattleReplay replay, int type, Vector3 p, Vector3 v)
+    {
+        session.World.Apply(new ExplosionEvent
+        {
+            Type = type, ClusterId = 1, Position = new(p.X, p.Y, p.Z), Velocity = new(v.X, v.Y, v.Z), Scale = 40
+        });
+        session.World.Explosions[^1].ReceivedLocalMs = replay.Frame * 1000L / 60;
+    }
+
+    private static void Capture(Game1 game, BattleReplay replay, ConnectionSession session, string[] args, Action frame)
+    {
+        int type = int.Parse(args[2]);
+        float distance = float.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture);
+        var cam = Camera(game);
+        // Up and clear of the player's own ship, drifting slowly to the right.
+        Blast(session, replay, type, cam.Eye + cam.Forward * distance + (cam.Up * 0.10f - cam.Right * 0.30f) * distance, cam.Right * distance * 0.01f);
+        int start = replay.Frame;
+        Color[]? strip = null;
+        int column = 0;
+        foreach (float age in Ages)
+        {
+            while (replay.Frame - start < (int)MathF.Round(age * 60f)) frame();
+            var gd = game.GraphicsDevice;
+            int w = gd.PresentationParameters.BackBufferWidth, h = gd.PresentationParameters.BackBufferHeight;
+            var pixels = new Color[w * h];
+            gd.GetBackBufferData(pixels);
+            string hash = Convert.ToHexStringLower(SHA256.HashData(MemoryMarshal.AsBytes(pixels.AsSpan())));
+            Console.WriteLine($"FX1_FRAME age={age:0.0} lit={pixels.Count(c => c.R + c.G + c.B > 60)} sha256={hash}");
+            if (args.Length <= 5 || args[5] == "-") continue;
+            Directory.CreateDirectory(args[5]);
+            for (int i = 0; i < pixels.Length; i++) pixels[i].A = 255;
+            using var image = new Texture2D(gd, w, h);
+            image.SetData(pixels);
+            using (var file = File.Create(Path.Combine(args[5], $"{args[1]}-type{type}-{args[4]}-{age:0.0}s.png")))
+                image.SaveAsPng(file, w, h);
+            // Half-size copies side by side: the whole sequence in one small image.
+            int sw = w / 2, sh = h / 2, total = sw * Ages.Length;
+            strip ??= new Color[total * sh];
+            for (int y = 0; y < sh; y++)
+                for (int x = 0; x < sw; x++)
+                {
+                    int at = y * 2 * w + x * 2;
+                    Color a = pixels[at], b = pixels[at + 1], c = pixels[at + w], d = pixels[at + w + 1];
+                    strip[y * total + column * sw + x] = new Color(
+                        (a.R + b.R + c.R + d.R) / 4, (a.G + b.G + c.G + d.G) / 4, (a.B + b.B + c.B + d.B) / 4, 255);
+                }
+            if (++column < Ages.Length) continue;
+            using var sheet = new Texture2D(gd, total, sh);
+            sheet.SetData(strip);
+            using var jpeg = File.Create(Path.Combine(args[5], $"{args[1]}-type{type}-{args[4]}-strip.jpg"));
+            sheet.SaveAsJpeg(jpeg, total, sh);
+        }
+    }
+
+    private static void Perf(Game1 game, BattleReplay replay, ConnectionSession session, int count, Action frame)
+    {
+        var cam = Camera(game);
+        var rng = new Random(1);
+        for (int i = 0; i < count; i++)
+        {
+            float d = 500f + 1500f * rng.NextSingle();
+            Blast(session, replay, i % 10 == 9 ? ExplosionType.BigShip : ExplosionType.SmallShip,
+                cam.Eye + cam.Forward * d + cam.Right * d * 0.8f * (rng.NextSingle() - 0.5f)
+                    + cam.Up * d * 0.45f * (rng.NextSingle() - 0.5f), Vector3.Zero);
+        }
+        // Walk the first five seconds of the blasts in 100 rendered frames, 1/20 s apart.
+        Console.WriteLine($"FX1_PERF first_csv_frame={Field<ClientFrameTelemetry>(game, "_frameTelemetry").FrameId + 1}");
+        for (int i = 0; i < 100; i++)
+        {
+            replay.Advance(session); replay.Advance(session);
+            frame();
+        }
+        Console.WriteLine("FX1_PERF gpu=" + (Field<GlFrameTimer?>(game, "_gpuTimer")?.Renderer ?? "no timer"));
+    }
+
+    private static string WriteReplay(string work)
+    {
+        string recording = Path.Combine(work, "flight.alr");
+        using var writer = new BinaryWriter(new GZipStream(File.Create(recording), CompressionLevel.Fastest));
+        writer.Write("P729RPL2");
+        void Packet(long us, byte[] message)
+        {
+            var packet = FedPacket.Pack(message);
+            writer.Write(us); writer.Write(packet.Length); writer.Write(packet);
+        }
+        var pose = ServerShipUpdate.FromValues(7, 0, default, 0, SimVec.Zero,
+            Orientation.Identity, SimVec.Zero, [0, 0, 0], .65f, 1, 1, 1, 1, 0, 1);
+        Packet(0, new ExportShip { ShipId = 7, SideId = 0, HullId = 1, CharacterName = "Pilot" }.Encode());
+        Packet(0, new SetCluster { Ship = pose, SectorId = 1 }.Encode());
+        Packet(12_000_000, new Ping().Encode());
+        return recording;
+    }
+}

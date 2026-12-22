@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Allegiance.ClientCore.State;
 
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
@@ -152,6 +153,15 @@ public static class VisualFlags
     /// (cost cap). Visual only: a game rule never reads it.</summary>
     public const string TrailPerEngineKey = "trail.perEngine";
 
+    /// <summary>FX1 — sparks, smoke and debris thrown out by explosions. Native has no
+    /// ejecta (effect/explosion.cpp:149-202 draws decals and the shock ring only). Effective
+    /// only on the Volumetric effects tier: <see cref="ExplosionEjectaActive"/>.</summary>
+    public const string ExplosionEjectaKey = "explosions.ejecta";
+
+    /// <summary>FX1 — the ejecta rule: the flag is on and the Volumetric tier is live.</summary>
+    public static bool ExplosionEjectaActive(VisualOptions visuals, EffectsQuality quality) =>
+        quality == EffectsQuality.Volumetric && visuals.IsOn(ExplosionEjectaKey);
+
     /// <summary>Every flag, in options-page order.</summary>
     public static IReadOnlyList<VisualFlag> Definitions { get; } = new[]
     {
@@ -247,6 +257,13 @@ public static class VisualFlags
             "one trail ribbon per engine (native draws one)",
             VisualFlagKind.Toggle,
             Hotkey: 'N'),
+        // FX1 — native explosions throw nothing outward.
+        new VisualFlag(
+            ExplosionEjectaKey,
+            "Explosion ejecta",
+            "sparks, smoke and debris (Volumetric effects only)",
+            VisualFlagKind.Toggle,
+            Hotkey: 'J'),
         // P1107 — a proportion/legibility pass for the Modern HUD. Visual only.
         new VisualFlag(
             CompactHudKey,

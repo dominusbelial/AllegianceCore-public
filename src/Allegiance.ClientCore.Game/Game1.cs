@@ -362,6 +362,7 @@ public sealed partial class Game1 : Game
     private Rendering.VolumetricRenderer? _volumetricRenderer;
     private Rendering.DisplacedSphereRenderer? _displacedRenderer;
     private bool _volumetricFallbackLogged;
+    private Rendering.ExplosionEjectaRenderer? _ejectaRenderer;   // FX1 — created on first use
 
     /// <summary>P573 — platform-family probe used to pick the effects-tier
     /// default: DesktopGL is the powerful case (Volumetric default); Android/iOS
@@ -2186,6 +2187,7 @@ public sealed partial class Game1 : Game
         _enhancedExplosionRenderer?.Dispose();
         _volumetricRenderer?.Dispose();   // P573
         _displacedRenderer?.Dispose();    // P573
+        _ejectaRenderer?.Dispose();
         _enhancedSmoke?.Dispose();
         _vfxAssets?.Dispose();
         // P547 — the post-processor owns the shader effects + depth/scene/bloom

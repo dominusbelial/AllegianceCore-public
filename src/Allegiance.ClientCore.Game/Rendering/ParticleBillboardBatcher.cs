@@ -274,14 +274,16 @@ public sealed class ParticleBillboardBatcher : IDisposable
     public readonly record struct AxisQuad(Vector3 CentreEye, Vector3 AxisA, Vector3 AxisB, Color Col);
 
     /// <summary>
-    /// Draw every axis-spanning quad in one batched additive call, each a
+    /// Draw every axis-spanning quad in one batched call, additive unless
+    /// <paramref name="blend"/> says otherwise, each a
     /// parallelogram spanned by <see cref="AxisQuad.AxisA"/> × half and
     /// <see cref="AxisQuad.AxisB"/> × half (native's forward/right decal
     /// convention, engine/context.cpp Decal::GetVertices). Centres are
     /// eye-relative. Same single-draw batching and state hygiene as
     /// <see cref="Draw"/>.
     /// </summary>
-    public void DrawAxisQuads(IReadOnlyList<AxisQuad> items, Texture2D tex, Matrix view, Matrix projection)
+    public void DrawAxisQuads(IReadOnlyList<AxisQuad> items, Texture2D tex, Matrix view, Matrix projection,
+        BlendState? blend = null)
     {
         if (items.Count == 0) return;
 
@@ -320,7 +322,7 @@ public sealed class ParticleBillboardBatcher : IDisposable
         _effect.CurrentTechnique.Passes[0].Apply();
 
         var gd = _effect.GraphicsDevice;
-        gd.BlendState = _additive;
+        gd.BlendState = blend ?? _additive;
         gd.RasterizerState = _cullNone;
         gd.DepthStencilState = DepthStencilState.DepthRead;
         gd.DrawUserIndexedPrimitives(

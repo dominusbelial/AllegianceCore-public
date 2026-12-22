@@ -4,6 +4,22 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## FX1 — explosion ejecta (2026-12-22)
+
+One Fast sweep: **18,102 cases; 18,090 passed / 5 failed / 7 not executed, 623.3 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 11.944 s, P744 factor 1.194). SDK 10.0.404, because the
+pinned 10.0.405 was not installed. Client rendering change only.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | failed the same way on the unmodified base | Ledgered golden mismatch |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | Two extra mining receipts at capacity | pass / pass / pass alone | Ledgered mining-receipt flake |
+| `P1047CompileBoundaryTests.Evaluated_browser_compile_set_and_assembly_exclude_desktop_only_types` | `dotnet msbuild` refused by the `global.json` SDK pin | pass when started outside the worktree | Environment, not a flake |
+| `RendererDisposalGuardTests.Every_disposable_renderer_field_is_disposed_in_UnloadContent` | New renderer missing from the guard's registry | pass after adding it | FX1 omission, fixed |
+
+Eight Fast executions exceeded the limit: SC2 nanite civ 25 / 3 (18.47 / 12.27 s), P796 civ 35 / 25
+(18.73 / 12.03 s), P750 (15.53 s), P1000 civ 3 (14.86 s), P814b (14.50 s), P999 civ 5 (12.61 s).
+
 ## P1155 — probe coverage + probe ambient voice budget (2026-12-19 UTC-05:00)
 
 One locked Fast sweep on the final P1155 tree (`~/allegiance-evidence/P1155/logs/fast-tier.log`,

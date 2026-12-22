@@ -1,0 +1,203 @@
+using Allegiance.ClientCore.MonoGame.Rendering;
+using Allegiance.ClientCore.State;
+using Allegiance.Core.Sim;
+using Microsoft.Xna.Framework;
+using Xunit;
+
+namespace Allegiance.ClientCore.MonoGame.Tests;
+
+/// <summary>FX1 — sparks, smoke and debris thrown out by Volumetric-tier explosions.</summary>
+public sealed class ExplosionEjectaTests
+{
+    private const short Sector = 3;
+    private static readonly Matrix LookAhead = Matrix.CreateLookAt(Vector3.Zero, Vector3.Forward, Vector3.Up);
+
+    private static ExplosionEntity Blast(int type, float x = 0f, float z = -1000f, float vx = 0f, long at = 0) => new()
+    {
+        Type = type, ClusterId = Sector, Position = new(x, 20f, z), Velocity = new(vx, 0f, 0f), ReceivedLocalMs = at
+    };
+
+    private static ExplosionEjecta At(long nowMs, EffectsDetail detail, params ExplosionEntity[] blasts)
+    {
+        var ejecta = new ExplosionEjecta();
+        Step(ejecta, nowMs, detail, blasts);
+        return ejecta;
+    }
+
+    private static void Step(ExplosionEjecta ejecta, long nowMs, EffectsDetail detail, params ExplosionEntity[] blasts)
+    {
+        ejecta.Observe(blasts, nowMs);
+        ejecta.Gather(Sector, Vector3.Zero, LookAhead, detail);
+    }
+
+    private static int Smoke(ExplosionEjecta e) => e.SmokeBehind.Count + e.SmokeInFront.Count;
+
+    [Fact]
+    public void Counts_grow_from_missile_to_station()
+    {
+        int[] order = [ExplosionType.Missile, ExplosionType.SmallShip, ExplosionType.BigShip,
+                       ExplosionType.SmallStation, ExplosionType.LargeStation];
+        var plans = order.Select(EjectaPlan.For).ToArray();
+        for (int i = 1; i < plans.Length; i++)
+        {
+            Assert.True(plans[i].Radius > plans[i - 1].Radius);   // speeds are proportional to it
+            Assert.True(plans[i].Sparks > plans[i - 1].Sparks);
+            Assert.True(plans[i].Smoke > plans[i - 1].Smoke);
+            Assert.True(plans[i].Debris > plans[i - 1].Debris);
+        }
+        Assert.Equal(default, EjectaPlan.For(99));
+    }
+
+    [Theory]
+    [InlineData(ExplosionType.Missile)]
+    [InlineData(ExplosionType.Mine)]
+    public void Missiles_and_mines_throw_sparks_only(int type)
+    {
+        var ejecta = At(100, EffectsDetail.High, Blast(type));
+        Assert.NotEmpty(ejecta.Sparks);
+        Assert.Empty(ejecta.Debris);
+        Assert.Equal(0, Smoke(ejecta));
+    }
+
+    [Theory]
+    [InlineData(ExplosionType.SmallShip)]
+    [InlineData(ExplosionType.BigShip)]
+    [InlineData(ExplosionType.SmallStation)]
+    [InlineData(ExplosionType.LargeStation)]
+    public void Ships_and_stations_throw_all_three_within_the_plan(int type)
+    {
+        var plan = EjectaPlan.For(type);
+        var ejecta = At(400, EffectsDetail.High, Blast(type));
+        Assert.Equal(plan.Debris, ejecta.Debris.Count);                       // none has burnt out yet
+        Assert.InRange(ejecta.Sparks.Count, 1, plan.Sparks + plan.Burning * 7);
+        Assert.InRange(Smoke(ejecta), plan.Smoke, plan.Smoke + plan.Burning * 4);
+        Assert.NotEmpty(ejecta.SmokeBehind);
+        Assert.NotEmpty(ejecta.SmokeInFront);
+    }
+
+    [Theory]
+    [InlineData(EffectsDetail.Low)]
+    [InlineData(EffectsDetail.Medium)]
+    [InlineData(EffectsDetail.High)]
+    public void Many_blasts_stay_under_the_cap_and_every_blast_keeps_a_share(EffectsDetail detail)
+    {
+        float scale = ExplosionEjecta.DetailScale(detail);
+        // Spread sideways so each chunk can be traced to its blast.
+        var blasts = Enumerable.Range(0, 100).Select(i => Blast(ExplosionType.SmallShip, x: i * 10_000f)).ToArray();
+        foreach (int now in new[] { 50, 100, 300, 800, 1500, 3000, 5000 })
+        {
+            var ejecta = At(now, detail, blasts);
+            Assert.InRange(ejecta.Sparks.Count, 0, (int)(ExplosionEjecta.MaxSparks * scale));
+            Assert.InRange(Smoke(ejecta), 0, (int)(ExplosionEjecta.MaxSmoke * scale));
+            Assert.InRange(ejecta.Debris.Count, 0, (int)(ExplosionEjecta.MaxDebris * scale));
+            if (now != 300) continue;
+            Assert.Equal((int)(ExplosionEjecta.MaxDebris * scale), ejecta.Debris.Count);
+            Assert.Equal(100, ejecta.Debris.Select(d => (int)MathF.Round(d.CentreEye.X / 10_000f)).Distinct().Count());
+        }
+        Assert.True(ExplosionEjecta.MaxSmoke <= EnhancedSmokeField.MaxSmokeOnScreen);
+    }
+
+    [Fact]
+    public void Far_more_blasts_than_the_cap_still_fill_it_exactly()
+    {
+        var blasts = Enumerable.Range(0, 3000).Select(i => Blast(ExplosionType.LargeStation, x: i)).ToArray();
+        var ejecta = At(300, EffectsDetail.High, blasts);
+        Assert.Equal(ExplosionEjecta.MaxDebris, ejecta.Debris.Count);
+        Assert.InRange(ejecta.Sparks.Count, 1, ExplosionEjecta.MaxSparks);
+        Assert.InRange(Smoke(ejecta), 1, ExplosionEjecta.MaxSmoke);
+    }
+
+    [Fact]
+    public void Same_blast_gives_the_same_frame_whatever_the_frame_rate_or_start_time()
+    {
+        var direct = At(900, EffectsDetail.High, Blast(ExplosionType.BigShip));
+
+        var stepped = new ExplosionEjecta();
+        var later = Blast(ExplosionType.BigShip, at: 50_000);
+        for (long t = 0; t <= 900; t += 45) Step(stepped, 50_000 + t, EffectsDetail.High, later);
+
+        Assert.Equal(direct.Sparks, stepped.Sparks);
+        Assert.Equal(direct.Debris, stepped.Debris);
+        Assert.Equal(direct.SmokeBehind, stepped.SmokeBehind);
+        Assert.Equal(direct.SmokeInFront, stepped.SmokeInFront);
+
+        var elsewhere = At(900, EffectsDetail.High, Blast(ExplosionType.BigShip, x: 1f));
+        Assert.NotEqual(direct.Debris[0].AxisA, elsewhere.Debris[0].AxisA);
+    }
+
+    [Fact]
+    public void Ejecta_fly_outward_and_keep_the_dying_ships_velocity()
+    {
+        var blast = Blast(ExplosionType.SmallShip, vx: 200f);
+        float Spread(ExplosionEjecta e, long now)
+        {
+            var centre = new Vector3(200f * now / 1000f, 20f, -1000f);
+            return e.Debris.Average(d => Vector3.Distance(d.CentreEye, centre));
+        }
+        var early = At(200, EffectsDetail.High, blast);
+        var late = At(1500, EffectsDetail.High, blast);
+        Assert.True(Spread(late, 1500) > Spread(early, 200) + 30f);
+        // Were the velocity lost, the cloud would sit 300 u behind this point.
+        Assert.InRange(late.Debris.Average(d => d.CentreEye.X), 240f, 360f);
+    }
+
+    [Fact]
+    public void Smoke_outlives_the_fireball_entity_then_the_burst_retires()
+    {
+        var blast = Blast(ExplosionType.SmallShip);
+        long fireball = (long)(ExplosionPresets.For(blast.Type).TotalDurationSeconds * 1000f) + 1;
+        var ejecta = At(100, EffectsDetail.High, blast);
+        Step(ejecta, fireball, EffectsDetail.High);                          // the world has pruned the entity
+        Assert.True(Smoke(ejecta) > 0);
+        Assert.Empty(ejecta.Sparks);
+        Step(ejecta, 8_000, EffectsDetail.High);
+        Assert.Equal(0, ejecta.BurstCount);
+        Assert.Equal(0, Smoke(ejecta));
+    }
+
+    [Fact]
+    public void A_blast_withdrawn_mid_fireball_takes_its_ejecta_with_it()
+    {
+        // The server's explosion replaces a locally cued eject blast: one burst, not two.
+        var cue = Blast(ExplosionType.SmallShip);
+        var real = Blast(ExplosionType.SmallShip, x: 5f, at: 80);
+        var ejecta = At(50, EffectsDetail.High, cue);
+        Step(ejecta, 100, EffectsDetail.High, real);
+        Assert.Equal(1, ejecta.BurstCount);
+    }
+
+    [Fact]
+    public void Other_sectors_out_of_range_and_behind_the_camera_draw_nothing()
+    {
+        var ejecta = new ExplosionEjecta();
+        ejecta.Observe([Blast(ExplosionType.SmallShip)], 300);
+        ejecta.Gather((short)(Sector + 1), Vector3.Zero, LookAhead, EffectsDetail.High);
+        Assert.Empty(ejecta.Debris);
+        ejecta.Gather(Sector, Vector3.Zero, LookAhead, EffectsDetail.High, viewRange: 500f);
+        Assert.Empty(ejecta.Debris);
+        Assert.Empty(At(300, EffectsDetail.High, Blast(ExplosionType.SmallShip, z: 1000f)).Debris);
+    }
+
+    [Fact]
+    public void Flag_off_creates_no_ejecta_and_only_the_volumetric_tier_uses_it()
+    {
+        Assert.False(VisualFlags.Find(VisualFlags.ExplosionEjectaKey)!.DefaultOn);
+        var visuals = new VisualOptions();
+        var pools = new FlightEffectPools();
+        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Volumetric));
+        Assert.Null(pools.SyncEjecta(false));
+        Assert.Null(pools.Ejecta);
+
+        visuals.SetToggle(VisualFlags.ExplosionEjectaKey, true);
+        Assert.True(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Volumetric));
+        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Enhanced));
+        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Native));
+
+        var live = pools.SyncEjecta(true);
+        Assert.Same(live, pools.SyncEjecta(true));
+        live!.Observe([Blast(ExplosionType.SmallShip)], 100);
+        pools.BeginView(1, Sector);                                          // a warp clears it
+        Assert.Equal(0, live.BurstCount);
+        Assert.Null(pools.SyncEjecta(false));
+    }
+}

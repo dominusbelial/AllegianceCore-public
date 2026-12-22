@@ -3519,6 +3519,17 @@ list in **reverse**.
   `training/trainingmission.cpp:134-139`. Loopback firing/turning evidence:
   `tests/Allegiance.ClientCore.Tests/P890OwnAimLoopbackTests.cs`; report:
   `docs/reports/P890_REPORT.md`.
+- **Explosion ejecta (FX1)** — sparks, smoke streamers and tumbling debris thrown out
+  by Volumetric-tier explosions, both techniques; `visuals.explosions.ejecta`, default
+  off. A presentation addition: native draws only decals and the shock ring
+  (`effect/explosion.cpp:149-202`). `src/Allegiance.ClientCore.Game/Rendering/ExplosionEjecta.cs`
+  holds one *burst* per blast and derives every particle from seed, index and age, with
+  hard per-frame caps; `src/Allegiance.ClientCore.Game/Rendering/ExplosionEjectaRenderer.cs`
+  draws half the smoke before the fireball and the rest after it;
+  `src/Allegiance.ClientCore.Game/Game1.ExplosionEjecta.cs` applies the flag and tier rule.
+  Proof and perf harness: `tools/fx1-ejecta-proof/Program.cs`; tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/ExplosionEjectaTests.cs`; report:
+  `EXPLOSION_EJECTA_FX1.md`.
 - **Volumetric explosions (raymarch tier)** — Technique A (P573/P579) plus the
   P834 near-cost policy: coverage is measured as a fraction of the viewport
   height, volumes render at full/half/quarter resolution by coverage, the

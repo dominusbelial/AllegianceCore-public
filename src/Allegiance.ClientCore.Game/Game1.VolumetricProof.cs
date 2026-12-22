@@ -44,6 +44,8 @@ public sealed partial class Game1
     private int _volProofStripConsumed;
     private (int Type, float Dist, int Count)[] _volProofSpec = Array.Empty<(int, float, int)>();
     private double _volProofNextHeadingLog;
+    // One entity per proof blast, moved each frame, so per-blast state (FX1 ejecta) can follow it.
+    private readonly List<ExplosionEntity> _volProofEntities = new();
 
     private void ParseVolumetricProof()
     {
@@ -120,6 +122,7 @@ public sealed partial class Game1
         // (M13,M23,M33), so world forward = −(M13,M23,M33).
         var forward = XnaVec.Normalize(new XnaVec(-view.M13, -view.M23, -view.M33));
 
+        int index = 0;
         foreach (var (type, dist, count) in _volProofSpec)
         {
             for (int k = 0; k < count; k++)
@@ -129,14 +132,14 @@ public sealed partial class Game1
                 float jx = count > 1 ? ((k % 3) - 1) * 6f : 0f;
                 float jy = count > 1 ? (((k / 3) % 3) - 1) * 6f : 0f;
                 var p = cameraEye + forward * dist + new XnaVec(jx, jy, 0f);
-                draw.Add(new ExplosionEntity
-                {
-                    Type = type,
-                    Position = new Allegiance.Core.Collision.Vector3(p.X, p.Y, p.Z),
-                    ClusterId = ownSectorId,
-                    Velocity = Allegiance.Core.Collision.Vector3.Zero,
-                    ReceivedLocalMs = anchor,
-                });
+                if (index == _volProofEntities.Count) _volProofEntities.Add(new ExplosionEntity());
+                var blast = _volProofEntities[index++];
+                blast.Type = type;
+                blast.Position = new Allegiance.Core.Collision.Vector3(p.X, p.Y, p.Z);
+                blast.ClusterId = ownSectorId;
+                blast.Velocity = Allegiance.Core.Collision.Vector3.Zero;
+                blast.ReceivedLocalMs = anchor;
+                draw.Add(blast);
             }
         }
 
