@@ -76,7 +76,19 @@ public sealed partial class Game1
                     _joystickButtonBuffers[i] = pressed = new bool[st.Buttons.Length];
                 for (int b = 0; b < pressed.Length; b++)
                     pressed[b] = st.Buttons[b] == ButtonState.Pressed;
-                _joystickSamples.Add(new JoystickDeviceSample(i, caps.DisplayName ?? "", st.Axes, pressed));
+                // MonoGame reports a hat as its four cardinal bits (SDL reports a POV's
+                // position that way), so the position is read from them once per frame.
+                if (!_joystickHatBuffers.TryGetValue(i, out var hatPositions)
+                    || hatPositions.Length != st.Hats.Length)
+                    _joystickHatBuffers[i] = hatPositions = new JoystickHatDirection[st.Hats.Length];
+                for (int h = 0; h < hatPositions.Length; h++)
+                {
+                    var hat = st.Hats[h];
+                    hatPositions[h] = JoystickHatButtons.FromCardinals(
+                        hat.Up == ButtonState.Pressed, hat.Right == ButtonState.Pressed,
+                        hat.Down == ButtonState.Pressed, hat.Left == ButtonState.Pressed);
+                }
+                _joystickSamples.Add(new JoystickDeviceSample(i, caps.DisplayName ?? "", st.Axes, pressed, hatPositions));
             }
         }
         LogJoystickDevicesIfChanged();
@@ -95,6 +107,10 @@ public sealed partial class Game1
             var (profiles, error) = JoystickBindingFile.Parse(System.IO.File.ReadAllText(path));
             if (error is not null)
                 Console.WriteLine($"[monogame] {JoystickBindingFile.FileName} ignored: {error}");
+            foreach (var p in profiles)
+                foreach (var h in p.Hats ?? [])
+                    Console.WriteLine($"[monogame] {JoystickBindingFile.FileName}: \"{p.Match}\" "
+                        + $"{JoystickHatButtons.Name(h.Hat, h.Direction)} -> {h.Command}");
             return profiles;
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException
@@ -110,7 +126,7 @@ public sealed partial class Game1
         if (_joystickSamples.Count == 0 && _joystickDevicesLogged.Length == 0) return;
         var sb = new StringBuilder();
         foreach (var s in _joystickSamples)
-            sb.Append(s.Index).Append(':').Append(s.Name).Append(';');
+            sb.Append(s.Index).Append(':').Append(s.Name).Append(" hats=").Append(s.Hats?.Count ?? 0).Append(';');
         string now = sb.ToString();
         if (now == _joystickDevicesLogged) return;
         _joystickDevicesLogged = now;

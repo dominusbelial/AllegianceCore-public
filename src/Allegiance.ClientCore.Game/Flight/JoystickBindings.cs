@@ -52,6 +52,71 @@ public sealed record JoystickAxisBinding(JoystickRole Role, int Axis, bool Inver
 /// <summary>One button binding inside a <see cref="JoystickDeviceProfile"/>.</summary>
 public sealed record JoystickButtonBinding(JoystickCommand Command, int Button);
 
+/// <summary>
+/// One position a hat (POV switch) reports: its eight directions and centre. Each
+/// position of each hat is a virtual button, named <c>hat0_up</c>, <c>hat0_upright</c>,
+/// … <c>hat0_center</c> (<see cref="JoystickHatButtons.Name"/>). Native has the same
+/// idea — it calls these "Hat as Buttons" inputs (<c>WinTrek/trekinput.cpp:1101-1102</c>)
+/// and binds them with a negative button index in an input map's buttonCommandMap
+/// (<c>trekinput.cpp:696-701</c>) — but it keeps only four (forward, right, backward,
+/// left, <c>trekinput.cpp:1849-1852</c>) because it reads the hat as one scalar axis
+/// (<c>trekinput.cpp:976-1002</c>). This port reads the position the device reports,
+/// so it can name all eight plus centre.
+/// </summary>
+public enum JoystickHatDirection { Centered, Up, UpRight, Right, DownRight, Down, DownLeft, Left, UpLeft }
+
+/// <summary>The virtual buttons a hat's positions are read as, and the position a hat's
+/// four cardinal bits mean.</summary>
+public static class JoystickHatButtons
+{
+    /// <summary>Positions per hat: the eight directions plus centre.</summary>
+    public const int DirectionCount = 9;
+
+    /// <summary>The virtual button name of one hat position: <c>hat0_up</c>,
+    /// <c>hat1_downleft</c>, <c>hat0_center</c>. Used in error messages and the game log;
+    /// a binding names the hat and the position separately (see
+    /// <see cref="JoystickHatBinding"/>).</summary>
+    public static string Name(int hat, JoystickHatDirection direction) => "hat" + hat + "_" + Suffix(direction);
+
+    /// <summary>The <c>hat0_</c> suffix of a position.</summary>
+    public static string Suffix(JoystickHatDirection direction) => direction switch
+    {
+        JoystickHatDirection.Up => "up",
+        JoystickHatDirection.UpRight => "upright",
+        JoystickHatDirection.Right => "right",
+        JoystickHatDirection.DownRight => "downright",
+        JoystickHatDirection.Down => "down",
+        JoystickHatDirection.DownLeft => "downleft",
+        JoystickHatDirection.Left => "left",
+        JoystickHatDirection.UpLeft => "upleft",
+        _ => "center",
+    };
+
+    /// <summary>
+    /// The position a hat's four cardinal bits mean. A real hat reports ONE position at a
+    /// time, and SDL encodes a diagonal as the two cardinal bits of that one position
+    /// (<c>SDL_JoystickGetHat</c>'s <c>SDL_HAT_UP|SDL_HAT_RIGHT</c>), so up+right is the
+    /// up-right position, not "up and right at once". Opposite bits together (up+down, or
+    /// left+right) cannot come from a real hat; they read as centre, so a faulty report
+    /// never holds a real direction.
+    /// </summary>
+    public static JoystickHatDirection FromCardinals(bool up, bool right, bool down, bool left)
+    {
+        if (up && down || left && right) return JoystickHatDirection.Centered;
+        if (up) return right ? JoystickHatDirection.UpRight : left ? JoystickHatDirection.UpLeft : JoystickHatDirection.Up;
+        if (down) return right ? JoystickHatDirection.DownRight : left ? JoystickHatDirection.DownLeft : JoystickHatDirection.Down;
+        if (right) return JoystickHatDirection.Right;
+        if (left) return JoystickHatDirection.Left;
+        return JoystickHatDirection.Centered;
+    }
+}
+
+/// <summary>One hat-position binding inside a <see cref="JoystickDeviceProfile"/>: the hat
+/// position is a virtual button, bound to a command exactly like
+/// <see cref="JoystickButtonBinding"/> binds a physical button — same press/release
+/// semantics, rest-state rule and reconnect behaviour.</summary>
+public sealed record JoystickHatBinding(int Hat, JoystickHatDirection Direction, JoystickCommand Command);
+
 /// <summary>An axis read as two buttons: <paramref name="Negative"/> is held while the
 /// axis is past <paramref name="Threshold"/> (a fraction of full deflection) on its
 /// negative side, <paramref name="Positive"/> on its positive side. Allegiance's side
@@ -73,14 +138,22 @@ public sealed record JoystickDeviceProfile(
     string Match,
     IReadOnlyList<JoystickAxisBinding> Axes,
     IReadOnlyList<JoystickButtonBinding> Buttons,
-    IReadOnlyList<JoystickAxisCommandBinding>? AxisCommands = null)
+    IReadOnlyList<JoystickAxisCommandBinding>? AxisCommands = null,
+    IReadOnlyList<JoystickHatBinding>? Hats = null)
 {
     public bool Matches(string deviceName) =>
         Match.Length > 0 && deviceName.Contains(Match, StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>One connected device's raw sample for a frame.</summary>
-public readonly record struct JoystickDeviceSample(int Index, string Name, IReadOnlyList<int> Axes, IReadOnlyList<bool> Buttons);
+/// <summary>One connected device's raw sample for a frame. <paramref name="Hats"/> is one
+/// reported position per hat, in the device's hat order; null when the platform reports no
+/// hats (an old sample, or a device with none).</summary>
+public readonly record struct JoystickDeviceSample(
+    int Index,
+    string Name,
+    IReadOnlyList<int> Axes,
+    IReadOnlyList<bool> Buttons,
+    IReadOnlyList<JoystickHatDirection>? Hats = null);
 
 /// <summary>The bound result of one frame: the role axes (feeding
 /// <see cref="JoystickFlightController.Update"/>), whether any device binds the
@@ -120,7 +193,19 @@ public readonly record struct JoystickBindingFrame(bool AnyBound, JoystickAxes A
 /// <para><b>Held at start.</b> A button counts as pressed only after it has been seen
 /// released since its device appeared: switches latched on at start (throttle mode
 /// switches, a hat some sticks report as held while idle) are their rest state, not a
-/// press. A device that goes away forgets this state, so a reconnect starts again.</para>
+/// press. The rule is applied per hat position too, so a hat that reports up at rest holds
+/// nothing until it has left up once. A device that goes away forgets this state, so a
+/// reconnect starts again.</para>
+/// <para><b>Hats.</b> Each position of a hat is a virtual button
+/// (<see cref="JoystickHatButtons.Name"/>), bound to a command exactly like a physical
+/// button (<see cref="JoystickHatBinding"/>). A hat reports one position at a time, so a
+/// diagonal holds only its own position: <c>hat0_upright</c> does not also hold
+/// <c>hat0_up</c> and <c>hat0_right</c>. Native's hat likewise sets exactly one of its
+/// four direction buttons per frame (<c>trekinput.cpp:987-1001</c>); it has no diagonal
+/// position because it reads the hat as one scalar axis, and folds a diagonal onto the
+/// nearest cardinal (up-right reads as up, down-right as right, down-left as down,
+/// up-left as left; <c>trekinput.cpp:991-1001</c>). A player who wants that fold here
+/// binds the diagonal position to the same command as the cardinal.</para>
 /// </summary>
 public sealed class JoystickBindingResolver
 {
@@ -199,9 +284,18 @@ public sealed class JoystickBindingResolver
     ];
 
     private readonly IReadOnlyList<JoystickDeviceProfile> _profiles;
-    private readonly Dictionary<string, bool[]> _armed = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ArmState> _armed = new(StringComparer.Ordinal);
     private readonly HashSet<string> _seenThisFrame = new(StringComparer.Ordinal);
     private bool _profileEverMatched;
+
+    /// <summary>One device's held-at-start state: a flag per button, and a flag per hat
+    /// position (its index = hat × <see cref="JoystickHatButtons.DirectionCount"/> +
+    /// direction).</summary>
+    private sealed class ArmState
+    {
+        public bool[] Buttons = [];
+        public bool[] Hats = [];
+    }
 
     public JoystickBindingResolver(IReadOnlyList<JoystickDeviceProfile>? userProfiles = null)
     {
@@ -265,9 +359,12 @@ public sealed class JoystickBindingResolver
                     else if (v >= c.Threshold) held |= 1 << (int)c.Positive;
                 }
 
-            bool[] armed = Armed(s);
+            var arm = Armed(s);
             foreach (var b in p.Buttons)
-                if (IsPressed(s, b.Button, armed)) held |= 1 << (int)b.Command;
+                if (IsPressed(s, b.Button, arm.Buttons)) held |= 1 << (int)b.Command;
+            if (p.Hats is { Count: > 0 } hatBindings && s.Hats is { } hatPositions)
+                foreach (var h in hatBindings)
+                    if (IsHatHeld(hatPositions, h, arm.Hats)) held |= 1 << (int)h.Command;
         }
 
         // A device that has gone away forgets its button state, so a reconnect
@@ -285,22 +382,47 @@ public sealed class JoystickBindingResolver
             held);
     }
 
-    private bool[] Armed(in JoystickDeviceSample s)
+    private ArmState Armed(in JoystickDeviceSample s)
     {
         string key = s.Index + "|" + s.Name;
         _seenThisFrame.Add(key);
-        if (!_armed.TryGetValue(key, out var armed) || armed.Length != s.Buttons.Count)
+        int hatCount = s.Hats?.Count ?? 0;
+        if (!_armed.TryGetValue(key, out var arm)
+            || arm.Buttons.Length != s.Buttons.Count
+            || arm.Hats.Length != hatCount * JoystickHatButtons.DirectionCount)
         {
-            armed = new bool[s.Buttons.Count];
-            _armed[key] = armed;
+            arm = new ArmState
+            {
+                Buttons = new bool[s.Buttons.Count],
+                Hats = new bool[hatCount * JoystickHatButtons.DirectionCount],
+            };
+            _armed[key] = arm;
         }
-        for (int i = 0; i < armed.Length; i++)
-            if (!s.Buttons[i]) armed[i] = true;
-        return armed;
+        for (int i = 0; i < arm.Buttons.Length; i++)
+            if (!s.Buttons[i]) arm.Buttons[i] = true;
+        // A hat position counts only after the hat has left it: a hat that reads up at
+        // rest is at rest, not pressed (knowledge/joystick-input.md, the stick's hat 1).
+        for (int h = 0; h < hatCount; h++)
+        {
+            var position = s.Hats![h];
+            for (int d = 0; d < JoystickHatButtons.DirectionCount; d++)
+                if (position != (JoystickHatDirection)d)
+                    arm.Hats[h * JoystickHatButtons.DirectionCount + d] = true;
+        }
+        return arm;
     }
 
     private static bool IsPressed(in JoystickDeviceSample s, int button, bool[] armed) =>
         button >= 0 && button < s.Buttons.Count && armed[button] && s.Buttons[button];
+
+    /// <summary>One hat position is held: the hat reports exactly that position (a diagonal
+    /// is its own position, never its two cardinals) and it has been seen elsewhere since
+    /// the device appeared.</summary>
+    private static bool IsHatHeld(IReadOnlyList<JoystickHatDirection> hats, in JoystickHatBinding binding, bool[] armed) =>
+        binding.Hat >= 0 && binding.Hat < hats.Count
+        && (int)binding.Direction >= 0 && (int)binding.Direction < JoystickHatButtons.DirectionCount
+        && hats[binding.Hat] == binding.Direction
+        && armed[binding.Hat * JoystickHatButtons.DirectionCount + (int)binding.Direction];
 
     private static float Normalize(IReadOnlyList<int> axes, int index, bool invert)
     {
@@ -317,10 +439,17 @@ public sealed class JoystickBindingResolver
 /// client settings. The file is optional: without it the built-in profiles and the
 /// fallback apply. A file that cannot be read or parsed is reported and ignored,
 /// never fatal.
+/// <para>A hat position is bound like a button: <c>hat</c> is the hat's index on the device,
+/// <c>direction</c> one of <c>Up</c>, <c>UpRight</c>, <c>Right</c>, <c>DownRight</c>,
+/// <c>Down</c>, <c>DownLeft</c>, <c>Left</c>, <c>UpLeft</c> or <c>Centered</c>, and
+/// <c>command</c> the action. Each position is a virtual button named
+/// <c>hat0_up</c>, <c>hat0_upright</c>, … <c>hat0_center</c>
+/// (<see cref="JoystickHatButtons.Name"/>).</para>
 /// <code>
 /// { "devices": [ { "match": "Sim Pedals",
 ///     "axes": [ { "role": "Yaw", "axis": 0, "invert": false } ],
 ///     "buttons": [ { "command": "Fire", "button": 0 } ],
+///     "hats": [ { "hat": 0, "direction": "Up", "command": "FireMissile" } ],
 ///     "axisCommands": [ { "axis": 1, "negative": "StrafeUp", "positive": "StrafeDown", "threshold": 0.5 } ] } ] }
 /// </code>
 /// </summary>
@@ -341,7 +470,8 @@ public static class JoystickBindingFile
         string? Match,
         List<JoystickAxisBinding?>? Axes,
         List<JoystickButtonBinding?>? Buttons,
-        List<JoystickAxisCommandBinding?>? AxisCommands);
+        List<JoystickAxisCommandBinding?>? AxisCommands,
+        List<JoystickHatBinding?>? Hats);
 
     /// <summary>Parse the file's text. Returns the profiles and null, or an empty list
     /// and the reason the text was rejected.</summary>
@@ -383,7 +513,17 @@ public static class JoystickBindingFile
                     return ([], $"device \"{d.Match}\": an axisCommands threshold is not in (0, 1]");
                 axisCommands.Add(c);
             }
-            result.Add(new JoystickDeviceProfile(d.Match, axes, buttons, axisCommands));
+            var hatBindings = new List<JoystickHatBinding>();
+            foreach (var h in d.Hats ?? [])
+            {
+                if (h is null) return ([], $"device \"{d.Match}\": a hats entry is null");
+                if (h.Hat < 0) return ([], $"device \"{d.Match}\": a hats entry has a negative hat index");
+                if ((int)h.Direction < 0 || (int)h.Direction >= JoystickHatButtons.DirectionCount)
+                    return ([], $"device \"{d.Match}\": a hats entry has an unknown direction");
+                hatBindings.Add(h);
+            }
+            result.Add(new JoystickDeviceProfile(d.Match, axes, buttons, axisCommands,
+                hatBindings.Count > 0 ? hatBindings : null));
         }
         return (result, null);
     }

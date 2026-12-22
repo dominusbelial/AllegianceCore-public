@@ -4060,6 +4060,23 @@ list in **reverse**.
   key, persisted as `HudSettings.ControlHintSeen`). Training prompts that name a
   key are audited against the Classic preset by
   `src/Allegiance.ClientCore/Training/TrainingPromptAudit.cs`.
+- **Joystick hats and per-device profiles (MA-014)** — every connected joystick is
+  sampled once per update in `Game1.FlightInput.cs` (`CurrentJoystickFrame`) and
+  resolved against device profiles by a case-insensitive part of the device name
+  (`JoystickBindingResolver`, `JoystickDeviceProfile` in
+  `src/Allegiance.ClientCore.Game/Flight/JoystickBindings.cs`; a player file
+  `joystick.json` in `PlayerConfig.DirectoryPath` adds profiles that win over the
+  built-in ones). Roles bind to an axis plus invert flag, commands to a button
+  (`JoystickButtonBinding`), to an axis past a threshold (`JoystickAxisCommandBinding`)
+  or to a hat position (`JoystickHatBinding`). A hat's eight directions plus centre
+  are virtual buttons named `hat0_up`, `hat0_upright`, … `hat0_center`
+  (`JoystickHatDirection`, `JoystickHatButtons.Name`; a diagonal holds only its own
+  position), and a hat that reads a direction at rest holds nothing until it has left
+  it — the same rule as a button held at start (`Armed`). Native anchor: a hat is
+  "Hat as Buttons", axis output 5 turned into four virtual buttons
+  (`WinTrek/trekinput.cpp:976-1002`), bound with a negative `buttonCommandMap` index
+  (`trekinput.cpp:696-701`). Tests: `JoystickBindingResolverTests`. Survey and
+  decisions: `knowledge/joystick-input.md`.
 - **Relative mouse capture (P950)** — SDL2 relative pixel deltas for mouse flight
   and spectator free-look, with centre-warp fallback in
   `src/Allegiance.ClientCore.Game/Flight/RelativeMouse.cs`. Capture ownership and

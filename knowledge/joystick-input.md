@@ -145,8 +145,8 @@ departs from the proposal above *(observed in the code and its tests, `JoystickB
   of its name (`DisplayName`), not by its SDL index. The proposal named `Identifier` as well; the name alone is used
   because a player can read it and write it in a file, and the name is enough to tell ragesaq's three devices apart
   *(derived)*.
-- A profile binds the yaw, pitch, roll and throttle roles to an axis and an invert flag, and the Fire, FireMissile
-  and Booster commands to buttons. Hats are not bound yet.
+- A profile binds the yaw, pitch, roll and throttle roles to an axis and an invert flag, the Fire, FireMissile
+  and Booster commands to buttons, and a hat's positions to commands (below).
 - Built-in profiles: the VKB Gunfighter stick (X yaw, Y pitch, twist roll, as native's role order gives; the
   trigger's first stage, button 0, fires, as `defaultinputmap.mdl` gives) and the VPC throttle (left lever, axis 3,
   read as the device sends it, see below). Native's default puts missile fire on button 1, which on this stick is the trigger's second stage;
@@ -245,6 +245,51 @@ departs from the proposal above *(observed in the code and its tests, `JoystickB
   behaviour for a setup that worked before.
 - The log names each device and whether it uses a profile, the earlier layout, or is ignored.
 
+## Hat switches as buttons (MA-014)
+
+- Every position of every hat is a virtual button: `hat0_up`, `hat0_upright`, `hat0_right`, `hat0_downright`,
+  `hat0_down`, `hat0_downleft`, `hat0_left`, `hat0_upleft` and `hat0_center`, then `hat1_…` for the second hat
+  (`Flight/JoystickBindings.cs` `JoystickHatDirection`, `JoystickHatButtons.Name`) *(read)*.
+- `joystick.json` binds them exactly like a button — a `hats` entry names the hat, the position and the command:
+  `{ "hat": 0, "direction": "UpRight", "command": "TargetCenter" }` (`JoystickHatBinding`,
+  `JoystickBindingFile.Parse`) *(read)*. A file written before MA-014 has no `hats` list and loads unchanged
+  (`OldFileWithoutHats_LoadsUnchanged`) *(observed in the tests)*.
+- Same semantics as a button, not a new path: the position is held while the hat reports it, and the commands that
+  act once per press (Ripcord, chaff, the targeting keys) act once through the key's own press detection. Every hat
+  position is disarmed when flight is entered and when the ship undocks, like the buttons; a device that goes away
+  forgets its state, so a reconnect starts again *(derived from the shared `Armed` state in
+  `JoystickBindingResolver`)*.
+- Read path: MonoGame reports a hat as its four cardinal bits (`JoystickState.Hats` of `JoystickHat` with an
+  Up/Right/Down/Left `ButtonState`), which is how SDL reports a POV's single position
+  (`SDL_JoystickGetHat`'s `SDL_HAT_UP|SDL_HAT_RIGHT` for up-right). `JoystickHatButtons.FromCardinals` turns those
+  bits into one position per frame. Opposite bits at once (up+down, left+right) cannot come from a real hat and read
+  as centre, so a faulty report never holds a real direction *(read)*.
+- **Diagonals: a diagonal holds only its own position.** Up-right holds `hat0_upright`; it does not also hold
+  `hat0_up` and `hat0_right`. A hat reports one position at a time, and native's hat likewise sets exactly one of
+  its four direction buttons per frame (`trekinput.cpp:987-1001`) *(derived — what it rests on: one position per hat,
+  native's exclusivity)*. Two cardinal actions firing from one diagonal push is also what 4-way-switch owners work
+  around in the Virpil configurator: with its "Toggles Decoding" a diagonal press also sends the cardinal and
+  actions fire twice; sims that read a POV as eight positions (the standard DirectX eight-way hat) keep them
+  separate *(derived)*. A player who wants native's fold — native has no diagonal position and reads a diagonal as
+  its nearest cardinal, up-right as up, down-right as right, down-left as down, up-left as left
+  (`trekinput.cpp:991-1001`) — binds the diagonal position to the same command as the cardinal *(derived)*.
+- Native: "Hat as Buttons" is axis output 5 (`g_ppccAxisDescription`, `trekinput.cpp:1095-1103`), a scalar fed by
+  `numericValuesNew` that native turns into four virtual buttons (forward, right, backward, left,
+  `trekinput.cpp:976-1002`); a map binds one with a negative `buttonCommandMap` index (`trekinput.cpp:696-701`,
+  labels `:1849-1852`) *(read)*. Native's default map binds none: `buttonCommandMap` is `(0,0,55)` and `(0,1,56)`
+  and `numericValuesNew` lists outputs 0-4 only, so output 5 is unbound (`Artwork/defaultinputmap.mdl:117-130`)
+  *(read)*. The port therefore keeps hats out of the built-in profiles: a hat is bound only by `joystick.json`
+  *(decided — the task's out-of-scope rule keeps existing profiles' default bindings)*.
+- Rest state: a hat that reads a direction while idle is at rest, not pressed. The stick's hat 1 reads "up" with
+  the hands off (device readout above), so each *position* counts only after the hat has been seen elsewhere since
+  the device appeared — the same rule as a button held at start (`JoystickBindingResolver`, `Armed`) *(derived,
+  from the readout and the existing button rule)*. Centre is bindable and behaves like any other position: a centre
+  binding fires only after the hat has left centre and come back *(derived)*.
+- Native's output 4 (the hat axis as head look, `numericValuesNew`'s fifth entry) is still not ported; hats here
+  are commands, not a view axis *(read)*.
+- Real-device check: none yet. ragesaq's stick (2 hats) is the device it is built for; the flight test that binds
+  hats is the owner's later acceptance step *(observed: no hardware on this host)*.
+
 ## VR recenter button
 
 - ragesaq asked for "a button to reset the worldpsace around the headset, this is a common button to use in sims, it
@@ -269,7 +314,10 @@ departs from the proposal above *(observed in the code and its tests, `JoystickB
 ## Open questions
 
 - Which button pair is which rotary encoder on the throttle.
-- Whether native's `defaultinputmap.mdl` binds joystick axes and buttons by default, and which.
+- Whether native's `defaultinputmap.mdl` binds joystick axes and buttons by default, and which — answered for the
+  stock map: five scalar outputs (yaw, pitch, roll, throttle, the hat axis) and two buttons, and no hat position
+  (`Artwork/defaultinputmap.mdl:117-130`; see "Hat switches as buttons"). An `inputmap1.mdl` written by a player on
+  native is still unread, because the port has no input-map loader.
 
 ## Timeline
 
@@ -287,6 +335,8 @@ departs from the proposal above *(observed in the code and its tests, `JoystickB
   file, the earlier layout as the fallback, held buttons ignored until released.
 - 2026-11-25 — ragesaq asked for a VR recenter button after the combined headset test; Port added the
   `ViewRecenter` command on branch `port/vr-recenter`; ragesaq chose throttle button 42 (logical 43) after a capture.
+- 2026-12-22 — MA-014: every hat position is a virtual button bindable from `joystick.json` (eight directions plus
+  centre per hat), with the button rest-state rule applied per position; a diagonal holds only its own position.
 
 ## Boundary
 

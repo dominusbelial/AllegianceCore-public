@@ -17,17 +17,19 @@ public class JoystickBindingResolverTests
     private const string UnknownPad = "Some Other Controller";
 
     private static JoystickDeviceSample Device(int index, string name, int axisCount, int buttonCount,
-        (int Axis, int Value)[]? axes = null, int[]? pressed = null)
+        (int Axis, int Value)[]? axes = null, int[]? pressed = null,
+        JoystickHatDirection[]? hats = null)
     {
         var a = new int[axisCount];
         foreach (var (axis, value) in axes ?? []) a[axis] = value;
         var b = new bool[buttonCount];
         foreach (var i in pressed ?? []) b[i] = true;
-        return new JoystickDeviceSample(index, name, a, b);
+        return new JoystickDeviceSample(index, name, a, b, hats);
     }
 
-    private static JoystickDeviceSample StickAt(int index, (int, int)[]? axes = null, int[]? pressed = null) =>
-        Device(index, Stick, 8, 128, axes, pressed);
+    private static JoystickDeviceSample StickAt(int index, (int, int)[]? axes = null, int[]? pressed = null,
+        JoystickHatDirection[]? hats = null) =>
+        Device(index, Stick, 8, 128, axes, pressed, hats);
 
     private static JoystickDeviceSample ThrottleAt(int index, (int, int)[]? axes = null, int[]? pressed = null) =>
         Device(index, Throttle, 6, 76, axes, pressed);
@@ -292,6 +294,10 @@ public class JoystickBindingResolverTests
     [InlineData("""{ "devices": [ { "match": "Stick", "axes": [ null ] } ] }""")]
     [InlineData("""{ "devices": [ { "match": "Stick", "buttons": [ null ] } ] }""")]
     [InlineData("""{ "devices": [ { "match": "Stick", "axisCommands": [ null ] } ] }""")]
+    // MA-014: hat bindings are validated like the others.
+    [InlineData("""{ "devices": [ { "match": "Stick", "hats": [ null ] } ] }""")]
+    [InlineData("""{ "devices": [ { "match": "X", "hats": [ { "hat": -1, "direction": "Up", "command": "Fire" } ] } ] }""")]
+    [InlineData("""{ "devices": [ { "match": "X", "hats": [ { "hat": 0, "direction": "Sideways", "command": "Fire" } ] } ] }""")]
     [InlineData("""{ "devices": [ { "match": "X", "axes": [ { "role": 7, "axis": 0 } ] } ] }""")]
     [InlineData("""{ "devices": [ { "match": "X", "axes": [ { "role": "Yaw", "axis": 99999999999 } ] } ] }""")]
     [InlineData("""{ "devices": [ { "match": "X", "axisCommands": [ { "axis": 0, "negative": "StrafeLeft", "positive": "StrafeRight", "threshold": 0 } ] } ] }""")]
@@ -599,5 +605,224 @@ public class JoystickBindingResolverTests
         Assert.False(f.HoldsAction("TargetEnemyNearest"));
         Assert.False(f.HoldsAction("NotAnAction"));
         Assert.False(r.Resolve([ThrottleAt(1)]).HoldsAction("TargetCenter"));
+    }
+
+    [Fact]
+    public void HatBindings_ParseLikeButtons()
+    {
+        var (profiles, error) = JoystickBindingFile.Parse("""
+            { "devices": [ { "match": "Pad",
+                "hats": [ { "hat": 0, "direction": "upright", "command": "TargetCenter" },
+                          { "hat": 1, "direction": "Centered", "command": "Ripcord" } ] } ] }
+            """);
+        Assert.Null(error);
+        var hats = Assert.IsAssignableFrom<IReadOnlyList<JoystickHatBinding>>(profiles[0].Hats);
+        Assert.Equal(2, hats.Count);
+        Assert.Equal(new JoystickHatBinding(0, JoystickHatDirection.UpRight, JoystickCommand.TargetCenter), hats[0]);
+        Assert.Equal(new JoystickHatBinding(1, JoystickHatDirection.Centered, JoystickCommand.Ripcord), hats[1]);
+    }
+
+    // ---- MA-014: hat positions as virtual buttons ----
+
+    // Every direction bound to its own command, as a player's joystick.json would bind them;
+    // the second hat (the stick's hat 1, which reads up with the hands off) fires weapons.
+    private const string HatProfileJson = """
+        { "devices": [ { "match": "Gunfighter",
+            "hats": [
+                { "hat": 0, "direction": "Up", "command": "TargetEnemy" },
+                { "hat": 0, "direction": "UpRight", "command": "Target" },
+                { "hat": 0, "direction": "Right", "command": "TargetEnemyPrev" },
+                { "hat": 0, "direction": "DownRight", "command": "TargetHostile" },
+                { "hat": 0, "direction": "Down", "command": "TargetFriendly" },
+                { "hat": 0, "direction": "DownLeft", "command": "TargetWarpNearest" },
+                { "hat": 0, "direction": "Left", "command": "TargetFriendlyPrev" },
+                { "hat": 0, "direction": "UpLeft", "command": "TargetFriendlyBaseNearest" },
+                { "hat": 1, "direction": "Up", "command": "Fire" } ] } ] }
+        """;
+
+    private static JoystickHatDirection[] Hats(JoystickHatDirection hat0,
+        JoystickHatDirection hat1 = JoystickHatDirection.Centered) => [hat0, hat1];
+
+    private static JoystickBindingResolver HatResolver(string json = HatProfileJson)
+    {
+        var (profiles, error) = JoystickBindingFile.Parse(json);
+        Assert.Null(error);
+        return new JoystickBindingResolver(profiles);
+    }
+
+    [Theory]
+    [InlineData(JoystickHatDirection.Up, JoystickCommand.TargetEnemy)]
+    [InlineData(JoystickHatDirection.UpRight, JoystickCommand.Target)]
+    [InlineData(JoystickHatDirection.Right, JoystickCommand.TargetEnemyPrev)]
+    [InlineData(JoystickHatDirection.DownRight, JoystickCommand.TargetHostile)]
+    [InlineData(JoystickHatDirection.Down, JoystickCommand.TargetFriendly)]
+    [InlineData(JoystickHatDirection.DownLeft, JoystickCommand.TargetWarpNearest)]
+    [InlineData(JoystickHatDirection.Left, JoystickCommand.TargetFriendlyPrev)]
+    [InlineData(JoystickHatDirection.UpLeft, JoystickCommand.TargetFriendlyBaseNearest)]
+    public void EachHatDirection_IsItsOwnVirtualButton(JoystickHatDirection direction, JoystickCommand expected)
+    {
+        var r = HatResolver();
+        Assert.Equal(0, r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]).HeldMask);
+        var f = r.Resolve([StickAt(0, hats: Hats(direction))]);
+        Assert.Equal(1 << (int)expected, f.HeldMask);
+        Assert.True(f.HoldsAction(expected.ToString()));
+    }
+
+    /// <summary>A hat reports one position at a time: pushing up-right holds the up-right
+    /// button only, never the up and right ones as well.</summary>
+    [Fact]
+    public void Diagonal_HoldsOnlyItsOwnPosition()
+    {
+        var r = HatResolver();
+        r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]);
+        var f = r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.UpRight))]);
+        Assert.True(f.Holds(JoystickCommand.Target));
+        Assert.False(f.Holds(JoystickCommand.TargetEnemy));
+        Assert.False(f.Holds(JoystickCommand.TargetEnemyPrev));
+        Assert.Equal(1 << (int)JoystickCommand.Target, f.HeldMask);
+    }
+
+    [Fact]
+    public void HatReleasedToCentre_HoldsNothing()
+    {
+        var r = HatResolver();
+        r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]);
+        Assert.True(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Down))]).Holds(JoystickCommand.TargetFriendly));
+        Assert.Equal(0, r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]).HeldMask);
+    }
+
+    /// <summary>The stick's hat 1 reads "up" with the hands off (knowledge/joystick-input.md):
+    /// that is its rest state, so it fires only after the hat has left up once.</summary>
+    [Fact]
+    public void HatIdleAtANonCentreRestValue_IsItsRestState_NotAPress()
+    {
+        var r = HatResolver();
+        for (int frame = 0; frame < 3; frame++)
+            Assert.False(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered, JoystickHatDirection.Up))]).Fire);
+        Assert.False(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]).Fire);
+        Assert.True(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered, JoystickHatDirection.Up))]).Fire);
+    }
+
+    [Fact]
+    public void Centre_IsBindable_LikeAnyOtherPosition()
+    {
+        var r = HatResolver("""
+            { "devices": [ { "match": "Gunfighter",
+                "hats": [ { "hat": 0, "direction": "Centered", "command": "TargetCenter" } ] } ] }
+            """);
+        // Centred at start is the rest state, so nothing fires until the hat leaves it.
+        Assert.False(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]).Holds(JoystickCommand.TargetCenter));
+        Assert.False(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Right))]).Holds(JoystickCommand.TargetCenter));
+        Assert.True(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]).Holds(JoystickCommand.TargetCenter));
+    }
+
+    [Fact]
+    public void Disarm_HatActsOnlyAfterTheHatLeavesItsPosition()
+    {
+        // Entering flight / undocking disarms every input, hats included: a hat already
+        // pushed when the countdown ends must not act on the first flight frame.
+        var r = HatResolver();
+        r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]);
+        Assert.True(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Down))]).Holds(JoystickCommand.TargetFriendly));
+        r.Disarm();
+        Assert.False(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Down))]).Holds(JoystickCommand.TargetFriendly));
+        r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]);
+        Assert.True(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Down))]).Holds(JoystickCommand.TargetFriendly));
+    }
+
+    [Fact]
+    public void HatReconnect_ForgetsTheArmedState()
+    {
+        var r = HatResolver();
+        r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]);
+        Assert.True(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Left))]).Holds(JoystickCommand.TargetFriendlyPrev));
+        r.Resolve([]); // unplugged
+        Assert.False(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Left))]).Holds(JoystickCommand.TargetFriendlyPrev));
+    }
+
+    [Fact]
+    public void HatCountChange_StartsFromRestAgain()
+    {
+        var r = HatResolver();
+        r.Resolve([StickAt(0, hats: [JoystickHatDirection.Centered])]);
+        Assert.True(r.Resolve([StickAt(0, hats: [JoystickHatDirection.Up])]).Holds(JoystickCommand.TargetEnemy));
+        // Re-enumerated with a second hat: the state starts over.
+        Assert.False(r.Resolve([StickAt(0, hats: [JoystickHatDirection.Up, JoystickHatDirection.Centered])])
+            .Holds(JoystickCommand.TargetEnemy));
+    }
+
+    [Fact]
+    public void HatIndexPastTheDevice_IsNeverHeld()
+    {
+        var r = HatResolver("""
+            { "devices": [ { "match": "Gunfighter",
+                "hats": [ { "hat": 3, "direction": "Up", "command": "Fire" } ] } ] }
+            """);
+        r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Centered))]);
+        Assert.False(r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Up))]).Fire);
+    }
+
+    /// <summary>A device that reports no hats (an old sample, a stick without them) binds
+    /// and holds nothing, exactly as before MA-014.</summary>
+    [Fact]
+    public void DeviceWithoutHats_HoldsNoHatBinding()
+    {
+        var r = HatResolver();
+        r.Resolve([StickAt(0)]);
+        Assert.Equal(0, r.Resolve([StickAt(0, pressed: [])]).HeldMask);
+        var f = r.Resolve([StickAt(0, hats: Hats(JoystickHatDirection.Up))]);
+        Assert.False(f.Holds(JoystickCommand.TargetEnemy));
+    }
+
+    [Fact]
+    public void OldFileWithoutHats_LoadsUnchanged()
+    {
+        // The pre-MA-014 file shape: axes, buttons and axisCommands only.
+        var (profiles, error) = JoystickBindingFile.Parse("""
+            { "devices": [ { "match": "Gunfighter",
+                "axes": [ { "role": "Yaw", "axis": 0 }, { "role": "Pitch", "axis": 1 }, { "role": "Roll", "axis": 2 } ],
+                "buttons": [ { "command": "Fire", "button": 0 }, { "command": "FireMissile", "button": 3 } ],
+                "axisCommands": [ { "axis": 5, "negative": "StrafeLeft", "positive": "StrafeRight" } ] } ] }
+            """);
+        Assert.Null(error);
+        var profile = Assert.Single(profiles);
+        Assert.Null(profile.Hats);
+        var r = new JoystickBindingResolver(profiles);
+        var idle = Hats(JoystickHatDirection.Centered);
+        r.Resolve([StickAt(0, hats: idle)]);
+        var f = r.Resolve([StickAt(0, [(0, 32767), (5, 32767)], [0], Hats(JoystickHatDirection.Down))]);
+        Assert.Equal(1f, f.Axes.Yaw, 5);
+        Assert.True(f.Fire);
+        Assert.True(f.StrafeRight);
+        Assert.Equal(1 << (int)JoystickCommand.Fire | 1 << (int)JoystickCommand.StrafeRight, f.HeldMask);
+    }
+
+    [Theory]
+    [InlineData(true, false, false, false, JoystickHatDirection.Up)]
+    [InlineData(true, true, false, false, JoystickHatDirection.UpRight)]
+    [InlineData(false, true, false, false, JoystickHatDirection.Right)]
+    [InlineData(false, true, true, false, JoystickHatDirection.DownRight)]
+    [InlineData(false, false, true, false, JoystickHatDirection.Down)]
+    [InlineData(false, false, true, true, JoystickHatDirection.DownLeft)]
+    [InlineData(false, false, false, true, JoystickHatDirection.Left)]
+    [InlineData(true, false, false, true, JoystickHatDirection.UpLeft)]
+    [InlineData(false, false, false, false, JoystickHatDirection.Centered)]
+    // Opposite bits at once cannot come from a real hat: no direction.
+    [InlineData(true, false, true, false, JoystickHatDirection.Centered)]
+    [InlineData(false, true, false, true, JoystickHatDirection.Centered)]
+    public void FromCardinals_ReadsOnePosition(bool up, bool right, bool down, bool left, JoystickHatDirection expected)
+        => Assert.Equal(expected, JoystickHatButtons.FromCardinals(up, right, down, left));
+
+    [Fact]
+    public void HatButtonNames_AreHatPlusDirection()
+    {
+        Assert.Equal(9, Enum.GetValues<JoystickHatDirection>().Length);
+        Assert.Equal(JoystickHatButtons.DirectionCount, Enum.GetValues<JoystickHatDirection>().Length);
+        Assert.Equal("hat0_up", JoystickHatButtons.Name(0, JoystickHatDirection.Up));
+        Assert.Equal("hat0_upright", JoystickHatButtons.Name(0, JoystickHatDirection.UpRight));
+        Assert.Equal("hat1_downleft", JoystickHatButtons.Name(1, JoystickHatDirection.DownLeft));
+        Assert.Equal("hat1_center", JoystickHatButtons.Name(1, JoystickHatDirection.Centered));
+        Assert.All(Enum.GetValues<JoystickHatDirection>(),
+            d => Assert.NotEqual("hat0_", JoystickHatButtons.Name(0, d)));
     }
 }

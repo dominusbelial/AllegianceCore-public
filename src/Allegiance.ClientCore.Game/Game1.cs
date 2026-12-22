@@ -1182,6 +1182,7 @@ public sealed partial class Game1 : Game
     private JoystickBindingResolver? _joystickBindings;
     private readonly List<JoystickDeviceSample> _joystickSamples = new();
     private readonly Dictionary<int, bool[]> _joystickButtonBuffers = new();
+    private readonly Dictionary<int, JoystickHatDirection[]> _joystickHatBuffers = new();
     private long _joystickFrameTicks = -1;
     private JoystickBindingFrame _joystickFrame;
     private JoystickBindingFrame _targetJoystickFrame;
