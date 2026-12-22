@@ -1,0 +1,292 @@
+# AllegianceCore port additions
+
+This register records behavior and configuration AllegianceCore adds beyond native FreeAllegiance. It is a documentation-only inventory; it does not change any flag, default, rule, or parity score. Native FreeAllegiance C++ sources are not present in this worktree, so citations below are to this repository. Defaults are the current source defaults; where a later approval flipped a default, the approval column names that report or commit. `"not found"` means no approval report or task ID was located for that specific default.
+
+The brief's "First Flight" name has no matching identifier in this tree. The offline training entry is `Training`, and its first flying lesson is native Basic Flight in `TrainingScreenModels.cs:57`; it is recorded under that name below. Client-side host-binding, multicast and loopback default literals are intentionally omitted to keep this public document free of IP addresses and URLs.
+
+| Name | Layer | Flag or setting | Default | Source | Approval |
+| --- | --- | --- | --- | --- | --- |
+| Radial visibility | presentation | `visuals.radialVisibility` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:158` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md`; commit `b1d8a26ce` |
+| Remote timeline | presentation | `visuals.remoteTimeline` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:165` | `docs/reports/REMOTE_TIMELINE_P985.md` |
+| View range | presentation | `visuals.viewRange` | 10000 | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:171` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
+| Subtle dust | presentation | `visuals.subtleDust` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:180` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
+| Sim stars | presentation | `visuals.simStars` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:181` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
+| Sim glare | presentation | `visuals.simGlare` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:182` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
+| Star streaks | presentation | `visuals.starStreaks` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:183` | `docs/reports/SIM_SPACE_FLAGS_P982.md`; commit `b1d8a26ce` |
+| HDR scene | presentation | `visuals.space.hdrPipeline` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:187` | `docs/reports/HDR_FOUNDATION_P984.md`; commit `b1d8a26ce` |
+| ACES output curve | presentation | `visuals.space.hdrAces` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:194` | `docs/reports/HDR_FOUNDATION_P984.md` |
+| Sim palette | presentation | `visuals.space.simPalette` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:204` | `docs/reports/SIM_PALETTE_P989.md` |
+| Instant build hand-off | presentation | `visuals.constructionHandoff` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:212` | `docs/reports/CONSTRUCTION_EFFECT_P997.md` |
+| Loadout V2 | presentation | `visuals.hangar.loadoutV2` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:218` | `docs/reports/LOADOUT_V2_RENDERER_P1014.md`; commit `dd5614364` |
+| Jet HUD skin | presentation | `visuals.hud.jetSkin` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:225` | `docs/reports/JET_SKIN_SCAFFOLD_P1035.md` |
+| Full ship detail | presentation | `visuals.ships.fullDetail` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:230` | commit `c5d84d8a0`; report not found |
+| Aleph glimpse | presentation | `visuals.aleph.glimpse` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:237` | `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md` |
+| Aleph transit swell | presentation | `visuals.aleph.transitSwell` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:239` | `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md` |
+| Aleph bomb pulse | presentation | `visuals.aleph.bombPulse` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:241` | `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md` |
+| Per-engine trail | presentation | `visuals.trail.perEngine` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:244` | `P1154_REPORT.md` |
+| Compact HUD | presentation | `visuals.compactHud` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:251` | `docs/reports/COMPACT_MODERN_HUD_P1107.md`; commit `4d9e599f5` |
+| Visual launch override | presentation | `--visuals key=on,...` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:163` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
+| Profile visual group | presentation | `player.json:visuals` | absent; table defaults | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:117` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
+| Visual options page | presentation | `Visuals` options group | follows flags | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:156` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
+| Enhanced explosion/smoke renderer | presentation | `--fx native,enhanced` | enhanced | `src/Allegiance.ClientCore.Game/Game1.Session.cs:172` | `docs/reports/P546_ENHANCED_EXPLOSIONS_AND_SMOKE.md` |
+| Effects quality tier | presentation | `--fx` requested tier | platform default | `src/Allegiance.ClientCore.Game/Game1.Session.cs:179` | `docs/reports/P579_ADOPT_VOLUMETRIC_EXPLOSIONS.md` |
+| Volumetric renderer choice | presentation | `--fx displaced` | RaymarchA | `src/Allegiance.ClientCore.Game/Game1.Session.cs:187` | `docs/reports/P582_VOLUMETRIC_BLACK_WORLD_AND_DISPLACED_EROSION.md` |
+| Soft particles | presentation | `--soft` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:196` | `docs/reports/P547_SHADERS_SOFT_PARTICLES_BLOOM.md` |
+| Thresholded bloom | presentation | `--bloom` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:205` | `docs/reports/P547_SHADERS_SOFT_PARTICLES_BLOOM.md` |
+| Native ship meshes | presentation | `--ships` | native | `src/Allegiance.ClientCore.Game/Game1.Session.cs:213` | `docs/reports/P566_NATIVE_SHIP_MESHES.md` |
+| Native asteroid meshes | presentation | `--asteroids` | native | `src/Allegiance.ClientCore.Game/Game1.Session.cs:222` | `docs/reports/P567_NATIVE_ASTEROIDS.md` |
+| Sky tier | presentation | `--sky black,native,hd` | black | `src/Allegiance.ClientCore.Game/Game1.Session.cs:231` | `docs/reports/P588_BLACK_SKY_DEFAULT.md` |
+| HD sky intensity | presentation | `--sky-intensity` | 1.0 | `src/Allegiance.ClientCore.Game/Game1.Session.cs:257` | `docs/reports/P577_HD_SKY_TIER.md` |
+| Low-resolution sky set | presentation | `--sky-lowres` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:263` | `docs/reports/P577_HD_SKY_TIER.md` |
+| Black-sky moons | presentation | `--moons off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:268` | `docs/reports/P589_SUN_FLARE_MOONS_DISTANT_OBJECTS.md` |
+| Distant sky objects | presentation | `--distant-objects off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:273` | `docs/reports/P589_SUN_FLARE_MOONS_DISTANT_OBJECTS.md` |
+| Deep-field galaxy field | presentation | `--galaxies off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:279` | `docs/reports/P589b_GALAXY_FIELD_FIX.md` |
+| Giant sky object | presentation | `--giant-objects off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:285` | `docs/reports/P592_GIANT_MILKY_WAY_TERRA.md` |
+| Remote dead reckoning | presentation | `--noDeadReckon` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:120` | `docs/reports/P448B_REMOTE_SHIP_DEAD_RECKONING.md` |
+| Remote Hermite interpolation | presentation | `--remoteHermite` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:129` | `docs/reports/P813B_REMOTE_SHIP_SMOOTHING.md` |
+| Own-ship prediction view | presentation | `--noPrediction` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:138` | `docs/reports/P508_NATIVE_OWN_SHIP_CLIENT.md` |
+| Ambient dust override | presentation | `--debris` | saved preference | `src/Allegiance.ClientCore.Game/Game1.Session.cs:146` | `docs/reports/P449A_AMBIENT_SPACE_DUST.md` |
+| Flight camera FOV | presentation | `--flightFov` | 50 | `src/Allegiance.ClientCore.Game/Game1.Session.cs:155` | `docs/reports/P449B_CAMERA_JIGGLE_FOV.md` |
+| Debug overview FOV toggle | tooling | `--debugMode` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:100` | `docs/reports/P385_DEBUG_FOV_TOGGLE.md` |
+| VR opt-in | presentation | `--vr` or `ALLEGIANCE_VR=1` | off | `src/Allegiance.ClientCore.Vr/VrOptions.cs:9` | `docs/reports/QUEST_Q5_ANDROID_OPENXR_P1117.md` |
+| VR loader path | presentation | `ALLEGIANCE_OPENXR_LOADER` | default loader search | `src/Allegiance.ClientCore.Vr/VrOptions.cs:11` | `docs/reports/QUEST_Q5_ANDROID_OPENXR_P1117.md` |
+| HUD settings file | presentation | `hud.json` or `ALLEGIANCE_HUD_SETTINGS` | user config path | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:161` | `docs/reports/UI_SKINS_P972.md` |
+| HUD skin selection | presentation | `hud.skin` | fresh Modern; existing profile Classic | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:17` | `docs/reports/SKINS_1B_IDS_MIGRATION_P981.md` |
+| Jet palette variant | presentation | `hud.jetPalette` | green | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:42` | `docs/reports/JET_AMBER_P1041.md` |
+| HUD scale | presentation | `hud.size` | 1.0 | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:69` | `docs/reports/P833_HUD_SCALE.md` |
+| Color-blind-safe HUD palette | presentation | `hud.colorBlindSafe` | off | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:70` | not found |
+| Round radar border | presentation | `hud.roundRadar` | off | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:73` | `docs/reports/HUD4_RADAR_CONTACTS.md` |
+| Translucent damage wash | presentation | `hud.damageWash` | on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:77` | `docs/reports/HUD10_CHAT_STATUS_WARNINGS.md` |
+| Gauge percentage readout | presentation | `hud.gaugePercentage` | off | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:81` | `docs/reports/HUD14_CLASSIC_GAUGES.md` |
+| Chat pane configured lines | presentation | `hud.chatLines` | 7 | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:87` | `docs/reports/HUD11_LAYOUT_PERF.md` |
+| Joystick turning indicator | presentation | `hud.showJoystickIndicator` | on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:93` | `docs/reports/HUD19_CENTRE_HUD_BLEND.md` |
+| Centre HUD toggle | presentation | `hud.showCenterHud` | on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:97` | `docs/reports/P805_HUD_LEFTOVERS.md` |
+| Target HUD toggle | presentation | `hud.showTargetHud` | on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:101` | `docs/reports/P805_HUD_LEFTOVERS.md` |
+| 3-D target selection bracket | presentation | `hud.selectionBracket` | null; Classic off, Modern on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:110` | `docs/reports/P805_HUD_LEFTOVERS.md` |
+| Radar label declutter | presentation | `hud.radarDeclutter` | null; Classic off, Modern on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:123` | `docs/reports/P828_LABEL_DECLUTTER.md` |
+| Radar label cap | presentation | `hud.radarLabelMax` | 12 | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:130` | `docs/reports/P828_LABEL_DECLUTTER.md` |
+| Radar label telemetry | presentation | `hud.radarLabelTelemetry` | off | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:133` | `docs/reports/P828_LABEL_DECLUTTER.md` |
+| Modern HUD density level | presentation | `hud.level` | Tactical | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:138` | `docs/reports/P836_HUD_LEVELS.md` |
+| One-time controls hint | presentation | `hud.controlHintSeen` | false | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:167` | `docs/reports/PORT_DEFAULT_LAYOUT_P949.md` |
+| Client transport preference | infra | `hud.transport` | Auto | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:169` | `docs/reports/P897_REPORT.md` |
+| Graphics settings file | presentation | `graphics.json` or `ALLEGIANCE_GRAPHICS_SETTINGS` | user config path | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:51` | `docs/reports/DESKTOP_ANTIALIAS_P1057.md` |
+| Antialiasing mode | presentation | `graphics.antialiasing` | off | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:12` | `docs/reports/DESKTOP_ANTIALIAS_P1057.md` |
+| FSR upscaling | presentation | `graphics.upscaling` | off | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:13` | `docs/reports/P643_GPU_MEASURE_FSR1.md` |
+| FSR preset | presentation | `graphics.preset` | Quality | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:14` | `docs/reports/P643_GPU_MEASURE_FSR1.md` |
+| FSR sharpness | presentation | `graphics.sharpness` | 0.5 | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:16` | `docs/reports/P687_REAL_GPU_FSR_GC.md` |
+| HD textures | presentation | `graphics.hdTextures` | on | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:17` | `docs/reports/HD5_CLASSIC_HD_DEFAULT.md` |
+| Experimental HD PBR | presentation | `graphics.hdPbr` | off | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:22` | `docs/reports/HD6_PBR_TUNING.md` |
+| Effects detail budget | presentation | `graphics.effects` | Medium | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:23` | `docs/reports/LOOK1_EFFECTS_LIGHTING.md` |
+| Dynamic resolution | presentation | `graphics.dynamicResolution` | off | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:24` | `docs/reports/P687_REAL_GPU_FSR_GC.md` |
+| Dynamic-resolution target | presentation | `graphics.targetFrameMs` | 16.667 | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:25` | `docs/reports/P687_REAL_GPU_FSR_GC.md` |
+| Player preferences file | presentation | `player.json` or `ALLEGIANCE_PLAYER_SETTINGS` | user config path | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:126` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Last server and port | presentation | `player.json:server`, `player.json:port` | empty / 6073 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:23` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Last pilot and lobby | presentation | `player.json:pilot`, `player.json:lobby` | `pilot` / loopback URL | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:25` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Recent server list | presentation | `player.json:recent` | empty; cap 8 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:31` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Remembered skirmish setup | presentation | `player.json:skirmish` | null | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:36` | `docs/reports/SP6_GAME_SPEED.md` |
+| Startup training suggestion | presentation | `player.json:showStartupTrainingSuggestion` | true | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:44` | `docs/reports/TRAINING_REMINDERS_P1050.md` |
+| Performance panel choice | presentation | `player.json:perfPanelShown` | null; Showcase only | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:49` | `docs/reports/P789_SHOWCASE_BENCHMARK_MERGE.md` |
+| Chat player-only filter | presentation | `player.json:chatFilterPlayersOnly` | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:56` | `docs/reports/P757_PARITY_WAVE_UI8.md` |
+| Filter everyone-chat in game | presentation | `player.json:filterChatsToAll` | true | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:64` | `docs/reports/P806_SCREENS_LOBBY_COMMANDER.md` |
+| Force feedback | presentation | `player.json:enableForceFeedback` | on | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:72` | `docs/reports/P871_REPORT.md` |
+| Positional 3D sound | presentation | `player.json:enable3DSound` | on | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:80` | `docs/reports/P893_REPORT.md` |
+| Invert mouse Y | presentation | `player.json:invertMouseY` | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:88` | `docs/reports/MOUSE_OPTIONS_P948.md` |
+| Mouse sensitivity | presentation | `player.json:mouseSensitivity` | 0.6 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:96` | `docs/reports/MOUSE_OPTIONS_P948.md` |
+| Local pilot description | presentation | `player.json:pilotDescription` | empty | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:107` | `docs/reports/P761_PARITY_WAVE_UI10.md` |
+| Offline skirmish mode | ruleset | `SkirmishOptions` | local/offline | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:14` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
+| Skirmish fleet sizes | ruleset | `SkirmishOptions.Size` | Small; up to Grand 200v200 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:34` | `docs/reports/P789_SHOWCASE_BENCHMARK_MERGE.md` |
+| Panel fleet sizes | ruleset | `SkirmishSize.Duo`, `SkirmishSize.Squad` | 2v2 / 4v4 choices | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:121` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
+| Skirmish LAN hosting | ruleset | `SkirmishOptions.HostLan` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:22` | `docs/reports/P901_REPORT.md` |
+| Skirmish internet hosting | ruleset | `SkirmishOptions.HostInternet` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:23` | `docs/reports/NAT_TRAVERSAL_P936.md` |
+| Skirmish internet lobby URL | ruleset | `SkirmishOptions.InternetLobbyUrl` | empty | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:24` | `docs/reports/NAT_TRAVERSAL_P936.md` |
+| Skirmish host port | ruleset | `SkirmishOptions.HostPort` | 6073 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:26` | `docs/reports/P901_REPORT.md` |
+| Skirmish game name | ruleset | `SkirmishOptions.GameName` | `LAN game` | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:27` | `docs/reports/P901_REPORT.md` |
+| Skirmish password | ruleset | `SkirmishOptions.Password` | empty | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:28` | `docs/reports/P901_REPORT.md` |
+| Skirmish map seed | ruleset | `SkirmishOptions.Seed` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:29` | `docs/reports/P811_DEV_TOOLING.md` |
+| Skirmish research speed | ruleset | `SkirmishOptions.ResearchSpeed` | 1 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:30` | `docs/reports/P733_TECH_FINALE_AND_SPEED.md` |
+| Skirmish spectator default | ruleset | `SkirmishOptions.SpectatorDefault` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:31` | `docs/reports/SP5_SPECTATE_DROPIN.md` |
+| Skirmish civilizations | ruleset | `PlayerCiv`, `EnemyCiv` | 25 / 3 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:32` | `docs/reports/P702_TECH_TREE_PLANS.md` |
+| Skirmish difficulty | ruleset | `SkirmishOptions.Difficulty` | Normal | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:35` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
+| Skirmish commander mode | ruleset | `SkirmishOptions.Commander` | AI | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:36` | `docs/reports/P728_SINGLE_PLAYER_COMMANDER.md` |
+| Skirmish speed preset | ruleset | `SkirmishOptions.Speed` | Normal | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:37` | `docs/reports/SP6_GAME_SPEED.md` |
+| Skirmish goal rotation | ruleset | `SkirmishOptions.GoalRotation` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:45` | `docs/reports/P832G_GOAL_ROTATION.md` |
+| Skirmish deadline station rule | ruleset | `SkirmishOptions.StationKillsDecideDeadline` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:47` | `docs/reports/P914_REPORT.md` |
+| Skirmish lives budget | ruleset | `SkirmishOptions.Lives` | unlimited | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:57` | `docs/reports/P799_LIVES_LIMIT.md` |
+| Skirmish tech mode | ruleset | `SkirmishOptions.TechMode` | research | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:62` | `docs/reports/P705_SHOWCASE_TECH_MODE.md` |
+| Skirmish bot gunners | ruleset | `SkirmishOptions.BotGunners` | true | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:67` | `docs/reports/P814_BOT_TURRET_GUNNERS.md` |
+| In-process skirmish bots | ruleset | `SkirmishOptions.InProcessBots`, `ALLEGIANCE_SKIRMISH_INPROC` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:72` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
+| Offline panel host | ruleset | `SkirmishOptions.OfflinePanel` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:78` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
+| Skirmish bot count override | ruleset | `SkirmishOptions.BotCounts` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:86` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
+| Pace home departures | ruleset | `SkirmishOptions.PaceHomeDepartures` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:88` | `docs/reports/HOME_SECTOR_SATURATION_P1106.md` |
+| Skirmish start as spectator | ruleset | `SkirmishOptions.StartAsSpectator` | false; auto for Large/Epic/Grand | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:90` | `docs/reports/SP5_SPECTATE_DROPIN.md` |
+| Skirmish sizing override | ruleset | `SkirmishOptions.Sizing` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:97` | `docs/reports/P889_REPORT.md` |
+| Skirmish countdown override | ruleset | `SkirmishOptions.StartCountdownSeconds` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:103` | `docs/reports/P889_REPORT.md` |
+| Skirmish loopback update floor | ruleset | loopback `broadcast.minUpdateHz` | 20 Hz | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:158` | `docs/reports/P889_REPORT.md` |
+| Training and Skirmish chooser | ruleset | Single Player entry | Training / Skirmish | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:17` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
+| Offline training mode | ruleset | `--training` | off; mission list | `src/Allegiance.ClientCore.Game/Game1.Session.cs:50` | `docs/reports/TR2_TRAINING_PLAYABLE.md` |
+| Basic Flight and native lessons | ruleset | Training mission list | Introduction, Basic Flight, Basic Weaponry, Enemy Engagement, Command View, Practice Arena, Nanite | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:54` | `docs/reports/TR5_TRAINING_MISSIONS_8_10.md` |
+| Training completion and reminders | ruleset | Training flow | enabled | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:67` | `docs/reports/TRAINING_REMINDERS_P1050.md` |
+| Browser quick play entry | ruleset | URL `?play=1`, `?online=1`, `?server=` | not requested | `src/Allegiance.ClientCore.Browser/Pages/BrowserEntry.cs:23` | `docs/reports/BROWSER_QUICK_PLAY_P1132.md` |
+| Quick-play side balancing | ruleset | `server.quickPlayBalance` | false | `src/Allegiance.Server/ServerConfig.cs:1401` | `docs/reports/BROWSER_QUICK_PLAY_P1132.md` |
+| Bot civilization strategy | ruleset | `server.bots.civStrategy` | false | `src/Allegiance.Server/BotsConfig.cs:6` | `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md` |
+| Bot strategy coverage share | ruleset | `server.bots.civStrategyCoverageShare` | 0.15 | `src/Allegiance.Server/BotsConfig.cs:7` | `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md` |
+| Bot strategy environment switch | ruleset | `ALLEGIANCE_BOTS_CIV_STRATEGY` | unset | `src/Allegiance.Server/BotsConfig.cs:8` | `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md` |
+| Showcase tech mode | ruleset | `server.showcase.techMode` | unlocked | `src/Allegiance.Server/ServerConfig.cs:12` | `docs/reports/P705_SHOWCASE_TECH_MODE.md` |
+| Showcase income multiplier | ruleset | `server.showcase.incomeMultiplier` | 1 | `src/Allegiance.Server/ServerConfig.cs:13` | `docs/reports/P705_SHOWCASE_TECH_MODE.md` |
+| Showcase research time scale | ruleset | `server.showcase.researchTimeScale` | 1 | `src/Allegiance.Server/ServerConfig.cs:15` | `docs/reports/P733_TECH_FINALE_AND_SPEED.md` |
+| Showcase finale timeout | ruleset | `server.showcase.finaleTimeoutSeconds` | 300 | `src/Allegiance.Server/ServerConfig.cs:17` | `docs/reports/P733_TECH_FINALE_AND_SPEED.md` |
+| Showcase match cap | ruleset | `server.showcase.matchCapSeconds` | 3600 | `src/Allegiance.Server/ServerConfig.cs:20` | `docs/reports/MATCH_CAP_P930.md` |
+| Showcase deadline station rule | ruleset | `server.showcase.stationKillsDecideDeadline` | false | `src/Allegiance.Server/ServerConfig.cs:22` | `docs/reports/P914_REPORT.md` |
+| Showcase loop research plans | ruleset | `server.showcase.loopResearchPlans` | false | `src/Allegiance.Server/ServerConfig.cs:23` | `docs/reports/P705_SHOWCASE_TECH_MODE.md` |
+| Showcase goal rotation | ruleset | `server.showcase.goalRotation` | null | `src/Allegiance.Server/ServerConfig.cs:25` | `docs/reports/P832G_GOAL_ROTATION.md` |
+| Showcase map rotation | ruleset | `server.showcase.mapRotation` | null | `src/Allegiance.Server/ServerConfig.cs:26` | `docs/reports/RS_F06_ROTATION_SEED_DRAWS.md` |
+| Generated map | ruleset | `server.games[].mapGen` | null; file map | `src/Allegiance.Server/ServerConfig.cs:262` | `docs/reports/P397_MAPGEN_FOUNDATION.md` |
+| Generated map seed | ruleset | `server.games[].mapGen.seed`, `--map-seed` | null | `src/Allegiance.Server/ServerConfig.cs:397` | `docs/reports/P811_DEV_TOOLING.md` |
+| Generated map topology | ruleset | `server.games[].mapGen.type` | empty | `src/Allegiance.Server/ServerConfig.cs:390` | `docs/reports/P398_MAPGEN_RING_FAMILY.md` |
+| Generated map treasure/flag controls | ruleset | `mapGen.playerSector...`, `neutralSector...`, `he3Density`, `flagsGame`, `artifactsGame` | null | `src/Allegiance.Server/ServerConfig.cs:402` | `docs/reports/P399_MAPGEN_RADIAL_FAMILY.md` |
+| Home assignment experiment | ruleset | `server.games[].homeSwap` | off | `src/Allegiance.Server/ServerConfig.cs:244` | `docs/reports/P924_REPORT.md` |
+| Civilization rotation experiment | ruleset | `server.games[].civRotation` | off | `src/Allegiance.Server/ServerConfig.cs:249` | `docs/reports/P937_SHOWCASE_STALL.md` |
+| Skirmish preset marker | ruleset | `server.games[].skirmishPreset` | false | `src/Allegiance.Server/ServerConfig.cs:72` | `docs/reports/P914_REPORT.md` |
+| Auto next match | ruleset | `server.liveSettings.autoNextMatch.enabled` | true | `src/Allegiance.Server/ServerConfig.cs:470` | `docs/reports/P660_NEXT_MATCH.md` |
+| Auto next-match intermission | ruleset | `server.liveSettings.autoNextMatch.intermissionSeconds` | 30 | `src/Allegiance.Server/ServerConfig.cs:472` | `docs/reports/P660_NEXT_MATCH.md` |
+| Seen-warp routing | ruleset | `server.liveSettings.seenWarpRouting` | false | `src/Allegiance.Server/ServerConfig.cs:482` | `docs/reports/P923_REPORT.md` |
+| Server debug mode | tooling | `server.liveSettings.debugMode` | false | `src/Allegiance.Server/ServerConfig.cs:499` | `docs/reports/P378_DEBUG_MODE.md` |
+| Admin simulation time scale | tooling | `server.liveSettings.timeScale` | null; 1.0 | `src/Allegiance.Server/ServerConfig.cs:513` | `docs/reports/P612_CAMERAS_AND_CINEMATIC_MODE.md` |
+| Automatic time dilation | ruleset | `server.liveSettings.timeDilation` | auto | `src/Allegiance.Server/ServerConfig.cs:538` | `docs/reports/P618_TIME_DILATION.md` |
+| Time-dilation tuning | ruleset | `server.liveSettings.timeDilationAlpha` and five sibling ratio/rate fields | null | `src/Allegiance.Server/ServerConfig.cs:542` | `docs/reports/P618_TIME_DILATION.md` |
+| Lifepod endurance override | ruleset | `server.liveSettings.lifepodEnduranceSeconds` | null; native 300 | `src/Allegiance.Server/ServerConfig.cs:579` | `docs/reports/P378_DEBUG_MODE.md` |
+| Test harness economy grant | tooling | `server.liveSettings.testHarness.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:644` | `docs/reports/P473_BOT_HARNESS_ECONOMY_GRANT.md` |
+| Test harness name prefix | tooling | `server.liveSettings.testHarness.characterNamePrefix` | `mcp-` | `src/Allegiance.Server/ServerConfig.cs:649` | `docs/reports/P473_BOT_HARNESS_ECONOMY_GRANT.md` |
+| Test harness wallet | tooling | `server.liveSettings.testHarness.money` | 0 | `src/Allegiance.Server/ServerConfig.cs:654` | `docs/reports/P473_BOT_HARNESS_ECONOMY_GRANT.md` |
+| Test harness tech-gate bypass | tooling | `server.liveSettings.testHarness.ignoreTechGate` | true when section enabled | `src/Allegiance.Server/ServerConfig.cs:664` | `docs/reports/P473_BOT_HARNESS_ECONOMY_GRANT.md` |
+| Test harness secret | tooling | `server.liveSettings.testHarness.secret` | null | `src/Allegiance.Server/ServerConfig.cs:639` | `docs/reports/P473_BOT_HARNESS_ECONOMY_GRANT.md` |
+| Test unlock | tooling | `server.liveSettings.testUnlock.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:705` | `docs/reports/P509_TEST_UNLOCK.md` |
+| Test unlock all-tech | tooling | `server.liveSettings.testUnlock.allTech` | true when enabled | `src/Allegiance.Server/ServerConfig.cs:713` | `docs/reports/P509_TEST_UNLOCK.md` |
+| Test unlock wallet | tooling | `server.liveSettings.testUnlock.money` | 0 | `src/Allegiance.Server/ServerConfig.cs:723` | `docs/reports/P509_TEST_UNLOCK.md` |
+| Admin relocate cheat | tooling | `server.liveSettings.adminCheats.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:747` | `docs/reports/P554_NETWORKED_ARENA.md` |
+| Admin cheat names | tooling | `server.liveSettings.adminCheats.allowNames` | empty | `src/Allegiance.Server/ServerConfig.cs:754` | `docs/reports/P554_NETWORKED_ARENA.md` |
+| Admin cheat secret | tooling | `server.liveSettings.adminCheats.secret` | null | `src/Allegiance.Server/ServerConfig.cs:759` | `docs/reports/P554_NETWORKED_ARENA.md` |
+| Tick profiler | tooling | `server.profiler.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:797` | `docs/reports/P600_TICK_PROFILE_AND_PER_SECTOR_DESIGN.md` |
+| Profiler report interval | tooling | `server.profiler.reportIntervalSeconds` | 5 | `src/Allegiance.Server/ServerConfig.cs:801` | `docs/reports/P600_TICK_PROFILE_AND_PER_SECTOR_DESIGN.md` |
+| Profiler CSV path | tooling | `server.profiler.csvPath` | null | `src/Allegiance.Server/ServerConfig.cs:806` | `docs/reports/P600_TICK_PROFILE_AND_PER_SECTOR_DESIGN.md` |
+| Slow-tick capture | tooling | `server.profiler.slowTickCapture` | false | `src/Allegiance.Server/ServerConfig.cs:819` | `docs/reports/P619_STALL_GC_ALLOC.md` |
+| Slow-tick threshold | tooling | `server.profiler.slowTickMs` | 250 | `src/Allegiance.Server/ServerConfig.cs:823` | `docs/reports/P619_STALL_GC_ALLOC.md` |
+| Broadcast budget telemetry | tooling | `server.profiler.broadcastBudget` | false | `src/Allegiance.Server/ServerConfig.cs:789` | `docs/reports/BROADCAST_TELEMETRY_P983.md` |
+| Scheduling metrics | tooling | `server.profiler.schedulingMetrics` | true | `src/Allegiance.Server/ServerConfig.cs:793` | `docs/reports/P907_REPORT.md` |
+| Broadcast immutable snapshot | infra | `server.broadcast.immutableSnapshot` | true | `src/Allegiance.Server/ServerConfig.cs:846` | `docs/reports/P668_BROADCAST_SNAPSHOT.md`; `docs/reports/P887_REPORT.md` |
+| Broadcast encode once | infra | `server.broadcast.encodeOnce` | true | `src/Allegiance.Server/ServerConfig.cs:851` | `docs/reports/P669_ENCODE_ONCE.md`; `docs/reports/P887_REPORT.md` |
+| Pending stream index | infra | `server.broadcast.pendingStreamIndex` | false | `src/Allegiance.Server/ServerConfig.cs:857` | `docs/reports/PUBLISHER_STREAM_INDEX_P968.md` |
+| Ship-status change gate | infra | `server.broadcast.shipStatusChangeGate` | true | `src/Allegiance.Server/ServerConfig.cs:881` | `docs/reports/SHIP_STATUS_CHANGE_GATE_P991.md` |
+| Gunfire batching | infra | `server.broadcast.gunfireBatch` | true | `src/Allegiance.Server/ServerConfig.cs:887` | `docs/reports/GUNFIRE_BATCH_P994.md` |
+| Fire audience cull | infra | `server.broadcast.fireAudienceCull` | false | `src/Allegiance.Server/ServerConfig.cs:911` | `docs/reports/FIRE_AUDIENCE_CULL_P993.md` |
+| Interest tiers | infra | `server.broadcast.interestTiers` | false | `src/Allegiance.Server/ServerConfig.cs:915` | `docs/reports/P677_INTEREST_TIERS.md` |
+| Tier 1/2 frequencies | infra | `server.broadcast.tier1Hz`, `tier2Hz` | 5 / 2 | `src/Allegiance.Server/ServerConfig.cs:916` | `docs/reports/P677_INTEREST_TIERS.md` |
+| Tier ranges | infra | `server.broadcast.engagementRange`, `midDistanceRange` | 1500 / 6000 | `src/Allegiance.Server/ServerConfig.cs:919` | `docs/reports/P677_INTEREST_TIERS.md` |
+| Tier promotion epsilon | infra | `server.broadcast.promotionEpsilon` | 200 | `src/Allegiance.Server/ServerConfig.cs:931` | `docs/reports/P813A_DISTANCE_TIERED_UPDATES.md` |
+| Per-viewer pose floor | infra | `server.broadcast.minUpdateHz` | 2 | `src/Allegiance.Server/ServerConfig.cs:937` | `docs/reports/P659_UPDATE_CADENCE.md` |
+| Parallel broadcast build | infra | `server.broadcast.parallelBuild` | null; resolver on for rig scale | `src/Allegiance.Server/ServerConfig.cs:950` | `docs/reports/P887_REPORT.md`; `docs/reports/P603_PARALLEL_BROADCAST_BUILD.md` |
+| Parallel build degree cap | infra | `server.broadcast.maxDegreeOfParallelism` | null | `src/Allegiance.Server/ServerConfig.cs:960` | `docs/reports/P603_PARALLEL_BROADCAST_BUILD.md` |
+| Ship update model | infra | `server.broadcast.shipUpdateModel` | null; native | `src/Allegiance.Server/ServerConfig.cs:977` | `docs/reports/P887_REPORT.md`; `docs/reports/P604_NATIVE_SHIP_UPDATE_BUDGET.md` |
+| TCP gather writes | infra | `server.transport.tcpBatchWrites` | false | `src/Allegiance.Server/ServerConfig.cs:993` | `docs/reports/P898_REPORT.md` |
+| Transport protocol | infra | `server.transport.protocol` | null; TCP | `src/Allegiance.Server/ServerConfig.cs:996` | `docs/reports/P895_REPORT.md` |
+| Transport UDP port | infra | `server.transport.udpPort` | null | `src/Allegiance.Server/ServerConfig.cs:998` | `docs/reports/P895B_REPORT.md` |
+| Transport send mode | infra | `server.transport.mode` | null; pool | `src/Allegiance.Server/ServerConfig.cs:1007` | `docs/reports/P887_REPORT.md`; `docs/reports/P605_SEND_WORKER_POOL_TRANSPORT.md` |
+| Transport pool workers | infra | `server.transport.poolWorkers` | null; core count | `src/Allegiance.Server/ServerConfig.cs:1015` | `docs/reports/P605_SEND_WORKER_POOL_TRANSPORT.md` |
+| Human liveness grace | infra | `server.transport.humanGraceSeconds` | null; 60 | `src/Allegiance.Server/ServerConfig.cs:1024` | `docs/reports/P619c_NONBLOCKING_LOGS.md` |
+| Connection cap | infra | `server.transport.maxConnections` | null; 1024 | `src/Allegiance.Server/ServerConfig.cs:1029` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Per-address connection cap | infra | `server.transport.maxConnectionsPerIp` | null; 64 | `src/Allegiance.Server/ServerConfig.cs:1036` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Pending handshake cap | infra | `server.transport.maxPendingHandshake` | null; 256 | `src/Allegiance.Server/ServerConfig.cs:1041` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Inbound frame byte cap | infra | `server.transport.maxFrameBytes` | null; 65536 | `src/Allegiance.Server/ServerConfig.cs:1048` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Reliable one-shot park lane | infra | `server.transport.reliableOneShot` | null; false | `src/Allegiance.Server/ServerConfig.cs:1062` | `docs/reports/P813D_RELIABLE_TIER_AUDIT.md` |
+| Data-frame read timeout | infra | `server.transport.dataFrameReadTimeoutSeconds` | null; 30 | `src/Allegiance.Server/ServerConfig.cs:1071` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Data-link idle timeout | infra | `server.transport.dataLinkIdleTimeoutSeconds` | null; 30 | `src/Allegiance.Server/ServerConfig.cs:1080` | `docs/reports/P671_KEEPALIVE.md` |
+| Pre-logon timeout | infra | `server.transport.preLogonTimeoutSeconds` | null; 60 | `src/Allegiance.Server/ServerConfig.cs:1092` | `docs/reports/R1_TRANSPORT_LIMITS_P1023.md` |
+| Chat budget profile | infra | `server.transport.chatBudgetProfile` | null; dedicated | `src/Allegiance.Server/ServerConfig.cs:1105` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Chat budget maximum | infra | `server.transport.chatBudgetMax` | null; 1000 | `src/Allegiance.Server/ServerConfig.cs:1112` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Chat budget cost | infra | `server.transport.chatBudgetCost` | null; 20 | `src/Allegiance.Server/ServerConfig.cs:1118` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Chat budget refill | infra | `server.transport.chatBudgetRefill` | null; 5 | `src/Allegiance.Server/ServerConfig.cs:1125` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Receive pipeline decoupling | infra | `server.receive.decouple` | false | `src/Allegiance.Server/ServerConfig.cs:1133` | `docs/reports/P673_RECEIVE_DECOUPLE.md` |
+| Receive measurement | tooling | `server.receive.measure` | false | `src/Allegiance.Server/ServerConfig.cs:1135` | `docs/reports/P673_RECEIVE_DECOUPLE.md` |
+| Tick-input journal | tooling | `server.journal.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1152` | `docs/reports/RS_H02_INPUT_JOURNAL.md` |
+| Tick-input journal path | tooling | `server.journal.path` | null | `src/Allegiance.Server/ServerConfig.cs:1154` | `docs/reports/RS_H02_INPUT_JOURNAL.md` |
+| WebSocket listener | infra | `server.webSocket.enabled` | false | `src/Allegiance.Server/Transport/WebSocketConfig.cs:14` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
+| WebSocket subprotocol | infra | `server.webSocket.subprotocol` | `allegiance-fed-v1` | `src/Allegiance.Server/Transport/WebSocketConfig.cs:12` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
+| WebSocket public URL | infra | `server.webSocket.publicUrl` | null | `src/Allegiance.Server/Transport/WebSocketConfig.cs:16` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
+| WebSocket port | infra | `server.webSocket.port` | 6080 | `src/Allegiance.Server/Transport/WebSocketConfig.cs:19` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
+| WebSocket bind address | infra | `server.webSocket.bindAddress` | loopback | `src/Allegiance.Server/Transport/WebSocketConfig.cs:20` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
+| WebSocket path | infra | `server.webSocket.path` | `/game` | `src/Allegiance.Server/Transport/WebSocketConfig.cs:21` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
+| WebSocket origins | infra | `server.webSocket.allowedOrigins` | empty | `src/Allegiance.Server/Transport/WebSocketConfig.cs:22` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
+| WebSocket known proxies | infra | `server.webSocket.knownProxies` | empty | `src/Allegiance.Server/Transport/WebSocketConfig.cs:24` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
+| WebSocket loopback development | infra | `server.webSocket.allowLoopbackDevelopment` | false | `src/Allegiance.Server/Transport/WebSocketConfig.cs:25` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
+| WebSocket connection caps | infra | `maxConnections`, `maxConnectionsPerIp`, `maxPendingHandshakes` | 1024 / 64 / 256 | `src/Allegiance.Server/Transport/WebSocketConfig.cs:26` | `docs/reports/WS_SECURITY_FIXES_P1052.md` |
+| WebSocket handshake limits | infra | `handshakeAttemptsPerWindow`, `handshakeAttemptsPerIpPerWindow`, `maxTrackedSources`, `handshakeWindowSeconds` | 2048 / 128 / 4096 / 60 | `src/Allegiance.Server/Transport/WebSocketConfig.cs:29` | `docs/reports/WS_SECURITY_FIXES_P1052.md` |
+| WebSocket deadlines | infra | `handshakeTimeoutSeconds`, `authenticationTimeoutSeconds`, `fragmentProgressTimeoutSeconds`, `messageTimeoutSeconds`, `idleTimeoutSeconds` | 10 / 60 / 5 / 30 / 30 | `src/Allegiance.Server/Transport/WebSocketConfig.cs:33` | `docs/reports/WS_SECURITY_FIXES_P1052.md` |
+| WebSocket frame/queue caps | infra | `preLogonMaxMessageBytes`, `maxFragments`, `maxQueuedBytes`, `maxQueuedEntries` | 16384 / 256 / 32 MiB / 8192 | `src/Allegiance.Server/Transport/WebSocketConfig.cs:38` | `docs/reports/RS_H31_WS_FRAMES_BACKPRESSURE.md` |
+| WebSocket guaranteed/send deadlines | infra | `maxGuaranteedAgeSeconds`, `sendTimeoutSeconds` | 60 / 30 | `src/Allegiance.Server/Transport/WebSocketConfig.cs:43` | `docs/reports/WS_SECURITY_FIXES_P1052.md` |
+| Lobby discovery responder | infra | `server.discovery.enabled` | true | `src/Allegiance.Server/ServerConfig.cs:1552` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Lobby discovery port | infra | `server.discovery.port` | null; game port plus one | `src/Allegiance.Server/ServerConfig.cs:1557` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Discovery rate limit | infra | `server.discovery.rateLimitPerSecond` | 20 | `src/Allegiance.Server/ServerConfig.cs:1562` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Discovery multicast group | infra | `server.discovery.multicastGroup` | source default omitted | `src/Allegiance.Server/ServerConfig.cs:1567` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Reconnect grace | infra | `server.reconnect.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1499` | `docs/reports/P813C_RECONNECT_GRACE.md` |
+| Reconnect grace length | infra | `server.reconnect.graceSeconds` | 5 | `src/Allegiance.Server/ServerConfig.cs:1504` | `docs/reports/P813C_RECONNECT_GRACE.md` |
+| Server self-update | infra | `server.updates.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1520` | `docs/reports/P810_AUTO_UPDATE.md` |
+| Update feed URL | infra | `server.updates.feedUrl` | empty | `src/Allegiance.Server/ServerConfig.cs:1523` | `docs/reports/P810_AUTO_UPDATE.md` |
+| Update public key | infra | `server.updates.publicKeyPem` | empty | `src/Allegiance.Server/ServerConfig.cs:1528` | `docs/reports/P810_AUTO_UPDATE.md` |
+| Credential-guess limiter | infra | `server.credentialGuessLimits.enabled` | true | `src/Allegiance.Server/CredentialGuessGuard.cs:21` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
+| Credential failures per connection | infra | `server.credentialGuessLimits.maxFailuresPerConnection` | 3 | `src/Allegiance.Server/CredentialGuessGuard.cs:27` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
+| Credential failures per window | infra | `server.credentialGuessLimits.failuresPerWindow` | 5 | `src/Allegiance.Server/CredentialGuessGuard.cs:31` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
+| Credential window | infra | `server.credentialGuessLimits.windowSeconds` | 60 | `src/Allegiance.Server/CredentialGuessGuard.cs:34` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
+| Credential base lockout | infra | `server.credentialGuessLimits.baseLockoutSeconds` | 15 | `src/Allegiance.Server/CredentialGuessGuard.cs:38` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
+| Credential maximum lockout | infra | `server.credentialGuessLimits.maxLockoutSeconds` | 300 | `src/Allegiance.Server/CredentialGuessGuard.cs:42` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
+| Credential tracked-address cap | infra | `server.credentialGuessLimits.maxTrackedAddresses` | 4096 | `src/Allegiance.Server/CredentialGuessGuard.cs:47` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
+| Server identity config | infra | `server.identity` | null | `src/Allegiance.Server/ServerConfig.cs:1167` | `docs/reports/P808A_ACCOUNTS_IDENTITY.md` |
+| Identity issuer | infra | `server.identity.issuer` | empty | `src/Allegiance.Server/Server.Identity.cs:13` | `docs/reports/P808A_ACCOUNTS_IDENTITY.md` |
+| Identity public key file | infra | `server.identity.publicKeyFile` | empty | `src/Allegiance.Server/Server.Identity.cs:14` | `docs/reports/P808A_ACCOUNTS_IDENTITY.md` |
+| Identity audience | infra | `server.identity.audience` | empty | `src/Allegiance.Server/Server.Identity.cs:15` | `docs/reports/P808A_ACCOUNTS_IDENTITY.md` |
+| Identity allow anonymous | infra | `server.identity.allowAnonymous` | true | `src/Allegiance.Server/Server.Identity.cs:16` | `docs/reports/P808A_ACCOUNTS_IDENTITY.md` |
+| Server play log | tooling | `server.playLog.enabled` | false | `src/Allegiance.Server/PlayLog.cs:9` | `docs/reports/PERPETUAL_BATTLE_P1071.md` |
+| Play log path | tooling | `server.playLog.path` | `data/plays.jsonl` | `src/Allegiance.Server/PlayLog.cs:10` | `docs/reports/PERPETUAL_BATTLE_P1071.md` |
+| Play log bot names | tooling | `server.playLog.botNames` | default bot-name rules | `src/Allegiance.Server/PlayLog.cs:11` | `docs/reports/PERPETUAL_BATTLE_P1071.md` |
+| Play log queue capacity | tooling | `server.playLog.queueCapacity` | 1024 | `src/Allegiance.Server/PlayLog.cs:12` | `docs/reports/PERPETUAL_BATTLE_P1071.md` |
+| Play log file cap | tooling | `server.playLog.maxFileBytes` | 64 MiB | `src/Allegiance.Server/PlayLog.cs:13` | `docs/reports/PERPETUAL_BATTLE_P1071.md` |
+| Require client file list | infra | `server.requireFileList` | false | `src/Allegiance.Server/ServerConfig.cs:1178` | `docs/reports/P871_REPORT.md` |
+| Expected file-list CRC | infra | `server.expectedFileListCrc` | null | `src/Allegiance.Server/ServerConfig.cs:1182` | `docs/reports/P871_REPORT.md` |
+| Refuse duplicate logons | infra | `server.alwaysRefuseDuplicateLogons` | false | `src/Allegiance.Server/ServerConfig.cs:1187` | `docs/reports/P894_REPORT.md` |
+| Minimum client version | infra | `server.minimumClientVersion` | null | `src/Allegiance.Server/ServerConfig.cs:1200` | `docs/reports/P894_REPORT.md` |
+| Moderator bearer secrets | infra | `server.moderatorAccounts` | empty | `src/Allegiance.Server/ServerConfig.cs:1246` | not found |
+| Host sizing profile | infra | `server.hostProfile` | null; dedicated | `src/Allegiance.Server/ServerConfig.cs:1262` | `docs/reports/P889_REPORT.md` |
+| Expected player count | infra | `server.expectedPlayers` | null | `src/Allegiance.Server/ServerConfig.cs:1272` | `docs/reports/P889_REPORT.md` |
+| Server capture stream | tooling | `server.capturePath`, `--capture` | null | `src/Allegiance.Server/ServerConfig.cs:1349` | not found |
+| Console verbosity | tooling | `server.consoleVerbose`, `--verbose` | false | `src/Allegiance.Server/ServerConfig.cs:1360` | `docs/reports/P318_CONSOLE_VERBOSITY.md` |
+| Server lobby heartbeat | infra | `server.lobby` | null | `src/Allegiance.Server/ServerConfig.cs:1365` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Lobby enrollment file | infra | `server.lobby.enrollmentFile` | empty | `src/Allegiance.Server/ServerConfig.cs:426` | `docs/reports/P871_REPORT.md` |
+| Lobby directory URL | infra | `server.lobby.url` | empty | `src/Allegiance.Server/ServerConfig.cs:429` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Lobby display name | infra | `server.lobby.displayName` | empty | `src/Allegiance.Server/ServerConfig.cs:432` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Lobby public address | infra | `server.lobby.publicAddress` | empty | `src/Allegiance.Server/ServerConfig.cs:435` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Lobby heartbeat interval | infra | `server.lobby.heartbeatIntervalSeconds` | 25 | `src/Allegiance.Server/ServerConfig.cs:439` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Publish player names | infra | `server.lobby.publishPlayerNames` | false | `src/Allegiance.Server/ServerConfig.cs:448` | `docs/reports/P761_PARITY_WAVE_UI10.md` |
+| Lobby advertised minimum version | infra | `server.lobby.minimumClientVersion` | null | `src/Allegiance.Server/ServerConfig.cs:456` | `docs/reports/P810_AUTO_UPDATE.md` |
+| Lobby advertised location | infra | `server.lobby.location` | empty | `src/Allegiance.Server/ServerConfig.cs:463` | `docs/reports/P894_REPORT.md` |
+| Warp re-entry guard | ruleset | `server.warpReEntryGuard` | null; off | `src/Allegiance.Server/ServerConfig.cs:1378` | `docs/reports/P594_PLAYER_AUTOPILOT_POD_PICKUP.md` |
+| Side-select auto-seat | ruleset | `server.sideSelectAutoSeatSeconds` | null; off | `src/Allegiance.Server/ServerConfig.cs:1396` | `docs/reports/P763_SIDE_AUTOSEAT_FLAG.md` |
+| Player-hosted lobby games | infra | `lobby.playerHostedGames` | false | `src/Allegiance.Lobby/LobbySettings.cs:11` | `docs/reports/NAT_TRAVERSAL_P936.md` |
+| Lobby STUN bind address | infra | `lobby.stunBindAddress` | wildcard; source default omitted | `src/Allegiance.Lobby/LobbySettings.cs:12` | `docs/reports/NAT_TRAVERSAL_P936.md` |
+| Lobby STUN ports | infra | `lobby.stunPrimaryPort`, `stunSecondaryPort` | 3478 / 3479 | `src/Allegiance.Lobby/LobbySettings.cs:13` | `docs/reports/NAT_TRAVERSAL_P936.md` |
+| Lobby listing caps | infra | `lobby.maxEntries`, `maxEntriesPerAddress` | 384 / 4 | `src/Allegiance.Lobby/LobbySettings.cs:16` | `docs/reports/R1_LOBBY_LIMITS_P1024.md` |
+| Lobby trusted proxies | infra | `lobby.knownProxies` | empty | `src/Allegiance.Lobby/LobbySettings.cs:19` | `docs/reports/R1_LOBBY_LIMITS_P1024.md` |
+| Lobby sweep cadence | infra | `lobby.sweepIntervalSeconds`, `maxAgeSeconds` | 30 / 90 | `src/Allegiance.Lobby/LobbySettings.cs:22` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Lobby update advertisement | infra | `lobby.currentClientVersion`, `minimumClientVersion`, `updateFeedUrl` | null | `src/Allegiance.Lobby/LobbySettings.cs:33` | `docs/reports/P810_AUTO_UPDATE.md` |
+| Lobby core/map catalogs | infra | `lobby.gameCores`, `gameMaps` | empty | `src/Allegiance.Lobby/LobbySettings.cs:48` | `docs/reports/P871_REPORT.md` |
+| Lobby Zone web link | infra | `lobby.zoneWebUrl` | empty | `src/Allegiance.Lobby/LobbySettings.cs:58` | `docs/reports/P820B_SQUAD_GAMES_EVENTS.md` |
+| Lobby protocol version | infra | `lobby.lobbyProtocolVersion` | current protocol version | `src/Allegiance.Lobby/LobbySettings.cs:66` | `docs/reports/P894_REPORT.md` |
+| Lobby server allow/block list | infra | `lobby.allowedServers`, `serverFilterMode` | empty / allow | `src/Allegiance.Lobby/LobbySettings.cs:75` | `docs/reports/P894_REPORT.md` |
+| Lobby percent-load formula | infra | `lobby.gameFactor`, `maxLoad` | 5 / 300 | `src/Allegiance.Lobby/LobbySettings.cs:87` | `docs/reports/P894_REPORT.md` |
+| Native GotoPlan steering | ruleset | `server.sim.nativeGotoPlan` | true | `src/Allegiance.Server/SimConfig.cs:10` | `docs/reports/P817_NATIVE_GOTOPLAN.md` |
+| Native broadcast order experiment | ruleset | `server.sim.nativeBroadcastOrder` | false | `src/Allegiance.Server/SimConfig.cs:21` | `docs/reports/P788C_NATIVE_TICK_ORDER_2.md` |
+| Native ship phases experiment | ruleset | `server.sim.nativeShipPhases` | false | `src/Allegiance.Server/SimConfig.cs:24` | `docs/reports/P906_REPORT.md` |
+| Native collision queue experiment | ruleset | `server.sim.nativeCollisionQueue` | false | `src/Allegiance.Server/SimConfig.cs:27` | `docs/reports/P906_REPORT.md` |
+| Crowding penalty override | ruleset | `server.sim.crowdingPenalty` | native | `src/Allegiance.Server/SimConfig.cs:30` | `docs/reports/P629_NATIVE_SECTOR_PENALTIES.md` |
+| Headless capture mode | tooling | `--window`, `--borderless`, `--capture` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:89` | not found |
+| Benchmark launch mode | tooling | `--benchmark` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:43` | `docs/reports/P729_BENCHMARK.md` |
+| Machine sizing calibration | tooling | `--calibrate` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:47` | `docs/reports/P889_REPORT.md` |
+| Showcase performance panel | presentation | game-over `O` panel | Showcase shown; else hidden | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:49` | `docs/reports/P789_SHOWCASE_BENCHMARK_MERGE.md` |
