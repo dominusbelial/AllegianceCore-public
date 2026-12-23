@@ -81,7 +81,7 @@ other HUD parts overlap each other (the weapon and cargo lines, SYSTEMS and the 
 | New tests, 3 times alone | 31 of 31 each time |
 | Full runs from the menu to each ending, 3 times alone | 4 of 4 each time: keyboard, mouse, rebound keys, lost ship, docking by hand; both HUD styles, both endings |
 | Fast suite, once | 18,682 cases, 7 failed: 1 caused by this change and fixed, 6 by known or suspected flakes (below) |
-| `tools/run-training-tests.sh --no-build`, 3 repeats with artwork | @@TRAINING@@ |
+| `tools/run-training-tests.sh --no-build` with artwork, on the final version | Two full passes, side by side, over four hours each. First: 476 passed, 0 failed, 2 skipped. Second: 475 passed, 1 failed, 2 skipped. The failure is mission 5, lesson 4: the scout can be dead before the player is told to attack it. It is older than this change; P1173 fixes it |
 
 **The 7 failures in the fast suite.**
 
@@ -104,6 +104,5 @@ ignored `.scratch` folder.
 - **A real stick or separate throttle.** Its wording and bindings are tested only with simulated input. A gamepad has no wording of
   its own.
 - **A real mouse and a real screen:** mouse flight, clicking Launch and the hand-off rows, and the size of the text.
-- **"NOT READY" beside the guns.** The weapon list shows it in the captures of steps 2 to 5, even after the guns have fired. I did not change
-  that display, but it can confuse a newcomer in step 4.
+- **"NOT READY" beside the guns** in the captures of steps 2 to 5 was wrong. It was fixed afterwards, with P1157; the pictures are older.
 - **The skirmish after the lesson:** is Easy, 5 against 5, right for somebody who has only just learned to dock?
