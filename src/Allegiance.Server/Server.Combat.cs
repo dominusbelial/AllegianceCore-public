@@ -1854,6 +1854,7 @@ public sealed partial class Server
             return;
         }
         if (TrainingShipDeath?.Invoke(victim, launcher) == true) return;
+        ClearInfection(victim, InfectionEnd.Death);
         if (victim.HullType.HasCapability(DataHullTypeIGC.HabmLifepod))
             _podTrips.End(victim, now, victim.LifepodTimeToDie is { } deadline && now > deadline
                 && launcher is null ? "oxygen" : "death");
@@ -3172,6 +3173,7 @@ public sealed partial class Server
     /// </summary>
     private void OnShipDocked(Ship ship, short? stationSide)
     {
+        ClearInfection(ship, InfectionEnd.Docked);   // P1166: ships only dock at own or allied stations
         _podTrips.End(ship, ship.Mission?.LastUpdate ?? SimNow, "docked");
         // P201 — flag-secure leg (native FedSrv.CPP:13111-13159): a ship
         // docking at ITS OWN side's station while carrying a flag secures it.

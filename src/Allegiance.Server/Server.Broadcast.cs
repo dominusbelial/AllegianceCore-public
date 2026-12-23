@@ -177,6 +177,8 @@ public sealed partial class Server
             // the loop from the rotation; cost is one tiny array per tick.
             foreach (var m in _missions.ToArray()) m.Update(now);
         });
+        // P1166 — after every hit of the tick, so a full meter is announced outside the hit loop.
+        if (_zombieMode) Step("infectionMeters", () => AdvanceInfection(now));
         // P994: seal the simulation's effects before rotation/reset and the
         // ordinary pose suffix. Source dependencies were queued by the existing
         // audience helpers; key-zero batches retain the tick's reliable FIFO.

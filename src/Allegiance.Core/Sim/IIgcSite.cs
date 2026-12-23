@@ -322,6 +322,13 @@ public interface IIgcSite
     /// </summary>
     void VictimDamagedEvent(short attackerShipId, short victimShipId, float damage) { }
 
+    /// <summary>P1166 — a ship just lost hull. Port-only seam with no native or wire counterpart, raised by
+    /// <see cref="Ship.ReceiveDamage"/> once per damaging hit, after shields and armour are applied
+    /// (<c>shipIGC.cpp:1294-1301</c>) and before a killing hit raises <see cref="KillShipEvent"/>.
+    /// <paramref name="weaponPartId"/> is the gun part that fired the round, or -1 for everything else.
+    /// <paramref name="hullLost"/> is the share of the full hull this hit removed, 0 to 1.</summary>
+    void HullDamagedEvent(double now, Ship victim, Model? launcher, short weaponPartId, float hullLost) { }
+
     /// <summary>NG2 (C#-only) — native <c>AddFlare</c> from <c>CshieldIGC::ApplyDamage</c>
     /// (<c>shieldIGC.cpp:170-171</c>): <paramref name="ship"/>'s working shield took damage.
     /// Raised before the hull damage or the ship's death. <paramref name="deltaP"/> is the hit

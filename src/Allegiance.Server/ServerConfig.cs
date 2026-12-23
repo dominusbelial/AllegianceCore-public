@@ -229,6 +229,15 @@ public sealed class GameConfig
     /// default (Igc/igc.h:1255).</summary>
     public bool AllowDefections { get; set; } = true;
 
+    /// <summary>P1166 — zombie mode (port-only). Absent or disabled, the game is unchanged.</summary>
+    public ZombieModeConfig? ZombieMode { get; set; }
+
+    internal bool ZombieEnabled => ZombieMode is { Enabled: true };
+
+    /// <summary><see cref="AllowDefections"/> as the join gate sees it: a zombie game never allows
+    /// defections, or a converted pilot could walk straight back.</summary>
+    internal bool DefectionsAllowed => AllowDefections && !ZombieEnabled;
+
     /// <summary>Per-team <c>rgCivID[]</c> — indexes <see cref="ServerConfig.StaticCore"/>
     /// civilizations. JSON null or -1 means random at each assembly; length must be &gt;= Teams.</summary>
     [JsonConverter(typeof(CivIdsJsonConverter))]

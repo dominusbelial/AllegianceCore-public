@@ -949,9 +949,10 @@ public sealed partial class Ship : Model, IShipIgc
     /// </summary>
     public double TimeLastMineExplosion;
 
-    /// <summary>Telemetry only (not native state). A sector damage pass sets the
+    /// <summary>Not native state. A sector damage pass sets the
     /// source of the hit it is about to apply; <see cref="ReceiveDamage"/> takes and
-    /// clears it, and stamps <see cref="KillingHit"/> when the hit is lethal.</summary>
+    /// clears it, and stamps <see cref="KillingHit"/> when the hit is lethal. Telemetry, except that
+    /// zombie games read its gun part id (<see cref="IIgcSite.HullDamagedEvent"/>).</summary>
     public HitSource PendingHit;
 
     /// <summary>Telemetry only: the source of the hit that killed or ejected this
@@ -5874,6 +5875,11 @@ public sealed partial class Ship : Model, IShipIgc
                 leakage *= dtmArmor;
                 _fraction -= leakage / maxHP;
                 dr = DamageResult.HullDamage;
+
+                // P1166 — port-only seam. Before the death event, so the host still sees the hull that was hit.
+                float hullLost = oldFraction - Math.Max(0f, _fraction);
+                if (hullLost > 0f)
+                    Mission?.Site.HullDamagedEvent(now, this, launcher, hit.GunPartId, hullLost);
             }
 
             if (_fraction > 0.0f)

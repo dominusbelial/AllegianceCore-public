@@ -1096,6 +1096,10 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
     /// friendly-fire alert needs. The host sends at most one alert per ship per
     /// 10 s.</summary>
     public Action<Ship, Model?, double, byte, float>? ShipDamaged;
+    /// <summary>P1166 — hull loss for the infection meter; set only when a zombie game is configured.</summary>
+    public Action<double, Ship, Model?, short, float>? HullDamaged;
+    public void HullDamagedEvent(double now, Ship victim, Model? launcher, short weaponPartId, float hullLost)
+        => HullDamaged?.Invoke(now, victim, launcher, weaponPartId, hullLost);
     public Action<Ship, Model?, HitSource, byte, float, double>? StrategyDamage;
     public bool StrategyDamageEnabled => StrategyDamage is not null;
     public void StrategyDamageEvent(Ship victim, Model? attacker, HitSource source, byte type, float raw, double removed)

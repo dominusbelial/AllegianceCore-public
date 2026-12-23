@@ -565,6 +565,7 @@ public sealed partial class Server
         if (mission.IsTraining) return; // the lesson graph owns completion
         if (mission.Stage == MissionStage.Over) return;
         mission.Stage = MissionStage.Over;
+        _infection.Remove(mission);   // P1166
         EndPlayMatch(mission, winnerId == GameOver.NA ? null : winnerId);
         MarkLobbyDirty("stage-over");   // P866 — SetStage → SetLobbyIsDirty (fsmission.cpp:1766)
 

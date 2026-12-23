@@ -32,6 +32,22 @@ MA027 (cockpit interior), fourth sweep, 18,918 cases, 769.7 s, tools build 0 fai
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
+## P1166 — infection meter (2026-12-23)
+
+One Fast sweep: **18,324 cases with results; 18,310 passed / 6 failed / 8 not executed, 1,093.4 s, FAIL** (Fast
+infrastructure checks PASS; P744 factor 1.570; 8 cases over the time limit). `Allegiance.Core.Tests` had no failure. The
+`Allegiance.ClientCore.Tests` host crashed, so 505 more cases had no result. SDK 10.0.405, shared machine. Core and server
+change, off by default; no client change.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `Allegiance.ClientCore.Tests` host | crash: `not connected` from `KeepAliveLoop` → `SendPing` | the 505 cases in separate processes: all passed. One process gave no result for `BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes` and six neighbours; those passed 3 of 3 alone | Ledgered keep-alive crash |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail / fail / fail | Ledgered golden mismatch |
+| `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept_when_the_gpu_is_fast` | 1 test issued, expected 9 to 12 | pass / pass / pass | Ledgered |
+| `P862bFlareOcclusionTests.Samples_within_a_small_rectangle_share_one_readback` | 0 readbacks, expected 2 | pass / pass / pass | **New.** Probably load, like the FO1 row; P1166 does not touch rendering |
+| `BS1BenchmarkSharingTests.Timeout_retains_payload_and_retries_without_waiting_forever` | 7.8 s, limit 5 s | pass / pass / pass | Ledgered |
+| `P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes` | 3,056 B against zero | pass / pass / pass | Ledgered allocation flake, same byte count |
+
 ## MA007 — desktop quick play (2026-12-23)
 
 One Fast sweep: **18,768 cases with results; 18,754 passed / 7 failed / 7 not executed, 1,284.8 s, FAIL** (Fast

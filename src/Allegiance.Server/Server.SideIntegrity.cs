@@ -45,7 +45,7 @@ public sealed partial class Server
         // then refuses requests from players still on a real side (:4583-4590).
         short lastSide = ship is not null ? LiveOf(ship)?.LastSideId ?? ship.SideId ?? SideTeamLobby
             : _oldPlayerLastSideIds.GetValueOrDefault((mission, PlayerInvitationName(peer, name)), SideTeamLobby);
-        if (mission.Stage == MissionStage.Started && !game.AllowDefections)
+        if (mission.Stage == MissionStage.Started && !game.DefectionsAllowed)
         {
             if (lastSide != SideTeamLobby && lastSide != sideId)
                 return DelPositionReqReason.NoDefections;

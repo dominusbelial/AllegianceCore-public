@@ -299,6 +299,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Native broadcast order experiment | ruleset | `server.sim.nativeBroadcastOrder` | false | `src/Allegiance.Server/SimConfig.cs:21` | `docs/reports/P788C_NATIVE_TICK_ORDER_2.md` |
 | Native ship phases experiment | ruleset | `server.sim.nativeShipPhases` | false | `src/Allegiance.Server/SimConfig.cs:24` | `docs/reports/P906_REPORT.md` |
 | Native collision queue experiment | ruleset | `server.sim.nativeCollisionQueue` | false | `src/Allegiance.Server/SimConfig.cs:27` | `docs/reports/P906_REPORT.md` |
+| Zombie mode: infection meter | ruleset | `games[].zombieMode.enabled` (`infectingPartIds`, `fullAtHullShare`, `holdAtLevel`, `fadeDelaySeconds`, `fadeSeconds`, `immuneClasses`) | off | `src/Allegiance.Server/ZombieModeConfig.cs:8` | `INFECTION_METER_P1166.md` |
 | Crowding penalty override | ruleset | `server.sim.crowdingPenalty` | native | `src/Allegiance.Server/SimConfig.cs:30` | `docs/reports/P629_NATIVE_SECTOR_PENALTIES.md` |
 | Headless capture mode | tooling | `--window`, `--borderless`, `--capture` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:89` | not found |
 | Benchmark launch mode | tooling | `--benchmark` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:43` | `docs/reports/P729_BENCHMARK.md` |

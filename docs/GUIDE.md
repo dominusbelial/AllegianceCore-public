@@ -363,6 +363,23 @@ Top-level fields: `artPath`, `staticCore`, `port`, `updatesPerSecond`,
   Printed at boot and in the tick-profiler header. See §7's cinematic mode.
 - `adminCheats` — see below.
 
+### Zombie mode (P1166, experimental)
+
+Off by default. Set it per game; the values shown are the defaults:
+
+```json
+"games": [ { "name": "Hive", "zombieMode": {
+  "enabled": true, "infectingPartIds": [1010],
+  "fullAtHullShare": 0.5, "holdAtLevel": 0.5, "fadeDelaySeconds": 3, "fadeSeconds": 60,
+  "immuneClasses": ["capital", "miner", "constructor", "lifepod", "gunner"] } } ]
+```
+
+Hull damage from the listed gun parts fills a meter on the ship it hits. Below `holdAtLevel` the meter fades; from
+there on it stays until the pilot docks at a friendly station. `fadeSeconds` is the time a whole meter would take.
+A zombie game always behaves as if `allowDefections` were false. Part 1010 is the Crystal Lance, which a stock core
+does not have: name a stock gun to try the mode, or the server warns at boot that nothing can infect. A full meter
+is only logged (`[infection]`) for now.
+
 ### Showcase match cap
 
 `showcase.matchCapSeconds` defaults to **3600 simulation seconds** (60 minutes).

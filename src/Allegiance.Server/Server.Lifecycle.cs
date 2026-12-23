@@ -75,6 +75,7 @@ public sealed partial class Server
         _config.ApplyMinimumClientVersionEnvironment(Environment.GetEnvironmentVariable("ALLEGIANCE_MINIMUM_CLIENT_VERSION"));
         ValidateIdentityConfiguration();
         _config.WebSocket.Validate();
+        foreach (var game in _config.Games) game.ZombieMode?.Validate();
         _rand = SimulationRandom ?? (config.BenchmarkSeed is { } seed ? new Random(seed) : new Random());
         _config.ResolveShowcaseMode();
         // Preserve corpus-independent broadcast validation. Its profiler callback
@@ -88,6 +89,7 @@ public sealed partial class Server
         LoadStaticMapCatalog();
         var startupCore = LoadCore();
         ValidateMapRotation(startupCore);
+        ResolveZombieMode(startupCore);
         foreach (var game in _config.Games) PrimeShowcasePlans(startupCore, game);
         Console.WriteLine(FormattableString.Invariant($"[boot] showcase.researchTimeScale = {_config.Showcase.ResearchTimeScale}"));
         Console.WriteLine($"[boot] showcase.techMode = {_config.Showcase.TechMode}; incomeMultiplier={_config.Showcase.IncomeMultiplier}; researchCommander={(_config.Showcase.TechMode == "research" ? "on" : "per-plan")}");
@@ -943,6 +945,7 @@ public sealed partial class Server
             _host.StrategyOreSold = RecordStrategyOre;
             _host.StrategyPayday = RecordStrategyPayday;
         }
+        if (_zombieMode) _host.HullDamaged = OnHullDamaged;   // P1166: hull loss to the infection meter, zombie games only
         _host.ShipKilled = BroadcastKillShip;   // wire the site's KillShipEvent to a broadcast
         _host.ShipWarped = OnShipWarped;        // wire the site's HitWarpEvent transit to per-peer routing
         _host.ShipChangedCluster = OnShipChangedCluster; // P760: ChangeCluster -> SDR_LEFTSECTOR

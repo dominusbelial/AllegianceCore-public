@@ -2887,6 +2887,15 @@ list in **reverse**.
   records what native would have done. Key: `src/Allegiance.Server/TrapHack.cs`.
   Report `docs/reports/P855_REPORT.md`.
 
+- **Infection meter / zombie mode (P1166)** — port-only ruleset, off by default
+  (`games[].zombieMode`, `src/Allegiance.Server/ZombieModeConfig.cs`). `Ship.ReceiveDamage` raises
+  `IIgcSite.HullDamagedEvent` (`src/Allegiance.Core/Sim/IIgcSite.cs`) with the gun part id and the share of
+  hull lost; `src/Allegiance.Server/InfectionMeter.cs` keeps the per-ship level (fill, fade, hold) and
+  `src/Allegiance.Server/Server.Infection.cs` decides which hits count, clears it on dock, death, hull change
+  and mission end, and raises `InfectionFilled` once after the mission tick. `InfectionOf(ship)` reads the
+  level. Nothing is sent. Tests: `tests/Allegiance.Core.Tests/P1166InfectionMeterTests.cs`; report:
+  `INFECTION_METER_P1166.md`.
+
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 
 - **Seated render snapshot (P1100)**. The game thread captures the sector, sky, side, visible entities,
