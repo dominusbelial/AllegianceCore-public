@@ -32,7 +32,8 @@ public readonly record struct VrBinding(string Profile, string Action, string Pa
 /// carries throttle/strafe (left stick), missile (left trigger), menu, roll and
 /// the afterburner/targeting face buttons; the right hand carries pitch/yaw
 /// (right stick), fire/select (right trigger), roll, targeting and the aim pose.
-/// Either thumbstick click recentres.</para>
+/// Either thumbstick click recentres; with the snap turn option on (MA-031) the left
+/// click turns the view left and the right click right instead.</para>
 /// </summary>
 public static class VrActionCatalog
 {
@@ -67,6 +68,8 @@ public static class VrActionCatalog
     public const string NearestTarget = "nearest_target";
     public const string Recenter = "recenter";
     public const string Menu = "menu";
+    public const string SnapLeft = "snap_left";
+    public const string SnapRight = "snap_right";
     public const string Aim = "aim";
     public const string Haptic = "haptic";
 
@@ -88,6 +91,8 @@ public static class VrActionCatalog
         new VrActionDef(NearestTarget, VrActionType.Boolean, "Nearest target"),
         new VrActionDef(Recenter, VrActionType.Boolean, "Recenter view"),
         new VrActionDef(Menu, VrActionType.Boolean, "Menu"),
+        new VrActionDef(SnapLeft, VrActionType.Boolean, "Turn view left (snap turn on)"),
+        new VrActionDef(SnapRight, VrActionType.Boolean, "Turn view right (snap turn on)"),
         new VrActionDef(Aim, VrActionType.Pose, "Menu pointer aim"),
         new VrActionDef(Haptic, VrActionType.Vibration, "Fire pulse"),
     };
@@ -145,6 +150,9 @@ public static class VrActionCatalog
             new(OculusTouch, Menu, LeftMenu),
             new(OculusTouch, Recenter, LeftStickClick),
             new(OculusTouch, Recenter, RightStickClick),
+            // MA-031 — the same clicks; the presenter uses them for one or the other.
+            new(OculusTouch, SnapLeft, LeftStickClick),
+            new(OculusTouch, SnapRight, RightStickClick),
             new(OculusTouch, Aim, RightAim),
             new(OculusTouch, Haptic, RightHaptic),
         };
@@ -164,6 +172,8 @@ public static class VrActionCatalog
             list.Add(new(profile, Menu, LeftMenu));
             list.Add(new(profile, Recenter, LeftStickClick));
             list.Add(new(profile, Recenter, RightStickClick));
+            list.Add(new(profile, SnapLeft, LeftStickClick));
+            list.Add(new(profile, SnapRight, RightStickClick));
             list.Add(new(profile, Aim, RightAim));
             list.Add(new(profile, Haptic, RightHaptic));
         }

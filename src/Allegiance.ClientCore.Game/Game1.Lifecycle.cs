@@ -1000,6 +1000,7 @@ public sealed partial class Game1
         _sound.Sound3DEnabled = audioPreferences.Enable3DSound;
         _sound.Quality = audioPreferences.AudioQuality;
         ApplyVoiceCaptions(audioPreferences.VoiceCaptions);
+        ApplyVrComfort(audioPreferences.VrVignette, audioPreferences.VrSnapTurn);
         // P614 — the voice-budget telemetry console line (active voices by
         // category + drops/s) is opt-in via env var for quiet normal-play logs.
         if (Environment.GetEnvironmentVariable("ALLEGIANCE_AUDIO_TELEMETRY") == "1")

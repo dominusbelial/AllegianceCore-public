@@ -191,7 +191,9 @@ public sealed partial class Game1
     private const int GraphicsRowPalette = 7;
     /// <summary>P1041 — the panel's live row count (the variant row appears only
     /// while Jet is the active skin with the gate on).</summary>
-    private int PanelRowCount => GraphicsRowCount + (JetPaletteRowVisible() ? 1 : 0) + (HasShipLooks ? 1 : 0);
+    private int PanelRowCount => VrSettingsFirstRow + VrSettingsRowCount + (JetPaletteRowVisible() ? 1 : 0);
+    /// <summary>MA-031 — VR's rows come last, after the ship look (MA-020). Both exist only when they apply.</summary>
+    private int VrSettingsFirstRow => GraphicsRowCount + (HasShipLooks ? 1 : 0);
     /// <summary>P1041 — map a semantic row (the pre-P1041 index) to its panel row:
     /// the variant row inserted at 7 shifts every later row down by one.</summary>
     private int GraphicsRowFor(int semantic) =>
@@ -200,7 +202,7 @@ public sealed partial class Game1
     /// FlipY and MouseSensitivity); the P948 real-window proof selects them.</summary>
     private const int GraphicsRowInvertMouseY = 22;
     private const int GraphicsRowMouseSensitivity = 23;
-    /// <summary>MA-020 — the last row; it exists only with a remodel pack, so <see cref="GraphicsRowCount"/> stays.</summary>
+    /// <summary>MA-020 — it exists only with a remodel pack, so <see cref="GraphicsRowCount"/> stays.</summary>
     private const int GraphicsRowShipLook = GraphicsRowCount;
     private Action<long, bool, double>? _receiveGpu;
     private long _budgetStart;
@@ -314,6 +316,11 @@ public sealed partial class Game1
             // and published at the update/draw boundary (CommitHudSkinChange),
             // which saves and shows `SKIN: Jet / amber`.
             if (_jetPalettes is not null) _hudSettings.JetPalette = JetPaletteIds.Next(_jetPalettes.Active.Id);
+            changed = false;
+        }
+        else if (changed && semanticRow >= VrSettingsFirstRow)
+        {
+            StepVrSettingsRow(semanticRow - VrSettingsFirstRow, direction);   // saves player.json itself
             changed = false;
         }
         else if (changed)
@@ -463,6 +470,7 @@ public sealed partial class Game1
                 $"Invert mouse Y: {(_mouseFlight.InvertPitch ? "On" : "Off")}",
                 $"Mouse sensitivity: {Flight.MouseOptions.Percent(_mouseFlight.MouseSensitivity)}" });
             if (HasShipLooks) rows.Add(ShipLookRowLabel(_nativeShipRenderer.Look));
+            AddVrSettingsRows(rows);
             // P1041 proof — log the exact row list once per open so the "options screen
             // unchanged with hud.jetSkin off" check compares TEXT, not a translucent
             // panel's live-scene bleed. Never printed outside the proof env.
@@ -499,6 +507,7 @@ public sealed partial class Game1
     }
     protected override void EndDraw()
     {
+        DrawVrNotice();
         if (_benchResult is null) DrawGpuBudgetOverlay();
         // VR — a stereo frame ends here, before the captures below read the back
         // buffer: until then the HUD image is bound, and it is not the window's size.

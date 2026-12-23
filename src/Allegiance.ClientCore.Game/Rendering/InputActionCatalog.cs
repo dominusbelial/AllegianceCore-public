@@ -340,6 +340,9 @@ public static class InputActionCatalog
         // Shift+F12 is free in its table and both port presets inherit this chord.
         new("CycleHudSkin", "CAMERA / VIEW", "Cycle HUD skin (Classic/Modern)", S(Keys.F12), null),
         new("VrRecenter", "CAMERA / VIEW", "VR: recenter the seated view on where you face (port; no native key)", C(Keys.Home), null),
+        // MA-031 — only with the VR snap turn option on. The view turns, never the ship.
+        new("VrSnapLeft", "CAMERA / VIEW", "VR: turn the view left one step (snap turn option; port, no native key)", C(Keys.NumPad4), null),
+        new("VrSnapRight", "CAMERA / VIEW", "VR: turn the view right one step (snap turn option; port, no native key)", C(Keys.NumPad6), null),
         new("CycleHudLevel", "CAMERA / VIEW", "Cycle Modern HUD level (Full/Tactical/Combat/Cinematic) [P836]", K(Keys.D0), null),
         // These TKs have no keyboard defaults in Artwork/defaultinputmap.mdl.
         new("ViewMissile", "CAMERA / VIEW", "Toggle missile view [TK_ViewMissile]", U(), null),

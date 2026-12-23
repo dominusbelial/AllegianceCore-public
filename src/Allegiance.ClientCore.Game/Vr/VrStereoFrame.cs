@@ -11,8 +11,9 @@ public readonly record struct VrEyeView(
     float AngleLeft, float AngleRight, float AngleUp, float AngleDown);
 
 /// <summary>What the headset asks the game to draw this frame: both eyes, each
-/// into an image of <see cref="EyeWidth"/> by <see cref="EyeHeight"/> pixels.</summary>
-public sealed record VrStereoFrame(VrEyeView Left, VrEyeView Right, int EyeWidth, int EyeHeight);
+/// into an image of <see cref="EyeWidth"/> by <see cref="EyeHeight"/> pixels. A
+/// value, so a frame costs no allocation.</summary>
+public readonly record struct VrStereoFrame(VrEyeView Left, VrEyeView Right, int EyeWidth, int EyeHeight);
 
 /// <summary>The finished eye images for <see cref="IVrFrameSink.SubmitFrame"/>:
 /// OpenGL texture names, both <see cref="Width"/> by <see cref="Height"/>, rows

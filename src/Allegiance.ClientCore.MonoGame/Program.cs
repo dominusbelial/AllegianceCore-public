@@ -759,6 +759,7 @@ if (vrOptions.Enabled)
 {
     Console.WriteLine("[vr] VR requested; OpenXR starts on the first frame and falls back to flat if it cannot");
     game.AttachVrFrameSink(new Allegiance.ClientCore.Vr.OpenXrPresenter(vrOptions));
+    game.VrSinkAgain = () => new Allegiance.ClientCore.Vr.OpenXrPresenter(vrOptions);   // MA-031 — the player's retry
 }
 game.Activated += (_, _) => { while (pendingMacLinks.TryDequeue(out var url)) game.ReceiveJoinLink(url); };
 game.Exiting += (_, _) => macJoinLinks?.Dispose();

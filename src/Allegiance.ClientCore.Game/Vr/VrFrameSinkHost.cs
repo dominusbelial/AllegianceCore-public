@@ -9,6 +9,17 @@ internal interface IVrPacingTarget
     void DisableVsync();
 }
 
+/// <summary>Why the headset was dropped, for the message the player gets.</summary>
+internal enum VrStop
+{
+    /// <summary>The headset or its session failed, ended or never started.</summary>
+    Headset,
+    /// <summary>The game could not create the images it draws for the headset.</summary>
+    ImagesNotCreated,
+    /// <summary>Images the game was already using are gone.</summary>
+    ImagesLost,
+}
+
 /// <summary>The game's side of the VR seam: attaching a sink, handing it each
 /// frame, and dropping it to run flat. While a sink is attached the headset's
 /// frame wait paces the loop, so vsync, the fixed time step and the
@@ -23,6 +34,9 @@ internal sealed class VrFrameSinkHost(IVrPacingTarget pacing, Action<string> log
     private TimeSpan _flatInactiveSleep;
 
     public bool Attached => _sink is not null;
+
+    /// <summary>Told once each time a sink is dropped, after the flat pacing is back.</summary>
+    public Action<VrStop>? Stopped { get; set; }
 
     /// <summary>The controller state of the frame the sink last began; none when
     /// nothing is attached (or the sink carries no controller input).</summary>
@@ -102,11 +116,27 @@ internal sealed class VrFrameSinkHost(IVrPacingTarget pacing, Action<string> log
     }
 
     /// <summary>The game cannot hand the sink its frame; run flat from now on.</summary>
-    public void Abandon(string reason)
+    public void Abandon(string reason, VrStop why = VrStop.Headset)
     {
         if (_sink is null) return;
         log($"[vr] running flat: {reason}");
-        Drop();
+        Drop(why);
+    }
+
+    /// <summary>Tells the attached sink what a thumbstick click means. A sink that
+    /// throws is dropped, as for a frame.</summary>
+    public void UseStickClicksForSnapTurn(bool on)
+    {
+        if (_sink is null) return;
+        try
+        {
+            _sink.UseStickClicksForSnapTurn(on);
+        }
+        catch (Exception ex)
+        {
+            log($"[vr] frame sink threw, running flat: {ex.GetType().Name}: {ex.Message}");
+            Drop();
+        }
     }
 
     public void Dispose()
@@ -123,7 +153,7 @@ internal sealed class VrFrameSinkHost(IVrPacingTarget pacing, Action<string> log
         pacing.InactiveSleep = TimeSpan.Zero;
     }
 
-    private void Drop()
+    private void Drop(VrStop why = VrStop.Headset)
     {
         var sink = _sink;
         _sink = null;
@@ -131,5 +161,6 @@ internal sealed class VrFrameSinkHost(IVrPacingTarget pacing, Action<string> log
         pacing.InactiveSleep = _flatInactiveSleep;
         try { sink?.Dispose(); }
         catch (Exception ex) { log($"[vr] frame sink dispose failed: {ex.GetType().Name}: {ex.Message}"); }
+        Stopped?.Invoke(why);
     }
 }

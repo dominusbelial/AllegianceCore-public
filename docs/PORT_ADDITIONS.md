@@ -35,7 +35,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Crystal Lance beam | presentation, input | `visuals.crystalLance` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:370` | `CRYSTAL_LANCE_LOOK_P1164.md` |
 | Compact HUD | presentation | `visuals.compactHud` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:376` | `docs/reports/COMPACT_MODERN_HUD_P1107.md`; commit `4d9e599f5` |
 | Visual launch override | presentation | `--visuals key=on,...` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:163` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
-| Profile visual group | presentation | `player.json:visuals` | absent; table defaults | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:121` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
+| Profile visual group | presentation | `player.json:visuals` | absent; table defaults | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:129` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
 | Visual options page | presentation | `Visuals` options group | follows flags | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:209` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
 | Side-tinted engine glow | presentation | `visuals.engine.factionTint` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:310` | `ENGINE_GLOW_NG4.md`; `ENGINE_GLOW_SIZE_NG4B.md` |
 | Engine glow from thrust keys | presentation | `visuals.engine.glowFromThrust` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:319` | `ENGINE_GLOW_SIZE_NG4B.md`; `ENGINE_GLOW_OPTIONS_NG4C.md` |
@@ -63,6 +63,9 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Debug overview FOV toggle | tooling | `--debugMode` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:100` | `docs/reports/P385_DEBUG_FOV_TOGGLE.md` |
 | VR opt-in | presentation | `--vr` or `ALLEGIANCE_VR=1` | off | `src/Allegiance.ClientCore.Vr/VrOptions.cs:9` | `docs/reports/QUEST_Q5_ANDROID_OPENXR_P1117.md` |
 | VR loader path | presentation | `ALLEGIANCE_OPENXR_LOADER` | default loader search | `src/Allegiance.ClientCore.Vr/VrOptions.cs:11` | `docs/reports/QUEST_Q5_ANDROID_OPENXR_P1117.md` |
+| VR edge darkening (vignette) | presentation | `player.json:vrVignette` (Off, Low, Medium, High); Ctrl+F6 | off | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:92` | `VR_COMFORT_MA031.md` |
+| VR snap turn | presentation | `player.json:vrSnapTurn`; Ctrl+F6; keys `VrSnapLeft`, `VrSnapRight` | off | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:96` | `VR_COMFORT_MA031.md` |
+| VR fallback message and retry | presentation | `VrRecenter` (Ctrl+Home) or the Ctrl+F6 row while VR is off | always, when VR was asked for | `src/Allegiance.ClientCore.Game/Vr/VrFallbackNotice.cs:12` | `VR_COMFORT_MA031.md` |
 | HUD settings file | presentation | `hud.json` or `ALLEGIANCE_HUD_SETTINGS` | user config path | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:161` | `docs/reports/UI_SKINS_P972.md` |
 | HUD skin selection | presentation | `hud.skin` | fresh Modern; existing profile Classic | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:17` | `docs/reports/SKINS_1B_IDS_MIGRATION_P981.md` |
 | Jet palette variant | presentation | `hud.jetPalette` | green | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:42` | `docs/reports/JET_AMBER_P1041.md` |
@@ -74,7 +77,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Chat pane configured lines | presentation | `hud.chatLines` | 7 | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:87` | `docs/reports/HUD11_LAYOUT_PERF.md` |
 | Joystick turning indicator | presentation | `hud.showJoystickIndicator` | on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:93` | `docs/reports/HUD19_CENTRE_HUD_BLEND.md` |
 | Joystick page | presentation | F6 then `J`, with a joystick connected | available; one line on F6 without a joystick | `src/Allegiance.ClientCore.Game/Game1.JoystickPage.cs:21` | `JOYSTICK_BINDING_SCREEN_MA013.md` |
-| Dead zone per joystick axis | presentation | `deadZone` on an axis in `joystick.json` | 0.1, native's small dead zone | `src/Allegiance.ClientCore.Game/Flight/JoystickBindings.cs:56` | `JOYSTICK_BINDING_SCREEN_MA013.md` |
+| Dead zone per joystick axis | presentation | `deadZone` on an axis in `joystick.json` | 0.1, native's small dead zone | `src/Allegiance.ClientCore.Game/Flight/JoystickBindings.cs:57` | `JOYSTICK_BINDING_SCREEN_MA013.md` |
 | Centre HUD toggle | presentation | `hud.showCenterHud` | on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:97` | `docs/reports/P805_HUD_LEFTOVERS.md` |
 | Target HUD toggle | presentation | `hud.showTargetHud` | on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:101` | `docs/reports/P805_HUD_LEFTOVERS.md` |
 | 3-D target selection bracket | presentation | `hud.selectionBracket` | null; Classic off, Modern on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:110` | `docs/reports/P805_HUD_LEFTOVERS.md` |
@@ -94,7 +97,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Effects detail budget | presentation | `graphics.effects` | Medium | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:23` | `docs/reports/LOOK1_EFFECTS_LIGHTING.md` |
 | Dynamic resolution | presentation | `graphics.dynamicResolution` | off | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:24` | `docs/reports/P687_REAL_GPU_FSR_GC.md` |
 | Dynamic-resolution target | presentation | `graphics.targetFrameMs` | 16.667 | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:25` | `docs/reports/P687_REAL_GPU_FSR_GC.md` |
-| Player preferences file | presentation | `player.json` or `ALLEGIANCE_PLAYER_SETTINGS` | user config path | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:130` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Player preferences file | presentation | `player.json` or `ALLEGIANCE_PLAYER_SETTINGS` | user config path | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:138` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Last server and port | presentation | `player.json:server`, `player.json:port` | empty / 6073 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:23` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Last pilot and lobby | presentation | `player.json:pilot`, `player.json:lobby` | `pilot` / loopback URL | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:25` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Recent server list | presentation | `player.json:recent` | empty; cap 8 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:31` | `docs/reports/P731_INTRO_SCREEN.md` |
@@ -106,9 +109,9 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Force feedback | presentation | `player.json:enableForceFeedback` | on | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:72` | `docs/reports/P871_REPORT.md` |
 | Positional 3D sound | presentation | `player.json:enable3DSound` | on | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:80` | `docs/reports/P893_REPORT.md` |
 | Voice captions | presentation | `player.json:voiceCaptions`; Options → Sound **C** | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:84` | `VOICE_CAPTIONS_MA016.md` |
-| Invert mouse Y | presentation | `player.json:invertMouseY` | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:92` | `docs/reports/MOUSE_OPTIONS_P948.md` |
-| Mouse sensitivity | presentation | `player.json:mouseSensitivity` | 0.6 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:100` | `docs/reports/MOUSE_OPTIONS_P948.md` |
-| Local pilot description | presentation | `player.json:pilotDescription` | empty | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:111` | `docs/reports/P761_PARITY_WAVE_UI10.md` |
+| Invert mouse Y | presentation | `player.json:invertMouseY` | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:100` | `docs/reports/MOUSE_OPTIONS_P948.md` |
+| Mouse sensitivity | presentation | `player.json:mouseSensitivity` | 0.6 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:108` | `docs/reports/MOUSE_OPTIONS_P948.md` |
+| Local pilot description | presentation | `player.json:pilotDescription` | empty | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:119` | `docs/reports/P761_PARITY_WAVE_UI10.md` |
 | Offline skirmish mode | ruleset | `SkirmishOptions` | local/offline | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:14` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
 | Expansion core in Skirmish | ruleset | `SkirmishOptions.Core`; Content row on the Skirmish screen; driver-private `ALLEGIANCE_BOT_STATIC_CORE` | stock core; no row unless an expansion core is installed | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:34` | `EXPANSION_CORE_SKIRMISH_P1160B.md` |
 | Bots prefer an expansion's own fighter and guns | ruleset | none; only on an installed expansion core | stock choices unchanged | `tools/allegiance-mcp/TechLoadoutSelector.cs:111` | `EXPANSION_CORE_SKIRMISH_P1160B.md` |

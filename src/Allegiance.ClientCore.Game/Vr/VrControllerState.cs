@@ -34,7 +34,9 @@ public readonly record struct VrControllerState(
     bool Recenter,
     bool AimValid,
     Vector3 AimOrigin,
-    Vector3 AimDirection)
+    Vector3 AimDirection,
+    bool SnapLeft = false,
+    bool SnapRight = false)
 {
     /// <summary>No controller is tracked (the game then leaves its command alone).</summary>
     public static VrControllerState None => default;

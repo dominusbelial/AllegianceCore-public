@@ -44,4 +44,10 @@ public interface IVrFrameSink : IDisposable
     /// seated origin of the view, from the next headset frame on. Called on the
     /// game thread; a sink with no tracked head ignores it.</summary>
     void Recenter() { }
+
+    /// <summary>While on, the controllers' thumbstick clicks turn the view in steps
+    /// (<see cref="VrControllerState.SnapLeft"/>, <see cref="VrControllerState.SnapRight"/>)
+    /// and no longer recentre it; holding the menu button still does. Off until the
+    /// game says otherwise. A sink without controllers ignores it.</summary>
+    void UseStickClicksForSnapTurn(bool on) { }
 }

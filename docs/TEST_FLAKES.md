@@ -4,6 +4,21 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA031 — VR comfort and fallback (2026-12-23)
+
+One Fast sweep: **19,237 cases, 15 failed, 1146.1 s, FAIL** (calibrated limit 15.177 s, P744 factor 1.518). SDK 10.0.405,
+shared machine, load average about 40. Client VR change only. Ten failures were this change's own and are fixed
+(`P625bActionMapBehaviorTests` ×6, `MA030VrHudAnySizeTests` pointer ×3, `JoystickBindingResolverTests` ×1).
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as MA030 | Ledgered golden mismatch |
+| `BS1BenchmarkSharingTests.Timeout_retains_payload_and_retries_without_waiting_forever` | over the 5 s limit | pass / pass / pass | Ledgered |
+| `DroneSpawnLoadoutTests.Spawned_wingman_defends_a_charge_and_damages_a_threat_without_manual_arming` | threat fraction 1 after 20,000 ticks, 55 s | pass / pass / pass | Ledgered |
+| `DockedStationUpdateLiveTests.Docked_player_receives_own_station_update_when_own_station_has_no_scanner` | station value differs | pass / pass / pass | Ledgered |
+
+23 Fast executions exceeded the limit, none in the VR tests.
+
 ## MA020 — live look switch (2026-12-23)
 
 One Fast sweep: 19,024 passed, 3 failed, 8 not executed, 24 cases over the limit, FAIL (infrastructure checks PASS; P744

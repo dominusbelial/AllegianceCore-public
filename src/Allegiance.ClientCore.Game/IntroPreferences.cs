@@ -87,6 +87,14 @@ public sealed class IntroPreferences
     /// addition, off by default.</summary>
     public bool VoiceCaptions { get; set; }
 
+    /// <summary>MA-031 — VR: darken the edges of the view while the ship turns or
+    /// accelerates hard, and how much. A port addition, off by default.</summary>
+    public Vr.VrVignetteLevel VrVignette { get; set; }
+
+    /// <summary>MA-031 — VR: keys, joystick and thumbstick clicks turn the view in the
+    /// cockpit in steps. A port addition, off by default.</summary>
+    public bool VrSnapTurn { get; set; }
+
     /// <summary>P948 — native's Game Options → "Y Axis Not Flipped"
     /// (<c>m_bFlipY</c>, loaded from <c>LoadPreference("FlipY", 0)</c> at
     /// <c>WinTrek.cpp:3048</c>, toggled+SAVED by <c>ToggleFlipY</c> at
@@ -188,6 +196,7 @@ public sealed class IntroPreferences
             ? Math.Clamp(MouseSensitivity, Flight.MouseFlightController.MinMouseSensitivity,
                 Flight.MouseFlightController.MaxMouseSensitivity)
             : fallback;
+        if (!Enum.IsDefined(VrVignette)) VrVignette = Vr.VrVignetteLevel.Off;
         // P979 — keep a hand-edited visuals range inside the flag table's bounds
         // (the toggle has no invalid state: a missing key already reads OFF).
         if (Visuals is not null)

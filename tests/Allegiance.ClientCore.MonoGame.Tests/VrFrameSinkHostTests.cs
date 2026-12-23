@@ -206,7 +206,7 @@ public sealed class VrFrameSinkHostTests
         var sink = new Sink { Frame = Stereo };
         host.Attach(sink);
 
-        Assert.Same(Stereo, host.BeginFrame());
+        Assert.Equal(Stereo, host.BeginFrame());
         var eyes = new VrEyeImages(7, 8, 1440, 1600);
         host.Submit(1280, 720, eyes);
 

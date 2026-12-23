@@ -5639,6 +5639,20 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `tests/Allegiance.ClientCore.MonoGame.Tests/VrHudZonesTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA030VrHudAnySizeTests.cs`, which runs the real
   game with a fake headset (`tools/ma030-vr-hud-proof/Program.cs`).
+- **VR comfort / VR fallback** (MA-031) — two options, off by default, in `player.json` and at the end of the
+  Ctrl+F6 panel when VR was asked for. The **vignette** (`VrVignette`, `VrVignetteMotion`) is one ring mesh placed by
+  direction from the head, drawn into each eye after the scene and before all of the HUD; it follows the ship's turn
+  rate and acceleration. **Snap turn** (`VrSnapTurn`) turns the headset's two eye poses in the seat by 30° steps before
+  the game reads them, so the ship, aim, HUD and presenter never see it. When the headset or its images fail
+  (`VrStop`), the game draws the same frame flat, shows one message (`VrFallbackNotice`) and Ctrl+Home tries again
+  through `Game1.VrSinkAgain`. MonoGame reports neither an image OpenGL could not make nor drawing into one that is
+  gone, so the game asks both itself (`TryNewImage`, `CheckVrImages`). Key:
+  `src/Allegiance.ClientCore.Game/Game1.VrComfort.cs`,
+  `src/Allegiance.ClientCore.Game/Vr/VrVignette.cs`,
+  `src/Allegiance.ClientCore.Game/Vr/VrSnapTurn.cs`,
+  `src/Allegiance.ClientCore.Game/Vr/VrFallbackNotice.cs`. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/MA031VrComfortTests.cs`, which runs the real game with a fake headset
+  (`tools/ma031-vr-comfort-proof/Checks.cs`). Report: `VR_COMFORT_MA031.md`.
 - **OpenXR presenter** — an OpenXR session over the platform's own GL binding
   (`GlContextBinding`): `XR_KHR_opengl_enable` with WGL on Windows and GLX on X11,
   `XR_MNDX_egl_enable` for Wayland's EGL, and `XR_KHR_opengl_es_enable` with the

@@ -476,7 +476,7 @@ public class JoystickBindingResolverTests
     {
         var catalog = Rendering.InputActionCatalog.Definitions.Select(d => d.Name).ToHashSet();
         var dispatched = Game1.RemainderTargetActions.Select(a => a.Id)
-            .Concat(["TargetCenter", "TargetNothing", "TargetHostile", "ToggleAutopilot"]).ToHashSet();
+            .Concat(["TargetCenter", "TargetNothing", "TargetHostile", "ToggleAutopilot", "VrSnapLeft", "VrSnapRight"]).ToHashSet();
         Assert.NotEmpty(JoystickKeyActions.Names);
         foreach (var name in JoystickKeyActions.Names)
         {

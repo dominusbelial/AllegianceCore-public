@@ -438,6 +438,7 @@ public sealed partial class Game1
         // P948 — age the transient sensitivity readout in every state, so it also
         // expires when the value was changed on the intro Options screen.
         UpdateMouseOptionNotice((float)gameTime.ElapsedGameTime.TotalSeconds);
+        UpdateVrRetry(ks, gameTime);
         if (UpdateGraphicsSettings(ks))
         {
             // A modal settings panel must release the last movement/fire command.
@@ -1252,6 +1253,7 @@ public sealed partial class Game1
             || (!composing && ActionDown(ks, "VrRecenter"));
         if (recenter && !_vrRecenterWasDown) RecenterVr();
         _vrRecenterWasDown = recenter;
+        UpdateVrSnapTurn(ks, composing);
         HandleRemainderTargetKeys(ks, composing);
         HandleCommandActionKeys(ks, composing);
         HandleP623TargetingKeys(ks, composing);

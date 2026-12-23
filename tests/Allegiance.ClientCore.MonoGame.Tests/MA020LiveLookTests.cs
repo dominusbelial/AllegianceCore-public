@@ -187,6 +187,32 @@ public sealed class MA020LiveLookTests : IDisposable
         Assert.Equal(24, Rows(bare));                      // no renderer at all
     }
 
+    /// <summary>With a pack and VR the panel has both kinds of extra rows, and each changes only its own setting.</summary>
+    [Fact]
+    public void Ship_look_and_VR_rows_do_not_take_each_others_place()
+    {
+        var (game, ships) = NewGame("classic", pack: true);
+        var host = RuntimeHelpers.GetUninitializedObject(typeof(Game1).GetField("_vrHost", Hidden)!.FieldType);
+        Set(game, "_vrHost", host);
+        Assert.Equal(27, Rows(game));   // 24, ship look, vignette, snap turn
+        void Right(int row)
+        {
+            Set(game, "_graphicsSettingsVisible", true);
+            Set(game, "_graphicsRow", row);
+            Set(game, "_graphicsPrevious", new KeyboardState());
+            Call(game, "UpdateGraphicsSettings", new KeyboardState(Keys.Right));
+        }
+        (ShipLook, Vr.VrVignetteLevel, bool) Now() => (ships.Look, Get<Vr.VrVignetteLevel>(game, "_vrVignette"), Get<bool>(game, "_vrSnapTurn"));
+        Set(game, "_vrVignetteMotion", new Vr.VrVignetteMotion());
+        Set(game, "_vrSnap", new Vr.VrSnapTurn());
+        Right(24);
+        Assert.Equal((ShipLook.Remodelled, Vr.VrVignetteLevel.Off, false), Now());
+        Right(25);
+        Assert.Equal((ShipLook.Remodelled, Vr.VrVignetteLevel.Low, false), Now());
+        Right(26);
+        Assert.Equal((ShipLook.Remodelled, Vr.VrVignetteLevel.Low, true), Now());
+    }
+
     [SkippableFact]
     public void Pods_and_drones_have_looks_and_stations_do_not()
     {

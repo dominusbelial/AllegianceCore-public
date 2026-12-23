@@ -26,7 +26,7 @@ public sealed partial class Game1
     /// <see cref="VrFrameSinkHost"/> says what changes while the sink is attached.</summary>
     public void AttachVrFrameSink(IVrFrameSink sink)
     {
-        _vrHost ??= new VrFrameSinkHost(new VrPacing(this), Console.WriteLine);
+        _vrHost ??= new VrFrameSinkHost(new VrPacing(this), Console.WriteLine) { Stopped = OnVrStopped };
         _vrHost.Attach(sink);
     }
 
@@ -34,7 +34,11 @@ public sealed partial class Game1
 
     /// <summary>Recentres the seated VR view on the head (the joystick's
     /// ViewRecenter button). Does nothing without a headset.</summary>
-    private void RecenterVr() => _vrHost?.Recenter();
+    private void RecenterVr()
+    {
+        _vrSnap.Reset();
+        _vrHost?.Recenter();
+    }
 
     /// <summary>True while the scene is being drawn into an eye image.</summary>
     private bool VrEyePass => _vrPass >= 0;
@@ -42,7 +46,10 @@ public sealed partial class Game1
     /// <summary>True for the second eye: the scene's per-frame work (particle
     /// emission, clocks, telemetry) already ran for the first eye and must not
     /// run again; only the drawing repeats.</summary>
-    private bool VrRepeatPass => _vrPass > 0;
+    private bool VrRepeatPass => _vrPass > 0 || _vrRepeat;
+
+    // A flat pass that stands in for eyes that already advanced the scene (LeaveVrFrame).
+    private bool _vrRepeat;
 
     /// <summary>How many times <c>Draw</c> runs its 3-D scene this frame: once
     /// flat, or once per eye when the headset is showing the app.</summary>
@@ -50,12 +57,18 @@ public sealed partial class Game1
 
     /// <summary>Start of <c>Draw</c>: waits for the headset's frame and takes its
     /// eye views. A flat frame leaves every VR field as it was before VR.</summary>
-    private void BeginVrFrame()
+    private void BeginVrFrame(GameTime gameTime)
     {
         _vrPass = -1;
+        _vrRepeat = false;
         _vrEyesDrawn = false;
+        _vrFrameSeconds = (float)gameTime.ElapsedGameTime.TotalSeconds;
         _vrFrame = _vrHost is { Attached: true } ? _vrHost.BeginFrame() : null;
-        // A dropped sink leaves the game flat for the rest of the run; the eye
+        // Only these states draw a scene; the other screens never need the images.
+        if (_vrFrame is { } frame && _state is ClientState.Flying or ClientState.ReadyCheck && !PrepareVrImages(frame))
+            _vrFrame = null;
+        TurnVrFrame();
+        // A dropped sink leaves the game flat until the player tries again; the eye
         // targets (hundreds of MB at headset sizes) go with it.
         if (_vrHost is not { Attached: true }) ReleaseVrEyeTargets();
     }
@@ -72,6 +85,7 @@ public sealed partial class Game1
         (view, proj, cameraEye) = VrEyeCamera.ForEye(centre.View, centre.Projection, centre.Eye,
             pass == 0 ? frame.Left : frame.Right);
         _vrEyeCameras[pass] = (view, proj, cameraEye);
+        CheckVrImages();
         GraphicsDevice.SetRenderTarget(VrEyeTarget(pass, frame.EyeWidth, frame.EyeHeight));
     }
 
@@ -87,6 +101,7 @@ public sealed partial class Game1
         _vrPass = -1;
         _vrEyesDrawn = true;
         (view, proj, cameraEye) = centre;
+        CheckVrImages();
         GraphicsDevice.SetRenderTarget(VrHudImage(VrHudZones.ImageWidth, VrHudZones.ImageHeight));
         GraphicsDevice.Clear(Color.Transparent);
     }
@@ -137,7 +152,9 @@ public sealed partial class Game1
             if (GlTextureName(left) is not { } leftName || GlTextureName(right) is not { } rightName)
             {
                 GraphicsDevice.SetRenderTarget(null);
-                _vrHost.Abandon("the eye images have no OpenGL texture name (MonoGame internals changed)");
+                if (VrImagesLost()) _vrHost.Abandon("the eye images were lost after the scene", VrStop.ImagesLost);
+                else _vrHost.Abandon("the eye images have no OpenGL texture name (MonoGame internals changed)", VrStop.ImagesNotCreated);
+                DrawVrLastFrame(left, right);
                 return;
             }
             try
@@ -149,7 +166,9 @@ public sealed partial class Game1
                 // Drawing the HUD into the eyes is the game's side of the seam, so a
                 // failure there runs the game flat rather than ending it.
                 GraphicsDevice.SetRenderTarget(null);
-                _vrHost.Abandon($"the HUD could not be drawn into the eye images: {ex.GetType().Name}: {ex.Message}");
+                _vrHost.Abandon($"the HUD could not be drawn into the eye images: {ex.GetType().Name}: {ex.Message}",
+                    VrImagesLost() ? VrStop.ImagesLost : VrStop.ImagesNotCreated);
+                DrawVrLastFrame(left, right);
                 return;
             }
             eyes = new VrEyeImages(leftName, rightName, left.Width, left.Height);
@@ -173,6 +192,7 @@ public sealed partial class Game1
         _vrLeftEye = null;
         _vrRightEye = null;
         ReleaseVrHud();
+        ReleaseVrComfort();
     }
 
     private sealed class VrPacing(Game1 game) : IVrPacingTarget

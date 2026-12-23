@@ -396,6 +396,7 @@ public sealed partial class Game1
         GatherVrArrows(head, left.Width, left.Height);
         var nose = VrNoseInWorld(frame.Left);
         StepVrReticleDepth(nose, head);
+        StepVrVignette();
         // Layer 4: a modal screen is shown alone on one panel ahead, with the
         // flight block hidden; otherwise Classic's elements go to their zones
         // when they hold the HUD image's layout, and the HUD image of another
@@ -413,6 +414,9 @@ public sealed partial class Game1
             var (view, proj, eyeWorld) = _vrEyeCameras[pass];
             if (pass == 0 && !_vrHudLogged)
                 LogVrHudPlacement(eye, seatView, proj, target, _vrHudImage, zoned, modal ? VrHudZones.ModalPanel : VrPanel);
+
+            // Before all of the HUD, so it darkens the scene and nothing else.
+            DrawVrVignette(frame, eye, VrHudGeometry.SeatProjection(proj));
 
             // The flight reference block first, 10 m out in the seat: the
             // reticle, the arrows and the markers draw over it.
@@ -478,6 +482,21 @@ public sealed partial class Game1
 
         // Each frame keeps its own model; one that skips the HUD pass draws no block.
         _vrHudModel = null;
+        DrawVrMirror(left);
+    }
+
+    /// <summary>A frame that lost the headset at its very end has no flat picture. The
+    /// scene in an eye that is left beats a black window.</summary>
+    private void DrawVrLastFrame(RenderTarget2D left, RenderTarget2D right)
+    {
+        if (!left.IsDisposed) DrawVrMirror(left);
+        else if (!right.IsDisposed) DrawVrMirror(right);
+    }
+
+    /// <summary>The window's picture of a stereo frame: the left eye, whole.</summary>
+    private void DrawVrMirror(RenderTarget2D left)
+    {
+        var gd = GraphicsDevice;
         gd.SetRenderTarget(null);
         gd.Clear(Color.Black);
         var pp = gd.PresentationParameters;

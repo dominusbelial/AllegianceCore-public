@@ -25,6 +25,7 @@ public enum JoystickCommand
     TargetEnemy, TargetEnemyNearest, TargetEnemyPrev,
     TargetFriendly, TargetFriendlyNearest, TargetFriendlyPrev,
     TargetEnemyBaseNearest, TargetFriendlyBaseNearest, TargetWarpNearest,
+    VrSnapLeft, VrSnapRight,
 }
 
 /// <summary>The joystick commands that stand for a key action of the same name.</summary>

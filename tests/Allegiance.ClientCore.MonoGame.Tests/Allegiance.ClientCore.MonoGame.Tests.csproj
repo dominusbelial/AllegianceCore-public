@@ -80,6 +80,7 @@
     <ProjectReference Include="../../tools/p918-training-proof/p918-training-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/hud2-proof/hud2-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/ma030-vr-hud-proof/ma030-vr-hud-proof.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../tools/ma031-vr-comfort-proof/ma031-vr-comfort-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/ma013-joystick-proof/ma013-joystick-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/ma027-cockpit-proof/ma027-cockpit-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/hd2-proof/hd2-proof.csproj" ReferenceOutputAssembly="false" />

@@ -160,8 +160,9 @@ internal sealed unsafe class OpenXrActionSet : IDisposable
     /// the same space as the quad). <paramref name="deltaSeconds"/> is the time
     /// since the previous poll, used only by the menu button's hold. True in
     /// <paramref name="recenterRequested"/> when this frame asks for a recentre
-    /// (the recenter action's edge, or a menu hold).</summary>
-    public VrControllerState Poll(Space seatSpace, long displayTime, double deltaSeconds, out bool recenterRequested)
+    /// (the recenter action's edge, or a menu hold). With <paramref name="stickClicksSnap"/>
+    /// the thumbstick clicks turn the view (MA-031) and do not recentre.</summary>
+    public VrControllerState Poll(Space seatSpace, long displayTime, double deltaSeconds, bool stickClicksSnap, out bool recenterRequested)
     {
         recenterRequested = false;
         Sync();
@@ -171,7 +172,7 @@ internal sealed unsafe class OpenXrActionSet : IDisposable
         var menuEdges = _menuButton.Observe(menu, deltaSeconds);
         if (menuEdges.Recenter) recenterRequested = true;
         bool recenterDown = ReadBool(VrActionCatalog.Recenter);
-        if (recenterDown && !_recenterWasDown) recenterRequested = true;
+        if (recenterDown && !_recenterWasDown && !stickClicksSnap) recenterRequested = true;
         _recenterWasDown = recenterDown;
 
         if (select && !_selectWasDown) Pulse();
@@ -221,7 +222,9 @@ internal sealed unsafe class OpenXrActionSet : IDisposable
             Recenter: recenterRequested,
             AimValid: aimValid,
             AimOrigin: origin,
-            AimDirection: direction);
+            AimDirection: direction,
+            SnapLeft: stickClicksSnap && ReadBool(VrActionCatalog.SnapLeft),
+            SnapRight: stickClicksSnap && ReadBool(VrActionCatalog.SnapRight));
     }
 
     private void Sync()

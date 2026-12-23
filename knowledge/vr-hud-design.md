@@ -835,6 +835,9 @@ ragesaq's notes at `2fac59a`, and what the same branch changed:
 
 ## Timeline
 
+- 2026-12-23: MA031 added a vignette and snap turn, both off by default. The vignette is the first thing drawn into
+  each eye after the scene, under every HUD layer. Snap turn moves the eye poses in the seat, so all layers stay
+  where they are around the seat. Checked with a fake headset, not yet in a real one (`VR_COMFORT_MA031.md`).
 - 2026-12-23: MA030 fixed the HUD image of a stereo frame at 1280 by 720, so Classic has its zones at every window
   size, and made every pointer read the pixels its screen was drawn in ("Which image sizes get zones", "Pointers").
   Checked with a fake headset, not yet in a real one.

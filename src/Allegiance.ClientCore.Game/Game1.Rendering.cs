@@ -284,7 +284,7 @@ public sealed partial class Game1
     {
         if (_state != ClientState.Flying || _dockedActive) ResetEjectBlasts();
         unchecked { _hudFrame++; }   // P786B — frame stamp for the side-scanner cache
-        BeginVrFrame();   // VR — waits for the headset's frame (Game1.Vr.cs)
+        BeginVrFrame(gameTime);   // VR — waits for the headset's frame (Game1.Vr.cs)
         if (_benchReplay is { } replay)
             gameTime = new(TimeSpan.FromSeconds(replay.Frame / 60d), TimeSpan.FromSeconds(1d / 60));
         _gpuTimer?.Poll(_receiveGpu!);
@@ -355,7 +355,12 @@ public sealed partial class Game1
         _targetBearingScreenDir = null; // P359 — recomputed whenever a T-selected target is resolvable this frame
 
         bool renderScene = (_state is ClientState.Flying or ClientState.ReadyCheck) && CaptureRenderSnapshot(gameTime);
-        DrawPreparedFrame(gameTime, renderScene, capThis);
+        try { DrawPreparedFrame(gameTime, renderScene, capThis); }
+        catch (Exception ex) when (VrFrameBroken())
+        {
+            LeaveVrFrame(ex, capThis ? _capTarget : null);
+            DrawPreparedFrame(gameTime, renderScene, capThis);
+        }
         if (_stationNotices.Count > 0)
         {
             // Persist local diagnostics only to the view that produced them.

@@ -307,6 +307,8 @@ public sealed class JoystickBindingPage
         JoystickCommand.TargetEnemyBaseNearest => "Nearest enemy base",
         JoystickCommand.TargetFriendlyBaseNearest => "Nearest friendly base",
         JoystickCommand.TargetWarpNearest => "Nearest aleph",
+        JoystickCommand.VrSnapLeft => "Turn VR view left",
+        JoystickCommand.VrSnapRight => "Turn VR view right",
         _ => command.ToString(),
     };
 

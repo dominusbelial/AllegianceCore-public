@@ -114,6 +114,12 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
     /// position and facing at the start of the next headset frame.</summary>
     public void Recenter() => _recenter.Press();
 
+    private bool _stickClicksSnap;
+
+    /// <summary>What a thumbstick click means from the next headset frame on:
+    /// recentring, or turning the view in steps (MA-031).</summary>
+    public void UseStickClicksForSnapTurn(bool on) => _stickClicksSnap = on;
+
     public string? FailureReason { get; private set; }
 
     public VrStereoFrame? BeginFrame()
@@ -440,7 +446,7 @@ public sealed unsafe class OpenXrPresenter : IVrFrameSink
         _lastPollTicks = now;
         try
         {
-            var next = _actions.Poll(_space, _displayTime, delta, out bool recenter);
+            var next = _actions.Poll(_space, _displayTime, delta, _stickClicksSnap, out bool recenter);
             _controllers = next;
             if (recenter)
             {

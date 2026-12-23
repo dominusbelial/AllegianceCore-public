@@ -99,7 +99,11 @@ public sealed partial class Game1
         var (topLeft, topRight, bottomLeft, bottomRight) = _vrEyesDrawn
             ? VrScreenPointer.ModalCorners(viewport.Width, viewport.Height)
             : VrScreenPointer.FlatCorners(viewport.Width, viewport.Height);
-        if (!VrScreenPointer.TryHit(controllers.AimOrigin, controllers.AimDirection,
+        // A stereo frame's panel hangs in the seat, which snap turn may have turned.
+        var (origin, direction) = _vrEyesDrawn && _vrSnap is { Active: true } snap
+            ? (snap.Place(controllers.AimOrigin), snap.Point(controllers.AimDirection))
+            : (controllers.AimOrigin, controllers.AimDirection);
+        if (!VrScreenPointer.TryHit(origin, direction,
                 topLeft, topRight, bottomLeft, bottomRight, out var uv)) return null;
         var (x, y) = VrScreenPointer.Pixel(uv, viewport.Width, viewport.Height);
         return new MouseState(x, y, 0,
