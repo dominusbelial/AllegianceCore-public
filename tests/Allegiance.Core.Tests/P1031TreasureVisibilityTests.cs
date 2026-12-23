@@ -157,8 +157,11 @@ public sealed class P1031TreasureVisibilityTests
                 scene.Bots[i] = new FltBot();
                 scene.Bots[i].Connect(server.BoundPort, $"P1031{i}");
                 scene.Bots[i].SendLogonRequest(Request($"P1031{i}"));
+                // The spawner hands out observer, dropper and mate in seating order, so seat them one at a time:
+                // three logons at once can arrive in another order, and then the wrong ship is told to drop.
+                var bot = scene.Bots[i];
+                PumpUntil(server, () => bot.ShipAssignment is not null, 6000);
             }
-            PumpUntil(server, () => scene.Bots.All(b => b.ShipAssignment is not null), 6000);
             if (scene.Bots.Any(b => b.ShipAssignment is null))
                 throw new InvalidOperationException("all three P1031 bots must seat");
             return scene;

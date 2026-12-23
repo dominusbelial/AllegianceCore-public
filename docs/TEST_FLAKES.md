@@ -37,6 +37,13 @@ MA043 and P1157 (hit log, crystal core), sixth sweep, 19,006 cases, 967.3 s, too
 `DockedStationUpdateLiveTests…no_scanner`, `NpcAutopilotLiveTests.Damaged_npc…`, `NpcPilotTypeGateLiveTests.Non_miner…` and
 `WarpTransitServerTests.ShipInsideWarp…`. All seven classes were listed before, and the tests passed 3/3 alone.
 
+P1164 and P1162 (Lance beam, own shots), seventh sweep, 19,027 cases, 917.8 s, tools build 0 failed, seven failures:
+`FO1FlareOcclusionAsyncTests.Refresh_rate…`, `JetTargetLockTests.Draw_with_a_locked_leading…`, `AsteroidCombatLiveTests.Lethal_hit…`,
+`NpcWingmanDefendLiveTests.Defender_disengages…`, `P1031TreasureVisibilityTests.Dropped_part…`, `P590PodRescueTests.Proactive…` and
+`P813cReconnectGraceTests.Name_collision…`. All were listed before; six passed 3/3 alone. P1031 failed 1 of 3 alone, then 1 of 8,
+and 2 of 8 on an older build. **Cause found, in the test:** it logged three bots on at once and assumed they were seated in that
+order. When they were not, a ship without a weapon was told to drop one. The bots are now seated one at a time.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
