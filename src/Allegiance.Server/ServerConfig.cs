@@ -1187,6 +1187,11 @@ public sealed class ServerConfig
     /// nothing on the wire. See <c>HIT_LOCATION_LOG_MA043.md</c>.</summary>
     public string? HitLocationLog { get; set; }
 
+    /// <summary>MA041 — count position corrections per player and, at the end of a match, write one
+    /// console line for each player whose movement was unusual. Default off. Changes nothing in the
+    /// game and nothing on the wire. See <c>MOVEMENT_REPORT_MA041.md</c>.</summary>
+    public bool MovementReport { get; set; }
+
     /// <summary>
     /// P871 / autoupdate::crcFileList — require the client to report a file-set
     /// CRC (<c>LOGONREQ.crcFileList</c>, <c>Inc/Messages.h:44</c>) and accept

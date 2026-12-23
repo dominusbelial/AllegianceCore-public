@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ledgerRows": 366,
+  "ledgerRows": 367,
   "oracleSha": "85ec8623",
   "settings": [
     {
@@ -4160,6 +4160,17 @@
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/HumansVsAiConfig.cs:9",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "ServerConfig.MovementReport",
+      "kind": "property",
+      "path": "movementReport",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:1193",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     }

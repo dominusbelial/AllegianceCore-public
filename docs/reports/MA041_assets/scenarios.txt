@@ -1,0 +1,17 @@
+pilot                updates corrections largest-burst launch/warp/collision/connection/none unusual
+Too fast                1200        1062          1062                           0/0/0/0/1062 True
+Jumps                   1200          22             1                             0/0/0/0/22 True
+Good line               1200           0             0                              0/0/0/0/0 False
+Some loss               1141           0             0                              0/0/0/0/0 False
+Hidden distance         1035         121           121                            0/0/0/0/121 True
+Brief cheat             1132          62            62                             0/0/0/0/62 True
+Too fast, weaving       1199           0             0                              0/0/0/0/0 False
+Stalling line            889           0             0                              0/0/0/0/0 False
+Far away                1196           0             0                              0/0/0/0/0 False
+Heavy loss               415           1             1                              0/0/0/1/0 False
+
+[movement] match 1 player 'Too fast': unusual movement, mostly with no known cause. corrections=1062 of 1200 updates (88.5%), ignored=0; size mean=6m max=7m; over speed=1062 (up to 1.5x the limit) distance=0 travel=0; bursts=1 largest=1062 in 159.2s; after launch=0 warp=0 collision=0 bad connection=0 no known cause=1062; delay mean=80ms at corrections=80ms max=80ms; answer to reset mean=150ms max=150ms; loss not measured; silences=0 longest=0.0s
+[movement] match 1 player 'Hidden distance': unusual movement, mostly with no known cause. corrections=121 of 1035 updates (11.7%), ignored=0; size mean=10m max=10m; over speed=0 distance=0 travel=121; bursts=1 largest=121 in 120.3s; after launch=0 warp=0 collision=0 bad connection=0 no known cause=121; delay mean=80ms at corrections=80ms max=80ms; answer to reset mean=150ms max=150ms; loss not measured; silences=0 longest=0.0s
+[movement] match 1 player 'Brief cheat': unusual movement, mostly with no known cause. corrections=62 of 1132 updates (5.5%), ignored=0; size mean=6m max=7m; over speed=62 (up to 1.5x the limit) distance=0 travel=0; bursts=1 largest=62 in 9.2s; after launch=0 warp=0 collision=0 bad connection=0 no known cause=62; delay mean=80ms at corrections=80ms max=80ms; answer to reset mean=150ms max=150ms; loss not measured; silences=0 longest=0.0s
+[movement] match 1 player 'Jumps': unusual movement, mostly with no known cause. corrections=22 of 1200 updates (1.8%), ignored=0; size mean=1500m max=1500m; over speed=0 distance=22 travel=22; bursts=22 largest=1 in 0.0s; after launch=0 warp=0 collision=0 bad connection=0 no known cause=22; delay mean=80ms at corrections=80ms max=80ms; answer to reset mean=150ms max=150ms; loss not measured; silences=0 longest=0.0s
+[movement] match 1: 10 players watched, 4 unusual

@@ -404,6 +404,7 @@ public sealed partial class Server : IDisposable
             // client teleport. Rebase travel credit but retain monotonic time.
             p.HasMovementAnchor = false;
             p.LastPoseAt = double.NegativeInfinity;
+            if (p.Movement is { } movement) MovementReport.Repositioned(movement, _simNow);
         }
         return p.Cookie = (byte)(p.Cookie + 1);
     }
@@ -430,6 +431,8 @@ public sealed partial class Server : IDisposable
         public Vector3 LastPosePosition;
         public long DroppedReplay, DroppedSameTick;
         public long TotalCorrections;
+        /// <summary>MA041 — this player's record in the current match; null while the report is off.</summary>
+        public MovementReport.Player? Movement;
 
         /// <summary>Rolling acceptance counters (P507 summary log).</summary>
         public long Accepted, Rejected, OutOfDate, Invalid;

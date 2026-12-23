@@ -2,6 +2,10 @@ using System.Net;
 
 namespace Allegiance.Core.Transport;
 
+/// <summary>MA041 — how the link to one peer is doing right now. <paramref name="Loss"/> is the recent
+/// share (0 to 1) of our datagrams that were not confirmed in time.</summary>
+public readonly record struct PeerLink(double RoundTripMs, double Loss);
+
 /// <summary>Host lifecycle, admission and accounting shared by server listeners.</summary>
 public interface IServerTransport : ITransport
 {
@@ -10,6 +14,8 @@ public interface IServerTransport : ITransport
     IPAddress? PeerAddress(ConnectionId id);
     /// <summary>Protocol of the listener owning this peer, for diagnostics.</summary>
     string PeerProtocolName(ConnectionId id) => ProtocolName;
+    /// <summary>MA041 — null where the transport cannot see it (TCP and WebSocket hide loss in delay).</summary>
+    PeerLink? PeerLink(ConnectionId id) => null;
     bool IsPeerLoopback(ConnectionId id);
     bool IsPeerHuman(ConnectionId id) => false;
     /// <summary>Called only after the ordinary server LOGONREQ validation succeeds.</summary>

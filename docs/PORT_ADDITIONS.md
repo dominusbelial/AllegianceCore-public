@@ -285,6 +285,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Server capture stream | tooling | `server.capturePath`, `--capture` | null | `src/Allegiance.Server/ServerConfig.cs:1349` | not found |
 | Console verbosity | tooling | `server.consoleVerbose`, `--verbose` | false | `src/Allegiance.Server/ServerConfig.cs:1360` | `docs/reports/P318_CONSOLE_VERBOSITY.md` |
 | Hit-location log | tooling | `server.hitLocationLog` (a file path) | off | `src/Allegiance.Server/ServerConfig.cs:1172` | `HIT_LOCATION_LOG_MA043.md` |
+| Movement report | tooling | `server.movementReport` | false | `src/Allegiance.Server/ServerConfig.cs:1186` | `MOVEMENT_REPORT_MA041.md` |
 | Server lobby heartbeat | infra | `server.lobby` | null | `src/Allegiance.Server/ServerConfig.cs:1365` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Lobby enrollment file | infra | `server.lobby.enrollmentFile` | empty | `src/Allegiance.Server/ServerConfig.cs:426` | `docs/reports/P871_REPORT.md` |
 | Lobby directory URL | infra | `server.lobby.url` | empty | `src/Allegiance.Server/ServerConfig.cs:429` | `docs/reports/P731_INTRO_SCREEN.md` |

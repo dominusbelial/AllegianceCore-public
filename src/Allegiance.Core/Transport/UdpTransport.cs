@@ -558,8 +558,9 @@ public sealed partial class UdpTransport : IServerTransport, IUdpReceiveDiagnost
             if (now - sent.LastSent < p.Rto) continue;
             if (now >= p.RecoveryUntil)
             { p.Cwnd = Math.Max(2 * Mtu, p.Cwnd / 2); p.Rto = Math.Min(3000, p.Rto * 2); p.RecoveryUntil = now + (long)p.Rto; }
-            if (!sent.Fragments.Any(f => f.Frame is { Reliable: true })) { RemoveFlight(p, sent); continue; }
+            if (!sent.Fragments.Any(f => f.Frame is { Reliable: true })) { NoteLoss(p); RemoveFlight(p, sent); continue; }
             if (p.Budget < sent.Length) break;
+            NoteLoss(p);
             bool success = Transmit(p, sent, retry: true);
             sent.LastSent = now; // A transient socket failure also waits for its next RTO.
             sent.Retries++;
@@ -593,6 +594,8 @@ public sealed partial class UdpTransport : IServerTransport, IUdpReceiveDiagnost
         }
         if (p.PendingAcks.Count != 0 && now >= p.AckDue) Control(p, Kind.Ack);
     }
+
+    private static void NoteLoss(Peer p) => p.Loss += .05 * (1 - p.Loss);
 
     private static Frame? NextFrame(Peer p, int space)
     {
@@ -651,6 +654,7 @@ public sealed partial class UdpTransport : IServerTransport, IUdpReceiveDiagnost
         RemoveFlight(p, sent);
         if (sent.Retries == 0)
         {
+            p.Loss *= .95;
             double sample = Math.Max(1, now - sent.LastSent);
             p.Variance = .75 * p.Variance + .25 * Math.Abs(p.Srtt - sample);
             p.Srtt = .875 * p.Srtt + .125 * sample;
@@ -873,6 +877,8 @@ public sealed partial class UdpTransport : IServerTransport, IUdpReceiveDiagnost
         public ulong NextOrdered, ReceiveOrdered, NextPacket;
         public long Buffered, ReceiveBytes, InFlight;
         public long Created = Environment.TickCount64, LastReceive = Environment.TickCount64, LastSend = Environment.TickCount64, LastPace = Environment.TickCount64, RecoveryUntil, CloseDeadline, NextClose;
+        /// <summary>MA041 — moving share of datagrams that ran into their timeout; read by diagnostics only.</summary>
+        public double Loss;
         public double Cwnd = 10 * Mtu, Srtt = 100, Variance = 50, Rto = 300, Budget = 2 * Mtu;
         public bool Published, Human, Closing, StreamTurn;
         public int CloseSent;

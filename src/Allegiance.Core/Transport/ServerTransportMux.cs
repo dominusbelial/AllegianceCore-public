@@ -68,6 +68,7 @@ public class ServerTransportMux(ITransportSite site) : IServerTransport, ISendPo
     { if (Find(target) is { } r) r.Listener.Transport.SendGuaranteedCoalescing(r.Inner, data, coalesceKey); }
     public IPAddress? PeerAddress(ConnectionId id) => Find(id) is { } r ? r.Listener.Transport.PeerAddress(r.Inner) : null;
     public string PeerProtocolName(ConnectionId id) => Find(id) is { } r ? r.Listener.Transport.PeerProtocolName(r.Inner) : "unknown";
+    public PeerLink? PeerLink(ConnectionId id) => Find(id) is { } r ? r.Listener.Transport.PeerLink(r.Inner) : null;
     public bool IsPeerLoopback(ConnectionId id) => Find(id) is { } r && r.Listener.Transport.IsPeerLoopback(r.Inner);
     public bool IsPeerHuman(ConnectionId id) => Find(id) is { } r && r.Listener.Transport.IsPeerHuman(r.Inner);
     public bool IsPeerClosed(ConnectionId id) => Find(id) is not { } r || r.Listener.Transport.IsPeerClosed(r.Inner);

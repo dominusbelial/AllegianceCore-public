@@ -1,0 +1,5 @@
+players=200 still flying at the end=200 rounds=2 ticks per arm=4782 updates judged=318216 corrections=6743
+off  mean=4.083ms median=3.787ms p95=6.573ms bytes/tick=278503
+on   mean=4.060ms median=3.779ms p95=6.679ms bytes/tick=275023
+on minus off, paired per tick: median=0.5us mean=-23.0us
+recorder alone: 9.1 ns and 0 bytes per update; 200 players at 6.7 updates/s and 20 ticks/s = 0.61 us per tick

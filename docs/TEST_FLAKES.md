@@ -4,6 +4,19 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA041 — unusual movement report (2026-12-23)
+
+One Fast sweep: **19,400 cases, 4 failed, 9 not executed, 1203.5 s, FAIL** (infrastructure checks PASS; calibrated limit
+16.871 s, P744 factor 1.687). SDK 10.0.405, shared machine under load. The new report is off in all but its own tests.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as MA031 | Ledgered golden mismatch |
+| `P994GunfireBatchTests.Record_build_has_no_steady_path_allocations` | 1,448 bytes allocated against zero | pass / pass / pass (whole class) | Ledgered allocation-observation family |
+| `P974SessionOwnershipTests.Overall_deadline_includes_the_join_answer_and_never_accepts_silence` | null ACK | pass / pass / pass (whole class) | Ledgered |
+
+25 Fast executions exceeded the limit, none in the MA041 tests.
+
 ## HS1 turned hit shapes (2026-12-23)
 
 One locked Fast sweep on a machine shared with other sessions: **19,281 tests, 4 failed, 9 not executed, 1,280.7 s, FAIL**

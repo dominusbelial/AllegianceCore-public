@@ -25,6 +25,18 @@
       "source": "src/Allegiance.Server/ServerConfig.cs",
       "consumer": "MA043 (C# only)",
       "reason": "Developer hit log on the C# server; Rust consumer not ported, so Rust refuses the setting. The config ledger and the generated RS-H17 fixtures carry the new property."
+    },
+    {
+      "id": "ServerConfig.MovementReport",
+      "kind": "property",
+      "path": "movementReport",
+      "default": false,
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs",
+      "consumer": "MA041 (C# only)",
+      "reason": "Unusual-movement report on the C# server; Rust consumer not ported, so Rust refuses the setting. The config ledger and the generated RS-H17 fixtures carry the new property."
     }
   ]
 }

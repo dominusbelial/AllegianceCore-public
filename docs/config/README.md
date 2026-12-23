@@ -12,6 +12,11 @@ Absent `hitLocationLog` is off (MA043). Set it to a file path on a developer's o
 `"hitLocationLog": "logs/hits.jsonl"`: the server appends one JSON line per hit on a ship, stops at 256 MiB
 and never logs names or addresses. Read it with `tools/hit-location-table.py`.
 
+Absent `movementReport` is false (MA041). With `"movementReport": true` the server counts position corrections per
+player and writes, at the end of each match, one `[movement]` console line per player whose movement was unusual. It
+holds the player name and no address. It punishes nobody; a bad connection can look unusual too. How to read it:
+`MOVEMENT_REPORT_MA041.md`.
+
 This additive file is documentation for the C# change and the subsequent Rust
 compatibility review. The frozen oracle and Rust sources are outside P1132's
 scope and remain untouched. A Rust lane must consume this extension, refresh its

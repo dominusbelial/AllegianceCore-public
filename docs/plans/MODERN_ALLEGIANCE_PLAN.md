@@ -324,7 +324,7 @@ Two rules protect fairness. A look may replace models and textures, but **never 
 
 **Port today**
 
-- The same model, with the native 20 m tolerance plus an allowance for delayed updates (`src/Allegiance.Server/Server.Dispatch.cs:2676-2738`).
+- The same model, with the native 20 m tolerance plus an allowance for delayed updates (`src/Allegiance.Server/Server.Dispatch.cs:2676-2738`). It also refuses a speed above the hull's limit and more travel than time allows; native checks distance only. MA-041 counts these corrections (`MOVEMENT_REPORT_MA041.md`).
 - TCP by default, with an optional UDP listener and automatic choice in the client (`docs/UDP_TRANSPORT.md`).
 - Smoother remote ships using server time, off by default (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:167`; `src/Allegiance.ClientCore/Flight/RemoteShipTimeline.cs:22`).
 - A free camera (`src/Allegiance.ClientCore.Game/Game1.Spectator.cs`) and a director camera (`src/Allegiance.ClientCore.Game/Game1.Director.cs`). Watching from no ship works in local skirmish (`src/Allegiance.ClientCore.Game/Game1.SkirmishObserver.cs:14`). Online, viewing any sector is for administrators only (`src/Allegiance.Server/Server.Spectate.cs:52`).

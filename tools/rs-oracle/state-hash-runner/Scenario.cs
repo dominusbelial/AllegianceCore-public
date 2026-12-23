@@ -48,6 +48,8 @@ public static class StateHashScenario
         public bool Journal { get; init; } = true;
         /// <summary>MA043 — write the developer hit log here; it must change nothing.</summary>
         public string? HitLocationLog { get; init; }
+        /// <summary>MA041 — switch the movement report on; it must change nothing.</summary>
+        public bool MovementReport { get; init; }
         /// <summary>Dump the boot-time static world (rocks/treasures) for field-level diffs.</summary>
         public bool DumpWorld { get; init; }
     }
@@ -129,6 +131,7 @@ public static class StateHashScenario
             server.TestUpdateCadenceClock = () => now;
             var config = Config();
             config.HitLocationLog = options.HitLocationLog;
+            config.MovementReport = options.MovementReport;
             server.Boot(config);
             var mission = server.TestMission ?? throw new InvalidOperationException("no mission booted");
             var sector = server.TestSectors[0];

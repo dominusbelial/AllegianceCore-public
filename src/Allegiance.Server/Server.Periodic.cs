@@ -90,6 +90,7 @@ public sealed partial class Server
             int index = _missions.IndexOf(mission);
             Console.WriteLine($"[periodic] no one showed up for player-created mission (cookie {mission.Cookie}), killing it (FedSrv.CPP:7906)");
             EndPlayMatch(mission, null);
+            EndMovementMatch(mission);   // MA041
             _missions.Remove(mission);
             _clusterInfoBytes.Remove(mission.Cookie);
             _exportSweepCache.ForgetScope(mission.Cookie);

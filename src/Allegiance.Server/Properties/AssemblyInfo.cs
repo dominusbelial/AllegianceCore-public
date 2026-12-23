@@ -35,3 +35,4 @@ using System.Runtime.CompilerServices;
 
 // NG2 — the shield-flare capture places the enemy ship beside the pilot (ShipSpawner).
 [assembly: InternalsVisibleTo("ng2-shield-flares-proof")]
+[assembly: InternalsVisibleTo("ma041-movement-proof")]

@@ -248,6 +248,7 @@ public sealed partial class Server
     private void BroadcastCollision(Ship party1, Ship? party2, short clusterId,
         Vector3 impact, float jiggle1, float jiggle2)
     {
+        NoteMovementCollision(party1, party2);   // MA041
         var msg = new Allegiance.Core.Wire.CollisionEvent
         {
             Party1Id = party1.Id,

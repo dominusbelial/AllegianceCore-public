@@ -13,6 +13,10 @@ public sealed partial class UdpTransport
         if (milliseconds > 1) _sendWaitOver1Ms++;
     }
 
+    /// <summary>MA041 — smoothed round trip and recent loss of one peer.</summary>
+    public PeerLink? PeerLink(ConnectionId id)
+    { lock (_gate) return _peers.TryGetValue(id, out var p) ? new PeerLink(p.Srtt, p.Loss) : null; }
+
     /// <summary>Successful UDP socket sends, excluding IP/UDP headers. Index is the wire packet kind (1..9).
     /// Cumulative snapshots allow proof tools to exclude handshake/warmup traffic.</summary>
     public UdpTransportStatistics SampleStatistics()

@@ -2398,6 +2398,15 @@ list in **reverse**.
   the table per hull; `tools/ma043-hit-location-proof/Program.cs` runs a local match and draws the
   coloured parts. Report: `HIT_LOCATION_LOG_MA043.md`.
 
+- **Movement report (MA041)** — operator log, off unless `movementReport` is true in server.json: position
+  corrections (`SHIP_RESET`) per player and match, and one `[movement]` line at the end of the match for each player
+  whose pattern is unusual, with cause (launch, warp, collision, bad connection, none known), bursts, delay and loss.
+  Observation only: `src/Allegiance.Server/MovementReport.cs` (counting and the rule),
+  `src/Allegiance.Server/Server.MovementReport.cs` (hooks). It watches the port of native
+  `Igc/shipIGC.cpp:3139-3213` and `FedSrv/fsship.cpp:1173-1202` in `src/Allegiance.Server/Server.Dispatch.cs`.
+  `tools/ma041-movement-proof/MovementLab.cs` flies simulated pilots, honest and not, against the real server.
+  Report: `MOVEMENT_REPORT_MA041.md`.
+
 - **File space and model space of a `.cvh` (P1171)** — native negates x of every hull centre and vertex as it
   loads the file (`_Utility/HitTest.cpp:715,735-737`). `src/Allegiance.Core/Collision/CvhReader.cs` keeps the
   raw file values ("file space", for tools and the Rust fixtures);

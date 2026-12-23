@@ -499,6 +499,7 @@ public sealed partial class Server
                                 // (the P518 root cause) is visible in the summary.
                                 var peerUpdate = EnsurePeerUpdate(from);
                                 peerUpdate.DroppedCookie++;
+                                if (peerUpdate.NativeClient) NoteMovementHeard(from, live.Ship, peerUpdate, currentCookie: false);
                                 if (scriptedControlsInPacket && !peerUpdate.NativeClient)
                                 {
                                     live.Ship.Controls = controlsBeforeScriptedEcho;
@@ -2590,6 +2591,8 @@ public sealed partial class Server
     private void ProcessPeerShipUpdate(ConnectionId from, Ship ship, ShipUpdate u, PeerShipUpdate pu, bool serverFlown = false)
     {
         var payload = u.Payload;
+        // MA041 — observation only. A scripted pilot echoes the server's own pose, so it has no record.
+        var movement = serverFlown ? null : NoteMovementHeard(from, ship, pu, currentCookie: true);
 
         // Native monotonic timestamp gate (FedSrv/fsship.cpp:1175). Use the
         // payload time, as native does, and refuse conflicting duplicate clocks.
@@ -2616,6 +2619,7 @@ public sealed partial class Server
         {
             // c_susOutOfDate (shipIGC.cpp:3146,3199-3200): the ±1.5s window.
             pu.OutOfDate++;
+            if (movement is not null) MovementReport.Ignored(movement, _simNow, deltaT);
             ConsoleLog.Write($"[ctrlak] {from} ship {ship.Id}: OUT_OF_DATE deltaT={deltaT:0.###}s (window ±1.5s) — controls applied, pose ignored");
             return;
         }
@@ -2630,6 +2634,7 @@ public sealed partial class Server
             // c_susInvalid (shipIGC.cpp:3195-3197): position outside
             // 0 < |pos|² < (90000)² (LegalPosition, shipIGC.cpp:3090-3094).
             pu.Invalid++;
+            if (movement is not null) MovementReport.Ignored(movement, _simNow, deltaT);
             ConsoleLog.Write($"[ctrlak] {from} ship {ship.Id}: INVALID position ({payload.Position.X:0.#},{payload.Position.Y:0.#},{payload.Position.Z:0.#}) — controls applied, pose ignored");
             return;
         }
@@ -2698,6 +2703,7 @@ public sealed partial class Server
             // Native's 20m tolerance (shipIGC.cpp:3179-3183), extended by a
             // bounded clock/latency allowance and constrained by total travel.
             pu.Accepted++;
+            if (movement is not null) MovementReport.Accepted(movement, _simNow, deltaT);
             pu.HasClientTime = true;
             pu.LastClientTime = payload.Time;
             pu.LastPoseAt = SimNow;
@@ -2727,6 +2733,11 @@ public sealed partial class Server
             if (!legalVelocity || velocity.Length() > maxSpeed) pu.RejectedSpeed++;
             if (!FiniteVector(position) || !(dSq < envelope * envelope)) pu.RejectedEnvelope++;
             if (!(travel <= pu.MovementCredit)) pu.RejectedTravel++;
+            if (movement is not null)
+                MovementReport.Corrected(movement, _simNow, deltaT, MathF.Sqrt(dSq), replayedSpeed / MathF.Max(1f, maxSpeed),
+                    speed: !legalVelocity || velocity.Length() > maxSpeed,
+                    envelope: !FiniteVector(position) || !(dSq < envelope * envelope),
+                    travel: !(travel <= pu.MovementCredit), ship.LastLaunchTime, _host.Transport?.PeerLink(from));
             // The reset tells the client to resume from this authoritative pose
             // (FedSrv/fsship.cpp:1192-1200). Measure its next travel from there
             // too: the server keeps flying during rejected/lost updates, so the

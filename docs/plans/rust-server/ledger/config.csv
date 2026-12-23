@@ -365,3 +365,4 @@ property,ZombieModeConfig,ImmuneClasses,public string[] ImmuneClasses { get; set
 property,GameConfig,HumansVsAi,public HumansVsAiConfig? HumansVsAi { get; set; },src/Allegiance.Server/ServerConfig.cs:236,,,supported,RS-H17,RS-H17,P1156 Humans vs AI (C# only; default absent); Rust refuses it at startup
 property,HumansVsAiConfig,HumanSide,public short HumanSide { get; set; },src/Allegiance.Server/HumansVsAiConfig.cs:8,,,supported,RS-H17,RS-H17,P1156 Humans vs AI (C# only)
 property,HumansVsAiConfig,AiSide,public short AiSide { get; set; } = 1;,src/Allegiance.Server/HumansVsAiConfig.cs:9,,,supported,RS-H17,RS-H17,P1156 Humans vs AI (C# only)
+property,ServerConfig,MovementReport,public bool MovementReport { get; set; },src/Allegiance.Server/ServerConfig.cs:1193,,,supported,RS-H17,RS-H17,MA041 unusual-movement report (C# only; default off); Rust refuses it at startup
