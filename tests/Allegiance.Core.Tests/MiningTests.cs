@@ -219,6 +219,48 @@ public class MiningTests
         });
     }
 
+    /// <summary>⭐ MB1 — the ship-level <c>miningMaskIGC</c> state bit
+    /// (<c>Igc/igc.h:822</c>). Native's mining machine keeps the bit on the ship
+    /// itself: the awarded miner sets it (<c>Igc/shipIGC.cpp:2163</c>
+    /// <c>SetStateBits(miningMaskIGC | wantsToMineMaskIGC, miningMaskIGC)</c>) and
+    /// it survives the accrual branch's control-bit reset (<c>:2237</c>
+    /// <c>buttonsMaskIGC &amp; ~miningMaskIGC</c>); every miner that loses the
+    /// arbitration clears it (<c>:2145,2203</c>). Because it is part of the compact
+    /// ship-state word, that is the signal every observer's client reads for the
+    /// mining bolt (<c>WinTrek/WinTrek.cpp:8008-8013</c>) — the port previously
+    /// stamped it only on the OWN ship's update (P255).</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void MiningMaskIGC_rides_the_ship_state_while_mining_and_clears_on_departure()
+    {
+        Require.Artwork();
+        var recording = new RecordingIgcSite();
+        var mission = NewStartedMission(recording);
+        var (spot, sector) = CleanSpot(mission);
+        var rock = new Asteroid(MkAsteroid(7003, spot, oreMax: 10000f, radius: 60, sectorId: sector.Id));
+        mission.PlaceAsteroid(rock, sector);
+
+        var hull = mission.Core.HullTypes.Values.OrderBy(h => h.HullId).First();
+        var ship = new Ship(9003, hull, spot, Vector3.Zero, Orientation.Identity);
+        ship.MiningRateOverridePerSecond = 100f;
+        mission.PlaceShip(ship, sector);
+
+        Assert.Equal(0, ship.StateM & ShipControlState.MiningMask);
+
+        Pump(mission, 1);
+        Assert.True(ship.IsMining, "the parked ship must be mining after one tick");
+        Assert.NotEqual(0, ship.StateM & ShipControlState.MiningMask);
+        // And it reaches the wire on every ship's ServerShipUpdate (the observer path).
+        Assert.NotEqual(0, ServerShipUpdate.FromModel(ship.Id, ship, 1u).StateM & ShipControlState.MiningMask);
+
+        // Leave the rock (no other He3 rock is anywhere near): the pass clears the bit.
+        ship.Position = spot + new Vector3(100000f, 0f, 0f);
+        Pump(mission, 1);
+        Assert.Null(ship.MiningAsteroid);
+        Assert.Equal(0, ship.StateM & ShipControlState.MiningMask);
+        Assert.Equal(0, ServerShipUpdate.FromModel(ship.Id, ship, 2u).StateM & ShipControlState.MiningMask);
+    }
+
     private static float? RockFraction(string mineCall)
     {
         // Format "MineAsteroidEvent(Asteroid, <float>)"; the float is the fraction.

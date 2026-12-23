@@ -2497,6 +2497,7 @@ public sealed partial class Game1
     {
         var world = _session.World;
         _poses.Clear();
+        ResetMiningBolts();          // MB1 — last frame's mining bolts + scanner scratch
         _turretCarrierId = -1;
         _teleportEmitterCount = 0;   // P781 — rebuilt every frame below (preallocated array)
         _damageEmitters.Clear();
@@ -2633,6 +2634,10 @@ public sealed partial class Game1
                     _shipArt.Add(me, new(mine.SideId, mine.HullId, CivKeyForShipSide(world, mine.SideId)));
                     float myLen = HullLength(mine.HullId);
                     _myRenderRadius = myLen > 0f ? 0.5f * myLen : 0f;
+                    // MB1 — the OWN hull's mining bolt (native draws it like any other
+                    // ship; the internal-camera exemption is applied in DrawMiningBolts,
+                    // matching SetVisibleShip, trekigc.cpp:1646-1659).
+                    GatherMiningBolt(world, mine, mineUp, _poses[me], _myRenderRadius);
                     // P297 — the damage-debris smoke stream (native
                     // AddDamageParticles). Like native (WinTrek.cpp:6616-6621,
                     // which hides the local ship's damage display in the
@@ -2825,6 +2830,9 @@ public sealed partial class Game1
                 _shipRadiusById[id] = radius;
                 if (world.TryGetSideColor(ship.SideId, out float sr, out float sg, out float sb))
                     _shipSideRgbById[id] = (sr, sg, sb);
+                // MB1 — any OTHER visible miner's bolt (native's per-ship ActivateBolt;
+                // "Uneyed miners no bolties", WinTrek.cpp:8011).
+                GatherMiningBolt(world, ship, up, pose, radius);
                 _remoteEffectUpdates.Add((id, up));
                 _shipArt.Add(id, new(ship.SideId, ship.HullId, CivKeyForShipSide(world, ship.SideId)));
             }

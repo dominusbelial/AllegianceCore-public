@@ -2858,6 +2858,19 @@ list in **reverse**.
   render-thread scratch from `src/Allegiance.ClientCore.Game/Rendering/ParticleBuffers.cs`.
   Atlas batches follow first texture use on each draw. Replay fixture and measurements:
   `tools/p1092-particle-slice.fsx`, `docs/reports/PARTICLE_BUFFER_REUSE_P1092.md`.
+- **Mining lightning bolt (MB1)** — while a ship mines, native draws one additive `lightningbmp`
+  bolt from its nose 100 units ahead, re-displaced at random every frame and removed the frame
+  mining stops (`WinTrek/WinTrek.cpp:8008-8013`, `WinTrek/trekigc.cpp:2269-2306`,
+  `effect/efgeo.cpp:858-980`). Endpoints, subdivision LOD, amplitude and the 4-px ribbon UVs:
+  `src/Allegiance.ClientCore.Game/Rendering/MiningBoltGeometry.cs`; the three-gate table:
+  `src/Allegiance.ClientCore.Game/Rendering/MiningBoltTrigger.cs`; the additive screen-space
+  strip: `src/Allegiance.ClientCore.Game/Rendering/MiningBoltRenderer.cs`; per-frame gather plus
+  the hull-visible gate: `src/Allegiance.ClientCore.Game/Game1.MiningBolt.cs`. The trigger reads
+  `miningMaskIGC` off the ship-state word, which the sim keeps on every mining ship
+  (`src/Allegiance.Core/Model/Sector.cs`) with the native value in
+  `src/Allegiance.Core/Sim/ShipControlState.cs` (`MiningMask` = 0x2000, `igc.h:822`). Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/MiningBoltTests.cs`; real-window proof:
+  `tools/mining-bolt-proof/Program.cs`; report `MINING_BOLT_MB1.md`.
 - **Headless session** — the world-state tracker driving prediction/replay.
   `src/Allegiance.ClientCore/Session/`, `Replay/`, `State/`.
 - **UI skins (P981)** — canonical skin ids (`classic`, `modern`) replace the

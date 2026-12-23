@@ -67,6 +67,10 @@ public sealed class NativeEffectTextures : IDisposable
     public const string GlowStrobeStem = "f101";
     /// <summary>Aleph star / warp aperture (AWF_EFFECT_ALEPH_STAR).</summary>
     public const string AlephStem = "f02";
+    /// <summary>Mining lightning bolt (MB1 — <c>trekigc.cpp:2291</c>
+    /// <c>LoadSurface("lightningbmp", true)</c>); the corpus carries it as a
+    /// 16&#215;16 RGB565 <c>lightningbmp.mdl</c>.</summary>
+    public const string LightningStem = "lightning";
 
     /// <summary>The <c>.mdl</c> relative path the resolver attempts for a stem
     /// (the port's artwork convention: <c>&lt;stem&gt;bmp.mdl</c>).</summary>

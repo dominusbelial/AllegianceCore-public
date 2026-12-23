@@ -1390,6 +1390,12 @@ public sealed partial class Game1
                 _drawMotionTrailStrips.AddRange(_motionTrail.Enumerate());
                 _motionTrailRenderer.Draw(_drawMotionTrailStrips, cameraEye, view, proj);
 
+                // MB1 — the native mining lightning bolt (WinTrek.cpp:8008-8013 →
+                // trekigc.cpp:2269-2306 → efgeo.cpp:858-980). One additive
+                // lightningbmp strip per visible miner, from its nose 100 units
+                // ahead, re-randomised every frame. Tier-independent.
+                DrawMiningBolts(me, cameraEye, view, proj);
+
                 // P263 — explosions. Under the Gate, prune finished blasts and
                 // snapshot the local ship's own-sector explosions; the renderer
                 // plays them additively on top of the scene with native

@@ -5157,7 +5157,14 @@ public sealed partial class Sector : IClusterIgc
     {
         if (_mineable.Count == 0)
         {
-            foreach (var ship in _models.OfType<Ship>()) { ship.MiningAsteroid = null; ship.IsMining = false; }
+            // MB1 — nobody can mine, so nobody carries miningMaskIGC
+            // (shipIGC.cpp:2203 clears it for every unqualified miner).
+            foreach (var ship in _models.OfType<Ship>())
+            {
+                ship.MiningAsteroid = null;
+                ship.IsMining = false;
+                ship.StateM &= ~ShipControlState.MiningMask;
+            }
             return;
         }
 
@@ -5167,6 +5174,15 @@ public sealed partial class Sector : IClusterIgc
         {
             ship.MiningAsteroid = null;
             ship.IsMining = false;
+            // MB1 — the mining state bit is DERIVED state native maintains on the
+            // ship itself: `SetStateBits(miningMaskIGC | wantsToMineMaskIGC, 0)`
+            // clears it for every miner that loses the arbitration this tick
+            // (Igc/shipIGC.cpp:2145,2203) and the awarded miner sets it
+            // (:2163) for as long as it is drilling (:2237 keeps the bit while
+            // the accrual branch zeroes every other control bit). It rides the
+            // compact ship-state word to every observer, which is what the
+            // client's bolt trigger reads (WinTrek.cpp:8008-8013).
+            ship.StateM &= ~ShipControlState.MiningMask;
             // NPCs use their ordered rock; players retain the established
             // first eligible rock in sector order, without needing a claim.
             // Feed both paths into the same arbitration, so geometric mining
@@ -5251,6 +5267,11 @@ public sealed partial class Sector : IClusterIgc
             }
 
             if (!ship.IsNpc || ship.MiningAsteroidTarget == ast) ship.MiningAsteroid = ast; // P254: the specific rock this ship is now drilling (collision-exclusion consult)
+            // MB1 — the awarded miner carries miningMaskIGC while it drills
+            // (shipIGC.cpp:2163 `SetStateBits(miningMaskIGC | wantsToMineMaskIGC,
+            // miningMaskIGC)`), so every observer's client sees the state word that
+            // drives native's bolt trigger (WinTrek.cpp:8008-8013).
+            ship.StateM |= ShipControlState.MiningMask;
 
         }
 

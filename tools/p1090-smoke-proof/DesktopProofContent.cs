@@ -8,7 +8,7 @@ internal static class DesktopProofContent
     {
         // A small native explosion film makes the fallback observable on a clean checkout.
         byte[] rgba = Enumerable.Repeat((byte)255, 32 * 32 * 4).ToArray();
-        foreach (var stem in new[] { "exp20", "exp22", "exp23", "exp24", "exp25", "fx18", "e_smoke", "e_fire", "fxmine" })
+        foreach (var stem in new[] { "exp20", "exp22", "exp23", "exp24", "exp25", "fx18", "e_smoke", "e_fire", "fxmine", "lightning" })
             File.WriteAllBytes(Path.Combine(work, stem + "bmp.mdl"), MdlTextureWriter.Write(stem, 32, 32, rgba));
 
         var triangle = new GlbMesh("triangle", null, [0, 0, 0, 1, 0, 0, 0, 1, 0],

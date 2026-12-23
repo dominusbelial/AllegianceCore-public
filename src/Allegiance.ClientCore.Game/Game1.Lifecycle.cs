@@ -910,6 +910,7 @@ public sealed partial class Game1
         _nozzleGlowRenderer = new Rendering.EngineNozzleGlowRenderer(GraphicsDevice, nativeEffects);
         _navStrobeRenderer = new Rendering.NavStrobeRenderer(GraphicsDevice, nativeEffects);   // P367
         _motionTrailRenderer = new Rendering.ShipMotionTrailRenderer(GraphicsDevice);
+        _miningBoltRenderer = new Rendering.MiningBoltRenderer(GraphicsDevice, nativeEffects);   // MB1
 
         // P263 — the real explosion sprite artwork (decoded from the .mdl
         // strips at runtime) + the explosion billboard renderer that plays each
