@@ -269,6 +269,9 @@ MA039 (match recording), fifteenth sweep, 19,409 cases, 865.5 s, tools build 0 f
 `ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide…` (-2, expected 1), `LiveCombatWireTests.Real_Bot_class_observes…`,
 `WarpTransitServerTests.ShipInsideWarp_GetsTransited…`.
 
+BB3 (shock ring), sixteenth sweep, 19,427 cases, 760.2 s, tools build 0 failed, two failures, both listed before and 3/3 alone:
+`TurretGunnerFireLiveTests.Gunner_send_loop…` (second sighting), `BallotVotingLiveTests.Draw_end_to_end…`.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
