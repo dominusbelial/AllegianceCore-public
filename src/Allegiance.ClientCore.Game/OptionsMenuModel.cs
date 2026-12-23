@@ -300,8 +300,10 @@ public sealed class OptionsMenuModel
                 // the HDR scene path) says so on its row once the device has decided:
                 // "inactive" is the truthful state when the dependency is off or fell
                 // back to 8-bit, and the enhancement really does nothing then.
+                // MA028 — for a flag the device has no say in, the other flag alone decides.
                 string note = definition.RequiresKey is { } requires
-                    && state.HdrSceneActive == false
+                    && (requires == VisualFlags.HdrPipelineKey ? state.HdrSceneActive == false
+                        : !(state.Visuals?.IsOn(requires) ?? VisualFlags.Find(requires)?.DefaultOn ?? false))
                         ? " (inactive: needs " + (VisualFlags.Find(requires)?.Label ?? requires) + ")"
                         : "";
                 rows.Add((new Row(

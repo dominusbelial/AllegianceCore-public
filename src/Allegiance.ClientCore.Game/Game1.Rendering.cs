@@ -414,6 +414,7 @@ public sealed partial class Game1
             _hudTargetModelPreview = null;
             if (renderScene && TrySceneReference(out short me, out var myPose))
             {
+                PrepareCockpitDisplay();   // MA028 — it changes the render target, so before the scene
                 var myPos = PoseConverter.ToXna(myPose.Position);
                 var (view, proj, cameraEye) = _frameCamera;
                 _sectorLighting = NativeScene.Light(_frame.Sky);
@@ -1570,7 +1571,11 @@ public sealed partial class Game1
                 // MA027 — over the finished scene, under every contact mark and the HUD.
                 DrawCockpitInterior(me, myPose, view, proj, cameraEye);
             }
-            else _cockpitInterior?.Reset();
+            else
+            {
+                _cockpitInterior?.Reset();
+                _cockpitDisplay?.Forget();
+            }
 
             // 2D HUD overlay on top of the 3D scene (P211). P945 — replaced by
             // the hidden HUD model while the native hangar screen is up (the

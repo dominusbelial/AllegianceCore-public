@@ -60,6 +60,9 @@ sealed partial class CockpitProof(Game1 game, string output, Point[] sizes, stri
     public override void Draw(GameTime gameTime)
     {
         // Drawing a prepared frame again comes back here.
+        // The world stands still while the checks run; a run that takes far too long loses its connection.
+        if (!_inside && _script is not null && Get<object>("_state").ToString() == "Disconnected")
+            throw new TimeoutException("the session was lost before the proof was done");
         if (_inside || Get<object>("_state").ToString() != "Flying") return;
         if (_script is null && (Get<bool>("_dockedActive") || !Get<Allegiance.ClientCore.Flight.OwnShipSimulator>("_ownSim").HaveHull)) return;
         if (_wait > 0) { _wait--; return; }

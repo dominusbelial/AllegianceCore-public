@@ -322,7 +322,9 @@ public sealed class MA027CockpitInteriorTests
     [InlineData("800x480", "modern")]
     [InlineData("1920x1080", "classic")]
     [InlineData("1920x1080", "modern")]
-    public async Task No_pixel_of_a_contact_or_the_hud_changes(string size, string skin)
+    public Task No_pixel_of_a_contact_or_the_hud_changes(string size, string skin) => RunProof(size, skin);
+
+    internal static async Task RunProof(string size, string skin, params string[] more)
     {
         Require.Artwork();
         var repo = new DirectoryInfo(AppContext.BaseDirectory);
@@ -337,6 +339,7 @@ public sealed class MA027CockpitInteriorTests
                 ArgumentList = { Path.Combine(repo.FullName, "tools", "ma027-cockpit-proof", "bin", configuration, "net10.0",
                     "ma027-cockpit-proof.dll"), output.FullName, "--sizes", size, "--skin", skin }
             };
+            foreach (string option in more) start.ArgumentList.Add(option);
             start.Environment["SDL_VIDEODRIVER"] = "offscreen";
             start.Environment["ALSOFT_DRIVERS"] = "null";
             start.Environment["LIBGL_ALWAYS_SOFTWARE"] = "1";

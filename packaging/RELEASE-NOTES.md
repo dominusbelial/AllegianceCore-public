@@ -40,7 +40,8 @@ browser client's HUD and commander screens at parity with the desktop, and a .NE
   while you thrust backward; `engine.glowFade=on` fades throttle changes; `engine.nozzleGlow=on` gives
   calmer, evenly lit nozzles.
 - Optional cabin in the cockpit view: `--visuals cockpit-interior=on`. It opens up wherever it would cover a
-  contact or part of the HUD.
+  contact or part of the HUD. `cockpit-displays=on` adds a small display with a copy of your gauges and weapon,
+  readable at 1920x1080 and most larger windows.
 - Optional detailed asteroids, for players who have a remodel pack: `--visuals asteroids.remodel=on`, or
   Options → Visuals. Only the looks change.
 - The controls list now gives the right size for a throttle step: 10%, not 20%.

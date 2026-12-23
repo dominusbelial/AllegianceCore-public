@@ -19,13 +19,21 @@ sealed partial class CockpitProof
 
     private CockpitInteriorState _stateOn;
 
-    private void Interior(bool on) => Visuals.SetToggle(VisualFlags.CockpitInteriorKey, on);
+    /// <summary>With --displays every cabin these checks draw has the MA028 display in it.</summary>
+    private bool WithDisplay => Has("--displays") || Has("--only-display");
+
+    private void Interior(bool on)
+    {
+        Visuals.SetToggle(VisualFlags.CockpitInteriorKey, on);
+        Visuals.SetToggle(VisualFlags.CockpitDisplaysKey, on && WithDisplay);
+    }
 
     /// <summary>The frame with the interior, at full strength and with no mask left from an older frame.</summary>
     private Color[] DrawOn(bool keepLayout = false)
     {
         Interior(true);
-        if (!keepLayout) { Redraw(); Redraw(); }
+        AllowDisplayUpdate();
+        if (!keepLayout) { Redraw(); Redraw(); AllowDisplayUpdate(); }
         if (Get<CockpitInteriorRenderer?>("_cockpitInterior") is { } renderer)
         {
             renderer.Reset();
@@ -51,12 +59,12 @@ sealed partial class CockpitProof
         renderer.Reset();
         typeof(CockpitInteriorRenderer).GetField("_presence", Hidden)!.SetValue(renderer, 1f);
         Device.SetRenderTarget(Target());
-        renderer.Draw(none, PoseConverter.ToXnaRotation(own.Orientation), view, proj, null, 0f);
+        renderer.Draw(none, PoseConverter.ToXnaRotation(own.Orientation), view, proj, null, 0f, WithDisplay);
         renderer.Reset();
         return Differs(clean, Pixels());
     }
 
-    private IEnumerator Script() => Has("--frame") ? Stills() : Has("--window") ? Window() : Checks();
+    private IEnumerator Script() => Has("--frame") ? Stills() : Has("--window") ? Window() : Has("--visibility") ? Visibility() : Checks();
 
     /// <summary>The game running by itself in its own window, which is then read back: no prepared frame, no
     /// capture target.</summary>
@@ -73,6 +81,8 @@ sealed partial class CockpitProof
             {
                 Interior(on);
                 int drawn = 0;
+                int updates = Get<CockpitDisplay?>("_cockpitDisplay")?.Updates ?? 0;
+                double since = Get<double>("_nowSeconds");
                 for (int i = 0; i < 90; i++)
                 {
                     yield return 0;
@@ -84,6 +94,11 @@ sealed partial class CockpitProof
                 Save($"window-{size.X}-{skin}-{(on ? "on" : "off")}", pixels);
                 Console.WriteLine($"MA027 window {size.X}x{size.Y} {skin} flag {(on ? "on" : "off")}: interior on {drawn} of 90 frames, last {State}");
                 Check(on ? drawn > 0 : drawn == 0, $"window {skin} {on}: {drawn} frames, {State}");
+                if (!on || !WithDisplay) continue;
+                updates = (Get<CockpitDisplay?>("_cockpitDisplay")?.Updates ?? 0) - updates;
+                double seconds = Get<double>("_nowSeconds") - since;
+                Console.WriteLine($"MA028 window {size.X}x{size.Y} {skin}: display {(Get<bool>("_cockpitDisplayReadable") ? "readable" : "plain")}, {updates} updates in {seconds:0.0} s");
+                Check(updates <= seconds * CockpitDisplay.UpdatesPerSecond + 1, $"window {skin}: {updates} updates in {seconds:0.0} s");
             }
         }
         Interior(false);
@@ -111,6 +126,11 @@ sealed partial class CockpitProof
                 AddShips(1);
                 yield return 6;
                 string at = $"{size.X}x{size.Y} {skin}";
+                if (Has("--only-display"))
+                {
+                    foreach (var step in Display(at, skin)) yield return step;
+                    continue;
+                }
                 foreach (var step in Still(at)) yield return step;
                 foreach (var step in Moving(at)) yield return step;
                 Things(at);
@@ -147,6 +167,12 @@ sealed partial class CockpitProof
         foreach (float x in new[] { 6f, size.X - 7f })
             foreach (float y in new[] { 6f, size.Y - 7f })
                 spots.Add(new Vector2(x, y));
+        // The display, whole: its middle and its corners.
+        if (WithDisplay && DisplayCorners() is { } face)
+        {
+            spots.Add((face[0] + face[2]) * 0.5f);
+            foreach (var corner in face) spots.Add(Vector2.Lerp(corner, (face[0] + face[2]) * 0.5f, 0.15f));
+        }
         return spots;
     }
 
@@ -501,6 +527,7 @@ sealed partial class CockpitProof
                 Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
                     $"MA027 cost {at}, {contacts} contacts, flag {(on ? "on" : "off")}: interior step median {times[150]:0.0000} ms, 95th {times[285]:0.0000} ms, {(double)bytes / times.Length:0.##} bytes a frame ({hits} frames, largest {biggest}), footprints {(on ? Get<CockpitFootprints>("_cockpitFootprints").Count : 0)}"));
             }
+            if (WithDisplay) DisplayCost($"{at}, {contacts} contacts", call, me, pose, view, proj, eye);
             // The part that grows with the number of contacts: working out the footprints, without drawing.
             var scene = typeof(Game1).GetMethod("ProtectScene", Hidden)!.CreateDelegate<Gathers>(game);
             var hudPart = typeof(Game1).GetMethod("ProtectHud", Hidden)!.CreateDelegate<Zones>(game);
@@ -510,7 +537,7 @@ sealed partial class CockpitProof
             {
                 long start = Stopwatch.GetTimestamp();
                 footprints.Begin(Size.X, Size.Y, view, proj);
-                scene(footprints, me, eye);
+                scene(footprints, me, eye, view);
                 hudPart(footprints, Size.X, Size.Y);
                 if (i >= 0) gather[i] = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             }
@@ -556,7 +583,7 @@ sealed partial class CockpitProof
         Device.SetRenderTarget(Target());
     }
 
-    private delegate void Gathers(CockpitFootprints into, short me, Vector3 eye);
+    private delegate void Gathers(CockpitFootprints into, short me, Vector3 eye, in Matrix view);
     private delegate void Zones(CockpitFootprints into, int width, int height);
     private delegate void Interiors(short me, PredictedPose pose, in Matrix view, in Matrix proj, Vector3 eye);
 }

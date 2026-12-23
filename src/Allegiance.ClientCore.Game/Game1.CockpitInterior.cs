@@ -24,6 +24,34 @@ public partial class Game1
     private uint _cockpitSceneFrame;
     private double _cockpitSeconds;
 
+    // MA028 — the display on the console.
+    private CockpitDisplay? _cockpitDisplay;
+    private CockpitDisplayContent? _cockpitDisplayContent;
+    /// <summary>The last flight frame had a cabin in which the display's text could be read.</summary>
+    private bool _cockpitDisplayReadable;
+    /// <summary>The HUD's permanent places among the footprints.</summary>
+    private int _cockpitZonesFrom, _cockpitZonesTo;
+
+    /// <summary>MA028 — bring the display's image up to date, before anything of the frame is drawn. The values are the
+    /// ones this frame's HUD model is about to be made from. Whether there is a cabin to show it in is known only
+    /// after the scene, so the frame before decides; the first frame of a cabin has a dark panel.</summary>
+    private void PrepareCockpitDisplay()
+    {
+        if (!_visuals.IsOn(VisualFlags.CockpitDisplaysKey) || !_visuals.IsOn(VisualFlags.CockpitInteriorKey)
+            || _cockpitState != CockpitInteriorState.Drawn || !_cockpitDisplayReadable || _frameHud.Telemetry is null)
+        {
+            _cockpitDisplay?.Forget();
+            return;
+        }
+        var hud = _frameHud;
+        _cockpitDisplayContent ??= new CockpitDisplayContent();
+        _cockpitDisplayContent.Read(hud.Telemetry, hud.Turret, gaugesShown: _hudSettings.ShowCenterHud,
+            weaponListShown: !(hud.Info.InventoryVisible && hud.Info.Inventory is { Rows.Count: > 0 }),
+            modern: ActiveHud.Id == HudSkinIds.Modern, _hudSettings.ColorBlindSafe, CaptionHud?.SkinInk);
+        _cockpitDisplay ??= new CockpitDisplay(GraphicsDevice, _hudBig);
+        _cockpitDisplay.Update(_cockpitDisplayContent, _nowSeconds);
+    }
+
     private void DrawCockpitInterior(short me, Flight.PredictedPose pose, in Matrix view, in Matrix proj, Vector3 eye)
     {
         if (!_visuals.IsOn(VisualFlags.CockpitInteriorKey))
@@ -49,11 +77,23 @@ public partial class Game1
         if (_cockpitState != CockpitInteriorState.Drawn)
         {
             _cockpitInterior?.Reset();
+            _cockpitDisplay?.Forget();
             return;
         }
         _cockpitInterior ??= new CockpitInteriorRenderer(GraphicsDevice);
-        _cockpitInterior.Draw(_cockpitFootprints!, PoseConverter.ToXnaRotation(pose.Orientation), view, proj,
-            _sectorLighting, (float)seconds);
+        var ship = PoseConverter.ToXnaRotation(pose.Orientation);
+        bool display = _visuals.IsOn(VisualFlags.CockpitDisplaysKey);
+        _cockpitDisplayReadable = display && CockpitDisplayReadable(ship, view, proj);
+        _cockpitInterior.Draw(_cockpitFootprints!, ship, view, proj, _sectorLighting, (float)seconds,
+            display, _cockpitDisplayReadable ? _cockpitDisplay?.Screen : null);
+    }
+
+    private bool CockpitDisplayReadable(in Matrix ship, in Matrix view, in Matrix proj)
+    {
+        var viewport = GraphicsDevice.Viewport;
+        Span<Vector2> corners = stackalloc Vector2[4];
+        return CockpitDisplayPanel.TryProject(ship, view, proj, viewport.Width, viewport.Height, corners)
+            && CockpitDisplayPanel.Readable(corners, _cockpitFootprints!, _cockpitZonesFrom, _cockpitZonesTo);
     }
 
     private CockpitInteriorInputs CockpitInputs(short me)
@@ -275,7 +315,9 @@ public partial class Game1
         }
         if (_targetBearingScreenDir is not null) into.AddCircle(new Vector2(width - 96, height - 46), 40f);
 
+        _cockpitZonesFrom = into.Count;
         CockpitHudZones.Protect(into, width, height);
+        _cockpitZonesTo = into.Count;
         if (_skirmish is not null) into.AddBox(new Rectangle(0, 0, width, 34));
 
         // The port's own two lines at the foot, which no layout knows (DrawFlightPartsHud, DrawCargoHud).

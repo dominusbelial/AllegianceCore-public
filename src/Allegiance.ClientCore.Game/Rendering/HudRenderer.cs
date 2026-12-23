@@ -2505,12 +2505,15 @@ public partial class HudRenderer
     private readonly List<WeaponRow> _weaponRows = new();
 
     /// <summary>The per-system status tag text + colour (P362).</summary>
-    private (string tag, Color color) StatusTag(WeaponStatus s) => s switch
+    private (string tag, Color color) StatusTag(WeaponStatus s) => StatusTag(s, SkinInk);
+
+    /// <summary>The same with the colours of a player's skin, or of the built-in one without it.</summary>
+    internal static (string tag, Color color) StatusTag(WeaponStatus s, Skins.HudSkinInk? ink) => s switch
     {
         WeaponStatus.Reloading => ("RELOAD", ReloadAmber),
         WeaponStatus.NotReady => ("NOT READY", ReloadAmber),
-        WeaponStatus.Depleted => ("DEPLETED", Warning),
-        _ => ("READY", TextDim),
+        WeaponStatus.Depleted => ("DEPLETED", ink?.Hot ?? DefaultWarning),
+        _ => ("READY", ink?.Dim ?? DefaultTextDim),
     };
 
     /// <summary>

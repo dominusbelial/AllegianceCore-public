@@ -93,6 +93,25 @@ public static class CockpitInteriorMesh
         return mesh.ToArray();
     }
 
+    /// <summary>MA028 — the display's frame: four bars round the face, a back plate and a foot that stands on the
+    /// console. The face itself (<paramref name="low"/> to <paramref name="high"/>) lies just before the plate.</summary>
+    internal static void AddDisplayHousing(List<CockpitVertex> mesh, Vector3 low, Vector3 high, float rim, float depth)
+    {
+        var middle = (low + high) * 0.5f;
+        var half = (high - low) * 0.5f;
+        float back = low.Z - depth * 0.5f;
+        Block(mesh, new(middle.X, middle.Y, back - 0.002f), new(half.X, half.Y, depth * 0.5f), Panel, Panel);
+        foreach (float side in (ReadOnlySpan<float>)[-1f, 1f])
+        {
+            Block(mesh, new(middle.X + side * (half.X + rim * 0.5f), middle.Y, back), new(rim * 0.5f, half.Y + rim, depth * 0.5f), Trim, Frame);
+            Block(mesh, new(middle.X, middle.Y + side * (half.Y + rim * 0.5f), back), new(half.X, rim * 0.5f, depth * 0.5f), Trim, Frame);
+        }
+        // Down to just inside the console's sloping top.
+        const float foot = -0.500f;
+        float top = low.Y - rim;
+        Block(mesh, new(middle.X, (top + foot) * 0.5f, back), new(half.X * 0.35f, (top - foot) * 0.5f, depth * 0.4f), Frame, FrameDark);
+    }
+
     private static Vector3[] Hoop(float z, float half, float top) =>
     [
         new(-half, -0.40f, z), new(-half * 0.98f, 0.05f, z), new(-half * 0.86f, 0.38f, z), new(-half * 0.64f, top * 0.84f, z),

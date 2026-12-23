@@ -454,18 +454,10 @@ public sealed class HudModel
         // Copy collections so a subsequent world/loadout update cannot alter a
         // snapshot that a second renderer or an evidence capture still owns.
         Telemetry = telemetry is { } t
-            ? t with
+            ? Shown(t, context.Turret) with
             {
-                // Native reads the mounted burner's power, never the key alone
-                // (WinTrek/trekigc.cpp:820-825; Igc/shipIGC.h:1137).
-                AfterburnerActive = t.Power > 0f,
                 WeaponSystems = buffers is { } weaponBuffers ? weaponBuffers.WeaponSystems.Set(t.WeaponSystems)
-                    : Array.AsReadOnly(t.WeaponSystems.ToArray()),
-                AmmoFraction = t.IsAdriftLifepod ? 0 : t.AmmoFraction,
-                EnergyFraction = t.IsAdriftLifepod ? 0 : t.EnergyFraction,
-                Throttle = context.Turret ? -1f
-                    : t.AfterburnerActive || (t.ControlState & ShipControlState.MoveButtonsMask) != 0
-                        ? 1f : t.Throttle
+                    : Array.AsReadOnly(t.WeaponSystems.ToArray())
             }
             : null;
         Context = context with
@@ -499,24 +491,15 @@ public sealed class HudModel
         var gauges = new List<HudGauge>();
         if (Telemetry is { } f)
         {
-            Add(GaugeKind.Thrust, (f.Throttle + 1f) / 2f, -126.5f, 93.5f, "THRUST");
-            Add(GaugeKind.Fuel, f.FuelFraction, 126.5f, 93.5f, f.IsAdriftLifepod ? "OXY" : "FUEL");
-            Add(GaugeKind.Energy, f.IsAdriftLifepod ? 0f : f.EnergyFraction, 126.5f, -112.5f, "ENERGY");
-            Add(GaugeKind.Ammo, f.IsAdriftLifepod ? 0f : f.AmmoFraction, -126.5f, -112.5f, "AMMO");
-            Add(GaugeKind.Hull, f.HullFraction, -65.5f, 35.5f, "ARMOR");
-            Add(GaugeKind.Shield, f.ShieldFraction, 65.5f, 35.5f, "SHIELD");
+            Add(GaugeKind.Thrust, -126.5f, 93.5f);
+            Add(GaugeKind.Fuel, 126.5f, 93.5f);
+            Add(GaugeKind.Energy, 126.5f, -112.5f);
+            Add(GaugeKind.Ammo, -126.5f, -112.5f);
+            Add(GaugeKind.Hull, -65.5f, 35.5f);
+            Add(GaugeKind.Shield, 65.5f, 35.5f);
 
-            void Add(GaugeKind kind, float value, float x, float y, string label)
-            {
-                float fraction = HudFormat.Clamp01(value);
-                // Native uses the damage timer, not a low-resource threshold,
-                // to alternate hull/shield red (Artwork/dialog.mdl:2403-2506).
-                bool flash = f.Flashing && kind is GaugeKind.Hull or GaugeKind.Shield;
-                HudColor color = flash ? new(1f, 0f, 0f)
-                    : kind != GaugeKind.Thrust && fraction <= 0.5f
-                        ? new(0.95f, 0.30f, 0.22f) : HudColor.TealAccent;
-                gauges.Add(new(kind, fraction, new(x, y), label, color, flash, InstrumentsVisible));
-            }
+            void Add(GaugeKind kind, float x, float y) =>
+                gauges.Add(Gauge(f, kind) with { NativeOffset = new(x, y), Visible = InstrumentsVisible });
         }
         Gauges = gauges.AsReadOnly();
         Status = BuildStatus(Telemetry, InstrumentsVisible);
@@ -527,6 +510,43 @@ public sealed class HudModel
             if ((own.WarningMask & ShipWarningMask.CrowdedSector) != 0) warnings.Add(WarningSectorCrowded);
         }
         Warnings = warnings.AsReadOnly();
+    }
+
+    /// <summary>The telemetry as the HUD shows it.</summary>
+    internal static HudFrame Shown(in HudFrame t, bool turret) => t with
+    {
+        // Native reads the mounted burner's power, never the key alone
+        // (WinTrek/trekigc.cpp:820-825; Igc/shipIGC.h:1137).
+        AfterburnerActive = t.Power > 0f,
+        AmmoFraction = t.IsAdriftLifepod ? 0 : t.AmmoFraction,
+        EnergyFraction = t.IsAdriftLifepod ? 0 : t.EnergyFraction,
+        Throttle = turret ? -1f
+            : t.AfterburnerActive || (t.ControlState & ShipControlState.MoveButtonsMask) != 0
+                ? 1f : t.Throttle
+    };
+
+    /// <summary>One gauge's value, name and colour, from <see cref="Shown"/> telemetry. MA028: the cockpit display
+    /// reads its values here too, so it cannot differ from the HUD.</summary>
+    internal static HudGauge Gauge(in HudFrame f, GaugeKind kind)
+    {
+        var (value, label) = kind switch
+        {
+            GaugeKind.Thrust => ((f.Throttle + 1f) / 2f, "THRUST"),
+            GaugeKind.Fuel => (f.FuelFraction, f.IsAdriftLifepod ? "OXY" : "FUEL"),
+            GaugeKind.Energy => (f.EnergyFraction, "ENERGY"),
+            GaugeKind.Ammo => (f.AmmoFraction, "AMMO"),
+            GaugeKind.Hull => (f.HullFraction, "ARMOR"),
+            GaugeKind.Shield => (f.ShieldFraction, "SHIELD"),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
+        float fraction = HudFormat.Clamp01(value);
+        // Native uses the damage timer, not a low-resource threshold,
+        // to alternate hull/shield red (Artwork/dialog.mdl:2403-2506).
+        bool flash = f.Flashing && kind is GaugeKind.Hull or GaugeKind.Shield;
+        HudColor color = flash ? new(1f, 0f, 0f)
+            : kind != GaugeKind.Thrust && fraction <= 0.5f
+                ? new(0.95f, 0.30f, 0.22f) : HudColor.TealAccent;
+        return new(kind, fraction, default, label, color, flash, true);
     }
 
     /// <summary>Resolve the own-ship centre-HUD status with the native rules

@@ -31,6 +31,11 @@ public sealed class CockpitInteriorRenderer : IDisposable
     private readonly BasicEffect _flat;
     private readonly VertexBuffer _mesh;
     private readonly int _triangles;
+    // MA028 — the display's frame and face, made when a display is first asked for.
+    private VertexBuffer? _housing;
+    private int _housingTriangles;
+    private readonly VertexPositionTexture[] _face = new VertexPositionTexture[4];
+    private static readonly Vector3 DarkFace = new(0.035f, 0.055f, 0.066f);
     private readonly Texture2D _profiles;
     private readonly VertexPositionTexture[] _vertices = new VertexPositionTexture[4 * MaxQuads];
     private readonly short[] _indices = new short[6 * MaxQuads];
@@ -108,9 +113,11 @@ public sealed class CockpitInteriorRenderer : IDisposable
     }
 
     /// <summary>Draw one frame's cabin into the bound target. <paramref name="ship"/> is the ship's rotation,
-    /// without the head's; <paramref name="view"/> and <paramref name="projection"/> are the scene's.</summary>
+    /// without the head's; <paramref name="view"/> and <paramref name="projection"/> are the scene's.
+    /// <paramref name="display"/> adds the MA028 display, with <paramref name="screen"/> on it or, without one, a plain
+    /// dark panel. It is part of the cabin's image, so it gets the same holes.</summary>
     public void Draw(CockpitFootprints footprints, in Matrix ship, in Matrix view, in Matrix projection,
-        SectorLighting? lighting, float seconds)
+        SectorLighting? lighting, float seconds, bool display = false, Texture2D? screen = null)
     {
         var viewport = _gd.Viewport;
         EnsureTargets(viewport.Width, viewport.Height);
@@ -149,6 +156,7 @@ public sealed class CockpitInteriorRenderer : IDisposable
         _cabin.CurrentTechnique.Passes[0].Apply();
         _gd.SetVertexBuffer(_mesh);
         _gd.DrawPrimitives(PrimitiveType.TriangleList, 0, _triangles);
+        if (display) DrawDisplay(ship, view, screen);
 
         _gd.DepthStencilState = DepthStencilState.None;
         _gd.SamplerStates[0] = SamplerState.PointClamp;
@@ -166,6 +174,42 @@ public sealed class CockpitInteriorRenderer : IDisposable
         _gd.RasterizerState = raster;
         _gd.SamplerStates[0] = sampler;
     }
+
+    /// <summary>MA028 — with the cabin's effect, depth and light still set. The face makes its own light.</summary>
+    private void DrawDisplay(in Matrix ship, in Matrix view, Texture2D? screen)
+    {
+        if (_housing is null)
+        {
+            var vertices = CockpitDisplayPanel.BuildHousing();
+            _housingTriangles = vertices.Length / 3;
+            _housing = new VertexBuffer(_gd, CockpitVertex.Declaration, vertices.Length, BufferUsage.WriteOnly);
+            _housing.SetData(vertices);
+            const float across = (float)CockpitDisplayPanel.UsedWidth / CockpitDisplayPanel.TargetWidth;
+            _face[0] = new(CockpitDisplayPanel.TopLeft, new Vector2(0f, 0f));
+            _face[1] = new(CockpitDisplayPanel.TopRight, new Vector2(across, 0f));
+            _face[2] = new(CockpitDisplayPanel.BottomRight, new Vector2(across, 1f));
+            _face[3] = new(CockpitDisplayPanel.BottomLeft, new Vector2(0f, 1f));
+        }
+        _gd.SetVertexBuffer(_housing);
+        _gd.DrawPrimitives(PrimitiveType.TriangleList, 0, _housingTriangles);
+
+        _flat.World = ship;
+        _flat.View = view;
+        _flat.Projection = _cabin.Projection;
+        _flat.Alpha = 1f;
+        // Without an image: the middle of a disc is plain white, and the colour makes it the dark panel.
+        _flat.Texture = screen ?? _profiles;
+        if (screen is null)
+        {
+            _flat.DiffuseColor = DarkFace;
+            for (int i = 0; i < 4; i++) _plain[i] = new(_face[i].Position, new Vector2(0.25f, 0.5f));
+        }
+        _flat.CurrentTechnique.Passes[0].Apply();
+        _gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, screen is null ? _plain : _face, 0, 4, _screenIndices, 0, 2);
+        _flat.DiffuseColor = Vector3.One;
+    }
+
+    private readonly VertexPositionTexture[] _plain = new VertexPositionTexture[4];
 
     /// <summary>The same view and the same field, with another near and far plane.</summary>
     public static Matrix WithRange(Matrix projection, float near, float far)
@@ -308,6 +352,7 @@ public sealed class CockpitInteriorRenderer : IDisposable
         _mask?.Dispose();
         _image?.Dispose();
         _mesh.Dispose();
+        _housing?.Dispose();
         _profiles.Dispose();
         _cabin.Dispose();
         _flat.Dispose();

@@ -4,12 +4,15 @@ using Allegiance.ClientCore.MonoGame.Rendering.Skins;
 using Microsoft.Xna.Framework;
 
 /// <summary>One still frame per size and skin, with contacts and the game's own settings. This file, Harness.cs
-/// and Program.cs use nothing that MA027 added, so they also build on the commit before it; the raw pixels of
-/// the two are then compared.</summary>
+/// and Program.cs use nothing that MA028 added, so with the Checks.cs of the commit before it they also build there; the raw
+/// pixels of the two are then compared.</summary>
 sealed partial class CockpitProof
 {
     private IEnumerator Stills()
     {
+        // Off as shipped, unless asked; a flag the older commit does not know is no error there.
+        int flags = Array.IndexOf(args, "--flags");
+        var asked = VisualOptions.Parse(flags >= 0 ? args[flags + 1] : "", out _);
         Set("_instantCameraTransitions", true);
         Set("_cameraMode", CameraMode.Cockpit);
         yield return 40;
@@ -44,6 +47,18 @@ sealed partial class CockpitProof
                 own.GetType().GetProperty("Speed")!.SetValue(own, 90f);
                 telemetry.SetValue(hud, own);
                 Set("_frameHud", hud);
+                if (flags >= 0)
+                {
+                    foreach (string key in new[] { "cockpit-interior", "cockpit-displays" })
+                        if (VisualFlags.Find(key) is not null) Get<VisualOptions>("_visuals").SetToggle(key, asked.IsOn(key));
+                    // Two frames for the text layout and the display, and a cabin at full strength.
+                    Redraw(); Redraw();
+                    if (Get<CockpitInteriorRenderer?>("_cockpitInterior") is { } cabin)
+                    {
+                        cabin.Reset();
+                        typeof(CockpitInteriorRenderer).GetField("_presence", Hidden)!.SetValue(cabin, 1f);
+                    }
+                }
                 var pixels = DrawFrame();
                 var bytes = new byte[pixels.Length * 4];
                 for (int i = 0; i < pixels.Length; i++) BitConverter.TryWriteBytes(bytes.AsSpan(i * 4), pixels[i].PackedValue);

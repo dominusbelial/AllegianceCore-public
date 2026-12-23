@@ -3729,6 +3729,16 @@ list in **reverse**.
   `ProtectScene` or `ProtectHud`** unless it is already in one of the lists or in `HudTextLayout`. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA027CockpitInteriorTests.cs`; pixel comparison, captures and cost:
   `tools/ma027-cockpit-proof/Program.cs`; report: `COCKPIT_INTERIOR_MA027.md`.
+- **Cockpit display (MA028)** — flag `visuals.cockpit-displays`, default off, only while the cabin above is drawn. One
+  panel on the console with a copy of the six gauges and the active weapon. *Content* (what it says, from the HUD's own
+  `HudModel.Shown` and `HudModel.Gauge`): `src/Allegiance.ClientCore.Game/Rendering/CockpitDisplayContent.cs`. *Panel*
+  (where it stands, and when it is *readable*: digits of 11 pixels or more and no HUD zone across it; otherwise a *plain
+  panel* without text): `src/Allegiance.ClientCore.Game/Rendering/CockpitDisplayPanel.cs`. The image, one 512x256 target
+  drawn before the scene, on a change, at most 15 times a second:
+  `src/Allegiance.ClientCore.Game/Rendering/CockpitDisplay.cs` (desktop only). **A changed gauge rule goes into
+  `HudModel.Gauge`**, so that HUD and display stay equal. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/MA028CockpitDisplayTests.cs`; checks in the real game:
+  `tools/ma027-cockpit-proof/Display.cs`; report: `COCKPIT_DISPLAY_MA028.md`.
 - **Damage wear (DW1)** — remodelled hulls show their damage: panel seams, then worn edges, then
   *molten* cracks at the ninth smoke vent. Flags `visuals.ships.damageWear` and
   `visuals.stations.damageWear`, default off; a presentation addition, since native hulls never

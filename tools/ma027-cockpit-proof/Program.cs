@@ -4,12 +4,14 @@
 // pixel by pixel. What belongs to a contact or the HUD is not guessed: it is the difference between the
 // frame with it and the frame without it, both with the interior off.
 //
-//   ma027-cockpit-proof <output dir> [--sizes 800x480,1920x1080] [--skin classic|modern] [--shots] [--cost|--only-cost|--frame|--window]
+//   ma027-cockpit-proof <output dir> [--sizes 800x480,1920x1080] [--skin classic|modern] [--shots] [--displays|--only-display]
+//                       [--cost|--only-cost|--frame|--window|--visibility]
 //
 // --shots writes captures, --cost measures CPU time and allocation (--only-cost: nothing else), --frame writes
 // one still frame per size and skin with the flag off and stops (see Frame.cs), --window
 // lets the game run by itself in a real window of the first size and reads that back, --skin classic|modern limits the
-// checks to one skin. Run it from the repository root.
+// checks to one skin. --displays puts the MA028 display in every cabin the checks draw, --only-display runs the checks of the display itself (Display.cs);
+// --visibility says how much of it can be seen in 200 views of the sector, with 20 ships about when --fight is given. --frame also takes --flags key=on,... Run it from the repository root.
 using System.Collections;
 using System.Diagnostics;
 using Allegiance.ClientCore.MonoGame;

@@ -205,6 +205,10 @@ public static class VisualFlags
     /// <see cref="CockpitFootprints"/> and <see cref="CockpitInteriorGate"/>. Not in VR or the browser.</summary>
     public const string CockpitInteriorKey = "cockpit-interior";
 
+    /// <summary>MA028 — one display on the console of that cabin with a copy of the own ship's gauges and active
+    /// weapon. Without the cabin it does nothing. The HUD keeps every value. See <see cref="CockpitDisplay"/>.</summary>
+    public const string CockpitDisplaysKey = "cockpit-displays";
+
     /// <summary>P1164 — the Crystal Lance (crystal race, not native): projectile types whose texture is
     /// <see cref="Allegiance.Core.Visual.ProjectileVisual.LaserStreakTexture"/> draw as a red beam with a
     /// white-hot core, fire once per press and are drawn from the server's round. No stock projectile uses
@@ -366,6 +370,13 @@ public static class VisualFlags
             "Cockpit interior",
             "a plain cabin that never covers what you need to see",
             VisualFlagKind.Toggle),
+        // MA028 — native has no cabin to put one in.
+        new VisualFlag(
+            CockpitDisplaysKey,
+            "Cockpit display",
+            "your gauges and weapon on the cabin's console (only while the cabin is drawn)",
+            VisualFlagKind.Toggle,
+            RequiresKey: CockpitInteriorKey),
         // P1164 — crystal race only; stock cores have no such projectile.
         new VisualFlag(
             CrystalLanceKey,

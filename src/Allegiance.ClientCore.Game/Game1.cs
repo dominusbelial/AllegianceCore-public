@@ -2193,6 +2193,7 @@ public sealed partial class Game1 : Game
         _hullHitSparkRenderer?.Dispose();
         _shieldFlareRenderer?.Dispose();   // P463b
         _cockpitInterior?.Dispose();   // MA027
+        _cockpitDisplay?.Dispose();    // MA028
         // P646 — the review flagged _nativeShipRenderer/_nativeTreasureRenderer;
         // the disposal guard then surfaced these 11 more GraphicsDevice-owning
         // renderers that UnloadContent also never disposed. Dispose all of them.

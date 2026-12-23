@@ -83,7 +83,8 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
   (`explosions.ejecta`, default off), and remodelled hulls can show their damage
   (`ships.damageWear`, `stations.damageWear`, default off).
   The cockpit view can have a plain cabin that opens up wherever it would cover a contact or
-  the HUD (`cockpit-interior`, default off). With a remodel pack, asteroids can be drawn in full detail
+  the HUD (`cockpit-interior`, default off), and one display in it with a copy of your gauges
+  (`cockpit-displays`, default off). With a remodel pack, asteroids can be drawn in full detail
   (`asteroids.remodel`, default off).
   A core with the crystal race's Crystal Lance can draw it as a red beam (`crystalLance`, default off).
 - Keyboard, mouse, joystick and gamepad, all rebindable (F6). F1 shows every key.

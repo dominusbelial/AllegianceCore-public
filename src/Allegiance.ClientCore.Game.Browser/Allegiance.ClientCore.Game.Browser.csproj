@@ -64,6 +64,7 @@
                ../Allegiance.ClientCore.Game/Rendering/GameOverScreenRenderer.cs;
                ../Allegiance.ClientCore.Game/Rendering/FsrPostProcessor.cs;
                ../Allegiance.ClientCore.Game/Rendering/CockpitInteriorRenderer.cs;
+               ../Allegiance.ClientCore.Game/Rendering/CockpitDisplay.cs;
                ../Allegiance.ClientCore.Game/Rendering/SectorTexturePreparation.cs;
                ../Allegiance.ClientCore.Game/JoinLinkConfirmation.cs;
                ../Allegiance.ClientCore.Game/ServerListing.cs;

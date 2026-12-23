@@ -273,11 +273,13 @@ public sealed class CockpitFootprints
 
     /// <summary>How much of the interior is taken away at a pixel, 0 to 1. The same shape the renderer
     /// draws; used by the tests.</summary>
-    public float CoverageAt(float x, float y)
+    public float CoverageAt(float x, float y) => CoversAll ? 1f : CoverageAt(x, y, 0, Count);
+
+    /// <summary>The same for the footprints from <paramref name="from"/> up to <paramref name="to"/> alone.</summary>
+    public float CoverageAt(float x, float y, int from, int to)
     {
-        if (CoversAll) return 1f;
         float best = 0f;
-        for (int i = 0; i < Count; i++)
+        for (int i = from; i < to; i++)
         {
             ref readonly var f = ref _items[i];
             var d = new Vector2(x, y) - f.Centre;
