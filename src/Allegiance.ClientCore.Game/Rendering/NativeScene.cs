@@ -50,11 +50,12 @@ public static class NativeScene
         else
         {
             subtleDust.Reset();
+            var axes = CameraAxes.From(view);                  // debrisgeo.cpp:62-65
             if (advance) debrisGeo.Step(
                 new SimVec(cameraEye.X, cameraEye.Y, cameraEye.Z),
-                new SimVec(-view.M31, -view.M32, -view.M33),   // camera forward
-                new SimVec(view.M11, view.M12, view.M13),      // camera right
-                new SimVec(view.M21, view.M22, view.M23),      // camera up
+                new SimVec(axes.Forward.X, axes.Forward.Y, axes.Forward.Z),
+                new SimVec(axes.Right.X, axes.Right.Y, axes.Right.Z),
+                new SimVec(axes.Up.X, axes.Up.Y, axes.Up.Z),
                 proj.M22,                                      // focus = cot(vFOV/2)
                 (float)gameSeconds);
             float debrisFocus = proj.M22;

@@ -4,6 +4,30 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## NG2B merge gate, second sweep (2026-12-23)
+
+`P990BroadcastLaneTelemetryTests.Lane_record_and_stamp_paths_allocate_nothing_after_warmup` measured 3,032 allocated bytes
+instead of 0 in one Fast sweep on `9cfb4ac77`; 8 of 8 passes alone, and no telemetry code changed. Suspected runtime
+allocation under suite load, cause not proven. The same sweep hit the ledgered
+`BallotVotingLiveTests.Resign_passing_deactivates_the_side_and_ends_the_mission`, which also failed 1 of 8 alone.
+
+## BB1 — camera axes (2026-12-23)
+
+One Fast sweep: **18,536 cases; 18,522 passed / 7 failed / 7 not executed, 661.6 s, FAIL** (Fast infrastructure checks
+PASS; calibrated limit 14.106 s, P744 factor 1.411). No host crash. SDK 10.0.405, another lane building on the machine.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as NG4 | Ledgered golden mismatch |
+| `CommandedDroneBuildKeyLiveTests.Live_client_commands_builder_drone_to_build_creating_real_station` | construction did not register | pass / pass / pass | Ledgered construction receipt timing |
+| `DeadLatchRespawnLiveTests.Remote_client_sees_victim_again_after_death_and_respawn` | B never saw A's death | pass / pass / pass | Ledgered |
+| `NpcWingmanLeadLiveTests.Wingman_fire_gate_leads_a_laterally_moving_enemy` | raw-aligned refusal not seen | pass / pass / pass | Ledgered |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | Expected 1 receipt, got 2 | pass / pass / pass | Ledgered mining-receipt flake |
+| `AsteroidCombatLiveTests.Cross_side_missile_hits_asteroid_with_exact_computed_damage_and_it_survives` | missile did not hit, 9.7 s | pass / pass / pass | Ledgered |
+
+Thirteen Fast executions exceeded the limit, the slowest P814b turret carrier (28.86 s) and P796 civ 35 (25.55 s); none
+is a BB1 test.
+
 ## NG2B — shield flare side and size (2026-12-23)
 
 One Fast sweep: **18,379 cases; 18,365 passed / 7 failed / 7 not executed, 1,135.7 s, FAIL** (Fast

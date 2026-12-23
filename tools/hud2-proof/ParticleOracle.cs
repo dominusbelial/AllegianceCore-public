@@ -41,8 +41,9 @@ internal static class ParticleOracle
     {
         var vertices = new VertexPositionColorTexture[group.Count * 4];
         var indices = new short[group.Count * 6];
-        var right = new Vector3(view.M11, view.M12, view.M13);
-        var up = new Vector3(view.M21, view.M22, view.M23);
+        // The camera's axes are the view's columns (BB1); written out so the oracle stays independent of the client.
+        var right = new Vector3(view.M11, view.M21, view.M31);
+        var up = new Vector3(view.M12, view.M22, view.M32);
         for (int i = 0; i < group.Count; i++)
         {
             var b = group[i];

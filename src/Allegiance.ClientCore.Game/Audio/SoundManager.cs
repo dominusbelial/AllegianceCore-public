@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using System.Linq;
+using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.State;
 using Allegiance.Core.Audio;
 using System.Diagnostics;
@@ -762,8 +763,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         int voices3D = 0;
         if (_sound3DEnabled)
         {
-            var listener = new Listener3D(_listener3DPosition, _listener3DVelocity,
-                _listener3DRight, _listener3DHasBasis);
+            var listener = Listener;
             double now = SoundNow;
             foreach (var v in _managedVoices)
             {
@@ -1320,15 +1320,19 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
     /// <summary>P893 — the listener's camera pose: native's listener IS the
     /// camera (<c>CameraListener.GetPosition/GetOrientation/GetUpDirection</c>,
     /// WinTrek.cpp:661-684), in every view mode — cockpit and chase differ only
-    /// in where the camera sits. The view matrix supplies the world-space right
-    /// axis for stereo pan (a CreateLookAt view stores its basis in its first
-    /// three rows).</summary>
+    /// in where the camera sits. Native hands DirectSound the camera's forward and
+    /// up (<c>DS3DSoundEngine::UpdateListener</c>, ds3dengine.cpp:190-200), which
+    /// fix its right ear; <see cref="CameraAxes"/> reads that same right axis from
+    /// the view matrix for stereo pan.</summary>
     public void SetListenerCamera(Vector3 eye, Matrix view)
     {
         _listener3DPosition = eye;
-        _listener3DRight = new Vector3(view.M11, view.M12, view.M13);
+        _listener3DRight = CameraAxes.From(view).Right;
         _listener3DHasBasis = true;
     }
+
+    /// <summary>The listener the 3D pass mixes against.</summary>
+    internal Listener3D Listener => new(_listener3DPosition, _listener3DVelocity, _listener3DRight, _listener3DHasBasis);
 
     private static Vector3 ToXna(Allegiance.Core.Collision.Vector3 v) => new(v.X, v.Y, v.Z);
 

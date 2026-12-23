@@ -164,9 +164,7 @@ public sealed class AmbientDustRenderer : IDisposable
 
         if (grains.Count == 0) return;
 
-        // Row-major orthonormal view: column 0 = camera right, column 1 = camera up.
-        var camRight = new Vector3(view.M11, view.M12, view.M13);
-        var camUp = new Vector3(view.M21, view.M22, view.M23);
+        var (camRight, camUp, _) = CameraAxes.From(view);
 
 #if BROWSER
         if (_vertices.Length < grains.Count * 4)

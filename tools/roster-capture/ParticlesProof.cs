@@ -287,8 +287,7 @@ internal sealed partial class RosterCapture
         fx.World = Matrix.Identity;
         fx.View = view;
         fx.Projection = proj;
-        var camRight = new XnaVec(view.M11, view.M12, view.M13);
-        var camUp = new XnaVec(view.M21, view.M22, view.M23);
+        var (camRight, camUp, _) = CameraAxes.From(view);
         var verts = new VertexPositionColorTexture[items.Count * 4];
         var indices = new short[items.Count * 6];
         int vi = 0, ib = 0;

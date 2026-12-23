@@ -57,21 +57,20 @@ public sealed class EngineNozzleGlowRenderer : IDisposable
     /// </summary>
     public void Draw(List<EngineGlowView> glows, List<EngineHaloView> halos, XnaVec cameraEye, Matrix view, Matrix projection)
     {
-        var facing = ParticleBillboardBatcher.FacingBasis(view);
         if (halos.Count > 0)
         {
             _items.Clear();
             foreach (var h in halos)
                 _items.Add(new ParticleBillboard(new XnaVec(h.Position.X, h.Position.Y, h.Position.Z) - cameraEye,
                     h.HalfExtent, new Color(h.Rgb.X, h.Rgb.Y, h.Rgb.Z, h.Opacity), 0f));
-            _batcher.Draw(_items, _native.SoftFallback, view, projection, BlendState.NonPremultiplied, facing);
+            _batcher.Draw(_items, _native.SoftFallback, view, projection, BlendState.NonPremultiplied);
         }
         if (glows.Count == 0) return;
         _items.Clear();
         foreach (var g in glows)
             _items.Add(new ParticleBillboard(new XnaVec(g.Position.X, g.Position.Y, g.Position.Z) - cameraEye,
                 g.HalfExtent, new Color(g.Rgb.X, g.Rgb.Y, g.Rgb.Z, 1f), 0f));
-        _batcher.Draw(_items, _native.TextureFor(NativeEffectTextures.GlowStrobeStem) ?? _native.SoftFallback, view, projection, basis: facing);
+        _batcher.Draw(_items, _native.TextureFor(NativeEffectTextures.GlowStrobeStem) ?? _native.SoftFallback, view, projection);
     }
 
     public void Dispose() => _batcher.Dispose();

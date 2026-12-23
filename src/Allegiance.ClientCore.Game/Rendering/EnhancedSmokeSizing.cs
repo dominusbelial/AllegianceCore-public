@@ -193,6 +193,10 @@ public readonly record struct ParticleFarFade(bool Enabled, float FadeStart, flo
 /// </summary>
 public readonly record struct ChaseOccluder(bool Active, Vector2 ShipNdc, float ShipHalfWNdc, float ShipHalfHNdc, float ShipDepth)
 {
+    /// <summary>BB1 — the camera the ellipse was measured with: puffs are turned into its view space before they are
+    /// projected. Without that the occluder only worked while the camera looked down world -Z.</summary>
+    private Matrix View { get; init; }
+
     /// <summary>
     /// Build the occluder for the own ship at <paramref name="shipWorld"/> with
     /// world <paramref name="radius"/> from a camera at <paramref name="eye"/>,
@@ -207,35 +211,33 @@ public readonly record struct ChaseOccluder(bool Active, Vector2 ShipNdc, float 
         Vector3 shipWorld, float radius, Vector3 eye, Matrix view, Matrix projection,
         float inflate = 1.45f)
     {
-        var shipCam = shipWorld - eye;
+        var shipCam = Vector3.TransformNormal(shipWorld - eye, view);
         if (!ProjectToNdc(shipCam, projection, out var centre, out float shipDepth))
             return new ChaseOccluder(false, default, 0f, 0f, 0f);
 
-        var camRight = new Vector3(view.M11, view.M12, view.M13);
-        var camUp = new Vector3(view.M21, view.M22, view.M23);
         // Right/up extents of the ship in world units → NDC deltas from centre.
-        if (!ProjectToNdc(shipCam + camRight * radius, projection, out var rightNdc, out _) ||
-            !ProjectToNdc(shipCam + camUp * radius, projection, out var upNdc, out _))
+        if (!ProjectToNdc(shipCam + Vector3.UnitX * radius, projection, out var rightNdc, out _) ||
+            !ProjectToNdc(shipCam + Vector3.UnitY * radius, projection, out var upNdc, out _))
             return new ChaseOccluder(false, default, 0f, 0f, 0f);
 
         float halfW = MathF.Abs(rightNdc.X - centre.X) * inflate;
         float halfH = MathF.Abs(upNdc.Y - centre.Y) * inflate;
         if (halfW <= 1e-4f || halfH <= 1e-4f || shipDepth < 0f)
             return new ChaseOccluder(false, default, 0f, 0f, 0f);
-        return new ChaseOccluder(true, centre, halfW, halfH, shipDepth);
+        return new ChaseOccluder(true, centre, halfW, halfH, shipDepth) { View = view };
     }
 
     /// <summary>
-    /// The alpha multiplier for a puff at camera-space position
-    /// <paramref name="puffCam"/> (eye-relative) with the frame's
+    /// The alpha multiplier for a puff at the eye-relative world position
+    /// <paramref name="puffEye"/> with the frame's
     /// <paramref name="projection"/>: 1.0 when the occluder is inactive, the
     /// puff is at/behind the ship's depth, or outside the ellipse; smoothly
     /// toward 0 for puffs inside the ellipse nearer than the ship. Pure.
     /// </summary>
-    public static float AlphaFactor(in ChaseOccluder occ, Vector3 puffCam, Matrix projection)
+    public static float AlphaFactor(in ChaseOccluder occ, Vector3 puffEye, Matrix projection)
     {
         if (!occ.Active) return 1f;
-        if (!ProjectToNdc(puffCam, projection, out var puffNdc, out float puffDepth)) return 1f;
+        if (!ProjectToNdc(Vector3.TransformNormal(puffEye, occ.View), projection, out var puffNdc, out float puffDepth)) return 1f;
         // Behind the ship → cannot be occluding it.
         if (puffDepth >= occ.ShipDepth) return 1f;
 

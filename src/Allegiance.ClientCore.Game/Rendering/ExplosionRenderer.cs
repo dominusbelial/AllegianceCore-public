@@ -84,9 +84,7 @@ public sealed class ExplosionRenderer : IDisposable
         Matrix view,
         Matrix projection)
     {
-        // Camera world-space right/up (rotation-only view): columns 0 and 1.
-        var camRight = new XnaVec(view.M11, view.M12, view.M13);
-        var camUp = new XnaVec(view.M21, view.M22, view.M23);
+        var (camRight, camUp, _) = CameraAxes.From(view);
 
         // Group billboards by their texture so each batch shares one texture.
         var batches = new Dictionary<Texture2D, List<Quad>>();

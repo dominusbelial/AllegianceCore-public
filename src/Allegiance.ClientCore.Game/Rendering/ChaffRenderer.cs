@@ -91,8 +91,7 @@ public sealed class ChaffRenderer : IDisposable
         if (!_textures.TryGetValue(stem, out var tex))
             tex = _textures[ChaffModelSource.DefaultStem];
 
-        var camRight = new XnaVec(view.M11, view.M12, view.M13);
-        var camUp = new XnaVec(view.M21, view.M22, view.M23);
+        var (camRight, camUp, _) = CameraAxes.From(view);
 
         // Native spin about the view axis (chaffigc.cpp:55): rotate the
         // billboard basis in the screen plane by the accumulated roll angle.

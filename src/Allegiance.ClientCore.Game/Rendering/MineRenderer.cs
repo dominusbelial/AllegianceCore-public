@@ -111,8 +111,7 @@ public sealed class MineRenderer : IDisposable
         float bright = Math.Clamp(100f / dist, 0f, 1f);
         if (bright <= 0f) return;
 
-        var camRight = new XnaVec(view.M11, view.M12, view.M13);
-        var camUp = new XnaVec(view.M21, view.M22, view.M23);
+        var (camRight, camUp, _) = CameraAxes.From(view);
         var colour = new Color(bright, bright, bright, 255);
 
         var verts = new VertexPositionColorTexture[count * 4];

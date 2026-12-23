@@ -228,7 +228,7 @@ public sealed class NG4EngineGlowTests
     {
         var view = Matrix.Invert(Matrix.CreateFromYawPitchRoll(MathHelper.ToRadians(yaw), MathHelper.ToRadians(pitch), 0f));
         ParticleBillboardBatcher.BuildBillboardArrays([new ParticleBillboard(Vector3.Zero, 1f, Color.White, 0f)],
-            ParticleBillboardBatcher.FacingBasis(view), out var corners, out _);
+            view, out var corners, out _);
         Assert.True(Vector3.Distance(new Vector3(-1, 1, 0), Vector3.Transform(corners[0].Position, view)) < 1e-5f);
         Assert.True(Vector3.Distance(new Vector3(1, -1, 0), Vector3.Transform(corners[2].Position, view)) < 1e-5f);
     }

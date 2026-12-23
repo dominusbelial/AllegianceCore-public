@@ -105,8 +105,7 @@ public sealed class EnhancedExplosionRenderer : IDisposable
     {
         if (explosions.Count == 0) return;
 
-        var camRight = new XnaVec(view.M11, view.M12, view.M13);
-        var camUp = new XnaVec(view.M21, view.M22, view.M23);
+        var (camRight, camUp, _) = CameraAxes.From(view);
 
         var glow = ParticleStaging.Begin(_glow, explosions.Count, MaxFireDecals);
         var flash = ParticleStaging.Begin(_flash, explosions.Count);

@@ -110,8 +110,7 @@ public sealed class ParticleBillboardBatcher : IDisposable
     public static void FillBillboardArrays(IReadOnlyList<ParticleBillboard> items, int start, int count,
         Matrix view, VertexPositionColorTexture[] verts, short[] indices)
     {
-        var camRight = new Vector3(view.M11, view.M12, view.M13);
-        var camUp = new Vector3(view.M21, view.M22, view.M23);
+        var (camRight, camUp, _) = CameraAxes.From(view);
 
         int v = 0, idxBase = 0;
         for (int i = start; i < start + count; i++)   // indexed: no boxed IReadOnlyList enumerator
@@ -148,9 +147,6 @@ public sealed class ParticleBillboardBatcher : IDisposable
         }
     }
 
-    /// <summary>NG4 — the true camera right/up axes as rows: an XNA view matrix holds them in its COLUMNS.</summary>
-    public static Matrix FacingBasis(Matrix view) => Matrix.Transpose(view);
-
     /// <summary>P781 — the most quads one draw call carries: 16-bit indices
     /// address at most 32 767 vertices, i.e. 8191 four-vertex quads. Larger
     /// batches are split into several calls.</summary>
@@ -163,14 +159,10 @@ public sealed class ParticleBillboardBatcher : IDisposable
     /// with additive blending (or <paramref name="blend"/> when supplied).
     /// <paramref name="view"/>/<paramref name="projection"/>
     /// are the frame's real camera matrices, which also supply the billboard
-    /// right/up basis (row-major orthonormal view: column 0 = camera right,
-    /// column 1 = camera up).
+    /// right/up basis (<see cref="CameraAxes"/>).
     /// </summary>
-    /// <param name="basis">NG4 — the matrix whose first two ROWS span the quads. By default the view matrix itself,
-    /// whose rows are not the camera axes: such quads turn edge-on at some headings (about 45° and 225° yaw).
-    /// Pass <see cref="FacingBasis"/> for quads that face the camera at every heading.</param>
     public void Draw(IReadOnlyList<ParticleBillboard> items, Texture2D tex, Matrix view, Matrix projection,
-        BlendState? blend = null, Matrix? basis = null)
+        BlendState? blend = null)
     {
         if (items.Count == 0) return;
 
@@ -189,7 +181,7 @@ public sealed class ParticleBillboardBatcher : IDisposable
         for (int start = 0; start < items.Count; start += MaxQuadsPerDraw)
         {
             int n = Math.Min(MaxQuadsPerDraw, items.Count - start);
-            FillBillboardArrays(items, start, n, basis ?? view, verts, indices);
+            FillBillboardArrays(items, start, n, view, verts, indices);
             gd.DrawUserIndexedPrimitives(
                 PrimitiveType.TriangleList, verts, 0, n * 4, indices, 0, n * 2);
         }

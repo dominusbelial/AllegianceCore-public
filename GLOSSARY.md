@@ -1654,6 +1654,12 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.MonoGame.Tests/NG4EngineGlowTests.cs`,
   `tests/Allegiance.ClientCore.Game.Browser.Tests/NG4EngineGlowBrowserTests.cs`; captures and
   timing: `tools/ng4-glow-proof/Program.cs`; report: `ENGINE_GLOW_NG4.md`.
+- **Camera axes (BB1)** — `src/Allegiance.ClientCore.Game/Rendering/CameraAxes.cs`: the one way to read the camera's
+  right, up and forward from a view matrix. `Matrix.CreateLookAt` keeps them in the COLUMNS; the rows (and the matrix's
+  `Right`/`Up`/`Forward` properties) mix them, so quads turned edge-on at 45° and sounds panned to the wrong ear. Used by
+  every camera-facing quad, the 3D sound listener and the native dust spawn. Native builds decal corners in eye space
+  (`engine/context.cpp:211-224`). `tests/Allegiance.ClientCore.MonoGame.Tests/BB1CameraFacingTests.cs` includes a guard
+  against new row reads; captures and size sweep: `tools/bb1-facing-proof/Program.cs`; report: `CAMERA_FACING_BB1.md`.
 - **Browser Watch camera (P1067)** — `src/Allegiance.ClientCore.Game.Browser/DirectorWatch.cs`
   builds the browser `DirectorSnapshot` from the P1065 sector index
   (`ClientWorld.ShipsInSector`, `ShipEntity.CanDrawInSector`) and feeds the

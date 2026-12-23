@@ -233,8 +233,8 @@ sealed class SpaceProof : Game
         }
         else
         {
-            native.Step(new SimVec(eye.X, eye.Y, eye.Z), new SimVec(-view.M31, -view.M32, -view.M33),
-                new SimVec(view.M11, view.M12, view.M13), new SimVec(view.M21, view.M22, view.M23), _projection.M22, seconds);
+            native.Step(new SimVec(eye.X, eye.Y, eye.Z), new SimVec(-view.M13, -view.M23, -view.M33),
+                new SimVec(view.M11, view.M21, view.M31), new SimVec(view.M12, view.M22, view.M32), _projection.M22, seconds);
             foreach (var grain in native.Points)
             {
                 float bright = DebrisGeo.Brightness(seconds - grain.StartTime);

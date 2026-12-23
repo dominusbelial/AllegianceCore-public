@@ -19,7 +19,7 @@ public sealed class SpaceVisualMotion
     private bool _ready;
     private double _seconds;
     private long _identity;
-    private Matrix _view;
+    private CameraAxes _axes;
     private Vector3 _eye;
 
     public void Reset() => _ready = false;
@@ -27,11 +27,12 @@ public sealed class SpaceVisualMotion
     public SpaceVisualFrame Step(VisualOptions options, Matrix view, Vector3 eye, double seconds, long identity)
     {
         float dt = (float)(seconds - _seconds);
+        var axes = CameraAxes.From(view);
         bool cut = !_ready || identity != _identity || dt < 0 || dt > 0.25f
             || Vector3.DistanceSquared(eye, _eye) > DebrisGeo.JumpDistance * DebrisGeo.JumpDistance
-            || Vector3.Dot(view.Forward, _view.Forward) < 0.7071068f
-            || Vector3.Dot(view.Up, _view.Up) < 0.7071068f;
-        _ready = true; _seconds = seconds; _identity = identity; _view = view; _eye = eye;
+            || Vector3.Dot(axes.Forward, _axes.Forward) < 0.7071068f
+            || Vector3.Dot(axes.Up, _axes.Up) < 0.7071068f;
+        _ready = true; _seconds = seconds; _identity = identity; _axes = axes; _eye = eye;
         return new SpaceVisualFrame(options, Math.Clamp(dt, 0, 0.25f), cut, ++_sequence);
     }
 }
