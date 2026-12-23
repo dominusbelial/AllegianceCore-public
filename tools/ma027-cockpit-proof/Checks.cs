@@ -348,7 +348,8 @@ sealed partial class CockpitProof
                 {
                     case "rounds":
                         var flight = i % 2 == 0 ? new SimVec(500, 0, 0) : new SimVec(0, 300, 400);
-                        rounds.Add(Activator.CreateInstance(roundType, where, flight, flight.Normalize(), (short)(i % 5 + 1), Environment.TickCount64)!);
+                        rounds.Add(Activator.CreateInstance(roundType, where, flight, flight.Normalize(), (short)(i % 5 + 1), Environment.TickCount64,
+                            where, (short)-1)!);   // spawn point, no launching ship
                         break;
                     case "missiles":
                         frame.Missiles.Add(new((short)(21000 + i), 34, where, new SimVec(1, 0, 0), (short)(1 - side), false, 1.0));
