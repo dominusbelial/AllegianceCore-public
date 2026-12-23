@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 PREFIX = {
  'ServerConfig':'', 'GameConfig':'games[]', 'ShowcaseConfig':'showcase', 'BotsConfig':'bots',
- 'MissionGoals':'games[].goals','TreasureParameters':'games[].treasure','ZombieModeConfig':'games[].zombieMode','MapGenConfig':'games[].mapGen',
+ 'MissionGoals':'games[].goals','TreasureParameters':'games[].treasure','ZombieModeConfig':'games[].zombieMode','HumansVsAiConfig':'games[].humansVsAi','MapGenConfig':'games[].mapGen',
  'LobbyConfig':'lobby','LiveSettingsConfig':'liveSettings','AutoNextMatchConfig':'liveSettings.autoNextMatch',
  'TestHarnessConfig':'liveSettings.testHarness','TestUnlockConfig':'liveSettings.testUnlock',
  'AdminCheatsConfig':'liveSettings.adminCheats','TransportConfig':'transport','BroadcastConfig':'broadcast',

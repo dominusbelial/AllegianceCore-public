@@ -26,7 +26,7 @@ public static class LobbyStatusLayout
             lines.Add($"{name} awaiting approval for side {request.SideId}");
         }
         if (world.MyPositionRequestResult is { } result
-            && (result.ShipId == (world.JoinedShipId ?? world.MyShipId) || result.SideId == -1)
+            && (result.ShipId == world.OwnRequestShipId || result.SideId == -1)
             && result.Reason != DelPositionReqReason.Canceled)
             lines.Add(RequestFailureText(result.Reason));
         return lines;

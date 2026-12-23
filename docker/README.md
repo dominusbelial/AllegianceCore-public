@@ -300,6 +300,8 @@ Native bot ownership transfer can be enabled with `botAuthenticationSecret` in
 server JSON (default `null`, disabled). A validated bot supplies it through
 `LOGONREQ.CDKey`; admin and test-harness access do not grant this role. Keep
 credentials in a private config override. No additional service or port is needed.
+The same secret opens the AI side of a `games[].humansVsAi` game, which does not start without one of at least 16
+characters. `allegiance-mcp` sends it from `ALLEGIANCE_BOT_SECRET`. Example: `docker/public/server.humans-vs-ai.example.json`.
 The server reads the native `maps.txt` catalog from its artwork mount and sends
 `STATIC_MAP_INFO` after validated logon. Each entry is `teams,friendly name,file`
 after a first-line entry count. Map files remain in that same artwork mount.

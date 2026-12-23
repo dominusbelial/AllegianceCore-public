@@ -506,6 +506,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     private void ResetConnectionState(bool preserveMission)
     {
         _ack = null;
+        _world.LogonShipId = null;
         _lastPositionRefusal = null;
         _lost = false;
         if (preserveMission) _world.ResetPreservingMissionIdentity();
@@ -1649,6 +1650,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
             {
                 case LogonAck.Fmid:
                     _ack = LogonAck.Decode(m);
+                    _world.LogonShipId = _ack.ShipID;
                     // Native keeps the accepted name as its own (clintlib/appmsg.cpp:39-40):
                     // a verified logon's canonical callsign, so a P813c resume claims the
                     // parked seat under the name the server knows.

@@ -2932,6 +2932,16 @@ list in **reverse**.
   records what native would have done. Key: `src/Allegiance.Server/TrapHack.cs`.
   Report `docs/reports/P855_REPORT.md`.
 
+- **Humans vs AI (P1156)** — port-only mode, off by default (`games[].humansVsAi`,
+  `src/Allegiance.Server/HumansVsAiConfig.cs`). `BotsOnlySide` in `src/Allegiance.Server/Server.HumansVsAi.cs` refuses a
+  human's request for any side but the human one with native's `DPR_BotsOnTeam0Only` (`FedSrv.CPP:6676-6688`); auto-pick,
+  quick play and randomized teams skip that side, and the sides are not balanced against each other. Moves the server
+  makes itself are not judged. A **bot** is a connection that logged in with `botAuthenticationSecret`
+  (`_botAuthenticated`), never a name; the driver sends it from `ALLEGIANCE_BOT_SECRET`
+  (`tools/allegiance-mcp/BotLogonSecret.cs`). Tests: `tests/Allegiance.Core.Tests/P1156HumansVsAiTests.cs`,
+  `tests/Allegiance.ClientCore.Tests/P1156BotLogonTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1156FirstPickRefusalTests.cs` (a player without a seat reads the reason
+  too: `ClientWorld.OwnRequestShipId`); report: `HUMANS_VS_AI_P1156.md`.
 - **Infection meter / zombie mode (P1166)** — port-only ruleset, off by default
   (`games[].zombieMode`, `src/Allegiance.Server/ZombieModeConfig.cs`). `Ship.ReceiveDamage` raises
   `IIgcSite.HullDamagedEvent` (`src/Allegiance.Core/Sim/IIgcSite.cs`) with the gun part id and the share of

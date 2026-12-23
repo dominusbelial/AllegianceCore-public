@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ledgerRows": 363,
+  "ledgerRows": 366,
   "oracleSha": "85ec8623",
   "settings": [
     {
@@ -4127,6 +4127,39 @@
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ZombieModeConfig.cs:28",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "GameConfig.HumansVsAi",
+      "kind": "property",
+      "path": "games[].humansVsAi",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:236",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "HumansVsAiConfig.HumanSide",
+      "kind": "property",
+      "path": "games[].humansVsAi.humanSide",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/HumansVsAiConfig.cs:8",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "HumansVsAiConfig.AiSide",
+      "kind": "property",
+      "path": "games[].humansVsAi.aiSide",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/HumansVsAiConfig.cs:9",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     }

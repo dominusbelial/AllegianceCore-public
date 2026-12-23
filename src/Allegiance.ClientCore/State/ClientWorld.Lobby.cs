@@ -94,6 +94,11 @@ public sealed partial class ClientWorld
     public IReadOnlySet<PositionRequest> PendingPositionRequests => _positionRequests;
     public IReadOnlyDictionary<short, bool> AutoAcceptBySideId => _autoAcceptBySideId;
     public PositionRequestResult? MyPositionRequestResult { get; private set; }
+    /// <summary>P1156 - the ship id LOGONACK gave this connection. Until JOINED_MISSION or a
+    /// launch pose arrives it is the only id a refusal of our first side pick can be matched to.</summary>
+    internal short? LogonShipId { get; set; }
+    /// <summary>The ship id the server addresses this player's side requests by.</summary>
+    public short? OwnRequestShipId => MyShipId ?? JoinedShipId ?? LogonShipId;
     public bool LobbyLocked { get; private set; }
     public bool SidesLocked { get; private set; }
 
@@ -104,7 +109,7 @@ public sealed partial class ClientWorld
         if (message.SideId < 0 || message.ShipId < 0) return;
         if (!_ships.TryGetValue(message.ShipId, out var player) || player.SideId != message.SideId)
             _positionRequests.Add(new(message.SideId, message.ShipId));
-        if (message.ShipId == (MyShipId ?? JoinedShipId)) MyPositionRequestResult = null;
+        if (message.ShipId == OwnRequestShipId) MyPositionRequestResult = null;
         if (IsTeamLeader && MySideId == message.SideId)
         {
             string name = !string.IsNullOrWhiteSpace(player?.CharacterName) ? player.CharacterName : $"Pilot {message.ShipId}";
@@ -122,7 +127,7 @@ public sealed partial class ClientWorld
     {
         _positionRequests.Remove(new(message.SideId, message.ShipId));
         var result = new PositionRequestResult(message.SideId, message.ShipId, message.Reason);
-        if (message.ShipId == (MyShipId ?? JoinedShipId) || (message.SideId == -1
+        if (message.ShipId == OwnRequestShipId || (message.SideId == -1
             && message.Reason is DelPositionReqReason.NoMission or DelPositionReqReason.ServerPaused or DelPositionReqReason.BadPassword))
             MyPositionRequestResult = result;
         _events.Record(result);

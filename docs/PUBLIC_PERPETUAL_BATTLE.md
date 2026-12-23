@@ -74,6 +74,28 @@ The report counts completed session segments by UTC start date and ISO week-year
 
 Monthly files are selected by completion time in UTC. The writer appends and flushes lines on a background worker and retains the current UTC month plus eleven preceding months. Each file is capped at 64 MiB by default (`playLog.maxFileBytes`); subsequent records that month are dropped. A full bounded queue (`queueCapacity`, default 1024) also drops rather than blocks the simulation. `[playlog]` diagnostics count written/dropped/failed records; the server exposes `PlayLogDropped` for in-process observation. Disk errors drop records and preserve gameplay. Shutdown drains the queue. Abrupt process termination can lose open sessions or queued records, so the data is an estimate of completed play, not billing or identity evidence. Files contain public callsigns and gameplay aggregates only: no addresses, ports, agents, account IDs or ticket contents. Protect these volume files using the operator's existing access policy.
 
+## Humans vs AI
+
+`docker/public/server.humans-vs-ai.example.json` is the same battle with people on one side and bots on the other. It differs
+from the perpetual example only in names and in two settings:
+
+```json
+"botAuthenticationSecret": "<bot-authentication-secret>",
+"games": [ { "humansVsAi": { "humanSide": 0, "aiSide": 1 } } ]
+```
+
+- **Secret:** make one with `openssl rand -hex 32`. The server refuses to start with the placeholder, or with fewer than 16
+  characters. Give the driver the same value in `ALLEGIANCE_BOT_SECRET`. A plain-TCP bot sends it unencrypted at logon, so
+  send the bots over the WebSocket route (`--ws-fraction 1 --ws-url wss://…`) when they cross the internet.
+- **Humans** who ask for the AI side read "Only bots are allowed on this team". "Any side", quick play and the 30-second
+  auto-seat give them the human side. A bot-like name does not help.
+- **Bots** may join both sides. A bot without the right secret counts as a human and ends up on the human side or is refused.
+- **Balance:** `maxTeamImbalance` and `quickPlayBalance` do nothing for humans here. `maxPlayersPerTeam` still limits both sides.
+- **Game list:** the name appears as "Humans vs AI: Public Battle".
+- **The driver** still fills both sides to `--backfill-seats` as described above. Filling only the AI side and scaling it is P1156b.
+
+Boot prints `[boot] humansVsAi human=0 ai=1`, and each refusal prints `[sideselect] refused … BotsOnTeam0Only`.
+
 ## Operating notes (live host, 2026-11)
 
 - **Bots** run under systemd on the external bot host:
@@ -85,7 +107,7 @@ Monthly files are selected by completion time in UTC. The writer appends and flu
   The live host runs this split since 2026-11-23. The unit restarts the driver itself: after replacing the driver
   or the start script, restart the unit (`systemctl restart allegiance-perpetual-bots`), never start a second copy
   by hand.
-- **Do not reuse a rig's bot secret** (`ALLEGIANCE_PRIVILEGE_SECRET`) against a public host. An empty game
+- **Do not reuse a rig's secret** (`ALLEGIANCE_PRIVILEGE_SECRET`) against a public host. A bot login has its own variable, `ALLEGIANCE_BOT_SECRET`. An empty game
   password needs no `ALLEGIANCE_LAN_PASSWORD`: the join gate is skipped when the game has no password.
 - **Pass the client version** at or above the server's `minimumClientVersion`. A missing version reports `0.0.0`
   and is refused.

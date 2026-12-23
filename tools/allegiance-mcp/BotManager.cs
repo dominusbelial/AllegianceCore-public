@@ -260,6 +260,9 @@ internal sealed partial class BotManager : IDisposable
 
     private double Now() => _clock.Elapsed.TotalSeconds;
 
+    // Resolved before the first connection: a wrong setup stops the driver instead of being retried for ever.
+    private readonly string _logonSecret = BotLogonSecret.Resolve(DriverEnvironment.Get);
+
     private readonly object _pauseGate = new();
     private readonly object _researchPauseGate = new();
     private bool _paused;
@@ -290,7 +293,7 @@ internal sealed partial class BotManager : IDisposable
         {
             CharacterName = name, ZoneTicket = _backfill ? null : [0x01, 0x02, 0x03, 0x04],
             ClientVersion = _backfill ? _backfillClientVersion : null,
-            CDKey = DriverEnvironment.Get("ALLEGIANCE_PRIVILEGE_SECRET") ?? "ABCDEFGHIJKL", MissionPassword = DriverEnvironment.Get("ALLEGIANCE_LAN_PASSWORD") ?? "pw",
+            CDKey = _logonSecret, MissionPassword = DriverEnvironment.Get("ALLEGIANCE_LAN_PASSWORD") ?? "pw",
             FedsrvVer = LogonRequest.MsgVer, Time = 911u, DwCookie = uint.MaxValue,
             CrcFileList = -1, SteamAuthTicket = new byte[16], SteamAuthTicketLength = 0,
             SteamID = 76000000000000000ul, DrmHash = "allegiance-mcp",

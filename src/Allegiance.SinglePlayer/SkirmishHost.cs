@@ -147,6 +147,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 {
                     // Child-only configuration: never grant privilege from an inherited developer shell.
                     start.Environment.Remove("ALLEGIANCE_PRIVILEGE_SECRET");
+                    start.Environment.Remove("ALLEGIANCE_BOT_SECRET");
                     start.Environment.Remove("ALLEGIANCE_BENCHMARK_METRICS");
                     start.Environment["ALLEGIANCE_LAN_PASSWORD"] = o.Password;
                 }

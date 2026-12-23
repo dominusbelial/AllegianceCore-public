@@ -76,6 +76,7 @@ public sealed partial class Server
         ValidateIdentityConfiguration();
         _config.WebSocket.Validate();
         foreach (var game in _config.Games) game.ZombieMode?.Validate();
+        ValidateHumansVsAi();
         _rand = SimulationRandom ?? (config.BenchmarkSeed is { } seed ? new Random(seed) : new Random());
         _config.ResolveShowcaseMode();
         // Preserve corpus-independent broadcast validation. Its profiler callback
@@ -344,7 +345,7 @@ public sealed partial class Server
         _heartbeat = new LobbyHeartbeat(
             _config.Lobby,
             () => LivePlayerCount,
-            firstGame?.Name ?? "",
+            firstGame?.ListedName ?? "",
             _config.StaticCore,
             core.Version.ToString(),
             _config.Port,
@@ -1129,7 +1130,7 @@ public sealed partial class Server
                     var game = firstGame;
                     var mission = _missions?.FirstOrDefault();
                     return new DiscoverySnapshot(
-                        Name: game?.Name ?? "",
+                        Name: game?.ListedName ?? "",
                         Map: MissionMapLabel(mission, game?.Map ?? ""),
                         Players: LivePlayerCount,
                         MaxPlayers: 0,

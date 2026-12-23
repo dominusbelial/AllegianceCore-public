@@ -34,7 +34,7 @@ public sealed partial class Server
                 _lobbyDirtyVersion++;
             }
             _liveGameParams = _missions.Count > 0 ? SnapshotLobbyGameParams(_missions[0]) : null;
-            _liveMissions = _missions.Select(m => new LobbyMissionListing(m.Cookie, GameSettings(m).Name,
+            _liveMissions = _missions.Select(m => new LobbyMissionListing(m.Cookie, GameSettings(m).ListedName,
                 _peerShips.Count(p => ReferenceEquals(p.Value.Ship.Mission, m)), SnapshotLobbyGameParams(m),
                 // P970 — advertise the fact a password gates this game (the value
                 // stays here; native never sent it either, FedSrv/FedSrv.CPP:648).

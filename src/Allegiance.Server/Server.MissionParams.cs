@@ -688,6 +688,7 @@ public sealed partial class Server
             foreach (var side in mission.Sides)
             {
                 if (side.Id < 0 || side.Id >= teams) continue;   // native's live side list only has nTeams sides
+                if (BotsOnlySide(GameSettingsSafe(mission), side.Id, null)) continue;   // P1156: no slot for a list reader
                 int available = maxPerTeam - perSide.GetValueOrDefault(side.Id);
                 // :4055-4056 — a not-started game always qualifies; once running a
                 // side needs its restart base (GetBase) and to be active.

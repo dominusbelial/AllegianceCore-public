@@ -124,9 +124,12 @@ public sealed partial class Server
         return seated >= GameSettingsSafe(mission).MaxPlayersPerTeam ? "the hive is full" : null;
     }
 
-    /// <summary>Bots are connections too. The name rule stays until P1156 makes bots authenticate.</summary>
+    /// <summary>Bots are connections too. With a bot secret configured only that login counts (P1156); without one
+    /// the names are all there is.</summary>
     private bool IsComputerPilot(ConnectionId conn, string name) =>
-        _botAuthenticated.Contains(conn) || IsHarnessPeer(conn, name) || _config.PlayLog.IsBot(name);
+        string.IsNullOrEmpty(_config.BotAuthenticationSecret)
+            ? IsHarnessPeer(conn, name) || _config.PlayLog.IsBot(name)
+            : _botAuthenticated.Contains(conn);
 
     private void EndInfectionMatch(Mission mission)
     {

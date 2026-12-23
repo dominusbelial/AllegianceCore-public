@@ -39,8 +39,10 @@ public sealed partial class Server
         ConnectionId? peer, string? name)
     {
         var side = mission.Sides.FirstOrDefault(s => s.Id == sideId);
-        if (side is null || !side.Active) return DelPositionReqReason.SideGone;
         var game = GameSettingsSafe(mission);
+        // P1156 — before every other rule, as native judges its bots-only team (FedSrv/FedSrv.CPP:6676-6688).
+        if (side is not null && BotsOnlySide(game, sideId, peer)) return DelPositionReqReason.BotsOnTeam0Only;
+        if (side is null || !side.Active) return DelPositionReqReason.SideGone;
         // Native checks remembered last side even after a quit to the lobby,
         // then refuses requests from players still on a real side (:4583-4590).
         short lastSide = ship is not null ? LiveOf(ship)?.LastSideId ?? ship.SideId ?? SideTeamLobby
@@ -73,7 +75,9 @@ public sealed partial class Server
             !mission.Sectors.Any(s => s.Stations.Any(st => st.SideId == sideId)))
             return DelPositionReqReason.NoBase;
         if (count >= game.MaxPlayersPerTeam) return DelPositionReqReason.TeamFull;
-        if (mission.Stage != MissionStage.NotStarted)
+        // P1156 — mode rule, not parity: the sides of a Humans vs AI game are unequal on purpose, so neither
+        // their player counts nor their rank sums are compared. Capacity above still applies.
+        if (mission.Stage != MissionStage.NotStarted && game.HumansVsAi is null)
         {
             var active = mission.Sides.Where(s => s.Active).ToArray();
             long maxPlayers = game.MaxPlayersPerTeam;

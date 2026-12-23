@@ -19,6 +19,7 @@ public sealed partial class Server
         config.ApplyMinimumClientVersionEnvironment(Environment.GetEnvironmentVariable("ALLEGIANCE_MINIMUM_CLIENT_VERSION"));
         config.WebSocket.Validate();
         foreach (var game in config.Games) game.ZombieMode?.Validate();
+        ValidateHumansVsAi();
         config.ResolveShowcaseMode();
         ResolveBroadcastSnapshot();
         TestUpdateCadenceClock = () => 0;

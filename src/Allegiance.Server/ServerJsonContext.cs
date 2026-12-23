@@ -48,6 +48,7 @@ namespace Allegiance.Server;
 [JsonSerializable(typeof(UpdatesConfig))]
 [JsonSerializable(typeof(MapGenConfig))]
 [JsonSerializable(typeof(ZombieModeConfig))]
+[JsonSerializable(typeof(HumansVsAiConfig))]
 [JsonSerializable(typeof(LobbyRegisterRequest))]
 [JsonSerializable(typeof(LobbyRegisterResponse))]
 // P871b — the lobby's new-game relay: the requests a server may claim (an array

@@ -365,6 +365,21 @@ Top-level fields: `artPath`, `staticCore`, `port`, `updatesPerSecond`,
   Printed at boot and in the tick-profiler header. See §7's cinematic mode.
 - `adminCheats` — see below.
 
+### Humans vs AI (P1156)
+
+Off by default. People play one side, bots play the other:
+
+```json
+"botAuthenticationSecret": "A_RANDOM_VALUE_OF_16_CHARACTERS_OR_MORE",
+"games": [ { "name": "Public Battle", "teams": 2, "humansVsAi": { "humanSide": 0, "aiSide": 1 } } ]
+```
+
+Only a connection that logs in with `botAuthenticationSecret` may ask for the AI side; anybody else is told "Only bots are
+allowed on this team", whatever their name. "Any side", quick play and the auto-seat timer give humans the human side.
+Bots may join both sides. `maxTeamImbalance` is not applied; `maxPlayersPerTeam` is. The game list shows
+"Humans vs AI: <name>". Start the bot driver with `ALLEGIANCE_BOT_SECRET` set to the same value. A new secret needs a
+restart of the server and of the driver. See [the perpetual battle page](PUBLIC_PERPETUAL_BATTLE.md#humans-vs-ai).
+
 ### Zombie mode (P1166, P1168, experimental)
 
 Off by default. Set it per game; the values shown are the defaults:
@@ -596,7 +611,9 @@ For the MCP harness, set the same explicit secret in both server sections:
 }}
 ```
 
-Start `allegiance-mcp` with `ALLEGIANCE_PRIVILEGE_SECRET` set to that value.
+Start `allegiance-mcp` with `ALLEGIANCE_PRIVILEGE_SECRET` set to that value. That is the test-rig secret; a bot that only has
+to prove it is a bot (`botAuthenticationSecret`) uses `ALLEGIANCE_BOT_SECRET` instead. A logon carries one secret, so a rig that
+needs both roles gives all the server's secrets the same value; two different values stop the driver at startup.
 MCP probes use unique `mcp-probe-w<worker>-<suffix>` names, which match the
 `mcp-*` admin allow-list. Each probe asks the server to pick an eligible side;
 `ALLEGIANCE_MCP_PROBE_SIDE_IDX` still forces a roster side for diagnostics.

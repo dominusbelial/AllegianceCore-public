@@ -232,6 +232,13 @@ public sealed class GameConfig
     /// <summary>P1166 — zombie mode (port-only). Absent or disabled, the game is unchanged.</summary>
     public ZombieModeConfig? ZombieMode { get; set; }
 
+    /// <summary>P1156 — Humans vs AI (port-only). Absent, the game is unchanged.</summary>
+    public HumansVsAiConfig? HumansVsAi { get; set; }
+
+    /// <summary>The name the game lists show. The mode goes first, so a narrow list cannot cut it off.</summary>
+    internal string ListedName => HumansVsAi is null || Name.Contains(HumansVsAiConfig.ListingLabel, StringComparison.OrdinalIgnoreCase)
+        ? Name : $"{HumansVsAiConfig.ListingLabel}: {Name}";
+
     internal bool ZombieEnabled => ZombieMode is { Enabled: true };
 
     /// <summary><see cref="AllowDefections"/> as the join gate sees it: a zombie game never allows
@@ -1331,7 +1338,8 @@ public sealed class ServerConfig
     public bool StaticCoreEncrypted { get; set; }
 
     /// <summary>Explicit bot authentication role, native szBotAuthenticationGuid.
-    /// Empty disables remote owner transfer. Supplied in LOGONREQ.CDKey.</summary>
+    /// Empty disables remote owner transfer. Supplied in LOGONREQ.CDKey.
+    /// P1156: also the only key to the AI side of a <c>games[].humansVsAi</c> game.</summary>
     public string? BotAuthenticationSecret { get; set; }
 
     /// <summary>TCP port the logon transport listens on.</summary>

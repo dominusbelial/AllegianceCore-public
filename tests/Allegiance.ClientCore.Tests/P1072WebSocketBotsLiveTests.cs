@@ -29,7 +29,7 @@ public sealed class P1072WebSocketBotsLiveTests(ITestOutputHelper output)
         private readonly CancellationTokenSource _stop = new();
         private readonly Thread _ticker;
         private Exception? _error;
-        internal Rig(int tickSleep = 25, double cap = 0)
+        internal Rig(int tickSleep = 25, double cap = 0, Action<Allegiance.Server.ServerConfig>? configure = null)
         {
             var config = P733ResearchTests.Config(8);
             config.BenchmarkSeed = 1072;
@@ -48,6 +48,7 @@ public sealed class P1072WebSocketBotsLiveTests(ITestOutputHelper output)
             config.Transport = new() { MaxConnectionsPerIp = 256 };
             config.WebSocket = new() { Enabled = true, Port = 0, BindAddress = "127.0.0.1",
                 AllowLoopbackDevelopment = true, AllowedOrigins = ["http://127.0.0.1"] };
+            configure?.Invoke(config);
             Server.Boot(config);
             _ticker = new Thread(() =>
             {

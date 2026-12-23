@@ -6010,7 +6010,7 @@ public sealed partial class ClientWorld
     {
         // clintlib/clintlib.cpp:4133-4135: joining satisfies this side's request.
         _positionRequests.Remove(new(join.SideId, join.ShipId));
-        if (join.ShipId == (JoinedShipId ?? MyShipId)) MyPositionRequestResult = null;
+        if (join.ShipId == OwnRequestShipId) MyPositionRequestResult = null;
         // Known ship: update its side. Unknown ship: do not mint a phantom
         // entity (see the doc comment) — its EXPORT will carry the side.
         if (_ships.TryGetValue(join.ShipId, out var e))

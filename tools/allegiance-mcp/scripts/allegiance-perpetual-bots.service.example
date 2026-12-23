@@ -17,6 +17,9 @@
 #                   The origin must be listed in the server's webSocket.allowedOrigins. Needs a driver built at or
 #                   after P1072; omit it for TCP-only bots.
 #
+# Humans vs AI (P1156): the bots must log in as bots. Put ALLEGIANCE_BOT_SECRET=<the server's botAuthenticationSecret>
+# in a file only root can read and uncomment EnvironmentFile below; systemctl show prints Environment= to everybody.
+#
 # Do not set ALLEGIANCE_PRIVILEGE_SECRET here unless the target server is configured with that
 # same bot secret. A rig's secret must never be sent to a public host. An empty game password
 # skips the join password gate (Server.MissionCookies.cs), so ALLEGIANCE_LAN_PASSWORD may stay
@@ -32,6 +35,7 @@ User=<BOT_USER>
 WorkingDirectory=<BOT_DIR>
 Environment=ALLEGIANCE_ARTWORK_PATH=<ARTWORK_DIR>
 Environment=ALLEGIANCE_LAN_PASSWORD=
+#EnvironmentFile=<BOT_DIR>/bot-secret.env
 ExecStart=<BOT_DIR>/mcp/allegiance-mcp <SERVER> <PORT> --backfill-seats 5 --client-version <CLIENT_VERSION>
 # Recover by itself after a server redeploy or a lost link; the driver refills seats on reconnect.
 Restart=always

@@ -59,7 +59,8 @@ public sealed record SkirmishBotSettings
         if (LanPassword is not null)
         {
             // Child-only configuration: never grant privilege from an inherited developer shell.
-            values["ALLEGIANCE_PRIVILEGE_SECRET"] = null;
+            values[BotLogonSecret.PrivilegeVariable] = null;
+            values[BotLogonSecret.BotVariable] = null;
             values["ALLEGIANCE_BENCHMARK_METRICS"] = null;
             values["ALLEGIANCE_LAN_PASSWORD"] = LanPassword;
         }

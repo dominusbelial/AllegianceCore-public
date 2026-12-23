@@ -312,6 +312,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Native broadcast order experiment | ruleset | `server.sim.nativeBroadcastOrder` | false | `src/Allegiance.Server/SimConfig.cs:21` | `docs/reports/P788C_NATIVE_TICK_ORDER_2.md` |
 | Native ship phases experiment | ruleset | `server.sim.nativeShipPhases` | false | `src/Allegiance.Server/SimConfig.cs:24` | `docs/reports/P906_REPORT.md` |
 | Native collision queue experiment | ruleset | `server.sim.nativeCollisionQueue` | false | `src/Allegiance.Server/SimConfig.cs:27` | `docs/reports/P906_REPORT.md` |
+| Humans vs AI mode | ruleset | `games[].humansVsAi` (`humanSide`, `aiSide`); needs `botAuthenticationSecret`, which the bot driver sends from `ALLEGIANCE_BOT_SECRET` | absent (off) | `src/Allegiance.Server/HumansVsAiConfig.cs:6` | `HUMANS_VS_AI_P1156.md` |
 | Zombie mode: infection meter | ruleset | `games[].zombieMode.enabled` (`infectingPartIds`, `fullAtHullShare`, `holdAtLevel`, `fadeDelaySeconds`, `fadeSeconds`, `immuneClasses`) | off | `src/Allegiance.Server/ZombieModeConfig.cs:8` | `INFECTION_METER_P1166.md` |
 | Zombie mode: conversion | ruleset | `games[].zombieMode.enabled` | off | `src/Allegiance.Server/Server.Conversion.cs:12` | `CONVERSION_P1168.md` |
 | Zombie mode: infection gauge and warnings | presentation | Follows `games[].zombieMode.enabled`; message `INFECTION_UPDATE(223)` | off | `src/Allegiance.Server/Server.InfectionGauge.cs:11` | `INFECTION_GAUGE_P1170.md` |

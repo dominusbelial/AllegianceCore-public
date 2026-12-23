@@ -3789,6 +3789,7 @@ private void CompleteStartCountdown(Mission mission, double now)
         foreach (var s in mission.Sides)
         {
             if (!s.Active) continue;                                            // rgfActive guard, fsmission.cpp:4475
+            if (BotsOnlySide(game, s.Id, conn)) continue;                       // P1156
             if (mission.RequiresInvitation &&
                 !mission.IsSideInvited(s.Id, PlayerInvitationName(conn, null), PlayerInvitationSquads(conn)))
                 continue;                                                       // DPR_PrivateGame, fsmission.cpp:4605
@@ -4824,8 +4825,10 @@ private void CompleteStartCountdown(Mission mission, double now)
         int chosenSidePlayers = 0;
         Side? fewestSide = null, chosenSide = null;
         DelPositionReqReason? firstRefusal = null;
+        var settings = GameSettingsSafe(mission);
         foreach (var s in mission.Sides)
         {
+            if (BotsOnlySide(settings, s.Id, from)) continue;   // P1156: a human's refusal is the human side's
             if (CheckInitialPositionRequest(from, name, mission, s.Id) is { } r)
             {
                 firstRefusal ??= r != DelPositionReqReason.TeamFull ? r : null;
@@ -4847,7 +4850,6 @@ private void CompleteStartCountdown(Mission mission, double now)
                 fewestSide = s;
             }
         }
-        var settings = GameSettingsSafe(mission);
         if (chosenSide is not null && settings.MaxTeamImbalance != 0x7fff
             && chosenSidePlayers + 1 > fewestPlayers + settings.MaxTeamImbalance)
             chosenSide = fewestSide;   // override rank choice with imbalance choice (fsmission.cpp:4513-4515)
@@ -4942,7 +4944,9 @@ private void CompleteStartCountdown(Mission mission, double now)
         // that only sets SideId/leadership/roster — the ship is already in the
         // correct sector, so no relocation is needed.
         LiveShip live = AssignShip(mission, pend.Request, pend.ShipId,
-            autoSelection && !_config.QuickPlayBalance && ShipSpawner is not null ? null : requestedSideId);
+            // P1156: an injected spawner's own side counter must not seat a human on the AI side.
+            autoSelection && !_config.QuickPlayBalance && ShipSpawner is not null && GameSettingsSafe(mission).HumansVsAi is null
+                ? null : requestedSideId);
         // P775 — native moment (1): announce the joiner to the whole mission
         // BEFORE it is seated (AddPlayerToMission puts the player on
         // SIDE_TEAMLOBBY then SendPlayerInfo's it to the mission,
