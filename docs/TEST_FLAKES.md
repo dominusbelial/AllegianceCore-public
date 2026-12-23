@@ -4,6 +4,25 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1160b — expansion core in Skirmish (2026-12-23)
+
+One Fast sweep: **18,816 cases, 7 failed, 7 without a result, 1,127.2 s, FAIL** (Fast infrastructure checks PASS; P744
+factor 1.568, limit 15.679 s). The `Allegiance.ClientCore.Tests` host crashed again in `P1104c`, which explains the seven
+missing cases. SDK 10.0.405, shared machine. All failures were known before; none is in a P1160b test.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail / fail / fail; same hashes as MA007 | Ledgered golden mismatch |
+| `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept_when_the_gpu_is_fast` | 1 test issued, expected 9 to 12 | pass / pass / pass | Ledgered, load |
+| `ShopLauncherMountNumberingLiveTests.ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live` | default `ExpandedPartData` | pass / pass / pass | Ledgered launcher-receipt flake |
+| `DeadLatchRespawnLiveTests.Remote_client_sees_victim_again_after_death_and_respawn` | B never saw A's death | pass / pass / pass | Ledgered |
+| `P813cReconnectGraceTests.Seated_connection_cannot_take_or_retire_a_parked_seat` | null reference (line 845) | pass / pass / pass | Ledgered null ACK |
+| `LivePositionRequestTests.Empty_side_request_auto_accepts` | only `SetTeamLeader` | pass / pass / pass | Ledgered |
+| `BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes` | host crash: `not connected` | **crash / crash / crash**; the other six missing cases passed 3 of 3 | Ledgered keep-alive crash, repeatable alone, also on the base commit (MA007 entry); **needs a fix** |
+
+Over the time limit, all passed and all ledgered: P777 (16.7 s), P750 (21.1 s), `Side_attribute_change_broadcasts` (21.6 s),
+P1000 civ 3 (30.6 s), P999 civ 5 (44.3 s). Alone they took 4 to 16 s.
+
 ## MA007, MA016, MA019 merge gates (2026-12-23)
 
 Two Fast sweeps on the merged tree, each beside a full tools build (0 failed) and two training passes:

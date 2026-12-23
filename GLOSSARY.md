@@ -4386,6 +4386,14 @@ list in **reverse**.
   discovery, bounded probes and normal UDP join. Two lobby ports detect changed
   mappings; no relay, router mapping or public STUN dependency. Local NAT shims:
   `tests/_shared/P936NatShim.cs`. Report: `NAT_TRAVERSAL_P936.md`.
+- **Expansion core in Skirmish (P1160b)** — an *expansion core* is an installed `.igc` that keeps every object of
+  `PCore001.igc` and adds at least one race. `src/Allegiance.Core/Content/ExpansionCore.cs` recognises it by content,
+  never by name, and lists the files it needs. `src/Allegiance.SinglePlayer/SkirmishCore.cs` is the choice a match runs
+  on (races, file check); the Content row in `src/Allegiance.SinglePlayer/SkirmishScreenModel.cs` exists only when one is
+  installed. The host names the core to its bots (`ALLEGIANCE_BOT_STATIC_CORE`), and `Catalog.RepresentativeCore` /
+  `Catalog.ExpansionOf` in `tools/allegiance-mcp/Catalog.cs` follow it for the run. An expansion race prefers its own
+  fighter and guns (`tools/allegiance-mcp/TechLoadoutSelector.cs`); stock choices are pinned by
+  `tests/Allegiance.ClientCore.Tests/P1160BLoadoutChoiceTests.cs`. Report: `EXPANSION_CORE_SKIRMISH_P1160B.md`.
 - **Skirmish (offline single player)** — `src/Allegiance.SinglePlayer/`
   (`SkirmishHost.cs`, `SkirmishOptions.cs`), hosted from `Game1.Skirmish.cs`.
   All local start paths await the previous stop owner. Run-file retention and

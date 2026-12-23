@@ -93,6 +93,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
             if (OperatingSystem.IsWindows()) Directory.CreateDirectory(directory);
             else Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             var config = o.CreateConfig(artwork);
+            o.Core.RequireFiles(config.ArtPath);
             // A LAN game's password never reaches the temp folder; Boot takes the config below.
             if (!o.HostLan)
                 await File.WriteAllTextAsync(Path.Combine(host.DirectoryPath, "server.json"), JsonSerializer.Serialize(config, Benchmark.BenchmarkJson.Default.ServerConfig), cancellationToken);
@@ -135,6 +136,9 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 // contend for those gates; leave the runtime budget available to I/O.
                 start.Environment["ALLEGIANCE_BOT_COMPUTE_THREADS"] = host.Budget.ComputeThreads.ToString(CultureInfo.InvariantCulture);
                 start.Environment["ALLEGIANCE_ARTWORK_PATH"] = config.ArtPath;
+                // P1160b — the bots plan with the core this server runs. Never inherited: a stock match has no value.
+                if (o.Core.IsStock) start.Environment.Remove(SkirmishBotSettings.StaticCoreEnvVar);
+                else start.Environment[SkirmishBotSettings.StaticCoreEnvVar] = o.Core.FileName;
                 start.Environment["ALLEGIANCE_BOT_LOD"] = Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_LOD") ?? "on";
                 start.Environment["ALLEGIANCE_LOCAL_PILOT"] = WirePilotName(commanderPilotName);
                 // Private child environment: never inherited from another local match.
@@ -214,6 +218,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 Accuracy = knobs.Accuracy, Reaction = knobs.Reaction, Aggression = knobs.Aggression,
                 Gunners = Options.BotGunners,
                 ArtworkPath = artworkPath,
+                StaticCore = Options.Core.IsStock ? null : Options.Core.FileName,
                 LanPassword = Options.HostLan ? Options.Password : null,
             }
         };

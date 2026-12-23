@@ -1727,11 +1727,6 @@ internal sealed partial class BotManager : IDisposable
         throw new InvalidOperationException($"spawn_bot: ship {shipId} seated without an own-side snapshot");
     }
 
-    /// <summary>The real core, resolved once (PCore001 — the same core the
-    /// server boots), used to tell a P488 successor upgrade from a P441 refusal
-    /// by walking the requested hull's successor chain.</summary>
-    private static readonly Lazy<StaticCore> HarnessCore = new(() => Catalog.RepresentativeCore());
-
     /// <summary>P488 — true when <paramref name="grantedHull"/> is the requested
     /// hull or a descendant of it in the real successor chain (any depth, the
     /// structural GetSuccessorHullType walk). Used to recognise a legitimate
@@ -1740,7 +1735,7 @@ internal sealed partial class BotManager : IDisposable
     private static bool IsSuccessorOf(short requestedHull, short grantedHull)
     {
         if (requestedHull == grantedHull) return true;
-        var core = HarnessCore.Value;
+        var core = Catalog.RepresentativeCore();
         short cur = requestedHull;
         var seen = new HashSet<short> { cur };
         while (core.HullTypes.TryGetValue(cur, out var h) && h.SuccessorHullId is { } nx && nx >= 0 && seen.Add(nx))
@@ -3901,10 +3896,10 @@ bool isThreat =
         return false;
     }
 
-    /// <summary>P575 — per-station-type landing-bay geometry cache for the pod
+    /// <summary>P575 — landing-bay geometry cache, per station model and size, for the pod
     /// dock approach (mirrors the server/client caches; resolved from the type's
     /// real <c>.cvh</c> under the artwork root). Null = no bays.</summary>
-    private static readonly Dictionary<short, Allegiance.Core.Collision.HullLandingBayGeometry?> _podDockBays = new();
+    private static readonly Dictionary<(string Model, float Radius), Allegiance.Core.Collision.HullLandingBayGeometry?> _podDockBays = new();
 
     /// <summary>
     /// P575 — the pod-home dock approach: compute the SHARED native bay-approach
@@ -3935,7 +3930,7 @@ bool isThreat =
             : DataStationTypeIGC.SabmCapLand;
         if (!stype.HasCapability(need)) return false;
 
-        if (!_podDockBays.TryGetValue(stype.StationTypeId, out var geom))
+        if (!_podDockBays.TryGetValue((stype.ModelName, stype.Radius), out var geom))
         {
             geom = null;
             try
@@ -3949,7 +3944,7 @@ bool isThreat =
                 }
             }
             catch { geom = null; }
-            _podDockBays[stype.StationTypeId] = geom;
+            _podDockBays[(stype.ModelName, stype.Radius)] = geom;
         }
         if (geom is null || geom.LandSlots.Count == 0)
         {

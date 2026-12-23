@@ -107,8 +107,10 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Mouse sensitivity | presentation | `player.json:mouseSensitivity` | 0.6 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:100` | `docs/reports/MOUSE_OPTIONS_P948.md` |
 | Local pilot description | presentation | `player.json:pilotDescription` | empty | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:111` | `docs/reports/P761_PARITY_WAVE_UI10.md` |
 | Offline skirmish mode | ruleset | `SkirmishOptions` | local/offline | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:14` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
-| Skirmish fleet sizes | ruleset | `SkirmishOptions.Size` | Small; up to Grand 200v200 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:34` | `docs/reports/P789_SHOWCASE_BENCHMARK_MERGE.md` |
-| Panel fleet sizes | ruleset | `SkirmishSize.Duo`, `SkirmishSize.Squad` | 2v2 / 4v4 choices | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:121` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
+| Expansion core in Skirmish | ruleset | `SkirmishOptions.Core`; Content row on the Skirmish screen; driver-private `ALLEGIANCE_BOT_STATIC_CORE` | stock core; no row unless an expansion core is installed | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:34` | `EXPANSION_CORE_SKIRMISH_P1160B.md` |
+| Bots prefer an expansion's own fighter and guns | ruleset | none; only on an installed expansion core | stock choices unchanged | `tools/allegiance-mcp/TechLoadoutSelector.cs:111` | `EXPANSION_CORE_SKIRMISH_P1160B.md` |
+| Skirmish fleet sizes | ruleset | `SkirmishOptions.Size` | Small; up to Grand 200v200 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:38` | `docs/reports/P789_SHOWCASE_BENCHMARK_MERGE.md` |
+| Panel fleet sizes | ruleset | `SkirmishSize.Duo`, `SkirmishSize.Squad` | 2v2 / 4v4 choices | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:133` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
 | Skirmish LAN hosting | ruleset | `SkirmishOptions.HostLan` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:22` | `docs/reports/P901_REPORT.md` |
 | Skirmish internet hosting | ruleset | `SkirmishOptions.HostInternet` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:23` | `docs/reports/NAT_TRAVERSAL_P936.md` |
 | Skirmish internet lobby URL | ruleset | `SkirmishOptions.InternetLobbyUrl` | empty | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:24` | `docs/reports/NAT_TRAVERSAL_P936.md` |
@@ -118,23 +120,23 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Skirmish map seed | ruleset | `SkirmishOptions.Seed` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:29` | `docs/reports/P811_DEV_TOOLING.md` |
 | Skirmish research speed | ruleset | `SkirmishOptions.ResearchSpeed` | 1 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:30` | `docs/reports/P733_TECH_FINALE_AND_SPEED.md` |
 | Skirmish spectator default | ruleset | `SkirmishOptions.SpectatorDefault` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:31` | `docs/reports/SP5_SPECTATE_DROPIN.md` |
-| Skirmish civilizations | ruleset | `PlayerCiv`, `EnemyCiv` | 25 / 3 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:32` | `docs/reports/P702_TECH_TREE_PLANS.md` |
-| Skirmish difficulty | ruleset | `SkirmishOptions.Difficulty` | Normal | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:35` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
-| Skirmish commander mode | ruleset | `SkirmishOptions.Commander` | AI | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:36` | `docs/reports/P728_SINGLE_PLAYER_COMMANDER.md` |
-| Skirmish speed preset | ruleset | `SkirmishOptions.Speed` | Normal | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:37` | `docs/reports/SP6_GAME_SPEED.md` |
-| Skirmish goal rotation | ruleset | `SkirmishOptions.GoalRotation` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:45` | `docs/reports/P832G_GOAL_ROTATION.md` |
-| Skirmish deadline station rule | ruleset | `SkirmishOptions.StationKillsDecideDeadline` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:47` | `docs/reports/P914_REPORT.md` |
-| Skirmish lives budget | ruleset | `SkirmishOptions.Lives` | unlimited | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:57` | `docs/reports/P799_LIVES_LIMIT.md` |
-| Skirmish tech mode | ruleset | `SkirmishOptions.TechMode` | research | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:62` | `docs/reports/P705_SHOWCASE_TECH_MODE.md` |
-| Skirmish bot gunners | ruleset | `SkirmishOptions.BotGunners` | true | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:67` | `docs/reports/P814_BOT_TURRET_GUNNERS.md` |
-| In-process skirmish bots | ruleset | `SkirmishOptions.InProcessBots`, `ALLEGIANCE_SKIRMISH_INPROC` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:72` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
-| Offline panel host | ruleset | `SkirmishOptions.OfflinePanel` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:78` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
-| Skirmish bot count override | ruleset | `SkirmishOptions.BotCounts` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:86` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
-| Pace home departures | ruleset | `SkirmishOptions.PaceHomeDepartures` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:88` | `docs/reports/HOME_SECTOR_SATURATION_P1106.md` |
-| Skirmish start as spectator | ruleset | `SkirmishOptions.StartAsSpectator` | false; auto for Large/Epic/Grand | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:90` | `docs/reports/SP5_SPECTATE_DROPIN.md` |
-| Skirmish sizing override | ruleset | `SkirmishOptions.Sizing` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:97` | `docs/reports/P889_REPORT.md` |
-| Skirmish countdown override | ruleset | `SkirmishOptions.StartCountdownSeconds` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:103` | `docs/reports/P889_REPORT.md` |
-| Skirmish loopback update floor | ruleset | loopback `broadcast.minUpdateHz` | 20 Hz | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:158` | `docs/reports/P889_REPORT.md` |
+| Skirmish civilizations | ruleset | `PlayerCiv`, `EnemyCiv` | 25 / 3 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:36` | `docs/reports/P702_TECH_TREE_PLANS.md` |
+| Skirmish difficulty | ruleset | `SkirmishOptions.Difficulty` | Normal | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:39` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
+| Skirmish commander mode | ruleset | `SkirmishOptions.Commander` | AI | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:40` | `docs/reports/P728_SINGLE_PLAYER_COMMANDER.md` |
+| Skirmish speed preset | ruleset | `SkirmishOptions.Speed` | Normal | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:41` | `docs/reports/SP6_GAME_SPEED.md` |
+| Skirmish goal rotation | ruleset | `SkirmishOptions.GoalRotation` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:49` | `docs/reports/P832G_GOAL_ROTATION.md` |
+| Skirmish deadline station rule | ruleset | `SkirmishOptions.StationKillsDecideDeadline` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:51` | `docs/reports/P914_REPORT.md` |
+| Skirmish lives budget | ruleset | `SkirmishOptions.Lives` | unlimited | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:61` | `docs/reports/P799_LIVES_LIMIT.md` |
+| Skirmish tech mode | ruleset | `SkirmishOptions.TechMode` | research | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:66` | `docs/reports/P705_SHOWCASE_TECH_MODE.md` |
+| Skirmish bot gunners | ruleset | `SkirmishOptions.BotGunners` | true | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:71` | `docs/reports/P814_BOT_TURRET_GUNNERS.md` |
+| In-process skirmish bots | ruleset | `SkirmishOptions.InProcessBots`, `ALLEGIANCE_SKIRMISH_INPROC` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:76` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
+| Offline panel host | ruleset | `SkirmishOptions.OfflinePanel` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:82` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
+| Skirmish bot count override | ruleset | `SkirmishOptions.BotCounts` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:90` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
+| Pace home departures | ruleset | `SkirmishOptions.PaceHomeDepartures` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:92` | `docs/reports/HOME_SECTOR_SATURATION_P1106.md` |
+| Skirmish start as spectator | ruleset | `SkirmishOptions.StartAsSpectator` | false; auto for Large/Epic/Grand | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:94` | `docs/reports/SP5_SPECTATE_DROPIN.md` |
+| Skirmish sizing override | ruleset | `SkirmishOptions.Sizing` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:101` | `docs/reports/P889_REPORT.md` |
+| Skirmish countdown override | ruleset | `SkirmishOptions.StartCountdownSeconds` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:107` | `docs/reports/P889_REPORT.md` |
+| Skirmish loopback update floor | ruleset | loopback `broadcast.minUpdateHz` | 20 Hz | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:170` | `docs/reports/P889_REPORT.md` |
 | Training and Skirmish chooser | ruleset | Single Player entry | Training / Skirmish | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:17` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
 | Offline training mode | ruleset | `--training` | off; mission list | `src/Allegiance.ClientCore.Game/Game1.Session.cs:50` | `docs/reports/TR2_TRAINING_PLAYABLE.md` |
 | Basic Flight and native lessons | ruleset | Training mission list | Introduction, Basic Flight, Basic Weaponry, Enemy Engagement, Command View, Practice Arena, Nanite | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:55` | `docs/reports/TR5_TRAINING_MISSIONS_8_10.md` |

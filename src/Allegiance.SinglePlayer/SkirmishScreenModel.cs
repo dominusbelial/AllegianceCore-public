@@ -14,20 +14,50 @@ public sealed class SkirmishScreenModel
     }
 
     public SkirmishOptions Options { get; private set; }
-    public void ApplyRemembered(SkirmishPrefs prefs) => Options = Profile.Apply(prefs.ToOptions());
+
+    /// <summary>P1160b — the cores on offer. Only the stock one until <see cref="Offer"/> finds more.</summary>
+    public IReadOnlyList<SkirmishCore> Cores { get; private set; } = [SkirmishCore.Stock];
+    /// <summary>With an expansion core installed the screen starts with a Content row, so every other row is one
+    /// lower. Without one, no row is added.</summary>
+    private int ContentRows => Cores.Count > 1 ? 1 : 0;
+    /// <summary>Offer the installed cores. The panel head only has the stock files, so it ignores them.</summary>
+    public void Offer(IReadOnlyList<SkirmishCore> cores)
+    {
+        if (Profile.OfflinePanel || cores.Count == 0) return;
+        int row = Selected - ContentRows;
+        Cores = cores;
+        Selected = row <= 0 ? 0 : row + ContentRows;
+        if (!cores.Contains(Options.Core)) Options = Options.On(SkirmishCore.Stock);
+    }
+    private SkirmishOptions NextCore(int delta)
+    {
+        int index = Cores.TakeWhile(c => c != Options.Core).Count();
+        var core = Cores[((index + delta) % Cores.Count + Cores.Count) % Cores.Count];
+        var options = Options.On(core);
+        // Someone who picks an expansion wants to see its race: put the player on it.
+        return core.NewRace is { } race ? options with { PlayerCiv = race } : options;
+    }
+
+    public void ApplyRemembered(SkirmishPrefs prefs) => Options = Profile.Apply(prefs.ToOptions(Cores));
     public void ApplyDefaults(Benchmark.BenchmarkRecommendation settings) => Options = Profile.Apply(Options with
     { Size = settings.BattleSize, Difficulty = settings.Difficulty, ResearchSpeed = settings.ResearchSpeed, Speed = settings.Speed, SpectatorDefault = settings.SpectatorDefault });
     public int Selected { get; private set; }
+    /// <summary>The rows without a Content row. Use <see cref="OnStart"/>, <see cref="OnBack"/> and
+    /// <see cref="Rows"/> on a live screen.</summary>
     public const int StartRow = 12, BackRow = 13, RowCount = 14;
-    public void Move(int delta) => Selected = (Selected + delta + RowCount) % RowCount;
+    public int Count => RowCount + ContentRows;
+    public bool OnStart => Selected == StartRow + ContentRows;
+    public bool OnBack => Selected == BackRow + ContentRows;
+    public void Move(int delta) => Selected = (Selected + delta + Count) % Count;
     /// <summary>P1116 — place the cursor on a row (a pointer tap; the keyboard uses <see cref="Move"/>).</summary>
-    public void Select(int index) => Selected = (index % RowCount + RowCount) % RowCount;
+    public void Select(int index) => Selected = (index % Count + Count) % Count;
     public void Change(int delta)
     {
-        var races = SkirmishOptions.Civilizations;
+        var races = Options.Core.Civilizations;
         int Race(int id) => races[(Array.FindIndex(races, c => c.Id == id) + delta + races.Length) % races.Length].Id;
-        Options = Selected switch
+        Options = (Selected - ContentRows) switch
         {
+            -1 => NextCore(delta),
             0 => Options with { PlayerCiv = Race(Options.PlayerCiv) },
             1 => Options with { EnemyCiv = Race(Options.EnemyCiv) },
             2 => Options with { Size = NextSize(Options.Size, delta) },
@@ -60,8 +90,10 @@ public sealed class SkirmishScreenModel
 
     public string[] Rows =>
     [
-        "Your race: " + SkirmishOptions.Civilizations.First(c => c.Id == Options.PlayerCiv).Name,
-        "Enemy race: " + SkirmishOptions.Civilizations.First(c => c.Id == Options.EnemyCiv).Name,
+        .. ContentRows == 0 ? Array.Empty<string>()
+            : ["Content: " + Options.Core.Name + (Options.Core.IsStock ? "" : $" ({Path.GetFileNameWithoutExtension(Options.Core.FileName)})")],
+        "Your race: " + Options.Core.RaceName(Options.PlayerCiv),
+        "Enemy race: " + Options.Core.RaceName(Options.EnemyCiv),
         $"Size: {Options.Size} {Options.TeamSize}v{Options.TeamSize}",
         "Tech: " + Options.TechMode,
         "Bot difficulty: " + Options.Difficulty,

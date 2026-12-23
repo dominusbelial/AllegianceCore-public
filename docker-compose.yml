@@ -94,6 +94,8 @@ services:
   # P1072_COMPARE_SECONDS / P1072_EVIDENCE_DIR do not enter containers.
   # Desktop Host LAN passes ALLEGIANCE_LAN_PASSWORD privately to its owned bot
   # driver; it is not a server/container setting and must not be set here.
+  # A desktop Skirmish on an expansion core passes ALLEGIANCE_BOT_STATIC_CORE privately to its own bot driver;
+  # it is not a server/container setting and must not be set here.
   # Optional bot owner transfer uses botAuthenticationSecret in the mounted server JSON.
   # null disables the role; keep real credentials in a private config override.
   server:

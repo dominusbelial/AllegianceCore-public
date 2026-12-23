@@ -29,8 +29,12 @@ public sealed record SkirmishOptions
     public int? Seed { get; init; }
     public double ResearchSpeed { get; init; } = 1;
     public bool SpectatorDefault { get; init; }
-    public int PlayerCiv { get; init; } = 25;
-    public int EnemyCiv { get; init; } = 3;
+    /// <summary>P1160b — the core this match runs on. Default: the stock core. An installed expansion core brings
+    /// its own races; the server, the bots and the race list all follow it.</summary>
+    public SkirmishCore Core { get; init; } = SkirmishCore.Stock;
+    private const int DefaultPlayerCiv = 25, DefaultEnemyCiv = 3;
+    public int PlayerCiv { get; init; } = DefaultPlayerCiv;
+    public int EnemyCiv { get; init; } = DefaultEnemyCiv;
     public SkirmishSize Size { get; init; }
     public SkirmishDifficulty Difficulty { get; init; } = SkirmishDifficulty.Normal;
     public SkirmishCommander Commander { get; init; }
@@ -112,6 +116,14 @@ public sealed record SkirmishOptions
 
     public int TeamSize => TeamSizeOf(Size);
 
+    /// <summary>P1160b — these options on another core. A race that core does not have becomes the default one.</summary>
+    public SkirmishOptions On(SkirmishCore core) => this with
+    {
+        Core = core,
+        PlayerCiv = core.RaceName(PlayerCiv) is null ? DefaultPlayerCiv : PlayerCiv,
+        EnemyCiv = core.RaceName(EnemyCiv) is null ? DefaultEnemyCiv : EnemyCiv,
+    };
+
     /// <summary>The team size a <see cref="SkirmishSize"/> denotes. P1116 appends the
     /// panel fleets (<see cref="SkirmishSize.Duo"/> 2v2, <see cref="SkirmishSize.Squad"/>
     /// 4v4) after the five native-scale sizes so every existing enum value keeps its
@@ -183,8 +195,11 @@ public sealed record SkirmishOptions
             if (!HostLan) throw new ArgumentException("Internet hosting requires the multiplayer host listeners.");
             Allegiance.Core.Transport.NatTraversalClient.ValidateLobbyUrl(InternetLobbyUrl);
         }
-        if (!Civilizations.Any(c => c.Id == PlayerCiv) || !Civilizations.Any(c => c.Id == EnemyCiv))
-            throw new ArgumentException("Select a PCore001 civilization");
+        // P1160b — joining players and the panel's packed files only have the stock core (MA-042 and P1191 change that).
+        if (!Core.IsStock && (HostLan || HostInternet || OfflinePanel))
+            throw new ArgumentException($"{Core.Name} can only be played in a local skirmish.");
+        if (Core.RaceName(PlayerCiv) is not { } playerRace || Core.RaceName(EnemyCiv) is not { } enemyRace)
+            throw new ArgumentException($"Select a {Path.GetFileNameWithoutExtension(Core.FileName)} civilization");
         if (TechMode is not ("research" or "unlocked")) throw new ArgumentException("Invalid tech mode");
         if (!Enum.IsDefined(Commander)) throw new ArgumentException("Invalid commander");
         _ = Knobs;
@@ -235,6 +250,7 @@ public sealed record SkirmishOptions
                 MinUpdateHz = HostLan || Size == SkirmishSize.Grand ? new BroadcastConfig().MinUpdateHz : LoopbackMinUpdateHz,
             },
             ArtPath = artwork ?? Allegiance.Core.ExternalPaths.Resolve(Allegiance.Core.ExternalResourceKind.Artwork),
+            StaticCore = Core.FileName,
             Port = HostLan ? HostPort : 0, BindAddress = HostLan ? "0.0.0.0" : "127.0.0.1",
             Discovery = new() { Enabled = HostLan },
             SideSelectAutoSeatSeconds = Speed == SkirmishSpeed.Showcase ? ShowcaseSideSelectAutoSeatSeconds : null,
@@ -252,7 +268,7 @@ public sealed record SkirmishOptions
             {
                 SkirmishPreset = !HostLan,
                 Name = HostLan ? GameName.Trim() : "Skirmish", Password = HostLan ? Password : "", Map = Map, Teams = 2, CivIds = [PlayerCiv, EnemyCiv],
-                SideNames = [Civilizations.First(c => c.Id == PlayerCiv).Name, Civilizations.First(c => c.Id == EnemyCiv).Name],
+                SideNames = [playerRace, enemyRace],
                 // Worker probes and the research commander may occupy additional seats.
                 MaxPlayersPerTeam = TeamSize + (HostLan ? 6 : 10), MaxTeamImbalance = HostLan ? 1 : 0x7fff,
                 ResearchPlans = new() { [0] = "auto", [1] = "auto" },
@@ -360,17 +376,22 @@ public sealed record SkirmishPrefs(
     short Lives = Allegiance.Core.Wire.MissionDef.UnlimitedLives,
     Allegiance.Core.Model.MissionGoals? Goals = null,
     bool AllowFriendlyFire = false,
-    bool AllowAlliedViz = false)
+    bool AllowAlliedViz = false,
+    // P1160b — the expansion core's file name. Left out of the file for the stock core.
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? Core = null)
 {
     public static SkirmishPrefs From(SkirmishOptions o) => new(o.Size, o.Difficulty, o.Commander, o.Speed,
         o.PlayerCiv, o.EnemyCiv, o.TechMode, o.StartAsSpectator, o.SpectatorDefault, o.BotGunners, o.Lives, o.Goals with { },
-        o.AllowFriendlyFire, o.AllowAlliedViz);
+        o.AllowFriendlyFire, o.AllowAlliedViz, o.Core.IsStock ? null : o.Core.FileName);
 
-    public SkirmishOptions ToOptions() => new()
+    /// <summary>The remembered choices as options. A remembered expansion core that is not in
+    /// <paramref name="installed"/> any more falls back to the stock core and stock races.</summary>
+    public SkirmishOptions ToOptions(IReadOnlyList<SkirmishCore>? installed = null) => new SkirmishOptions
     {
         Size = Size, Difficulty = Difficulty, Commander = Commander, Speed = Speed,
         PlayerCiv = PlayerCiv, EnemyCiv = EnemyCiv, TechMode = TechMode,
         StartAsSpectator = StartAsSpectator, SpectatorDefault = SpectatorDefault, BotGunners = BotGunners, Lives = Lives, Goals = Goals is { } goals ? goals with { } : new(),
         AllowFriendlyFire = AllowFriendlyFire, AllowAlliedViz = AllowAlliedViz
-    };
+    }.On((Core is null ? null : installed?.FirstOrDefault(c => c.FileName == Core)) ?? SkirmishCore.Stock);
 }

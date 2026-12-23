@@ -104,6 +104,10 @@ internal sealed partial class BotManager
         // P779b-1 — the medevac exception is scout-only: its Dispenser slot takes
         // the side's best rescue-capable probe launcher instead of a scanner.
         bool rescueProbe = medevacScout && role == Showcase.HullRole.Scout;
+        // P1160b — a race with a fighter of its own flies it instead of a mine-laying scout. In a 5v5 the mine layer
+        // and the boarder are the only two fighter seats, so nobody would fly the new ship at all.
+        if (defensiveMines && TechLoadoutSelector.HasNewFighter(core, shop.Civ, shop.Techs, shop.DockType, shop.Budget))
+            defensiveMines = false;
         // P796 — varied rotation within the SAME legality. Mandated exceptions
         // keep the best selector: bomber strike loadouts (anti-base), support
         // nanite loadouts, medevac scouts (rescue-probe ranking), P877 aleph

@@ -103,6 +103,26 @@ internal static class TechLoadoutSelector
         return best;
     }
 
+    // ── P1160b — an expansion race uses what the expansion gives it ────────
+
+    /// <summary>Of the hulls a side may buy, the ones this run's expansion core adds, when there are any. By score
+    /// alone a new race would soon fly the stock hulls it also has access to. The stock core and the stock races
+    /// never see a difference: they have no such hull.</summary>
+    private static T[] PreferNewHulls<T>(StaticCore core, T[] options, Func<T, short> hull)
+        => Catalog.ExpansionOf(core) is { } expansion && options.Any(o => expansion.NewHulls.Contains(hull(o)))
+            ? [.. options.Where(o => expansion.NewHulls.Contains(hull(o)))] : options;
+
+    /// <summary>True for a gun this run's expansion core adds. A fixed mount takes one before any stock gun: such a
+    /// gun can matter for more than its damage (only hive Lances infect), which the damage score cannot know.</summary>
+    private static Func<DataPartTypeIGC, bool> NewGun(StaticCore core)
+        => Catalog.ExpansionOf(core) is { } expansion ? p => expansion.NewParts.Contains(p.PartId) : _ => false;
+
+    /// <summary>True when the side can buy a fighter that this run's expansion core adds. Never true on the stock core.</summary>
+    internal static bool HasNewFighter(StaticCore core, short civId, TechTreeBitMask techs, short dockTypeId, long budget)
+        => Catalog.ExpansionOf(core) is { } expansion
+            && Select(core, civId, Showcase.HullRole.Fighter, techs, dockTypeId, budget: budget) is { } best
+            && expansion.NewHulls.Contains(best.HullId);
+
     // ── P796 — loadout variety within legality ─────────────────────────────
 
     /// <summary>Immutable per-side usage snapshot the pure varied selector
@@ -139,6 +159,8 @@ internal static class TechLoadoutSelector
             && Showcase.IsPlayerBuyable(c.Core, h) && EligibleRole(h, role, fallbackPool)
             && !SuccessorUpgrade.HullIsObsolete(c.Core, h, c.Local, c.Techs)).OrderBy(h => h.HullId).ToArray();
         if (hulls.Length == 0) return null;
+        hulls = PreferNewHulls(core, hulls, h => h.HullId);
+        var newGun = NewGun(core);
 
         var rng = new Random(unchecked((int)StableHash(variety.Seed, variety.Ordinal, civId, dockTypeId, (short)role)));
         // Hull pick: least-used group first; weighted inside the group so the
@@ -167,6 +189,7 @@ internal static class TechLoadoutSelector
                 && spent + PartPrice(p, 1) <= c.Budget)
             .Select(p => (Part: p, Mount: mounts.FirstOrDefault(m => hull.CanMountPart(p, m))))
             .Where(x => hull.CanMountPart(x.Part, x.Mount)).ToArray();
+        if (primaryCandidates.Any(x => newGun(x.Part))) primaryCandidates = [.. primaryCandidates.Where(x => newGun(x.Part))];
         if (primaryCandidates.Length == 0) return null; // automatic steering needs a damaging fixed gun
         var primary = WeightedPick(rng, LeastUsedGroup(primaryCandidates,
             x => variety.PartUse.GetValueOrDefault(x.Part.PartId),
@@ -181,7 +204,7 @@ internal static class TechLoadoutSelector
         {
             var gun = legal.Where(p => p.Type is DataPartTypeIGC.Weapon w && hull.CanMountPart(p, mount)
                     && w.EnergyPerShot <= energy && w.CAmmoPerShot <= ammo && spent + PartPrice(p, 1) <= c.Budget)
-                .OrderByDescending(p => WeaponScore(c.Core, p, role)).ThenBy(p => p.PartId)
+                .OrderByDescending(newGun).ThenByDescending(p => WeaponScore(c.Core, p, role)).ThenBy(p => p.PartId)
                 .FirstOrDefault(p => WeaponScore(c.Core, p, role) > 0);
             if (gun.Type is null) continue;
             Add(gun, mount, 1);
@@ -347,6 +370,7 @@ internal static class TechLoadoutSelector
             return strike is null ? null : Describe(c, role, strike.HullId, strike.Parts, strike);
         }
         var options = new List<Selection>();
+        var newGun = NewGun(c.Core);
         foreach (var h in c.Core.HullTypes.Values.Where(h => c.Hulls.Contains(h.HullId)
                      && (boarding ? h.GroupId >= 0 && h.HasCapability(DataHullTypeIGC.HabmBoard)
                          : Showcase.IsPlayerBuyable(c.Core, h) && EligibleRole(h, role, fallbackPool))
@@ -362,7 +386,7 @@ internal static class TechLoadoutSelector
             {
                 var gun = legal.Where(p => p.Type is DataPartTypeIGC.Weapon w && h.CanMountPart(p, mount)
                         && w.EnergyPerShot <= energy && w.CAmmoPerShot <= ammo && spent + PartPrice(p, 1) <= c.Budget)
-                    .OrderByDescending(p => WeaponScore(c.Core, p, role)).ThenBy(p => p.PartId)
+                    .OrderByDescending(newGun).ThenByDescending(p => WeaponScore(c.Core, p, role)).ThenBy(p => p.PartId)
                     .FirstOrDefault(p => WeaponScore(c.Core, p, role) > 0);
                 if (gun.Type is null) continue;
                 Add(gun, mount, 1);
@@ -414,7 +438,8 @@ internal static class TechLoadoutSelector
         // has no gunship.
         if (role == Showcase.HullRole.Heavy && options.Any(o => IsGunship(c.Core, o.HullId)))
             options.RemoveAll(o => !IsGunship(c.Core, o.HullId));
-        return options.OrderByDescending(o => role == Showcase.HullRole.Scout && !preferMines && HasCloak(c.Core, o.Parts))
+        return PreferNewHulls(c.Core, options.ToArray(), o => o.HullId)
+            .OrderByDescending(o => role == Showcase.HullRole.Scout && !preferMines && HasCloak(c.Core, o.Parts))
             .ThenByDescending(o => HullScore(c.Core.HullTypes[o.HullId], role))
             .ThenByDescending(o => o.Parts.Sum(p => WeaponScore(c.Core, Part(c.Core, p.PartId), role)))
             .ThenBy(o => o.HullId).FirstOrDefault();

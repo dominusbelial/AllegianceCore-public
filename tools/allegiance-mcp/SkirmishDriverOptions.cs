@@ -29,6 +29,10 @@ public sealed record SkirmishBotSettings
     public bool Gunners { get; init; } = true;
     /// <summary>Artwork root the bots already resolved (<c>config.ArtPath</c>).</summary>
     public string? ArtworkPath { get; init; }
+    /// <summary>P1160b — the file name of the core the server runs, when it is not the stock one. The driver reads
+    /// it from the same artwork root. Null: <c>PCore001.igc</c>.</summary>
+    public const string StaticCoreEnvVar = "ALLEGIANCE_BOT_STATIC_CORE";
+    public string? StaticCore { get; init; }
     /// <summary>P1114 — a LAN host's password reaches the bots like the child's
     /// <c>ALLEGIANCE_LAN_PASSWORD</c>, and the parent's privilege secret is removed.</summary>
     public string? LanPassword { get; init; }
@@ -46,6 +50,7 @@ public sealed record SkirmishBotSettings
             ["ALLEGIANCE_BOT_REACTION"] = Reaction.ToString(CultureInfo.InvariantCulture),
             ["ALLEGIANCE_BOT_AGGRESSION"] = Aggression.ToString(CultureInfo.InvariantCulture),
             ["ALLEGIANCE_GUNNERS"] = Gunners ? "on" : "off",
+            [StaticCoreEnvVar] = StaticCore,
         };
         // The child only receives this when it is enabled; otherwise it keeps the
         // value it inherited, which is this process's value here.

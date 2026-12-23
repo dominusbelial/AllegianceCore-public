@@ -1,4 +1,5 @@
 using Allegiance.Core;
+using Allegiance.Core.Content;
 using Allegiance.Core.Model;
 using Allegiance.Core.Wire;
 
@@ -23,7 +24,10 @@ internal static class Catalog
     /// bot decision paths, and an uncached resolve reads local config from disk on every call.</summary>
     internal static string ArtRoot => Current().Root;
 
-    private sealed record CoreEntry(int Generation, string Root, Lazy<StaticCore> Core);
+    /// <summary>P1160b — <paramref name="Core"/> is the run's core: the stock one unless the host names another
+    /// (<see cref="SkirmishBotSettings.StaticCoreEnvVar"/>). <paramref name="Expansion"/> is what that core adds to
+    /// the stock one, null for a stock run.</summary>
+    private sealed record CoreEntry(int Generation, string Root, string File, Lazy<StaticCore> Core, Lazy<ExpansionCore?> Expansion);
     private static volatile CoreEntry? _core;
 
     private static CoreEntry Current()
@@ -33,16 +37,34 @@ internal static class Catalog
         if (entry is not null && entry.Generation == generation) return entry;
         string? value = DriverEnvironment.Get(ExternalPaths.ArtworkEnvVar);
         string root = string.IsNullOrWhiteSpace(value) ? ExternalPaths.Resolve(ExternalResourceKind.Artwork) : value.Trim();
-        // Same root as before (e.g. a second run with the same artwork): keep the loaded core.
-        var core = entry is not null && string.Equals(entry.Root, root, StringComparison.Ordinal)
-            ? entry.Core
-            : new Lazy<StaticCore>(() => StaticCore.Load(IgcReader.ParseFile(Path.Combine(root, "PCore001.igc"))));
-        var fresh = new CoreEntry(generation, root, core);
+        string? named = DriverEnvironment.Get(SkirmishBotSettings.StaticCoreEnvVar);
+        string file = string.IsNullOrWhiteSpace(named) ? ExpansionCore.StockFile : named.Trim();
+        // Same core as before (e.g. a second run with the same artwork): keep the loaded one.
+        var fresh = entry is not null && string.Equals(entry.Root, root, StringComparison.Ordinal)
+            && string.Equals(entry.File, file, StringComparison.Ordinal)
+            ? entry with { Generation = generation } : Entry(generation, root, file);
         _core = fresh;
         return fresh;
     }
 
+    private static CoreEntry Entry(int generation, string root, string file)
+    {
+        StaticCore Load(string name) => StaticCore.Load(IgcReader.ParseFile(Path.Combine(root, name)));
+        var core = new Lazy<StaticCore>(() => Load(file));
+        return new(generation, root, file, core, new(() =>
+            file == ExpansionCore.StockFile || !File.Exists(Path.Combine(root, ExpansionCore.StockFile)) ? null
+                : ExpansionCore.Compare(file, Load(ExpansionCore.StockFile), core.Value)));
+    }
+
     public static StaticCore RepresentativeCore() => Current().Core.Value;
+
+    /// <summary>P1160b — what <paramref name="core"/> adds to the stock game when it is this run's expansion core;
+    /// null for the stock core and for any other core instance.</summary>
+    internal static ExpansionCore? ExpansionOf(StaticCore core)
+    {
+        var entry = Current();
+        return entry.File != ExpansionCore.StockFile && ReferenceEquals(entry.Core.Value, core) ? entry.Expansion.Value : null;
+    }
 
     // ── Hull resolution (mirror of vizfight's HullNameMap + substring match) ──
 
@@ -98,7 +120,7 @@ internal static class Catalog
     /// caller having to name one.</summary>
     public static Hull DefaultFighterHull()
     {
-        var (hull, _) = Fight.Value;
+        var (hull, _) = Fight();
         return new Hull(hull.HullId, hull.Name);
     }
 
@@ -773,9 +795,10 @@ internal static class Catalog
     /// <summary>The same fightable fighter + weapon pair vizfight selects: the
     /// first hull with energy/ammo + a fixed hardpoint, and the cheapest
     /// dispersion-0 weapon with real projectile power that hull can feed.</summary>
-    private static readonly Lazy<(DataHullTypeIGC hull, DataPartTypeIGC.Weapon weapon)> Fight = new(() =>
+    private static (DataHullTypeIGC hull, DataPartTypeIGC.Weapon weapon) Fight()
     {
         var core = RepresentativeCore();
+        if (_fight is { } known && ReferenceEquals(known.Core, core)) return (known.Hull, known.Weapon);
         foreach (var hull in core.HullTypes.Values
                      .Where(h => h.MaxEnergy > 0 && h.MaxAmmo > 0 && h.Hardpoints.Length > 0 && h.Hardpoints[0].Fixed)
                      .OrderBy(h => h.HullId))
@@ -786,16 +809,22 @@ internal static class Catalog
                          .OrderBy(w => w.EnergyPerShot))
             {
                 if (core.ProjectileTypes.TryGetValue(p.ProjectileTypeId, out var pt) && pt.Power > 0f)
+                {
+                    _fight = new(core, hull, p);
                     return (hull, p);
+                }
             }
         }
         throw new InvalidOperationException("no fightable hull+weapon in the representative core");
-    });
+    }
+    // Kept per core: one process can host runs on different cores, one after another.
+    private sealed record FightChoice(StaticCore Core, DataHullTypeIGC Hull, DataPartTypeIGC.Weapon Weapon);
+    private static volatile FightChoice? _fight;
 
     private static short? OuterWeaponPartId()
     {
         var core = RepresentativeCore();
-        var (hull, weapon) = Fight.Value;
+        var (hull, weapon) = Fight();
         foreach (var p in core.PartTypes.Values.Where(p => p.EquipmentType == EquipmentType.Weapon))
         {
             if (p.Type is DataPartTypeIGC.Weapon w && w.ProjectileTypeId == weapon.ProjectileTypeId

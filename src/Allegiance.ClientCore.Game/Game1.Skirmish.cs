@@ -57,6 +57,8 @@ public sealed partial class Game1
         if (!_skirmishRememberedApplied)
         {
             _skirmishRememberedApplied = true;
+            // P1160b — one search per run of the game, when the screen is first needed.
+            _skirmishScreen.Offer(SkirmishCore.Installed(_serverArtworkPath));
             if (!_skirmishSeededByBenchmark && IntroPreferences.Load().Skirmish is { } remembered)
                 _skirmishScreen.ApplyRemembered(remembered);
         }
@@ -82,7 +84,7 @@ public sealed partial class Game1
     /// (the Android panel has no keyboard).</summary>
     private void ActivateSkirmishRow()
     {
-        if (_skirmishScreen.Selected == SkirmishScreenModel.StartRow)
+        if (_skirmishScreen.OnStart)
         {
             _skirmishError = "";
             _skirmishNotRemembered = false;
@@ -90,7 +92,7 @@ public sealed partial class Game1
             string pilot = _pilotBuf.Length > 0 ? _pilotBuf.ToString() : _playerName;
             BeginSkirmish(choices, pilot);
         }
-        else if (_skirmishScreen.Selected == SkirmishScreenModel.BackRow) _introView = IntroView.Main;
+        else if (_skirmishScreen.OnBack) _introView = IntroView.Main;
         else _skirmishScreen.Change(1);
     }
 
@@ -142,7 +144,7 @@ public sealed partial class Game1
                 }
                 case IntroView.SkirmishSetup:
                 {
-                    int hit = IntroScreenModel.HitRow(IntroLayout.Compute(vp.Width, vp.Height, SkirmishScreenModel.RowCount).Rows, x, y);
+                    int hit = IntroScreenModel.HitRow(IntroLayout.Compute(vp.Width, vp.Height, _skirmishScreen.Count).Rows, x, y);
                     if (hit < 0) break;
                     _skirmishScreen.Select(hit);
                     ActivateSkirmishRow();
