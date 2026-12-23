@@ -32,3 +32,6 @@ using System.Runtime.CompilerServices;
 // RS-H17: config-only oracle; never boots a world or binds a listener.
 [assembly: InternalsVisibleTo("config-dump")]
 [assembly: InternalsVisibleTo("rs-oracle-runner")]
+
+// NG2 — the shield-flare capture places the enemy ship beside the pilot (ShipSpawner).
+[assembly: InternalsVisibleTo("ng2-shield-flares-proof")]

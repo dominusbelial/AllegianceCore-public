@@ -4,6 +4,21 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## NG2 — shield flares on every shield hit (2026-12-22)
+
+One Fast sweep: **18,273 cases; 18,261 passed / 5 failed / 7 not executed, 727.5 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 13.151 s, P744 factor 1.315). SDK 10.0.405, shared machine.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as FX2 | Ledgered golden mismatch |
+| `CommandedDroneBuildKeyLiveTests.Live_client_commands_builder_drone_to_build_creating_real_station` | construction did not register | pass / pass / pass | Ledgered construction receipt timing |
+| `LiveCombatScoringTests.Real_two_peer_kill_updates_both_player_scores` | no KILL_SHIP within budget | 8 of 8 passed (more runs because NG2 touches combat) | Ledgered receipt timeout |
+| `MissionRotationLiveTests.Finished_mission_rotates_to_fresh_notstarted_and_new_joiner_starts` | empty collection, `MissionRotationLiveTests.cs:181` | 14 of 15 passed; the one failure's message was not captured | Ledgered intermittent (P947 saw about 12% alone) |
+
+Six Fast executions exceeded the limit: P796 civ 35 (24.26 s), P814b turret carrier (23.44 s), SC2 nanite civ 25
+(21.92 s) and civ 3 (13.57 s), P999 civ 5 (18.47 s) and P817 idle miner cycle (15.17 s).
+
 ## FX2 — explosion tuning (2026-12-22)
 
 One Fast sweep: **18,172 cases; 18,161 passed / 4 failed / 7 not executed, 733.8 s, FAIL** (Fast

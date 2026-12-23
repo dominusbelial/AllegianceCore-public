@@ -257,12 +257,57 @@ public class ShieldFlareParticlesTests
     public void At_most_four_flares_per_ship_matches_native_cap()
     {
         var pool = new ShieldFlareParticles();
-        for (int i = 0; i < 6; i++)
-            EmitOne(pool, new SimVec(0, 1, 0), radius: 10f + 10f * i);
-        Assert.Equal(ShieldFlareParticles.MaxFlaresPerShip, pool.ActiveCount);
-        // Retained are the four newest (radii 30,40,50,60).
-        var radii = pool.Enumerate().Select(v => v.Radius).OrderBy(r => r).ToArray();
-        Assert.Equal(new[] { 30f, 40f, 50f, 60f }, radii);
+        var added = Enumerable.Range(0, 6).Select(i => pool.Emit(TARGET, ShipCenter, new Orientation(),
+            ShipCenter + new SimVec(0, 1, 0), new SimVec(1, 1, 1), 10f + 10f * i, 1f)).ToArray();
+        Assert.Equal(new[] { true, true, true, true, false, false }, added);
+        // The first four stay; native refuses the rest (trekigc.cpp:1626).
+        Assert.Equal(new[] { 10f, 20f, 30f, 40f }, pool.Enumerate().Select(v => v.Radius));
+        pool.Update(ShieldFlareParticles.LifetimeSeconds);
+        EmitOne(pool, new SimVec(0, 1, 0));                 // room again once they burn out
+        Assert.Equal(1, pool.ActiveCount);
+    }
+
+    // ── NG2: a flare belongs to its ship (thinggeo.cpp:1482-1495, 1596-1609) ──
+
+    [Fact]
+    public void Follow_moves_and_turns_the_flare_with_its_ship()
+    {
+        var pool = new ShieldFlareParticles();
+        EmitOne(pool, new SimVec(0, 0, 1));
+        var turned = new Orientation();
+        turned.Yaw(1.2f);
+        var centre = ShipCenter + new SimVec(300, -20, 7);
+        for (int i = 0; i < 20; i++) pool.Follow(_ => (centre, turned, -1));   // no drift from repeating it
+        var v = Assert.Single(pool.Enumerate());
+        var expected = turned.Times(new SimVec(0, 0, 1));
+        Assert.Equal(centre, v.Center);
+        Assert.True((v.Direction - expected).Length() < 1e-4f);
+        Assert.True((v.HitWorldPos - (centre + expected * RADIUS)).Length() < 1e-2f);
+    }
+
+    [Fact]
+    public void Follow_hides_flares_of_an_undrawn_ship_but_they_still_age_and_count()
+    {
+        var pool = new ShieldFlareParticles();
+        for (int i = 0; i < 4; i++) EmitOne(pool, new SimVec(0, 1, 0));
+        pool.Follow(_ => null);
+        Assert.Empty(pool.Enumerate());
+        Assert.False(pool.Emit(TARGET, ShipCenter, new Orientation(), ShipCenter, new SimVec(1, 1, 1), 1f, 1f));
+        pool.Update(ShieldFlareParticles.LifetimeSeconds * 0.5f);
+        pool.Follow(_ => (ShipCenter, new Orientation(), -1));
+        Assert.Equal(4, pool.Enumerate().Count());
+        Assert.All(pool.Enumerate(), v => Assert.Equal(0.5f, v.RemainingFrac, 3));
+    }
+
+    [Fact]
+    public void Follow_drops_the_flares_when_the_ship_becomes_another_hull()
+    {
+        var pool = new ShieldFlareParticles();
+        pool.Emit(TARGET, ShipCenter, new Orientation(), ShipCenter, new SimVec(1, 1, 1), 1f, 1f, hullId: 5);
+        pool.Follow(_ => (ShipCenter, new Orientation(), 5));
+        Assert.Equal(1, pool.ActiveCount);
+        pool.Follow(_ => (ShipCenter, new Orientation(), 6));   // ejected: the pod is a new model
+        Assert.Equal(0, pool.ActiveCount);
     }
 
     [Fact]

@@ -557,8 +557,7 @@ public sealed partial class Game1
                 {
                     // In cockpit mode the local hull is not drawn — you are inside
                     // it; every OTHER known ship still renders normally.
-                    if ((_cameraMode == CameraMode.Cockpit && (id == me || id == _turretCarrierId)) || (_cameraMode == CameraMode.DroneCockpit && id == _commandee?.Id))
-                        continue;
+                    if (InsideHull(id, me)) continue;
 
                     if (!_frame.DrawShips.Contains(id)) continue;
                     var xnaPos = PoseConverter.ToXna(pose.Position);
@@ -1439,54 +1438,22 @@ public sealed partial class Game1
                 _drawHullHitFlashes.AddRange(_hullHitParticles.EnumerateFlashes());
                 _hullHitSparkRenderer.Draw(_drawHullHitViews, _drawHullHitFlashes, cameraEye, view, proj);
 
-                // P463b — the shield-hit flare (native ThingGeo::AddFlare,
-                // thinggeo.cpp:1243-1301; fired from CshieldIGC::ApplyDamage,
-                // src/Igc/shieldIGC.cpp:170-171). Drains the SAME this-frame
-                // hits the spark pass used (_pendingHullHits, already filtered
-                // to the local ship's own sector above), but only the
-                // shield-ABSORBED case — a hull strike spawns the spark, never
-                // the flare (native fires AddHullHit for hull-or-worse only,
-                // projectileIGC.cpp:224). For each absorbed hit, resolve the
-                // struck ship's real centre + render scale (P333
-                // 0.5 × HullType.Length) under the Gate and emit a flare on its
-                // shield toward the hit; the pool ages and fades each over
-                // native's 0.75&#8209;s life and the renderer draws them additively on
-                // top of the scene. Visible on our own ship in chase view
-                // (TargetId == MyShipId is a normal world.Ships member) and on
-                // every other ship.
-                foreach (var hit in _pendingHullHits)
-                {
-                    if (!hit.AbsorbedByShield) continue;
-                    SimVec flareCentre;
-                    float shieldRadius;
-                    Orientation? shipOrient = null;
-                    short hullId = -1;
+                // P463b / NG2 — shield flares (native ThingGeo::AddFlare,
+                // thinggeo.cpp:1243-1311). One per SHIELD_FLARE(222), on ships whose
+                // hull is drawn this frame; native keeps them in the ship's own
+                // geometry, so they follow it and are hidden with it. A second VR eye
+                // redraws the same frame and must not add them again.
+                if (!VrRepeatPass)
+                    foreach (var hit in _pendingShieldFlares)
                     {
-                        if (_frame.Ships.TryGetValue(hit.TargetId, out var tgt) && tgt.Latest is { } tu)
-                        {
-                            flareCentre = tu.Position;
-                            shipOrient = tu.Orientation;
-                            hullId = tgt.HullId;
-                            float tl = HullLength(tgt.HullId);
-                            shieldRadius = tl > 0f
-                                ? 0.5f * tl
-                                : (hit.Radius > 0f ? hit.Radius : Rendering.ShieldFlareParticles.ShipRadiusDefault);
-                        }
-                        else
-                        {
-                            flareCentre = hit.Position;
-                            shieldRadius = hit.Radius > 0f ? hit.Radius : Rendering.ShieldFlareParticles.ShipRadiusDefault;
-                        }
+                        if (DrawnHull(hit.ShipId, me) is not { } struck || struck.HullId != hit.HullId) continue;
+                        float length = HullLength(struck.HullId);
+                        float shieldRadius = length > 0f ? 0.5f * length : Rendering.ShieldFlareParticles.ShipRadiusDefault;
+                        var (ellipse, meshRadius) = ResolveShieldEllipse(struck.HullId, shieldRadius);
+                        _shieldFlareParticles.Emit(hit.ShipId, struck.Center, struck.Orientation,
+                            struck.Center + hit.Offset, ellipse, shieldRadius, meshRadius, struck.HullId);
                     }
-                    // P569 — snapshot the struck ship's shield ellipsoid + mesh
-                    // radius (native AddFlare inputs) so the renderer wraps the
-                    // curved lens30 cap onto the shield.
-                    var (ellipse, meshRadius) = ResolveShieldEllipse(hullId, shieldRadius);
-                    _shieldFlareParticles.Emit(
-                        hit.TargetId, flareCentre,
-                        shipOrient ?? Orientation.Identity,
-                        hit.Position, ellipse, shieldRadius, meshRadius);
-                }
+                _shieldFlareParticles.Follow(id => DrawnHull(id, me));
                 _drawShieldFlares.Clear();
                 _drawShieldFlares.AddRange(_shieldFlareParticles.Enumerate());
                 _shieldFlareRenderer.Draw(_drawShieldFlares, cameraEye, view, proj);
@@ -2069,7 +2036,7 @@ public sealed partial class Game1
         // the depth silhouettes match exactly what the color pass can draw.
         foreach (var (id, pose) in _poses)
         {
-            if ((_cameraMode == CameraMode.Cockpit && (id == me || id == _turretCarrierId)) || (_cameraMode == CameraMode.DroneCockpit && id == _commandee?.Id)) continue;
+            if (InsideHull(id, me)) continue;
             if (!_frame.DrawShips.Contains(id)) continue;
             // P628 — far-tier ships draw as sprites, not models: no depth
             // silhouette (their tiny point must not occlude soft smoke oddly).
@@ -2781,6 +2748,17 @@ public sealed partial class Game1
         if (civKey is null) return null;
         return _hullResolver.ResolveAsset(civKey, hullId, _shopCatalog);
     }
+
+    /// <summary>The camera sits inside this ship, so its hull is not drawn.</summary>
+    private bool InsideHull(short id, short me) =>
+        (_cameraMode == CameraMode.Cockpit && (id == me || id == _turretCarrierId))
+        || (_cameraMode == CameraMode.DroneCockpit && id == _commandee?.Id);
+
+    /// <summary>NG2 — the pose and hull a ship is drawn with this frame, or null if it is not drawn.</summary>
+    private (SimVec Center, Orientation Orientation, short HullId)? DrawnHull(short id, short me) =>
+        !InsideHull(id, me) && _frame.DrawShips.Contains(id) && _poses.TryGetValue(id, out var pose)
+            && _frame.Ships.TryGetValue(id, out var ship)
+            ? (pose.Position, pose.Orientation, ship.HullId) : null;
 
     /// <summary>
     /// P569 — per-hull cache of the shield-flare cap's native inputs: the

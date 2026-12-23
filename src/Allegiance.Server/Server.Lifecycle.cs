@@ -968,6 +968,7 @@ public sealed partial class Server
         _host.ProjectileHit = BroadcastProjectileHullHit;      // P364: wire the site's ProjectileHitEvent to the wire broadcast
         _host.HullHit = BroadcastHullHit;                       // P762: drilling-builder AddHullHit debris
         _host.VictimDamaged = BroadcastVictimDamaged;          // P623: wire the site's VictimDamagedEvent to the targeted unicast
+        _host.ShieldFlared = BroadcastShieldFlare;             // NG2: shield hits, to those who can see the struck ship
         _host.Collision = BroadcastCollision;                  // P463c: wire the site's CollisionEvent to the wire broadcast
         _host.WeaponReadyNotification = BroadcastWeaponReady;
         _host.LoadoutChange = BroadcastLoadoutChange;          // P173: wire the site's LoadoutChangeEvent to the wire broadcast

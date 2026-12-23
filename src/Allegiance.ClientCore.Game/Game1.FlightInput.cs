@@ -2537,6 +2537,7 @@ public sealed partial class Game1
                 _warpRenderer?.ResetTransits();
                 _pendingTeleportBurst = null;
                 _pendingHullHits.Clear();
+                _pendingShieldFlares.Clear();
                 _lastSparkPose.Clear();          // P781 — frame-velocity history is per-view
                 _ripcordSpeedByHull.Clear();     // P781 — re-resolve hull ripcord speeds per view
             }

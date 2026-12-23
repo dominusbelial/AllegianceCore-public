@@ -27,12 +27,12 @@ public readonly record struct ShieldFlareView(
     float MeshRadius);
 
 /// <summary>
-/// The pure, MonoGame-free flare pool for shield-absorbed hits (P463b, P569) —
+/// The pure, MonoGame-free flare pool for shield hits (P463b, P569, NG2) —
 /// a faithful port of native <c>ThingGeo::AddFlare</c>
 /// (<c>effect/thinggeo.cpp:1243-1301</c>), the client cue that lights up the
-/// struck ship's shield where a shield-absorbed hit lands. Native fires it from
+/// struck ship's shield where a hit lands. Native fires it from
 /// <c>CshieldIGC::ApplyDamage</c> (<c>src/Igc/shieldIGC.cpp:170-171</c>): every
-/// shield-absorbed strike (except a <c>c_dmgidNoFlare</c> type) calls
+/// hit on a working shield (except a <c>c_dmgidNoFlare</c> type) calls
 /// <c>m_ship-&gt;GetThingSite()-&gt;AddFlare(timeCollision, deltaP, 0,
 /// GetEllipseEquation())</c>, which lands in <c>TrekIGC::ThingSiteImpl::AddFlare</c>
 /// (<c>src/WinTrek/trekigc.cpp:1624-1640</c>) and there the client-side
@@ -61,9 +61,12 @@ public readonly record struct ShieldFlareView(
 /// is the struck ship's native-mesh extent (<see cref="NativeShipResolver.MergedExtents"/>),
 /// the client's proxy for native's hull hit-test <c>GetEllipseEquation()</c>;
 /// it degrades to a sphere of <c>0.5·Length</c> when the native mesh is
-/// unavailable. The <c>c_dmgidNoFlare</c> exemption and the
-/// <c>GetFlareCount() &lt; 4</c> cap are reproduced (the latter per-ship here,
-/// via <see cref="Emit"/>'s eviction of that target's oldest).</para>
+/// unavailable. The server applies the <c>c_dmgidNoFlare</c> exemption
+/// (<c>Ship.ReceiveDamage</c>); <see cref="Emit"/> refuses a ship's fifth flare.</para>
+/// <para><b>NG2 — a flare belongs to its ship.</b> Native keeps flares in the struck
+/// ship's own geometry (<c>m_pgroupFlares</c>, drawn under its pose, thinggeo.cpp:1482-1495):
+/// they move and turn with it, are not drawn while it is not, and go when its model goes.
+/// <see cref="Follow"/> does the same once per frame.</para>
 /// </remarks>
 public sealed class ShieldFlareParticles
 {
@@ -85,11 +88,13 @@ public sealed class ShieldFlareParticles
     /// <summary>Default fixed pool capacity (well above any realistic
     /// simultaneous flare load; each flare is 0.75&#8209;s and capped at four
     /// per ship).</summary>
-    public const int DefaultCapacity = 64;
+    public const int DefaultCapacity = 256;
 
     private struct Slot
     {
         public short Target;
+        public short HullId;
+        public bool Hidden;
         public Vector3 Center;
         public Vector3 Direction;
         public Orientation ShipOrientation;
@@ -119,8 +124,7 @@ public sealed class ShieldFlareParticles
     /// (thinggeo.cpp:1243-1301): snapshot the struck ship's pose and shield
     /// ellipsoid so the renderer can place a curved <c>lens30</c> cap wrapped
     /// onto the shield (P569). Honors the native per-ship cap of
-    /// <see cref="MaxFlaresPerShip"/> by evicting that target's oldest flare
-    /// when full (trekigc.cpp:1626).
+    /// <see cref="MaxFlaresPerShip"/> by refusing the new flare (trekigc.cpp:1626).
     /// </summary>
     /// <param name="target">The struck ship's object id (per-ship cap key).</param>
     /// <param name="shipCenter">The struck ship's world centre.</param>
@@ -137,15 +141,25 @@ public sealed class ShieldFlareParticles
     /// to <see cref="ShipRadiusDefault"/>.</param>
     /// <param name="meshRadius">The struck ship's mesh-bounding radius (native
     /// <c>m_radiusMesh</c>); ≤ 0 falls back to <paramref name="shieldRadius"/>.</param>
-    public void Emit(
+    /// <param name="hullId">The struck ship's hull, so <see cref="Follow"/> can drop the
+    /// flare when the ship changes model.</param>
+    /// <returns>False when the ship already has its four flares.</returns>
+    public bool Emit(
         short target,
         Vector3 shipCenter,
         Orientation shipOrientation,
         Vector3 hitWorldPos,
         Vector3 shieldEllipse,
         float shieldRadius,
-        float meshRadius)
+        float meshRadius,
+        short hullId = -1)
     {
+        // Native admission: only while GetFlareCount() < 4 (trekigc.cpp:1626).
+        int same = 0;
+        foreach (var slot in _slots)
+            if (slot.Target == target) same++;
+        if (same >= MaxFlaresPerShip) return false;
+
         float radius = shieldRadius > 0f ? shieldRadius : ShipRadiusDefault;
         if (meshRadius <= 0f) meshRadius = radius;
 
@@ -160,13 +174,6 @@ public sealed class ShieldFlareParticles
             shieldEllipse.Y > 0f ? shieldEllipse.Y : radius,
             shieldEllipse.Z > 0f ? shieldEllipse.Z : radius);
 
-        // Native per-ship admission cap: while GetFlareCount() < 4 (trekigc.cpp:1626).
-        int same = 0;
-        for (int i = 0; i < _slots.Count; i++)
-            if (_slots[i].Target == target) same++;
-        if (same >= MaxFlaresPerShip)
-            RemoveOldestFor(target);
-
         // Pool capacity guard (evict the global oldest when full).
         if (_slots.Count >= DefaultCapacity)
             RemoveOldest();
@@ -174,6 +181,7 @@ public sealed class ShieldFlareParticles
         _slots.Add(new Slot
         {
             Target = target,
+            HullId = hullId,
             Center = shipCenter,
             Direction = dirUnit,
             ShipOrientation = shipOrientation ?? Orientation.Identity,
@@ -183,12 +191,40 @@ public sealed class ShieldFlareParticles
             MeshRadius = meshRadius,
             AgeSec = 0f,
         });
+        return true;
+    }
+
+    /// <summary>NG2 — keep every flare on its ship. <paramref name="drawn"/> gives the pose and
+    /// hull a ship is drawn with this frame, or null if it is not drawn: its flares are then
+    /// hidden, but still age and count towards the limit (<c>m_bVisible</c> gates only the
+    /// drawing, thinggeo.cpp:1596-1609). A new hull is a new model, which has no flares.</summary>
+    public void Follow(System.Func<short, (Vector3 Center, Orientation Orientation, short HullId)?> drawn)
+    {
+        for (int i = _slots.Count - 1; i >= 0; i--)
+        {
+            var s = _slots[i];
+            if (drawn(s.Target) is not { } ship) s.Hidden = true;
+            else if (ship.HullId != s.HullId)
+            {
+                _slots.RemoveAt(i);
+                continue;
+            }
+            else
+            {
+                var offset = ship.Orientation.Times(s.ShipOrientation.TimesInverse(s.HitWorldPos - s.Center));
+                s.Hidden = false;
+                s.Center = ship.Center;
+                s.ShipOrientation = ship.Orientation.Copy();   // the caller may keep turning its own
+                s.HitWorldPos = ship.Center + offset;
+                s.Direction = offset.LengthSquared() > 1e-12f ? offset.Normalize() : s.Direction;
+            }
+            _slots[i] = s;
+        }
     }
 
     /// <summary>
     /// Age every live flare one frame and expire those past the native 0.75&#8209;s
-    /// lifetime (<c>TimedGeo</c>, thinggeo.cpp:1304). Flares are static on the
-    /// shield (no translation over their short life), so only the age moves.
+    /// lifetime (<c>TimedGeo</c>, thinggeo.cpp:1304). <see cref="Follow"/> moves them.
     /// </summary>
     public void Update(float dtSec)
     {
@@ -209,6 +245,7 @@ public sealed class ShieldFlareParticles
     {
         foreach (var s in _slots)
         {
+            if (s.Hidden) continue;
             float rem = (LifetimeSeconds - s.AgeSec) / LifetimeSeconds;
             if (rem < 0f) rem = 0f;
             yield return new ShieldFlareView(
@@ -224,19 +261,5 @@ public sealed class ShieldFlareParticles
     {
         if (_slots.Count == 0) return;
         _slots.RemoveAt(0);
-    }
-
-    /// <summary>Remove the oldest slot belonging to <paramref name="target"/>
-    /// (to honour the per-ship cap).</summary>
-    private void RemoveOldestFor(short target)
-    {
-        for (int i = 0; i < _slots.Count; i++)
-        {
-            if (_slots[i].Target == target)
-            {
-                _slots.RemoveAt(i);
-                return;
-            }
-        }
     }
 }

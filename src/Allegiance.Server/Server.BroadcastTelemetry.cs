@@ -612,6 +612,7 @@ public sealed partial class Server
             218 => "SHIPWARNINGUPDATE",
             220 => "OWNSHIPCLOAKUPDATE",
             221 => "GUNFIREBATCH",
+            222 => "SHIELDFLARE",
             853 => "MINESTRENGTH",
             991 => "TIMESCALEUPDATE",
             992 => "RESEARCHBRIEFING",

@@ -624,6 +624,10 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
     public void VictimDamagedEvent(short attackerShipId, short victimShipId, float damage) =>
         VictimDamaged?.Invoke(attackerShipId, victimShipId, damage);
 
+    /// <summary>NG2 — receives every <see cref="IIgcSite.ShieldFlareEvent"/> on the simulation thread.</summary>
+    public Action<Ship, Vector3>? ShieldFlared;
+    public void ShieldFlareEvent(Ship ship, Vector3 deltaP) => ShieldFlared?.Invoke(ship, deltaP);
+
     /// <summary>
     /// Optional hook the owning <see cref="Server"/> subscribes to receive every
     /// <see cref="IIgcSite.CollisionEvent"/> the world missions raise when a

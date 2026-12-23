@@ -283,11 +283,10 @@ public sealed partial class Game1 : Game
     // soft fallback; disposed here after the renderers that borrow it).
     private Rendering.NativeEffectTextures _nativeEffects = null!;
 
-    // P463b — the shield-hit flare (native ThingGeo::AddFlare, thinggeo.cpp:
-    // 1243-1301). Consumes the SAME drained ProjectileHullHit stream as the hull
-    // spark, but only the AbsorbedByShield=true case (a shield-absorbed strike
-    // spawns no hull spark — Game1.Rendering.cs); a flare is emitted on the
-    // struck ship's shield toward the hit, aged, and drawn additively.
+    // P463b / NG2 — the shield-hit flare (native ThingGeo::AddFlare, thinggeo.cpp:
+    // 1243-1311), drawn additively on the struck ship. _pendingShieldFlares holds the
+    // SHIELD_FLARE(222) hits drained for this frame in the viewed sector.
+    private readonly List<Allegiance.ClientCore.State.ShieldFlareEntity> _pendingShieldFlares = new();
     private Rendering.ShieldFlareParticles _shieldFlareParticles => _flightEffects.Shields;
     private Rendering.ShieldFlareRenderer _shieldFlareRenderer = null!;
     private readonly List<ShieldFlareView> _drawShieldFlares = new();

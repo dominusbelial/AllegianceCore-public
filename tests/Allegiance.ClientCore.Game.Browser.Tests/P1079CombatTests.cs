@@ -24,24 +24,55 @@ public sealed class P1079CombatTests
         return world;
     }
 
+    private static (SimVec, float) Sphere(short hull, float radius) => (new(radius, radius, radius), radius);
+
     [Fact]
-    public void Shield_and_hull_hits_are_exclusive_sector_gated_and_expire_without_artwork()
+    public void Shield_and_hull_hits_show_together_and_are_sector_gated_and_expire_without_artwork()
     {
         var world = World(); var effects = new BrowserCombatEffects(); effects.BeginFrame(world, 1, .016f);
-        var shield = new HullHitEntity { TargetId = 1, ClusterId = 1, Radius = 12, Position = new(0, 0, 12), Normal = new(0, 0, 1), AbsorbedByShield = true };
-        effects.IngestHit(shield, world, _ => Hull, (_, radius) => (new(5, 8, 12), radius));
-        effects.FinishFrame(.016f, true);
-        Assert.Single(effects.FlareViews); Assert.Empty(effects.HitViews); Assert.Empty(effects.Flashes);
-        Assert.Equal(new SimVec(5, 8, 12), effects.FlareViews[0].Ellipse);
-        Assert.Equal(SimVec.Zero, effects.FlareViews[0].Center);
-        shield.AbsorbedByShield = false;
-        effects.IngestHit(shield, world, _ => Hull, (_, r) => (new(r, r, r), r));
+        effects.ObserveShip(1, SimVec.Zero, SimVec.Zero, Hull);
+        var gun = new HullHitEntity { TargetId = 1, ClusterId = 1, Radius = 12, Position = new(0, 0, 12), Normal = new(0, 0, 1), AbsorbedByShield = true };
+        effects.IngestHit(gun); effects.FinishFrame(.016f, true);
+        Assert.Empty(effects.HitViews); Assert.Empty(effects.Flashes); Assert.Empty(effects.FlareViews);
+        // A hit that breaks through: the shield flares and the hull sparks.
+        gun.AbsorbedByShield = false;
+        effects.IngestHit(gun);
+        effects.IngestFlare(new(1, 1, 1, new(0, 0, 12)), _ => Hull, (_, radius) => (new(5, 8, 12), radius));
         effects.FinishFrame(0, true);
         Assert.Equal(2, effects.HitViews.Count); Assert.Single(effects.Flashes); Assert.Single(effects.FlareViews);
-        shield.ClusterId = 2;
-        effects.IngestHit(shield, world, _ => throw new Exception("wrong sector"), (_, _) => throw new Exception("wrong sector"));
+        Assert.Equal(new SimVec(5, 8, 12), effects.FlareViews[0].Ellipse);
+        Assert.Equal(SimVec.Zero, effects.FlareViews[0].Center);
+        gun.ClusterId = 2;
+        effects.IngestHit(gun);
+        effects.IngestFlare(new(1, 2, 1, new(0, 0, 12)), _ => throw new Exception("wrong sector"), (_, _) => throw new Exception("wrong sector"));
         effects.BeginFrame(world, 1, 3); effects.FinishFrame(3, true);
         Assert.Empty(effects.HitViews); Assert.Empty(effects.FlareViews); Assert.Empty(effects.Flashes);
+    }
+
+    [Theory] // NG2: native draws a flare as part of the ship, so never without its hull
+    [InlineData("drawn", 1)]
+    [InlineData("not-drawn", 0)]       // unseen, cloaked or in another sector: never observed
+    [InlineData("inside-it", 0)]       // cockpit view
+    [InlineData("ejected", 0)]         // the hit that killed the ship; id 1 is a pod by now
+    public void Shield_flare_needs_the_struck_hull_on_screen(string kind, int expected)
+    {
+        var world = World(); var effects = new BrowserCombatEffects(); effects.BeginFrame(world, 1, .016f);
+        if (kind != "not-drawn") effects.ObserveShip(1, SimVec.Zero, SimVec.Zero, Hull, hullDrawn: kind != "inside-it");
+        effects.IngestFlare(new(1, 1, kind == "ejected" ? (short)9 : (short)1, new(0, 0, 12)), _ => Hull, Sphere);
+        effects.FinishFrame(0, true);
+        Assert.Equal(expected, effects.FlareViews.Count);
+    }
+
+    [Fact]
+    public void Shield_flare_follows_its_ship_and_hides_with_it()
+    {
+        var world = World(); var effects = new BrowserCombatEffects(); effects.BeginFrame(world, 1, .016f);
+        effects.ObserveShip(1, SimVec.Zero, SimVec.Zero, Hull);
+        effects.IngestFlare(new(1, 1, 1, new(0, 0, 12)), _ => Hull, Sphere);
+        effects.BeginFrame(world, 1, .1f); effects.ObserveShip(1, new(50, 0, 0), SimVec.Zero, Hull); effects.GatherFlares();
+        Assert.Equal((new SimVec(50, 0, 0), new SimVec(50, 0, 12)), (effects.FlareViews[0].Center, effects.FlareViews[0].HitWorldPos));
+        effects.BeginFrame(world, 1, .1f); effects.GatherFlares();   // cloaked: no longer drawn
+        Assert.Empty(effects.FlareViews);
     }
 
     [Fact]
@@ -68,7 +99,7 @@ public sealed class P1079CombatTests
         effects.BeginFrame(world, 1, .016f);
         effects.GatherDamage(ship, SimVec.Zero, new(0, 0, -100), Orientation.Identity, 12, .016f, 100, true);
         effects.FinishFrame(.016f, true); Assert.NotEmpty(effects.DebrisViews);
-        effects.IngestHit(new() { ClusterId = 1, Radius = 12, Normal = new(0, 0, 1) }, world, _ => Hull, (_, r) => (new(r, r, r), r));
+        effects.IngestHit(new() { ClusterId = 1, Radius = 12, Normal = new(0, 0, 1) });
         effects.FinishFrame(.016f, false); Assert.Empty(effects.DebrisViews); Assert.NotEmpty(effects.HitViews);
     }
 
@@ -247,14 +278,11 @@ public sealed class P1079CombatTests
         var rendered = new SimVec(100, 20, 30); var orientation = Orientation.Identity;
         orientation.Yaw(.3f); var expectedForward = orientation.GetForward();
         effects.ObserveShip(1, rendered, SimVec.Zero, Hull, orientation);
-        var hit = new HullHitEntity { TargetId = 1, ClusterId = 1, Radius = 12,
-            Position = new(0, 0, 12), Normal = new(0, 0, 1), AbsorbedByShield = true };
-        effects.IngestHit(hit, world, _ => Hull, (_, r) => (new(r, r, r), r));
+        effects.IngestFlare(new(1, 1, 1, new(0, 0, 12)), _ => Hull, Sphere);
         effects.FinishFrame(0, true);
         var flare = Assert.Single(effects.FlareViews);
         Assert.Equal(rendered, flare.Center);
         Assert.Equal(rendered + new SimVec(0, 0, 12), flare.HitWorldPos);
-        Assert.Equal(new SimVec(0, 0, 12), hit.Position); // no mutation of wire/world state
         Assert.NotSame(orientation, flare.ShipOrientation);
         orientation.Yaw(1);
         Assert.Equal(expectedForward, flare.ShipOrientation.GetForward());

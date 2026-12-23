@@ -322,6 +322,12 @@ public interface IIgcSite
     /// </summary>
     void VictimDamagedEvent(short attackerShipId, short victimShipId, float damage) { }
 
+    /// <summary>NG2 (C#-only) — native <c>AddFlare</c> from <c>CshieldIGC::ApplyDamage</c>
+    /// (<c>shieldIGC.cpp:170-171</c>): <paramref name="ship"/>'s working shield took damage.
+    /// Raised before the hull damage or the ship's death. <paramref name="deltaP"/> is the hit
+    /// point minus the ship's position (<c>shipIGC.cpp:1284</c>).</summary>
+    void ShieldFlareEvent(Ship ship, Vector3 deltaP) { }
+
     /// <summary>
     /// C#-only (no igc.h member): a real <see cref="Mine"/> model was just
     /// created in a sector by <see cref="Ship.DeployMine"/> (after

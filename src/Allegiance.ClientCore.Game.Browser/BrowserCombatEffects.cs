@@ -28,7 +28,7 @@ public sealed class BrowserCombatEffects
     private readonly ITrailRandom _random = new RandomTrailSource(1079);
     // Port-only delivery/performance policy: keep the newest smoke at pressure.
     private readonly ParticleDensityBudget _fullTrails = new(384), _fullDebris = new(128), _reduced = new(128);
-    private readonly record struct ShipSnapshot(SimVec Position, long Frame, Orientation? Orientation);
+    private readonly record struct ShipSnapshot(SimVec Position, long Frame, Orientation Orientation, short HullId);
     private readonly Dictionary<short, ShipSnapshot> _ships = new();
     private readonly List<short> _staleShips = new();
     private readonly EjectBlastCues _ejectBlasts = new();
@@ -69,10 +69,11 @@ public sealed class BrowserCombatEffects
             Missiles.Add(new(missile.MissileId, missile.Position, missile.Forward, _clock));
     }
 
-    public void ObserveShip(short id, SimVec position, SimVec velocity, DataHullTypeIGC? hull, Orientation? orientation = null)
+    public void ObserveShip(short id, SimVec position, SimVec velocity, DataHullTypeIGC? hull, Orientation? orientation = null, bool hullDrawn = true)
     {
         _ejectBlasts.ObserveShip(id, position, velocity, hull);
-        if (hull is not null) _ships[id] = new(position, _frame, orientation);
+        // Flares light only hulls that are drawn: not the one the camera sits inside.
+        if (hullDrawn && hull is { } type) _ships[id] = new(position, _frame, orientation ?? Orientation.Identity, type.HullId);
     }
 
     public void AppendEjectExplosions(ClientWorld world, List<ExplosionEntity> destination)
@@ -110,32 +111,35 @@ public sealed class BrowserCombatEffects
         return (authoredExtents * (radius / authoredRadius), radius);
     }
 
-    public void IngestHit(HullHitEntity hit, ClientWorld world, Func<short, DataHullTypeIGC?> hull,
+    /// <summary>A gun hit that reached the hull sparks; one the shield stopped does not
+    /// (projectileIGC.cpp:193). Shield flares arrive separately (<see cref="IngestFlare"/>).</summary>
+    public void IngestHit(HullHitEntity hit)
+    {
+        if (hit.ClusterId != _sector || hit.AbsorbedByShield) return;
+        HullHits.Emit(hit.Position, hit.Normal,
+            hit.Radius > 0 ? hit.Radius : HullHitSparkParticles.ShipRadiusDefault, _random);
+    }
+
+    /// <summary>NG2 — a hit on a ship's working shield. Native draws the flare as part of the
+    /// ship (thinggeo.cpp:1482-1495): only on a hull drawn this frame, at its render pose.</summary>
+    public void IngestFlare(ShieldFlareEntity hit, Func<short, DataHullTypeIGC?> hull,
         Func<short, float, (SimVec Ellipse, float MeshRadius)> ellipse)
     {
-        if (hit.ClusterId != _sector) return;
-        float radius = hit.Radius > 0 ? hit.Radius : HullHitSparkParticles.ShipRadiusDefault;
-        if (!hit.AbsorbedByShield) { HullHits.Emit(hit.Position, hit.Normal, radius, _random); return; }
-        var center = hit.Position;
-        var hitPoint = hit.Position;
-        var orientation = Orientation.Identity;
-        short hullId = -1;
-        if (world.Ships.TryGetValue(hit.TargetId, out var target) && target.Latest is { } pose && !target.IsNotVisible)
-        {
-            center = pose.Position; orientation = pose.Orientation; hullId = target.HullId;
-            if (hull(hullId) is { Length: > 0 } type) radius = type.Length * .5f;
-            // Native ThingGeo renders the flare under the thing's world pose
-            // (thinggeo.cpp:1482-1495). Browser meshes use predicted/interpolated
-            // poses, so rebase the authoritative impact by the SAME offset.
-            if (_ships.TryGetValue(hit.TargetId, out var rendered) && rendered.Frame == _frame
-                && rendered.Orientation is { } renderOrientation)
-            {
-                center = rendered.Position; orientation = renderOrientation;
-                hitPoint += center - pose.Position;
-            }
-        }
-        var shape = ellipse(hullId, radius);
-        Flares.Emit(hit.TargetId, center, orientation.Copy(), hitPoint, shape.Ellipse, radius, shape.MeshRadius);
+        if (hit.ClusterId != _sector || DrawnHull(hit.ShipId) is not { } ship || ship.HullId != hit.HullId) return;
+        float radius = hull(ship.HullId) is { Length: > 0 } type ? type.Length * .5f : ShieldFlareParticles.ShipRadiusDefault;
+        var shape = ellipse(ship.HullId, radius);
+        Flares.Emit(hit.ShipId, ship.Center, ship.Orientation.Copy(), ship.Center + hit.Offset,
+            shape.Ellipse, radius, shape.MeshRadius, ship.HullId);
+    }
+
+    private (SimVec Center, Orientation Orientation, short HullId)? DrawnHull(short id) =>
+        _ships.TryGetValue(id, out var ship) && ship.Frame == _frame ? (ship.Position, ship.Orientation, ship.HullId) : null;
+
+    /// <summary>Put the live flares on their ships and list the visible ones.</summary>
+    public void GatherFlares()
+    {
+        Flares.Follow(DrawnHull);
+        FlareViews.Clear(); FlareViews.AddRange(Flares.Enumerate());
     }
 
     public void FinishFrame(float dt, bool full)
@@ -148,7 +152,7 @@ public sealed class BrowserCombatEffects
         else CopyNewest(Debris.Enumerate(), DebrisViews, _fullDebris, p => p.RemainingFrac);
         HitViews.Clear(); HitViews.AddRange(HullHits.Enumerate());
         Flashes.Clear(); Flashes.AddRange(HullHits.EnumerateFlashes());
-        FlareViews.Clear(); FlareViews.AddRange(Flares.Enumerate());
+        GatherFlares();
     }
 
     /// <summary>ParticleDensityBudget evicts by age; mirror the eviction in the

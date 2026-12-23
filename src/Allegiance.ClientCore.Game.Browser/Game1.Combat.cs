@@ -227,11 +227,13 @@ public sealed partial class Game1
         }
         _combatSeenBlasts.RemoveWhere(blast => !world.Explosions.Contains(blast) && !_combat.EjectExplosions.ContainsKey(blast));
         foreach (var hit in world.TakeNewHullHits())
-            _combat.IngestHit(hit, world, id => _battleScene!.Hull(id), CombatShieldEllipse);
+            _combat.IngestHit(hit);
+        foreach (var flare in world.TakeNewShieldFlares())
+            _combat.IngestFlare(flare, id => _battleScene!.Hull(id), CombatShieldEllipse);
         // New hits are presented in this same frame, without ageing them twice.
         _combat.HitViews.Clear(); _combat.HitViews.AddRange(_combat.HullHits.Enumerate());
         _combat.Flashes.Clear(); _combat.Flashes.AddRange(_combat.HullHits.EnumerateFlashes());
-        _combat.FlareViews.Clear(); _combat.FlareViews.AddRange(_combat.Flares.Enumerate());
+        _combat.GatherFlares();
         _combatHits?.Draw(_combat.HitViews, _combat.Flashes, eye, view, projection);
         _combatFlares?.Draw(_combat.FlareViews, eye, view, projection);
     }

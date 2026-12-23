@@ -5859,6 +5859,11 @@ public sealed partial class Ship : Model, IShipIgc
             // routes ALL damage through — the ship's existing pre-shield
             // behavior, unchanged.
             var shieldType = MountedShieldType();
+            // NG2 — any damage to a shield that is not already down flares, whether or not it
+            // breaks through (shieldIGC.cpp:145-171); collisions carry c_dmgidNoFlare.
+            if (shieldType is not null && (type & BlastDamage.NoFlare) == 0
+                && amount * DamageConstant(type, shieldType.DefenseType) > 0f && _shieldFraction > ShieldDownFraction)
+                Mission?.Site.ShieldFlareEvent(this, position2 - position1);
             leakage = shieldType is not null
                 ? ApplyShieldDamage(type, amount, EffectiveMaxShieldStrength(shieldType), shieldType.DefenseType)
                 : amount;
@@ -6068,6 +6073,9 @@ public sealed partial class Ship : Model, IShipIgc
             _shieldFraction + EffectiveShieldRegen(st) * dt / EffectiveMaxShieldStrength(st), 0f, 1f);
     }
 
+    /// <summary>At or below this fraction the shield is down (<c>c_fcidDownedShield</c>).</summary>
+    private float ShieldDownFraction => Mission?.Core.Constants.FloatConstants[5] ?? 0.1f;
+
     /// <summary>Port of <c>CshieldIGC::ApplyDamage</c> (<c>shieldIGC.cpp:140-195</c>),
     /// the shield's own absorption math. <paramref name="amount"/> is the raw,
     /// un-multiplied incoming damage (the caller passes its unmultiplied
@@ -6092,7 +6100,7 @@ public sealed partial class Ship : Model, IShipIgc
         if (amount > 0.0f)
         {
             float absorbed = amount / maxStrength;        // shieldIGC.cpp:155-156
-            float down = Mission?.Core.Constants.FloatConstants[5] ?? 0.1f; // shieldIGC.cpp:158
+            float down = ShieldDownFraction;               // shieldIGC.cpp:158
 
             if (_shieldFraction <= down)                   // shieldIGC.cpp:160-164
             {

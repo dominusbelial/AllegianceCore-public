@@ -2102,6 +2102,9 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                     // the renderer to spawn the impact spark.
                     _world.Apply(ProjectileHullHit.Decode(m));
                     break;
+                case ShieldFlare.Fmid:
+                    _world.Apply(ShieldFlare.Decode(m));   // NG2 — a ship's shield was hit
+                    break;
                 case VictimDamaged.Fmid:
                     // P623 — the local ship just took damage from a ship; the
                     // world buffers the attribution (attacker id + damage) for

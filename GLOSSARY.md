@@ -3571,6 +3571,15 @@ list in **reverse**.
   native's `0.33 × radius`, stations just outside the hull (SS1). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/SV1ShipVentSpreadTests.cs`; capture:
   `tools/p915-smoke-proof/Program.cs` (`damaged`); report `SHIP_VENT_SPREAD_SV1.md`.
+- **Shield flares (NG2)** — always on. Every hit on a ship's working shield raises one flare: guns, missiles, blast
+  splash and mines, including hits that break through; not collisions (`c_dmgidNoFlare`) and never stations.
+  `Ship.ReceiveDamage` (`src/Allegiance.Core/Sim/Ship.cs`; native `Igc/shieldIGC.cpp:170-171`) raises
+  `ShieldFlareEvent`, and `src/Allegiance.Server/Server.Combat.cs` sends it as the port-only `SHIELD_FLARE(222)`
+  (`src/Allegiance.Core/Wire/ShieldFlare.cs`) to everyone who may see the *struck* ship; `PROJECTILE_HULL_HIT(213)`
+  now drives sparks and sounds only. `src/Allegiance.ClientCore.Game/Rendering/ShieldFlareParticles.cs` refuses a ship's
+  fifth flare and keeps flares on their ship (`Follow`): they move, hide and go with its hull. Tests:
+  `tests/Allegiance.Core.Tests/NG2ShieldFlareTests.cs`, `tests/Allegiance.ClientCore.Tests/NG2ShieldFlareWorldTests.cs`;
+  captures: `tools/ng2-shield-flares-proof/Program.cs`; report: `SHIELD_FLARES_NG2.md`.
 - **Explosion ejecta (FX1)** — sparks, smoke streamers and tumbling debris thrown out
   by Volumetric-tier explosions, both techniques; `visuals.explosions.ejecta`, default
   off. A presentation addition: native draws only decals and the shock ring

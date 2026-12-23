@@ -45,8 +45,8 @@ public sealed class HullHitEntity
     /// (the wire's <see cref="ProjectileHullHit.AbsorbedByShield"/>). When true
     /// the renderer must NOT spawn the hull-impact spark (native fires
     /// <c>AddHullHit</c> only for hull-or-worse damage, projectileIGC.cpp:193);
-    /// instead it is the P463b shield-flare signal. The hit SOUND still plays in
-    /// both cases, choosing shield vs hull by this flag.</summary>
+    /// the shield flare has its own message (<see cref="ShieldFlareEntity"/>). The hit SOUND
+    /// still plays in both cases, choosing shield vs hull by this flag.</summary>
     public bool AbsorbedByShield;
 
     /// <summary>P539b — the SHIP id that FIRED the round that struck this target

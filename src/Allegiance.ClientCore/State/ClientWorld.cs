@@ -565,6 +565,8 @@ public sealed partial class ClientWorld
     private Vector3? _lastChaffPosition;
     private readonly List<ExplosionEntity> _explosions = new();
     private readonly List<HullHitEntity> _hullHits = new();   // P364 impact sparks
+    private readonly List<ShieldFlareEntity> _shieldFlares = new();   // NG2
+    private const int MaxPendingShieldFlares = 256;           // headless clients never drain them
     // P623 — VICTIM_DAMAGED(217) attributions (attacker id, damage, ms) for the
     // local ship's TK_TargetHostile window; drained by Game1 once per frame.
     private readonly List<(short AttackerId, float Damage, long Ms)> _victimDamages = new();
@@ -1692,6 +1694,14 @@ public sealed partial class ClientWorld
         return taken;
     }
 
+    /// <summary>NG2 — drain the shield flares received since the last frame.</summary>
+    public List<ShieldFlareEntity> TakeNewShieldFlares()
+    {
+        var taken = new List<ShieldFlareEntity>(_shieldFlares);
+        _shieldFlares.Clear();
+        return taken;
+    }
+
     /// <summary>P623 — VICTIM_DAMAGED(217) attributions buffered since the last
     /// drain: who last hurt the local ship and by how much, fed to Game1's
     /// TK_TargetHostile tracker (the port of native's DamageBucket population).
@@ -2404,6 +2414,7 @@ public sealed partial class ClientWorld
         _explosions.Clear();
         _explosionSoundEvents.Clear();
         _hullHits.Clear();
+        _shieldFlares.Clear();
         _teamReadyBySideId.Clear();
         _forceReadyBySideId.Clear();
         _sideActiveBySideId.Clear();     // P455b — per-side active state resets on reconnect
@@ -2753,6 +2764,9 @@ public sealed partial class ClientWorld
                 // P463c — two bodies collided in a sector; buffer the collision
                 // for the audio pass (positional sound + own-ship jiggle feed).
                 Apply(collision);
+                break;
+            case ShieldFlare shieldFlare:
+                Apply(shieldFlare);
                 break;
             case VictimDamaged victimDamaged:
                 // P623 — the local ship took damage from a ship; buffer the
@@ -4085,6 +4099,13 @@ public sealed partial class ClientWorld
         // in Update without racing the renderer's Draw-time drain of _hullHits.
         _hitSoundEvents.Add(new HitSoundEntity(hit.TargetId, hit.ClusterId, hit.AbsorbedByShield, hit.SourceId, hit.Position, hit.Normal));
         if (_hitSoundEvents.Count > MaxHitSoundEvents) _hitSoundEvents.RemoveAt(0);
+    }
+
+    private void Apply(ShieldFlare flare)
+    {
+        if (!_ships.TryGetValue(flare.ShipId, out var ship) || ship.IsNotVisible) return;
+        if (_shieldFlares.Count == MaxPendingShieldFlares) _shieldFlares.RemoveAt(0);
+        _shieldFlares.Add(new(flare.ShipId, flare.ClusterId, ship.HullId, flare.Offset));
     }
 
     /// <summary>P623 — buffer a VICTIM_DAMAGED(217) attribution (who hurt the
@@ -5425,6 +5446,7 @@ public sealed partial class ClientWorld
         _lastChaffPosition = null;
         _explosions.Clear();
         _hullHits.Clear();
+        _shieldFlares.Clear();
         _hitSoundEvents.Clear();
         _collisionEvents.Clear();
         _explosionSoundEvents.Clear();
@@ -5644,6 +5666,7 @@ public sealed partial class ClientWorld
         _explosions.Clear();
         _explosionSoundEvents.Clear();
         _hullHits.Clear();
+        _shieldFlares.Clear();
         _teamReadyBySideId.Clear();
         _forceReadyBySideId.Clear();
         _sideActiveBySideId.Clear();

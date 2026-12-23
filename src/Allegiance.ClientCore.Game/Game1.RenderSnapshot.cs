@@ -261,8 +261,12 @@ public sealed partial class Game1
         foreach (var hit in world.TakeNewHullHits())
             if (hit.ClusterId == sector)
                 _pendingHullHits.Add(hit);
-        if (System.Environment.GetEnvironmentVariable("ALLEGIANCE_DEBUG_FLARE") == "1" && _pendingHullHits.Count > 0)
-            Console.WriteLine($"[flare] ingest {_pendingHullHits.Count} local hits (ownSector={sector}) firstCluster={_pendingHullHits[0].ClusterId} abs={_pendingHullHits.Count(h => h.AbsorbedByShield)}");
+        _pendingShieldFlares.Clear();
+        foreach (var flare in world.TakeNewShieldFlares())
+            if (flare.ClusterId == sector)
+                _pendingShieldFlares.Add(flare);
+        if (System.Environment.GetEnvironmentVariable("ALLEGIANCE_DEBUG_FLARE") == "1" && _pendingShieldFlares.Count > 0)
+            Console.WriteLine($"[flare] ingest {_pendingShieldFlares.Count} shield hits (ownSector={sector}) first ship={_pendingShieldFlares[0].ShipId}");
         WarpBombVisual.Capture(world, _warpBombCountdowns);
         bool instantHandoff = _visuals.IsOn(VisualFlags.ConstructionHandoffKey);
         _drawBuilds.Clear();

@@ -131,6 +131,7 @@ public sealed class Bot : ITransportSite, IDisposable
     private readonly List<Allegiance.Core.Wire.LoadoutChange> _loadoutChanges = new();
     private readonly List<ExportMine> _mineExports = new();
     private readonly List<MineDestroyed> _mineDestroyeds = new();
+    private readonly List<ShieldFlare> _shieldFlares = new();   // NG2 — shield hits on ships this side can see
     private readonly List<ExplosionEvent> _explosionEvents = new();   // P574 — world blasts (incl. per-hit mine pops)
     private readonly List<ExportProbe> _probeExports = new();
     private readonly List<ProbeDestroyed> _probeDestroyeds = new();
@@ -797,6 +798,9 @@ public sealed class Bot : ITransportSite, IDisposable
     /// per-hit <c>c_etMine</c> mine pops at P2 and the ship/station blasts). Same
     /// test/observer instrumentation as <see cref="MineDestroyeds"/>.</summary>
     public IReadOnlyList<ExplosionEvent> ExplosionEvents { get { lock (_gate) return _explosionEvents.ToArray(); } }
+
+    /// <summary>NG2 — every <c>SHIELD_FLARE(222)</c> received, in arrival order.</summary>
+    public IReadOnlyList<ShieldFlare> ShieldFlares { get { lock (_gate) return _shieldFlares.ToArray(); } }
 
     /// <summary>Clear the accumulated explosion events (between joins/phases).</summary>
     public void ResetExplosionEvents() { lock (_gate) _explosionEvents.Clear(); }
@@ -2073,6 +2077,9 @@ public sealed class Bot : ITransportSite, IDisposable
                         break;
                     case MineDestroyed.Fmid:
                         _mineDestroyeds.Add(MineDestroyed.Decode(m));
+                        break;
+                    case ShieldFlare.Fmid:
+                        _shieldFlares.Add(ShieldFlare.Decode(m));
                         break;
                     case ExplosionEvent.Fmid:
                         // P574 — a world explosion broadcast (incl. per-hit mine pops).

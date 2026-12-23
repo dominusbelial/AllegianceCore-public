@@ -179,6 +179,20 @@ public sealed partial class Server
                                                   $"absorbedByShield={absorbedByShield} pos {worldImpact} normal {worldNormal} radius {targetRadius} -> PROJ_HULL_HIT(213) -> {n} peer(s) (same-side + cross-side)");
     }
 
+    /// <summary>NG2 — tell everyone in the sector who may see <paramref name="ship"/> that its
+    /// shield was hit. Native draws the flare as part of the struck ship
+    /// (<c>effect/thinggeo.cpp:1482-1495</c>), so who fired does not matter. Unlike gunfire this
+    /// never introduces the ship: a client that does not already draw it has nothing to light.</summary>
+    private void BroadcastShieldFlare(Ship ship, Vector3 deltaP)
+    {
+        if (ship.Sector is not { } sector) return;
+        BroadcastPacket? packet = null;
+        foreach (var peer in _peerShips.Keys)
+            if (EmissionVisible(peer, ship, sector))
+                SendPeer(peer, packet ??= PackBroadcast(Message(
+                    new ShieldFlare { ShipId = ship.Id, ClusterId = sector.Id, Offset = deltaP })));
+    }
+
     /// <summary>
     /// P623 — unicast a real <c>VICTIM_DAMAGED(217)</c> <see cref="VictimDamaged"/>
     /// to the STRUCK ship's own peer alone: the port's wire analogue of native's

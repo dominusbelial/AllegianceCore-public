@@ -103,8 +103,8 @@ public sealed class ProjectileHullHit : IFedMessage
     /// (trekigc.cpp:2368), which chooses my/other × shield/hull hit sound. The
     /// hull-impact spark must spawn only when this is false (native fires
     /// <c>AddHullHit</c> only for hull-or-worse damage,
-    /// projectileIGC.cpp:193); P463b's shield-flare visual consumes the true
-    /// case.</summary>
+    /// projectileIGC.cpp:193). Shield flares have their own message
+    /// (<see cref="ShieldFlare"/>, NG2).</summary>
     public bool AbsorbedByShield;
 
     /// <summary>The struck target's collision radius in world units; the client

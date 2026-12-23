@@ -297,6 +297,9 @@ public sealed class RecordingIgcSite : IIgcSite
         Wrap(nameof(LauncherReloadFailed), () => _default.LauncherReloadFailed(pship, et, mount),
              pship, et, mount);
 
+    public void ShieldFlareEvent(Ship ship, Vector3 deltaP) =>
+        Wrap(nameof(ShieldFlareEvent), () => _default.ShieldFlareEvent(ship, deltaP), ship, deltaP);
+
     // ── projectile hull hit (P364) ─────────────────────────────────────────
     public void ProjectileHitEvent(Projectile p, Vector3 worldImpact, Vector3 worldNormal,
         float targetRadius, short targetId, short clusterId, bool absorbedByShield) =>

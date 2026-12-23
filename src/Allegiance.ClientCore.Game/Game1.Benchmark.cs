@@ -214,7 +214,7 @@ public sealed partial class Game1
         _flightEffects.BeginView(-2 - _benchRuns.Count - _benchTune.Count, null);
         _damageEmitters.Clear(); _stationDamageEmitters.Clear(); _engineTrailEmitters.Clear(); _shipThrustPower.Clear();
         _nozzleGlowEmitters.Clear(); _navStrobeEmitters.Clear();
-        _pendingHullHits.Clear(); _pendingTeleportBurst = null; _camSmoothInit = false;
+        _pendingHullHits.Clear(); _pendingShieldFlares.Clear(); _pendingTeleportBurst = null; _camSmoothInit = false;
         _freeCamActive = false; _orbitCamActive = false; _spectatorFollowId = -1; _hudHidden = false;
         _autoPilotEngaged = false; _autoTarget = null;
         _asteroidSpins.Clear(); _treasureAge.Clear(); _directorActive = false;

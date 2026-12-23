@@ -55,6 +55,7 @@ public static class FedMessageCatalog
         // lying past 200; listed here only so packet dumps name it.
         [211]="SIDE_ROSTER",
         [221]="GUNFIRE_BATCH",
+        [222]="SHIELD_FLARE",
         // P574 — port-local extension: the mine-strength thinning update (no
         // native counterpart; see Wire/MineStrength.cs). Listed only so packet
         // dumps name it; decoded by concrete type on the wire path.

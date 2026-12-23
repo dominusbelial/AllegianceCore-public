@@ -783,7 +783,7 @@ public sealed partial class Game1
             if (BattleShipScene.RockInView(V(p) - eye, (hull?.Length ?? 2) * .5f, _rockFrustum))
                 _sceneEffects.GatherShip(world, ship, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity,
                     o, hull, (float)_flightElapsedSeconds, nowMs, _flightWarps);
-            _combat.ObserveShip(ship.ShipId, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity, hull, o);
+            _combat.ObserveShip(ship.ShipId, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity, hull, o, !ownCockpit);
             _combat.GatherDamage(ship, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity,
                 o, (hull?.Length ?? 2) * .5f, (float)_flightElapsedSeconds, Vector3.Distance(V(p), eye), _fullEffectLoad);
             if (hull?.HasCapability(DataHullTypeIGC.HabmLifepod) == true)
