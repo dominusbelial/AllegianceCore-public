@@ -565,7 +565,7 @@ public sealed partial class Server
         if (mission.IsTraining) return; // the lesson graph owns completion
         if (mission.Stage == MissionStage.Over) return;
         mission.Stage = MissionStage.Over;
-        _infection.Remove(mission);   // P1166
+        EndInfectionMatch(mission);   // P1166
         EndPlayMatch(mission, winnerId == GameOver.NA ? null : winnerId);
         MarkLobbyDirty("stage-over");   // P866 — SetStage → SetLobbyIsDirty (fsmission.cpp:1766)
 
@@ -2705,7 +2705,7 @@ private void CompleteStartCountdown(Mission mission, double now)
     /// Runs on the sim thread; the object-sync/readiness halves stay with the
     /// callers (the switcher's old side is re-checked after the new seat lands).
     /// </summary>
-    private void LeaveSideForSwitch(Mission mission, Ship ship, short oldSideId, QuitSideReason reason)
+    private void LeaveSideForSwitch(Mission mission, Ship ship, short oldSideId, QuitSideReason reason, bool converting = false)
     {
         LiveShip? live = LiveOf(ship);
         // P1142 E-05/E-06 — native RemovePlayerFromSide's opening Disconnect
@@ -2747,7 +2747,8 @@ private void CompleteStartCountdown(Mission mission, double now)
         // score resets — kills/score/time/flags/artifacts cleared, deaths,
         // ejections and rank kept (bFull == false). The port previously kept
         // the whole session score across a switch.
-        if (live is not null) live.PlayerScore.ResetSideDeparture();
+        // P1168 — an infected pilot did not choose to leave and keeps it.
+        if (live is not null && !converting) live.PlayerScore.ResetSideDeparture();
         ship.SideId = SideTeamLobby;
         OnShipSideChanged(ship);
         // P864d — a peer still on the side-select screen reads the SIDE_ROSTER
@@ -2784,6 +2785,7 @@ private void CompleteStartCountdown(Mission mission, double now)
         // alive here. The readiness re-check (native's else branch, E-12)
         // runs for every departure, including the squad-boot / pending-park
         // MoveToTeamLobby callers that never reach TryJoinSideCore's tail.
+        if (converting) return;   // P1168 — ConvertPilot checks once the pilot has the new seat
         if (mission.Stage != MissionStage.NotStarted && !SideHasNonGhostPlayers(mission, oldSideId))
             DeactivateSideForPeerDeparture(mission, mission.Sides.FirstOrDefault(s => s.Id == oldSideId));
         else
@@ -4284,7 +4286,7 @@ private void CompleteStartCountdown(Mission mission, double now)
     /// SET_TEAM_LEADER / SET_MISSION_OWNER fan-out: the peer's own phase-3 join
     /// burst carries that lobby state, and native re-announces nothing at a
     /// reset (fsmission.cpp:2604-2622, 3804-3828).</summary>
-    private bool TryJoinSideCore(Ship ship, short newSideId, bool announce, ConnectionId? joiningPeer = null)
+    private bool TryJoinSideCore(Ship ship, short newSideId, bool announce, ConnectionId? joiningPeer = null, bool converting = false)
     {
         if (ship.Mission is not Mission mission) return false;
         var targetSide = mission.Sides.FirstOrDefault(s => s.Id == newSideId);
@@ -4308,7 +4310,7 @@ private void CompleteStartCountdown(Mission mission, double now)
                 // treasury and the team-lobby park. The auto-accept
                 // POSITIONREQ leg arrives here directly (no prior park), so this
                 // is what makes it equal the pending leg / native.
-                if (announce) LeaveSideForSwitch(mission, ship, os, QuitSideReason.SwitchingSides);
+                if (announce) LeaveSideForSwitch(mission, ship, os, QuitSideReason.SwitchingSides, converting);
                 else
                 {
                     // P807 rotation re-seat: the ship is already a fresh, unseated

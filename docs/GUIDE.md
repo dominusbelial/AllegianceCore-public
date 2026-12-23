@@ -364,7 +364,7 @@ Top-level fields: `artPath`, `staticCore`, `port`, `updatesPerSecond`,
   Printed at boot and in the tick-profiler header. See §7's cinematic mode.
 - `adminCheats` — see below.
 
-### Zombie mode (P1166, experimental)
+### Zombie mode (P1166, P1168, experimental)
 
 Off by default. Set it per game; the values shown are the defaults:
 
@@ -378,8 +378,15 @@ Off by default. Set it per game; the values shown are the defaults:
 Hull damage from the listed gun parts fills a meter on the ship it hits. Below `holdAtLevel` the meter fades; from
 there on it stays until the pilot docks at a friendly station. `fadeSeconds` is the time a whole meter would take.
 A zombie game always behaves as if `allowDefections` were false. Part 1010 is the Crystal Lance, which a stock core
-does not have: name a stock gun to try the mode, or the server warns at boot that nothing can infect. A full meter
-is only logged (`[infection]`) for now.
+does not have: name a stock gun to try the mode, or the server warns at boot that nothing can infect. A shop that sells
+an upgraded version of a listed gun gives it another part id: list that one too.
+
+When the meter is full the ship explodes as in an ordinary kill, and the pilot continues on the attacker's side, docked in
+a pod at its first station that can restart pilots. They keep their match score; their money goes to the side they left.
+Everybody gets one chat line. If the hive has no such station, or `maxPlayersPerTeam` is reached, the pilot keeps their
+side and floats in a pod. Computer pilots always keep their side. A connected bot is recognised by its login or by
+`playLog.botNames`, so a human whose name matches that list is not converted either. The server log counts all of this per
+match (`[infection]`). Every client needs the server's static core file, or it refuses to join.
 
 ### Showcase match cap
 

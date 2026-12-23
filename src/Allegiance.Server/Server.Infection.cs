@@ -12,7 +12,7 @@ public sealed partial class Server
     private bool _zombieMode;
 
     /// <summary>Raised once per full meter, on the sim thread after the mission tick and before the tick's
-    /// broadcast. <b>The seam for P1168</b>, which turns it into a conversion; until then it is only logged.
+    /// broadcast, just before the ship ends (<c>Server.Conversion.cs</c>).
     /// A ship that died, docked or changed hull in the same tick is not reported.</summary>
     internal event Action<InfectionFull>? InfectionFilled;
 
@@ -61,7 +61,7 @@ public sealed partial class Server
     {
         foreach (var (mission, meter) in _infection.ToArray())
         {
-            if (!_missions.Contains(mission)) { _infection.Remove(mission); continue; }
+            if (!_missions.Contains(mission)) { EndInfectionMatch(mission); continue; }
             meter.Sweep(now, LogInfectionEnd);
             foreach (var full in meter.TakeFilled())
             {
@@ -69,6 +69,7 @@ public sealed partial class Server
                 Console.WriteLine(FormattableString.Invariant(
                     $"[infection] ship {full.Victim.Id} side {full.Victim.SideId}: meter full {full.Seconds:0.0}s after the first hit, by ship {full.Attacker.Id} side {full.HiveSideId} with part {full.WeaponPartId}"));
                 InfectionFilled?.Invoke(full);
+                EndInfectedShip(full, meter);
             }
         }
     }

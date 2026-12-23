@@ -32,6 +32,10 @@ internal sealed class InfectionMeter(ZombieModeConfig rules)
 
     public int Count => _ships.Count;
 
+    /// <summary>P1168 — how this match's full meters ended, for the log.</summary>
+    public int Converted, WouldHaveConverted, NoSeat;
+    public string Tally => $"{Converted} converted, {WouldHaveConverted} computer pilots would have, {NoSeat} had no hive to join";
+
     public void Hit(double now, Ship victim, Ship attacker, short weaponPartId, double hullLost)
     {
         if (attacker.SideId is not { } hive) return;

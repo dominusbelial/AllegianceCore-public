@@ -2909,6 +2909,13 @@ list in **reverse**.
   and mission end, and raises `InfectionFilled` once after the mission tick. `InfectionOf(ship)` reads the
   level. Nothing is sent. Tests: `tests/Allegiance.Core.Tests/P1166InfectionMeterTests.cs`; report:
   `INFECTION_METER_P1166.md`.
+- **Conversion (P1168)** — port-only, zombie games only. `EndInfectedShip` in
+  `src/Allegiance.Server/Server.Conversion.cs` runs after the mission tick for each full meter: the ordinary
+  `KillShipEvent` and pod, then `TryJoinSideCore(converting: true)` seats a human pilot at the hive
+  (`src/Allegiance.Server/Server.Lobby.cs`; keeps the match score, checks the empty old side last). No seat in
+  the hive, or a computer pilot: the pod stays on its own side. Gunners aboard get their own pod, as native
+  does (`FedSrv.CPP:11678-11684`). Tests: `tests/Allegiance.Core.Tests/P1168ConversionTests.cs`; report:
+  `CONVERSION_P1168.md`.
 
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 

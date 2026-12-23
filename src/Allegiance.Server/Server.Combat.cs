@@ -1921,7 +1921,10 @@ public sealed partial class Server
         //     death event — it repairs and returns c_drNoDamage).
         //   → a non-player (bot) ship is always bKilled (native else branch,
         //     FedSrv.CPP:11781-11785).
-        bool bLifepod = victim.HullType.HasCapability(DataHullTypeIGC.HabmLifepod);
+        // P1168 — a gunner of an infected ship rides in a pod hull here; native's
+        // parentless conjunct (FedSrv.CPP:11776-11777) applies on that path only.
+        bool bLifepod = victim.HullType.HasCapability(DataHullTypeIGC.HabmLifepod)
+            && !ReferenceEquals(victim, _ejectingCrew);
         bool bKilled = (owner is null) || bLifepod || amount < 0.0f;
         // Preserve the port's missing-eject-data death fallback, deciding it
         // before KILL_SHIP so its death flag and scoring stay consistent.
@@ -2782,6 +2785,15 @@ public sealed partial class Server
         if (clearedMissiles > 0)
             Console.WriteLine($"[eject] ship {victim.Id}: cleared {clearedMissiles} missile target(s) (FedSrv.CPP:11925-11932)");
 
+        // P1168 — native's parent branch (FedSrv.CPP:11935-11942,11947-11953), for the crew of an infected ship.
+        float? carrierRadius = null;
+        if (ReferenceEquals(victim, _ejectingCrew) && victim.ParentShip is { } carrier)
+        {
+            v = carrier.Velocity;
+            carrierRadius = 0.5f * carrier.HullType.Length;
+            DetachCrew(victim, carrier);
+        }
+
         victim.ChangeHull(pht);                 // SetBaseHullType(pht), FedSrv.CPP:11942
 
         // P308/P653d: native SetBaseHullType restores hull fraction to 1
@@ -2795,7 +2807,8 @@ public sealed partial class Server
         Vector3 f = RandomDirection();         // Vector::RandomDirection(), vector.cpp:37-49
         bool bLook;
         Vector3 vectorLook;
-        if (launcher is not null)
+        if (carrierRadius is not null) { bLook = false; vectorLook = default; }
+        else if (launcher is not null)
         {
             // plauncher = (source ship of) the credited killer, FedSrv.CPP:11960-11963.
             // No turret chains ⇒ a Ship launcher is its own source ship. IModelIgc
@@ -2832,6 +2845,8 @@ public sealed partial class Server
         }
 
         Vector3 position = p1;                   // position = p1 (parentless branch), FedSrv.CPP:12000
+        if (carrierRadius is { } radius)         // well away from the parent ship, FedSrv.CPP:11951-11952
+            position = p1 - f * (40f + 0.5f * pht.Length + radius);
         v -= f * 100.0f;                         // outward burst, FedSrv.CPP:12003
         victim.Position = position;              // SetPosition, FedSrv.CPP:12004
         victim.Velocity = v;                     // SetVelocity, FedSrv.CPP:12005

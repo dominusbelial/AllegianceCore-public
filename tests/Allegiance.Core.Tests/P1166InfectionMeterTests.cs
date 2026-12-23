@@ -17,14 +17,14 @@ namespace Allegiance.Core.Tests;
 [Collection("LiveNetwork")]
 public sealed class P1166InfectionMeterTests
 {
-    private static readonly Lazy<StaticCore> Core = new(() =>
+    internal static readonly Lazy<StaticCore> Core = new(() =>
         StaticCore.Load(IgcReader.ParseFile(Path.Combine(TestArtRoot.Value, "PCore001.igc"))));
 
-    private static DataPartTypeIGC Gun(StaticCore core) => core.PartTypes.Values.OrderBy(p => p.PartId).First(p =>
+    internal static DataPartTypeIGC Gun(StaticCore core) => core.PartTypes.Values.OrderBy(p => p.PartId).First(p =>
         p.Type is DataPartTypeIGC.Weapon w && core.ProjectileTypes.TryGetValue(w.ProjectileTypeId, out var r)
         && r is { Power: > 0, BlastPower: 0 });
 
-    private static DataHullTypeIGC Fighter(StaticCore core) => core.HullTypes.Values.OrderBy(h => h.HullId).First(h =>
+    internal static DataHullTypeIGC Fighter(StaticCore core) => core.HullTypes.Values.OrderBy(h => h.HullId).First(h =>
         h.HasCapability(DataHullTypeIGC.HabmFighter) && !h.HasCapability(DataHullTypeIGC.HabmLifepod)
         && !h.HasCapability(DataHullTypeIGC.HabmMiner) && !h.HasCapability(DataHullTypeIGC.HabmBuilder)
         && h.DefenseType == 1 && h.HitPoints >= 200);
@@ -268,7 +268,7 @@ public sealed class P1166InfectionMeterTests
 
     // ── the server ───────────────────────────────────────────────────────────
 
-    private sealed class World : IDisposable
+    internal sealed class World : IDisposable
     {
         public readonly Srv Server = new() { SpawnInitialMinersAtBoot = false, SimulationRandom = new Random(1166) };
         public readonly List<(uint Conn, string Hex)> Wire = [];
@@ -277,7 +277,7 @@ public sealed class P1166InfectionMeterTests
         public readonly short Lance;
         private readonly ConcurrentQueue<(int Conn, byte[] Message)> _out = new();
 
-        public World(ZombieModeConfig? zombie, bool friendlyFire = false)
+        public World(ZombieModeConfig? zombie, bool friendlyFire = false, Action<ServerConfig>? configure = null)
         {
             Require.Artwork();
             Lance = Gun(Core.Value).PartId;
@@ -290,6 +290,7 @@ public sealed class P1166InfectionMeterTests
                     SideNames = ["Alpha", "Bravo"], AutoStart = false,
                     MaxTeamImbalance = 0x7fff, AllowFriendlyFire = friendlyFire, ZombieMode = zombie }],
             };
+            configure?.Invoke(Config);
             Server.TestUpdateCadenceClock = () => Server.SimNow;      // else the send cadence follows the wall clock
             Server.Boot(Config);
             Server.InfectionFilled += Full.Add;
@@ -382,8 +383,8 @@ public sealed class P1166InfectionMeterTests
         Assert.Same(human, full.Victim);
         Assert.Same(hive2, full.Attacker);
         Assert.Equal((short)1, full.HiveSideId);
-        Assert.Equal(1, w.Level(human));
-        Assert.InRange(human.Fraction, 0.19f, 0.21f);             // P1166 leaves the ship flying
+        Assert.Equal(0, w.Level(human));                          // the ship is gone (P1168)
+        Assert.Equal((short)1, human.SideId);
     }
 
     [SkippableFact]
@@ -413,8 +414,10 @@ public sealed class P1166InfectionMeterTests
         var (human, hive, _) = w.Fight();
         var type = w.Mission.Core.ProjectileTypes[((DataPartTypeIGC.Weapon)Gun(w.Mission.Core).Type).ProjectileTypeId]
             with { Power = 20f, Lifespan = 5f };
-        for (short i = 0; i < 40 && w.Full.Count == 0 && human.Fraction > 0; i++)
+        float left = 1f;
+        for (short i = 0; i < 40 && w.Full.Count == 0; i++)
         {
+            left = human.Fraction;
             var sector = human.Sector!;
             sector.Add(new Projectile((short)(20000 + i), sector, type,
                 human.Position - new Vector3(0, 0, 0.5f * human.HullType.Length + 6f), human.Velocity + new Vector3(0, 0, 100f),
@@ -422,7 +425,7 @@ public sealed class P1166InfectionMeterTests
             w.Tick(4);
         }
         Assert.Single(w.Full);
-        Assert.InRange(human.Fraction, 0.3f, 0.5f);
+        Assert.InRange(left, 0.5f, 0.7f);                         // before the round that filled it
     }
 
     [SkippableFact]
@@ -498,18 +501,19 @@ public sealed class P1166InfectionMeterTests
     }
 
     /// <summary>The same seeded fight with the settings absent, off and on: every packet to every peer is equal.
-    /// On is compared too, because this task sends nothing.</summary>
+    /// On is compared too, below a full meter: only a full one changes the game (P1168).</summary>
     [SkippableFact]
-    public void Packets_are_identical_with_the_flag_absent_off_and_on()
+    public void Packets_are_identical_with_the_flag_absent_off_and_on_below_full()
     {
         string[] Run(ZombieModeConfig? zombie)
         {
             using var w = new World(zombie);
             var (human, hive, hive2) = w.Fight();
-            for (int i = 0; i < 6; i++) { w.Hit(human, i % 2 == 0 ? hive : hive2, 0.1f); w.Tick(10); }
-            w.Hit(human, hive, 5f);
+            for (int i = 0; i < 4; i++) { w.Hit(human, i % 2 == 0 ? hive : hive2, 0.1f); w.Tick(10); }
+            Assert.Equal(zombie?.Enabled == true, w.Level(human) > 0.7);
+            w.Hit(human, hive, 5f);                               // kills and fills at once: an ordinary kill
             w.Tick(20);
-            Assert.Equal(zombie?.Enabled == true ? 1 : 0, w.Full.Count);
+            Assert.Empty(w.Full);
             return [.. w.Wire.OrderBy(p => p.Conn).Select(p => $"{p.Conn}:{p.Hex}")];   // stable: each peer's own stream, in order
         }
         var absent = Run(null);

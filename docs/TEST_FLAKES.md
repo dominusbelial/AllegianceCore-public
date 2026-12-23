@@ -4,6 +4,16 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1168 — conversion (2026-12-23)
+
+One Fast sweep: 18,936 cases; 18,926 passed / 3 failed / 7 not executed, 20 min, **FAIL** (Fast infrastructure checks PASS; P744 factor
+1.612; 33 cases over the time limit on a loaded shared machine). `Allegiance.Core.Tests` had no failure. No new entry. Server change, off by default.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail / fail / fail, same hashes | Ledgered golden mismatch |
+| `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept_when_the_gpu_is_fast` | failed | pass / pass / pass | Ledgered |
+
 ## P1160b — expansion core in Skirmish (2026-12-23)
 
 One Fast sweep: **18,816 cases, 7 failed, 7 without a result, 1,127.2 s, FAIL** (Fast infrastructure checks PASS; P744

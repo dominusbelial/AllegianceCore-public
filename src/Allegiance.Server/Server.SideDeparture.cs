@@ -29,14 +29,15 @@ public sealed partial class Server
         }
     }
 
+    // GetBase selects the first owned restart station, not an enemy or
+    // an arbitrary station (FedSrv/fsmission.cpp:1433-1447,791-796).
+    private static Station? RestartStation(Mission mission, short sideId) =>
+        mission.Sectors.SelectMany(s => s.StationRuntimes).FirstOrDefault(s => !s.Dead && s.SideId == sideId
+            && s.Type.HasCapability(DataStationTypeIGC.SabmRestart));
+
     private void DockSideJoiner(Ship ship, Mission mission, Side side)
     {
-        // GetBase selects the first owned restart station, not an enemy or
-        // an arbitrary station (FedSrv/fsmission.cpp:1433-1447,791-796).
-        var home = mission.Sectors.SelectMany(s => s.StationRuntimes)
-            .FirstOrDefault(s => !s.Dead && s.SideId == side.Id
-                && s.Type.HasCapability(DataStationTypeIGC.SabmRestart));
-        if (home is null) return;
+        if (RestartStation(mission, side.Id) is not { } home) return;
         var sector = mission.Sectors.First(s => s.StationRuntimes.Contains(home));
         _loadoutCommandDepth++;
         try
