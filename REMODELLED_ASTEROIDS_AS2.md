@@ -24,10 +24,10 @@ settings. Bottom: remodelled, with HD lighting.*
 [command view](docs/reports/AS2_assets/command-view.jpg), [1024x600 window](docs/reports/AS2_assets/window-1024x600.jpg).
 
 ## Needs a person
-1. **Speed on a real graphics card, before this becomes a default.** I could only measure software rendering. It is much slower
-   with the flag on, because the "distance" mesh is heavy: 7,898 triangles, where a classic rock has about 110. With 120 rocks in
-   view the game draws 0.97 million rock triangles, twice per frame (once for depth, once for colour). If that is too much on
-   a weak card, a third mesh of about 1,500 triangles for rocks under 120 pixels would help most. That is new art, so I did not make it.
+1. **Speed: measured on a real graphics card after the merge, and it is fine there.** Intel Arc Pro B50, 120 rocks in view, frame time
+   off / on, medians: 3.2 / 4.3 ms at 1920x1080, 2.3 / 3.6 ms with HD lighting, 4.0 / 6.1 ms with HD lighting at 5120x2160. The "distance"
+   mesh is still heavy (7,898 triangles, where a classic rock has about 110), so a weak built-in graphics chip is not proven. AS1F makes
+   a third mesh of about 1,500 triangles for rocks under 120 pixels; the game does not read it yet.
 2. **The final pack (AS1F)** must follow the layout below. I found no finished pack here, so I chose the name `<rock>_lod.mdl` for
    the distance mesh and the way the shadow (AO) map is stored. If AS1F chose differently, one side has to change.
 3. **Normal, roughness and AO maps only show with HD lighting on,** and that option is off by default. With default settings a
@@ -124,7 +124,7 @@ Triangles: close 28,000, distance 7,898.
 | 200 ships, 40 rocks | 4,494 / 328,220 | 61.3 / 115.2 | 201 / 364 |
 | Full sector with HD lighting | 13,622 / 969,094 | 13.4 / 22.6 | 390 / 488 |
 
-**These times are useless as a forecast for players.** Software GL works through every triangle on the processor, which is what a
+**These times come from software drawing and are useless as a forecast for players** (see point 1 for a real card). Software GL works through every triangle on the processor, which is what a
 graphics card is best at. They only show that the cost follows the triangle count. On a machine without a graphics card, leave the flag off.
 
 ## Gate
