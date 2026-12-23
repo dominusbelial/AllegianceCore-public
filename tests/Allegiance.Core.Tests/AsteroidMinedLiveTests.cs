@@ -123,7 +123,8 @@ public sealed class AsteroidMinedLiveTests
     private static Seated SeatThree()
     {
         var seat = new Seated();
-        seat.Server = new Srv();
+        // Without this each side starts with its own miner, which works a map rock and rightly reports it to its own side.
+        seat.Server = new Srv { SpawnInitialMinersAtBoot = false };
 
         // Rock + miner at the origin; observers far away (outside the mining
         // proximity envelope radius+shipHalfLen+30 for a radius-60 rock).

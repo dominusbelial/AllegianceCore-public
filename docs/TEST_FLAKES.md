@@ -167,6 +167,11 @@ P1170 and BB2 (infection gauge, shock ring), tenth sweep, 19,211 cases, 726.8 s,
 time limit. P1181a and P1171 (importer, collision mirror), eleventh sweep, 19,229 cases, 720.0 s, tools build 0 failed, one failure:
 `DeadLatchRespawnLiveTests.Remote_client_sees…`, passed 3/3 alone.
 
+SZ1 (ship sizes), twelfth sweep, 19,248 cases, 720.6 s, tools build 0 failed, one failure:
+`AsteroidMinedLiveTests.No_broadcast_fires_once…`. **Fixed (test):** the enemy side's own starting miner reported a map rock to its own
+side, as it should. The test now boots without starting miners: 3 of 64 runs of the class failed before, 0 of 84 after. Seen once in about
+80 runs before the fix and not explained: `Mining_broadcasts…` "must cross the native reporting threshold".
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
