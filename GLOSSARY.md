@@ -3532,6 +3532,27 @@ list in **reverse**.
   `training/trainingmission.cpp:134-139`. Loopback firing/turning evidence:
   `tests/Allegiance.ClientCore.Tests/P890OwnAimLoopbackTests.cs`; report:
   `docs/reports/P890_REPORT.md`.
+- **Station damage smoke (SS1)** — a damaged station vents the same continuous
+  smoke stream ships do: `CstationIGC::ReceiveDamage` calls
+  `GetThingSite()->AddDamage(position2 - position1, m_hullFraction)` while the hull is
+  above 0 (`Igc/stationIGC.cpp:184-196`), and repair closes the vents through
+  `RemoveDamage` (`stationIGC.cpp:149-153`, `effect/thinggeo.cpp:1384-1395`). The
+  port derives the vent count from the drawn station's live hull fraction with the
+  same table as ships (`Flight/DamageDebrisTracker.cs`), keyed per drawn station by
+  `src/Allegiance.ClientCore.Game/Rendering/StationDamageSmoke.cs`
+  (`StationDamageVents`: the level table plus the capture latch — native
+  `CaptureStation` sets the hull with `SetFraction(GetFraction()*0.5f)`,
+  `FedSrv/fsship.cpp:582`, `Igc/stationIGC.h:295-299`, and never opens vents);
+  `Game1.Rendering.cs` (`PrepareSceneGeometry` / the damage-debris emit block) emits
+  them through the SAME `Rendering/DamageDebrisParticles.cs` pool and renderer as
+  ships, so Native/Enhanced/Volumetric tiers and both HUD styles show it, and the
+  emitter never depends on the station's art (`Rendering/StationSceneGather.cs`
+  carries the station id, HD pack or procedural fallback alike). Vents sit just
+  outside the rendered radius and the puff size/ejection scale with it
+  (`StationDamageSmoke.SizeScale`), since native never scales (constant 1.5-2.5 puff,
+  `thinggeo.cpp:739`; `m_sizeSmoke` is thrust-only). Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/SS1StationDamageSmokeTests.cs`; proof:
+  `tools/ss1-station-smoke-proof/Program.cs`; report `STATION_DAMAGE_SMOKE_SS1.md`.
 - **Explosion ejecta (FX1)** — sparks, smoke streamers and tumbling debris thrown out
   by Volumetric-tier explosions, both techniques; `visuals.explosions.ejecta`, default
   off. A presentation addition: native draws only decals and the shock ring

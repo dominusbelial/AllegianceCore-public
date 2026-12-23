@@ -51,6 +51,22 @@ Core file touched is `HdPack.cs`.
 Eleven Fast executions exceeded the limit (13.78–26.06 s) while a second solution build ran on the host. All
 pass alone in 1–6 s.
 
+## SS1 — station damage smoke (2026-12-22)
+
+One Fast sweep on the SS1 tree (`~/allegiance-evidence/SS1/fast-tier.log`): **18,161 tests,
+671.4 s, FAIL** (Fast infrastructure checks PASS; P744 factor 1.270, calibrated limit 12.697 s,
+SDK 10.0.404). Client rendering change only (station damage-debris emitters). Every red is an
+already-ledgered family this task does not touch:
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` instead of `DEAF3D5912741439` / `28FB84F3BD41A188` — the recorded host signature | failed the same way 3/3 alone | Existing host software-GL rasterisation characterization (FX1/P1155 entries above); no HUD or renderer-source path touched by SS1 |
+| `P871bCreateGameClientTests.Ready_joins_the_created_mission_and_failure_stays_on_the_wizard(fail: False)` | created-mission address null at line 113 | **pass / pass / pass** alone | Ledgered load flake (see the P871b entries) |
+
+Five Fast executions exceeded the calibrated limit, all previously ledgered heavy-fixture
+families: P814b 19.732 s, SC2 nanite civ 25 19.937 s, P999 civ 5 22.325 s, P796 civ 3 13.971 s
+and civ 35 15.337 s. No threshold, filter, tier or quarantine was changed.
+
 ## FX1 — explosion ejecta (2026-12-22)
 
 One Fast sweep: **18,102 cases; 18,090 passed / 5 failed / 7 not executed, 623.3 s, FAIL** (Fast

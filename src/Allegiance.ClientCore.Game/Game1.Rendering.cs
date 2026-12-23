@@ -809,7 +809,7 @@ public sealed partial class Game1
                 // P367 — clear the per-frame nav-strobe draw list up front; ship
                 // strobes are appended in the ship-effects pass below (drawn once).
                 _drawNavStrobes.Clear();
-                foreach (var (sPos, sOri, sSide, sRadius, sModel, sTex, sTypeId) in _drawStations)
+                foreach (var (sPos, sOri, sSide, sRadius, sModel, sTex, sTypeId, _) in _drawStations)
                 {
                     var sXnaPos = PoseConverter.ToXna(sPos);
                     if (OutsideBenchmarkView(sXnaPos, cameraEye, sRadius)) continue;
@@ -1274,6 +1274,27 @@ public sealed partial class Game1
                         kv.Key, em.VentCount, (float)dt, _trailRandom,
                         ShipEffectRules.DamageSmokeScale(kv.Key == me, _cameraMode != CameraMode.Cockpit,
                             2f * em.Radius, Vector3.Distance(PoseConverter.ToXna(em.Position), cameraEye)));
+                }
+                // SS1 — the station half of the same stream (native
+                // CstationIGC::ReceiveDamage -> GetThingSite()->AddDamage while the
+                // hull is above 0, stationIGC.cpp:184-196, then the identical
+                // AddDamageParticles run, thinggeo.cpp:699-755). One puff per open
+                // vent from every visible damaged station, through the SAME pool and
+                // renderer as the ships above — so station smoke exists on every
+                // effects tier exactly where ship smoke does. Vent offsets sit just
+                // outside the rendered radius and the puff size/ejection scale with
+                // it (StationDamageSmoke.SizeScale) so the smoke reads on a hull
+                // 5-12x a fighter's; native scales neither (thinggeo.cpp:739 keeps
+                // the 1.5-2.5 puff, m_sizeSmoke is thrust-only, thinggeo.cpp:770).
+                if (!VrRepeatPass) foreach (var kv in _stationDamageEmitters)
+                {
+                    var em = kv.Value;
+                    float emRadius = em.Radius > 0f ? em.Radius : Rendering.StationRenderer.DefaultFallbackRadius;
+                    _damageDebris.Emit(em.Position, em.Velocity, em.Orientation, emRadius, kv.Key,
+                        em.VentCount, (float)dt, _trailRandom,
+                        Rendering.StationDamageSmoke.SizeScale(emRadius),
+                        Rendering.StationDamageSmoke.VentSurfaceFraction,
+                        Rendering.StationDamageSmoke.VentDirection);
                 }
                 _drawDebrisViews.Clear();
                 _drawDebrisViews.AddRange(_damageDebris.Enumerate());
@@ -2019,6 +2040,10 @@ public sealed partial class Game1
             _asteroidSpinGeneration = _frame.Identity.Generation;
             _asteroidSpins.Clear();
             _asteroidSpinClock.Reset();
+            // SS1 — a new mission reuses station ids; forget their damage records
+            // so a stale side cannot read as a capture on the match's first frame.
+            _stationDamageVents.Reset();
+            _stationDamageEmitters.Clear();
         }
 
         // P1005 — the rocks' sim-second step for this frame: the delta of the game
@@ -2115,7 +2140,31 @@ public sealed partial class Game1
         _drawStations.Clear();
         _drawStations.AddRange(Rendering.StationSceneGather.ColourPass(_frame.Stations, _frame.Identity.Sector!.Value,
             ResolveStationRadius, ResolveStationModel));
-        foreach (var (sPos, sOri, _, sRadius, sModel, _, _) in _drawStations)
+
+        // SS1 — station damage smoke: native CstationIGC::ReceiveDamage calls
+        // GetThingSite()->AddDamage(position2 - position1, m_hullFraction) while the
+        // hull is above zero (stationIGC.cpp:184-196) — the same ThingSite stream
+        // ships use (shipIGC.cpp:1308-1311, AddDamageParticles thinggeo.cpp:699-755).
+        // Rebuilt every frame from the SAME drawn station set as the colour pass, so:
+        // a destroyed station (gone from the snapshot, or hull 0) and a station the
+        // camera does not draw contribute no emitter; a captured station keeps its
+        // vents closed until a real hit (native CaptureStation sets the hull through
+        // SetFraction, fsship.cpp:582 + stationIGC.h:295-299, which never opens
+        // vents — see StationDamageVents); and a repaired hull closes vents through
+        // the shared level table (DamageDebrisTracker, RemoveDamage
+        // thinggeo.cpp:1384-1395). Velocity is zero — a station never moves.
+        _stationDamageSources.Clear();
+        foreach (var (sPos, sOri, sSide, sRadius, _, _, _, sId) in _drawStations)
+        {
+            var sXnaPos = PoseConverter.ToXna(sPos);
+            if (OutsideBenchmarkView(sXnaPos, cameraEye, sRadius)) continue;   // not drawn
+            if (OutsideRadialView(sXnaPos, cameraEye, sRadius)) continue;      // not drawn (P979)
+            float hull = _frame.StationLive.TryGetValue(sId, out var live) ? live.HullFraction : 1f;
+            _stationDamageSources.Add(new Rendering.StationDamageSource(sId, sSide, sPos, sOri, sRadius, hull));
+        }
+        Rendering.StationDamageEmitterGather.Fill(_stationDamageEmitters, _stationDamageVents, _stationDamageSources);
+
+        foreach (var (sPos, sOri, _, sRadius, sModel, _, _, _) in _drawStations)
         {
             var sXnaPos = PoseConverter.ToXna(sPos);
             if (OutsideRadialView(sXnaPos, cameraEye, sRadius)) continue;   // P979 — depth matches colour

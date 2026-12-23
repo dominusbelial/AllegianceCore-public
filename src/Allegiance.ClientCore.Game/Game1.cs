@@ -186,6 +186,20 @@ public sealed partial class Game1 : Game
     // Per-frame emission inputs for every currently-damaged visible ship,
     // rebuilt under the Gate lock in the same pass that gathers _poses.
     private readonly Dictionary<short, DamageEmitter> _damageEmitters = new();
+    // SS1 — station damage smoke (native CstationIGC::ReceiveDamage's
+    // GetThingSite()->AddDamage, stationIGC.cpp:184-196; the same ThingSite stream
+    // ships use). Stations are stationary, so their emitters carry a zero velocity;
+    // they are rebuilt every frame from the drawn station set in
+    // PrepareSceneGeometry (a destroyed or captured station drops out there) and
+    // emitted through the same DamageDebrisParticles pool + renderer as ships.
+    private readonly Dictionary<short, Rendering.StationDamageEmitter> _stationDamageEmitters = new();
+    // SS1 — the drawn stations this frame contributes to that gather (built in
+    // PrepareSceneGeometry from the colour pass's own station set).
+    private readonly List<Rendering.StationDamageSource> _stationDamageSources = new();
+    // SS1 — the per-station damage record behind those emitters (the shared vent
+    // table plus the capture latch: native CaptureStation sets the hull with
+    // SetFraction and never opens vents, fsship.cpp:582, stationIGC.h:295-299).
+    private readonly Rendering.StationDamageVents _stationDamageVents = new();
 
     // P449a — ambient space dust (native DebrisGeo, debrisgeo.cpp:17-205). The
     // pure camera-relative particle pool + camera-facing soft-quad renderer; stepped
@@ -295,7 +309,7 @@ public sealed partial class Game1 : Game
     /// detonation deadline), snapshotted under the session gate each frame for
     /// the destabilized-aleph draw pass (<see cref="Rendering.WarpBombVisual"/>).</summary>
     private readonly Dictionary<short, Rendering.WarpBombVisual.Countdown> _warpBombCountdowns = new();
-    private readonly List<(SimVec Pos, Orientation Ori, short SideId, float Radius, string? ModelStem, string? TextureName, short TypeId)> _drawStations = new();
+    private readonly List<(SimVec Pos, Orientation Ori, short SideId, float Radius, string? ModelStem, string? TextureName, short TypeId, short StationId)> _drawStations = new();
     private readonly List<ConstructionPhase> _drawBuilds = new();
     private readonly StationFallbackWarnings _stationFallbackWarnings = new();
     private readonly List<(SimVec Pos, SimVec Dir, float Len, float Spin, ProjectileVisual Visual)> _drawBolts = new();

@@ -26,13 +26,16 @@ public static class StationSceneGather
     /// Deduplicates by <see cref="DataStationIGC.StationId"/> so the same station can
     /// never be added twice in one frame (a stale/duplicate entry is what rendered
     /// the second mis-tinted station), guaranteeing each station is drawn exactly once.
+    /// SS1 — the entry carries the <see cref="DataStationIGC.StationId"/> too, so the
+    /// draw pass can key that same drawn station's damage-smoke emitter (a station
+    /// vent is emitted only for a station this gather actually draws).
     /// </summary>
-    public static List<(SimVec Pos, Orientation Ori, short SideId, float Radius, string? ModelStem, string? TextureName, short TypeId)> ColourPass(
+    public static List<(SimVec Pos, Orientation Ori, short SideId, float Radius, string? ModelStem, string? TextureName, short TypeId, short StationId)> ColourPass(
         IEnumerable<KeyValuePair<short, DataStationIGC>> stations, short mySector,
         Func<DataStationIGC, float> radiusOf, Func<DataStationIGC, (string?, string?)> modelOf)
     {
         var seen = new HashSet<short>();
-        var result = new List<(SimVec, Orientation, short, float, string?, string?, short)>();
+        var result = new List<(SimVec, Orientation, short, float, string?, string?, short, short)>();
         foreach (var kv in stations)
         {
             var st = kv.Value;
@@ -43,7 +46,7 @@ public static class StationSceneGather
             var o = new Orientation();
             o.Set(Vec(st.Forward), Vec(st.Up));
             var (modelStem, textureName) = modelOf(st);
-            result.Add((Vec(st.Position), o, st.SideId, radiusOf(st), modelStem, textureName, st.StationTypeId));
+            result.Add((Vec(st.Position), o, st.SideId, radiusOf(st), modelStem, textureName, st.StationTypeId, st.StationId));
         }
         return result;
     }

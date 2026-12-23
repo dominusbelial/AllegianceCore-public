@@ -158,17 +158,29 @@ public sealed class DamageDebrisParticles
     /// jitter (native <c>fDeltaTime</c>).</param>
     /// <param name="sizeScale">P915 own-ship external-view visual scale. Also scales
     /// ejection and start variance; lifetime and vent count stay native.</param>
+    /// <param name="positionScale">SS1 station-hull override of native's 0.33
+    /// damage-position scale (<c>thinggeo.cpp:1369</c>): stations place their vents
+    /// on the hull surface (<see cref="StationDamageSmoke.VentSurfaceFraction"/>)
+    /// because native's 0.33 acts on a collision-segment length rather than a
+    /// hull-surface offset. Ships keep the default.</param>
+    /// <param name="ventDirection">SS1 — how each vent's local offset direction is
+    /// chosen. null keeps the ship rule (<see cref="VentDirection(short,int)"/>,
+    /// unchanged); a station passes <see cref="StationDamageSmoke.VentDirection"/>
+    /// so its vents genuinely spread over the hull. See
+    /// <see cref="StationDamageSmoke"/> for why the ship hash's direction is a
+    /// single point and why ships are left untouched.</param>
     /// <param name="rng">The randomness seam (native <c>random(a,b)</c> /
     /// <c>Vector::RandomDirection()</c>).</param>
     public void Emit(Vector3 position, Vector3 velocity, Orientation orientation,
-        float radius, short shipId, int damageFrameCount, float dtSec, ITrailRandom rng, float sizeScale = 1f)
+        float radius, short shipId, int damageFrameCount, float dtSec, ITrailRandom rng, float sizeScale = 1f,
+        float positionScale = PositionScale, Func<short, int, Vector3>? ventDirection = null)
     {
         for (int vent = 0; vent < damageFrameCount; vent++)
         {
             // Deterministic local-space placement for this vent (stand-in for
             // the missing per-hit frame data — see class remarks).
-            Vector3 locDir = VentDirection(shipId, vent);
-            Vector3 locPos = locDir * (radius * PositionScale);     // thinggeo.cpp:1369
+            Vector3 locDir = ventDirection is null ? VentDirection(shipId, vent) : ventDirection(shipId, vent);
+            Vector3 locPos = locDir * (radius * positionScale);     // thinggeo.cpp:1369
             Vector3 worldOrigin = position + (locPos * orientation);   // thinggeo.cpp:732
             Vector3 worldForward = locDir * orientation;               // thinggeo.cpp:733
 

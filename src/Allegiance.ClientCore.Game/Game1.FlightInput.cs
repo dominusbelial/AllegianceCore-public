@@ -2499,6 +2499,7 @@ public sealed partial class Game1
         _turretCarrierId = -1;
         _teleportEmitterCount = 0;   // P781 — rebuilt every frame below (preallocated array)
         _damageEmitters.Clear();
+        _stationDamageEmitters.Clear();   // SS1 — rebuilt per frame in PrepareSceneGeometry
         _engineTrailEmitters.Clear();
         _nozzleGlowEmitters.Clear();
         // Nav strobes are re-gathered per visible ship below like every other
