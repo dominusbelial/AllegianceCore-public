@@ -11,7 +11,8 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// which supplies the P569 shield-flare caps (<c>lens30/lens60/lens90.x</c> — the
 /// DirectX exports of native's <c>GetNameSpace(AWF_SHIELD_FLARE)-&gt;FindMember</c>
 /// caps, trekigc.cpp:2517-2523). Asserts the caps are <b>unit-radius spherical
-/// caps</b> — apex at (0,0,1), concentric latitude rings at z = cos(θ) for
+/// caps</b> — apex at (0,0,-1), because native mirrors z on import (xfile.cpp:448),
+/// with concentric latitude rings at z = -cos(θ) for
 /// θ = 30°/60°/90°, per-vertex normals equal to the positions — the unit-radius
 /// cap <c>m_radiusMesh = 1</c> the native <c>Matrix(orient, 0, m_radiusMesh)</c>
 /// expects (thinggeo.cpp:1289).
@@ -27,19 +28,19 @@ public class DirectXMeshFileTests
         return DirectXMeshFile.Parse(File.ReadAllText(path));
     }
 
-    private static (int nVerts, int nTris, float minZ, float maxLen, float[] apex) Stats(MdlMesh m)
+    private static (int nVerts, int nTris, float maxZ, float maxLen, float[] apex) Stats(MdlMesh m)
     {
         int nVerts = m.VertexCount;
-        float minZ = float.MaxValue, maxLen = 0f;
+        float maxZ = float.MinValue, maxLen = 0f;
         var apex = new float[3];
         for (int v = 0; v < nVerts; v++)
         {
             float x = m.Positions[3 * v], y = m.Positions[3 * v + 1], z = m.Positions[3 * v + 2];
-            minZ = MathF.Min(minZ, z);
+            maxZ = MathF.Max(maxZ, z);
             maxLen = MathF.Max(maxLen, MathF.Sqrt(x * x + y * y + z * z));
-            if (z > apex[2]) { apex[0] = x; apex[1] = y; apex[2] = z; }
+            if (z < apex[2]) { apex[0] = x; apex[1] = y; apex[2] = z; }
         }
-        return (nVerts, m.TriangleCount, minZ, maxLen, apex);
+        return (nVerts, m.TriangleCount, maxZ, maxLen, apex);
     }
 
     [Trait("Requires", "Artwork")]
@@ -54,17 +55,17 @@ public class DirectXMeshFileTests
         Assert.True(m.VertexCount > 0, "cap has vertices");
         Assert.True(m.TriangleCount > 0, "cap has triangles");
 
-        var (nVerts, nTris, minZ, maxLen, apex) = Stats(m);
+        var (nVerts, nTris, maxZ, maxLen, apex) = Stats(m);
 
         // Unit-radius: every vertex sits on the unit sphere.
         Assert.True(maxLen <= 1.0001f, $"cap exceeds unit radius (max {maxLen})");
-        // Apex at +Z (the cap's dome tip).
+        // Apex at -Z (the cap's dome tip, after native's mirror).
         Assert.Equal(0f, apex[0], 1e-3f);
         Assert.Equal(0f, apex[1], 1e-3f);
-        Assert.Equal(1f, apex[2], 1e-3f);
-        // The deepest latitude ring sits at z = cos(half-angle).
-        Assert.True(minZ <= MathF.Cos(degrees * MathF.PI / 180f) + 1e-3f,
-            $"cap minZ {minZ} should reach cos({degrees}°) = {MathF.Cos(degrees * MathF.PI / 180f)}");
+        Assert.Equal(-1f, apex[2], 1e-3f);
+        // The deepest latitude ring sits at z = -cos(half-angle).
+        Assert.True(maxZ >= -MathF.Cos(degrees * MathF.PI / 180f) - 1e-3f,
+            $"cap maxZ {maxZ} should reach -cos({degrees}°) = {-MathF.Cos(degrees * MathF.PI / 180f)}");
         // Indices all in range.
         foreach (var ix in m.Indices)
             Assert.True(ix < nVerts, "index out of range");
@@ -75,14 +76,14 @@ public class DirectXMeshFileTests
     public void Caps_differ_in_angular_width()
     {
         Require.Artwork();
-        // lens30 reaches only to cos(30°); lens60 to cos(60°); lens90 to the
+        // lens30 reaches only to -cos(30°); lens60 to -cos(60°); lens90 to the
         // equator (z≈0) — distinct caps, not identical meshes.
-        var z30 = Stats(ParseReal("lens30")).minZ;
-        var z60 = Stats(ParseReal("lens60")).minZ;
-        var z90 = Stats(ParseReal("lens90")).minZ;
-        Assert.True(z30 > z60, "lens30 should be narrower (higher minZ) than lens60");
-        Assert.True(z60 > z90, "lens60 should be narrower than lens90");
-        Assert.True(z90 <= 0.051f, "lens90 should reach the equator (minZ ≈ 0)");
+        var z30 = Stats(ParseReal("lens30")).maxZ;
+        var z60 = Stats(ParseReal("lens60")).maxZ;
+        var z90 = Stats(ParseReal("lens90")).maxZ;
+        Assert.True(z30 < z60, "lens30 should be narrower (lower maxZ) than lens60");
+        Assert.True(z60 < z90, "lens60 should be narrower than lens90");
+        Assert.True(z90 >= -0.051f, "lens90 should reach the equator (maxZ ≈ 0)");
     }
 
     [Trait("Requires", "Artwork")]

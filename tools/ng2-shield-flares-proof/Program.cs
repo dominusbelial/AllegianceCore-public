@@ -16,9 +16,9 @@ using Srv = Allegiance.Server.Server;
 
 // NG2 — real Game1 window + loopback TCP server. The server flies real missiles and gun
 // rounds into shielded ships and a station; nothing is injected into the client.
-// Usage: ng2-shield-flares-proof <output-directory> [native-shape-preview]
-// native-shape-preview overrides the flare's size and side in this process only, to show what
-// thinggeo.cpp:1187,1482-1484 (scale) and xfile.cpp:448 (mirrored mesh) would give. The client is unchanged.
+// Usage: ng2-shield-flares-proof <output-directory> [shape-fighter | shape-capital]
+// Without a mode: the NG2 scenes. The NG2B shape modes fly one missile in from the left and one from
+// the right (as seen on screen) at a fighter or at a capital ship.
 string output = Path.GetFullPath(args.Length > 0 ? args[0] : ".scratch/ng2");
 Directory.CreateDirectory(output);
 string content = Path.GetFullPath("src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Content");
@@ -43,8 +43,10 @@ using var game = new Game1(new Game1.LaunchOptions
 });
 game.Content.RootDirectory = content;
 object simGate = new();
+string mode = args.Length > 1 ? args[1] : "";
+if (mode is not ("" or "shape-fighter" or "shape-capital")) throw new ArgumentException($"Unknown mode '{mode}'.");
 using var enemy = new Allegiance.Bot.Bot();
-var proof = new Proof(game, server, enemy, simGate, output, args.Contains("native-shape-preview"));
+var proof = new Proof(game, server, enemy, simGate, output, mode);
 using var stop = new CancellationTokenSource();
 var ticker = new Thread(() =>
 {
@@ -56,12 +58,14 @@ try { game.Run(); }
 finally { stop.Cancel(); ticker.Join(); }
 return proof.Passed ? 0 : 1;
 
-sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simGate, string output, bool nativeShape) : DrawableGameComponent(game)
+sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simGate, string output, string mode) : DrawableGameComponent(game)
 {
+    private const string CapitalHull = "Destroyer";
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     // name, flares expected on screen, sparks expected
-    private static readonly (string Name, bool Flare, bool Spark)[] Scenes =
-        [("missile", true, false), ("leak", true, true), ("own-chase", true, false), ("own-cockpit", false, false), ("station", false, false)];
+    private readonly (string Name, bool Flare, bool Spark)[] Scenes = mode.StartsWith("shape")
+        ? [("left", true, false), ("right", true, false)]
+        : [("missile", true, false), ("leak", true, true), ("own-chase", true, false), ("own-cockpit", false, false), ("station", false, false)];
     private readonly Stopwatch _watch = Stopwatch.StartNew();
     private readonly List<object> _receipts = [];
     private int _scene, _phase, _maxFlares, _maxSparks;
@@ -100,7 +104,9 @@ sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simG
                 _pilot = server.Missions[0].GetShip(id)!;
                 server.ShipSpawner = (core, mission, shipId) =>
                 {
-                    var ship = new Ship(shipId, _pilot.HullType, _pilot.Position + new SimVec(-250f, 60f, -250f), SimVec.Zero, Orientation.Identity)
+                    var hull = mode == "shape-capital"
+                        ? core.HullTypes.Values.First(h => h.Name.Trim() == CapitalHull) : _pilot.HullType;
+                    var ship = new Ship(shipId, hull, _pilot.Position + new SimVec(-250f, 60f, -250f), SimVec.Zero, Orientation.Identity)
                         { SideId = mission.Sides[1].Id };
                     mission.PlaceShip(ship, _pilot.Sector!);
                     return (ship, _pilot.Sector!);
@@ -125,25 +131,11 @@ sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simG
         if (_phase == 2 && Now - _phaseAt > 1.5)      // the scene is on screen and the last one has faded
         {
             _maxFlares = _maxSparks = 0; _saved = _before = false; _onShip = true;
-            if (nativeShape && _scene == 0) PreviewNativeShape();
             lock (simGate) Fire();
             _hitAt = Now;
             Next(3);
         }
         Aim();
-    }
-
-    private void PreviewNativeShape()
-    {
-        var hull = _victim!.HullType;
-        short hullId = Get<ConnectionSession>("_session").World.Ships[_victim.Id].HullId;
-        var (ellipse, mesh) = ((SimVec, float))typeof(Game1).GetMethod("ResolveShieldEllipse", Hidden)!
-            .Invoke(game, [hullId, 0.5f * hull.Length])!;
-        float radius = 0.5f * hull.Length;
-        Get<Dictionary<short, (SimVec, float)>>("_shieldEllipseById")[hullId] = (ellipse * (radius / mesh), radius);
-        var renderer = Get<ShieldFlareRenderer>("_shieldFlareRenderer");
-        var cap = (float[])typeof(ShieldFlareRenderer).GetField("_capPositions", Hidden)!.GetValue(renderer)!;
-        for (int z = 2; z < cap.Length; z += 3) cap[z] = -cap[z];
     }
 
     private void Aim()
@@ -190,8 +182,14 @@ sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simG
         if (struck.ShieldFraction == 0f) struck.MountPart(shield, 1, 0, 255);
         float Raw(byte type, float fraction) => fraction * shieldType.MaxStrength / core.Constants.DamageConstants[type & 0x1f][shieldType.DefenseType];
         bool Hurts(byte type) => core.Constants.DamageConstants[type & 0x1f][shieldType.DefenseType] > 0f;
-        // Both come from the camera's side of the ship, with the ship's own velocity added.
-        var from = SimVec.Zero + new SimVec(0.35f, 0.3f, 1f).Normalize();
+        // From the camera's side of the ship, or from the left or right of the screen (the camera
+        // looks roughly along -Z), with the ship's own velocity added.
+        var from = Scene switch
+        {
+            "left" => new SimVec(-1f, 0f, 0f),
+            "right" => new SimVec(1f, 0f, 0f),
+            _ => new SimVec(0.35f, 0.3f, 1f).Normalize(),
+        };
         float reach = 0.5f * struck.HullType.Length + 25f;
         struck.SetShieldFraction(Scene == "leak" ? 0.3f : 1f);
         _hitPoint = struck.Position;
@@ -250,7 +248,9 @@ sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simG
         Write(scene, pixels, width, height);
         if (scene.StartsWith("own") || scene == "station") return;
         // The flare is small: also keep the middle of the picture, enlarged without smoothing.
-        const int cropWidth = 200, cropHeight = 120, zoom = 4;
+        // The shape scenes keep the whole ship in the crop.
+        bool shape = mode.StartsWith("shape");
+        int cropWidth = shape ? 400 : 200, cropHeight = shape ? 240 : 120, zoom = shape ? 2 : 4;
         var crop = new Color[cropWidth * cropHeight * zoom * zoom];
         for (int i = 0; i < crop.Length; i++)
             crop[i] = pixels[((height - cropHeight) / 2 + i / (cropWidth * zoom) / zoom) * width

@@ -21,17 +21,21 @@ namespace Allegiance.Core;
 /// explicitly sanctions the <c>.x</c> fallback in exactly this case ("if
 /// <c>lens.mdl</c> doesn't expose the members, use the <c>.x</c> meshes, with a
 /// loader cited"). The <c>.x</c> files ARE the same caps exported to DirectX:
-/// all three are unit-radius spherical caps — apex at <c>(0,0,1)</c>, concentric
+/// all three are unit-radius spherical caps — in the file, apex at <c>(0,0,1)</c> and
 /// latitude rings at <c>z = cos(θ)</c> for θ = 30°/60°/90°, per-vertex normals
 /// equal to the vertex positions — matching the unit-radius cap
 /// <c>m_radiusMesh = 1</c> the native <c>Matrix(orient, 0, m_radiusMesh)</c>
 /// expects (thinggeo.cpp:1289).</para>
+/// <para><b>Mirrored in z (NG2B).</b> Native's importer negates every vertex and normal z
+/// and leaves the face indices alone (<c>src/engine/xfile.cpp:448</c>, <c>:638</c>,
+/// <c>:482-484</c>); so does <see cref="Parse"/>. A loaded cap therefore has its apex at
+/// <c>(0,0,-1)</c>, as in the shipped <c>lens.mdl</c>.</para>
 /// <para><b>Format parsed</b> (standard DirectX <c>.x</c> text): a
 /// <c>Mesh &lt;name&gt; { nVertices; x;y;z;, … nFaces; 3;i,j,k;, … }</c> block,
 /// plus optional <c>MeshTextureCoords { n; u;v;, … }</c> and
 /// <c>MeshNormals { n; nx;ny;nz;, … }</c> siblings. The face stream in these
 /// files repeats every triangle with both windings (double-sided authoring);
-/// indices are preserved as-is.</para>
+/// indices are preserved as-is, so each triangle still faces both ways after the mirror.</para>
 /// </remarks>
 public static class DirectXMeshFile
 {
@@ -53,7 +57,7 @@ public static class DirectXMeshFile
         {
             positions[3 * v] = num[idx++];
             positions[3 * v + 1] = num[idx++];
-            positions[3 * v + 2] = num[idx++];
+            positions[3 * v + 2] = -num[idx++];   // xfile.cpp:448
         }
 
         int nFaces = (int)num[idx++];
@@ -92,7 +96,7 @@ public static class DirectXMeshFile
                 {
                     normals[3 * v] = nn[1 + 3 * v];
                     normals[3 * v + 1] = nn[1 + 3 * v + 1];
-                    normals[3 * v + 2] = nn[1 + 3 * v + 2];
+                    normals[3 * v + 2] = -nn[1 + 3 * v + 2];   // xfile.cpp:638
                 }
             }
             else

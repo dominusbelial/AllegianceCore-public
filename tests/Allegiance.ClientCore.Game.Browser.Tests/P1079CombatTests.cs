@@ -198,23 +198,23 @@ public sealed class P1079CombatTests
     {
         const float radius = 8.5f;
         var authored = new SimVec(x, y, z);
-        var shape = BrowserCombatEffects.ShieldShape(authored, authoredRadius, radius);
+        var shape = ShieldFlareCapMath.WorldShape(authored, authoredRadius, radius);
         Assert.Equal(radius, shape.MeshRadius);
         // Independent native RenderTargetGeo + SetRadius outer transform:
         // the unit shell's rendered per-axis extents are authored extents * scale.
         var expected = authored * (radius / authoredRadius);
         Assert.Equal(expected, shape.Ellipse);
-        var apex = ShieldFlareCapMath.TransformCapPosition(new(0, 0, 1), Orientation.Identity,
+        var apex = ShieldFlareCapMath.TransformCapPosition(new(0, 0, -1), Orientation.Identity,
             SimVec.Zero, new(0, 0, radius), shape.Ellipse, radius, shape.MeshRadius);
-        Assert.Equal(-expected.Z, apex.Z, 4);
+        Assert.Equal(expected.Z, apex.Z, 4);   // on the side that was hit
         Assert.InRange(apex.Length(), 0, radius);
         // Raw model-space inputs either compress the cap inside the hull
         // (the actual starter scout) or make it oversized. Both still submit
         // geometry, so counters alone cannot establish visible feedback.
-        var old = ShieldFlareCapMath.TransformCapPosition(new(0, 0, 1), Orientation.Identity,
+        var old = ShieldFlareCapMath.TransformCapPosition(new(0, 0, -1), Orientation.Identity,
             SimVec.Zero, new(0, 0, radius), authored, radius, authoredRadius);
         Assert.True(Math.Abs(old.Length() - expected.Z) > expected.Z * .5f);
-        Assert.Equal((new SimVec(radius, radius, radius), radius), BrowserCombatEffects.ShieldShape(default, 0, radius));
+        Assert.Equal((new SimVec(radius, radius, radius), radius), ShieldFlareCapMath.WorldShape(default, 0, radius));
     }
 
     [Fact]

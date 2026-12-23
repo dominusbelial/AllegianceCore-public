@@ -397,7 +397,7 @@ sealed class ProofRunner : Game
 
         // Placement assertions (P569): each retained flare's native inputs were
         // snapshotted (sphere shield), and the curved lens30 cap's apex — via
-        // the pure native cap math — sits on the shield opposite its hit normal
+        // the pure native cap math — sits on the shield at its hit normal
         // at the native mesh-radius distance (thinggeo.cpp:1289).
         int badPlace = 0;
         int from = hits.Count - live.Count;
@@ -409,18 +409,18 @@ sealed class ProofRunner : Game
             if (MathF.Abs(f.MeshRadius - shipRadius) > 1e-3f) badPlace++;
             var normal = h.Normal.Normalize();
             var apex = ShieldFlareCapMath.TransformCapPosition(
-                new SimVec(0f, 0f, 1f), f.ShipOrientation, f.Center, f.HitWorldPos, f.Ellipse, f.Radius, f.MeshRadius);
+                new SimVec(0f, 0f, -1f), f.ShipOrientation, f.Center, f.HitWorldPos, f.Ellipse, f.Radius, f.MeshRadius);
             float dist = (apex - f.Center).Length();
             if (MathF.Abs(dist - shipRadius) > 1e-2f * shipRadius) badPlace++;   // apex at mesh radius
-            // The cap dome points opposite the outward hit normal (native
-            // Matrix(orient,0,m_radiusMesh): cap +Z → orient backward).
+            // The cap dome points along the outward hit normal (native
+            // mirrors the cap on import, xfile.cpp:448: its apex is at -Z → orient forward).
             // normal is unit length, so the dot product has units of radius,
             // not radius squared. The former comparison rejected every real
             // hull larger than one unit, including the unchanged legacy codec.
-            if (Xna.Vector3.Dot(ToXna(apex - f.Center), ToXna(normal)) > -0.999f * shipRadius) badPlace++;
+            if (Xna.Vector3.Dot(ToXna(apex - f.Center), ToXna(normal)) < 0.999f * shipRadius) badPlace++;
         }
         Console.WriteLine($"[shieldflare] PROOF 2 (placement): {live.Count} flares; " +
-                          (badPlace == 0 ? "cap on the shield opposite its hit at native size — PASS" : $"{badPlace} mis-placed — FAIL"));
+                          (badPlace == 0 ? "cap on the shield at its hit at native size — PASS" : $"{badPlace} mis-placed — FAIL"));
         if (badPlace > 0) return false;
 
         var centreX = ToXna(shipCenter);

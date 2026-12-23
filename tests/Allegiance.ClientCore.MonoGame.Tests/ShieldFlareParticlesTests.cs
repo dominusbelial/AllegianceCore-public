@@ -55,19 +55,20 @@ public class ShieldFlareParticlesTests
     }
 
     /// <summary>Identity ship, hit along +X on an oblate (10,6,12) ellipse: the
-    /// cap apex lands 14 (= meshRadius) units opposite the hit (thinggeo.cpp:1289).</summary>
+    /// cap apex lands 14 (= meshRadius) units out on the side that was hit. The apex is
+    /// (0,0,-1): native mirrors the cap on import (xfile.cpp:448; thinggeo.cpp:1289).</summary>
     [Fact]
-    public void CapMath_front_hit_apex_lands_opposite_the_hit()
+    public void CapMath_front_hit_apex_lands_on_the_side_that_was_hit()
     {
         var orient = new Orientation();
         var apex = ShieldFlareCapMath.TransformCapPosition(
-            new SimVec(0, 0, 1), orient, new SimVec(100, 50, -20), new SimVec(110, 50, -20),
+            new SimVec(0, 0, -1), orient, new SimVec(100, 50, -20), new SimVec(110, 50, -20),
             new SimVec(10, 6, 12), 10f, 14f);
-        AssertNear(apex, new SimVec(86.0000000f, 50.0000000f, -20.0000000f), 1e-3f);
-        // The dome points opposite the outward hit normal (cap +Z → orient
-        // backward under Matrix(orient,0,mr), matrix.cpp:68-70).
+        AssertNear(apex, new SimVec(114.0000000f, 50.0000000f, -20.0000000f), 1e-3f);
+        // The dome points along the outward hit normal (cap -Z → orient
+        // forward under Matrix(orient,0,mr), matrix.cpp:68-70).
         var dirToApex = apex - new SimVec(100, 50, -20);
-        Assert.True(dirToApex.X * 1f < 0f, "dome should oppose the +X hit direction");
+        Assert.True(dirToApex.X > 0f, "dome should face the +X hit direction");
     }
 
     /// <summary>Identity ship, diagonal hit (normalized (1,1,0) scaled by the
@@ -79,9 +80,9 @@ public class ShieldFlareParticlesTests
         float sq = MathF.Sqrt(2f);
         var hit = new SimVec(100f + 10f / sq, 50f + 6f / sq, -20f);
         var apex = ShieldFlareCapMath.TransformCapPosition(
-            new SimVec(0, 0, 1), orient, new SimVec(100, 50, -20), hit,
+            new SimVec(0, 0, -1), orient, new SimVec(100, 50, -20), hit,
             new SimVec(10, 6, 12), 10f, 14f);
-        AssertNear(apex, new SimVec(90.1005051f, 44.0603030f, -20.0000000f), 1e-3f);
+        AssertNear(apex, new SimVec(109.8994949f, 55.9396970f, -20.0000000f), 1e-3f);
     }
 
     /// <summary>Identity ship, hit along the Z axis (ellipse z extent 12) — the
@@ -91,9 +92,9 @@ public class ShieldFlareParticlesTests
     {
         var orient = new Orientation();
         var apex = ShieldFlareCapMath.TransformCapPosition(
-            new SimVec(0, 0, 1), orient, new SimVec(100, 50, -20), new SimVec(100, 50, -8),
+            new SimVec(0, 0, -1), orient, new SimVec(100, 50, -20), new SimVec(100, 50, -8),
             new SimVec(10, 6, 12), 10f, 14f);
-        AssertNear(apex, new SimVec(100.0000000f, 50.0000000f, -36.8000000f), 1e-3f);
+        AssertNear(apex, new SimVec(100.0000000f, 50.0000000f, -3.2000000f), 1e-3f);
     }
 
     /// <summary>Rotated ship (forward = +X): the cap is placed in the SHIP's
@@ -105,14 +106,14 @@ public class ShieldFlareParticlesTests
         var orient = new Orientation();
         orient.Set(new SimVec(1, 0, 0));          // forward = +X (like native Set)
         var apex = ShieldFlareCapMath.TransformCapPosition(
-            new SimVec(0, 0, 1), orient, new SimVec(100, 50, -20), new SimVec(110, 50, -20),
+            new SimVec(0, 0, -1), orient, new SimVec(100, 50, -20), new SimVec(110, 50, -20),
             new SimVec(10, 6, 12), 10f, 14f);
-        AssertNear(apex, new SimVec(83.2000000f, 50.0000000f, -20.0000000f), 1e-3f);
+        AssertNear(apex, new SimVec(116.8000000f, 50.0000000f, -20.0000000f), 1e-3f);
 
         var ring = ShieldFlareCapMath.TransformCapPosition(
-            new SimVec(0.5f, 0f, 0.8660254037844386f), orient, new SimVec(100, 50, -20), new SimVec(110, 50, -20),
+            new SimVec(0.5f, 0f, -0.8660254037844386f), orient, new SimVec(100, 50, -20), new SimVec(110, 50, -20),
             new SimVec(10, 6, 12), 10f, 14f);
-        AssertNear(ring, new SimVec(85.4507732f, 57.0000000f, -20.0000000f), 1e-3f);
+        AssertNear(ring, new SimVec(114.5492268f, 57.0000000f, -20.0000000f), 1e-3f);
     }
 
     /// <summary>Spherical shield (ellipse = radius): the cap degenerates to a
@@ -123,9 +124,9 @@ public class ShieldFlareParticlesTests
     {
         var orient = new Orientation();
         var apex = ShieldFlareCapMath.TransformCapPosition(
-            new SimVec(0, 0, 1), orient, new SimVec(100, 50, -20), new SimVec(110, 50, -20),
+            new SimVec(0, 0, -1), orient, new SimVec(100, 50, -20), new SimVec(110, 50, -20),
             new SimVec(10, 10, 10), 10f, 10f);
-        AssertNear(apex, new SimVec(90.0000000f, 50.0000000f, -20.0000000f), 1e-3f);
+        AssertNear(apex, new SimVec(110.0000000f, 50.0000000f, -20.0000000f), 1e-3f);
     }
 
     /// <summary>Whole-mesh transform reproduces the per-vertex transform
@@ -133,7 +134,7 @@ public class ShieldFlareParticlesTests
     [Fact]
     public void CapMath_array_transform_matches_per_vertex()
     {
-        var inP = new float[] { 0f, 0f, 1f, 0.5f, 0f, 0.8660254037844386f };
+        var inP = new float[] { 0f, 0f, -1f, 0.5f, 0f, -0.8660254037844386f };
         var outP = new float[6];
         float sq = MathF.Sqrt(2f);
         var hit = new SimVec(100f + 10f / sq, 50f + 6f / sq, -20f);
@@ -150,9 +151,9 @@ public class ShieldFlareParticlesTests
     /// native transcription (the strongest form of the failing-first proof:
     /// implementation == native formula, not a fixed snapshot).</summary>
     [Theory]
-    [InlineData(0f, 0f, 1f, 100f, 50f, -20f, 110f, 50f, -20f, 10f, 6f, 12f, 10f, 14f)]
+    [InlineData(0f, 0f, -1f, 100f, 50f, -20f, 110f, 50f, -20f, 10f, 6f, 12f, 10f, 14f)]
     [InlineData(0f, 1f, 0f, 100f, 50f, -20f, 100f, 56f, -20f, 10f, 6f, 12f, 10f, 14f)]
-    [InlineData(0.083044f, 0f, 0.996545f, 100f, 50f, -20f, 100f + 10f / 1.41421356f, 50f + 6f / 1.41421356f, -20f, 10f, 6f, 12f, 10f, 14f)]
+    [InlineData(0.083044f, 0f, -0.996545f, 100f, 50f, -20f, 100f + 10f / 1.41421356f, 50f + 6f / 1.41421356f, -20f, 10f, 6f, 12f, 10f, 14f)]
     public void CapMath_matches_independent_native_transcription(
         float cx, float cy, float cz, float sx, float sy, float sz,
         float hx, float hy, float hz, float ex, float ey, float ez, float R, float mr)

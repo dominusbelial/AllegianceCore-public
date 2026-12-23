@@ -2794,8 +2794,9 @@ public sealed partial class Game1
     /// <summary>
     /// P569 — per-hull cache of the shield-flare cap's native inputs: the
     /// struck ship's shield ellipsoid (native-mesh per-axis extents) and its
-    /// mesh-bounding radius (native m_radiusMesh). Keyed by hull id so a burst
-    /// of hits on one hull never re-scans the native mesh.
+    /// mesh-bounding radius (native m_radiusMesh), both at the ship's scale. Keyed
+    /// by hull id so a burst of hits on one hull never re-scans the native mesh.
+    /// </summary>
     private readonly Dictionary<short, (SimVec Ellipse, float MeshRadius)> _shieldEllipseById = new();
 
     /// <summary>
@@ -2803,15 +2804,16 @@ public sealed partial class Game1
     /// shield-flare cap: the native-mesh per-axis half-extents (the client's
     /// proxy for native's hull hit-test <c>GetEllipseEquation()</c>,
     /// <c>shieldIGC.cpp:171</c>) and its merged-bounding radius
-    /// (<c>m_radiusMesh</c>, thinggeo.cpp:1053). Falls back to the
-    /// <c>0.5·Length</c> sphere (<c>fallbackRadius</c> on all axes + as the mesh
+    /// (<c>m_radiusMesh</c>, thinggeo.cpp:1053), scaled with the ship like native
+    /// (<see cref="Rendering.ShieldFlareCapMath.WorldShape"/>). Falls back to the
+    /// <c>0.5·Length</c> sphere (<c>shipRadius</c> on all axes + as the mesh
     /// radius) when the hull's native mesh is unknown/undecodable — preserving
     /// the formula with a spherical shield (the P545 approximation).
     /// </summary>
-    private (SimVec Ellipse, float MeshRadius) ResolveShieldEllipse(short hullId, float fallbackRadius)
+    private (SimVec Ellipse, float MeshRadius) ResolveShieldEllipse(short hullId, float shipRadius)
     {
-        if (fallbackRadius <= 0f) fallbackRadius = Rendering.ShieldFlareParticles.ShipRadiusDefault;
-        var fallback = (new SimVec(fallbackRadius, fallbackRadius, fallbackRadius), fallbackRadius);
+        if (shipRadius <= 0f) shipRadius = Rendering.ShieldFlareParticles.ShipRadiusDefault;
+        var fallback = Rendering.ShieldFlareCapMath.WorldShape(SimVec.Zero, 0f, shipRadius);
 
         if (hullId < 0) return fallback;
         if (_shieldEllipseById.TryGetValue(hullId, out var cached)) return cached;
@@ -2820,12 +2822,9 @@ public sealed partial class Game1
         if (_hullById is { } hulls && hulls.TryGetValue(hullId, out var hull)
             && !string.IsNullOrEmpty(hull.ModelName)
             && _nativeShipRenderer is { } nsr
-            && nsr.ShieldEllipse(hull.ModelName.Trim()) is { } ext
-            && ext.X > 0f && ext.Y > 0f && ext.Z > 0f)
-        {
-            float mr = nsr.MeshRadius(hull.ModelName.Trim());
-            result = (new SimVec(ext.X, ext.Y, ext.Z), mr > 0f ? mr : fallbackRadius);
-        }
+            && nsr.ShieldEllipse(hull.ModelName.Trim()) is { } ext)
+            result = Rendering.ShieldFlareCapMath.WorldShape(new SimVec(ext.X, ext.Y, ext.Z),
+                nsr.MeshRadius(hull.ModelName.Trim()), shipRadius);
 
         _shieldEllipseById[hullId] = result;
         return result;

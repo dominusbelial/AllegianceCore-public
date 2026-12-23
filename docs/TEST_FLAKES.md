@@ -4,6 +4,23 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## NG2B — shield flare side and size (2026-12-23)
+
+One Fast sweep: **18,379 cases; 18,365 passed / 7 failed / 7 not executed, 1,135.7 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 13.754 s, P744 factor 1.375). SDK 10.0.405, shared machine.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as NG2 | Ledgered golden mismatch |
+| `ShopLauncherMountNumberingLiveTests.ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live` | default `ExpandedPartData` instead of the granted launcher | pass / pass / pass | Ledgered launcher-receipt flake |
+| `JetStoresCautionTests.Draw_with_stores_caution_and_an_open_F4_pane_allocates_nothing` | 8,112 bytes allocated | pass / pass / pass | Ledgered allocation-counter flake |
+| `BallotVotingLiveTests.Draw_end_to_end_offer_then_accept_then_game_over` | empty collection | pass / pass / pass | Ledgered |
+| `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept_when_the_gpu_is_fast` | 1 test issued, expected 9 to 12 | 10 of 10 passed | **New.** Probably load: the probe's watchdog reads the real clock and this test passes no fake one |
+| `P1142MatchRulesLiveTests.Leader_succession_puts_the_successor_on_wing_zero` | no wing-0 message in the collection | 10 of 10 passed | **New.** Probably load: it waits for the server state, not for the client's receipt |
+
+22 Fast executions exceeded the limit, the longest P796 civ 35 (31.99 s), P814b turret carrier (29.90 s) and SC2
+nanite civ 25 (28.67 s). None are NG2B tests.
+
 ## NG2 — shield flares on every shield hit (2026-12-22)
 
 One Fast sweep: **18,273 cases; 18,261 passed / 5 failed / 7 not executed, 727.5 s, FAIL** (Fast

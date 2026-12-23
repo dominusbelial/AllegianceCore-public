@@ -3614,7 +3614,12 @@ list in **reverse**.
   `ShieldFlareEvent`, and `src/Allegiance.Server/Server.Combat.cs` sends it as the port-only `SHIELD_FLARE(222)`
   (`src/Allegiance.Core/Wire/ShieldFlare.cs`) to everyone who may see the *struck* ship; `PROJECTILE_HULL_HIT(213)`
   now drives sparks and sounds only. `src/Allegiance.ClientCore.Game/Rendering/ShieldFlareParticles.cs` refuses a ship's
-  fifth flare and keeps flares on their ship (`Follow`): they move, hide and go with its hull. Tests:
+  fifth flare and keeps flares on their ship (`Follow`): they move, hide and go with its hull. **Shape (NG2B):**
+  `src/Allegiance.Core/Data/DirectXMeshFile.cs` mirrors the `lens30.x` cap in z as native's importer does
+  (`engine/xfile.cpp:448`), so the flare is on the side that was hit; `WorldShape` in
+  `src/Allegiance.ClientCore.Game/Rendering/ShieldFlareCapMath.cs` scales it with the ship model
+  (`effect/thinggeo.cpp:1187`) for Desktop and Browser. Tests: `tests/_shared/NG2BFlareShapeTests.cs` (run by both
+  clients' projects); report: `SHIELD_FLARE_SHAPE_NG2B.md`. NG2 tests:
   `tests/Allegiance.Core.Tests/NG2ShieldFlareTests.cs`, `tests/Allegiance.ClientCore.Tests/NG2ShieldFlareWorldTests.cs`;
   captures: `tools/ng2-shield-flares-proof/Program.cs`; report: `SHIELD_FLARES_NG2.md`.
 - **Explosion ejecta (FX1)** — sparks, smoke streamers and tumbling debris thrown out

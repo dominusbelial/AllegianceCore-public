@@ -32,7 +32,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <c>GetFlareCount() &lt; 4</c> (trekigc.cpp:1626).</para>
 /// <para><b>Render-state hygiene (P568 lesson).</b> This pass pins its own
 /// sampler (<c>LinearClamp</c> — the cap UVs live in [0,1]), blend
-/// (<c>BlendStateAdd</c> SRCALPHA/ONE), depth (test, no write) and rasterizer
+/// (<c>BlendStateAdd</c> SRCALPHA/ONE), depth (no test, no write) and rasterizer
 /// (cull-none — the cap shell is thin and double-sided) and restores the
 /// device's prior states afterwards, so nothing leaks into the passes that
 /// follow (P339 B2).</para>
@@ -55,7 +55,8 @@ public sealed class ShieldFlareRenderer : IDisposable
     private readonly DepthStencilState _depthRead;
     private readonly RasterizerState _cullNone;
 
-    // The unit cap geometry (MdlMesh) parsed from lens30.x.
+    // The unit cap geometry (MdlMesh) parsed from lens30.x, mirrored in z as native
+    // imports it (xfile.cpp:448): the dome's apex is (0,0,-1).
     private readonly float[]? _capPositions;
     private readonly float[]? _capUvs;
     private readonly ushort[]? _capIndices;
@@ -128,7 +129,7 @@ public sealed class ShieldFlareRenderer : IDisposable
             var ndc = Vector3.Transform(new Vector3(f0.Center.X - cameraEye.X, f0.Center.Y - cameraEye.Y, f0.Center.Z - cameraEye.Z), view * projection);
             Console.WriteLine($"[flare]   shipCenter NDC=({ndc.X:F2},{ndc.Y:F2},{ndc.Z:F2})");
             var apex = ShieldFlareCapMath.TransformCapPosition(
-                new SimVec(0, 0, 1), f0.ShipOrientation,
+                new SimVec(0, 0, -1), f0.ShipOrientation,
                 new SimVec(f0.Center.X, f0.Center.Y, f0.Center.Z),
                 new SimVec(f0.HitWorldPos.X, f0.HitWorldPos.Y, f0.HitWorldPos.Z),
                 new SimVec(f0.Ellipse.X, f0.Ellipse.Y, f0.Ellipse.Z), f0.Radius, f0.MeshRadius);

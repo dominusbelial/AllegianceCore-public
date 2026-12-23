@@ -195,9 +195,9 @@ public sealed partial class Game1
     private (SimVec Ellipse, float MeshRadius) CombatShieldEllipse(short id, float radius)
     {
         if (_battleScene?.Hull(id) is { } hull && _hullUploads?.Uploaded(id) == true
-            && _flightShips?.ShieldEllipse(hull.ModelName) is { X: > 0, Y: > 0, Z: > 0 } ext)
-            return BrowserCombatEffects.ShieldShape(new(ext.X, ext.Y, ext.Z), _flightShips.MeshRadius(hull.ModelName), radius);
-        return (new(radius, radius, radius), radius);
+            && _flightShips?.ShieldEllipse(hull.ModelName) is { } ext)
+            return ShieldFlareCapMath.WorldShape(new(ext.X, ext.Y, ext.Z), _flightShips.MeshRadius(hull.ModelName), radius);
+        return ShieldFlareCapMath.WorldShape(SimVec.Zero, 0f, radius);
     }
 
     // Desktop: trails:1453-1469; debris:1485-1500; blasts:1575-1620; hits:1623-1711.

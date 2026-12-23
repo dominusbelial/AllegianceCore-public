@@ -99,18 +99,6 @@ public sealed class BrowserCombatEffects
             ShipEffectRules.DamageSmokeScale(ship.IsMine, true, radius * 2, cameraDistance));
     }
 
-    /// <summary>Native RenderTargetGeo applies m_scale = radius/m_radiusMesh
-    /// before rendering flares (effect/thinggeo.cpp:1185-1187,1482-1495).
-    /// The shared cap renderer consumes WORLD-space geometry instead. Normalize
-    /// the authored mesh ellipse and mesh radius into that space exactly once,
-    /// preserving the native per-axis shape without an oversized offscreen cap.</summary>
-    public static (SimVec Ellipse, float MeshRadius) ShieldShape(SimVec authoredExtents, float authoredRadius, float radius)
-    {
-        if (authoredRadius <= 0 || authoredExtents.X <= 0 || authoredExtents.Y <= 0 || authoredExtents.Z <= 0)
-            return (new(radius, radius, radius), radius);
-        return (authoredExtents * (radius / authoredRadius), radius);
-    }
-
     /// <summary>A gun hit that reached the hull sparks; one the shield stopped does not
     /// (projectileIGC.cpp:193). Shield flares arrive separately (<see cref="IngestFlare"/>).</summary>
     public void IngestHit(HullHitEntity hit)

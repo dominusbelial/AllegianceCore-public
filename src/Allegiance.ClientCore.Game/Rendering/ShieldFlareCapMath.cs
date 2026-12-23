@@ -31,7 +31,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// surface at the hit.</item>
 /// </list>
 /// The net world transform of a cap-local vertex <c>p</c> (the cap is a unit
-/// radius spherical cap, apex at <c>(0,0,1)</c>) is
+/// radius spherical cap, apex at <c>(0,0,-1)</c>: native mirrors it on import,
+/// <c>engine/xfile.cpp:448</c>, so the dome faces the hit) is
 /// <c>center + O · (mr · (p.x·R + p.y·U + p.z·B))</c>, where <c>{R,U,B}</c> are
 /// the cap's right/up/backward axes after <c>Set</c>+<c>Scale</c> and <c>O</c>
 /// is the ship's world orientation — see <see cref="TransformCapPosition"/>.
@@ -47,13 +48,34 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// radius (native <c>m_radiusMesh</c>). When the native mesh is unavailable
 /// both degrade to the ship's <c>0.5·Length</c> sphere (the P545 approximation),
 /// preserving the formula with <c>ellipse = radius</c>.</para>
+/// <para><b>Ship scale (NG2B).</b> Native draws flares inside the ship's model scale
+/// (<c>Scale3(m_scale)</c>, thinggeo.cpp:1485; <c>m_scale = radius / m_radiusMesh</c>, :1187).
+/// This class works in world space, so both clients pass the extents and radius through
+/// <see cref="WorldShape"/>, which applies that scale.</para>
 /// </remarks>
 public static class ShieldFlareCapMath
 {
     /// <summary>
+    /// The world-space shield ellipse and mesh radius of a ship: its model's half-extents and
+    /// bounding radius times native's <c>m_scale = radius / m_radiusMesh</c>
+    /// (thinggeo.cpp:1187, applied to flares at :1485). A model without usable extents gives a
+    /// sphere of the ship's radius.
+    /// </summary>
+    /// <param name="modelExtents">Per-axis half-extents of the ship model, in model units.</param>
+    /// <param name="modelRadius">Bounding radius the ship model is drawn with
+    /// (<see cref="NativeShipResolver.MergedRadius"/>), in model units, so the flare fits the drawn hull.</param>
+    /// <param name="shipRadius">Native <c>m_radius</c> = <c>0.5 · HullLength</c>.</param>
+    public static (Vector3 Ellipse, float MeshRadius) WorldShape(Vector3 modelExtents, float modelRadius, float shipRadius)
+    {
+        if (modelRadius <= 0f || modelExtents.X <= 0f || modelExtents.Y <= 0f || modelExtents.Z <= 0f)
+            return (new(shipRadius, shipRadius, shipRadius), shipRadius);
+        return (modelExtents * (shipRadius / modelRadius), shipRadius);
+    }
+
+    /// <summary>
     /// Compute the world-space position of one unit-cap local vertex
-    /// <paramref name="capLocal"/> (the <c>.x</c> caps are unit-radius, apex
-    /// <c>(0,0,1)</c>). Direct port of <c>ThingGeo::AddFlare</c>
+    /// <paramref name="capLocal"/> (the loaded caps are unit-radius, apex
+    /// <c>(0,0,-1)</c>). Direct port of <c>ThingGeo::AddFlare</c>
     /// (thinggeo.cpp:1252-1305). All vector arguments are in sim/world units.
     /// </summary>
     /// <param name="capLocal">The cap-local vertex (unit cap).</param>
@@ -61,11 +83,12 @@ public static class ShieldFlareCapMath
     /// <param name="center">The struck ship's world centre.</param>
     /// <param name="hitWorldPos">The world hit position (relative vector
     /// <c>hitWorldPos - center</c> drives <c>vecLocal</c>, thinggeo.cpp:1256).</param>
-    /// <param name="ellipse">The shield ellipsoid per-axis extents.</param>
+    /// <param name="ellipse">The shield ellipsoid per-axis extents, in world units
+    /// (<see cref="WorldShape"/>).</param>
     /// <param name="shipRadius">Native <c>m_radius</c> = <c>0.5 · HullLength</c>
     /// (shipIGC.cpp:1419).</param>
-    /// <param name="meshRadius">Native <c>m_radiusMesh</c> — the struck ship's
-    /// mesh-bounding radius (thinggeo.cpp:1053).</param>
+    /// <param name="meshRadius">Native <c>m_radiusMesh · m_scale</c> — the struck ship's
+    /// mesh-bounding radius (thinggeo.cpp:1053) in world units (<see cref="WorldShape"/>).</param>
     public static Vector3 TransformCapPosition(
         Vector3 capLocal,
         Orientation shipOrientation,
