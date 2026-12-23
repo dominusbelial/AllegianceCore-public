@@ -120,8 +120,8 @@ fd82619077d02df5d60dc0c52a613afb16a504c44854a680ab4524f7ddb10a27  tests/Allegian
 652841fb0cc3884eb4bd31e966c68eed488be7b4c3d526f5f1972c139ff8e001  tests/Allegiance.Server.Rust.Tests/fixtures/config/app-lobby/expected.json
 1e1d5fad583f87eef7907daceb0a41ddc507430c6deaf7f44e4547275612dfa7  tests/Allegiance.Server.Rust.Tests/fixtures/config/app-lobby/server.json
 3418b631172e943fea60c4aa8cc73814794157d733f8cea0a01ea589237248b7  tests/Allegiance.Server.Rust.Tests/fixtures/config/app-windows/AllegianceCore.slnx
-0b50d8d6181d88c120ce28afc55d0ca063e73e6cb1dae4b31ccaa3e76d7bc509  tests/Allegiance.Server.Rust.Tests/fixtures/config/app-windows/expected.json
-dcfae09b1f05aa58b78083078f316977a58df873b6e5e1f8a2a776e0ea0ba631  tests/Allegiance.Server.Rust.Tests/fixtures/config/app-windows/server.json
+9f2fc6af9d682914d8506fbba2a3730bfcd6f1196242cff5beef5fe9bc7f67b3  tests/Allegiance.Server.Rust.Tests/fixtures/config/app-windows/expected.json
+972b1949c5a622113690bc7a88ee68106db6d2fef15127e9681b0de5dfcf8c3d  tests/Allegiance.Server.Rust.Tests/fixtures/config/app-windows/server.json
 3418b631172e943fea60c4aa8cc73814794157d733f8cea0a01ea589237248b7  tests/Allegiance.Server.Rust.Tests/fixtures/config/art-env-before-file/AllegianceCore.slnx
 7376965334ac863b2fa979dcc5061efdaee10b0df5e5c4e162fd736c5d399536  tests/Allegiance.Server.Rust.Tests/fixtures/config/art-env-before-file/expected.json
 8de5d7a0bf289b5f7f109ab8e16b5217f938e3646cec01601c12f932960375b8  tests/Allegiance.Server.Rust.Tests/fixtures/config/art-env-before-file/server.json

@@ -60,7 +60,7 @@ Resolution order (see `docs/P597_PRIVATE_PATHS_AND_CLEAN_CLONE.md`):
 config (`--config`, default `server.json`), which always wins over the env var
 once loaded. See `src/Allegiance.Server/server.example.json` (generic),
 `server.example.linux.json` or `server.example.windows.json` for OS-appropriate
-samples. The Windows sample uses forward slashes (`C:/Users/you/Artwork`) to
+samples. The Windows sample uses forward slashes (`C:/Allegiance/Artwork`) to
 avoid JSON backslash-escaping; .NET/Win32 accept both separators.
 
 **Docker `artPath`.** The `docker-compose.yml` never bakes art into the image.

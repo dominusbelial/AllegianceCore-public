@@ -43,7 +43,7 @@ the maintainer's own live dev config (not meant to be edited by others) — copy
 `src/Allegiance.Server/server.example.json` (generic) — or
 `server.example.linux.json` / `server.example.windows.json` for a real,
 OS-appropriate `artPath` sample — and point it at your own artwork checkout
-instead. The Windows sample uses forward slashes (`C:/Users/you/Artwork`):
+instead. The Windows sample uses forward slashes (`C:/Allegiance/Artwork`):
 confirmed to resolve identically to backslashes on .NET/Windows, and it
 sidesteps JSON's backslash-escaping (`"C:\\Users\\you\\Artwork"`) entirely.
 
@@ -69,7 +69,7 @@ change needed):
 - **`server.json`'s `artPath` needs a real Windows path once you copy the repo
   over** — it is per-machine config (see above), not something the repo
   carries a Windows value for. Confirmed: plain forward slashes work fine even
-  in a Windows path (`"artPath": "C:/Users/you/Artwork"` resolves identically
+  in a Windows path (`"artPath": "C:/Allegiance/Artwork"` resolves identically
   to `C:\Users\you\Artwork`, since .NET/Win32 accept both separators) — the
   simplest way to avoid JSON's backslash-escaping (`"C:\\Users\\you\\Artwork"`
   if you insist on backslashes).
