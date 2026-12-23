@@ -2353,6 +2353,15 @@ list in **reverse**.
   its packets and pending effects after ordered application or failure.
   Measurement and retention bounds are in `docs/reports/TEAMMATE_SCRATCH_REUSE_P1089.md`.
 
+- **Hit-location log (MA043)** — developer log, off unless `hitLocationLog` in server.json names a file:
+  one JSON line per hit on a ship, with the convex collision part ("part index", file order in the
+  `.cvh`), the contact point in the ship's own frame, and whether shield or hull took it. Observation
+  only: `src/Allegiance.Core/Sim/HitLocation.cs` (recorder, null when off),
+  `src/Allegiance.Core/Collision/HitContactPoint.cs` (contact point), and
+  `src/Allegiance.Server/HitLocationLog.cs` (background writer). `tools/hit-location-table.py` makes
+  the table per hull; `tools/ma043-hit-location-proof/Program.cs` runs a local match and draws the
+  coloured parts. Report: `HIT_LOCATION_LOG_MA043.md`.
+
 - **Perpetual public battle and play log (P1071)** — default-off bounded asynchronous
   monthly JSONL logging in `src/Allegiance.Server/PlayLog.cs`, wired to accepted joins,
   native score deltas, disconnects and match boundaries by

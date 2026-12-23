@@ -2405,6 +2405,11 @@ public sealed partial class Sector : IClusterIgc
         foreach (var ev in events) ResolveCombatCollision(now, ev, spent);
     }
 
+    /// <summary>MA043 — keep the convex part and contact point of <paramref name="ev"/> for the
+    /// damage call that follows. A null test when the developer hit log is off.</summary>
+    private static void NoteHitContact(Ship ship, in CollisionEvent ev, string? against)
+        => ship.Mission?.HitLocations?.Touch(ship, ev, against);
+
     private void ResolveCombatCollision(double now, CollisionEvent ev, HashSet<IOrdnance> spent)
     {
             // Identify the ordnance and the non-ordnance target in whatever
@@ -2508,6 +2513,7 @@ public sealed partial class Sector : IClusterIgc
                 // those same two vectors to KillShipEvent. That is why native's
                 // eject positions the pod at p1 = the VICTIM's position
                 // (FedSrv.CPP:12000), not at the round's impact point.
+                NoteHitContact(ship, ev, null);
                 DamageResult shipDr = ship.ReceiveDamage(
                     ord.DamageType,
                     ord.Power * gaMul,
@@ -3167,8 +3173,11 @@ public sealed partial class Sector : IClusterIgc
         if (!lifepod)
         {
             if (hp2 > 0f)
+            {
+                NoteHitContact(ship, ev, "asteroid");
                 dr1 = ship.ReceiveDamage(BlastDamage.Collision, hp2 * damage1 / (hp2 + damage1),
                     now, position1, apos, launcher: null);
+            }
             if (hp1 > 0f)
                 dr2 = ast.ReceiveDamage(BlastDamage.Collision, hp1 * damage2 / (hp1 + damage2),
                     now, apos, position1, launcher: null);
@@ -3448,11 +3457,17 @@ public sealed partial class Sector : IClusterIgc
         if (!damageExempt)
         {
             if (hp2 > 0f)
+            {
+                NoteHitContact(ship1, ev, "ship");
                 dr1 = ship1.ReceiveDamage(BlastDamage.Collision, hp2 * damage1 / (hp2 + damage1),
                     now, sep.Position1, sep.Position2, launcher: ship2);   // shipIGC.cpp:1172-1176
+            }
             if (hp1 > 0f)
+            {
+                NoteHitContact(ship2, ev, "ship");
                 dr2 = ship2.ReceiveDamage(BlastDamage.Collision, hp1 * damage2 / (hp1 + damage2),
                     now, sep.Position2, sep.Position1, launcher: ship1);   // shipIGC.cpp:1181-1185
+            }
         }
 
         // Death handling (P254 pattern, Sector.cs:2018-2027): if either ship was
@@ -3703,8 +3718,11 @@ public sealed partial class Sector : IClusterIgc
         if (!lifepod)
         {
             if (hp2 > 0f)
+            {
+                NoteHitContact(ship, ev, "station");
                 dr1 = ship.ReceiveDamage(BlastDamage.Collision, hp2 * damage1 / (hp2 + damage1),
                     now, position1, apos, launcher: null);
+            }
             if (hp1 > 0f)
                 dr2 = station.ReceiveDamage(BlastDamage.Collision, hp1 * damage2 / (hp1 + damage2),
                     now, apos, position1, launcher: null);

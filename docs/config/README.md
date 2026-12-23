@@ -8,6 +8,10 @@ The option applies only to NA side requests; explicit side choices do not change
 Human classification reuses the operator's `playLog.botNames` patterns; NPCs and
 matching external bot peers contribute to the total-count tie breaker.
 
+Absent `hitLocationLog` is off (MA043). Set it to a file path on a developer's own server, for example
+`"hitLocationLog": "logs/hits.jsonl"`: the server appends one JSON line per hit on a ship, stops at 256 MiB
+and never logs names or addresses. Read it with `tools/hit-location-table.py`.
+
 This additive file is documentation for the C# change and the subsequent Rust
 compatibility review. The frozen oracle and Rust sources are outside P1132's
 scope and remain untouched. A Rust lane must consume this extension, refresh its

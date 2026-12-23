@@ -253,6 +253,7 @@ public sealed partial class Server
         BindHostAndTransport();                      // checklist items 3 & 6
         OpenCaptureIfEnabled();                      // optional --capture (off by default)
         if (_config.PlayLog.Enabled) _playLog = new PlayLogWriter(_config.PlayLog);
+        _hitLocationLog = HitLocationLog.Open(_config.HitLocationLog, () => TickIndex);
         var missions = InstantiateGames(core);       // checklist item 8
         _missions = missions;
         // P382 — spawn each side's initial miner drones (docked at home) once
@@ -1652,6 +1653,7 @@ public sealed partial class Server
         // standard the server's own ghost gates compare deaths against.
         mission.Lives = g.Lives;
         mission.CrowdingPenaltyEnabled = _config.Sim.CrowdingEnabled;
+        mission.HitLocations = _hitLocationLog?.Recorder();     // MA043 developer log; null = off
         mission.NativeShipPhasesEnabled = _config.Sim.NativeShipPhases;
         mission.NativeCollisionQueueEnabled = _config.Sim.NativeCollisionQueue;
         Console.WriteLine($"[boot] sim.nativeShipPhases={mission.NativeShipPhasesEnabled} sim.nativeCollisionQueue={mission.NativeCollisionQueueEnabled} (P906 experimental; default off)");
@@ -2893,6 +2895,8 @@ public sealed partial class Server
         _tickHashes?.Flush();        // RS-H04 — the opt-in full-offer-bytes side file
         _host?.Journal?.Dispose();   // RS-H02 — final flush + close of the tick-input tape
         ShutdownPlayLog();
+        _hitLocationLog?.Dispose();
+        _hitLocationLog = null;
         if (_missions is not null) foreach (var mission in _missions) mission.Dispose();
         _missions?.Clear();
         DisposeRetiredMissions();

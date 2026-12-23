@@ -130,6 +130,21 @@ One Fast sweep on `f15498edf` plus the MA-013 change, started while another work
 
 15 Fast executions exceeded the 10 second limit, the longest P796 civ 35 (34.42 s), SC2 civ 25 (33.65 s) and P814b
 turret carrier (30.36 s); none is an MA-013 test.
+## MA043 — hit-location log (2026-12-23)
+
+One Fast sweep: **18,695 cases; 7 failed / 7 not executed, 997.9 s, FAIL** (Fast infrastructure checks PASS; calibrated
+limit 15.343 s, P744 factor 1.534). SDK 10.0.405, shared machine under heavy load. The new log is off in all of these tests.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as MA030 | Ledgered golden mismatch |
+| `P590PodRescueTests.Proactive_assignment_diverts_nearest_idle_diverter_and_rescues` | diverter did not rescue the pod | pass / pass / pass | Ledgered rescue-budget family |
+| `SideEliminationLiveTests.Side_with_two_restart_stations_survives_losing_one` | "first station must be destroyed" (25.7 s) | pass / pass / pass | Ledgered side-elimination family |
+| `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | peer did not see the sector change | pass / pass / pass | Ledgered |
+| `KillShipLiveTests.VictimShipEntity_MarkedDead_WhenRealKillCrossesTheWire` | victim never died in 4800 ticks | pass / pass / pass | Ledgered load signature |
+| `P974ClientConnectTests.Shutdown_during_connect_rejects_a_late_real_socket_before_starting_workers` | `TimeoutException` | pass / pass / pass | **New**; socket timeout under load, no connection code changed |
+
+18 Fast executions exceeded the limit, none in the new tests.
 
 ## MA030 merge gate (2026-12-23)
 

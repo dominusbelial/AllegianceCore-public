@@ -1175,6 +1175,11 @@ public sealed class ServerConfig
     public PlayLogConfig PlayLog { get; set; } = new();
     public ServerIdentityConfig? Identity { get; set; }
 
+    /// <summary>MA043 — developer log of where hits land on ships: the path of a JSON-lines file, one
+    /// line per hit, appended. Null or empty (the default) is off. Changes nothing in the game and
+    /// nothing on the wire. See <c>HIT_LOCATION_LOG_MA043.md</c>.</summary>
+    public string? HitLocationLog { get; set; }
+
     /// <summary>
     /// P871 / autoupdate::crcFileList — require the client to report a file-set
     /// CRC (<c>LOGONREQ.crcFileList</c>, <c>Inc/Messages.h:44</c>) and accept

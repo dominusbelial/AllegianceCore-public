@@ -6,6 +6,8 @@ namespace Allegiance.Server;
 public sealed partial class Server
 {
     private PlayLogWriter? _playLog;
+    /// <summary>MA043 — null unless <c>hitLocationLog</c> is set.</summary>
+    private HitLocationLog? _hitLocationLog;
     private readonly string _playRun = Guid.NewGuid().ToString("N");
     private readonly Dictionary<Mission, PlayMatch> _playMatches = new();
     private readonly Dictionary<ConnectionId, PlaySession> _playSessions = new();

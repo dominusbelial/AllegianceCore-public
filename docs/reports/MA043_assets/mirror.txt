@@ -1,0 +1,38 @@
+acs01            as tested   1.27%  mirrored like native   0.00%  Lifepod
+acs63            as tested   5.27%  mirrored like native   3.68%  Tower Layer Drone
+bom30            as tested   1.30%  mirrored like native   0.43%  Gunship
+bom400           as tested   0.21%  mirrored like native   0.00%  Hvy Bomber
+cap09            as tested   0.96%  mirrored like native   0.07%  Devastator
+cap300           as tested   3.28%  mirrored like native   0.20%  Destroyer
+cap301           as tested   2.43%  mirrored like native   0.00%  Frigate
+cap302           as tested   4.36%  mirrored like native   0.12%  Cruiser
+cap303           as tested   2.59%  mirrored like native   0.15%  Corvette
+cap403           as tested   0.30%  mirrored like native   0.16%  Cruiser
+cap501           as tested   1.28%  mirrored like native   0.37%  Attack Carrier [SR]
+dminr            as tested   0.94%  mirrored like native   0.00%  Adv Miner
+dn_faphshrpb     as tested   0.25%  mirrored like native   0.02%  SmallRip [SR]
+drgmf            as tested   5.16%  mirrored like native   0.00%  Frigate
+drgtow           as tested   0.73%  mirrored like native   0.28%  Tower Layer Drone
+fig12            as tested   0.43%  mirrored like native   0.00%  Lxy Patroller
+fig13            as tested   0.37%  mirrored like native   0.25%  Hvy Scout
+fig30            as tested   0.65%  mirrored like native   0.25%  Adv Fighter
+fig31            as tested   2.19%  mirrored like native   0.28%  Hvy Scout
+fig32            as tested   2.91%  mirrored like native   0.43%  Adv Stl Fighter
+fig34            as tested   1.85%  mirrored like native   0.35%  Hvy Interceptor
+ss20             as tested   0.19%  mirrored like native   0.06%  Observer
+tfmnr            as tested   0.12%  mirrored like native   0.07%  Adv Miner [SR]
+utl01b           as tested   0.24%  mirrored like native   0.07%  Tower Layer Drone
+utl05            as tested   0.06%  mirrored like native   0.00%  Recon Drone
+utl17a           as tested   0.19%  mirrored like native   0.04%  Devastator
+utl200           as tested   5.24%  mirrored like native   0.46%  Adv Miner
+utl201           as tested   4.03%  mirrored like native   0.00%  Lg Adv Constructor
+utl202           as tested   1.79%  mirrored like native   0.00%  Hvy Troop Transport
+utl205           as tested   0.73%  mirrored like native   0.28%  Tower Layer Drone
+utl22            as tested   0.11%  mirrored like native   0.00%  Lifepod
+utl25            as tested   0.96%  mirrored like native   0.00%  Tower Layer Drone
+utl91            as tested   7.36%  mirrored like native   0.00%  Adv Miner
+utl93b           as tested   0.56%  mirrored like native   0.00%  Hvy Troop Transport
+wc_beomni        as tested   0.99%  mirrored like native   0.00%  Omni Fighter
+wc_gchttx        as tested   0.68%  mirrored like native   0.00%  Lxy Hvy Troop Transport
+wc_gtstang       as tested   0.58%  mirrored like native   0.00%  Mustang
+[ma043] 179 models; the native mirroring fits the mesh better on 37, worse on 0, no difference on the rest

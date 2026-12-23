@@ -5749,6 +5749,8 @@ public sealed partial class Ship : Model, IShipIgc
     {
         var hit = PendingHit;
         PendingHit = default;
+        var hitLog = Mission?.HitLocations;     // MA043 developer log; null unless the server option is set
+        HitContact contact = hitLog is null ? default : hitLog.Take(this);
         // Native shipIGC.cpp:1222-1228: friendly immunity only with FF off
         // and amount >= 0; self damage with FF on and repair both reach this path.
         if (BlastDamage.Suppressed(Mission, SideId, launcher, amount))
@@ -5882,6 +5884,11 @@ public sealed partial class Ship : Model, IShipIgc
                     Mission?.Site.HullDamagedEvent(now, this, launcher, hit.GunPartId, hullLost);
             }
 
+            // MA043 — before the damage and kill events, which may replace this hull with a pod.
+            if (hitLog is not null && amount > 0f)
+                RecordHitLocation(hitLog, now, hit with { Kind = hitKind, DamageType = type }, contact, launcher,
+                    amount, shieldType, skillShieldBefore, oldFraction * maxHP, leakage);
+
             if (_fraction > 0.0f)
             {
                 Mission?.Site.DamageShipEvent(now, this, launcher, type, amount, leakage, position1, position2);
@@ -5919,6 +5926,21 @@ public sealed partial class Ship : Model, IShipIgc
 
         RecordSkillDamage();
         return dr;
+    }
+
+    /// <summary>MA043 — describe one finished hit to the developer log. Reads state only.</summary>
+    private void RecordHitLocation(HitLocationRecorder log, double now, HitSource source, HitContact contact,
+        Model? launcher, float amount, DataPartTypeIGC.Shield? shield, float shieldBefore, float hullBefore, float hullLeakage)
+    {
+        // Native swaps the ship to its shield ellipse above this fraction (shieldIGC.h:129-143), so
+        // a hit that starts there has no hull part, even when it breaks the shield and leaks.
+        bool shieldUp = shield is not null && shieldBefore > ShieldDownFraction;
+        float shieldDamage = shieldUp
+            ? Math.Min(shieldBefore - ShieldDownFraction, amount * DamageConstant(source.DamageType, shield!.DefenseType)
+                / EffectiveMaxShieldStrength(shield)) * EffectiveMaxShieldStrength(shield)
+            : 0f;
+        log.Record(this, launcher, now, source, contact, shieldUp, amount, shieldDamage, Math.Min(hullBefore, hullLeakage),
+            killed: hullBefore > 0f && _fraction <= 0f);
     }
 
     /// <summary>
@@ -9990,6 +10012,12 @@ public sealed partial class Ship : Model, IShipIgc
         float damage = dt * (r2 - bound) / (50f * bound);
         float old = _fraction;
         _fraction = Math.Max(0f, _fraction - damage);
+        if (mission.HitLocations is { } hitLog && old > 0f)     // MA043 developer log; bypasses shields and ReceiveDamage
+        {
+            float points = Math.Min(old, damage) * EffectiveMaxHitPoints();
+            hitLog.Record(this, null, now, new(HitKind.OutOfBounds, null, BlastDamage.Collision, now), default,
+                shieldUp: false, points, 0f, points, killed: _fraction <= 0f);
+        }
         if (_fraction > 0f)
             mission.Site.DamageShipEvent(now, this, null, BlastDamage.Collision, damage, damage, p, p * 2f); // shipIGC.cpp:398
         else if (old > 0f)

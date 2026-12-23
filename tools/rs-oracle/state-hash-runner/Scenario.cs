@@ -46,6 +46,8 @@ public static class StateHashScenario
         public (int Tick, bool Reversed)? Tie { get; init; }
         /// <summary>Attach the journal recorder (false = the recorder-off control).</summary>
         public bool Journal { get; init; } = true;
+        /// <summary>MA043 — write the developer hit log here; it must change nothing.</summary>
+        public string? HitLocationLog { get; init; }
         /// <summary>Dump the boot-time static world (rocks/treasures) for field-level diffs.</summary>
         public bool DumpWorld { get; init; }
     }
@@ -125,7 +127,9 @@ public static class StateHashScenario
         {
             double now = 0;
             server.TestUpdateCadenceClock = () => now;
-            server.Boot(Config());
+            var config = Config();
+            config.HitLocationLog = options.HitLocationLog;
+            server.Boot(config);
             var mission = server.TestMission ?? throw new InvalidOperationException("no mission booted");
             var sector = server.TestSectors[0];
             // Real hull geometry: the crowded pairs below produce actual collisions.

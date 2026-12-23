@@ -272,6 +272,32 @@ public static class NarrowPhase
         }
     }
 
+    /// <summary>MA043 — the point of convex part <paramref name="hts"/> nearest to
+    /// <paramref name="p"/>, both in the hull's own frame; <paramref name="p"/> itself when it is
+    /// inside. The same simplex walk as <see cref="DoGilbert"/>, kept until the distance settles.
+    /// Not part of detection: only the developer hit log calls it.</summary>
+    internal static Vector3 ClosestPointOnHull(Collider body, int hts, Vector3 p)
+    {
+        Span<Vector3> simplex = stackalloc Vector3[4];
+        Span<int> indices = stackalloc int[3];
+        simplex[0] = body.GetHullExtreme(hts, p - body.GetCenter(hts)) - p;
+        int n = 1;
+        Vector3 nearest = simplex[0];
+        for (int i = 0; i < 64; i++)
+        {
+            int nMin = Johnson(n, simplex, out var cp, indices);
+            double l2 = cp.LengthSquared();
+            if (nMin == 4 || l2 < 1e-8) return p;       // inside, or on the surface
+            nearest = cp;
+            Vector3 v = body.GetHullExtreme(hts, -cp) - p;
+            if (l2 - v * cp <= 1e-5 * l2) break;        // no vertex is meaningfully nearer
+            for (int k = 0; k < nMin; k++) simplex[k] = simplex[indices[k]];
+            n = nMin;
+            simplex[n++] = v;
+        }
+        return p + nearest;
+    }
+
     /// <summary>Dispatch — the C++ <c>Johnson</c> (<c>HitTest.cpp:1827-1856</c>).</summary>
     private static int Johnson(int n, Span<Vector3> p, out Vector3 cp, Span<int> index)
     {

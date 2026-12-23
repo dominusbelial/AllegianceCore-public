@@ -13,6 +13,18 @@
       "source": "src/Allegiance.Server/ServerConfig.cs",
       "consumer": "P1132 (C# only)",
       "reason": "C# quick-play NA seating implemented; Rust consumer not ported. Additive manifest outside the frozen RS-H17 oracle; no Rust files changed."
+    },
+    {
+      "id": "ServerConfig.HitLocationLog",
+      "kind": "property",
+      "path": "hitLocationLog",
+      "default": null,
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs",
+      "consumer": "MA043 (C# only)",
+      "reason": "Developer hit log on the C# server; Rust consumer not ported, so Rust refuses the setting. The config ledger and the generated RS-H17 fixtures carry the new property."
     }
   ]
 }

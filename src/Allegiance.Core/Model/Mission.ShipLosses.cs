@@ -7,6 +7,10 @@ public sealed partial class Mission
     /// <summary>Optional measurement of positive, non-suppressed incoming damage before shield and armor scaling.</summary>
     public Action<Ship, HitKind, float>? ObserveIncomingDamage { get; set; }
 
+    /// <summary>MA043 — the developer hit log (server option <c>hitLocationLog</c>). Null, the default,
+    /// costs one null test per hit. Observation only; never hashed and never sent.</summary>
+    public HitLocationRecorder? HitLocations { get; set; }
+
     // Telemetry only: ship losses per victim side, split into ejections (podded)
     // and true deaths, keyed by the killing blow's kind. Native keeps no such
     // tally. A fresh mission after game over starts empty.

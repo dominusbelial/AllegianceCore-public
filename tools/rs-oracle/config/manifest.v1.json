@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ledgerRows": 354,
+  "ledgerRows": 355,
   "oracleSha": "85ec8623",
   "settings": [
     {
@@ -4030,6 +4030,17 @@
       "source": "src/Allegiance.Server/ServerConfig.cs:1401",
       "consumer": "RS-H53",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:214"
+    },
+    {
+      "id": "ServerConfig.HitLocationLog",
+      "kind": "property",
+      "path": "hitLocationLog",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:1172",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     }
   ]
 }

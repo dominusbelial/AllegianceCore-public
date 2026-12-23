@@ -39,7 +39,9 @@ namespace Allegiance.Tools.P928;
 // The scenario, its seed and its RNG draw order are unchanged from v1.
 public static class P928Trace
 {
-    public static string[] Run(bool detailed = false)
+    /// <param name="hits">MA043 — attach the developer hit log, to prove it changes nothing.</param>
+    /// <param name="exact">MA043 — receives one unrounded hash per tick; only comparable within one machine.</param>
+    public static string[] Run(bool detailed = false, HitLocationRecorder? hits = null, List<string>? exact = null)
     {
         var root = ExternalPaths.Resolve(ExternalResourceKind.Artwork);
         var coreBytes = File.ReadAllBytes(Path.Combine(root, "PCore001.igc"));
@@ -51,6 +53,7 @@ public static class P928Trace
         using var mission = Mission.Assemble(core, map,
             [new(0, "Alpha", civs[0].CivilizationId), new(1, "Bravo", civs[1].CivilizationId)], site);
         mission.Stage = MissionStage.Started;
+        mission.HitLocations = hits;
         mission.CrowdingPenaltyEnabled = false;
         mission.NativeGotoPlanEnabled = true;
         var sector = mission.Sectors[0];
@@ -175,6 +178,16 @@ public static class P928Trace
             foreach (var s in sector.StationRuntimes) { Q(cwriter, s.ArmorFraction, .001f); Q(cwriter, s.ShieldFraction, .001f); }
             lines.Add(string.Join(',', tick.ToString(CultureInfo.InvariantCulture), Hash(state), Hash(site.Events), Hash(continuous),
                 rng.Draws, site.Collisions, site.Damage, site.Kills, site.Shots));
+            if (exact is null) continue;
+            using var raw = new MemoryStream();
+            using var rawWriter = new BinaryWriter(raw);
+            foreach (var s in ships)
+            {
+                rawWriter.Write(s.Id); rawWriter.Write(s.Fraction); rawWriter.Write(s.ShieldFraction);
+                Vec(rawWriter, s.Position); Vec(rawWriter, s.Velocity); Basis(rawWriter, s.Orientation);
+            }
+            rawWriter.Write(site.DamageSum);
+            exact.Add(Hash(raw));
         }
 
         return lines.ToArray();
@@ -235,13 +248,14 @@ public static class P928Trace
         public readonly MemoryStream Events = new();
         private readonly BinaryWriter _writer;
         public int Collisions, Damage, Kills, Shots;
+        public double DamageSum;
         private readonly bool _detailed;
         public Site(bool detailed) { _detailed = detailed; _writer = new(Events); }
         public void Clear() { Events.SetLength(0); Collisions = Damage = Kills = Shots = 0; }
         public void CollisionEvent(Ship a, Ship? b, short sector, Vector3 impact, float j1, float j2)
         { Collisions++; _writer.Write((byte)1); _writer.Write(a.Id); _writer.Write(b?.Id ?? -1); _writer.Write(sector); }
         public void DamageShipEvent(double now, IShipIgc ship, IModelIgc? launcher, byte type, float amount, float leakage, Vector3 p1, Vector3 p2)
-        { Damage++; }
+        { Damage++; DamageSum = DamageSum * 1.0000001 + amount + leakage; }   // weighted: order counts
         public void KillShipEvent(double now, IShipIgc ship, IModelIgc? launcher, float amount, Vector3 p1, Vector3 p2)
         { Kills++; _writer.Write((byte)3); if (_detailed) _writer.Write((launcher as Allegiance.Core.Sim.Model)?.Id ?? -1); _writer.Write(((Ship)ship).Id); }
         public void DamageStationEvent(IStationIgc station, IModelIgc launcher, byte type, float amount)

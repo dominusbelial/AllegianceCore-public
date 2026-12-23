@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ma043-hit-location-proof</AssemblyName>
+    <RootNamespace>MA043HitLocationProof</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- MA043 — one real local match with chosen hulls and the hit log on: the C# server in-process plus
+         real MCP bots over loopback TCP. -->
+    <ProjectReference Include="..\..\tools\allegiance-mcp\allegiance-mcp.csproj" />
+    <ProjectReference Include="..\..\src\Allegiance.Server\Allegiance.Server.csproj" />
+  </ItemGroup>
+</Project>
