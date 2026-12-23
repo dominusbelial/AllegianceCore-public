@@ -2205,6 +2205,7 @@ public sealed partial class Game1 : Game
         _navStrobeRenderer?.Dispose();
         _motionTrailRenderer?.Dispose();
         _miningBoltRenderer?.Dispose();   // MB1
+        _laserStreakRenderer?.Dispose();   // P1164
         _explosionAssets?.Dispose();
         // P546 — dispose the enhanced renderers/smoke before their VfxAssets.
         _enhancedExplosionRenderer?.Dispose();

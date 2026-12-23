@@ -140,7 +140,7 @@ public sealed partial class Game1
     private bool _haveHudTransits;
     private (SimVec Position, SimVec Velocity, SimVec Forward, SimVec Right)? _nextHudBurst;
     private readonly record struct BoltInput(SimVec Position, SimVec Velocity, SimVec Forward,
-        short ProjectileTypeId, long ReceivedLocalMs);
+        short ProjectileTypeId, long ReceivedLocalMs, SimVec Spawn, short LauncherShip);
     private readonly List<BoltInput> _frameProjectiles = [];
 
     private void CaptureDrawShips(ClientWorld world, short sector, short? hidden)
@@ -220,7 +220,8 @@ public sealed partial class Game1
                 {
                     var pos = bolt.PositionAt(now);
                     if ((pos - anchorPos).LengthSquared() <= ProjectileVisibilityRadiusSqr)
-                        _frameProjectiles.Add(new(pos, bolt.Velocity, bolt.Forward, bolt.ProjectileTypeId, bolt.ReceivedLocalMs));
+                        _frameProjectiles.Add(new(pos, bolt.Velocity, bolt.Forward, bolt.ProjectileTypeId, bolt.ReceivedLocalMs,
+                            bolt.Position, bolt.LauncherType == IgcObjectType.Ship ? bolt.LauncherId : (short)-1));
                 }
             }
             if (!LocalSpectating && !_nativeHangarScreen) _frameHud = CaptureFlightHud();

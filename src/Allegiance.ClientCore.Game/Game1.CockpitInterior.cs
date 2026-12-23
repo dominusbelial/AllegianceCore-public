@@ -151,6 +151,10 @@ public partial class Game1
             into.AddBeam(at - along, at + along, MathF.Max(ProjectileCullWidth(bolt.Visual), bolt.Visual.EffectiveWidth));
             if (bolt.Visual.Kind == ProjectileVisualKind.Model) into.AddSphere(at, MathF.Max(bolt.Visual.Radius, bolt.Len));
         }
+        // P1164 — Lance beams skip _drawBolts. Our own start beside the eye: holes for them would take the cabin apart
+        // at every shot, and they tell us nothing.
+        foreach (var beam in _flightEffects.CrystalLance.Beams)
+            if (!beam.Own) into.AddBeam(beam.Tail - eye, beam.Head - eye, LaserStreakRenderer.WorldWidth);
         foreach (var missile in _drawMissiles)
         {
             var at = PoseConverter.ToXna(missile.Pos);

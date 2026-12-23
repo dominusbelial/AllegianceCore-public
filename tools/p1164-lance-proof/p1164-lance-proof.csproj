@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- "compare" needs the November prototype, which stays on its own branch. Extract it and pass the folder:
+         git archive ref/laser-proto src/Allegiance.ClientCore.Game | tar -x -C DIR
+         dotnet build tools/p1164-lance-proof -p:LaserProto=DIR/src/Allegiance.ClientCore.Game
+       Without it only "fire" is built. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <ProtoCopy>$(MSBuildProjectDirectory)/obj/proto</ProtoCopy>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(LaserProto)' != ''">
+    <DefineConstants>$(DefineConstants);LASER_PROTO</DefineConstants>
+    <NoWarn>$(NoWarn);CS0414;CS0649;CS0169</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
+    <ProjectReference Include="../../src/Allegiance.ClientCore.Game/Allegiance.ClientCore.Game.csproj" />
+    <ProjectReference Include="../../src/Allegiance.Server/Allegiance.Server.csproj" />
+  </ItemGroup>
+  <!-- The prototype's own two files, unchanged except for the namespace. -->
+  <Target Name="CopyPrototype" BeforeTargets="CoreCompile" Condition="'$(LaserProto)' != ''">
+    <MakeDir Directories="$(ProtoCopy)" />
+    <WriteLinesToFile File="$(ProtoCopy)/Game1.LaserProto.cs" Overwrite="true"
+      Lines="$([System.IO.File]::ReadAllText('$(LaserProto)/Game1.LaserProto.cs').Replace('namespace Allegiance.ClientCore.MonoGame;', 'namespace Prototype; using Flight = Allegiance.ClientCore.MonoGame.Flight;').Replace(';', '%3B'))" />
+    <WriteLinesToFile File="$(ProtoCopy)/LaserStreakRenderer.cs" Overwrite="true"
+      Lines="$([System.IO.File]::ReadAllText('$(LaserProto)/Rendering/LaserStreakRenderer.cs').Replace('namespace Allegiance.ClientCore.MonoGame.Rendering;', 'namespace Prototype;').Replace(';', '%3B'))" />
+    <ItemGroup><Compile Include="$(ProtoCopy)/*.cs" /></ItemGroup>
+  </Target>
+</Project>

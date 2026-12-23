@@ -198,6 +198,12 @@ public static class VisualFlags
     /// <see cref="CockpitFootprints"/> and <see cref="CockpitInteriorGate"/>. Not in VR or the browser.</summary>
     public const string CockpitInteriorKey = "cockpit-interior";
 
+    /// <summary>P1164 — the Crystal Lance (crystal race, not native): projectile types whose texture is
+    /// <see cref="Allegiance.Core.Visual.ProjectileVisual.LaserStreakTexture"/> draw as a red beam with a
+    /// white-hot core, fire once per press and are drawn from the server's round. No stock projectile uses
+    /// that texture. OFF draws such a round as the plain tracer box. See <see cref="CrystalLanceBeams"/>.</summary>
+    public const string CrystalLanceKey = "crystalLance";
+
     /// <summary>Every flag, in options-page order.</summary>
     public static IReadOnlyList<VisualFlag> Definitions { get; } = new[]
     {
@@ -345,6 +351,12 @@ public static class VisualFlags
             CockpitInteriorKey,
             "Cockpit interior",
             "a plain cabin that never covers what you need to see",
+            VisualFlagKind.Toggle),
+        // P1164 — crystal race only; stock cores have no such projectile.
+        new VisualFlag(
+            CrystalLanceKey,
+            "Crystal Lance beam",
+            "crystal race laser: red beam, one shot per press",
             VisualFlagKind.Toggle),
         // P1107 — a proportion/legibility pass for the Modern HUD. Visual only.
         new VisualFlag(

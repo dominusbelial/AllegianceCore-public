@@ -159,7 +159,10 @@ public sealed partial class Game1
                 case Audio.ProjectileSoundAction.Start:
                     if (cmd.IsLocalFire)
                     {
-                        snd?.PlayWeaponFire();
+                        if (LanceShotSound(cmd.Projectile.ProjectileTypeId) is { } lanceSound)
+                            snd?.PlayWeaponFire(lanceSound);   // P1164 — the Lance's own wave
+                        else
+                            snd?.PlayWeaponFire();
                         // P871 / SIM-0179 — effectFire for our own shot
                         // (weaponIGC.cpp:174 through the PlayFFEffect model gate).
                         if (myShipId is { } me2)

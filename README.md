@@ -84,6 +84,7 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
   (`ships.damageWear`, `stations.damageWear`, default off).
   The cockpit view can have a plain cabin that opens up wherever it would cover a contact or
   the HUD (`cockpit-interior`, default off).
+  A core with the crystal race's Crystal Lance can draw it as a red beam (`crystalLance`, default off).
 - Keyboard, mouse, joystick and gamepad, all rebindable (F6). F1 shows every key.
 - Crash-safe: a rolling log plus a crash log on every run, and missing
   optional art never takes the game down.

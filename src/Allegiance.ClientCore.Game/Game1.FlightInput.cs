@@ -2210,6 +2210,8 @@ public sealed partial class Game1
         if (_autoPilotEngaged && manualFlightInput)
             DisengageAutopilot(AutopilotDisengageReason.ManualInput);
 
+        cmd = GateLanceTrigger(cmd);   // P1164 — after every fire source (keys, mouse, stick) is merged
+
         // Send controls: while autopilot drives, its steering REPLACES the
         // manual command; station docking also supplies native directional
         // thrusters while turning. These controls bypass FlightInput's
@@ -2349,7 +2351,7 @@ public sealed partial class Game1
         // SHIP_RESET / SET_CLUSTER seed + cookie are reflected; the server-clock feed
         // also happened under the gate. No-op while frozen (docked/dead/ripcord/warp),
         // unseeded, or no server clock yet.
-        MaybeSendOwnShipUpdate();
+        MaybeSendOwnShipUpdate(sendNow: CrystalLanceOn && _flightEffects.CrystalLance.WantsUpdate(LanceClock));   // P1164
 
         // P363 — drop ribbons for ships that weren't in this frame's pose gather
         // (dead / left the visible set), matching native tearing a destroyed
@@ -3629,6 +3631,7 @@ public sealed partial class Game1
             if (!found || part.Type is not DataPartTypeIGC.Weapon w) continue;
             if (cat.ProjectileTypes is null || !cat.ProjectileTypes.TryGetValue(w.ProjectileTypeId, out var ptp)) continue;
             float minEnergyFrac = (w.EnergyPerShot > 0f && effMaxEnergy > 0f) ? w.EnergyPerShot / effMaxEnergy : 0f;
+            if (LanceFiresFromServer(p.MountId, w, fireStateM, muzzles)) continue;   // P1164
             activateByMount[p.MountId] = w.ActivateSound;
             specs.Add(new Flight.OwnShotWeapon(
                 p.MountId, w.ProjectileTypeId, w.DtimeBurst, w.EnergyPerShot,

@@ -57,6 +57,21 @@ P744 factor 1.455; 12 cases over the 10 s limit). SDK 10.0.405, shared machine.
 | `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail; also fail with P1157's client change taken out | Ledgered golden mismatch, same hashes |
 | `P1042bScreenChromeTests.View_and_career_chrome_allocate_nothing_per_frame` | 3728 bytes, expected 0 | pass / pass (second run without the client change) | Ledgered allocation-under-load family |
 | `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | filter not matched | pass / pass / pass | Ledgered |
+## P1164 — Crystal Lance look (2026-12-23)
+
+One Fast sweep: **18,317 cases with results; 18,303 passed / 7 failed / 7 not executed, 956.6 s, FAIL** (Fast
+infrastructure checks PASS; P744 factor 1.423; 6 cases over the time limit). The `Allegiance.ClientCore.Tests` host
+crashed, so 505 more cases had no result. SDK 10.0.405, shared machine. Client drawing and trigger only, flag off.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail / fail / fail; same hashes as MA007 | Ledgered golden mismatch |
+| `P1096HudTextLayoutTests.Repeated_crowded_frames_reuse_placement_storage` | expected 0 bytes allocated, got 6368 | pass / pass / pass | **New entry:** allocation count under load; code not touched here |
+| `P1031TreasureVisibilityTests.Dropped_part_treasure_reaches_only_sides_that_can_see_it` | the drop never created a treasure | pass / fail / pass | Ledgered, intermittent alone |
+| `ProbeCombatLiveTests.Lethal_hit_kills_probe_removes_from_sector_and_broadcasts_destroy_to_same_side_peer` | probe not killed, 17.5 s | pass / pass / pass | Ledgered lethal-hit family |
+| `P813cReconnectGraceTests.Wrong_token_refuses_only_the_claimant_and_the_original_resumes` | null reference | pass / pass / pass | Ledgered null ACK |
+| `P813cReconnectGraceTests.Name_collision_keeps_the_seat_parked_and_the_original_resumes` | expected 8098, got 0 | pass / pass / pass | Ledgered P813c family |
+| `BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes` | host crash: `not connected` from `KeepAliveLoop` → `SendPing`; 505 cases lost | crash alone; the other 504 cases passed | Ledgered repeatable keep-alive crash; still needs a fix |
 
 ## MA007 — desktop quick play (2026-12-23)
 

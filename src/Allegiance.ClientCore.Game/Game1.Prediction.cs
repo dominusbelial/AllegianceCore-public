@@ -288,7 +288,9 @@ public sealed partial class Game1
     /// out natively) — only the cadence, each emission carrying the controls in effect
     /// at that instant.
     /// </summary>
-    private void MaybeSendOwnShipUpdate()
+    /// <param name="sendNow">P1164, not native: send without waiting for the cadence. Only the Crystal Lance's
+    /// one-shot press asks for it.</param>
+    private void MaybeSendOwnShipUpdate(bool sendNow = false)
     {
         // P518 — compute send ELIGIBILITY and log the stop/resume edges (with the
         // reason) so a silent "client stopped sending" is never invisible again.
@@ -308,7 +310,7 @@ public sealed partial class Game1
         }
         if (!eligible) return;
 
-        if (!_shipSendCadence.Update(_nowSeconds)) return;
+        if (!_shipSendCadence.Update(_nowSeconds) && !sendNow) return;
 
         var payload = ClientShipUpdate.FromLocalPose(
             _ownServerClock, _ownServerClock.ClientTimeSeconds(ClientNowMilliseconds),

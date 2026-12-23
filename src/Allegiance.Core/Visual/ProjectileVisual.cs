@@ -25,6 +25,10 @@ public enum ProjectileVisualKind
 
     /// <summary>The legacy tinted tracer box (fallback when an asset is missing).</summary>
     Box,
+
+    /// <summary>P1164 — crystal race, not native: a beam from the firing ship to the round. No asset;
+    /// selected by <see cref="ProjectileVisual.LaserStreakTexture"/> and tinted by <c>color</c>.</summary>
+    LaserStreak,
 }
 
 /// <summary>
@@ -59,6 +63,10 @@ public readonly record struct ProjectileVisual(
     float G,
     float B)
 {
+    /// <summary>The reserved texture name that selects <see cref="ProjectileVisualKind.LaserStreak"/> in
+    /// core data. No stock projectile type uses it.</summary>
+    public const string LaserStreakTexture = "laserstreak";
+
     /// <summary>The amber tracer tint used for the box fallback (P465b
     /// <see cref="ProjectileStyle.AmberFallback"/> equivalence).</summary>
     public static readonly (float R, float G, float B) Amber = (1.0f, 0.84f, 0.32f);
@@ -75,6 +83,11 @@ public readonly record struct ProjectileVisual(
         float cr = hasColor ? p.Color[0] : 1f;
         float cg = hasColor ? p.Color[1] : 1f;
         float cb = hasColor ? p.Color[2] : 1f;
+
+        if (tex.Equals(LaserStreakTexture, StringComparison.OrdinalIgnoreCase))
+            return new ProjectileVisual(
+                ProjectileVisualKind.LaserStreak, "", tex,
+                p.Radius, p.Rotation, p.Width, cr, cg, cb);
 
         // Native branch 1: a real model name (first char a letter) -> 3D model.
         if (model.Length > 0 && char.IsLetter(model[0]))

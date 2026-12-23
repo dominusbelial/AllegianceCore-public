@@ -41,6 +41,7 @@ public class RendererDisposalGuardTests
         "_navStrobeRenderer",         // P646 — was never disposed
         "_motionTrailRenderer",       // P646 — was never disposed
         "_miningBoltRenderer",        // MB1 — native mining lightning bolt
+        "_laserStreakRenderer",       // P1164 — Crystal Lance beam
         "_alephGlimpseRenderer",      // P646 — was never disposed
         "_targetModelPreviewRenderer", // HUD-21 — the 256×256 target-model preview RT
         "_warpRenderer",

@@ -95,6 +95,18 @@ public class ProjectileVisualTests
         Assert.Equal(125f, v.Radius);
     }
 
+    /// <summary>P1164 — the Crystal Lance's beam is chosen by its texture name alone, so no stock projectile may
+    /// use that name.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void No_stock_projectile_is_a_Crystal_Lance()
+    {
+        Require.Artwork();
+        var types = Core().ProjectileTypes;
+        Assert.NotEmpty(types);
+        Assert.DoesNotContain(types.Values, p => ProjectileVisual.Resolve(p).Kind == ProjectileVisualKind.LaserStreak);
+    }
+
     /// <summary>ER Nanite 1 (pid 58, PCore001) — billboard f44 (Domingo's
     /// "donut"), radius 1, spinning.</summary>
     [Trait("Requires", "Artwork")]
@@ -154,5 +166,15 @@ public class ProjectileVisualTests
     {
         var v = ProjectileVisual.Resolve(Pt(""));
         Assert.Equal(ProjectileVisualKind.Box, v.Kind);
+    }
+
+    [Fact]
+    public void Reserved_texture_selects_the_laser_streak_with_the_core_colour()
+    {
+        var v = ProjectileVisual.Resolve(Pt(ProjectileVisual.LaserStreakTexture, width: 3f, color: [1f, 0.04f, 0f, 1f]));
+
+        Assert.Equal(ProjectileVisualKind.LaserStreak, v.Kind);
+        Assert.Equal((1f, 0.04f, 0f), (v.R, v.G, v.B));
+        Assert.Equal(ProjectileVisualKind.LaserStreak, v.RequireAssets(false, false).Kind);
     }
 }

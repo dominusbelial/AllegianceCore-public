@@ -133,6 +133,7 @@ Args: `<host> <port> <player name> [flags...]`.
 | `--visuals engine.glowFade=on` | Throttle changes fade the engine glow over about 0.3 seconds (default **off** = native, which jumps). With `engine.glowFromThrust` on, that option's half second is used for both. The afterburner and missiles do not fade. **I** on Options → Visuals. |
 | `--visuals engine.nozzleGlow=on` | A calmer engine look: each nozzle is evenly lit, with a soft halo in the side's colour, or blue with `engine.factionTint=off` (default **off** = the native bright glow). The afterburner keeps its bright look. **Z** on Options → Visuals. |
 | `--visuals explosions.ejecta=on` | Explosions throw out sparks, embers, smoke and burning debris, and raymarched fireballs keep more detail up close (default **off**; native has none). **J** on Options → Visuals. Works only on the desktop Volumetric effects tier (`--fx volumetric` or `--fx displaced`); the effects quality setting scales the particle counts. |
+| `--visuals crystalLance=on` | The crystal race's Crystal Lance fires a red beam with a white-hot core from the ship to the shot, once per press of the trigger (default **off**; not native). Needs a core with that weapon; stock guns never change. |
 | `--inspect` | Offline hull inspector; `--inspect-civ` / `--inspect-hull` preselect (P565). |
 | `--ships native` / `--ships meshy` | Ship renderer (default native). |
 | `--asteroids native` / `--asteroids imported` | Asteroid renderer (default native). |

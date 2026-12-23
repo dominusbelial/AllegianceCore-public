@@ -3672,6 +3672,17 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA019ShipLookTests.cs`; GL check, captures and
   measurements: `tools/ma019-look-proof/Program.cs`; test pack:
   `tools/ma019-look-proof/make_pack.py`; report: `TWO_ART_SOURCES_MA019.md`.
+- **Crystal Lance (P1164)** — the crystal race's laser; not native. Flag `visuals.crystalLance`, default off.
+  A projectile type whose texture is named `laserstreak` (*Laser streak*,
+  `src/Allegiance.Core/Visual/ProjectileVisual.cs`; no stock type uses it) is drawn as one red beam with a
+  white-hot core from the firing ship to the server's round. State and the *one-shot press* are in
+  `src/Allegiance.ClientCore.Game/Rendering/CrystalLanceBeams.cs`, drawing in
+  `src/Allegiance.ClientCore.Game/Rendering/LaserStreakRenderer.cs`, the game's side in
+  `src/Allegiance.ClientCore.Game/Game1.CrystalLance.cs`. The press is let go before the weapon fires, because an
+  armed native weapon fires once even after the trigger is up (`Igc/weaponIGC.h:103-115`,
+  `Igc/weaponIGC.cpp:149`, `:326-327`). Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1164CrystalLanceTests.cs`; captures and pixel comparison:
+  `tools/p1164-lance-proof/Program.cs`; report: `CRYSTAL_LANCE_LOOK_P1164.md`.
 - **Probe, aleph-bomb and blast-round explosions (NG1)** — always on. A *blast round* is a
   gun projectile with blast power. The client explodes a probe it knows on `PROBE_DESTROYED`
   (`src/Allegiance.ClientCore/State/ClientWorld.cs`; native `Igc/probeigc.cpp:242`). The other

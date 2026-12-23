@@ -921,6 +921,8 @@ public sealed partial class Game1
                                 len, ProjectileCullWidth(visual), ProjectileNearCamClearance))
                             continue;
 
+                        if (CaptureLanceRound(pj, visual, elapsed)) continue;   // P1164 — drawn as a beam below
+
                         _drawBolts.Add((pos, dir, len, spin, visual));
                     }
 
@@ -1441,6 +1443,8 @@ public sealed partial class Game1
                 }
                 if (ejecta is not null)
                     _ejectaRenderer!.DrawInFront(ejecta, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
+
+                DrawCrystalLance(me, myPose, cameraEye, view, proj, gameTime, hdr);   // P1164
 
                 // P364 — the projectile-impact spark (native AddHullHit debris
                 // bits, thinggeo.cpp:1324-1345). Under the Gate, drain the hits
