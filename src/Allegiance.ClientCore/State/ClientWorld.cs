@@ -653,6 +653,8 @@ public sealed partial class ClientWorld
     private const int MaxClusterWarningCues = 64;
 
     public ShipWarningState ShipWarnings { get; } = new();
+    /// <summary>P1170 — our own ship's infection in a zombie game; inactive everywhere else.</summary>
+    public InfectionState Infection { get; } = new();
     // P774 — the in-mission scoreboard roster is DERIVED, as native, from the
     // per-ship PlayerInfo objects the world already keeps: PLAYERINFO(10)
     // seeds them (FedSrv.CPP:2056-2135, fsmission.cpp:3958-3968) and KILL_SHIP
@@ -2380,6 +2382,7 @@ public sealed partial class ClientWorld
         _prevLockTargetId = -1;
         _missileTrack = MissileTrackState.Clear;
         _miningAsteroidId = -1;
+        Infection.Reset();               // P1170
         _myCloaking = null;              // HUD-12 — no stale cloak fraction across missions
         _remoteRipcords.Clear();         // HUD-12 — remote ripcords do not survive a reset
         ClearRipcord();                  // P414 — drop any ripcord state on reconnect
@@ -2766,6 +2769,10 @@ public sealed partial class ClientWorld
                 // P463c — two bodies collided in a sector; buffer the collision
                 // for the audio pass (positional sound + own-ship jiggle feed).
                 Apply(collision);
+                break;
+            case InfectionUpdate infection:
+                Infection.Apply(infection, MyShipId ?? JoinedShipId,
+                    text => PostPlainText(critical: true, text));   // P1170 — the native critical line and its sound
                 break;
             case ShieldFlare shieldFlare:
                 Apply(shieldFlare);
@@ -5646,6 +5653,7 @@ public sealed partial class ClientWorld
         _prevLockTargetId = -1;
         _missileTrack = MissileTrackState.Clear;
         _miningAsteroidId = -1;
+        Infection.Reset();               // P1170
         _myCloaking = null;              // HUD-12
         _remoteRipcords.Clear();         // HUD-12
         ClearRipcord();

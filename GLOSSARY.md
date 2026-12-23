@@ -2907,7 +2907,7 @@ list in **reverse**.
   hull lost; `src/Allegiance.Server/InfectionMeter.cs` keeps the per-ship level (fill, fade, hold) and
   `src/Allegiance.Server/Server.Infection.cs` decides which hits count, clears it on dock, death, hull change
   and mission end, and raises `InfectionFilled` once after the mission tick. `InfectionOf(ship)` reads the
-  level. Nothing is sent. Tests: `tests/Allegiance.Core.Tests/P1166InfectionMeterTests.cs`; report:
+  level. Tests: `tests/Allegiance.Core.Tests/P1166InfectionMeterTests.cs`; report:
   `INFECTION_METER_P1166.md`.
 - **Conversion (P1168)** — port-only, zombie games only. `EndInfectedShip` in
   `src/Allegiance.Server/Server.Conversion.cs` runs after the mission tick for each full meter: the ordinary
@@ -2916,6 +2916,14 @@ list in **reverse**.
   the hive, or a computer pilot: the pod stays on its own side. Gunners aboard get their own pod, as native
   does (`FedSrv.CPP:11678-11684`). Tests: `tests/Allegiance.Core.Tests/P1168ConversionTests.cs`; report:
   `CONVERSION_P1168.md`.
+- **Infection gauge (P1170)** — `src/Allegiance.Server/Server.InfectionGauge.cs` sends the port-only
+  `INFECTION_UPDATE(223)` (`src/Allegiance.Core/Wire/InfectionUpdate.cs`: level, hold point, hive side, why it ended) to the
+  infected pilot alone, at most five times a second while it changes; nothing outside zombie games. The client keeps
+  it in `src/Allegiance.ClientCore/State/InfectionState.cs`, which also raises the 50 % and 80 % warnings and the
+  one-time "You are now with the hive". `src/Allegiance.ClientCore.Game/Rendering/HudInfection.cs` is the shared
+  model, `src/Allegiance.ClientCore.Game/Rendering/HudRenderer.Infection.cs` draws it left of the hull gauge in every
+  layout, and `src/Allegiance.ClientCore.Game/Game1.InfectionNotice.cs` draws the hive and cured lines over any screen.
+  Proofs: `tools/hud2-proof/` (`--infection`), `tools/p1170-infection-proof/`; report: `INFECTION_GAUGE_P1170.md`.
 
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 

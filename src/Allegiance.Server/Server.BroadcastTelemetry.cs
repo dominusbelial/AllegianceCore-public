@@ -613,6 +613,7 @@ public sealed partial class Server
             220 => "OWNSHIPCLOAKUPDATE",
             221 => "GUNFIREBATCH",
             222 => "SHIELDFLARE",
+            223 => "INFECTIONUPDATE",
             853 => "MINESTRENGTH",
             991 => "TIMESCALEUPDATE",
             992 => "RESEARCHBRIEFING",

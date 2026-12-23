@@ -382,6 +382,9 @@ A zombie game always behaves as if `allowDefections` were false. Part 1010 is th
 does not have: name a stock gun to try the mode, or the server warns at boot that nothing can infect. A shop that sells
 an upgraded version of a listed gun gives it another part id: list that one too.
 
+The infected pilot, and nobody else, sees a gauge beside the hull readout, a warning when the meter stops fading and
+another at 80 %.
+
 When the meter is full the ship explodes as in an ordinary kill, and the pilot continues on the attacker's side, docked in
 a pod at its first station that can restart pilots. They keep their match score; their money goes to the side they left.
 Everybody gets one chat line. If the hive has no such station, or `maxPlayersPerTeam` is reached, the pilot keeps their

@@ -501,7 +501,8 @@ public sealed class P1166InfectionMeterTests
     }
 
     /// <summary>The same seeded fight with the settings absent, off and on: every packet to every peer is equal.
-    /// On is compared too, below a full meter: only a full one changes the game (P1168).</summary>
+    /// On is compared too, below a full meter: only a full one changes the game (P1168). On may add P1170's message
+    /// to the infected pilot, and nothing else.</summary>
     [SkippableFact]
     public void Packets_are_identical_with_the_flag_absent_off_and_on_below_full()
     {
@@ -514,7 +515,9 @@ public sealed class P1166InfectionMeterTests
             w.Hit(human, hive, 5f);                               // kills and fills at once: an ordinary kill
             w.Tick(20);
             Assert.Empty(w.Full);
-            return [.. w.Wire.OrderBy(p => p.Conn).Select(p => $"{p.Conn}:{p.Hex}")];   // stable: each peer's own stream, in order
+            bool Gauge((uint Conn, string Hex) p) => FedPacket.Unpack(Convert.FromHexString(p.Hex)).All(m => FedMessageHeader.Read(m).Fmid == InfectionUpdate.Fmid);
+            Assert.All(w.Wire.Where(Gauge), p => Assert.Equal((true, 1u), (zombie?.Enabled == true, p.Conn)));
+            return [.. w.Wire.Where(p => !Gauge(p)).OrderBy(p => p.Conn).Select(p => $"{p.Conn}:{p.Hex}")];   // stable: each peer's own stream, in order
         }
         var absent = Run(null);
         Assert.True(absent.Length > 100, $"only {absent.Length} packets");

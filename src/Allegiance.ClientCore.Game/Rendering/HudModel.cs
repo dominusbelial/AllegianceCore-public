@@ -372,6 +372,9 @@ public sealed class HudModel
     // Native indicator.cpp:763 permits internal/chase/missile cameras.
     public bool IndicatorsVisible => InstrumentsVisible && Context.Camera is CameraMode.Cockpit or CameraMode.Chase or CameraMode.ExternalMissile;
     public bool ReticleVisible => IndicatorsVisible && Context.Camera == CameraMode.Cockpit && !Context.CentreReticleInWorld;
+    /// <summary>P1170 — the infection gauge while flying. It stays when the centre HUD is switched off,
+    /// because nothing else tells the pilot to dock.</summary>
+    public HudInfection? Infection => InstrumentsVisible ? Telemetry?.Infection : null;
     public bool MouseStickVisible => IndicatorsVisible && Telemetry?.MouseStick is not null;
     /// <summary>P948 — the transient mouse-option readout draws on any flight
     /// frame (not only while mouse flight is enabled), so a pilot who changes the

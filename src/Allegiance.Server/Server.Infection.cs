@@ -5,7 +5,8 @@ using Allegiance.Core.Sim;
 namespace Allegiance.Server;
 
 /// <summary>P1166 — the infection meter of zombie games (port-only, <c>games[].zombieMode</c>). Hull damage
-/// from the configured guns fills a per-ship meter. Nothing here sends a packet.</summary>
+/// from the configured guns fills a per-ship meter. What the pilot is told is in
+/// <c>Server.InfectionGauge.cs</c>.</summary>
 public sealed partial class Server
 {
     private readonly Dictionary<Mission, InfectionMeter> _infection = new();
@@ -23,6 +24,8 @@ public sealed partial class Server
     private void ResolveZombieMode(StaticCore core)
     {
         _infection.Clear();
+        _infectionSent.Clear();
+        _infectionEnds.Clear();
         _zombieMode = _config.Games.Any(g => g.ZombieEnabled);
         foreach (var game in _config.Games.Where(g => g.ZombieEnabled))
         {
@@ -68,12 +71,17 @@ public sealed partial class Server
                 if (InfectionOf(full.Victim).Level < 1) continue;   // an earlier handler ended this ship or the match
                 Console.WriteLine(FormattableString.Invariant(
                     $"[infection] ship {full.Victim.Id} side {full.Victim.SideId}: meter full {full.Seconds:0.0}s after the first hit, by ship {full.Attacker.Id} side {full.HiveSideId} with part {full.WeaponPartId}"));
+                SendFullInfection(full.Victim);   // P1170
                 InfectionFilled?.Invoke(full);
                 EndInfectedShip(full, meter);
             }
         }
     }
 
-    private static void LogInfectionEnd(Ship ship, InfectionEnd why, double level) => Console.WriteLine(
-        FormattableString.Invariant($"[infection] ship {ship.Id}: meter cleared at {level:P0} ({why.ToString().ToLowerInvariant()})"));
+    private void LogInfectionEnd(Ship ship, InfectionEnd why, double level)
+    {
+        _infectionEnds[ship] = why;   // P1170 tells the pilot
+        Console.WriteLine(FormattableString.Invariant(
+            $"[infection] ship {ship.Id}: meter cleared at {level:P0} ({why.ToString().ToLowerInvariant()})"));
+    }
 }

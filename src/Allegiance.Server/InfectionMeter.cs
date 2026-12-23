@@ -9,8 +9,10 @@ internal enum InfectionEnd { Docked, Death, ShipChanged, Faded }
 /// filling hit landed; <paramref name="Seconds"/> is the time from the first infecting hit.</summary>
 internal readonly record struct InfectionFull(Ship Victim, Ship Attacker, short HiveSideId, short WeaponPartId, double Time, double Seconds);
 
-/// <summary>P1166 — how infected a ship is: 0 clean, 1 full. A holding meter no longer fades.</summary>
-internal readonly record struct InfectionLevel(double Level, bool Holding);
+/// <summary>P1166 — how infected a ship is: 0 clean, 1 full. A holding meter no longer fades; it holds from
+/// <paramref name="HoldAt"/>. <paramref name="HiveSideId"/> is the side of the last infecting hit, or of the
+/// one that filled it.</summary>
+internal readonly record struct InfectionLevel(double Level, bool Holding, double HoldAt = 0, short HiveSideId = -1);
 
 /// <summary>P1166 — the infection table of one mission: how much hull the infecting guns have taken from each
 /// ship. Knows only the meter; <c>Server.Infection.cs</c> decides which hits count. Sim thread only.</summary>
@@ -22,7 +24,7 @@ internal sealed class InfectionMeter(ZombieModeConfig rules)
     private sealed class Entry
     {
         public double Level, FirstHit, LastHit;
-        public short HullId;
+        public short HullId, HiveSideId;
         public short? SideId;
         public bool Full;
     }
@@ -47,6 +49,7 @@ internal sealed class InfectionMeter(ZombieModeConfig rules)
         else e.Level = LevelAt(e, now);
         e.LastHit = now;
         if (e.Full) return;
+        e.HiveSideId = hive;
         e.Level += hullLost / rules.FullAtHullShare;
         if (e.Level < 1 - Rounding) return;
         e.Level = 1;
@@ -58,7 +61,7 @@ internal sealed class InfectionMeter(ZombieModeConfig rules)
     {
         if (!_ships.TryGetValue(ship, out var e) || !Current(ship, e)) return default;
         double level = LevelAt(e, now);
-        return new(level, Holds(level));
+        return level <= 0 ? default : new(level, Holds(level), rules.HoldAtLevel, e.HiveSideId);
     }
 
     /// <summary>Forget a ship, with any full meter not yet taken. Returns the level it had.</summary>

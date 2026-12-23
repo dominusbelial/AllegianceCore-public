@@ -502,6 +502,7 @@ public partial class HudRenderer
             // dialog.mdl anchors (kill bonus, signature, detection eye, cloak,
             // autopilot, vector lock, carried flag/artifact).
             if (centreHere) DrawOwnStatus(model, viewport);
+            if (!context.FlightReferenceInWorld) DrawInfection(model);   // P1170
             if (RollOnMainPass(model)) DrawRoll(f.RollDegrees, w, h);
             // HUD-10 — native has no in-flight money readout: moneyPane lives only
             // inside MergedInvestmentsPaneImage under ofInvestment
@@ -609,6 +610,7 @@ public partial class HudRenderer
         _viewportWidth = viewport.Width;
         _viewportHeight = viewport.Height;
         Layout.Reset(viewport.Width, viewport.Height);
+        PlaceInfection(model, viewport);
         _density = density;
         try
         {
@@ -617,6 +619,7 @@ public partial class HudRenderer
             {
                 DrawCentreGauges(model, f, viewport, viewport.Height / 2f + FlightReferenceSpeedBelowCentre);
                 DrawOwnStatus(model, viewport);
+                DrawInfection(model);
             }
             finally
             {
@@ -795,6 +798,7 @@ public partial class HudRenderer
         ReserveTargetPane(model, viewport);
         ReserveCommandSummary(model, viewport);
         ReserveConsoleAnchors(model, viewport);
+        PlaceInfection(model, viewport);
     }
 
     /// <summary>HUD-12b merge fix — the command-view ship summary draws at its

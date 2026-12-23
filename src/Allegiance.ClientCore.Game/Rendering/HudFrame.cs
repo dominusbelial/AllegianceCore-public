@@ -156,4 +156,6 @@ public readonly record struct HudFrame(
     // P948 — the transient mouse-option readout (sensitivity value) shown briefly
     // after a change; null once it fades. Trailing so every existing positional
     // HudFrame construction keeps its meaning.
-    MouseOptionNotice? MouseNotice = null);
+    MouseOptionNotice? MouseNotice = null,
+    // P1170 — the infection gauge of a zombie game; null while not infected.
+    HudInfection? Infection = null);

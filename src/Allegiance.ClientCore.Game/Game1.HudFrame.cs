@@ -147,6 +147,7 @@ public sealed partial class Game1
             // "TIME DILATION nn%" when the server slows the game clock.
             TimeDilationPercent: 100f * (float)_session.World.TimeScale,
             WarningMask: world.ShipWarnings.Mask,
+            Infection: HudInfection.From(world.Infection),
             ControlState: up.StateM,
             // HUD-6 — own-ship centre-HUD status telemetry.
             // P786 — the signature gauge multiplies the accumulated

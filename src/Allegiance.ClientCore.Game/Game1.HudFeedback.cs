@@ -70,7 +70,10 @@ public sealed partial class Game1
     {
         double lifetime = HudConsoleFormat.CriticalTipLifetime(HudInfoTraining);
         for (int i = _criticalTips.Count - 1; i >= 0; i--)
-            if (_nowSeconds - _criticalTips[i].SetAt >= lifetime) _criticalTips.RemoveAt(i);
+            if (_nowSeconds - _criticalTips[i].SetAt >= lifetime
+                // P1170 — "dock to cure" must not outlive the infection, nor crowd the urgent warning.
+                || _session.World.Infection.IsOutdated(_criticalTips[i].Text))
+                _criticalTips.RemoveAt(i);
     }
 
     private bool AnnounceQueuedHudOrder()

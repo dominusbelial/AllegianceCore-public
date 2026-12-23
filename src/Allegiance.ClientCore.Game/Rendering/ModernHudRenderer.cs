@@ -153,6 +153,19 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         PrepareTarget(model, viewport);
         ReserveCommandSummary(model, viewport);
         ReserveConsoleAnchors(model, viewport);
+        PlaceInfection(model, viewport);
+    }
+    protected override (float Right, float Middle, float Floor) InfectionRoom(Viewport viewport)
+    {
+        // The zones reserved around the rings above.
+        bool compact = CompactHud;
+        float extent = CompactHudLayout.RingExtent(_scale, compact);
+        float half = compact ? MathF.Max(extent, 40 * _scale) : 56 * _scale;
+        // PrepareTarget keeps the hull label's place from its unscaled width.
+        half = MathF.Max(half, _small.MeasureString("ARMOR").X / 2f + 2f);
+        return (viewport.Width / 2f - 65.5f * Spread - half, viewport.Height / 2f + 35.5f * Spread,
+            MathF.Min(viewport.Height / 2f + 93.5f * Spread - (compact ? extent : 40 * _scale),
+                TargetPaneLayout.ReserveRect(viewport.Width, viewport.Height, _scale).Y));
     }
     public override void Draw(HudModel model, Viewport viewport)
     {

@@ -4,6 +4,20 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1170 — infection gauge (2026-12-23)
+
+One Fast suite on the final code: 18,969 passed, 6 failed, 7 not executed, FAIL. Other worktrees were building and
+testing at the same time (load average 18 to 26), and 33 tests went over the Fast time limit.
+
+| Test | In the suite | Alone | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | RGBA `C100F69A…` and `1093B39B…` | fail with P1170 in the tree, as before it | Ledgered, same hashes |
+| `SideEliminationLiveTests.Destroying_last_restart_station_eliminates_side_and_declares_winner` | "lethal cross-side hit must destroy the station" | pass / pass / pass | Ledgered |
+| `P658SupervisorTests.SpawnRunsInParallelAndMergesHonestCountsFailuresAndBotList` | 1 instead of 2 | pass / pass / pass | Ledgered |
+| `P1097SectorTextureTests.Same_source_is_admitted_once_and_poster_conversion_is_distinct` | `Assert.True()` | pass / pass / pass | Ledgered |
+| `P974SessionOwnershipTests.Reconnect_expiry_notifies_outside_the_world_lock_so_loss_can_dispose` | `TimeoutException` | pass / pass / pass | **New.** Probably load; P1170 does not touch reconnecting |
+| `P1096HudTextLayoutTests.Repeated_crowded_frames_reuse_placement_storage` | passed; failed once in an earlier filtered HUD run | pass / pass / pass | **New.** Probably an allocation-count flake; `HudTextLayout.cs` is unchanged |
+
 ## AS2 — remodelled asteroids (2026-12-23)
 
 One Fast sweep: **18,933 tests; 18,918 passed / 8 failed / 7 not executed, 1,137.5 s, FAIL** (Fast infrastructure checks PASS),

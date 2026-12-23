@@ -1,4 +1,5 @@
 using Allegiance.ClientCore.Session;
+using Allegiance.ClientCore.State;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
@@ -323,6 +324,12 @@ public sealed class P1168ConversionTests
         w.Hit(human, hive, 0.6f, part: lance);
         Pump(w, () => victim.World.Ships[human.Id].StationId >= 0, "the victim's client is docked");
         AssertInHive(w, human);
+        // P1170: the converted pilot is told once, never "cured", and nobody else is told.
+        Pump(w, () => !victim.World.Infection.Active, "the gauge is gone");
+        Assert.Equal(InfectionState.HiveNotice, victim.World.Infection.TakeNotice(victim.World.MySideId, matchRunning: true));
+        for (int i = 0; i < 20; i++) w.Tick();
+        Assert.Null(victim.World.Infection.TakeNotice(victim.World.MySideId, matchRunning: true));
+        Assert.Null(friend.World.Infection.TakeNotice(friend.World.MySideId, matchRunning: true));
         short home = victim.World.Ships[human.Id].StationId;
         Assert.Contains(Stations(w, 1), s => s.StationId == home);
         foreach (var client in new[] { victim, friend })

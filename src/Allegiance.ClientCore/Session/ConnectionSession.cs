@@ -2105,6 +2105,9 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                 case ShieldFlare.Fmid:
                     _world.Apply(ShieldFlare.Decode(m));   // NG2 — a ship's shield was hit
                     break;
+                case InfectionUpdate.Fmid:
+                    _world.Apply(InfectionUpdate.Decode(m));   // P1170 — how infected our own ship is
+                    break;
                 case VictimDamaged.Fmid:
                     // P623 — the local ship just took damage from a ship; the
                     // world buffers the attribution (attacker id + damage) for

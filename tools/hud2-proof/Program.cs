@@ -77,6 +77,18 @@ if (args is ["--particle-pixels", var skin])
 
 if (args is ["--caption-sources", var soundContent]) return CaptionSourceProof.Run(soundContent);
 
+if (args is ["--infection", var infectionSize, var infectionStyle, ..])
+{
+    var parts = infectionSize.Split('x');
+    using var infection = new Proof(new Options())
+    {
+        Infection = new(int.Parse(parts[0]), int.Parse(parts[1]), infectionStyle,
+            args.Length > 3 ? float.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : 1f, args.ElementAtOrDefault(4)),
+    };
+    infection.Run();
+    return Environment.ExitCode;
+}
+
 if (args is ["--voice-captions", var captionSize, var captionStyle, ..])
 {
     var parts = captionSize.Split('x');
@@ -332,6 +344,12 @@ sealed partial class Proof : Game
             ? "HUD2_ARTWORK present (native gauge/status/indicator art loaded)"
             : "HUD2_ARTWORK absent (synthetic gauge/status shapes)");
 
+        if (Infection is { } infectionRun)
+        {
+            Environment.ExitCode = RunInfection(infectionRun);
+            Exit();
+            return;
+        }
         if (Captions is { } captionRun)
         {
             Environment.ExitCode = RunCaptions(captionRun);

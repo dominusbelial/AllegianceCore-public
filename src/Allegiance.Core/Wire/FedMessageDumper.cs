@@ -56,6 +56,7 @@ public static class FedMessageCatalog
         [211]="SIDE_ROSTER",
         [221]="GUNFIRE_BATCH",
         [222]="SHIELD_FLARE",
+        [223]="INFECTION_UPDATE",
         // P574 — port-local extension: the mine-strength thinning update (no
         // native counterpart; see Wire/MineStrength.cs). Listed only so packet
         // dumps name it; decoded by concrete type on the wire path.

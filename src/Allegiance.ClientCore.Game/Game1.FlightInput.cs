@@ -423,6 +423,7 @@ public sealed partial class Game1
         // consumes this frame before UpdateFlying reaches HandleDockedScreen.
         ClearUndockedHangar();
         UpdateQuickPlayNotice();
+        UpdateInfectionNotice();   // P1170
         _hudSkinKeys = ks;
         _hudSkinKeysRead = true;
         // P948 — real-window proof of the persisted mouse options on the in-game
