@@ -564,6 +564,10 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
     }
     private string FitChatComposeSlow(string text, float width, float scale)
         => ChatLineTruncationCache.FitToWidth(text, width, s => _small.MeasureString(s).X * scale);
+    /// <summary>MA-016 — whether a chat history line is drawn whole, not cut with "...".</summary>
+    public bool ChatLineFits(string line) => _small.MeasureString(HudFormat.Printable(line)).X
+        * ChatPaneLayout.TextScale(_small.LineSpacing) <= ChatPaneLayout.Width - 6f;
+
     private void DrawModelOverlays(HudModel model, Viewport viewport)
     {
         float w = viewport.Width, h = viewport.Height, line = (_small.LineSpacing + 5) * _scale;

@@ -67,6 +67,12 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
     private readonly Dictionary<string, AudioVoice> _serializedActive = new();
     private readonly Dictionary<SoundEffect, NativeVoiceCue> _serializedTemplates = new();
     private readonly long _soundClockStart = Stopwatch.GetTimestamp();
+    // MA-016 — the listed voice line each loaded sound is, and who hears it played.
+    private readonly Dictionary<SoundEffect, string> _lineStems = new();
+    private (long Id, Microsoft.Xna.Framework.Audio.SoundEffectInstance Instance)? _slideLine;
+    /// <summary>MA-016 — told of every listed line that really plays (voice
+    /// captions). Null, the default, reports nothing.</summary>
+    public IVoiceLineListener? LineListener { get; set; }
     private double SoundNow => Stopwatch.GetElapsedTime(_soundClockStart).TotalSeconds;
 
     // Register existing SAL/VO callers too, so wire voices share native mutexes
@@ -77,6 +83,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         string stem = asset[(asset.LastIndexOf('/') + 1)..];
         var cue = NativeVoiceCatalog.Definitions.Values.FirstOrDefault(c => c.Stem == stem && c.Mutex.Length > 0);
         if (cue is not null) _serializedTemplates.TryAdd(sound, cue);
+        if (stem.StartsWith("vo_", StringComparison.Ordinal)) _lineStems.TryAdd(sound, stem);
         return sound;
     }
 
@@ -86,7 +93,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         if (cue.Mutex.Length == 0)
         {
             var sound = LoadVoice(cue.Stem);
-            if (sound is not null) StartOneShot(sound, SoundCategory.Warning, cue.Gain);
+            if (sound is not null) StartOneShot(sound, SoundCategory.Warning, cue.Gain, cue.Speaker);
         }
         else if (_serializedVoices.Enqueue(cue, SoundNow) is { } next)
             StartSerializedVoice(next);
@@ -98,7 +105,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         while (true)
         {
             var sound = LoadVoice(cue.Stem);
-            var instance = sound is null ? null : StartOneShot(sound, SoundCategory.Warning, cue.Gain);
+            var instance = sound is null ? null : StartOneShot(sound, SoundCategory.Warning, cue.Gain, cue.Speaker);
             if (instance is not null)
             {
                 _serializedActive[cue.Mutex] = instance;
@@ -120,10 +127,12 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
             foreach (var voice in _managedVoices) voice.Instance?.Pump();
             UpdateSerializedVoices();
             ApplyVoiceBudget(deltaSeconds);
+            UpdateSlideLine();
         }
         catch (Exception ex)
         {
             IsLoaded = false;
+            foreach (var voice in _managedVoices) CutLine(voice);
             WarnOnce($"audio device failed; continuing silently ({ex.GetType().Name})");
         }
     }
@@ -549,6 +558,10 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         public SoundCone? Cone;
         public Vector3 Facing;
         public float TemplateGainDb;
+
+        public string? Line;                 // MA-016 — vo_* stem, else null
+        public string? Speaker;
+        public bool LineHeard;               // reported to LineListener
     }
 
     private readonly List<Voice> _managedVoices = new();
@@ -662,7 +675,9 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
 
     private void ForgetVoice(AudioVoice inst)
     {
-        if (VoiceFor(inst) is { } v) _managedVoices.Remove(v);
+        if (VoiceFor(inst) is not { } v) return;
+        _managedVoices.Remove(v);
+        CutLine(v);
     }
 
     /// <summary>Play a budget-tracked one-shot: it starts immediately (so a
@@ -677,7 +692,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
             StartOneShot(sfx, cat, volume);
     }
 
-    private AudioVoice? StartOneShot(SoundEffect sfx, SoundCategory cat, float volume)
+    private AudioVoice? StartOneShot(SoundEffect sfx, SoundCategory cat, float volume, string? speaker = null)
     {
         AudioVoice? inst = null;
         try
@@ -687,10 +702,42 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
             inst.Play();
             Track(inst, cat, isLoop: false, essential: false,
                 loudness: volume, audible: volume > 0f, started: true);
+            if (LineListener is not null && _lineStems.TryGetValue(sfx, out var stem))
+            {
+                _managedVoices[^1].Line = stem;
+                _managedVoices[^1].Speaker = speaker;
+            }
             return inst;
         }
         catch { if (inst is not null) Safe(inst.Dispose); }
         return null;
+    }
+
+    // MA-016 — a line counts as heard once the budget let it through at a volume
+    // above zero, or when it ran to its end before the first budget pass.
+    private void HearLine(Voice v)
+    {
+        if (v.Line is not { } stem || v.LineHeard || v.Instance is not { } inst || inst.Volume <= 0f) return;
+        v.LineHeard = true;
+        LineListener?.LineStarted(v.Id, stem, v.Speaker);
+    }
+
+    private void CutLine(Voice v)
+    {
+        if (v.LineHeard) LineListener?.LineCut(v.Id);
+        v.Line = null;
+        v.LineHeard = false;
+    }
+
+    // Training slides play outside the budget (PlaySlideSound); their owner stops
+    // and disposes the recording when the slide changes.
+    private void UpdateSlideLine()
+    {
+        if (_slideLine is not { } line) return;
+        bool cut = line.Instance.IsDisposed;
+        if (!cut && line.Instance.State != SoundState.Stopped) return;
+        if (cut) LineListener?.LineCut(line.Id); else LineListener?.LineEnded(line.Id);
+        _slideLine = null;
     }
 
     /// <summary>Play an own-ship / voice-announcement one-shot through the
@@ -750,6 +797,8 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
             var inst = v.Instance;
             if (inst is null || inst.State == SoundState.Stopped)
             {
+                HearLine(v);
+                if (v.LineHeard) LineListener?.LineEnded(v.Id);
                 inst?.Dispose();
                 _managedVoices.RemoveAt(i);
             }
@@ -831,6 +880,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
             bool ad = v.Essential || admitted.Contains(v.Id);
             if (!v.IsLoop)
             {
+                if (ad) HearLine(v); else CutLine(v);
                 if (!ad) { if (v.Instance is { } o) { if (o.State == SoundState.Playing) Safe(o.Stop); Safe(o.Dispose); v.Instance = null; } }
                 // P893 — positioned one-shots keep tracking the listener while
                 // they play (native updates every virtual buffer each frame).
@@ -1557,6 +1607,12 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         if (sound is null) return null;
         var instance = sound.CreateInstance();
         instance.Play();
+        if (LineListener is not null && stem.StartsWith("vo_", StringComparison.Ordinal))
+        {
+            if (_slideLine is { } last) LineListener.LineCut(last.Id);
+            _slideLine = (_nextVoiceId++, instance);
+            LineListener.LineStarted(_slideLine.Value.Id, stem, VoiceCaptions.Training);
+        }
         return instance;
     }
 

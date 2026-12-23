@@ -5,7 +5,7 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 
 **Finished since the plan was written (2026-12-23)**
 
-- MA-004, MA-005, MA-006, MA-012, MA-014 and MA-015: 6 of the 54 tasks.
+- MA-004, MA-005, MA-006, MA-012, MA-014, MA-015 and MA-016: 7 of the 54 tasks.
 - Visual work beside the plan: explosion sparks, smoke and debris (flag, off by default), the native mining bolt, station
   damage smoke, shield flares on every hit, engine glow at every nozzle, and damage wear on remodelled hulls (flag, off by default).
 
@@ -471,7 +471,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 | MA-013 | Joystick binding screen | P2 | presentation | M | none |
 | MA-014 ★ | **Done.** Hat switches as buttons | P2 | presentation | S | none |
 | MA-015 ★ | **Done.** Voice-over text list | P2 | presentation | S | none |
-| MA-016 | Captions for voice lines | P2 | presentation | S | MA-015 |
+| MA-016 | **Done.** Captions for voice lines | P2 | presentation | S | MA-015 |
 | MA-017 | Reconnect: run the A/B | P3 | infra | S | none |
 | MA-018 | Reconnect: tell the player | P3 | presentation | S | MA-017 |
 | MA-019 | Two art sources in memory | P7 | presentation | M | none |
@@ -650,7 +650,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Displaying the captions.
 - **Verification:** A second listener checks a sample. Names match the shipped sound list.
 
-#### MA-016 Captions for voice lines
+#### MA-016 Captions for voice lines (done)
 
 - **Pillar / layer / effort:** P2 / presentation / S
 - **Depends on:** MA-015

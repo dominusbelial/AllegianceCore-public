@@ -216,12 +216,14 @@ public sealed partial class Game1
 
     private void DrawQuickPlayNotice()
     {
+        _quickPlayNoticeBox = Rectangle.Empty;
         if (_quickPlayNotice is not { } text || _state is not (ClientState.Flying or ClientState.ReadyCheck)) return;
         var vp = GraphicsDevice.Viewport;
         var lines = WrapText(text, vp.Width - 72f);
         float y = 36f;
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-        _spriteBatch.Draw(_whitePixel, new Rectangle(16, (int)y - 6, vp.Width - 32, lines.Count * 22 + 12), new Color(12, 30, 40, 235));
+        _quickPlayNoticeBox = new Rectangle(16, (int)y - 6, vp.Width - 32, lines.Count * 22 + 12);
+        _spriteBatch.Draw(_whitePixel, _quickPlayNoticeBox, new Color(12, 30, 40, 235));
         foreach (string line in lines)
         {
             string safe = FontText.Safe(_hudSmall, line);

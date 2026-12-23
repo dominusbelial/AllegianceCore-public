@@ -19,7 +19,7 @@ namespace Allegiance.ClientCore.MonoGame;
 /// the native tree:</para>
 /// <code>
 /// root : Graphics Options | Sound Options &gt; | Game Options &gt; | Map Keys and Controls
-/// sound: Music on/off | Music Volume Up | Music Volume Down
+/// sound: Music on/off | Music Volume Up | Music Volume Down | (port) 3D Sound | Quality | Voice Captions
 /// game : Chat/Mute/Filter &gt; | Linear Controls | Dead Zone | Flip Y | Virtual Joystick | Map Keys and Controls
 /// chat : Filter Chats To All | Mute/Unmute &lt;newest directory sender&gt;
 /// mouse: Raise Mouse Sensitivity to NN % | Lower Mouse Sensitivity to NN %
@@ -83,6 +83,8 @@ public sealed class OptionsMenuModel
         MusicVolumeDown,
         Toggle3DSound,
         CycleAudioQuality,
+        /// <summary>MA-016 — show the text of voice lines (port addition).</summary>
+        ToggleVoiceCaptions,
         ToggleFilterChatsToAll,
         ToggleMuteChatSender,
         ToggleLinearControls,
@@ -143,7 +145,10 @@ public sealed class OptionsMenuModel
         // known yet (e.g. the intro menu before a flight session), which shows the
         // row's dependency in its description but claims nothing about activity.
         bool? HdrSceneActive = null,
-        Antialiasing? Antialiasing = null);
+        Antialiasing? Antialiasing = null,
+        // MA-016 — voice captions; null where the client has none (browser), which
+        // leaves the row out.
+        bool? VoiceCaptionsOn = null);
 
     /// <summary>The menu page currently showing (native's open submenu).</summary>
     public Page Current { get; private set; } = Page.Root;
@@ -175,8 +180,8 @@ public sealed class OptionsMenuModel
         switch (Current)
         {
             case Page.Sound:
-                return new[]
-                {
+                Row[] sound =
+                [
                     new Row("Music: " + OnOff(state.MusicOn), OptionsCommand.ToggleMusic, 'M'),
                     new Row("Music Volume Up", OptionsCommand.MusicVolumeUp, 'U'),
                     new Row("Music Volume Down", OptionsCommand.MusicVolumeDown, 'D'),
@@ -187,7 +192,10 @@ public sealed class OptionsMenuModel
                     new Row("Sound Quality: " + Audio.AudioQualityPresets.Normalize(state.AudioQuality)
                         + " (" + Audio.AudioQualityPresets.Budget(state.AudioQuality).DesiredVoices
                         + " voices)", OptionsCommand.CycleAudioQuality, 'Q'),
-                };
+                ];
+                return state.VoiceCaptionsOn is { } captions
+                    ? [.. sound, new Row("Voice Captions: " + OnOff(captions), OptionsCommand.ToggleVoiceCaptions, 'C')]
+                    : sound;
             case Page.Game:
                 return new[]
                 {

@@ -34,6 +34,26 @@ One Fast sweep: **18,682 cases, 683.1 s, FAIL** (Fast infrastructure checks PASS
 | `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | one receipt, expected none | pass / pass / pass | Ledgered mining-receipt flake |
 | `AddPartTests.Part_pickup_decline_recreates_treasure_at_current_position` (quarantine) | 2 items, expected 1 | pass / pass / pass; the runner's retry also passed | Ledgered |
 
+## MA-016 voice captions: Fast sweep (2026-12-23)
+
+One sweep beside another worktree's builds: 18,220 tests, 1,027.9 s, 9 failed. The keepalive host crash (`not connected`,
+`ConnectionSession.KeepAliveLoop`; P1124 entry below, still open) stopped `Allegiance.ClientCore.Tests` with 487 cases not
+run. That project again without `P1104c_Collection_cost_includes_130_owner_fits_and_five_routes`: 2,719 passed, 0 failed;
+the excluded test alone passed 3/3. All failures were ledgered before:
+
+| Method | Alone |
+| --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | fail 3/3, recorded signatures `C100F69A43C7A4E8` / `1093B39B5B9BA161` |
+| `P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live` | pass 3/3 |
+| `P974SessionOwnershipTests.Overall_deadline_includes_the_join_answer_and_never_accepts_silence` | pass 3/3 |
+| `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | pass 3/3 |
+| `SideEliminationLiveTests.Destroying_last_restart_station_eliminates_side_and_declares_winner` | pass 3/3 |
+| `P864dTeamLobbyClientListLiveTests.A_lobby_player_requests_a_side_and_the_join_side_relay_moves_it_out_of_the_pool` | pass 3/3 |
+| `ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts` | pass 3/3 |
+| `AsteroidCombatLiveTests.Cross_side_missile_hits_asteroid_with_exact_computed_damage_and_it_survives` | pass 3/3 |
+
+Nine Fast executions exceeded the 10 s limit under that load; no limit, tier or assertion changed.
+
 ## MA030 merge gate (2026-12-23)
 
 One Fast sweep on the merged tree: 18,675 cases, 4 failed, 719.3 s, with the tools build running beside it. Ledgered:

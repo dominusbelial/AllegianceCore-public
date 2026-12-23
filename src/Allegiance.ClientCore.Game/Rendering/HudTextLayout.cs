@@ -20,6 +20,68 @@ public sealed class HudTextLayout
         _height = height;
         _text.Clear();
         _obstacles.Reset(width, height);
+        TrackCaptionRoom = false;
+        _labelsYieldTo.Clear();
+    }
+
+    // ── MA-016 — room for voice captions ─────────────────────────────────────
+    // Captions go into what is left when everything else has its place. They need
+    // every drawn shape, not only the text and zones above, so those shapes are
+    // kept in a set of their own that nothing else reads, and only while a caption
+    // shows: without one the layout is what it was.
+    private readonly HudObstacleTiles _captionObstacles = new();
+    private readonly List<Rectangle> _labelsYieldTo = new(2);
+    internal bool TrackCaptionRoom { get; private set; }
+
+    internal void BeginCaptionRoom()
+    {
+        _captionObstacles.Reset(_width, _height);
+        TrackCaptionRoom = true;
+    }
+
+    internal void KeepCaptionsOff(Rectangle shape)
+    {
+        // A wash over most of the window (damage, warp) is not a thing to avoid.
+        if (TrackCaptionRoom && (shape.Width < _width * 0.9f || shape.Height < _height * 0.9f))
+            _captionObstacles.Add(shape, blocksInstruments: false);
+    }
+
+    /// <summary>Radar labels move with their contacts, so they go around a caption
+    /// that is already up. Nothing else does.</summary>
+    internal void LabelsYieldTo(Rectangle caption) => _labelsYieldTo.Add(caption);
+    internal void EndLabels() => _labelsYieldTo.Clear();
+
+    internal bool CaptionFits(Rectangle box)
+    {
+        if (box.X < 4 || box.Y < 4 || box.Right > _width - 4 || box.Bottom > _height - 4) return false;
+        return !_obstacles.BlockingBottom(box, instrument: false).HasValue
+            && !_captionObstacles.BlockingBottom(box, instrument: false).HasValue;
+    }
+
+    /// <summary>The free place nearest to <paramref name="wish"/> (its centre), or
+    /// null: unlike the text above, a caption never overlaps for want of room.</summary>
+    internal Rectangle? FreeCaptionPlace(int width, int height, Point wish)
+    {
+        const int Step = 8;
+        Rectangle? best = null;
+        float bestCost = float.MaxValue;
+        for (int y = 4; y + height <= _height - 4; y += Step)
+        {
+            float dy = Math.Abs(y + height / 2 - wish.Y);
+            if (dy >= bestCost) continue;
+            for (int column = 0; column * Step <= _width; column++)
+            {
+                // From the middle outwards: 0, -8, +8, -16, …
+                int dx = (column + 1) / 2 * Step * (column % 2 == 0 ? 1 : -1);
+                float cost = dy + Math.Abs(dx) * 0.6f;
+                if (cost >= bestCost) break;
+                var box = new Rectangle(wish.X - width / 2 + dx, y, width, height);
+                if (!CaptionFits(box)) continue;
+                (best, bestCost) = (box, cost);
+                break;
+            }
+        }
+        return best;
     }
 
     public void Reserve(Rectangle zone) => _obstacles.Add(zone, blocksInstruments: false);
@@ -55,12 +117,19 @@ public sealed class HudTextLayout
                 if (cy < 4 || cy + height > _height - 4) continue;
                 var candidate = new Rectangle(cx, cy, width, height);
                 if (_obstacles.BlockingBottom(candidate, instrument).HasValue) continue;
+                if (block && YieldsToCaption(candidate)) continue;
                 if (block) Reserve(candidate);
                 return Record(text, candidate);
             }
         }
         // Overflow overlaps at the clamped native anchor (radarimage.cpp:1284-1311).
         return Record(text, anchor);
+    }
+
+    private bool YieldsToCaption(Rectangle label)
+    {
+        foreach (var caption in _labelsYieldTo) if (caption.Intersects(label)) return true;
+        return false;
     }
 
     private Rectangle Record(string text, Rectangle box, bool fixedAnchor = false)

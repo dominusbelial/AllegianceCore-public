@@ -283,12 +283,18 @@ public sealed partial class ClientWorld
             && TeamLeaderShipIdFor(entity.SideId) == sender;
         var kind = ClassifyChatSound(message, MyShipId, senderIsLeader, training: TrainingChatRecipient is not null);
         if (kind is { } k && (k != ClientSoundEventKind.ChatVoiceOver || voice is not null))
-            RecordSoundEvent(k, k == ClientSoundEventKind.ChatVoiceOver ? message.VoiceOver : sender, voice: voice);
+            RecordSoundEvent(k, k == ClientSoundEventKind.ChatVoiceOver ? message.VoiceOver : sender,
+                voice: SpokenBy(voice, sender));
         if (message.SidSender == -1 && message.ChatTarget == (int)ChatTarget.Individual
             && message.OidRecipient == MyShipId && NotificationCue.IsNotification(message.VoiceOver))
             PostPlainText(message.VoiceOver == NotificationCue.Critical, message.Message, soundAlreadyQueued: true);
         ChatReceived?.Invoke();
     }
+
+    // MA-016 — the sender's name goes with the voice line, for its caption.
+    private Allegiance.Core.Audio.NativeVoiceCue? SpokenBy(Allegiance.Core.Audio.NativeVoiceCue? voice, short sender) =>
+        voice is not null && _ships.TryGetValue(sender, out var ship) && !string.IsNullOrEmpty(ship.CharacterName)
+            ? voice with { Speaker = ship.CharacterName } : voice;
 
     public void ReceiveChat(ChatBuoy message)
     {
@@ -320,7 +326,7 @@ public sealed partial class ClientWorld
         var chat = new ChatMessage { Message = message.Message, Cd = message.Cd, MessageIsAbsent = message.MessageIsAbsent };
         var kind = ClassifyChatSound(chat, MyShipId, senderIsLeader: false, training: TrainingChatRecipient is not null);
         if (kind == ClientSoundEventKind.ChatVoiceOver && voice is not null)
-            RecordSoundEvent(kind.Value, message.Cd.VoiceOver, voice: voice);
+            RecordSoundEvent(kind.Value, message.Cd.VoiceOver, voice: SpokenBy(voice, message.Cd.SidSender));
         else if (TrainingChatRecipient is not null && kind is { } cue && cue != ClientSoundEventKind.ChatVoiceOver)
             RecordSoundEvent(cue, message.Cd.SidSender);
         ChatReceived?.Invoke();

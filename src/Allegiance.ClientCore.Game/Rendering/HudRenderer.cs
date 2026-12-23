@@ -9,7 +9,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// data and visibility; skins choose geometry and glyph rendering. Text is
 /// measured and placed through one per-frame collision layout. Modern overrides
 /// the native bitmap gauges and target indicators in <see cref="ModernHudRenderer"/>.</summary>
-public class HudRenderer
+public partial class HudRenderer
 {
     // ── Palette ───────────────────────────────────────────────────────────
     private static readonly Color Accent = From(HudColor.TealAccent);
@@ -202,6 +202,7 @@ public class HudRenderer
         _targetPreviewEnlargement = TargetPreviewEnlargement(model);
         PrepareLayout(model, viewport);
         if (!model.Visible) return;
+        BeginCaptions();
         var frame = model.InstrumentsVisible ? model.Telemetry : null;
         var context = model.Context;
         var mode = context.Camera;
@@ -354,6 +355,7 @@ public class HudRenderer
             // HUD-5 — radar overlays/labels (native radarimage.cpp:1199-1416);
             // drawn after the target markers so labels yield to those boxes.
             DrawRadarLabels(model, viewport);
+            Layout.EndLabels();
 
             // P785 — the training overlay callouts (native RenderTrainingOverlay,
             // indicator.cpp:461-735): a red angular two-line pointer with a hilite dot
@@ -1816,6 +1818,7 @@ public class HudRenderer
             if (tex is not null)
             {
                 var bitmapPos = pos + OwnStatusLayout.KillCounterBitmapOffset(artScale, tex.Height);
+                Layout.KeepCaptionsOff(new((int)bitmapPos.X, (int)bitmapPos.Y, (int)(tex.Width * artScale) + 1, (int)(tex.Height * artScale) + 1));
                 _sb.Draw(tex, bitmapPos, null, Color.White, 0f,
                     Vector2.Zero, artScale, SpriteEffects.None, 0f);
                 // Native draws the black integer in a centred 80-wide box whose
@@ -2049,6 +2052,7 @@ public class HudRenderer
             float scale = OwnStatusLayout.StatusIconScale(tex.Width);
             var topLeft = OwnStatusLayout.StatusIconTopLeft(id, tex.Width, tex.Height,
                 viewport.Width, viewport.Height);
+            Layout.KeepCaptionsOff(new((int)topLeft.X, (int)topLeft.Y, (int)(tex.Width * scale) + 1, (int)(tex.Height * scale) + 1));
             _sb.Draw(tex, topLeft, null, Color.White, 0f,
                 Vector2.Zero, scale, SpriteEffects.None, 0f);
         }
@@ -3339,17 +3343,25 @@ public class HudRenderer
 
     /// <summary>Draw a decoded HUD bitmap centred at <paramref name="center"/> at
     /// its native 1:1 size (native <c>Context::DrawImage(…, true, …)</c>).</summary>
-    protected void DrawCentered(Texture2D texture, Vector2 center, Color color) =>
+    protected void DrawCentered(Texture2D texture, Vector2 center, Color color)
+    {
+        Layout.KeepCaptionsOff(new((int)(center.X - texture.Width / 2f), (int)(center.Y - texture.Height / 2f),
+            texture.Width + 1, texture.Height + 1));
         _sb.Draw(texture, center, null, color, 0f,
             new Vector2(texture.Width / 2f, texture.Height / 2f), 1f, SpriteEffects.None, 0f);
+    }
 
     /// <summary>Convert a plain <see cref="HudColor"/> to a MonoGame <c>Color</c>.</summary>
     private static Color From(HudColor c) => new(c.R, c.G, c.B, c.A);
 
     /// <summary>Solid axis-aligned fill via a tinted, stretched 1x1 white pixel.</summary>
-    protected void FillRect(float x, float y, float w, float h, Color color) =>
-        _sb.Draw(_white, new Rectangle((int)MathF.Round(x), (int)MathF.Round(y),
-            (int)MathF.Round(w), (int)MathF.Round(h)), color);
+    protected void FillRect(float x, float y, float w, float h, Color color)
+    {
+        var rect = new Rectangle((int)MathF.Round(x), (int)MathF.Round(y),
+            (int)MathF.Round(w), (int)MathF.Round(h));
+        Layout.KeepCaptionsOff(rect);
+        _sb.Draw(_white, rect, color);
+    }
 
     /// <summary>Thin rectangular outline (four 1px lines) around an axis-aligned box.</summary>
     protected void OutlineRect(float x, float y, float w, float h, Color color)
@@ -3368,6 +3380,7 @@ public class HudRenderer
         float len = d.Length();
         if (len < 0.001f)
             return;
+        if (Layout.TrackCaptionRoom) KeepCaptionsOffLine(a, b, thickness);
         float angle = MathF.Atan2(d.Y, d.X);
         _sb.Draw(_white, a + d * 0.5f, null, color, angle,
             new Vector2(0.5f, 0.5f), new Vector2(len, thickness), SpriteEffects.None, 0f);

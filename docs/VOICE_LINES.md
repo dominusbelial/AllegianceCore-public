@@ -1,6 +1,6 @@
 # Voice-over line text (MA-015)
 
-Inventory of every shipped `vo_*.ogg` voice line: file, native `sounddef.mdl` sound id, spoken text when an in-repo source pairs the caption with the sound, and status. This is input for a later caption feature; it does not change playback or display captions.
+Inventory of every shipped `vo_*.ogg` voice line: file, native `sounddef.mdl` sound id, spoken text when an in-repo source pairs the caption with the sound, and status. The voice captions (MA-016) show this text: after a change here, run `scripts/generate-voice-captions.py` to rebuild the data file the client ships.
 
 ## Sources and method
 

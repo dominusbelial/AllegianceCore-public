@@ -6,6 +6,10 @@ public sealed record NativeVoiceCue(string Name, string Stem, string Mutex,
     double Timeout, double Priority, bool SingleInstance, double GainDb, bool Available)
 {
     public float Gain => (float)Math.Pow(10, GainDb / 20);
+
+    /// <summary>MA-016 — the pilot who sent this line, for its caption. It travels
+    /// with the request through the native voice queue and never affects playback.</summary>
+    public string? Speaker { get; init; }
 }
 
 public sealed record NativeSonicChat(string Caption, NativeVoiceCue Cue);

@@ -78,6 +78,11 @@ public sealed partial class Game1
                 case OptionsMenuModel.OptionsCommand.Toggle3DSound:       // P893 — port addition (no native counterpart)
                     ToggleOptions3DSound();
                     break;
+#if !BROWSER
+                case OptionsMenuModel.OptionsCommand.ToggleVoiceCaptions:   // MA-016 — port addition
+                    ToggleOptionsVoiceCaptions();
+                    break;
+#endif
                 case OptionsMenuModel.OptionsCommand.MusicVolumeUp:       // native idmMusicVolumeUp
                     OptionsMusic?.VolumeUp();
                     break;
@@ -206,6 +211,9 @@ public sealed partial class Game1
                 && _directoryChat.IsMuted(newest.SenderId),
 #endif
             AudioQuality: OptionsSound?.Quality ?? _optionsPrefs.AudioQuality,
+#if !BROWSER
+            VoiceCaptionsOn: _optionsPrefs.VoiceCaptions,
+#endif
             // P948 — the live mouse sensitivity the Mouse Options labels act on.
             MouseSensitivity: _mouseFlight.MouseSensitivity,
             // P979 — the EFFECTIVE visual flags (profile group + launch override);
@@ -284,6 +292,19 @@ public sealed partial class Game1
         if (OptionsSound is { } snd) snd.Sound3DEnabled = _optionsPrefs.Enable3DSound;
         Console.WriteLine($"[intro] sound options: positional 3D -> {(_optionsPrefs.Enable3DSound ? "on" : "off")}");
     }
+
+#if !BROWSER
+    /// <summary>MA-016 — flip "Voice Captions" (Sound Options): save it with the
+    /// player's preferences and apply it at once.</summary>
+    private void ToggleOptionsVoiceCaptions()
+    {
+        EnsureOptionsPrefs();
+        _optionsPrefs.VoiceCaptions = !_optionsPrefs.VoiceCaptions;
+        _optionsPrefs.Save();
+        ApplyVoiceCaptions(_optionsPrefs.VoiceCaptions);
+        Console.WriteLine($"[intro] sound options: voice captions -> {(_optionsPrefs.VoiceCaptions ? "on" : "off")}");
+    }
+#endif
 
     /// <summary>P871 / SIM-0179 — native <c>ToggleEnableFeedback</c>
     /// (<c>WinTrek/WinTrek.cpp:5308-5313</c>): flip the switch, persist it, and

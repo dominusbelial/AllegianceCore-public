@@ -333,6 +333,7 @@ public sealed partial class Game1
         StopStaleOwnWeaponLoops();
         _sound?.UpdateAudioFrame((float)gameTime.ElapsedGameTime.TotalSeconds);
         UpdateSoundEvents();
+        DropCaptionsOutsideFlight();
         _flightGc.SetFlying(_state == ClientState.Flying && !_dockedActive
             && !_graphicsSettingsVisible && !_keyBindVisible);
         // Also runs in dock/lobby/disconnect states, so the loop cannot linger.

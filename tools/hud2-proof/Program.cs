@@ -75,6 +75,20 @@ if (args is ["--particle-pixels", var skin])
     return 0;
 }
 
+if (args is ["--caption-sources", var soundContent]) return CaptionSourceProof.Run(soundContent);
+
+if (args is ["--voice-captions", var captionSize, var captionStyle, ..])
+{
+    var parts = captionSize.Split('x');
+    using var captions = new Proof(new Options())
+    {
+        Captions = new(int.Parse(parts[0]), int.Parse(parts[1]), captionStyle,
+            args.Length > 3 ? float.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : 1f, args.ElementAtOrDefault(4)),
+    };
+    captions.Run();
+    return Environment.ExitCode;
+}
+
 var options = Options.Parse(args);
 using var proof = new Proof(options);
 try { proof.Run(); }
@@ -198,7 +212,7 @@ sealed record Snapshot(
     InventoryFit? Inventory, IReadOnlyList<string> DrawnElements, float ModernScale,
     IReadOnlyList<string> Findings);
 
-sealed class Proof : Game
+sealed partial class Proof : Game
 {
     private readonly GraphicsDeviceManager _graphics;
     private readonly Options _options;
@@ -318,6 +332,12 @@ sealed class Proof : Game
             ? "HUD2_ARTWORK present (native gauge/status/indicator art loaded)"
             : "HUD2_ARTWORK absent (synthetic gauge/status shapes)");
 
+        if (Captions is { } captionRun)
+        {
+            Environment.ExitCode = RunCaptions(captionRun);
+            Exit();
+            return;
+        }
         if (_options.SelfTest is { } selfTest)
         {
             RunSelfTest(selfTest);

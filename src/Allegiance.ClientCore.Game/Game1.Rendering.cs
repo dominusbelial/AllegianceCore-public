@@ -1577,6 +1577,7 @@ public sealed partial class Game1
         // Classic's chat/cargo/parts phase stays above the starmap. Modern
         // already composes these groups in its main HUD pass.
         if (!_directorActive) ActiveHud.DrawConsole(hudModel);
+        DrawFlightCaptions(hudModel);   // MA-016 (Game1.VoiceCaptions.cs)
 
         // P759 — the runtime LOD slider overlay (native TK_ToggleLODSlider /
         // m_pwrapImageLOD). A compact horizontal bar, drawn only while toggled
@@ -1594,6 +1595,7 @@ public sealed partial class Game1
         // The hangar is the backdrop; console panes and popups belong above
         // it (native backdrop/console image layers, WinTrek.cpp:3224-3229).
         DrawHangarControls();
+        DrawHangarCaptions();   // MA-016
 
         // P752c — the game-over result panel replaces the in-flight UI, so every
         // in-flight pane (scoreboard / pilot info / briefing / team pane) must be

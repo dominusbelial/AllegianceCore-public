@@ -29,7 +29,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Station damage wear | presentation | `visuals.stations.damageWear` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:331` | `DAMAGE_WEAR_DW1.md` |
 | Compact HUD | presentation | `visuals.compactHud` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:337` | `docs/reports/COMPACT_MODERN_HUD_P1107.md`; commit `4d9e599f5` |
 | Visual launch override | presentation | `--visuals key=on,...` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:163` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
-| Profile visual group | presentation | `player.json:visuals` | absent; table defaults | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:117` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
+| Profile visual group | presentation | `player.json:visuals` | absent; table defaults | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:121` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
 | Visual options page | presentation | `Visuals` options group | follows flags | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:195` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
 | Side-tinted engine glow | presentation | `visuals.engine.factionTint` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:290` | `ENGINE_GLOW_NG4.md`; `ENGINE_GLOW_SIZE_NG4B.md` |
 | Engine glow from thrust keys | presentation | `visuals.engine.glowFromThrust` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:299` | `ENGINE_GLOW_SIZE_NG4B.md`; `ENGINE_GLOW_OPTIONS_NG4C.md` |
@@ -86,7 +86,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Effects detail budget | presentation | `graphics.effects` | Medium | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:23` | `docs/reports/LOOK1_EFFECTS_LIGHTING.md` |
 | Dynamic resolution | presentation | `graphics.dynamicResolution` | off | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:24` | `docs/reports/P687_REAL_GPU_FSR_GC.md` |
 | Dynamic-resolution target | presentation | `graphics.targetFrameMs` | 16.667 | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:25` | `docs/reports/P687_REAL_GPU_FSR_GC.md` |
-| Player preferences file | presentation | `player.json` or `ALLEGIANCE_PLAYER_SETTINGS` | user config path | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:126` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Player preferences file | presentation | `player.json` or `ALLEGIANCE_PLAYER_SETTINGS` | user config path | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:130` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Last server and port | presentation | `player.json:server`, `player.json:port` | empty / 6073 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:23` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Last pilot and lobby | presentation | `player.json:pilot`, `player.json:lobby` | `pilot` / loopback URL | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:25` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Recent server list | presentation | `player.json:recent` | empty; cap 8 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:31` | `docs/reports/P731_INTRO_SCREEN.md` |
@@ -97,9 +97,10 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Filter everyone-chat in game | presentation | `player.json:filterChatsToAll` | true | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:64` | `docs/reports/P806_SCREENS_LOBBY_COMMANDER.md` |
 | Force feedback | presentation | `player.json:enableForceFeedback` | on | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:72` | `docs/reports/P871_REPORT.md` |
 | Positional 3D sound | presentation | `player.json:enable3DSound` | on | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:80` | `docs/reports/P893_REPORT.md` |
-| Invert mouse Y | presentation | `player.json:invertMouseY` | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:88` | `docs/reports/MOUSE_OPTIONS_P948.md` |
-| Mouse sensitivity | presentation | `player.json:mouseSensitivity` | 0.6 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:96` | `docs/reports/MOUSE_OPTIONS_P948.md` |
-| Local pilot description | presentation | `player.json:pilotDescription` | empty | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:107` | `docs/reports/P761_PARITY_WAVE_UI10.md` |
+| Voice captions | presentation | `player.json:voiceCaptions`; Options → Sound **C** | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:84` | `VOICE_CAPTIONS_MA016.md` |
+| Invert mouse Y | presentation | `player.json:invertMouseY` | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:92` | `docs/reports/MOUSE_OPTIONS_P948.md` |
+| Mouse sensitivity | presentation | `player.json:mouseSensitivity` | 0.6 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:100` | `docs/reports/MOUSE_OPTIONS_P948.md` |
+| Local pilot description | presentation | `player.json:pilotDescription` | empty | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:111` | `docs/reports/P761_PARITY_WAVE_UI10.md` |
 | Offline skirmish mode | ruleset | `SkirmishOptions` | local/offline | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:14` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
 | Skirmish fleet sizes | ruleset | `SkirmishOptions.Size` | Small; up to Grand 200v200 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:34` | `docs/reports/P789_SHOWCASE_BENCHMARK_MERGE.md` |
 | Panel fleet sizes | ruleset | `SkirmishSize.Duo`, `SkirmishSize.Squad` | 2v2 / 4v4 choices | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:121` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |

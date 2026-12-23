@@ -4131,6 +4131,14 @@ list in **reverse**.
   `OptionsMenuModel` Sound row. Native: `soundengine/ds3dvirtualbuffer.cpp:692-830`,
   `soundengine/ds3dbuffer.h:12-15`, `soundengine/ds3dengine.cpp:236-237`,
   `WinTrek/WinTrek.cpp:646-708`, `WinTrek/treksound.cpp:60-120`.
+- **Voice captions (MA-016)** — the text of a voice line while it really plays; a port addition, off by default
+  (Options → Sound, `IntroPreferences.VoiceCaptions`). `SoundManager` tells an `IVoiceLineListener` when a line starts,
+  ends or is cut; `src/Allegiance.ClientCore.Game/Audio/VoiceCaptions.cs` holds the rules (two at most, urgent first,
+  reading time, no text already on screen), `src/Allegiance.ClientCore.Game/Game1.VoiceCaptions.cs` decides where they
+  may show, and `src/Allegiance.ClientCore.Game/Rendering/HudRenderer.VoiceCaptions.cs` draws them in both styles in
+  room `HudTextLayout` finds free. The text ships as `src/Allegiance.ClientCore.MonoGame/Content/voice-captions.json`,
+  generated from `docs/VOICE_LINES.md` by `scripts/generate-voice-captions.py`. Proof: `tools/ma016-caption-proof/`;
+  report: `VOICE_CAPTIONS_MA016.md`.
 - **Force feedback (P871)** — native `PlayFFEffect` producers and their gates:
   own-ship/gunner weapon fire, own collisions, credited damage with the impact
   direction, plus expiry/focus/disconnect stop and the settings toggle. Key:

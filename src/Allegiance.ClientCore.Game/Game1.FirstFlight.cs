@@ -84,6 +84,7 @@ public sealed partial class Game1
     /// pane shortens a long line and the hangar covers it.</summary>
     private void DrawFirstFlightPrompt()
     {
+        _firstFlightPromptBox = Rectangle.Empty;
         if (!FirstFlightActive || _trainingQuitConfirm || _helpVisible || _directorActive
             || !_dockedActive && (_hideHud || _hudHidden)
             || _trainingSession?.Mission is not FirstFlight { CurrentPrompt.Length: > 0 } lesson) return;
@@ -110,6 +111,7 @@ public sealed partial class Game1
             lines = WrapText(text, (area.Width - 20) / scale);
             box = area with { Height = (int)(lines.Count * font.LineSpacing * scale) + 14 };
         }
+        _firstFlightPromptBox = box;
         int inset = _dockedActive ? 16 : 10;
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         _spriteBatch.Draw(_whitePixel, box, new Color(4, 14, 20, 225));

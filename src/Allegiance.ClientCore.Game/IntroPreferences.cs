@@ -83,6 +83,10 @@ public sealed class IntroPreferences
     /// 3D mix can be A/B'd by ear against the pre-P893 curve mix.</summary>
     public bool Enable3DSound { get; set; } = true;
 
+    /// <summary>MA-016 — show the text of voice lines while they play. A port
+    /// addition, off by default.</summary>
+    public bool VoiceCaptions { get; set; }
+
     /// <summary>P948 — native's Game Options → "Y Axis Not Flipped"
     /// (<c>m_bFlipY</c>, loaded from <c>LoadPreference("FlipY", 0)</c> at
     /// <c>WinTrek.cpp:3048</c>, toggled+SAVED by <c>ToggleFlipY</c> at

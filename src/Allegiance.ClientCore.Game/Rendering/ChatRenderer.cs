@@ -56,6 +56,10 @@ public sealed class ChatRenderer
     public static NativeFont HistoryFontKind(bool fromLeader) =>
         fromLeader ? NativeFont.LargeBoldFont : NativeFont.LargeFont;
 
+    /// <summary>MA-016 — whether a history line is drawn whole, not cut with "...".</summary>
+    public bool ChatLineFits(string line) => HistoryFont.MeasureString(HudFormat.Printable(line)).X
+        * ChatPaneLayout.TextScale(HistoryFont.LineSpacing) <= ChatPaneLayout.Width - 6f;
+
     /// <summary>
     /// Draw the chat log + (optionally) the active input line. Self-contained —
     /// begins/ends its own <see cref="SpriteBatch"/> session.
