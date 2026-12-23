@@ -51,6 +51,8 @@ public sealed class NativeMaterialParts : IDisposable
     private VertexBuffer? _pbr, _legacyPbr, _legacyClassic;
     private VertexPositionNormalTexture[]? _legacyVertices;
     private readonly float _radius;
+    public long GpuBytes => NativeShipRenderer.NativeShipGeometry.Size(_pbr) + NativeShipRenderer.NativeShipGeometry.Size(_legacyPbr)
+        + NativeShipRenderer.NativeShipGeometry.Size(_legacyClassic);
 
     public NativeMaterialParts(IReadOnlyList<MdlMesh> meshes, VertexPositionNormalTexture[] vertices, uint[] indices)
     {
@@ -75,11 +77,13 @@ public sealed class NativeMaterialParts : IDisposable
     /// the SAME native BasicEffect lighting/blending the native path uses (native
     /// fallback when the material is missing); <see cref="HdDrawMode.Off"/> never
     /// touches the pack. <paramref name="wear"/> (DW1) shows only in PBR, on materials with masks.
+    /// <paramref name="packs"/> (MA-019) is the HD pack of the look being drawn; null is the shared one.
     /// </summary>
     public void Draw(GraphicsDevice gd, HdMaterialRenderer hd, string? model, string? inheritedStem,
         Texture2D? inheritedTexture, Func<string, Texture2D?> textureFor, BasicEffect native,
         VertexBuffer vertices, IndexBuffer indices, Matrix world, Matrix view, Matrix projection,
-        float opacity, SectorLighting? lighting, HdDrawMode? mode = null, HullWearLook wear = default)
+        float opacity, SectorLighting? lighting, HdDrawMode? mode = null, HullWearLook wear = default,
+        HdPackSource? packs = null)
     {
         if ((mode ?? hd.Mode) == HdDrawMode.Off)
         {
@@ -101,13 +105,13 @@ public sealed class NativeMaterialParts : IDisposable
             return;
         }
         DrawHd(gd, hd, model, inheritedStem, inheritedTexture, textureFor, native,
-            vertices, indices, world, view, projection, opacity, lighting, mode, wear);
+            vertices, indices, world, view, projection, opacity, lighting, mode, wear, packs);
     }
 
     private void DrawHd(GraphicsDevice gd, HdMaterialRenderer hd, string? model, string? inheritedStem,
         Texture2D? inheritedTexture, Func<string, Texture2D?> textureFor, BasicEffect native,
         VertexBuffer vertices, IndexBuffer indices, Matrix world, Matrix view, Matrix projection,
-        float opacity, SectorLighting? lighting, HdDrawMode? mode, HullWearLook wear)
+        float opacity, SectorLighting? lighting, HdDrawMode? mode, HullWearLook wear, HdPackSource? packs)
     {
         var drawMode = mode ?? hd.Mode;
         // Classic HD mirrors the PBR path's screen-footprint mip selection so an
@@ -126,15 +130,15 @@ public sealed class NativeMaterialParts : IDisposable
             string? stem = part.TextureStem ?? inheritedStem;
             hdStem = stem;
             if (drawMode == HdDrawMode.Pbr && model is not null && hd.TryDraw(model, stem, Pbr, indices,
-                part.TriangleCount, world, view, projection, opacity, lighting, part.StartIndex, _radius, wear)) continue;
+                part.TriangleCount, world, view, projection, opacity, lighting, part.StartIndex, _radius, wear, packs)) continue;
             var texture = part.TextureStem is { } own &&
                 !string.Equals(own, inheritedStem, StringComparison.OrdinalIgnoreCase)
                 ? textureFor(own) : inheritedTexture;
             bool legacyClassic = false;
             if (drawMode == HdDrawMode.Classic)
             {
-                var hdBase = hd.ClassicColor(stem, projectedPixels);
-                if (hdBase is not null) { texture = hdBase; legacyClassic = stem is not null && hd.ReverseMeshV(stem); }
+                var hdBase = hd.ClassicColor(stem, projectedPixels, packs);
+                if (hdBase is not null) { texture = hdBase; legacyClassic = stem is not null && hd.ReverseMeshV(stem, packs); }
             }
             native.Texture = texture;
             native.TextureEnabled = texture is not null;
@@ -154,7 +158,7 @@ public sealed class NativeMaterialParts : IDisposable
 
         VertexBuffer Pbr()
         {
-            bool reverseV = hdStem is not null && hd.ReverseMeshV(hdStem);
+            bool reverseV = hdStem is not null && hd.ReverseMeshV(hdStem, packs);
             ref var buffer = ref (reverseV ? ref _legacyPbr : ref _pbr);
             if (buffer is not null) return buffer;
             // Rebuild tangent handedness in the map's UV convention as well:

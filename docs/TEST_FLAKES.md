@@ -54,6 +54,27 @@ the excluded test alone passed 3/3. All failures were ledgered before:
 
 Nine Fast executions exceeded the 10 s limit under that load; no limit, tier or assertion changed.
 
+## MA019 — two art sources in memory (2026-12-23)
+
+One Fast sweep: **18,682 cases run of 18,689; 18,646 passed / 29 failed / 7 not executed, FAIL** (Fast infrastructure checks
+PASS; calibrated limit 17.221 s, P744 factor 1.722). SDK 10.0.405, shared machine.
+
+22 failures were caused by the task and are fixed: `NG2BFlareShapeTests` fills the ship renderer's private model cache by
+reflection, and its key is now look and name. After the fix the class passes 3 of 3 in both client projects. The sweep was not
+repeated.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3 of 3 | Ledgered golden mismatch, same hashes |
+| `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept_when_the_gpu_is_fast` | 1 test issued, expected 9 to 12 | pass / pass / pass | Ledgered |
+| `P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live` | `Worse` instead of `Muted` | pass / pass / pass | Ledgered |
+| `BallotVotingLiveTests.Draw_end_to_end_offer_then_accept_then_game_over` | empty collection | pass / pass / pass | Ledgered |
+| `P813cReconnectGraceTests.Seated_connection_cannot_take_or_retire_a_parked_seat` | `NullReferenceException` | that test 11 of 11; two siblings failed in 1 of 11 class runs | Ledgered receipt race. The code before this task failed 3 of 8 class runs, once with this test and exception |
+| `SideEliminationLiveTests.Eliminating_side2_sends_side_only_gameover_to_it_alone` (quarantined) | failed, passed on the runner's retry | pass / pass / pass | Quarantined flake |
+| `Allegiance.ClientCore.Tests` host, 7 `BotFixRegressionTests` cases not run | crash: `not connected` from `KeepAliveLoop` → `SendPing` | the 7 cases alone, alternating with the code before this task: crash 6 of 14 here, 5 of 14 there; they pass when it does not crash | Ledgered keep-alive crash. **Now easy to reproduce** |
+
+16 Fast executions exceeded the limit, none in the new tests; the longest was P999 civ 5 (95.38 s).
+
 ## MA030 merge gate (2026-12-23)
 
 One Fast sweep on the merged tree: 18,675 cases, 4 failed, 719.3 s, with the tools build running beside it. Ledgered:

@@ -87,6 +87,9 @@ public sealed class HdPack
         }
     }
 
+    /// <summary>Whether the pack lists maps for this texture (schema 1: for this model), usable or not.</summary>
+    public bool Lists(string model, string texture) => _entries.ContainsKey(_schema >= 2 ? texture : model);
+
     /// <summary>True when <see cref="Resolve"/> has an answer that needs no file access:
     /// already verified, or not in the pack at all.</summary>
     public bool TryGetResolved(string model, string? texture, out Material? material)

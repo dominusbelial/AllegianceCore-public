@@ -5,6 +5,7 @@ using Allegiance.Core;
 using Allegiance.Core.Rendering;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
+using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.MonoGame.Capture;
 using Allegiance.ClientCore.MonoGame.Flight;
 using Allegiance.ClientCore.MonoGame.Rendering;
@@ -69,6 +70,7 @@ public sealed partial class Game1
     private bool _inspectWireframe, _inspectNormals, _inspectBackfaces, _inspectSideTint;
     private int _inspectLightingVariant;      // 0 stock, 1 bright, 2 dark, 3 Alderan
     private bool _inspectShowNative = true, _inspectShowMeshy = true;
+    private ShipLook _inspectLook;            // MA-019 — the look of the native slot; Classic without a remodel pack
     private bool _inspectSoft, _inspectBloom;
     private float _inspectTimeScale = 1f;
     private bool _inspectPaused;
@@ -596,8 +598,12 @@ public sealed partial class Game1
             _inspectHdOn = !_inspectHdOn;
         if (!_inspectHdCompare && Edge(ref _inspectMWasDown, XnaKeys.M) && !_inspectSideBySide)
         {
-            _inspectShowNative = !_inspectShowNative;
-            _inspectShowMeshy = !_inspectShowNative;
+            if (InspectHasLooks) SwapInspectLook();
+            else
+            {
+                _inspectShowNative = !_inspectShowNative;
+                _inspectShowMeshy = !_inspectShowNative;
+            }
         }
         if (Edge(ref _inspectSWasDown, XnaKeys.S))
         {
@@ -703,6 +709,27 @@ public sealed partial class Game1
         }
     }
 
+    /// <summary>MA-019 — a remodel pack is configured and ships are on show (stations have no looks yet).</summary>
+    private bool InspectHasLooks => _nativeShipRenderer is { HasRemodel: true } && !_inspectStations;
+
+    /// <summary>MA-019 — the M key with a remodel pack: classic, remodelled, then the Meshy art when that
+    /// pack is installed too. Camera, effects and every other setting stay as they are.</summary>
+    private void SwapInspectLook()
+    {
+        if (CurrentInspectHull() is not { } h) return;
+        if (!_inspectShowNative) { _inspectShowNative = true; _inspectLook = ShipLook.Classic; }
+        else if (_inspectLook == ShipLook.Classic) _inspectLook = ShipLook.Remodelled;
+        else { _inspectLook = ShipLook.Classic; _inspectShowNative = !_meshyPackAvailable; }
+        Console.WriteLine($"[inspect] {h.ModelName}: {InspectLookName(h)}");
+    }
+
+    /// <summary>What is really on screen, which is the classic model for a ship without a remodel.</summary>
+    private string InspectLookName(InspectorHullCatalog.InspectorHull h)
+        => !_inspectShowNative ? "Meshy art"
+            : _inspectLook == ShipLook.Classic ? "classic look"
+            : _nativeShipRenderer.LookFor(h.ModelName.Trim(), _inspectLook) == ShipLook.Remodelled ? "remodelled look"
+            : "classic look (no remodel of this ship)";
+
     private void CycleInspectCatalogue(int dir)
     {
         if (_inspectCatalogue.Count == 0) { Console.WriteLine("[inspect] no catalogue loaded"); return; }
@@ -766,6 +793,11 @@ public sealed partial class Game1
             Console.WriteLine($"[inspect] KEEP {h.ModelName} as catalogue:{catId} -> {artFile2}");
             return;
         }
+        if (_inspectShowNative && _inspectLook != ShipLook.Classic)
+        {
+            Console.WriteLine("[inspect] the remodelled look is a preview; ship-art.json cannot keep it");
+            return;
+        }
         var choice = _inspectShowNative ? ShipArtOverride.ArtChoice.Native : ShipArtOverride.ArtChoice.Meshy;
         _inspectArtOverride.SetByModel(h.ModelName, choice);
         string artFile = ShipArtOverridePath();
@@ -809,7 +841,7 @@ public sealed partial class Game1
     private List<string> InspectToggles() => new()
     {
         $"art={( _inspectShowNative && _inspectShowMeshy ? "both" : _inspectShowNative ? "native" : "meshy" )}" +
-            (_inspectUseRepaired ? "+repaired" : ""),
+            (_inspectLook != ShipLook.Classic ? "+remodelled" : "") + (_inspectUseRepaired ? "+repaired" : ""),
         $"cloak={(_inspectCloak > 0f ? _inspectCloak.ToString("0.##") : "off")}",
         $"lighting={_inspectLightingVariant}",
         $"wireframe={_inspectWireframe}",
@@ -1156,13 +1188,13 @@ public sealed partial class Game1
         }
         var h = CurrentInspectHull();
         if (h is null || _post?.LinearDepthEffect is not { } depthEffect) return;
-        foreach (var (world, scale, native) in InspectHullDrawSlots(h))
+        foreach (var (world, scale, native, look) in InspectHullDrawSlots(h))
         {
             var worldRel = world * Matrix.CreateTranslation(-cameraEye);
             if (native)
             {
                 var nref = ResolveNativeShip(h.HullId);
-                if (nref is not null && _nativeShipRenderer.MeshFor(nref.ModelStem!) is { } geo)
+                if (nref is not null && _nativeShipRenderer.MeshFor(nref.ModelStem!, look) is { } geo)
                     _nativeShipRenderer.DrawDepth(geo, worldRel, view, proj, nref.NativeScale, depthEffect, LinearDepth.DefaultNear, LinearDepth.DefaultFar);
             }
             else
@@ -1179,7 +1211,7 @@ public sealed partial class Game1
         var h = CurrentInspectHull();
         if (h is null) return;
         float opacity = _inspectCloak > 0f ? _inspectCloak : 1f;
-        foreach (var (slotWorld, scale, native) in InspectHullDrawSlots(h))
+        foreach (var (slotWorld, scale, native, look) in InspectHullDrawSlots(h))
         {
             var world = _inspectCam == InspectCamMode.FlyBy && _inspectFlyByHullMoves
                 ? Matrix.CreateTranslation(InspectHullTravelPos()) * slotWorld
@@ -1188,12 +1220,14 @@ public sealed partial class Game1
             bool drew = false;
             if (native)
             {
-                var nref = ResolveNativeShip(h.HullId);
-                if (nref is not null && _nativeShipRenderer.MeshFor(nref.ModelStem!) is { } geo)
+                var nref = ResolveNativeShip(h.HullId, look);
+                if (nref is not null && _nativeShipRenderer.MeshFor(nref.ModelStem!, look) is { } geo)
                 {
-                    var ntex = nref.TextureStem is not null ? _nativeShipRenderer.TextureFor(nref.TextureStem) : null;
+                    var ntex = nref.TextureStem is not null
+                        ? _nativeShipRenderer.TextureFor(nref.TextureStem, _nativeShipRenderer.LookFor(nref.ModelStem!, look)) : null;
                     _nativeShipRenderer.Draw(geo, ntex, worldRel, view, proj, opacity, nref.NativeScale, _sectorLighting, nref.ModelStem, nref.TextureStem,
-                        _inspectHdCompare ? (_inspectSideBySide ? slotWorld.Translation.X > 0 : _inspectHdOn) : null);
+                        _inspectHdCompare ? (_inspectSideBySide ? slotWorld.Translation.X > 0 : _inspectHdOn) : null,
+                        wear: look == ShipLook.Classic ? default : InspectWear(opacity), wanted: look);
                     drew = true;
                 }
             }
@@ -1209,18 +1243,36 @@ public sealed partial class Game1
         }
     }
 
+    /// <summary>MA-019 — damage wear of the remodelled look (DW1), at the hull fraction the smoke sandbox
+    /// shows. It follows the same flag as in flight.</summary>
+    private HullWearLook InspectWear(float opacity)
+        => _inspectSmoke && _visuals.IsOn(VisualFlags.ShipDamageWearKey)
+            ? HullWearLook.For(DamageDebrisTracker.DamageFrameCount(_inspectHullFraction), HullWearLook.Flicker(_nowSeconds, InspectShipId)).Through(opacity)
+            : default;
+
     /// <summary>The hull's draw slots: either the single active art source, or BOTH (side
-    /// by side — native offset -X, meshy +X). Returns (world, meshyScale, isNative).</summary>
-    private IEnumerable<(Matrix World, float MeshyScale, bool IsNative)> InspectHullDrawSlots(InspectorHullCatalog.InspectorHull h)
+    /// by side — native offset -X, meshy +X; with a remodel pack, classic and remodelled).
+    /// Returns (world, meshyScale, isNative, look).</summary>
+    private IEnumerable<(Matrix World, float MeshyScale, bool IsNative, ShipLook Look)> InspectHullDrawSlots(InspectorHullCatalog.InspectorHull h)
     {
         if (_inspectHdCompare)
         {
             if (_inspectSideBySide)
             {
-                yield return (Matrix.CreateTranslation(-h.Length * .9f, 0, 0), 1, true);
-                yield return (Matrix.CreateTranslation(h.Length * .9f, 0, 0), 1, true);
+                yield return (Matrix.CreateTranslation(-h.Length * .9f, 0, 0), 1, true, _inspectLook);
+                yield return (Matrix.CreateTranslation(h.Length * .9f, 0, 0), 1, true, _inspectLook);
             }
-            else yield return (Matrix.Identity, 1, true);
+            else yield return (Matrix.Identity, 1, true, _inspectLook);
+            yield break;
+        }
+        if (InspectHasLooks && (_inspectSideBySide || _inspectShowNative))
+        {
+            if (_inspectSideBySide)
+            {
+                yield return (Matrix.CreateTranslation(-h.Length * .9f, 0, 0), 1, true, ShipLook.Classic);
+                yield return (Matrix.CreateTranslation(h.Length * .9f, 0, 0), 1, true, ShipLook.Remodelled);
+            }
+            else yield return (Matrix.Identity, 1, true, _inspectLook);
             yield break;
         }
         bool native = _inspectShowNative, meshy = _inspectShowMeshy;
@@ -1240,12 +1292,12 @@ public sealed partial class Game1
             meshyScale = ShipRenderScale.ScaleForLength(h.Length, model);
         if (_inspectSideBySide)
         {
-            if (native) yield return (Matrix.CreateTranslation(new Vector3(-h.Length * 0.9f, 0f, 0f)), meshyScale, true);
-            if (meshy) yield return (Matrix.CreateTranslation(new Vector3(h.Length * 0.9f, 0f, 0f)), meshyScale, false);
+            if (native) yield return (Matrix.CreateTranslation(new Vector3(-h.Length * 0.9f, 0f, 0f)), meshyScale, true, ShipLook.Classic);
+            if (meshy) yield return (Matrix.CreateTranslation(new Vector3(h.Length * 0.9f, 0f, 0f)), meshyScale, false, ShipLook.Classic);
             yield break;
         }
-        if (_inspectShowNative) yield return (Matrix.Identity, meshyScale, true);
-        else yield return (Matrix.Identity, meshyScale, false);
+        if (_inspectShowNative) yield return (Matrix.Identity, meshyScale, true, ShipLook.Classic);
+        else yield return (Matrix.Identity, meshyScale, false, ShipLook.Classic);
     }
 
     private Vector3 InspectHullTravelPos()
@@ -1590,6 +1642,9 @@ public sealed partial class Game1
         Line($"cam={( _inspectCam == InspectCamMode.FlyBy ? "flyby" : "orbit" )}  yaw={_inspectOrbit.Yaw:0.##} pitch={_inspectOrbit.Pitch:0.##} dist={_inspectOrbit.Distance:0.#}  cloak={(_inspectCloak > 0f ? _inspectCloak.ToString("0.##") : "off")}", Color.LightGray);
         Line($"art={( _inspectShowNative && _inspectShowMeshy ? "both" : _inspectShowNative ? "native" : "meshy" )}" +
             $"{( _inspectUseRepaired ? "+REPAIRED" : "")} side={_inspectSideBySide} wire={_inspectWireframe} norm={_inspectNormals} back={_inspectBackfaces} light={_inspectLightingVariant} soft={_inspectSoft} bloom={_inspectBloom}", Color.LightGray);
+        if (InspectHasLooks)
+            Line(_inspectSideBySide ? "look: classic left, remodelled right  ( S = one ship )"
+                : $"look: {InspectLookName(h)}  ( M = swap in place, S = both )", Color.Cyan);
         // P581b — catalogue browser status line.
         if (_inspectCatIdx >= 0 && _inspectCatalogue.Ids is { } ids && _inspectCatIdx < ids.Count)
             Line($"[CATALOGUE] [{_inspectCatIdx + 1}/{ids.Count}] {ids[_inspectCatIdx]}  ( N/B = next/prev, K = keep as catalogue:<id> )", Color.Cyan);

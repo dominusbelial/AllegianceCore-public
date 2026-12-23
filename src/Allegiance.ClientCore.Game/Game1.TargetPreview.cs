@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.Core;
 using Allegiance.Core.Sim;
 using Allegiance.ClientCore.State;
@@ -399,14 +400,16 @@ public sealed partial class Game1
     /// unknown or its native mesh fails to decode — the caller then falls back to
     /// the Meshy content path (then the placeholder), exactly the required chain.
     /// </summary>
-    private NativeShipRef? ResolveNativeShip(short hullId)
+    /// <remarks>The scale is always the classic mesh's, so a remodel (MA-019) stays aligned with the
+    /// hardpoints and the collision hull whatever its own extent is.</remarks>
+    private NativeShipRef? ResolveNativeShip(short hullId, ShipLook look = ShipLook.Classic)
     {
         if (_hullById is null || !_hullById.TryGetValue(hullId, out var hull)) return null;
         var modelStem = hull.ModelName?.Trim();
         if (string.IsNullOrEmpty(modelStem)) return null;
         var geo = _nativeShipRenderer.MeshFor(modelStem);
         if (geo is null) return null;                       // native art failed → Meshy fallback
-        var texStem = _nativeShipRenderer.TextureStemFor(modelStem, hull.TextureName);
+        var texStem = _nativeShipRenderer.TextureStemFor(modelStem, hull.TextureName, look);
         float scale = NativeShipResolver.NativeScaleForLength(hull.Length, geo.MeshRadius);
         return new NativeShipRef(modelStem, texStem, scale);
     }

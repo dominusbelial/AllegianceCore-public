@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.Core;
 using Allegiance.Core.Model;
@@ -36,8 +37,8 @@ public sealed partial class NG2BFlareShapeTests
         var geometry = (NativeShipRenderer.NativeShipGeometry)RuntimeHelpers.GetUninitializedObject(typeof(NativeShipRenderer.NativeShipGeometry));
         typeof(NativeShipRenderer.NativeShipGeometry).GetProperty("MeshRadius")!.SetValue(geometry, NativeShipResolver.MergedRadius(model.Meshes));
         var renderer = (NativeShipRenderer)RuntimeHelpers.GetUninitializedObject(typeof(NativeShipRenderer));
-        SetField(renderer, "_models", new Dictionary<string, NativeShipRenderer.NativeShipGeometry> { [stem] = geometry });
-        SetField(renderer, "_parsed", new Dictionary<string, MdlFile> { [stem] = model });
+        SetField(renderer, "_models", new Dictionary<LookKey, NativeShipRenderer.NativeShipGeometry> { [new(ShipLook.Classic, stem)] = geometry });
+        SetField(renderer, "_parsed", new Dictionary<LookKey, MdlFile> { [new(ShipLook.Classic, stem)] = model });
         return renderer;
     }
 

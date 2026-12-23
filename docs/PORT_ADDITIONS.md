@@ -26,6 +26,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Per-engine trail | presentation | `visuals.trail.perEngine` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:283` | `P1154_REPORT.md` |
 | Explosion ejecta | presentation | `visuals.explosions.ejecta` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:319` | `EXPLOSION_EJECTA_FX1.md`; `EXPLOSION_TUNING_FX2.md` |
 | Ship damage wear | presentation | `visuals.ships.damageWear` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:326` | `DAMAGE_WEAR_DW1.md` |
+| Remodelled ship look | presentation | `ALLEGIANCE_REMODEL_PACK_PATH` | unset (classic look only) | `src/Allegiance.Core/ExternalPaths.cs:48` | `TWO_ART_SOURCES_MA019.md` |
 | Station damage wear | presentation | `visuals.stations.damageWear` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:331` | `DAMAGE_WEAR_DW1.md` |
 | Compact HUD | presentation | `visuals.compactHud` | on | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:337` | `docs/reports/COMPACT_MODERN_HUD_P1107.md`; commit `4d9e599f5` |
 | Visual launch override | presentation | `--visuals key=on,...` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:163` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |

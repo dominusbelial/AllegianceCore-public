@@ -3625,6 +3625,23 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.MonoGame.Tests/DW1HullWearTests.cs`; captures and GL check:
   `tools/dw1-wear-proof/Program.cs`; test pack: `tools/dw1-wear-proof/make_pack.py`; report:
   `DAMAGE_WEAR_DW1.md`.
+- **Ship look / remodel pack (MA-019)** — a *look* is the art a ship is drawn with: classic or
+  remodelled. The *remodel pack* is an optional folder (`ALLEGIANCE_REMODEL_PACK_PATH`,
+  `src/Allegiance.Core/ExternalPaths.cs`) with replacement `.mdl` models and textures, plus an HD
+  pack for them in `hd/`. `src/Allegiance.ClientCore.Game/Assets/LookAssetSource.cs` lets a look
+  replace models and textures only; collision hulls, cores, scale, mounts and engine positions are
+  always the classic ones. Caches are keyed by look and name
+  (`src/Allegiance.ClientCore.Game/Rendering/LookKey.cs`) in
+  `src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.cs`, so both looks stay loaded; a
+  ship with no usable remodel stays classic, with one log line. HD maps come from the look's own
+  pack (`src/Allegiance.ClientCore.Game/Rendering/HdPackSource.cs`). Only the Hull Inspector shows
+  the remodelled look so far. A presentation addition: native also takes art from several folders
+  (`Mods/*` first), but fixes them at start and caches a model by name only
+  (`WinTrek/WinTrek.cpp:2755-2784`, `engine/modeler.cpp:2590-2598`), so one look at a time. Native mods cannot move collision either
+  (`_Utility/HitTest.cpp:671`, `_Utility/Utility.cpp:105-128`). Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/MA019ShipLookTests.cs`; GL check, captures and
+  measurements: `tools/ma019-look-proof/Program.cs`; test pack:
+  `tools/ma019-look-proof/make_pack.py`; report: `TWO_ART_SOURCES_MA019.md`.
 - **Probe, aleph-bomb and blast-round explosions (NG1)** — always on. A *blast round* is a
   gun projectile with blast power. The client explodes a probe it knows on `PROBE_DESTROYED`
   (`src/Allegiance.ClientCore/State/ClientWorld.cs`; native `Igc/probeigc.cpp:242`). The other

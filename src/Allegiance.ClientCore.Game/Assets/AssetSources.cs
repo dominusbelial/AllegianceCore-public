@@ -59,6 +59,16 @@ public static class AssetSources
     /// skip their layers exactly as before.</summary>
     public static IAssetSource Game => LazyGame.Value;
 
+    /// <summary>MA-019 — the optional remodel-pack root (<c>ALLEGIANCE_REMODEL_PACK_PATH</c> or the
+    /// <c>local.env</c> key of the same name), or null when not configured/present.</summary>
+    public static string? RemodelPackRoot =>
+        ExternalPaths.IsAvailable(ExternalResourceKind.RemodelPack) ? ExternalPaths.Resolve(ExternalResourceKind.RemodelPack) : null;
+
+    /// <summary>MA-019 — the remodelled look over <paramref name="classic"/>, or null without a remodel
+    /// pack. Only the ship renderer reads it; everything else keeps reading <paramref name="classic"/>.</summary>
+    public static LookAssetSource? RemodelOver(IAssetSource classic) =>
+        RemodelPackRoot is { } root ? new LookAssetSource(new DirectoryAssetSource(root), classic) : null;
+
     /// <summary>Reads a whole file's bytes through an <see cref="IAssetSource"/>,
     /// disposing the stream. Helper for the <c>.mdl</c>/<c>.igc</c> binary
     /// loaders.</summary>

@@ -45,6 +45,12 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// WinTrek.cpp:4935 when bidirectional lighting is off), so a 0.5-class
 /// ambient floor stays inside native's own lighting envelope; a
 /// componentwise <c>Max</c> leaves every normally-painted hull unchanged.</para>
+///
+/// <para><b>Looks (MA-019).</b> With a remodel pack, meshes and textures exist once per
+/// <see cref="ShipLook"/>, and both may be loaded at once. Everything that says WHERE something is
+/// — scale (<see cref="MeshRadius"/>), hardpoint frames (<see cref="FramesFor"/>), engine openings
+/// (<see cref="NozzlesFor"/>) and shield shape (<see cref="ShieldEllipse"/>) — takes no look: it always
+/// comes from the classic model, so a swap cannot move it.</para>
 /// </summary>
 public sealed class NativeShipRenderer : IDisposable
 {
@@ -55,16 +61,20 @@ public sealed class NativeShipRenderer : IDisposable
 
     private readonly GraphicsDevice _gd;
     private readonly Assets.IAssetSource _assets;
-    private readonly Dictionary<string, NativeShipGeometry> _models = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, MdlFile> _parsed = new(StringComparer.OrdinalIgnoreCase);
+    private readonly LookAssetSource? _remodel;
+    private readonly HdPackSource? _remodelHd;
+    private readonly HashSet<string> _noRemodel = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, bool> _remodelTextures = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<LookKey, NativeShipGeometry> _models = new();
+    private readonly Dictionary<LookKey, MdlFile> _parsed = new();
     private readonly Dictionary<string, IReadOnlyList<EngineNozzle>> _nozzles = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, List<NativeShipGeometry>> _lodLevels = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, int[]> _lodDesc = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, Texture2D> _textures = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<LookKey, List<NativeShipGeometry>> _lodLevels = new();
+    private readonly Dictionary<LookKey, int[]> _lodDesc = new();
+    private readonly Dictionary<LookKey, Texture2D> _textures = new();
     private readonly AssetMissCache _missingModelLogged;
     private readonly AssetMissCache _missingTextureLogged;
     private readonly BasicEffect _effect;
-    private readonly Func<string, Texture2D?> _textureFor;
+    private readonly Func<string, Texture2D?> _textureFor, _remodelTextureFor;
     private readonly HdMaterialRenderer _hd;
     private readonly bool _ownsHd;
     public bool HdTexturesEnabled { get; set; } = true;
@@ -73,7 +83,8 @@ public sealed class NativeShipRenderer : IDisposable
     public long HdResidentBytes => _hd.ResidentBytes;
     private readonly RasterizerState _cullCcw;
 
-    public NativeShipRenderer(GraphicsDevice gd, Assets.IAssetSource assets, HdPack? hdPack = null, ShaderAssetCache? shaders = null, HdMaterialRenderer? hd = null, Func<double>? seconds = null)
+    public NativeShipRenderer(GraphicsDevice gd, Assets.IAssetSource assets, HdPack? hdPack = null, ShaderAssetCache? shaders = null, HdMaterialRenderer? hd = null, Func<double>? seconds = null,
+        LookAssetSource? remodel = null, HdPack? remodelHdPack = null)
     {
         _gd = gd;
         _assets = assets;
@@ -81,6 +92,11 @@ public sealed class NativeShipRenderer : IDisposable
         _missingTextureLogged = new(assets);
         _effect = new BasicEffect(gd);
         _textureFor = TextureFor;
+        _remodelTextureFor = stem => TextureFor(stem, ShipLook.Remodelled);
+        _remodel = remodel;
+        // Even without HD maps of its own the look needs this, or its textures would get the classic maps.
+        if (remodel is not null)
+            _remodelHd = new(remodelHdPack ?? new HdPack("", _ => { }), NativeMaterialParts.NativeReader(remodel), RemodelHasTexture);
         _hd = hd ?? new HdMaterialRenderer(gd, NativeMaterialParts.NativeReader(assets), hdPack, shaders: shaders, seconds: seconds);
         _ownsHd = hd is null;
         _cullCcw = new RasterizerState { CullMode = CullMode.CullCounterClockwiseFace };
@@ -94,6 +110,72 @@ public sealed class NativeShipRenderer : IDisposable
     /// <summary>P862 — how many native hull textures are resident.</summary>
     public int LoadedTextureCount => _textures.Count;
 
+    /// <summary>MA-019 — whether a remodel pack is configured at all.</summary>
+    public bool HasRemodel => _remodel is not null;
+
+    /// <summary>MA-019 — GPU memory of one look's own ship meshes and textures: every vertex, index and
+    /// texture buffer made so far. HD maps are counted by <see cref="HdResidentBytes"/>.</summary>
+    public (int Models, int Textures, long Bytes) LoadedFor(ShipLook look)
+    {
+        var models = _models.Where(m => m.Key.Look == look).ToArray();
+        var textures = _textures.Where(t => t.Key.Look == look).Select(t => t.Value).ToArray();
+        long bytes = models.Sum(m => m.Value.GpuBytes) + textures.Sum(t => 4L * t.Width * t.Height)
+            + _lodLevels.Where(l => l.Key.Look == look).SelectMany(l => l.Value).Sum(g => g?.GpuBytes ?? 0);
+        return (models.Length, textures.Length, bytes);
+    }
+
+    /// <summary>MA-019 — the look a ship can really be drawn with: <paramref name="wanted"/>, or
+    /// <see cref="ShipLook.Classic"/> when the pack has no usable remodel of it (logged once per ship).
+    /// The first call for a remodel loads its mesh and textures, so afterwards nothing can be missing and a
+    /// ship never mixes two looks.</summary>
+    public ShipLook LookFor(string modelStem, ShipLook wanted)
+    {
+        if (wanted == ShipLook.Classic || _remodel is null || string.IsNullOrEmpty(modelStem)) return ShipLook.Classic;
+        if (_models.ContainsKey(new(wanted, modelStem))) return wanted;
+        if (_noRemodel.Contains(modelStem)) return ShipLook.Classic;
+        if (MeshFor(modelStem) is null) return ShipLook.Classic;   // a look cannot add a ship
+        string? problem = LoadRemodel(modelStem, _remodel);
+        if (problem is null) return wanted;
+        _noRemodel.Add(modelStem);
+        Console.WriteLine($"[look] no remodel for '{modelStem}' ({problem}); drawing the classic model");
+        return ShipLook.Classic;
+    }
+
+    /// <summary>Load a remodel whole, or not at all. Returns what is wrong with it, or null.</summary>
+    private string? LoadRemodel(string modelStem, LookAssetSource remodel)
+    {
+        if (!remodel.Provides(modelStem + ".mdl")) return "not in the pack";
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        try
+        {
+            var file = MdlFile.Parse(AssetSources.ReadAllBytes(remodel, modelStem + ".mdl"));
+            foreach (string texture in HdPrewarm.TextureStems(file, new(modelStem, null), stem => remodel.Exists(stem + ".mdl")))
+            {
+                // Without its own texture the mesh would wear the classic one, which does not fit it.
+                if (!RemodelHasTexture(texture) && _remodelHd?.Pack.Lists(modelStem, texture) == true)
+                    return $"it has HD maps for '{texture}' but no '{texture}.mdl'";
+                if (!remodel.Exists(texture + ".mdl")) return $"texture '{texture}' is missing";
+                if (TextureFor(texture, ShipLook.Remodelled) is null) return $"texture '{texture}' is damaged";
+            }
+            var geometry = NativeShipGeometry.Build(_gd, file.Meshes, file.LodLevels);
+            var key = new LookKey(ShipLook.Remodelled, modelStem);
+            _parsed[key] = file;
+            _models[key] = geometry;
+            Console.WriteLine($"[look] '{modelStem}' remodel loaded in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms ({geometry.TriangleCount} triangles)");
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return ex.Message;
+        }
+    }
+
+    private bool RemodelHasTexture(string stem)
+    {
+        if (!_remodelTextures.TryGetValue(stem, out bool has)) _remodelTextures[stem] = has = _remodel!.Provides(stem + ".mdl");
+        return has;
+    }
+
     /// <summary>P862 — resolve a hull model's mesh, native texture and every
     /// native LODGeo level into the caches WITHOUT drawing, so the first frame
     /// that actually shows that hull does no decode/upload work. Calls exactly
@@ -105,24 +187,27 @@ public sealed class NativeShipRenderer : IDisposable
     /// empty — the model's own texture namespace is used).</param>
     /// <returns>1 when at least one new resource was created, 0 when everything
     /// was already resident, -1 when the model is missing/undecodable.</returns>
-    public int Warm(string modelStem, string? hullTextureName)
+    /// <param name="wanted">The look to load; a ship without that look is warmed as classic.</param>
+    public int Warm(string modelStem, string? hullTextureName, ShipLook wanted = ShipLook.Classic)
     {
         if (string.IsNullOrEmpty(modelStem)) return -1;
         int models = _models.Count, textures = _textures.Count, levels = _lodLevels.Count;
-        if (MeshFor(modelStem) is null) return -1;
-        if (TextureStemFor(modelStem, hullTextureName) is { } texStem) TextureFor(texStem);
-        int count = LodLevelCount(modelStem);
-        for (int i = 0; i < count; i++) _ = LodLevel(modelStem, i);
+        if (MeshFor(modelStem, wanted) is null) return -1;
+        var look = LookFor(modelStem, wanted);
+        if (TextureStemFor(modelStem, hullTextureName, look) is { } texStem) TextureFor(texStem, look);
+        int count = LodLevelCount(modelStem, look);
+        for (int i = 0; i < count; i++) _ = LodLevel(modelStem, i, look);
         return _models.Count > models || _textures.Count > textures || _lodLevels.Count > levels ? 1 : 0;
     }
 
     /// <summary>The compiled native geometry for a model stem (parsed + built once,
     /// cached), or null when the file is missing/undecodable (logged once → caller
     /// falls back to Meshy then placeholder).</summary>
-    public NativeShipGeometry? MeshFor(string modelStem)
+    public NativeShipGeometry? MeshFor(string modelStem, ShipLook wanted = ShipLook.Classic)
     {
         if (string.IsNullOrEmpty(modelStem)) return null;
-        if (_models.TryGetValue(modelStem, out var g)) return g;
+        var key = new LookKey(LookFor(modelStem, wanted), modelStem);
+        if (_models.TryGetValue(key, out var g)) return g;
         if (_missingModelLogged.Contains(modelStem)) return null;
         try
         {
@@ -132,9 +217,9 @@ public sealed class NativeShipRenderer : IDisposable
                 return null;
             }
             var file = MdlFile.Parse(AssetSources.ReadAllBytes(_assets, modelStem + ".mdl"));
-            _parsed[modelStem] = file;
+            _parsed[key] = file;
             var geo = NativeShipGeometry.Build(_gd, file.Meshes, file.LodLevels);
-            _models[modelStem] = geo;
+            _models[key] = geo;
             return geo;
         }
         catch (Exception ex)
@@ -146,12 +231,18 @@ public sealed class NativeShipRenderer : IDisposable
 
     /// <summary>The decoded native texture for a texture stem, cached, or null if
     /// unavailable (logged once → caller renders lit-solid, never invisible).</summary>
-    public Texture2D? TextureFor(string textureStem)
+    public Texture2D? TextureFor(string textureStem) => TextureFor(textureStem, ShipLook.Classic);
+
+    /// <summary>MA-019 — the same in one look. A texture that a remodel shares with the classic look is
+    /// loaded once.</summary>
+    public Texture2D? TextureFor(string textureStem, ShipLook look)
     {
         if (string.IsNullOrEmpty(textureStem)) return null;
-        if (_textures.TryGetValue(textureStem, out var t)) return t;
+        bool remodelled = look != ShipLook.Classic && _remodel is not null && RemodelHasTexture(textureStem);
+        var key = new LookKey(remodelled ? look : ShipLook.Classic, textureStem);
+        if (_textures.TryGetValue(key, out var t)) return t;
+        if (remodelled) return _textures[key] = LoadTexture(textureStem, _remodel!);   // LoadRemodel reports a failure
         if (_missingTextureLogged.Contains(textureStem)) return null;
-        long started = System.Diagnostics.Stopwatch.GetTimestamp();
         try
         {
             if (!_assets.Exists(textureStem + ".mdl"))
@@ -159,24 +250,29 @@ public sealed class NativeShipRenderer : IDisposable
                 LogMissingTexture(textureStem, "not present");
                 return null;
             }
-            var mdlTex = NativeStationTexture.Decode(_gd, _assets, textureStem);
-            var surf = new Texture2D(_gd, mdlTex.Width, mdlTex.Height);
-            // P862 — upload the decoder's RGBA bytes straight (SurfaceFormat.Color IS
-            // RGBA8, and the decoder already writes alpha 255 for every texel). The
-            // old Color[] staging cost a 16.7 MB array plus a 4.2M-iteration loop per
-            // 2048² texture — ~33 MB of garbage per texture, and a cold sector loads
-            // several in one frame (the P862 transit hitch).
-            surf.SetData(mdlTex.Rgba);
-            _textures[textureStem] = surf;
-            AssetLoadLog.Note("ship texture", textureStem, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds,
-                $"{mdlTex.Width}x{mdlTex.Height}");
-            return surf;
+            return _textures[key] = LoadTexture(textureStem, _assets);
         }
         catch (Exception ex)
         {
             LogMissingTexture(textureStem, ex.Message);
             return null;
         }
+    }
+
+    private Texture2D LoadTexture(string textureStem, IAssetSource assets)
+    {
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var mdlTex = NativeStationTexture.Decode(_gd, assets, textureStem);
+        var surf = new Texture2D(_gd, mdlTex.Width, mdlTex.Height);
+        // P862 — upload the decoder's RGBA bytes straight (SurfaceFormat.Color IS
+        // RGBA8, and the decoder already writes alpha 255 for every texel). The
+        // old Color[] staging cost a 16.7 MB array plus a 4.2M-iteration loop per
+        // 2048² texture — ~33 MB of garbage per texture, and a cold sector loads
+        // several in one frame (the P862 transit hitch).
+        surf.SetData(mdlTex.Rgba);
+        AssetLoadLog.Note("ship texture", textureStem, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds,
+            $"{mdlTex.Width}x{mdlTex.Height}");
+        return surf;
     }
 
     /// <summary>The merged-bounding-sphere radius of a model's native mesh (native
@@ -188,10 +284,10 @@ public sealed class NativeShipRenderer : IDisposable
     /// carries (0 when the .mdl has no LODGeo or is undecodable). Each is a
     /// lower-triangle-count detail variant chosen by projected screen size —
     /// see <see cref="ShipLod.NativeLodLevelFor"/>.</summary>
-    public int LodLevelCount(string modelStem)
+    public int LodLevelCount(string modelStem, ShipLook wanted = ShipLook.Classic)
     {
-        if (MeshFor(modelStem) is null) return 0;
-        return _parsed.TryGetValue(modelStem, out var mdl) ? mdl.LodLevels.Count : 0;
+        if (MeshFor(modelStem, wanted) is null) return 0;
+        return _parsed.TryGetValue(new(LookFor(modelStem, wanted), modelStem), out var mdl) ? mdl.LodLevels.Count : 0;
     }
 
     /// <summary>P628 — the baked LODGeo pixel-radius thresholds for a model in
@@ -199,11 +295,12 @@ public sealed class NativeShipRenderer : IDisposable
     /// (finest level's threshold first), i.e. the same order native's
     /// <c>LODGeoImpl::AddGeo</c> sorts its <c>m_radii</c> (geometry.cpp:1667-1713)
     /// before <c>Render</c> walks them. Empty when the model has none.</summary>
-    public IReadOnlyList<float> LodPixelRadii(string modelStem)
+    public IReadOnlyList<float> LodPixelRadii(string modelStem, ShipLook wanted = ShipLook.Classic)
     {
-        var o = DescendingOrder(modelStem);
+        var key = new LookKey(LookFor(modelStem, wanted), modelStem);
+        var o = DescendingOrder(key);
         if (o.Length == 0) return Array.Empty<float>();
-        var f = _parsed[modelStem];
+        var f = _parsed[key];
         var r = new float[o.Length];
         for (int i = 0; i < o.Length; i++) r[i] = f.LodLevels[o[i]].PixelRadius;
         return r;
@@ -214,40 +311,41 @@ public sealed class NativeShipRenderer : IDisposable
     /// reduced-detail level, i.e. used first as the ship shrinks). Returns null
     /// when the model has no such level or is undecodable. Built+cached on first
     /// access so models without LOD never allocate level buffers.</summary>
-    public NativeShipGeometry? LodLevel(string modelStem, int index)
+    public NativeShipGeometry? LodLevel(string modelStem, int index, ShipLook wanted = ShipLook.Classic)
     {
-        var o = DescendingOrder(modelStem);
+        var key = new LookKey(LookFor(modelStem, wanted), modelStem);
+        var o = DescendingOrder(key);
         if (index < 0 || index >= o.Length) return null;
         if (MeshFor(modelStem) is null) return null;
-        var levels = BuildLevels(modelStem);
+        var levels = BuildLevels(key);
         return levels[o[index]];
     }
 
     /// <summary>P628 — file indexes of a model's LODGeo levels in descending
     /// pixel-radius order (native's m_radii sort order).</summary>
-    private int[] DescendingOrder(string modelStem)
+    private int[] DescendingOrder(LookKey key)
     {
-        if (_lodDesc.TryGetValue(modelStem, out var o)) return o;
-        if (!_parsed.TryGetValue(modelStem, out var mdl)) return Array.Empty<int>();
+        if (_lodDesc.TryGetValue(key, out var o)) return o;
+        if (!_parsed.TryGetValue(key, out var mdl)) return Array.Empty<int>();
         var idx = Enumerable.Range(0, mdl.LodLevels.Count).ToArray();
         Array.Sort(idx, (a, b) => mdl.LodLevels[b].PixelRadius.CompareTo(mdl.LodLevels[a].PixelRadius));
-        _lodDesc[modelStem] = idx;
+        _lodDesc[key] = idx;
         return idx;
     }
 
     /// <summary>P628 — the compiled per-file-order level geometries, built once
     /// (a broken level becomes null → caller falls back to the base mesh).</summary>
-    private List<NativeShipGeometry> BuildLevels(string modelStem)
+    private List<NativeShipGeometry> BuildLevels(LookKey key)
     {
-        if (_lodLevels.TryGetValue(modelStem, out var list)) return list;
-        var mdl = _parsed[modelStem];
+        if (_lodLevels.TryGetValue(key, out var list)) return list;
+        var mdl = _parsed[key];
         list = new List<NativeShipGeometry>(mdl.LodLevels.Count);
         foreach (var lev in mdl.LodLevels)
         {
             try { list.Add(NativeShipGeometry.Build(_gd, lev.Meshes)); }
             catch { list.Add(null!); }
         }
-        _lodLevels[modelStem] = list;
+        _lodLevels[key] = list;
         return list;
     }
 
@@ -262,7 +360,7 @@ public sealed class NativeShipRenderer : IDisposable
     public Vector3? ShieldEllipse(string modelStem)
     {
         if (MeshFor(modelStem) is null) return null;
-        if (!_parsed.TryGetValue(modelStem, out var mdl)) return null;
+        if (!_parsed.TryGetValue(new(ShipLook.Classic, modelStem), out var mdl)) return null;
         return NativeShipResolver.MergedExtents(mdl.Meshes);
     }
 
@@ -274,7 +372,7 @@ public sealed class NativeShipRenderer : IDisposable
     public IReadOnlyList<MdlFrame>? FramesFor(string modelStem)
     {
         if (MeshFor(modelStem) is null) return null;
-        return _parsed.TryGetValue(modelStem, out var mdl) ? mdl.Frames : null;
+        return _parsed.TryGetValue(new(ShipLook.Classic, modelStem), out var mdl) ? mdl.Frames : null;
     }
 
     /// <summary>NG4C — the model's engine openings, one per <c>"thrust"</c> frame, measured once on first use
@@ -282,7 +380,7 @@ public sealed class NativeShipRenderer : IDisposable
     public IReadOnlyList<EngineNozzle>? NozzlesFor(string modelStem)
     {
         if (_nozzles.TryGetValue(modelStem, out var nozzles)) return nozzles;
-        if (MeshFor(modelStem) is null || !_parsed.TryGetValue(modelStem, out var mdl)) return null;
+        if (MeshFor(modelStem) is null || !_parsed.TryGetValue(new(ShipLook.Classic, modelStem), out var mdl)) return null;
         return _nozzles[modelStem] = EngineNozzles.Measure(mdl);
     }
 
@@ -293,13 +391,19 @@ public sealed class NativeShipRenderer : IDisposable
     /// caller renders lit-solid. <paramref name="hullTextureName"/> is the hull's
     /// <c>TextureName</c> override (may be null).
     /// </summary>
-    public string? TextureStemFor(string modelStem, string? hullTextureName)
+    public string? TextureStemFor(string modelStem, string? hullTextureName, ShipLook wanted = ShipLook.Classic)
     {
-        if (MeshFor(modelStem) is null) return null;   // undecodable → no texture either
-        if (!_parsed.TryGetValue(modelStem, out var mdl)) return null;
+        if (MeshFor(modelStem, wanted) is null) return null;   // undecodable → no texture either
+        var look = LookFor(modelStem, wanted);
+        if (!_parsed.TryGetValue(new(look, modelStem), out var mdl)) return null;
+        var assets = look == ShipLook.Classic ? _assets : _remodel!;
+        // A hull's own texture override is painted for the classic mesh. On a remodel with its own
+        // texture it applies only when the pack has a version of it.
+        if (look != ShipLook.Classic && hullTextureName is not null && !RemodelHasTexture(hullTextureName.Trim())
+            && mdl.Namespaces.Any(RemodelHasTexture)) hullTextureName = null;
         // fileExists operates on the bare texture STEM (e.g. "fig05bmp"); the
         // asset source wants the full relative path "fig05bmp.mdl".
-        return NativeShipResolver.ResolveTextureStem(mdl, hullTextureName, modelStem, stem => _assets.Exists(stem + ".mdl"));
+        return NativeShipResolver.ResolveTextureStem(mdl, hullTextureName, modelStem, stem => assets.Exists(stem + ".mdl"));
     }
 
     /// <summary>P800 — the sector lighting with its ambient component lifted to
@@ -339,8 +443,10 @@ public sealed class NativeShipRenderer : IDisposable
     /// </summary>
     public void Draw(NativeShipGeometry geo, Texture2D? texture, Matrix world,
         Matrix view, Matrix projection, float opacity, float nativeScale, SectorLighting? lighting,
-        string? modelStem = null, string? textureStem = null, bool? hdOverride = null, HullWearLook wear = default)
+        string? modelStem = null, string? textureStem = null, bool? hdOverride = null, HullWearLook wear = default,
+        ShipLook wanted = ShipLook.Classic)
     {
+        bool remodelled = modelStem is not null && LookFor(modelStem, wanted) == ShipLook.Remodelled;
         bool translucent = opacity < 0.999f;
         var gd = _gd;
         gd.BlendState = translucent ? BlendState.AlphaBlend : BlendState.Opaque;
@@ -392,8 +498,8 @@ public sealed class NativeShipRenderer : IDisposable
             _ => _hd.Mode,
         };
         geo.Materials.Draw(gd, _hd, modelStem, textureStem,
-            texture, _textureFor, _effect, geo.Vertices, geo.Indices, local, view, projection,
-            opacity, lighting, drawMode, wear);
+            texture, remodelled ? _remodelTextureFor : _textureFor, _effect, geo.Vertices, geo.Indices, local, view, projection,
+            opacity, lighting, drawMode, wear, remodelled ? _remodelHd : null);
 
         if (translucent)
             gd.BlendState = BlendState.Opaque;
@@ -432,6 +538,9 @@ public sealed class NativeShipRenderer : IDisposable
         public required int TriangleCount { get; init; }
         private VertexBuffer? _pbrVertices;
         private IReadOnlyList<MdlMesh> _source = [];
+        /// <summary>Every buffer made so far, the HD ones included.</summary>
+        public long GpuBytes => Size(Vertices) + Size(_pbrVertices) + Materials.GpuBytes + (long)Indices.IndexCount * sizeof(uint);
+        internal static long Size(VertexBuffer? buffer) => buffer is null ? 0 : (long)buffer.VertexCount * buffer.VertexDeclaration.VertexStride;
         public VertexBuffer PbrVertices(GraphicsDevice gd)
         {
             if (_pbrVertices is not null) return _pbrVertices;

@@ -13,11 +13,9 @@ public sealed partial class HdMaterialRenderer : IDisposable
 {
     public const long DefaultBudgetBytes = 512L * 1024 * 1024;
     private readonly GraphicsDevice _gd;
-    private readonly HdPack _pack;
-    private readonly Func<string, Stream> _openNative;
+    private readonly HdPackSource _main;
     private readonly ShaderAssetCache _shaders;
     private readonly Dictionary<string, Resident> _resident = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, MaterialTuning> _tuningCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _failed = new(StringComparer.OrdinalIgnoreCase);
     private readonly long _budget;
     private readonly bool _forceBc3;
@@ -56,25 +54,17 @@ public sealed partial class HdMaterialRenderer : IDisposable
     /// testable (HD-5).</summary>
     public static HdDrawMode ModeFor(bool hdTextures, bool hdPbr)
         => hdTextures ? (hdPbr ? HdDrawMode.Pbr : HdDrawMode.Classic) : HdDrawMode.Off;
-    private readonly Dictionary<string, bool> _reverseMeshV = new(StringComparer.OrdinalIgnoreCase);
-
     /// <summary>P916: released schema 1/2/3 binary-atlas maps were generated
     /// from vertically reversed decoder output. Bind those maps with reversed V
     /// on meshes only. Text image imports were exported in file-row order.
     /// This also handles compressed mip chains without decompressing/repacking
     /// them. Decal/image consumers retain their existing convention.</summary>
-    public bool ReverseMeshV(string texture)
-    {
-        if (_reverseMeshV.TryGetValue(texture, out bool reverse)) return reverse;
-        using var source = _openNative(texture + ".mdl");
-        Span<byte> magic = stackalloc byte[4];
-        // Hash-validated custom/test packs can use a short non-MDL source.
-        // Only a complete binary MDL signature proves legacy reversed rows.
-        reverse = source.ReadAtLeast(magic, magic.Length, throwOnEndOfStream: false) == magic.Length
-            && BinaryPrimitives.ReadUInt32LittleEndian(magic) == MdlTextureDecoder.MdlMagic;
-        _reverseMeshV[texture] = reverse;
-        return reverse;
-    }
+    public bool ReverseMeshV(string texture, HdPackSource? source = null) => SourceFor("", texture, source).ReverseMeshV(texture);
+
+    /// <summary>MA-019 — the pack that a draw's maps come from: the look's own, or the first one for a
+    /// texture the look does not replace.</summary>
+    private HdPackSource SourceFor(string model, string? texture, HdPackSource? look)
+        => look is not null && texture is not null && look.Owns(model, texture) ? look : _main;
 
     public EffectLights? Flashes { get; set; }
     public long ResidentBytes { get; private set; }
@@ -84,7 +74,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
     public HdMaterialRenderer(GraphicsDevice gd, Func<string, Stream> openNative,
         HdPack? pack = null, long budgetBytes = DefaultBudgetBytes, ShaderAssetCache? shaders = null, Func<double>? seconds = null, bool forceBc3 = false)
     {
-        _gd = gd; _openNative = openNative; _pack = pack ?? new HdPack();
+        _gd = gd; _main = new(pack ?? new HdPack(), openNative);
         _budget = budgetBytes; _forceBc3 = forceBc3;
         _seconds = seconds ?? (() => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency);
         _shaders = shaders ?? ShaderAssetCache.ForDevice(gd);
@@ -99,7 +89,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
     public Texture2D? EmissiveTexture(string texture)
     {
         if (Mode == HdDrawMode.Off) return null;
-        var material = Find("", texture);
+        var material = Find("", texture, _main);
         return material is null ? null : MapsFor(material, 256, unlit: true)?[0];
     }
 
@@ -120,11 +110,12 @@ public sealed partial class HdMaterialRenderer : IDisposable
     /// <returns>1 when a new resident set was created, 0 when it was already
     /// resident, -1 when the pack has no material for this model/texture or the
     /// renderer is in <see cref="HdDrawMode.Off"/>.</returns>
-    public int Warm(string? model, string? texture, float projectedPixels = WarmProjectedPixels)
+    public int Warm(string? model, string? texture, float projectedPixels = WarmProjectedPixels, HdPackSource? source = null)
     {
         if (Mode == HdDrawMode.Off || string.IsNullOrEmpty(texture)) return -1;
-        var material = Find(model ?? "", texture, projectedPixels);
-        if (material is null) return Streaming && !_pack.TryGetResolved(model ?? "", texture, out _) ? 1 : -1;
+        source = SourceFor(model ?? "", texture, source);
+        var material = Find(model ?? "", texture, source, projectedPixels);
+        if (material is null) return Streaming && !source.Pack.TryGetResolved(model ?? "", texture, out _) ? 1 : -1;
         bool unlit = Mode != HdDrawMode.Pbr;
         if (Streams(material)) return RequestWarm(material, projectedPixels, unlit) ? 1 : 0;
         string key = material.Key + (unlit ? "|unlit" : "");
@@ -146,10 +137,10 @@ public sealed partial class HdMaterialRenderer : IDisposable
     /// mirroring the PBR resolution policy so an up-close hull gets its full
     /// resolution. The caller has already selected Classic mode; this is called
     /// only from that path.</summary>
-    public Texture2D? ClassicColor(string? texture, float projectedPixels)
+    public Texture2D? ClassicColor(string? texture, float projectedPixels, HdPackSource? source = null)
     {
         if (texture is null) return null;
-        var material = Find("", texture);
+        var material = Find("", texture, SourceFor("", texture, source));
         if (material is null) return null;
         return MapsFor(material, projectedPixels, unlit: true)?[0];
     }
@@ -159,9 +150,10 @@ public sealed partial class HdMaterialRenderer : IDisposable
     /// has already selected Pbr mode (this is only reached from that path).</summary>
     public bool TryDraw(string model, string? texture, Func<VertexBuffer> vertices, IndexBuffer indices,
         int triangles, Matrix world, Matrix view, Matrix projection, float opacity, SectorLighting? lighting, int startIndex = 0, float modelRadius = 1,
-        HullWearLook wear = default)
+        HullWearLook wear = default, HdPackSource? source = null)
     {
-        var material = Find(model, texture);
+        source = SourceFor(model, texture, source);
+        var material = Find(model, texture, source);
         if (material is null) return false;
         if (!_shaderAttempted)
         {
@@ -208,7 +200,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
         e.Parameters["Opacity"].SetValue(Math.Clamp(opacity, 0, 1));
         // HD-6 — per-material tuning (native-faithful ambient + map curves +
         // exposure/tonemap), sourced from the pack manifest or defaults.
-        var tuning = TuningFor(material);
+        var tuning = source.TuningFor(material);
         e.Parameters["RoughnessScale"].SetValue(tuning.RoughnessScale);
         e.Parameters["RoughnessBias"].SetValue(tuning.RoughnessBias);
         e.Parameters["RoughnessMin"].SetValue(tuning.RoughnessMin);
@@ -232,17 +224,6 @@ public sealed partial class HdMaterialRenderer : IDisposable
         _gd.SetVertexBuffer(vertices()); _gd.Indices = indices;
         _gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, startIndex, triangles);
         return true;
-    }
-
-    /// <summary>HD-6 — the per-material tuning for <paramref name="material"/>:
-    /// manifest "materialTuning" overrides (keyed by atlas stem) onto the native-
-    /// faithful defaults, cached per stem.</summary>
-    private MaterialTuning TuningFor(HdPack.Material material)
-    {
-        if (_tuningCache.TryGetValue(material.Model, out var cached)) return cached;
-        var tuning = MaterialTuning.FromOverrides(_pack.TuningFor(material.Model));
-        _tuningCache[material.Model] = tuning;
-        return tuning;
     }
 
     /// <summary>DW1 — the separately uploaded colour map of <see cref="ClassicColor"/> and

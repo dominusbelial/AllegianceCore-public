@@ -201,7 +201,12 @@ public sealed partial class Game1
             // P862 — stamp slow asset loads with the frame they stalled (the
             // [asset] line the sector-load accounting quotes; null-safe in tools).
             Rendering.AssetLoadLog.FrameStamp = () => _frameTelemetry?.FrameId ?? 0;
-            _nativeShipRenderer = new Rendering.NativeShipRenderer(GraphicsDevice, _assets, hd: _hdMaterials);
+            // MA-019 — an optional second look for ships. Without a pack this is the renderer as it always was.
+            var remodel = Assets.AssetSources.RemodelOver(_assets);
+            string? remodelHd = remodel is null ? null : Path.Combine(Assets.AssetSources.RemodelPackRoot!, "hd");
+            _nativeShipRenderer = new Rendering.NativeShipRenderer(GraphicsDevice, _assets, hd: _hdMaterials, remodel: remodel,
+                remodelHdPack: File.Exists(Path.Combine(remodelHd ?? "", "manifest.json")) ? new HdPack(remodelHd, message => Console.WriteLine("[look] HD " + message)) : null);
+            if (remodel is not null) Console.WriteLine("[look] remodel pack found; ships can be drawn in the classic or the remodelled look");
             // P628 — the far-tier sprite batcher (distant ships as lit, side-tinted
             // sprites/points, batched per hull type) + the env-configurable LOD
             // thresholds. Profile is parsed at construction (FromEnv) and kept.

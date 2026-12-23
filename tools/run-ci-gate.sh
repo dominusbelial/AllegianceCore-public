@@ -34,7 +34,7 @@ if [[ $clean == 1 ]]; then
   missing=/nonexistent/allegiance-ci-clean-clone
   export ALLEGIANCE_ARTWORK_PATH=$missing ALLEGIANCE_NATIVE_SRC_PATH=$missing \
          ALLEGIANCE_SKY_PACK_PATH=$missing ALLEGIANCE_MESHY_PACK_PATH=$missing \
-         ALLEGIANCE_HD_PACK_PATH=$missing
+         ALLEGIANCE_HD_PACK_PATH=$missing ALLEGIANCE_REMODEL_PACK_PATH=$missing
   export __EGL_VENDOR_LIBRARY_FILENAMES=$missing/egl_vendor.json
   unset DISPLAY WAYLAND_DISPLAY ALLEGIANCE_REQUIRE_GPU
 elif [[ -f local.env ]]; then

@@ -53,6 +53,8 @@ Existing look flags still apply: `--ships native|meshy`, `--fx native|enhanced`,
 |-----|--------|
 | `M` | Toggle native ⇄ Meshy art for this hull (preview) |
 | `S` | Side-by-side (native left, Meshy right) |
+| `M`, with a remodel pack | Swap the ship in place: classic → remodelled (→ Meshy, if that pack is installed too). Camera and effects stay as they are |
+| `S`, with a remodel pack | Side-by-side: classic left, remodelled right |
 | `K` | **Keep this choice** → writes `assets/ships/ship-art.json` |
 | `C` | Cloak on/off; `+` / `-` cloak fraction |
 | `L` | Cycle lighting (stock / bright / dark / Alderan) |
@@ -62,6 +64,10 @@ Existing look flags still apply: `--ships native|meshy`, `--fx native|enhanced`,
 | `Z` | Normals (local axes) |
 | `V` | Back-faces |
 | `Y` | Side tint |
+
+The remodelled look needs `ALLEGIANCE_REMODEL_PACK_PATH` (see `local.env.example`). The `look:` line shows what is on
+screen, and says so when a ship has no remodel and stays classic. `K` does not save the remodelled look. In the HD
+comparison (`H`), `M` still switches the material. With `ships.damageWear` on, `2` also shows damage wear on the remodel.
 
 ### VFX sandbox (freely combinable — real renderers, real assets)
 | Key | Action |

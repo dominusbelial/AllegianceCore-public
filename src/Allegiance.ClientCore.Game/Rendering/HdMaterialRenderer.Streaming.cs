@@ -32,7 +32,7 @@ public sealed partial class HdMaterialRenderer
 
     private readonly HdUploadScheduler _uploads = new();
     private readonly Dictionary<string, StreamJob> _jobs = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<(string Model, string Texture), (Task Task, float? WarmPixels)> _resolving = [];
+    private readonly Dictionary<(HdPackSource Source, string Model, string Texture), (Task Task, float? WarmPixels)> _resolving = [];
     private readonly HashSet<string> _prewarmKeys = new(StringComparer.OrdinalIgnoreCase);
     private Task<(List<HdPrewarm.Candidate> Candidates, bool Unlit)>? _prewarmPlanning;
     private int _prewarmGeneration;
@@ -45,20 +45,20 @@ public sealed partial class HdMaterialRenderer
 
     /// <summary>Streaming verifies native files (a SHA-256 of up to 8 MB) off the drawing
     /// thread; the material is null until that is done.</summary>
-    private HdPack.Material? Find(string model, string? texture, float? warmPixels = null)
+    private HdPack.Material? Find(string model, string? texture, HdPackSource source, float? warmPixels = null)
     {
-        if (!Streaming) return _pack.Resolve(model, texture, _openNative);
-        if (!_pack.TryGetResolved(model, texture, out var material)) StartResolve(model, texture!, warmPixels);
+        if (!Streaming) return source.Pack.Resolve(model, texture, source.OpenNative);
+        if (!source.Pack.TryGetResolved(model, texture, out var material)) StartResolve(model, texture!, source, warmPixels);
         return material;
     }
 
     /// <summary>Separate from <see cref="Find"/>, which every draw calls: the lambda below
     /// would otherwise allocate its closure there each time.</summary>
-    private void StartResolve(string model, string texture, float? warmPixels)
+    private void StartResolve(string model, string texture, HdPackSource source, float? warmPixels)
     {
-        var key = (model.ToLowerInvariant(), texture.ToLowerInvariant());
+        var key = (source, model.ToLowerInvariant(), texture.ToLowerInvariant());
         if (!_resolving.TryGetValue(key, out var pending))
-            _resolving[key] = (Task.Run(() => _pack.Resolve(model, texture, _openNative)), warmPixels);
+            _resolving[key] = (Task.Run(() => source.Pack.Resolve(model, texture, source.OpenNative)), warmPixels);
         else if (warmPixels is not null) _resolving[key] = (pending.Task, warmPixels);
     }
 
@@ -142,10 +142,10 @@ public sealed partial class HdMaterialRenderer
             {
                 // Resolve reports expected problems itself. Anything else must not retry every frame.
                 Log($"'{key.Texture}' could not be checked ({task.Exception!.InnerException!.Message}); using native material");
-                _pack.Reject(key.Model, key.Texture);
+                key.Source.Pack.Reject(key.Model, key.Texture);
                 continue;
             }
-            if (warmPixels is { } pixels && Mode != HdDrawMode.Off) Warm(key.Model, key.Texture, pixels);
+            if (warmPixels is { } pixels && Mode != HdDrawMode.Off) Warm(key.Model, key.Texture, pixels, key.Source);
         }
     }
 
@@ -167,7 +167,7 @@ public sealed partial class HdMaterialRenderer
             foreach (var (model, texture) in textures())
             {
                 if (Volatile.Read(ref _prewarmGeneration) != generation) break;
-                if (_pack.Resolve(model, texture, _openNative) is not { Compressed: true } material || found.ContainsKey(material.Key)) continue;
+                if (_main.Pack.Resolve(model, texture, _main.OpenNative) is not { Compressed: true } material || found.ContainsKey(material.Key)) continue;
                 try
                 {
                     var headers = new StreamHeaders([], ReadHeaders(material, names));
