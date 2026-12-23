@@ -74,6 +74,9 @@ The `.cvh` convex hulls enter here: `HitTest::Create(fileName, …)`
 whose shape index *is* the sub-hull selector (`c_htsConvexHullMin=0 …
 c_htsConvexHullMax=127`, `Utility.h:691-701`). So for a hull-bodied model,
 `ShapeTrue == nHulls` and each concrete test shape `0…nHulls-1` names one sub-hull.
+`HitTest::Load` negates x of every hull centre (`HitTest.cpp:715`) and vertex (`:735-737`)
+as it reads them. The port keeps file values in `CvhFile` and does this once, in
+`Collider`'s support geometry (P1171, `COLLISION_MIRROR_P1171.md`).
 
 `radius`, `ee`, `erm` (`CvhFile.Radius/EllipseEquation/EllipseRadiusMultiplier`):
 

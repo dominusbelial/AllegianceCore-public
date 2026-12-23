@@ -37,11 +37,16 @@ public static class CvhReader
     /// <item><b>Finite floats; radius &gt; 0</b>.</item>
     /// </list>
     /// The C++ loads hulls by iterating <c>hullID = nHulls-1 → 0</c>
-    /// (<c>HitTest.cpp:701</c>) but still reads the file in order, so on-disk
-    /// hull order is file order; storage reversal is an internal layout detail
-    /// and is not reproduced. Likewise the sign flips the C++ applies to
-    /// <c>center.x</c>, vertex <c>x</c>, frame position/forward are render-time
-    /// transforms and are <b>not</b> applied to the parsed values.
+    /// (<c>HitTest.cpp:701</c>) but only counts with it: it reads the file in order
+    /// and stores in order (<c>*(ppsh++) = psh</c>, <c>:718</c>), so hull index is
+    /// file order there and here.
+    /// <para>The parsed values are the <b>raw file values</b>. Native changes signs
+    /// while loading, and those signs are simulation geometry, not a render
+    /// transform: x of every centre (<c>:715</c>) and vertex (<c>:735-737</c>), and
+    /// x of each frame position and y/z of each frame forward (<c>:796-801</c>). The
+    /// port applies them where the values enter the simulation:
+    /// <see cref="Collider"/> for hulls, <see cref="HullLandingBay.Transform"/> for
+    /// frames. Anything else that reads <see cref="CvhFile.Hulls"/> gets file space.</para>
     /// </remarks>
     public static CvhFile Parse(string text)
     {

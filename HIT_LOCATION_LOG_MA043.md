@@ -13,8 +13,9 @@ before deciding whether damage to separate parts (engines, weapons) makes sense.
 - **But most ships have only one part.** 371 of the 447 hull types in the core (`PCore001.igc`), nearly all
   fighters, scouts and interceptors. For those the part number says nothing. The log therefore also keeps the
   **contact point** in the ship's own frame, which works for every hull.
-- **The port's collision hulls are mirrored left to right.** This is an existing bug, found here and **not
-  fixed** here, because fixing it changes what gets hit. See "Found on the way".
+- **The port's collision hulls were mirrored left to right** when this was measured. P1171 fixed it
+  (`COLLISION_MIRROR_P1171.md`). The part numbers are the same, but **left and right swap**: the tables below
+  now name the side each part is really on. A log written before P1171 has the sign of x in `at` reversed.
 
 ## How to use it
 
@@ -87,8 +88,8 @@ output is in `docs/reports/MA043_assets/tables.txt`.
 | 0 | tail | 249 | 27.5% | 10.9 |
 | 1 | middle of the body | 8 | 0.9% | 4.6 |
 | 2 | nose | 62 | 6.9% | 6.6 |
-| 3 | right wing | 242 | 26.8% | 20.9 |
-| 4 | left wing | 343 | 37.9% | 9.5 |
+| 3 | left wing | 242 | 26.8% | 20.9 |
+| 4 | right wing | 343 | 37.9% | 9.5 |
 
 **Medium: Bomber** (`bom400`, length 32): 2,527 hits, 1,727 on a part
 
@@ -96,7 +97,7 @@ output is in `docs/reports/MA043_assets/tables.txt`.
 | --- | --- | ---: | ---: | ---: |
 | 0 | rear half | 947 | 54.8% | 7.2 |
 | 1 | front half | 738 | 42.7% | 11.0 |
-| 2 | side pod | 42 | 2.4% | 15.0 |
+| 2 | right side pod | 42 | 2.4% | 15.0 |
 
 **Large: Devastator** (`cap405`, length 225): 4,037 hits, 1,095 on a part
 
@@ -104,22 +105,23 @@ output is in `docs/reports/MA043_assets/tables.txt`.
 | --- | --- | ---: | ---: | ---: |
 | 0 | centre hull | 512 | 46.8% | 5.8 |
 | 1 | gun under the centre | 0 | 0.0% | - |
-| 2 | right side hull | 54 | 4.9% | 22.0 |
-| 3 | left side hull | 340 | 31.1% | 5.8 |
-| 4 | upper left fin | 61 | 5.6% | 8.2 |
-| 5 | upper right fin | 1 | 0.1% | 110.0 |
-| 6 | lower right fin | 0 | 0.0% | - |
-| 7 | lower left fin | 17 | 1.6% | 4.4 |
+| 2 | left side hull | 54 | 4.9% | 22.0 |
+| 3 | right side hull | 340 | 31.1% | 5.8 |
+| 4 | upper right fin | 61 | 5.6% | 8.2 |
+| 5 | upper left fin | 1 | 0.1% | 110.0 |
+| 6 | lower left fin | 0 | 0.0% | - |
+| 7 | lower right fin | 17 | 1.6% | 4.4 |
 | 8 | ridge on top | 110 | 10.0% | 4.5 |
 
-The place names are my reading of the picture. Left and right are as the port has them today. The Devastator's
-shares lean on a few long attacks from one side, so do not balance anything on them.
+The place names are my reading of the picture. P1171 corrected left and right. The hits themselves were made
+against the mirrored hulls, so the shares per side are not those of the game today. The Devastator's shares lean on a few long attacks from one side, so do not balance anything on them.
 
 ![Coloured parts](docs/reports/MA043_assets/parts.png)
 
 Per ship, two rows: Fighter/Bomber, Bomber, Devastator. Views: from above with the nose up, from the right, from
 behind. Upper row: the drawn ship, coloured by nearest part, with the logged hits as white dots (dots on the far
-side are drawn too). Lower row: the parts the server tests, over a faint ship.
+side are drawn too). Lower row: the parts the server tested then, mirrored, over a faint ship. The corrected
+picture is `docs/reports/P1171_assets/parts.png`.
 
 ### For MA-044
 
@@ -127,18 +129,18 @@ side are drawn too). Lower row: the parts the server tests, over a faint ship.
   has no engine marks, and one part holds the engine and the hull around it.
 - "One fighter" needs care: almost every fighter has a single part. The Fighter/Bomber is an exception.
 - For the single-part ships, naming has to start from the contact point (rear third, wing tips). The point is logged.
-- Settle the mirroring first. After a fix, "left" and "right" swap for every part number.
+- The mirroring is settled (P1171): "left" and "right" have swapped for every part number since the first version of this report.
 
 ## Found on the way
 
-**The collision hull is mirrored left to right.** Native negates x for each hull centre and vertex when it loads the
-file (`Allegiance/src/_Utility/HitTest.cpp:712-715`, `:733-737`). The port keeps the file's x in
-`src/Allegiance.Core/Collision/Collider.cs`, although it does flip the gun mounts and docking bays. The Bomber shows it:
+**The collision hull was mirrored left to right (fixed by P1171).** Native negates x for each hull centre and vertex when
+it loads the file (`Allegiance/src/_Utility/HitTest.cpp:715`, `:735-737`). The port kept the file's x in
+`src/Allegiance.Core/Collision/Collider.cs`, although it did flip the gun mounts and docking bays. The Bomber shows it:
 its side pod is drawn on the right, and the dots of real hits hang in empty space on the left.
 
 I compared 179 ship models with their drawn mesh. Mirroring like native fits better on 37, worse on none, and makes no
 difference on the rest (`docs/reports/MA043_assets/mirror.txt`). The largest gap is 7% of the ship's radius. Stations
-and asteroids go through the same code; I did not measure them.
+and asteroids go through the same code; P1171 measured them too, and they were worse off.
 
 **The plan** did not mention either point. I added both to pillar P6 in `docs/plans/MODERN_ALLEGIANCE_PLAN.md`.
 
@@ -191,7 +193,6 @@ temporary folder and changed neither.
 
 ## What still needs a person
 
-1. **Decide on the mirrored collision hulls.** It is a parity bug, but the fix changes what gets hit and needs its own
-   task with new goldens.
+1. ~~Decide on the mirrored collision hulls.~~ Done in P1171.
 2. **Check the place names** in the three tables. MA-044 asks for two people.
 3. **Decide what part damage means for single-part ships** before MA-045, or limit the prototype to hulls with several.

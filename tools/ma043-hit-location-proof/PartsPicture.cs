@@ -53,23 +53,20 @@ internal static class PartsPicture
         {
             var type = core.HullTypes[hullIds[row]];
             var cvh = CvhReader.Parse(File.ReadAllText(Path.Combine(root, type.ModelName + ".cvh")));
-            // File units, scale 1: the mesh and the .cvh share them.
-            var asTested = new Collider(null, Vec.Zero, Vec.Zero, Orientation.Identity, cvh, cvh.Radius, false);
             var mesh = Mesh(Path.Combine(root, type.ModelName + ".mdl"));
-            double tested = Misfit(mesh, asTested, 1f), native = Misfit(mesh, asTested, -1f);
-            // Colour the ship by whichever way round fits it, so the names of the places are right.
-            float side = native < tested ? -1f : 1f;
+            var tested = Tested(cvh);
             float scale = 0.5f * type.Length / cvh.Radius;
             var hits = Contacts(logs, type.HullId).Select(p => p * (1f / scale)).ToArray();
             Console.WriteLine($"[ma043] hull {type.HullId} {type.Name} ({type.ModelName}, {cvh.Hulls.Count} parts): mean gap mesh to parts "
-                + $"as tested {tested:F2}%, x mirrored like native {native:F2}% of the radius; {hits.Length} contact points");
+                + $"as tested {Misfit(mesh, tested, cvh.Radius):F2}%, file x {Misfit(mesh, FromFile(cvh, 1f), cvh.Radius):F2}%, "
+                + $"native x {Misfit(mesh, FromFile(cvh, -1f), cvh.Radius):F2}% of the radius; {hits.Length} contact points");
             for (int i = 0; i < cvh.Hulls.Count; i++)
             {
-                var v = cvh.Hulls[i].Vertices.Select(x => x.Position).ToArray();
+                var v = Corners(cvh.Hulls[i], -1f);
                 Console.WriteLine($"[ma043]   part {i}: x {v.Min(p => p.X):F1}..{v.Max(p => p.X):F1}  y {v.Min(p => p.Y):F1}..{v.Max(p => p.Y):F1}  "
-                    + $"z {v.Min(p => p.Z):F1}..{v.Max(p => p.Z):F1} (as tested)");
+                    + $"z {v.Min(p => p.Z):F1}..{v.Max(p => p.Z):F1} (native x)");
             }
-            var ship = mesh.Select(t => t with { Part = Nearest((t.A + t.B + t.C) * (1f / 3f), asTested, side) }).ToArray();
+            var ship = mesh.Select(t => t with { Part = Nearest((t.A + t.B + t.C) * (1f / 3f), tested) }).ToArray();
             var parts = cvh.Hulls.SelectMany((h, i) => Faces(h, i)).ToArray();
             for (int view = 0; view < 3; view++)
             {
@@ -83,30 +80,56 @@ internal static class PartsPicture
         WritePng(outPath, canvas);
     }
 
-    /// <summary>Print which hulls are lopsided, so a mirrored collision hull is off for them.</summary>
+    /// <summary>P1171 — how well the collision file fits the drawn mesh with the file's x and with
+    /// native's negated x, for every ship, station and asteroid model, and which of the two the
+    /// collision code tests.</summary>
     internal static void Mirror()
     {
         string root = ExternalPaths.Resolve(ExternalResourceKind.Artwork);
         var core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(root, "PCore001.igc")));
-        int models = 0, better = 0, worse = 0;
-        foreach (var group in core.HullTypes.Values.GroupBy(h => h.ModelName).OrderBy(g => g.Key))
+        Compare("ship", core.HullTypes.Values.Select(h => (h.ModelName, h.Name)));
+        Compare("station", core.StationTypes.Values.Select(t => (t.ModelName, t.Name)));
+        // Every rock mesh in the artwork; maps name their own, so the generator's table is not the whole list.
+        Compare("asteroid", Directory.EnumerateFiles(root, "*.cvh").Select(p => Path.GetFileNameWithoutExtension(p)!)
+            .Where(n => System.Text.RegularExpressions.Regex.IsMatch(n, "^(n?bgrnd[0-9]+|drgrock|tacrock)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            .Select(n => (n, "")));
+
+        // Not the mirror, but it decides whether a station is hit where it is drawn: maps turn stations
+        // (MissionMapGenerator.GenerateStarbase: forward +Z, up +X) and the collision passes do not.
+        var turned = new Orientation();
+        turned.Set(new Vec(0, 0, 1), new Vec(1, 0, 0));
+        var placed = core.StationTypes.Values.Select(t => t.ModelName).Distinct()
+            .Where(n => File.Exists(Path.Combine(root, n + ".cvh")) && File.Exists(Path.Combine(root, n + ".mdl")))
+            .AsParallel().WithDegreeOfParallelism(6).Select(n =>
+            {
+                var cvh = CvhReader.Parse(File.ReadAllText(Path.Combine(root, n + ".cvh")));
+                var drawn = Mesh(Path.Combine(root, n + ".mdl")).Select(t => new Triangle(t.A * turned, t.B * turned, t.C * turned, 0)).ToArray();
+                return (File: Misfit(drawn, FromFile(cvh, 1f), cvh.Radius), Native: Misfit(drawn, FromFile(cvh, -1f), cvh.Radius));
+            }).ToArray();
+        Console.WriteLine($"[p1171] station as generated maps turn it, collided unturned: mean gap file x {placed.Average(r => r.File):F3}%, "
+            + $"native x {placed.Average(r => r.Native):F3}%; native x better on {placed.Count(r => r.File - r.Native >= 0.05)}, worse on {placed.Count(r => r.Native - r.File >= 0.05)}");
+
+        void Compare(string kind, IEnumerable<(string Model, string Name)> types)
         {
-            string cvhPath = Path.Combine(root, group.Key + ".cvh"), mdlPath = Path.Combine(root, group.Key + ".mdl");
-            if (!File.Exists(cvhPath) || !File.Exists(mdlPath)) continue;
-            var cvh = CvhReader.Parse(File.ReadAllText(cvhPath));
-            var collider = new Collider(null, Vec.Zero, Vec.Zero, Orientation.Identity, cvh, cvh.Radius, false);
-            var mesh = Mesh(mdlPath);
-            double tested = Misfit(mesh, collider, 1f), native = Misfit(mesh, collider, -1f);
-            models++;
-            if (Math.Abs(tested - native) < 0.05) continue;         // symmetric enough: no difference either way
-            if (native < tested) better++; else worse++;
-            Console.WriteLine($"{group.Key,-16} as tested {tested,6:F2}%  mirrored like native {native,6:F2}%  {group.First().Name}");
+            var rows = types.GroupBy(t => t.Model).OrderBy(g => g.Key, StringComparer.Ordinal)
+                .Where(g => File.Exists(Path.Combine(root, g.Key + ".cvh")) && File.Exists(Path.Combine(root, g.Key + ".mdl")))
+                .AsParallel().AsOrdered().WithDegreeOfParallelism(6).Select(g =>
+                {
+                    var cvh = CvhReader.Parse(File.ReadAllText(Path.Combine(root, g.Key + ".cvh")));
+                    var mesh = Mesh(Path.Combine(root, g.Key + ".mdl"));
+                    return (Model: g.Key, g.First().Name, File: Misfit(mesh, FromFile(cvh, 1f), cvh.Radius),
+                        Native: Misfit(mesh, FromFile(cvh, -1f), cvh.Radius), Tested: Misfit(mesh, Tested(cvh), cvh.Radius));
+                }).ToArray();
+            foreach (var r in rows.Where(r => Math.Abs(r.File - r.Native) >= 0.05))     // else even enough: no difference
+                Console.WriteLine($"{kind,-9}{r.Model,-16} file x {r.File,6:F2}%  native x {r.Native,6:F2}%  tested {r.Tested,6:F2}%  {r.Name}");
+            Console.WriteLine($"[p1171] {kind}: {rows.Length} models; native x fits the mesh better on {rows.Count(r => r.File - r.Native >= 0.05)}, "
+                + $"worse on {rows.Count(r => r.Native - r.File >= 0.05)}, no difference on {rows.Count(r => Math.Abs(r.File - r.Native) < 0.05)}; "
+                + $"mean gap file x {rows.Average(r => r.File):F3}%, native x {rows.Average(r => r.Native):F3}%, tested {rows.Average(r => r.Tested):F3}%");
         }
-        Console.WriteLine($"[ma043] {models} models; the native mirroring fits the mesh better on {better}, worse on {worse}, no difference on the rest");
     }
 
     /// <summary>The mesh in the ship's frame: the .mdl turned half round, as the client draws it
-    /// (NativeShipRenderer.NoseFlip) and as native's loader comment says (HitTest.cpp:733-735).</summary>
+    /// (NativeShipRenderer.NoseFlip) and as native's loader comment says (HitTest.cpp:735-737).</summary>
     private static Triangle[] Mesh(string path)
     {
         var triangles = new List<Triangle>();
@@ -125,28 +148,40 @@ internal static class PartsPicture
         return new Vec((float)(r * Math.Cos(a)), (float)y, (float)(r * Math.Sin(a)));
     }).ToArray();
 
-    // Largest separation over sampled directions: the distance outside a convex part, negative inside.
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Collider, float[][]> Supports = new();
-    private static float Distance(Vec p, Collider hull, int part)
+    /// <summary>Per part and direction, how far the part reaches: from the file's corners with x times
+    /// <paramref name="side"/>, or from the collision code itself. File units; the mesh shares them.</summary>
+    private static float[][] FromFile(CvhFile cvh, float side) => [.. cvh.Hulls.Select(h =>
     {
-        var support = Supports.GetValue(hull, h => [.. Enumerable.Range(0, h.Hull!.Hulls.Count)
-            .Select(k => Directions.Select(d => h.GetHullExtreme(k, d) * d).ToArray())])[part];
+        var corners = Corners(h, side);
+        return Directions.Select(d => corners.Max(v => v * d)).ToArray();
+    })];
+
+    private static float[][] Tested(CvhFile cvh)
+    {
+        var body = new Collider(null, Vec.Zero, Vec.Zero, Orientation.Identity, cvh, cvh.Radius, false);
+        return [.. Enumerable.Range(0, cvh.Hulls.Count).Select(k => Directions.Select(d => body.GetHullExtreme(k, d) * d).ToArray())];
+    }
+
+    private static Vec[] Corners(CvhHull hull, float side) => [.. hull.Vertices.Select(v => new Vec(v.Position.X * side, v.Position.Y, v.Position.Z))];
+
+    // Largest separation over sampled directions: the distance outside a convex part, negative inside.
+    private static float Distance(Vec p, float[] support)
+    {
         float best = float.NegativeInfinity;
         for (int i = 0; i < Directions.Length; i++) best = Math.Max(best, p * Directions[i] - support[i]);
         return best;
     }
 
-    private static int Nearest(Vec p, Collider hull, float side) => Enumerable.Range(0, hull.Hull!.Hulls.Count)
-        .MinBy(k => Distance(new(p.X * side, p.Y, p.Z), hull, k));
+    private static int Nearest(Vec p, float[][] parts) => Enumerable.Range(0, parts.Length).MinBy(k => Distance(p, parts[k]));
 
     /// <summary>Mean distance of the mesh corners outside the parts, in percent of the radius.</summary>
-    private static double Misfit(Triangle[] mesh, Collider hull, float side) => 100 / hull.OriginalRadius * mesh.SelectMany(t => (Vec[])[t.A, t.B, t.C])
-        .Distinct().Average(p => Math.Max(0, Enumerable.Range(0, hull.Hull!.Hulls.Count).Min(k => Distance(new(p.X * side, p.Y, p.Z), hull, k))));
+    private static double Misfit(Triangle[] mesh, float[][] parts, float radius) => 100 / radius * mesh.SelectMany(t => (Vec[])[t.A, t.B, t.C])
+        .Distinct().Average(p => Math.Max(0, parts.Min(part => Distance(p, part))));
 
     /// <summary>Every triangle of corners with the whole part on one side of it.</summary>
     private static IEnumerable<Triangle> Faces(CvhHull hull, int part)
     {
-        var v = hull.Vertices.Select(x => x.Position).ToArray();
+        var v = Corners(hull, -1f);                                 // ship frame, as native loads it and the server tests it
         for (int a = 0; a < v.Length; a++)
             for (int b = a + 1; b < v.Length; b++)
                 for (int c = b + 1; c < v.Length; c++)

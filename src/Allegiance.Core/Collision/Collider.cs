@@ -183,11 +183,11 @@ public sealed class Collider
         }
     }
 
-    /// <summary><c>BoundingHull::GetCenter(hts)</c> (<c>HitTest.cpp:461-465</c>) — sub-hull center times <see cref="Scale"/>.</summary>
+    /// <summary><c>BoundingHull::GetCenter(hts)</c> (<c>HitTest.cpp:461-465</c>) — sub-hull center times <see cref="Scale"/>, x negated as native loads it.</summary>
     public Vector3 GetCenter(int hts)
     {
         AssertHullShape(hts);
-        return Hull!.Hulls[hts].Center * Scale;
+        return _supports[hts].Center * Scale;
     }
 
     /// <summary>
@@ -266,6 +266,13 @@ public sealed class Collider
     /// (the body of <c>BoundingHull::GetHullExtreme</c>, <c>HitTest.cpp:505-548</c>).
     /// Deliberately deterministic: no temporal-coherence cache, pure function of
     /// the parsed vertices and adjacency.
+    /// <para>P1171 — this is the one place the simulation turns a <c>.cvh</c> hull from file space
+    /// into model space. Native negates x of every hull centre (<c>HitTest.cpp:715</c>) and vertex
+    /// (<c>:735-737</c>) as it loads the file, before it computes the octant extremes
+    /// (<c>:768</c>); <see cref="CvhFile"/> keeps the file's values. Hull, vertex and adjacency
+    /// order stay as in the file, as in native. Nothing here reads a face winding, so the
+    /// reflection needs no reordering. Named frames have their own flip,
+    /// <see cref="HullLandingBay.Transform"/>.</para>
     /// </summary>
     private sealed class HullSupport
     {
@@ -276,7 +283,8 @@ public sealed class Collider
 
         private HullSupport(CvhHull hull)
         {
-            _vertices = hull.Vertices.Select(v => v.Position).ToArray();
+            Center = FlipX(hull.Center);
+            _vertices = hull.Vertices.Select(v => FlipX(v.Position)).ToArray();
             _x = _vertices.Select(v => v.X).ToArray();
             _y = _vertices.Select(v => v.Y).ToArray();
             _z = _vertices.Select(v => v.Z).ToArray();
@@ -285,6 +293,11 @@ public sealed class Collider
         }
 
         public static HullSupport Build(CvhHull hull) => new(hull);
+
+        /// <summary>The sub-hull's centre in model space, unscaled.</summary>
+        public Vector3 Center { get; }
+
+        private static Vector3 FlipX(Vector3 file) => new(-file.X, file.Y, file.Z);
 
         private void ComputeOctantExtremes()
         {

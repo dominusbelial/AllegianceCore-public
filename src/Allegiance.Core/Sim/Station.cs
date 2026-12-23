@@ -380,11 +380,6 @@ public sealed class Station : IStationIgc, ISideVisible
             ? cache.Resolve(lander.HullType.ModelName) : lander.Hull;
         var body = new Collider(lander, Vector3.Zero, Vector3.Zero, lander.Orientation,
             hull, 0.5f * lander.HullType.Length, isStatic: false);
-        // CvhReader retains file coordinates. Native flips vertex X at load
-        // (_Utility/HitTest.cpp:735-737); reflect that local axis before rotating
-        // into ship space. Copy so the ship's actual attitude is untouched.
-        var hitOrientation = lander.Orientation.Copy();
-        if (hull is not null) hitOrientation.SetRight(-hitOrientation.GetRight());
         // stationIGC.cpp:397-407: all convex sub-hulls, or one primitive.
         int kMin = body.TrueShape > 0 ? 0 : body.TrueShape;
         int kMax = body.TrueShape > 0 ? body.TrueShape : body.TrueShape + 1;
@@ -404,7 +399,7 @@ public sealed class Station : IStationIgc, ISideVisible
                 int k = kMin;
                 for (; k < kMax; k++)
                 {
-                    var pMin = body.GetMinExtreme(k, dp, hitOrientation, direction);
+                    var pMin = body.GetMinExtreme(k, dp, body.Orientation, direction);
                     if ((pMin - point) * direction < 0.0f) break;   // stationIGC.cpp:425-430
                 }
                 if (k < kMax) break;

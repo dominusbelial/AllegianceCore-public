@@ -52,9 +52,10 @@ var (savedOut, savedError) = (Console.Out, Console.Error);
 using var runLog = TextWriter.Synchronized(new StreamWriter(Path.ChangeExtension(outPath, ".log")) { AutoFlush = true });
 Console.SetOut(runLog);
 Console.SetError(runLog);
-int spawned = 0, failed = 0;
+int spawned = 0, failed = 0, docks = 0, stuck = 0;
+var tickMs = new List<double>(8192);                            // P1171: match health, to compare two builds
 double simSeconds;
-Dictionary<short, short> kills = [];
+Dictionary<short, (short Kills, short Deaths)> score = [];
 try
 {
     using var server = new Srv { SpawnInitialMinersAtBoot = false };
@@ -90,7 +91,19 @@ try
     Exception? tickError = null;
     var ticker = new Thread(() =>
     {
-        try { while (!stop.IsCancellationRequested) { lock (gate) server.TickSim(); Thread.Sleep(50); } }
+        try
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                lock (gate)
+                {
+                    long started = Stopwatch.GetTimestamp();
+                    server.TickSim();
+                    tickMs.Add(Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+                }
+                Thread.Sleep(50);
+            }
+        }
         catch (Exception e) { tickError = e; }
     }) { IsBackground = true };
     ticker.Start();
@@ -99,11 +112,17 @@ try
         using var manager = new BotManager("127.0.0.1", server.BoundPort);
         int total = 2 * hulls.Sum(h => h.Count);
         var watch = Stopwatch.StartNew();
+        var docked = new Dictionary<short, bool>();
+        var still = new Dictionary<short, (Allegiance.Core.Collision.Vector3 At, double Since, bool Counted)>();
         while (watch.Elapsed.TotalSeconds < seconds)
         {
             if (tickError is not null) throw new InvalidOperationException("server tick failed", tickError);
             Ship[] flying;
-            lock (gate) flying = mission.Sectors.SelectMany(s => s.Models).OfType<Ship>().Where(s => !s.Dead).ToArray();
+            lock (gate)
+            {
+                flying = mission.Sectors.SelectMany(s => s.Models).OfType<Ship>().Where(s => !s.Dead).ToArray();
+                Watch(mission.GetShips());
+            }
             foreach (short side in (short[])[0, 1])
                 foreach (var (hullId, count) in hulls)
                 {
@@ -120,7 +139,31 @@ try
                 }
             Thread.Sleep(500);
         }
-        lock (gate) kills = mission.Sides.ToDictionary(s => s.Id, s => s.Kills);
+        lock (gate) score = mission.Sides.ToDictionary(s => s.Id, s => (s.Kills, s.Deaths));
+
+        // A dock is a flying ship that is in a station at the next look. Stuck is a ship in flight that
+        // stays within 10 units for 15 seconds; each such stay counts once.
+        void Watch(IEnumerable<Ship> ships)
+        {
+            double at = server.SimNow;
+            foreach (var ship in ships)
+            {
+                bool inside = ship.StationId is not null;
+                if (inside && docked.TryGetValue(ship.Id, out bool before) && !before) docks++;
+                docked[ship.Id] = inside;
+                if (inside || ship.Dead || !still.TryGetValue(ship.Id, out var rest) || (ship.Position - rest.At).Length() > 10f)
+                    still[ship.Id] = (ship.Position, at, false);
+                else if (!rest.Counted && at - rest.Since > 15)
+                {
+                    stuck++;
+                    still[ship.Id] = rest with { Counted = true };
+                    var station = mission.Sectors.SelectMany(s => s.StationRuntimes).MinBy(s => (s.Center - ship.Position).Length());
+                    runLog.WriteLine($"[p1171] stuck t={at:F0} ship={ship.Id} side={ship.SideId} hull={ship.HullType.Name} speed={ship.Velocity.Length():F1} "
+                        + $"throttle={ship.Controls.Throttle:F2} at={ship.Position} station={station?.Type.ModelName} side={station?.SideId} "
+                        + $"distance/radius={(station is null ? 0 : (station.Center - ship.Position).Length() / station.Radius):F2}");
+                }
+            }
+        }
         simSeconds = server.SimNow;
     }
     finally { stop.Cancel(); ticker.Join(5000); }
@@ -128,5 +171,8 @@ try
 finally { Console.SetOut(savedOut); Console.SetError(savedError); }
 
 Console.WriteLine($"[ma043] seed={seed} sim={simSeconds:F0}s spawned={spawned} failed={failed} "
-    + $"kills={string.Join(",", kills.Select(k => $"{k.Key}:{k.Value}"))} hits={File.ReadLines(outPath).Count()} log={Path.GetFileName(outPath)}");
+    + $"kills={string.Join(",", score.Select(k => $"{k.Key}:{k.Value.Kills}"))} losses={string.Join(",", score.Select(k => $"{k.Key}:{k.Value.Deaths}"))} "
+    + $"docks={docks} stuck={stuck} ticks={tickMs.Count} tickMs(p50/p95/mean)={Percentile(0.5):F2}/{Percentile(0.95):F2}/{tickMs.Average():F2} hits={File.ReadLines(outPath).Count()} log={Path.GetFileName(outPath)}");
 return 0;
+
+double Percentile(double p) { var sorted = tickMs.Order().ToArray(); return sorted[(int)(p * (sorted.Length - 1))]; }

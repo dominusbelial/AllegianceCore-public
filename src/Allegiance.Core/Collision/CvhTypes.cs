@@ -9,7 +9,7 @@ namespace Allegiance.Core.Collision;
 /// </summary>
 public sealed class CvhHull
 {
-    /// <summary>Hull-local origin, file value (the C++ negates <c>x</c> at load as a render-time transform).</summary>
+    /// <summary>Hull centre, raw file value. Native negates <c>x</c> at load (<c>HitTest.cpp:715</c>); <see cref="Collider"/> does that for the simulation.</summary>
     public required Vector3 Center { get; init; }
 
     /// <summary>Declared vertex count <c>nVertices</c>; also the adjacency index upper bound.</summary>
@@ -25,15 +25,16 @@ public sealed class CvhHull
 /// <summary>
 /// A single vertex plus its adjacency indices. Mirrors <c>ConvexVertex</c>
 /// (<c>src/_Utility/HitTest.cpp:226</c>) but stores indices rather than the
-/// C++ runtime pointer list.
+/// C++ runtime pointer list. The position is the raw file value; native negates
+/// its <c>x</c> at load (<c>HitTest.cpp:735-737</c>), see <see cref="Collider"/>.
 /// </summary>
 public readonly record struct CvhVertex(Vector3 Position, int[] AdjacentIndices);
 
 /// <summary>
 /// A named frame (mount point): <c>FrameDataUTL</c>. Three physical lines per
 /// frame after the hulls: a name line, then a 3-float position line, then a
-/// 3-float forward line. File values kept as-is; the C++ flips signs as a
-/// render transform (<c>src/_Utility/HitTest.cpp:796-801</c>).
+/// 3-float forward line. File values kept as-is; the C++ flips signs at
+/// load (<c>src/_Utility/HitTest.cpp:796-801</c>), see <see cref="HullLandingBay.Transform"/>.
 /// </summary>
 public readonly record struct CvhFrame(string Name, Vector3 Position, Vector3 Forward);
 

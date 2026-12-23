@@ -53,11 +53,12 @@ read; the C++ and 564 files win):
    to its `nAdjacencies`.
 
 The C++ loads hulls by iterating `hullID = nHulls-1 → 0` (`HitTest.cpp:701`)
-but still reads the file in order, so on-disk hull order is file order; the
-storage reversal is internal and is **not** reproduced. The sign flips C++
-applies (`center.x`, vertex `x`, frame `position.x`, `forward.y/z`;
-`HitTest.cpp:714,737,797,800-801`) are render-time transforms for a world that
-yaws models 180°, and are **not** applied to the parsed values here.
+but only counts with it: it reads and stores in file order (`:718`), so hull
+index is file order. The sign flips C++ applies while loading (`center.x`,
+vertex `x`, frame `position.x`, `forward.y/z`; `HitTest.cpp:715,737,797,800-801`)
+are simulation geometry. `CvhReader` keeps the **raw file values**; the port
+applies the signs where they enter the simulation: `Collider` for hull centres
+and vertices (P1171), `HullLandingBay.Transform` for frames.
 
 ### Implementation
 

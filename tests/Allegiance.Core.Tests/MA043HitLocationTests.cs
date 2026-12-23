@@ -30,15 +30,16 @@ public sealed class MA043HitLocationTests
     }
 
     /// <summary>A test ship of radius 10: part 0 is the -X wing, part 1 the long body, part 2 the
-    /// +X wing. Wings reach z = ±2, the body z = ±10.</summary>
+    /// +X wing. Wings reach z = ±2, the body z = ±10. A file holds x with the opposite sign
+    /// (P1171), so the boxes below name the other side.</summary>
     private static readonly CvhFile Winged = new()
     {
         Radius = 10f, EllipseEquation = new(10f, 10f, 10f), EllipseRadiusMultiplier = 10f, Frames = [],
         Hulls =
         [
-            Box(new(-10f, -1f, -2f), new(-2f, 1f, 2f)),
-            Box(new(-2f, -2f, -10f), new(2f, 2f, 10f)),
             Box(new(2f, -1f, -2f), new(10f, 1f, 2f)),
+            Box(new(-2f, -2f, -10f), new(2f, 2f, 10f)),
+            Box(new(-10f, -1f, -2f), new(-2f, 1f, 2f)),
         ],
     };
 

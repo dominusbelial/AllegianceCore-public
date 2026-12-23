@@ -4,6 +4,19 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1171 collision mirror fix (2026-12-23)
+
+One locked Fast sweep: **19,037 tests, 4 failed, 8 not executed, 791.1 s, FAIL** (infrastructure checks passed; factor 1.397).
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3, same hashes | Ledgered host software-GL signature |
+| `SideEliminationLiveTests.Destroying_last_restart_station_eliminates_side_and_declares_winner` | "lethal cross-side hit must destroy the station" (21 s) | changed: pass 3/3; unchanged base: **1 of 3 failed** (19 s) | Ledgered side-elimination family |
+| `P493EnemySpottingLiveTests.Probe_spot_of_cross_side_ship_delivers_status_and_hidden_to_side0_peer` | "probe must come to see the cross-side ship" (6 s) | changed and base: pass 3/3 | Ledgered live-timing family |
+
+Outside Fast: `P694MassEventTickTests.P788c_full_tick_broadcast_mass_events(stationDeath: True, coincident: False)`, both
+`nativeOrder` values, fails its time budget 3/3 on the changed tree and 3/3 on the unchanged base.
+
 ## P1181a — crystal playtest hull, importer fix (2026-12-23)
 
 One Fast sweep, 19,030 cases, 1005.0 s, on a machine shared with other sessions, tools build 0 failed: 6 failed, 15 over the 10 s limit.

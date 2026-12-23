@@ -2375,6 +2375,14 @@ list in **reverse**.
   the table per hull; `tools/ma043-hit-location-proof/Program.cs` runs a local match and draws the
   coloured parts. Report: `HIT_LOCATION_LOG_MA043.md`.
 
+- **File space and model space of a `.cvh` (P1171)** — native negates x of every hull centre and vertex as it
+  loads the file (`_Utility/HitTest.cpp:715,735-737`). `src/Allegiance.Core/Collision/CvhReader.cs` keeps the
+  raw file values ("file space", for tools and the Rust fixtures);
+  `src/Allegiance.Core/Collision/Collider.cs` flips once, for everything the simulation collides ("model
+  space"). Named frames flip in `src/Allegiance.Core/Collision/HullLandingBay.cs`. Do not flip again in a
+  caller. Tests: `tests/Allegiance.Core.Tests/P1171CollisionMirrorTests.cs`; measurement:
+  `tools/ma043-hit-location-proof/PartsPicture.cs` (`mirror`). Report: `COLLISION_MIRROR_P1171.md`.
+
 - **Perpetual public battle and play log (P1071)** — default-off bounded asynchronous
   monthly JSONL logging in `src/Allegiance.Server/PlayLog.cs`, wired to accepted joins,
   native score deltas, disconnects and match boundaries by
