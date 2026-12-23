@@ -47,6 +47,16 @@ change, off by default; no client change.
 | `P862bFlareOcclusionTests.Samples_within_a_small_rectangle_share_one_readback` | 0 readbacks, expected 2 | pass / pass / pass | **New.** Probably load, like the FO1 row; P1166 does not touch rendering |
 | `BS1BenchmarkSharingTests.Timeout_retains_payload_and_retries_without_waiting_forever` | 7.8 s, limit 5 s | pass / pass / pass | Ledgered |
 | `P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes` | 3,056 B against zero | pass / pass / pass | Ledgered allocation flake, same byte count |
+## P1157 — crystal core builder and fighter (2026-12-23)
+
+One Fast sweep: **18,850 cases; 18,839 passed / 4 failed / 7 not executed, 849.2 s, FAIL** (Fast infrastructure checks PASS;
+P744 factor 1.455; 12 cases over the 10 s limit). SDK 10.0.405, shared machine.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail; also fail with P1157's client change taken out | Ledgered golden mismatch, same hashes |
+| `P1042bScreenChromeTests.View_and_career_chrome_allocate_nothing_per_frame` | 3728 bytes, expected 0 | pass / pass (second run without the client change) | Ledgered allocation-under-load family |
+| `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | filter not matched | pass / pass / pass | Ledgered |
 
 ## MA007 — desktop quick play (2026-12-23)
 

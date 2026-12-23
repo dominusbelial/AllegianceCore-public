@@ -1,0 +1,31 @@
+[
+  {
+    "note": "Crystal Lance: energy only, no ammo, two shots per second. Part mask 1 fits every fixed gun mount.",
+    "set": {
+      "ID": 1010,
+      "READY TIME": 0.25,
+      "BURST TIME": 0.5,
+      "ENERGY PER SHOT": 24,
+      "DISPERSION": 0,
+      "AMMO PER SHOT": 0,
+      "PROJECTILE TYPE ID": 1010,
+      "ACTIVATE SFX ID": 104,
+      "SHOT SFX ID": 24,
+      "BURST SFX ID": 64,
+      "MASS": 1,
+      "SIGNATURE": 2,
+      "SUCCESSOR PART ID": -1,
+      "PART MASK": 1,
+      "INVENTORY MODEL": "invsweapon",
+      "PRICE": 0,
+      "TIME TO BUILD": 0,
+      "MODEL NAME": "wep07",
+      "ICON NAME": "part",
+      "NAME": "Crystal Lance",
+      "DESCRIPTION": "Grown lasing crystal. Slow, heavy beam.",
+      "GROUP": 0,
+      "TECH REQUIRED": [399],
+      "TECH EFFECT": []
+    }
+  }
+]

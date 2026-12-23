@@ -1,0 +1,12 @@
+[
+  {
+    "note": "Stations, pod, miner and tech are borrowed from Dreghklar for the first playable. The crystal bit is in both masks: without it in NODEV a match with research off could not buy the fighter.",
+    "copyFrom": { "ID": 1 },
+    "set": {
+      "ID": 150,
+      "NAME": "Crystal Parasite",
+      "STARTING TECH": { "add": [399] },
+      "STARTING TECH NODEV": { "add": [399] }
+    }
+  }
+]

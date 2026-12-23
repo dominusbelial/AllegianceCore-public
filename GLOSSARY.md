@@ -5176,6 +5176,19 @@ list in **reverse**.
   byte-identical after `.igc → text → .igc`. Certified by
   `tests/Allegiance.Core.Tests/P870Core2TxtTests.cs` and
   `tests/Allegiance.Core.Tests/P870StaticCoreLoaderTests.cs`.
+- **Expansion core (P1157/P1158)** — a stock static core plus our own rows, built
+  locally and never committed. `expansions/crystal/expansion.json` reserves ids and
+  tech bits and names stand-in art; `expansions/crystal/rows/` holds the rows
+  (civ 150 Crystal Parasite, hull 1500, Lance part and projectile 1010, tech bit
+  399). `tools/core2txt/ExpansionBuilder.cs` checks and compiles,
+  `tools/build-crystal-core.sh` runs it and can make a playable artwork overlay.
+  Off by default: `staticCore=PCrys001.igc` turns it on. The client's hull tables
+  follow the mission's core (`UseCatalogHulls`,
+  `src/Allegiance.ClientCore.Game/Game1.Orders.cs`). Native: `Text2Core`
+  (`missionigc.cpp:2358`), starting techs (`missionigc.cpp:3869-3883`). Tests:
+  `tests/Allegiance.Core.Tests/P1157ExpansionBuilderTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/P1158CrystalFighterLiveTests.cs`;
+  captures: `tools/p1158-crystal-proof/`. Report: `CRYSTAL_CORE_P1157.md`.
 
 ## 8. Parity matrices (`docs/parity`)
 

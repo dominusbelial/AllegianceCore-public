@@ -54,4 +54,7 @@ public readonly record struct ExpandedPartData(short PartId, short Amount, byte 
     /// (<c>_Utility/Utility.h:1311-1327</c>). Used when a caller wants a part
     /// recorded as already fully mounted on its slot.</summary>
     public const byte FullyMounted = 240;
+
+    /// <summary>Native's readiness test, <c>GetMountedFraction() >= 1</c> (<c>WinTrek/trekigc.cpp:843</c>).</summary>
+    public bool IsFullyMounted => FractionMounted >= FullyMounted;
 }

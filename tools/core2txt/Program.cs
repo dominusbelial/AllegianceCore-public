@@ -10,6 +10,8 @@ namespace Allegiance.Tools.Core2Txt;
 ///   core2txt Text2Core &lt;textDir&gt; [out.igc]   text folder → .igc
 ///   core2txt SelfTest  &lt;core.igc&gt;...         per-core byte-identity check
 ///   core2txt SelfTest --all [artworkDir]    every static core in the corpus
+///   core2txt Expand &lt;folder&gt; &lt;stock.igc&gt; &lt;outDir&gt; [--overlay [--art &lt;dir&gt;]]
+///                                           stock core + new rows → expansion core (P1157)
 ///
 /// Mirrors native AllSrv -Core2Text / -Text2Core (FedSrv/FedSrv.CPP:10385-10480).
 /// </summary>
@@ -82,9 +84,46 @@ public static class Program
                 Console.WriteLine($"{total - bad}/{total} static cores byte-identical");
                 return bad == 0 ? 0 : 1;
             }
+            case "expand":
+                return Expand(args[1..]);
             default:
                 Console.Error.WriteLine($"unknown command '{args[0]}'");
                 return Usage();
+        }
+    }
+
+    /// <summary>P1157: build an expansion core, or a playable artwork overlay around it.</summary>
+    private static int Expand(string[] args)
+    {
+        bool overlay = args.Length > 3 && args[3] == "--overlay";
+        string? ownArt = args.Length == 6 && overlay && args[4] == "--art" ? args[5] : null;
+        if (args.Length != (ownArt is not null ? 6 : overlay ? 4 : 3)) return Usage();
+        var (folder, stock, outDir) = (args[0], args[1], args[2]);
+        try
+        {
+            List<string> standIns = overlay ? ExpansionBuilder.WriteOverlay(stock, folder, outDir, ownArt) : [];
+            // An overlay already holds the core. Building it once more proves the build repeats.
+            string? first = overlay
+                ? ExpansionBuilder.Hex(File.ReadAllBytes(Path.Combine(outDir, ExpansionBuilder.ReadManifest(folder).Output)))
+                : null;
+            var (build, path) = ExpansionBuilder.BuildTo(stock, folder, outDir);
+            if (first is not null && first != build.Sha256)
+                throw new ExpansionException(["two builds gave different files"]);
+            foreach (var (type, id) in build.Added) Console.WriteLine($"added {type} {id}");
+            foreach (string standIn in standIns) Console.WriteLine($"PLACEHOLDER ART: {standIn}");
+            Console.WriteLine($"wrote {path} version {build.Version} sha256 {build.Sha256}");
+            return 0;
+        }
+        catch (ExpansionException e)
+        {
+            foreach (string p in e.Problems) Console.Error.WriteLine($"error: {p}");
+            Console.Error.WriteLine($"expansion not built: {e.Problems.Count} problem(s)");
+            return 1;
+        }
+        catch (IOException e)
+        {
+            Console.Error.WriteLine($"error: {e.Message}");
+            return 1;
         }
     }
 
@@ -92,7 +131,8 @@ public static class Program
     {
         Console.Error.WriteLine(
             "usage: core2txt Core2Text <core.igc> [outDir] | Text2Core <textDir> [out.igc] | " +
-            "SelfTest <core.igc>... | SelfTest --all [artworkDir]");
+            "SelfTest <core.igc>... | SelfTest --all [artworkDir] | " +
+            "Expand <folder> <stock.igc> <outDir> [--overlay [--art <dir>]]");
         return 2;
     }
 }

@@ -594,7 +594,7 @@ public sealed partial class Game1
                 _infoWeaponNames[part.PartId] = name = Rendering.ShopLayout.AsciiSafe(part.Name);
             slots.Add(new Flight.WeaponSlotDescriptor(
                 p.MountId, name, consumes, p.Amount,
-                p.FractionMounted == 255 && (part.Type is not DataPartTypeIGC.MissileLauncher || _session.World.MissileLock.IsReady),
+                p.IsFullyMounted && (part.Type is not DataPartTypeIGC.MissileLauncher || _session.World.MissileLock.IsReady),
                 // P1038 — the Jet stores block shows a launcher's count and arming state.
                 IsLauncher: launcher));
         }

@@ -1,0 +1,23 @@
+[
+  {
+    "note": "Crystal Lance shot. Damage type 3. 'laserstreak' is a name for the beam renderer (P1164); until then expansion.json gives it a stock bolt texture.",
+    "set": {
+      "ID": 1010,
+      "POWER": 12.8,
+      "BLAST POWER": 0,
+      "BLAST RADIUS": 0,
+      "SPEED": 625,
+      "LIFE SPAN": 1,
+      "DAMAGE TYPE": 3,
+      "ABSOLUTE": true,
+      "DIRECTIONAL": false,
+      "WIDTH": 3,
+      "AMBIENT SFX ID": -1,
+      "COLOR R G B A PCT": [1, 0.04, 0, 1],
+      "RADIUS": 2,
+      "ROTATION": 0,
+      "MODEL NAME": "",
+      "TEXTURE NAME": "laserstreak"
+    }
+  }
+]

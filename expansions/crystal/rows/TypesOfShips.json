@@ -1,0 +1,16 @@
+[
+  {
+    "note": "Flight model of stock hull 515, the Belters fighter (not a Dreghklar ship; the balance pass may want another). Own hull id and model name, no successor (515 upgrades into other native fighters), available from the start.",
+    "copyFrom": { "ID": 515 },
+    "set": {
+      "ID": 1500,
+      "SUCCESSOR HULL ID": -1,
+      "PREFERRED PART TYPES": [1010, 23, 80, 13, 113, 150],
+      "MODEL NAME": "cryfig01",
+      "NAME": "Crystal Fighter",
+      "DESCRIPTION": "A fighter overgrown by the crystal, with two Lances grown into its hull.",
+      "TECH REQUIRED": [399],
+      "TECH EFFECT": []
+    }
+  }
+]

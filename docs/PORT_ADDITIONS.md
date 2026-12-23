@@ -306,3 +306,4 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Benchmark launch mode | tooling | `--benchmark` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:43` | `docs/reports/P729_BENCHMARK.md` |
 | Machine sizing calibration | tooling | `--calibrate` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:47` | `docs/reports/P889_REPORT.md` |
 | Showcase performance panel | presentation | game-over `O` panel | Showcase shown; else hidden | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:49` | `docs/reports/P789_SHOWCASE_BENCHMARK_MERGE.md` |
+| Crystal Parasite core (civ 150, Crystal Fighter 1500, Crystal Lance 1010) | content | `staticCore=PCrys001.igc` / `--staticcore`; built locally with `tools/build-crystal-core.sh` | off: `PCore001.igc` | `src/Allegiance.Server/ServerConfig.cs:1313`; `expansions/crystal/expansion.json:1` | `CRYSTAL_CORE_P1157.md`; approval pending |

@@ -1,0 +1,4 @@
+[
+  { "note": "Left Lance.", "copyFrom": { "SHIP TYPE ID": 515, "FRAME NAME": "lwepemt" }, "set": { "SHIP TYPE ID": 1500 } },
+  { "note": "Right Lance.", "copyFrom": { "SHIP TYPE ID": 515, "FRAME NAME": "rwepemt" }, "set": { "SHIP TYPE ID": 1500 } }
+]

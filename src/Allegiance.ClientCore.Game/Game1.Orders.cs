@@ -52,7 +52,18 @@ public sealed partial class Game1
         _missionCatalogCore = core;
         _shopCatalog = ShopCatalog.FromCore(core);
         _projectileTypes = core.ProjectileTypes;
+        // P1158 — the ships, HUD and radar read the mission's hulls too, so a hull that
+        // only the mission's core has is drawn with its own model and icon.
+        UseCatalogHulls();
+        _shieldEllipseById.Clear();
+        if (_radarIconNames is not null) _radarIconNames = new RadarIconNameCache(_shopCatalog, _hullById);
     }
 
+    /// <summary>Hull id → hull row (P566) and real Length (P333) of the current catalogue.</summary>
+    private void UseCatalogHulls()
+    {
+        _hullById = _shopCatalog?.Hulls.ToDictionary(h => h.HullId) ?? [];
+        _hullLengthById = _hullById.ToDictionary(h => h.Key, h => h.Value.Length);
+    }
 
 }

@@ -1,0 +1,20 @@
+{
+  "name": "Crystal Parasite",
+  "base": { "file": "PCore001.igc", "sha256": "f73aa7bbce7414140f6691366f8829ea58829727660a8a86c114b29a83a55de8" },
+  "output": "PCrys001.igc",
+
+  // Ids this expansion may use, per id space. A row outside its range fails the build.
+  "reservedIds": {
+    "civilization": [150, 159],
+    "part": [1010, 1049],
+    "projectile": [1010, 1049],
+    "hull": [1500, 1549]
+  },
+  // Tech bits no stock record uses. 399 = "grown by the crystal"; 396-398 are kept free for the cure and later tiers.
+  "reservedTechBits": [396, 397, 398, 399],
+
+  // PLACEHOLDER ART: our model name -> the stock model that stands in until a real file with our name exists.
+  "modelFallbacks": { "cryfig01": "fig30" },
+  // The Lance's beam is drawn by P1164, which knows the name 'laserstreak'. Until then it is a stock Disruptor bolt.
+  "textureFallbacks": { "laserstreak": "f20" }
+}

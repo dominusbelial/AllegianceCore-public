@@ -422,16 +422,9 @@ public sealed partial class Game1
         // instead of appearing mid-flight as gem loot.
         if (_shopCatalog is { } sc)
             Rendering.TreasureVisualResolver.SelfCheck(sc, s => Console.WriteLine(s));
-        // P333 — cache hull id → real Length for render-scale normalization.
-        _hullLengthById = _shopCatalog is null
-            ? new Dictionary<short, float>()
-            : _shopCatalog.Hulls.ToDictionary(h => h.HullId, h => h.Length);
+        UseCatalogHulls();
         if (_shopCatalog is null)
             Console.WriteLine("[monogame] P333 ship scaling DISABLED — artwork core unavailable, every ship renders at scale 1");
-        // P566 — hull id → real DataHullTypeIGC for native ship resolution.
-        _hullById = _shopCatalog is null
-            ? new Dictionary<short, DataHullTypeIGC>()
-            : _shopCatalog.Hulls.ToDictionary(h => h.HullId);
         // P871 / SIM-0223 — wire the core-type preload requests (native
         // WinTrekClient::Preload, trekigc.cpp:4912-4937, called from
         // Igc/hullTypeIGC.cpp:49-51 and Igc/modelIGC.cpp) to the client content

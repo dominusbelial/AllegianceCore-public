@@ -28,6 +28,8 @@
   <ItemGroup>
     <None Update="Fixtures/P701StationModels.json" CopyToOutputDirectory="PreserveNewest" />
     <Using Include="Xunit" />
+    <!-- P1158: the live crystal test builds its own core and artwork overlay. -->
+    <ProjectReference Include="../../tools/core2txt/core2txt.csproj" />
     <Compile Include="../_shared/P1132AutoLaunchLoadoutTests.cs" Link="_shared/P1132AutoLaunchLoadoutTests.cs" />
     <Compile Include="../_shared/P1131CommandViewFixture.cs" Link="_shared/P1131CommandViewFixture.cs" />
     <Compile Include="../_shared/P1131BSceneFixture.cs" Link="_shared/P1131BSceneFixture.cs" />

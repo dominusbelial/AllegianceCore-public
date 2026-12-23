@@ -19,6 +19,7 @@ native headers, comments, column order and `%g` float spelling) and back into a
     core2txt Text2Core  <textDir> [out.igc]    # text folder -> .igc
     core2txt SelfTest   <core.igc> ...         # byte-identity check per core
     core2txt SelfTest   --all [artworkDir]     # every static core in the corpus
+    core2txt Expand     <folder> <stock.igc> <outDir> [--overlay [--art <dir>]]   # stock core + new rows
 
 `Core2Text` mirrors native: the folder (default `<core>.txt`) holds one CSV per
 object table — `Constants`, `GlobalAttributes`, `ShipsSFX`, `StationsSFX`,
@@ -28,6 +29,22 @@ object table — `Constants`, `GlobalAttributes`, `ShipsSFX`, `StationsSFX`,
 `TypesOfDrones`, `Civilizations`, `TypesOfTreasures`. As in native, an optional
 `BitsOfTechs.csv` / `BitsOfParts.csv` placed in that folder switches tech/part
 masks from raw hex/decimal to the named form (and back).
+
+## Expansion cores (P1157)
+
+`Expand` adds the rows of a folder such as `expansions/crystal/` to a stock core and writes a new core.
+`tools/build-crystal-core.sh` runs it with your own artwork. The folder holds only our rows:
+
+- `expansion.json`: the stock file and its sha256, the output name, the reserved id ranges and tech bits, and the stock art
+  that stands in for art we do not have yet (`modelFallbacks`, `textureFallbacks`).
+- `rows/<Table>.json`: `{ "note", "copyFrom": { column: value }, "set": { column: value } }`. `copyFrom` takes every other
+  column from the one stock row it matches, read from your stock core at build time. A tech column takes a list of bits
+  (exactly these) or `{ "add": [..], "remove": [..] }`, which changes the copied mask.
+
+Stock records keep their bytes and their order; new records follow them. The version word comes from the content, so the same
+input gives the same file. All problems are listed together and nothing is written. `--overlay` makes a playable artwork
+folder of links plus the new core; `--art <dir>` puts real files in place of the stand-ins. Built cores hold original game
+data: never commit one.
 
 ## Round-trip fidelity and the `.coremeta` sidecar
 
