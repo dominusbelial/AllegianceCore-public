@@ -1,0 +1,397 @@
+using System.Buffers.Binary;
+using System.Diagnostics;
+using System.IO.Compression;
+using Allegiance.Core.Wire;
+
+namespace Allegiance.ClientCore.Replay;
+
+public enum MatchRecorderState { Waiting, Recording, DiskFull, SizeLimit, Failed, Closed }
+
+public sealed record MatchRecorderOptions
+{
+    public required MatchRecordingLibrary Library { get; init; }
+    public required long LimitBytes { get; init; }
+    public required string GameVersion { get; init; }
+    /// <summary>Texts that must not reach the file: the password typed, the host connected to.</summary>
+    public IReadOnlyList<string?> Secrets { get; init; } = [];
+    /// <summary>The local player's side, read on the writer thread.</summary>
+    public Func<short?>? Side { get; init; }
+    /// <summary>Map name to use when the server does not name one.</summary>
+    public string? MapName { get; init; }
+    /// <summary>Test seam for a disk that fails.</summary>
+    public Func<string, Stream>? Create { get; init; }
+}
+
+/// <summary>
+/// MA-039 — records the matches of one connection, one file per match.
+/// <para>The receive thread only copies each delivery into a growing buffer under a lock that is held for a copy or a
+/// swap. A background thread takes the messages apart, drops and cleans what must not be kept
+/// (<see cref="MatchRecordingPrivacy"/>), packs and writes. Nothing here can throw into, or wait for, the game: a
+/// disk error ends the recording and is reported by <see cref="State"/>.</para>
+/// <para>A file begins when the match does. What the server sent before that (the join burst) is held in memory and
+/// becomes the first moment of the file. The server sends GAME_OVER, then the stage Over, then the next match's world
+/// on the same connection (<c>Server.DeclareGameOver</c>, <c>RotateMissionAfterGameOver</c>; native also queues the
+/// result before it sets the stage, <c>Allegiance/src/FedSrv/fsmission.cpp:3437, :3490</c>), so the stage Over closes
+/// one file and what follows belongs to the next.</para>
+/// </summary>
+public sealed class MatchRecorder : IWireRecorder, IDisposable
+{
+    private const int BlockBytes = 128 * 1024, WakeBytes = 64 * 1024, WakeMs = 500;
+    /// <summary>Most the game may be ahead of a stuck disk, and most kept before a match starts.</summary>
+    private const int MaxBacklogBytes = 64 * 1024 * 1024;
+    /// <summary>Lead-in kept in real time before the start; everything older plays at once.</summary>
+    private const long LeadInMicroseconds = 3_000_000;
+    private const int EntryHead = 12;
+
+    private readonly MatchRecorderOptions _options;
+    private readonly MatchRecordingPrivacy _privacy;
+    private readonly long _start = Stopwatch.GetTimestamp();
+    private readonly Lock _sync = new();
+    private readonly AutoResetEvent _wake = new(false);
+    private readonly Thread _thread;
+    private readonly TaskCompletionSource _done = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private byte[] _in = new byte[256 * 1024], _out = new byte[256 * 1024];
+    private int _inLength;
+    private bool _closing;
+    private MatchResult _closeAs;
+    private volatile int _state = (int)MatchRecorderState.Waiting;
+    private volatile int _deleted;
+    private volatile string? _lastFile;
+
+    // Writer thread only from here.
+    private readonly List<(long Time, byte[] Messages)> _pending = [];
+    private long _pendingBytes;
+    private readonly SortedDictionary<int, byte[]> _carried = [];
+    private bool _started, _sideOut;
+    private short? _winner;
+    private string _map = "";
+    private byte[] _kept = new byte[64 * 1024];
+    private int _keptLength;
+    private byte[] _block = new byte[BlockBytes + 64 * 1024], _packed = [];
+    private int _blockLength;
+    private Stream? _file;
+    private MatchRecordingHeader _head = new();
+    private long _timeBase, _lastTime, _bodyBytes, _otherBytes;
+    private int _blocks;
+
+    public MatchRecorder(MatchRecorderOptions options)
+    {
+        _options = options;
+        _privacy = new(options.Secrets);
+        _thread = new Thread(Run) { IsBackground = true, Name = "match recorder", Priority = ThreadPriority.BelowNormal };
+        _thread.Start();
+    }
+
+    public MatchRecorderState State => (MatchRecorderState)_state;
+    /// <summary>Older recordings deleted to make room so far.</summary>
+    public int DeletedForRoom => _deleted;
+    /// <summary>The last file this recorder finished.</summary>
+    public string? LastFile => _lastFile;
+    /// <summary>Completes when the last file is closed.</summary>
+    public Task Completion => _done.Task;
+
+    public void Write(ReadOnlySpan<byte> packet)
+    {
+        long time = (long)Stopwatch.GetElapsedTime(_start).TotalMicroseconds;
+        bool wake;
+        lock (_sync)
+        {
+            if (_closing || _state >= (int)MatchRecorderState.DiskFull) return;
+            int need = _inLength + EntryHead + packet.Length;
+            if (need > MaxBacklogBytes) { _state = (int)MatchRecorderState.Failed; return; }
+            if (need > _in.Length) Array.Resize(ref _in, Math.Max(need, _in.Length * 2));
+            BinaryPrimitives.WriteInt64LittleEndian(_in.AsSpan(_inLength), time);
+            BinaryPrimitives.WriteInt32LittleEndian(_in.AsSpan(_inLength + 8), packet.Length);
+            packet.CopyTo(_in.AsSpan(_inLength + EntryHead));
+            wake = _inLength < WakeBytes && need >= WakeBytes;
+            _inLength = need;
+        }
+        if (wake) _wake.Set();
+    }
+
+    /// <summary>Stop taking deliveries and finish the file in the background. A match still running is saved with
+    /// <paramref name="result"/>. Only the first call counts.</summary>
+    public void Finish(MatchResult result)
+    {
+        lock (_sync)
+        {
+            if (_closing) return;
+            _closing = true;
+            _closeAs = result;
+        }
+        _wake.Set();
+    }
+
+    /// <summary>Finish and wait briefly, so leaving the game does not leave an unfinished file.</summary>
+    public void Dispose()
+    {
+        Finish(MatchResult.Left);
+        _done.Task.Wait(TimeSpan.FromSeconds(5));
+    }
+
+    private void Run()
+    {
+        try
+        {
+            while (true)
+            {
+                _wake.WaitOne(WakeMs);
+                int length;
+                bool closing;
+                lock (_sync)
+                {
+                    (_in, _out) = (_out, _in);
+                    length = _inLength;
+                    _inLength = 0;
+                    closing = _closing;
+                }
+                for (int at = 0; at < length && State < MatchRecorderState.DiskFull;)
+                {
+                    long time = BinaryPrimitives.ReadInt64LittleEndian(_out.AsSpan(at));
+                    int size = BinaryPrimitives.ReadInt32LittleEndian(_out.AsSpan(at + 8));
+                    Take(time, _out.AsSpan(at + EntryHead, size));
+                    at += EntryHead + size;
+                }
+                // The backlog overflowed on the receive thread: end the file here.
+                if (State >= MatchRecorderState.DiskFull && _file is not null) Stop(State, MatchResult.Unknown);
+                if (closing) break;
+            }
+            if (_file is not null) Close(_sideOut ? MatchResult.Lost : _closeAs);
+        }
+        catch (Exception ex)
+        {
+            // Whatever went wrong is the recording's problem, never the match's.
+            Console.WriteLine($"[recording] stopped: {ex.GetType().Name}");
+            Stop(MatchRecorderState.Failed, MatchResult.Unknown);
+        }
+        finally
+        {
+            if (State < MatchRecorderState.DiskFull) _state = (int)MatchRecorderState.Closed;
+            _done.TrySetResult();
+        }
+    }
+
+    private void Take(long time, Span<byte> packet)
+    {
+        int end = packet.Length - FedPacket.CrcWidth;
+        // The client ignores a damaged delivery (ConnectionSession.OnReceive), so the recording does too.
+        if (end < 0 || FedMsgCrc.Compute(packet[..end]) != BinaryPrimitives.ReadUInt32LittleEndian(packet[end..])) return;
+        _keptLength = 0;
+        for (int at = 0; end - at >= FedMessageHeader.HeaderSize;)
+        {
+            int size = BinaryPrimitives.ReadUInt16LittleEndian(packet[at..]);
+            if (size < FedMessageHeader.HeaderSize || at + size > end) return;
+            var message = packet.Slice(at, size);
+            at += size;
+            ushort fmid = BinaryPrimitives.ReadUInt16LittleEndian(message[2..]);
+            if (!_privacy.Clean(fmid, message)) continue;
+            if (!Observe(fmid, message, time)) continue;
+            // A logon stands alone, so playback can clear the world before it (MatchReplay.Deliver).
+            if (fmid == LogonAck.Fmid) Store(time);
+            if (_keptLength + size > _kept.Length) Array.Resize(ref _kept, Math.Max(_kept.Length * 2, _keptLength + size));
+            message.CopyTo(_kept.AsSpan(_keptLength));
+            _keptLength += size;
+            if (fmid == LogonAck.Fmid) Store(time);
+        }
+        Store(time);
+        if (_file is null && _started && State < MatchRecorderState.DiskFull && (_options.Side is null || _options.Side() is >= 0 || _pendingBytes > MaxBacklogBytes))
+            Open(time);
+    }
+
+    /// <summary>Follow the match. False: the message is not kept.</summary>
+    private bool Observe(ushort fmid, ReadOnlySpan<byte> message, long time)
+    {
+        try
+        {
+            switch (fmid)
+            {
+                case LogonAck.Fmid:
+                    if (!LogonAck.Decode(message).FValidated) return false;
+                    Carry(fmid, message);
+                    break;
+                // Sent once per connection, or not again for the next match (ClientWorld.BeginNextMission keeps them).
+                case RankInfo.Fmid: case SideRoster.Fmid: case SetMissionOwner.Fmid:
+                    Carry(fmid, message);
+                    break;
+                case SetTeamInfo.Fmid:
+                    Carry(fmid | (SetTeamInfo.Decode(message).SideId << 16), message);
+                    break;
+                case MissionDef.Fmid:
+                    var def = MissionDef.Decode(message);
+                    if (def.Params?.SzCustomMapFile is { Length: > 0 } map) _map = Path.GetFileNameWithoutExtension(map);
+                    if (def.Stage == MissionStageMessage.StageStarted) _started = true;
+                    break;
+                case GameOver.Fmid:
+                    _winner = GameOver.Decode(message).SideWinner;
+                    _sideOut = true;   // until the stage Over says the whole match ended
+                    break;
+                case MissionStageMessage.Fmid:
+                    int stage = MissionStageMessage.Decode(message).Stage;
+                    if (stage == MissionStageMessage.StageStarted) _started = true;
+                    if (stage != MissionStageMessage.StageOver) break;
+                    Store(time);
+                    if (_file is not null)
+                        Close(_winner is not >= 0 ? MatchResult.Draw : _winner == _options.Side?.Invoke() ? MatchResult.Won : MatchResult.Lost);
+                    _started = _sideOut = false;
+                    _winner = null;
+                    _pending.Clear();
+                    _pendingBytes = 0;
+                    foreach (var kept in _carried.Values) Hold(time, kept);
+                    return false;
+            }
+        }
+        // A message the client cannot read either; it contains the failure and so does playback.
+        catch (Exception ex) when (ex is ArgumentException or InvalidDataException or FormatException or IndexOutOfRangeException) { }
+        return true;
+    }
+
+    private void Carry(int key, ReadOnlySpan<byte> message) => _carried[key == LogonAck.Fmid ? -1 : key] = message.ToArray();
+
+    private void Hold(long time, byte[] messages)
+    {
+        _pending.Add((time, messages));
+        _pendingBytes += messages.Length;
+    }
+
+    private void Store(long time)
+    {
+        if (_keptLength == 0) return;
+        if (_file is null) Hold(time, _kept.AsSpan(0, _keptLength).ToArray());
+        else Append(time, _kept.AsSpan(0, _keptLength));
+        _keptLength = 0;
+    }
+
+    private void Open(long time)
+    {
+        try
+        {
+            string map = _privacy.Clean(_map.Length > 0 ? _map : _options.MapName is { Length: > 0 } hint ? hint : "Unknown map");
+            _head = new() { Id = Guid.NewGuid(), StartUtc = DateTime.UtcNow, Map = map, GameVersion = _options.GameVersion };
+            _deleted += _options.Library.MakeRoom(_options.LimitBytes, BlockBytes);
+            _otherBytes = _options.Library.OwnBytes();
+            string path = _options.Library.Claim(_head.Id, _head.StartUtc, map);
+            _file = _options.Create?.Invoke(path) ?? new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read);
+            _lastFile = path;
+            _bodyBytes = _blocks = _blockLength = 0;
+            _file.Write(_head.Encode());
+            _file.Flush();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Stop(IsDiskFull(ex) ? MatchRecorderState.DiskFull : MatchRecorderState.Failed, MatchResult.Unknown);
+            return;
+        }
+        _state = (int)MatchRecorderState.Recording;
+        _timeBase = Math.Max(0, time - LeadInMicroseconds);
+        _lastTime = 0;
+        foreach (var (at, messages) in _pending) Append(at, messages);
+        _pending.Clear();
+        _pendingBytes = 0;
+    }
+
+    private void Append(long time, ReadOnlySpan<byte> messages)
+    {
+        if (_file is null) return;
+        time = Math.Max(_lastTime, time - _timeBase);
+        int need = _blockLength + 20 + messages.Length;
+        if (need > _block.Length) Array.Resize(ref _block, need);
+        WriteVarint(time - _lastTime);
+        WriteVarint(messages.Length);
+        messages.CopyTo(_block.AsSpan(_blockLength));
+        _blockLength += messages.Length;
+        _lastTime = time;
+        if (_blockLength >= BlockBytes) FlushBlock();
+    }
+
+    private void WriteVarint(long value)
+    {
+        for (ulong v = (ulong)value; ; v >>= 7)
+        {
+            if (v < 0x80) { _block[_blockLength++] = (byte)v; return; }
+            _block[_blockLength++] = (byte)(v | 0x80);
+        }
+    }
+
+    private void FlushBlock()
+    {
+        if (_file is null || _blockLength == 0) return;
+        int most = MatchRecordingHeader.BlockHeadSize + BrotliEncoder.GetMaxCompressedLength(_blockLength);
+        if (_packed.Length < most) _packed = new byte[most];
+        var body = _packed.AsSpan(MatchRecordingHeader.BlockHeadSize);
+        if (!BrotliEncoder.TryCompress(_block.AsSpan(0, _blockLength), body, out int packed, quality: 4, window: 18))
+            throw new InvalidOperationException("Block did not compress");
+        BinaryPrimitives.WriteInt32LittleEndian(_packed, _blockLength);
+        BinaryPrimitives.WriteInt32LittleEndian(_packed.AsSpan(4), packed);
+        MatchRecordingHeader.Checksum(body[..packed], _packed.AsSpan(8, 8));
+        int size = MatchRecordingHeader.BlockHeadSize + packed;
+
+        long mine = MatchRecordingHeader.Size + _bodyBytes + size;
+        if (_otherBytes + mine > _options.LimitBytes)
+        {
+            _deleted += _options.Library.MakeRoom(_options.LimitBytes, mine, _lastFile);
+            _otherBytes = _options.Library.OwnBytes(_lastFile);
+            if (_otherBytes + mine > _options.LimitBytes) { Stop(MatchRecorderState.SizeLimit, MatchResult.SizeLimit); return; }
+        }
+        try
+        {
+            _file.Write(_packed.AsSpan(0, size));
+            _file.Flush();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            bool full = IsDiskFull(ex);
+            Stop(full ? MatchRecorderState.DiskFull : MatchRecorderState.Failed, full ? MatchResult.DiskFull : MatchResult.Unknown);
+            return;
+        }
+        _bodyBytes += size;
+        _blocks++;
+        _head = _head with { DurationMicroseconds = _lastTime };
+        _blockLength = 0;
+    }
+
+    private void Close(MatchResult result)
+    {
+        FlushBlock();
+        if (_file is null) return;   // the last block did not fit
+        Seal(result);
+        _state = (int)MatchRecorderState.Waiting;
+    }
+
+    private void Stop(MatchRecorderState state, MatchResult result)
+    {
+        Seal(result);
+        _pending.Clear();
+        _state = (int)state;
+        lock (_sync) { _inLength = 0; }
+    }
+
+    /// <summary>Cut the file after the last whole block and write its finished head over the first one, which needs
+    /// no new space. A file without a single block is removed: this recorder has just made it.</summary>
+    private void Seal(MatchResult result)
+    {
+        var file = _file;
+        _file = null;
+        _blockLength = 0;
+        if (file is null) return;
+        try
+        {
+            using (file)
+            {
+                file.SetLength(MatchRecordingHeader.Size + _bodyBytes);
+                file.Position = 0;
+                file.Write((_head with { BodyBytes = _bodyBytes, Blocks = _blocks, Result = result, Finished = true }).Encode());
+            }
+            if (_blocks > 0 || _lastFile is null) return;
+            File.Delete(_lastFile);
+            _lastFile = null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine($"[recording] could not finish the file: {ex.GetType().Name}");
+        }
+    }
+
+    /// <summary>ENOSPC and EDQUOT, or Windows' ERROR_HANDLE_DISK_FULL and ERROR_DISK_FULL.</summary>
+    private static bool IsDiskFull(Exception ex)
+        => (ex.HResult & 0xFFFF) is 28 or 122 or 39 or 112;
+}

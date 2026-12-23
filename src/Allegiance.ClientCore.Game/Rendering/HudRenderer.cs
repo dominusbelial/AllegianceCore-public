@@ -1467,6 +1467,28 @@ public partial class HudRenderer
         _sb.Draw(art, new Rectangle((int)MathF.Round(left), (int)MathF.Round(top), size, size), tint);
     }
 
+    /// <summary>MA-039 — the small recording sign (<see cref="MatchRecordingSign"/>) on the left, just below the chat
+    /// pane's band, which both styles leave free at every window size. Modern inherits it with its own font and colours.</summary>
+    public void DrawRecordingSign(string text, bool recording, Viewport viewport)
+    {
+        // The hangar can come before the first flight frame, and text is kept inside this size.
+        _viewportWidth = viewport.Width;
+        _viewportHeight = viewport.Height;
+        Layout.Reset(viewport.Width, viewport.Height);
+        BeginBatch();
+        try
+        {
+            var font = NativeFontAt(NativeFont.MedVerdana);
+            var size = font.MeasureString(text) * TextScale;
+            var at = new Vector2(16f, ChatPaneLayout.BottomFromTop + 10f);
+            FillRect(at.X - 4, at.Y - 2, size.X + (recording ? 22 : 8), size.Y + 4, Color.Black * 0.55f);
+            if (recording) { FillRect(at.X, at.Y + size.Y / 2 - 5, 10, 10, RecordingRed); at.X += 14; }
+            DrawText(font, text, at, TextMain);
+        }
+        finally { _sb.End(); }
+    }
+    private static readonly Color RecordingRed = new(230, 40, 40);
+
     /// <summary>Left status panel: labelled horizontal bars for the six live
     /// 0..1 quantities, each filled proportionally and tinted by
     /// <see cref="HudFormat.StatusColor"/>.</summary>

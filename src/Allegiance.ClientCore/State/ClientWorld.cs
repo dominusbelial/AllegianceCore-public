@@ -1310,6 +1310,10 @@ public sealed partial class ClientWorld
     /// </summary>
     public bool ReckonRemotes { get; set; } = true;
 
+    /// <summary>MA-039 — also keep a reckoner for the local ship. Only the playback of a recording sets it: there is
+    /// no own-ship simulation then, just the 20 poses a second the server sent.</summary>
+    public bool ReckonOwnShip { get; set; }
+
     /// <summary>P448b — the dead-reckoned render pose for a remote ship at local time
     /// <paramref name="now"/> (same monotonic clock as <see cref="ShipEntity.LatestArrivalTime"/>:
     /// seconds since boot, <c>Environment.TickCount64 / 1000.0</c>), replaying the real
@@ -1354,7 +1358,7 @@ public sealed partial class ClientWorld
         FeedRemoteTimeline(e);  // P985 — independent of hull resolution / reckoning
         if (!ReckonRemotes) return;
         FeedRemoteHermite(e);   // P813b — Hermite feed rides every remote pose arrival
-        if (e.IsMine)
+        if (e.IsMine && !ReckonOwnShip)
         {
             _remoteReckoners.Remove(e.ShipId);
             return;

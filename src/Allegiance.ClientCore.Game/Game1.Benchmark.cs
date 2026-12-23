@@ -133,7 +133,8 @@ public sealed partial class Game1
     private float _benchmarkEffectsDensity = 1, _benchmarkViewDistance = 6000;
     private Rectangle _benchApplyButton;
     public bool BenchmarkFailed { get; private set; }
-    private long ClientNowMilliseconds => _benchReplay is { } replay ? replay.Frame * 1000L / 60 : Environment.TickCount64;
+    private long ClientNowMilliseconds => _benchReplay is { } replay ? replay.Frame * 1000L / 60
+        : _rewatch is { } rewatch ? rewatch.PositionMicroseconds / 1000 : Environment.TickCount64;
 
     private void InitializeBenchmark()
     {

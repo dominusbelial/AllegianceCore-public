@@ -29,7 +29,7 @@ public sealed partial class Game1
     /// P785 adds the training slideshow screens (native ScreenIDTrainSlideshow /
     /// ScreenIDPostTrainSlideshow, Treki.h:31-32 — the port uses one view whose
     /// dismiss behaviour follows the slideshow kind).</summary>
-    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay }
+    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings }
 
     private IntroView _introView = IntroView.Main;
     private int _introIndex;
@@ -402,6 +402,9 @@ public sealed partial class Game1
             case IntroView.Career:
                 UpdateCareerScreen(ks, up, down, enter, esc, tab);
                 break;
+            case IntroView.Recordings:
+                UpdateRecordings(ks, up, down, enter, esc);
+                break;
         }
 
         HandleIntroBackspace(ks);
@@ -501,6 +504,9 @@ public sealed partial class Game1
                 break;
             case IntroCommand.Career:         // P808c — career screens (port's lobby portal).
                 EnterCareerScreen();
+                break;
+            case IntroCommand.WatchRecording: // MA-039 — port addition.
+                EnterRecordings();
                 break;
         }
     }
@@ -824,6 +830,7 @@ public sealed partial class Game1
                 case IntroView.Help: DrawIntroHelp(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Career: DrawCareerScreen(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.CreateGame: DrawCreateGame(w, h, titleCol, dimCol, textCol); break;
+                case IntroView.Recordings: DrawRecordings(w, h, titleCol, dimCol, textCol); break;
             }
         }
         finally

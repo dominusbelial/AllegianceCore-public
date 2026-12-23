@@ -4,6 +4,23 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA039 — record and rewatch (2026-12-23)
+
+One Fast sweep: **18,293 passed / 5 failed / 7 not executed, FAIL** (Fast infrastructure checks PASS; calibrated limit
+17.437 s, P744 factor 1.744), load average 35 to 50 from other lanes. The `Allegiance.ClientCore.Tests` host crashed, so 382
+more cases had no result.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as MA030 | Ledgered golden mismatch |
+| `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept_when_the_gpu_is_fast` | 1 test issued, expected 9 to 12 | pass / pass / pass | Ledgered |
+| `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` | "the chased bot never dropped a wake mine", 63 s | 5 pass / 1 fail | Ledgered |
+| `P1031TreasureVisibilityTests.Dropped_part_treasure_reaches_only_sides_that_can_see_it` | "the drop never created a treasure" | 3 pass / 3 fail | Ledgered |
+| `BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes` | host crash: `not connected` from `KeepAliveLoop` → `SendPing` | crashed alone, on base `f15498edf` too | Ledgered keep-alive crash |
+| `ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide_OneCrossSide_DeterministicVisibility` | no result in the sweep | 1 fail with the missing cases, then pass / pass / pass | Ledgered |
+
+The other 380 cases without a result passed in separate processes. Six Fast executions exceeded the limit, none of them new tests.
+
 ## MA031 — VR comfort and fallback (2026-12-23)
 
 One Fast sweep: **19,237 cases, 15 failed, 1146.1 s, FAIL** (calibrated limit 15.177 s, P744 factor 1.518). SDK 10.0.405,
@@ -207,6 +224,9 @@ MA049 (core checker), thirteenth sweep, 19,341 cases, 765.4 s, tools build 0 fai
 MA020 and MA031 (look switch, VR comfort), fourteenth sweep, 19,380 cases, 740.5 s, tools build 0 failed, four failures, all listed
 before and 3/3 alone: `ShopLauncherMountNumberingLiveTests.ShopBuyOrder…`, `JetTargetLockTests.Draw_with_a_locked…` (6,920 B),
 `P1066NativeSceneTests.Warm_shared_light…` (6,072 B), `DockedStationUpdateLiveTests.Docked_player_receives…` (240, expected 168).
+
+GitHub's run of the same commit (`b39f13cbb`): 13,295 cases, one failure, `P1097SectorTextureTests.Promotion_preserves…`: a thread-pool
+read did not finish within the test's 2 s. Its class passed 3/3 here.
 
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.

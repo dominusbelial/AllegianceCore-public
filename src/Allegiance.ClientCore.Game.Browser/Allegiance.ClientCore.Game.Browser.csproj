@@ -50,6 +50,7 @@
                ../Allegiance.ClientCore.Game/Audio/AudioVoice.cs;
                ../Allegiance.ClientCore.Game/Flight/RelativeMouse.cs;
                ../Allegiance.ClientCore.Game/SavedGamePasswords.cs;
+               ../Allegiance.ClientCore.Game/MatchRecordingScreens.cs;
                ../Allegiance.ClientCore.Game/Assets/AssetSources.cs;
                ../Allegiance.ClientCore.Game/Assets/TextCoreAssets.cs;
                ../Allegiance.ClientCore.Game/Rendering/GameOverPerfPanel.cs;

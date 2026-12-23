@@ -22,7 +22,11 @@ public sealed partial class Game1
     /// offered there, and the skirmish runs in-process.</summary>
     private IntroEntry[]? _introEntries;
     private IntroEntry[] IntroEntries => _introEntries ??=
-        IntroScreenModel.Entries(lanHosting: !_offlinePanel, lanDiscovery: !_offlinePanel);
+        IntroScreenModel.Entries(lanHosting: !_offlinePanel, lanDiscovery: !_offlinePanel
+#if !BROWSER
+            , recordings: MatchRecordingAvailable
+#endif
+            );
 
     private void UpdateIntroMainKeys(bool up, bool down, bool enter, bool tab)
     {

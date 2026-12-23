@@ -145,6 +145,14 @@ public sealed class IntroPreferences
         set => ShipLook = value ? "remodelled" : null;
     }
 
+    /// <summary>MA-039 — record every match this player joins into the <c>recordings</c> folder beside this
+    /// file. Off by default; native has no recorder.</summary>
+    public bool RecordMatches { get; set; }
+
+    /// <summary>MA-039 — the sizes the option steps through, and the most the folder may hold in MB.</summary>
+    public static readonly int[] RecordingLimits = [100, 250, 500, 1000, 2000, 5000];
+    public int RecordingLimitMb { get; set; } = 500;
+
     public const int MaxRecent = 8;
 
     public static string DirectoryPath => Path.Combine(
@@ -197,6 +205,7 @@ public sealed class IntroPreferences
                 Flight.MouseFlightController.MaxMouseSensitivity)
             : fallback;
         if (!Enum.IsDefined(VrVignette)) VrVignette = Vr.VrVignetteLevel.Off;
+        if (RecordingLimitMb is < 10 or > 100_000) RecordingLimitMb = 500;
         // P979 — keep a hand-edited visuals range inside the flag table's bounds
         // (the toggle has no invalid state: a missing key already reads OFF).
         if (Visuals is not null)

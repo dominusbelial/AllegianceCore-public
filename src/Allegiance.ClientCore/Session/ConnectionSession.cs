@@ -71,7 +71,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
 
     /// <summary>Opt-in timestamped raw server stream; attach before Connect. Caller owns it.</summary>
 #if !BROWSER
-    public Allegiance.ClientCore.Replay.WireRecording? Recording { get; set; }
+    public Allegiance.ClientCore.Replay.IWireRecorder? Recording { get; set; }
 #endif
     public long? ReplayMilliseconds { get; private set; }
     public void ReplayPacket(ReadOnlySpan<byte> packet, long milliseconds)

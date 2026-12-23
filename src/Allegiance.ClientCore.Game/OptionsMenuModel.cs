@@ -109,6 +109,9 @@ public sealed class OptionsMenuModel
         /// <summary>P979 — step the numeric flag down (−).</summary>
         LowerVisualRange,
         CycleAntialiasing,
+        /// <summary>MA-039 — port additions: record my matches, and how much the folder may hold.</summary>
+        ToggleRecordMatches,
+        CycleRecordingLimit,
     }
 
     /// <summary>One menu line: its label (state included, like native's
@@ -150,7 +153,10 @@ public sealed class OptionsMenuModel
         // leaves the row out.
         bool? VoiceCaptionsOn = null,
         // AS2 — a remodel pack with rocks is installed; without one their row is left out.
-        bool HasRockRemodels = false);
+        bool HasRockRemodels = false,
+        // MA-039 — null where matches cannot be recorded (browser, Quest): no rows.
+        bool? RecordMatches = null,
+        int RecordingLimitMb = 0);
 
     /// <summary>The menu page currently showing (native's open submenu).</summary>
     public Page Current { get; private set; } = Page.Root;
@@ -199,8 +205,8 @@ public sealed class OptionsMenuModel
                     ? [.. sound, new Row("Voice Captions: " + OnOff(captions), OptionsCommand.ToggleVoiceCaptions, 'C')]
                     : sound;
             case Page.Game:
-                return new[]
-                {
+                Row[] game =
+                [
                     new Row("Chat/Mute/Filter >", OptionsCommand.OpenChatMenu, 'M'),
                     new Row("Linear Controls: " + OnOff(state.LinearControls), OptionsCommand.ToggleLinearControls, 'L'),
                     new Row("Mouse Dead Zone: " + DeadzoneLabel(state.Deadzone), OptionsCommand.CycleDeadzone, 'Z'),
@@ -212,7 +218,13 @@ public sealed class OptionsMenuModel
                     // (:4612-4613). This is the persisted MouseSensitivity value.
                     new Row("Mouse Options >", OptionsCommand.OpenMouseMenu, 'Q'),
                     new Row("Map Keys and Controls", OptionsCommand.MapKeysAndControls, 'C'),
-                };
+                ];
+                return state.RecordMatches is not { } record ? game :
+                [
+                    .. game,
+                    new Row("Record my matches: " + OnOff(record) + " (chat is not included)", OptionsCommand.ToggleRecordMatches, 'R'),
+                    new Row($"Recordings may use: {state.RecordingLimitMb} MB, then the oldest is deleted", OptionsCommand.CycleRecordingLimit, 'S'),
+                ];
             case Page.Chat:
                 return new[]
                 {

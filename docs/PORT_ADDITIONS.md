@@ -112,6 +112,9 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Invert mouse Y | presentation | `player.json:invertMouseY` | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:100` | `docs/reports/MOUSE_OPTIONS_P948.md` |
 | Mouse sensitivity | presentation | `player.json:mouseSensitivity` | 0.6 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:108` | `docs/reports/MOUSE_OPTIONS_P948.md` |
 | Local pilot description | presentation | `player.json:pilotDescription` | empty | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:119` | `docs/reports/P761_PARITY_WAVE_UI10.md` |
+| Record my matches | presentation | `player.json:recordMatches` | off | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:121` | `RECORD_AND_REWATCH_MA039.md` |
+| Recordings size limit | presentation | `player.json:recordingLimitMb` | 500 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:125` | `RECORD_AND_REWATCH_MA039.md` |
+| Watch a recording | presentation | intro menu row (desktop) | available | `src/Allegiance.ClientCore.Game/IntroScreenModel.cs:191` | `RECORD_AND_REWATCH_MA039.md` |
 | Offline skirmish mode | ruleset | `SkirmishOptions` | local/offline | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:14` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
 | Expansion core in Skirmish | ruleset | `SkirmishOptions.Core`; Content row on the Skirmish screen; driver-private `ALLEGIANCE_BOT_STATIC_CORE` | stock core; no row unless an expansion core is installed | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:34` | `EXPANSION_CORE_SKIRMISH_P1160B.md` |
 | Bots prefer an expansion's own fighter and guns | ruleset | none; only on an installed expansion core | stock choices unchanged | `tools/allegiance-mcp/TechLoadoutSelector.cs:111` | `EXPANSION_CORE_SKIRMISH_P1160B.md` |

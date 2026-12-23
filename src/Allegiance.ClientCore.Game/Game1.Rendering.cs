@@ -287,6 +287,7 @@ public sealed partial class Game1
         BeginVrFrame(gameTime);   // VR — waits for the headset's frame (Game1.Vr.cs)
         if (_benchReplay is { } replay)
             gameTime = new(TimeSpan.FromSeconds(replay.Frame / 60d), TimeSpan.FromSeconds(1d / 60));
+        else if (Rewatching) gameTime = new(TimeSpan.FromSeconds(_rewatchMicroseconds / 1e6), _rewatchFrameTime);
         _gpuTimer?.Poll(_receiveGpu!);
         _frameTelemetry?.BeginDraw();
         _scaledThisFrame = false;
@@ -1825,6 +1826,7 @@ public sealed partial class Game1
         // hangar / menu panes so the layout preset is reachable from the hangar
         // as well as in flight (it hides the help overlay on open).
         DrawKeyBindingOverlay();
+        DrawRecordingSign();
 
         // P262 — game-over result screen, drawn above EVERYTHING (even the help
         // keymap) so it is unmissable: the "why did everything stop" answer.
@@ -1849,6 +1851,8 @@ public sealed partial class Game1
                     MathF.Min(govp.Width * 0.94f, 1240f), MathF.Min(govp.Height * 0.94f, 760f)),
                 new ScreenInks(Color.White, Color.White, Color.Gray, Color.Orange)));
         }
+
+        DrawRewatchBar();   // MA-039 — over the result too, so it can always be closed
 
         // P306 — end of frame: if this render was a capture frame, restore the
         // backbuffer target and, at ≤ maxFps, persist the frame + timing. The

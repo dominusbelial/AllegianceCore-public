@@ -12,7 +12,7 @@ public sealed partial class Game1
     private void SyncMouseCapture(bool composing = false)
     {
         var owner = MouseCapturePolicy.Choose(IsActive, _state == ClientState.Flying,
-            _dockedActive, _mouseCaptureExiting || _proofEnabled || composing || _chatActive || _qcMenuOpen
+            _dockedActive, _mouseCaptureExiting || _proofEnabled || Rewatching || composing || _chatActive || _qcMenuOpen
                 || LiveComposeState is NativeComposeState.Command or NativeComposeState.MouseCommand
                 || _mainMenuVisible || _keyBindVisible || _graphicsSettingsVisible
                 || _helpVisible || _creditsVisible || _playerPingsVisible || _pilotProfile.Editing

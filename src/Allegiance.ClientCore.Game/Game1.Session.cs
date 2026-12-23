@@ -1338,6 +1338,8 @@ public sealed partial class Game1
                     ticket = ct => identity.JoinTokenAsync(serverId, ct);
                 }
             }
+            StartMatchRecording(training, host, logon.MissionPassword,
+                _skirmish?.Options.Map ?? listingTarget?.MissionName ?? discovered?.Map);
             _connectOperation = _session.JoinAsync(port, _playerName, logon, host,
                 identityTicket: ticket, cancellationToken: _connectCancellation.Token, prepareTransport: setup);
         }

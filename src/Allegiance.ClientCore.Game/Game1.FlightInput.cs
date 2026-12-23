@@ -305,6 +305,8 @@ public sealed partial class Game1
         // record per frame in every match (pilot and spectator). No locks, no
         // I/O — see Game1.SessionPerformance.cs for the threading contract.
         UpdateSessionPerformance();
+        UpdateMatchRecording();
+        if (UpdateRewatch(ref gameTime)) { base.Update(gameTime); return; }
         // P836 — sample the in-sector ship count and resolve the Auto HUD level
         // (once a second; hysteresis prevents flicker). Also refreshes
         // ActiveLevel when a manual level is set so the options row/toast agree.
@@ -2583,6 +2585,9 @@ public sealed partial class Game1
                     bool predActive = _ownShipPrediction && _ownSim.HaveHull;
                     SimVec ownPos = predActive ? _ownSim.Position : mineUp.Position;
                     Orientation ownOri = predActive ? _ownSim.Orientation : mineUp.Orientation;
+                    // MA-039 — in a recording the own ship moves between its poses like every other ship.
+                    if (Rewatching) (ownPos, ownOri) = RemoteShipPose(world, me, mineUp, mine) is var smooth
+                        ? (smooth.Position, smooth.Orientation) : default;
                     Orientation poseOrientation = ownOri;
                     var rockId = world.MiningAsteroidId;
                     if (rockId != -1 && world.Asteroids.TryGetValue(rockId, out var rockAst))

@@ -4774,6 +4774,18 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.TrainingProof.cs`; native P remains subject to the
   command-view filter, while G cloaks. Report: `docs/reports/P892_REPORT.md`.
 
+- **Match recordings (MA-039)** — "Record my matches" (Options, Game Options; off by default) and "Watch a
+  recording" (intro menu). `src/Allegiance.ClientCore/Replay/MatchRecorder.cs` takes the raw deliveries from
+  `ConnectionSession.Recording` (`IWireRecorder`), and a background thread cleans, packs and writes them, one `.alrec`
+  file per match; the stage Over closes a file. `MatchRecordingPrivacy.cs` lists the messages that are kept: a new
+  server message must be added there or to its left-out list, and a test compares both with the receive switch.
+  `MatchRecordingFormat.cs` is the file head, `MatchReplay.cs` the checked reader, `MatchRecordingLibrary.cs` the
+  folder, its size limit and the index of own files (the last three also in `src/Allegiance.ClientCore/Replay/`).
+  Game side: `src/Allegiance.ClientCore.Game/Game1.MatchRecording.cs` (option, sign), `Game1.Rewatch.cs` (list and
+  playback, with its own update like the local spectator) and `MatchRecordingScreens.cs` (words, layout, controls).
+  `WireRecording`/`BattleReplay` stay the benchmark's own format. Native has no recorder. Real-window proof and cost
+  measurement: `tools/ma039-recording-proof`. Report: `RECORD_AND_REWATCH_MA039.md`.
+
 ## 5. Bots / MCP (`src/Allegiance.Bot`, `tools/allegiance-mcp`)
 
 - **Home sector departure pacing (P1106)** — the opt-in bot scenario setting

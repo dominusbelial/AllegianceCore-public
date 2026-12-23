@@ -398,7 +398,7 @@ public sealed partial class Game1
             }
 
             // Explosions: recency-scored, always high interest (native blast).
-            long now = Environment.TickCount64;
+            long now = ClientNowMilliseconds;   // explosions carry the clock of a recording while one plays
             foreach (var ex in _sceneExplosions)
             {
                 if (ex.ClusterId != mySector) continue;

@@ -7,7 +7,7 @@ namespace Allegiance.ClientCore.Replay;
 
 /// <summary>Versioned gzip stream of complete transport deliveries, including CRC/framing.
 /// Timestamps are monotonic microseconds from attachment; equal timestamps preserve arrival order.</summary>
-public sealed class WireRecording : IDisposable
+public sealed class WireRecording : IWireRecorder, IDisposable
 {
     private readonly BinaryWriter _writer;
     private readonly long _start = Stopwatch.GetTimestamp();

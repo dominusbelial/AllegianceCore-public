@@ -151,6 +151,8 @@ public sealed partial class Game1
                     catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                     { Console.WriteLine($"[antialiasing] cannot save graphics preferences: {e.Message}"); }
                     break;
+                case OptionsMenuModel.OptionsCommand.ToggleRecordMatches: ToggleRecordMatches(); break;
+                case OptionsMenuModel.OptionsCommand.CycleRecordingLimit: CycleRecordingLimit(); break;
 #endif
             }
         }
@@ -225,6 +227,8 @@ public sealed partial class Game1
 #if !BROWSER
             , Antialiasing: _upscaling.Antialiasing
             , HasRockRemodels: _nativeAsteroidRenderer?.Remodel is { HasRocks: true }
+            , RecordMatches: MatchRecordingAvailable ? _optionsPrefs.RecordMatches : null
+            , RecordingLimitMb: _optionsPrefs.RecordingLimitMb
 #endif
             );
     }
