@@ -241,6 +241,10 @@ before and 3/3 alone: `ShopLauncherMountNumberingLiveTests.ShopBuyOrder…`, `Je
 GitHub's run of the same commit (`b39f13cbb`): 13,295 cases, one failure, `P1097SectorTextureTests.Promotion_preserves…`: a thread-pool
 read did not finish within the test's 2 s. Its class passed 3/3 here.
 
+MA039 (match recording), fifteenth sweep, 19,409 cases, 865.5 s, tools build 0 failed, three failures, all listed before and 3/3 alone:
+`ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide…` (-2, expected 1), `LiveCombatWireTests.Real_Bot_class_observes…`,
+`WarpTransitServerTests.ShipInsideWarp_GetsTransited…`.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
