@@ -140,34 +140,12 @@ public static class StationDamageSmoke
     }
 
     /// <summary>
-    /// A deterministic unit direction for one station vent — the same scheme as
-    /// the ship stream (<see cref="DamageDebrisParticles"/>'s private
-    /// <c>VentDirection</c>: a stable hash of the object id and vent index, the
-    /// port's stand-in for native's recorded per-hit damage-frame offsets,
-    /// <c>thinggeo.cpp:1367-1378</c>), but computed in integer arithmetic so the
-    /// hash fractions are exact.
-    /// <para><b>Why stations need their own.</b> The ship version takes
-    /// <c>Frac(h · 0.618f)</c> on a 32-bit hash: at that magnitude a float has no
-    /// fractional bits left, so the fraction is always 0 → <c>z = −1</c>,
-    /// <c>r = 0</c> and the direction is <c>(0,0,−1)</c> for EVERY ship and vent.
-    /// The port's ships therefore stream all their vents from one point; SS1 does
-    /// not change that (ship smoke is out of scope) and records it as a finding.
-    /// A station, whose radius is 5–12× a fighter's, would put that single point
-    /// inside or behind its own hull, so the station vents use the same
-    /// deterministic-hash design with exact integer fractions: the vents really
-    /// do spread over the hull, as native's per-hit frames do.</para>
+    /// A deterministic unit direction for one station vent — the hash ships use
+    /// (<see cref="DamageDebrisParticles.VentDirection"/>), so both spread their
+    /// vents over the hull by the same rule.
     /// </summary>
-    public static Vector3 VentDirection(short stationId, int vent)
-    {
-        uint h = (uint)(stationId * 2654435761u) ^ (uint)(vent * 974711u);
-        h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15;
-        uint h2 = h ^ 0x9e3779b9u; h2 *= 0x85ebca6bu; h2 ^= h2 >> 13;
-        // 24-bit fixed-point fractions keep every vent's direction distinct.
-        float z = ((h & 0xFFFFFFu) / 16777216f) * 2f - 1f;
-        float a = ((h2 & 0xFFFFFFu) / 16777216f) * 2f * MathF.PI;
-        float r = MathF.Sqrt(MathF.Max(0f, 1f - z * z));
-        return new Vector3(r * MathF.Cos(a), r * MathF.Sin(a), z);
-    }
+    public static Vector3 VentDirection(short stationId, int vent) =>
+        DamageDebrisParticles.VentDirection(stationId, vent);
 }
 
 /// <summary>

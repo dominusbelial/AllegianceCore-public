@@ -225,8 +225,7 @@ public class SS1StationDamageSmokeTests
         // The station vents must genuinely differ per vent (native records a real
         // hit position per damage frame, thinggeo.cpp:1367-1378). For a station
         // the port's deterministic hash is computed in integer arithmetic, so the
-        // 10 possible vents are 10 distinct unit directions instead of the single
-        // collapsed direction the ship hash yields.
+        // 10 possible vents are 10 distinct unit directions (ships share it, SV1).
         var seen = new List<SimVec>();
         for (int vent = 0; vent < DamageDebrisTracker.MaxDamageFrames; vent++)
         {

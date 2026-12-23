@@ -33,6 +33,22 @@ crashed, so 487 cases had no result. SDK 10.0.405.
 Four Fast executions exceeded the limit: P1000 civ 3 (18.73 s), P999 civ 5 (14.37 s), P942 civ 201 (13.52 s) and
 `PrivatePathGuardTests` (13.46 s).
 
+## SV1 — ship vent spread (2026-12-22)
+
+One Fast sweep: **18,230 cases with results; 18,219 passed / 4 failed / 7 not executed, 930.4 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 18.414 s, P744 factor 1.841). The `Allegiance.ClientCore.Tests` host
+crashed, so 7 more cases had no result. SDK 10.0.405, host under other load. Client rendering change only.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as SS1 | Ledgered golden mismatch |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | Expected 1 receipt, got 2 | pass / pass / pass | Ledgered mining-receipt flake |
+| `P974SessionOwnershipTests.Dispose_during_real_socket_establishment_cancels_and_drains_the_connector` | `TimeoutException` after 9 s (line 44) | pass / pass / pass (under 50 ms each) | New entry; passes alone, seen under load |
+| `BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes` | host crash: `not connected` from `KeepAliveLoop` → `SendPing` | pass / pass / pass | Ledgered keep-alive crash |
+
+The other six cases the crash skipped passed when run by name. Five Fast executions exceeded the limit: P1000 civ 3
+(51.64 s), P750 (43.18 s), `PrivatePathGuardTests` (39.33 s), P999 civ 5 (34.65 s) and civ 101 (25.63 s).
+
 ## VX1 — volumetric explosion depth (2026-12-22)
 
 One Fast sweep: **18,148 cases; 18,137 passed / 5 failed / 6 not executed, 906.7 s, FAIL** (Fast

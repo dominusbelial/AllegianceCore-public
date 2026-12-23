@@ -86,7 +86,8 @@ public class DamageDebrisParticlesTests
         Assert.Equal(5, slow.Length);
         Assert.Equal(5, fast.Length);
         for (int i = 0; i < 5; i++)
-            Assert.Equal(v2 - v1, fast[i] - slow[i]);
+            Assert.True(((v2 - v1) - (fast[i] - slow[i])).Length() < 1e-3f,
+                $"puff {i}: velocity shifted by {fast[i] - slow[i]}, expected {v2 - v1}");   // float rounding only
     }
 
     [Fact]

@@ -3563,6 +3563,14 @@ list in **reverse**.
   `tests/Allegiance.Core.Tests/NG1BlastVisualTests.cs`,
   `tests/Allegiance.ClientCore.Tests/NG1ProbeExplosionTests.cs`; captures:
   `tools/ng1-explosions-proof/Program.cs`; report: `NATIVE_EXPLOSIONS_NG1.md`.
+- **Damage vent spread (SV1)** — where a ship's or station's smoke vents sit. Native
+  records a hit position per damage frame (`effect/thinggeo.cpp:1358-1382`); the wire
+  carries none, so `DamageDebrisParticles.VentDirection` in
+  `src/Allegiance.ClientCore.Game/Rendering/DamageDebrisParticles.cs` hashes object id and
+  vent index into a stable unit direction with exact 24-bit fractions. Ships place it at
+  native's `0.33 × radius`, stations just outside the hull (SS1). Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/SV1ShipVentSpreadTests.cs`; capture:
+  `tools/p915-smoke-proof/Program.cs` (`damaged`); report `SHIP_VENT_SPREAD_SV1.md`.
 - **Explosion ejecta (FX1)** — sparks, smoke streamers and tumbling debris thrown out
   by Volumetric-tier explosions, both techniques; `visuals.explosions.ejecta`, default
   off. A presentation addition: native draws only decals and the shock ring

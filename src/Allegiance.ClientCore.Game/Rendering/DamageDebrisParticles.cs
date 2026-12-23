@@ -163,12 +163,9 @@ public sealed class DamageDebrisParticles
     /// on the hull surface (<see cref="StationDamageSmoke.VentSurfaceFraction"/>)
     /// because native's 0.33 acts on a collision-segment length rather than a
     /// hull-surface offset. Ships keep the default.</param>
-    /// <param name="ventDirection">SS1 — how each vent's local offset direction is
-    /// chosen. null keeps the ship rule (<see cref="VentDirection(short,int)"/>,
-    /// unchanged); a station passes <see cref="StationDamageSmoke.VentDirection"/>
-    /// so its vents genuinely spread over the hull. See
-    /// <see cref="StationDamageSmoke"/> for why the ship hash's direction is a
-    /// single point and why ships are left untouched.</param>
+    /// <param name="ventDirection">How each vent's local offset direction is
+    /// chosen; null uses <see cref="VentDirection"/>, the spread ships and stations
+    /// share (<see cref="StationDamageSmoke.VentDirection"/> forwards to it).</param>
     /// <param name="rng">The randomness seam (native <c>random(a,b)</c> /
     /// <c>Vector::RandomDirection()</c>).</param>
     public void Emit(Vector3 position, Vector3 velocity, Orientation orientation,
@@ -275,23 +272,26 @@ public sealed class DamageDebrisParticles
     }
 
     /// <summary>
-    /// A deterministic unit direction for a ship's vent — the port's stand-in
-    /// for native's per-hit damage-frame offsets (unavailable on the wire), kept
-    /// stable across frames (like native's fixed damage frames) while differing
-    /// per ship and per vent. Pure integer hash → point on the unit sphere.
+    /// A deterministic unit direction for one damage vent of a ship or station —
+    /// the port's stand-in for native's recorded per-hit damage-frame offsets
+    /// (<c>thinggeo.cpp:1367-1378</c>), which the wire does not carry. Stable across
+    /// frames (like native's fixed damage frames) while differing per object and
+    /// per vent. Pure integer hash → point on the unit sphere.
+    /// <para>The two sphere fractions are taken as 24-bit fixed point, which a float
+    /// holds exactly. Taking the fractional part of a float product of the 32-bit
+    /// hash does not work: at that magnitude a float has no fractional bits, so
+    /// every vent collapses onto <c>(0,0,−1)</c> (the pre-SV1 ship bug).</para>
     /// </summary>
-    private static Vector3 VentDirection(short shipId, int vent)
+    public static Vector3 VentDirection(short objectId, int vent)
     {
-        uint h = (uint)(shipId * 2654435761u) ^ (uint)(vent * 974711u);
+        uint h = (uint)(objectId * 2654435761u) ^ (uint)(vent * 974711u);
         h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15;
-        float z = (Frac(h * 0.6180339887f) * 2f) - 1f;
         uint h2 = h ^ 0x9e3779b9u; h2 *= 0x85ebca6bu; h2 ^= h2 >> 13;
-        float a = Frac(h2 * 0.4142135624f) * 2f * MathF.PI;
+        float z = ((h & 0xFFFFFFu) / 16777216f) * 2f - 1f;
+        float a = ((h2 & 0xFFFFFFu) / 16777216f) * 2f * MathF.PI;
         float r = MathF.Sqrt(MathF.Max(0f, 1f - z * z));
         return new Vector3(r * MathF.Cos(a), r * MathF.Sin(a), z);
     }
-
-    private static float Frac(float x) => x - MathF.Floor(x);
 
     /// <summary>Append a puff to the ring, evicting the oldest when full.</summary>
     private void Add(Slot s)

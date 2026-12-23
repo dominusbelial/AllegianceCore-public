@@ -17,7 +17,7 @@ using Srv = Allegiance.Server.Server;
 using SimVec = Allegiance.Core.Collision.Vector3;
 
 // Real Game1 flight window, with a deterministic client telemetry fixture after
-// loopback logon. No production sim/wire changes. Usage: output style hull tag [clean|no-soft]
+// loopback logon. No production sim/wire changes. Usage: output style hull tag [clean|no-soft|damaged]
 string output = Path.GetFullPath(args[0]), style = args[1], hull = args[2], tag = args[3];
 string diagnostic = args.Length > 4 ? args[4] : "";
 Directory.CreateDirectory(output);
@@ -73,7 +73,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, string style, str
                 : new[] { new ExpandedPartData(core.PartTypes.Values.First(p => p.Type is DataPartTypeIGC.Afterburner).PartId, 1, 0, 255) });
             var fixture = new Ship(me, type, new SimVec(0, 5000, 0), SimVec.Zero, Orientation.Identity)
                 { StateM = ShipControlState.AfterburnerButton, Controls = new ControlData(0, 0, 0, -1) };
-            fixture.SetFraction(diagnostic == "clean" ? 1 : .45f);
+            fixture.SetFraction(diagnostic switch { "clean" => 1f, "damaged" => .15f, _ => .45f });
             Property(own, "Latest", ServerShipUpdate.FromModel(me, fixture, own.Latest.Time));
             Set("_cameraMode", CameraMode.Chase);
             // Match a player-zoomed chase pose outside the fixed 10-unit near plane.
@@ -108,6 +108,11 @@ sealed class Proof(Game1 game, StaticCore core, string output, string style, str
             if (diagnostic is "white" or "unflip" or "hull-only")
             {
                 Get<IDictionary>("_damageEmitters").Clear();
+                Get<IDictionary>("_engineTrailEmitters").Clear();
+                Get<IDictionary>("_nozzleGlowEmitters").Clear();
+            }
+            if (diagnostic == "damaged")   // SV1 — damage smoke only, without the exhaust in front of it
+            {
                 Get<IDictionary>("_engineTrailEmitters").Clear();
                 Get<IDictionary>("_nozzleGlowEmitters").Clear();
             }
