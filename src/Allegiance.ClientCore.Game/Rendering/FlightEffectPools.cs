@@ -38,7 +38,9 @@ public sealed class FlightEffectPools
         Motion.Reset();
         HullHits.Reset();
         Shields.Reset();
-        OwnShots.Reset();
+        // A held trigger keeps firing through an aleph, as on the server: only the
+        // rounds belong to the old sector.
+        if (reset) OwnShots.Reset(); else OwnShots.ClearRounds();
         WarpPulses.Reset();
         CrystalLance.Reset();
         Ejecta?.Reset();

@@ -2135,6 +2135,11 @@ list in **reverse**.
   `mountc.cpp`.
 - **Projectile / weapon** — guns and their rounds. `src/Allegiance.Core/Sim/Weapon.cs`,
   `Projectile.cs`, `BlastDamage.cs`. *Native:* `weaponigc.cpp`, `projectileigc.cpp`.
+- **Own-shot echo** — the client draws its own gun rounds without waiting for the server, on native's weapon clock
+  (first shot one burst after the press, one owed shot after a release, no catching up), and drops the server's copies.
+  `src/Allegiance.ClientCore.Game/Flight/OwnShotEcho.cs`, fed every flight frame by `EmitOwnShots` in
+  `Game1.FlightInput.cs`. *Native:* `Igc/weaponIGC.h:103-115`, `Igc/weaponIGC.cpp:142-348`. Timing proof:
+  `tools/p1162-own-shot-proof/Program.cs`; ledger `docs/parity/p1162-own-shot.csv`; report `OWN_SHOT_PREDICTION_P1162.md`.
 - **Lead solve** — the shared ballistic lead/intercept solve
   (`solveForLead` → `solveForImpact`), used by the AI *and* the client HUD.
   `src/Allegiance.Core/Sim/LeadSolver.cs` (pure), `ShipDodgeLaw.cs`

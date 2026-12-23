@@ -82,8 +82,8 @@ public readonly record struct OwnShotFireState(int FireStateM);
 /// <c>ServerShipUpdate.EnergyFraction</c>.</param>
 /// <param name="AmmoFraction">Last server-reported ammo fraction (0..1),
 /// <c>ServerShipUpdate.AmmoFraction</c>.</param>
-/// <param name="NowSeconds">Monotonic seconds on the client clock (cadence /
-/// first-shot-immediate timing).</param>
+/// <param name="NowSeconds">Monotonic seconds on the client clock (arming and
+/// cadence).</param>
 /// <param name="NowLocalMs">The same instant as <c>Environment.TickCount64</c>,
 /// used to stamp each round so the renderer's <c>PositionAt</c> and the de-dup
 /// echo window share one clock.</param>
@@ -120,16 +120,10 @@ public readonly record struct LocalRound(
 /// P462 — the client's own-shot visual echo. Native Allegiance fires the local
 /// ship's shots <em>on the client</em>: every native client runs
 /// <c>CshipIGC::Update</c> → <c>weapon->Update</c>
-/// (<c>src/Igc/shipIGC.cpp:312-340</c>), which creates its projectiles locally
-/// in <c>CweaponIGC::FireWeapon</c> (<c>src/Igc/weaponIGC.cpp:142-322</c>) —
-/// so the player's own shot appears (and its sound plays) on the very frame the
-/// trigger is pulled. This port's client is a pure renderer with no sim and
-/// only sent controls, so it previously waited a full round trip for the server
-/// echo. This class restores the native <em>feel</em> by emitting a local
-/// visual tracer (and the fire one-shot) at the trigger frame, mirroring
-/// <c>Weapon.FireWeapon</c>'s cadence (first shot immediate, then
-/// <c>DtimeBurst</c>) and per-round physics (real projectile speed/lifespan,
-/// inherited velocity when <c>!AbsoluteF</c>, dispersion).
+/// (<c>src/Igc/shipIGC.cpp:312-344</c>), which creates its projectiles locally
+/// in <c>CweaponIGC::FireWeapon</c> (<c>src/Igc/weaponIGC.cpp:142-348</c>), so a
+/// shot is drawn without waiting for the server. This class does the same for
+/// the port's client, whose rounds otherwise arrive only as server messages.
 ///
 /// <para>It is <b>visual only</b>: the emitted rounds never deal damage, never
 /// consume energy/ammo client-side, and are dropped from the world model (the
@@ -147,18 +141,15 @@ public readonly record struct LocalRound(
 /// implement any prediction.</para>
 /// </summary>
 /// <remarks>
-/// <para><b>Cadence faithfulness.</b> Each fixed mount keeps its own
-/// <c>nextFire</c> in seconds. On the rising edge of the trigger (no stored
-/// <c>nextFire</c>) it fires immediately, then advances by <c>DtimeBurst</c> —
-/// the same "first shot immediate, then cadence" the server's armed weapon uses
-/// (<c>Weapon.Activate</c> schedules the first shot one burst-interval away,
-/// but its <c>_nextFire</c> starts at <c>ship.LastUpdate</c> so the very first
-/// press fires at once; here we reproduce the observable outcome: an immediate
-/// first tracer). A held trigger that accumulates more than one cadence interval
-/// (frame dt &gt; <c>DtimeBurst</c>, a very fast weapon) fires up to
-/// <see cref="MaxBurstShots"/> rounds per frame to catch up, mirroring native's
-/// burst loop (<c>weaponIGC.cpp:247-315</c>). Releasing the trigger clears the
-/// mount's <c>nextFire</c> so the next press is again immediate.</para>
+/// <para><b>When a shot appears (P1162).</b> Each fixed mount follows native's
+/// weapon clock, the same one the server runs (<c>Weapon.Update</c>):
+/// a press arms the weapon and its first shot is due one <c>DtimeBurst</c> later
+/// (<c>weaponIGC.h:51-52,103-115</c>); the trigger is read again when that shot
+/// is due, so a quick tap still fires exactly one round, and the weapon then
+/// disarms (<c>weaponIGC.cpp:157,245,326-327</c>); a shot that could not be fired
+/// on time is never made up for later (<c>weaponIGC.cpp:153-155</c>). The caller
+/// must therefore call <see cref="Update"/> every flight frame, trigger up or
+/// down.</para>
 ///
 /// <para><b>Threading.</b> The emitted-round list is guarded by an internal lock:
 /// <see cref="Update"/> (written on the main thread) and
@@ -178,15 +169,28 @@ public sealed class OwnShotEcho
     /// <summary>
     /// The bounded echo window: how long after a local round is emitted its
     /// server <c>PROJECTILE_INSTANCE</c> echo is still recognised as "our own
-    /// shot" and dropped. Derivation: the server fires within ≤1 sim tick of
-    /// receiving our controls (~50 ms @ 20 ups), and the echo returns over one
-    /// network round trip (negligible same-host, &lt;150 ms realistic internet).
-    /// 400 ms therefore covers tick + RTT with generous margin while staying far
-    /// shorter than any round's visual lifespan, so a foreign round that merely
-    /// happens to use the same projectile type near our position in a later tick
-    /// is never mis-deduped. Named + documented so the heuristic is tunable.
+    /// shot" and dropped. Both sides wait the same burst after the press, so the
+    /// echo trails the local round by the wait for the next <c>SHIP_UPDATE</c>
+    /// (up to 150 ms, <c>ShipUpdateCadence</c>), one server tick (50 ms @ 20 ups)
+    /// and one network round trip. 600 ms leaves room for a 400 ms round trip.
+    /// Only rounds the server attributes to our own ship are ever tested
+    /// (<c>ClientWorld.Apply(ProjectileInstance)</c>), so the window cannot hide
+    /// another ship's shot.
     /// </summary>
-    public const long EchoWindowMs = 400;
+    public const long EchoWindowMs = 600;
+
+    /// <summary>
+    /// How far ahead of the local clock the server may fire a shot we are about to
+    /// draw. The server arms from its previous tick (<c>Weapon.Activate</c>), so on
+    /// a very short connection its round can arrive up to a tick (50 ms) plus a
+    /// frame before ours is due. Such a round is drawn once, now.
+    /// </summary>
+    public const double EarlyEchoSeconds = 0.1;
+
+    /// <summary>A longer gap between two <see cref="Update"/> calls means the ship
+    /// was not flying (docked, dead, another ship) or the frame stalled so long that
+    /// the server's rounds were already drawn; every weapon starts disarmed.</summary>
+    public const double MaxUpdateGapSeconds = 0.5;
 
     /// <summary>
     /// Distance (world units) from our server-reported position within which an
@@ -213,8 +217,29 @@ public sealed class OwnShotEcho
     public const double CadenceEpsilon = 1e-6;
 
     private readonly object _lock = new();
-    private readonly Dictionary<int, double> _nextFireByMount = new();
+    private readonly Dictionary<int, ArmedMount> _armed = new();
     private readonly List<LocalRound> _recent = new();
+    private double _lastUpdateSeconds = double.NegativeInfinity;   // native GetLastUpdate()
+    private long _lastUpdateMs;
+
+    /// <summary>A weapon with native <c>m_fActive</c> set: its next shot
+    /// (<c>m_nextFire</c>), and whether the server has already fired that shot.</summary>
+    private readonly record struct ArmedMount(short ProjectileTypeId, double NextFire, bool ServerFired);
+
+    /// <summary>True while any weapon still has a shot coming, including the one a
+    /// released trigger leaves behind.</summary>
+    public bool AnyArmed { get { lock (_lock) return _armed.Count > 0; } }
+
+    /// <summary>Whether this mount's weapon is armed (native <c>fActive()</c>).</summary>
+    public bool IsArmed(int mount) { lock (_lock) return _armed.ContainsKey(mount); }
+
+    /// <summary>Disarm every weapon (native <c>Deactivate</c> on unmount,
+    /// <c>weaponIGC.cpp:110</c>): the ship or its loadout is gone. Rounds already in
+    /// flight stay.</summary>
+    public void Disarm() { lock (_lock) _armed.Clear(); }
+
+    /// <summary>Forget the rounds in flight (another sector) but keep the weapons' clocks.</summary>
+    public void ClearRounds() { lock (_lock) _recent.Clear(); }
 
     /// <summary>Clear all per-mount cadence and emitted-round state (e.g. on a
     /// hull/loadout change or a reconnect).</summary>
@@ -222,18 +247,17 @@ public sealed class OwnShotEcho
     {
         lock (_lock)
         {
-            _nextFireByMount.Clear();
+            _armed.Clear();
             _recent.Clear();
+            _lastUpdateSeconds = double.NegativeInfinity;
         }
     }
 
     /// <summary>
-    /// Advance the echo one frame and emit any local rounds due while the
-    /// trigger is held. Returns the rounds emitted this frame (the caller plays
-    /// one fire one-shot per round — exactly one sound per shot — and never
-    /// needs to remember them beyond the internal recent list). Returns empty
-    /// when the trigger is up, the mount is deselected, or the energy/ammo gate
-    /// blocks.
+    /// Advance the echo one frame and emit any local rounds that are due. Call it
+    /// every flight frame, trigger up or down. Returns the rounds emitted this
+    /// frame (the caller plays one fire one-shot per round — exactly one sound per
+    /// shot — and never needs to remember them beyond the internal recent list).
     /// </summary>
     /// <param name="weapons">The local ship's mounted weapon parts resolved
     /// against the loaded core (see <see cref="OwnShotWeapon"/>).</param>
@@ -255,42 +279,63 @@ public sealed class OwnShotEcho
             int selectedMount = (fire.FireStateM & ShipControlState.SelectedWeaponMask)
                                 >> ShipControlState.SelectedWeaponShift;
 
-            var emitted = new List<LocalRound>(weapons.Count);
+            // Native's lastUpdate is the previous frame.
+            double now = ctx.NowSeconds, previous = _lastUpdateSeconds;
+            _lastUpdateSeconds = now;
+            _lastUpdateMs = ctx.NowLocalMs;
+            if (now - previous > MaxUpdateGapSeconds)
+            {
+                previous = now;
+                _armed.Clear();
+            }
+
+            var emitted = new List<LocalRound>();
+            // A gun that left its mount is disarmed (SetMountID, weaponIGC.cpp:110).
+            foreach (var (mount, armed) in _armed)
+            {
+                bool mounted = false;
+                foreach (var w in weapons)
+                    mounted |= w.MountId == mount && w.ProjectileTypeId == armed.ProjectileTypeId;
+                if (!mounted) _armed.Remove(mount);
+            }
+
             foreach (var w in weapons)
             {
                 bool selected = allWeapons || (oneWeapon && w.MountId == selectedMount);
-                if (!selected)
+                if (!_armed.TryGetValue(w.MountId, out var gun))
                 {
-                    _nextFireByMount.Remove(w.MountId);
-                    continue;
+                    if (!selected) continue;
+                    gun = new ArmedMount(w.ProjectileTypeId, previous + w.DtimeBurst, false);   // Activate, weaponIGC.h:111
                 }
 
-                // Energy gate: the weapon consumes energy and the last-known
-                // energy fraction can't cover a shot.
-                if (w.MinEnergyFraction > 0f && ctx.EnergyFraction < w.MinEnergyFraction)
+                double nextFire = gun.NextFire;
+                if (now < nextFire - CadenceEpsilon)
                 {
-                    _nextFireByMount.Remove(w.MountId);
+                    _armed[w.MountId] = gun;
                     continue;
                 }
-                // Ammo gate: an ammo weapon with an empty magazine.
-                if (w.CAmmoPerShot != 0 && ctx.AmmoFraction <= EmptyFractionEpsilon)
+                nextFire = Math.Max(nextFire, previous);   // never fire retroactively (weaponIGC.cpp:153-155)
+
+                // Out of energy or ammo: a held trigger waits armed (weaponIGC.cpp:160,170).
+                // The server having fired this very shot overrules our older reading.
+                bool canFire = gun.ServerFired
+                    || ((w.MinEnergyFraction <= 0f || ctx.EnergyFraction >= w.MinEnergyFraction)
+                        && (w.CAmmoPerShot == 0 || ctx.AmmoFraction > EmptyFractionEpsilon));
+                if (canFire)
                 {
-                    _nextFireByMount.Remove(w.MountId);
-                    continue;
+                    int n = selected ? MaxBurstShots : 1;   // one last shot once released (weaponIGC.cpp:245)
+                    do
+                    {
+                        var round = BuildRound(w, ctx);
+                        emitted.Add(round);
+                        _recent.Add(round);
+                        nextFire += w.DtimeBurst;
+                    }
+                    while (--n > 0 && now >= nextFire - CadenceEpsilon);
                 }
 
-                if (!_nextFireByMount.TryGetValue(w.MountId, out var nextFire))
-                    nextFire = ctx.NowSeconds;   // first shot immediate on the rising edge
-
-                int n = MaxBurstShots;
-                while (n-- > 0 && ctx.NowSeconds >= nextFire - CadenceEpsilon)
-                {
-                    var round = BuildRound(w, ctx);
-                    emitted.Add(round);
-                    _recent.Add(round);
-                    nextFire += w.DtimeBurst;
-                }
-                _nextFireByMount[w.MountId] = nextFire;
+                if (selected) _armed[w.MountId] = new ArmedMount(w.ProjectileTypeId, nextFire, false);
+                else _armed.Remove(w.MountId);              // Deactivate (weaponIGC.cpp:326-327)
             }
             return emitted;
         }
@@ -305,8 +350,11 @@ public sealed class OwnShotEcho
     /// type, outside the radius, or outside the window) are kept; a round that
     /// doesn't match (we gated on energy/ammo but the server had enough, or the
     /// window passed) is <em>not</em> dropped, so the server copy renders — the
-    /// documented fallback for a local/server disagreement. Invoked on the
-    /// transport receive thread under the world gate.
+    /// documented fallback for a local/server disagreement. The exception is a
+    /// shot of ours that is due within <see cref="EarlyEchoSeconds"/>: the server
+    /// was a tick ahead, so our copy is brought forward to the next frame and the
+    /// server's is dropped. Invoked on the transport receive thread under the
+    /// world gate.
     /// </summary>
     /// <param name="projectileTypeId">The incoming round's projectile type.</param>
     /// <param name="serverSpawnPos">The incoming round's spawn (muzzle) position.</param>
@@ -317,11 +365,16 @@ public sealed class OwnShotEcho
         lock (_lock)
         {
             Prune(nowLocalMs);
+            if ((serverSpawnPos - serverPos).LengthSquared() > FireOriginRadius * FireOriginRadius) return false;
             foreach (var r in _recent)
+                if (r.ProjectileTypeId == projectileTypeId && nowLocalMs - r.EmittedLocalMs <= EchoWindowMs)
+                    return true;
+
+            double now = _lastUpdateSeconds + (nowLocalMs - _lastUpdateMs) / 1000.0;
+            foreach (var (mount, gun) in _armed)
             {
-                if (r.ProjectileTypeId != projectileTypeId) continue;
-                if (nowLocalMs - r.EmittedLocalMs > EchoWindowMs) continue;   // outside the echo window → keep
-                if ((serverSpawnPos - serverPos).LengthSquared() > FireOriginRadius * FireOriginRadius) continue;
+                if (gun.ProjectileTypeId != projectileTypeId || gun.ServerFired || gun.NextFire - now > EarlyEchoSeconds) continue;
+                _armed[mount] = gun with { NextFire = Math.Min(gun.NextFire, now), ServerFired = true };
                 return true;
             }
             return false;

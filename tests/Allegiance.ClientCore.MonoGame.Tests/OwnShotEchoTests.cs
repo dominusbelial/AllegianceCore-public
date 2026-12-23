@@ -6,8 +6,9 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 
 /// <summary>
 /// Pure-logic tests for the P462 <see cref="OwnShotEcho"/>: the client's own-shot
-/// visual tracer emitted at the trigger frame (no round trip), mirroring
-/// <c>Weapon.FireWeapon</c>'s cadence (first shot immediate, then DtimeBurst),
+/// visual tracer, drawn without a round trip on native's weapon clock (P1162: first
+/// shot one DtimeBurst after the press, then every DtimeBurst; the comparison with
+/// the server's own <c>Weapon</c> is in <see cref="OwnShotClockParityTests"/>),
 /// per-round physics (real projectile speed/lifespan, inherited velocity when not
 /// absolute, bounded dispersion), the energy/ammo gate, and the server-echo
 /// de-dup rule. No graphics device, no MonoGame types on the surface.
@@ -37,50 +38,90 @@ public class OwnShotEchoTests
         mount, typeId, dtimeBurst, energyPerShot, ammoPerShot, dispersion,
         speed, lifespan, absoluteF, minEnergyFrac, singleShot, burst);
 
-    // ── cadence ───────────────────────────────────────────────────────────
+    private const double Frame = 1.0 / 64;   // exact in binary, so shot times are too
 
-    [Fact]
-    public void FirstShot_IsImmediate_ThenCadence()
+    /// <summary>Fly 64 fps frames over [from, to); returns the times of the shots.</summary>
+    private static List<double> Fly(OwnShotEcho e, OwnShotWeapon[] w, double from, double to,
+        Func<double, bool> trigger, float energy = 1f, float ammo = 1f)
+    {
+        var shots = new List<double>();
+        for (double t = from; t < to; t += Frame)
+            foreach (var _ in e.Update(w, trigger(t) ? AllFire : default, Ctx(t, (long)(t * 1000), energy, ammo)))
+                shots.Add(t);
+        return shots;
+    }
+
+    /// <summary>An echo whose trigger went down one burst ago: the next update at
+    /// <paramref name="nowSec"/> fires.</summary>
+    private static OwnShotEcho Due(OwnShotWeapon[] w, double nowSec = 0, long nowMs = 0)
     {
         var e = new OwnShotEcho();
-        var w = new[] { W(dtimeBurst: 10f) };   // huge burst interval
+        float burst = w.Max(x => x.DtimeBurst);
+        Assert.Empty(e.Update(w, AllFire, Ctx(nowSec - burst, nowMs - (long)(burst * 1000))));
+        return e;
+    }
 
-        // Rising edge at t=0 fires immediately despite the 10 s cadence.
-        Assert.Single(e.Update(w, AllFire, Ctx(0.0, 0)));
-        // Still inside the burst interval → nothing more for 9 s.
-        Assert.Empty(e.Update(w, AllFire, Ctx(1.0, 1000)));
-        Assert.Empty(e.Update(w, AllFire, Ctx(5.0, 5000)));
-        // 10 s elapsed → due again.
-        Assert.Single(e.Update(w, AllFire, Ctx(10.0, 10000)));
+    // ── weapon clock (P1162) ──────────────────────────────────────────────
+
+    [Fact]
+    public void FirstShot_WaitsOneBurst_ThenCadence()
+    {
+        // weaponIGC.h:111 — Activate sets m_nextFire one dtimeBurst away.
+        var w = new[] { W(dtimeBurst: 0.5f) };
+        Assert.Equal([1.5, 2.0, 2.5], Fly(new OwnShotEcho(), w, 1.0, 2.9, _ => true));
     }
 
     [Fact]
-    public void Cadence_MatchesDtimeBurst_WhileTriggerHeld()
+    public void Tap_FiresExactlyOneShot_WhenItsBurstIsUp()
     {
-        var e = new OwnShotEcho();
-        var w = new[] { W(dtimeBurst: 0.2f) };
-
-        // t=0 rising edge → immediate first round.
-        Assert.Single(e.Update(w, AllFire, Ctx(0.0, 0)));
-        // 0.05 s later (inside the 0.2 s interval) → no new round.
-        Assert.Empty(e.Update(w, AllFire, Ctx(0.05, 50)));
-        // 0.15 s more (0.20 total) → exactly due again.
-        var r1 = e.Update(w, AllFire, Ctx(0.20, 200));
-        Assert.Single(r1);
+        // weaponIGC.cpp:157,245,326-327 — the trigger is read when the shot is due.
+        var w = new[] { W(dtimeBurst: 0.5f) };
+        Assert.Equal([1.5], Fly(new OwnShotEcho(), w, 1.0, 5.0, t => t < 1.1).Select(t => Math.Round(t, 1)));
     }
 
     [Fact]
-    public void ReleaseThenRepress_IsImmediateAgain()
+    public void PressAfterAPause_WaitsOneBurstAgain_AndReplaysNothing()
     {
-        var e = new OwnShotEcho();
-        var w = new[] { W(dtimeBurst: 5f) };
+        var w = new[] { W(dtimeBurst: 0.125f) };
+        var shots = Fly(new OwnShotEcho(), w, 0, 11, t => t is < 1 or >= 10);
+        // The weapon armed before the pause owes one shot, then disarms.
+        Assert.DoesNotContain(shots, t => t is > 1.125 and < 10);
+        var after = shots.Where(t => t >= 10).ToArray();
+        Assert.Equal(after.Distinct(), after);
+        Assert.InRange(after[0], 10.125 - Frame, 10.125);
+    }
 
-        Assert.Single(e.Update(w, AllFire, Ctx(0.0, 0)));      // press → fire
-        Assert.Empty(e.Update(w, AllFire, Ctx(1.0, 1000)));    // still held, not due
-        // Release (no fire bits) clears the mount's cadence…
-        e.Update(w, new OwnShotFireState(0), Ctx(1.1, 1100));
-        // …so the next press is an immediate first shot again, not 4 s away.
-        Assert.Single(e.Update(w, AllFire, Ctx(1.15, 1150)));
+    [Fact]
+    public void QuickRepress_CannotBeatTheCadence()
+    {
+        var w = new[] { W(dtimeBurst: 0.5f) };
+        // Press, let go and press again inside one burst: still the first press's clock.
+        Assert.Equal([0.5, 1.0], Fly(new OwnShotEcho(), w, 0, 1.2, t => t is < 0.1 or > 0.2));
+    }
+
+    [Fact]
+    public void OneShotOwed_IsDroppedWhenTheGunOrTheShipIsGone()
+    {
+        var w = new[] { W(dtimeBurst: 0.25f) };
+        var unmounted = Due(w);
+        Assert.Empty(unmounted.Update([], default, Ctx(0, 0)));
+        Assert.False(unmounted.AnyArmed);
+        Assert.Empty(unmounted.Update(w, default, Ctx(0.1, 100)));
+
+        // Docked for a while: Update did not run.
+        var docked = Due(w);
+        Assert.Empty(docked.Update(w, AllFire, Ctx(30, 30000)));
+    }
+
+    [Fact]
+    public void SectorChange_ClearsRounds_ButAHeldTriggerKeepsItsClock()
+    {
+        var w = new[] { W(dtimeBurst: 0.5f) };
+        var e = new OwnShotEcho();
+        Assert.Equal([0.5], Fly(e, w, 0, 0.75, _ => true));
+        e.ClearRounds();
+        Assert.Empty(e.GetActiveRounds(750));
+        Assert.Equal([1.0], Fly(e, w, 0.75, 1.25, _ => true));
     }
 
     // ── energy / ammo gate ────────────────────────────────────────────────
@@ -88,20 +129,20 @@ public class OwnShotEchoTests
     [Fact]
     public void NoRounds_WhenEnergyCannotCoverShot()
     {
-        var e = new OwnShotEcho();
         // EnergyPerShot 5, effective max energy 10 → needs fraction >= 0.5.
         var w = new[] { W(energyPerShot: 5f, minEnergyFrac: 0.5f) };
+        var e = Due(w);
 
         Assert.Empty(e.Update(w, AllFire, Ctx(0.0, 0, energyFrac: 0.25f)));
-        // Recovers to 0.6 → fires immediately.
+        // Still armed: fires as soon as it recovers to 0.6, once.
         Assert.Single(e.Update(w, AllFire, Ctx(0.01, 10, energyFrac: 0.6f)));
     }
 
     [Fact]
     public void NoRounds_WhenAmmoPoolEmpty()
     {
-        var e = new OwnShotEcho();
         var w = new[] { W(ammoPerShot: 1, minEnergyFrac: 0f) };   // ammo weapon, no energy cost
+        var e = Due(w);
 
         Assert.Empty(e.Update(w, AllFire, Ctx(0.0, 0, ammoFrac: 0f)));
         Assert.Single(e.Update(w, AllFire, Ctx(0.02, 20, ammoFrac: 0.5f)));
@@ -151,14 +192,14 @@ public class OwnShotEchoTests
         var shipVel = new Vector3(0f, 0f, -5f);   // drifting forward
 
         // Absolute projectile: only speed * forward.
-        var abs = new OwnShotEcho();
         var wAbs = new[] { W(speed: 100f, absoluteF: true) };
+        var abs = Due(wAbs);
         var rAbs = abs.Update(wAbs, AllFire, Ctx(0.0, 0, vel: shipVel)).Single();
         Assert.Equal(new Vector3(0f, 0f, -100f), rAbs.Velocity);
 
         // Relative projectile: speed * forward + ship velocity.
-        var rel = new OwnShotEcho();
         var wRel = new[] { W(speed: 100f, absoluteF: false) };
+        var rel = Due(wRel);
         var rRel = rel.Update(wRel, AllFire, Ctx(0.0, 0, vel: shipVel)).Single();
         Assert.Equal(new Vector3(0f, 0f, -105f), rRel.Velocity);
     }
@@ -168,8 +209,9 @@ public class OwnShotEchoTests
     [Fact]
     public void Dedup_OwnEcho_IsDropped()
     {
-        var e = new OwnShotEcho();
-        e.Update(new[] { W(typeId: 7) }, AllFire, Ctx(0.0, 1000));
+        var w = new[] { W(typeId: 7) };
+        var e = Due(w, 0.0, 1000);
+        Assert.Single(e.Update(w, AllFire, Ctx(0.0, 1000)));
         // Echo arrives 100 ms later, same type, spawned at our position → drop.
         Assert.True(e.ShouldDropServerEcho(7, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 0f), 1100));
     }
@@ -177,8 +219,9 @@ public class OwnShotEchoTests
     [Fact]
     public void Dedup_ForeignRound_IsKept()
     {
-        var e = new OwnShotEcho();
-        e.Update(new[] { W(typeId: 7) }, AllFire, Ctx(0.0, 1000));
+        var w = new[] { W(typeId: 7) };
+        var e = Due(w, 0.0, 1000);
+        Assert.Single(e.Update(w, AllFire, Ctx(0.0, 1000)));
 
         // Different type → not our echo → keep.
         Assert.False(e.ShouldDropServerEcho(8, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 0f), 1100));
@@ -189,10 +232,36 @@ public class OwnShotEchoTests
     [Fact]
     public void Dedup_RoundOutsideEchoWindow_IsKept()
     {
+        var w = new[] { W(typeId: 7) };
+        var e = Due(w, 0.0, 1000);
+        Assert.Single(e.Update(w, AllFire, Ctx(0.0, 1000)));
+        e.Disarm();   // no further shot of ours is coming
+        long last = 1000 + OwnShotEcho.EchoWindowMs;
+        Assert.True(e.ShouldDropServerEcho(7, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 0f), last));
+        Assert.False(e.ShouldDropServerEcho(7, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 0f), last + 1));
+    }
+
+    [Fact]
+    public void Dedup_ServerATickAhead_IsDrawnOnce_AtOnce()
+    {
+        // On a short connection the server's round can arrive just before ours is due.
+        var at = new Vector3(0f, 0f, 0f);
+        var w = new[] { W(mount: 0, typeId: 7, dtimeBurst: 0.5f), W(mount: 1, typeId: 7, dtimeBurst: 0.5f) };
         var e = new OwnShotEcho();
-        e.Update(new[] { W(typeId: 7) }, AllFire, Ctx(0.0, 1000));
-        // Echo arrives 500 ms later — past EchoWindowMs (400) → kept.
-        Assert.False(e.ShouldDropServerEcho(7, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 0f), 1500));
+        Fly(e, w, 1.0, 1.47, _ => true);
+        Assert.True(e.ShouldDropServerEcho(7, at, at, 1470));    // one per gun
+        Assert.True(e.ShouldDropServerEcho(7, at, at, 1470));
+        Assert.False(e.ShouldDropServerEcho(7, at, at, 1470));   // a third shot is not ours to draw
+        // Both on the next frame, even with an older "no energy" reading; then the cadence from there.
+        Assert.Equal(2, e.Update(w, AllFire, Ctx(1.48, 1480, energyFrac: 0f)).Count);
+        Assert.Empty(e.Update(w, AllFire, Ctx(1.6, 1600)));
+        Assert.Empty(e.Update(w, AllFire, Ctx(1.9, 1900)));
+        Assert.Equal(2, e.Update(w, AllFire, Ctx(1.98, 1980)).Count);
+
+        // A round long before our shot is due is some other disagreement: keep the server's.
+        var early = new OwnShotEcho();
+        Fly(early, w, 1.0, 1.2, _ => true);
+        Assert.False(early.ShouldDropServerEcho(7, at, at, 1200));
     }
 
     [Fact]
@@ -210,12 +279,12 @@ public class OwnShotEchoTests
     [Fact]
     public void LocalRound_SpawnsAtMuzzleOffset_NotShipCentre()
     {
-        var e = new OwnShotEcho();
         var w = new OwnShotWeapon(
             MountId: 0, ProjectileTypeId: 100, DtimeBurst: 0.2f, EnergyPerShot: 1f,
             CAmmoPerShot: 0, Dispersion: 0f, ProjectileSpeed: 1000f, ProjectileLifespan: 2f,
             AbsoluteF: false, MinEnergyFraction: 0f, SingleShotSoundId: 1, BurstSoundId: 41,
             MuzzleOffset: new Vector3(10f, 0f, 0f));
+        var e = Due([w]);
         var rounds = e.Update(new[] { w }, AllFire, Ctx(0.0, 0));
         var r = Assert.Single(rounds);
         // Ctx position (0,0,0), identity orientation → spawn at offset (10,0,0).

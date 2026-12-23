@@ -72,6 +72,19 @@ crashed, so 505 more cases had no result. SDK 10.0.405, shared machine. Client d
 | `P813cReconnectGraceTests.Wrong_token_refuses_only_the_claimant_and_the_original_resumes` | null reference | pass / pass / pass | Ledgered null ACK |
 | `P813cReconnectGraceTests.Name_collision_keeps_the_seat_parked_and_the_original_resumes` | expected 8098, got 0 | pass / pass / pass | Ledgered P813c family |
 | `BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes` | host crash: `not connected` from `KeepAliveLoop` → `SendPing`; 505 cases lost | crash alone; the other 504 cases passed | Ledgered repeatable keep-alive crash; still needs a fix |
+## P1162 — own-shot timing (2026-12-23)
+
+One Fast sweep: **18,858 cases, 885.3 s, FAIL** (20 cases over the time limit). SDK 10.0.405, shared machine. The client
+test project was run again after the last edits: 7,890 cases, 3 failed.
+
+| Method | Observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P698FlightEffectsTests` (4 cases) | `Assert.NotEmpty`, no round on the first update | pass / pass / pass after the fixture was updated | **Not a flake:** P1162 moves the first shot one burst later |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail, same hashes | Ledgered |
+| `P467E2eGunDamageDevLiveTests.Completing_dev_143_raises_gun_damage_in_combat` | single-round damage missed | pass / pass / pass | Ledgered |
+| `SpectatorFrameLiveTests.Translates_ARealWorldAndARealKillShip` | victim never died in 4,800 ticks | pass / pass / pass | Ledgered |
+| `AddPartTests.Part_pickup_decline_recreates_treasure_at_current_position` (quarantine) | 2 items, expected 1 | pass / pass / pass; the runner's retry also passed | Ledgered |
+| `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept_when_the_gpu_is_fast` | failed in the second client project run only | pass / pass / pass | Ledgered |
 
 ## MA007 — desktop quick play (2026-12-23)
 

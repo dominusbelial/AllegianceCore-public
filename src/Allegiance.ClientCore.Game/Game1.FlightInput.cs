@@ -3559,10 +3559,9 @@ public sealed partial class Game1
     /// <summary>
     /// P462 — emit the local own-shot echo for the current frame and play one
     /// fire one-shot per round emitted. Called every flight frame (from the same
-    /// gate-locked pose pass that sets <c>_poses[me]</c>), but does nothing when
-    /// no fire bits were actually sent this frame (trigger up, or the autopilot
-    /// driving with neutral fire), the loadout/catalogue is unresolved, or the
-    /// energy/ammo gate blocks. <paramref name="pose"/> is the renderer's
+    /// gate-locked pose pass that sets <c>_poses[me]</c>), trigger up or down: a
+    /// released trigger can still owe the one shot that was already on its way
+    /// (<see cref="Flight.OwnShotEcho"/>). <paramref name="pose"/> is the renderer's
     /// own-ship pose (<c>_poses[me]</c> — the P447 prediction seam); velocity and
     /// the energy/ammo fractions come from the latest server-reported update.
     /// </summary>
@@ -3575,21 +3574,23 @@ public sealed partial class Game1
         if (mine.ShipId != _weaponLoopShipId)
         {
             StopOwnWeaponLoops();
+            _ownShotEcho.Disarm();
             _weaponLoopShipId = mine.ShipId;
         }
-        if (fireStateM == 0)
-        {
-            // Fire released (or autopilot driving neutral) → drop every burst loop
-            // so a held-trigger loop doesn't linger after the trigger lifts.
-            // P787b — and every weapon activate loop (native PlaySoundIf stops
-            // m_vpActiveSound when pweapon->fActive() goes false, trekigc.cpp:942-950).
-            StopOwnWeaponLoops();
-            return;
-        }
+        var ctx = new Flight.OwnShotContext(
+            pose.Position, pose.Orientation, mineUp.Velocity,
+            mineUp.EnergyFraction, mineUp.AmmoFraction,
+            _nowSeconds, ClientNowMilliseconds);
 
         var cat = _shopCatalog;
-        // No weapons (a pod) or no catalogue: nothing can be firing, so no loop may play.
-        if (cat is null || mine.Loadout is not { Count: > 0 } lo) { StopOwnWeaponLoops(); return; }
+        // Nothing can be firing — trigger up with every weapon disarmed, no weapons (a
+        // pod) or no catalogue — so no loop may play. The echo's clock still runs.
+        if ((fireStateM == 0 && !_ownShotEcho.AnyArmed) || cat is null || mine.Loadout is not { Count: > 0 } lo)
+        {
+            StopOwnWeaponLoops();
+            _ownShotEcho.Update([], default, ctx);
+            return;
+        }
 
         // P465c — the local ship's real hull record (ModelName/Length/Hardpoints)
         // from the shop catalogue, so its per-mount weapon-muzzle offsets can be
@@ -3621,7 +3622,7 @@ public sealed partial class Game1
         // pweapon->GetActivateSound() while the weapon is active
         // (trekigc.cpp:984-986); the port resolves the id → wave via
         // WeaponSoundMap.ActivationStemBySoundId and loops it for the mounts
-        // that are active this frame (fired or sustained-bursting).
+        // that are armed this frame.
         var activateByMount = new Dictionary<int, short>(lo.Count);
         foreach (var p in lo)
         {
@@ -3639,12 +3640,7 @@ public sealed partial class Game1
                 w.SingleShotSound, w.BurstSound,
                 muzzles is not null && (uint)p.MountId < (uint)muzzles.Length ? muzzles[p.MountId] : default));
         }
-        if (specs.Count == 0) { StopOwnWeaponLoops(); return; }
-
-        var ctx = new Flight.OwnShotContext(
-            pose.Position, pose.Orientation, mineUp.Velocity,
-            mineUp.EnergyFraction, mineUp.AmmoFraction,
-            _nowSeconds, ClientNowMilliseconds);
+        if (specs.Count == 0) StopOwnWeaponLoops();
 
         var rounds = _ownShotEcho.Update(specs, new Flight.OwnShotFireState(fireStateM), ctx);
 
@@ -3684,17 +3680,13 @@ public sealed partial class Game1
             _prevFiringMounts.UnionWith(firing);
             foreach (var m in nowBursting) _burstingMounts.Add(m);
 
-            // P787b — SIM-0347: the per-mount weapon activate loop. Native plays
-            // it while the weapon is active (trekigc.cpp:984-986); the port's
-            // client-visible proxy for fActive() is the same shot/burst state the
-            // burst loops use (a mount active this frame = it fired now or is in
-            // sustained fire), so a held trigger keeps one loop per mount with an
-            // activateSound and lifting the trigger stops them all (the
-            // fire-released block above).
+            // P787b — SIM-0347: the per-mount weapon activate loop plays from the
+            // press until the weapon disarms, the same fActive() native tests
+            // (trekigc.cpp:984-986).
             var nowActive = new HashSet<int>();
             foreach (var (m, act) in activateByMount)
             {
-                if (act == 0 || (!firing.Contains(m) && !nowBursting.Contains(m))) continue;
+                if (act == 0 || !_ownShotEcho.IsArmed(m)) continue;
                 snd.StartWeaponActivate(m, act);
                 nowActive.Add(m);
             }

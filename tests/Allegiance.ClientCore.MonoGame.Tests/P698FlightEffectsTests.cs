@@ -17,9 +17,11 @@ public class P698FlightEffectsTests
     {
         var rng = new FixedRandom();
         p.WarpPulses.Trigger(7, 1);
-        p.OwnShots.Update([new OwnShotWeapon(0, 100, .2f, 1, 0, 0, 1000, 2, false, 0, 1, 41)],
-            new OwnShotFireState(ShipControlState.AllWeapons),
-            new OwnShotContext(Vec.Zero, Orientation.Identity, Vec.Zero, 1, 1, 1, 1000));
+        // Press, then one burst later the gun fires (weaponIGC.h:111).
+        foreach (double t in new[] { .75, 1 })
+            p.OwnShots.Update([new OwnShotWeapon(0, 100, .2f, 1, 0, 0, 1000, 2, false, 0, 1, 41)],
+                new OwnShotFireState(ShipControlState.AllWeapons),
+                new OwnShotContext(Vec.Zero, Orientation.Identity, Vec.Zero, 1, 1, t, (long)(t * 1000)));
         Assert.NotEmpty(p.OwnShots.GetActiveRounds(1000));
         p.Missiles.Update(1, .016f, [new TrailMissile(2, Vec.Zero, new(0, 0, -1), 1)], rng);
         p.Warp.EmitBurst(Vec.Zero, new(10, 0, 0), new(0, 0, -1), new(1, 0, 0), 20, .016f, rng);
