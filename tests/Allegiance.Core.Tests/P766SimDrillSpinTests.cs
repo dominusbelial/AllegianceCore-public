@@ -330,7 +330,7 @@ public sealed class P766SimDrillSpinTests
 
         const int ticks = 40;
         const float dt = 0.05f;
-        for (int i = 1; i <= ticks; i++) rock.Update(i * (double)dt, dt, 0f);
+        for (int i = 1; i <= ticks; i++) rock.Turn(dt);
 
         float theta = rate * ticks * dt;               // 1.0 rad
         var fwd = rock.Orientation.GetForward();
@@ -356,15 +356,15 @@ public sealed class P766SimDrillSpinTests
         var rock = Rock(mission, sector, 7672, new Vector3(100, 0, 0), [0.6f, 0.8f, 0f, 0f]);
         var forwardBefore = rock.Orientation.GetForward();
         var upBefore = rock.Orientation.GetUp();
-        for (int i = 1; i <= 50; i++) rock.Update(i * 0.05, 0.05f, 0f);
+        for (int i = 1; i <= 50; i++) rock.Turn(0.05f);
         Assert.Equal(forwardBefore, rock.Orientation.GetForward());
         Assert.Equal(upBefore, rock.Orientation.GetUp());
 
         // Allocation-free over the tick path (warmup first, then measure).
         var spinning = Rock(mission, sector, 7673, new Vector3(200, 0, 0), [0, 1, 0, 0.5f]);
-        for (int i = 0; i < 100; i++) spinning.Update(i * 0.05, 0.05f, 0f);
+        for (int i = 0; i < 100; i++) spinning.Turn(0.05f);
         long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 100; i < 200; i++) spinning.Update(i * 0.05, 0.05f, 0f);
+        for (int i = 100; i < 200; i++) spinning.Turn(0.05f);
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }
 }

@@ -74,4 +74,8 @@ public sealed class AsteroidSpin
     /// (P1005) — never from a Draw-time delta, which would keep the rock at full
     /// speed while a time-dilated world slows around it.</summary>
     public void Advance(float deltaSeconds) => Angle += Rate * deltaSeconds;
+
+    /// <summary>HS1 — the angle after <paramref name="seconds"/> of simulation, whatever was drawn before.
+    /// Whole turns are dropped in double precision, so an hour-old rock is as exact as a new one.</summary>
+    public void SetElapsed(double seconds) => Angle = (float)Math.IEEERemainder(Rate * seconds, 2 * Math.PI);
 }

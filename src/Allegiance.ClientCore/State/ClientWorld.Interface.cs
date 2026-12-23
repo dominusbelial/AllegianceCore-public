@@ -99,6 +99,7 @@ public sealed partial class ClientWorld
             _buildingEffects.Remove(message.AsteroidId);
         }
         _asteroids.Remove(message.AsteroidId);
+        _asteroidExportSeconds.Remove(message.AsteroidId);
         _asteroidLive.Remove(message.AsteroidId);
         MarkSnapshotDirty();
     }
@@ -173,7 +174,7 @@ public sealed partial class ClientWorld
         ViewedClusterId = null;
         ViewedClusterPosition = null;
         _clusters.Clear(); _stations.Clear(); _warps.Clear();
-        _asteroids.Clear(); _asteroidLive.Clear(); _stationLive.Clear();
+        _asteroids.Clear(); ForgetAsteroidSpin(); _asteroidLive.Clear(); _stationLive.Clear();
         _probes.Clear(); _mines.Clear(); _missiles.Clear(); _projectiles.Clear();
         _ownProjectileCount = 0; _projectileDrainCursor = 0;
         _treasures.Clear(); _buildingEffects.Clear(); _constructionVisuals.Clear(); _chaff.Clear();

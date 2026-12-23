@@ -208,14 +208,14 @@ public sealed class P1065BattleTests
         var spins = new BrowserRockSpins();
         var rock = default(DataAsteroidIGC) with { AsteroidId = 7, ClusterId = 1, Rotation = [0, 1, 0, .2f] };
         spins.Register(rock);
-        spins.Advance(1, .5); Assert.Equal(.1f, spins.Angle(7), 5);
-        spins.Advance(9, 100); Assert.Equal(.1f, spins.Angle(7), 5); // another sector's clock
-        for (int i = 0; i < 300; i++) spins.Advance(1, 1d / 60); // no angle/rotation queries while culled
-        Assert.Equal(1.1f, spins.Angle(7), 5);
-        spins.Register(rock); Assert.Equal(1.1f, spins.Angle(7), 5); // rediscovery does not restart phase
-        var fresh = rock with { AsteroidId = 8 }; spins.Register(fresh); Assert.Equal(0, spins.Angle(8));
-        spins.Advance(1, .25); Assert.Equal(.05f, spins.Angle(8), 5);
-        spins.Clear(); spins.Register(rock); Assert.Equal(0, spins.Angle(7));
+        Assert.Equal(.1f, spins.Angle(7, .5), 5);
+        Assert.Equal(1.1f, spins.Angle(7, 5.5), 5);   // HS1: from the world's seconds, however long it was culled
+        Assert.Equal(1.1f, spins.Angle(7, 5.5 + 2 * Math.PI / .2f), 4);
+        spins.Register(rock); Assert.Equal(1.1f, spins.Angle(7, 5.5), 5); // rediscovery does not restart phase
+        // The browser drew every rock without its own facing before HS1.
+        spins.Register(rock with { AsteroidId = 8, Forward = [1, 0, 0], Up = [0, 1, 0] });
+        var nose = Vector3.TransformNormal(new(0, 0, -1), spins.Attitude(8, 0));
+        Assert.True((nose - new Vector3(1, 0, 0)).Length() < 1e-5f, nose.ToString());
     }
 
     private static async Task Until(Func<bool> ready)

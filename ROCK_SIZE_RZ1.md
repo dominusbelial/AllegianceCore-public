@@ -33,7 +33,7 @@ More: [every kind of rock](docs/reports/RZ1_assets/kinds.jpg), [1024x600 window]
 1. **Six rock kinds still end 8 % to 12 % inside their hit shape, as in native.** They have the miner's fault in a small form: a coarse level of
    detail is larger than the close one. It is the gap in the helium rock picture above. I kept native, as the brief says. Only `bgrnd55` (helium)
    is over the 10 % limit.
-2. **Rocks are still hit unturned** in this base. HS1 fixes that. Until then the drawn rock and its hit shape agree in size, but not in attitude.
+2. **Done since (HS1).** Rocks were still hit unturned in this base. Until then the drawn rock and its hit shape agree in size, but not in attitude.
 3. **A look on a real graphics card and in a real browser.** My pictures use software rendering, and the browser client is covered by tests only.
 
 ## Rock sizes

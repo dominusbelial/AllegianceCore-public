@@ -2261,6 +2261,7 @@ public sealed partial class ClientWorld
         _importClock.AddSample(serverMs, (long)(NowSeconds() * 1000));
         if (firstSample)
         {
+            RebaseAsteroidStamps();
             // Initial exports can precede the first PING on the existing connection.
             // Bind their original wire instants once the session epoch is known.
             foreach (var effect in _buildingEffects.Values)
@@ -2401,6 +2402,7 @@ public sealed partial class ClientWorld
         _warps.Clear();
         _warpBombs.Clear();   // P758 — no live warp bombs survive a reset
         _asteroids.Clear();
+        ForgetAsteroidSpin();            // HS1
         _asteroidLive.Clear();
         _stationLive.Clear();
         LatestStationObservation = default;
@@ -3624,8 +3626,11 @@ public sealed partial class ClientWorld
         MarkSnapshotDirty();
     }
 
-    private void Apply(ExportAsteroid export) =>
+    private void Apply(ExportAsteroid export)
+    {
         _asteroids[export.Asteroid.AsteroidId] = export.Asteroid;
+        StampAsteroid(export.Asteroid.AsteroidId);   // HS1
+    }
 
     /// <summary>
     /// P423 — the periodic per-side asteroid condition sync
@@ -5684,6 +5689,7 @@ public sealed partial class ClientWorld
         _warps.Clear();
         _warpBombs.Clear();   // P758 — no live warp bombs survive a reset
         _asteroids.Clear();
+        ForgetAsteroidSpin();            // HS1
         _asteroidLive.Clear();
         _stationLive.Clear();
         LatestStationObservation = default;

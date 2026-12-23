@@ -6040,7 +6040,7 @@ private void CompleteStartCountdown(Mission mission, double now)
                 foreach (var asteroid in sector.Mineable)
                 {
                     if (!asteroid.SeenBySide(joinSide)) continue;
-                    SendPeer(from, FedPacket.Pack(new[] { ExportAsteroid.FromAsteroid(asteroid.Data).Encode() }));
+                    SendPeer(from, FedPacket.Pack(new[] { ExportAsteroid.FromAsteroid(asteroid).Encode() }));
                     _crossSideDiscoverySent.Add((from, (byte)IgcObjectType.Asteroid, asteroid.Data.AsteroidId));
                     sentAsteroids++;
                     // Native exports the rock's building effect in the same breath

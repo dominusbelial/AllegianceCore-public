@@ -141,11 +141,11 @@ public sealed partial class Sector
         }
         foreach (var rock in _mineable)
             if (!rock.Dead && rock.Data.Position is { Length: 3 } p)
-                detector.Add(new(rock, new(p[0], p[1], p[2]), Vector3.Zero, Orientation.Identity,
+                detector.Add(new(rock, new(p[0], p[1], p[2]), Vector3.Zero, rock.Orientation,
                     CollisionHulls?.Resolve(rock.Data.ModelName), rock.Radius, true));
         foreach (var station in _stationRuntimes)
             if (!station.Dead)
-                detector.Add(new(station, station.Center, Vector3.Zero, Orientation.Identity,
+                detector.Add(new(station, station.Center, Vector3.Zero, station.Orientation,
                     CollisionHulls?.Resolve(station.Type.ModelName), station.Radius, true));
         return detector;
     }

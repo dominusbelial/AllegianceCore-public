@@ -27,6 +27,7 @@ internal sealed class SkirmishObservationSampler
     private string _epoch = "";
     private MissionStage _stage;
     private double _seconds;
+    private double _rockSeconds;
 
     private sealed class SectorSample
     {
@@ -97,6 +98,7 @@ internal sealed class SkirmishObservationSampler
         _stage = mission.Stage;
         _seconds = _stage is MissionStage.NotStarted or MissionStage.Starting
             ? 0 : Math.Max(0, mission.LastUpdate - mission.CountdownStart);
+        _rockSeconds = mission.Sectors.Count > 0 ? mission.Sectors[0].RockSeconds : 0;   // every sector ticks alike
         _hulls.Clear();
         _projectiles.Clear();
         _missiles.Clear();
@@ -218,7 +220,8 @@ internal sealed class SkirmishObservationSampler
         return new(_epoch, _seconds, _stage, _objects.ToArray(), _projectiles.ToArray(), sides)
             {
                 Missiles = _missiles.ToArray(), RecentKills = new Dictionary<short, double>(_kills),
-                TerrainVersion = _terrainVersion, DynamicObjects = _dynamicObjects.ToArray()
+                TerrainVersion = _terrainVersion, DynamicObjects = _dynamicObjects.ToArray(),
+                RockSeconds = _rockSeconds
             };
     }
 }

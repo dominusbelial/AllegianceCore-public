@@ -78,6 +78,11 @@ c_htsConvexHullMax=127`, `Utility.h:691-701`). So for a hull-bodied model,
 as it reads them. The port keeps file values in `CvhFile` and does this once, in
 `Collider`'s support geometry (P1171, `COLLISION_MIRROR_P1171.md`).
 
+The hit test has the model's attitude for every body, static ones too: stations (`stationIGC.cpp:58-62`) and rocks
+(`asteroidigc.cpp:41-45`), and a spinning rock turns in the models loop, before the contacts of the same tick
+(`modelIGC.cpp:85-99`, `clusterIGC.cpp:233-321`). The port passed none for these two until HS1
+(`TURNED_HIT_SHAPES_HS1.md`).
+
 `radius`, `ee`, `erm` (`CvhFile.Radius/EllipseEquation/EllipseRadiusMultiplier`):
 
 * **`radius`** is `m_originalRadius`, the bounding-sphere base. It is **not** a tight
@@ -163,7 +168,7 @@ References: `clusterIGC.cpp:255-288,290-321,650-703`.
   **report only** — no damage, no explosions, no destruction.
 * **`Model` gains an optional hull** and exposes a `Collider` body built from its
   position/velocity/orientation; `Ship` supplies its velocity and orientation, a
-  static station contributes a zero velocity and its station hull.
+  static station contributes a zero velocity, its attitude and its station hull.
 
 ## Verification — implemented and passing
 

@@ -17,7 +17,6 @@ public sealed partial class Game1
         _hullUploads?.Step(ClientNowMilliseconds);
         short sector = RenderSector(own.SectorId);
         _ = RocksInSector(world, sector);
-        _browserSpins.Advance(sector, _flightElapsedSeconds * world.TimeScale);
     }
 
     private void CollectSceneModels(ClientWorld world, ShipEntity own, Vector3 eye)

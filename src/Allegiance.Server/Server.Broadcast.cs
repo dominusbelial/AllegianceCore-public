@@ -2329,7 +2329,7 @@ public sealed partial class Server
     /// <c>c_aabmBuildable = 0x08</c> at <c>igc.h:765</c>).</summary>
     private byte[] AsteroidDiscoveryPacket(ConnectionId conn, Asteroid rock, short sideId)
     {
-        var messages = new List<byte[]>(3) { ExportAsteroid.FromAsteroid(rock.Data).Encode() };
+        var messages = new List<byte[]>(3) { ExportAsteroid.FromAsteroid(rock).Encode() };
         // Native ShowObject sends the building effect along with a newly spotted
         // rock (FedSrv.CPP:10819-10825) — but the live creation broadcast may
         // already have told this peer, so the shared per-(peer, rock) latch keeps

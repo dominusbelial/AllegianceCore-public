@@ -95,7 +95,7 @@ internal static class PartsPicture
             .Select(n => (n, "")));
 
         // Not the mirror, but it decides whether a station is hit where it is drawn: maps turn stations
-        // (MissionMapGenerator.GenerateStarbase: forward +Z, up +X) and the collision passes do not.
+        // (MissionMapGenerator.GenerateStarbase: forward +Z, up +X). Before HS1 the collision passes did not.
         var turned = new Orientation();
         turned.Set(new Vec(0, 0, 1), new Vec(1, 0, 0));
         var placed = core.StationTypes.Values.Select(t => t.ModelName).Distinct()
@@ -104,10 +104,31 @@ internal static class PartsPicture
             {
                 var cvh = CvhReader.Parse(File.ReadAllText(Path.Combine(root, n + ".cvh")));
                 var drawn = Mesh(Path.Combine(root, n + ".mdl")).Select(t => new Triangle(t.A * turned, t.B * turned, t.C * turned, 0)).ToArray();
-                return (File: Misfit(drawn, FromFile(cvh, 1f), cvh.Radius), Native: Misfit(drawn, FromFile(cvh, -1f), cvh.Radius));
+                return (Model: n, File: Misfit(drawn, FromFile(cvh, 1f), cvh.Radius), Native: Misfit(drawn, FromFile(cvh, -1f), cvh.Radius),
+                    Turned: Misfit(drawn, Tested(cvh, turned), cvh.Radius));
             }).ToArray();
         Console.WriteLine($"[p1171] station as generated maps turn it, collided unturned: mean gap file x {placed.Average(r => r.File):F3}%, "
             + $"native x {placed.Average(r => r.Native):F3}%; native x better on {placed.Count(r => r.File - r.Native >= 0.05)}, worse on {placed.Count(r => r.Native - r.File >= 0.05)}");
+        Console.WriteLine($"[hs1] station as generated maps turn it, {placed.Length} models: mean gap collided unturned {placed.Average(r => r.Native):F3}%, "
+            + $"turned with the station {placed.Average(r => r.Turned):F3}%; better on {placed.Count(r => r.Native - r.Turned >= 0.05)}, worse on {placed.Count(r => r.Turned - r.Native >= 0.05)}");
+        foreach (var r in placed.Where(r => r.Turned - r.Native >= 0.05)) Console.WriteLine($"[hs1]   worse: {r.Model} {r.Native:F2}% -> {r.Turned:F2}%");
+
+        // Rocks: any attitude, as common.cpp:2847-2871 places and spins them. Ten each.
+        var random = new Random(1);
+        var tumbling = new[] { "bgrnd03", "bgrnd05", "bgrnd51", "bgrnd52", "bgrnd53", "bgrnd55", "bgrnd56" }.SelectMany(n => Enumerable.Range(0, 10).Select(_ =>
+        {
+            var facing = new Orientation();
+            facing.Set(new Vec((float)random.NextDouble() - .5f, (float)random.NextDouble() - .5f, (float)random.NextDouble() - .5f));
+            return (n, facing);
+        })).ToArray().Where(r => File.Exists(Path.Combine(root, r.n + ".cvh")) && File.Exists(Path.Combine(root, r.n + ".mdl")))
+            .AsParallel().WithDegreeOfParallelism(6).Select(r =>
+            {
+                var cvh = CvhReader.Parse(File.ReadAllText(Path.Combine(root, r.n + ".cvh")));
+                var drawn = Mesh(Path.Combine(root, r.n + ".mdl")).Select(t => new Triangle(t.A * r.facing, t.B * r.facing, t.C * r.facing, 0)).ToArray();
+                return (Unturned: Misfit(drawn, Tested(cvh), cvh.Radius), Turned: Misfit(drawn, Tested(cvh, r.facing), cvh.Radius));
+            }).ToArray();
+        Console.WriteLine($"[hs1] rock as generated maps turn it, {tumbling.Length} attitudes: mean gap collided unturned {tumbling.Average(r => r.Unturned):F3}%, "
+            + $"turned with the rock {tumbling.Average(r => r.Turned):F3}%; better in {tumbling.Count(r => r.Unturned - r.Turned >= 0.05)}, worse in {tumbling.Count(r => r.Turned - r.Unturned >= 0.05)}");
 
         void Compare(string kind, IEnumerable<(string Model, string Name)> types)
         {
@@ -155,6 +176,13 @@ internal static class PartsPicture
         var corners = Corners(h, side);
         return Directions.Select(d => corners.Max(v => v * d)).ToArray();
     })];
+
+    /// <summary>The parts in the world, for a body in attitude <paramref name="facing"/> (the collider's own turn).</summary>
+    private static float[][] Tested(CvhFile cvh, Orientation facing)
+    {
+        var body = new Collider(null, Vec.Zero, Vec.Zero, facing, cvh, cvh.Radius, false);
+        return [.. Enumerable.Range(0, cvh.Hulls.Count).Select(k => Directions.Select(d => body.GetMinExtreme(k, Vec.Zero, facing, d * -1f) * d).ToArray())];
+    }
 
     private static float[][] Tested(CvhFile cvh)
     {

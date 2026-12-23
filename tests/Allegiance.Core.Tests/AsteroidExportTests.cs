@@ -155,7 +155,11 @@ public class AsteroidExportTests
             foreach (var ex in received)
             {
                 Assert.Equal(ExportAsteroid.OtAsteroid, ex.ObjectType);
-                var bytes = Convert.ToHexString(ex.Asteroid.Encode());
+                // HS1 — the export has the attitude of the moment it was sent (native asteroidigc.cpp:91-97);
+                // every other byte is the authored record's.
+                var rock = server.Missions[0].Sectors.SelectMany(x => x.Mineable).Single(r => r.Data.AsteroidId == ex.Asteroid.AsteroidId);
+                AssertTurnedBy(rock.Data, ex.Asteroid, server.Missions[0].LastUpdate);
+                var bytes = Convert.ToHexString((ex.Asteroid with { Forward = rock.Data.Forward, Up = rock.Data.Up }).Encode());
                 Assert.True(expectedBytes.Remove(bytes),
                     $"received an unexpected asteroid (cluster {ex.Asteroid.ClusterId}, {ex.Asteroid.Name}, {expectedBytes.Count} unmatched remain)");
             }
@@ -174,6 +178,22 @@ public class AsteroidExportTests
             bot.Shutdown();
             server.Shutdown();
         }
+    }
+
+    /// <summary>The exported attitude is the authored one turned about the rock's own axis, by no more than the match has run.</summary>
+    private static void AssertTurnedBy(DataAsteroidIGC authored, DataAsteroidIGC exported, double seconds)
+    {
+        static Vector3 V(float[] v) => new(v[0], v[1], v[2]);
+        var start = new Orientation();
+        start.Set(V(authored.Forward), V(authored.Up));
+        var axis = V(authored.Rotation).Normalize();
+        var (before, after) = (start.GetUp() - axis * (start.GetUp() * axis), V(exported.Up) - axis * (V(exported.Up) * axis));
+        if (before.Length() < .05f) (before, after) = (start.GetForward() - axis * (start.GetForward() * axis), V(exported.Forward) - axis * (V(exported.Forward) * axis));
+        float turned = MathF.Atan2(Vector3.CrossProduct(before, after) * axis, before * after);
+        Assert.InRange(turned, -.01f, authored.Rotation[3] * (float)seconds + .01f);
+        start.PostRotate(axis, turned);
+        Assert.True((start.GetForward() - V(exported.Forward)).Length() < .01f && (start.GetUp() - V(exported.Up)).Length() < .01f,
+            $"{authored.Name}: exported attitude is not a turn about the rock's axis");
     }
 
     private static LogonRequest SampleRequest(string name) => new()

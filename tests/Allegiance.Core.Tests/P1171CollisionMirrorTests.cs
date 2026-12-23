@@ -333,7 +333,8 @@ public sealed class P1171CollisionMirrorTests(ITestOutputHelper output)
     }
 
     /// <summary>The Outpost ss301 is the most uneven station: a ship bounces off the drawn part and flies
-    /// through the empty space opposite it. The station stands unturned, as the collision pass assumes.</summary>
+    /// through the empty space opposite it. The station stands unturned; turned ones are in
+    /// <see cref="HS1TurnedHitShapeTests"/>.</summary>
     [Trait("Requires", "Artwork")]
     [SkippableTheory]
     [InlineData(true)]

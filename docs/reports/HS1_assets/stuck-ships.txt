@@ -1,0 +1,57 @@
+HS1 bot matches: every ship that stayed within 10 units for 15 seconds. pilot=0 is a computer miner, pilot=10 a bot pilot.
+== before, seed 43
+t=53 ship=8098 side=1 hull=Miner speed=8.0 throttle=-1.00 pilot=0 mining=False sector=0 station=ss27 side=1 distance/radius=3.69 rock distance/radius=1.14
+t=66 ship=8097 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.80 rock distance/radius=1.14
+t=66 ship=8099 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=3.69 rock distance/radius=1.11
+t=69 ship=8109 side=0 hull=Devastator speed=3.3 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=0 distance/radius=4.64 rock distance/radius=1.44
+t=101 ship=8098 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=False sector=0 station=ss27 side=1 distance/radius=1.04 rock distance/radius=2.76
+t=133 ship=8105 side=1 hull=Bomber speed=3.3 throttle=0.93 pilot=10 mining=False sector=0 station=ss27 side=0 distance/radius=5.68 rock distance/radius=1.55
+t=157 ship=8096 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.81 rock distance/radius=1.15
+== before, seed 44
+t=51 ship=8098 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=3.52 rock distance/radius=1.11
+t=53 ship=8099 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=3.95 rock distance/radius=1.14
+t=65 ship=8097 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=6.92 rock distance/radius=1.15
+t=81 ship=8096 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=6.92 rock distance/radius=1.14
+== before, seed 45
+t=51 ship=8096 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.16 rock distance/radius=1.21
+t=71 ship=8097 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.17 rock distance/radius=1.21
+t=73 ship=8099 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=5.72 rock distance/radius=1.19
+t=123 ship=8105 side=1 hull=Bomber speed=0.0 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=1 distance/radius=5.93 rock distance/radius=1.03
+t=145 ship=8112 side=1 hull=Devastator speed=1.7 throttle=0.44 pilot=10 mining=False sector=0 station=ss27 side=1 distance/radius=4.79 rock distance/radius=1.19
+t=150 ship=8106 side=1 hull=Devastator speed=0.0 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=0 distance/radius=5.69 rock distance/radius=1.17
+== before, seed 46
+t=59 ship=8098 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=4.37 rock distance/radius=1.11
+t=60 ship=8099 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=4.93 rock distance/radius=1.13
+t=68 ship=8097 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.15 rock distance/radius=1.15
+t=151 ship=8096 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.15 rock distance/radius=1.16
+t=170 ship=8104 side=1 hull=Lt Interceptor speed=0.0 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=1 distance/radius=2.20 rock distance/radius=3.85
+== after, seed 43
+t=53 ship=8098 side=1 hull=Miner speed=11.2 throttle=-1.00 pilot=0 mining=False sector=0 station=ss27 side=1 distance/radius=3.68 rock distance/radius=1.15
+t=65 ship=8099 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=3.68 rock distance/radius=1.12
+t=66 ship=8097 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.80 rock distance/radius=1.15
+t=104 ship=8109 side=0 hull=Devastator speed=2.0 throttle=0.88 pilot=10 mining=False sector=0 station=ss27 side=0 distance/radius=4.74 rock distance/radius=1.33
+t=119 ship=8103 side=0 hull=Devastator speed=0.0 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=0 distance/radius=4.10 rock distance/radius=1.22
+t=148 ship=8098 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=3.70 rock distance/radius=1.11
+t=165 ship=8096 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.81 rock distance/radius=1.15
+== after, seed 44
+t=52 ship=8098 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=3.52 rock distance/radius=1.11
+t=54 ship=8099 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=3.95 rock distance/radius=1.15
+t=65 ship=8097 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=6.92 rock distance/radius=1.16
+t=81 ship=8096 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=6.92 rock distance/radius=1.16
+t=123 ship=8105 side=1 hull=Bomber speed=0.0 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=1 distance/radius=2.24 rock distance/radius=4.04
+t=124 ship=8098 side=1 hull=Miner speed=3.0 throttle=1.00 pilot=0 mining=False sector=0 station=ss27 side=1 distance/radius=1.06 rock distance/radius=4.77
+== after, seed 45
+t=50 ship=8096 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.16 rock distance/radius=1.21
+t=71 ship=8097 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.17 rock distance/radius=1.21
+t=72 ship=8099 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=5.72 rock distance/radius=1.19
+t=84 ship=8109 side=0 hull=Devastator speed=0.9 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=0 distance/radius=5.46 rock distance/radius=1.18
+t=124 ship=8106 side=1 hull=Devastator speed=0.0 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=1 distance/radius=6.16 rock distance/radius=1.17
+t=144 ship=8096 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.16 rock distance/radius=1.21
+t=145 ship=8106 side=1 hull=Devastator speed=0.0 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=1 distance/radius=6.21 rock distance/radius=1.17
+t=147 ship=8112 side=1 hull=Devastator speed=0.0 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=1 distance/radius=5.11 rock distance/radius=1.19
+== after, seed 46
+t=60 ship=8098 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=4.37 rock distance/radius=1.12
+t=60 ship=8099 side=1 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=1 distance/radius=4.93 rock distance/radius=1.12
+t=67 ship=8097 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.15 rock distance/radius=1.15
+t=136 ship=8096 side=0 hull=Miner speed=0.0 throttle=-1.00 pilot=0 mining=True sector=0 station=ss27 side=0 distance/radius=4.16 rock distance/radius=1.15
+t=142 ship=8106 side=1 hull=Devastator speed=0.0 throttle=-1.00 pilot=10 mining=False sector=0 station=ss27 side=1 distance/radius=4.23 rock distance/radius=2.94

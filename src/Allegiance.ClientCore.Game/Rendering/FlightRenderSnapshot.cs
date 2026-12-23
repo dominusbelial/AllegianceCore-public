@@ -49,6 +49,8 @@ internal sealed class FlightRenderSnapshot
     internal readonly Dictionary<short, DataStationIGC> Stations = [];
     internal readonly Dictionary<short, StationLiveState> StationLive = [];
     internal readonly Dictionary<short, DataAsteroidIGC> Asteroids = [];
+    /// <summary>HS1 — seconds each of <see cref="Asteroids"/> has turned past its record.</summary>
+    internal readonly Dictionary<short, double> AsteroidSpinSeconds = [];
     internal readonly Dictionary<short, AsteroidLiveState> AsteroidLive = [];
     internal readonly List<DataWarpIGC> Warps = [];
     internal readonly List<GlimpseTarget> Glimpses = [];
@@ -139,11 +141,13 @@ internal sealed class FlightRenderSnapshot
                 if (world.StationLive.TryGetValue(id, out var live)) StationLive.Add(id, live);
             }
         Asteroids.Clear();
+        AsteroidSpinSeconds.Clear();
         AsteroidLive.Clear();
         foreach (var (id, rock) in (Dictionary<short, DataAsteroidIGC>)world.Asteroids)
             if (rock.ClusterId == sector)
             {
                 Asteroids.Add(id, rock);
+                AsteroidSpinSeconds.Add(id, world.AsteroidSpinSeconds(id));
                 if (world.AsteroidLive.TryGetValue(id, out var live)) AsteroidLive.Add(id, live);
             }
         Warps.Clear();

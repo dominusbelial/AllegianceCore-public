@@ -4,6 +4,17 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## HS1 turned hit shapes (2026-12-23)
+
+One locked Fast sweep on a machine shared with other sessions: **19,281 tests, 4 failed, 9 not executed, 1,280.7 s, FAIL**
+(infrastructure checks passed; factor 1.648; 18 over the time limit).
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun, same hashes | Ledgered host software-GL signature |
+| `SideEliminationLiveTests.Side_with_two_restart_stations_survives_losing_one` | "first station must be destroyed" (38 s) | changed 3/3 and base 3/3 pass, 1 s each | Ledgered side-elimination family |
+| `AsteroidExportTests.Bot_receives_ExportAsteroid_for_every_asteroid_in_m2xspiderw` | "received an unexpected asteroid" | after the test's update: pass 3/3 | **Caused by HS1**: the export now carries the rock's current attitude |
+
 ## RZ1 — asteroid and miner size (2026-12-23)
 
 One Fast sweep, 19,258 cases, 987.7 s, on a machine shared with other sessions: 19,245 passed, 5 failed, 8 not executed; 12 over the

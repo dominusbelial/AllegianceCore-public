@@ -1,0 +1,98 @@
+ship     acs01            file x   1.27%  native x   0.00%  tested   0.00%  Lifepod
+ship     acs63            file x   5.27%  native x   3.68%  tested   3.68%  Tower Layer Drone
+ship     bom30            file x   1.30%  native x   0.44%  tested   0.44%  Gunship
+ship     bom400           file x   0.21%  native x   0.00%  tested   0.00%  Hvy Bomber
+ship     cap09            file x   0.96%  native x   0.07%  tested   0.07%  Devastator
+ship     cap300           file x   3.28%  native x   0.18%  tested   0.18%  Destroyer
+ship     cap301           file x   2.43%  native x   0.00%  tested   0.00%  Frigate
+ship     cap302           file x   4.36%  native x   0.12%  tested   0.12%  Cruiser
+ship     cap303           file x   2.59%  native x   0.15%  tested   0.15%  Corvette
+ship     cap501           file x   1.28%  native x   0.37%  tested   0.37%  Attack Carrier [SR]
+ship     dminr            file x   0.94%  native x   0.00%  tested   0.00%  Adv Miner
+ship     dn_faphshrpb     file x   0.24%  native x   0.00%  tested   0.02%  SmallRip [SR]
+ship     drgmf            file x   5.16%  native x   0.00%  tested   0.00%  Frigate
+ship     drgtow           file x   0.73%  native x   0.28%  tested   0.28%  Tower Layer Drone
+ship     fig12            file x   0.43%  native x   0.00%  tested   0.00%  Lxy Patroller
+ship     fig13            file x   0.37%  native x   0.24%  tested   0.24%  Hvy Scout
+ship     fig30            file x   0.65%  native x   0.25%  tested   0.25%  Adv Fighter
+ship     fig31            file x   2.19%  native x   0.28%  tested   0.28%  Hvy Scout
+ship     fig32            file x   2.91%  native x   0.43%  tested   0.43%  Adv Stl Fighter
+ship     fig34            file x   1.85%  native x   0.32%  tested   0.32%  Hvy Interceptor
+ship     ss20             file x   0.19%  native x   0.06%  tested   0.06%  Observer
+ship     utl01b           file x   0.24%  native x   0.07%  tested   0.07%  Tower Layer Drone
+ship     utl05            file x   0.06%  native x   0.00%  tested   0.00%  Recon Drone
+ship     utl17a           file x   0.19%  native x   0.04%  tested   0.04%  Devastator
+ship     utl200           file x   5.24%  native x   0.43%  tested   0.43%  Adv Miner
+ship     utl201           file x   4.03%  native x   0.00%  tested   0.00%  Lg Adv Constructor
+ship     utl202           file x   1.79%  native x   0.00%  tested   0.00%  Hvy Troop Transport
+ship     utl205           file x   0.73%  native x   0.28%  tested   0.28%  Tower Layer Drone
+ship     utl22            file x   0.11%  native x   0.00%  tested   0.00%  Lifepod
+ship     utl25            file x   0.96%  native x   0.00%  tested   0.00%  Tower Layer Drone
+ship     utl91            file x   7.36%  native x   0.00%  tested   0.00%  Adv Miner
+ship     utl93b           file x   0.56%  native x   0.00%  tested   0.00%  Hvy Troop Transport
+ship     wc_beomni        file x   0.99%  native x   0.00%  tested   0.00%  Omni Fighter
+ship     wc_gchttx        file x   0.68%  native x   0.00%  tested   0.00%  Lxy Hvy Troop Transport
+ship     wc_gtstang       file x   0.58%  native x   0.00%  tested   0.00%  Mustang
+[p1171] ship: 179 models; native x fits the mesh better on 35, worse on 0, no difference on 144; mean gap file x 0.430%, native x 0.122%, tested 0.123%
+station  acs05            file x   1.11%  native x   1.04%  tested   1.04%  Shipyard (Dry)
+station  acs08            file x   7.88%  native x   0.32%  tested   0.32%  Tactical (Adv)
+station  cap05            file x   4.25%  native x   0.52%  tested   0.52%  Supremacy (Adv)
+station  cc_faristexp     file x   0.21%  native x   0.11%  tested   0.11%  Expansion (Adv)
+station  dgexp            file x   3.05%  native x   0.77%  tested   0.77%  Expansion (Adv)
+station  dn_faphbsexp     file x   7.57%  native x   0.92%  tested   0.92%  Expansion (Adv)
+station  dn_faphbsgar     file x   1.06%  native x   0.92%  tested   0.92%  Garrison (Str)
+station  dn_faphbsop      file x  11.90%  native x   0.43%  tested   0.43%  Outpost
+station  dn_faphbssup     file x  10.49%  native x   0.33%  tested   0.37%  Supremacy (Adv)
+station  dn_faphbstac     file x  10.63%  native x   0.44%  tested   0.44%  Tactical (Adv)
+station  drgop            file x   2.12%  native x   1.48%  tested   1.48%  Supremacy (Adv)
+station  drgsy            file x   8.87%  native x   0.54%  tested   0.54%  Shipyard (Dry)
+station  faohbsexp        file x   1.01%  native x   0.06%  tested   0.06%  Expansion (Adv)
+station  faohbssup        file x   4.03%  native x   0.08%  tested   0.08%  Supremacy (Adv)
+station  faohbstac        file x   1.24%  native x   0.02%  tested   0.02%  Tactical (Adv)
+station  rainop           file x   3.99%  native x   0.01%  tested   0.01%  Outpost
+station  ss01             file x   0.47%  native x   0.36%  tested   0.36%  Garrison (Str)
+station  ss102            file x   1.01%  native x   0.70%  tested   0.70%  Shipyard (Dry)
+station  ss18             file x   3.67%  native x   0.46%  tested   0.46%  Shipyard
+station  ss21a            file x  10.39%  native x   0.67%  tested   0.67%  Supremacy (Adv)
+station  ss23             file x   4.18%  native x   3.15%  tested   3.15%  Tactical (Adv)
+station  ss24a            file x   3.05%  native x   0.77%  tested   0.77%  Garrison (Str)
+station  ss27             file x   0.76%  native x   0.61%  tested   0.61%  Garrison (Str)
+station  ss28             file x   7.04%  native x   0.43%  tested   0.43%  Expansion (Adv)
+station  ss300            file x   9.80%  native x   0.18%  tested   0.18%  Garrison (Str)
+station  ss301            file x  31.58%  native x   0.21%  tested   0.21%  Outpost
+station  ss302            file x   8.87%  native x   0.54%  tested   0.54%  Shipyard (Dry)
+station  ss303            file x   5.17%  native x   0.23%  tested   0.23%  Supremacy (Adv)
+station  ss304            file x  19.60%  native x   0.25%  tested   0.25%  Expansion (Adv)
+station  ss305            file x   3.79%  native x   0.20%  tested   0.20%  Tactical (Adv)
+station  ss306            file x   3.58%  native x   0.08%  tested   0.08%  Teleport
+station  ss307            file x   4.66%  native x   0.44%  tested   0.44%  Refinery
+station  ss402            file x   2.46%  native x   0.06%  tested   0.06%  Outpost
+station  ss90             file x  10.10%  native x   0.37%  tested   0.37%  Outpost (Hvy)
+station  ss92             file x   4.41%  native x   4.12%  tested   4.12%  Outpost (Lt)
+station  ss93             file x   2.42%  native x   1.62%  tested   1.62%  Supremacy (Adv)
+station  ss94             file x  12.63%  native x   0.01%  tested   0.01%  Refinery
+station  ss96             file x   1.41%  native x   1.15%  tested   1.15%  Shipyard (Dry)
+station  tectp            file x   3.58%  native x   0.08%  tested   0.08%  Teleport
+station  tfexp            file x   9.96%  native x   0.02%  tested   0.02%  Expansion (Adv)
+station  utl20            file x   2.12%  native x   1.48%  tested   1.48%  Expansion (Adv)
+station  wc_gttac         file x   1.41%  native x   0.01%  tested   0.01%  Tactical (Adv)
+[p1171] station: 81 models; native x fits the mesh better on 42, worse on 0, no difference on 39; mean gap file x 3.524%, native x 0.791%, tested 0.827%
+asteroid bgrnd03          file x   4.94%  native x   0.00%  tested   0.00%  
+asteroid bgrnd05          file x   3.65%  native x   0.00%  tested   0.00%  
+asteroid bgrnd50          file x   2.43%  native x   0.00%  tested   0.00%  
+asteroid bgrnd51          file x   3.27%  native x   0.00%  tested   0.00%  
+asteroid bgrnd52          file x   1.59%  native x   0.00%  tested   0.00%  
+asteroid bgrnd53          file x   1.59%  native x   0.00%  tested   0.00%  
+asteroid bgrnd54          file x   3.23%  native x   0.00%  tested   0.00%  
+asteroid bgrnd56          file x   1.59%  native x   0.00%  tested   0.00%  
+asteroid bgrnd57          file x   1.48%  native x   0.00%  tested   0.00%  
+asteroid drgrock          file x   4.94%  native x   0.00%  tested   0.00%  
+asteroid nbgrnd03         file x 190.01%  native x   0.00%  tested   0.00%  
+asteroid nbgrnd05         file x 192.12%  native x   0.00%  tested   0.00%  
+asteroid tacrock          file x   3.27%  native x   0.00%  tested   0.00%  
+[p1171] asteroid: 14 models; native x fits the mesh better on 13, worse on 0, no difference on 1; mean gap file x 29.581%, native x 0.000%, tested 0.000%
+[p1171] station as generated maps turn it, collided unturned: mean gap file x 11.105%, native x 11.112%; native x better on 23, worse on 12
+[hs1] station as generated maps turn it, 81 models: mean gap collided unturned 11.112%, turned with the station 0.843%; better on 78, worse on 2
+[hs1]   worse: ss23 2.54% -> 3.11%
+[hs1]   worse: tfgrr 0.00% -> 1.78%
+[hs1] rock as generated maps turn it, 70 attitudes: mean gap collided unturned 5.414%, turned with the rock 0.000%; better in 70, worse in 0

@@ -202,6 +202,7 @@ public sealed partial class Game1
     private readonly Dictionary<short, DataAsteroidIGC[]> _sectorRocks = new();
     private long _rockMissionGeneration = -1;
     private int _rockCount = -1;
+    private long _rockExports = -1;
     public Action<string>? RequestBattlePack { get; set; }
     public int SectorShipCount { get; private set; }
     public int DrawnMeshes { get; private set; }
@@ -214,7 +215,8 @@ public sealed partial class Game1
     public string[] VisibleShipNames => _visibleShipNames.ToArray();
     private DataAsteroidIGC[] RocksInSector(ClientWorld world, short sector)
     {
-        if (_rockMissionGeneration != world.MissionGeneration || _rockCount != world.Asteroids.Count)
+        if (_rockMissionGeneration != world.MissionGeneration || _rockCount != world.Asteroids.Count
+            || _rockExports != world.AsteroidExports)
         {
             if (_rockMissionGeneration != world.MissionGeneration) _browserSpins.Clear();
             _sectorRocks.Clear();
@@ -224,6 +226,7 @@ public sealed partial class Game1
                 foreach (var rock in rocks) _browserSpins.Register(rock);
             }
             _rockMissionGeneration = world.MissionGeneration; _rockCount = world.Asteroids.Count;
+            _rockExports = world.AsteroidExports;
         }
         return _sectorRocks.GetValueOrDefault(sector) ?? [];
     }
@@ -818,7 +821,7 @@ public sealed partial class Game1
         {
             if (_flightRocks!.GeometryFor(rock.ModelName) is not { } mesh) continue;
             string? texture = _flightRocks.TextureStemFor(rock.ModelName, rock.TextureName);
-            var rotation = _browserSpins.Rotation(rock.AsteroidId);
+            var rotation = _browserSpins.Attitude(rock.AsteroidId, _session.World.AsteroidSpinSeconds(rock.AsteroidId));
             var surface = texture is null ? null : _flightRocks.TextureFor(texture);
             if (texture is not null && !_drawnRockSurfaces.ContainsKey(texture)) _drawnRockSurfaces[texture] = [surface?.Width ?? 0, surface?.Height ?? 0];
             _flightRocks.Draw(mesh, surface, rotation * Matrix.CreateTranslation(V(rock.Position) - eye), view, projection,

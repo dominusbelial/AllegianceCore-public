@@ -17,10 +17,10 @@ namespace Allegiance.Core.Tests;
 /// (<c>Igc/common.cpp:2866-2871</c>), the same rad/s rate
 /// <c>CmodelIGC::Update</c> consumes (<c>Igc/modelIGC.cpp:85-99</c>);</item>
 /// <item>the sim's own model spin (P766, <c>CasteroidIGC::Update</c> /
-/// <c>modelIGC.cpp:85-99</c>) never leaks into the wire pose, so a client that
-/// also spins a rock locally can never double-rotate it (server pose + client
-/// spin): the exported <c>DataAsteroidIGC</c> blob is byte-identical after the
-/// sim has turned the runtime orientation.</item>
+/// <c>modelIGC.cpp:85-99</c>) never changes the authored record: its
+/// <c>DataAsteroidIGC</c> blob is byte-identical after the sim has turned the
+/// runtime orientation. (HS1: the live export carries the turned attitude, and the
+/// client counts from its arrival; see HS1RockAttitudeTests.)</item>
 /// </list>
 /// </summary>
 public sealed class P1005AsteroidSpinSourceTests
@@ -71,8 +71,7 @@ public sealed class P1005AsteroidSpinSourceTests
         var sector = mission.Sectors.First(s => s.Mineable.Count > 0);
         var rock = sector.Mineable[0];
 
-        // The blob the server exports (join burst / discovery / ASTEROIDS_UPDATE ore
-        // path all send DataAsteroidIGC.FromAsteroid(rock.Data)) before any ticks.
+        // The authored record's blob before any ticks.
         byte[] exportedBefore = ExportAsteroid.FromAsteroid(rock.Data).Encode();
         var recordBefore = (float[])rock.Data.Forward.Clone();
 
@@ -93,8 +92,7 @@ public sealed class P1005AsteroidSpinSourceTests
         Assert.Equal(rock.Data.Rotation[3] * ticks * dt, turned, 2);  // rate x elapsed
         Assert.True(turned > 0.5f, $"the sim rock must have turned: {turned:F3} rad");
 
-        // ... but the wire record the client draws from is unchanged, so client spin
-        // + server pose can never double-apply.
+        // ... but the authored record is unchanged.
         Assert.Equal(exportedBefore, ExportAsteroid.FromAsteroid(rock.Data).Encode());
         Assert.Equal(recordBefore.Length, rock.Data.Forward.Length);
         for (int i = 0; i < recordBefore.Length; i++)

@@ -1104,6 +1104,8 @@ public sealed partial class Sector : IClusterIgc
             }
         }
 
+        TurnRocks((float)dt);
+
         // RS-H04 — phase boundary "model": every model ran its Update (movement, AI,
         // equipment); the collision/economy passes below have not (clusterIGC.cpp:243
         // models loop, :255 collision gate). One null test when no recorder is on.
@@ -2373,11 +2375,13 @@ public sealed partial class Sector : IClusterIgc
         // ride the foreach above; walk _mineable and add one collider per rock.
         // Collider's own constructor takes explicit position/velocity/radius, not a
         // Model reference (Collider.cs:29-31), so no Model inheritance is needed.
+        // HS1: the hit test has the rock's attitude (asteroidigc.cpp:42-45), already
+        // turned for this tick by TurnRocks.
         foreach (var ast in _mineable)
         {
             if (ast.Data.Position is not { Length: 3 } ap) continue;   // no position: can't collide
             detector.Add(detector.CreateCollider(
-                ast, new Vector3(ap[0], ap[1], ap[2]), Vector3.Zero, null,
+                ast, new Vector3(ap[0], ap[1], ap[2]), Vector3.Zero, ast.Orientation,
                 hull: CollisionHulls?.Resolve(ast.Data.ModelName), ast.Radius, isStatic: true, HitShape.Sphere));
         }
 
@@ -2388,12 +2392,13 @@ public sealed partial class Sector : IClusterIgc
         // is hit through the same swept detector. Station deliberately is NOT a
         // Model (it lives in _stationRuntimes, not _models), so it cannot ride
         // the foreach above; walk _stationRuntimes and add one static collider
-        // per station at its record position with the type's collision radius.
+        // per station at its record position with the type's collision radius and
+        // (HS1) its attitude (stationIGC.cpp:58-62).
         foreach (var st in _stationRuntimes)
         {
             if (st.Data.Position is not { Length: 3 } sp) continue;   // no position: can't collide
             detector.Add(detector.CreateCollider(
-                st, new Vector3(sp[0], sp[1], sp[2]), Vector3.Zero, null,
+                st, new Vector3(sp[0], sp[1], sp[2]), Vector3.Zero, st.Orientation,
                 hull: CollisionHulls?.Resolve(st.Type.ModelName), st.Radius, isStatic: true, HitShape.Sphere));
         }
 
@@ -3021,7 +3026,7 @@ public sealed partial class Sector : IClusterIgc
         {
             if (ast.Data.Position is not { Length: 3 } ap) continue;   // no position: can't collide
             detector.Add(detector.CreateCollider(ast, new Vector3(ap[0], ap[1], ap[2]), Vector3.Zero,
-                null, CollisionHulls?.Resolve(ast.Data.ModelName), ast.Radius, isStatic: true, HitShape.Sphere));
+                ast.Orientation, CollisionHulls?.Resolve(ast.Data.ModelName), ast.Radius, isStatic: true, HitShape.Sphere));
         }
 
         IReadOnlyList<CollisionEvent> events;
@@ -3610,7 +3615,7 @@ public sealed partial class Sector : IClusterIgc
         {
             if (st.Data.Position is not { Length: 3 } sp) continue;   // no position: can't collide
             detector.Add(detector.CreateCollider(st, new Vector3(sp[0], sp[1], sp[2]), Vector3.Zero,
-                null, CollisionHulls?.Resolve(st.Type.ModelName), st.Radius, isStatic: true, HitShape.Sphere));
+                st.Orientation, CollisionHulls?.Resolve(st.Type.ModelName), st.Radius, isStatic: true, HitShape.Sphere));
         }
 
         IReadOnlyList<CollisionEvent> events;
@@ -5308,6 +5313,22 @@ public sealed partial class Sector : IClusterIgc
         IEnumerable<Asteroid> rocks = constructing ? _mineable.ToArray() : _mineable;
         foreach (var ast in rocks)
             if (!constructing || _mineable.Contains(ast)) ast.Update(now, dt, He3Regeneration);
+    }
+
+    /// <summary>HS1 — simulation seconds this sector's rocks have turned since they were placed.</summary>
+    public double RockSeconds { get; private set; }
+
+    /// <summary>
+    /// HS1 — turn every spinning rock for this tick, before any contact is tested. Native turns the
+    /// hit test in the model's own Update (<c>Igc/modelIGC.cpp:85-99</c>), in the models loop
+    /// (<c>clusterIGC.cpp:233-252</c>) that ends before the collision block (<c>:255-321</c>). So the
+    /// whole tick is tested at the attitude of its END. The ore part of <see cref="Asteroid.Update"/>
+    /// stays after mining (P1140 C-09).
+    /// </summary>
+    private void TurnRocks(float dt)
+    {
+        RockSeconds += dt;
+        foreach (var rock in _mineable) rock.Turn(dt);
     }
 
     /// <summary>A ship/station/probe participating in the cross-side visibility

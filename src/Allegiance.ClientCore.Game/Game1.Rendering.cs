@@ -2094,8 +2094,10 @@ public sealed partial class Game1
         // rocks with it. A recorded-wire replay stamps the world from its own frame
         // counter (Game1.Draw), so the rocks ride the replay clock instead of wall
         // time there.
-        double spinClockSeconds = _benchReplay is { } replay ? replay.Frame / 60.0 : _gameSeconds;
-        float spinDtSec = _asteroidSpinClock.Advance(spinClockSeconds);
+        // HS1 — live, the angle is the server's instead: seconds since the rock's export on the
+        // server's clock (ClientWorld.AsteroidSpinSeconds), or it is not hit where it is drawn.
+        bool replaying = _benchReplay is not null;
+        float spinDtSec = _asteroidSpinClock.Advance(_benchReplay is { } replay ? replay.Frame / 60.0 : _gameSeconds);
 
         // Reset this frame's depth-gather lists (they were previously cleared
         // in the color pass header) so each frame re-collects exactly its own
@@ -2151,6 +2153,8 @@ public sealed partial class Game1
                 spin = AsteroidSpin.FromWire(ast.Rotation);
                 _asteroidSpins[id] = spin;
             }
+            if (replaying) spin.Advance(spinDtSec);
+            else spin.SetElapsed(_frame.AsteroidSpinSeconds.GetValueOrDefault(id));
             int variant = AsteroidRenderer.MeshVariantFor(ast.AsteroidId);
             var type = RockTextureFactory.Classify(ast.AabmCapabilities);
             // P567 — carry the rock's OWN native model/texture names (its
@@ -2161,7 +2165,6 @@ public sealed partial class Game1
         }
         foreach (var (spin, rPos, rOri, rRadius, variant, _, modelStem, _, detail) in _drawRooks)
         {
-            spin.Advance(spinDtSec);
             var rXnaPos = PoseConverter.ToXna(rPos);
             if (OutsideRadialView(rXnaPos, cameraEye, rRadius)) continue;   // P979 — depth matches colour
             var rRot = PoseConverter.ToXnaRotation(rOri);

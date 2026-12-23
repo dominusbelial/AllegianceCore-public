@@ -55,6 +55,16 @@ public sealed class ExportAsteroid : IFedMessage
     /// <summary>Convenience factory from a live <see cref="Model.Sector"/>'s asteroid record.</summary>
     public static ExportAsteroid FromAsteroid(DataAsteroidIGC a) => new() { Asteroid = a };
 
+    /// <summary>HS1 — the export of a live rock: the record with the attitude the rock has NOW, as
+    /// native's <c>CasteroidIGC::Export</c> writes it (<c>Igc/asteroidigc.cpp:91-97</c>). The receiver
+    /// spins on from there, so both sides show the same attitude. Same message, same layout.</summary>
+    public static ExportAsteroid FromAsteroid(Sim.Asteroid rock)
+    {
+        var now = rock.OrientationNow();
+        var (forward, up) = (now.GetForward(), now.GetUp());
+        return new() { Asteroid = rock.Data with { Forward = [forward.X, forward.Y, forward.Z], Up = [up.X, up.Y, up.Z] } };
+    }
+
     public byte[] Encode()
     {
         var buf = new byte[FixedSize];

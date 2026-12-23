@@ -96,13 +96,9 @@ public readonly record struct CompactOrientation(
 /// Port analogue: <see cref="Asteroid.Fraction"/>.</item>
 /// <item><b><c>co</c> — identity (confirmed simplification).</b> Native sends
 /// <c>pas-&gt;co.Set(pasteroid-&gt;GetOrientation())</c> (<c>fsship.cpp:910</c>).
-/// This port's runtime <see cref="Asteroid"/> deliberately carries <b>no</b>
-/// orientation/transform (P102 kept it minimal — it is not a <c>Model</c>, has
-/// no live transform), and the record's <c>Data.Rotation</c> is a native
-/// axis-angle <c>Rotation</c> (Utility.h:515, axis+angle) whose reconstruction
-/// into the runtime quaternion would require re-building the model's full
-/// transform — "inventing a rotation system for one field," exactly what this
-/// arc declines to do. We therefore send the identity CompactOrientation
+/// The port does not need this resync: the rock's export carries its attitude and the client
+/// turns it on from there on the server's clock (HS1, <c>ClientWorld.RockSpin.cs</c>).
+/// We therefore send the identity CompactOrientation
 /// (all-zero; decodes to identity, igc.h:2155), the same identity-<c>co</c>
 /// convention the ship-update payload already ships
 /// (<c>ClientShipUpdate.cs:87</c>).</item>

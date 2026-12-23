@@ -14,8 +14,14 @@ public sealed record SkirmishObservation(string Epoch, double Seconds, MissionSt
     internal object? TerrainVersion { get; init; }
     internal IFedMessage[] DynamicObjects { get; init; } = [];
 
-    public void ApplyTo(ClientWorld world) =>
+    /// <summary>HS1 — <see cref="Sector.RockSeconds"/> at the sample.</summary>
+    internal double RockSeconds { get; init; }
+
+    public void ApplyTo(ClientWorld world)
+    {
         world.ApplySkirmishObservation(Objects, DynamicObjects, TerrainVersion, Projectiles, Missiles);
+        world.ObserveRockSeconds(RockSeconds);
+    }
 
     public MissileEntity[] Missiles { get; init; } = [];
     public IReadOnlyDictionary<short, double> RecentKills { get; init; } = new Dictionary<short, double>();

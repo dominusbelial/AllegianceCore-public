@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>hs1-turn-perf</AssemblyName>
+    <RootNamespace>HS1TurnPerf</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- HS1 — cost of a full simulation tick with ships close to turned stations and spinning rocks. -->
+    <ProjectReference Include="..\..\src\Allegiance.Core\Allegiance.Core.csproj" />
+  </ItemGroup>
+</Project>

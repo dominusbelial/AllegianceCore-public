@@ -191,6 +191,8 @@ public sealed class Station : IStationIgc, ISideVisible
         Data = data;
         Type = type;
         SideId = data.SideId;      // live side shadows the static record's (capture re-sides it)
+        if (data.Forward is { Length: 3 } f && data.Up is { Length: 3 } u)
+            Orientation.Set(new Vector3(f[0], f[1], f[2]), new Vector3(u[0], u[1], u[2]));
     }
 
     /// <summary>The station's id (<see cref="DataStationIGC.StationId"/>).</summary>
@@ -335,20 +337,11 @@ public sealed class Station : IStationIgc, ISideVisible
     public Vector3 Center =>
         Data.Position is { Length: 3 } p ? new Vector3(p[0], p[1], p[2]) : Vector3.Zero;
 
-    /// <summary>The station's world attitude, built from its static record's
-    /// <c>Forward</c>/<c>Up</c> axes (<c>DataStationIGC</c>), the orientation
-    /// the <see cref="InGarage"/> geometric dock test transforms the bay planes
-    /// by (native <c>CstationIGC::GetOrientation()</c>, <c>stationIGC.cpp:410-411</c>).</summary>
-    public Orientation Orientation
-    {
-        get
-        {
-            var o = new Orientation();
-            if (Data.Forward is { Length: 3 } f && Data.Up is { Length: 3 } u)
-                o.Set(new Vector3(f[0], f[1], f[2]), new Vector3(u[0], u[1], u[2]));
-            return o;
-        }
-    }
+    /// <summary>The station's world attitude, from its record's <c>Forward</c>/<c>Up</c>
+    /// (<c>stationIGC.cpp:58-62</c>). The hit test (HS1), the bay planes of <see cref="InGarage"/> and
+    /// <see cref="Launch"/> all use this one. Built once: a station does not turn in the port, and a
+    /// retype or capture keeps the attitude (<c>stationIGC.cpp:225-227,265-267</c>). Do not change it.</summary>
+    public Orientation Orientation { get; } = new();
 
     /// <summary>
     /// Port of <c>CstationIGC::InGarage(IshipIGC* pship, const Vector&amp; position)</c>

@@ -3,7 +3,7 @@
 // one is replaced by a new bot, because a relaunching bot buys its own choice of hull.
 //
 //   dotnet run --project tools/ma043-hit-location-proof -- --out .scratch/ma043/match.jsonl
-//     [--hulls 162:3,124:3,144:2,150:4] [--seconds 240] [--seed 43]
+//     [--hulls 162:3,124:3,144:2,150:4] [--seconds 240] [--seed 43] [--miners 0]
 //   tools/hit-location-table.py .scratch/ma043/match.jsonl
 //
 //   dotnet run --project tools/ma043-hit-location-proof -- picture OUT.png 162,124,144 [LOG.jsonl ...]
@@ -27,7 +27,7 @@ if (args is ["mirror"]) { PartsPicture.Mirror(); return 0; }
 string outPath = Path.Combine(".scratch", "ma043", "match.jsonl");
 var hulls = new List<(short Id, int Count)> { (162, 3), (124, 3), (144, 2) };
 double seconds = 240;
-int seed = 43;
+int seed = 43, miners = 0;                                       // HS1: miners per side, with rocks to mine
 if (args.Length % 2 != 0) { Console.Error.WriteLine("every option needs a value"); return 2; }
 for (int i = 0; i < args.Length; i += 2)
 {
@@ -36,6 +36,7 @@ for (int i = 0; i < args.Length; i += 2)
     {
         case "--out": outPath = value; break;
         case "--seconds": seconds = double.Parse(value, CultureInfo.InvariantCulture); break;
+        case "--miners": miners = int.Parse(value, CultureInfo.InvariantCulture); break;
         case "--seed": seed = int.Parse(value, CultureInfo.InvariantCulture); break;
         case "--hulls":
             hulls = value.Split(',').Select(p => p.Split(':'))
@@ -52,13 +53,15 @@ var (savedOut, savedError) = (Console.Out, Console.Error);
 using var runLog = TextWriter.Synchronized(new StreamWriter(Path.ChangeExtension(outPath, ".log")) { AutoFlush = true });
 Console.SetOut(runLog);
 Console.SetError(runLog);
-int spawned = 0, failed = 0, docks = 0, stuck = 0;
+int spawned = 0, failed = 0, docks = 0, launches = 0, stuck = 0, minerDocks = 0;
+int enemyWall = 0, ownWall = 0, wallTested = 0, wallDrawn = 0, approaches = 0;   // HS1
+double mined = 0;
 var tickMs = new List<double>(8192);                            // P1171: match health, to compare two builds
 double simSeconds;
 Dictionary<short, (short Kills, short Deaths)> score = [];
 try
 {
-    using var server = new Srv { SpawnInitialMinersAtBoot = false };
+    using var server = new Srv { SpawnInitialMinersAtBoot = miners > 0 };
     server.Boot(new()
     {
         Port = 0,
@@ -77,17 +80,32 @@ try
                 MapGen = new()
                 {
                     Type = "Brawl", Seed = seed,
-                    PlayerSectorAsteroids = 8, PlayerSectorMineableAsteroids = 0, PlayerSectorSpecialAsteroids = 0,
-                    NeutralSectorAsteroids = 8, NeutralSectorMineableAsteroids = 0, NeutralSectorSpecialAsteroids = 0,
+                    PlayerSectorAsteroids = 8, PlayerSectorMineableAsteroids = miners > 0 ? 4 : 0, PlayerSectorSpecialAsteroids = 0,
+                    NeutralSectorAsteroids = 8, NeutralSectorMineableAsteroids = miners > 0 ? 4 : 0, NeutralSectorSpecialAsteroids = 0,
                 },
                 Teams = 2, CivIds = [25, 25], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff,
-                Goals = new() { TeamKills = 10000 }, Lives = 0x7fff, InitialMinersPerTeam = 0, StartCountdownSeconds = 1,
+                Goals = new() { TeamKills = 10000 }, Lives = 0x7fff, InitialMinersPerTeam = miners, StartCountdownSeconds = 1,
             },
         ],
     });
     var mission = server.Missions[0];
     using var stop = new CancellationTokenSource();
     var gate = new object();
+    var ore = new Dictionary<Asteroid, float>();
+    var approach = new Dictionary<short, (bool Tested, bool Drawn)>();
+    // HS1: a ship thrown back by a station (a rock reports itself the same way, so the nearer surface decides).
+    var host = typeof(Srv).GetField("_host", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(server)!;
+    var hook = host.GetType().GetField("Collision")!;
+    var broadcast = (Action<Ship, Ship?, short, Allegiance.Core.Collision.Vector3, float, float>?)hook.GetValue(host);
+    Action<Ship, Ship?, short, Allegiance.Core.Collision.Vector3, float, float> watched = (one, two, cluster, impact, jiggle1, jiggle2) =>
+    {
+        broadcast?.Invoke(one, two, cluster, impact, jiggle1, jiggle2);
+        if (two is not null || one.Sector is not { } sector) return;
+        var station = sector.StationRuntimes.MinBy(s => (s.Center - one.Position).Length() / s.Radius);
+        if (station is null || (station.Center - one.Position).Length() > 1.2f * station.Radius + one.HullType.Length) return;
+        if (station.SideId == one.SideId) ownWall++; else enemyWall++;
+    };
+    hook.SetValue(host, watched);
     Exception? tickError = null;
     var ticker = new Thread(() =>
     {
@@ -100,6 +118,7 @@ try
                     long started = Stopwatch.GetTimestamp();
                     server.TickSim();
                     tickMs.Add(Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+                    WatchTick();
                 }
                 Thread.Sleep(50);
             }
@@ -107,6 +126,48 @@ try
         catch (Exception e) { tickError = e; }
     }) { IsBackground = true };
     ticker.Start();
+    // HS1, every tick: ore taken out of the rocks, and own ships on their way in to dock that are inside the wall
+    // of their own station before its door takes them. The port never bounces a ship off its own station, so this
+    // counts what a player sees: the wall as the server tests it, and as it is drawn.
+    void WatchTick()
+    {
+        foreach (var sector in mission.Sectors)
+        {
+            foreach (var rock in sector.Mineable)
+            {
+                if (ore.TryGetValue(rock, out float before) && rock.OreRemaining < before) mined += before - rock.OreRemaining;
+                ore[rock] = rock.OreRemaining;
+            }
+            foreach (var ship in sector.Models.OfType<Ship>())
+            {
+                if (ship.Dead || ship.StationId is not null || server.SimNow - ship.LastLaunchTime < 5) { approach.Remove(ship.Id); continue; }
+                var station = sector.StationRuntimes.FirstOrDefault(s => s.SideId == ship.SideId && (s.Center - ship.Position).Length() < s.Radius + ship.HullType.Length / 2);
+                if (station is null) { approach.Remove(ship.Id); continue; }
+                if (approach.TryAdd(ship.Id, default)) approaches++;
+                if (ship.Velocity * (station.Center - ship.Position) <= 0 || sector.StationLandingBays?.Bay(station.Type) is not { } bay
+                    || station.InGarage(ship, ship.Position, bay)) continue;
+                var seen = approach[ship.Id];
+                if (!seen.Drawn && Inside(station.Orientation)) { wallDrawn++; seen.Drawn = true; }
+#if HS1_BEFORE
+                if (!seen.Tested && Inside(Orientation.Identity)) { wallTested++; seen.Tested = true; }
+#else
+                if (seen.Drawn && !seen.Tested) { wallTested++; seen.Tested = true; }
+#endif
+                approach[ship.Id] = seen;
+
+                bool Inside(Orientation facing)
+                {
+                    var body = new Allegiance.Core.Collision.Collider(null, ship.Position, default, ship.Orientation,
+                        sector.CollisionHulls?.Resolve(ship.HullType.ModelName), ship.HullType.Length / 2, false);
+                    var wall = new Allegiance.Core.Collision.Collider(null, station.Center, default, facing,
+                        sector.CollisionHulls?.Resolve(station.Type.ModelName), station.Radius, true);
+                    body.SetStep(0, 1e-3f); wall.SetStep(0, 1e-3f);
+                    return Allegiance.Core.Collision.NarrowPhase.TestPair(body, wall, 1e-3f).Found;
+                }
+            }
+        }
+    }
+
     try
     {
         using var manager = new BotManager("127.0.0.1", server.BoundPort);
@@ -149,7 +210,9 @@ try
             foreach (var ship in ships)
             {
                 bool inside = ship.StationId is not null;
-                if (inside && docked.TryGetValue(ship.Id, out bool before) && !before) docks++;
+                bool known = docked.TryGetValue(ship.Id, out bool before);
+                if (known && inside && !before) { docks++; if (ship.PilotType == Ship.PilotTypeMiner) minerDocks++; }
+                if (known && !inside && before) launches++;
                 docked[ship.Id] = inside;
                 if (inside || ship.Dead || !still.TryGetValue(ship.Id, out var rest) || (ship.Position - rest.At).Length() > 10f)
                     still[ship.Id] = (ship.Position, at, false);
@@ -159,8 +222,9 @@ try
                     still[ship.Id] = rest with { Counted = true };
                     var station = mission.Sectors.SelectMany(s => s.StationRuntimes).MinBy(s => (s.Center - ship.Position).Length());
                     runLog.WriteLine($"[p1171] stuck t={at:F0} ship={ship.Id} side={ship.SideId} hull={ship.HullType.Name} speed={ship.Velocity.Length():F1} "
-                        + $"throttle={ship.Controls.Throttle:F2} at={ship.Position} station={station?.Type.ModelName} side={station?.SideId} "
-                        + $"distance/radius={(station is null ? 0 : (station.Center - ship.Position).Length() / station.Radius):F2}");
+                        + $"throttle={ship.Controls.Throttle:F2} pilot={ship.PilotType} mining={ship.IsMining} sector={ship.Sector?.Id} at={ship.Position} station={station?.Type.ModelName} side={station?.SideId} "
+                        + $"distance/radius={(station is null ? 0 : (station.Center - ship.Position).Length() / station.Radius):F2} "
+                        + $"rock distance/radius={(ship.Sector?.Mineable.Count > 0 ? ship.Sector.Mineable.Min(a => (new Allegiance.Core.Collision.Vector3(a.Data.Position[0], a.Data.Position[1], a.Data.Position[2]) - ship.Position).Length() / a.Radius) : 0):F2}");
                 }
             }
         }
@@ -172,7 +236,9 @@ finally { Console.SetOut(savedOut); Console.SetError(savedError); }
 
 Console.WriteLine($"[ma043] seed={seed} sim={simSeconds:F0}s spawned={spawned} failed={failed} "
     + $"kills={string.Join(",", score.Select(k => $"{k.Key}:{k.Value.Kills}"))} losses={string.Join(",", score.Select(k => $"{k.Key}:{k.Value.Deaths}"))} "
-    + $"docks={docks} stuck={stuck} ticks={tickMs.Count} tickMs(p50/p95/mean)={Percentile(0.5):F2}/{Percentile(0.95):F2}/{tickMs.Average():F2} hits={File.ReadLines(outPath).Count()} log={Path.GetFileName(outPath)}");
+    + $"docks={docks} (miners {minerDocks}) launches={launches} stuck={stuck} mined={mined:F0} "
+    + $"station bounces own={ownWall} enemy={enemyWall}; ways in={approaches}, inside the wall before the door: as tested {wallTested}, as drawn {wallDrawn}; "
+    + $"ticks={tickMs.Count} tickMs(p50/p95/mean)={Percentile(0.5):F2}/{Percentile(0.95):F2}/{tickMs.Average():F2} hits={File.ReadLines(outPath).Count()} log={Path.GetFileName(outPath)}");
 return 0;
 
 double Percentile(double p) { var sorted = tickMs.Order().ToArray(); return sorted[(int)(p * (sorted.Length - 1))]; }

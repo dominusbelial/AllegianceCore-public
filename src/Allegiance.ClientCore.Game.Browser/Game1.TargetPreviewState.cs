@@ -16,7 +16,7 @@ public sealed partial class Game1
     private NativeTreasureRenderer _nativeTreasureRenderer => _combatTreasures!;
     private PreviewArt? ResolvePreviewArtWithLog(TargetPreviewKey key) => ResolvePreviewArt(key);
     private double PreviewTreasureAge(short id) => _treasureBorn.TryGetValue(id, out var began) ? _nowSeconds - began : 0;
-    private Matrix PreviewAsteroidRotation(short id) => _browserSpins.Rotation(id);
+    private Matrix PreviewAsteroidRotation(short id) => _browserSpins.Rotation(id, _session.World.AsteroidSpinSeconds(id));
 
     private void DrawBrowserTargetPreview(short ownId, Matrix view, Vector3 eye)
     {

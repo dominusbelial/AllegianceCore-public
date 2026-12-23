@@ -174,17 +174,11 @@ public sealed class Asteroid : IAsteroidIgc, ISideVisible
     }
 
     /// <summary>
-    /// P766 / SIM-0078 — the rock's sim orientation (the native hit-test
-    /// orientation, <c>CmodelIGC::GetOrientation</c>), seeded from the record's
-    /// forward/up (<c>asteroidigc.cpp:41-44</c>) and post-rotated about the
-    /// record's rotation axis by <c>angle·dt</c> every tick
-    /// (<see cref="Update"/>, the port of <c>CmodelIGC::Update</c>'s rotation
-    /// block, <c>Igc/modelIGC.cpp:85-99</c>). The port's asteroid hit test is
-    /// spherical (<c>Sector.ResolveShipAsteroidCollision</c> builds every rock
-    /// collider with <c>HitShape.Sphere</c>), so this orientation does not
-    /// change collision outcomes — but the native rule advances it regardless
-    /// whenever the rotation angle is non-zero, so it advances here too.
-    /// Read-only view: callers mutate through the spin step only.
+    /// The rock's attitude, which is also its hit test's (native <c>CmodelIGC::GetOrientation</c> reads
+    /// the hit test, <c>Igc/modelIGC.h:189-192</c>): seeded from the record's forward/up
+    /// (<c>asteroidigc.cpp:41-45</c>) and turned every tick by <see cref="Turn"/>. Rocks collide with
+    /// their <c>.cvh</c> hull in this attitude (HS1); a sphere stands in only when the model has no hull.
+    /// Read-only view: only <see cref="Turn"/> changes it.
     /// </summary>
     public Orientation Orientation { get; } = new();
 
@@ -234,6 +228,29 @@ public sealed class Asteroid : IAsteroidIgc, ISideVisible
     public void ClearPendingReport() => HasPendingReport = false;
 
     /// <summary>
+    /// One tick of spin — the rotation block of <c>CmodelIGC::Update</c> (<c>Igc/modelIGC.cpp:85-99</c>):
+    /// a non-zero angle (radians per second) turns the attitude about the record's axis by
+    /// <c>angle·dt</c> and renormalizes. The sector calls it before contacts are tested
+    /// (<see cref="Sector.Update"/>). Allocation-free.
+    /// </summary>
+    internal void Turn(float dt)
+    {
+        if (Data.Rotation is { Length: >= 4 } r && r[3] != 0f)
+            Orientation.PostRotate(new Vector3(r[0], r[1], r[2]), r[3] * dt);
+    }
+
+    /// <summary>HS1 — the attitude at the mission's clock. Sectors do not tick while a match waits in the lobby, and
+    /// the first tick after the start covers the whole wait (<c>Igc/missionigc.cpp:3127-3185</c>, <c>clusterIGC.cpp:97-101</c>),
+    /// so an export sent during the wait counts it already. In a running match this is <see cref="Orientation"/>.</summary>
+    internal Orientation OrientationNow()
+    {
+        var now = new Orientation(Orientation);
+        if (Mission is { } mission && Sector is { } sector && mission.LastUpdate > sector.LastUpdate && Data.Rotation is { Length: >= 4 } r)
+            now.PostRotate(new Vector3(r[0], r[1], r[2]), (float)Math.IEEERemainder(r[3] * (mission.LastUpdate - sector.LastUpdate), 2 * Math.PI));
+        return now;
+    }
+
+    /// <summary>
     /// Regrow the ore pool toward <see cref="OreMax"/> — the port of the
     /// regeneration half of <c>CasteroidIGC::Update</c>
     /// (<c>asteroidigc.h:47-56</c>): a He3-capable asteroid below capacity gains
@@ -241,19 +258,10 @@ public sealed class Asteroid : IAsteroidIgc, ISideVisible
     /// elapsed sim seconds for this tick. Clamped at <c>oreMax</c> so floating
     /// error never reports a fraction &gt; 1 (native's asymptotic approach makes
     /// overshoot impossible in exact arithmetic; the clamp is defensive).
+    /// The spin is not here: see <see cref="Turn"/>.
     /// </summary>
     internal void Update(double now, float dt, float regeneration)
     {
-        // P766 / SIM-0078 — CmodelIGC::Update's rotation block
-        // (Igc/modelIGC.cpp:85-99): a visible model with a non-zero rotation
-        // angle post-rotates its hit-test orientation by angle·dt and
-        // renormalizes (PostRotate renormalizes internally). Zero-angle rocks
-        // (the common case for authored maps is non-zero, but fixture rocks
-        // use 0) skip the step entirely — the native `if (angle != 0)` guard.
-        // Allocation-free: stack arithmetic + the in-place matrix edit.
-        float[] rot = Data.Rotation;
-        if (rot is { Length: >= 4 } r && r[3] != 0f)
-            Orientation.PostRotate(new Vector3(r[0], r[1], r[2]), r[3] * dt);
         Regenerate(dt, regeneration);
         UpdateOreKnowledge();
         BuildingEffect?.AsteroidUpdate(now); // Igc/asteroidigc.h:85-91
