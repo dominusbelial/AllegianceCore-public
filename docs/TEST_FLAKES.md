@@ -20,6 +20,22 @@ other load (about 30 on 16 cores). Client rendering change only.
 Twenty Fast executions exceeded the limit, the longest P999 civ 5 (47.00 s), P814b (45.53 s) and SC2 nanite
 civ 25 (40.84 s).
 
+## FO1 — async flare occlusion (2026-12-22)
+
+One Fast sweep: **18,030 cases with results; 18,019 passed / 4 failed / 7 not executed, 731.4 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 13.106 s, P744 factor 1.311). The `Allegiance.ClientCore.Tests` host
+crashed, so 119 cases had no result. SDK 10.0.405; another session was loading the machine. Client rendering change only.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | failed | not re-run | Ledgered golden mismatch on this host |
+| `P1075PackSchedulingTests.Visible_priority_overrides_offscreen_grace_and_shared_station_texture_downloads_once` | 5 s timeout | pass / pass / pass | Ledgered load flake |
+| `NpcPilotTypeGateLiveTests.Non_miner_idle_npc_stands_by_despite_minable_asteroid` | failed | pass / pass / pass | Ledgered idle-NPC flake |
+| `BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes` | host crash: `InvalidOperationException: not connected` from `ConnectionSession.KeepAliveLoop` → `SendPing` | **crashed 5 of 5** (3 as a class, 1 alone, 1 with the other missing cases) | Ledgered keep-alive crash; reproducible on this host, session code unchanged by FO1 |
+
+The other cases the crash skipped were run by class or method and all passed. Four Fast executions exceeded the
+limit: P999 civ 5 (27.38 s), P750 (13.97 s), P777 (13.38 s), P1000 civ 3 (13.33 s).
+
 ## FX1 — explosion ejecta (2026-12-22)
 
 One Fast sweep: **18,102 cases; 18,090 passed / 5 failed / 7 not executed, 623.3 s, FAIL** (Fast

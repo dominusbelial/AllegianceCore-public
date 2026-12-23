@@ -500,10 +500,11 @@ public sealed partial class Game1
                     // on their tier it must hold real view depth.
                     bool trueDepth = _effectsQuality == EffectsQuality.Volumetric;
                     _softContext = _post!.Context(Rendering.LinearDepth.DefaultNear, _flightDepthFar) with { TrueDepth = trueDepth };
-                    // P862b — the flare occlusion probe reads LAST frame's linear
+                    // P862b — the flare occlusion probe tests LAST frame's linear
                     // depth HERE, before this frame's pass re-renders that target:
-                    // the same exact test P585 did, one frame late, with no
-                    // synchronous mid-frame readback stalling the arrival window.
+                    // the same exact test P585 did, one frame late. FO1 — the
+                    // default arm only submits and polls GPU queries, and may leave
+                    // another render target bound (the depth pass binds its own next).
                     _flareOcclusion.SampleDeferred();
                     _flareOcclusion.Report(_nowSeconds, _post.DepthRT!.Width, _post.DepthRT!.Height);
                     // P582 — the depth render target must NOT still be bound as a
@@ -1878,10 +1879,10 @@ public sealed partial class Game1
     /// behind opaque geometry? Sampled from the P547 linear-depth target and compared
     /// against the aleph's own view depth (<paramref name="viewDepth"/>), both in
     /// normalized [0,1] units (<see cref="Rendering.LinearDepth"/>). The readback
-    /// itself is <see cref="Rendering.FlareOcclusionProbe"/>'s: by default it runs at
-    /// the START of the next frame against the depth that frame's pass has not yet
-    /// overwritten (one frame of latency, no pipeline stall — P862b), instead of a
-    /// synchronous readback inside the frame being drawn (P585). When the depth pass
+    /// itself is <see cref="Rendering.FlareOcclusionProbe"/>'s: by default a GPU query
+    /// submitted at the START of the next frame, against the depth that frame's pass
+    /// has not yet overwritten, and polled until it is ready (FO1); P862b and P585 read
+    /// the pixel back synchronously. When the depth pass
     /// did not run (soft particles off) there is no trustworthy depth, so the flare
     /// is treated as unoccluded.
     /// </summary>
@@ -1896,7 +1897,32 @@ public sealed partial class Game1
             depth.Width, depth.Height, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
     }
 
-    /// <summary>P862b — the flare occlusion probe's GPU readback: a rectangle of the
+    /// <summary>FO1 — build the flare occlusion probe. Runs after the post-processor
+    /// exists, because the async arm borrows its SoftParticle effect and depth target.</summary>
+    private void InitializeFlareOcclusion()
+    {
+        var mode = Rendering.FlareOcclusionProbe.ParseMode(
+            System.Environment.GetEnvironmentVariable("ALLEGIANCE_FLARE_OCCLUSION"));
+        string? unavailable = null;
+        if (mode == Rendering.FlareOcclusionMode.Async && _post is not null)
+        {
+            _flareQueries = Rendering.FlareDepthQueries.TryCreate(GraphicsDevice,
+                _shaders?.Load("Content/Shaders/SoftParticle.ogl.mgfxo"), () => _post?.DepthRT, out unavailable);
+            // Never fall back to a synchronous read: no test means the flare draws.
+            if (_flareQueries is null) mode = Rendering.FlareOcclusionMode.Off;
+        }
+        _flareOcclusion = new Rendering.FlareOcclusionProbe(mode, ReadSceneDepthForFlare, _flareQueries);
+        Console.WriteLine("[client] transit flare occlusion: " + mode switch
+        {
+            Rendering.FlareOcclusionMode.Async => "async — GPU occlusion queries, never waits (FO1)",
+            Rendering.FlareOcclusionMode.Deferred => "deferred — synchronous read of last frame's linear depth (P862b A/B arm)",
+            Rendering.FlareOcclusionMode.Blocking => "BLOCKING in-frame readback (P585 A/B arm)",
+            _ => $"OFF — flares never occluded ({unavailable ?? "ALLEGIANCE_FLARE_OCCLUSION=off"})",
+        });
+    }
+
+    /// <summary>P862b — the flare occlusion probe's synchronous readback (deferred and
+    /// blocking arms): a rectangle of the
     /// P547 linear-depth target (<c>null</c> when there is no depth target).</summary>
     private Color[]? ReadSceneDepthForFlare(Rectangle rect)
     {

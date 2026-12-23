@@ -448,8 +448,9 @@ public sealed class P862bFlareOcclusionTests
     [Fact]
     public void The_mode_switch_parses_the_documented_values()
     {
-        Assert.Equal(FlareOcclusionMode.Deferred, FlareOcclusionProbe.ParseMode(null));
-        Assert.Equal(FlareOcclusionMode.Deferred, FlareOcclusionProbe.ParseMode("banana"));
+        Assert.Equal(FlareOcclusionMode.Async, FlareOcclusionProbe.ParseMode(null));       // FO1 default
+        Assert.Equal(FlareOcclusionMode.Async, FlareOcclusionProbe.ParseMode("banana"));
+        Assert.Equal(FlareOcclusionMode.Deferred, FlareOcclusionProbe.ParseMode("deferred"));
         Assert.Equal(FlareOcclusionMode.Blocking, FlareOcclusionProbe.ParseMode("blocking"));
         Assert.Equal(FlareOcclusionMode.Off, FlareOcclusionProbe.ParseMode("off"));
         Assert.Equal(FlareOcclusionMode.Off, FlareOcclusionProbe.ParseMode("0"));

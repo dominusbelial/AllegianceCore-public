@@ -559,9 +559,10 @@ public sealed partial class Game1 : Game
     private bool _giantObjectsOn = true;
     private Rendering.AlephGlimpseRenderer _alephGlimpseRenderer = null!;
     // P862b — the transit-flare occlusion probe: answers "is this aleph's funnel
-    // centre behind opaque geometry" from LAST frame's linear depth (one frame
-    // late) instead of a synchronous readback inside the frame being drawn.
+    // centre behind opaque geometry" from an earlier frame's linear depth. FO1 —
+    // the default arm tests it on the GPU and polls the answer, never waiting.
     private Rendering.FlareOcclusionProbe _flareOcclusion = null!;
+    private Rendering.FlareDepthQueries? _flareQueries;
     // P862b — the last destination sector logged per aleph warp, so the
     // [glimpse] resolution line prints once per warp (it is the evidence the
     // glimpse aims at a real sector, not at a partner-warp id).
@@ -2201,6 +2202,7 @@ public sealed partial class Game1 : Game
         _loadoutV2Renderer?.Dispose();
         _loadoutV2Renderer = null;
         _fsr?.Dispose();
+        _flareQueries?.Dispose();   // FO1 — borrows the SoftParticle effect
         _post?.Dispose();
         _hdMaterials?.Dispose();
         _shaders?.Dispose();

@@ -3505,10 +3505,12 @@ list in **reverse**.
   already resident, and preparing its glimpse costs one 256² pass, no decode. The
   sector warm-up (`SectorWarmupPlanner.GlimpseSky`) does that pass during the aleph
   approach, because on arrival the glimpse looks BACK at the sector just left.
-  The flare's occlusion test samples the P547 linear-depth target one frame late
-  (`Rendering/FlareOcclusion.cs`, `ALLEGIANCE_FLARE_OCCLUSION=deferred|blocking|off`)
-  instead of a synchronous readback inside the frame being drawn. Report
-  `docs/reports/P862B_REPORT.md`.
+  The flare's occlusion test compares against the P547 linear-depth target one frame late
+  (`Rendering/FlareOcclusion.cs`, `ALLEGIANCE_FLARE_OCCLUSION=async|deferred|blocking|off`).
+  **Async (FO1, default)** does it on the GPU with polled occlusion queries
+  (`Rendering/FlareDepthQueries.cs`) and never waits; any single call over 20 ms turns the
+  test off for the session. Real-GL proof: `tools/fo1-flare-occlusion-proof/Program.cs`.
+  Reports `docs/reports/P862B_REPORT.md`, `FLARE_OCCLUSION_ASYNC_FO1.md`.
 - **Flight prediction / dead reckoning** — `src/Allegiance.ClientCore/Flight/`
   (`KinematicsDeadReckoner` etc.), reports `P447*/P448*`.
 - **Own-ship pose authority (P890)** — `src/Allegiance.ClientCore/Flight/OwnShipSimulator.cs`
