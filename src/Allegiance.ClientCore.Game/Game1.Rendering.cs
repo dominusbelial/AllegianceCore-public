@@ -726,7 +726,7 @@ public sealed partial class Game1
                 // Asteroids are static (exported once at join, never re-sent), so
                 // their pose/radius are real wire data, and each rock is scaled by
                 // its true Radius so bigger asteroids actually look bigger.
-                foreach (var (spin, rPos, rOri, rRadius, variant, type, modelStem, textureName) in _drawRooks)
+                foreach (var (spin, rPos, rOri, rRadius, variant, type, modelStem, textureName, detail) in _drawRooks)
                 {
                     var rXnaPos = PoseConverter.ToXna(rPos);
                     if (OutsideBenchmarkView(rXnaPos, cameraEye, rRadius)) continue;
@@ -752,7 +752,7 @@ public sealed partial class Game1
                         float nativeScale = Rendering.NativeAsteroidResolver.ScaleForRadius(rRadius, nativeGeo.MeshRadius);
                         string? texStem = _nativeAsteroidRenderer.TextureStemFor(modelStem, textureName);
                         var nativeTex = texStem is null ? null : _nativeAsteroidRenderer.TextureFor(texStem);
-                        _nativeAsteroidRenderer.Draw(nativeGeo, nativeTex, rWorldNoScale, view, proj, nativeScale, _sectorLighting, modelStem, texStem);
+                        _nativeAsteroidRenderer.Draw(nativeGeo, nativeTex, rWorldNoScale, view, proj, nativeScale, _sectorLighting, modelStem, texStem, detail);
                     }
                     else
                     {
@@ -1995,7 +1995,7 @@ public sealed partial class Game1
             _shipRenderer.DrawDepth(model, world, view, projection, scale, depthEffect, near, far, trueDepth);
         foreach (var (geo, world, scale) in _drawNativeShipDepth)   // P566
             _nativeShipRenderer.DrawDepth(geo, world, view, projection, scale, depthEffect, near, far, trueDepth);
-        foreach (var (world, variant, nativeWorld, nativeScale, modelStem) in _drawRookDepth)
+        foreach (var (world, variant, nativeWorld, nativeScale, modelStem, detail) in _drawRookDepth)
         {
             // P567 — the depth pass draws a rock from its native .mdl mesh with the
             // same raw-winding culling as the color pass (CullCounterClockwiseFace),
@@ -2003,7 +2003,7 @@ public sealed partial class Game1
             // pass does, so the soft-particle depth silhouette always matches.
             var nativeGeo = _asteroidsNative ? _nativeAsteroidRenderer.GeometryFor(modelStem) : null;
             if (nativeGeo is not null)
-                _nativeAsteroidRenderer.DrawDepth(nativeGeo, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth);
+                _nativeAsteroidRenderer.DrawDepth(nativeGeo, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth, modelStem, detail);
             else
                 _asteroidRenderers[variant].DrawDepth(world, view, projection, depthEffect, near, far, trueDepth);
         }
@@ -2057,6 +2057,7 @@ public sealed partial class Game1
         {
             _asteroidSpinGeneration = _frame.Identity.Generation;
             _asteroidSpins.Clear();
+            _rockDetails.Clear();
             _asteroidSpinClock.Reset();
             // SS1 — a new mission reuses station ids; forget their damage records
             // so a stale side cannot read as a capture on the match's first frame.
@@ -2134,9 +2135,10 @@ public sealed partial class Game1
             // P567 — carry the rock's OWN native model/texture names (its
             // AsteroidDef, igc.h:1709-1720) so the native path renders each
             // rock from its own mesh, falling back to the imported variants.
-            _drawRooks.Add((spin, Vec(ast.Position), o, ast.Radius, variant, type, ast.ModelName, ast.TextureName));
+            _drawRooks.Add((spin, Vec(ast.Position), o, ast.Radius, variant, type, ast.ModelName, ast.TextureName,
+                RockDetailNow(id, ast.ModelName, ast.Radius, PoseConverter.ToXna(Vec(ast.Position)) - cameraEye)));
         }
-        foreach (var (spin, rPos, rOri, rRadius, variant, _, modelStem, _) in _drawRooks)
+        foreach (var (spin, rPos, rOri, rRadius, variant, _, modelStem, _, detail) in _drawRooks)
         {
             spin.Advance(spinDtSec);
             var rXnaPos = PoseConverter.ToXna(rPos);
@@ -2151,7 +2153,7 @@ public sealed partial class Game1
             var rWorldNoScale = rRot * spinRot * Matrix.CreateTranslation(rXnaPos - cameraEye);
             float meshRadius = _nativeAsteroidRenderer.MeshRadius(modelStem);
             float nativeScale = Rendering.NativeAsteroidResolver.ScaleForRadius(rRadius, meshRadius);
-            _drawRookDepth.Add((rWorld, variant, rWorldNoScale, nativeScale, modelStem));
+            _drawRookDepth.Add((rWorld, variant, rWorldNoScale, nativeScale, modelStem, detail));
         }
 
         // Stations — same sector-filter as the color pass; record the depth world.

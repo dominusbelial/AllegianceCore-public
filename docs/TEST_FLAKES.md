@@ -4,6 +4,20 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## AS2 — remodelled asteroids (2026-12-23)
+
+One Fast sweep: **18,933 tests; 18,918 passed / 8 failed / 7 not executed, 1,137.5 s, FAIL** (Fast infrastructure checks PASS),
+on a shared machine. Client drawing only; no Core or server change. The failed classes then ran three times alone.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `BB1CameraFacingTests.No_source_reads_camera_axes_from_view_rows` | a variable named `view` in `tools/as2-rock-proof` | pass / pass / pass | **Fixed:** this task's own, renamed |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail / fail / fail; same hashes as before | Ledgered golden mismatch |
+| `P975ReceiveContainmentTests.MalformedLogonAck_IsMandatory_AndDeliberatelyDisconnects` | `Assert.True`, 5.1 s | pass / pass / pass | Ledgered |
+| `P974ClientConnectTests.Shutdown_during_connect_rejects_a_late_real_socket_before_starting_workers` | `TimeoutException`, 5.6 s | pass / pass / pass | **New entry**, timeout under load |
+| `BallotVotingLiveTests.Draw_end_to_end_offer_then_accept_then_game_over` | empty collection | pass / pass / pass | Ledgered |
+| `P813cReconnectGraceTests.Name_collision_keeps…` and `Seated_connection_cannot…` | got 0; `NullReferenceException` | both pass / pass / pass; the sibling `Wrong_token_refuses_only…` failed in the third run | Ledgered receipt race |
+
 ## P1168 — conversion (2026-12-23)
 
 One Fast sweep: 18,936 cases; 18,926 passed / 3 failed / 7 not executed, 20 min, **FAIL** (Fast infrastructure checks PASS; P744 factor

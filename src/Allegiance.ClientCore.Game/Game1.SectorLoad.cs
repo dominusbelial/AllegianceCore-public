@@ -504,6 +504,7 @@ public sealed partial class Game1
             case WarmAssetKind.Rock:
             {
                 if (!_asteroidsNative) return 0;
+                _nativeAsteroidRenderer.WarmRemodel(asset.Stem);   // AS2 — loads in the HD upload queue
                 int created = deferTexture ? 0 : _nativeAsteroidRenderer.Warm(asset.Stem, asset.Hint);
                 if (created < 0) return created;
                 string? tex = _nativeAsteroidRenderer.TextureStemFor(asset.Stem, asset.Hint);

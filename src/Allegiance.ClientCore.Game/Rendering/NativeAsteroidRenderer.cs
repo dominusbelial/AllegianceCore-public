@@ -58,7 +58,11 @@ public sealed class NativeAsteroidRenderer : IDisposable
     private readonly Func<string, Texture2D?> _textureFor;
     private readonly RasterizerState _cullCcw;
 
-    public NativeAsteroidRenderer(GraphicsDevice gd, Assets.IAssetSource assets, HdMaterialRenderer? hd = null)
+    /// <summary>AS2 — the remodelled rocks, or null without a remodel pack. Owned by this renderer.</summary>
+    public RemodelledRocks? Remodel { get; }
+
+    public NativeAsteroidRenderer(GraphicsDevice gd, Assets.IAssetSource assets, HdMaterialRenderer? hd = null,
+        Func<HdMaterialRenderer, RemodelledRocks>? remodel = null)
     {
         _gd = gd;
         _hd = hd ?? new HdMaterialRenderer(gd, NativeMaterialParts.NativeReader(assets));
@@ -69,6 +73,20 @@ public sealed class NativeAsteroidRenderer : IDisposable
         _effect = new BasicEffect(gd);
         _textureFor = TextureFor;
         _cullCcw = new RasterizerState { CullMode = CullMode.CullCounterClockwiseFace };
+        Remodel = remodel?.Invoke(_hd);
+    }
+
+    /// <summary>AS2 — the mesh to draw this rock with now: <paramref name="wanted"/> when the remodel is on and
+    /// loaded, else the native one. Ask once per frame and pass the answer to <see cref="Draw"/> and
+    /// <see cref="DrawDepth"/>, so both passes draw the same mesh.</summary>
+    public RockDetail DetailFor(string modelStem, RockDetail wanted)
+        => Remodel is { Enabled: true } remodel && wanted != RockDetail.Classic && GeometryFor(modelStem) is { } native
+            ? remodel.DetailFor(modelStem, native.MaxVertexRadius, wanted) : RockDetail.Classic;
+
+    /// <summary>AS2 — the sector warm-up expects this rock. Loading runs in the HD upload queue.</summary>
+    public void WarmRemodel(string modelStem)
+    {
+        if (Remodel is { } remodel && GeometryFor(modelStem) is { } native) remodel.Request(modelStem, native.MaxVertexRadius);
     }
 
     /// <summary>P862 — how many rock meshes are resident (diagnostics for the
@@ -201,7 +219,8 @@ public sealed class NativeAsteroidRenderer : IDisposable
     /// then placed (translation never scaled).
     /// </summary>
     public void Draw(NativeShipRenderer.NativeShipGeometry geo, Texture2D? texture, Matrix world,
-        Matrix view, Matrix projection, float nativeScale, SectorLighting? lighting, string? modelStem = null, string? textureStem = null)
+        Matrix view, Matrix projection, float nativeScale, SectorLighting? lighting, string? modelStem = null, string? textureStem = null,
+        RockDetail detail = RockDetail.Classic)
     {
         var gd = _gd;
         gd.BlendState = BlendState.Opaque;
@@ -224,6 +243,9 @@ public sealed class NativeAsteroidRenderer : IDisposable
         _effect.Texture = texture;
         _effect.TextureEnabled = texture is not null;
 
+        if (detail != RockDetail.Classic && modelStem is not null
+            && Remodel?.Draw(modelStem, detail, _effect, local, view, projection, lighting) == true) return;
+
         geo.Materials.Draw(gd, _hd, modelStem, textureStem,
             texture, _textureFor, _effect, geo.Vertices, geo.Indices, local, view, projection,
             1, lighting);
@@ -233,7 +255,8 @@ public sealed class NativeAsteroidRenderer : IDisposable
     /// native flip+scale+world transform as <see cref="Draw"/> and the same raw-winding
     /// <c>CullCounterClockwiseFace</c>. The caller owns <paramref name="depthEffect"/>.</summary>
     public void DrawDepth(NativeShipRenderer.NativeShipGeometry geo, Matrix world, Matrix view, Matrix projection,
-        float nativeScale, Effect depthEffect, float near, float far, bool trueDepth = false)
+        float nativeScale, Effect depthEffect, float near, float far, bool trueDepth = false,
+        string? modelStem = null, RockDetail detail = RockDetail.Classic)
     {
         var gd = _gd;
         gd.BlendState = BlendState.Opaque;
@@ -245,6 +268,7 @@ public sealed class NativeAsteroidRenderer : IDisposable
         depthEffect.Parameters["Near"].SetValue(near);
         depthEffect.Parameters["InvRange"].SetValue(LinearDepth.InvRange(near, far));
         depthEffect.CurrentTechnique.Passes[0].Apply();
+        if (detail != RockDetail.Classic && modelStem is not null && Remodel?.DrawDepth(modelStem, detail) == true) return;
         gd.SetVertexBuffer(geo.Vertices);
         gd.Indices = geo.Indices;
         gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, geo.TriangleCount);
@@ -252,6 +276,7 @@ public sealed class NativeAsteroidRenderer : IDisposable
 
     public void Dispose()
     {
+        Remodel?.Dispose();
         foreach (var g in _models.Values) g.Dispose();
         foreach (var t in _textures.Values) t.Dispose();
         if (_ownsHd) _hd.Dispose();

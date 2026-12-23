@@ -44,6 +44,7 @@ public enum VisualFlagKind
 /// itself is always parsed/persisted; when its dependency resolves off (or the
 /// device refused it) the enhancement is a no-op at its use site and the
 /// options row says so. Table data, so no per-flag plumbing.</param>
+/// <param name="NeedsRockPack">AS2 — the options row is hidden unless a remodel pack with rocks is installed.</param>
 public sealed record VisualFlag(
     string Key,
     string Label,
@@ -55,7 +56,8 @@ public sealed record VisualFlag(
     float MaxValue = 0f,
     float Step = 0f,
     char Hotkey = '\0',
-    string? RequiresKey = null);
+    string? RequiresKey = null,
+    bool NeedsRockPack = false);
 
 /// <summary>
 /// P979 — the table of visual-enhancement flags. Keep it a TABLE: every future
@@ -190,6 +192,11 @@ public static class VisualFlags
 
     /// <summary>DW1 — the same for stations.</summary>
     public const string StationDamageWearKey = "stations.damageWear";
+
+    /// <summary>AS2 — remodelled asteroids from the remodel pack, wherever it has one. Native draws a rock from
+    /// its own model and texture (<c>Igc/asteroidigc.cpp:33</c>), which is what OFF draws. Looks only: position,
+    /// radius, collision and spin stay native. See <see cref="RemodelledRocks"/>.</summary>
+    public const string AsteroidRemodelKey = "asteroids.remodel";
 
     /// <summary>MA027 — a plain cabin around the pilot in the cockpit view: canopy rails, a low console and side
     /// frames. Native hides the own hull there and draws nothing instead
@@ -346,6 +353,13 @@ public static class VisualFlags
             "Station damage wear",
             "damage wears remodelled stations (HD lighting only)",
             VisualFlagKind.Toggle),
+        // AS2 — native rocks.
+        new VisualFlag(
+            AsteroidRemodelKey,
+            "Remodelled asteroids",
+            "detailed rocks from the remodel pack",
+            VisualFlagKind.Toggle,
+            NeedsRockPack: true),
         // MA027 — native draws no cabin.
         new VisualFlag(
             CockpitInteriorKey,

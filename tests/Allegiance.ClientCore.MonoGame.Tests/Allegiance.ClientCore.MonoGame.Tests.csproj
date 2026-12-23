@@ -84,6 +84,7 @@
     <ProjectReference Include="../../tools/hd2-proof/hd2-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/dw1-wear-proof/dw1-wear-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/ma019-look-proof/ma019-look-proof.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../tools/as2-rock-proof/as2-rock-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/fsr-proof/fsr-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../src/Allegiance.ClientCore.Game/Allegiance.ClientCore.Game.csproj" />

@@ -224,6 +224,7 @@ public sealed partial class Game1
             HdrSceneActive: OptionsHdrSceneActive
 #if !BROWSER
             , Antialiasing: _upscaling.Antialiasing
+            , HasRockRemodels: _nativeAsteroidRenderer?.Remodel is { HasRocks: true }
 #endif
             );
     }

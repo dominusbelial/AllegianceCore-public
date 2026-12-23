@@ -304,7 +304,7 @@ public sealed partial class Game1 : Game
     // file already applies to _poses/_damageEmitters. Touched only on the
     // render thread (Draw), so the existing per-gather Gate lock suffices.
     // Drawn content and order are unchanged: this is pure allocation reduction.
-    private readonly List<(AsteroidSpin Spin, SimVec Pos, Orientation Ori, float Radius, int Variant, RockTextureFactory.AsteroidResourceType Type, string ModelStem, string TextureName)> _drawRooks = new();
+    private readonly List<(AsteroidSpin Spin, SimVec Pos, Orientation Ori, float Radius, int Variant, RockTextureFactory.AsteroidResourceType Type, string ModelStem, string TextureName, Rendering.RockDetail Detail)> _drawRooks = new();
     // P529 — the current local sector's lighting, computed once per frame from
     // the local ship's cluster and applied to every asteroid draw that frame.
     private Allegiance.Core.Rendering.SectorLighting? _sectorLighting;
@@ -487,7 +487,9 @@ public sealed partial class Game1 : Game
     // color draws so the depth pass re-renders the EXACT same geometry.
     // P567 — carries the native (no-radius-scale) world + native scale + model
     // stem so the depth pass can draw a rock from its native .mdl mesh too.
-    private readonly List<(Matrix World, int Variant, Matrix NativeWorld, float NativeScale, string ModelStem)> _drawRookDepth = new();
+    private readonly List<(Matrix World, int Variant, Matrix NativeWorld, float NativeScale, string ModelStem, Rendering.RockDetail Detail)> _drawRookDepth = new();
+    // AS2 — the detail each rock's size asks for, kept between frames for its margin (RockDetailRule).
+    private readonly Dictionary<short, Rendering.RockDetail> _rockDetails = new();
     private readonly List<(Matrix World, Matrix NativeWorld, float NativeScale, string? ModelStem)> _drawStationDepth = new();
 
     // P231 + P465b — projectile bolt sizing/tint. A projectile's wire

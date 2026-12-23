@@ -19,6 +19,7 @@ public sealed partial class Game1
         _hdMaterials.Streaming = _benchReplay is null && _captureSpec is null;
         if (_hdUploadFrame == _hudFrame) return;   // several updates may precede one draw
         _hdUploadFrame = _hudFrame;
+        SyncRockRemodel();
         UpdateHdPrewarm();
         bool flying = _state == ClientState.Flying && !_dockedActive;
         double budget = flying ? WarmupFlightFrameMs : WarmupIdleFrameMs;

@@ -105,6 +105,10 @@ public sealed partial class HdMaterialRenderer
         return true;
     }
 
+    /// <summary>AS2 — other art that shares the queue and its budget per frame (remodelled rocks).</summary>
+    internal void AddUpload(IHdUploadJob job) => _uploads.Add(job);
+    internal void RemoveUpload(IHdUploadJob job) => _uploads.Remove(job);
+
     /// <summary>Run this frame's share of upload work. Call once per frame, before drawing.</summary>
     public void PumpUploads(double budgetMs, bool flying = false)
     {

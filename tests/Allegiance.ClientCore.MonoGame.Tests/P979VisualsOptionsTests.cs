@@ -54,7 +54,7 @@ public sealed class P979VisualsOptionsTests
         // One row per toggle plus the numeric flag's value row and its two step
         // rows: derived from the table so a new visuals flag only has to add its
         // row (P1107 added `compactHud`).
-        Assert.Equal(VisualFlags.Definitions.Count + 2, rows.Count);
+        Assert.Equal(VisualFlags.Definitions.Count(d => !d.NeedsRockPack) + 2, rows.Count);   // AS2: that row needs a pack
         Assert.Contains(rows, r => r.Label.StartsWith("Radial visibility: on - "));
         Assert.Contains(rows, r => r.Label.StartsWith("Remote timeline: off - "));
         Assert.Contains(rows, r => r.Label.StartsWith("Loadout V2: on - "));
@@ -143,7 +143,7 @@ public sealed class P979VisualsOptionsTests
         var menu = OpenVisualsPage(state);
         var rows = menu.Rows(state);
         // One row per toggle + the numeric flag's value/raise/lower rows.
-        Assert.Equal(VisualFlags.Definitions.Count + 2, rows.Count);
+        Assert.Equal(VisualFlags.Definitions.Count(d => !d.NeedsRockPack) + 2, rows.Count);   // AS2: that row needs a pack
         Assert.Contains(rows, r => r.Label.StartsWith("Radial visibility: on - "));
         Assert.Contains(rows, r => r.Label.StartsWith("Remote timeline: off - "));
         Assert.Contains(rows, r => r.Label.StartsWith("Loadout V2: on - "));

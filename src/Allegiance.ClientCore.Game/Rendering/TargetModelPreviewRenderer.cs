@@ -119,7 +119,10 @@ public sealed class TargetModelPreviewRenderer : IDisposable
         RenderTarget2D? restoreTo, string? modelStem = null, string? textureStem = null)
     {
         Begin();
-        _asteroid.Draw(geo, texture, world, view, proj, nativeScale, lighting, modelStem, textureStem);
+        // AS2 — the pane is an orthographic view of two units, so the rock fills it.
+        var detail = modelStem is null ? RockDetail.Classic
+            : _asteroid.DetailFor(modelStem, RockDetailRule.Next(RockDetail.Classic, Size));
+        _asteroid.Draw(geo, texture, world, view, proj, nativeScale, lighting, modelStem, textureStem, detail);
         End(restoreTo);
     }
 

@@ -218,7 +218,7 @@ internal static class Program
         else
         {
             (pos, idx) = (_rockPositions, _rockIndices);
-            var rock = Field<List<(Matrix, int, Matrix, float, string)>>(game, "_drawRookDepth").Single();
+            var rock = Field<List<(Matrix, int, Matrix, float, string, Allegiance.ClientCore.MonoGame.Rendering.RockDetail)>>(game, "_drawRookDepth").Single();
             world = Matrix.CreateRotationY(MathF.PI) * Matrix.CreateScale(rock.Item4) * rock.Item3;
         }
         return [.. idx.Select(i => Vector3.Transform(new Vector3(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]), world))];

@@ -204,8 +204,10 @@ public sealed partial class Game1
             // MA-019 — an optional second look for ships. Without a pack this is the renderer as it always was.
             var remodel = Assets.AssetSources.RemodelOver(_assets);
             string? remodelHd = remodel is null ? null : Path.Combine(Assets.AssetSources.RemodelPackRoot!, "hd");
-            _nativeShipRenderer = new Rendering.NativeShipRenderer(GraphicsDevice, _assets, hd: _hdMaterials, remodel: remodel,
-                remodelHdPack: File.Exists(Path.Combine(remodelHd ?? "", "manifest.json")) ? new HdPack(remodelHd, message => Console.WriteLine("[look] HD " + message)) : null);
+            var remodelHdPack = File.Exists(Path.Combine(remodelHd ?? "", "manifest.json")) ? new HdPack(remodelHd, message => Console.WriteLine("[look] HD " + message)) : null;
+            _nativeShipRenderer = new Rendering.NativeShipRenderer(GraphicsDevice, _assets, hd: _hdMaterials, remodel: remodel, remodelHdPack: remodelHdPack);
+            // AS2 — the same pack's rocks (visuals.asteroids.remodel).
+            if (remodel is not null) _rockRemodel = hd => new Rendering.RemodelledRocks(GraphicsDevice, remodel, hd, remodelHdPack);
             if (remodel is not null) Console.WriteLine("[look] remodel pack found; ships can be drawn in the classic or the remodelled look");
             // P628 — the far-tier sprite batcher (distant ships as lit, side-tinted
             // sprites/points, batched per hull type) + the env-configurable LOD
@@ -578,7 +580,7 @@ public sealed partial class Game1
         // orientation and spin are folded in at draw time (native scale =
         // radius/meshRadius, native RY(π) flip). The imported/procedural variants
         // above remain as the fallback chain behind the --asteroids setting.
-        _nativeAsteroidRenderer = new Rendering.NativeAsteroidRenderer(GraphicsDevice, _assets, _hdMaterials);
+        _nativeAsteroidRenderer = new Rendering.NativeAsteroidRenderer(GraphicsDevice, _assets, _hdMaterials, _rockRemodel);
 
         // P564 — the native per-station-type renderer: parses each station's OWN
         // .mdl station model + native texture at runtime from the artwork source

@@ -148,7 +148,9 @@ public sealed class OptionsMenuModel
         Antialiasing? Antialiasing = null,
         // MA-016 — voice captions; null where the client has none (browser), which
         // leaves the row out.
-        bool? VoiceCaptionsOn = null);
+        bool? VoiceCaptionsOn = null,
+        // AS2 — a remodel pack with rocks is installed; without one their row is left out.
+        bool HasRockRemodels = false);
 
     /// <summary>The menu page currently showing (native's open submenu).</summary>
     public Page Current { get; private set; } = Page.Root;
@@ -271,6 +273,7 @@ public sealed class OptionsMenuModel
         var rows = new List<(Row Row, string? Key)>();
         foreach (var definition in VisualFlags.Definitions)
         {
+            if (definition.NeedsRockPack && !state.HasRockRemodels) continue;   // AS2
             if (definition.Kind == VisualFlagKind.Range)
             {
                 float value = state.Visuals?.Value(definition.Key) ?? definition.DefaultValue;

@@ -3677,7 +3677,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.cs`, so both looks stay loaded; a
   ship with no usable remodel stays classic, with one log line. HD maps come from the look's own
   pack (`src/Allegiance.ClientCore.Game/Rendering/HdPackSource.cs`). Only the Hull Inspector shows
-  the remodelled look so far. A presentation addition: native also takes art from several folders
+  remodelled ships so far; rocks are in the match (AS2, below). A presentation addition: native also takes art from several folders
   (`Mods/*` first), but fixes them at start and caches a model by name only
   (`WinTrek/WinTrek.cpp:2755-2784`, `engine/modeler.cpp:2590-2598`), so one look at a time. Native mods cannot move collision either
   (`_Utility/HitTest.cpp:671`, `_Utility/Utility.cpp:105-128`). Tests:
@@ -3695,6 +3695,16 @@ list in **reverse**.
   `Igc/weaponIGC.cpp:149`, `:326-327`). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1164CrystalLanceTests.cs`; captures and pixel comparison:
   `tools/p1164-lance-proof/Program.cs`; report: `CRYSTAL_LANCE_LOOK_P1164.md`.
+- **Remodelled asteroids (AS2)** — flag `visuals.asteroids.remodel`, default off; its options row only shows when the
+  remodel pack has rocks (`bgrnd*.mdl` with `bgrnd*_lod.mdl`). Looks only: native loads a rock's own model and scales it
+  to its radius (`Igc/asteroidigc.cpp:32-39`, `effect/thinggeo.cpp:1185-1187`), and position, radius, spin, collision,
+  targeting and that scale keep coming from the classic mesh and the world.
+  `src/Allegiance.ClientCore.Game/Rendering/RemodelledRocks.cs` loads a rock whole or not at all, in slices in the HD
+  upload queue; `src/Allegiance.ClientCore.Game/Rendering/RockDetail.cs` picks the *close*, *distance* or classic mesh
+  from its pixels, with a margin; `src/Allegiance.ClientCore.Game/Game1.RockRemodel.cs` joins them to the scene.
+  Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/AS2RemodelledRockTests.cs`; GL check, captures, recorded battle
+  and cost: `tools/as2-rock-proof/Program.cs`; test pack: `tools/as2-rock-proof/make_pack.py`; report:
+  `REMODELLED_ASTEROIDS_AS2.md`.
 - **Probe, aleph-bomb and blast-round explosions (NG1)** — always on. A *blast round* is a
   gun projectile with blast power. The client explodes a probe it knows on `PROBE_DESTROYED`
   (`src/Allegiance.ClientCore/State/ClientWorld.cs`; native `Igc/probeigc.cpp:242`). The other
