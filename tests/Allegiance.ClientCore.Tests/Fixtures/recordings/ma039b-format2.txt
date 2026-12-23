@@ -1,0 +1,48 @@
+== 15 s: me 8108 side 0 stage 2 core PCore001 winner  money 1000000
+ship 8096 Ship 8096 hull 3 side 0 sector 1050 base -1 dead False at 1774 979 -6 hull 1.0
+ship 8097 .Miner8097 hull 0 side 1 sector 0 base 0 dead False
+ship 8098 mcp-probe-w1-dd62bc hull 13 side 0 sector 1050 base 4328 dead False
+ship 8099 mcp-w1-b001-5203 hull 0 side 1 sector 0 base 0 dead False
+ship 8100 mcp-w1-b002-9891 hull 15 side 0 sector 1050 base -1 dead False at -117 3002 116 hull 1.0
+ship 8101 mcp-w1-b003-8759 hull 0 side 1 sector 0 base 0 dead False
+ship 8102 mcp-w1-b004-3724 hull 92 side 0 sector 1050 base -1 dead False at 189 1213 -27 hull 1.0
+ship 8103 mcp-w1-b005-8211 hull 0 side 1 sector 0 base 0 dead False
+ship 8104 mcp-w1-b006-7453 hull 581 side 0 sector 1050 base -1 dead False at 743 1808 154 hull 1.0
+ship 8105 mcp-w1-b007-7501 hull 0 side 1 sector 0 base 0 dead False
+ship 8106 mcp-w1-b008-3153 hull 86 side 0 sector 1050 base -1 dead False at 2281 -6 36 hull 1.0
+ship 8107 mcp-w1-b009-3521 hull 0 side 1 sector 0 base 0 dead False
+ship 8108 ma039-pilot hull 13 side 0 sector 1050 base -1 dead False at 1776 2884 334 hull 1.0
+station 4328 Garrison type 115 side 0 in 1050
+sectors Ganymede,Organia,Alderan,Omega,Bug Nebula,Tellus,Cirrus,Terra,Aurora,Rigel,Plato,Juniper,Gaia; alephs 44; rocks 23; probes 0; mines 0
+== 30 s: me 8108 side 0 stage 2 core PCore001 winner  money 1000000
+ship 8096 Ship 8096 hull 3 side 0 sector 1050 base -1 dead False at 2974 733 -126 hull 1.0
+ship 8097 .Miner8097 hull 0 side 1 sector 0 base 0 dead False
+ship 8098 mcp-probe-w1-dd62bc hull 13 side 0 sector 1050 base 4328 dead False
+ship 8099 mcp-w1-b001-5203 hull 0 side 1 sector 0 base 0 dead False
+ship 8100 mcp-w1-b002-9891 hull 15 side 0 sector 1050 base -1 dead False at -1219 4420 232 hull 1.0
+ship 8101 mcp-w1-b003-8759 hull 0 side 1 sector 0 base 0 dead False
+ship 8102 mcp-w1-b004-3724 hull 92 side 0 sector 1050 base -1 dead False at -2361 1876 -156 hull 1.0
+ship 8103 mcp-w1-b005-8211 hull 0 side 1 sector 0 base 0 dead False
+ship 8104 mcp-w1-b006-7453 hull 581 side 0 sector 1050 base -1 dead False at 761 1760 166 hull 1.0
+ship 8105 mcp-w1-b007-7501 hull 0 side 1 sector 0 base 0 dead False
+ship 8106 mcp-w1-b008-3153 hull 86 side 0 sector 1054 base -1 dead False at 2901 -1369 158 hull 1.0
+ship 8107 mcp-w1-b009-3521 hull 0 side 1 sector 0 base 0 dead False
+ship 8108 ma039-pilot hull 13 side 0 sector 1050 base -1 dead False at 3034 1824 756 hull 1.0
+station 4328 Garrison type 115 side 0 in 1050
+sectors Ganymede,Organia,Alderan,Omega,Bug Nebula,Tellus,Cirrus,Terra,Aurora,Rigel,Plato,Juniper,Gaia; alephs 44; rocks 47; probes 0; mines 0
+== 38 s: me 8108 side 0 stage 2 core PCore001 winner -1 money 1000000
+ship 8096 Ship 8096 hull 3 side 0 sector 1050 base -1 dead False at 3298 670 -157 hull 1.0
+ship 8097 .Miner8097 hull 0 side 1 sector 0 base 0 dead False
+ship 8098 mcp-probe-w1-dd62bc hull 13 side 0 sector 1050 base 4328 dead False
+ship 8099 mcp-w1-b001-5203 hull 0 side 1 sector 0 base 0 dead False
+ship 8100 mcp-w1-b002-9891 hull 15 side 0 sector 1059 base -1 dead False at -1390 4642 251 hull 1.0
+ship 8101 mcp-w1-b003-8759 hull 0 side 1 sector 0 base 0 dead False
+ship 8102 mcp-w1-b004-3724 hull 92 side 0 sector 1050 base -1 dead False at -3717 2231 -227 hull 1.0
+ship 8103 mcp-w1-b005-8211 hull 0 side 1 sector 0 base 0 dead False
+ship 8104 mcp-w1-b006-7453 hull 581 side 0 sector 1050 base -1 dead False at 765 1753 169 hull 1.0
+ship 8105 mcp-w1-b007-7501 hull 0 side 1 sector 0 base 0 dead False
+ship 8106 mcp-w1-b008-3153 hull 86 side 0 sector 1054 base -1 dead False at 2901 -1369 158 hull 1.0
+ship 8107 mcp-w1-b009-3521 hull 0 side 1 sector 0 base 0 dead False
+ship 8108 ma039-pilot hull 13 side 0 sector 1050 base -1 dead False at 2727 925 655 hull 1.0
+station 4328 Garrison type 115 side 0 in 1050
+sectors Ganymede,Organia,Alderan,Omega,Bug Nebula,Tellus,Cirrus,Terra,Aurora,Rigel,Plato,Juniper,Gaia; alephs 44; rocks 51; probes 0; mines 0

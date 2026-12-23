@@ -4,6 +4,19 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA-039b — recordings of other game versions (2026-12-23)
+
+One Fast sweep, 19,511 cases, 1573.3 s, on a machine shared with other sessions (load around 150): 19,497 passed, 5 failed, 9 not
+executed; 58 over the time limit (17.392 s). Two of the 58 are new tests, `MA039BRecordedLayoutTests`: 22.3 s and 27.2 s in the
+sweep, 1 s and 2 s alone.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept_when_the_gpu_is_fast` | 1 refresh, range 9 to 12 | pass 2/3; ledgered |
+| `NpcWingmanLeadLiveTests.Wingman_fire_gate_leads_a_laterally_moving_enemy` | raw-aligned refusal not seen | pass 3/3; ledgered |
+| `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` | "Sequence contains no matching element" at line 471 | pass 2/3; ledgered method, but earlier entries failed on the time range. `src/Allegiance.Core` and `src/Allegiance.Server` are unchanged by MA-039b |
+
 ## MA041 — unusual movement report (2026-12-23)
 
 One Fast sweep: **19,400 cases, 4 failed, 9 not executed, 1203.5 s, FAIL** (infrastructure checks PASS; calibrated limit

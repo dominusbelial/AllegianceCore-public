@@ -149,6 +149,23 @@ public sealed class MA039MatchRecordingScreensTests : IDisposable
         Assert.Contains("oldest", RecordingsScreenModel.StateLine(true, 500));
     }
 
+    /// <summary>MA-039b.</summary>
+    [Fact]
+    public void A_recording_of_another_version_says_so_in_its_row_and_below_the_list()
+    {
+        var other = Entry("a") with { OtherVersion = "1.2.3" };
+        Assert.Equal("Made by version 1.2.3; may look different.", RecordingsScreenModel.VersionNote(other));
+        Assert.Equal("Won (made by version 1.2.3; may look different)", RecordingsScreenModel.ResultCell(other, t => t.Length * 8, 552));
+        Assert.Equal("Won (v1.2.3)", RecordingsScreenModel.ResultCell(other, t => t.Length * 8, 216));
+        Assert.Contains("may look different", RecordingsScreenModel.Label(other));
+        // Not for this version's own files, and a file that is refused already has its sentence.
+        Assert.Equal(("", "Won"), (RecordingsScreenModel.VersionNote(Entry("a")), RecordingsScreenModel.ResultCell(Entry("a"), t => t.Length, 9999)));
+        var refused = other with { Problem = "No." };
+        Assert.Equal(("", "Cannot be played"), (RecordingsScreenModel.VersionNote(refused), RecordingsScreenModel.ResultCell(refused, t => t.Length, 9999)));
+        // The version is text from the file; the fonts throw on a letter they do not have.
+        Assert.Equal("Won (v?)", RecordingsScreenModel.ResultCell(Entry("a") with { OtherVersion = "\u00e4" }, _ => 1, 0));
+    }
+
     [Theory]
     [InlineData(1920f)] [InlineData(800f)] [InlineData(640f)]
     public void Playback_pauses_changes_speed_and_view_and_every_button_can_be_clicked(float width)

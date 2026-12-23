@@ -4843,6 +4843,14 @@ list in **reverse**.
   playback, with its own update like the local spectator) and `MatchRecordingScreens.cs` (words, layout, controls).
   `WireRecording`/`BattleReplay` stay the benchmark's own format. Native has no recorder. Real-window proof and cost
   measurement: `tools/ma039-recording-proof`. Report: `RECORD_AND_REWATCH_MA039.md`.
+- **Recording layout number (MA-039b)** — recordings of other game versions play. Each recorded message has a layout
+  number in `src/Allegiance.ClientCore/Replay/MatchRecordingLayout.cs` (1 unless listed); a file keeps the numbers of the
+  messages it holds, and a different number refuses the file. `tests/Allegiance.ClientCore.Tests/MA039BRecordedLayoutTests.cs`
+  fails when a recorded message is read or written differently and says what to do; its samples are in
+  `tests/Allegiance.ClientCore.Tests/Fixtures/recordings/message-layouts.txt`, beside two committed matches that every
+  build must play (`tests/Allegiance.ClientCore.Tests/MA039BOlderRecordingsTests.cs`). Unknown messages are skipped.
+  `src/Allegiance.ClientCore/Replay/MatchRecordingCore.cs` sums up what a static core's numbers stand for, so a changed core
+  is refused; the map needs no check, it is in the file. Report: `OLDER_RECORDINGS_MA039B.md`.
 
 ## 5. Bots / MCP (`src/Allegiance.Bot`, `tools/allegiance-mcp`)
 

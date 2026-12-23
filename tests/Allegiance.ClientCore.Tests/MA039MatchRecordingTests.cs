@@ -175,7 +175,7 @@ public sealed class MA039MatchRecordingTests(ITestOutputHelper output) : IDispos
     }
 
     [Fact]
-    public void Another_version_a_cut_file_a_changed_file_and_foreign_files_are_each_refused_with_one_sentence()
+    public void Another_format_a_cut_file_a_changed_file_and_foreign_files_are_each_refused_with_one_sentence()
     {
         string path = Record(Play(1), Bulk(40_000), Play(2));
         var good = File.ReadAllBytes(path);
@@ -183,7 +183,7 @@ public sealed class MA039MatchRecordingTests(ITestOutputHelper output) : IDispos
         string With(byte[] bytes) { File.WriteAllBytes(bad, bytes); return Refusal(bad); }
         byte[] Changed(int at) { var b = good.ToArray(); b[at] ^= 0x55; return b; }
 
-        Assert.Equal("This recording was made by version 1.2.3 of the game and cannot be played by version 1.2.4.", Refusal(path, "1.2.4"));
+        new MatchReplay(path, "1.2.4").Dispose();        // MA-039b: the version text alone is no reason any more
         const string otherFormat = "This recording was made by another version of the game and cannot be played.";
         Assert.Equal(otherFormat, With(Changed(8)));    // file format
         Assert.Equal(otherFormat, With(Changed(12)));   // wire version
@@ -405,7 +405,7 @@ public sealed class MA039MatchRecordingTests(ITestOutputHelper output) : IDispos
         Assert.Equal(("spider", (short)2, ""), (kept.Params!.SzCustomMapFile, kept.NTems, kept.Params.StrGamePassword));
         Assert.StartsWith("Bob at *", kept.Params.StrGameName);
         Assert.Equal("spider", Library.List(Version)[0].Map);
-        Assert.False(MatchRecordingHeader.Read(File.OpenRead(recorder.LastFile!), Version).ChatIncluded);
+        Assert.False(MatchRecordingHeader.Read(File.OpenRead(recorder.LastFile!)).ChatIncluded);
     }
 
     /// <summary>A server message the client learns later must be sorted into "recorded" or "left out" by a person.</summary>

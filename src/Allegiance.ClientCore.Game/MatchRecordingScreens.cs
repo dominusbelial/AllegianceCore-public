@@ -114,7 +114,20 @@ public sealed class RecordingsScreenModel
         e.Problem is null ? Clock(e.Length) : "-", e.Problem is null ? ResultText(e.Result) : "Cannot be played",
     ];
 
-    public static string Label(MatchRecordingEntry e) => Row(Cells(e));
+    /// <summary>MA-039b — a recording of another game version plays, with this word of warning.</summary>
+    public static string VersionNote(MatchRecordingEntry e)
+        => e.OtherVersion is { } version && e.Problem is null ? $"Made by version {Ascii(version)}; may look different." : "";
+
+    /// <summary>The last column: the result, and behind it the version note as far as it fits.</summary>
+    public static string ResultCell(MatchRecordingEntry e, Func<string, float> width, float room)
+    {
+        string result = Cells(e)[3];
+        if (VersionNote(e).Length == 0) return result;
+        string full = $"{result} (made by version {Ascii(e.OtherVersion!)}; may look different)";
+        return width(full) <= room ? full : $"{result} (v{Ascii(e.OtherVersion!)})";
+    }
+
+    public static string Label(MatchRecordingEntry e) => Row(Cells(e)) + (VersionNote(e) is { Length: > 0 } note ? "  " + note : "");
     private static string Row(params string[] cells) => string.Join("  ", cells);
 
     /// <summary>Column anchors as a share of the row's width.</summary>

@@ -3,6 +3,7 @@ using System.Text;
 using Allegiance.ClientCore.Replay;
 using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
+using Allegiance.Core;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
@@ -23,7 +24,7 @@ public sealed class MA039LiveMatchRecordingTests(ITestOutputHelper output) : IDi
 
     /// <summary>Hands every delivery to the recorder and photographs the live world just before the stage Over
     /// clears it. Runs on the receive thread, the only writer of the world.</summary>
-    private sealed class Tap(MatchRecorder recorder, ConnectionSession session) : IWireRecorder
+    internal sealed class Tap(MatchRecorder recorder, ConnectionSession session) : IWireRecorder
     {
         public long Bytes;
         public volatile string? AtEnd;
@@ -37,7 +38,7 @@ public sealed class MA039LiveMatchRecordingTests(ITestOutputHelper output) : IDi
     }
 
     /// <summary>The state a viewer can see, as text, so a difference can be read.</summary>
-    private static string Picture(ConnectionSession session)
+    internal static string Picture(ConnectionSession session)
     {
         var text = new StringBuilder();
         void Line(FormattableString s) => text.AppendLine(s.ToString(CultureInfo.InvariantCulture));
@@ -69,7 +70,7 @@ public sealed class MA039LiveMatchRecordingTests(ITestOutputHelper output) : IDi
         return Picture(session);
     }
 
-    private static async Task Until(Func<bool> done, int seconds, string what, Action? each = null)
+    internal static async Task Until(Func<bool> done, int seconds, string what, Action? each = null)
     {
         long end = Environment.TickCount64 + seconds * 1000;
         while (!done())
@@ -80,12 +81,12 @@ public sealed class MA039LiveMatchRecordingTests(ITestOutputHelper output) : IDi
         }
     }
 
-    private static async Task<(ConnectionSession Session, MatchRecorder Recorder, Tap Tap)> Join(SkirmishHost host, MatchRecordingLibrary library)
+    internal static async Task<(ConnectionSession Session, MatchRecorder Recorder, Tap Tap)> Join(SkirmishHost host, MatchRecordingLibrary library)
     {
         var session = new ConnectionSession();
         var recorder = new MatchRecorder(new()
         {
-            Library = library, LimitBytes = 1L << 30, GameVersion = MA039MatchRecordingTests.Version, Side = () => session.World.MySideId,
+            Library = library, LimitBytes = 1L << 30, GameVersion = MA039MatchRecordingTests.Version, Side = () => session.World.MySideId, Core = () => session.World.MissionCore,
             MapName = Path.GetFileNameWithoutExtension(host.Options.Map), Secrets = [Password, "127.0.0.1"],
         });
         var tap = new Tap(recorder, session);
@@ -102,7 +103,7 @@ public sealed class MA039LiveMatchRecordingTests(ITestOutputHelper output) : IDi
         return (session, recorder, tap);
     }
 
-    private static Action Fly(ConnectionSession session)
+    internal static Action Fly(ConnectionSession session)
     {
         long nextLaunch = 0;
         int ticks = 0;
@@ -149,7 +150,8 @@ public sealed class MA039LiveMatchRecordingTests(ITestOutputHelper output) : IDi
         Assert.All(rows, r => Assert.Null(r.Problem));
         var (next, first) = (rows[0], rows[1]);
         output.WriteLine($"first {first.Length} {first.Result} {first.Map} {first.Bytes} of {firstBytes} bytes; next {next.Length} {next.Result} {next.Bytes}");
-        Assert.InRange(first.Length.TotalSeconds, 40, 90);
+        // 45 s of play, less what passed before this client had its seat: 4 s on a quiet machine, more on a busy one.
+        Assert.InRange(first.Length.TotalSeconds, 30, 90);
         Assert.Contains(first.Result, new[] { MatchResult.Won, MatchResult.Lost, MatchResult.Draw });
         Assert.Equal(MatchResult.Left, next.Result);
         string replayed = Replay(first);
@@ -158,8 +160,11 @@ public sealed class MA039LiveMatchRecordingTests(ITestOutputHelper output) : IDi
         Assert.Equal(replayed, Replay(first, step: 4 / 60d));   // a faster speed changes nothing
         Assert.Equal(nextAtEnd, Replay(next));
 
+        var core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(ExternalPaths.Resolve(ExternalResourceKind.Artwork), "PCore001.igc")));
         foreach (var row in rows)
         {
+            // MA-039b: the second match too, although the client is not told its core again.
+            using (var file = File.OpenRead(row.Path)) Assert.Equal(MatchRecordingCore.Content(core), MatchRecordingHeader.Read(file).CoreContent);
             var (messages, everything) = MA039MatchRecordingTests.Unpack(row.Path);
             foreach (string secret in new[] { Password, "TICKET-ma039", "ABCDEFGHIJKL", "127.0.0.1", _folder })
                 Assert.False(MA039MatchRecordingTests.Holds(everything, secret), secret);

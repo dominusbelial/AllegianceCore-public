@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using Allegiance.ClientCore.Session;
+using Allegiance.Core.Model;
 using Allegiance.Core.Wire;
 
 namespace Allegiance.ClientCore.Replay;
@@ -9,6 +10,10 @@ namespace Allegiance.ClientCore.Replay;
 /// MA-039 — plays one match recording into an offline <see cref="ConnectionSession"/>. The whole file is checked when
 /// it is opened, then read block by block, so a long match does not have to fit in memory. Every failure is a
 /// <see cref="MatchRecordingRefusedException"/>.
+/// <para>MA-039b: a recording of any other game version plays too, if this game reads its messages the same way
+/// (<see cref="MatchRecordingLayout"/>) and has the same static core. The core is the only thing about the match that
+/// the client loads itself: the server sends the whole map (sectors, stations, asteroids, alephs) as messages, so it is
+/// in the file.</para>
 /// </summary>
 public sealed class MatchReplay : IDisposable
 {
@@ -18,7 +23,9 @@ public sealed class MatchReplay : IDisposable
     private int _blocksRead, _at, _length;
     private long _nextTime;
     private int _nextSize = -1;
-    private bool _joined;
+    private bool _joined, _coreChecked;
+    private readonly bool _otherVersion;
+    private readonly HashSet<(string Name, int Version)> _cores = [];
 
     public MatchRecordingHeader Header { get; }
     public long DurationMicroseconds => Header.DurationMicroseconds;
@@ -26,16 +33,21 @@ public sealed class MatchReplay : IDisposable
     /// <summary>Everything in the file has been played.</summary>
     public bool Finished => _nextSize < 0 && PositionMicroseconds >= DurationMicroseconds;
 
-    public MatchReplay(string path, string gameVersion)
+    /// <param name="gameVersion">This build, only to know whether another one made the file.</param>
+    /// <param name="changed">The layouts this game reads; null for <see cref="MatchRecordingLayout.Changed"/>.</param>
+    public MatchReplay(string path, string gameVersion, IReadOnlyDictionary<ushort, byte>? changed = null)
     {
         FileStream? file = null;
         try
         {
             file = _file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            Header = MatchRecordingHeader.Read(file, gameVersion);
-            for (int i = 0; i < Header.Blocks; i++) ReadPacked(out _);
+            Header = MatchRecordingHeader.Read(file, changed: changed);
+            _otherVersion = Header.GameVersion != gameVersion;
+            Inspect(changed);
             if (file.Position != file.Length) throw MatchRecordingHeader.Damaged();
             file.Position = MatchRecordingHeader.Size;
+            _blocksRead = _at = _length = 0;
+            _nextTime = 0;
             Next();
         }
         catch (Exception ex)
@@ -48,13 +60,70 @@ public sealed class MatchReplay : IDisposable
         }
     }
 
+    /// <summary>Go through the whole body once: every record is sound, and what it holds can be read here.</summary>
+    private void Inspect(IReadOnlyDictionary<ushort, byte>? changed)
+    {
+        var held = new HashSet<ushort>();
+        var missions = new List<byte[]>();
+        for (Next(); _nextSize >= 0; Next())
+        {
+            for (int end = _at + _nextSize; _at < end;)
+            {
+                if (end - _at < FedMessageHeader.HeaderSize) throw MatchRecordingHeader.Damaged();
+                int size = BinaryPrimitives.ReadUInt16LittleEndian(_block.AsSpan(_at));
+                ushort id = BinaryPrimitives.ReadUInt16LittleEndian(_block.AsSpan(_at + 2));
+                if (size < FedMessageHeader.HeaderSize || size > end - _at) throw MatchRecordingHeader.Damaged();
+                held.Add(id);
+                if (id == MissionDef.Fmid) missions.Add(_block.AsSpan(_at, size).ToArray());
+                _at += size;
+            }
+        }
+        // Format 1 has no list of its messages, so this is where a file of that format is found out.
+        if (MatchRecordingLayout.Problem(Header, held, changed) is { } problem) throw new MatchRecordingRefusedException(problem);
+        foreach (var message in missions)
+        {
+            try { var mission = MissionDef.Decode(message); _cores.Add((mission.SzIGCStaticFile, mission.VerIgcCore)); }
+            catch (Exception ex) when (ex is ArgumentException or InvalidDataException or IndexOutOfRangeException)
+            { throw new MatchRecordingRefusedException(MatchRecordingHeader.Damaged().Message, ex); }
+        }
+    }
+
+    /// <summary>Find the match's static core on this computer and make sure its numbers still mean the same. Playback
+    /// does this itself with the session's own loader; the game asks earlier, before it leaves the list.</summary>
+    /// <returns>The core to draw the match with; null when the recording names none.</returns>
+    public StaticCore? CheckCore(Func<string, StaticCore?> load)
+    {
+        StaticCore? found = null;
+        foreach (var (name, version) in _cores)
+        {
+            try { found = load(name); }
+            catch (Exception ex)   // whatever a broken core file does to its reader
+            { throw new MatchRecordingRefusedException($"This recording needs the game data \"{name}\", which cannot be read.", ex); }
+            if (found is null)
+                throw new MatchRecordingRefusedException($"This recording needs the game data \"{name}\", which is not installed.");
+            // A format 1 file has only the server's version word. A text core and a binary one do not go together in
+            // ClientWorld.Apply(JoinedMission) either, whatever they contain.
+            bool same = Header.CoreContent == 0 ? found.Version == version
+                : MatchRecordingCore.Content(found) == Header.CoreContent
+                    && (found.Version == version || StaticCoreCache.TextVersion != found.Version && StaticCoreCache.TextVersion != version);
+            if (!same)
+                throw new MatchRecordingRefusedException($"This recording used another version of the game data \"{name}\".");
+        }
+        _coreChecked = true;
+        return found;
+    }
+
     /// <summary>Play every delivery up to <paramref name="microseconds"/> and set the session's clock there.</summary>
     public void AdvanceTo(ConnectionSession session, long microseconds)
     {
+        if (!_coreChecked) CheckCore(session.World.MissionCoreResolver);
         PositionMicroseconds = Math.Clamp(microseconds, PositionMicroseconds, DurationMicroseconds);
         while (_nextSize >= 0 && _nextTime <= PositionMicroseconds)
         {
             Deliver(session);
+            // The layouts matched, so this cannot happen; if it does, the rest of the picture cannot be trusted.
+            if (_otherVersion && session.MalformedMessageCount > 0)
+                throw new MatchRecordingRefusedException("This recording does not fit this version of the game, so playback was stopped.");
             Next();
         }
         session.World.NowSeconds = () => PositionMicroseconds / 1_000_000d;
@@ -62,11 +131,19 @@ public sealed class MatchReplay : IDisposable
 
     private void Deliver(ConnectionSession session)
     {
-        int size = _nextSize;
-        if (_packet.Length < size + FedPacket.CrcWidth) _packet = new byte[size + FedPacket.CrcWidth];
-        _block.AsSpan(_at, size).CopyTo(_packet);
-        _at += size;
-        if (size >= FedMessageHeader.HeaderSize && BinaryPrimitives.ReadUInt16LittleEndian(_packet.AsSpan(2)) == LogonAck.Fmid)
+        if (_packet.Length < _nextSize + FedPacket.CrcWidth) _packet = new byte[_nextSize + FedPacket.CrcWidth];
+        int size = 0;
+        for (int end = _at + _nextSize; _at < end;)
+        {
+            var message = _block.AsSpan(_at, BinaryPrimitives.ReadUInt16LittleEndian(_block.AsSpan(_at)));
+            _at += message.Length;
+            // A newer game may record messages this one does not know, or knows but does not record.
+            if (!MatchRecordingPrivacy.Recorded.Contains(BinaryPrimitives.ReadUInt16LittleEndian(message[2..]))) continue;
+            message.CopyTo(_packet.AsSpan(size));
+            size += message.Length;
+        }
+        if (size == 0) return;
+        if (BinaryPrimitives.ReadUInt16LittleEndian(_packet.AsSpan(2)) == LogonAck.Fmid)
         {
             // A second logon in one match is a reconnect: the live client cleared its world and the server sent it again.
             if (_joined) lock (session.Gate) session.World.ResetPreservingMissionIdentity();

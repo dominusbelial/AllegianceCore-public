@@ -33,7 +33,7 @@ Also: [hangar](docs/reports/MA039_assets/classic-1920-3-recording-hangar.jpg),
 
 ## Decisions to check
 
-1. **A recording plays only in the exact game version that made it.** The brief asks for files from another version to be
+1. *(Changed by MA-039b, see `OLDER_RECORDINGS_MA039B.md`.)* **A recording plays only in the exact game version that made it.** The brief asks for files from another version to be
    refused. The price is that every update makes the older recordings unplayable. Comparing only the file format and wire
    version would keep them, at the risk of a wrong picture after a rule change. It is one comparison in
    `MatchRecordingHeader.Read`.

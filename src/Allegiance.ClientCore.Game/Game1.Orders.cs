@@ -48,7 +48,13 @@ public sealed partial class Game1
                 _dockOfferStationType = -1;
             }
         }
-        if (core is null || ReferenceEquals(core, _missionCatalogCore)) return;
+        if (core is not null) UseMissionCore(core);
+    }
+
+    /// <summary>Draw with the objects of this core. MA-039b: a recording sets it too, before it starts.</summary>
+    private void UseMissionCore(Allegiance.Core.Model.StaticCore core)
+    {
+        if (ReferenceEquals(core, _missionCatalogCore)) return;
         _missionCatalogCore = core;
         _shopCatalog = ShopCatalog.FromCore(core);
         _projectileTypes = core.ProjectileTypes;

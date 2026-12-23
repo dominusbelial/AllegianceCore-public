@@ -4,9 +4,10 @@ using System.Text;
 namespace Allegiance.ClientCore.Replay;
 
 /// <summary>MA-039 — one row of the recordings list. <see cref="Problem"/> is the refusal sentence, null when the
-/// file can be played as far as its head tells.</summary>
+/// file can be played as far as its head tells. <see cref="OtherVersion"/> is the game version that made it, when that
+/// is not this one.</summary>
 public sealed record MatchRecordingEntry(string Path, DateTime StartLocal, string Map, TimeSpan Length, MatchResult Result,
-    long Bytes, string? Problem);
+    long Bytes, string? Problem, string? OtherVersion = null);
 
 /// <summary>
 /// MA-039 — the folder of match recordings beside the player settings. It keeps <c>recordings.index</c>, the ids of
@@ -37,8 +38,9 @@ public sealed class MatchRecordingLibrary(string folder)
                 var known = TryIdentify(stream);
                 if (known is not null) { start = known.StartUtc.ToLocalTime(); map = known.Map; }
                 stream.Position = 0;
-                var head = MatchRecordingHeader.Read(stream, gameVersion);
-                rows.Add(new(file.FullName, start, map, TimeSpan.FromMicroseconds(head.DurationMicroseconds), head.Result, bytes, null));
+                var head = MatchRecordingHeader.Read(stream);
+                rows.Add(new(file.FullName, start, map, TimeSpan.FromMicroseconds(head.DurationMicroseconds), head.Result, bytes, null,
+                    head.GameVersion == gameVersion ? null : head.GameVersion));
             }
             catch (Exception ex) when (ex is MatchRecordingRefusedException or IOException or UnauthorizedAccessException)
             {
@@ -101,7 +103,7 @@ public sealed class MatchRecordingLibrary(string folder)
 
     private static MatchRecordingHeader? TryIdentify(Stream stream)
     {
-        try { return MatchRecordingHeader.Read(stream, gameVersion: null); }
+        try { return MatchRecordingHeader.Read(stream, play: false); }
         catch (MatchRecordingRefusedException) { return null; }
     }
 

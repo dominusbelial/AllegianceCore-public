@@ -66,7 +66,7 @@ public sealed partial class Game1
             if (esc && !_iEsc) { CancelRewatchOpening(); _recordings.Message = ""; return; }
             if (!opening.IsCompleted) return;
             _rewatchOpening = null;
-            if (opening.IsCompletedSuccessfully) BeginRewatch(opening.Result);
+            if (opening.IsCompletedSuccessfully) StartRewatch(opening.Result);
             else _recordings.Message = opening.Exception?.InnerException is MatchRecordingRefusedException refused
                 ? refused.Message : "This recording cannot be opened.";
             return;
@@ -142,6 +142,9 @@ public sealed partial class Game1
             rows.Add(BandedRow(back ? cells[0] : RecordingsScreenModel.Label(_recordings.Entries[index]), (selected ? "> " : "  ") + cells[0],
                 band.X + 4, y, band, selected, role, ink));
             if (!back && _recordings.Entries[index].Problem is not null) { role = ScreenInkRole.Dim; ink = dim; }
+            if (!back)
+                cells[3] = RecordingsScreenModel.ResultCell(_recordings.Entries[index], t => _hudSmall.MeasureString(t).X,
+                    band.Width * (1 - RecordingsScreenModel.Columns[3]));
             for (int c = 1; c < cells.Length; c++) Cell(cells[c], c, y, 1f, role, ink);
         }
         void Footer(string value, float up, ScreenInkRole role, Color ink)
@@ -153,7 +156,10 @@ public sealed partial class Game1
             : _recordingsList is not null ? "Reading the folder..."
             : _recordings.Entries.Count == 0 ? "There are no recordings yet."
             : !_recordings.BackSelected && _recordings.Entries[_recordings.Selected].Problem is { } problem ? problem : "";
-        Footer(message, 112, ScreenInkRole.Warning, new Color(1f, 0.6f, 0.4f));
+        if (message.Length == 0 && !_recordings.BackSelected)
+            Footer(RecordingsScreenModel.VersionNote(_recordings.Entries[_recordings.Selected]), 112, ScreenInkRole.Body, text);
+        // A name inside the sentence comes from the file.
+        else Footer(RecordingsScreenModel.Ascii(message), 112, ScreenInkRole.Warning, new Color(1f, 0.6f, 0.4f));
         Footer(RecordingsScreenModel.StateLine(_optionsPrefs.RecordMatches, _optionsPrefs.RecordingLimitMb), 86, ScreenInkRole.Body, text);
         Footer(RecordingsScreenModel.ChatLine, 62, ScreenInkRole.Body, text);
         Footer(RecordingsScreenModel.Hint, 30, ScreenInkRole.Dim, dim);
@@ -162,8 +168,22 @@ public sealed partial class Game1
 
     // ── playback ────────────────────────────────────────────────────────────
 
-    private void BeginRewatch(MatchReplay replay)
+    /// <summary>MA-039b: the core is looked up here, on the game thread, where the loader keeps its cache.</summary>
+    private void StartRewatch(MatchReplay replay)
     {
+        try { BeginRewatch(replay, replay.CheckCore(ResolveAssetMissionCore)); }
+        catch (MatchRecordingRefusedException refused)
+        {
+            replay.Dispose();
+            _recordings.Message = refused.Message;
+        }
+    }
+
+    private void BeginRewatch(MatchReplay replay, Allegiance.Core.Model.StaticCore? core)
+    {
+        // Playback has its own update and never reaches UpdateMissionCatalog, and the second match of a connection does
+        // not name its core again. Without this the match would be drawn with the core of the last one played.
+        if (core is not null) UseMissionCore(core);
         FinishMatchRecording();
         _session.Dispose();
         _session = new ConnectionSession();

@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.IO.Compression;
+using Allegiance.Core.Model;
 using Allegiance.Core.Wire;
 
 namespace Allegiance.ClientCore.Replay;
@@ -16,6 +17,8 @@ public sealed record MatchRecorderOptions
     public IReadOnlyList<string?> Secrets { get; init; } = [];
     /// <summary>The local player's side, read on the writer thread.</summary>
     public Func<short?>? Side { get; init; }
+    /// <summary>The static core the client plays the match with, read on the writer thread.</summary>
+    public Func<StaticCore?>? Core { get; init; }
     /// <summary>Map name to use when the server does not name one.</summary>
     public string? MapName { get; init; }
     /// <summary>Test seam for a disk that fails.</summary>
@@ -71,6 +74,8 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
     private int _blockLength;
     private Stream? _file;
     private MatchRecordingHeader _head = new();
+    private readonly HashSet<ushort> _held = [];
+    private StaticCore? _core;
     private long _timeBase, _lastTime, _bodyBytes, _otherBytes;
     private int _blocks;
 
@@ -136,6 +141,7 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
             while (true)
             {
                 _wake.WaitOne(WakeMs);
+                NoteCore();
                 int length;
                 bool closing;
                 lock (_sync)
@@ -170,6 +176,10 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
             _done.TrySetResult();
         }
     }
+
+    /// <summary>The client lets go of its core between two matches of one connection and is not told it again
+    /// (<c>ClientWorld.BeginNextMission</c>), but the core stays the same, so the last one seen counts.</summary>
+    private void NoteCore() => _core = _options.Core?.Invoke() ?? _core;
 
     private void Take(long time, Span<byte> packet)
     {
@@ -266,7 +276,10 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
         try
         {
             string map = _privacy.Clean(_map.Length > 0 ? _map : _options.MapName is { Length: > 0 } hint ? hint : "Unknown map");
-            _head = new() { Id = Guid.NewGuid(), StartUtc = DateTime.UtcNow, Map = map, GameVersion = _options.GameVersion };
+            NoteCore();
+            _held.Clear();
+            _head = new() { Id = Guid.NewGuid(), StartUtc = DateTime.UtcNow, Map = map, GameVersion = _options.GameVersion,
+                CoreContent = _core is { } core ? MatchRecordingCore.Content(core) : 0 };
             _deleted += _options.Library.MakeRoom(_options.LimitBytes, BlockBytes);
             _otherBytes = _options.Library.OwnBytes();
             string path = _options.Library.Claim(_head.Id, _head.StartUtc, map);
@@ -297,6 +310,8 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
         if (need > _block.Length) Array.Resize(ref _block, need);
         WriteVarint(time - _lastTime);
         WriteVarint(messages.Length);
+        for (int at = 0; at < messages.Length; at += BinaryPrimitives.ReadUInt16LittleEndian(messages[at..]))
+            _held.Add(BinaryPrimitives.ReadUInt16LittleEndian(messages[(at + 2)..]));
         messages.CopyTo(_block.AsSpan(_blockLength));
         _blockLength += messages.Length;
         _lastTime = time;
@@ -373,13 +388,18 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
         _file = null;
         _blockLength = 0;
         if (file is null) return;
+        _head = _head with
+        {
+            BodyBytes = _bodyBytes, Blocks = _blocks, Result = result, Finished = true, Messages = [.. _held],
+            Layouts = _held.Where(MatchRecordingLayout.Changed.ContainsKey).ToDictionary(id => id, id => MatchRecordingLayout.Of(id)),
+        };
         try
         {
             using (file)
             {
                 file.SetLength(MatchRecordingHeader.Size + _bodyBytes);
                 file.Position = 0;
-                file.Write((_head with { BodyBytes = _bodyBytes, Blocks = _blocks, Result = result, Finished = true }).Encode());
+                file.Write(_head.Encode());
             }
             if (_blocks > 0 || _lastFile is null) return;
             File.Delete(_lastFile);

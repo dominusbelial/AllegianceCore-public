@@ -2,6 +2,7 @@
 //
 //   DISPLAY=:N ma039-recording-proof <output dir> [--size 1920x1080] [--style Classic|Modern] [--seconds 60]
 //   DISPLAY=:N ma039-recording-proof <output dir> --cost        frame time and allocation, recorder on and off in turn
+//   DISPLAY=:N ma039-recording-proof <output dir> --older       MA039B: list and play the files of another version
 //
 // Everything lives below the output directory: settings, recordings and pictures. Run it from the repository root.
 using System.Collections;
@@ -21,7 +22,7 @@ using Microsoft.Xna.Framework.Graphics;
 string output = Path.GetFullPath(args[0]);
 string Option(string name, string fallback) => Array.IndexOf(args, name) is >= 0 and var i ? args[i + 1] : fallback;
 var size = Option("--size", "1920x1080").Split('x').Select(int.Parse).ToArray();
-bool cost = args.Contains("--cost");
+bool cost = args.Contains("--cost"), older = args.Contains("--older");
 Directory.CreateDirectory(output);
 string configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
 string localContent = Path.Combine(AppContext.BaseDirectory, "Content");
@@ -44,13 +45,13 @@ using var game = new Game1(new Game1.LaunchOptions
 });
 game.Content.RootDirectory = Path.GetFullPath($"src/Allegiance.ClientCore.MonoGame/bin/{configuration}/net10.0/Content");
 using var x = new XInput(Environment.GetEnvironmentVariable("DISPLAY") ?? throw new InvalidOperationException("DISPLAY"));
-var proof = new Proof(game, plan, x, output, cost, float.Parse(Option("--seconds", "60"), CultureInfo.InvariantCulture));
+var proof = new Proof(game, plan, x, output, cost, older, float.Parse(Option("--seconds", "60"), CultureInfo.InvariantCulture));
 game.Components.Add(proof);
 game.Run();
 Console.WriteLine(proof.Failures == 0 ? "MA039_PASS" : $"MA039_FAIL {proof.Failures}");
 return proof.Failures == 0 ? 0 : 1;
 
-internal sealed class Proof(Game1 game, AutoProofPlan plan, XInput x, string output, bool cost, float seconds) : DrawableGameComponent(game)
+internal sealed class Proof(Game1 game, AutoProofPlan plan, XInput x, string output, bool cost, bool older, float seconds) : DrawableGameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private const byte Enter = 36, Escape = 9, Space = 65, F = 41, V = 55;
@@ -79,7 +80,7 @@ internal sealed class Proof(Game1 game, AutoProofPlan plan, XInput x, string out
         double now = _watch.Elapsed.TotalSeconds;
         if (now > 900) { Check(false, "timeout in " + _step); game.Exit(); return; }
         if (now < _until) return;
-        _script ??= cost ? Cost() : Script();
+        _script ??= cost ? Cost() : older ? Older() : Script();
         if (!_script.MoveNext()) { game.Exit(); return; }
         _until = _watch.Elapsed.TotalSeconds + Convert.ToDouble(_script.Current, CultureInfo.InvariantCulture);
     }
@@ -234,6 +235,74 @@ internal sealed class Proof(Game1 game, AutoProofPlan plan, XInput x, string out
         foreach (var s in Shot("10-off-hangar")) yield return s;
         Call("StopSkirmish");
         yield return 2;
+    }
+
+    /// <summary>MA039B — the committed recordings of version 1.2.3, one per file format, and two that must be refused.</summary>
+    private IEnumerator Older()
+    {
+        yield return 3;
+        const string fixtures = "tests/Allegiance.ClientCore.Tests/Fixtures/recordings/";
+        string folder = Directory.CreateDirectory(Path.Combine(output, "recordings")).FullName;
+        File.Copy(fixtures + "ma039-format1.alrec", Path.Combine(folder, "format1.alrec"), true);
+        File.Copy(fixtures + "ma039b-format2.alrec", Path.Combine(folder, "format2.alrec"), true);
+        var bytes = File.ReadAllBytes(fixtures + "ma039b-format2.alrec");
+        var head = MatchRecordingHeader.Read(new MemoryStream(bytes), play: false);
+        void Variant(string name, MatchRecordingHeader with) => File.WriteAllBytes(Path.Combine(folder, name), [.. with.Encode(), .. bytes[MatchRecordingHeader.Size..]]);
+        string mine = (string)typeof(Game1).GetField("InstalledClientVersion", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+        Variant("own.alrec", head with { GameVersion = mine });
+        Variant("newer.alrec", head with { GameVersion = "9.0.0", Layouts = new Dictionary<ushort, byte> { [Allegiance.Core.Wire.SetCluster.Fmid] = 2 } });
+        Variant("othercore.alrec", head with { CoreContent = 1 });
+
+        Set("_state", Enum.Parse(Field("_state").FieldType, "Intro"));
+        Set("_introView", Enum.Parse(Field("_introView").FieldType, "Main"));
+        // The client has just played with another core; the recording must bring its own.
+        var strange = (StaticCore?)Call("ResolveAssetMissionCore", "PCore002") ?? throw new FileNotFoundException("PCore002");
+        Call("UseMissionCore", strange);
+        Set("_introIndex", Array.FindIndex(Get<IntroEntry[]>("IntroEntries")!, e => e.Command == IntroCommand.WatchRecording));
+        foreach (var s in Press(Enter)) yield return s;
+        yield return 1;
+        var list = Get<RecordingsScreenModel>("_recordings")!;
+        Check(View == "Recordings" && list.Entries.Count == 5, $"{list.Entries.Count} files listed");
+        float w = GraphicsDevice.Viewport.Width, h = GraphicsDevice.Viewport.Height;
+        int Index(string name) => list.Entries.ToList().FindIndex(e => e.Path.EndsWith(name, StringComparison.Ordinal));
+        IntroRect Row(string name) => RecordingsScreenModel.Band(Index(name) - list.Window(h).First, w);
+        x.Move(Row("format1.alrec").CenterX, Row("format1.alrec").CenterY);
+        yield return .5;
+        Check(list.Selected == Index("format1.alrec") && RecordingsScreenModel.VersionNote(list.Entries[list.Selected]) == "Made by version 1.2.3; may look different.", "the note on a recording of another version");
+        Check(list.Entries[Index("own.alrec")].OtherVersion is null, "no note on this version's own file");
+        foreach (var s in Shot("1-list-note")) yield return s;
+        foreach (var (name, words) in new[] { ("newer.alrec", "Update the game to watch"), ("othercore.alrec", "another version of the game data") })
+        {
+            foreach (var s in Click(Row(name).CenterX, Row(name).CenterY)) yield return s;
+            yield return 1;
+            Check(!Get<bool>("Rewatching") && View == "Recordings" && list.Message.Contains(words, StringComparison.Ordinal), "refused: " + list.Message);
+            foreach (var s in Shot("2-refused-" + name[..^6])) yield return s;
+        }
+        foreach (string name in new[] { "format2", "format1" })
+        {
+            foreach (var s in Click(Row(name + ".alrec").CenterX, Row(name + ".alrec").CenterY)) yield return s;
+            _step = "opening " + name;
+            while (!Get<bool>("Rewatching")) yield return .1;
+            var replay = Get<MatchReplay>("_rewatch")!;
+            Check(replay.Header.GameVersion == "1.2.3" && replay.Header.Format == (name == "format1" ? 1 : 2), $"playing format {replay.Header.Format} of version {replay.Header.GameVersion}");
+            Check(!ReferenceEquals(Get<StaticCore>("_missionCatalogCore"), strange), "drawn with the core of the recording");
+            _step = "flight in " + name;
+            while (Get<double>("_rewatchMicroseconds") < 15e6 || Get<bool>("_rewatchDocked")) yield return .1;
+            foreach (var s in Shot("3-" + name + "-own-view")) yield return s;
+            foreach (var s in Press(V)) yield return s;
+            yield return 2;
+            foreach (var s in Shot("4-" + name + "-director")) yield return s;
+            foreach (var s in Press(F)) yield return s;
+            foreach (var s in Press(F)) yield return s;
+            _step = "the end of " + name;
+            while (Get<MatchReplay>("_rewatch") is { Finished: false }) yield return .1;
+            yield return 1;
+            Check(Get<bool>("Rewatching") && Session.World.GameOverResult is not null && Session.MalformedMessageCount == 0, "played to the end with its result");
+            foreach (var s in Shot("5-" + name + "-end")) yield return s;
+            foreach (var s in Press(Escape)) yield return s;
+            yield return 1;
+            Check(View == "Recordings", "ESC returns to the list");
+        }
     }
 
     private Color[] Picture()

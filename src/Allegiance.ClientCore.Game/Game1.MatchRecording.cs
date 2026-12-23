@@ -32,7 +32,7 @@ public sealed partial class Game1
         _matchRecorder = new(new()
         {
             Library = RecordingLibrary, LimitBytes = prefs.RecordingLimitMb * 1024L * 1024L, GameVersion = InstalledClientVersion,
-            Side = () => session.World.MySideId, MapName = mapName is null ? null : Path.GetFileNameWithoutExtension(mapName),
+            Side = () => session.World.MySideId, Core = () => session.World.MissionCore, MapName = mapName is null ? null : Path.GetFileNameWithoutExtension(mapName),
             Secrets = [host, password, _connectListingTarget?.Address],
         });
         session.Recording = _matchRecorder;
