@@ -204,6 +204,10 @@ MA049 (core checker), thirteenth sweep, 19,341 cases, 765.4 s, tools build 0 fai
 `ChatTargetComposeLiveTests.ComposeDefault_Team…`, `LivePositionRequestTests.Empty_side_request…`,
 `P761bCommandRelayTests.QueuedStationGoto…`.
 
+MA020 and MA031 (look switch, VR comfort), fourteenth sweep, 19,380 cases, 740.5 s, tools build 0 failed, four failures, all listed
+before and 3/3 alone: `ShopLauncherMountNumberingLiveTests.ShopBuyOrder…`, `JetTargetLockTests.Draw_with_a_locked…` (6,920 B),
+`P1066NativeSceneTests.Warm_shared_light…` (6,072 B), `DockedStationUpdateLiveTests.Docked_player_receives…` (240, expected 168).
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
