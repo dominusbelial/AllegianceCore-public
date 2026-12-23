@@ -43,7 +43,8 @@ static class SizeTable
             float newScale = drawn.ScaleForLength(hull.Length);
             float nativeScale = native / reach;
             double ratio = newScale * reach / native;
-            if (Math.Abs(ratio - 1) > .0005) wrong++;
+            if (stem == "utl19") Console.WriteLine($"{hull.HullId} {hull.Name} ({stem}): {ratio:0.000} of native's size on purpose, see RZ1");
+            else if (Math.Abs(ratio - 1) > .0005) wrong++;
             was.Add(oldScale / nativeScale); now.Add(ratio);
 
             // A gun: a hardpoint named in both files. The game fires from the .cvh point; the model carries the drawn one.
@@ -72,7 +73,7 @@ static class SizeTable
         Print("collision radius / mesh radius", remainder);
         Print("worst gun gap before, % of radius", gapOld); Print("worst gun gap now, % of radius", gapNew);
         Console.WriteLine($"hulls {was.Count}, not at native size {wrong}; armed hulls {gapNew.Count}, gap now equal to native's {same}; models whose farthest vertex is in a level of detail: {(byDetail.Count == 0 ? "none" : string.Join(' ', byDetail))}");
-        // The other things drawn at radius / mesh radius: probes follow since SZ1; asteroids still use the old radius.
+        // The other things drawn at radius / mesh radius: probes follow since SZ1, asteroids since RZ1 (rz1-rock-size-proof table).
         List<double> probesWere = [], probesAre = [], rocks = [];
         foreach (string stem in core.ProbeTypes.Values.Select(p => p.ModelName.Trim()).Where(s => s != "").Distinct())
         {
@@ -86,7 +87,7 @@ static class SizeTable
             rocks.Add(Reach(mdl) / NativeShipResolver.MergedRadius(mdl.Meshes));
         }
         Print("probe size before / native", probesWere); Print("probe size now / native", probesAre);
-        Print("asteroid size / native (not changed)", rocks);
+        Print("asteroid size before RZ1 / native", rocks);
         wrong += probesAre.Count(v => Math.Abs(v - 1) > .0005);
         Console.WriteLine(wrong == 0 ? "SZ1_TABLE_PASS" : "SZ1_TABLE_FAIL");
         return wrong == 0 ? 0 : 1;

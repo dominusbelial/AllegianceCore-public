@@ -1649,7 +1649,13 @@ list in **reverse**.
   shield flare; a remodel uses its classic model's. Probes work the same way
   (`src/Allegiance.ClientCore.Game/Rendering/ProbeRenderer.cs`). Guns and collision use the `.cvh` radius instead
   (`Igc/hullTypeIGC.cpp:62`), as in native. Tests: `tests/_shared/SZ1ShipSizeTests.cs`; table and captures:
-  `tools/sz1-ship-size-proof/Program.cs`; report: `SHIP_SIZE_SZ1.md`.
+  `tools/sz1-ship-size-proof/Program.cs`; report: `SHIP_SIZE_SZ1.md`. One exception, on purpose: the miner `utl19` is drawn at
+  the size of its hit shape (`LevelsForRadius` in `src/Allegiance.ClientCore.Game/Rendering/NativeShipResolver.cs`).
+- **Rock size (RZ1)** — the same rule for asteroids: the farthest vertex, levels of detail included, lies at the rock's radius
+  (`effect/thinggeo.cpp:1053,1187`, `Igc/asteroidigc.cpp:39`). Both clients and both passes take it from `ScaleForRadius` in
+  `src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.cs`; a remodelled rock uses its classic model's. Tests:
+  `tests/_shared/RZ1RockSizeTests.cs`; table, map count and captures: `tools/rz1-rock-size-proof/Program.cs`; report:
+  `ROCK_SIZE_RZ1.md`.
 - **Engine glow per nozzle (NG4)** — always on. Native `RenderGlow` draws one decal at every
   frame whose name contains `"thrust"` (`effect/thinggeo.cpp:1419-1443`).
   `src/Allegiance.ClientCore.Game/Rendering/NativeScene.cs` does the same for both clients:

@@ -4,6 +4,18 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## RZ1 — asteroid and miner size (2026-12-23)
+
+One Fast sweep, 19,258 cases, 987.7 s, on a machine shared with other sessions: 19,245 passed, 5 failed, 8 not executed; 12 over the
+time limit (17.822 s), none of them new.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `BS1BenchmarkSharingTests.Timeout_retains_payload_and_retries_without_waiting_forever` | 6.9 s, limit 5 s | pass 3/3; ledgered |
+| `P855TrapHackTests.Out_of_range_wing_id_emits_one_traphack_event_and_flood_is_rate_limited` | 9 events, limit 8 | pass 3/3; ledgered |
+| `BallotVotingLiveTests.Draw_end_to_end_offer_then_accept_then_game_over` | empty collection | pass 3/3; ledgered |
+
 ## MA-048 — player HUD skins (2026-12-23)
 
 One Fast sweep, 19,303 cases, 1012.7 s, on a machine shared with other sessions: 5 failed, 9 not executed, 21 over the time limit

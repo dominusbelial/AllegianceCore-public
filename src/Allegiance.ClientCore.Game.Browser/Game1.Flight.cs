@@ -822,7 +822,7 @@ public sealed partial class Game1
             var surface = texture is null ? null : _flightRocks.TextureFor(texture);
             if (texture is not null && !_drawnRockSurfaces.ContainsKey(texture)) _drawnRockSurfaces[texture] = [surface?.Width ?? 0, surface?.Height ?? 0];
             _flightRocks.Draw(mesh, surface, rotation * Matrix.CreateTranslation(V(rock.Position) - eye), view, projection,
-                rock.Radius / Math.Max(.001f, mesh.MeshRadius), _sceneLighting, rock.ModelName, texture);
+                mesh.ScaleForRadius(rock.Radius), _sceneLighting, rock.ModelName, texture);
         }
         foreach (var warp in _sceneEffects.Warps)
         {

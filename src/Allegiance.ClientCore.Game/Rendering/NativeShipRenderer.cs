@@ -188,7 +188,7 @@ public sealed partial class NativeShipRenderer : IDisposable
             }
             var file = MdlFile.Parse(AssetSources.ReadAllBytes(_assets, modelStem + ".mdl"));
             _parsed[key] = file;
-            var geo = NativeShipGeometry.Build(_gd, file.Meshes, file.LodLevels);
+            var geo = NativeShipGeometry.Build(_gd, file.Meshes, NativeShipResolver.LevelsForRadius(modelStem, file));
             _models[key] = geo;
             return geo;
         }
@@ -312,7 +312,8 @@ public sealed partial class NativeShipRenderer : IDisposable
         list = new List<NativeShipGeometry>(mdl.LodLevels.Count);
         foreach (var lev in mdl.LodLevels)
         {
-            try { list.Add(NativeShipGeometry.Build(_gd, lev.Meshes)); }
+            try { list.Add(NativeShipGeometry.Build(_gd,
+                key.Look == ShipLook.Classic ? NativeShipResolver.FittedLevel(key.Stem, mdl, lev) : lev.Meshes)); }
             catch { list.Add(null!); }
         }
         _lodLevels[key] = list;
@@ -521,9 +522,9 @@ public sealed partial class NativeShipRenderer : IDisposable
             return _pbrVertices;
         }
 
-        /// <summary>Merged-bounding-sphere radius of the raw native mesh. Only asteroids, which share this
-        /// class, are still drawn with it; it is not native's <c>m_radiusMesh</c>. Ships use
-        /// <see cref="ScaleForLength"/>.</summary>
+        /// <summary>Merged-bounding-sphere radius of the raw native mesh, for audits and proof tools. It is not native's
+        /// <c>m_radiusMesh</c>, so nothing is drawn with it: ships use <see cref="ScaleForLength"/>, asteroids
+        /// <see cref="ScaleForRadius"/>.</summary>
         public required float MeshRadius { get; init; }
 
         /// <summary>HUD-21b — native <c>m_radiusMesh</c>: the maximum vertex
@@ -539,6 +540,11 @@ public sealed partial class NativeShipRenderer : IDisposable
         /// lies at half the hull's length (<c>effect/thinggeo.cpp:1053,1187</c>, <c>Igc/shipIGC.cpp:1419</c>).
         /// Ask the classic model, also when a remodel is drawn.</summary>
         public float ScaleForLength(float hullLength) => NativeShipResolver.NativeScaleForLength(hullLength, MaxVertexRadius);
+
+        /// <summary>RZ1 — the scale an asteroid of this model is drawn at, native's <c>m_scale</c>: its farthest vertex, levels
+        /// of detail included, lies at the rock's radius (<c>effect/thinggeo.cpp:1053,1187</c>, <c>Igc/asteroidigc.cpp:39</c>).
+        /// Ask the classic model, also when a remodel is drawn.</summary>
+        public float ScaleForRadius(float radius) => NativeAsteroidResolver.ScaleForRadius(radius, MaxVertexRadius);
 
         /// <param name="lods">The file's LOD levels (optional): native
         /// <c>m_radiusMesh</c> is the max over the whole LODGeo, so they feed

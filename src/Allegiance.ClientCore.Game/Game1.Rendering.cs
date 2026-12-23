@@ -756,7 +756,7 @@ public sealed partial class Game1
                     var nativeGeo = _asteroidsNative ? _nativeAsteroidRenderer.GeometryFor(modelStem) : null;
                     if (nativeGeo is not null)
                     {
-                        float nativeScale = Rendering.NativeAsteroidResolver.ScaleForRadius(rRadius, nativeGeo.MeshRadius);
+                        float nativeScale = nativeGeo.ScaleForRadius(rRadius);
                         string? texStem = _nativeAsteroidRenderer.TextureStemFor(modelStem, textureName);
                         var nativeTex = texStem is null ? null : _nativeAsteroidRenderer.TextureFor(texStem);
                         _nativeAsteroidRenderer.Draw(nativeGeo, nativeTex, rWorldNoScale, view, proj, nativeScale, _sectorLighting, modelStem, texStem, detail);

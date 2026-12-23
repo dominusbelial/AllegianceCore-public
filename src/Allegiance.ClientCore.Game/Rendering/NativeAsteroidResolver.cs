@@ -39,7 +39,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <c>ThingGeo::SetRadius</c> sets <c>m_scale = radius / m_radiusMesh</c>
 /// (thinggeo.cpp:1185-1187) and the asteroid passes
 /// <c>SetRadius((float)m_asteroidDef.radius)</c> (asteroidigc.cpp:38), where
-/// <c>m_radiusMesh</c> is the mesh's bounding-sphere radius. So the native
+/// <c>m_radiusMesh</c> is the farthest vertex from the model's origin, levels of detail
+/// included (<see cref="NativeShipResolver.MaxVertexRadius"/>). So the native
 /// uniform scale is <c>radius / meshRadius</c>.</para>
 ///
 /// <para><b>Orientation.</b> Native renders with <c>m_bFlip = (options == 0)</c>

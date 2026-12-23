@@ -25,7 +25,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// interiors.</para>
 ///
 /// <para><b>Scale / orientation.</b> Each draw folds in the native uniform scale
-/// <c>m_scale = radius/meshRadius</c> (<see cref="NativeAsteroidResolver.ScaleForRadius"/>)
+/// <c>m_scale = radius/meshRadius</c> (<see cref="NativeShipRenderer.NativeShipGeometry.ScaleForRadius"/>)
 /// and native's <c>RY(π)</c> mesh flip (<c>m_bFlip</c>, thinggeo.cpp:1501-1503) before
 /// the caller's world matrix, mirroring native's <c>Orient · Scale · RY(π)</c> chain
 /// (thinggeo.cpp:1484-1503, asteroidigc.cpp:38). The per-instance spin (P252) is
@@ -178,11 +178,11 @@ public sealed class NativeAsteroidRenderer : IDisposable
         }
     }
 
-    /// <summary>The merged-bounding-sphere radius of a rock's native mesh (native
-    /// <c>m_radiusMesh</c>), or 0 when unknown → the caller leaves scale at native
-    /// default (1).</summary>
+    /// <summary>The radius a rock's model is scaled by, native <c>m_radiusMesh</c>
+    /// (<see cref="NativeShipRenderer.NativeShipGeometry.MaxVertexRadius"/>), always the classic model's, or 0 when
+    /// unknown → the caller leaves scale at native default (1).</summary>
     public float MeshRadius(string modelStem)
-        => GeometryFor(modelStem) is { } g ? g.MeshRadius : 0f;
+        => GeometryFor(modelStem) is { } g ? g.MaxVertexRadius : 0f;
 
     /// <summary>The native texture STEM for an asteroid's model, resolved from the
     /// model's own imported texture namespace(s) — see

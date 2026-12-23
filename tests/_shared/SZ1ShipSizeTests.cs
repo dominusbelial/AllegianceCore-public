@@ -33,7 +33,7 @@ public sealed partial class SZ1ShipSizeTests
         var geometry = (NativeShipRenderer.NativeShipGeometry)RuntimeHelpers.GetUninitializedObject(typeof(NativeShipRenderer.NativeShipGeometry));
         void Set(string name, float value) => typeof(NativeShipRenderer.NativeShipGeometry).GetProperty(name)!.SetValue(geometry, value);
         Set("MeshRadius", NativeShipResolver.MergedRadius(model.Meshes));
-        Set("MaxVertexRadius", NativeShipResolver.MaxVertexRadius(model.Meshes, model.LodLevels));
+        Set("MaxVertexRadius", NativeShipResolver.MaxVertexRadius(model.Meshes, NativeShipResolver.LevelsForRadius(stem, model)));
         var renderer = (NativeShipRenderer)RuntimeHelpers.GetUninitializedObject(typeof(NativeShipRenderer));
         SetField(renderer, "_models", new Dictionary<LookKey, NativeShipRenderer.NativeShipGeometry> { [new(ShipLook.Classic, stem)] = geometry });
         SetField(renderer, "_parsed", new Dictionary<LookKey, MdlFile> { [new(ShipLook.Classic, stem)] = model });
@@ -59,7 +59,9 @@ public sealed partial class SZ1ShipSizeTests
             var model = MdlFile.Parse(Art(group.Key + ".mdl"));
             var renderer = RendererWith(group.Key, model);
             double reach = 0;
-            foreach (var mesh in model.Meshes.Concat(model.LodLevels.SelectMany(l => l.Meshes)))
+            // RZ1 — the one exception: the miner utl19 is drawn at the size of its hit shape, because its coarsest level is 1.75
+            // times too large. Native counts that level.
+            foreach (var mesh in group.Key == "utl19" ? model.Meshes : model.Meshes.Concat(model.LodLevels.SelectMany(l => l.Meshes)))
                 for (int i = 0; i < mesh.Positions.Length; i += 3)
                     reach = Math.Max(reach, new SimVec(mesh.Positions[i], mesh.Positions[i + 1], mesh.Positions[i + 2]).Length());
             foreach (var hull in group)

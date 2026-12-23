@@ -7,6 +7,7 @@
     <PackageReference Include="Xunit.SkippableFact" Version="1.5.85" />
     <Compile Include="../_shared/NG2BFlareShapeTests.cs" Link="_shared/NG2BFlareShapeTests.cs" />
     <Compile Include="../_shared/SZ1ShipSizeTests.cs" Link="_shared/SZ1ShipSizeTests.cs" />
+    <Compile Include="../_shared/RZ1RockSizeTests.cs" Link="_shared/RZ1RockSizeTests.cs" />
     <Compile Include="../_shared/NG2CFlareStateTests.cs" Link="_shared/NG2CFlareStateTests.cs" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <Using Include="Xunit" />

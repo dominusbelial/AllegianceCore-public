@@ -250,17 +250,8 @@ public sealed partial class Game1
     }
 
     /// <summary>A framing-radius hint for the current target (native uses the
-    /// target object's real radius). Defaults to a fighter-class radius.</summary>
-    private float TargetRadiusHint()
-    {
-        if (_autoTarget is { Kind: TargetKind.Ship } ts
-            && _session.World.Ships.TryGetValue(ts.Id, out var ship))
-        {
-            float len = HullLength(ship.HullId);
-            return len > 0f ? 0.5f * len : 25f;
-        }
-        return 25f;
-    }
+    /// target object's real radius, WinTrek/WinTrek.cpp:7105,7513). Defaults to a fighter-class radius.</summary>
+    private float TargetRadiusHint() => _autoTarget is { } target && TargetWorldRadius(_session.World, target) is { } radius ? radius : 25f;
 
     private bool TryNearestStationPos(out SimVec pos, out float radius)
     {

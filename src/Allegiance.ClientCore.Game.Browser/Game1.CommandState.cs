@@ -121,8 +121,19 @@ public sealed partial class Game1
     private short? CurrentOwnSector() => _session.World.MyShipId is { } me && _session.World.Ships.TryGetValue(me, out var own) ? own.SectorId : null;
     private float ResolveStationRadius(DataStationIGC station) => _shopCatalog?.StationTypes?.GetValueOrDefault(station.StationTypeId).Radius is > 0 and var radius
         ? radius : StationRenderer.DefaultFallbackRadius;
-    private float TargetRadiusHint() => _autoTarget is { Kind: TargetKind.Ship } target && _session.World.Ships.TryGetValue(target.Id, out var ship)
-        && HullLength(ship.HullId) > 0 ? HullLength(ship.HullId) / 2 : 25;
+    /// <summary>The target's real radius, for any kind of target (WinTrek/WinTrek.cpp:7513).</summary>
+    private float TargetRadiusHint()
+    {
+        var world = _session.World;
+        return _autoTarget switch
+        {
+            { Kind: TargetKind.Ship } t when world.Ships.TryGetValue(t.Id, out var ship) && HullLength(ship.HullId) > 0 => HullLength(ship.HullId) / 2,
+            { Kind: TargetKind.Station } t when world.Stations.TryGetValue(t.Id, out var station) => ResolveStationRadius(station),
+            { Kind: TargetKind.Asteroid } t when world.Asteroids.TryGetValue(t.Id, out var rock) && rock.Radius > 0 => rock.Radius,
+            { Kind: TargetKind.Warp } t when world.Warps.TryGetValue(t.Id, out var warp) && warp.Radius > 0 => warp.Radius,
+            _ => 25,
+        };
+    }
     public bool CommandViewActive => CommandCameraActive;
     // WinTrek.cpp:10469-10488: command wheel uses the same bounded zoom law as desktop.
     public void CommandWheel(float notches)

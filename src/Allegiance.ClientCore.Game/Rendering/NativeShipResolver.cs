@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Allegiance.Core;
 using Microsoft.Xna.Framework;
 
@@ -122,14 +123,39 @@ public static class NativeShipResolver
         }
     }
 
+    /// <summary>RZ1 — a deliberate departure from native for one model, the miner <c>utl19</c> (hulls 436-438 and
+    /// 836-838). Its coarsest level of detail was made 1.75 times too large. Native counts that level
+    /// (<c>engine/geometry.cpp:1748-1758</c>), so it draws the miner at 57 % of its hit shape. Here the level does not count,
+    /// so the miner is as large as its hit shape, and <see cref="FittedLevel"/> shrinks the level itself. Do not add other models:
+    /// the only other ship with a level more than 10 % too large, <c>bom20</c> (1.11 times), stays as native.</summary>
+    public const string MinerWithOversizedLevel = "utl19";
+
+    /// <summary>The levels of detail that count for a ship model's radius: all of them, as in native, except for
+    /// <see cref="MinerWithOversizedLevel"/>.</summary>
+    public static IReadOnlyList<MdlLodLevel>? LevelsForRadius(string modelStem, MdlFile model) =>
+        string.Equals(modelStem, MinerWithOversizedLevel, StringComparison.OrdinalIgnoreCase) ? null : model.LodLevels;
+
+    /// <summary>A level of detail as it is drawn: unchanged, except that a level of <see cref="MinerWithOversizedLevel"/>
+    /// that reaches further than the closest mesh is shrunk to its reach.</summary>
+    public static IReadOnlyList<MdlMesh> FittedLevel(string modelStem, MdlFile model, MdlLodLevel level)
+    {
+        if (!string.Equals(modelStem, MinerWithOversizedLevel, StringComparison.OrdinalIgnoreCase)) return level.Meshes;
+        float fit = MaxVertexRadius(model.Meshes) / MaxVertexRadius(level.Meshes);
+        return fit >= 1f ? level.Meshes : [.. level.Meshes.Select(m => new MdlMesh
+        {
+            Positions = Array.ConvertAll(m.Positions, p => p * fit), TexCoords = m.TexCoords, Normals = m.Normals,
+            Indices = m.Indices, TextureStem = m.TextureStem,
+        })];
+    }
+
     /// <summary>
     /// The merged bounding-sphere radius of a set of <c>.mdl</c> meshes — the
-    /// bounding-box sphere merge asteroids are drawn with, and ships were until SZ1 (same
+    /// bounding-box sphere merge ships were drawn with until SZ1 and asteroids until RZ1 (same
     /// technique as <see cref="ShipRenderScale.RenderRadius"/>), applied to the
     /// RAW native coordinates (no bone bake — native draws them at identity).
     /// Native's own <c>m_radiusMesh</c> is <see cref="MaxVertexRadius"/>
     /// (<c>engine/geometry.cpp:408-418</c>). This merge ignores where the origin is, so it can be larger or
-    /// smaller. Do not size a ship or probe with it.
+    /// smaller. Nothing is drawn with it any more; proof tools use it as the old size.
     /// </summary>
     public static float MergedRadius(IReadOnlyList<MdlMesh> meshes)
     {
